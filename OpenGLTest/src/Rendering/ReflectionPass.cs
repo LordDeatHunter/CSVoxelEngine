@@ -294,17 +294,16 @@ internal sealed class ReflectionPass
 
         Terrain.VisibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));
 
-        _owner.ChunkShader.Use();
-        _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, _reflViewProj);
+        _owner.OpaqueChunks.Use(_reflViewProj);
         _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count);
 
         foreach (var (chunk, _) in Terrain.VisibleChunks)
             _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
                 MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
 
-        _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
-        // The LOD regions below ride the same program and the same ring: _owner.ChunkShader is
-        // still in use from the chunk pass above and _owner.LocChunkViewProj already holds
+        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.OpaqueChunkGeometry.Vao);
+        // The LOD regions below ride the same program and the same ring: _owner.OpaqueChunks is
+        // still in use from the chunk pass above and its view-projection already holds
         // _reflViewProj.
 
         Terrain.VisibleRegions.Clear();
@@ -333,7 +332,7 @@ internal sealed class ReflectionPass
         foreach (var (region, _) in Terrain.VisibleRegions)
             region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
 
-        _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
 
         // Entities, while blend is still off and Lighting.CameraPos/_owner.ClipY hold the mirrored
         // values (the clip drops anything below the plane). Invariant: unit 2 stays 0 for the

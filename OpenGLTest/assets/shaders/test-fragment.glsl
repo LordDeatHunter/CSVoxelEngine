@@ -811,7 +811,13 @@ void main() {
     // fColor.a (255 = everything else); vertex alpha is otherwise unused. Decode the
     // exact byte so the foliage flag is never mistaken for water.
     int alphaByte = int(fColor.a * 255.0 + 0.5);
+#ifdef OPAQUE_ONLY
+    // The opaque chunk, LOD and mirror passes' program (RenderManager.OpaqueChunks): no fluid quad is
+    // ever in their meshes, so the compiler drops every water branch below
+    const bool isWater = false;
+#else
     bool isWater = (alphaByte == 254);
+#endif
     bool lodLeaves = (alphaByte == 253);
     // What the fragment emits on its own (lava, emissive tiles), added to the glow buffer below
     vec3 emit = vec3(0.0);

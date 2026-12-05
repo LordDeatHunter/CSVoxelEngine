@@ -6,7 +6,7 @@ namespace VoxelEngine.Effects.Lighting;
 
 /// <summary>
 /// Drops the fire point lights a view cannot see the light of, before they reach the world shader, whose every
-/// fragment loops over the uploaded lights (PERF.md F36: eight far outpost lanterns cost the opaque pass ~2 ms on a
+/// fragment loops over the uploaded lights (PERF.md F45: eight far outpost lanterns cost the opaque pass ~2 ms on a
 /// Quadro T1000). A fire light reaches only <c>uFireLightRange</c> blocks: past it the shader's range window is
 /// exactly 0, so its term adds exactly nothing. A light whose reach box lies outside the view frustum (the same
 /// test the chunk draws take, <see cref="Frustum.MayDrawBox"/>, which leaves the near plane to the side planes) and

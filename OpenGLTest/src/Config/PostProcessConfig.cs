@@ -146,7 +146,7 @@ public static class PostProcessConfig
     /// tested against it (<see cref="Rendering.HizOcclusion.SegmentStarts"/>). Each split costs one
     /// pyramid build and one cull dispatch (~0.17 ms on a Quadro T1000 at 720p). Measured on perf-fly (PERF_TODO F9):
     /// one to five splits all landed within run-to-run noise of each other; in the denser forests since, a third split
-    /// at a quarter saves 0.4-1 ms of the opaque draw where trees stand behind trees (PERF.md F37).</summary>
+    /// at a quarter saves 0.4-1 ms of the opaque draw where trees stand behind trees (PERF.md F46).</summary>
     public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 4f, 1f / 2f];
 
     // --- GPU timer queries (GpuPassTimer.BeginGpuFrame / BeginGpuPass, item R6) ---

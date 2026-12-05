@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F37 landed: a third Hi-Z split; F36 landed: fire lights culled to the view; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -409,7 +409,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
-- **A third Hi-Z split (F37, 2026-12-05, branch perf-gpu-profile)**. `PostProcessConfig.ChunkOcclusionSplits` 1/8, 1/2 ->
+- **An opaque-only chunk program (F47, 2026-12-05, branch perf-gpu-profile)**. The opaque chunk, LOD and mirror passes
+  drew through the same CHUNK_DRAW world program as the water, whose fragment stage carries the whole water model
+  (ripples, refraction, reflection, foam, lava) behind a per-fragment `isWater` test. No fluid quad is ever in those
+  meshes (`FluidEmitter` and the LOD water sheets fill the translucent lists; `MeshingTests.NoFluidQuadIsInTheOpaqueMesh`
+  and the LOD fluid test lock it), so `RenderManager.OpaqueChunks` (`ChunkWorldProgram`) compiles the source with
+  `OPAQUE_ONLY`, where `isWater` is a constant false and the compiler drops those branches; `TranslucentChunks` keeps
+  the full shader for water and glass (see "Chunk drawing" in `docs/agents/meshing-and-chunks.md`). **Exactness**: the
+  opaque run drawn in one frame into a cleared target by both programs (the full one with the opaque cutoff) and read
+  back: 0 of 921,600 pixels differ at the worldgen pose (3 frames), 0-3 color pixels in flight through
+  `perf-explore-surface` (4 frames, the glow target identical every time).
+  - **Measured** (Quadro T1000 Max-Q, Release, `VOXEL_GRAPHICS=high`, 1280x720, perf-lab worldgen settled, GPU lock
+    held, 2 interleaved whole-process pairs, 12 one-second lines each): frame 24.42 / 24.62 -> 23.49 / 23.83 ms,
+    `worldPass` GPU 10.53 / 10.57 -> 9.76 / 10.04, `lodPass` 1.37 / 1.37 -> 1.24 / 1.23. Taken before the merge with
+    F38's face buckets and F43/F44.
+
+- **A third Hi-Z split (F46, 2026-12-05, branch perf-gpu-profile)**. `PostProcessConfig.ChunkOcclusionSplits` 1/8, 1/2 ->
   1/8, 1/4, 1/2: one more pyramid build and cull (~0.17 ms at 720p) after the first quarter of the front-to-back run.
   Exact (F9's cull is exact for any split). Without the cull the opaque draw at the worldgen pose costs 23.5 ms
   instead of 12.4, so the forests (trees behind trees) leave a lot for a nearer pyramid. **Measured** (T1000 Max-Q,
@@ -418,7 +433,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   -0.4 to -1.0 ms, its on-foot and open legs +0.0 to +0.17 (the extra build). Four or five splits gained no more than
   three and cost 0.17 ms each; 1/16, 1/8, 1/2 matched 1/8, 1/4, 1/2 at the pose but not in the forest.
 
-- **Fire point lights culled to the view (F36, 2026-12-05, branch perf-gpu-profile)**. Every world fragment (opaque,
+- **Fire point lights culled to the view (F45, 2026-12-05, branch perf-gpu-profile)**. Every world fragment (opaque,
   LOD, translucent, entity, mirror) loops over the uploaded point lights, and `FireLightSelection` hands the shader the
   eight nearest fires whatever their distance: at the perf-lab worldgen pose and through `perf-explore-surface` eight
   outpost lanterns were uploaded on almost every frame. A fire light reaches `FireLightRange` (8) blocks, past which its

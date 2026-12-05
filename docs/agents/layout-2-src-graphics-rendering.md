@@ -525,6 +525,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   WorldRenderer, GPU timing, the texture-unit cache, shadow cascades, reflection reuse
       ChunkOcclusionCuller.cs  # the opaque pass's Hi-Z occlusion cull: the pyramid texture, the build and cull compute
                                #   programs (hiz-build-compute.glsl, hiz-cull-compute.glsl), Cull between segments
+      ChunkWorldProgram.cs     # one CHUNK_DRAW world program (OpaqueChunks with OPAQUE_ONLY, or TranslucentChunks)
+                               #   and its uniform locations; Use(viewProj), Draw, DrawRange
       EmissiveTextures.cs      # which item sprites and entity skins glow: texture -> (mask, strength), read by
                                #   RenderManager.SetDrawUniforms off the draw's unit-0 binding
       FarShadowReuse.cs        # the GL-free gate behind the far cascade's reuse: re-render on no map, the moonlight

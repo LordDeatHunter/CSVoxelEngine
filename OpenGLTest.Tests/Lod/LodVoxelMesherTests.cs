@@ -125,8 +125,10 @@ public sealed class LodVoxelMesherTests
             Assert.Equal(surface + FluidState.SourceHeight, v.Position.Y, 3);
             Assert.Equal(254, Alpha(v));
         });
-        // The fluid's cells are not opaque: nothing opaque stands above the bed
+        // The fluid's cells are not opaque: nothing opaque stands above the bed, and no opaque vertex carries the fluid
+        // flag (the opaque LOD pass draws through a program compiled without the water shading)
         Assert.All(mesh.Vertices, v => Assert.True(v.Position.Y <= 8f));
+        Assert.All(mesh.Vertices, v => Assert.NotEqual(254, Alpha(v)));
     }
 
     [Fact]

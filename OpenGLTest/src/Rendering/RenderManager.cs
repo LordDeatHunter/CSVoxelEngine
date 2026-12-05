@@ -52,6 +52,9 @@ public class RenderManager : IDisposable
     // Every chunk pass runs through these; entities, LOD, drops, TNT and block pops keep the
     // plain programs and SetDrawUniforms.
     private const string ChunkDrawDefines = "#define CHUNK_DRAW";
+    // The opaque chunk, LOD and mirror passes' variant: no fluid quad is ever in their meshes (FluidEmitter and the LOD
+    // water sheets go to the translucent lists), so the fragment stage compiles without the water shading.
+    private const string OpaqueChunkDefines = ChunkDrawDefines + "\n#define OPAQUE_ONLY";
 
     /// <summary>SSBO binding of the tile-material table. Binding 0 is ChunkDrawBatch's ChunkInfo.</summary>
     private const int MaterialSsboBinding = 1;
@@ -90,7 +93,8 @@ public class RenderManager : IDisposable
     /// <summary>Texture unit of the per-draw emissive mask (an item sprite's or an entity skin's), bound by
     /// <see cref="SetDrawUniforms"/> when the draw's unit-0 texture has one (<see cref="EmissiveTextures"/>).</summary>
     private const int EmissiveMaskUnit = 13;
-    private Shader chunkShader;
+    private ChunkWorldProgram _opaqueChunks;
+    private ChunkWorldProgram _translucentChunks;
     private Shader chunkShadowShader;
 
     /// <summary>The shared vertex/index buffers every chunk's opaque mesh lives in.</summary>
@@ -309,15 +313,6 @@ public class RenderManager : IDisposable
     private int[] _locPointColor = [];
     private int[] _locBlockLightPalette = [];
 
-    // The same, on the CHUNK_DRAW variants. uModel/uMVP/uAlpha do not exist there (the vertex
-    // stage takes them from the SSBO), so only the view-projection, the SSBO base index and the
-    // handful of frame uniforms the chunk programs still read are resolved.
-    private int _locChunkViewProj;
-    private int _locChunkDrawBase;
-    private int _locChunkAlphaCutoff;
-    private int[] _locChunkPointPos = [];
-    private int[] _locChunkPointColor = [];
-    private int[] _locChunkBlockLightPalette = [];
 
     // The pass components this renderer builds and owns; WorldRenderer, Program and the other
     // passes call them directly.
@@ -445,10 +440,10 @@ public class RenderManager : IDisposable
     internal ChunkDrawBatch ChunkDraws => _chunkDraws;
     /// <summary>The opaque chunk pass's Hi-Z occlusion cull (<see cref="TerrainPasses.RenderWorld"/>).</summary>
     internal ChunkOcclusionCuller Occlusion { get; private set; }
-    internal Shader ChunkShader => chunkShader;
-    internal int LocChunkViewProj => _locChunkViewProj;
-    internal int LocChunkDrawBase => _locChunkDrawBase;
-    internal int LocChunkAlphaCutoff => _locChunkAlphaCutoff;
+    /// <summary>The CHUNK_DRAW world program of the opaque chunk, LOD and mirror passes (<c>OPAQUE_ONLY</c>).</summary>
+    internal ChunkWorldProgram OpaqueChunks => _opaqueChunks;
+    /// <summary>The CHUNK_DRAW world program of the translucent pass (water, glass), with no cutout.</summary>
+    internal ChunkWorldProgram TranslucentChunks => _translucentChunks;
     internal float ClipY { get => _clipY; set => _clipY = value; }
     internal DamageVignetteRenderer? Vignette => _vignette;
 
@@ -517,15 +512,15 @@ public class RenderManager : IDisposable
 
         worldShader = new Shader(gl, vs, fs);
         // The same two sources again, with the chunk-draw variant switched on: everything a
-        // chunk pass draws goes through this program (see ChunkDrawDefines).
-        chunkShader = new Shader(gl, vs, fs, ChunkDrawDefines);
+        // chunk pass draws goes through these two programs (see ChunkDrawDefines).
+        _opaqueChunks = new ChunkWorldProgram(new Shader(gl, vs, fs, OpaqueChunkDefines));
+        _translucentChunks = new ChunkWorldProgram(new Shader(gl, vs, fs, ChunkDrawDefines));
         InitWorldProgram(worldShader);
-        InitWorldProgram(chunkShader);
-        // uFlash is only ever non-zero for a primed-TNT draw, which never goes through the
-        // chunk program; the cutout default matches BeginFrame's. Both are set once because
-        // nothing else on this program ever writes them.
-        chunkShader.SetUniform("uFlash", 0f);
-        chunkShader.SetUniform("uAlphaCutoff", LightingConfig.AlphaCutoff);
+        // uFlash is only ever non-zero for a primed-TNT draw, which never goes through a chunk program. The opaque
+        // passes punch the leaf tiles' holes; the translucent one blends glass's faint interior instead of discarding
+        // it away. All set once: nothing else on these programs ever writes them.
+        InitChunkProgram(_opaqueChunks.Shader, LightingConfig.AlphaCutoff);
+        InitChunkProgram(_translucentChunks.Shader, 0f);
         // The HDR target first, so every creator after it restores to the scene target it made.
         Targets.CreateHdrTarget();
         Reflection.CreateReflectionTarget();
@@ -555,13 +550,6 @@ public class RenderManager : IDisposable
         _locPointColor = worldShader.GetUniformArrayLocations("uPointColor", LightingConfig.MaxPointLights);
         _locBlockLightPalette = worldShader.GetUniformArrayLocations("uBlockLightPalette", BlockLightPalette.MaxSlots);
         _blockLightPalette = BlockLightPalette.Linear.ToArray();
-
-        _locChunkViewProj = chunkShader.GetUniformLocation("uViewProj");
-        _locChunkDrawBase = chunkShader.GetUniformLocation("uDrawBase");
-        _locChunkAlphaCutoff = chunkShader.GetUniformLocation("uAlphaCutoff");
-        _locChunkPointPos = chunkShader.GetUniformArrayLocations("uPointPos", LightingConfig.MaxPointLights);
-        _locChunkPointColor = chunkShader.GetUniformArrayLocations("uPointColor", LightingConfig.MaxPointLights);
-        _locChunkBlockLightPalette = chunkShader.GetUniformArrayLocations("uBlockLightPalette", BlockLightPalette.MaxSlots);
 
         selectionShader = new Shader(gl, selectionVs, selectionFs);
         breakShader = new Shader(gl, breakVs, breakFs);
@@ -689,8 +677,8 @@ public class RenderManager : IDisposable
 
     /// <summary>
     /// The world-program state that is settled once at load: the five sampler units, the sea
-    /// surface, the initial reflection validity and the water model's tuning constants. Both
-    /// world programs (the plain one and the CHUNK_DRAW variant) need every one of them,
+    /// surface, the initial reflection validity and the water model's tuning constants. Every
+    /// world program (the plain one and the two CHUNK_DRAW variants) needs every one of them,
     /// because uniform values live in the program object, not in the GL context.
     /// </summary>
     private void InitWorldProgram(Shader program)
@@ -840,16 +828,20 @@ public class RenderManager : IDisposable
     }
 
     /// <summary>
-    /// Sets a uniform that has to hold on both world programs (the plain one and the CHUNK_DRAW
-    /// variant) but is not part of <see cref="ApplyFrameUniforms"/> — the reflection state, which
+    /// Sets a uniform that has to hold on every world program (the plain one and the two CHUNK_DRAW
+    /// variants) but is not part of <see cref="ApplyFrameUniforms"/> — the reflection state, which
     /// <see cref="ReflectionPass.RenderReflection"/> writes at three points in the frame. Water is drawn through
-    /// the chunk program, so a value pushed to only one of the two shows up as a missing
+    /// the translucent chunk program, so a value pushed to only some of them shows up as a missing
     /// reflection. Leaves <c>worldShader</c> bound, like ApplyFrameUniforms.
     /// </summary>
     internal void SetWorldUniform(string name, float value)
     {
-        chunkShader.Use();
-        chunkShader.SetUniform(name, value);
+        foreach (var chunks in (ReadOnlySpan<ChunkWorldProgram>)[_opaqueChunks, _translucentChunks])
+        {
+            chunks.Shader.Use();
+            chunks.Shader.SetUniform(name, value);
+        }
+
         worldShader.Use();
         worldShader.SetUniform(name, value);
     }
@@ -857,8 +849,12 @@ public class RenderManager : IDisposable
     /// <inheritdoc cref="SetWorldUniform(string, float)"/>
     internal void SetWorldUniform(string name, in Matrix4x4 value)
     {
-        chunkShader.Use();
-        chunkShader.SetUniform(name, value);
+        foreach (var chunks in (ReadOnlySpan<ChunkWorldProgram>)[_opaqueChunks, _translucentChunks])
+        {
+            chunks.Shader.Use();
+            chunks.Shader.SetUniform(name, value);
+        }
+
         worldShader.Use();
         worldShader.SetUniform(name, value);
     }
@@ -928,9 +924,6 @@ public class RenderManager : IDisposable
         // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
         EntityInstances.BeginFrame();
 
-        chunkShader.Use();
-        // Opaque default: punch the leaf tiles' holes; the translucent pass lowers it.
-        chunkShader.SetUniform(_locChunkAlphaCutoff, LightingConfig.AlphaCutoff);
         worldShader.Use();
         worldShader.SetUniform(_locAlphaCutoff, LightingConfig.AlphaCutoff);
         _eyeWaterDepth = camera is { IsEyeInWater: true, IsEyeInLava: false }
@@ -998,9 +991,9 @@ public class RenderManager : IDisposable
     }
 
     /// <summary>
-    /// Pushes every world-shader uniform that is constant for the whole frame onto *both* world
-    /// programs — the plain one and the CHUNK_DRAW variant the chunk passes draw through, which
-    /// has its own copy of every uniform. Called once per frame from <see cref="BeginFrame"/> —
+    /// Pushes every world-shader uniform that is constant for the whole frame onto *every* world
+    /// program — the plain one and the two CHUNK_DRAW variants the chunk passes draw through, each
+    /// with its own copy of every uniform. Called once per frame from <see cref="BeginFrame"/> —
     /// uniform values live in the program object and survive any number of <c>UseProgram</c>
     /// switches, so the selection, break, sun and UI shaders running in between do not disturb
     /// these and every later world pass in the frame inherits them. Everything it reads is final
@@ -1012,12 +1005,25 @@ public class RenderManager : IDisposable
     /// </summary>
     internal void ApplyFrameUniforms()
     {
-        chunkShader.Use();
-        ApplyFrameUniformsTo(chunkShader, _locChunkPointPos, _locChunkPointColor, _locChunkBlockLightPalette);
+        foreach (var chunks in (ReadOnlySpan<ChunkWorldProgram>)[_opaqueChunks, _translucentChunks])
+        {
+            chunks.Shader.Use();
+            ApplyFrameUniformsTo(chunks.Shader, chunks.LocPointPos, chunks.LocPointColor, chunks.LocBlockLightPalette);
+        }
+
         worldShader.Use();
         ApplyFrameUniformsTo(worldShader, _locPointPos, _locPointColor, _locBlockLightPalette);
         worldShader.SetUniform(_locFlash, 0f);
         SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
+    }
+
+    /// <summary><see cref="InitWorldProgram"/> for a CHUNK_DRAW variant, plus the two uniforms only a chunk program
+    /// holds for good: no TNT flash, and its pass's cutout.</summary>
+    private void InitChunkProgram(Shader program, float alphaCutoff)
+    {
+        InitWorldProgram(program);
+        program.SetUniform("uFlash", 0f);
+        program.SetUniform("uAlphaCutoff", alphaCutoff);
     }
 
     /// <summary>The body of <see cref="ApplyFrameUniforms"/>, run once per world program.
@@ -1215,7 +1221,8 @@ public class RenderManager : IDisposable
         Doors.Dispose();
         Mobs.Dispose();
         worldShader.Dispose();
-        chunkShader.Dispose();
+        _opaqueChunks.Shader.Dispose();
+        _translucentChunks.Shader.Dispose();
         selectionShader.Dispose();
         breakShader.Dispose();
         shadowShader.Dispose();

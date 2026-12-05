@@ -357,11 +357,15 @@ front-to-back, translucent back-to-front — frustum-culls and sorts on the CPU 
 but instead of a draw call per chunk it appends a `DrawElementsIndirectCommand` plus a
 `vec4(origin, fade alpha)` per draw into `ChunkDrawBatch`'s persistent-mapped 3-slot ring (fenced
 with `FenceSync`/`ClientWaitSync`, since VSync is off) and issues one
-`MultiDrawElementsIndirect`. The chunk vertex shaders are compiled twice from the same source
-(`Shader`'s `defines` prefix): the `#define CHUNK_DRAW` variant reads the `ChunkInfo` SSBO at
-binding 0 at `uDrawBase + gl_DrawID` and transforms with `uViewProj`, while the plain variant
+`MultiDrawElementsIndirect`. The chunk vertex shaders are compiled more than once from the same source
+(`Shader`'s `defines` prefix): the `#define CHUNK_DRAW` variants read the `ChunkInfo` SSBO at
+binding 0 at `uDrawBase + gl_DrawID` and transform with `uViewProj`. The world program has two of them
+(`ChunkWorldProgram`): `RenderManager.OpaqueChunks` for the opaque chunk, LOD and mirror passes, also compiled with
+`OPAQUE_ONLY` (no fluid quad is ever in those meshes, so `test-fragment.glsl`'s `isWater` is a constant false and the
+compiler drops the water shading: about 0.8 ms a frame on the T1000, PERF.md F47), and
+`RenderManager.TranslucentChunks` for water and glass, with no cutout. The plain variant
 keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, block pops and debris
-(`SetDrawUniforms`; the far terrain draws through `chunkShader`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
+(`SetDrawUniforms`; the far terrain draws through `OpaqueChunks`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
 `fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The mobs (`MobPasses.RenderMobs`
