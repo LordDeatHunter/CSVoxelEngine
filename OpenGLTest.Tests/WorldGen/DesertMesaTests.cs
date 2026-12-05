@@ -42,11 +42,15 @@ public sealed class DesertMesaTests(ITestOutputHelper output)
             Assert.False(firstColumn.Oasis[firstIndex]);
             Assert.True(height > firstColumn.WaterLevel[firstIndex]);
 
-            var chunk = new Chunk(null!, new Vector3(seamX >> Chunk.SizeShift, height >> Chunk.SizeShift,
-                z >> Chunk.SizeShift), generateBlockData: false);
-            ChunkTerrainFill.GenerateBlockData(chunk);
-            Assert.Equal(TerrainGenerator.RockBlock, chunk.Storage.Get(
-                Chunk.Idx(seamX & Chunk.SizeMask, height & Chunk.SizeMask, z & Chunk.SizeMask)));
+            // The filled cap is bare rock on both sides of the seam, whichever rock the strata or the
+            // desert stone pass chose, with nothing solid (no sand, no soil) lying on it.
+            foreach (var capX in (ReadOnlySpan<int>)[seamX - 1, seamX])
+            {
+                var top = FilledBlockAt(capX, height, z);
+                Assert.True(IsBareRock(top), $"Cap top at ({capX}, {height}, {z}) is block {top}, not bare rock");
+                Assert.False(BlockType.IsSolid(FilledBlockAt(capX, height + 1, z)),
+                    $"Something solid lies on the cap at ({capX}, {height + 1}, {z})");
+            }
 
             var unchanged = TerrainMesas.WithMesa(site.X + site.Radius + 1f, site.Z, -7f, 1f, out var rockOutside);
             Assert.Equal(-7f, unchanged);
@@ -83,6 +87,20 @@ public sealed class DesertMesaTests(ITestOutputHelper output)
 
         throw new InvalidOperationException("No mesa cap crosses a chunk boundary in the fixed desert window.");
     }
+
+    // The block the terrain fill puts at a cell, in a freshly generated chunk
+    private static ushort FilledBlockAt(int x, int y, int z)
+    {
+        var chunk = new Chunk(null!, new Vector3(x >> Chunk.SizeShift, y >> Chunk.SizeShift, z >> Chunk.SizeShift),
+            generateBlockData: false);
+        ChunkTerrainFill.GenerateBlockData(chunk);
+        return chunk.Storage.Get(Chunk.Idx(x & Chunk.SizeMask, y & Chunk.SizeMask, z & Chunk.SizeMask));
+    }
+
+    // Rock: a solid, occluding cube that stays put and only a pickaxe mines (stone, sandstone, a strata band)
+    private static bool IsBareRock(ushort id) =>
+        BlockType.IsSolid(id) && BlockType.Occludes(id) && !BlockType.IsFalling(id)
+        && BlockType.ById[id] is { RequiresTool: true, Tools: { } tools } && tools.ContainsKey("pickaxe");
 
     private static int HeightAt(int x, int z, out ColumnData column, out int index)
     {

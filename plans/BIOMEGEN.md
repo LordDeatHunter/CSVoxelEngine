@@ -1063,8 +1063,8 @@ Grep `Biome\.` to confirm; at time of writing:
 
 ### 10. Tests and verification
 
-`DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks the generated
-rock, and checks that Legacy, the outer apron boundary and a same-seed reset
+`DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks that the
+generated cap is bare rock of any kind on both sides with nothing solid on it, and checks that Legacy, the outer apron boundary and a same-seed reset
 follow their contracts. The natural views are in `visual-examples/dynamic-desert-mesas.json`.
 
 `OpenGLTest.Tests/WorldGen/Features/TablelandTests.cs` holds the tableland rules: a full mask puts every
