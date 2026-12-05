@@ -1,0 +1,53 @@
+{
+  // Coast warp check (BIOMEGEN coast warp, TerrainNoise.CoastWarp): run from OpenGLTest/ on a fresh
+  // storeless Dynamic world (default seed) with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/coast-warp.json
+  // Four temperate coasts beyond the Dynamic spawn clearing (two forest, a jungle, a steppe), found by
+  // sweeping rays from the origin for the first pre-island ocean weight >= OceanShoreWeight past 950
+  // blocks. Each is shot looking +X from 150 up, 126 blocks west of the shore point (pitch -50, the
+  // point mid-frame), then from 120 up and 200 blocks west (pitch -30, out along the coast). For a
+  // before shot set WorldGenerationConfig.CoastWarpEnabled false, rebuild and rerun.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-383.5, 150.5, -2617.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-383.5, 150.5, -2617.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_forest_a_down", "hideHud": true },
+    { "op": "teleport", "pos": [-457.5, 120.5, -2617.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "teleport", "pos": [-457.5, 120.5, -2617.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_forest_a_out", "hideHud": true },
+    { "op": "teleport", "pos": [98.5, 150.5, -2282.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [98.5, 150.5, -2282.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_forest_b_down", "hideHud": true },
+    { "op": "teleport", "pos": [24.5, 120.5, -2282.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "teleport", "pos": [24.5, 120.5, -2282.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_forest_b_out", "hideHud": true },
+    { "op": "teleport", "pos": [1586.5, 150.5, -1712.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [1586.5, 150.5, -1712.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_jungle_down", "hideHud": true },
+    { "op": "teleport", "pos": [1512.5, 120.5, -1712.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "teleport", "pos": [1512.5, 120.5, -1712.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_jungle_out", "hideHud": true },
+    { "op": "teleport", "pos": [1087.5, 150.5, -2928.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [1087.5, 150.5, -2928.5], "yaw": 0, "pitch": -50 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_steppe_down", "hideHud": true },
+    { "op": "teleport", "pos": [1013.5, 120.5, -2928.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "teleport", "pos": [1013.5, 120.5, -2928.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "coast_steppe_out", "hideHud": true }
+  ]
+}

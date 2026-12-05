@@ -254,6 +254,23 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float ContinentOceanEnd = -0.04f;     // at or above: full land
     public const float DynamicContinentFrequency = 1f / 4200f;
 
+    // Coast warp (Dynamic only): a small domain warp of the continent sample alone
+    // (TerrainNoise.CoastWarp, read only by BiomeClassifier.PreIslandOceanWeight), so a coastline
+    // wanders into bays, headlands and the odd narrow inlet instead of tracing the smooth contour of
+    // a 4200-block noise. Climate and every other channel read the unwarped position. Two
+    // progressive octaves: the 1/200 octave bends the coast into bays and headlands, the 1/100 one
+    // reads the already-bent point, which folds the odd headland into a narrow inlet or a sea stack
+    // (one octave alone only rounds the contour). The amplitude is the FastNoiseLite
+    // SetDomainWarpAmp value, not blocks: the peak sideways shift is about a third of it, held under
+    // CoastWarpMaxShiftBlocks (BiomeCoastWarpTests). The warp fades to exactly zero inside
+    // DynamicReliefSpawnClear*, so the spawn's coast keeps its old place. Changing any of these
+    // re-lays every Dynamic coast; set CoastWarpEnabled false to switch it off.
+    public const bool CoastWarpEnabled = true;
+    public const float CoastWarpFrequency = 1f / 200f;
+    public const int CoastWarpOctaves = 2;
+    public const float CoastWarpAmplitude = 170f;
+    public const float CoastWarpMaxShiftBlocks = 72f;
+
     // Ocean weight at which the ocean biome, its water and its shore materials begin. The land
     // clamp fades out across [OceanShoreWeight, 0.5], so the coast is a continuous slope into the
     // water instead of a cliff where the hard biome flip used to be.
