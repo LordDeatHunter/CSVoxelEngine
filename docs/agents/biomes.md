@@ -261,7 +261,9 @@ and fallen logs select that Dynamic surface biome; Legacy retains their historic
 selection. Supplied columns keep their supplied biome. Dynamic also lowers the ocean basin and trench profiles and
 adds a seed-owned abyss term only inside a broad-ocean mask. The existing shallow-shelf slope,
 water-level rule, sea-stack shallow-depth admission and depth-based sand/gravel/stone materials
-still apply; the S1a deeper water by itself added no underwater habitat content. A generated fallback beside
+still apply; the S1a deeper water by itself added no underwater habitat content. Under an archipelago
+the archipelago shelf lifts the floor back to wadeable water and keeps sea stacks off it (see
+"Islands and archipelagos" below). A generated fallback beside
 an imported source still follows the world's profile without changing supplied chunks.
 The Dynamic deep floor takes a noise-shaped relief after shallow sea stacks and before
 the final cut and bed assignment (`WorldGen/Ocean/OceanRelief`): rolling hills, warped ridge
@@ -421,7 +423,28 @@ so the long run stays in daylight) films the origin valley, a highland interior,
 across, an arid plateau, a highland border, a river wash, a range crossing a cell border, a far-LOD
 vista, a massif from afar, its flank and its crown, a lone peak and a massif in the far LOD, and an
 island from offshore, its beach, a sand knoll, an archipelago chain and islands in the far LOD
-(`island_far`, `island_beach`, `island_knoll`, `archipelago_chain`, `island_lod_vista`). A low-frequency
+(`island_far`, `island_beach`, `island_knoll`, `archipelago_chain`, `island_lod_vista`). On a
+**Dynamic** world an **archipelago shelf** (`WorldGen/Ocean/ArchipelagoShelf.cs`) lifts the sea floor under
+each archipelago ellipse to wadeable water: `LandHeightCore` hands the height after the shore clamp (so the
+clamp never raises a lifted floor on an island's sand rim into a beach) to `ArchipelagoShelf.Lift`, which lerps a floor lying below the shelf top toward it by the
+shelf weight and never past it. The top is `SeaLevel` minus `ArchipelagoShelfMaxDepth` 6 between the islets,
+easing to `ArchipelagoShelfMinDepth` 3 where `IslandSmallNoise` climbs (`ArchipelagoShelfDepthNoise*`
+-0.4..0.1) toward an islet. The weight (`Weight`, a `TerrainSites.CellRange` scan over the archipelago
+cells, the reach the longest half length plus the outset, times `SpawnClear`) is 1 inside each ellipse up to
+`ArchipelagoShelfRimInset` 64 blocks short of its rim and eases to 0 by `ArchipelagoShelfRimOutset` 160 past
+it; the distance past the rim (`PastRim`) is the first-order distance `(e - 1) / |grad e|`, about a block per
+block all around a narrow chain, floored by the distance past the half length so the footprint cull
+(`TerrainIslands.TryGetFootprint`, shared with the island footprints) is exact. The shelf is the exact
+identity wherever its weight is 0 (outside every footprint's reach, in the spawn clearing, on a Legacy
+world) and over any height at or above the local top, so island land keeps its shape and the floor outside
+the footprints keeps its bits. It reads no height, so no site factory recurses through it. The open water
+between the islets is 3..6 deep, so it takes the existing floor dressing of shallow water: sand, seagrass and,
+in warm water, coral reef and mounds (`OceanHabitats`). The deep relief (`OceanRelief`, below
+`OceanReliefMinDepth`) is absent there. `SeaStackGenerator.TopAt` skips a Dynamic stack site whose center
+carries shelf weight, since the shelf would lay a whole chain in the stacks' shallow band. Its slope back to
+the ramp is at most about 1.25 blocks per block over the deepest floor (`ArchipelagoShelfTests`;
+`visual-examples/archipelago-shelf.json` films the chain of cell (0, -4) from above, overhead, at the
+waterline and over its rim). A low-frequency
 For worlds saved with the **Dynamic** profile, S1b adds a warped low-frequency cordillera
 field on top of the earlier ranges, then a continuous flat-valley transfer, then a soft ceiling
 over the entire relief forest. Massifs favor the ridge and may reach the higher Dynamic summit

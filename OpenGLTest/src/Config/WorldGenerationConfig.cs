@@ -912,6 +912,17 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float IslandOffshoreSpan = 0.12f;         // continent noise below ContinentOceanStart to the full budget
     public const float IslandShoreRiseShare = 0.3f;        // share of the budget at the full-ocean line
     public const float IslandShoreThresholdLift = 0.08f;   // island noise ramps raised this much at the line
+    // The archipelago shelf (Dynamic, WorldGen/Ocean/ArchipelagoShelf): under each archipelago ellipse the
+    // floor rises to a shallow, wadeable shelf, never past its top, so islands and the floor outside keep their bits.
+    public const bool ArchipelagoShelfEnabled = true;
+    public const float ArchipelagoShelfMinDepth = 3f;           // blocks of water where the shelf climbs to an islet...
+    public const float ArchipelagoShelfMaxDepth = 6f;           // ...and between the islets
+    public const float ArchipelagoShelfDepthNoiseStart = -0.4f; // IslandSmallNoise at which the shelf is deepest...
+    public const float ArchipelagoShelfDepthNoiseEnd = 0.1f;    // ...and shallowest (the core's islet threshold)
+    // The inset stays under the narrowest half width (ArchipelagoMinHalfLength * ArchipelagoMinAspect), so a whole
+    // chain's core sits on the full shelf.
+    public const float ArchipelagoShelfRimInset = 64f;          // blocks inside the rim where the shelf starts to ease...
+    public const float ArchipelagoShelfRimOutset = 160f;        // ...and past it where it is gone
 
     // --- Forest openness (woodland versus open grass) ---
     // A low-frequency mask that says how open the forest is at (x, z). Trees thin out to none

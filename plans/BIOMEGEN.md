@@ -29,9 +29,7 @@ Nothing.
 
 ## Open
 
-Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
-
-- [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
+Nothing.
 
 ## Reference
 
@@ -70,7 +68,8 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/TerrainRelief.cs` | The relief layer (§6): `SpawnClear`, `HighlandWeight` (the only reader of `ReliefNoise`), `HighlandLift`, `HillGain`, `MountainHeight(x, z, highland)` and the range field (`RangeLattice`, `RangeShape`/`RangeShapeAt`, `RangeBlend`, `RangeDirection`, `CellShape`). |
 | `WorldGen/TerrainSites.cs`, `TerrainSite.cs` | The shared hashed-site helper (§6): `CellRange`, `TryRoll`, `Wobble`/`InwardWobble`, `RimPoint`/`RimRange`, `YieldsToNeighbor`; `TerrainSite` is one accepted site (`default` = none). Lakes, massifs and lone peaks use it. |
 | `WorldGen/TerrainPeaks.cs` | The hashed peaks (§6): `MassifHeight`/`WithMassif`, `LonePeakHeight`/`WithLonePeak`, `SoftCeiling`, the cached verdicts `MassifSiteAt`/`PeakSiteAt` (built by `BuildMassifSite`/`BuildPeakSite`, accepted all-or-nothing on the pre-island ocean weight; an island site, `TerrainSite.OnIsland`, is scaled by the island land weight), `ResetCaches` (from `WorldSeed.Apply`). |
-| `WorldGen/TerrainIslands.cs` | The island term (§4, §6): `LandWeight` (the only reader of `IslandNoise`/`IslandSmallNoise`; also the Dynamic rise budget), `Offshore` (the near-shore fade), `IslandProfile` (the Dynamic island land profile `LandHeightCore` applies), the stateless hashed archipelago footprints `TryGetArchipelago`/`FootprintWeight`/`ArchipelagoWeight`. No cache. |
+| `WorldGen/TerrainIslands.cs` | The island term (§4, §6): `LandWeight` (the only reader of `IslandNoise`/`IslandSmallNoise`; also the Dynamic rise budget), `Offshore` (the near-shore fade), `IslandProfile` (the Dynamic island land profile `LandHeightCore` applies), the stateless hashed archipelago footprints `TryGetArchipelago`/`FootprintWeight`/`ArchipelagoWeight` and the shared ellipse cull `TryGetFootprint`. No cache. |
+| `WorldGen/Ocean/ArchipelagoShelf.cs` | The Dynamic archipelago shelf (§6): `Lift` (the floor lifted to wadeable water under each archipelago ellipse, never past the top), `Weight`, `TopAt`, `PastRim`. Stateless. |
 | `WorldGen/ColumnData.cs` | Per-chunk-column arrays incl. `Biomes[]`, `CornerWarmth`, `CornerWetness`. |
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
@@ -439,6 +438,22 @@ of continent noise past the line 7..9 % of the sea was land up to 158..184 high,
 farther out 5..7 % up to 37..51; the highest open-sea island 55 above the sea
 (`DynamicIslandReliefTests`).
 
+**The archipelago shelf (`WorldGen/Ocean/ArchipelagoShelf.cs`, Dynamic only).** After the shore clamp
+(before it, a lifted floor on an island's 0.35..0.5 sand rim was clamped up into a beach), `LandHeightCore` passes a Dynamic height with ocean weight above 0 through
+`ArchipelagoShelf.Lift`: `h < top ? min(lerp(h, top, w), top) : h`, with `top = SeaLevel -
+lerp(ArchipelagoShelfMaxDepth 6, ArchipelagoShelfMinDepth 3, smooth(-0.4, 0.1, IslandSmallNoise))` (shallowest
+where the small channel climbs toward an islet) and `w` the shelf weight: the max over the reaching
+archipelago cells of `1 - smooth(-ArchipelagoShelfRimInset 64, ArchipelagoShelfRimOutset 160, PastRim)`,
+times `SpawnClear`. `PastRim` is `max((e - 1) e / sqrt((u/a)^2 + (v/b)^2), d - a)`: the first-order distance
+past the rim (about one per block all around a narrow chain, so the flanks slope like the ends), floored
+by the distance past the half length so the cull at `a + outset` is exact. A height already at or above
+`SeaLevel - ArchipelagoShelfMinDepth` returns before any hash. Island land (above the top) and every
+column of weight 0 keep their bits; the shelf grows no land, and `SeaStackGenerator.TopAt` skips a
+Dynamic stack site whose center carries shelf weight (the shelf lays the whole chain in their shallow band;
+226 of the 2522 stack sites of a ±9600 sweep). On the default seed the open water inside the chain cores is
+3..6 deep, wearing sand, seagrass and, in warm water, coral reef. Walking out across a chain it holds to
+about the inset, then slopes down to the ordinary ramp at up to 1.25 blocks per block over the deepest floor.
+
 **Great lakes (`WorldGen/GreatLakes.cs`, phase D).** A second lake tier beside the ponds, on
 the same hashed-site helper (salt "GLAK", cell `GreatLakeCellBlocks 1280`, `GreatLakeChance 0.3`,
 size skew `GreatLakeRadiusSkew 1.4`). A candidate is a union of one to three **lobe** discs
@@ -686,6 +701,9 @@ ArchipelagoMinAspect 0.2      ArchipelagoMaxAspect 0.45     (half width over hal
 ArchipelagoCoreShare 0.5      ArchipelagoThresholdDrop 0.45 ArchipelagoSmallGain 1.25
 IslandLargeRise 60            IslandSmallRise 6             ArchipelagoSmallRise 14   (Dynamic island relief)
 IslandOffshoreSpan 0.12       IslandShoreRiseShare 0.3      IslandShoreThresholdLift 0.08
+ArchipelagoShelfEnabled true  ArchipelagoShelfMinDepth 3    ArchipelagoShelfMaxDepth 6
+ArchipelagoShelfDepthNoiseStart -0.4  ArchipelagoShelfDepthNoiseEnd 0.1
+ArchipelagoShelfRimInset 64   ArchipelagoShelfRimOutset 160 (inset under the narrowest half width, 96)
 GreatLakesEnabled true        GreatLakeCellBlocks 1280      GreatLakeChance 0.3       GreatLakeRadiusSkew 1.4
 GreatLakeMinRadius 120        GreatLakeMaxRadius 400        GreatLakeMinDepth 15      GreatLakeMaxDepth 30
 GreatLakeBankDepth 3          GreatLakeSiteFlatness 20      GreatLakeInteriorRiseMax 12
@@ -984,6 +1002,12 @@ Grep `Biome\.` to confirm; at time of writing:
    verdict is a stateless hash, so it added no cache site. **Not** claimed
    identical: chunk blocks and lake water near islands, since a tree batch grows every tree of its
    64x64 cell together and a continental lake's rim may reach island land (§11).
+   **The archipelago shelf only lifts sub-shelf water.** `ArchipelagoShelf.Lift` returns its input float
+   itself wherever the shelf weight is 0 (outside every ellipse plus `ArchipelagoShelfRimOutset`, in the
+   spawn clearing, on a Legacy world) and at or above the local top, and never lifts past the top, which
+   is always under water (`OutsideEveryFootprintTheFloorKeepsItsBits`,
+   `TheShelfLiftsOnlyBelowItsTopAndNeverPastIt`, `TheShelfTopIsWadeableWater`), so island land and the
+   floor outside the footprints keep their bits and the shelf grows no land.
 16. **Great lakes touch only their footprint.** Every great-lake output (`GreatLakes.Sample`'s
    weight, guard and outflow, `NearAnyFootprint`) is exactly 0, its river level `SeaLevel` and its
    river bank `NoWater`, outside the accepted lobe discs grown by `GreatLakeRavineGuardBlocks` (by
@@ -1130,6 +1154,12 @@ unchanged); 23 of 300 random chunk columns changed.
   `TheWaterOffACoastHoldsFewerAndLowerIslandsThanTheOpenSea`), filmed before and after by
   `visual-examples/island-spikes.json` (`spikes_offshore`, `spikes_coast`, `spikes_vista`, `spikes_second`,
   `island_tall`).
+* The archipelago shelf: `OpenGLTest.Tests/WorldGen/Ocean/ArchipelagoShelfTests.cs`
+  (`OutsideEveryFootprintTheFloorKeepsItsBits`, `TheShelfLiftsOnlyBelowItsTopAndNeverPastIt`,
+  `TheShelfTopIsWadeableWater`, `TheFootprintCullNeverDropsWeight`,
+  `PastRimIsZeroOnTheRimAndGrowsAboutABlockPerBlockAcrossIt`, `InsideAChainTheDynamicFloorIsShallow`,
+  `TheShelfSlopesBackToTheOpenOceanWithoutAWall`, `NoSeaStackStandsOnTheShelf`);
+  `visual-examples/archipelago-shelf.json` (`VOXEL_TIME=200`) films the chain of cell (0, -4).
 * The great lakes (phase D): `OpenGLTest.Tests/WorldGen/GreatLakeSiteTests.cs`, over the accepted
   sites of a ±16000 cell scan (`ASitesWaterSitsUnderItsRimAndOverItsFloor`,
   `NoSiteReachesTheSpawnClearing`, `AcceptedSitesNeverOverlap`, `ALakeStandsWhollyOnLakeGround`,
@@ -1254,7 +1284,10 @@ unchanged); 23 of 300 random chunk columns changed.
     all-continental columns of a 1000-column sample changed in `TerrainGenerator.Compute` (`PERF.md`).
   * Many island-land components join a continental coast as peninsulas rather than standing alone:
     about 275 of the 556 components within ±8000 hold no continental dry land within 100 blocks.
-  * There is no archipelago shelf (listed under Open).
+  * The archipelago shelf (Dynamic) lifts the floor under every archipelago ellipse plus 160 blocks, so
+    existing Dynamic saves regenerate those unmodified ocean chunks with a shallow floor, and seams appear
+    at the edge of edited ocean chunks there. Its sea-stack gate removes the stacks that stood on it.
+    Legacy worlds are unchanged.
   * Existing saves regenerate their unmodified ocean chunks wherever an island now rises, so seams
     appear at the edge of edited ocean chunks.
   * The Dynamic island relief re-lays every Dynamic island (lower, gentler, fewer near a coast): existing

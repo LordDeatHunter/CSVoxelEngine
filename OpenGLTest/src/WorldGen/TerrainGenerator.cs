@@ -451,6 +451,13 @@ public static class TerrainGenerator
             heightF = MathUtils.Lerp(heightF,
                 MathF.Max(heightF, WorldGenerationConfig.SeaLevel + 1f), shoreClamp);
 
+        // The archipelago shelf lifts a Dynamic floor under an island chain to wadeable water. It runs after the
+        // shore clamp and only lifts water below its always-submerged top, so it grows no land (before the clamp,
+        // a lifted floor on an island's sand rim would be clamped up into a beach); it is the exact identity
+        // outside every footprint and at or above the top, so island land keeps its shape.
+        if (oceanWeight > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
+            heightF = ArchipelagoShelf.Lift(worldX, worldZ, heightF);
+
         return WorldSeed.Profile == WorldGenProfile.Dynamic
             ? MathF.Min(heightF, WorldGenerationConfig.DynamicReliefCeilingHeight) : heightF;
     }

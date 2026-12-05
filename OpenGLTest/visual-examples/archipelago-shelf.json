@@ -1,0 +1,41 @@
+{
+  // The archipelago shelf (BIOMEGEN Reference §6, WorldGen/Ocean/ArchipelagoShelf): run from OpenGLTest/ with
+  //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/archipelago-shelf.json
+  // Shots land in visual/archipelago-shelf/. A scripted world is Dynamic (the shelf is Dynamic only). For a
+  // before shot, set WorldGenerationConfig.ArchipelagoShelfEnabled to false, rebuild and run the same file.
+  //
+  // The chain is the archipelago of cell (0, -4) on the default seed: center (1212, -6500), half length 611,
+  // half width 243, direction (-0.692, -0.722) (yaw -134), warm open sea (temperature 0.26). From a headless
+  // probe over TerrainGenerator.LandHeight and ArchipelagoShelf.Weight: along the axis the floor between the
+  // islets is -3..-6 (islets 13..33 high at 0 and -50, -100 and -150 along it), and walking out across it
+  // the shelf holds to about 180 blocks, slopes down to -30 by 280..300 (shelf weight 0.6..0.4) and meets the
+  // next coast at 360.
+  //   shelf_above     - from y 110, 500 blocks before the center, looking along the chain (pitch -28)
+  //   shelf_overhead  - from y 120, 210 blocks before the center, looking down onto it (pitch -50): light water over the shelf, islets in it
+  //   shelf_waterline - just above the water 150 blocks past the center, looking back along the chain
+  //                     toward the islets across the shallow water (floor about -5)
+  //   shelf_rim       - from y 60 at 300 blocks across the axis, over the rim slope, looking back at the shelf
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [1558.5, 110.5, -6139.5], "yaw": -134, "pitch": -28 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [1558.5, 110.5, -6139.5], "yaw": -134, "pitch": -28 },
+    { "op": "screenshot", "name": "shelf_above", "hideHud": true },
+
+    { "op": "teleport", "pos": [1360.5, 120.5, -6345.5], "yaw": -134, "pitch": -50 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [1360.5, 120.5, -6345.5], "yaw": -134, "pitch": -50 },
+    { "op": "screenshot", "name": "shelf_overhead", "hideHud": true },
+
+    { "op": "teleport", "pos": [1108.5, 2.4, -6608.5], "yaw": 46, "pitch": -6 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [1108.5, 2.4, -6608.5], "yaw": 46, "pitch": -6 },
+    { "op": "screenshot", "name": "shelf_waterline", "hideHud": true },
+
+    { "op": "teleport", "pos": [1428.5, 60.5, -6707.5], "yaw": 136, "pitch": -30 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [1428.5, 60.5, -6707.5], "yaw": 136, "pitch": -30 },
+    { "op": "screenshot", "name": "shelf_rim", "hideHud": true }
+  ]
+}
