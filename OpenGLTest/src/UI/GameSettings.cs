@@ -51,6 +51,9 @@ public static class GameSettings
     public static float WaterCaustics { get; set; }
     public static float WaterSunShafts { get; set; }
 
+    /// <summary>The share of the window the world renders at (<see cref="RenderScales"/>): Auto, or a fixed level.</summary>
+    public static int RenderScale { get; set; }
+
     // Audio
     public static float AmbienceVolume { get; set; }
     public static float SfxVolume { get; set; }
@@ -118,7 +121,7 @@ public static class GameSettings
     public static GraphicsOptions Graphics
     {
         get => new(Shadows, ShadowQuality, FancyLeaves, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom, CloudOpacity,
-            WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts);
+            WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts, RenderScale);
         set
         {
             Shadows = value.Shadows;
@@ -137,6 +140,7 @@ public static class GameSettings
             WaterRefraction = value.WaterRefraction;
             WaterCaustics = value.WaterCaustics;
             WaterSunShafts = value.WaterSunShafts;
+            RenderScale = Math.Clamp(value.RenderScale, RenderScales.Auto, RenderScales.Full);
         }
     }
 
@@ -221,6 +225,7 @@ public static class GameSettings
         if (dto.WaterRefraction is { } refraction) WaterRefraction = Math.Clamp(refraction, 0f, SettingsRows.WaterRefractionMax);
         if (dto.WaterCaustics is { } caustics) WaterCaustics = Math.Clamp(caustics, 0f, SettingsRows.WaterCausticsMax);
         if (dto.WaterSunShafts is { } shafts) WaterSunShafts = Math.Clamp(shafts, 0f, SettingsRows.WaterSunShaftsMax);
+        if (dto.RenderScale is { } renderScale) RenderScale = Math.Clamp(renderScale, RenderScales.Auto, RenderScales.Full);
         if (dto.AmbienceVolume is { } ambience) AmbienceVolume = Math.Clamp(ambience, 0f, 1f);
         if (dto.SfxVolume is { } sfx) SfxVolume = Math.Clamp(sfx, 0f, 1f);
         if (dto.Hrtf is { } hrtf) Hrtf = hrtf;
@@ -269,6 +274,7 @@ public static class GameSettings
             WaterRefraction = WaterRefraction,
             WaterCaustics = WaterCaustics,
             WaterSunShafts = WaterSunShafts,
+            RenderScale = RenderScale,
             AmbienceVolume = AmbienceVolume,
             SfxVolume = SfxVolume,
             Hrtf = Hrtf,
@@ -320,6 +326,7 @@ public static class GameSettings
         public float? WaterRefraction { get; set; }
         public float? WaterCaustics { get; set; }
         public float? WaterSunShafts { get; set; }
+        public int? RenderScale { get; set; }
         public float? AmbienceVolume { get; set; }
         public float? SfxVolume { get; set; }
         public bool? Hrtf { get; set; }
@@ -338,6 +345,6 @@ public static class GameSettings
             Shadows != null || ShadowQuality != null || FancyLeaves != null || Godrays != null || ContactAo != null || LeafSway != null
             || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
             || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
-            || WaterSunShafts != null;
+            || WaterSunShafts != null || RenderScale != null;
     }
 }

@@ -350,7 +350,7 @@ internal sealed class UiPasses
     {
         Units.InvalidateTextureUnits();
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
-        _gl.Viewport(Targets.ViewportSize);
+        _gl.Viewport(Targets.OutputSize);
         _gl.ClearColor(MenuClearColor.X, MenuClearColor.Y, MenuClearColor.Z, MenuClearColor.W);
         _gl.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 

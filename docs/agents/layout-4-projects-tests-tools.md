@@ -173,7 +173,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the bow string's geometry (BowStringTests)
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
-                               #   the Hi-Z occlusion twins (HizOcclusionTests)
+                               #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover and shadow
     Geometry/                  # the geometry allocator and the LOD pool; the geometry-layout probe; the block pop is its cell's chunk mesh
     Overlays/                  # healthbars, text batching, the HUD text cache

@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -108,17 +108,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
-
-- [ ] **`F28` Is the `light.beginFrame` fence wait ever a stall?** - P3, S (measure only). The `lighting` row is
-  `light.beginFrame` almost whole (flat lab trace, 2026-12-04: p50 10.1 ms of a 10.1 ms row; `light.set` 24 us p50,
-  `light.audio` and `light.ripples` negligible), and that is `ChunkDrawBatch.BeginFrame` waiting on the fence of the
-  frame three back. Analysis: with 3 slots the GPU still holds two queued frames when the wait returns, so the GPU
-  never idles on it; a deeper ring (or a fence right after the last chunk pass instead of at the next frame's top)
-  only moves the wait into `SwapBuffers`, whose driver queue throttles the same way, and adds input latency. Not
-  measurable on 2026-12-04: four other sessions' games shared the T1000, flat-lab frames swung 5.5-41 ms run to run
-  with `Slots` 3 and 4 interleaved, and their work landed in this process's `TIME_ELAPSED` queries. **Verify** on a
-  quiet GPU: `Slots` 3 vs 4, interleaved `flat` lab pairs; a real stall shows as a lower frame time, not just a
-  smaller `lighting` row.
 
 - [ ] **`F35` A client relights the whole light reach of every chunk a cell batch touches** - P2, S. Found
   2026-12-05 (perf-scans-tests, by reading, not measured). `ClientMirror.ApplyNetworkBlockChanges` ends with
@@ -426,6 +415,21 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     texels hold a different depth (inside canopies a hole now opens or closes onto the leaf or ground behind it), but
     only 90-490 texels (<0.02%) flip between covered and uncovered, so the outline of every shadow is unchanged and the
     speckle inside leaf shadows moves.
+
+- **Render Scale, with Auto (F44, 2026-12-05, branch perf-gl-driver)**. A graphics option (Graphics tab, Quality
+  section; every preset keeps 100%) that renders every world and screen pass at 50-100% of the window and stretches the
+  post pass's image over it with contrast-adaptive sharpening before the HUD, which stays at the window's size (see
+  "Render scale" in `docs/agents/rendering.md`). Auto (`AutoRenderScale`) steers the scale from the GPU's own summed
+  pass time against the frame budget (the Max FPS cap, else 60 fps).
+  - **Measured** (same machine and pose as F43, at High with the window at 1280x720, perf-lab `-Repeat 2`, lock held,
+    settled phase): frame 26.64 ms at 100% -> 23.41 at 70% -> 19.97 at 50% (-12% and -25%; one disturbed 50% round
+    excluded, the streaming phase agrees: 26.19 -> 23.10 -> 20.04). By pass at 100 / 70 / 50%: `worldPass` 12.1-12.5 /
+    10.3-10.5 / 7.7-7.8, `postPass` (upscale included) 0.97 / 0.62 / 0.40, `aoPass` 0.50 / 0.26 / 0.14, `bloomPass`
+    0.48 / 0.29 / 0.20; `shadowNear`, `shadowFar` and `lodPass` do not move. So at 720p about 6 of `worldPass`'s 12 ms
+    are per pixel; at 1080p the per-pixel share, and the lever, are 2.25x larger.
+  - **Sharpening**: at CAS sharpness 0.5 the 70% image showed dark speckle over the grass slopes (the texture's dark
+    pixels lifted at every other screen pixel); at 0, CAS's lightest setting, it is gone and the image stays crisp,
+    so `PostProcessConfig.UpscaleSharpness` ships at 0.
 
 - **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
   `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk
@@ -926,9 +930,23 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- The GL driver and present path as an FPS lever while GPU-bound (F28 closed, perf-gl-driver, 2026-12-05). At the
+  perf-lab worldgen pose (T1000, 720p, High, GPU lock held) the passes' own `TIME_ELAPSED` ranges add up to 25.7 ms of
+  a 26.3 ms frame: the GPU is busy at least 98% of the wall time, so the `light.beginFrame` fence wait, a deeper
+  `ChunkDrawBatch` ring, the swap interval and buffering, and the driver's CPU cost (state changes, binds, program
+  switches) can only move the wait around, never give the GPU back idle time it does not have. Revisit only when a
+  scene is CPU-bound (the frame well above the GPU sum).
 - Lower anisotropy for the world's atlases (perf-gl-driver, 2026-12-05): `worldPass` GPU 12.79/12.51 ms at 1x,
   12.38/12.33 at 4x, 12.44/12.28 at 8x (same pose and method as F43), so the camera's texture filtering is not where
   its per-pixel time goes; no Texture Filtering option. The cost was all in the shadow casters (F43).
+- A two-pass post (perf-gl-driver, 2026-12-05): the tonemap and sRGB encode once per pixel into an `RGBA32F` display
+  image, then FXAA tapping that instead of re-encoding (three `pow`s) on each of its nine-plus taps. Exact (the old
+  and new resolve of the same frame compared in-process: 0 of 921,600 pixels differ, six samples), but `postPass` rose
+  0.97 -> 1.03-1.05 ms at 720p: the float target's write and reads cost more than the transcendental math saved. An
+  `RGBA16F` image would be cheaper but not exact (about one pixel in ten moves one 8-bit step).
+- The bloom's glow attachment in the world pass (perf-gl-driver, 2026-12-05): with `bloom=0` (the glow draw buffer
+  off) `worldPass` read 12.26/12.34 ms against 12.27/12.28 with it, so the second color target costs nothing
+  measurable; only the bloom pass's own 0.48 ms goes with it.
 
 - Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
   temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe

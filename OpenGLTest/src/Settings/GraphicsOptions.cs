@@ -21,6 +21,7 @@ namespace VoxelEngine.Settings;
 /// <param name="WaterRefraction">How far the water bends what is under it.</param>
 /// <param name="WaterCaustics">The caustic net on submerged faces.</param>
 /// <param name="WaterSunShafts">The underwater sun shafts, 0 skips the pass.</param>
+/// <param name="RenderScale">The share of the window the world renders at (<see cref="RenderScales"/>), Auto first.</param>
 public readonly record struct GraphicsOptions(
     bool Shadows,
     int ShadowQuality,
@@ -37,4 +38,5 @@ public readonly record struct GraphicsOptions(
     float WaterWaves,
     float WaterRefraction,
     float WaterCaustics,
-    float WaterSunShafts);
+    float WaterSunShafts,
+    int RenderScale);

@@ -50,6 +50,9 @@ Below High the chunk casters' leaf alpha test also samples the atlas through `Sh
 (`ShadowQualities.AnisotropicCasters`): seen from the sun most faces are grazing, and the anisotropic fetch cost about a
 third of the near cascade; a grazing leaf face then reads a coarser mip of its holes, which moves the speckle inside a
 canopy's shadow but not its outline.
+**Render Scale** (`RenderScales`, under the preset's Recommended row; 100% in every preset) renders the world at a share of
+the window (50% to 100%) and stretches it back over the window before the HUD, which always draws at the window's own
+size (see "Render scale" in `rendering.md`); Auto picks the share from the GPU's frame time (`AutoRenderScale`).
 
 PLAY / CREATE never block inside the click: the click records the
 pending work, `OnRender` presents one loading-screen frame, and the next update runs

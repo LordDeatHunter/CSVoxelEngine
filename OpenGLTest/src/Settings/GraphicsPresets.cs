@@ -8,7 +8,7 @@ namespace VoxelEngine.Settings;
 /// the mirror to full resolution; Medium drops the fancy leaves, the godrays, the mirror's resolution and the shadow
 /// quality to Medium; Low also drops the shadows (and their quality), the mirror, the bloom, the clouds, the contact
 /// AO, the caustics, the underwater shafts and the leaf sway. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults
-/// throughout. The settings page's preset selector shows <see cref="Shown"/>: the preset last picked while every
+/// throughout, and every preset renders at the full window (<see cref="RenderScales.Full"/>): the render scale is the player's own lever. The settings page's preset selector shows <see cref="Shown"/>: the preset last picked while every
 /// option still equals it, so any single edit afterwards turns it to Custom.
 /// </summary>
 public static class GraphicsPresets
@@ -29,7 +29,8 @@ public static class GraphicsPresets
         WaterWaves: WaterRenderConfig.WaterNormalScale,
         WaterRefraction: WaterRenderConfig.WaterRefractStrength,
         WaterCaustics: WaterRenderConfig.WaterCausticStrength,
-        WaterSunShafts: WaterRenderConfig.WaterRayStrength);
+        WaterSunShafts: WaterRenderConfig.WaterRayStrength,
+        RenderScale: RenderScales.Full);
 
     private static readonly GraphicsOptions Medium = High with
     {
