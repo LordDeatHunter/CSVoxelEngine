@@ -400,7 +400,7 @@ Dynamic spawn fade leaves the new relief neutral at the origin. The final terrai
 cannot exceed 186, while the separate surface writer gates keep their blocks below the
 cloud slab starting at Y 198. Legacy keeps the earlier terrain formula and the frozen EA
 identity fixture. Dynamic high grass land begins showing bare rock at Y 96, occasional
-a scree band of gravel patches sits on the bare rock from just above the rock line to about Y 120 (both edges wander by up to 8 blocks with offset samples of the gravel noise, and `TerrainGenerator.IsScree` allows it only where no neighbor 2 blocks away steps more than 2.5, so sheer faces stay bare; surface blocks only, heights untouched; it re-lays blocks on existing seeds' massif flanks), and snow reaches full altitude weight at Y 140;
+a scree band of gravel patches sits on the bare rock from just above the rock line to about Y 120 (both edges wander by up to 8 blocks with offset samples of the gravel noise, and `TerrainGenerator.IsScree` allows it only where no neighbor 2 blocks away steps more than 2.5, so sheer faces stay bare; the chunk fill reads those four heights from `ColumnData.Land`, the column's own `LandHeight`, and from the neighbor chunk column's at an edge, instead of evaluating the height noise again, and the answer is bit-identical to probing; surface blocks only, heights untouched; it re-lays blocks on existing seeds' massif flanks), and snow reaches full altitude weight at Y 140;
 `ColumnCache` and `SnowGenerator` use these same profile rules.
 The valley transfer flattens its low band while returning continuously to the original
 height at its knee; that return can steepen the upper transition band by up to about 1.22×.

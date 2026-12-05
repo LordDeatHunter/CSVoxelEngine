@@ -111,7 +111,11 @@ public static class TerrainGenerator
     /// <see cref="WorldGenerationConfig.ScreeSlopeProbe"/> blocks away steps more than
     /// <see cref="WorldGenerationConfig.ScreeMaxStep"/>). Pure function of (x, z, height) and the seed.
     /// </summary>
-    internal static bool IsScree(int x, int z, int height)
+    internal static bool IsScree(int x, int z, int height) =>
+        IsScreeCandidate(x, z, height) && IsGentleByProbe(x, z, height);
+
+    /// <summary>The cheap half of <see cref="IsScree"/>: the band and the gravel patch, no neighbor heights.</summary>
+    internal static bool IsScreeCandidate(int x, int z, int height)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
         var rock = WorldGenerationConfig.DynamicMountainRockHeight;
@@ -121,13 +125,27 @@ public static class TerrainGenerator
         var upper = WorldGenerationConfig.DynamicScreeTopHeight
                     + jitter * TerrainNoise.GravelNoise.GetNoise(x - 5003f, z + 5003f);
         if (height < lower || height > upper) return false;
-        if (TerrainNoise.GravelNoise.GetNoise(x, z) <= WorldGenerationConfig.ScreeThreshold) return false;
+        return TerrainNoise.GravelNoise.GetNoise(x, z) > WorldGenerationConfig.ScreeThreshold;
+    }
+
+    /// <summary>The slope half of <see cref="IsScree"/>, reading the four neighbor heights from
+    /// <see cref="LandHeight"/>; the chunk fill reads them from <see cref="ColumnData.Land"/> instead.</summary>
+    internal static bool IsGentleByProbe(int x, int z, int height)
+    {
         var probe = WorldGenerationConfig.ScreeSlopeProbe;
+        return IsGentle(height, LandHeight(x + probe, z, out _, out _, out _, out _),
+            LandHeight(x - probe, z, out _, out _, out _, out _),
+            LandHeight(x, z + probe, out _, out _, out _, out _),
+            LandHeight(x, z - probe, out _, out _, out _, out _));
+    }
+
+    /// <summary>Whether no neighbor height steps more than <see cref="WorldGenerationConfig.ScreeMaxStep"/>
+    /// from <paramref name="height"/>.</summary>
+    internal static bool IsGentle(int height, float east, float west, float south, float north)
+    {
         var step = WorldGenerationConfig.ScreeMaxStep;
-        return MathF.Abs(LandHeight(x + probe, z, out _, out _, out _, out _) - height) <= step
-               && MathF.Abs(LandHeight(x - probe, z, out _, out _, out _, out _) - height) <= step
-               && MathF.Abs(LandHeight(x, z + probe, out _, out _, out _, out _) - height) <= step
-               && MathF.Abs(LandHeight(x, z - probe, out _, out _, out _, out _) - height) <= step;
+        return MathF.Abs(east - height) <= step && MathF.Abs(west - height) <= step
+               && MathF.Abs(south - height) <= step && MathF.Abs(north - height) <= step;
     }
 
     /// <summary>Biome at a world column; a pure function of (x, z) like the rest of the 2D half.</summary>
@@ -439,6 +457,7 @@ public static class TerrainGenerator
         var waterLevel = new int[count];
         var oasis = new bool[count];
         var lavaPool = new bool[count];
+        var land = new float[count];
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -454,6 +473,7 @@ public static class TerrainGenerator
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
                     out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var mesaRock,
                     out var riverClimb);
+                land[i] = heightF;
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
                 var calderaGuard = VolcanoShape.InGuard(volcano, worldX, worldZ);
@@ -640,7 +660,7 @@ public static class TerrainGenerator
         Climate(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift, out var cornerWarmth, out var cornerWetness);
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land);
     }
 
     /// <summary>

@@ -411,6 +411,19 @@ The output comparison found 8,045 changed fine columns within the sampled mesa f
 Sampled origin and existing dunes, all sampled Legacy cells, and sampled water levels and
 oasis flags matched. This checks locality on the measured windows.
 
+#### 2026-12-05 Scree slope probe (headless, branch scree-cost)
+
+`IsScree` (ace1e30b) re-ran `LandHeight` at four neighbors for every bare-rock column in the scree band on a gravel
+patch. Measured over 48 Dynamic massif chunk columns (every chunk layer of each, warm column cache, only
+`ColumnCache.GenerateColumn` timed, seed `WorldSeed.Default`, a temporary probe, not kept): 318 columns reach the probe
+per pass, so 1,272 extra `LandHeight` calls (about 6.6 columns, 26 calls per chunk column) and ~34 KB of allocation.
+Time on a contended shared machine (T1000 box, 5 interleaved pairs of fresh processes): fill median 16-22 ms probing
+against 11-13 ms reading `ColumnData.Land`, about 3 us a call. Against 07ae5997 (before the band) the fill was ~7-10 ms,
+so the probe was most of the band's cost. The neighbor heights now come from `ColumnData.Land` (stored by
+`TerrainGenerator.Compute`, one float a column; a neighbor chunk column's at an edge), 0 extra calls, 0 B; the generated
+blocks hash identically to before (FNV over all 48 columns' chunks). Rule locked by
+`DynamicReliefTests.ScreeFromTheColumnsLandHeightsMatchesProbingTheNeighbors`.
+
 #### Worldgen and LOD (headless)
 
 Method: a temporary `Compute` probe, 64-column warm-up, median of 5 interleaved pairs in fresh
