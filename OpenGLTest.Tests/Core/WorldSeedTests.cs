@@ -40,11 +40,18 @@ public class WorldSeedTests
 
         try
         {
-            var before = fields.ToDictionary(f => f, SeedOf);
-            WorldSeed.Apply(WorldSeed.Default + 101);
-            foreach (var field in fields)
-                Assert.True(unchecked(SeedOf(field) - before[field]) == 101,
-                    $"{field.DeclaringType!.Name}.{field.Name} did not follow the seed");
+            // A profile may leave a noise it never reads unbuilt (null); every noise it builds follows the seed.
+            foreach (var profile in new[] { WorldGenProfile.Legacy, WorldGenProfile.Dynamic })
+            {
+                WorldSeed.Apply(WorldSeed.Default, profile);
+                var built = fields.Where(f => f.GetValue(null) != null).ToList();
+                Assert.NotEmpty(built);
+                var before = built.ToDictionary(f => f, SeedOf);
+                WorldSeed.Apply(WorldSeed.Default + 101, profile);
+                foreach (var field in built)
+                    Assert.True(unchecked(SeedOf(field) - before[field]) == 101,
+                        $"{profile} {field.DeclaringType!.Name}.{field.Name} did not follow the seed");
+            }
         }
         finally
         {

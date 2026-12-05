@@ -87,9 +87,18 @@ internal static class BiomeClassifier
     /// low.</summary>
     internal static float PreIslandOceanWeight(float x, float z) => OceanWeightOf(ContinentAt(x, z));
 
-    /// <summary>The raw continent sample at (x, z): the one reader of <see cref="TerrainNoise.ContinentNoise"/>
-    /// for the biome weights and the island offshore fade.</summary>
-    internal static float ContinentAt(float x, float z) => TerrainNoise.ContinentNoise.GetNoise(x, z);
+    /// <summary>The continent sample at the coast-warped position (<see cref="CoastWarped"/>): the one reader
+    /// of <see cref="TerrainNoise.ContinentNoise"/> for the biome weights and the island offshore fade, so every
+    /// consumer of the ocean weight sees the same warped coast.</summary>
+    internal static float ContinentAt(float x, float z)
+    {
+        CoastWarped(ref x, ref z);
+        return TerrainNoise.ContinentNoise.GetNoise(x, z);
+    }
+
+    /// <summary>The pre-island ocean weight of the continent sampled at exactly (x, z), with no coast warp.</summary>
+    internal static float UnwarpedOceanWeight(float x, float z) =>
+        OceanWeightOf(TerrainNoise.ContinentNoise.GetNoise(x, z));
 
     /// <summary>The pre-island ocean weight of a continent sample: 1 at or below
     /// <see cref="WorldGenerationConfig.ContinentOceanStart"/>, 0 at or above
@@ -101,6 +110,22 @@ internal static class BiomeClassifier
         var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
         return (1f - MathUtils.SmoothStep(WorldGenerationConfig.ContinentOceanStart,
             WorldGenerationConfig.ContinentOceanEnd, continent)) * gate;
+    }
+
+    /// <summary>Moves (x, z) to where the continent is sampled: the coast warp
+    /// (<see cref="TerrainNoise.CoastWarp"/>), faded to exactly nothing inside the Dynamic spawn
+    /// clearing (<see cref="TerrainRelief.DynamicSpawnClear"/>). Leaves (x, z) untouched in a Legacy
+    /// world, so its coasts keep their bits. Never read for climate (invariant 8).</summary>
+    internal static void CoastWarped(ref float x, ref float z)
+    {
+        if (TerrainNoise.CoastWarp is not { } warp) return;
+        var clear = TerrainRelief.DynamicSpawnClear(x, z);
+        if (clear <= 0f) return;
+        var wx = x;
+        var wz = z;
+        warp.DomainWarp(ref wx, ref wz);
+        x += (wx - x) * clear;
+        z += (wz - z) * clear;
     }
 
     /// <summary>The desert and arid weights and the biome of (x, z) for a given (already folded)

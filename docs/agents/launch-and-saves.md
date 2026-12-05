@@ -106,8 +106,9 @@ A world opened from the main menu owns a `ChunkSaveStore` over its save folder (
 `VOXEL_SPAWN` / `VOXEL_LOOK` run) regenerates and forgets exactly as before. Worldgen stays a
 pure function of the seed and selected terrain profile: only **deltas**, seed and profile are written.
 Newly created worlds save `terrain: 2` (Dynamic); older files without `terrain` select Legacy,
-the exact pre-profile generator. Dynamic currently delegates to that same generator; visible
-terrain changes belong to later stages. Rename, last-played and source metadata rewrites retain
+the exact pre-profile generator. Dynamic is the evolving recipe and carries no version of its
+own: a Dynamic terrain change (the coast warp, for one, see "Biomes") regenerates the unmodified
+chunks of existing Dynamic saves, so seams can show at the edge of their edited chunks. Rename, last-played and source metadata rewrites retain
 the profile. An unknown or malformed saved profile remains listed but cannot be opened, hosted
 or rewritten; its original `world.json` is left untouched. EDIT confirmation shows the menu's
 store-failure notice without escaping the input handler, while DELETE remains available.

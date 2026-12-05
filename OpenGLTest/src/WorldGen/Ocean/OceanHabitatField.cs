@@ -11,7 +11,7 @@ internal readonly record struct OceanHabitatField(float C00, float C10, float C0
         for (var i = 0; i < column.Biomes.Length; i++)
             if (column.Biomes[i] == Biome.Ocean
                 && column.WaterLevel[i] == WorldGenerationConfig.SeaLevel
-                && WorldGenerationConfig.SeaLevel - column.Heights[i] >= 3)
+                && WorldGenerationConfig.SeaLevel - column.Heights[i] >= WorldFeatureConfig.OceanHabitatMinDepth)
                 return true;
         return false;
     }
@@ -32,20 +32,20 @@ internal readonly record struct OceanHabitatField(float C00, float C10, float C0
              + fx * ((1f - fz) * C10 + fz * C11);
     }
 
-    /// <summary>A pure eligibility label; S6b supplies the reef and moss materials.</summary>
+    /// <summary>The pure habitat label of one generated ocean floor cell (<see cref="OceanFloorMaterials"/> picks its floor).</summary>
     internal OceanHabitat Classify(bool dynamic, bool ocean, int waterLevel, int floorY,
         float localX, float localZ)
     {
         var depth = WorldGenerationConfig.SeaLevel - floorY;
-        if (!dynamic || !ocean || waterLevel != WorldGenerationConfig.SeaLevel || depth < 3)
+        if (!dynamic || !ocean || waterLevel != WorldGenerationConfig.SeaLevel
+            || depth < WorldFeatureConfig.OceanHabitatMinDepth)
             return OceanHabitat.None;
 
         var warmth = Sample(localX, localZ);
-        if (depth >= 85) return OceanHabitat.Abyss;
-        if (warmth <= 0.42f) return OceanHabitat.ColdShelf;
-        if (warmth >= 0.58f && depth <= 24) return OceanHabitat.Reef;
-        if (warmth < 0.58f && depth <= 40) return OceanHabitat.MeadowFloor;
-        return OceanHabitat.DeepPlain;
+        if (warmth <= WorldFeatureConfig.OceanColdShelfMaxWarmth) return OceanHabitat.ColdShelf;
+        if (warmth >= WorldFeatureConfig.OceanReefMinWarmth)
+            return depth <= WorldFeatureConfig.OceanReefMaxDepth ? OceanHabitat.Reef : OceanHabitat.DeepPlain;
+        return depth <= WorldFeatureConfig.OceanMeadowMaxDepth ? OceanHabitat.MeadowFloor : OceanHabitat.DeepPlain;
     }
 }
 
@@ -57,5 +57,4 @@ internal enum OceanHabitat : byte
     Reef,
     MeadowFloor,
     DeepPlain,
-    Abyss,
 }

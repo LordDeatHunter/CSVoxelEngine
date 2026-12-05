@@ -542,7 +542,8 @@ OpenGLTest/
                                #   per-pass GPU timing, which is gated by GpuTimingGate, call counts and GC pauses
       LaunchMode.cs            # GL-free rule: VOXEL_SCRIPT/SPAWN/LOOK bypass the menu (storeless world)
       Log.cs                   # async console sink: every diagnostic line is enqueued and written by one background thread in order
-      MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants
+      MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants; Terrace,
+                               #   the one stair rule of terraced terrain
       OpenSimplex2Batch.cs     # the worldgen OpenSimplex2 (scalar FastNoiseLite built here, one octave or FBm) and its
                                #   bit-identical AVX2 twin, eight points a call; the ore stamps and cave lattices sample through it
       Spring.cs                # a damped spring that carries its own velocity

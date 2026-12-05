@@ -463,6 +463,15 @@ public static class WorldFeatureConfig
     public const float OceanSlopeSandPatch = 0.45f;
     public const float OceanBasinSiltPatch = 0.3f;
     public const float OceanBasinGravelPatch = 0.55f;
+    // Ocean habitats (OceanHabitatField.Classify) of the Dynamic sea floor: no habitat under water
+    // shallower than the minimum depth; at or below the cold-shelf warmth the shelf is bare; warm
+    // water at or above the reef warmth makes reef down to its depth; milder water makes a meadow
+    // down to its depth; anything deeper is the deep plain
+    public const int OceanHabitatMinDepth = 3;
+    public const float OceanColdShelfMaxWarmth = 0.42f;
+    public const float OceanReefMinWarmth = 0.58f;
+    public const int OceanReefMaxDepth = 24;
+    public const int OceanMeadowMaxDepth = 40;
     // Habitat floors (coral, sea moss, glow moss) cover their habitat only where the ocean detail
     // noise is at or above this, so the sediment shows between their patches
     public const float OceanHabitatFloorPatch = 0f;
@@ -484,9 +493,9 @@ public static class WorldFeatureConfig
     public const float OceanSeagrassDensity = 0.55f;
     public const int OceanSeagrassMinDepth = 3;
     public const int OceanSeagrassMaxDepth = 22;
-    /// <summary>Independent OCOR-site chance on a supported reef substrate.</summary>
+    // The chance that a reef floor column with coral under it and around it grows a coral mound
     public const float OceanCoralMoundChance = 0.12f;
-    // A visible deep-water floor glows only in warm ocean habitat.
+    // The deep plain's floor glows only in warm water this deep or deeper
     public const float OceanGlowMossMinWarmth = 0.53f;
     public const int OceanGlowMossMinDepth = 40;
 

@@ -375,4 +375,84 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
         }
         finally { WorldSeed.Apply(WorldSeed.Default); }
     }
+
+    [Fact]
+    public void ScreeFromTheColumnsLandHeightsMatchesProbingTheNeighbors()
+    {
+        TestContent.EnsureLoaded();
+        try
+        {
+            WorldSeed.Apply(Seeds[0], WorldGenProfile.Dynamic);
+            var rock = (int)WorldGenerationConfig.DynamicMountainRockHeight;
+            var top = WorldGenerationConfig.DynamicScreeTopHeight + WorldGenerationConfig.ScreeEdgeJitter;
+            var withColumn = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
+            var probed = new ushort[withColumn.Length];
+            var chunks = 0;
+            var scree = 0;
+            for (var cx = -200; cx < 200 && chunks < 12; cx += 2)
+            for (var cz = -200; cz < 200 && chunks < 12; cz += 2)
+            {
+                var column = ColumnCache.Get(cx, cz);
+                if (column.Heights.Count(h => h >= rock && h <= top) < 150) continue;
+                chunks++;
+                // every chunk layer of the column, so each surface column is a chunk's top block, the edge
+                // columns included (their probes reach into the neighbor chunk column)
+                for (var cy = column.MinHeight >> Chunk.SizeShift; cy <= column.MaxHeight >> Chunk.SizeShift; cy++)
+                {
+                    Array.Clear(withColumn);
+                    Array.Clear(probed);
+                    for (var x = 0; x < Chunk.Size; x++)
+                    for (var z = 0; z < Chunk.Size; z++)
+                    {
+                        var i = (x << Chunk.SizeShift) | z;
+                        ColumnCache.GenerateColumn(withColumn, cx, cz, x, z, column.Heights[i], column.Bed[i],
+                            column.DirtDepth[i], cy << Chunk.SizeShift, column.Biomes[i], column);
+                        ColumnCache.GenerateColumn(probed, cx, cz, x, z, column.Heights[i], column.Bed[i],
+                            column.DirtDepth[i], cy << Chunk.SizeShift, column.Biomes[i]);
+                    }
+                    Assert.Equal(probed, withColumn);
+                    scree += withColumn.Count(b => b == TerrainGenerator.GravelBlock);
+                }
+            }
+            Assert.True(chunks > 0 && scree > 0, "the sample held no scree, so the comparison proved nothing");
+            output.WriteLine($"{chunks} chunk columns, {scree} gravel cells agree");
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
+    [Fact]
+    public void ScreeLiesBetweenTheRockLineAndTheSnowLineAndOnlyOnGentleGround()
+    {
+        TestContent.EnsureLoaded();
+        try
+        {
+            var rock = (int)WorldGenerationConfig.DynamicMountainRockHeight;
+            var top = WorldGenerationConfig.DynamicScreeTopHeight + WorldGenerationConfig.ScreeEdgeJitter;
+            var found = 0;
+            var lowest = int.MaxValue;
+            var highest = int.MinValue;
+            WorldSeed.Apply(Seeds[0], WorldGenProfile.Dynamic);
+            for (var x = -1500; x < 1500; x += 3)
+            for (var z = -1500; z < 1500; z += 3)
+            {
+                for (var h = rock - 4; h <= top + 4; h++)
+                {
+                    if (!TerrainGenerator.IsScree(x, z, h)) continue;
+                    Assert.InRange(h, rock, top);
+                    found++;
+                    lowest = Math.Min(lowest, h);
+                    highest = Math.Max(highest, h);
+                    // gentle: every probed neighbor is within the step rule of this height
+                    var p = WorldGenerationConfig.ScreeSlopeProbe;
+                    Assert.True(Math.Abs(TerrainGenerator.LandHeight(x + p, z, out _, out _, out _, out _) - h)
+                                <= WorldGenerationConfig.ScreeMaxStep);
+                }
+            }
+            output.WriteLine($"scree samples {found}, heights {lowest}..{highest}");
+            // the edges wander: the same height is scree at one column and not at another
+            WorldSeed.Apply(Seeds[0], WorldGenProfile.Legacy);
+            Assert.False(TerrainGenerator.IsScree(0, 0, rock + 4));
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
 }
