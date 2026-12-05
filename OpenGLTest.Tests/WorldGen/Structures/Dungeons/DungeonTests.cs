@@ -15,8 +15,8 @@ namespace VoxelEngine.Tests.WorldGen.Structures.Dungeons;
 /// The buried dungeons (<see cref="DungeonLoader"/>, <see cref="DungeonPlacement"/>, <see cref="DungeonGenerator"/>): a bad
 /// dungeon file is refused naming itself; every placed site lays its heart first at the bottom floor's center, keeps at
 /// least its minimum floors and lies buried, its way in never opening into the heart; a shaft hangs its rope unbroken from
-/// the entrance's anchor into the top floor, an adit's tunnels run open from their room to a mouth over ground at their
-/// floor; and the stamp equals the point query across every chunk seam, writing nothing outside the site.
+/// the entrance's anchor into the top floor, an adit's tunnel runs open across its whole passage from its room to a door
+/// over ground at its floor; and the stamp equals the point query across every chunk seam, writing nothing outside the site.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class DungeonTests
@@ -112,11 +112,7 @@ public sealed class DungeonTests
             if (site.Layout.Rooms.Count(r => r.Floor == site.Layout.Floors - 1) < 2) continue;
             if (site.Shaft is { } shaft)
                 Assert.False(site.Layout.RoomAt(heart.Floor, shaft.X - site.CenterX, shaft.Z - site.CenterZ) == heart);
-            if (site.Tunnels.Count > 0)
-            {
-                var way = site.Tunnels[0];
-                Assert.False(heart.Covers(way.WallX - site.CenterX, way.WallZ - site.CenterZ));
-            }
+            if (site.Tunnel is { } way) Assert.False(heart.Covers(way.WallX - site.CenterX, way.WallZ - site.CenterZ));
         }
     }
 
@@ -144,32 +140,35 @@ public sealed class DungeonTests
         foreach (var site in Sites(6))
         {
             if (site.Spec.Access is not AditAccess adit) continue;
-            Assert.NotEmpty(site.Tunnels);
-            foreach (var t in site.Tunnels)
+            Assert.NotNull(site.Tunnel);
+            var t = site.Tunnel;
+            tunnels++;
+            // Head room all the way and across the passage: a half step under it on a climbing tunnel's odd cells,
+            // and each cell's floor at most one row over the last, so it can be walked
+            var (sideX, sideZ) = (t.DirZ, t.DirX);
+            for (var k = 1; k < t.Length; k++)
+            for (var s = -t.HalfWidth; s <= t.HalfWidth; s++)
             {
-                tunnels++;
-                // Head room all the way: a half step under it on a climbing tunnel's odd cells, and each cell's floor at
-                // most one row over the last, so it can be walked
-                for (var k = 0; k < t.Length; k++)
-                {
-                    var stepped = t.Climbs && k % 2 == 1;
-                    for (var dy = stepped ? 2 : 1; dy <= 2; dy++)
-                        Assert.Equal(BlockType.Air, StructureCell.BlockOf(
-                            DungeonGenerator.CellAt(site, t.WallX + t.DirX * k, t.FloorAt(k) + dy, t.WallZ + t.DirZ * k)));
-                    if (stepped)
-                        Assert.Equal(adit.Step, StructureCell.BlockOf(
-                            DungeonGenerator.CellAt(site, t.WallX + t.DirX * k, t.FloorAt(k) + 1, t.WallZ + t.DirZ * k)));
-                    Assert.InRange(t.FloorAt(k + 1) - t.FloorAt(k), 0, 1);
-                }
-
-                var mouth = StructureCell.BlockOf(DungeonGenerator.CellAt(site, t.WallX + t.DirX * t.Length,
-                    t.FloorAt(t.Length) + 1, t.WallZ + t.DirZ * t.Length));
-                Assert.Equal(t.Hidden ? adit.BackExit : adit.Door, mouth);
-                var outsideX = t.WallX + t.DirX * (t.Length + 1);
-                var outsideZ = t.WallZ + t.DirZ * (t.Length + 1);
-                Assert.True(RuinPlacement.HeightAt(outsideX, outsideZ) <= t.FloorAt(t.Length + 1),
-                    "the mouth opens onto ground at its floor");
+                var (cx, cz) = (t.WallX + t.DirX * k + sideX * s, t.WallZ + t.DirZ * k + sideZ * s);
+                var stepped = t.Climbs && k % 2 == 1;
+                for (var dy = stepped ? 2 : 1; dy <= t.Height; dy++)
+                    Assert.Equal(BlockType.Air, StructureCell.BlockOf(DungeonGenerator.CellAt(site, cx, t.FloorAt(k) + dy, cz)));
+                if (stepped) Assert.Equal(adit.Step, StructureCell.BlockOf(DungeonGenerator.CellAt(site, cx, t.FloorAt(k) + 1, cz)));
+                Assert.InRange(t.FloorAt(k + 1) - t.FloorAt(k), 0, 1);
             }
+            // The room wall it leaves through is open across the passage as high as the set's doors
+            for (var s = -t.HalfWidth; s <= t.HalfWidth; s++)
+            for (var dy = 1; dy <= site.Layout.DoorHeight; dy++)
+                Assert.Equal(BlockType.Air, StructureCell.BlockOf(
+                    DungeonGenerator.CellAt(site, t.WallX + sideX * s, t.FloorY + dy, t.WallZ + sideZ * s)));
+
+            var mouth = StructureCell.BlockOf(DungeonGenerator.CellAt(site, t.WallX + t.DirX * t.Length,
+                t.FloorAt(t.Length) + 1, t.WallZ + t.DirZ * t.Length));
+            Assert.Equal(adit.Door, mouth);
+            var outsideX = t.WallX + t.DirX * (t.Length + 1);
+            var outsideZ = t.WallZ + t.DirZ * (t.Length + 1);
+            Assert.True(RuinPlacement.HeightAt(outsideX, outsideZ) <= t.FloorAt(t.Length + 1),
+                "the mouth opens onto ground at its floor");
         }
         Assert.True(tunnels > 0, "no adit dungeon found");
     }

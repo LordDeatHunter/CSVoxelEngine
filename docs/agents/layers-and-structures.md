@@ -222,8 +222,10 @@ a `tower_bricks` cell is swapped for the site's palette brick.
 
 **Room sets.** A template of kind `room` is one room of a named `set`, never a ruin: layer 0 is its floor and its top layer its
 ceiling (at least 4 layers, `groundLayer` 0), `doors` lists its door cells as `{ "side", "offset" }` on the wall line (never a
-corner, at least one), and optional `stairsUp` lists `[x, z]` inner cells whose ceiling opens to a room above (its own steps
-climb through them). Every room of one set shares a height, so floors stack on one rhythm (`StructureLoader.ValidateRoomSets`);
+corner, at least one), optional `doorWidth` (odd, default 1: the wall cells a door opens, centered on its cell, none a corner
+or shared with another door) and `doorHeight` (default 2, under the ceiling), and optional `stairsUp` lists `[x, z]` inner cells whose ceiling opens to a room above (its own steps
+climb through them). Every room of one set shares a height, so floors stack on one rhythm, and a door size
+(`StructureLoader.ValidateRoomSets`);
 `RoomSpec` holds the set, doors and stairs for the four turns, and `StructureRegistry.RoomsOf(set)` lists a set.
 `RoomLayoutBuilder.Build(set, hash, RoomLayoutOptions)` (`WorldGen/Structures/Rooms/`) is the generic, pure layout any structure
 can reuse: one room centered on the origin (`RoomLayoutOptions.FirstRoom` when given, a dungeon's heart, else a weighted
@@ -233,7 +235,7 @@ facing wall, placed so the two doors share one wall cell, kept when it stays ins
 meets another room's facing door opens too (a loop), and a door with no partner stays wall. A higher floor starts with a room
 whose inside covers every stair hole cell of a stair room below and keeps only rooms standing wholly on rooms below; those
 holes are cut in its floor. `RoomLayout.CellAt` is the one cell rule (a shared layer is the upper room's floor where one stands,
-else the lower room's ceiling; a linked door opens the two cells over the floor). `RoomLayoutTests`. The `basalt_ruin` set
+else the lower room's ceiling; a linked door opens the set's door width along the wall and its door height over the floor). `RoomLayoutTests`. The `basalt_ruin` set
 (`structures/basalt_ruin_*.json`) builds the basalt ruins (see "Basalt ruins").
 
 **Basalt ruins** (`WorldGen/Hell/BasaltRuins/`, stage `RuinsBasalt`, last of the hell stamps on both the wholly-hell and the
@@ -325,8 +327,8 @@ floor (bottom first), `maxExtent`, `cover` `[min, max]` (rows of ground over the
 surface ruin, whose center column holds a solid cell over open rows above its ground layer, the rope's anchor, the
 `shaftWall` and `shaftRope` blocks, and an optional `linkOutposts` share of the abandoned outposts the same shaft also drops
 into, see below) or, given an `adit` object, an **adit** (`AditAccess`: `maxLength`, `lining`, `beam`, an
-optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional `backExit`
-block that hides the mouth of a second tunnel), and optionally a `mapIcon` (`assets/textures/ui/map/<icon>.png`, refused
+optional half-block `step` that makes the tunnel climb a row every two cells, a two-cell `door`, and an optional odd `width`
+(1..7, default 1) and `height` (3..8, default 3) of its passage), and optionally a `mapIcon` (`assets/textures/ui/map/<icon>.png`, refused
 when missing) with its `mapLabel`: a place to be conquered, marked on a player's map once they come near (see "Dungeon
 marks" in `player-systems.md`). `DungeonPlacement` (`WorldGen/Structures/Dungeons/`,
 tuning `WorldFeatureConfig.Dungeon*`, stage `Dungeons` after the underground ruins and their waystones, before the snow)
@@ -336,15 +338,15 @@ the top floor's room farthest from the heart (so it never opens into the heart w
 whose inside center must lie under an allowed biome. A shaft drops over that center, and the site stands only where the
 entrance finds a surface ruin's ground there (`RuinPlacement.TrySurfaceGround`). An adit needs dry ground there and a tunnel
 (`AditTunnel`): from the middle of one of the room's walls straight out at its floor, climbing with a step, to the first
-column whose ground lies at or under the tunnel's floor there, within `maxLength`, crossing no room and opening onto dry
-ground, the shortest of the four directions; the back exit leaves the room farthest from the entry the same way, kept two
-columns clear of the entry tunnel, and is dropped when none fits. So an adit dungeon stands only under a slope. Every sampled
+column whose ground lies at or under the tunnel's floor there, within `maxLength`, crossing no room with its passage or side
+walls and opening onto dry ground, the shortest of the four directions (`DungeonSite.Tunnel`). So an adit dungeon stands only
+under a slope. Every sampled
 column over the rooms keeps
 `DungeonMinCover` rows of ground over the top ceiling (no room breaks out of a hillside), the bottom stays
 `DungeonBarrierMargin` over the barrier and no owned volcano box meets it. `DungeonGenerator.CellAt` is the one cell rule the
-stamp and any point query share: a tunnel's cells first (a three-high passage lined on every side, posts and a cross beam every
-four cells, a half step on each odd cell of a climbing one, the room wall cut two high, the mouth a door under a lintel or,
-hidden, plugged), then the rope down the shaft's center from the anchor to the lowest open cell of the room under it, the
+stamp and any point query share: the tunnel's cells first (its `width` by `height` passage lined on every side, posts and a
+cross beam every four cells, a half step across each odd cell of a climbing one, the room wall cut across the passage as high as
+the set's doors, the mouth a door on its axis in a lined front), then the rope down the shaft's center from the anchor to the lowest open cell of the room under it, the
 entrance's own cell and the lining ringing the shaft from the top ceiling to the ground, else the layout's cell. A shaft-reached
 set's rooms should keep their center column clear, since the shaft may drop into any of them. Cached per (kind, cell); worldgen
 only (`DungeonTests`, a `StampGateTests` row).
@@ -371,8 +373,9 @@ the vault.
 
 The **goblin hideout** (`dungeons/goblin_hideout.json`, cell 256, chance 0.6, one floor, under forest, taiga, steppe,
 savanna, jungle or frozen hills) is an adit: the `hideout` set (`hideout_bunks`, `_den`, `_store`, `_passage` and the heart
-`hideout_stash`, five rows each: dirt walls flecked with cobblestone, plank floors, corner posts) reached through a climbing
-plank tunnel from an oak door in the slope (`oak_planks_slab` steps), with a back exit hidden behind a `bush`. Its bedrolls are sleeper beds
+`hideout_stash`, six rows each, so four open rows, seven to thirteen wide, joined by 3x3 doors: dirt walls flecked with
+cobblestone, plank floors, corner posts, lanterns overhead) reached through a three-wide, four-high climbing plank tunnel from an
+oak door in the slope (`oak_planks_slab` steps). Its bedrolls are sleeper beds
 (see "Sleepers" in `entities.md`): bunks and the den hold `goblin_bedroll`s (a goblin each), the stash three
 `chieftain_bedroll`s (a chieftain each) round the `hideout_stash_chest` (`loot/hideout_stash`: two hideout hauls,
 copper and gold, half the time a chieftain's piece); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
@@ -393,7 +396,7 @@ dungeons' own shafts), and none when the headframe finds no surface ruin's groun
 `DungeonOutpostShaftMaxDepth` (60) under it. About half the rolled cells hold a mineshaft (the nearest some 220 blocks from
 spawn) and an outpost link lies 160 blocks out; `visual-examples/mineshafts.json` (`VOXEL_TIME=147`) films a headframe, the
 drift at the foot of its rope, a linked headframe and its rope hanging into the outpost's hall.
-`visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-205, -134): the door, its pin on the [M] map,
+`visual-examples/goblin-hideout.json` (`VOXEL_TIME=147`) films the one at (-122, -337): the door, its pin on the [M] map,
 the tunnel, the stash's chieftains asleep and then waking to a player on foot.
 
 Issue #10 translates the entire barrier band and hell entry down exactly 200 blocks. The existing magma-deep entry stays at -264, extending the overworld deep band by 200 blocks; cave/ore bands, ruins, mob spawns, fog, difficulty and waystone realms all read these shared bounds. Hell noise remains world-aligned; newly generated terrain changes, while modified saved chunks keep their snapshots.

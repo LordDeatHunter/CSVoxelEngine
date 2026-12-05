@@ -1,12 +1,12 @@
 {
   // Goblin hideout: run with VOXEL_SCRIPT=visual-examples/goblin-hideout.json VOXEL_TIME=147 from OpenGLTest/ (default
-  // seed, Dynamic). Films the hideout at (-205, -134): the door in its slope from outside, the hideout marked on the [M] map
+  // seed, Dynamic). Films the hideout at (-122, -337): the door in its slope from outside, the hideout marked on the [M] map
   // once the camera came near it, the door from the side, the timbered
   // tunnel climbing from the rooms to it, the stash room's chieftains asleep (from a flying camera, which wakes nobody),
   // and the same room after standing on its floor on foot out of creative, which wakes them. Shots land in visual/goblin-hideout/.
   "steps": [
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-214.5, 16.5, -147.5], "yaw": 90, "pitch": -8 },
+    { "op": "teleport", "pos": [-142.5, 18, -307.5], "yaw": -90, "pitch": -10 },
     { "op": "wait", "seconds": 16 },
     { "op": "screenshot", "name": "door-in-slope", "hideHud": true },
     { "op": "wait", "seconds": 1.5 },
@@ -15,19 +15,19 @@
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "map-pin" },
     { "op": "map", "action": "close" },
-    { "op": "teleport", "pos": [-219.5, 17.5, -146.5], "yaw": 45, "pitch": -12 },
+    { "op": "teleport", "pos": [-147.5, 18, -311.5], "yaw": -60, "pitch": -12 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "door-side", "hideHud": true },
     { "op": "give", "block": "torch", "count": 1 },
-    { "op": "teleport", "pos": [-214.5, 14.1, -139.5], "yaw": 90, "pitch": -14 },
+    { "op": "teleport", "pos": [-142.5, 15.5, -321.5], "yaw": -90, "pitch": -14 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "tunnel", "hideHud": true },
-    { "op": "teleport", "pos": [-205.5, 9.6, -131.5], "yaw": -90, "pitch": -15 },
+    { "op": "teleport", "pos": [-126.5, 11, -336.5], "yaw": 0, "pitch": -22 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "stash", "hideHud": true },
     { "op": "fly", "on": false },
     { "op": "creative", "on": false },
-    { "op": "teleport", "pos": [-205.5, 10.7, -131.5], "yaw": -90, "pitch": -10 },
+    { "op": "teleport", "pos": [-126.5, 10, -336.5], "yaw": 0, "pitch": -10 },
     { "op": "wait", "seconds": 2.5 },
     { "op": "screenshot", "name": "stash-awake", "hideHud": true }
   ]

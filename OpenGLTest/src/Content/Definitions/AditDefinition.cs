@@ -22,7 +22,9 @@ public sealed class AditDefinition
     /// <summary>The two-cell door at its mouth.</summary>
     public string? Door { get; set; }
 
-    /// <summary>Optional: the block hiding the mouth of a second, back tunnel from the room farthest from the entry; omitted
-    /// means no back exit.</summary>
-    public string? BackExit { get; set; }
+    /// <summary>Optional: how many cells wide the passage is between its side walls (odd); omitted means 1.</summary>
+    public int? Width { get; set; }
+
+    /// <summary>Optional: how many cells high the passage is between its floor and roof; omitted means 3.</summary>
+    public int? Height { get; set; }
 }

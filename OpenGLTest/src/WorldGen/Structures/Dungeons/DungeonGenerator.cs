@@ -8,7 +8,7 @@ namespace VoxelEngine.WorldGen.Structures.Dungeons;
 
 /// <summary>
 /// The cells of a buried dungeon (<see cref="DungeonSite"/>). <see cref="CellAt"/> is the one cell rule the chunk stamp
-/// and any point query share, so every chunk the site crosses agrees: a tunnel's cells first (it cuts the room wall it
+/// and any point query share, so every chunk the site crosses agrees: the tunnel's cells first (it cuts the room wall it
 /// leaves through), then the shaft (the rope down its center from the entrance's anchor, the entrance's own cells, the
 /// lining ringing the rope from the top ceiling to the ground), then the room layout's cell. GL-free and pure.
 /// </summary>
@@ -21,12 +21,11 @@ public static class DungeonGenerator
     /// writes nothing, else a packed <see cref="StructureCell"/>.</summary>
     public static int CellAt(DungeonSite site, int x, int y, int z)
     {
-        if (site.Spec.Access is AditAccess adit)
-            foreach (var tunnel in site.Tunnels)
-            {
-                var cell = TunnelCell(adit, tunnel, x, y, z);
-                if (cell != StructureCell.None) return cell;
-            }
+        if (site.Spec.Access is AditAccess adit && site.Tunnel is { } tunnel)
+        {
+            var cell = TunnelCell(adit, tunnel, site.Layout.DoorHeight, x, y, z);
+            if (cell != StructureCell.None) return cell;
+        }
 
         if (site.Shaft is { } shaft)
         {
@@ -61,36 +60,39 @@ public static class DungeonGenerator
             : StructureCell.None;
     }
 
-    // A tunnel: a three-high passage lined on every side, framed every few cells, a half step on each odd cell of a
-    // climbing one, the room wall it leaves through cut open two high, and its mouth a door under a lintel (or, hidden,
-    // plugged)
-    private static int TunnelCell(AditAccess adit, AditTunnel tunnel, int x, int y, int z)
+    // A tunnel: its passage lined on every side, framed every few cells, a half step across each odd cell of a climbing
+    // one, the room wall it leaves through cut open as high as the set's doors, and its mouth a door on its axis in a
+    // lined front
+    private static int TunnelCell(AditAccess adit, AditTunnel tunnel, int doorHeight, int x, int y, int z)
     {
         var (along, side) = tunnel.Local(x, z);
-        if (along < 0 || along > tunnel.Length || Math.Abs(side) > 1) return StructureCell.None;
+        var wall = tunnel.HalfWidth + 1;
+        if (along < 0 || along > tunnel.Length || Math.Abs(side) > wall) return StructureCell.None;
         var dy = y - tunnel.FloorAt(along);
-        if (dy is < 0 or > 4) return StructureCell.None;
-        if (along == 0) return side == 0 && dy is 1 or 2 ? StructureCell.Pack(BlockType.Air, 0) : StructureCell.None;
+        var roof = tunnel.Height + 1;
+        if (dy < 0 || dy > roof) return StructureCell.None;
+        var inside = Math.Abs(side) < wall;
+        if (along == 0)
+            return inside && dy >= 1 && dy <= doorHeight ? StructureCell.Pack(BlockType.Air, 0) : StructureCell.None;
 
         var frame = along % FrameSpacing == 0;
-        if (side != 0)
-            return dy is >= 1 and <= 3 && frame
+        if (!inside)
+            return dy >= 1 && dy <= tunnel.Height && frame
                 ? StructureCell.Pack(adit.Beam, Placement.UprightHollow)
                 : StructureCell.Pack(adit.Lining, 0);
         if (dy == 0) return StructureCell.Pack(adit.Lining, 0);
-        if (dy == 4) return frame ? StructureCell.Pack(adit.Beam, AcrossFacing(tunnel)) : StructureCell.Pack(adit.Lining, 0);
-        if (along == tunnel.Length) return MouthCell(adit, tunnel, dy);
+        if (dy == roof) return frame ? StructureCell.Pack(adit.Beam, AcrossFacing(tunnel)) : StructureCell.Pack(adit.Lining, 0);
+        if (along == tunnel.Length) return MouthCell(adit, tunnel, side, dy);
         return dy == 1 && tunnel.Climbs && along % 2 == 1
             ? StructureCell.Pack(adit.Step, 0)
             : StructureCell.Pack(BlockType.Air, 0);
     }
 
-    private static int MouthCell(AditAccess adit, AditTunnel tunnel, int dy)
-    {
-        if (dy == 3) return StructureCell.Pack(adit.Lining, 0);
-        if (tunnel.Hidden) return StructureCell.Pack(adit.BackExit, 0);
-        return StructureCell.Pack(dy == 1 ? adit.Door : adit.DoorUpper, OutwardFacing(tunnel));
-    }
+    // The mouth: the door's two cells on the axis, lining round it
+    private static int MouthCell(AditAccess adit, AditTunnel tunnel, int side, int dy) =>
+        side != 0 || dy > 2
+            ? StructureCell.Pack(adit.Lining, 0)
+            : StructureCell.Pack(dy == 1 ? adit.Door : adit.DoorUpper, OutwardFacing(tunnel));
 
     // The facing state (north, south, west, east = 0..3) of a beam lying across the tunnel, and of a door whose panel faces
     // out of it

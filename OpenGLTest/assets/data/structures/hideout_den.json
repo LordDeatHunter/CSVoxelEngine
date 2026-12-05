@@ -1,55 +1,91 @@
 {
-  // The den of a goblin hideout: a plank table on fence legs, a cold fire of branches, gnawed bones and one bedroll.
+  // The den of a goblin hideout: a plank table on fence legs, a cold fire of branches, gnawed bones and two
+  // bedrolls.
   "kind": "room",
   "set": "hideout",
   "weight": 1.5,
   "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
-  "doors": [{"side": "north", "offset": 3}, {"side": "south", "offset": 3}, {"side": "west", "offset": 3}, {"side": "east", "offset": 3}],
+  "doors": [{"side": "north", "offset": 5}, {"side": "south", "offset": 5}, {"side": "west", "offset": 5}, {"side": "east", "offset": 5}],
+  "doorWidth": 3,
+  "doorHeight": 3,
   "layers": [
     [
-      "ddddddd",
-      "dpppgpd",
-      "dppgppd",
-      "dpgpppd",
-      "dgppppd",
-      "dppppgd",
-      "ddddddd"
+      "ddddddddddd",
+      "dpppppppppd",
+      "dppppgppppd",
+      "dpppppppppd",
+      "dpppppppppd",
+      "dpggpppppgd",
+      "dppppppggpd",
+      "dgpgppgggpd",
+      "dgpgpgppppd",
+      "dgpppgpppgd",
+      "ddddddddddd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.ff.bd",
-      "d.....d",
-      "d.x.r.d",
-      "kP...Pd",
-      "dkddddk"
+      "ddddkddkddd",
+      "dP.......Pd",
+      "d.ff....b.d",
+      "d.ff....b.d",
+      "d.........d",
+      "d.........d",
+      "d.........k",
+      "d......r..k",
+      "d.x.....x.d",
+      "dP.......Pk",
+      "ddddddddddd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.tt..d",
-      "d.....d",
-      "d.....d",
-      "kP...Pd",
-      "dkddddk"
+      "dddddkddkdd",
+      "dP.......Pd",
+      "d.tt......d",
+      "d.tt......k",
+      "d.........k",
+      "d.........k",
+      "d.........k",
+      "d.........d",
+      "k.........d",
+      "dP.......Pd",
+      "ddkddddddkd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.....d",
-      "d.....d",
-      "d.....d",
-      "kP...Pd",
-      "dkddddk"
+      "dddddkddkdd",
+      "dP.......Pd",
+      "d.........d",
+      "d.........k",
+      "d.........k",
+      "d.........k",
+      "d.........k",
+      "d.........d",
+      "k.........d",
+      "dP.......Pd",
+      "ddkddddddkd"
     ],
     [
-      "ddddddd",
-      "dpppdpd",
-      "dpdpppd",
-      "dpppppd",
-      "dpppdpd",
-      "dpdpppd",
-      "ddddddd"
+      "ddddkdkddkk",
+      "kP.......Pd",
+      "d.........d",
+      "k.........d",
+      "k.........d",
+      "d..L...L..k",
+      "d.........d",
+      "k.........d",
+      "k.........d",
+      "dP.......Pd",
+      "dddddkddddk"
+    ],
+    [
+      "ddddddddddd",
+      "dddppppdpdd",
+      "dpppppddppd",
+      "dppppdppppd",
+      "ddppdpppppd",
+      "dppppdppdpd",
+      "dpppppppppd",
+      "dddpppppppd",
+      "dddpdpdpppd",
+      "ddppddpppdd",
+      "ddddddddddd"
     ]
   ]
 }

@@ -14,8 +14,8 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// Room templates and the room layout (<see cref="RoomLayoutBuilder"/>), over the shipped basalt ruin set and many hashes: a
 /// layout is a pure function of its hash; rooms of one floor never overlap; every room of a floor is reachable from another
 /// through opened doors, and every opened door is a door of both rooms on their shared wall; the layout stays inside its
-/// extent; a higher floor stands wholly on rooms below and starts over a stair room's hole; doors and stair holes open the
-/// cells they name; and the loader refuses a malformed room naming its file.
+/// extent; a higher floor stands wholly on rooms below and starts over a stair room's hole; doors open their set's width and
+/// height of cells and stair holes the cells they name; and the loader refuses a malformed room naming its file.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class RoomLayoutTests
@@ -25,10 +25,11 @@ public sealed class RoomLayoutTests
 
     public RoomLayoutTests() => TestContent.EnsureLoaded();
 
-    private static IEnumerable<RoomLayout> Layouts(int count = 300)
+    private static IEnumerable<RoomLayout> Layouts(int count = 300, string set = Set)
     {
         for (var i = 0; i < count; i++)
-            yield return RoomLayoutBuilder.Build(Set, SplitMix64.Mix((ulong)i * 0x9E37UL + 11), Options)!;
+            if (RoomLayoutBuilder.Build(set, SplitMix64.Mix((ulong)i * 0x9E37UL + 11), Options) is { } layout)
+                yield return layout;
     }
 
     [Fact]
@@ -120,36 +121,53 @@ public sealed class RoomLayoutTests
         Assert.True(sawUpper, "no layout ever grew a second floor");
     }
 
-    [Fact]
-    public void LinkedDoorsOpenTheTwoCellsOverTheFloorAndAreWallAboveThem()
+    [Theory]
+    [InlineData(Set)]
+    [InlineData("hideout")]
+    public void LinkedDoorsOpenTheirSetsDoorSizeOverTheFloorAndAreWallAboveIt(string set)
     {
-        foreach (var layout in Layouts(60))
+        var links = 0;
+        foreach (var layout in Layouts(60, set))
         foreach (var link in layout.Links)
         {
-            var row = layout.FloorRow(layout.Rooms[link.A].Floor);
-            Assert.Equal(BlockType.Air, layout.CellAt(link.X, row + 1, link.Z));
-            Assert.Equal(BlockType.Air, layout.CellAt(link.X, row + 2, link.Z));
-            Assert.NotEqual(BlockType.Air, layout.CellAt(link.X, row, link.Z));
+            var room = layout.Rooms[link.A];
+            var spec = room.Template.Room!;
+            var row = layout.FloorRow(room.Floor);
+            var alongX = link.Z == room.Z || link.Z == room.MaxZ;
+            for (var o = -spec.DoorWidth / 2; o <= spec.DoorWidth / 2; o++)
+            {
+                var (x, z) = alongX ? (link.X + o, link.Z) : (link.X, link.Z + o);
+                for (var dy = 1; dy <= spec.DoorHeight; dy++) Assert.Equal(BlockType.Air, layout.CellAt(x, row + dy, z));
+                Assert.NotEqual(BlockType.Air, layout.CellAt(x, row, z));
+                Assert.NotEqual(BlockType.Air, layout.CellAt(x, row + spec.DoorHeight + 1, z));
+            }
+            links++;
         }
+        Assert.True(links > 0, $"no {set} layout opened a door");
     }
 
     [Fact]
     public void TheLoaderRefusesAMalformedRoomNamingItsFile()
     {
         string[] solid = ["bbbbb", "bbbbb", "bbbbb", "bbbbb", "bbbbb"];
-        StructureDefinition Room(RoomDoorDefinition[]? doors, int[][]? stairs = null, int height = 4, string? set = "s") => new()
+        StructureDefinition Room(RoomDoorDefinition[]? doors, int[][]? stairs = null, int height = 4, string? set = "s",
+            int? doorWidth = null, int? doorHeight = null) => new()
         {
             Kind = "room",
             Set = set,
             Palette = new Dictionary<string, JsonElement> { ["b"] = JsonDocument.Parse("\"stone\"").RootElement.Clone() },
             Layers = Enumerable.Repeat(solid, height).ToArray(),
             Doors = doors,
+            DoorWidth = doorWidth,
+            DoorHeight = doorHeight,
             StairsUp = stairs,
         };
         RoomDoorDefinition Door(string side, int offset) => new() { Side = side, Offset = offset };
 
         var good = StructureLoader.Compile("ok", Room([Door("north", 2)], [[2, 2]]), "ok.json");
         Assert.Equal(StructureKind.Room, good.Kind);
+        // A wide, tall door clear of the corners and under the ceiling is fine
+        StructureLoader.Compile("ok", Room([Door("north", 2), Door("west", 2)], height: 5, doorWidth: 3, doorHeight: 3), "ok.json");
 
         StructureDefinition[] bad =
         [
@@ -161,6 +179,10 @@ public sealed class RoomLayoutTests
             Room([Door("north", 2)], [[0, 2]]),
             Room([Door("north", 2)], height: 3),
             Room([Door("north", 2)], set: null),
+            // A wide door reaching a corner, an even width, a door as high as the ceiling
+            Room([Door("north", 1)], doorWidth: 3),
+            Room([Door("north", 2)], doorWidth: 2),
+            Room([Door("north", 2)], doorHeight: 3),
         ];
         foreach (var def in bad)
         {

@@ -4,52 +4,75 @@
   "set": "hideout",
   "weight": 1.0,
   "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
-  "doors": [{"side": "north", "offset": 3}, {"side": "east", "offset": 3}],
+  "doors": [{"side": "north", "offset": 4}, {"side": "east", "offset": 4}],
+  "doorWidth": 3,
+  "doorHeight": 3,
   "layers": [
     [
-      "ddddddd",
-      "dpppgpd",
-      "dppgppd",
-      "dpgpppd",
-      "dgppppd",
-      "dppppgd",
-      "ddddddd"
+      "ddddddddd",
+      "dgppppppd",
+      "dgpppgppd",
+      "dpggppppd",
+      "dpgpppppd",
+      "dgppgppgd",
+      "dpgpggpgd",
+      "dgpgppppd",
+      "ddddddddd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.p.p.d",
-      "d.....d",
-      "d.p.C.d",
-      "kP...Pd",
-      "dkddddk"
+      "ddddkdkdd",
+      "kP.....Pd",
+      "d.p.....d",
+      "k.......d",
+      "k.......d",
+      "d.......d",
+      "d.p....pd",
+      "kPpp..CPd",
+      "kdddddddd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.s...d",
-      "d.....d",
-      "d.....d",
-      "kP...Pd",
-      "dkddddk"
+      "ddddkdddd",
+      "dP.....Pd",
+      "k.s.....d",
+      "d.......d",
+      "k.......d",
+      "d.......k",
+      "d.......d",
+      "dPp....Pd",
+      "dddddddkd"
     ],
     [
-      "kddddkd",
-      "dP...Pk",
-      "d.....d",
-      "d.....d",
-      "d.....d",
-      "kP...Pd",
-      "dkddddk"
+      "ddddkdddd",
+      "dP.....Pd",
+      "k.......d",
+      "d.......d",
+      "k.......d",
+      "d.......k",
+      "d.......d",
+      "dPs....Pd",
+      "dddddddkd"
     ],
     [
-      "ddddddd",
-      "dpppdpd",
-      "dpdpppd",
-      "dpppppd",
-      "dpppdpd",
-      "dpdpppd",
-      "ddddddd"
+      "dddkddddd",
+      "dP.....Pk",
+      "d.......d",
+      "d.......d",
+      "d...L...d",
+      "d.......d",
+      "d.......d",
+      "dP.....Pd",
+      "ddddkdddd"
+    ],
+    [
+      "ddddddddd",
+      "ddpdpdppd",
+      "ddppppppd",
+      "dddppdppd",
+      "dppppdpdd",
+      "dddpppppd",
+      "dpppddppd",
+      "dpppdpppd",
+      "ddddddddd"
     ]
   ]
 }

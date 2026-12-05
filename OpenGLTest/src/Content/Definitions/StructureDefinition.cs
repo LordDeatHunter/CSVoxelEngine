@@ -42,6 +42,13 @@ public sealed class StructureDefinition
     /// it from the west (north and south walls) or north (west and east walls) end.</summary>
     public RoomDoorDefinition[]? Doors { get; set; }
 
+    /// <summary>Room only: how many wall cells a door opens, centered on its offset (odd); omitted means 1. Every room of a
+    /// set shares it.</summary>
+    public int? DoorWidth { get; set; }
+
+    /// <summary>Room only: how many cells over the floor a door opens; omitted means 2. Every room of a set shares it.</summary>
+    public int? DoorHeight { get; set; }
+
     /// <summary>Room only: <c>[[x, z], ...]</c>, the inner cells whose ceiling opens to a room above (its stairs climb
     /// through them; a higher floor starts over the first), or omitted.</summary>
     public int[][]? StairsUp { get; set; }

@@ -3,19 +3,23 @@ using System.Collections.Generic;
 namespace VoxelEngine.Content.Structures;
 
 /// <summary>
-/// What makes a <see cref="StructureKind.Room"/> template a room: the set it belongs to, its door cells on the wall line and
-/// the stair hole cells that open its ceiling to the floor above (empty for a room without stairs), each precomputed for the
-/// template's four clockwise quarter turns with the same (x, z) to (size - 1 - z, x) map the cells turn by. Layer 0 is the
-/// room's floor and its top layer its ceiling; a door opens the two cells over the floor on its wall line.
+/// What makes a <see cref="StructureKind.Room"/> template a room: the set it belongs to, its door cells on the wall line, the
+/// size of the opening a door makes and the stair hole cells that open its ceiling to the floor above (empty for a room
+/// without stairs), each precomputed for the template's four clockwise quarter turns with the same (x, z) to
+/// (size - 1 - z, x) map the cells turn by. Layer 0 is the room's floor and its top layer its ceiling; a door opens
+/// <see cref="DoorHeight"/> cells over the floor and <see cref="DoorWidth"/> wall cells centered on its own.
 /// </summary>
 public sealed class RoomSpec
 {
     private readonly RoomDoor[][] _doors = new RoomDoor[4][];
     private readonly (int X, int Z)[][] _stairs = new (int X, int Z)[4][];
 
-    internal RoomSpec(string set, int size, IReadOnlyList<(int X, int Z)> doors, IReadOnlyList<(int X, int Z)> stairs)
+    internal RoomSpec(string set, int size, IReadOnlyList<(int X, int Z)> doors, int doorWidth, int doorHeight,
+        IReadOnlyList<(int X, int Z)> stairs)
     {
         Set = set;
+        DoorWidth = doorWidth;
+        DoorHeight = doorHeight;
         var doorCells = new List<(int X, int Z)>(doors);
         var stairCells = new List<(int X, int Z)>(stairs);
         for (var t = 0; t < 4; t++)
@@ -31,6 +35,12 @@ public sealed class RoomSpec
 
     /// <summary>The room set it belongs to; a layout joins rooms of one set only.</summary>
     public string Set { get; }
+
+    /// <summary>How many wall cells a door opens, centered on its door cell (odd); shared by every room of the set.</summary>
+    public int DoorWidth { get; }
+
+    /// <summary>How many cells over the floor a door opens; shared by every room of the set.</summary>
+    public int DoorHeight { get; }
 
     /// <summary>The door cells after <paramref name="turns"/> clockwise quarter turns.</summary>
     public IReadOnlyList<RoomDoor> Doors(int turns) => _doors[turns & 3];

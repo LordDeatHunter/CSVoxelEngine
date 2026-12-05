@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Structures.Rooms;
 /// Rooms of one set joined through their doors (<see cref="RoomLayoutBuilder"/>), on one or more floors, in layout
 /// coordinates: columns around the origin, rows up from the ground floor's floor layer. Floor k's rooms stand on row
 /// <c>k * (FloorHeight - 1)</c>, so a floor's floor layer is the ceiling of the floor below. <see cref="CellAt"/> is the one
-/// cell rule: the covering room's template cell, with every linked door opened (the two cells over its floor) and every
+/// cell rule: the covering room's template cell, with every linked door opened (the set's
+/// <see cref="RoomSpec.DoorWidth"/> wall cells centered on it, <see cref="RoomSpec.DoorHeight"/> over its floor) and every
 /// stair hole cut through the floor of the room over a stair cell. Immutable and safe to share between threads.
 /// </summary>
 public sealed class RoomLayout
@@ -24,8 +25,10 @@ public sealed class RoomLayout
         Rooms = rooms.ToArray();
         Links = links.ToArray();
         _holes = holes;
+        var spec = Rooms[0].Template.Room!;
+        DoorHeight = spec.DoorHeight;
         _doors = [];
-        foreach (var link in links) _doors.Add((link.X, link.Z, Rooms[link.A].Floor));
+        foreach (var link in links) OpenDoor(Rooms[link.A], link, spec.DoorWidth / 2);
 
         var floors = 0;
         MinX = MinZ = int.MaxValue;
@@ -47,6 +50,17 @@ public sealed class RoomLayout
             _byFloor[k] = rooms.FindAll(r => r.Floor == floor).ToArray();
         }
     }
+
+    // A door's cells: its own and those beside it along the wall line of the room it was opened from
+    private void OpenDoor(PlacedRoom room, RoomLink link, int reach)
+    {
+        var alongX = link.Z == room.Z || link.Z == room.MaxZ;
+        for (var o = -reach; o <= reach; o++)
+            _doors.Add(alongX ? (link.X + o, link.Z, room.Floor) : (link.X, link.Z + o, room.Floor));
+    }
+
+    /// <summary>How many cells over its floor a linked door opens (the set's <see cref="RoomSpec.DoorHeight"/>).</summary>
+    public int DoorHeight { get; }
 
     /// <summary>The set's room height in layers, floor and ceiling included.</summary>
     public int FloorHeight { get; }
@@ -111,7 +125,7 @@ public sealed class RoomLayout
     {
         if (RoomAt(floor, x, z) is not { } room) return StructureCell.None;
         if (row == 0 && _holes.Contains((x, z, floor))) return StructureCell.Pack(BlockType.Air, 0);
-        if (row is 1 or 2 && _doors.Contains((x, z, floor))) return StructureCell.Pack(BlockType.Air, 0);
+        if (row >= 1 && row <= DoorHeight && _doors.Contains((x, z, floor))) return StructureCell.Pack(BlockType.Air, 0);
         return room.Template.CellAt(room.Turn, x - room.X, row, z - room.Z);
     }
 }

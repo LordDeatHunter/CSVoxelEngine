@@ -146,7 +146,8 @@ internal static class StructureLoader
     }
 
     // A room stands on its own floor (layer 0) under its own ceiling (its top layer), names its set, and opens at least one
-    // door on its wall line: never a corner, never two doors in one cell; its stair cell is an inner cell
+    // door on its wall line: an odd width of cells under the ceiling, never a corner, never two doors sharing a cell; its
+    // stair cell is an inner cell
     private static RoomSpec CompileRoom(StructureDefinition d, int height, int groundLayer, int size, Func<string, string> fail)
     {
         if (string.IsNullOrWhiteSpace(d.Set)) throw new InvalidOperationException(fail("is a room without a set."));
@@ -156,12 +157,21 @@ internal static class StructureLoader
             throw new InvalidOperationException(fail($"is a room {height} layers tall; expected at least 4 (floor, a two-high door, ceiling)."));
         if (size < 3) throw new InvalidOperationException(fail($"is a room {size} wide; expected at least 3."));
         if (d.Doors is not { Length: > 0 } doors) throw new InvalidOperationException(fail("is a room without doors."));
+        var doorWidth = d.DoorWidth ?? 1;
+        if (doorWidth < 1 || doorWidth % 2 == 0)
+            throw new InvalidOperationException(fail($"has doorWidth {doorWidth}; expected an odd width of at least 1."));
+        var doorHeight = d.DoorHeight ?? 2;
+        if (doorHeight < 2 || doorHeight > height - 2)
+            throw new InvalidOperationException(fail($"has doorHeight {doorHeight}; expected 2..{height - 2} (under its ceiling)."));
+        var reach = doorWidth / 2;
 
         var cells = new List<(int X, int Z)>();
+        var opened = new List<(int X, int Z)>();
         foreach (var door in doors)
         {
-            if (door.Offset <= 0 || door.Offset >= size - 1)
-                throw new InvalidOperationException(fail($"has a door at offset {door.Offset}; expected 1..{size - 2} (never a corner)."));
+            if (door.Offset - reach <= 0 || door.Offset + reach >= size - 1)
+                throw new InvalidOperationException(fail(
+                    $"has a door at offset {door.Offset}; a door {doorWidth} wide needs {1 + reach}..{size - 2 - reach} (never a corner)."));
             (int X, int Z) cell = door.Side?.ToLowerInvariant() switch
             {
                 "north" => (door.Offset, 0),
@@ -170,7 +180,13 @@ internal static class StructureLoader
                 "east" => (size - 1, door.Offset),
                 _ => throw new InvalidOperationException(fail($"has a door on side '{door.Side}'; expected north, south, west, east or up."))
             };
-            if (cells.Contains(cell)) throw new InvalidOperationException(fail($"has two doors in cell {cell}."));
+            var alongX = cell.Z == 0 || cell.Z == size - 1;
+            for (var o = -reach; o <= reach; o++)
+            {
+                var open = alongX ? (cell.X + o, cell.Z) : (cell.X, cell.Z + o);
+                if (opened.Contains(open)) throw new InvalidOperationException(fail($"has two doors sharing cell {open}."));
+                opened.Add(open);
+            }
             cells.Add(cell);
         }
 
@@ -181,10 +197,11 @@ internal static class StructureLoader
                 throw new InvalidOperationException(fail($"has a stairsUp cell outside its inner cells; expected [x, z] with each 1..{size - 2}."));
             stairs.Add((sx, sz));
         }
-        return new RoomSpec(d.Set, size, cells, stairs);
+        return new RoomSpec(d.Set, size, cells, doorWidth, doorHeight, stairs);
     }
 
-    // Every room of one set shares a height, so a layout's floors stack on one rhythm
+    // Every room of one set shares a height, so a layout's floors stack on one rhythm, and a door size, so two doors
+    // meeting on a wall open the same cells
     private static void ValidateRoomSets(List<StructureTemplate> templates)
     {
         var heights = new Dictionary<string, StructureTemplate>();
@@ -195,6 +212,9 @@ internal static class StructureLoader
             else if (first.Height != t.Height)
                 throw new InvalidOperationException(
                     $"Structure '{t.Name}' is a room {t.Height} layers tall in set '{room.Set}', whose room '{first.Name}' is {first.Height}; a set shares one height.");
+            else if (first.Room!.DoorWidth != room.DoorWidth || first.Room.DoorHeight != room.DoorHeight)
+                throw new InvalidOperationException(
+                    $"Structure '{t.Name}' opens {room.DoorWidth}x{room.DoorHeight} doors in set '{room.Set}', whose room '{first.Name}' opens {first.Room.DoorWidth}x{first.Room.DoorHeight}; a set shares one door size.");
         }
     }
 

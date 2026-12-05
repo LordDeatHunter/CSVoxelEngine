@@ -93,9 +93,12 @@ internal static class DungeonLoader
         var door = Block(a.Door, "adit door", fail);
         var upper = BlockType.ById[door]!.UpperHalfId;
         if (upper == BlockType.Air) throw new InvalidOperationException(fail($"names adit door '{a.Door}', which is no two-cell block."));
+        var width = a.Width ?? 1;
+        if (width is < 1 or > 7 || width % 2 == 0) throw new InvalidOperationException(fail("needs an odd adit width of 1..7."));
+        var height = a.Height ?? 3;
+        if (height is < 3 or > 8) throw new InvalidOperationException(fail("needs an adit height of 3..8."));
         return new AditAccess(length, Block(a.Lining, "adit lining", fail), Block(a.Beam, "adit beam", fail),
-            a.Step == null ? BlockType.Air : Block(a.Step, "adit step", fail), door, upper,
-            a.BackExit == null ? BlockType.Air : Block(a.BackExit, "adit backExit", fail));
+            a.Step == null ? BlockType.Air : Block(a.Step, "adit step", fail), door, upper, width / 2, height);
     }
 
     // The layer of the entrance's first solid cell over its center column above the ground layer, every layer between

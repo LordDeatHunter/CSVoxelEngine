@@ -4,42 +4,63 @@
   "set": "hideout",
   "weight": 1.0,
   "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
-  "doors": [{"side": "north", "offset": 2}, {"side": "south", "offset": 2}, {"side": "west", "offset": 2}, {"side": "east", "offset": 2}],
+  "doors": [{"side": "north", "offset": 3}, {"side": "south", "offset": 3}, {"side": "west", "offset": 3}, {"side": "east", "offset": 3}],
+  "doorWidth": 3,
+  "doorHeight": 3,
   "layers": [
     [
-      "ddddd",
-      "dpppd",
-      "dppgd",
-      "dpgpd",
-      "ddddd"
+      "ddddddd",
+      "dpppppd",
+      "dpppppd",
+      "dppppgd",
+      "dpppppd",
+      "dppppgd",
+      "ddddddd"
     ],
     [
-      "kdddd",
-      "dP.Pd",
-      "d...d",
-      "dP.Pd",
-      "ddddk"
+      "dkkdddk",
+      "dP...Pd",
+      "d.....d",
+      "d.....d",
+      "d.....d",
+      "dP...Pk",
+      "kddkddd"
     ],
     [
-      "kdddd",
-      "dP.Pd",
-      "d...d",
-      "dP.Pd",
-      "ddddk"
+      "ddddkdd",
+      "dP...Pk",
+      "d.....d",
+      "d.....d",
+      "d.....d",
+      "dP...Pk",
+      "dkddddd"
     ],
     [
-      "kdddd",
-      "dP.Pd",
-      "d...d",
-      "dP.Pd",
-      "ddddk"
+      "ddddkdd",
+      "dP...Pk",
+      "d.....d",
+      "d.....d",
+      "d.....d",
+      "dP...Pk",
+      "dkddddd"
     ],
     [
-      "ddddd",
-      "dpppd",
-      "dpdpd",
-      "dpppd",
-      "ddddd"
+      "dddddkd",
+      "dP...Pd",
+      "d.....d",
+      "d..L..d",
+      "d.....d",
+      "dP...Pd",
+      "ddddddd"
+    ],
+    [
+      "ddddddd",
+      "dpppppd",
+      "ddppppd",
+      "dpppddd",
+      "dpppppd",
+      "dpdppdd",
+      "ddddddd"
     ]
   ]
 }
