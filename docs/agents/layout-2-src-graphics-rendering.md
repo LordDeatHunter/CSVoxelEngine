@@ -174,8 +174,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
-      LodVoxelMesher.cs        # the region mesher: recorded cells into culled, AO-shaded, greedy-merged faces per chunk-volume
-                               #   group in Z order, water as sheets at their real surface; null until every column is recorded
+      LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces per chunk-volume
+                               #   group in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
+                               #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
       CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
