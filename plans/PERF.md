@@ -130,6 +130,19 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   the client for a water flow (deterministic) and a lava flow (must still relight). **Invariant**: identical meshes
   once settled.
 
+- [ ] **`F42` The greedy merge rate** - P2, L. A headless composition probe over three generated sites
+  (perf-mesh-weight, 2026-12-05) found the greedy pass merging almost nothing: unit-size quads were 34-71% of the
+  camera indices and merges above one cell only 2-9% of the axis-aligned ones (stone in cave walls, frost stone and
+  permafrost lead). A run grows only where its per-corner AO, light and tint codes match at both ends, and smooth light
+  and AO differ from cell to cell on any uneven surface.
+  - **Files**: `Chunks/Meshing/ChunkMesher.cs` (`EmitGreedyRun`), the world vertex and fragment shaders
+    (`shader-sync`). The lever is moving AO and light out of the merge key: sample them per fragment (a per-chunk 3D
+    light texture, or AO from the block bits) so a plane merges like the shadow casters do.
+  - **Win**: estimated; the camera indices of the solid part could fall by half or more, and with them `worldPass`'s
+    vertex work (F38 showed the camera pass is partly vertex-bound: leaving out back-facing buckets saved 0.46 ms).
+    **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
+    per pixel.
+
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
