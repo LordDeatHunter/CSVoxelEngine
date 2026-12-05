@@ -1,13 +1,13 @@
-"""Deterministic generator of the fishing rod's held model, the bobber's model and the rod's sprite (placeholder art).
+"""Deterministic generator of the fishing rod's held model and the bobber's model (placeholder art). The rod's inventory
+icon, textures/items/fishing_rod.png, is hand-drawn and no longer made here.
 
 Writes, under OpenGLTest/assets:
   models/item/fishing_rod.bbmodel + fishing_rod.png        the rod in the hand, thrown and dropped (Item.HeldModel)
   models/item/fishing_bobber.bbmodel + fishing_bobber.png  the cast lure floating on the water (FishingPasses)
-  textures/items/fishing_rod.png                           the inventory icon
 
 The UV, PNG and JSON machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py), loaded from that
 file: no randomness and no image library, so re-running reproduces every file byte for byte. Run from the repo root:
-    python -I tools/generate-fishing-art.py           (writes the five files)
+    python -I tools/generate-fishing-art.py           (writes the four files)
     python -I tools/generate-fishing-art.py --check   (exit 1 if any file differs)
 
 Held-model contract (Content/Models/HeldModel.cs): authored upright, tip toward +Y, centered on the origin, 16 px to
@@ -43,7 +43,6 @@ METAL = [(54, 58, 64), (88, 94, 102), (128, 134, 142), (170, 176, 182), (210, 21
 WRAP = [(70, 20, 22), (110, 30, 30), (150, 44, 40), (186, 70, 58)]
 BOB_RED = [(104, 18, 20), (150, 28, 28), (196, 44, 38), (228, 78, 62), (246, 122, 100)]
 BOB_WHITE = [(150, 150, 146), (192, 192, 186), (222, 222, 216), (242, 242, 238), (252, 252, 250)]
-LINE = (226, 224, 214)
 
 
 def ramp(colors, face, x, y, w, h, seed):
@@ -169,58 +168,12 @@ def project(rig):
     }
 
 
-# ---- the inventory icon: a rod rising from the bottom-left corner, its line hanging to a bobber ----------
-
-ICON = 32
-
-
-def icon_texel(x, y):
-    # The rod runs along the diagonal from (3, 28) to (27, 4); u is how far along it a texel lies (0 butt .. 1 tip)
-    # and d its distance across, in texels
-    u = ((x - 3) + (28 - y)) / 48.0
-    d = ((x - 3) - (28 - y)) / 2.0
-    on_rod = 0.0 <= u <= 1.0
-    width = 1.6 if u < 0.32 else (1.1 if u < 0.62 else 0.7)
-    if on_rod and abs(d) <= width:
-        shade = 1 if d > 0.3 else (3 if d < -0.3 else 2)
-        if u < 0.06:
-            return METAL[shade] + (255,)
-        if u < 0.3:
-            ring = int(u * 48) % 3 == 2
-            return CORK[max(0, shade - (2 if ring else 0))] + (255,)
-        if u < 0.34:
-            return METAL[shade + 1] + (255,)
-        colors = BLANK if u < 0.62 else CANE
-        wrap = int(u * 48) % 5 == 0
-        return (WRAP[shade] if wrap else colors[shade + 1]) + (255,)
-    # The reel under the grip: a small disc below the rod
-    rx, ry = x - 7, y - 25
-    if rx * rx + ry * ry <= 5:
-        edge = rx * rx + ry * ry >= 4
-        return (METAL[1] if edge else METAL[3 if rx + ry < 0 else 2]) + (255,)
-    # The line drops straight down from the tip to the bobber
-    if x == 27 and 5 <= y <= 18:
-        return LINE + (255,)
-    # The bobber: white cap over a red belly
-    bx, by = x - 27, y - 21
-    if abs(bx) <= 2 and -2 <= by <= 3:
-        if by < 0:
-            return BOB_WHITE[3 if bx < 1 else 1] + (255,)
-        if abs(bx) == 2 and by == 3:
-            return (0, 0, 0, 0)
-        return BOB_RED[3 if bx < 0 else (2 if bx < 2 else 1)] + (255,)
-    if x == 27 and y == 18:
-        return BOB_RED[2] + (255,)
-    return (0, 0, 0, 0)
-
-
 def outputs():
     files = []
     for rig in (ROD, BOBBER):
         text = hell.inline_number_arrays(json.dumps(project(rig), indent=4)) + "\n"
         files.append((os.path.join(MODEL_DIR, rig["name"] + ".bbmodel"), text.encode("utf-8"), True))
         files.append((os.path.join(MODEL_DIR, rig["name"] + ".png"), hell.skin(cubes_rig(rig)), False))
-    files.append((os.path.join(hell.ITEM_DIR, "fishing_rod.png"), hell.png_bytes(ICON, icon_texel), False))
     return files
 
 

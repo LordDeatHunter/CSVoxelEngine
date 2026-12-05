@@ -337,15 +337,13 @@ tools/                                # asset generators: models, animation clip
   generate-skeleton-king-model.py     # deterministic skeleton_king .bbmodel (crowned rig with its club, clips) and palette
                                       #   skin, on the hell and skeleton scripts' machinery; listed in USER_TODO.md; --check
   generate-mold-models.ps1            # the twenty-two cast molds' block models under assets/models/block/, from their sprites' alpha silhouettes
-  generate-machine-part-sprites.py    # placeholder wooden gear, bronze gear and (hot) steel saw blade sprites; USER_TODO.md
   generate-washed-ore-sprites.py     # placeholder washed ores and trace flecks from the crushed sprites; USER_TODO.md
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # deterministic placeholder bleached_bone and bleached_skull_face tiles (6 colors);
                                       #   listed in USER_TODO.md; --check
-  generate-brood-item-sprites.py      # deterministic placeholder sprites: broodmother fang, royal silk, brood dagger and the
-                                      #   webshot bow (bow.png recolored)
+  generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
   generate-poi-ruin-tiles.py          # deterministic placeholder bone_block (5 colors), tattered_canvas (8), goblin_bedroll
@@ -368,7 +366,6 @@ tools/                                # asset generators: models, animation clip
                                       #   hide, feather, tusks, dragonfly wing); --check
   generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
                                       #   and tuna, shark tooth, jellyfish gel); --check
-  generate-volcanic-key-sprite.py     # deterministic placeholder sprite of the volcanic key (hell script's PNG code); USER_TODO.md; --check
   generate-shield-sprites.py          # deterministic placeholder sprites of the five shields and the hot steel shield; USER_TODO.md
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots

@@ -1,10 +1,10 @@
-"""Placeholder art for the magic stalk and the magic bean (see USER_TODO.md, "Magic stalk").
+"""Placeholder art for the magic stalk (see USER_TODO.md, "Magic stalk"). The magic bean's sprite is hand-drawn and no
+longer made here.
 
 Writes, under OpenGLTest/assets/textures/:
   blocks/magic_stalk_log_side.png  vertical green fibers, a 4-step ramp
   blocks/magic_stalk_log_top.png   rings round a pale core
   blocks/magic_stalk_leaves.png    broad leaves with cutout gaps (also the spiral's pad block)
-  items/magic_bean.png             a violet bean with a gold glint
 All 32x32 RGBA, small fixed palettes, no blends or per-texel jitter. Run from the repo root:
   python tools/generate-magic-stalk-art.py
 Delete this script once real art replaces its output.
@@ -77,36 +77,6 @@ def leaves():
     save(img, "blocks/magic_stalk_leaves.png")
 
 
-def bean():
-    violet = [(0x1E, 0x0F, 0x33), (0x4A, 0x24, 0x7A), (0x75, 0x40, 0xB8), (0xA8, 0x78, 0xE8)]
-    gold = (0xF2, 0xD4, 0x5C)
-    img = Image.new("RGBA", (32, 32), CLEAR)
-    # a kidney: an ellipse with a notch bitten out of its upper side
-    for x in range(32):
-        for y in range(32):
-            ex = (x - 15.5) / 11.0
-            ey = (y - 16.5) / 7.5
-            inside = ex * ex + ey * ey <= 1.0
-            nx = (x - 15.5) / 4.0
-            ny = (y - 8.0) / 3.5
-            if not inside or nx * nx + ny * ny <= 1.0:
-                continue
-            edge = ex * ex + ey * ey > 0.72
-            if edge:
-                color = violet[0]
-            elif ey < -0.1 and ex < 0.2:
-                color = violet[3]
-            elif ey > 0.35:
-                color = violet[1]
-            else:
-                color = violet[2]
-            img.putpixel((x, y), color + (255,))
-    for (x, y) in [(10, 13), (11, 13), (10, 14), (22, 18), (21, 19)]:
-        img.putpixel((x, y), gold + (255,))
-    save(img, "items/magic_bean.png")
-
-
 log_side()
 log_top()
 leaves()
-bean()
