@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Post;
@@ -184,6 +185,11 @@ internal sealed class FrameLighting
     private int _pointCount;
     /// <summary>Index of the first fire point light; the TNT strobes fill the slots before it.</summary>
     private int _fireLightStart;
+    // The lights above that may light something the current view draws (CullPointLights): what the world shaders get
+    private readonly Vector3[] _viewPointPos = new Vector3[LightingConfig.MaxPointLights];
+    private readonly Vector3[] _viewPointColors = new Vector3[LightingConfig.MaxPointLights];
+    private int _viewPointCount;
+    private int _viewFireLightStart;
 
     /// <summary>
     /// Where a fire cell's warm point light sits inside it: a block above the cell origin, so a
@@ -246,14 +252,28 @@ internal sealed class FrameLighting
     internal float EyeSkyLight => _eyeSkyLight;
     internal float EyeDepthBelowGround => _eyeDepth;
     internal bool EyeInLava => _eyeInLava;
-    internal Vector3[] PointPos => _pointPos;
-    internal Vector3[] PointColors => _pointColors;
-    internal int PointCount => _pointCount;
-    internal int FireLightStart => _fireLightStart;
+    // The point lights of the current view (CullPointLights), as uploaded
+    internal Vector3[] PointPos => _viewPointPos;
+    internal Vector3[] PointColors => _viewPointColors;
+    internal int PointCount => _viewPointCount;
+    internal int FireLightStart => _viewFireLightStart;
 
     internal FrameLighting(RenderManager owner)
     {
         _owner = owner;
+    }
+
+    /// <summary>
+    /// Narrows this frame's point lights to those that may light something drawn through <paramref name="view"/> from
+    /// <paramref name="eye"/> (<see cref="PointLightCull"/>; every light when <paramref name="view"/> is null). The
+    /// camera's view is applied by <see cref="SetLighting"/>; the water mirror swaps in its own around its render.
+    /// </summary>
+    internal void CullPointLights(Frustum? view, Vector3 eye)
+    {
+        // A view-less frame (no camera) treats every light as reaching: no fire range window drops anything
+        _viewPointCount = PointLightCull.Compact(_pointPos, _pointColors, _pointCount, _fireLightStart,
+            view.HasValue ? LightingConfig.FireLightRange : 0f, view ?? default, eye, _viewPointPos, _viewPointColors,
+            out _viewFireLightStart);
     }
 
     /// <summary>
@@ -454,11 +474,7 @@ internal sealed class FrameLighting
                 _pointCount++;
             }
         }
-        for (var i = _pointCount; i < LightingConfig.MaxPointLights; i++)
-        {
-            _pointPos[i] = Vector3.Zero;
-            _pointColors[i] = Vector3.Zero;
-        }
+        CullPointLights(camera?.GetViewFrustum(), _cameraPos);
 
         // Underwater the fog closes in to a few blocks and goes blue-green and the light dims
         // and cools, so a submerged view reads as being inside the water rather than looking

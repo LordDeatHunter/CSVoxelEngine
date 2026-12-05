@@ -271,12 +271,13 @@ internal sealed class ReflectionPass
         // everything below the surface. Both are restored below.
         var savedCamPos = Lighting.CameraPos;
         var savedClip = _owner.ClipY;
+        var frustum = new Frustum(_reflViewProj);
         Lighting.CameraPos = mirroredPos;
+        // The point lights that may light what the mirror draws, not what the camera does (restored below)
+        Lighting.CullPointLights(frustum, mirroredPos);
         _owner.ClipY = RenderManager.WaterPlaneY;
         _owner.ApplyFrameUniforms();
         _owner.SetWorldUniform("uReflViewProj", _reflViewProj);
-
-        var frustum = new Frustum(_reflViewProj);
 
         Terrain.VisibleChunks.Clear();
         for (var i = 0; i < chunks.Count; i++)
@@ -369,6 +370,7 @@ internal sealed class ReflectionPass
         }
 
         Lighting.CameraPos = savedCamPos;
+        Lighting.CullPointLights(camera.GetViewFrustum(), savedCamPos);
         _owner.ClipY = savedClip;
         // Back to the HDR scene target the rest of the frame draws into
         Targets.BindSceneTarget();

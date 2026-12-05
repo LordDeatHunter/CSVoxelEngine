@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F36 landed: fire lights culled to the view; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -408,6 +408,21 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Fire point lights culled to the view (F36, 2026-12-05, branch perf-gpu-profile)**. Every world fragment (opaque,
+  LOD, translucent, entity, mirror) loops over the uploaded point lights, and `FireLightSelection` hands the shader the
+  eight nearest fires whatever their distance: at the perf-lab worldgen pose and through `perf-explore-surface` eight
+  outpost lanterns were uploaded on almost every frame. A fire light reaches `FireLightRange` (8) blocks, past which its
+  range window is exactly 0, so `PointLightCull` (called by `FrameLighting.CullPointLights` with the camera's frustum,
+  and with the mirror's around the water mirror) now drops each fire whose reach box misses the view frustum and the
+  eye's surroundings. Exact: a dropped light's every term was `color * (att * 0)`; `PointLightCullTests` samples GL's
+  clip volume of random views and asserts no dropped light reaches a drawable point. Filmed at a night goblin camp
+  with the fire just inside either screen edge: the glow is unchanged.
+  - **Measured** (Quadro T1000 Max-Q, Release, `VOXEL_GRAPHICS=high`, perf-lab worldgen settled, 2 interleaved
+    whole-process pairs): frame 27.55 / 27.01 -> 24.92 / 24.86 ms, `worldPass` GPU 12.75 / 12.73 -> 11.05 / 10.99,
+    `lodPass` 1.57 / 1.48 -> 1.15 / 1.26. In-process (a temporary per-frame toggle, ~100 frames a side per 5 s, 6
+    windows): opaque draw 12.08-12.40 -> 10.42-10.74 ms. Through `perf-explore-surface` the lights cost the opaque
+    draw 0.4-2.3 ms a window (a temporary `nolights` mode).
 
 - **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
   `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk

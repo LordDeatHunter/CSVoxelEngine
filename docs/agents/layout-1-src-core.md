@@ -574,6 +574,7 @@ OpenGLTest/
         LightFlicker.cs        # GL-free per-cell flicker phase + curve for the campfire point lights
         FireLight.cs           # one dynamic point light: cell, linear color, strength (a held block uses its own light.color and emission)
         FireLightSelection.cs  # which dynamic point lights get the shader's few slots: the ones nearest the eye
+        PointLightCull.cs      # drops the fire lights whose range cannot reach anything a view draws, before the upload
         StationPointLights.cs  # the world's IManMadePointLights: fueled lanterns and lit campfires, kilns, bloomeries
         LightTint.cs           # GL-free 10-bit two-slot tint code: FromSamples/FromWeights/Decode, the C# twin of the shader decode
       Post/                    # the post pass and screen-space effects: tonemap, bloom, eye
