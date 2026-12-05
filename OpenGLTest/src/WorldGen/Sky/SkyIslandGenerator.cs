@@ -111,10 +111,12 @@ public static class SkyIslandGenerator
 
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
         var count = SkyIslands.CollectIslands(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1, islands);
+        if (count == 0) return;
+        var shapes = SkyColumnShapes.For(worldX0, worldZ0, islands[..count]);
         for (var k = 0; k < count; k++)
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
-            StampColumn(blocks, islands[k], x, z, worldX0, worldY0, worldZ0, yMin, yMax);
+            StampColumn(blocks, shapes, islands[k], k, x, z, worldX0, worldY0, worldZ0, yMin, yMax);
     }
 
     /// <summary>Every world y <see cref="Stamp"/> can write: the island band.</summary>
@@ -122,13 +124,14 @@ public static class SkyIslandGenerator
         new(WorldGenerationConfig.SkyIslandBottomY, WorldGenerationConfig.SkyIslandTopY);
 
     /// <summary>Writes one island's cells of one column into the chunk's air: its body, the plant over its top
-    /// and the longest vine under it, between the local rows <paramref name="yMin"/> and <paramref name="yMax"/>.</summary>
-    private static void StampColumn(ushort[] blocks, in SkyIsland island, int x, int z, int worldX0, int worldY0,
-        int worldZ0, int yMin, int yMax)
+    /// and the longest vine under it, between the local rows <paramref name="yMin"/> and <paramref name="yMax"/>. The
+    /// column's shape comes from <paramref name="shapes"/>, where <paramref name="island"/> is number <paramref name="k"/>.</summary>
+    private static void StampColumn(ushort[] blocks, SkyColumnShapes shapes, in SkyIsland island, int k, int x, int z,
+        int worldX0, int worldY0, int worldZ0, int yMin, int yMax)
     {
+        if (!shapes.TryGet(k, x, z, out var bottom, out var top, out var water)) return;
         var wx = worldX0 + x;
         var wz = worldZ0 + z;
-        if (!TryGetColumn(island, wx, wz, out var bottom, out var top, out var water)) return;
 
         var lo = Math.Max(yMin, bottom - SkyIslandConfig.SkyVineMaxLength - worldY0);
         var hi = Math.Min(yMax, Math.Max(top + 1, water) - worldY0);

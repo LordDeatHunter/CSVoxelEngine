@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -294,14 +294,6 @@ justify one.
   thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
   decode after the first ring has meshed.
 
-- [ ] **`G16` Far scanner throughput** - P2, M. After "The far scanner's sky band" (Landed results) a column costs
-  23-25 ms (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 2026-12-04) on one `Lowest`-priority
-  thread, and in game (surface, 5 other games sharing the machine) the far rings held only 17 regions after 2 minutes.
-  Left: the rest of `ChunkTerrainFill.StampSky` for the 13 sky-band chunks of every column (320..520), and
-  `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
-  is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
-  **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
-
 - [ ] **`G19` Noise cave carving per cell** - P2, M. With the lattice batched (G18), the NoiseCaves stage is still
   0.2-0.55 ms warm for a carved chunk (`WorldgenCostProbe` 2026-12-04, tiered off), 25-40% of a deep fill, nearly all
   of it `NoiseCaves.CarveBlocks`: per solid cell a surface gate `SmoothStep`, then 6-9 trilinear blends of 8 corners
@@ -581,6 +573,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     other sparse rounds overlapped another session's game and read 18-28 ms; the process watch caught one).
   - **Trap**: a forced test must ask for the mode's real grow (`Grow(1)`): forcing a doubling-sized commit measures a
     1 GB commit nobody makes.
+
+- **Sky island column shapes kept per chunk column (G16, 2026-12-05)**. Split with temporary counters
+  (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, quiet machine), a scanned column was 69% its
+  ground band (worldgen fills: the cave carving and stamps of G19/G20) and 30% its 13 sky-band chunks, 92% of which
+  come back all air; fills were 93% of the column, `LodChunkCells.FromBlocks` 3%. A warm sky chunk was 76% the island
+  stamp, and the islands it collects are mostly landmasses (936 of 1430) that it asked for 256 column shapes in every
+  chunk, reached or not. The stamp now keeps them per thread for the last chunk column (`SkyColumnShapes`); culling
+  ordinary islands by their `Floor`/`Ceiling` first was tried and measured nothing (their outline test is cheap).
+  - **Measured** (3 interleaved pairs, same build, memo switched by a temporary variable): a warm sky chunk 88-94 ->
+    47 us (island stamp 126-134 -> 48-49 ms over 1872 chunks); the scanner's sky band 466-476 -> 392-403 ms over 144
+    columns (-16%), about 0.5 ms of a 10.7 ms column; cell hash 9809EDD2AC947116 in every run (exact).
+  - **Left**: the ground band (see G19, G20) and `RuinPlacement.StampSky` (now 37% of a warm sky chunk). The column
+    cost on this date read 10.6-11.1 ms, not 23-25 (the worldgen wave's gains since, or a quieter machine).
 
 - **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
   `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in

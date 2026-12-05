@@ -685,6 +685,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SkyIslandGenerator.cs  # the point queries (TryGetColumn the highest span, CollectSpans every stacked span, BlockAt
                                #   with the flora) and the stamp, which collects a chunk's few islands once; first island
                                #   to fill a cell keeps it
+        SkyColumnShapes.cs     # per thread, the island column shapes of the last chunk column stamped, kept across its
+                               #   13 sky-band chunks (exact: column, island list and SkyIslands.Generation must match)
         SkyIslandPalette.cs    # what a sky biome builds its islands of: top, soil, core, the sparkle, plants, vine
                                #   rate and tree species
         SkyTrees.cs            # sky trees: one per 16x16 cell rooted on an island's plain top (a cell a lake island

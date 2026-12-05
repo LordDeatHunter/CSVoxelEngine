@@ -54,6 +54,10 @@ public static class SkyIslands
     // Bumped by every reseed, so a thread's remembered boxes from the previous seed are never answered again
     private static int _generation;
 
+    /// <summary>Moves on every reseed, so a per-thread memo of anything seeded (<see cref="SkyColumnShapes"/>) can tell
+    /// its entries stale.</summary>
+    internal static int Generation => Volatile.Read(ref _generation);
+
     // Per thread: the last few boxes CollectIslands answered and their islands (BoxMemo)
     [ThreadStatic] private static BoxMemo? t_boxMemo;
 
@@ -260,7 +264,7 @@ public static class SkyIslands
     public static int CollectIslands(int minX, int minZ, int maxX, int maxZ, Span<SkyIsland> into)
     {
         var memo = t_boxMemo ??= new BoxMemo();
-        var generation = Volatile.Read(ref _generation);
+        var generation = Generation;
         var hit = memo.Find(generation, minX, minZ, maxX, maxZ);
         if (hit != null)
         {

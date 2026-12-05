@@ -607,6 +607,49 @@ public sealed class SkyIslandTests
         finally { WorldSeed.Apply(WorldSeed.Default); }
     }
 
+    [Fact]
+    public void AnIslandStampDoesNotDependOnWhatTheThreadStampedBefore()
+    {
+        // The stamp keeps a thread's island column shapes from one chunk of a column to the next (SkyColumnShapes): the
+        // band must come out the same in any order, after another column, and after a reseed and back
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+            var (x0, z0) = FirstBoxHoldingIslands();
+            var fresh = BandStamps(x0, z0, ascending: true, otherColumnBetween: true);
+            Assert.Contains(fresh, b => b != BlockType.Air);
+            Assert.Equal(fresh, BandStamps(x0, z0, ascending: true, otherColumnBetween: false));
+            Assert.Equal(fresh, BandStamps(x0, z0, ascending: false, otherColumnBetween: false));
+
+            WorldSeed.Apply(WorldSeed.Default + 7);
+            var reseeded = BandStamps(x0, z0, ascending: true, otherColumnBetween: true);
+            Assert.Equal(reseeded, BandStamps(x0, z0, ascending: true, otherColumnBetween: false));
+
+            WorldSeed.Apply(WorldSeed.Default);
+            Assert.Equal(fresh, BandStamps(x0, z0, ascending: true, otherColumnBetween: false));
+        }
+        finally { WorldSeed.Apply(WorldSeed.Default); }
+    }
+
+    // The island stamps of every chunk of column (x0, z0)'s island band, in band order whatever the stamping order
+    private static ushort[] BandStamps(int x0, int z0, bool ascending, bool otherColumnBetween)
+    {
+        var lo = WorldGenerationConfig.SkyIslandBottomY >> Chunk.SizeShift;
+        var hi = WorldGenerationConfig.SkyIslandTopY >> Chunk.SizeShift;
+        var band = new ushort[(hi - lo + 1) * Volume];
+        var scratch = new ushort[Volume];
+        for (var i = 0; i <= hi - lo; i++)
+        {
+            var cy = ascending ? lo + i : hi - i;
+            if (otherColumnBetween) SkyIslandGenerator.Stamp(new ushort[Volume], x0 + 4096, cy * Chunk.Size, z0);
+            Array.Clear(scratch);
+            SkyIslandGenerator.Stamp(scratch, x0, cy * Chunk.Size, z0);
+            scratch.CopyTo(band, (cy - lo) * Volume);
+        }
+
+        return band;
+    }
+
     private static (int X, int Z) FirstBoxHoldingIslands()
     {
         for (var x = 0; x < 4096; x += Chunk.Size)
