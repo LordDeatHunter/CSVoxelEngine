@@ -617,7 +617,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin; the entity and
                                #   near-shadow passes
-        MobPasses.cs           # the slime, goblin and hell mob draws (RenderSlimes, RenderGoblins, RenderHellMobs),
+        MobPasses.cs           # the mob draws (RenderMobs, DrawMirrorMobs): slimes, goblins, every rigged kind and the
+                               #   sandworm gathered into an EntityInstanceBatch, one instanced draw per part mesh;
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,
                                #   a rigged kind's held items (EntityType.Held) at their hands; every part, armor
                                #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
@@ -665,12 +666,18 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
                                #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
       Geometry/                # CPU-side geometry for draws: the chunk geometry pools and their allocator, the indirect draw
-                               #   batch, the mesh list pool, the block pop
+                               #   batch, the entity instance ring and batch, the mesh list pool, the block pop
         BlockPopGeometry.cs    # GL-free mining and placement pop: the cell's own chunk geometry (CellMesher) grown about its
                                #   bounds and hitboxes, rebuilt each frame; CanPop (not a quern, multiblock, fluid, or a stack being placed)
         ChunkDrawBatch.cs      # persistent-mapped 3-slot ring of DrawElementsIndirectCommands +
                                #   the vec4(origin, alpha) ChunkInfo SSBO read via gl_DrawID; DrawRange
                                #   issues a pass as consecutive segments (the opaque occlusion cull)
+        EntityInstance.cs      # one instanced entity draw's 192-byte record (model, MVP, light + alpha, status tint,
+                               #   champion aura, hit flash), the shaders' std430 EntityInstance byte for byte
+        EntityInstanceBatch.cs # one pass's entity draws grouped by (mesh, unit-0 texture, self-lit): StateOf, DrawGroup
+                               #   (Mesh.RenderInstanced), Clear; the mob draws and the mob shadow casters
+        EntityInstanceRing.cs  # persistent-mapped 3-slot SSBO of EntityInstance at binding 3, rotating with
+                               #   ChunkDrawBatch (whose fence frees its slot); Reserve hands out a draw's base instance
         DrawElementsIndirectCommand.cs # one glMultiDrawElementsIndirect command (GL's layout), shared by the chunk
                                #   batch and the cloud tile runs
         ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
@@ -695,7 +702,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (hovered row lit, chosen one gold); used by DevStudio's quest editor
         DamageVignetteRenderer.cs # full-screen damage vignette: one oversized triangle with
                                   #   a radial fragment gradient, drawn inside the UI pass
-        EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera
+        EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera: one draw, the
+                               #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
+                               #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout

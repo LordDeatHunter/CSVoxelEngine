@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 
 namespace VoxelEngine.WorldGen.Outposts;
@@ -20,6 +21,16 @@ public static class OutpostPlans
 
     /// <summary>Drops every cached plan; only <see cref="WorldSeed.Apply"/> calls it.</summary>
     internal static void ResetCache() => Cache.Clear();
+
+    /// <summary>
+    /// The world y range the galleries of <paramref name="site"/> write, whatever their plan: the deck one under the
+    /// floor, the lane up to its roof row, a prop at most <see cref="OutpostConfig.MaxPillarDrop"/> cells under the
+    /// deck and a rope at most <see cref="OutpostConfig.MaxRopeDrop"/> under the roof row. Only a chunk it reaches
+    /// reads the plan.
+    /// </summary>
+    internal static StampBand GalleryBand(OutpostSite site) =>
+        new(site.FloorY - 1 - Math.Max(OutpostConfig.MaxPillarDrop, OutpostConfig.MaxRopeDrop),
+            site.FloorY + OutpostConfig.GalleryHeight - 1);
 
     /// <summary>The bridges of <paramref name="site"/>, one per gallery in the galleries' order.</summary>
     public static OutpostBridge[] Of(OutpostSite site) => Cache.GetOrAdd((site.CellX, site.CellZ), BuildFor);

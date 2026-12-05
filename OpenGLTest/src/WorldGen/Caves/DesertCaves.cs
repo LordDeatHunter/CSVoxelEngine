@@ -25,6 +25,13 @@ internal static class DesertCaves
         WorldGenerationConfig.DesertPocketCacheCapacity, WorldGenerationConfig.DesertPocketCacheGenerations);
     private static readonly Func<(int X, int Y, int Z, int Seed), Site> BuildFor = Build;
 
+    // The last site this thread read. A chunk lies inside one site cell (both cell sizes are whole chunks), so the
+    // carve of a desert chunk asks for the same site for every cell; the memo skips the shared cache's lookup.
+    // A site is a pure function of its key, so this changes nothing but the lookup count
+    [ThreadStatic] private static bool t_hasLast;
+    [ThreadStatic] private static (int X, int Y, int Z, int Seed) t_lastKey;
+    [ThreadStatic] private static Site t_lastSite;
+
     private static Site Build((int X, int Y, int Z, int Seed) key)
     {
         var h = SplitMix64.Hash(key.X ^ (key.Y * 0x9E37), key.Z, key.Seed ^ 0x5E81);
@@ -69,13 +76,23 @@ internal static class DesertCaves
                 WorldGenerationConfig.DesertPocketWallDetail, SplitMix64.Unit(h, 16)), lobes);
     }
 
+    private static Site SiteAt((int X, int Y, int Z, int Seed) key)
+    {
+        if (t_hasLast && t_lastKey == key) return t_lastSite;
+        var site = Sites.GetOrAdd(key, BuildFor);
+        t_lastSite = site;
+        t_lastKey = key;
+        t_hasLast = true;
+        return site;
+    }
+
     internal static bool InPocket(int x, int y, int z, float depth, float gate, bool detailed = true)
     {
         if (gate <= 0) return false;
         var cx = MathUtils.FloorToInt(x / (float)Cell);
         var cy = MathUtils.FloorToInt(y / (float)Height);
         var cz = MathUtils.FloorToInt(z / (float)Cell);
-        var site = Sites.GetOrAdd((cx, cy, cz, WorldGenerationConfig.Seed), BuildFor);
+        var site = SiteAt((cx, cy, cz, WorldGenerationConfig.Seed));
         var chance = MathUtils.Lerp(WorldGenerationConfig.DesertPocketChanceShallow,
             WorldGenerationConfig.DesertPocketChanceDeep, MathUtils.SmoothStep(WorldGenerationConfig.DesertPocketDepthStart,
                 WorldGenerationConfig.DesertPocketDepthEnd, depth));

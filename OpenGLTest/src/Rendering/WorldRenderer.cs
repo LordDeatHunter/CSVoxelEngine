@@ -233,11 +233,7 @@ internal sealed class WorldRenderer
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);
-        renderManager.Mobs.RenderSlimes(Camera, Slimes);
-        renderManager.Mobs.RenderGoblins(Camera, Goblins);
-        foreach (var kind in RiggedKinds())
-            renderManager.Mobs.RenderRealmMobs(Camera, kind);
-        renderManager.Mobs.RenderSandworms(Camera, _world.Sandworms);
+        renderManager.Mobs.RenderMobs(Camera, Slimes, Goblins, RiggedKinds(), _world.Sandworms);
         // A pour's stream takes the metal of the mold it runs into
         renderManager.Players.Casting = _world.Casting;
         renderManager.Players.RenderRemotePlayers(Camera, _remotePlayers);

@@ -352,7 +352,17 @@ keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, b
 (`SetDrawUniforms`; the far terrain draws through `chunkShader`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
-`fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The wave and
+`fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The mobs (`MobPasses.RenderMobs`
+and the mirror's `DrawMirrorMobs`) and their near shadow casters skip the per-draw uniforms: each pass gathers
+every visible part, armor shell and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
+and draws each group with one `glDrawElementsInstancedBaseInstance` (`Mesh.RenderInstanced`) whose `EntityInstance`
+records (the model and MVP matrices computed on the CPU exactly as the uniform path did, the light, alpha and the
+look: hit flash, status tint, champion aura) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
+`uInstanced` switch makes the vertex stage read the record at `gl_BaseInstance + gl_InstanceID` instead of the
+uniforms (the world program hands the look to the fragment stage as flat varyings; the shadow program reads only the
+record's MVP, since no entity vertex sways), so an instanced draw transforms and shades exactly like the uniform one.
+The ring rotates in step with `ChunkDrawBatch` (`EntityInstanceRing.BeginFrame` right after its `BeginFrame`), whose
+fence wait is what frees the slot. The wave and
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
 its weight decode (both read `vColor.a` at location 1).

@@ -57,4 +57,17 @@ public sealed class ChunkDrawShaderTests
         const string sway = "if (vSway > 0.001";
         Assert.Equal(BracedBlock(world, sway), BracedBlock(shadow, sway));
     }
+
+    /// <summary>The instanced mob draws and their shadow casters read one SSBO of records through both programs, so a
+    /// field added to one shader's struct alone would shift every later field of the other's and draw garbage.</summary>
+    [Fact]
+    public void TheEntityInstanceRecordIsDeclaredIdenticallyInTheWorldAndShadowVertexShaders()
+    {
+        var world = Shader("test-vertex.glsl");
+        var shadow = Shader("shadow-vertex.glsl");
+
+        Assert.Equal(LineStartingWith(world, "struct EntityInstance"), LineStartingWith(shadow, "struct EntityInstance"));
+        Assert.Equal(LineStartingWith(world, "layout (std430, binding = 3)"),
+            LineStartingWith(shadow, "layout (std430, binding = 3)"));
+    }
 }

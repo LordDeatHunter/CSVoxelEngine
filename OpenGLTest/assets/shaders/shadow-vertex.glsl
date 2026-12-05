@@ -17,6 +17,12 @@ uniform int uDrawBase;
 #else
 uniform mat4 uLightMVP;
 uniform mat4 uModel;
+// Instanced entity casters (EntityInstanceBatch): with uInstanced set, the light MVP comes from the draw's record at
+// gl_BaseInstance + gl_InstanceID (its mvp) instead of uLightMVP. The same buffer and layout as test-vertex.glsl's.
+// No entity vertex sways, so the sway block's TO_WORLD never needs the record's model.
+struct EntityInstance { mat4 model; mat4 mvp; vec4 lightAlpha; vec4 statusTint; vec4 championAura; vec4 look; };
+layout (std430, binding = 3) readonly buffer EntityInstances { EntityInstance instances[]; };
+uniform int uInstanced;
 #define TO_WORLD(p) ((uModel * vec4((p), 1.0)).xyz)
 #endif
 uniform float uTime;
@@ -61,7 +67,8 @@ void main() {
 #ifdef CHUNK_DRAW
     gl_Position = uViewProj * vec4(TO_WORLD(displaced), 1.0);
 #else
-    gl_Position = uLightMVP * vec4(displaced, 1.0);
+    mat4 lightMvp = uInstanced != 0 ? instances[gl_BaseInstance + gl_InstanceID].mvp : uLightMVP;
+    gl_Position = lightMvp * vec4(displaced, 1.0);
 #endif
     fTexCoord = vTexCoord;
     fLayer = vLayer;

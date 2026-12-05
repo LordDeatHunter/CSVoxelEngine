@@ -52,8 +52,11 @@ public static class OutpostStamp
     internal static StampBand WriteBand(int neighborhoodMaxHeight) =>
         new(WorldGenerationConfig.BarrierTopY + 1, neighborhoodMaxHeight);
 
-    /// <summary>Builds this chunk's share of every outpost that reaches it.</summary>
-    public static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int worldX0, int worldY0, int worldZ0)
+    /// <summary>Builds this chunk's share of every outpost that reaches it. A chunk outside a site's <see
+    /// cref="OutpostPlans.GalleryBand"/> skips its galleries, which write nothing there, so it never reads the plan;
+    /// <paramref name="stampGates"/> false (the ungated test path) digs them in every chunk.</summary>
+    public static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int worldX0, int worldY0, int worldZ0,
+        bool stampGates = true)
     {
         var chunkMin = new Vector3(worldX0, worldY0, worldZ0);
         var chunkMax = chunkMin + new Vector3(Chunk.Size);
@@ -70,8 +73,11 @@ public static class OutpostStamp
             }
             var chunk = new Target(blocks, state, worldX0, worldY0, worldZ0);
             DigHall(ref chunk, site);
-            var bridges = OutpostPlans.Of(site);
-            for (var i = 0; i < bridges.Length; i++) DigGallery(ref chunk, site, site.Galleries[i], bridges[i]);
+            if (!stampGates || OutpostPlans.GalleryBand(site).Reaches(worldY0))
+            {
+                var bridges = OutpostPlans.Of(site);
+                for (var i = 0; i < bridges.Length; i++) DigGallery(ref chunk, site, site.Galleries[i], bridges[i]);
+            }
             state = chunk.State;
             foreach (var hut in site.Huts)
                 StructureStamper.Stamp(blocks, ref state, worldX0, worldY0, worldZ0, hut.Template, hut.Turns, hut.OriginX,

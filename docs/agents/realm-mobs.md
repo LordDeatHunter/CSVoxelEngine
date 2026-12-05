@@ -43,7 +43,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   cave slimes stop above `HellTopY`. `HellCasterShare` of the spawns are casters. Despawn and the shared
   hazards work as for the goblin.
 - **Plumbing**: `World.HellMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names),
-  `MobPasses.RenderRealmMobs` and the near shadow cascade (no mirror: hell lies far under the water plane),
+  `MobPasses.RenderMobs` and the near shadow cascade (no mirror: hell lies far under the water plane),
   `entities.json` by kind name, the `EntityList` kinds above and `ClientMirror`'s reconcile, and DevStudio's
   ENTITIES tab. Tests: `HellMobTests`, `HellMobManagerTests`, the hell round trip in
   `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`, `NetworkEntitySyncTests` and the loopback
@@ -140,7 +140,7 @@ Both models, their skins and the `cloud_shard` sprite come from `tools/generate-
   never land on an island (the surface search reads the terrain heightmap, the cave search wants a floor under
   its column's surface). Despawn and the shared hazards work as for the other mobs.
 - **Plumbing**: `World.SkyMobs`, `MobDirector` (update, damage billing, `RefreshMobs`, the `spawn` op names
-  `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderRealmMobs` and the near shadow
+  `galeraptor`/`cloudgolem`, exact feet with `[x, y, z]`), `MobPasses.RenderMobs` and the near shadow
   cascade, `entities.json` by kind name, the `EntityList` kinds (protocol 18) and `ClientMirror`'s reconcile,
   and DevStudio's ENTITIES tab (its `fly` mode moves the mirror like `walk`). Tests: `SkyMobTests`,
   `SkyMobManagerTests`, the realm round trip in `WorldLifecycleTests.EntitiesRoundTripThroughSaveAndReload`,
@@ -197,7 +197,7 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   lands a fungal floor on 33 turns at block light 8, and a limit of 15 only lifts that to 63, so
   `CaveMobSpawnBlockLightLimit` stays at `MobSpawnBlockLightLimit`).
 - **Plumbing**: `World.CaveMobs`, `MobDirector` (update, damage billing, status block actions, `RefreshMobs`, the `spawn` op
-  names `shardling`/`sporeling`/`magmaborn` with the optional `tier`), `ThrowAction` (the shards), `MobPasses.RenderRealmMobs`
+  names `shardling`/`sporeling`/`magmaborn` with the optional `tier`), `ThrowAction` (the shards), `MobPasses.RenderMobs`
   and the near shadow cascade, `entities.json` by kind name with the tier, the `EntityList` kinds (protocol 29) and
   `ClientMirror`'s reconcile (a different tier replaces the mirror), and DevStudio's ENTITIES tab (tier 0). Tests:
   `CaveMobTests`, `CaveMobManagerTests`, `CaveSpawnFilterTests`, `CaveSpawnRulesTests`, `GoblinCaveSpawnTests`, the realm round

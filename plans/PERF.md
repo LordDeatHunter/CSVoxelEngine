@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -88,17 +88,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
     `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
     time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
-
-- [ ] **`F28` Mob rigs are draw-call bound** - P2, M. **Measured** (2026-12-04, Quadro T1000 Max-Q, `crowd-around`
-  scenario, ~290 mobs round the player): after the part cull (see Landed results) the main pass still issues ~450 rig
-  part draws and the near shadow ~800 caster draws a frame, each its own `glDrawElements` plus a model and MVP upload
-  (F23). Instancing the parts of one mesh (a per-instance model matrix and look in a buffer, one draw per part mesh
-  per pass) would collapse them to a few dozen. **Files**: `Rendering/Actors/MobPasses.cs`, `Rendering/ShadowPass.cs`,
-  the world and shadow vertex shaders (`shader-sync`). **Verify**: `entityPass`/`shadowNear` CPU on the crowd;
-  screenshots of hit flash, status tint, champion aura and armor shells. **Invariant**: pixel-identical.
-
-- [ ] **`F29` Mob healthbars** - P3, S. ~4% of `WorldRenderer.Render` main-thread samples on the crowd (2026-12-04,
-  sampled): one small draw per damaged mob. Batch them into one dynamic buffer per frame.
 
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
@@ -270,24 +259,6 @@ justify one.
   `LodChunkCells.FromBlocks`. Ideas: skip a sky-band chunk whose column holds no island box (`SkyIslands.CollectIslands`
   is cheap now), then profile again. **Files**: `Lod/Cells/LodFarScanner.cs`, `WorldGen/ChunkTerrainFill.cs`.
   **Verify**: `LodScanCostProbe` (ms a column, cell hash unchanged). **Invariant**: the recorded cells bit-identical.
-
-- [ ] **`G19` Noise cave carving per cell** - P2, M. With the lattice batched (G18), the NoiseCaves stage is still
-  0.2-0.55 ms warm for a carved chunk (`WorldgenCostProbe` 2026-12-04, tiered off), 25-40% of a deep fill, nearly all
-  of it `NoiseCaves.CarveBlocks`: per solid cell a surface gate `SmoothStep`, then 6-9 trilinear blends of 8 corners
-  each, recomputed per cell although `fx`/`fz` repeat every 4 cells. Ideas: blend each channel along z once per
-  (x, y-run) into a column of values, skip whole lattice cells whose 8 corners of every channel rule carving out (the
-  ore stamps' max-corner cull, `OreNoiseLattice`), or vectorize the y loop. **Files**: `WorldGen/NoiseCaves.cs`.
-  **Verify**: `WorldgenCostProbe` NoiseCaves stage, `RingFillProbe` hash unchanged. **Invariant**: bit-identical
-  carving (same float operation order per cell).
-
-- [ ] **`G20` Long serial builds: outpost plans and lava lakes** - P2, M. Since G17 joined workers wait for a peer's
-  build instead of duplicating it, so the longest single builds now serialize them: an outpost plan's
-  `CaveTerrainProbe` fills the deep, cave- and ore-heavy chunks its galleries cross (2-3 ms each warm, ~1.7 s a plan in
-  the cold `RingFillProbe` ring), and `CaveLavaLakes.Plan` does the same for its basin. Ideas: probe only the columns
-  and heights the plan reads (a cheaper terrain-only fill without ores and dressing), or plan from coarser lattice
-  queries. **Files**: `WorldGen/Outposts/OutpostPlans.cs`, `WorldGen/Features/Underground/CaveTerrainProbe.cs`,
-  `CaveLavaLakes.cs`.
-  **Verify**: `RingFillProbe` wall time and hash. **Invariant**: plans stay pure functions of their cell.
 
 ## Reference
 
@@ -502,6 +473,35 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   renders there). The `CopyScene` refraction copy stays on the frustum gate (a stale copy would refract the wrong
   frame). Items 3-5 are under "Ruled out".
 
+- **Mob heart rows built on the GPU (F29, 2026-12-05, branch perf-instancing)**. The rows were already two draws (every
+  shell, then every fill), not one per mob as the entry assumed; the cost was the CPU writing 4 `Vertex`es a heart quad
+  (up to ten quads a mob) and uploading them twice a frame. Now the CPU writes each row's center and `HeartFills` (8
+  floats a mob) into an SSBO and `entity-heartrow-vertex.glsl` builds the quads from the vertex id, the same quad math
+  term for term, shells then fills in one draw on a two-slice sprite (shell, full heart).
+  - **Measured, deterministic**: upload at 300 mobs ~384 KB -> 9.6 KB a frame, 2 draws -> 1, 12,000 CPU vertex writes
+    -> 2,400 floats. **Contaminated** (same busy machine and A/B setup as F28, 2 interleaved rounds): `godPass` CPU (where
+    the rows draw) at 300 mobs 0.51 / 0.30 -> 0.10 / 0.05 ms, at 50 mobs 0.17 / 0.19 -> 0.06 / 0.02. **Look**: the `mob-looks.json` hit shot's partial hearts match the baseline's.
+
+- **Instanced mob draws (F28, 2026-12-05, branch perf-instancing)**. Every visible mob part, armor shell and held item
+  was its own `glDrawElements` with a model + MVP upload (and the look and light uniforms on a change), in the entity
+  pass, the water mirror and the near shadow cascade. Now each pass gathers them into an `EntityInstanceBatch` keyed by
+  (mesh, unit-0 texture, self-lit) and draws each group with one `glDrawElementsInstancedBaseInstance`; the records
+  (model and MVP computed on the CPU exactly as before, light, alpha, hit flash, status tint, champion aura) sit in
+  `EntityInstanceRing`, a persistent-mapped SSBO riding `ChunkDrawBatch`'s fence, read under the plain programs'
+  `uInstanced` switch (see "Chunk drawing" in `docs/agents/meshing-and-chunks.md`).
+  - **Measured, deterministic** (a temporary counter): draw calls at 300 mobs ~3,770 a frame -> 44 (main pass + near
+    shadow), each old one with its own model/MVP upload.
+  - **Measured, contaminated** (Quadro T1000 Max-Q laptop shared with four other perf sessions running the game and
+    tests, so every ms below is noisy; Release, `tools/perf-lab.ps1 -Scenario mobs`, interleaved against master
+    69b2cf6c, 3 rounds, one round slowed machine-wide left out; the direction held in every kept pair): `entityPass` CPU 3.38 / 3.33 -> 2.12 / 1.85 ms, `shadowNear` CPU 3.31 / 3.22 -> 2.10 / 1.82 ms; at 150 mobs
+    `entityPass` 4.19 / 3.57 -> 1.70 / 2.81, `shadowNear` 4.17 / 3.72 -> 1.84 / 2.97. What is left in both rows is
+    the CPU posing (`RigMeshes.PartMatrix` down the parent chain) and `LightAt`, not GL.
+  - **Look**: verified with `visual-examples/mob-looks.json` before/after (champion auras, burning tint, hit flash, armor
+    shells, held items, shadows) and `mob-water-mirror.json`: indistinguishable. Not a pixel hash: mobs move and outfits
+    roll on `Random.Shared`, so two runs never frame the same scene.
+  - **Kept as found**: a goblin's lit torch is drawn on the goblin's skin texture and the slime casters are alpha-tested
+    against the block atlas (both bind what was bound before them); the batch keys preserve both.
+
 - **Shadow Quality: the far cascade's re-render rate (F33, 2026-12-04)**. The cached far map (352 blocks, ~1,100 chunks
   and ~18 M indices a render) re-rendered whenever the sun turned half a far texel, ~5.4 times a second at any frame
   rate, plus on every caster geometry version bump after 4 frames (random ticks bump it every few frames in a settled
@@ -539,6 +539,43 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     echoCave 0.45 -> 0.35, deepBand 0.55 -> 0.54 (mean of pairs; single pairs overlap). Ring hash unchanged; the ring
     wall/CPU moved within noise. The point queries stay scalar; `NoiseCaves.CarveBlocks`' per-cell work, not its
     sampling, is the cave stage's remaining cost (see the Open item).
+
+- **Long serial builds: outpost plans no longer block the ring (G20, 2026-12-05, branch perf-carve)**. A `// TEMP-DIAG`
+  count over `RingFillProbe` (radius 8, 4 threads, warm JIT) put ~5 s of the 4 workers' ~11 s in waits on peer builds,
+  4.9 s of it on the 4 outpost plans (~420 ms each: ~20 probe chunks a plan at ~20 ms, 68% of that in the Trees stage
+  building cold tree batches for chunks far under the ground). Two exact gates:
+  - **The tree stamp has a write band** (`TreeGenerator.WriteBand` over `ChunkTerrainFill.NeighborhoodHeights`' min
+    and max: a tree's cells lie within `ReachDown` under and `ReachUp` over its base, one over a ground height in the
+    neighborhood), so a chunk under the neighborhood's lowest ground never asks for the tree batches round it. With it
+    alone the 4 plans took 0.71 s instead of 1.7 s and their waits 1.6 s instead of 4.9 s; the batch builds move to the
+    surface chunks that need them.
+  - **Only a chunk in an outpost's `GalleryBand` reads its plan** (`OutpostSites.Prepare` and `OutpostStamp.Stamp`), so
+    the surface ring builds no outpost plan at all (4 -> 0, probe chunks 262 -> 180).
+  - **Measured** (i7-10750H laptop shared with other perf sessions running tests and the game, so wall and CPU times are
+    contaminated; `RingFillProbe` default tiering, 3 interleaved pairs against b19b02c4, reps 2): allocations 200.9 ->
+    170.4 MB and gen0 30-31 -> 26-27 on the surface rings, 262.0 -> 184.8 MB and gen0 41-42 -> 31 on a deep ring
+    (`VOXEL_RING_DEPTH=10`, new knob); both hashes unchanged (8453624C17C74B8B, 4741E9C74D16C8D1). Wall (warm rep)
+    surface 5.5/4.1/3.8 -> 3.3/5.3/2.3 s, deep 8.3/5.9/9.1 -> 6.6/8.1/4.6 s: within the machine's noise.
+  - **Left**: the ring's waits are now on the surface tree batches (G17's shared builds, ~3 s of thread time a warm
+    ring); a deep chunk inside a gallery band still waits for its outpost's plan, and `CaveLavaLakes.Plan` (9 plans,
+    ~0.45 s, ~3 ms a probe chunk) was not a measurable wait (single-flighted `Lazy`, ~0 ms waited).
+
+- **Noise cave carving per slice (G19, 2026-12-05, branch perf-carve)**. `NoiseCaves.CarveBlocks` walks the chunk one z
+  slice at a time and blends each sampled channel along z and then y once per slice (5x5 z-blends and 5x16 y-blends a
+  channel), so a cell does only the last blend along x instead of seven blends a channel; the depth-only ramps (surface
+  fade, cheese and pocket thresholds, cavern scale) are tables indexed by the cell's whole depth, flat past their end
+  edge. Same float operations in the same order, so the carve is bit-identical. `DesertCaves.InPocket` remembers the
+  last site per thread (a chunk lies inside one 96x64x96 site cell), which skips the shared cache lookup per desert cell.
+  - **Measured** (i7-10750H laptop shared with four other sessions, Release, `DOTNET_TieredCompilation=0`): a temporary
+    carve probe (490 all-stone chunks from 7 depths under 49 columns with their real cave maps, plus forced desert,
+    jungle and crystal maps), 3 interleaved pairs against 69b2cf6c: plain chunks 0.50/0.31/0.42 -> 0.30/0.19/0.24 ms,
+    crystal 0.59/0.34/0.48 -> 0.28/0.17/0.22, jungle 0.38/0.22/0.30 -> 0.20/0.12/0.16; carved-output hash identical
+    (E5F6D2E7B988C583). The desert memo alone, toggled in one process (10 alternating rounds over the desert cases):
+    median 0.51 -> 0.38 ms a chunk. `WorldgenCostProbe` NoiseCaves warm medians, 3 pairs: surface 0.38/0.33/0.34 ->
+    0.15/0.17/0.19 ms, deepStone 0.64/0.36/0.65 -> 0.27/0.26/0.31, caveHeavy 0.48/0.35/0.72 -> 0.31/0.21/0.33 (before the
+    desert memo); echoCave
+    and deepBand within noise (desert cells there are dominated by `InPocket`'s wall detail: one `Atan2` and three `Sin`
+    a cell under a live site). `RingFillProbe` hash unchanged (8453624C17C74B8B); its wall time moved within noise.
 
 - **Workers share worldgen cache misses (G17, 2026-12-04, branch perf-worldgen)**. A sampled profile of
   `perf-explore-surface` (`dotnet-trace`, RTX 3070 machine shared with four other perf sessions) had the 4 chunkGen
