@@ -16,23 +16,21 @@ dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
 (relief highlands and ranges, massifs and lone peaks, islands and archipelagos, great lakes) and
 phase E's great-lake river ramps and outflows, and the Dynamic lowland tablelands (badlands in the
 desert). Each is documented where it lives: §4 (the island
-fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-17), §10 (tests), §11 (limits). Their
+fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-18), §10 (tests), §11 (limits). Their
 perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
-cave biomes, a 3D cave biome field under the surface biomes (§12).
+cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
+habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
+"Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
 Last updated 2026-12-05.
 
 ## In progress
 
-- [ ] S6b Dynamic coral, sea moss and glow moss: source/content/art and one-step coral
-  support correction with unrun controls are prepared on published S6a PR78. The earlier
-  same-height natural cohort found no mounds; corrected placement, natural visuals and
-  publication await separate Release validation and root review.
+Nothing.
 
 ## Open
 
 Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
 
-- [ ] **Scree or gravel band** between the rock line and the snow line on a massif.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
 - [ ] **Coast warp.** A small-amplitude domain warp (about 1/200, a few tens of blocks) of the continent sample alone, for bays, headlands and fjord-like inlets. It must stay out of `SampleClimate` (invariant 8) and re-lays every coast, so it is gated on actually wanting it. Reefs, shipwrecks and deep-sea points of interest stay `P-56` content.
 

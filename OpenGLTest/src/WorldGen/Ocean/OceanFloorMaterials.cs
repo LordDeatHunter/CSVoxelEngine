@@ -8,7 +8,7 @@ internal static class OceanFloorMaterials
         {
             OceanHabitat.Reef => OceanFloorMaterial.Coral,
             OceanHabitat.MeadowFloor => OceanFloorMaterial.SeaMoss,
-            OceanHabitat.DeepPlain or OceanHabitat.Abyss
+            OceanHabitat.DeepPlain
                 when warmth >= WorldFeatureConfig.OceanGlowMossMinWarmth
                      && depth >= WorldFeatureConfig.OceanGlowMossMinDepth
                 => OceanFloorMaterial.GlowMoss,

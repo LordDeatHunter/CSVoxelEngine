@@ -74,6 +74,13 @@ public sealed class ColumnData
     /// <see cref="CornerWarmth"/>.</summary>
     public readonly float CornerWetness;
 
+    /// <summary>
+    /// The column's <see cref="TerrainGenerator.LandHeight"/>: the land before any water, ravine or site carve
+    /// reshaped it. Only <see cref="TerrainGenerator.Compute"/> fills it (null on a supplied column); the scree
+    /// slope test reads its neighbors' values here instead of evaluating the height noise again.
+    /// </summary>
+    public readonly float[]? Land;
+
     public readonly int MinHeight;
     public readonly int MaxHeight;
 
@@ -84,7 +91,8 @@ public sealed class ColumnData
     /// </remarks>
     public ColumnData(int[] heights, byte[] dirtDepth, float[] entranceWeight, float[] caveIntensity,
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
-        float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null)
+        float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
+        float[]? land = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -95,6 +103,7 @@ public sealed class ColumnData
         WaterLevel = waterLevel ?? NoWaterLevels(heights.Length);
         Oasis = oasis ?? new bool[heights.Length];
         LavaPool = lavaPool ?? new bool[heights.Length];
+        Land = land;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 

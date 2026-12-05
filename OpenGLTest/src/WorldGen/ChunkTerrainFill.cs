@@ -127,7 +127,7 @@ internal static class ChunkTerrainFill
                 // stays the desert's; see OasisGenerator)
                 var fillBiome = column.Oasis[i] ? Biome.Forest : column.Biomes[i];
                 ColumnCache.GenerateColumn(blocks, (int)chunk.Position.X, (int)chunk.Position.Z, x, z, column.Heights[i], column.Bed[i], column.DirtDepth[i],
-                    lowerBoundY, fillBiome);
+                    lowerBoundY, fillBiome, column);
             }
         }
         timer?.Mark(Stage.Fill);

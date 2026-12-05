@@ -528,6 +528,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   BuildMesh also returns each cell's index-run start (cells are emitted x-major)
       ColumnData.cs            # per-chunk-column arrays: Heights (ravines cut in), DirtDepth, EntranceWeight,
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
+                               #   Land (LandHeight before any carve; the scree slope test reads it; null on a supplied column),
                                #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point)
       GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2);
                                #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)

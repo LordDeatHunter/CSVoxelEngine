@@ -292,39 +292,43 @@ contour lines: sand on the shelf with `shell_sand` and gravel patches, mud down 
 Slope is the largest step to the four neighbors inside the chunk's own heights (`SlopeAt`, one-sided
 at a chunk edge), so no neighbor chunk is read. Only the base floor is replaced (stone, gravel, sand,
 and rock salt under soft ground, which a rock column keeps showing), so ore, formations and structures
-keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). Habitat floors
-(coral, sea moss, glow moss) now lie in patches (`OceanFloorMaterials.Covers`, the ocean detail noise
-against `OceanHabitatFloorPatch`), dressing whatever cover is at the floor, with the sediment showing
-between them, near and far alike (`OceanSedimentTests`, `OceanHabitatStampFacts`).
-The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
-sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
-field read returns to Compute). After the floors, `OceanFormationCaps` dresses formation tops with the
-same field: a formation cell with open source water over it (across a chunk's top face that is the
-`IsRockAt` query, not a neighbor read), inside an `OceanDetailNoise` patch (`OceanFormationCapPatch`),
-takes its column's habitat floor material, or gravel where the habitat has none; sides and undersides
-stay rock (`OceanFormationCapTests`). Last of the ocean stamps, `OceanFlora` plants **kelp** and
-**seagrass**, both submerged plants (`submergedIn`, see the block schema) written only into source
-water: kelp in noise-patched forests (`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth`
-deep, a stalk of `kelp` cells stacked from the floor whose height is the column's hash scaled by the
-patch strength and always leaves `OceanKelpSurfaceClearance` cells of open water over it; seagrass,
-one cell, in its own meadow patches on the shallower floor. A column's plant is a pure function of
-position, floor depth and seed (`PlantHeightAt`), so a stalk crossing a chunk's top face is
-continued by the chunk above; a column carrying formations grows none, and a cell that is not source
-water, or does not stand on the solid floor or its own stalk, ends the stalk (`OceanFloraTests`;
-`visual-examples/ocean-flora.json`). The formations run first; eligible reef, meadow
-and warmer deep floors replace the visible solid top at h only when its expected host and
-overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
-mound only when the center floor is the lowest of five actual coral:0 supports: each
-cardinal floor is at the center height or one block above it. The three center targets
-and four targets immediately above their own supports must all be distinct source-water:0
-cells in the own Y chunk before any write. Failed sites leave all cells unchanged;
-seven connected mound cells are written in ascending Y order with zero state.
-The deeper warm glow threshold is `OceanGlowMossMinWarmth`/`OceanGlowMossMinDepth` in
-`WorldFeatureConfig`; cold shelves and other deep floors keep their original material.
-Both normal and generateLakes:false probe fill stamp after volcano/rock and before underground rooms.
-Natural teal glow
-moss uses the existing colored block-light slot. The one-step mound correction and its
-controls are source-prepared but UNRUN; natural mound placement and visuals remain unverified.
+keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region).
+**Ocean habitats.** Every sea column at least `OceanHabitatMinDepth` deep under sea-level water gets a
+habitat label (`OceanHabitatField.Classify`, pure) from its floor depth and the ocean warmth, which is
+interpolated across the chunk from the generated corner warmth of the four columns at its corners
+(`ColumnData.CornerWarmth`, read from `ColumnCache` only once the profile, sea-column and Y-band
+admission passed, so neighboring chunks agree along their shared edge): water at or below
+`OceanColdShelfMaxWarmth` is a bare cold shelf; water at or above `OceanReefMinWarmth` is **reef** down
+to `OceanReefMaxDepth`; milder water is a **meadow** down to `OceanMeadowMaxDepth`; anything deeper is
+the deep plain (all in `WorldFeatureConfig`). `OceanFloorMaterials.Select` turns the label into a
+floor: `coral_amber` on the reef, `sea_moss` on the meadow, and `glow_moss` on the deep plain where the
+water is at least `OceanGlowMossMinWarmth` warm and `OceanGlowMossMinDepth` deep (emissive, with a teal
+natural block light, so warm deep floors glow at night); cold shelves and the rest of the deep plain
+keep their sediment. `OceanHabitats.Stamp` dresses the floor's top cell in patches
+(`OceanFloorMaterials.Covers`, the ocean detail noise against `OceanHabitatFloorPatch`), with the
+sediment showing between them, and only where that cell is still a base or sediment floor block
+(`OceanSediments.IsFloorBlock`) under source water, so ore, rock salt, formations and structures keep
+their cells. A second pass grows **coral mounds** on the finished reef: an interior column whose hash
+(its own site salt) rolls under `OceanCoralMoundChance` grows a `coral_rose` or `coral_blue` mound when
+its floor and its four neighbors' floors are amber coral, each neighbor at the same height or one
+higher, and all seven target cells (three stacked over the center, one over each neighbor's floor) are
+source water inside the floor's own chunk; otherwise nothing is written, so a floor in the top three
+cells of its chunk grows none. Every mound cell stands on coral or on the mound's own spine
+(`OceanHabitatTests`, `OceanHabitatStampTests`; `visual-examples/ocean-habitats.json` at
+`VOXEL_TIME=147`, `ocean-habitats-night.json` at 1494 for the glow). After the floors,
+`OceanFormationCaps` dresses formation tops with the same field: a formation cell with open source
+water over it (across a chunk's top face that is the `IsRockAt` query, not a neighbor read), inside an
+`OceanDetailNoise` patch (`OceanFormationCapPatch`), takes its column's habitat floor material, or
+gravel where the habitat has none; sides and undersides stay rock (`OceanFormationCapTests`). Last of
+the ocean stamps, `OceanFlora` plants **kelp** and **seagrass**, both submerged plants
+(`submergedIn`, see the block schema) written only into source water: kelp in noise-patched forests
+(`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth` deep, a stalk of `kelp` cells stacked
+from the floor whose height is the column's hash scaled by the patch strength and always leaves
+`OceanKelpSurfaceClearance` cells of open water over it; seagrass, one cell, in its own meadow patches
+on the shallower floor. A column's plant is a pure function of position, floor depth and seed
+(`PlantHeightAt`), so a stalk crossing a chunk's top face is continued by the chunk above; a column
+carrying formations grows none, and a cell that is not source water, or does not stand on the solid
+floor or its own stalk, ends the stalk (`OceanFloraTests`; `visual-examples/ocean-flora.json`).
 The forest floor is a broad swell plus a positive-only
 hill field gated by a hill-region mask (`Hill*`/`ForestBaseHeight`), so hills rise in patches with
 flats between them. A **relief layer** (`WorldGen/TerrainRelief.cs`, BIOMEGEN §6) rides
@@ -396,7 +400,7 @@ Dynamic spawn fade leaves the new relief neutral at the origin. The final terrai
 cannot exceed 186, while the separate surface writer gates keep their blocks below the
 cloud slab starting at Y 198. Legacy keeps the earlier terrain formula and the frozen EA
 identity fixture. Dynamic high grass land begins showing bare rock at Y 96, occasional
-gravel scree appears from 96 through 120, and snow reaches full altitude weight at Y 140;
+a scree band of gravel patches sits on the bare rock from just above the rock line to about Y 120 (both edges wander by up to 8 blocks with offset samples of the gravel noise, and `TerrainGenerator.IsScree` allows it only where no neighbor 2 blocks away steps more than 2.5, so sheer faces stay bare; the chunk fill reads those four heights from `ColumnData.Land`, the column's own `LandHeight`, and from the neighbor chunk column's at an edge, instead of evaluating the height noise again, and the answer is bit-identical to probing; surface blocks only, heights untouched; it re-lays blocks on existing seeds' massif flanks), and snow reaches full altitude weight at Y 140;
 `ColumnCache` and `SnowGenerator` use these same profile rules.
 The valley transfer flattens its low band while returning continuously to the original
 height at its knee; that return can steepen the upper transition band by up to about 1.22×.
