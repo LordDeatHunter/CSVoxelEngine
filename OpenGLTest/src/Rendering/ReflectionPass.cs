@@ -272,12 +272,13 @@ internal sealed class ReflectionPass
         // everything below the surface. Both are restored below.
         var savedCamPos = Lighting.CameraPos;
         var savedClip = _owner.ClipY;
+        var frustum = new Frustum(_reflViewProj);
         Lighting.CameraPos = mirroredPos;
+        // The point lights that may light what the mirror draws, not what the camera does (restored below)
+        Lighting.CullPointLights(frustum, mirroredPos);
         _owner.ClipY = RenderManager.WaterPlaneY;
         _owner.ApplyFrameUniforms();
         _owner.SetWorldUniform("uReflViewProj", _reflViewProj);
-
-        var frustum = new Frustum(_reflViewProj);
 
         Terrain.VisibleChunks.Clear();
         for (var i = 0; i < chunks.Count; i++)
@@ -294,8 +295,7 @@ internal sealed class ReflectionPass
 
         Terrain.VisibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));
 
-        _owner.ChunkShader.Use();
-        _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, _reflViewProj);
+        _owner.OpaqueChunks.Use(_reflViewProj);
         _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count * ChunkIndexRanges.MaxFacingRuns);
 
         // Leaf fringe fins by the camera's own eye, as the camera pass draws them (FringeDistance). The solid faces
@@ -314,9 +314,9 @@ internal sealed class ReflectionPass
                 _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, firsts[r], counts[r], chunk.WorldMin, alpha);
         }
 
-        _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
-        // The LOD regions below ride the same program and the same ring: _owner.ChunkShader is
-        // still in use from the chunk pass above and _owner.LocChunkViewProj already holds
+        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.OpaqueChunkGeometry.Vao);
+        // The LOD regions below ride the same program and the same ring: _owner.OpaqueChunks is
+        // still in use from the chunk pass above and its view-projection already holds
         // _reflViewProj.
 
         Terrain.VisibleRegions.Clear();
@@ -345,7 +345,7 @@ internal sealed class ReflectionPass
         foreach (var (region, _) in Terrain.VisibleRegions)
             region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
 
-        _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
 
         // Entities, while blend is still off and Lighting.CameraPos/_owner.ClipY hold the mirrored
         // values (the clip drops anything below the plane). Invariant: unit 2 stays 0 for the
@@ -382,6 +382,7 @@ internal sealed class ReflectionPass
         }
 
         Lighting.CameraPos = savedCamPos;
+        Lighting.CullPointLights(camera.GetViewFrustum(), savedCamPos);
         _owner.ClipY = savedClip;
         // Back to the HDR scene target the rest of the frame draws into
         Targets.BindSceneTarget();

@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -149,6 +149,19 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     vertex work (F38 showed the camera pass is partly vertex-bound: leaving out back-facing buckets saved 0.46 ms).
     **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
     per pixel.
+
+- [ ] **`F49` Slimmer chunk varyings** - P3, S. The CHUNK_DRAW world program passes ~32 interpolated or flat scalars
+  per vertex (`test-vertex.glsl`): normal, tangent and bitangent as vec3s, submerged, tint gain, sway and the water
+  surface as floats. Most are per-face constants a chunk vertex could hand over as one flat `uint` of face bits
+  (normal index, submerged, sway, tint gain), decoded in the fragment stage. Not tried (perf-gpu-profile, 2026-12-05).
+  - **Win**: estimated, small: the opaque run's vertex stage is ~3.2 ms at the worldgen pose and attribute output is
+    part of it. **Verify**: in-process A/B of the opaque run; **Invariant**: bit-identical frame (a flat varying must
+    carry exactly the value the interpolation did, which holds only for values constant over the face).
+- [ ] **`F50` One-pass Hi-Z pyramid build** - P3, S. Each Hi-Z split rebuilds the max-depth pyramid (~0.17 ms at
+  720p, `hiz-build-compute.glsl` one dispatch per level, padded to a power of two); three splits since F46 spend
+  ~0.5 ms on it. A single-dispatch downsample (one workgroup reducing a 16x16 or 32x32 tile through several levels
+  in shared memory) would cut the dispatch count and the barriers between levels. **Verify**: the `ChunkOcclusionCuller`
+  readback tests, worldgen in-process A/B. **Invariant**: the same pyramid texels.
 
 ### B. Worldgen, meshing and streaming
 
@@ -302,6 +315,29 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-05 GPU cost by pass and inside the passes (T1000, branch perf-gpu-profile)
+
+Quadro T1000 Max-Q 4 GB laptop, driver 597.06, Release, `VOXEL_GRAPHICS=high`, 1280x720, perf-lab worldgen settled
+(hovering at (0.5, 110, 0.5), `VOXEL_TIME` 147), GPU lock held. By pass: the `GpuPassTimer` rows (whole-process, one
+run, after F45 and before F46-F48 and the master merge of F38/F43/F44); inside the passes: `// TEMP-DIAG`
+`GL_TIMESTAMP` queries around the opaque chunk run and the near chunk casters, with a per-frame round robin of
+variants in one process (~100 frames a variant per 5 s window), so every variant shares the clock state.
+
+| Rank | Pass | GPU ms | What inside it costs |
+|---|---|---|---|
+| 1 | `worldPass` | 11.05 | Opaque chunk run ~10.4 + Hi-Z culls 0.36 (two splits). Vertex stage ~3.2 (every vertex pushed off screen), fragment shading ~4.2 before F45 (a fragment stage cut to its albedo: 8.2 of 12.4), of which point lights 2.1 (F45 removed them where no light reaches), the PCF shadow taps 0.8, the leaf backlight 0.25, the cloud shadow 0.2, fog and grass shimmer ~0; the water code compiled in 0.75 (F47). Not per-fragment: blending off, the glow target (F44 notes) and anisotropy 1/4/16 changed nothing. Without the Hi-Z cull the run costs 23.5 instead of 12.4 |
+| 2 | `shadowNear` | 6.63 | Chunk casters ~6.2: fill-bound, not vertex-bound (vertices alone 2.35; a quarter-size viewport 2.8; no alpha-test fetch 3.75). The fetch is the anisotropic atlas sample (F43, below High now), the order costs ~0.2-0.6 (F48) |
+| 3 | `shadowFar` | 2.01 | The cached far map's re-render frames (chunk and LOD casters) |
+| 4 | `lodPass` | 1.15 | The far LOD through the chunk program; the water code 0.13 of it (F47) |
+| 5 | `postPass` | 0.98 | Tonemap + FXAA; a two-pass display image was slower (Ruled out, perf-gl-driver) |
+| 6 | `uiPass` | 0.63 | HUD and the profiler's own glyphs |
+| 7 | `aoPass` | 0.49 | Per pixel (scales with Render Scale, F44) |
+| 8 | `bloomPass` | 0.47 | Per pixel (F44) |
+| 9 | `cloudPass` | 0.28 | |
+| 10 | `lighting`, `waterPass` | 0.26, 0.24 | |
+
+Underground (`perf-explore-underground`) the near cascade is idle (0.00-0.45 ms) and the opaque run is the frame.
+
 #### 2026-10-31 (branch biomes, c8e0f3c6)
 
 `Build: Release | debugger False | serverGC False | latency SustainedLowLatency | cpus 12`;
@@ -443,6 +479,58 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   in the cull than they saved. Drawn indices at the worldgen pose (an earlier tree, before F36 and F38 landed): 5.01 M (1) -> 4.04 M (2) -> 3.62 M (4).
   Same branch: the selection outline (`SelectionPasses`) reuses its edges and face region while the target's boxes
   stay the same; `selectPass` main-thread allocation 3,968 B a frame -> 0 on most frames (per-section byte counter).
+
+- **Shadow casters nearest the light first (F48, 2026-12-05, branch perf-gpu-profile)**. Both cascades handed their
+  chunk casters to the GPU in `ChunkManager.Renderable`'s order; `ShadowPass.SortTowardLight` now orders them by the
+  clip depth of each chunk's center in the cascade's view-proj, nearest the sun first. Exact: a depth-only map keeps
+  each texel's nearest depth whatever the order. The crowns and roofs then go first and the leaves and ground under
+  them fail the early depth test before their alpha-tested atlas fetch (the near cascade is fill-bound: see the
+  2026-12-05 table under Measured baselines).
+  - **Measured** (Quadro T1000 Max-Q, Release, 1280x720, GPU lock held; `// TEMP-DIAG` `GL_TIMESTAMP` queries around
+    the near cascade's chunk casters, sorted and unsorted alternating every frame in one process, ~120 frames a side
+    per 5 s window, after the master merge with F38/F43/F44): perf-lab worldgen at High 4.75-5.19 -> 5.12-5.57 ms
+    unsorted (-0.36 to -0.41 every window, ~7%), at Medium (F43's cheap sampler) 1.18-1.30 vs 1.38-1.51 (-0.20, ~14%);
+    `perf-explore-surface` at High -0.30 to -0.90 in the forest legs, -0.03 to -0.10 in the open. Before the merge the
+    same A/B read -0.15 to -0.3 at the pose and up to -0.6 in forests.
+
+- **An opaque-only chunk program (F47, 2026-12-05, branch perf-gpu-profile)**. The opaque chunk, LOD and mirror passes
+  drew through the same CHUNK_DRAW world program as the water, whose fragment stage carries the whole water model
+  (ripples, refraction, reflection, foam, lava) behind a per-fragment `isWater` test. No fluid quad is ever in those
+  meshes (`FluidEmitter` and the LOD water sheets fill the translucent lists; `MeshingTests.NoFluidQuadIsInTheOpaqueMesh`
+  and the LOD fluid test lock it), so `RenderManager.OpaqueChunks` (`ChunkWorldProgram`) compiles the source with
+  `OPAQUE_ONLY`, where `isWater` is a constant false and the compiler drops those branches; `TranslucentChunks` keeps
+  the full shader for water and glass (see "Chunk drawing" in `docs/agents/meshing-and-chunks.md`). **Exactness**: the
+  opaque run drawn in one frame into a cleared target by both programs (the full one with the opaque cutoff) and read
+  back: 0 of 921,600 pixels differ at the worldgen pose (3 frames), 0-3 color pixels in flight through
+  `perf-explore-surface` (4 frames, the glow target identical every time).
+  - **Measured** (Quadro T1000 Max-Q, Release, `VOXEL_GRAPHICS=high`, 1280x720, perf-lab worldgen settled, GPU lock
+    held, 2 interleaved whole-process pairs, 12 one-second lines each): frame 24.42 / 24.62 -> 23.49 / 23.83 ms,
+    `worldPass` GPU 10.53 / 10.57 -> 9.76 / 10.04, `lodPass` 1.37 / 1.37 -> 1.24 / 1.23. Taken before the merge with
+    F38's face buckets and F43/F44.
+
+- **A third Hi-Z split (F46, 2026-12-05, branch perf-gpu-profile)**. `PostProcessConfig.ChunkOcclusionSplits` 1/8, 1/2 ->
+  1/8, 1/4, 1/2: one more pyramid build and cull (~0.17 ms at 720p) after the first quarter of the front-to-back run.
+  Exact (F9's cull is exact for any split). Without the cull the opaque draw at the worldgen pose costs 23.5 ms
+  instead of 12.4, so the forests (trees behind trees) leave a lot for a nearer pyramid. **Measured** (T1000 Max-Q,
+  Release, High, per-frame round robin of split sets in one process, ~40 frames a side per 5 s window): worldgen pose
+  draw + cull 10.4-11.3 -> 9.8-10.6 ms (8 windows, every one lower; median -0.45), `perf-explore-surface` forest legs
+  -0.4 to -1.0 ms, its on-foot and open legs +0.0 to +0.17 (the extra build). Four or five splits gained no more than
+  three and cost 0.17 ms each; 1/16, 1/8, 1/2 matched 1/8, 1/4, 1/2 at the pose but not in the forest.
+
+- **Fire point lights culled to the view (F45, 2026-12-05, branch perf-gpu-profile)**. Every world fragment (opaque,
+  LOD, translucent, entity, mirror) loops over the uploaded point lights, and `FireLightSelection` hands the shader the
+  eight nearest fires whatever their distance: at the perf-lab worldgen pose and through `perf-explore-surface` eight
+  outpost lanterns were uploaded on almost every frame. A fire light reaches `FireLightRange` (8) blocks, past which its
+  range window is exactly 0, so `PointLightCull` (called by `FrameLighting.CullPointLights` with the camera's frustum,
+  and with the mirror's around the water mirror) now drops each fire whose reach box misses the view frustum and the
+  eye's surroundings. Exact: a dropped light's every term was `color * (att * 0)`; `PointLightCullTests` samples GL's
+  clip volume of random views and asserts no dropped light reaches a drawable point. Filmed at a night goblin camp
+  with the fire just inside either screen edge: the glow is unchanged.
+  - **Measured** (Quadro T1000 Max-Q, Release, `VOXEL_GRAPHICS=high`, perf-lab worldgen settled, 2 interleaved
+    whole-process pairs): frame 27.55 / 27.01 -> 24.92 / 24.86 ms, `worldPass` GPU 12.75 / 12.73 -> 11.05 / 10.99,
+    `lodPass` 1.57 / 1.48 -> 1.15 / 1.26. In-process (a temporary per-frame toggle, ~100 frames a side per 5 s, 6
+    windows): opaque draw 12.08-12.40 -> 10.42-10.74 ms. Through `perf-explore-surface` the lights cost the opaque
+    draw 0.4-2.3 ms a window (a temporary `nolights` mode).
 
 - **No anisotropy in the shadow casters' leaf alpha test below High Shadow Quality (F43, 2026-12-05, branch
   perf-gl-driver)**. The near cascade's chunk casters alpha-test the block atlas, whose sampler is 8x anisotropic
@@ -1038,6 +1126,19 @@ and steps the far key light by under half a texel between renders).
   21.30/21.24. With the Hi-Z cull the outer ring (12-16 chunks, 360 chunks) costs nothing measurable and the nearest
   45 chunks cost 6 ms, so the pass scales with near geometry (leaves, plants, overdraw; perf-mesh-weight's area), not
   chunk count. F39 found the same from the LOD side.
+
+- Drawing the near cascade's solid caster quads through a program with no alpha test, first, then the cutout rest
+  (perf-gpu-profile, 2026-12-05). Exact (a depth-only map keeps the nearest depth in any order) and the solid program
+  lets early-Z reject before shading, but in-process A/B at the worldgen pose and through `perf-explore-surface`
+  (T1000, High) moved the chunk casters -0.1 to +0.4 ms a window, net nothing: the merged solid quads are few and
+  cheap (F40 agrees), the cost is the leaves' alpha-tested fetch (F43).
+- Turning off blending for the opaque chunk run (perf-gpu-profile, 2026-12-05): no change in the opaque draw time
+  (in-process A/B, worldgen pose), so the fade-in's blend state costs nothing on this GPU.
+- Cutting single fragment terms of the world shader for speed (perf-gpu-profile, 2026-12-05): in-process A/B at the
+  worldgen pose, the opaque draw without the PCF shadow taps -0.8 ms, without the leaf backlight -0.25, without the
+  cloud shadow -0.2, without fog or grass shimmer 0. Each is a visible change for under a millisecond; the shading
+  that was worth cutting exactly was the point lights (F45) and the water code (F47).
+
 - The GL driver and present path as an FPS lever while GPU-bound (F28 closed, perf-gl-driver, 2026-12-05). At the
   perf-lab worldgen pose (T1000, 720p, High, GPU lock held) the passes' own `TIME_ELAPSED` ranges add up to 25.7 ms of
   a 26.3 ms frame: the GPU is busy at least 98% of the wall time, so the `light.beginFrame` fence wait, a deeper

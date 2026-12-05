@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
@@ -50,6 +52,10 @@ internal sealed class ShadowPass
     // The near cascade only: which chunk casters can reach a texel any consumer samples this frame.
     // The far map is cached (FarShadowReuse) and re-rendered from its whole box, never receiver-culled.
     private readonly ShadowCasterCull _nearCull = new();
+
+    // The chunks a cascade's culls keep, ordered nearest the light first (SortTowardLight), and each one's light depth
+    private readonly List<Chunk> _casterChunks = new();
+    private float[] _casterDepths = new float[256];
 
     // Below High Shadow Quality the chunk casters' alpha test samples the atlas through this sampler: the atlas's own
     // filtering without the anisotropy. Seen from the sun most faces are grazing, so the anisotropic fetch of every leaf
@@ -167,7 +173,7 @@ internal sealed class ShadowPass
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWind, Lighting.WindDirection * SkyConfig.WindLean);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWindOffset, Lighting.WindOffset);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.NearShadow.ViewProj);
-        DrawChunkCasters(chunks, frustum, _nearCull, camera.RenderEye);
+        DrawChunkCasters(chunks, frustum, _nearCull, camera.RenderEye, _owner.NearShadow.ViewProj);
         _owner.ShadowShader.Use();
 
         foreach (var tnt in primed)
@@ -301,7 +307,7 @@ internal sealed class ShadowPass
         _owner.ChunkShadowShader.Use();
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.FarShadow.ViewProj);
         var farFrustum = new Frustum(_owner.FarShadow.ViewProj);
-        DrawChunkCasters(chunks, farFrustum, null, eye);
+        DrawChunkCasters(chunks, farFrustum, null, eye, _owner.FarShadow.ViewProj);
 
         // The LOD ring casts into the far cascade only: the near box never reaches it. Only the groups that draw cast
         // (LodRegion.OpaqueRuns): a chunk volume a real chunk or a finer level stands in for casts from there. A caster
@@ -400,17 +406,16 @@ internal sealed class ShadowPass
 
     /// <summary>
     /// Appends every opaque chunk caster that survives the mesh, burial, light-frustum and
-    /// receiver (<paramref name="cull"/>) culls to one <see cref="ChunkDrawBatch"/> pass and draws
-    /// it with a single <c>glMultiDrawElementsIndirect</c>. A null <paramref name="cull"/> (the
-    /// cached far map) keeps every caster in the frustum. <c>_owner.ChunkShadowShader</c> must
+    /// receiver (<paramref name="cull"/>) culls to one <see cref="ChunkDrawBatch"/> pass, nearest
+    /// the light first by the cascade's <paramref name="viewProj"/> (<see cref="SortTowardLight"/>),
+    /// and draws it with a single <c>glMultiDrawElementsIndirect</c>. A null <paramref name="cull"/>
+    /// (the cached far map) keeps every caster in the frustum. <c>_owner.ChunkShadowShader</c> must
     /// be bound with the cascade's view-proj already set.
     /// </summary>
-    private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye)
+    private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye,
+        in Matrix4x4 viewProj)
     {
-        // Up to two ranges a chunk (ChunkIndexRanges.ShadowRanges)
-        _owner.ChunkDraws.BeginPass(chunks.Count * 2);
-        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
-
+        _casterChunks.Clear();
         for (var i = 0; i < chunks.Count; i++)
         {
             var chunk = chunks[i];
@@ -435,6 +440,16 @@ internal sealed class ShadowPass
             // A caster whose footprint reaches no texel any consumer samples cannot change the frame.
             if (cull != null && !cull.MayShadowReceivers(chunk.WorldMin, chunk.WorldMax)) continue;
 
+            _casterChunks.Add(chunk);
+        }
+
+        SortTowardLight(viewProj);
+
+        // Up to two ranges a chunk (ChunkIndexRanges.ShadowRanges)
+        _owner.ChunkDraws.BeginPass(_casterChunks.Count * 2);
+        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
+        foreach (var chunk in _casterChunks)
+        {
             // The shadow caster range: the depth-only merged quads stand in for the solid faces' visible ones
             // (ShadowCasterMesh); a chunk casts its leaf fringe fins only where the camera draws them (FringeDistance)
             var slice = chunk.OpaqueSlice!.Value;
@@ -450,6 +465,23 @@ internal sealed class ShadowPass
         if (cheap) _gl.BindSampler(0, _casterSampler);
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);
         if (cheap) _gl.BindSampler(0, 0);
+    }
+
+    // Orders the gathered casters nearest the light first. A depth-only map does not depend on the draw order (each
+    // texel keeps the nearest depth), but a fragment behind depth already written is rejected before it shades, so the
+    // crowns and roofs going first spare the alpha test of the leaves and ground under them (PERF.md F48).
+    private void SortTowardLight(in Matrix4x4 viewProj)
+    {
+        var count = _casterChunks.Count;
+        if (_casterDepths.Length < count) _casterDepths = new float[Math.Max(count, _casterDepths.Length * 2)];
+        for (var i = 0; i < count; i++)
+        {
+            var chunk = _casterChunks[i];
+            // An orthographic light: clip z grows away from the light and needs no divide
+            _casterDepths[i] = Vector4.Transform(new Vector4((chunk.WorldMin + chunk.WorldMax) * 0.5f, 1f), viewProj).Z;
+        }
+
+        _casterDepths.AsSpan(0, count).Sort(CollectionsMarshal.AsSpan(_casterChunks));
     }
 
     /// <summary>

@@ -144,9 +144,10 @@ public static class PostProcessConfig
     /// <summary>Where the front-to-back opaque run is split, as shares of its chunk count, ascending:
     /// after each split the pyramid is rebuilt from the depth drawn so far and every later chunk is
     /// tested against it (<see cref="Rendering.HizOcclusion.SegmentStarts"/>). Each split costs one
-    /// pyramid build and one cull dispatch. Measured on perf-fly (PERF_TODO F9): one to five splits all
-    /// landed within run-to-run noise of each other; two keep a near split for caves at little cost.</summary>
-    public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 2f];
+    /// pyramid build and one cull dispatch (~0.17 ms on a Quadro T1000 at 720p). Measured on perf-fly (PERF_TODO F9):
+    /// one to five splits all landed within run-to-run noise of each other; in the denser forests since, a third split
+    /// at a quarter saves 0.4-1 ms of the opaque draw where trees stand behind trees (PERF.md F46).</summary>
+    public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 4f, 1f / 2f];
 
     /// <summary>Sub-boxes per axis each chunk's box is tested as (<see cref="Rendering.HizOcclusion.IsBoxOccluded"/>):
     /// the chunk is culled only when every one is hidden. A whole chunk's rect is far larger than its geometry, so
