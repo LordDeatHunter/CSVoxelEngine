@@ -757,6 +757,22 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float ShelfPlateauLift = 64f;
     public const float ShelfStepHeight = 12f;
     public const float ShelfRiserShare = 0.1f;
+
+    // Dynamic lowland tablelands (TerrainShelves.WithTablelands, BIOMEGEN §6): a rare low-frequency
+    // region whose land climbs inward in flat treads joined by short smoothstep risers, badlands in
+    // the desert. Off the region (and on Legacy) the land height is bit-identical.
+    public const bool TablelandsEnabled = true;
+    public const float TablelandFrequency = 1f / 1100f;
+    public const float TablelandMaskStart = 0.66f;
+    public const float TablelandMaskEnd = 0.73f;
+    // The rise climbs linearly from the mask start to here and holds past it, so the treads ring
+    // the region's heart; past the mask end it already exceeds a step, so a tread never sinks a hill.
+    public const float TablelandRiseEnd = 0.95f;
+    public const float TablelandRise = 44f;
+    public const float TablelandStepHeight = 8f;
+    public const float TablelandRiserShare = 0.18f;
+    // A riser column of at least this mask is bare rock, so a ledge reads as a rock band
+    public const float TablelandRockMask = 0.5f;
     public const float CanyonFrequency = 1f / 900f;
     public const float CanyonWarpFrequency = 1f / 400f;
     public const float CanyonWarpAmplitude = 100f;

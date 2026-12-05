@@ -27,6 +27,7 @@ internal static class TerrainNoise
     private const int OceanRidgeMaskSeedOffset = 208;
     private const int OceanSeamountWarpSeedOffset = 209;
     private const int OceanDetailSeedOffset = 210;
+    private const int TablelandSeedOffset = 230;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
     internal static FastNoiseLite HillMaskNoise;
@@ -70,6 +71,7 @@ internal static class TerrainNoise
     internal static FastNoiseLite CanyonWarp;
     internal static FastNoiseLite CanyonMaskNoise;
     internal static FastNoiseLite ShelfNoise;
+    internal static FastNoiseLite TablelandNoise;
     internal static FastNoiseLite StrataNoise;
     internal static FastNoiseLite ErgNoise;
     internal static FastNoiseLite ErgRidgeNoise;
@@ -197,6 +199,7 @@ internal static class TerrainNoise
             WorldGenerationConfig.CanyonWarpAmplitude);
         CanyonMaskNoise = MakeNoise(CanyonMaskSeedOffset, WorldGenerationConfig.CanyonMaskFrequency);
         ShelfNoise = MakeNoise(ShelfSeedOffset, WorldGenerationConfig.ShelfFrequency);
+        TablelandNoise = MakeNoise(TablelandSeedOffset, WorldGenerationConfig.TablelandFrequency);
         StrataNoise = MakeNoise(StrataSeedOffset, WorldGenerationConfig.StrataFrequency);
         ErgNoise = MakeNoise(ErgSeedOffset, WorldGenerationConfig.ErgFrequency);
         ErgRidgeNoise = MakeNoise(ErgRidgeSeedOffset, WorldGenerationConfig.ErgRidgeFrequency);

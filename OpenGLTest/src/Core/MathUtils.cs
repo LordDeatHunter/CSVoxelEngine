@@ -111,6 +111,20 @@ public static class MathUtils
     /// <summary>GLSL-style smoothstep: 0 at or below edge0, 1 at or above edge1, Hermite between.</summary>
     public static float SmoothStep(float edge0, float edge1, float x) => SmoothStep(InverseLerp(edge0, edge1, x));
 
+    /// <summary>
+    /// A continuous stair over <paramref name="value"/>: flat treads at every multiple of
+    /// <paramref name="stepHeight"/>, each joined to the next by a <see cref="SmoothStep(float)"/> riser
+    /// that starts at the <paramref name="riserStart"/> fraction of its step. 0 at or below 0. The one
+    /// step rule of the terraced terrain (shelves, tablelands, canyon walls, terraced seamounts).
+    /// </summary>
+    public static float Terrace(float value, float stepHeight, float riserStart)
+    {
+        if (value <= 0f) return 0f;
+        var scaled = value / stepHeight;
+        var step = MathF.Floor(scaled);
+        return (step + SmoothStep(riserStart, 1f, scaled - step)) * stepHeight;
+    }
+
     /// <summary>Slow start (quadratic): the lower half of the range barely moves.</summary>
     public static float EaseInQuad(float t)
     {

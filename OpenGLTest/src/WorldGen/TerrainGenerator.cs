@@ -278,9 +278,9 @@ public static class TerrainGenerator
     /// <see cref="ReliefLandHeight(float, float)"/> and <see cref="PreFeatureLandHeight(float, float)"/>.</summary>
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
-        out float oceanWeight, out float desertWeight, out float forestHeight, out bool mesaRock, out float riverClimb)
+        out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb)
     {
-        mesaRock = false;
+        bareRock = false;
         riverClimb = 1f;
         // Forest floor: a broad swell plus a hill mass (a positive-only field gated by the
         // hill mask) so hills rise in patches and open flat valleys run between them. Open
@@ -323,11 +323,16 @@ public static class TerrainGenerator
             + hill * WorldGenerationConfig.HillAmplitude * hillMask * hillScale
             + rough
             + TerrainRelief.MountainHeight(worldX, worldZ, highland);
+        // The tableland stage cuts the forest and the dune profiles into treads on the same absolute
+        // levels; outside its region the mask is exactly 0 and both heights pass through untouched
+        var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, oceanWeight, out var tablelandRise);
+        var forestRiser = false;
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
+            reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
             reliefForest = TerrainPeaks.DynamicSoftCeiling(reliefForest);
         }
         // Massifs (TerrainPeaks) rise from the forest profile alone, after the ranges. WithMassif is
@@ -359,10 +364,16 @@ public static class TerrainGenerator
                 + TerrainNoise.DuneNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.DuneAmplitude;
             var erg = TerrainErg.Weight(worldX, worldZ, desertWeight);
             if (erg > 0f) dune += TerrainErg.DuneDelta(worldX, worldZ, erg);
+            // A sand sea keeps its dunes: the treads fade out across the erg
+            dune = TerrainShelves.WithTablelands(dune, tableland * (1f - erg), tablelandRise, out var duneRiser);
+            if (desertWeight >= 0.5f) forestRiser = duneRiser;
+            var mesaRock = false;
             if (biome == Biome.Desert)
                 dune = TerrainMesas.WithMesa(worldX, worldZ, dune, desertWeight, out mesaRock);
+            bareRock = mesaRock;
             heightF = MathUtils.Lerp(heightF, dune, desertWeight);
         }
+        bareRock |= forestRiser;
 
         if (oceanWeight > 0f)
         {
@@ -431,7 +442,7 @@ public static class TerrainGenerator
                 var i = (x << Chunk.SizeShift) | z;
 
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
-                    out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var mesaRock,
+                    out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var bareRock,
                     out var riverClimb);
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
@@ -590,7 +601,8 @@ public static class TerrainGenerator
                 // (heights[i], ravines included) so the far LOD's rock cap agrees.
                 if (BiomeTraits.ShowsBareRock(biome) && heights[i] >= MountainRockHeight)
                     soil = 0;
-                if (mesaRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
+                // A mesa wall or a tableland riser is bare rock (the arid strata stamp onto it)
+                if (bareRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
                 if (TerrainErg.IsCore(chunkX, chunkZ)) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;
