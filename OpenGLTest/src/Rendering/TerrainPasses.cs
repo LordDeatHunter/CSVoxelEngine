@@ -137,7 +137,7 @@ internal sealed class TerrainPasses : IDisposable
             // Water-only chunks are in the list purely to have their lifetime advanced
             if (chunk.OpaqueSlice is not { } slice) continue;
 
-            _owner.ChunkDraws.Add(slice, chunk.WorldMin,
+            _owner.ChunkDraws.AddRange(slice, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
                 MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
         }
 

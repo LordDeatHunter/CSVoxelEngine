@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -111,59 +111,12 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
-- [ ] **`F26` The water mirror renders for water nobody can see** - P1, M (fixes 1-2 landed). **Measured** (2026-12-03, Quadro T1000 Max-Q,
-  Release, reflection quality at full resolution (`ReflectionIndex` 2), timestamp queries inside the `reflect` range and a
-  samples-passed query on the chunk water draw, since removed; the patch was kept out of the tree):
-  - **Where the mirror's time goes**: the opaque chunk draw is ~90% of it (jungle: chunks 19-31 ms, LOD 1.5-2.2, clouds 0.3,
-    sky + entities + clear 0.3). It is geometry-bound: 680 chunks / 4.76 M triangles, and a quarter-res mirror still
-    spends 14.7 ms on them (half res ~20, full 30). The main pass draws as many triangles in 13 ms because it has the cave
-    cull, the Hi-Z cull and back-face culling; the mirror has none (cave cull alone: 680 -> 450 chunks but only 4.76 M ->
-    4.39 M triangles, within noise; back-face alone: within noise).
-  - **The waste**: the gate (`TerrainPasses.WaterVisible && NearWaterVisible`) is a frustum test, so water hidden behind
-    trees or a ruin still renders the whole mirror. The perf-lab jungle pose drew **0 water fragments in 100% of frames**
-    while the mirror cost 21-34 ms a frame. The `CopyScene` refraction copy rides the same gate.
-  - **No reuse where there is wildlife**: any mirror entity within `ReflectionEntityRadius` (64 blocks) moving more than
-    0.02 blocks forces a refresh, so a butterfly keeps the every-other-frame reuse off (jungle: renders == frames; the
-    shore, with nothing moving, reuses every other frame).
-  - **Where water is on screen** (shore pose, 55% water): the mirror is ~11 ms a render, every other frame (~5 ms a frame:
-    chunks 6.8, LOD 3.3); the water surface shader with all its stacked effects is `waterPass` ~2.5 ms, and turning
-    refraction, waves, caustics or the mirror off one at a time moves it within run-to-run noise. Not the problem.
-  - **Landed 2026-12-03** (fixes 1-2, `WaterSight` and `ReflectionReuse.StirsMirror`, see "Water rendering" in
-    `docs/agents/rendering.md`): the mirror is skipped while the any-samples-passed query around the water draw says no
-    water pixel showed, and mobs under `ReflectionStirMinBodyHeight` no longer force refreshes. Interleaved pairs (T1000,
-    full-res mirror, before/after): jungle pose 67.6/62.2 -> 54.6/54.4 ms, `reflect` 22-24 -> 0 GPU ms; shore pose
-    63.9/52.2 -> 53.6/50.9 ms (the mirror still renders there and the water still reflects; within noise). The
-    `CopyScene` refraction copy stays on the frustum gate (a stale copy would refract the wrong frame).
-  - **Left**: (3) cull the mirror's chunks to what can reflect: the water's screen rect turned into a tighter mirrored
-    frustum, then the Hi-Z cull; (4) a cheaper mirror shader (no shadow taps, no caustics) and half res as the default on
-    weak GPUs; (5) the shadow pass still unions the mirrored caster pyramid (`ReflectionCull.MirrorMayRender`) on frames
-    `WaterSight` skips the mirror. **Verify**: perf-lab worldgen and the shore pose, interleaved, plus
-    `visual-examples/water.json` for pixels. **Invariant**: identical mirror wherever water is visible; the first frames
-    water appears may use the SSR fallback.
-
 - [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
   `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
   `VOXEL_WORLDGEN_OFF=caves,trees,...` (or an allow-list) list parsed once at startup, so a perf-lab run can
   generate the real world minus one feature (or with one feature only) and narrow F24 down segment by segment.
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
-
-- [ ] **`F34` The near shadow cascade is vertex-bound** - P1, L. **Measured** (2026-12-04, Quadro T1000 Max-Q, Release,
-  the perf-lab worldgen pose, in-process A/B with the mode flipped every profiler line so other sessions' load hits every
-  mode alike, 3+ blocks per mode): with F33 at Medium, `shadowNear` is the biggest pass after `worldPass`: ~10.4-10.6 GPU
-  ms for ~216 caster chunks and ~6 M indices a frame, against `worldPass` ~11.2 for the whole opaque view. Toggle prices
-  at that pose (High, GPU ms): shadows 14.5 (near ~10.4, far ~4.1 before F33), `worldPass` ~11.2, every other pass
-  (clouds, godrays, contact AO, bloom, post, ui, water at that pose) under 1 ms each; the mirror ~0 there (F26's
-  `WaterSight` skips it). It is the vertex count, not fill: the 2048-texel map over a 90-block box is cheap to raster.
-  - **Ruled out on the way** (each within noise): leaving the mirror pyramid out of `ShadowCasterCull` (3 of 216 casters,
-    F26 item 5), a front-to-back caster sort along the light, and skipping the opaque-layer fetch for full cubes. Front-face
-    culling in the depth pass is not pixel-identical (thin and one-sided geometry, the normal-offset bias), so not tried.
-  - **Ideas**: (1) a depth-only caster mesh per chunk built on the mesh worker: the greedy mesher splits quads at every
-    texture, tint, AO and light change, none of which a depth map sees, so a position-only greedy pass over solid cells
-    should merge far more (estimate from the far LOD's 26-36% drop for removing AO alone); (2) a lower near-map resolution
-    or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
-    `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
-    shadows at High.
 
 - [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
   4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
@@ -482,6 +435,43 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The depth-only shadow caster range (F34, 2026-12-05, branch perf-shadow-mesh)**. The near cascade was
+  vertex-bound: at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, F33 at Medium) `shadowNear` was ~10.5 GPU
+  ms for ~216 caster chunks and ~6 M indices a frame, the biggest pass after `worldPass` (~11.2). Every opaque chunk
+  mesh now ends in a caster range the cascades draw instead of the camera's quads (see "Shadow caster range" in
+  `docs/agents/meshing-and-chunks.md`): solid cube faces merged per face slice ignoring texture, tint, AO and light;
+  one side of every two-sided quad pair (fringe fins, cross plants); and solid sub-cell rectangles (tree wood's node
+  boxes, tubes and rim shells, snow layers) coalesced across shared edges. Where the surface casters went before
+  (headless, three surface sites): fringe fins 46-56% of the indices, tree wood 15-20%, leaf faces 10-14%, snow up to
+  9%, the greedy solid faces only 4-8%.
+  - **Measured** (in-process A/B flipping the cascades between the old and the new range every profiler line, other
+    sessions' games on the same GPU, so only within-run ratios count): near indices 6.1 M -> 4.15 M a frame with the
+    first step (cube faces and twins, -32%), 3.9 M -> 2.0 M with the second (tree wood and snow, -47% against the old
+    mesh); `shadowNear` GPU median 11.0 -> 8.4 ms, then ~7.4 -> ~5.3 ms in the second run. Headless
+    (`MeshBuildCostProbe`, optimized JIT): surface shadow share of the visible indices 68% -> 52%, build time within
+    its noise, the opaque pool ~7% larger for the merged quads.
+  - **Pixels**: the near map rendered both ways and read back differs in 12-34 of ~2.5 M covered texels (texel centers
+    on a cell edge rounded differently by the two triangulations); the whole frame rendered twice in-process with each
+    range is bit-identical at the jungle pose and within the re-render noise floor (a re-render of the same range
+    differs as much) at a forest, a spruce taiga and the far-shadow pose at a low sun.
+  - **Left as is**: the leaves (fringe fins, now one side, ~45% of the remaining surface casters, and the cutout leaf
+    faces ~25%) cannot merge: they sway per vertex and alpha-test their own texels. A lower near-map resolution
+    would save nothing (the pass is vertex-bound); a smaller near radius would, but is a visible step for a future
+    Shadow Quality level, not an exact change.
+  - **Ruled out on the way** (each within noise): a front-to-back caster sort along the light and skipping the
+    opaque-layer fetch for full cubes. Front-face culling in the depth pass is not pixel-identical (thin and one-sided
+    geometry, the normal-offset bias), so not tried.
+
+- **The water mirror only for visible water (F26, 2026-12-03, closed 2026-12-05)**. The mirror's opaque chunk draw was
+  ~90% of its cost and geometry-bound (jungle pose, T1000, full-res mirror: 680 chunks / 4.76 M triangles, 19-31 ms),
+  and the frustum gate rendered it for water hidden behind trees (the perf-lab jungle pose drew 0 water fragments in
+  every frame while the mirror cost 21-34 ms). Fixes 1-2 (`WaterSight`, `ReflectionReuse.StirsMirror`, see "Water
+  rendering" in `docs/agents/rendering.md`): the mirror is skipped while the any-samples-passed query around the water
+  draw says no water pixel showed, and mobs under `ReflectionStirMinBodyHeight` no longer force refreshes. Interleaved
+  pairs: jungle pose 67.6/62.2 -> 54.6/54.4 ms, `reflect` 22-24 -> 0 GPU ms; shore pose within noise (the mirror still
+  renders there). The `CopyScene` refraction copy stays on the frustum gate (a stale copy would refract the wrong
+  frame). Items 3-5 are under "Ruled out".
 
 - **Mob heart rows built on the GPU (F29, 2026-12-05, branch perf-instancing)**. The rows were already two draws (every
   shell, then every fill), not one per mob as the entry assumed; the cost was the CPU writing 4 `Vertex`es a heart quad
@@ -882,6 +872,22 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- The Hi-Z occlusion cull for the water mirror (F26 item 3, perf-shadow-mesh, 2026-12-05): `ChunkOcclusionCuller`
+  run a second time with a pyramid of the mirror's own depth, segmented like the camera pass. Exact (the culled and
+  unculled mirror read back in the same frame: 0 differing color or depth texels), but it culls nothing: at a sea shore
+  (-3000, 28, 3950) from above, looking out low and along the coast past an island, 0-1 of up to 414 mirror commands
+  (<= 0.03% of ~0.9 M indices) every sample. Everything the mirror draws is above the water plane
+  (`ReflectionCull.MayReachPlane`), and reflected rays mostly end in sky, so nearer mirrored terrain rarely covers a
+  whole chunk; the two pyramid builds a render would cost more than they spare. Narrowing the mirror frustum to the
+  water's screen rect was not tried: the wave offset samples outside the rect, the same seam as the 192-block cutoff
+  below.
+- A cheaper mirror shader (F26 item 4: no shadow taps, no caustics): the mirror is geometry-bound. In-process A/B
+  cycling the mirror resolution every profiler line at two shore poses (T1000, Release): `reflect` GPU 3.4 ms a frame
+  at quarter res, 4.0 at half (the High preset), 5.8 at full, so all fragment work at High is ~0.6 ms a frame and a
+  shader cut could save part of that only with a visible change. The "half res on weak GPUs" half of the item is the
+  graphics presets' `ReflectionIndex` (no mirror at Low, quarter res at Medium, half at High, full at Ultra).
+- Leaving the mirror pyramid out of `ShadowCasterCull` on frames `WaterSight` skips the mirror (F26 item 5): 3 of 216
+  casters at the perf-lab worldgen pose, within noise (measured for F34, 2026-12-04).
 - Sharing one array for a uniform light snapshot (perf-lighting, 2026-12-04): 35% of surface builds and 3.5% of
   underground ones publish a uniform `packed` snapshot (`perf-explore-*`, 58,000 and 109,000 builds), but all
   snapshots together are ~1.2 MB/s at ~290 builds/s against ~20 gen0/s, so sharing saves ~0.4 MB/s: no measurable GC.

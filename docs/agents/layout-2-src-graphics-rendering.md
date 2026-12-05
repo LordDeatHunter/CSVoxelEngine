@@ -20,7 +20,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   compute program (the Hi-Z build and cull)
       TextureAtlas.cs          # loads the individual block textures in
                                #   assets/textures/blocks/*.png into one TEXTURE_2D_ARRAY at startup, and the
-                               #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive)
+                               #   index-parallel material and emissive-mask arrays (BuildMaterial, BuildEmissive);
+                               #   TileOpaque marks the fully opaque slices the shadow caster merge may use
       TextureLoader.cs         # uploads textures for the shared Vertex layout
       PngFile.cs               # writes GL read-back pixels (bottom-first) as a PNG: screenshots and the menu backdrop
       TileMaterials.cs         # the per-atlas-layer material table the world fragment shader indexes by fLayer:

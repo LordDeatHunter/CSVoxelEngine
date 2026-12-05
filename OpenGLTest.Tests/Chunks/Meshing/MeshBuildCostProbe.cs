@@ -158,6 +158,22 @@ public sealed class MeshBuildCostProbe
         Assert.True(vertices > 0, $"{label}: the core chunks emitted no geometry");
         _output.WriteLine($"generated {label}: mean {sw.Elapsed.TotalMilliseconds * 1000.0 / (rounds * core.Length):F1} " +
                           $"us/build over {rounds * core.Length} builds, {vertices / rounds} vertices per round");
+
+        // The shadow cascades' share of the same meshes: the caster range (ShadowCasterMesh) against the visible one
+        long visibleIndices = 0, casterIndices = 0;
+        var casterSw = Stopwatch.StartNew();
+        for (var i = 0; i < rounds; i++)
+            foreach (var chunk in core)
+            {
+                if (chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true) is not { } mesh) continue;
+                visibleIndices += mesh.Indices.Count - mesh.CasterIndexCount;
+                casterIndices += mesh.Indices.Count - mesh.CasterIndexStart;
+                manager.MeshBuffers.Return(mesh);
+            }
+        casterSw.Stop();
+        _output.WriteLine($"  with shadow casters: mean {casterSw.Elapsed.TotalMilliseconds * 1000.0 / (rounds * core.Length):F1} " +
+                          $"us/build; shadow indices {casterIndices / rounds} vs visible {visibleIndices / rounds} per round " +
+                          $"({100.0 * casterIndices / Math.Max(1, visibleIndices):F0}%)");
     }
 
     private void Measure(string label, ChunkManager manager, Chunk center)

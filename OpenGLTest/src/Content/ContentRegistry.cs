@@ -352,6 +352,7 @@ public static class ContentRegistry
         ModelBakeSteps.ResolveBiomeTints();
         ModelBakeSteps.ResolveModelTints();
         ModelBakeSteps.ResolveFringes();
+        ModelBakeSteps.ResolveSolidCasterFaces();
         ModelBakeSteps.ChainStackedSway();
 
         // An item that declares a model bakes exactly like a block's, minus every cell-shaped

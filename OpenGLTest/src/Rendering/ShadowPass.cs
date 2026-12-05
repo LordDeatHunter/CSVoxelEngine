@@ -415,7 +415,11 @@ internal sealed class ShadowPass
             // A caster whose footprint reaches no texel any consumer samples cannot change the frame.
             if (cull != null && !cull.MayShadowReceivers(chunk.WorldMin, chunk.WorldMax)) continue;
 
-            _owner.ChunkDraws.Add(chunk.OpaqueSlice!.Value, chunk.WorldMin, 1f);
+            // The shadow caster range: the depth-only merged quads stand in for the solid faces' visible ones
+            // (ShadowCasterMesh)
+            var slice = chunk.OpaqueSlice!.Value;
+            _owner.ChunkDraws.AddRange(slice, chunk.CasterFirstIndex, slice.IndexCount - chunk.CasterFirstIndex,
+                chunk.WorldMin, 1f);
         }
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);

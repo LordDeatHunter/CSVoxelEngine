@@ -151,14 +151,28 @@ public sealed class MeshBufferPool
     /// </summary>
     public (List<Vertex> Vertices, List<ushort> Indices) TakeBuilt(List<Vertex> vertices, List<ushort> indices)
     {
-        var outVertices = RentFrom(_vertices, _vertexCapacity, ClassFor(vertices.Count, _vertexCapacity));
-        var outIndices = RentFrom(_indices, _indexCapacity, ClassFor(indices.Count, _indexCapacity));
+        var (outVertices, outIndices) = RentBuilt(vertices.Count, indices.Count);
         outVertices.AddRange(CollectionsMarshal.AsSpan(vertices));
         outIndices.AddRange(CollectionsMarshal.AsSpan(indices));
+        ReturnBuildScratch(vertices, indices);
+        return (outVertices, outIndices);
+    }
+
+    /// <summary>
+    /// Empty pooled output lists of the smallest size classes that hold <paramref name="vertexCount"/> vertices and
+    /// <paramref name="indexCount"/> indices, for a build that lays its output out itself (the shadow caster
+    /// layout, <c>ShadowCasterMesh.Compose</c>). Any thread.
+    /// </summary>
+    public (List<Vertex> Vertices, List<ushort> Indices) RentBuilt(int vertexCount, int indexCount) =>
+        (RentFrom(_vertices, _vertexCapacity, ClassFor(vertexCount, _vertexCapacity)),
+            RentFrom(_indices, _indexCapacity, ClassFor(indexCount, _indexCapacity)));
+
+    /// <summary>Takes back a build scratch pair (<see cref="RentBuildScratch"/>) once its contents are copied out. Any thread.</summary>
+    public void ReturnBuildScratch(List<Vertex> vertices, List<ushort> indices)
+    {
         vertices.Clear();
         indices.Clear();
         lock (_lock) _scratch.Push((vertices, indices));
-        return (outVertices, outIndices);
     }
 
     // The smallest class whose lists hold count items (the class count when none does)
