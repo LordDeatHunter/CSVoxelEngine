@@ -1,0 +1,35 @@
+{
+  // Far LOD handover over shallow water: run from OpenGLTest/ on a storeless (Dynamic) world with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lod-shallow-seam.json
+  // Chunks load in a 3D sphere around the camera (StreamingConfig.ChunkRadius), so seen from height the real
+  // sea floor ends on the chunk grid well inside the horizontal radius and the far LOD carries on from there. Over
+  // shallow clear water that seam must not show: the LOD floor is wet (darkened) under its water like the real one.
+  //   shelf_overhead - the archipelago shelf (center (1212, -6500), default seed) from y 120, pitch -50: the ring
+  //                    shows as straight edges top right if the LOD floor differs from the real one
+  //   shelf_rim      - over the shelf's rim slope from y 60, looking back at the shelf
+  //   coast          - a temperate coast elsewhere (coast-warp.json's first spot), out along it from y 120
+  //   shelf_above    - deep ocean and islands at the ring, from y 110 looking along the chain
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [1360.5, 120.5, -6345.5], "yaw": -134, "pitch": -50 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [1360.5, 120.5, -6345.5], "yaw": -134, "pitch": -50 },
+    { "op": "screenshot", "name": "shelf_overhead", "hideHud": true },
+
+    { "op": "teleport", "pos": [1428.5, 60.5, -6707.5], "yaw": 136, "pitch": -30 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [1428.5, 60.5, -6707.5], "yaw": 136, "pitch": -30 },
+    { "op": "screenshot", "name": "shelf_rim", "hideHud": true },
+
+    { "op": "teleport", "pos": [-457.5, 120.5, -2617.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-457.5, 120.5, -2617.5], "yaw": 0, "pitch": -30 },
+    { "op": "screenshot", "name": "coast", "hideHud": true },
+
+    { "op": "teleport", "pos": [1558.5, 110.5, -6139.5], "yaw": -134, "pitch": -28 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [1558.5, 110.5, -6139.5], "yaw": -134, "pitch": -28 },
+    { "op": "screenshot", "name": "shelf_above", "hideHud": true }
+  ]
+}

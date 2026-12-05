@@ -92,12 +92,16 @@ public sealed class LodVoxelMesherTests
     }
 
     [Fact]
-    public void AFlatFloorShowsOnlyItsTopExceptOnTheRegionBorder()
+    public void AFlatFloorShowsOnlyItsTopAndSurfaceSkirtsExceptOnTheRegionBorder()
     {
         var stone = Id("stone");
+        var cell = LodChunkCells.CellBlocks(Level);
         var mesh = Build(RegionStore((_, y, _) => y < 8 ? stone : (ushort)0));
 
         Assert.NotEmpty(mesh.Vertices);
+        var top = Enumerable.Range(0, mesh.Vertices.Count / 4).Select(q => mesh.Vertices.GetRange(q * 4, 4))
+            .First(quad => quad.All(v => v.Position.Y == 8f))[0];
+        var skirts = 0;
         for (var q = 0; q < mesh.Vertices.Count; q += 4)
         {
             var quad = mesh.Vertices.GetRange(q, 4);
@@ -108,8 +112,25 @@ public sealed class LodVoxelMesherTests
                 continue;
             }
 
-            Assert.True(OnBorder(quad), $"an inner side face at {quad[0].Position}");
+            if (OnBorder(quad)) continue;
+            // Inside the region a side face is only a skirt: on a chunk-column border, covering the surface cell
+            // alone, where a hidden neighbor's real ground lower than the rounded-up cell would leave a slit
+            bool OnChunkBorder(Func<Vertex, float> axis) =>
+                quad.All(v => axis(v) % Chunk.Size == 0 && axis(v) == axis(quad[0]));
+            Assert.True(OnChunkBorder(v => v.Position.X) || OnChunkBorder(v => v.Position.Z),
+                $"an inner side face off the chunk grid at {quad[0].Position}");
+            Assert.Equal(8f - cell, quad.Min(v => v.Position.Y));
+            Assert.Equal(8f, quad.Max(v => v.Position.Y));
+            // It stands in for ground, so it is lit as the floor's top: no dark side strip along the chunk grid
+            Assert.All(quad, v =>
+            {
+                Assert.Equal(top.Normal, v.Normal);
+                Assert.Equal(top.PackedColor, v.PackedColor);
+            });
+            skirts++;
         }
+
+        Assert.True(skirts > 0);
     }
 
     [Fact]
@@ -129,6 +150,43 @@ public sealed class LodVoxelMesherTests
         // flag (the opaque LOD pass draws through a program compiled without the water shading)
         Assert.All(mesh.Vertices, v => Assert.True(v.Position.Y <= 8f));
         Assert.All(mesh.Vertices, v => Assert.NotEqual(254, Alpha(v)));
+    }
+
+    [Fact]
+    public void AFloorUnderAFluidIsWetUpToItsOwnSurfaceAndADryFloorIsNot()
+    {
+        // Two pools of different depth side by side, then dry floor: the far floor must darken under water exactly as
+        // the real floor beside it does, so each face carries the surface of the water over it
+        ushort stone = Id("stone"), water = Id("water");
+        const int deepSurface = 13, shallowSurface = 11, half = 16;
+        var mesh = Build(RegionStore((x, y, _) =>
+            y < 8 ? stone
+            : x < half && y <= deepSurface ? water
+            : x is >= half and < 2 * half && y <= shallowSurface ? water
+            : (ushort)0));
+
+        var floorQuads = Enumerable.Range(0, mesh.Vertices.Count / 4)
+            .Select(q => mesh.Vertices.GetRange(q * 4, 4))
+            .Where(quad => quad.All(v => v.Position.Y == 8f))
+            .ToList();
+        Assert.NotEmpty(floorQuads);
+        foreach (var quad in floorQuads)
+        {
+            var minX = quad.Min(v => v.Position.X);
+            var maxX = quad.Max(v => v.Position.X);
+            int? surface = maxX <= half ? deepSurface : minX >= half && maxX <= 2 * half ? shallowSurface
+                : minX >= 2 * half ? null
+                : throw new Xunit.Sdk.XunitException($"a floor face merged across pools: x {minX}..{maxX}");
+            Assert.All(quad, v =>
+            {
+                Assert.Equal(surface != null, v.IsSubmerged);
+                if (surface is { } s)
+                    Assert.Equal(s + FluidState.SourceHeight, Vertex.DecodeWaterSurface(v.WaterSurface),
+                        1f / Vertex.WaterSurfaceStepsPerBlock);
+                else
+                    Assert.Equal(0, v.WaterSurface);
+            });
+        }
     }
 
     [Fact]

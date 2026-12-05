@@ -15,21 +15,31 @@ using VoxelEngine.Simulation.Fluids;
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// Meshes one far-LOD region from the real-block cells in the <see cref="LodCellStore"/> (plans/LOD.md): every cell
-/// of the region's level is a block <see cref="LodChunkCells.CellBlocks"/> wide wearing its representative block's
-/// tiles, one tile per cell, so a far ash wall reads as a giant ash block. Faces between occluding cells are culled;
-/// faces on the region's border are always kept, so neighboring regions, levels and hidden pieces never leave a crack.
-/// Same-key faces merge within each chunk volume (the texture repeats per cell); a face takes its direction's shade and
-/// full sun when open sky is in front of it (no per-corner AO, which at the LOD's range kept most faces from merging
-/// for a shading cue too small to see), leaves fill their holes (alpha 253) and fluids are top sheets at their
-/// real surface (alpha 254). The output is grouped per chunk volume (<see cref="LodGroup"/>) so a pass can skip any
-/// chunk-sized piece. Vertices are region-local in X/Z and absolute in Y. CPU only; safe on any thread.
+/// Meshes one far-LOD region from the real-block cells in the <see cref="LodCellStore"/> (plans/LOD.md): every cell of
+/// the region's level is a block <see cref="LodChunkCells.CellBlocks"/> wide wearing its representative block's tiles,
+/// one tile per cell, so a far ash wall reads as a giant ash block. Faces between occluding cells are culled; faces on
+/// the region's border are always kept, so neighboring regions, levels and hidden pieces never leave a crack, and on
+/// level 0 a surface cell keeps its side toward the next chunk column (a skirt, see IsSkirt), so a real chunk standing
+/// in for that column never leaves one either. Same-key faces merge within each chunk volume (the texture repeats per
+/// cell); a face takes its direction's shade and full sun when open sky is in front of it (no per-corner AO, which at
+/// the LOD's range kept most faces from merging for a shading cue too small to see), leaves fill their holes (alpha
+/// 253) and fluids are top sheets at their real surface (alpha 254). A face looking into a fluid is submerged with the
+/// surface of the fluid column above it baked in, exactly as a chunk face is, so a far sea floor takes the same wet
+/// albedo as the real one beside it. The output is grouped per chunk volume (<see cref="LodGroup"/>) so a pass can skip
+/// any chunk-sized piece. Vertices are region-local in X/Z and absolute in Y. CPU only; safe on any thread.
 /// </summary>
 internal static class LodVoxelMesher
 {
     // The grid's stand-in for "under the scanned band": solid, so the band's bottom faces are never drawn
     private const ushort Below = ushort.MaxValue;
     private const int TopFace = 4;
+
+    // FaceKey's flag for a face looking into a fluid; bits 16-23 then hold its surface (SurfaceAbove), so a merge
+    // never joins two faces under different surfaces
+    private const uint SubmergedKey = 1u << 25;
+
+    // FaceKey's flag for a skirt face (IsSkirt): it looks into the open cell above its neighbor, not the neighbor
+    private const uint SkirtKey = 1u << 26;
 
     // What a cell is to its neighbors' faces, resolved once per build (KindOfId)
     private const byte Clear = 0, Opaque = 1, SeeThrough = 2, Fluid = 3, Unseen = 4;
@@ -307,14 +317,42 @@ internal static class LodVoxelMesher
             if (kind is not (Opaque or SeeThrough)) return 0;
             var normal = Chunk.CubeFaces[face].normal;
             int nx = x + (int)normal.X, ny = y + (int)normal.Y, nz = z + (int)normal.Z;
-            if (Occludes(KindAt(nx, ny, nz))) return 0;
             var id = _grid[Index(x, y, z)];
+            var key = 0x80000000u | id;
+            if (Occludes(KindAt(nx, ny, nz)))
+            {
+                if (!IsSkirt(face, x, z, nx, ny, nz)) return 0;
+                key |= SkirtKey;
+                ny++;
+            }
             // A see-through block (glass, ice) shows no face against more of itself, as in a chunk
-            if (kind == SeeThrough && IdAt(nx, ny, nz) == id) return 0;
+            else if (kind == SeeThrough && IdAt(nx, ny, nz) == id) return 0;
 
-            var sun = SkyOpen(nx, ny, nz) ? 1u : 0u;
-            return 0x80000000u | sun << 24 | id;
+            if (SkyOpen(nx, ny, nz)) key |= 1u << 24;
+            if (KindAt(nx, ny, nz) == Fluid) key |= SubmergedKey | (uint)(SurfaceAbove(nx, ny, nz) & 0xFF) << 16;
+            return key;
         }
+
+        // A skirt is the side face of a cell toward the next chunk column where the cell beside it there is that
+        // column's surface (solid with open space above). Buried while both columns' groups draw; once the real chunk
+        // stands in for the neighbor, it closes the slit a cell rounded up above the real ground would leave (a 2-block
+        // cell is solid at two of its eight blocks), where the eye would look through to nothing (LodCoverPass). Level 0
+        // only: the chunks end inside its ring, so no coarser group ever borders one
+        private bool IsSkirt(int face, int x, int z, int nx, int ny, int nz) =>
+            _level == 0 && face < TopFace && (x / _side != nx / _side || z / _side != nz / _side)
+                           && KindAt(nx, ny, nz) == Opaque && !Occludes(KindAt(nx, ny + 1, nz));
+
+        // The surface of the fluid column the fluid cell (x, y, z) belongs to, in blocks above the grid's bottom:
+        // its highest fluid cell's top block, where EmitWater draws that column's sheet
+        private int SurfaceAbove(int x, int y, int z)
+        {
+            while (KindAt(x, y + 1, z) == Fluid) y++;
+            return y * _cell + _tops[Index(x, y, z)];
+        }
+
+        // World Y of a fluid surface whose top block lies this many blocks above the grid's bottom
+        private float SurfaceWorldY(int blocksAboveBottom) =>
+            _cyLo * Chunk.Size + blocksAboveBottom + FluidState.SourceHeight;
 
         // A fluid cell under a cell that is neither fluid nor occluding shows its top sheet
         private uint WaterKey(int x, int y, int z)
@@ -333,40 +371,56 @@ internal static class LodVoxelMesher
             var min = new Vector3(x * _cell, _cyLo * Chunk.Size + y * _cell, z * _cell);
             var extent = new Vector3(size[0], size[1], size[2]);
             var max = min + extent * _cell;
-            var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
+            var skirt = (key & SkirtKey) != 0;
+            // A skirt stands in for ground the real chunk beside it has lower, so it wears that ground's look: the top
+            // tile, shade and normal, never a dark side strip
+            var look = skirt ? TopFace : face;
+            var shade = ChunkFaceTables.ShadeLut[(look << 2) | 3];
             Span<byte> shades = [shade, shade, shade, shade];
             var sun = (key >> 24 & 1) != 0 ? 1f : LodConfig.CoveredSkyExposure;
             var alpha = block.Cutout ? Vertex.OpaqueFoliageAlpha : (byte)255;
+            var normal = Chunk.CubeFaces[face].normal;
+            // The open cell the face looks into: the one beside it, or above that for a skirt
+            var frontY = y + (int)normal.Y + (skirt ? 1 : 0);
+            var wet = (key & SubmergedKey) != 0
+                ? Vertex.EncodeWaterSurface(SurfaceWorldY(SurfaceAbove(x + (int)normal.X, frontY, z + (int)normal.Z)))
+                : (ushort)0;
 
             if (block.BiomeTint is { } tint)
             {
-                if (tint.Base[face] != BiomeTintFaces.NoTile)
-                    AddQuad(_vertices, _indices, face, min, max, extent, tint.Base[face], shades, sun, alpha, null);
-                if (tint.Tinted[face] != BiomeTintFaces.NoTile)
-                    AddQuad(_vertices, _indices, face, min, max, extent, tint.Tinted[face], shades, sun, alpha,
-                        tint.Palette);
+                if (tint.Base[look] != BiomeTintFaces.NoTile)
+                    AddQuad(_vertices, _indices, face, look, min, max, extent, tint.Base[look], shades, sun, alpha, null,
+                        wet);
+                if (tint.Tinted[look] != BiomeTintFaces.NoTile)
+                    AddQuad(_vertices, _indices, face, look, min, max, extent, tint.Tinted[look], shades, sun, alpha,
+                        tint.Palette, wet);
                 return;
             }
 
-            AddQuad(_vertices, _indices, face, min, max, extent, block.FaceTiles[face], shades, sun, alpha, null);
+            AddQuad(_vertices, _indices, face, look, min, max, extent, block.FaceTiles[look], shades, sun, alpha, null,
+                wet);
         }
 
         private void EmitWater(int x, int y, int z, int w, int h, uint key)
         {
             var block = BlockType.ById[(ushort)key];
             if (block == null) return;
-            var surface = _cyLo * Chunk.Size + y * _cell + (key >> 16 & 0xFF) + FluidState.SourceHeight;
+            var surface = SurfaceWorldY(y * _cell + (int)(key >> 16 & 0xFF));
             var min = new Vector3(x * _cell, surface - 1f, z * _cell);
             var max = new Vector3((x + w) * _cell, surface, (z + h) * _cell);
             var open = ChunkFaceTables.ShadeLut[(TopFace << 2) | 3];
             Span<byte> shades = [open, open, open, open];
-            AddQuad(_waterVertices, _waterIndices, TopFace, min, max, new Vector3(w, 1, h), block.FaceTiles[TopFace],
-                shades, 1f, 254, null);
+            AddQuad(_waterVertices, _waterIndices, TopFace, TopFace, min, max, new Vector3(w, 1, h),
+                block.FaceTiles[TopFace], shades, 1f, 254, null, 0);
         }
 
-        private void AddQuad(List<Vertex> vertices, List<ushort> indices, int face, Vector3 min, Vector3 max,
-            Vector3 extent, ushort tile, ReadOnlySpan<byte> shades, float sun, byte alpha, BiomeTintPalette? palette)
+        // face: the quad's geometry; normalFace: the face whose normal it is lit by (a skirt's is the top's);
+        // waterSurface: the baked Vertex.WaterSurface of a submerged face, 0 on any other
+        private void AddQuad(List<Vertex> vertices, List<ushort> indices, int face, int normalFace, Vector3 min,
+            Vector3 max, Vector3 extent, ushort tile, ReadOnlySpan<byte> shades, float sun, byte alpha,
+            BiomeTintPalette? palette, ushort waterSurface)
         {
+            var submerged = waterSurface != 0;
             // Indices are ushort per slice; a region this dense is far beyond any real one, so stop rather than wrap
             if (vertices.Count > ushort.MaxValue - 3)
             {
@@ -377,7 +431,7 @@ internal static class LodVoxelMesher
 
             ChunkFaceTables.BoxFaceCorners(min, max, face, out var a, out var b, out var c, out var d);
             Span<Vector3> corners = [a, b, c, d];
-            var normal = Chunk.CubeFaces[face].normal;
+            var normal = Chunk.CubeFaces[normalFace].normal;
             var start = (ushort)vertices.Count;
             for (var k = 0; k < 4; k++)
             {
@@ -388,11 +442,13 @@ internal static class LodVoxelMesher
                 if (palette is { } p)
                 {
                     BiomeTint.Shade(shades[k], SampleTint(p, pos), out var r, out var g, out var bl);
-                    vertices.Add(new Vertex(pos, r, g, bl, alpha, uv, tile, sun, 0f, normal, biomeTint: true));
+                    vertices.Add(new Vertex(pos, r, g, bl, alpha, uv, tile, sun, 0f, normal, submerged: submerged,
+                        waterSurface: waterSurface, biomeTint: true));
                 }
                 else
                 {
-                    vertices.Add(new Vertex(pos, shades[k], shades[k], shades[k], alpha, uv, tile, sun, 0f, normal));
+                    vertices.Add(new Vertex(pos, shades[k], shades[k], shades[k], alpha, uv, tile, sun, 0f, normal,
+                        submerged: submerged, waterSurface: waterSurface));
                 }
             }
 
