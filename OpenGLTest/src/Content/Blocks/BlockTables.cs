@@ -113,6 +113,7 @@ internal static class BlockTables
         BlockType.UnbreakableById = new bool[idCount];
         BlockType.CoversSkyById = new bool[idCount];
         BlockType.FallsById = new bool[idCount];
+        BlockType.SweptById = new bool[idCount];
 
         BlockType.Types = new Dictionary<ushort, BlockType>();
         BlockType.SkyCoverChars = SearchValues.Create(ReadOnlySpan<char>.Empty);

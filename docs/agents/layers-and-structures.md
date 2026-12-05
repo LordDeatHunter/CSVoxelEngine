@@ -146,7 +146,10 @@ side left out), and past the end either a rope down into the cave it opens on or
 (`DeadEndChestChance`). The plan reads finished terrain through `CaveTerrainProbe`, which generates chunks without cave
 life or outposts, so it cannot read itself; it costs about 0.14 s a site, so only the stamp asks for it (a search for
 sites never does), and `ChunkTerrainFill` builds the plans in reach before a chunk's own fill starts
-(`OutpostSites.Prepare`), never from inside a stage. Generated lanterns are stocked with a fragile everfuel like every
+(`OutpostSites.Prepare`), never from inside a stage. Only a chunk inside the site's `OutpostPlans.GalleryBand` (the
+deck under the floor, the lane, the deepest prop and rope under it) builds or reads the plan, so the chunks over and
+under an outpost never wait on it (PERF G20; `stampGates: false` digs the galleries everywhere, and
+`OutpostTests.AChunkOutsideTheGalleryBandIsTheSameWithoutThePlan` proves the two fills identical). Generated lanterns are stocked with a fragile everfuel like every
 structure's (see "Fragile everfuel" in `player-systems.md`), so an outpost is lit when found.
 `/locate outpost` (`StructureLocator.TryFindOutpost`, within `LocateRings` cells) names the nearest hall and links a
 teleport onto its floor's center. `OutpostTests` (a pure site under its cover, every post standing on something, every
@@ -285,7 +288,9 @@ films the nearest satellite of each realm on the default seed. Every world also 
 origin): a pure function of the seed (salt `0x5A57`) that tries `WaystoneSpawnSiteTries` hashed angles round the origin, the
 distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistance`, the first site passing `TrySurfaceGround`
 winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
-saved.
+saved. The site is found once per seed and profile (reset by `WorldSeed.Apply`), and no tree roots where its crown reach
+meets the footprint (`WaystonePlacement.SpawnIntersects`, read by `TreeGenerator.TryGetTree`): the stamp runs after the
+trees and would otherwise cut one, leaving its trunk on a slab. Other surface stamps can still cut trees (plans/TODO.md M-35).
 
 ### Sky citadels
 

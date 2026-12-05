@@ -41,9 +41,9 @@ internal sealed class ShadowPass
     private int _locChunkShadowWind;
     private int _locChunkShadowWindOffset;
     private int _locChunkShadowOpaque;
-    // The plain shadow program's per-draw matrices, for the mob casters' hot loops
-    private readonly int _locShadowModel;
-    private readonly int _locShadowLightMvp;
+    // The plain shadow program's switch to the instanced mob casters, and the casters gathered for it
+    private readonly int _locShadowInstanced;
+    private readonly EntityInstanceBatch _mobCasters = new();
 
     // The near cascade only: which chunk casters can reach a texel any consumer samples this frame.
     // The far map is cached (FarShadowReuse) and re-rendered from its whole box, never receiver-culled.
@@ -67,8 +67,7 @@ internal sealed class ShadowPass
         _locChunkShadowWind = _owner.ChunkShadowShader.GetUniformLocation("uWind");
         _locChunkShadowWindOffset = _owner.ChunkShadowShader.GetUniformLocation("uWindOffset");
         _locChunkShadowOpaque = _owner.ChunkShadowShader.GetUniformLocation("uOpaqueCasters");
-        _locShadowModel = _owner.ShadowShader.GetUniformLocation("uModel");
-        _locShadowLightMvp = _owner.ShadowShader.GetUniformLocation("uLightMVP");
+        _locShadowInstanced = _owner.ShadowShader.GetUniformLocation("uInstanced");
     }
 
     /// <summary>
@@ -176,47 +175,39 @@ internal sealed class ShadowPass
             mesh.Render();
         }
 
+        // The mobs are gathered into one batch and drawn instanced, one draw per part mesh and texture
         if (slimes != null && Mobs.SlimeMesh is { } slimeMesh)
         {
+            // Through the atlas, which the slime casters have always been alpha-tested against
             foreach (var slime in slimes)
-            {
-                var model = MobPasses.SlimeTransform(slime);
-                DrawModelCaster(slimeMesh, model, frustum);
-            }
+                AddCaster(slimeMesh, _owner.AtlasTexture, MobPasses.SlimeTransform(slime), frustum);
         }
 
         if (goblins != null && goblins.Count > 0 && Mobs.GoblinRig is { } goblinRig)
         {
-            // The goblin skin on unit 0, like the player casters: cutout texels would otherwise
-            // be alpha-tested against the atlas.
-            Units.BindUnit(0, TextureTarget.Texture2DArray, goblinRig.Texture);
+            // On the goblin skin, like the player casters: cutout texels would otherwise be alpha-tested against the
+            // atlas
             foreach (var goblin in goblins)
             {
-                DrawRigCaster(goblin, goblinRig, frustum);
+                AddRigCasters(goblin, goblinRig, frustum);
 
                 // The flint in the hand casts too, on its own texture.
-                if (goblin.Ammo > 0 && _owner.ItemMeshes.TryGet(Mobs.FlintId, out var stone, out var stoneTexture))
-                {
-                    var held = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
-                               * goblin.Animation.HandAnchor(Goblin.HandPart, goblinRig.Rig, goblin.Feet, goblin.Facing);
-                    if (!MayCast(held, stone, frustum)) continue;
-                    Units.BindUnit(0, TextureTarget.Texture2DArray, stoneTexture);
-                    _owner.ShadowShader.SetUniform(_locShadowModel, held);
-                    _owner.ShadowShader.SetUniform(_locShadowLightMvp, held * _owner.NearShadow.ViewProj);
-                    stone.Render();
-                    Units.BindUnit(0, TextureTarget.Texture2DArray, goblinRig.Texture);
-                }
+                if (goblin.Ammo <= 0 || !_owner.ItemMeshes.TryGet(Mobs.FlintId, out var stone, out var stoneTexture))
+                    continue;
+                var held = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
+                           * goblin.Animation.HandAnchor(Goblin.HandPart, goblinRig.Rig, goblin.Feet, goblin.Facing);
+                AddCaster(stone, stoneTexture, held, frustum);
             }
-            Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
         }
 
-        DrawRealmCasters(hellMobs, frustum);
-        DrawRealmCasters(skyMobs, frustum);
-        DrawRealmCasters(skeletons, frustum);
-        DrawRealmCasters(skeletonKings, frustum);
-        DrawRealmCasters(caveMobs, frustum);
-        DrawRealmCasters(wildlife, frustum);
-        DrawSandwormCasters(sandworms, frustum);
+        AddRealmCasters(hellMobs, frustum);
+        AddRealmCasters(skyMobs, frustum);
+        AddRealmCasters(skeletons, frustum);
+        AddRealmCasters(skeletonKings, frustum);
+        AddRealmCasters(caveMobs, frustum);
+        AddRealmCasters(wildlife, frustum);
+        AddSandwormCasters(sandworms, frustum);
+        DrawMobCasters();
 
         // The chests are no part of the chunk casters above: they are drawn from the chest model, lids as they stand
         if (chestChunks != null && chestLids != null && chestChunks.Count > 0)
@@ -321,63 +312,64 @@ internal sealed class ShadowPass
         }
     }
 
-    // One realm's mobs (hell's or the sky's) into the near cascade, each on its own kind's skin; the atlas
-    // goes back on unit 0 after them
-    private void DrawRealmCasters(IReadOnlyList<RiggedMob>? mobs, in Frustum frustum)
+    // One realm's mobs (hell's, the sky's, the wildlife...) into the near cascade, each on its own kind's skin
+    private void AddRealmCasters(IReadOnlyList<RiggedMob>? mobs, in Frustum frustum)
     {
-        if (mobs == null || mobs.Count == 0) return;
+        if (mobs == null) return;
         foreach (var mob in mobs)
         {
             if (Mobs.RealmRigOf(mob.Type) is not { } rig) continue;
-            Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
-            DrawRigCaster(mob, rig, frustum);
+            AddRigCasters(mob, rig, frustum);
         }
-        Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
     }
 
-    // The sandworm segments into the near cascade, on the worm own skin; the atlas goes back on unit 0 after them
-    private void DrawSandwormCasters(IReadOnlyList<Sandworm>? worms, in Frustum frustum)
+    // The sandworm segments into the near cascade, on the worm's own skin
+    private void AddSandwormCasters(IReadOnlyList<Sandworm>? worms, in Frustum frustum)
     {
-        if (worms == null || worms.Count == 0 || Mobs.SandwormRig is not { } rig) return;
-        Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
+        if (worms == null || Mobs.SandwormRig is not { } rig) return;
         foreach (var worm in worms)
         {
             foreach (var (model, mesh, _) in Mobs.GatherSandwormParts(worm))
-                DrawModelCaster(rig.Meshes[mesh], model, frustum);
+                AddCaster(rig.Meshes[mesh], rig.Texture, model, frustum);
         }
-        Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
     }
 
-    // Every part of one rigged mob into the near cascade, then the item its kind holds on its own sprite texture
-    // (the cutout is alpha-tested); its skin is already bound on unit 0 and is bound again after the item
-    private void DrawRigCaster(RiggedMob mob, RigMeshes rig, in Frustum frustum)
+    // Every part of one rigged mob into the near cascade on its skin, then the items its kind holds on their own sprite
+    // textures (the cutout is alpha-tested)
+    private void AddRigCasters(RiggedMob mob, RigMeshes rig, in Frustum frustum)
     {
         for (var i = 0; i < rig.Meshes.Length; i++)
-            DrawModelCaster(rig.Meshes[i], rig.PartMatrix(mob, i), frustum);
+            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, i), frustum);
 
-        var heldItems = mob.Type.Held;
-        if (heldItems.Count == 0) return;
-        foreach (var item in heldItems)
+        foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            var heldModel = item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing);
-            if (!MayCast(heldModel, held, frustum)) continue;
-            Units.BindUnit(0, TextureTarget.Texture2DArray, texture);
-            _owner.ShadowShader.SetUniform(_locShadowModel, heldModel);
-            _owner.ShadowShader.SetUniform(_locShadowLightMvp, heldModel * _owner.NearShadow.ViewProj);
-            held.Render();
+            AddCaster(held, texture, item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing), frustum);
         }
-        Units.BindUnit(0, TextureTarget.Texture2DArray, rig.Texture);
     }
 
-    // One entity model mesh (a rig part, the slime body) into the near cascade when it may reach a texel there. Only
-    // uLightMVP is written: the program reads uModel for leaf sway alone, and no entity model vertex sways
-    // (Vertex.IsSwaying is a chunk mesher flag), so a stale uModel can never move one of these vertices.
-    private void DrawModelCaster(Mesh mesh, in Matrix4x4 model, in Frustum frustum)
+    // One entity model mesh (a rig part, the slime body, a held item) into the mob caster batch when it may reach a
+    // texel of the near cascade. Only the light MVP is recorded: the program reads uModel for leaf sway alone, and no
+    // entity model vertex sways (Vertex.IsSwaying is a chunk mesher flag), so a stale uModel can never move one.
+    private void AddCaster(Mesh mesh, uint texture, in Matrix4x4 model, in Frustum frustum)
     {
         if (!MayCast(model, mesh, frustum)) return;
-        _owner.ShadowShader.SetUniform(_locShadowLightMvp, model * _owner.NearShadow.ViewProj);
-        mesh.Render();
+        _mobCasters.Add(mesh, texture, glows: false, new EntityInstance { Mvp = model * _owner.NearShadow.ViewProj });
+    }
+
+    // The gathered mob casters, one instanced draw per (mesh, texture); the atlas goes back on unit 0 after them
+    private void DrawMobCasters()
+    {
+        if (_mobCasters.GroupCount == 0) return;
+        _owner.ShadowShader.SetUniform(_locShadowInstanced, 1);
+        for (var i = 0; i < _mobCasters.GroupCount; i++)
+        {
+            Units.BindUnit(0, TextureTarget.Texture2DArray, _mobCasters.StateOf(i).Texture);
+            _mobCasters.DrawGroup(i, _owner.EntityInstances);
+        }
+        _owner.ShadowShader.SetUniform(_locShadowInstanced, 0);
+        _mobCasters.Clear();
+        Units.BindUnit(0, TextureTarget.Texture2DArray, _owner.AtlasTexture);
     }
 
     // Whether an entity mesh drawn with model can write a near texel a receiver samples: inside the cascade's box and
@@ -423,7 +415,11 @@ internal sealed class ShadowPass
             // A caster whose footprint reaches no texel any consumer samples cannot change the frame.
             if (cull != null && !cull.MayShadowReceivers(chunk.WorldMin, chunk.WorldMax)) continue;
 
-            _owner.ChunkDraws.Add(chunk.OpaqueSlice!.Value, chunk.WorldMin, 1f);
+            // The shadow caster range: the depth-only merged quads stand in for the solid faces' visible ones
+            // (ShadowCasterMesh)
+            var slice = chunk.OpaqueSlice!.Value;
+            _owner.ChunkDraws.AddRange(slice, chunk.CasterFirstIndex, slice.IndexCount - chunk.CasterFirstIndex,
+                chunk.WorldMin, 1f);
         }
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShadowShader, _locChunkShadowDrawBase);

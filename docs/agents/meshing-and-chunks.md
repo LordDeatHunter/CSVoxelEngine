@@ -201,6 +201,14 @@ uniformly zero. Merely placing test blocks high above generated terrain is insuf
 because opaque blocks still shade the faces beneath them. Light-gradient and roof tests keep
 the normal `WalledArea` fixture.
 
+**The ushort index cap.** A chunk's lists are indexed with `ushort`, so every emitter stops adding
+quads once a list holds 65,533 vertices: the shared `ChunkMesher.EmitQuad` (under `EmitBoxFace`,
+so tree wood, pebbles, branch piles and snow) drops the quad itself, and the multi-quad shapes
+(fringe, panes, pipes, beams, rims, bites, fluids) check room for the whole shape up front so
+none is half drawn. A chunk full of small shapes asks for over twice that (`GreedyMeshingTests`);
+a capped build loses its last cells' quads instead of wrapping indices into garbage triangles.
+The greedy-vs-per-quad differential soup is half air so its per-quad build stays under the cap.
+
 **Chests are not meshed.** A chest block (`BlockType.Chest`) emits no quads: `GenerateMeshDataFromSnapshot` records its
 cell in `ChunkMeshData.ChestCells` (local `Chunk.Idx` indices, published as `Chunk.ChestCells` like the flame points) and
 the entity pass draws it from the shared chest model with its lid as it stands (`ChestPasses`, see "Chest model and lid").
@@ -356,7 +364,17 @@ keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, b
 (`SetDrawUniforms`; the far terrain draws through `chunkShader`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
-`fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The wave and
+`fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The mobs (`MobPasses.RenderMobs`
+and the mirror's `DrawMirrorMobs`) and their near shadow casters skip the per-draw uniforms: each pass gathers
+every visible part, armor shell and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
+and draws each group with one `glDrawElementsInstancedBaseInstance` (`Mesh.RenderInstanced`) whose `EntityInstance`
+records (the model and MVP matrices computed on the CPU exactly as the uniform path did, the light, alpha and the
+look: hit flash, status tint, champion aura) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'
+`uInstanced` switch makes the vertex stage read the record at `gl_BaseInstance + gl_InstanceID` instead of the
+uniforms (the world program hands the look to the fragment stage as flat varyings; the shadow program reads only the
+record's MVP, since no entity vertex sways), so an instanced draw transforms and shades exactly like the uniform one.
+The ring rotates in step with `ChunkDrawBatch` (`EntityInstanceRing.BeginFrame` right after its `BeginFrame`), whose
+fence wait is what frees the slot. The wave and
 sway blocks of `test-vertex.glsl` and `shadow-vertex.glsl` must stay byte-identical — a
 `TO_WORLD(p)` macro is what lets them be, and `ChunkDrawShaderTests` guards the sway block and
 its weight decode (both read `vColor.a` at location 1).
@@ -366,6 +384,28 @@ is wound to face out of its block, so from inside the rock a cave wall or the su
 A model element with no thickness (the `cross` plant planes) is baked with its back side as a second quad
 (`ModelBaker.BackSide`), so a plant still shows from both sides. The shadow cascades, the mirror (whose reflection
 flips the winding) and the translucent pass (a water surface seen from below) keep both sides.
+
+**Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
+mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
+true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out
+`[solid | moved | rest | casters]`: the camera and the mirror draw `[0, Chunk.OpaqueIndexCount)`, the cascades
+`[Chunk.CasterFirstIndex, end)` (`ChunkMeshData.CasterIndexStart`/`CasterIndexCount`). *Solid* holds the visible greedy
+quads of every solid caster face, `BlockType.SolidCasterFaces` (`ModelBakeSteps.ResolveSolidCasterFaces`: a non-swaying,
+non-translucent greedy cube face whose tile, or a biome-tinted face's base or tinted tile, is fully opaque,
+`TextureAtlas.TileOpaque`), and *casters* the same faces merged again per face slice as one bit plane, ignoring
+everything a depth map cannot see (texture, tint, AO, light), with plain vertices on `BlockType.SolidCasterTile` so the
+alpha test always passes. *Moved* holds the rest's quads the shadow range does without, in build order: the first of
+every two consecutive quads that are the same quad wound the other way as the shadow program sees it (a fringe fin's or
+a cross plant's two sides; same positions, UVs, slice and sway: the depth pass culls no faces, so the second writes the
+same depth, and the first still draws before it in the camera order), and every solid axis-aligned rectangle (fully
+opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, tubes and rim shells, snow layers) that
+`ShadowCasterMesh.CoalesceRectangles` joins with another sharing a whole edge in the same plane and face (along one axis,
+then the other), each joined group becoming one more caster quad. A chunk whose parts pass the ushort range keeps no
+caster quads and moves nothing (its shadow range is then the whole mesh). `ShadowCasterMeshTests` locks that the camera
+range is the plain build and that the shadow range covers the same solid area per plane and the same other quads;
+`MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
+at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
+the re-render noise.
 
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks

@@ -298,7 +298,7 @@ internal sealed class ReflectionPass
         _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count);
 
         foreach (var (chunk, _) in Terrain.VisibleChunks)
-            _owner.ChunkDraws.Add(chunk.OpaqueSlice!.Value, chunk.WorldMin,
+            _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
                 MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
@@ -451,10 +451,8 @@ internal sealed class ReflectionPass
         if (_mirrorThrown.Count > 0) Objects.DrawThrown(_mirrorThrown, _reflViewProj, mirror: true);
         if (_mirrorPrimed.Count > 0) Objects.DrawPrimedTnt(_mirrorPrimed, _reflViewProj, mirror: true);
         if (_mirrorFalling.Count > 0) Objects.DrawFallingBlocks(_mirrorFalling, _reflViewProj, mirror: true);
-        if (_mirrorSlimes.Count > 0) Mobs.DrawSlimes(_mirrorSlimes, _reflViewProj, mirror: true);
-        if (_mirrorGoblins.Count > 0) Mobs.DrawGoblins(_mirrorGoblins, _reflViewProj, mirror: true);
+        Mobs.DrawMirrorMobs(_mirrorSlimes, _mirrorGoblins, _mirrorRigged, _reflViewProj);
         foreach (var tree in _mirrorToppling) Objects.DrawTopplingTree(tree, _reflViewProj, mirror: true);
-        if (_mirrorRigged.Count > 0) Mobs.DrawRealmMobs(_mirrorRigged, _reflViewProj, mirror: true);
         if (player != null) Players.DrawPlayer(camera, player, _reflViewProj, fullBody: true, mirror: true);
     }
 

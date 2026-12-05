@@ -60,9 +60,26 @@ public static class WaystonePlacement
         if (worldX0 > SpawnReach || worldX0 + Chunk.Size - 1 < -SpawnReach
             || worldZ0 > SpawnReach || worldZ0 + Chunk.Size - 1 < -SpawnReach)
             return;
-        if (TryFindSpawn(out var waystone))
+        if (SpawnSite() is { } waystone)
             Stamp(blocks, ref state, worldX0, worldY0, worldZ0, waystone);
     }
+
+    // The spawn waystone of the current seed and profile, found once (its search reads the terrain up to
+    // WaystoneSpawnSiteTries times, and every tree near the spawn asks): a pure function of the seed, reset by WorldSeed
+    private static Lazy<PlacedStructure?> _spawn = new(FindSpawnSite);
+
+    private static PlacedStructure? FindSpawnSite() => TryFindSpawn(out var waystone) ? waystone : null;
+
+    private static PlacedStructure? SpawnSite() => _spawn.Value;
+
+    /// <summary>Forgets the spawn waystone; <see cref="WorldSeed"/> calls it when the seed or profile changes.</summary>
+    internal static void ResetCache() => _spawn = new Lazy<PlacedStructure?>(FindSpawnSite);
+
+    /// <summary>Whether the spawn waystone's footprint meets the box [minX, maxX] x [minZ, maxZ]: a tree there would be cut
+    /// by its stamp, which runs after the trees, so <see cref="TreeGenerator"/> plants none.</summary>
+    internal static bool SpawnIntersects(int minX, int minZ, int maxX, int maxZ) =>
+        WorldFeatureConfig.WaystonesEnabled && SpawnSite() is { } w
+        && w.MinX <= maxX && w.MaxX >= minX && w.MinZ <= maxZ && w.MaxZ >= minZ;
 
     /// <summary>The waystone every world has near its spawn (the origin, <see cref="Player.SpawnOverrides"/>): up to
     /// <see cref="WorldFeatureConfig.WaystoneSpawnSiteTries"/> sites at hashed angles round the origin, stepping out from

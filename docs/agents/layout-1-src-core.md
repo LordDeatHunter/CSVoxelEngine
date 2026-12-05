@@ -136,7 +136,9 @@ OpenGLTest/
                                #   for the mob spawn searches' torch-safe ground
       IColumnSource.cs         # the seam a mesh build, the fluid-surface query and the pop/debris tint read
                                #   chunk-column terrain through (ChunkManager.ColumnSource): IsReady + TryGet
-      PaletteSweep.cs          # every loaded cell holding one of a BlockIdMask's ids, skipping chunks whose palette holds none (power, pipes, machines)
+      PaletteSweep.cs          # every loaded cell holding one of a BlockIdMask's ids, walking only the SweptChunks index (power, pipes, machines)
+      SweptChunks.cs           # ChunkMap.Swept: the loaded chunks that may hold a BlockType.SweptById block (a superset fed by the
+                               #   storage, the raw writes and the table's set/remove, pruned by the sweep), so a sweep skips the ring
       PlayerPlacedIndex.cs     # the player-placed cells bucketed by chunk, the restored-placement queue and its adoption, the unload snapshot's placed indices
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
@@ -164,6 +166,8 @@ OpenGLTest/
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
+        ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
+                               #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
         PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, no end caps
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between

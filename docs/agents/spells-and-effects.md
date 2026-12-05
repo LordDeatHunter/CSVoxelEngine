@@ -281,13 +281,14 @@ the feet, so a body never freezes itself in), skips an unloaded cell, a cell tha
 support-fragile neighbor up (`HoldsSomethingUp`, so it never needs a pop path) and a fluid cell a
 falling cube overlaps, and stops at `MaxBlockWritesPerPulse` per body and `MaxBlockWritesPerFrame` in
 all. Each write is `Chunk.SetBlockRaw` (saved, journaled to clients on a server) followed by every
-edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkAreaDirty`, `FluidManager.ScheduleAround`,
+edit-path hook: `UnmarkPlayerPlaced`, an asynchronous `MarkLightDirty`, `FluidManager.ScheduleAround`,
 `LeafDecayManager.ScheduleAround`, `FallingBlockManager.TryTopple` above (the far LOD re-reads the chunk through `Chunk.MarkModified`). No loot, no
 `World.BlockEdited`. `StatusEffectBlockTests`.
 
 **Visuals.** An affected mob is tinted by `uStatusTint` (a `vec4` in `test-fragment.glsl` mixed into
 the albedo before the hit flash at `StatusEffectConfig.MobTintStrength`, zero by default and reset every
-frame on the plain program, so everything else is byte-identical; `MobPasses` sets it from
+frame on the plain program, so everything else is byte-identical; a mob's draws carry it in their instance record
+instead, see "Chunk drawing"; `MobPasses` sets it from
 `StatusEffectSet.TryGetTint`, the lowest-id tinted effect, or a champion's trait tint when none tints it) and sheds its effects' particles through the
 campfire `FireParticleSystem.Puff` (`AmbientEffects.UpdateStatusParticles`, nearest first, at most
 `MaxParticleEmitters` mobs, `ParticlesPerSecond` each, never on a server). The HUD icons are committed 16x16 art. Tests: `StatusEffectLoaderTests`, `StatusBlockFlagTests`,

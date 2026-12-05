@@ -41,13 +41,16 @@ internal static class ChunkMesher
     /// and both lights are constant, so the big quad's interpolated shade and light equal the
     /// per-cell quads' (see
     /// <see cref="EmitGreedyRun"/>), and the UVs run 0..W / 0..H in tile units so the sampler's
-    /// REPEAT tiles the texture per cell.
+    /// REPEAT tiles the texture per cell. With <paramref name="casters"/> the visible quads of every solid caster
+    /// face (<see cref="BlockType.SolidCasterFaces"/>) go to its solid lists instead of <paramref name="vertices"/>,
+    /// and each face slice's solid faces are merged again, ignoring the key, into its depth-only caster quads
+    /// (<see cref="ShadowCasterMesh"/>).
     /// </summary>
     internal static void EmitGreedyFaces(MeshScratch scratch, ushort[] padded, byte[] paddedState,
         int chunkBaseY, byte[] sunLight, byte[] blockLight,
         List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
         MeshBufferPool pool, ref List<Vertex>? tVertices, ref List<ushort>? tIndices,
-        ref ushort tIndexOffset, in BiomeTintFields fields)
+        ref ushort tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null)
     {
         var greedyCols = scratch.GreedyColumns;
         var occCols = scratch.OccluderColumns;
@@ -135,6 +138,7 @@ internal static class ChunkMesher
                 var bit = 1u << (depth + 1);
                 if ((anyVisible & bit) == 0) continue;
                 var planeCount = 0;
+                var anyCaster = false;
                 Array.Clear(table);
 
                 for (var row = 0; row < Size; row++)
@@ -159,6 +163,11 @@ internal static class ChunkMesher
                     if (neighbor == id && faceType.CullSelf) continue;
                     // The fast leaf style closes the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
+                    if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
+                    {
+                        casters.Rows[row] |= (ushort)(1 << col);
+                        anyCaster = true;
+                    }
 
                     var lightBase = LightIdx(x, y, z);
                     var ao = 0;
@@ -243,9 +252,14 @@ internal static class ChunkMesher
                         tIndices ??= pool.RentTranslucentIndices();
                         EmitGreedyRun(f, axis, depth, chunkBaseY, key, light, tint, type, rows, tVertices, tIndices, ref tIndexOffset, in fields);
                     }
+                    else if (casters != null && (type.SolidCasterFaces >> f & 1) != 0)
+                        EmitGreedyRun(f, axis, depth, chunkBaseY, key, light, tint, type, rows,
+                            casters.SolidVertices, casters.SolidIndices, ref casters.SolidIndexOffset, in fields);
                     else
                         EmitGreedyRun(f, axis, depth, chunkBaseY, key, light, tint, type, rows, vertices, indices, ref indexOffset, in fields);
                 }
+
+                if (anyCaster) casters!.EmitSlice(f, axis, depth);
             }
         }
     }
@@ -484,12 +498,15 @@ internal static class ChunkMesher
 
     /// <summary>One arbitrary quad: four cell-local corners, one normal, one tile-local UV per
     /// corner, all on atlas slice <paramref name="tile"/>; each corner's light is sampled from
-    /// <paramref name="light"/> at its cell-local position.</summary>
+    /// <paramref name="light"/> at its cell-local position. Dropped once the list is full: the
+    /// indices are ushort, and the box and stack emitters (tree wood, pebbles, branch piles, snow)
+    /// that build on this would otherwise wrap them past 65,535.</summary>
     internal static void EmitQuad(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
         Vector3 basePos, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal,
         Vector2 uva, Vector2 uvb, Vector2 uvc, Vector2 uvd, ushort tile,
         byte shade, in FaceLight light, byte alpha = 255)
     {
+        if (vertices.Count > ushort.MaxValue - 3) return;
         light.Sample(a, out var sa, out var ba, out var ta);
         light.Sample(b, out var sb, out var bb, out var tb);
         light.Sample(c, out var sc, out var bc, out var tc);

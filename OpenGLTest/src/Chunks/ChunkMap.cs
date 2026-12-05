@@ -24,10 +24,11 @@ namespace VoxelEngine.Chunks;
 /// the main thread.
 /// </para>
 /// <para>
-/// <see cref="TryRemove(Vector3, out Chunk)"/> is deliberately side-effect free — a plain
-/// passthrough with no removal-version bump. The chunk-scan frontier's removal version is bumped
-/// by <see cref="ChunkManager"/>'s unload loop alone, and moving that bump in here would change
-/// that contract while appearing to strengthen it.
+/// <see cref="TryRemove(Vector3, out Chunk)"/> has no removal-version bump: the chunk-scan
+/// frontier's removal version is bumped by <see cref="ChunkManager"/>'s unload loop alone, and
+/// moving that bump in here would change that contract while appearing to strengthen it. Its one
+/// side effect, like the setters', is keeping <see cref="Swept"/> (the chunks the palette sweeps
+/// walk) in step with the table.
 /// </para>
 /// <para>
 /// There is deliberately no <c>GetEnumerator</c>: cold callers that want the chunks take
@@ -41,13 +42,15 @@ public sealed class ChunkMap
 {
     private readonly ConcurrentDictionary<long, Chunk> _map = new();
 
+    /// <summary>The registered chunks that may hold a block a palette sweep looks for (<see cref="PaletteSweep"/>).</summary>
+    internal SweptChunks Swept { get; } = new();
+
     /// <summary>The chunk at a chunk position; the setter replaces any chunk already there.</summary>
     public Chunk this[Vector3 pos]
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => _map[ChunkKey.Pack(pos)];
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        set => _map[ChunkKey.Pack(pos)] = value;
+        set => SetPacked(ChunkKey.Pack(pos), value);
     }
 
     /// <summary>How many chunks are in the table.</summary>
@@ -87,9 +90,7 @@ public sealed class ChunkMap
     /// Removes a chunk and hands it back. A plain passthrough: no removal-version bump, no other
     /// side effect — see the type remark.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool TryRemove(Vector3 pos, [MaybeNullWhen(false)] out Chunk chunk) =>
-        _map.TryRemove(ChunkKey.Pack(pos), out chunk);
+    public bool TryRemove(Vector3 pos, [MaybeNullWhen(false)] out Chunk chunk) => TryRemovePacked(ChunkKey.Pack(pos), out chunk);
 
     /// <summary>
     /// The packed table itself, so <see cref="ChunkManager"/>'s unload scan can enumerate keys
@@ -111,10 +112,20 @@ public sealed class ChunkMap
     internal bool TryGetPacked(long key, [MaybeNullWhen(false)] out Chunk chunk) =>
         _map.TryGetValue(key, out chunk);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal bool TryRemovePacked(long key, [MaybeNullWhen(false)] out Chunk chunk) =>
-        _map.TryRemove(key, out chunk);
+    internal bool TryRemovePacked(long key, [MaybeNullWhen(false)] out Chunk chunk)
+    {
+        if (!_map.TryRemove(key, out chunk)) return false;
+        chunk.LeaveSweptIndex();
+        return true;
+    }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal void SetPacked(long key, Chunk chunk) => _map[key] = chunk;
+    /// <summary>Registers a chunk, replacing (and unindexing) any there, and hands it this map's sweep index
+    /// (<see cref="Chunk.JoinSweptIndex"/>) before publishing it. One writer per position at a time (the generation
+    /// worker that claimed it, or the main thread).</summary>
+    internal void SetPacked(long key, Chunk chunk)
+    {
+        if (_map.TryGetValue(key, out var replaced) && !ReferenceEquals(replaced, chunk)) replaced.LeaveSweptIndex();
+        chunk.JoinSweptIndex(Swept);
+        _map[key] = chunk;
+    }
 }

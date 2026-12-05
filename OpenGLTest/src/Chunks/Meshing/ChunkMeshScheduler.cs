@@ -459,7 +459,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             BuildAcceptedForTests?.Invoke(chunk);
 
             var revision = chunk.MeshRevision;
-            var meshData = chunk.GenerateMeshData(manager);
+            var meshData = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
             if (meshData == null)
             {
                 // A face neighbor was unloaded between the scheduling check and this
@@ -493,17 +493,18 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     public void MarkDirty(Vector3 pos) => _dirtyInbox.Enqueue(ChunkKey.Pack(pos));
 
     /// <summary>
-    /// Marks every loaded chunk within <paramref name="radiusBlocks"/> of the world-space
-    /// box [<paramref name="min"/>, <paramref name="max"/>] dirty. Voxel light travels up
-    /// to <see cref="LightingConfig.LightPropagationRadius"/> blocks from an edit,
-    /// so all of these chunks need their light recomputed — not just face-adjacent ones.
-    /// Async and budgeted like any other dirty chunk; the edited chunk itself is usually
-    /// remeshed synchronously by the caller already, so it is skipped here.
+    /// Marks every loaded chunk whose light volume holds a cell of the world box [<paramref name="min"/>,
+    /// <paramref name="max"/>] (both corners inclusive) dirty: the chunks whose mesh a light or shadow change there
+    /// (<see cref="ChunkCellCache.ChangesLightOrShadow"/>) can alter, and no others. A build floods light over its own
+    /// cells plus <see cref="LightingConfig.LightPropagationRadius"/> on every side and reads nothing beyond, so a
+    /// chunk is in reach exactly when the box comes within that radius of it on every axis. Async and budgeted like
+    /// any other dirty chunk; <paramref name="skip"/> is the edited chunk a caller already remeshed synchronously.
     /// </summary>
-    public void MarkAreaDirty(Vector3 min, Vector3 max, int radiusBlocks, Vector3? skip = null)
+    public void MarkLightDirty(Vector3 min, Vector3 max, Vector3? skip = null)
     {
-        var low = VoxelCoords.ChunkPosOf(min - new Vector3(radiusBlocks));
-        var high = VoxelCoords.ChunkPosOf(max + new Vector3(radiusBlocks));
+        const int radius = LightingConfig.LightPropagationRadius;
+        var low = VoxelCoords.ChunkPosOf(min - new Vector3(radius));
+        var high = VoxelCoords.ChunkPosOf(max + new Vector3(radius));
         var x0 = (int)low.X;
         var y0 = (int)low.Y;
         var z0 = (int)low.Z;
@@ -537,7 +538,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     {
         if (ChunkCellCache.ChangesLightOrShadow(previous, id))
         {
-            MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius, skip: own);
+            MarkLightDirty(cell, cell, skip: own);
             return;
         }
 
@@ -600,7 +601,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
         }
 
-        var meshData = chunk.GenerateMeshData(manager);
+        var meshData = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
         if (meshData == null)
         {
             // Lost a face neighbor to an unload mid-call: retry rather than bake a hole in
@@ -622,7 +623,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// cell, so a block broken or placed on a chunk border never leaves a one-frame hole in
     /// the neighbor's mesh while the async dirty budget catches up (the neighbor's border
     /// face was culled against the old block and only a rebuild brings it back). Chunks in
-    /// light radius still rebuild async through <see cref="MarkAreaDirty"/>.
+    /// light radius still rebuild async through <see cref="MarkLightDirty"/>.
     /// </summary>
     public void ImmediateRemeshWithBorders(Vector3 chunkPos, Vector3 cell)
     {

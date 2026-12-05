@@ -193,6 +193,10 @@ public sealed record BlockType
     // support test a single array read like the other per-id questions
     internal static bool[] FallsById = new bool[256];
 
+    // The blocks the palette sweeps look for (PaletteSweep): every power block, every part of a multiblock whose anchor
+    // is one, every pipe. A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
+    internal static bool[] SweptById = new bool[256];
+
     /// <summary>String id: the block's file name under <c>assets/data/blocks</c>.</summary>
     public required string Name { get; init; }
 
@@ -394,6 +398,19 @@ public sealed record BlockType
 
     /// <summary>Atlas slice of the sparse fringe tile; meaningful only when <see cref="HasFringe"/>.</summary>
     public ushort FringeTile { get; internal set; }
+
+    /// <summary>
+    /// Bit f set (<see cref="Chunks.Chunk.CubeFaces"/> order) when this greedy block's face f casts a solid
+    /// shadow: an opaque, non-swaying cube face whose every quad's tile is fully opaque
+    /// (<see cref="Graphics.TextureAtlas.TileOpaque"/>), so the shadow pass's alpha test passes on every texel and
+    /// the shadow caster mesh may merge it with any other such face, whatever its texture, tint, AO or light
+    /// (<c>ShadowCasterMesh</c>). Set in <c>ModelBakeSteps.ResolveSolidCasterFaces</c>.
+    /// </summary>
+    public byte SolidCasterFaces { get; internal set; }
+
+    /// <summary>A fully opaque atlas slice the merged shadow caster quads sample, so their alpha test always
+    /// passes. Set with <see cref="SolidCasterFaces"/>.</summary>
+    internal static ushort SolidCasterTile { get; set; }
 
     /// <summary>
     /// How reflective the block's surface is, or null for the ordinary diffuse blocks (all but

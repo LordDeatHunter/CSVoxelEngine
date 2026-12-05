@@ -69,7 +69,49 @@ public class Chunk : IDisposable
     /// <summary>The block ids (<see cref="ChunkBlocks"/>, <see cref="Idx"/> order), read once per use by the
     /// mesh and light builds. Set only by the worldgen fill's finish (<see cref="ChunkTerrainFill"/>) and by
     /// <see cref="ChunkRestore"/>, before <see cref="IsBlockDataReady"/>; an edit goes through <see cref="SetBlockRaw"/>.</summary>
-    internal ChunkBlocks Storage { get => _blocks; set => _blocks = value; }
+    internal ChunkBlocks Storage
+    {
+        get => _blocks;
+        set
+        {
+            _blocks = value;
+            foreach (var id in value.IdSpan) NoteSwept(id);
+        }
+    }
+
+    // Whether this chunk may hold a block the palette sweeps look for (BlockType.SweptById): set by the storage or a
+    // write that brings one, cleared by a sweep that found none left (SweptChunks.Prune)
+    private volatile bool _swept;
+
+    /// <summary>The swept-chunk index of the map this chunk is registered in (<see cref="ChunkMap"/>), told when the
+    /// chunk gains a swept block; null while it is in no map.</summary>
+    internal SweptChunks? SweptIndex { get; private set; }
+
+    /// <summary>The chunk is being registered in a map: it reports to <paramref name="index"/> from now on, and joins it
+    /// at once when its blocks already hold a swept id. Called before the chunk is published, so a write on another
+    /// thread that found the chunk in the table always reports.</summary>
+    internal void JoinSweptIndex(SweptChunks index)
+    {
+        SweptIndex = index;
+        if (_swept) index.Add(this);
+    }
+
+    /// <summary>The chunk left its map: it leaves the map's index and reports nowhere.</summary>
+    internal void LeaveSweptIndex()
+    {
+        SweptIndex?.Remove(this);
+        SweptIndex = null;
+    }
+
+    internal void ClearSwept() => _swept = false;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void NoteSwept(ushort id)
+    {
+        if (_swept || !BlockType.SweptById[id]) return;
+        _swept = true;
+        SweptIndex?.Add(this);
+    }
 
     /// <summary>One plain read or write of the volatile state array (null = all zero), for the worldgen
     /// fill's round trip around the tree stamps and the mesh build's once-per-chunk read.</summary>
@@ -129,6 +171,14 @@ public class Chunk : IDisposable
     /// The chunk passes turn these into <c>glMultiDrawElementsIndirect</c> commands.
     /// </summary>
     public GeometrySlice? OpaqueSlice { get; private set; }
+
+    /// <summary>How many of <see cref="OpaqueSlice"/>'s indices the camera and the mirror draw, from its first; the
+    /// rest are depth-only shadow caster quads (<see cref="ChunkMeshData.CasterIndexCount"/>).</summary>
+    public int OpaqueIndexCount { get; private set; }
+
+    /// <summary>First index of <see cref="OpaqueSlice"/>'s shadow caster range, which runs to its end: what the
+    /// shadow cascades draw (<see cref="ChunkMeshData.CasterIndexStart"/>).</summary>
+    public int CasterFirstIndex { get; private set; }
 
     /// <summary>
     /// Where this chunk's fluid and glass geometry lives in the render manager's translucent
@@ -432,6 +482,7 @@ public class Chunk : IDisposable
         var blocks = _blocks;
         var next = blocks.Set(i, id, out var previous);
         if (!ReferenceEquals(next, blocks)) _blocks = next;
+        NoteSwept(id);
         return previous;
     }
 
@@ -604,8 +655,7 @@ public class Chunk : IDisposable
     public void RemeshAfterBatchEdit(ChunkManager chunkManager)
     {
         var min = Position * Size;
-        chunkManager.MarkAreaDirty(min, min + new Vector3(Size),
-            LightingConfig.LightPropagationRadius);
+        chunkManager.MarkLightDirty(min, min + new Vector3(Size - 1));
     }
 
     // The chunk-local cell of a world position; false when it lies outside this chunk.
@@ -637,10 +687,19 @@ public class Chunk : IDisposable
     /// field is the chunk's own, from the stored corner climate of its lattice columns
     /// (<see cref="BiomeTint.FieldsFromNeighborhood"/>).
     /// </summary>
-    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy)
+    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy) =>
+        GenerateMeshData(chunkManager, greedy, shadowCasters: false);
+
+    /// <summary>
+    /// <see cref="GenerateMeshData(ChunkManager, bool)"/>, optionally with the depth-only shadow caster quads
+    /// appended (<see cref="ShadowCasterMesh"/>, <see cref="ChunkMeshData.CasterIndexStart"/>): the mesh scheduler's
+    /// build, which <see cref="UpdateMesh"/> uploads. The other builds (tests, the felled-tree cell batches) keep
+    /// the plain visible mesh.
+    /// </summary>
+    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy, bool shadowCasters)
     {
         using var _ = TraceRecorder.Zone("meshBuild");
-        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy);
+        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy, shadowCasters);
     }
 
     /// <summary>
@@ -690,6 +749,8 @@ public class Chunk : IDisposable
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
             OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
                 CollectionsMarshal.AsSpan(meshData.Indices));
+            OpaqueIndexCount = meshData.Indices.Count - meshData.CasterIndexCount;
+            CasterFirstIndex = meshData.CasterIndexStart;
         }
 
         if (meshData.TranslucentVertices.Count > 0)

@@ -151,6 +151,7 @@ public static class WorldSeed
         SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
+        WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();

@@ -126,6 +126,36 @@ internal static class ModelBakeSteps
     }
 
     /// <summary>
+    /// Sets each greedy block's <see cref="BlockType.SolidCasterFaces"/>: a face of an opaque (never translucent),
+    /// non-swaying greedy cube whose quads cover it with fully opaque tiles - its face tile, or for a biome-tinted
+    /// face the base or the tinted tile, either of which covers the whole face - and picks
+    /// <see cref="BlockType.SolidCasterTile"/> among those tiles. Needs the greedy flags, the face tiles and
+    /// <see cref="ResolveBiomeTints"/>; with no atlas tiles registered no face qualifies, and the shadow caster
+    /// mesh then simply merges nothing.
+    /// </summary>
+    internal static void ResolveSolidCasterFaces()
+    {
+        var opaque = TextureAtlas.TileOpaque;
+        bool Opaque(ushort tile) => tile != BiomeTintFaces.NoTile && tile < opaque.Count && opaque[tile];
+        foreach (var (id, type) in BlockType.Types)
+        {
+            type.SolidCasterFaces = 0;
+            if (!BlockType.GreedyById[id] || type.Translucent || type.Sway || type.FaceTiles.Length != 6) continue;
+            byte faces = 0;
+            for (var f = 0; f < 6; f++)
+            {
+                var tile = type.BiomeTint is { } bt
+                    ? Opaque(bt.Base[f]) ? bt.Base[f] : bt.Tinted[f]
+                    : type.FaceTiles[f];
+                if (!Opaque(tile)) continue;
+                faces |= (byte)(1 << f);
+                BlockType.SolidCasterTile = tile;
+            }
+            type.SolidCasterFaces = faces;
+        }
+    }
+
+    /// <summary>
     /// Bends a two-cell plant (the tall fern) as one stem: a rooted swaying top whose
     /// <see cref="BlockType.SupportBlockId"/> holder is a rooted swaying plant too shares one sway
     /// span with it, from the holder's base to the top's tip. The holder's span reaches one cell up

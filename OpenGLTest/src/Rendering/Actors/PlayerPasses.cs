@@ -150,7 +150,7 @@ internal sealed class PlayerPasses : IDisposable
     /// own player rig and textures so all players look alike. A remote's held item is not on the
     /// wire, so while one swings a blade the client draws the first item with that attack pattern
     /// (<see cref="SliceTrailSystem.AssumedBlade"/>) in its hand: the same blade its slice trail is
-    /// built from. Restores the world textures on the way out, like <see cref="MobPasses.RenderGoblins"/>.
+    /// built from. Restores the world textures on the way out, like <see cref="MobPasses.RenderMobs"/>.
     /// </summary>
     internal void RenderRemotePlayers(Camera camera, IReadOnlyList<RemotePlayer> players)
     {

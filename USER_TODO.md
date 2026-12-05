@@ -164,7 +164,7 @@ body wears.
   resolution, small palettes). Made by
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholder back.
-- [ ] **Wildlife drops** — `raw_venison.png`, `cooked_venison.png`, `raw_boar_meat.png`, `cooked_boar_meat.png`,
+- [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`,
   `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`, `dragonfly_wing.png` (32x32, drawn at half
   resolution, small palettes; the wing's film is half transparent). Made by
   `tools/generate-wildlife-item-sprites.py`: replace them by editing that generator (or remove it in the same
@@ -174,8 +174,7 @@ body wears.
   hand-drawn art now and no longer generated). Made by `tools/generate-sea-item-sprites.py`: replace them by editing that generator (or remove
   it in the same change), or a re-run puts the placeholders back.
 - [ ] **Crab drops** — `crab_claw.png` and `cooked_crab_claw.png` (32x32, drawn at half resolution, 7 colors each: an
-  upright open pincer, dull orange raw, bright red cooked, white meat at the break) and `sharp_crab_claw.png` (a single
-  hooked finger lying like a knife, a pale edge and a dark point, 7 colors). Made by
+  upright open pincer, dull orange raw, bright red cooked, white meat at the break). Made by
   `tools/generate-crab-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholders back.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at

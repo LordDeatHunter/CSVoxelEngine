@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -49,6 +50,7 @@ public static class TreeGenerator
         internal required float MaxDensity { get; init; }
         internal required int ReachHorizontal { get; init; }
         internal required int ReachUp { get; init; }
+        internal required int ReachDown { get; init; }
         internal required int ReachChunkRadius { get; init; }
     }
 
@@ -117,6 +119,9 @@ public static class TreeGenerator
     /// <summary>How far above its base cell any worldgen tree reaches.</summary>
     public static int ReachUp => ActiveTable.ReachUp;
 
+    /// <summary>How far below its base cell any worldgen tree reaches (its roots, or leaves hanging past the base).</summary>
+    public static int ReachDown => ActiveTable.ReachDown;
+
     /// <summary><see cref="ReachHorizontal"/> in whole chunks, rounded up.</summary>
     public static int ReachChunkRadius => ActiveTable.ReachChunkRadius;
 
@@ -175,13 +180,15 @@ public static class TreeGenerator
             : Species.Where(s => s.Worldgen?.Allows(profile) == true).ToArray();
         var reachHorizontal = 0;
         var reachUp = 0;
+        var reachDown = 0;
         var maxDensity = 0f;
         foreach (var species in eligible)
         {
             maxDensity = Math.Max(maxDensity, species.Worldgen!.DensityFor(profile));
-            var (horizontal, up, _) = TreeRasterizer.ReachOf(species);
+            var (horizontal, up, down) = TreeRasterizer.ReachOf(species);
             reachHorizontal = Math.Max(reachHorizontal, horizontal);
             reachUp = Math.Max(reachUp, up);
+            reachDown = Math.Max(reachDown, down);
         }
         if (2 * reachHorizontal > WorldGenerationConfig.TreeCellBlocks)
             throw new InvalidOperationException(
@@ -194,9 +201,20 @@ public static class TreeGenerator
             MaxDensity = maxDensity,
             ReachHorizontal = reachHorizontal,
             ReachUp = reachUp,
+            ReachDown = reachDown,
             ReachChunkRadius = (reachHorizontal + Chunk.Size - 1) / Chunk.Size,
         };
     }
+
+    /// <summary>
+    /// The world y range <see cref="Stamp"/> can write in a chunk whose neighborhood (<see
+    /// cref="ChunkTerrainFill.NeighborhoodHeights"/>) has ground heights between the two bounds. A tree it stamps
+    /// roots within <see cref="ReachHorizontal"/> of the chunk, so inside that neighborhood, on its base cell one
+    /// above the ground (<see cref="TryGetTree"/>), and every cell of it, roots included, lies within <see
+    /// cref="ReachDown"/> below and <see cref="ReachUp"/> above that base (<see cref="TreeRasterizer.ReachOf"/>).
+    /// </summary>
+    internal static StampBand WriteBand(int neighborhoodMinHeight, int neighborhoodMaxHeight) =>
+        new(neighborhoodMinHeight + 1 - ReachDown, neighborhoodMaxHeight + 1 + ReachUp);
 
     /// <summary>Stamps every tree whose volume can intersect the chunk at (worldX0, worldY0, worldZ0) (<see cref="TreeStamper.Stamp"/>).</summary>
     public static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0) =>
@@ -222,7 +240,8 @@ public static class TreeGenerator
         if (found?.Worldgen == null)
             return false;
         var reach = TreeRasterizer.ReachOf(found).Horizontal;
-        if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach))
+        if (FeatureExclusion.Intersects(x - reach, z - reach, x + reach, z + reach)
+            || WaystonePlacement.SpawnIntersects(x - reach, z - reach, x + reach, z + reach))
             return false;
         // A trunk never stands in a jungle shaft's mouth or on a grove's ramp (its crown may hang over one)
         if (JungleShafts.IntersectsDisc(x, z, TreeRasterizer.BlockRadius(found.MaxPx) + 1)

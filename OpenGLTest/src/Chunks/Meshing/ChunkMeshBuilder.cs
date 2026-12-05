@@ -12,7 +12,7 @@ namespace VoxelEngine.Chunks.Meshing;
 internal static class ChunkMeshBuilder
 {
     /// <inheritdoc cref="Chunk.GenerateMeshData(ChunkManager, bool)"/>
-    internal static ChunkMeshData? GenerateMeshData(Chunk chunk, ChunkManager chunkManager, bool greedy)
+    internal static ChunkMeshData? GenerateMeshData(Chunk chunk, ChunkManager chunkManager, bool greedy, bool shadowCasters)
     {
         // Resolve before renting or touching anything: an abandoned build should cost nothing.
         // The neighborhood lives in the thread's mesh scratch, not in two fresh arrays.
@@ -88,7 +88,8 @@ internal static class ChunkMeshBuilder
                 packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
                 if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
             }
-            return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy, chunkManager.ChopDamage, chunkManager.SwingingCells)
+            return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy,
+                    shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells)
                 with { Light = packed, Visibility = visibility, HasSkyLight = anySun };
         }
         finally
@@ -268,10 +269,13 @@ internal static class ChunkMeshBuilder
     /// <summary>
     /// Turns the padded block snapshot into vertices. Plain full cubes (<see cref="BlockType.IsGreedy"/>)
     /// go through the binary greedy pass first (<see cref="ChunkMesher.EmitGreedyFaces"/>), which merges
-    /// identical neighboring faces into one quad; <see cref="VoxelEmitter"/> then emits every other cell.
+    /// identical neighboring faces into one quad; <see cref="VoxelEmitter"/> then emits every other cell. With
+    /// <paramref name="shadowCasters"/> (and the greedy pass) the opaque lists also carry the depth-only caster
+    /// quads, laid out by <see cref="ShadowCasterMesh.Compose"/>.
     /// </summary>
     private static ChunkMeshData GenerateMeshDataFromSnapshot(Chunk chunk, ushort[] padded, byte[] paddedState,
-        byte[] sunLight, byte[] blockLight, MeshBufferPool pool, bool greedy, WoodDamage chopDamage, SwingingCells swinging)
+        byte[] sunLight, byte[] blockLight, MeshBufferPool pool, bool greedy, bool shadowCasters, WoodDamage chopDamage,
+        SwingingCells swinging)
     {
         // The opaque lists are a pooled build scratch, copied into pooled lists of the right size at the end
         // (MeshBufferPool.TakeBuilt), which ChunkManager returns once the mesh is on the GPU. The blended lists are
@@ -282,10 +286,11 @@ internal static class ChunkMeshBuilder
             (int)chunk.Position.X * Size, chunk.LowerBoundY, (int)chunk.Position.Z * Size, pool, chopDamage, swinging,
             scratch.Vertices, scratch.Indices);
 
+        var casters = greedy && shadowCasters ? ShadowCasterMesh.Begin() : null;
         if (greedy)
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
                 sunLight, blockLight, emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
-                ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields);
+                ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters);
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)
@@ -296,10 +301,15 @@ internal static class ChunkMeshBuilder
             emitter.Emit(x, y, z);
         }
 
-        var (vertices, indices) = pool.TakeBuilt(emitter.Vertices, emitter.Indices);
+        var casterIndexStart = 0;
+        var casterIndexCount = 0;
+        var (vertices, indices) = casters != null
+            ? casters.Compose(pool, emitter.Vertices, emitter.Indices, out casterIndexStart, out casterIndexCount)
+            : pool.TakeBuilt(emitter.Vertices, emitter.Indices);
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<ushort>(), emitter.HasWater)
         {
+            CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
         };

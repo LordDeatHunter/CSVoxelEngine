@@ -81,7 +81,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   column cache, fluid surfaces, lava vents, EntityLight; the replay probes
     MeshApplyRecoveryTests.cs  # interrupted applies preserve queued tails and return each owned buffer once
     Meshing/                   # greedy and per-voxel meshing, smooth light, the light volume,
-                               #   opaque-roof edit and restore lighting, plant sway, cell batches; the mesh-cost probe;
+                               #   opaque-roof edit and restore lighting, plant sway, cell batches, the shadow caster range;
+                               #   the mesh-cost probe (with the caster range's index share);
                                #   controlled registered glow-moss block-light propagation through a sealed water channel
     Sources/                   # the generated and imported world sources
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
@@ -361,7 +362,7 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
                                       #   stinger); --check
-  generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked, sharp claw);
+  generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked);
                                       #   --check
   generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,
                                       #   hide, feather, tusks, dragonfly wing); --check

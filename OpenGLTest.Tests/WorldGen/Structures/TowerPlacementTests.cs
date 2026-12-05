@@ -248,8 +248,12 @@ public sealed class TowerPlacementTests
                 if (cell < 0) continue;
                 checkedCells++;
                 if (StructureCell.BlockOf(cell) != 0 && y > columnTop + Chunk.Size) aboveTerrain++;
-                Assert.True(StructureCell.BlockOf(cell) == BlockAt(x, y, z) && StructureCell.StateOf(cell) == StateAt(x, y, z),
-                    $"cell ({x}, {y}, {z}): the point query says {StructureCell.BlockOf(cell)}/{StructureCell.StateOf(cell)}, the fill holds {BlockAt(x, y, z)}/{StateAt(x, y, z)}");
+                // The fill's last pass seals every loot chest it generated (LootChestSeal); the plan never does
+                var expectedState = BlockType.ById[StructureCell.BlockOf(cell)]?.Chest is { HasLoot: true }
+                    ? StructureCell.StateOf(cell) | ChestProfile.SealedBit
+                    : StructureCell.StateOf(cell);
+                Assert.True(StructureCell.BlockOf(cell) == BlockAt(x, y, z) && expectedState == StateAt(x, y, z),
+                    $"cell ({x}, {y}, {z}): the point query says {StructureCell.BlockOf(cell)}/{expectedState}, the fill holds {BlockAt(x, y, z)}/{StateAt(x, y, z)}");
             }
         }
         Assert.True(checkedCells > 0, "the tower wrote no cell");

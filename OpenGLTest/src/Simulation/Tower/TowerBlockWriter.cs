@@ -21,7 +21,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// the chunk for the save and, on a server, journals the cell to the clients (<see cref="Chunk.WriteHook"/>);
 /// the state byte is the given one (zero for a clear);</item>
 /// <item>player-placed: <see cref="ChunkManager.UnmarkPlayerPlaced"/>;</item>
-/// <item>remesh: <see cref="ChunkManager.MarkAreaDirty"/> over the light radius, asynchronous, never a loop of
+/// <item>remesh: <see cref="ChunkManager.MarkLightDirty"/> over the light radius, asynchronous, never a loop of
 /// immediate remeshes;</item>
 /// <item>fluids: <see cref="FluidManager.ScheduleAround(int, int, int)"/>;</item>
 /// <item>leaf decay: <see cref="LeafDecayManager.ScheduleAround(int, int, int)"/>;</item>
@@ -78,7 +78,7 @@ public sealed class TowerBlockWriter(ChunkManager chunks, FluidManager fluids, L
         var cell = new Vector3(x, y, z);
         chunk.CollapseWriteAt(cell, block, state);
         chunks.UnmarkPlayerPlaced(x, y, z);
-        chunks.MarkAreaDirty(cell, cell + Vector3.One, LightingConfig.LightPropagationRadius);
+        chunks.MarkLightDirty(cell, cell);
         fluids.ScheduleAround(x, y, z);
         leafDecay.ScheduleAround(x, y, z);
         falling.TryTopple(chunks, fluids, x, y + 1, z);
