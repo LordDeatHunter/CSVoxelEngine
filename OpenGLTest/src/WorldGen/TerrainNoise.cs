@@ -43,7 +43,7 @@ internal static class TerrainNoise
     internal static FastNoiseLite GravelNoise;
     internal static FastNoiseLite ContinentNoise;
 
-    /// <summary>The coast warp of the continent sample (<see cref="BiomeClassifier.PreIslandOceanWeight"/>
+    /// <summary>The coast warp of the continent sample (<see cref="BiomeClassifier.ContinentAt"/>
     /// is its one reader); null in a Legacy world or with <see cref="WorldGenerationConfig.CoastWarpEnabled"/> off.</summary>
     internal static FastNoiseLite? CoastWarp;
     internal static FastNoiseLite TemperatureNoise;

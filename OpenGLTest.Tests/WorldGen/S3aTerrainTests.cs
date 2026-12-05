@@ -254,10 +254,11 @@ public sealed class S3aTerrainTests(ITestOutputHelper output)
             output.WriteLine($"S3a tree internal core_builds={treeBuilds} stored_biomes={treeBiomes}");
 
             WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
-            const int oasisCellX = -64;
-            const int oasisCellZ = -57;
-            const int oasisX = -8172;
-            const int oasisZ = -7267;
+            // A deep-desert candidate (surface-water gate 0) whose disc reaches a core from outside it
+            const int oasisCellX = -52;
+            const int oasisCellZ = -42;
+            const int oasisX = -6597;
+            const int oasisZ = -5309;
             var r = WorldFeatureConfig.OasisRadius;
             Assert.False(TerrainErg.IsCore(oasisX >> Chunk.SizeShift, oasisZ >> Chunk.SizeShift));
             direct++;

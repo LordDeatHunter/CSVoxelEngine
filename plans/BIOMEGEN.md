@@ -68,7 +68,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/TerrainRelief.cs` | The relief layer (§6): `SpawnClear`, `HighlandWeight` (the only reader of `ReliefNoise`), `HighlandLift`, `HillGain`, `MountainHeight(x, z, highland)` and the range field (`RangeLattice`, `RangeShape`/`RangeShapeAt`, `RangeBlend`, `RangeDirection`, `CellShape`). |
 | `WorldGen/TerrainSites.cs`, `TerrainSite.cs` | The shared hashed-site helper (§6): `CellRange`, `TryRoll`, `Wobble`/`InwardWobble`, `RimPoint`/`RimRange`, `YieldsToNeighbor`; `TerrainSite` is one accepted site (`default` = none). Lakes, massifs and lone peaks use it. |
 | `WorldGen/TerrainPeaks.cs` | The hashed peaks (§6): `MassifHeight`/`WithMassif`, `LonePeakHeight`/`WithLonePeak`, `SoftCeiling`, the cached verdicts `MassifSiteAt`/`PeakSiteAt` (built by `BuildMassifSite`/`BuildPeakSite`, accepted all-or-nothing on the pre-island ocean weight; an island site, `TerrainSite.OnIsland`, is scaled by the island land weight), `ResetCaches` (from `WorldSeed.Apply`). |
-| `WorldGen/TerrainIslands.cs` | The island term (§4, §6): `LandWeight` (the only reader of `IslandNoise`/`IslandSmallNoise`), the stateless hashed archipelago footprints `TryGetArchipelago`/`FootprintWeight`/`ArchipelagoWeight` and the shared ellipse cull `TryGetFootprint`. No cache. |
+| `WorldGen/TerrainIslands.cs` | The island term (§4, §6): `LandWeight` (the only reader of `IslandNoise`/`IslandSmallNoise`; also the Dynamic rise budget), `Offshore` (the near-shore fade), `IslandProfile` (the Dynamic island land profile `LandHeightCore` applies), the stateless hashed archipelago footprints `TryGetArchipelago`/`FootprintWeight`/`ArchipelagoWeight` and the shared ellipse cull `TryGetFootprint`. No cache. |
 | `WorldGen/Ocean/ArchipelagoShelf.cs` | The Dynamic archipelago shelf (§6): `Lift` (the floor lifted to wadeable water under each archipelago ellipse, never past the top), `Weight`, `TopAt`, `PastRim`. Stateless. |
 | `WorldGen/ColumnData.cs` | Per-chunk-column arrays incl. `Biomes[]`, `CornerWarmth`, `CornerWetness`. |
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
@@ -177,7 +177,10 @@ row. Desert is still exactly `min(warm, dry) >= 0.5`.
 
 **The island fold (phase C).** `BiomeWeights` is three steps: `PreIslandOceanWeight` (the old
 ocean expression, verbatim), `TerrainIslands.LandWeight` of it, and `WeightsForOcean` (the climate,
-the desert and arid weights and `Classify`, verbatim) over the folded weight. `LandWeight` returns
+the desert and arid weights and `Classify`, verbatim) over the folded weight. The first two are
+`FoldedOceanWeight`, which reads the continent once (`ContinentAt`) for both the pre-island weight and
+the island's offshore fade, and also hands `LandHeightCore` the pre-island weight, the island weight and
+its rise budget (§6). `LandWeight` returns
 0 before any noise read or hash when `pre <= OceanShoreWeight`, then 0 when `TerrainRelief.SpawnClear`
 is 0; otherwise it is `min(1, max(large, small) * smooth(OceanShoreWeight, 1, pre) * clear)`, where
 `large = smooth(IslandLargeStart, IslandLargeEnd, IslandNoise) * IslandLargeGain` and
@@ -185,8 +188,10 @@ is 0; otherwise it is `min(1, max(large, small) * smooth(OceanShoreWeight, 1, pr
 lerp(IslandSmallGain, ArchipelagoSmallGain, a)` with `drop = ArchipelagoThresholdDrop * a` and `a` the
 archipelago weight (`ArchipelagoWeight`: the max over the reaching cells of one hashed elongated
 ellipse per `ArchipelagoCellBlocks` cell, 1 over its `ArchipelagoCoreShare` core, easing to 0 at its
-rim). The multiply happens only when the island weight is above 0, so land, the coast band and the
-spawn keep their bits. Every consumer of the ocean weight (the classification, the desert and arid
+rim). In Dynamic both channels' `Start`/`End` are raised by `IslandShoreThresholdLift * (1 - offshore)`
+with `offshore = smooth(ContinentOceanStart, ContinentOceanStart - IslandOffshoreSpan, continent)`, so
+islands thin out toward the full-ocean line (Legacy adds an exact 0). The multiply happens only when
+the island weight is above 0, so land, the coast band and the spawn keep their bits. Every consumer of the ocean weight (the classification, the desert and arid
 weights, the ocean lerp and shore clamp, the ravine and entrance fades, water bodies, sea stacks,
 trees, mob spawns) sees the one folded weight with no edit of its own, so island land is
 ordinary land of its climate biome. `ContinentNoise` is unchanged and `SampleClimate` is not warped
@@ -395,8 +400,7 @@ each culled by distance before the cache is probed. On the default seed, within 
 
 **Islands and archipelagos (`WorldGen/TerrainIslands.cs`, phase C).** An island is nothing but a
 lower ocean weight (the fold of §4), so its height comes from the same lerps: where the folded weight
-falls the ocean ramp lerps out toward the forest/dune profile (the island core takes the forest
-profile, highland lift and ranges included), and the shore clamp holds land below folded weight 0.35
+falls the ocean ramp lerps out toward the land profile, and the shore clamp holds land below folded weight 0.35
 at `SeaLevel + 1` or above, eased out across 0.35..0.5. That 0.35..0.5 rim classifies Ocean and wears
 the shelf's sand (`ColumnCache.GenerateColumn`'s Ocean branch, `IsBeachHeight` heights), so a small
 island is a sand-rimmed knoll and a large one carries hills, its climate biome's surface, trees, a
@@ -410,7 +414,33 @@ an island peak never raises the coast or the continent and fades out where its i
 default seed within ±16000: about 5.5 % of deep ocean (pre >= 0.8) is island land outside
 archipelagos and 19 % inside their footprints, 0.5 % of the coast band (0.35 < pre < 0.7), 96
 archipelago cells, the highest island land 92.9 and 55 % of island columns at or above
-`ForestBaseHeight`; there are 3 island lone peaks within ±20000 and no island massif.
+`ForestBaseHeight`; there are 3 island lone peaks within ±20000 and no island massif (those figures
+predate the Dynamic island relief below).
+
+**Dynamic island relief (`TerrainIslands.IslandProfile`, the near-shore tower fix).** In Legacy the
+island core takes the forest/dune profile, highland lift and ranges included. In Dynamic that profile
+runs on under the sea with highlands, cordilleras and the 186 ceiling, so an island lerped toward it
+stood 100..180 blocks tall and, since each unit of island weight swung the column by the whole
+profile-to-floor span (about 250 blocks), a partial weight stood flat-sided towers within a few blocks
+of open water, near-vertical and strata-banded in arid climates. Now `LandHeightCore` (Dynamic, island
+weight above 0, before the ocean lerp so a saturated core with folded weight 0 is covered) replaces the
+land profile `L` by `((1 - pre) * L + pre * island * I) / ((1 - pre) + pre * island)`: the mainland share
+keeps `L`, the island share takes `I = SeaLevel + rise * (1 - exp(-(L - SeaLevel) / rise))` (land at or
+below the sea kept), so low hills keep most of their height and a range tops out at the budget. The
+**rise budget** is `max(IslandLargeRise * smooth(IslandLargeStart, 1, IslandNoise),
+lerp(IslandSmallRise, ArchipelagoSmallRise, a) * smooth(IslandSmallStart - drop, 1, IslandSmallNoise))
+* deep * clear * lerp(IslandShoreRiseShare, 1, offshore)`: it ramps up to the noise top instead of
+saturating at the land threshold, so a flank climbs with the island. With the threshold lift of §4 the
+water just off a coast holds fewer islands and only low ones. Default seed and three others within
+±5000 (4-block stride, with the coast warp): steep sea walls (a column 10+ above a neighbor 4 blocks off
+at or under +3) 3342..5288 → 431..746, the largest such drop 75..84 → 31..44; within 0.06 of continent
+noise past the full-ocean line 6.9..9.3 % of the sea was land up to 158..184 high, now 2.2..3.9 % up to
+22..30; farther out 6..10 % up to 118..181 before, 3.7..7.3 % up to 32..51 now, so the highest open-sea
+island stands about 51 above the sea
+(`DynamicIslandReliefTests`). Cost: a smoothstep, two ramps and a lerp per ocean column past the shore band
+and one `exp` per island column, against one continent read now shared by the weight and the fade;
+`WorldgenCostProbe.ComputeCostPerColumnCategory` shows no change beyond this machine's noise (best of three
+warm medians, master then branch: ocean 0.38 / 0.43, land 0.43 / 0.33 ms per column).
 
 **The archipelago shelf (`WorldGen/Ocean/ArchipelagoShelf.cs`, Dynamic only).** After the shore clamp
 (before it, a lifted floor on an island's 0.35..0.5 sand rim was clamped up into a beach), `LandHeightCore` passes a Dynamic height with ocean weight above 0 through
@@ -673,6 +703,8 @@ IslandSmallGain 0.8           ArchipelagosEnabled true      ArchipelagoCellBlock
 ArchipelagoSizeSkew 1         ArchipelagoMinHalfLength 480  ArchipelagoMaxHalfLength 860
 ArchipelagoMinAspect 0.2      ArchipelagoMaxAspect 0.45     (half width over half length)
 ArchipelagoCoreShare 0.5      ArchipelagoThresholdDrop 0.45 ArchipelagoSmallGain 1.25
+IslandLargeRise 60            IslandSmallRise 6             ArchipelagoSmallRise 14   (Dynamic island relief)
+IslandOffshoreSpan 0.12       IslandShoreRiseShare 0.3      IslandShoreThresholdLift 0.08
 ArchipelagoShelfEnabled true  ArchipelagoShelfMinDepth 3    ArchipelagoShelfMaxDepth 6
 ArchipelagoShelfDepthNoiseStart -0.4  ArchipelagoShelfDepthNoiseEnd 0.1
 ArchipelagoShelfRimInset 64   ArchipelagoShelfRimOutset 160 (inset under the narrowest half width, 96)
@@ -755,7 +787,10 @@ Island tuning rules: the island values were tuned from the plan's starting knobs
 small 0.50..0.75, drop 0.35), which put 17.5 % of deep ocean under islands and 3.1 % of the coast band;
 widening a channel's `Start..End` gives gentler flanks and fewer islands. Keep the coast band clear
 (island land well under the deep-ocean share there). `IslandLargeGain` above 1 is what lets a deep core
-saturate to whole land, which the island sites need.
+saturate to whole land, which the island sites need. The Dynamic relief knobs: `IslandLargeRise` sets the
+tallest island far out; the small rises keep islets knolls; `IslandShoreThresholdLift` thins near-shore
+islands (scaling the weight instead stops a near-shore core from ever saturating, which loses its erg,
+mesa and island sites); `IslandShoreRiseShare` keeps what rises there low.
 
 Great-lake tuning rules: keep `SmoothStep(GreatLakeRimBandShare) >= WaterBodyThreshold`, the relation
 the rim walk and the river scan rely on (the annulus they sample must cover the whole sub-threshold
@@ -1117,7 +1152,12 @@ unchanged); 23 of 300 random chunk columns changed.
   `AnArchipelagoRunsAlongItsDirection`, `IslandLandIsDryLandOfItsClimate`);
   `TerrainPeaksTests.ASiteNeverStraddlesTheIslandFold` and
   `AnIslandSiteNeverRaisesTheShoreBandOrTheContinent`;
-  `TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`.
+  `TerrainReliefSeedTests.TheIslandTermIsAPureFunctionOfPositionAndSeed`; the Dynamic island relief in
+  `OpenGLTest.Tests/WorldGen/DynamicIslandReliefTests.cs` (`TheIslandShareNeverLiftsTheLandAndStaysUnderItsBudget`,
+  `AnOpenSeaIslandStandsNoHigherThanItsBudget`, `AFartherOffshoreColumnNeverHoldsLessIslandOrALowerBudget`,
+  `TheWaterOffACoastHoldsFewerAndLowerIslandsThanTheOpenSea`), filmed before and after by
+  `visual-examples/island-spikes.json` (`spikes_offshore`, `spikes_coast`, `spikes_vista`, `spikes_second`,
+  `island_tall`).
 * The archipelago shelf: `OpenGLTest.Tests/WorldGen/Ocean/ArchipelagoShelfTests.cs`
   (`OutsideEveryFootprintTheFloorKeepsItsBits`, `TheShelfLiftsOnlyBelowItsTopAndNeverPastIt`,
   `TheShelfTopIsWadeableWater`, `TheFootprintCullNeverDropsWeight`,
@@ -1254,6 +1294,10 @@ unchanged); 23 of 300 random chunk columns changed.
     Legacy worlds are unchanged.
   * Existing saves regenerate their unmodified ocean chunks wherever an island now rises, so seams
     appear at the edge of edited ocean chunks.
+  * The Dynamic island relief re-lays every Dynamic island (lower, gentler, fewer near a coast): existing
+    Dynamic saves show seams at the edge of edited chunks on and around islands. Legacy is unchanged.
+    `S3aTerrainTests`' oasis-beside-a-core fixture moved to cell (-52, -42) when its old core (on an
+    island just past the full-ocean line) shrank.
 * **Great lakes (phase D):**
   * Existing saves regenerate their unmodified chunks inside every great-lake footprint (and where a
     pond near one now yields), so seams appear at the edge of edited chunks there; land elsewhere is

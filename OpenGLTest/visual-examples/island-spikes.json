@@ -1,0 +1,50 @@
+{
+  // Near-shore island towers (TerrainIslands.IslandProfile / Offshore, BIOMEGEN §6 "Islands and
+  // archipelagos"): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/island-spikes.json
+  // Shots land in visual/island-spikes/. Dynamic, default seed (what a scripted world gets). Before the
+  // fix an island's share of a column lerped toward the raw inland relief, which runs on under the sea
+  // with highlands and ranges, so a partial island weight stood flat-sided towers of 40..170 blocks in
+  // the water just off a coast. From a headless LandHeight map:
+  //   spikes_offshore - a tower about 120 blocks across centered near (5790, 6680), 130 blocks off the
+  //                     mainland coast at x ~5660 (before: 160+ blocks tall, flanks dropping to deep
+  //                     water within 8..16 blocks; after: a low sand shoal), from 220 blocks south over
+  //                     the water looking north with the coast on the left
+  //   spikes_coast    - the same spot from the east, looking west onto the coast behind it
+  //   spikes_vista    - from high to the south: the coast, the shoal and the island to the north-east
+  //                     (before: 160+ tall walls; after: a rounded island 20..30 high)
+  //   spikes_second   - a second pair of towers near (-2750, -4870) and (-2975, -4810), from the south
+  //   island_tall     - the tallest island far offshore within 6000 blocks after the fix, about 250 blocks
+  //                     across centered near (-920, 5496), top about 50 with long slopes, from 320 blocks
+  //                     west at sea level looking east: big islands stay out in open water
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "fly" },
+
+    { "op": "teleport", "pos": [5790.5, 14.5, 6900.5], "yaw": -90, "pitch": 4 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [5790.5, 14.5, 6900.5], "yaw": -90, "pitch": 4 },
+    { "op": "screenshot", "name": "spikes_offshore", "hideHud": true },
+
+    { "op": "teleport", "pos": [6000.5, 12.5, 6700.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [6000.5, 12.5, 6700.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "spikes_coast", "hideHud": true },
+
+    { "op": "teleport", "pos": [5790.5, 90.5, 7020.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [5790.5, 90.5, 7020.5], "yaw": -90, "pitch": -18 },
+    { "op": "screenshot", "name": "spikes_vista", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2850.5, 16.5, -4680.5], "yaw": -90, "pitch": 6 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [-2850.5, 16.5, -4680.5], "yaw": -90, "pitch": 6 },
+    { "op": "screenshot", "name": "spikes_second", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1240.5, 18.5, 5496.5], "yaw": 0, "pitch": 2 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "teleport", "pos": [-1240.5, 18.5, 5496.5], "yaw": 0, "pitch": 2 },
+    { "op": "screenshot", "name": "island_tall", "hideHud": true },
+    { "op": "wait", "seconds": 2 }
+  ]
+}

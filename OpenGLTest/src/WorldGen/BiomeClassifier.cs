@@ -63,30 +63,51 @@ internal static class BiomeClassifier
     public static Biome BiomeWeights(float x, float z, out float oceanWeight, out float desertWeight,
         out float aridWeight, out float jungleWeight)
     {
-        oceanWeight = PreIslandOceanWeight(x, z);
-        var island = TerrainIslands.LandWeight(x, z, oceanWeight);
-        // No multiply when the island term is 0, so land, the coast band and the spawn keep their bits.
-        if (island > 0f) oceanWeight *= 1f - island;
+        oceanWeight = FoldedOceanWeight(x, z, out _, out _, out _);
         return WeightsForOcean(x, z, oceanWeight, out desertWeight, out aridWeight, out jungleWeight);
     }
 
+    /// <summary>
+    /// The ocean weight every consumer reads: the pre-island weight (<paramref name="preOceanWeight"/>)
+    /// folded by the island land weight (<paramref name="island"/>) as pre * (1 - island), plus the island's
+    /// Dynamic rise budget (<paramref name="islandRise"/>, <see cref="TerrainIslands.LandWeight(float, float, float, float, out float)"/>)
+    /// for the land profile. One continent read feeds both the weight and the island's offshore fade.
+    /// </summary>
+    internal static float FoldedOceanWeight(float x, float z, out float preOceanWeight, out float island,
+        out float islandRise)
+    {
+        var continent = ContinentAt(x, z);
+        preOceanWeight = OceanWeightOf(continent);
+        island = TerrainIslands.LandWeight(x, z, preOceanWeight, continent, out islandRise);
+        // No multiply when the island term is 0, so land, the coast band and the spawn keep their bits.
+        return island > 0f ? preOceanWeight * (1f - island) : preOceanWeight;
+    }
+
     /// <summary>The ocean weight before the island fold: the share of continentalness that falls
-    /// low, read at the coast-warped position (<see cref="CoastWarped"/>). The one reader of
-    /// <see cref="TerrainNoise.ContinentNoise"/> for the biome weights, so every consumer of the ocean
-    /// weight sees the same warped coast.</summary>
-    internal static float PreIslandOceanWeight(float x, float z)
+    /// low.</summary>
+    internal static float PreIslandOceanWeight(float x, float z) => OceanWeightOf(ContinentAt(x, z));
+
+    /// <summary>The continent sample at the coast-warped position (<see cref="CoastWarped"/>): the one reader
+    /// of <see cref="TerrainNoise.ContinentNoise"/> for the biome weights and the island offshore fade, so every
+    /// consumer of the ocean weight sees the same warped coast.</summary>
+    internal static float ContinentAt(float x, float z)
     {
         CoastWarped(ref x, ref z);
-        return UnwarpedOceanWeight(x, z);
+        return TerrainNoise.ContinentNoise.GetNoise(x, z);
     }
 
     /// <summary>The pre-island ocean weight of the continent sampled at exactly (x, z), with no coast warp.</summary>
-    internal static float UnwarpedOceanWeight(float x, float z)
+    internal static float UnwarpedOceanWeight(float x, float z) =>
+        OceanWeightOf(TerrainNoise.ContinentNoise.GetNoise(x, z));
+
+    /// <summary>The pre-island ocean weight of a continent sample: 1 at or below
+    /// <see cref="WorldGenerationConfig.ContinentOceanStart"/>, 0 at or above
+    /// <see cref="WorldGenerationConfig.ContinentOceanEnd"/>.</summary>
+    private static float OceanWeightOf(float continent)
     {
         // Not "if (!enabled) return": the flag is a compile-time const, and a dead branch would
         // read as unreachable. Zeroing the weights keeps the toggle a real expression.
         var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
-        var continent = TerrainNoise.ContinentNoise.GetNoise(x, z);
         return (1f - MathUtils.SmoothStep(WorldGenerationConfig.ContinentOceanStart,
             WorldGenerationConfig.ContinentOceanEnd, continent)) * gate;
     }

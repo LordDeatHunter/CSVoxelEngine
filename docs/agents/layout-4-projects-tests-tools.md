@@ -240,7 +240,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DynamicClimateOceanTests cover bounded spatial scale, basin, shore and ecotones;
                                #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water and reset behavior;
                                #   S2MaterialsTests cover generated bare-arid rock bands and material boundaries
-                               #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces
+                               #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces;
+                               #   DynamicIslandReliefTests cover the island profile's budget cap and the near-shore thinning
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
