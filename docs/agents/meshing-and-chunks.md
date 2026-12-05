@@ -387,6 +387,21 @@ A model element with no thickness (the `cross` plant planes) is baked with its b
 (`ModelBaker.BackSide`), so a plant still shows from both sides. The shadow cascades, the mirror (whose reflection
 flips the winding) and the translucent pass (a water surface seen from below) keep both sides.
 
+**Face buckets.** The rasterizer culls a back face only after the vertex stage has run on it, so the camera and the
+mirror also leave whole face directions out before the draw. The greedy pass emits the solid caster faces (the
+*solid* part, see "Shadow caster range" below) one face direction after the other, and `ChunkMeshData.SolidFaceEnds`
+(`FaceBucketEnds`, recorded by `ShadowCasterMesh.EndSolidFace`) says where each direction's bucket ends.
+`ChunkIndexRanges.FacingRuns` turns a pass's range into at most four index runs (one command each): the buckets that
+may face the eye (`FaceBucketEnds.MayFace`: a +axis face lies one to 16 blocks past the chunk box's minimum, so it
+faces away from every eye at or below it, and a -axis face mirrors that) and everything after the solid part, which
+draws as before. The camera tests its `RenderEye` (the view matrix adds the head bob and shake, which the box test's
+one-block margin covers); the mirror tests the mirrored eye, since a face turned away from it is never the first thing
+a reflected ray meets on the closed solid surface. Exact: a left-out face drew no pixel. A chunk's draw order changes
+only by the runs it leaves out. `ShadowCasterMeshTests` locks that each bucket holds its own direction and that every
+quad a run leaves out is a solid face turned away from the eye; measured at the perf-lab worldgen pose, `worldPass`
+10.74 -> 10.28 GPU ms (PERF.md F38). The shadow cascades keep their caster range whole: the same buckets on the merged
+caster quads, left out by the sun's direction, saved under 0.1 ms there.
+
 **Shadow caster range.** The shadow cascades draw a depth-only range of each chunk's opaque slice, not its camera
 mesh (`ShadowCasterMesh`, built off the main thread by the mesh scheduler's builds, `GenerateMeshData(..., shadowCasters:
 true)`; the tests and the felled-tree cell batches keep the plain build). The opaque list is laid out

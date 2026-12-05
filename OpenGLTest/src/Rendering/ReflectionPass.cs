@@ -296,15 +296,22 @@ internal sealed class ReflectionPass
 
         _owner.ChunkShader.Use();
         _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, _reflViewProj);
-        _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count);
+        _owner.ChunkDraws.BeginPass(Terrain.VisibleChunks.Count * ChunkIndexRanges.MaxFacingRuns);
 
-        // Leaf fringe fins by the camera's own eye, as the camera pass draws them (FringeDistance)
+        // Leaf fringe fins by the camera's own eye, as the camera pass draws them (FringeDistance). The solid faces
+        // by the mirrored eye: one facing away from it is never the first thing a reflected ray meets, so it draws no
+        // pixel even with face culling off.
         var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
+        Span<int> firsts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
+        Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
         foreach (var (chunk, _) in Terrain.VisibleChunks)
         {
+            var ranges = chunk.IndexRanges;
             var fins = FringeDistance.ShowsFins(chunk.WorldMin, camera.RenderEye, fringeReach);
-            _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, 0, chunk.IndexRanges.MirrorIndexCount(fins),
-                chunk.WorldMin, MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
+            var facing = ranges.FacingRuns(ranges.MirrorIndexCount(fins), mirroredPos, chunk.WorldMin, firsts, counts);
+            var alpha = MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME));
+            for (var r = 0; r < facing; r++)
+                _owner.ChunkDraws.AddRange(chunk.OpaqueSlice!.Value, firsts[r], counts[r], chunk.WorldMin, alpha);
         }
 
         _owner.ChunkDraws.Draw(_owner.OpaqueChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);

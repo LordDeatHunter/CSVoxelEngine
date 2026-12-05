@@ -109,6 +109,8 @@ internal static class ChunkMesher
 
         for (var f = 0; f < 6; f++)
         {
+            // The previous face is done: its solid quads are one bucket (FaceBucketEnds)
+            if (f > 0) casters?.EndSolidFace(f - 1);
             var axis = FaceAxis[f];
             var positive = FacePositive[f];
             var g = greedyCols[axis];
@@ -262,6 +264,7 @@ internal static class ChunkMesher
                 if (anyCaster) casters!.EmitSlice(f, axis, depth);
             }
         }
+        casters?.EndSolidFace(5);
     }
 
     /// <summary>

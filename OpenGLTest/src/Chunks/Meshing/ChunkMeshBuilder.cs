@@ -311,6 +311,7 @@ internal static class ChunkMeshBuilder
         {
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,
+            SolidFaceEnds = casters?.SolidFaceEnds ?? default,
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
         };

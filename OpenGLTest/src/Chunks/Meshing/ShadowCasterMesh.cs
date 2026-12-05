@@ -34,6 +34,7 @@ internal sealed class ShadowCasterMesh
         current.SolidVertices.Clear();
         current.SolidIndices.Clear();
         current.SolidIndexOffset = 0;
+        current.SolidFaceEnds = default;
         current._casterVertices.Clear();
         current._casterIndices.Clear();
         return current;
@@ -43,6 +44,13 @@ internal sealed class ShadowCasterMesh
     internal readonly List<Vertex> SolidVertices = new();
     internal readonly List<ushort> SolidIndices = new();
     internal ushort SolidIndexOffset;
+
+    /// <summary>Where each face direction's bucket of <see cref="SolidIndices"/> ends (<see cref="EndSolidFace"/>).</summary>
+    internal FaceBucketEnds SolidFaceEnds;
+
+    /// <summary>Closes face <paramref name="face"/>'s bucket of the solid part: the greedy pass emits the faces one
+    /// direction after the other, so every solid quad so far belongs to this face or an earlier one.</summary>
+    internal void EndSolidFace(int face) => SolidFaceEnds[face] = SolidIndices.Count;
 
     // The merged depth-only quads, indexed from 0
     private readonly List<Vertex> _casterVertices = new();

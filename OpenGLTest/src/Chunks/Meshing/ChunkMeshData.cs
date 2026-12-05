@@ -66,4 +66,8 @@ public record ChunkMeshData(List<Vertex> Vertices, List<ushort> Indices,
     /// <summary>How many indices the fins part holds, both windings (0 when the build laid out no fins part: no fins,
     /// no caster range, or a mesh too big to reorder, whose fins then stay among the other quads).</summary>
     public int FinIndexCount { get; init; }
+
+    /// <summary>Where each face direction's bucket of the solid part (the list's head, from index 0) ends; all zero when
+    /// the build made no solid part (<see cref="ShadowCasterMesh"/>).</summary>
+    public FaceBucketEnds SolidFaceEnds { get; init; }
 }

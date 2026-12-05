@@ -158,6 +158,60 @@ public sealed class ShadowCasterMeshTests
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
+    public void TheFacingRunsLeaveOutOnlySolidFacesTurnedAwayFromTheEye(int seed)
+    {
+        var (manager, center) = Soup(seed);
+        var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: true)!;
+        var ranges = ChunkIndexRanges.Of(mesh);
+        var end = ranges.CameraIndexCount(fins: true);
+        var solidEnd = ranges.SolidEnds[FaceBucketEnds.Count - 1];
+        Assert.True(solidEnd > 0, "the soup built no solid part");
+
+        // Each bucket holds its own face direction only
+        var bucketStart = 0;
+        for (var face = 0; face < FaceBucketEnds.Count; face++)
+        {
+            Assert.All(Quads(mesh, bucketStart, ranges.SolidEnds[face]), q => Assert.Equal(face, q[0].Normal & 7));
+            bucketStart = ranges.SolidEnds[face];
+        }
+
+        Span<int> firsts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
+        Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
+        var anyLeftOut = false;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            // From inside the chunk's box and from all 26 directions around it
+            var eye = center.WorldMin + new Vector3(8.5f) + new Vector3(dx, dy, dz) * 20f;
+            var runs = ranges.FacingRuns(end, eye, center.WorldMin, firsts, counts);
+            var drawn = new bool[end / 6];
+            var last = -1;
+            for (var r = 0; r < runs; r++)
+            {
+                // Sorted, apart (adjacent runs would have been joined) and inside the range
+                Assert.True(firsts[r] > last && counts[r] > 0 && firsts[r] + counts[r] <= end);
+                last = firsts[r] + counts[r];
+                for (var i = firsts[r]; i < last; i += 6) drawn[i / 6] = true;
+            }
+
+            for (var quad = 0; quad < drawn.Length; quad++)
+            {
+                if (drawn[quad]) continue;
+                anyLeftOut = true;
+                Assert.True(quad * 6 < solidEnd, "a quad after the solid part was left out");
+                var corners = Quads(mesh, quad * 6, quad * 6 + 6).Single();
+                var normal = Chunk.CubeFaces[corners[0].Normal & 7].normal;
+                Assert.All(corners, v => Assert.True(Vector3.Dot(normal, eye - (center.WorldMin + v.Position)) <= 0f,
+                    "a left-out face can face the eye"));
+            }
+        }
+        Assert.True(anyLeftOut, "no eye left any face out");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
     [InlineData(3)]
     public void TheShadowRangeCoversWhatTheCameraRangeCovers(int seed)
     {

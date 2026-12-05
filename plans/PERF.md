@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -408,6 +408,15 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Face buckets (F38, 2026-12-05, branch perf-mesh-weight)**. The camera pass culls back faces, but only after the
+  vertex stage: every chunk off to one side of the eye on an axis still shaded that axis's far-side faces. The greedy
+  pass already emits the solid part one face direction after the other, so the build records the six bucket ends and
+  the camera and the mirror draw only the buckets that may face their eye (at most four index runs a chunk; see "Face
+  buckets" in `docs/agents/meshing-and-chunks.md`). Exact (the left-out faces drew no pixel; a pixel diff of five
+  views against the switch off showed only leaf sway, wildlife and the streaming horizon). Measured: perf-lab worldgen,
+  `high`, two interleaved rounds against a `// TEMP-DIAG` switch, settled GPU 23.19 -> 22.62 ms (`worldPass` 10.74 ->
+  10.28, `reflect` idle at that pose), spread under 0.1 ms.
 
 - **Thin wood wall merge (F37, 2026-12-05, branch perf-mesh-weight)**. A thin tree-wood cell drew its node's four
   sides plus four walls per tube, so a straight limb or thin trunk segment was 12 side quads where 4 coplanar ones
@@ -935,6 +944,25 @@ and steps the far key light by under half a texel between renders).
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
+
+- **`F39` A real-block mid-LOD**: far-LOD level 0 (2-block cells, already built over the whole chunk ring) standing in
+  for the full chunks past a chunk distance (perf-mesh-weight, 2026-12-05). A `// TEMP-DIAG` switch hid the chunks past
+  N columns from the camera, mirror and translucent passes and let `LodCoverPass` draw level 0 there. perf-lab worldgen,
+  `high`, two interleaved rounds, settled GPU ms: all chunks 22.62; past 10 chunks 23.00 (`worldPass` -0.27, `lodPass`
+  +0.55); past 8 chunks 22.20 (`worldPass` -1.23, `lodPass` +0.74). The level-0 cells cost almost what the chunk meshes
+  they replace do (their faces barely merge across a 2-block grid either), so even 128 blocks out the frame gains
+  0.4 ms for the LOD's flat lighting and coarser cells from that distance on. Retry only with a LOD mesh that merges far
+  better than the chunks' (or after F18 shrinks the chunk vertex).
+- **`F40` Sun-facing caster buckets**: the merged caster quads are also emitted one direction at a time, and in an
+  orthographic sun view three directions face away everywhere, so the cascades could leave them out exactly (the
+  nearest surface along a light ray on the closed solid surface faces the light). Built and measured with F38 (same
+  pose and rounds): `shadowNear` 5.93 -> 5.88, `shadowFar` unchanged. The caster quads are already few (merged per
+  slice ignoring texture, PERF.md F34); the cascades' cost is the rest of the range (tree wood, leaves, fins).
+- **`F41` A cross-plant distance**: the same tail mechanism as F36 for grass tufts and flowers. The headless
+  composition probe put cross plants at 2.3% of a forest site's camera indices (0.1% elsewhere), so not worth a
+  setting. Also not worth it: reordering for the post-transform vertex cache. Every quad owns its four vertices (the
+  corner AO, light and UV differ between neighbors), so 6 indices on 4 vertices is already the floor for unshared
+  quads, and the indices are already `ushort`.
 
 - Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
   temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe
