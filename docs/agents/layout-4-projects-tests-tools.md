@@ -272,12 +272,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
                                #   opt-in frozen S5b deep pipeline compares bounded normal/probe owned chunks;
                                #   real cave-lake fluid rejection/cache lifecycle and opt-in single deep normal Plan control
-    Ocean/                     # S6a pure/natural rock controls; S6b pure floor/site, opt-in metadata and fixed salt/coral normal-probe companions;
-                               #   controlled real-ID reef/meadow/glow floor stamps, flat and stepped coral mound facts;
-                               #   opt-in frozen 130-key raw climate/biome moss preflight (no generated columns);
-                               #   opt-in eight-key generated moss metadata and guarded rock-salt prediction (no block fill);
-                               #   fixed sea/glow moss normal and planner-probe floor observations
-                               #   opt-in fixed stepped coral mound normal and planner-probe 17-cell observation
+    Ocean/                     # S6a pure/natural rock controls; sediments, formation stamps and caps;
+                               #   habitat classifier, floor materials and coral mound rules; habitat floor and
+                               #   mound stamps on registered blocks; kelp and seagrass
 USER_TODO.md                          # placeholder art list: every stand-in asset an agent added, its generator and
                                       #   what a replacement must keep (see "Placeholder art" under "Content")
 tools/                                # asset generators: models, animation clips, sounds and the wiki scenarios, each
