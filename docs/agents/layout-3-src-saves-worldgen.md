@@ -778,7 +778,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         BranchPileGenerator.cs # crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the ground
         CairnGenerator.cs      # a 3-cell cobblestone stack with a pebble hat on a local summit
         TerrainCanyons.cs      # Dynamic warped dry open-canyon cut after water planning, with shore and elevated-water guards
-        TerrainShelves.cs      # Dynamic highland plateau lift and continuous narrow escarpment risers
+        TerrainShelves.cs      # stepped Dynamic relief: the highland plateau lift with narrow escarpment risers and the
+                               #   rare lowland tablelands (treads and smoothstep risers, badlands in the desert)
         CottonGenerator.cs     # wild cotton clumps in the savanna (PlantClumps + a climate gate)
         WildCropGenerator.cs   # Dynamic wild wheat (steppe) and wild barley (forest) clumps, one PlantClumpSpec per crop
         DesertWellGenerator.cs # the desert's ring-and-roof well, dug into sand over sandstone

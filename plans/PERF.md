@@ -472,6 +472,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   6400 band chunks at y 352 around the origin the island stamp averages 17 us a chunk (three passes) against
   10-25 us at the previous commit, though the band now holds about 30x as many islands: the old zone and
   landmass gate cost about what the 2 x 2 island rolls cost now.
+- Tablelands (2026-12-05, branch terraces, `TerrainShelves.TablelandMask`/`WithTablelands` in `LandHeight`):
+  no allocation; one 1-octave OpenSimplex2 sample per Dynamic land column off the coast band and the
+  spawn clearing, plus `CordilleraSupport` only inside the region (11 % of land). Same-process share of
+  `LandHeight` (25600 points per set, best of 5, `DOTNET_TieredCompilation=0`, two runs): 2.0-2.3 % on
+  ordinary land (0.07-0.09 of 3.7-3.8 us), 6.4-6.6 % in a forest tableland and 8.2 % in the desert one.
+  Whole `Compute` against a HEAD worktree (400 land and 100 tableland chunk columns, 5 interleaved pairs)
+  stayed inside the shared machine's noise: median pair ratio 0.97 land, 0.96 tableland, spread +-50 %.
 - Identity recipe: dump `LandHeight`, `WaterLevelAt` and `SurfaceWaterWeight` bits before and after
   on a +-20000 grid at stride 37, plus `Compute` on 1000 random chunk columns; zero changes allowed
   outside the intended footprint.

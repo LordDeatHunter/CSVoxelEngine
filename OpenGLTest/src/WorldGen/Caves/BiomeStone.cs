@@ -14,7 +14,8 @@ namespace VoxelEngine.WorldGen.Caves;
 /// already did; and under a Charred column every plain stone cell down to the echo band's mean bottom
 /// (<see cref="WorldGenerationConfig.CaveEchoBottomY"/>) becomes charred stone, the province's own rock. Like the cave
 /// palette it rewrites only cells that are exactly stone, so soil, sand, snow, ores, pockets, fluids and plants keep
-/// theirs. A pure function of the column and the chunk's own cells.
+/// theirs. A bare Dynamic desert column (<see cref="TerrainStrata.OwnsColumn"/>) is left to the strata. A pure
+/// function of the column and the chunk's own cells.
 /// </summary>
 internal static class BiomeStone
 {
@@ -79,6 +80,8 @@ internal static class BiomeStone
             var i = (x << Chunk.SizeShift) | z;
             var height = column.Heights[i];
             if (!RuleOf(column.Biomes[i], height, out var palette, out var bottom)) continue;
+            // An exposed arid wall wears the strata bands (TerrainStrata stamps it later)
+            if (TerrainStrata.OwnsColumn(column, i)) continue;
             var from = Math.Max(bottom, worldY0);
             var to = Math.Min(height, chunkTop);
             for (var wy = from; wy <= to; wy++)

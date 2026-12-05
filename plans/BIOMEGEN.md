@@ -14,8 +14,9 @@ seed-offset and tuning traps before any change here.
 Done: the semi-dry ramp, Steppe and Savanna; a domain-warped climate sample; a permafrost tundra with
 dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
 (relief highlands and ranges, massifs and lone peaks, islands and archipelagos, great lakes) and
-phase E's great-lake river ramps and outflows. Each is documented where it lives: §4 (the island
-fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-17), §10 (tests), §11 (limits). Their
+phase E's great-lake river ramps and outflows, and the Dynamic lowland tablelands (badlands in the
+desert). Each is documented where it lives: §4 (the island
+fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-18), §10 (tests), §11 (limits). Their
 perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
 cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
 habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
@@ -30,7 +31,6 @@ Nothing.
 
 Terrain polish follows the same biome invariants. The remaining features are in rough priority order.
 
-- [ ] **Plateaus and terraces.** Quantize a low-frequency height term into steps with `smoothstep` risers under a rarity mask, so an area reads as tablelands (badlands in the desert). Lowest priority.
 - [ ] **Archipelago shelf.** A shallower ocean ramp under a chain of islands so the water between them is light and wadeable (§11 notes it is absent).
 - [ ] **Coast warp.** A small-amplitude domain warp (about 1/200, a few tens of blocks) of the continent sample alone, for bays, headlands and fjord-like inlets. It must stay out of `SampleClimate` (invariant 8) and re-lays every coast, so it is gated on actually wanting it. Reefs, shipwrecks and deep-sea points of interest stay `P-56` content.
 
@@ -505,6 +505,34 @@ at the edges. Each hashed site passes a spawn, spacing, deep-desert, sand-sea an
 check before it can contribute. The site cache depends only on position, seed and profile.
 Ravines and canyons still cut the final column height.
 
+**Tablelands (`WorldGen/Features/TerrainShelves.cs`, `TablelandMask` and `WithTablelands`).** A rare
+Dynamic lowland region whose land climbs inward in broad flat treads joined by short `smoothstep`
+risers; in the desert it reads as badlands. The mask is `smooth(TablelandMaskStart 0.66,
+TablelandMaskEnd 0.73, TablelandNoise)` (1/1100, one octave, seed offset 230) times a coast fade
+`1 - smooth(0, OceanShoreWeight, ocean)`, the Dynamic spawn clearing (`DynamicSpawnClear`, 384..896),
+`1 - highland` and `1 - CordilleraSupport`: it is exactly 0 on Legacy, at or past the shore weight
+(no column that can sit under the sea is touched), at a full highland (the highland shelves above own
+stepped highland relief) and wherever the region noise is below its start (no other noise is read).
+The rise is `TablelandRise 44 * InverseLerp(MaskStart, TablelandRiseEnd 0.95, noise)`, so the land
+climbs tier on tier toward the region's heart. `WithTablelands(height, mask, rise)` returns the input
+float itself where the mask is 0; else it terraces `height + rise` with the shared stair
+`MathUtils.Terrace` (`TablelandStepHeight 8`, risers over the last `TablelandRiserShare 0.18` of each
+step), takes the max with the incoming height (never lowers land) and lerps it in by the mask (exact
+at mask 1). Past the mask end the rise already exceeds a step, so in the heart every column sits on
+an absolute tread level except across a riser. It runs as its own stage on the forest profile (after
+`FlattenValley`, before `DynamicSoftCeiling`, so massifs, peaks, knolls and the river valley stand on
+it and `forestHeight` carries it: a river on a raised tread dries into a wash like a highland river)
+and on the dune profile (after the erg, faded by `1 - ergWeight` so a sand sea keeps its dunes, before
+the mesa); the treads share absolute levels, so both profiles step together. A riser column at a mask
+of at least `TablelandRockMask 0.5` is bare rock (`LandHeightCore`'s `bareRock`, with the mesa walls;
+`Compute` strips its soil above its water level), so a ledge reads as a rock band, and an arid one
+wears the strata bands (`TerrainStrata`; `BiomeStone` leaves every bare Dynamic arid column to the
+strata, so desert walls, mesa walls included, show the bands instead of the desert echo's sandstone).
+On the default seed within ±16000 at stride 64: 11.0 % of land (ocean weight under the shore weight)
+has a mask above 0 and 2.8 % a full mask, in every land biome (Charred and Forest the most, then
+Desert, Taiga, Frozen, Steppe, Jungle, Savanna); the nearest full tableland lies about 1770 blocks
+from the origin. Lakes and great lakes read `LandHeight` and so see the treads.
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -596,6 +624,9 @@ ForestBaseHeight 12           HillAmplitude 32              MountainAmplitude 60
 ReliefFrequency 1/5000        HighlandMaskStart 0.1         HighlandMaskEnd 0.35      HighlandsEnabled true
 HighlandBaseLift 16           HighlandHillGain 1.0          ReliefSpawnClearStart 1536  ReliefSpawnClearEnd 2560
 MountainMaskStart -0.3        MountainMaskEnd 0.1           (rarity mask, times the highland weight)
+TablelandsEnabled true        TablelandFrequency 1/1100     TablelandMaskStart 0.66   TablelandMaskEnd 0.73
+TablelandRiseEnd 0.95         TablelandRise 44              TablelandStepHeight 8     TablelandRiserShare 0.18
+TablelandRockMask 0.5         (Dynamic only; the stair is MathUtils.Terrace, shared with the shelves, canyon walls, terraced seamounts)
 MountainRangeCellBlocks 1536  MountainRangeBlend 0.15       MountainRangeStretch 6
 MountainSpineFrequency 1/1400 MountainSpineSharpness 2.5    MountainSpineFloor 0.3
 MountainRangeCellWarpFrequency 1/3000   MountainRangeCellWarpAmplitude 1600 (a SetDomainWarpAmp value; about 350 blocks)
@@ -646,7 +677,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   the ocean floor 211 to 220 (OceanFormations 211-216, OceanFlora 217-218, OceanSediments 219-220),
   SkyPlates warp 221 and 222 (2 octaves, the borders of a sky landmass's plates), SkyIslandShapes lobes 223
   (an island's outline lobes), HellHalls.HallNoise 224 (3D, the hell halls); 190 to 210 belong to
-  TerrainNoise's Dynamic profile noises (its SeedOffset constants), and the next free noise offset is 225
+  TerrainNoise's Dynamic profile noises (its SeedOffset constants), TerrainNoise.TablelandNoise 230 (the
+  tablelands), and the next free noise offset is 225 (225-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
@@ -941,6 +973,14 @@ Grep `Biome\.` to confirm; at time of writing:
    (`AnOutflowLeavesThroughTheLowSideOfItsLake`, `AnOutflowCarriesWaterAwayFromItsLake`), ramps are
    ravine-guarded out to `RampLength + 1`, and the ramp and outflow checks read `LandHeight`,
    `RiverWeight` and the relief caches one way, so nothing recurses.
+18. **Tablelands touch only their mask.** `TerrainShelves.WithTablelands` returns its input float itself
+   wherever `TablelandMask` is 0, and the mask is exactly 0 on Legacy, within the Dynamic spawn clearing,
+   at or past `OceanShoreWeight` (so the ocean floor is never raised) and at a full highland; the stair
+   never lowers land, and the shore clamp after it holds masked land above the sea
+   (`TablelandTests.TheTerraceNeverLowersLandAndIsTheInputItselfAtAZeroMask`,
+   `TheMaskIsZeroInTheSpawnClearingOverTheCoastInHighlandsAndOnLegacy`,
+   `TheMaskFadesInSmoothlyAndTheLandStaysAboveTheSea`). Hashed sites whose acceptance samples masked
+   land are re-judged on the terraced land (§10's identity numbers).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -949,6 +989,18 @@ Grep `Biome\.` to confirm; at time of writing:
 `DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks the generated
 rock, and checks that Legacy, the outer apron boundary and a same-seed reset
 follow their contracts. The natural views are in `visual-examples/dynamic-desert-mesas.json`.
+
+`OpenGLTest.Tests/WorldGen/Features/TablelandTests.cs` holds the tableland rules: a full mask puts every
+height on a tread except across its riser, never lowers land and never inverts the stair; a zero mask
+returns the input float itself; the mask is exactly 0 in the spawn clearing, at the shore weight, at a
+full highland and on Legacy, fades in over at least about fifteen blocks, and masked land stays above
+the sea; real tableland land (a forest and a desert heart on the default seed) sits on treads for at
+least `1 - 2 * TablelandRiserShare` of its full-mask samples (83 % and 80 % measured); a bare desert
+riser wears the strata bands. The shots are in `visual-examples/terrain-tablelands.json`. Identity
+against the tree before the change (a ±20000 grid at stride 37, 1170724 points): 80755 have a mask
+above 0; of the rest 259 changed, all within two grid steps (74 blocks) of a masked point, every one a
+lone peak, knoll or massif whose acceptance sampled terraced land at its rim (their relief height is
+unchanged); 23 of 300 random chunk columns changed.
 
 * `OpenGLTest.Tests/WorldGen/BiomeTests.cs` holds the rules, all relational:
   `TemperatureRampsAreExclusiveWithATemperateBandBetween` (between the ramps a column classifies
@@ -1084,9 +1136,14 @@ follow their contracts. The natural views are in `visual-examples/dynamic-desert
 
 * Only **three** climate inputs (continentalness, temperature, humidity) decide the biome; relief
   (`ReliefNoise`, §6) is a fourth, orthogonal input that shapes the height only and never the biome.
-  No latitude-style gradient, no hills or mountains biome, swamp, jungle or badlands. The steppe,
+  No latitude-style gradient, no hills or mountains biome or swamp; badlands are relief (the desert
+  tablelands, §6), not a biome. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **Tablelands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
+  treads inside the tableland mask (and with the lone peaks, knolls and massifs whose rim samples land
+  there re-judged), so seams appear at the edge of edited chunks there. Desert walls now wear the strata
+  instead of the desert echo's sandstone in their top `BiomeStone.ShallowDepth` blocks.
 * **Mesa save boundaries.** Legacy seeds keep the old terrain. Existing Dynamic worlds may
   show edges where previously saved or modified chunks border newly generated mesa columns.
 * **Steep highland coasts.** The highland lift goes into the forest and dune profiles but not the

@@ -241,7 +241,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   S2aTerrainTests cover actual Dynamic shelf/canyon columns, water and reset behavior;
                                #   S2MaterialsTests cover generated bare-arid rock bands and material boundaries
                                #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces
-    Features/                  # every feature generator (mirrors src/WorldGen/Features)
+    Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
+                               #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot

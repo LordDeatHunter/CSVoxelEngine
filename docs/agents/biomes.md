@@ -432,6 +432,26 @@ content stages are still separate. `visual-examples/dynamic-canyons-s2a.json` re
 candidate shape views; `visual-examples/dynamic-strata-s2-materials.json` records the
 bounded arid-band views for a separate Release visual review.
 
+**Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,
+low-frequency lowland region (`TablelandNoise`, seed offset 230, 1/1100) where the land climbs inward
+in broad flat treads joined by short `smoothstep` risers: badlands in the desert. The mask is a
+smoothstep of the region noise times a coast fade (0 at `OceanShoreWeight`, so no column that can sit
+under the sea is touched), the Dynamic spawn clearing, `1 - highland` (the highland shelves above own
+stepped highland relief) and `1 - CordilleraSupport`; the rise climbs linearly with the noise toward the
+region's heart. The stage terraces `height + rise` with the shared stair `MathUtils.Terrace` (the one
+step rule, also used by the shelves, the canyon walls and the terraced seamounts) on absolute
+`TablelandStepHeight` levels, never below the incoming height, lerped in by the mask, and returns its
+input float itself where the mask is 0. It runs on the forest profile after `FlattenValley` (massifs,
+peaks, knolls and the river valley stand on it; a river on a raised tread dries into a wash) and on the
+dune profile after the erg, faded out across a sand sea, before the mesa. A riser column at a mask of at
+least `TablelandRockMask` is bare rock (`LandHeightCore`'s `bareRock`, shared with the mesa walls), so a
+ledge reads as a rock band and an arid one wears the strata bands; `BiomeStone` leaves every bare
+Dynamic arid column (`TerrainStrata.OwnsColumn`) to the strata, so desert walls show the bands rather
+than the desert echo's sandstone. About 11 % of land carries some mask and 2.8 % a full one, in every
+land biome; outside it the land is bit-identical except for lone peaks, knolls and massifs whose rim
+samples land in it (re-judged on the terraced land). `TablelandTests`;
+`visual-examples/terrain-tablelands.json` frames a forest tableland and desert badlands.
+
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;
 outside support the earlier dune calculation is unchanged. A hard sand-sea core is an entire
@@ -688,7 +708,8 @@ spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visu
 reading the cave biome map. The echo leaves its cover (`CaveEchoCoverBlocks` plus jitter) plain, which used to leave a
 taiga's shallow caves, cave mouths and ravine walls in plain stone; now every plain stone cell in the top
 `BiomeStone.ShallowDepth` blocks of a frozen or taiga column takes the frozen echo's palette (frost stone, permafrost
-floors) and of a desert column the desert echo's (sandstone), and every plain stone cell of a Charred column down to
+floors) and of a desert column the desert echo's (sandstone; a bare Dynamic desert column, a wall, is left to the arid strata),
+and every plain stone cell of a Charred column down to
 `CaveEchoBottomY` becomes `charred_stone` (the province had no cave stone of its own). Only exact stone is rewritten,
 like the palette. `BiomeStoneTests`.
 
