@@ -90,11 +90,9 @@ internal sealed class TerrainPasses : IDisposable
         var dt = _lastWorldTime > 0 ? MathUtils.Clamp(time - _lastWorldTime, 0.0, 0.1) : 1.0 / 60.0;
         _lastWorldTime = time;
 
-        _owner.ChunkShader.Use();
-        _owner.BindWorldTextures();
-
         var viewProj = camera.GetViewProjection();
-        _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, viewProj);
+        _owner.OpaqueChunks.Use(viewProj);
+        _owner.BindWorldTextures();
         var frustum = camera.GetViewFrustum();
         var camChunkPos = (camera.RenderEye / Chunk.Size).Floor();
 
@@ -168,6 +166,7 @@ internal sealed class TerrainPasses : IDisposable
     /// </summary>
     private void DrawOpaqueRun(in Matrix4x4 viewProj)
     {
+        var program = _owner.OpaqueChunks;
         var draws = _owner.ChunkDraws;
         var vao = _owner.OpaqueChunkGeometry.Vao;
         var count = draws.PassCount;
@@ -184,16 +183,16 @@ internal sealed class TerrainPasses : IDisposable
         for (var s = 0; s < splits; s++)
         {
             var next = _segmentStarts[s];
-            draws.DrawRange(vao, _owner.ChunkShader, _owner.LocChunkDrawBase, start, next - start);
+            program.DrawRange(draws, vao, start, next - start);
             // Read after DrawRange, never cached: the first index is stable for the pass, but the
             // command buffer is renamed whenever the ring grows.
             _owner.Occlusion.Cull(viewProj, draws.IndirectBuffer, draws.PassFirstIndex + next, count - next);
             // The cull left its compute program bound; the chunk program's uniforms are untouched.
-            _owner.ChunkShader.Use();
+            program.Shader.Use();
             start = next;
         }
 
-        draws.DrawRange(vao, _owner.ChunkShader, _owner.LocChunkDrawBase, start, count - start);
+        program.DrawRange(draws, vao, start, count - start);
         _gl.Disable(EnableCap.CullFace);
     }
 
@@ -320,16 +319,12 @@ internal sealed class TerrainPasses : IDisposable
         // Skipped for far-only water: the cheap shader path samples neither copy.
         if (_nearWaterVisible) Targets.CopyScene(color: true);
 
-        _owner.ChunkShader.Use();
-        // No cutout here: glass's faint interior must blend instead of discarding away.
-        _owner.ChunkShader.SetUniform(_owner.LocChunkAlphaCutoff, 0f);
+        // No cutout in this program: glass's faint interior must blend instead of discarding away.
+        _owner.TranslucentChunks.Use(camera.GetViewProjection());
         _owner.BindWorldTextures();
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _gl.DepthMask(true);
-
-        var viewProj = camera.GetViewProjection();
-        _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, viewProj);
 
         // Brackets the chunk translucent and the LOD water draws: did any of their pixels pass the
         // depth test (see WaterSight)? Only near water feeds the mirror, so only then is it asked.
@@ -347,7 +342,7 @@ internal sealed class TerrainPasses : IDisposable
             _owner.ChunkDraws.Add(chunk.TranslucentSlice!.Value, chunk.WorldMin,
                 MathF.Min(1f, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
 
-        _owner.ChunkDraws.Draw(_owner.TranslucentChunkGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+        _owner.TranslucentChunks.Draw(_owner.ChunkDraws, _owner.TranslucentChunkGeometry.Vao);
 
         // The LOD water sheets ride the same program, the same ring and the same cutout-free
         // state the chunk water just used; only the pool VAO differs. Chunk translucent first,
@@ -359,16 +354,13 @@ internal sealed class TerrainPasses : IDisposable
         foreach (var (region, _) in _translucentRegions)
             region.AddWaterDraws(_owner.ChunkDraws, region.FadeAlpha);
 
-        _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+        _owner.TranslucentChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
 
         if (askSight)
         {
             _gl.EndQuery(QueryTarget.AnySamplesPassedConservative);
             _sightSlot = (_sightSlot + 1) % SightRing;
         }
-
-        // Later chunk passes reuse this program and need the cutout behavior back.
-        _owner.ChunkShader.SetUniform(_owner.LocChunkAlphaCutoff, LightingConfig.AlphaCutoff);
     }
 
     private readonly List<(LodRegion region, float distSq)> _visibleRegions = new(256);
@@ -382,11 +374,8 @@ internal sealed class TerrainPasses : IDisposable
     {
         if (camera == null) return;
 
-        _owner.ChunkShader.Use();
+        _owner.OpaqueChunks.Use(camera.GetViewProjection());
         _owner.BindWorldTextures();
-
-        var viewProj = camera.GetViewProjection();
-        _owner.ChunkShader.SetUniform(_owner.LocChunkViewProj, viewProj);
         var frustum = camera.GetViewFrustum();
         var camPos = camera.RenderEye;
 
@@ -415,11 +404,10 @@ internal sealed class TerrainPasses : IDisposable
         foreach (var (region, _) in _visibleRegions)
             region.AddOpaqueDraws(_owner.ChunkDraws, region.FadeAlpha);
 
-        // chunkShader's uAlphaCutoff is already 0.5 (set once at construction and restored by
-        // RenderManager.BeginFrame), which is exactly what worldShader carried here.
+        // The opaque chunk program's uAlphaCutoff is LightingConfig.AlphaCutoff for good (RenderManager.InitChunkProgram)
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
-        _owner.ChunkDraws.Draw(_owner.LodGeometry.Vao, _owner.ChunkShader, _owner.LocChunkDrawBase);
+        _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
         _gl.Disable(EnableCap.CullFace);
     }
 

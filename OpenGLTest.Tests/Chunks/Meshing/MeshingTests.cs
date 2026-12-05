@@ -146,6 +146,29 @@ public sealed class MeshingTests
     }
 
     [Fact]
+    public void NoFluidQuadIsInTheOpaqueMesh()
+    {
+        // The opaque passes draw through a program compiled without the water shading (RenderManager.OpaqueChunks), so
+        // the fluid flag (alpha 254) must never reach the opaque list, with or without the shadow caster range
+        var (manager, center) = MeshTestWorld.WalledArea();
+        ushort stone = ContentRegistry.RequireBlock("stone").Id;
+        center.SetBlockRaw(8, 7, 8, stone, 0);
+        center.SetBlockRaw(9, 7, 8, stone, 0);
+        center.SetBlockRaw(8, 8, 8, ContentRegistry.RequireBlock("water").Id, FluidState.Source);
+        center.SetBlockRaw(9, 8, 8, ContentRegistry.RequireBlock("lava").Id, FluidState.Source);
+        center.SetBlockRaw(10, 8, 8, stone, 0);
+
+        foreach (var casters in new[] { false, true })
+        {
+            var mesh = center.GenerateMeshData(manager, greedy: true, shadowCasters: casters);
+            Assert.NotNull(mesh);
+            Assert.NotEmpty(mesh.Vertices);
+            Assert.Contains(mesh.TranslucentVertices, v => v.PackedColor >> 24 == 254);
+            Assert.All(mesh.Vertices, v => Assert.NotEqual(254u, v.PackedColor >> 24));
+        }
+    }
+
+    [Fact]
     public void EnclosedChunkBuildsEmpty()
     {
         var (manager, center) = MeshTestWorld.WalledArea();

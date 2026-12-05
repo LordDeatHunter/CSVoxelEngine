@@ -359,11 +359,15 @@ front-to-back, translucent back-to-front — frustum-culls and sorts on the CPU 
 but instead of a draw call per chunk it appends a `DrawElementsIndirectCommand` plus a
 `vec4(origin, fade alpha)` per draw into `ChunkDrawBatch`'s persistent-mapped 3-slot ring (fenced
 with `FenceSync`/`ClientWaitSync`, since VSync is off) and issues one
-`MultiDrawElementsIndirect`. The chunk vertex shaders are compiled twice from the same source
-(`Shader`'s `defines` prefix): the `#define CHUNK_DRAW` variant reads the `ChunkInfo` SSBO at
-binding 0 at `uDrawBase + gl_DrawID` and transforms with `uViewProj`, while the plain variant
+`MultiDrawElementsIndirect`. The chunk vertex shaders are compiled more than once from the same source
+(`Shader`'s `defines` prefix): the `#define CHUNK_DRAW` variants read the `ChunkInfo` SSBO at
+binding 0 at `uDrawBase + gl_DrawID` and transform with `uViewProj`. The world program has two of them
+(`ChunkWorldProgram`): `RenderManager.OpaqueChunks` for the opaque chunk, LOD and mirror passes, also compiled with
+`OPAQUE_ONLY` (no fluid quad is ever in those meshes, so `test-fragment.glsl`'s `isWater` is a constant false and the
+compiler drops the water shading: about 0.8 ms a frame on the T1000, PERF.md F47), and
+`RenderManager.TranslucentChunks` for water and glass, with no cutout. The plain variant
 keeps `uModel`/`uMVP`/`uAlpha` for drops, TNT, falling blocks, toppling trees, block pops and debris
-(`SetDrawUniforms`; the far terrain draws through `chunkShader`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
+(`SetDrawUniforms`; the far terrain draws through `OpaqueChunks`), and takes its light per draw as `uEntitySun`/`uEntityBlock`, sampled from the
 world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-time light snapshot
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
 `fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The mobs (`MobPasses.RenderMobs`
@@ -434,7 +438,10 @@ range is the plain build, that the shadow range covers the same solid area per p
 that a far chunk's ranges leave out exactly the fins (`FringeDistanceTests` the reach rule);
 `MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame
 at the perf-lab worldgen pose down 47% (3.9 M -> 2.0 M), and the frame identical in-process with either range within
-the re-render noise.
+the re-render noise. `ShadowPass.DrawChunkCasters` hands the
+cascades' chunks to the GPU nearest the light first (`SortTowardLight`, by the clip depth of each chunk's center): a
+depth-only map keeps each texel's nearest depth in any order, so this changes no texel, but the crowns and roofs drawn
+first let the GPU reject the leaves and ground under them before their alpha-tested fetch (PERF.md F48).
 
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
