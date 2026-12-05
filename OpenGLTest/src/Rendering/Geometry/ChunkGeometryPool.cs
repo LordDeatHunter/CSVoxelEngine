@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.Graphics;
@@ -125,6 +126,12 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         vramMb >= LargePoolMinVramMb
             ? (OpaqueInitialUnits * 2, TranslucentInitialUnits * 4)
             : (OpaqueInitialUnits, TranslucentInitialUnits);
+
+    /// <summary>The largest single <c>glNamedBufferSubData</c> an upload issues; a bigger mesh is written in pieces.
+    /// On the Quadro T1000 (driver 597.06, 2026-12-05) writes this size or smaller ran at 6-7 GB/s, while the opaque
+    /// pool's usual 100 KB chunk writes ran at 0.4 GB/s and the LOD's 375 KB ones at 0.17 GB/s: the driver waited on
+    /// the GPU for the big ones (PERF.md F32), 14-16 s of a 2.5-minute surface flight's main thread.</summary>
+    public const int UploadPieceBytes = 64 * 1024;
 
     /// <summary>A sparse pool reserves this many times its starting units of address space (no memory until
     /// committed): 4 GB of opaque vertices on a 4 GB card, so the pool can fill the card without ever copying.</summary>
@@ -259,8 +266,8 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         // target to route around and nothing can stomp the current VAO's element binding (which a
         // plain ElementArrayBuffer bind would, since a Mesh leaves its own VAO bound after Render).
         // RebindVao stays the one and only legitimate ElementArrayBuffer bind.
-        _gl.NamedBufferSubData(_vbo, (nint)VertexBytes(unit), vertices);
-        _gl.NamedBufferSubData(_ebo, (nint)IndexBytes(unit), indices);
+        Write(_vbo, (nint)VertexBytes(unit), MemoryMarshal.AsBytes(vertices));
+        Write(_ebo, (nint)IndexBytes(unit), MemoryMarshal.AsBytes(indices));
 
         return new GeometrySlice(unit, units, vertices.Length, indices.Length);
     }
@@ -275,6 +282,13 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         _gl.DeleteVertexArray(Vao);
 
         GC.SuppressFinalize(this);
+    }
+
+    // Writes in pieces of at most UploadPieceBytes, in order, to the same bytes one call would
+    private void Write(uint buffer, nint offset, ReadOnlySpan<byte> bytes)
+    {
+        for (var at = 0; at < bytes.Length; at += UploadPieceBytes)
+            _gl.NamedBufferSubData(buffer, offset + at, bytes.Slice(at, Math.Min(UploadPieceBytes, bytes.Length - at)));
     }
 
     private static int CeilDiv(int value, int divisor) => (value + divisor - 1) / divisor;

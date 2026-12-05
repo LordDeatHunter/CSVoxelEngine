@@ -673,7 +673,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DrawElementsIndirectCommand.cs # one glMultiDrawElementsIndirect command (GL's layout), shared by the chunk
                                #   batch and the cloud tile runs
         ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
-                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads, grow by committing
+                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads in 64 KB pieces, grow by committing
                                #   sparse pages in place (SparseBufferPages) or else by copy;
                                #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
                                #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow

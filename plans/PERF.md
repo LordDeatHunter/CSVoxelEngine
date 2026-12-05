@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -175,11 +175,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
     `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
     shadows at High.
-
-- [ ] **`F32` Chunk uploads in the driver** - P3, M. **Measured** (2026-12-04, T1000 Max-Q, sampled, surface run): on the
-  main thread `ChunkDrawBatch.BeginFrame`'s fence wait is 37% (GPU-bound) and `ChunkGeometryPool.Upload`
-  (`NamedBufferSubData` in the driver) 15%. A staging ring moved the LOD's equivalent wait into its fences (see the F27
-  trap), so measure on a machine that is not GPU-bound before trying one for chunks.
 
 - [ ] **`F28` Is the `light.beginFrame` fence wait ever a stall?** - P3, S (measure only). The `lighting` row is
   `light.beginFrame` almost whole (flat lab trace, 2026-12-04: p50 10.1 ms of a 10.1 ms row; `light.set` 24 us p50,
@@ -556,6 +551,23 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   answers an 8-equal solid or clear group without the member counts.
   - **Measured** (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 3 interleaved pairs against
     21e6deea): 43.3/47.9/47.8 -> 25.2/25.1/23.3 ms a column (-47%), cell hash 9809EDD2AC947116 in every run (exact).
+
+- **Chunk and LOD uploads in 64 KB pieces (F32, 2026-12-05)**. `ChunkGeometryPool.Upload` writes a mesh in
+  `glNamedBufferSubData` calls of at most `UploadPieceBytes` (64 KB), the same bytes at the same offsets.
+  - **Measured** (Quadro T1000 Max-Q, driver 597.06, Release, `perf-explore-surface` at `high`, no other game or test
+    running; temporary counters around the writes): one call per buffer wrote the opaque pool at 0.38-0.44 GB/s
+    (226-258 us a call, ~100 KB each; 14.0-15.7 s of a run's main thread) and the LOD pool at 0.17 GB/s (375 KB
+    each, 6.8 s), while the translucent pool's ~16 KB writes ran at 6 GB/s; at `low` the opaque writes ran at
+    1.75 GB/s, so the driver was waiting on the GPU for the big ones. Plain storage was as slow (0.35 GB/s), so not
+    F30's sparse buffers. In 64 KB pieces: opaque 7.19 GB/s (0.87 s a run), LOD 7.12 GB/s (0.16 s). The profiler
+    rows, 2 runs against 2 (interleaved with the counters' runs): `chunkApply` avg 4.18 / 5.30 -> 0.25 / 0.29 ms, worst
+    122 / 156 -> 5.9 ms; `lod` avg 2.05 -> 0.46 / 0.48 ms, worst 55 -> 7 ms. The mean frame barely moved
+    (22.2 / 23.2 -> 20.2 / 23.2 ms): the T1000 is GPU-bound and the `lighting` fence wait grew by what the uploads
+    gave back, so the win is the main thread's, for a CPU-bound machine and for the streaming hitches. Exact: the
+    `worldgen` lab view differs from the build before only in sway, mobs and the overlay's numbers.
+  - **Trap**: unlike F27's staging ring, which only moved the LOD's wait into its fences, this takes the wait away;
+    the threshold is this driver's (64 KB and 16 KB writes were both fast), so re-measure on another vendor before
+    raising it.
 
 - **Sparse geometry pools grow in place (F30, 2026-12-05)**. Where the driver has `GL_ARB_sparse_buffer` (the T1000
   has it) each `ChunkGeometryPool` reserves 4x its starting size of address space and commits pages as it fills, a
