@@ -424,6 +424,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 | E (2026-10-31) | great-lake rivers | +5.3% | +0.9% | outflow +7.5% |
 
 - The tax is the site scans (`TerrainSites.CellRange` + `TryRoll`), paid before any distance cull.
+- Archipelago shelf (2026-12-05, Dynamic only, a temporary in-process probe on the default seed: the
+  minimum of 5 reps of `ArchipelagoShelf.Lift` against `LandHeight` over the same columns of a ±12000 grid,
+  two runs): +1.7..1.9 % of `LandHeight` over all columns, +3.5..4.0 % over ocean columns, +4.5 % inside a
+  footprint. Land and water shallower than 3 pay one compare; deeper water pays one `CellRange` scan of the
+  archipelago cells and one `IslandSmallNoise` read inside a footprint. The sea-stack gate adds a shelf
+  scan per stack candidate only for columns already in the stacks' shallow band.
 - `GreatLakes.BuildSite` (cached per cell): warm accepted ~2.1 ms, rejected ~0.005 ms; the +-16000
   box ~61 ms cold / 23 ms warm.
 - LOD build medians 17.7 / 17.6 / 65.3 ms at levels 0/1/2, tracking the 36/100/324 prefetched
