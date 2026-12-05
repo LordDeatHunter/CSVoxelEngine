@@ -590,6 +590,7 @@ public class RenderManager : IDisposable
         OpaqueChunkGeometry = new ChunkGeometryPool(gl, opaqueUnits, "opaque");
         TranslucentChunkGeometry = new ChunkGeometryPool(gl, translucentUnits, "translucent");
         LodGeometry = new ChunkGeometryPool(gl, ChunkGeometryPool.LodInitialUnits, "lod");
+        Log.WriteLine($"Chunk geometry pools grow {(OpaqueChunkGeometry.IsSparse ? "in place (sparse)" : "by copying")}");
         _chunkDraws = new ChunkDrawBatch(gl);
         Occlusion = new ChunkOcclusionCuller(gl, this);
 

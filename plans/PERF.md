@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F30 landed: sparse geometry pools); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -175,14 +175,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     or radius as a further Shadow Quality step (a visible change, so behind the option). **Verify**: in-process A/B on
     `shadowNear` GPU and indices per frame, plus `visual-examples/far-shadow.json` for pixels. **Invariant**: identical
     shadows at High.
-
-- [ ] **`F30` Opaque geometry pool growth hitch on a small GPU** - P1, M. **Measured** (2026-12-04, Quadro T1000 Max-Q
-  4 GB, Release, surface run): growing the opaque `ChunkGeometryPool` from 1 to 2 GB took one 6.5 s frame (`chunkApply`
-  6542 ms): a new buffer plus a GPU copy of the old one, likely paging on a card that cannot hold both. A settled surface view
-  used 0.50-0.57 of the 1 GB, so a fly or a render-distance raise reaches the doubling. Ideas: grow by a fixed step into
-  a second buffer instead of doubling one, or size the first buffer from the card's free memory
-  (`NVX_gpu_memory_info` where present) so it rarely grows. **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`. **Verify**: `chunkApply`
-  worst on a fly that crosses the growth. **Invariant**: GL on the main thread; no change to what is drawn.
 
 - [ ] **`F31` Inflated GC pauses while streaming** - P2, M. **Measured** (2026-12-04, T1000 Max-Q, `dotnet-trace
   --profile gc-collect`, 124 s surface run): gen0 pauses averaged 32 ms, 9.8 s in all, far more than a gen0 of this heap
@@ -580,6 +572,23 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   answers an 8-equal solid or clear group without the member counts.
   - **Measured** (`LodScanCostProbe`, `DOTNET_TieredCompilation=0`, T1000 Max-Q laptop, 3 interleaved pairs against
     21e6deea): 43.3/47.9/47.8 -> 25.2/25.1/23.3 ms a column (-47%), cell hash 9809EDD2AC947116 in every run (exact).
+
+- **Sparse geometry pools grow in place (F30, 2026-12-05)**. Where the driver has `GL_ARB_sparse_buffer` (the T1000
+  has it) each `ChunkGeometryPool` reserves 4x its starting size of address space and commits pages as it fills, a
+  quarter of the start per grow (256 MB of opaque vertices on a 4 GB card): no second buffer, no `CopyBufferSubData`, no
+  VAO rebind. Without the extension, or past the reservation, it still doubles by copying.
+  - **Measured** (Quadro T1000 Max-Q 4 GB, driver 597.06, Release, `perf-explore-surface` at `high`; other sessions'
+    builds and tests running, so only second-scale frames are read): the copy doubling 1 -> 2 GB, which the sprint leg
+    reached on its own in 4 of 10 copy-mode runs, cost one frame of `chunkApply` 7558 / 4078 / 1315 / 684 ms; forced
+    at 25 s in 3 runs it cost 2443 / 2289 ms of `chunkApply`, and in the third a 6.7 s frame (1786 ms `chunkApply` plus
+    4721 ms of the next fence wait in `lighting`, the F30 report's 6.5 s). A sparse step forced at the same point
+    (2 runs, interleaved): worst `chunkApply` 116 / 470 ms (the commit plus a `glFinish`, timed alone: 115 / 179 ms), no
+    later spike. Committing a whole 1 GB at once (2 runs) cost 354 / 475 ms, and once a 2 s GPU wait two seconds later,
+    which is why the step is a quarter. Drawing from the sparse buffers costs nothing measurable: the `worldgen` lab
+    settled row, 2026-12-05, `worldPass` GPU 12.21 / 11.54 ms sparse against 12.28 / 11.68 / 11.45 / 11.36 copy (two
+    other sparse rounds overlapped another session's game and read 18-28 ms; the process watch caught one).
+  - **Trap**: a forced test must ask for the mode's real grow (`Grow(1)`): forcing a doubling-sized commit measures a
+    1 GB commit nobody makes.
 
 - **The chunk dirty set off the workers' locks (2026-12-04)**. `ChunkMeshScheduler`'s dirty set is a main-thread
   `HashSet` fed by a lock-free inbox; the `ConcurrentDictionary` it replaces had `ProcessDirtyChunks` in
