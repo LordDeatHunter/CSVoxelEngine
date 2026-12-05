@@ -716,6 +716,15 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float DynamicMountainRockHeight = 96f;
     public const int DynamicMountainSnowFullHeight = 140;
     public const int DynamicScreeTopHeight = 120;
+    // Scree band edges: the lower edge wanders 0..ScreeEdgeJitter above the rock line, the upper one
+    // +-ScreeEdgeJitter around DynamicScreeTopHeight, each by its own offset sample of the gravel noise.
+    public const int ScreeEdgeJitter = 8;
+    // Gravel-noise level above which a band column is loose (lower than GravelThreshold: the band is dense).
+    public const float ScreeThreshold = 0.1f;
+    // Scree settles only where the land is gentle: the largest height step to a neighbor ScreeSlopeProbe
+    // blocks away; a sheer face stays bare rock.
+    public const int ScreeSlopeProbe = 2;
+    public const float ScreeMaxStep = 2.5f;
     public const float DynamicReliefCeilingHeight = 186f;
     public const float DynamicReliefCeilingKnee = 22f;
     public const float DynamicReliefSpawnClearStart = 384f;

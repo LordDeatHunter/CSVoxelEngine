@@ -103,11 +103,32 @@ public static class TerrainGenerator
     internal static float MountainRockHeight => WorldSeed.Profile == WorldGenProfile.Dynamic
         ? WorldGenerationConfig.DynamicMountainRockHeight : WorldGenerationConfig.MountainRockHeight;
 
-    internal static bool IsScree(int x, int z, int height) =>
-        WorldSeed.Profile == WorldGenProfile.Dynamic
-        && height >= WorldGenerationConfig.DynamicMountainRockHeight
-        && height <= WorldGenerationConfig.DynamicScreeTopHeight
-        && IsGravelPatch(x, z);
+    /// <summary>
+    /// Whether the bare-rock column (x, z) at <paramref name="height"/> wears loose gravel: Dynamic only,
+    /// inside a band from just above the rock line to just under <see cref="WorldGenerationConfig.DynamicScreeTopHeight"/>
+    /// whose lower and upper edges wander with offset samples of the gravel noise (never a contour line),
+    /// on a gravel-noise patch, and only where the land is gentle (no neighbor
+    /// <see cref="WorldGenerationConfig.ScreeSlopeProbe"/> blocks away steps more than
+    /// <see cref="WorldGenerationConfig.ScreeMaxStep"/>). Pure function of (x, z, height) and the seed.
+    /// </summary>
+    internal static bool IsScree(int x, int z, int height)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
+        var rock = WorldGenerationConfig.DynamicMountainRockHeight;
+        var jitter = WorldGenerationConfig.ScreeEdgeJitter;
+        if (height < rock || height > WorldGenerationConfig.DynamicScreeTopHeight + jitter) return false;
+        var lower = rock + jitter * 0.5f * (1f + TerrainNoise.GravelNoise.GetNoise(x + 3001f, z - 3001f));
+        var upper = WorldGenerationConfig.DynamicScreeTopHeight
+                    + jitter * TerrainNoise.GravelNoise.GetNoise(x - 5003f, z + 5003f);
+        if (height < lower || height > upper) return false;
+        if (TerrainNoise.GravelNoise.GetNoise(x, z) <= WorldGenerationConfig.ScreeThreshold) return false;
+        var probe = WorldGenerationConfig.ScreeSlopeProbe;
+        var step = WorldGenerationConfig.ScreeMaxStep;
+        return MathF.Abs(LandHeight(x + probe, z, out _, out _, out _, out _) - height) <= step
+               && MathF.Abs(LandHeight(x - probe, z, out _, out _, out _, out _) - height) <= step
+               && MathF.Abs(LandHeight(x, z + probe, out _, out _, out _, out _) - height) <= step
+               && MathF.Abs(LandHeight(x, z - probe, out _, out _, out _, out _) - height) <= step;
+    }
 
     /// <summary>Biome at a world column; a pure function of (x, z) like the rest of the 2D half.</summary>
     public static Biome BiomeAt(float x, float z) => BiomeWeights(x, z, out _, out _);
