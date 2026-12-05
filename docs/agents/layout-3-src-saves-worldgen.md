@@ -553,7 +553,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       FeatureExclusion.cs     # shared erg and owned-caldera guard footprint rejection for surface writers
       TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; the near fill reads the selector
       TerrainIslands.cs        # the ocean-gated island term folded into BiomeWeights (LandWeight: large and small
-                               #   island noise) and the stateless hashed archipelago footprints
+                               #   island noise) and the stateless hashed archipelago footprints (TryGetFootprint)
       TerrainPeaks.cs          # massifs and lone peaks: cached hashed sites, a pointed spurred massif, flatness-tested
                                #   lone peaks, the soft relief ceiling (SoftCeiling) under the clouds; sites accepted
                                #   all-or-nothing on the pre-island ocean weight, island sites scaled by island land
@@ -590,6 +590,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoCell.cs         # none, lining, lava, magma, chest, slab, wall, waystone halves and owned air
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
+        ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels
         OceanHabitatBlocks.cs  # one-time name resolution for coral and moss stamp IDs
         OceanFloorMaterial.cs # generated dominant-floor material kind
@@ -805,7 +806,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         RockSaltGenerator.cs   # rock salt patches in the top cells of bare surface stone (the deep sea floor, soil-stripped
                                #   columns), on a 2D noise; HasSalt is the point query
         RuinedPillarGenerator.cs # broken stone columns standing on the surface
-        SeaStackGenerator.cs   # stone stacks rising out of the sea near a shore
+        SeaStackGenerator.cs   # stone stacks rising out of the sea near a shore (none on the archipelago shelf)
         SnowGenerator.cs       # cold weather: freezes surface water to ice (IsFrozenWater, the pack-ice band), lays one layered-snow cell per cold column (StampGround)
                                #   and dusts cold canopy tops (StampCanopy)
         SurfaceClearance.cs    # Dynamic surface-writer top-Y admission below the cloud slab; Legacy unchanged

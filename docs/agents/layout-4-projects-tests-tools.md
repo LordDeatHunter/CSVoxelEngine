@@ -273,7 +273,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
                                #   opt-in frozen S5b deep pipeline compares bounded normal/probe owned chunks;
                                #   real cave-lake fluid rejection/cache lifecycle and opt-in single deep normal Plan control
-    Ocean/                     # S6a pure/natural rock controls; sediments, formation stamps and caps;
+    Ocean/                     # the archipelago shelf; S6a pure/natural rock controls; sediments, formation stamps and caps;
                                #   habitat classifier, floor materials and coral mound rules; habitat floor and
                                #   mound stamps on registered blocks; kelp and seagrass
 USER_TODO.md                          # placeholder art list: every stand-in asset an agent added, its generator and

@@ -53,23 +53,40 @@ internal static class TerrainIslands
     /// </summary>
     internal static float FootprintWeight(int gx, int gz, float x, float z)
     {
-        if (!TryGetArchipelago(gx, gz, out var centerX, out var centerZ, out var halfLength, out var halfWidth,
-                out var direction))
-            return 0f;
-
-        var dx = x - centerX;
-        var dz = z - centerZ;
-        var d2 = dx * dx + dz * dz;
-        if (d2 >= halfLength * halfLength) return 0f;
-
-        var along = dx * direction.X + dz * direction.Y;
-        var across = -dx * direction.Y + dz * direction.X;
-        var u = along / halfLength;
-        var v = across / halfWidth;
+        if (!TryGetFootprint(gx, gz, x, z, 0f, out var u, out var v, out _, out _)) return 0f;
         var e = MathF.Sqrt(u * u + v * v);
         if (e >= 1f) return 0f;
 
         return 1f - MathUtils.SmoothStep(WorldGenerationConfig.ArchipelagoCoreShare, 1f, e);
+    }
+
+    /// <summary>
+    /// Where (x, z) lies against the archipelago ellipse of cell (<paramref name="gx"/>, <paramref name="gz"/>):
+    /// false when the cell rolls no archipelago or the point is <paramref name="beyond"/> blocks or more past
+    /// the ellipse's half length from its center (the cull), else its coordinates along (<paramref name="u"/>)
+    /// and across (<paramref name="v"/>) the chain in units of the half length and half width (the rim is
+    /// u² + v² = 1) and those two half axes.
+    /// </summary>
+    internal static bool TryGetFootprint(int gx, int gz, float x, float z, float beyond, out float u, out float v,
+        out float halfLength, out float halfWidth)
+    {
+        u = 0f;
+        v = 0f;
+        if (!TryGetArchipelago(gx, gz, out var centerX, out var centerZ, out halfLength, out halfWidth,
+                out var direction))
+            return false;
+
+        var dx = x - centerX;
+        var dz = z - centerZ;
+        var d2 = dx * dx + dz * dz;
+        var reach = halfLength + beyond;
+        if (d2 >= reach * reach) return false;
+
+        var along = dx * direction.X + dz * direction.Y;
+        var across = -dx * direction.Y + dz * direction.X;
+        u = along / halfLength;
+        v = across / halfWidth;
+        return true;
     }
 
     /// <summary>0..1 the strongest archipelago footprint over (x, z): the max of
