@@ -158,8 +158,8 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     part of it. **Verify**: in-process A/B of the opaque run; **Invariant**: bit-identical frame (a flat varying must
     carry exactly the value the interpolation did, which holds only for values constant over the face).
 - [ ] **`F50` One-pass Hi-Z pyramid build** - P3, S. Each Hi-Z split rebuilds the max-depth pyramid (~0.17 ms at
-  720p, `hiz-build-compute.glsl` one dispatch per level, padded to a power of two); three splits since F46 spend
-  ~0.5 ms on it. A single-dispatch downsample (one workgroup reducing a 16x16 or 32x32 tile through several levels
+  720p, `hiz-build-compute.glsl` one dispatch per level, padded to a power of two); two splits (three
+  from F46 until F51) spend ~0.35 ms on it. A single-dispatch downsample (one workgroup reducing a 16x16 or 32x32 tile through several levels
   in shared memory) would cut the dispatch count and the barriers between levels. **Verify**: the `ChunkOcclusionCuller`
   readback tests, worldgen in-process A/B. **Invariant**: the same pyramid texels.
 
@@ -479,6 +479,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   in the cull than they saved. Drawn indices at the worldgen pose (an earlier tree, before F36 and F38 landed): 5.01 M (1) -> 4.04 M (2) -> 3.62 M (4).
   Same branch: the selection outline (`SelectionPasses`) reuses its edges and face region while the target's boxes
   stay the same; `selectPass` main-thread allocation 3,968 B a frame -> 0 on most frames (per-section byte counter).
+  - **Against F46's third split** (merged in meanwhile; same binary, `// TEMP-DIAG` env vars, two interleaved rounds,
+    one disturbed round dropped): `worldPass` worldgen / perf-fly: 3 splits, 1 sub-box (F46) 8.13 / 7.07, 6.81; 3
+    splits, 4 sub-boxes 7.38, 7.42 / 6.55, 6.52; 2 splits, 4 sub-boxes 7.27, 7.25 / 6.30, 6.35 ms. The sub-boxes cull
+    from the farther pyramid what the quarter split was there for, so `ChunkOcclusionSplits` is back to 1/8, 1/2:
+    -0.86 ms worldgen, -0.6 ms perf-fly against F46 alone.
 
 - **Shadow casters nearest the light first (F48, 2026-12-05, branch perf-gpu-profile)**. Both cascades handed their
   chunk casters to the GPU in `ChunkManager.Renderable`'s order; `ShadowPass.SortTowardLight` now orders them by the
@@ -515,7 +520,8 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   Release, High, per-frame round robin of split sets in one process, ~40 frames a side per 5 s window): worldgen pose
   draw + cull 10.4-11.3 -> 9.8-10.6 ms (8 windows, every one lower; median -0.45), `perf-explore-surface` forest legs
   -0.4 to -1.0 ms, its on-foot and open legs +0.0 to +0.17 (the extra build). Four or five splits gained no more than
-  three and cost 0.17 ms each; 1/16, 1/8, 1/2 matched 1/8, 1/4, 1/2 at the pose but not in the forest.
+  three and cost 0.17 ms each; 1/16, 1/8, 1/2 matched 1/8, 1/4, 1/2 at the pose but not in the forest. Back to two
+  splits since F51: with the sub-boxes the third costs more than it saves.
 
 - **Fire point lights culled to the view (F45, 2026-12-05, branch perf-gpu-profile)**. Every world fragment (opaque,
   LOD, translucent, entity, mirror) loops over the uploaded point lights, and `FireLightSelection` hands the shader the
