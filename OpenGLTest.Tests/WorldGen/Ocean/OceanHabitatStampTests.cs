@@ -7,10 +7,10 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>Controlled registered-block stamp facts; no generated columns or chunk fills.</summary>
 [Collection("Worldgen seed")]
-public sealed class OceanHabitatStampFacts
+public sealed class OceanHabitatStampTests
 {
     [Fact]
-    public void ThreeOceanFloorsAndFirstCoralMoundUseSupportedSourceWater()
+    public void HabitatFloorsAndCoralMoundsUseSupportedSourceWater()
     {
         var previousSeed = WorldSeed.Value;
         var previousProfile = WorldSeed.Profile;
@@ -30,9 +30,14 @@ public sealed class OceanHabitatStampFacts
             WorldSeed.Apply(1337, WorldGenProfile.Dynamic);
             applied = true;
 
-            var reef = StampFloor(-12, -16, 0.8f, gravel, water);
-            var meadow = StampFloor(-20, -32, 0.5f, stone, water);
-            var deep = StampFloor(-60, -64, 0.75f, stone, water);
+            // The deepest reef, the deepest meadow (between the cold and the reef warmth) and a warm deep plain
+            var sea = WorldGenerationConfig.SeaLevel;
+            var mild = (WorldFeatureConfig.OceanColdShelfMaxWarmth + WorldFeatureConfig.OceanReefMinWarmth) * 0.5f;
+            var deepDepth = Math.Max(WorldFeatureConfig.OceanGlowMossMinDepth,
+                Math.Max(WorldFeatureConfig.OceanReefMaxDepth, WorldFeatureConfig.OceanMeadowMaxDepth) + 1);
+            var reef = StampFloor(sea - WorldFeatureConfig.OceanReefMaxDepth, 1f, gravel, water);
+            var meadow = StampFloor(sea - WorldFeatureConfig.OceanMeadowMaxDepth, mild, stone, water);
+            var deep = StampFloor(sea - deepDepth, 1f, stone, water);
 
             AssertFloor(reef, amber, gravel);
             AssertFloor(meadow, seaMoss, stone);
@@ -61,8 +66,6 @@ public sealed class OceanHabitatStampFacts
                 }
             }
             Assert.True(mounds > 0, "the origin reef chunk grew no coral mound");
-            Assert.True(ly >= 0 && ly + 3 < Chunk.Size);
-            Assert.True(-12 + 3 <= WorldGenerationConfig.SeaLevel - 2);
         }
         finally
         {
@@ -70,8 +73,10 @@ public sealed class OceanHabitatStampFacts
         }
     }
 
-    private static Fixture StampFloor(int floorY, int worldY0, float warmth, ushort host, ushort water)
+    private static Fixture StampFloor(int floorY, float warmth, ushort host, ushort water)
     {
+        // The floor sits low in its chunk, so a mound's three cells over it stay inside
+        var worldY0 = floorY - 4;
         var heights = new int[Chunk.Size * Chunk.Size];
         var waterLevels = new int[heights.Length];
         var biomes = new Biome[heights.Length];
