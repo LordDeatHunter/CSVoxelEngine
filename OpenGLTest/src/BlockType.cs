@@ -400,6 +400,19 @@ public sealed record BlockType
     public ushort FringeTile { get; internal set; }
 
     /// <summary>
+    /// Bit f set (<see cref="Chunks.Chunk.CubeFaces"/> order) when this greedy block's face f casts a solid
+    /// shadow: an opaque, non-swaying cube face whose every quad's tile is fully opaque
+    /// (<see cref="Graphics.TextureAtlas.TileOpaque"/>), so the shadow pass's alpha test passes on every texel and
+    /// the shadow caster mesh may merge it with any other such face, whatever its texture, tint, AO or light
+    /// (<c>ShadowCasterMesh</c>). Set in <c>ModelBakeSteps.ResolveSolidCasterFaces</c>.
+    /// </summary>
+    public byte SolidCasterFaces { get; internal set; }
+
+    /// <summary>A fully opaque atlas slice the merged shadow caster quads sample, so their alpha test always
+    /// passes. Set with <see cref="SolidCasterFaces"/>.</summary>
+    internal static ushort SolidCasterTile { get; set; }
+
+    /// <summary>
     /// How reflective the block's surface is, or null for the ordinary diffuse blocks (all but
     /// the ores). The renderer never reads this per block: <see cref="TileMaterials"/> spreads it
     /// across the block's <see cref="FaceTiles"/> at bake time and the shader looks it up by

@@ -53,6 +53,22 @@ public static class NoiseCaves
     private static OpenSimplex2Batch ShapeScale;
     private static OpenSimplex2Batch Pocket;
 
+    // The ramps that depend on depth alone, tabulated per whole block of depth (a carved cell's depth is an
+    // integer, so a lookup returns the very float the ramp computes). Each ramp is flat past its end edge (the
+    // smoothstep clamps to exactly 1), so a deeper cell reads the last entry
+    private static readonly int MaxRampDepth = (int)MathF.Ceiling(MathF.Max(
+        MathF.Max(WorldGenerationConfig.CaveSurfaceFadeEnd, WorldGenerationConfig.CheeseDepthEnd),
+        MathF.Max(WorldGenerationConfig.CavePocketDepthEnd, WorldGenerationConfig.CavernDepthEnd)));
+    private static readonly float[] SurfaceFadeByDepth = Tabulate(depth =>
+        MathUtils.SmoothStep(WorldGenerationConfig.CaveSurfaceFadeStart, WorldGenerationConfig.CaveSurfaceFadeEnd, depth));
+    private static readonly float[] CheeseThresholdByDepth = Tabulate(depth => MathUtils.Lerp(
+        WorldGenerationConfig.CheeseThresholdShallow,
+        WorldGenerationConfig.CheeseThresholdDeep,
+        MathUtils.SmoothStep(WorldGenerationConfig.CheeseDepthStart, WorldGenerationConfig.CheeseDepthEnd, depth)));
+    private static readonly float[] PocketThresholdByDepth = Tabulate(PocketThreshold);
+    private static readonly float[] CavernScaleByDepth = Tabulate(depth =>
+        MathUtils.SmoothStep(WorldGenerationConfig.CavernDepthStart, WorldGenerationConfig.CavernDepthEnd, depth));
+
     static NoiseCaves() => Reseed();
 
     /// <summary>
@@ -84,9 +100,10 @@ public static class NoiseCaves
         var samples = ArrayPool<float>.Shared.Rent(Channels * GridCount);
         try
         {
-            SampleLattice(samples, worldX0, worldY0, worldZ0, withShape: caves is not null && caves.AnySubBiome,
-                withDesert: caves is not null && caves.Has(CaveBiome.DesertEcho));
-            CarveBlocks(blocks, column, worldX0, worldY0, worldZ0, samples, caves);
+            var withShape = caves is not null && caves.AnySubBiome;
+            var withDesert = caves is not null && caves.Has(CaveBiome.DesertEcho);
+            SampleLattice(samples, worldX0, worldY0, worldZ0, withShape, withDesert);
+            CarveBlocks(blocks, column, worldX0, worldY0, worldZ0, samples, caves, withShape, withDesert);
         }
         finally
         {
@@ -146,23 +163,35 @@ public static class NoiseCaves
         float[] samples, int channel) =>
         noise.GetNoise(xs, ys, zs, samples.AsSpan(channel * GridCount, GridCount));
 
-    private static void CarveBlocks(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, float[] samples,
-        CaveBiomeMap? caves)
-    {
-        for (var x = 0; x < Chunk.Size; x++)
-        {
-            var gx = x / Stride;
-            var fx = ((x % Stride) + 0.5f) * InvStride;
+    // One z slice of every sampled channel, blended along z and then y for each lattice x and block y:
+    // [channel][gx 0..Grid-1][y 0..Size-1]. A cell then needs only the trilinear blend's last step, along x
+    private const int SliceRow = Chunk.Size;
+    private const int SliceChannel = Grid * SliceRow;
 
-            for (var z = 0; z < Chunk.Size; z++)
+    // The cells of one z slice are carved from the same z-then-y blends, so each is computed once per slice
+    // (Grid x Grid z-blends and Grid x Size y-blends a channel) instead of seven blends a cell and channel. The
+    // operations and their order per value are the per-cell trilinear blend's (z, then y, then x), so the carve
+    // is bit-identical to blending each cell from its 8 lattice corners. A slice with no
+    // gated solid cell never blends at all
+    private static void CarveBlocks(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, float[] samples,
+        CaveBiomeMap? caves, bool withShape, bool withDesert)
+    {
+        Span<float> slice = stackalloc float[Channels * SliceChannel];
+        for (var z = 0; z < Chunk.Size; z++)
+        {
+            var gz = z / Stride;
+            var fz = ((z % Stride) + 0.5f) * InvStride;
+            var blended = false;
+
+            for (var x = 0; x < Chunk.Size; x++)
             {
                 var col = (x << Chunk.SizeShift) | z;
                 var height = column.Heights[col];
                 var entrance = column.EntranceWeight[col];
                 var intensity = column.CaveIntensity[col];
 
-                var gz = z / Stride;
-                var fz = ((z % Stride) + 0.5f) * InvStride;
+                var gx = x / Stride;
+                var fx = ((x % Stride) + 0.5f) * InvStride;
 
                 for (var y = 0; y < Chunk.Size; y++)
                 {
@@ -173,14 +202,17 @@ public static class NoiseCaves
                     if (blocks[idx] == BlockType.Air) continue;
 
                     // Surface gate: caves close up near the surface unless this is an entrance zone
-                    var gate = MathF.Max(
-                        MathUtils.SmoothStep(WorldGenerationConfig.CaveSurfaceFadeStart, WorldGenerationConfig.CaveSurfaceFadeEnd, depth),
-                        entrance);
+                    var ramp = Math.Min(depth, MaxRampDepth);
+                    var gate = MathF.Max(SurfaceFadeByDepth[ramp], entrance);
                     if (gate <= 0f) continue;
 
-                    var gy = y / Stride;
-                    var fy = ((y % Stride) + 0.5f) * InvStride;
-                    var g = gx * GridSq + gy * Grid + gz;
+                    if (!blended)
+                    {
+                        BlendSlice(samples, slice, gz, fz, withShape, withDesert);
+                        blended = true;
+                    }
+
+                    var cell = gx * SliceRow + y;
 
                     // The cave biome's shape: a plain or echo cell keeps a boost of 0f and a scale of 1f, and
                     // subtracting 0f or multiplying by 1f is exact, so it carves bit for bit as before
@@ -190,8 +222,8 @@ public static class NoiseCaves
                     var biome = caves is null ? CaveBiome.Plain : (CaveBiome)caves.Cells[idx];
                     if (biome == CaveBiome.DesertEcho)
                     {
-                        var a = Trilinear(samples, ChDesertA * GridCount + g, fx, fy, fz);
-                        var b = Trilinear(samples, ChDesertB * GridCount + g, fx, fy, fz);
+                        var a = BlendX(slice, ChDesertA, cell, fx);
+                        var b = BlendX(slice, ChDesertB, cell, fx);
                         var radius = gate * WorldGenerationConfig.DesertTunnelRadius;
                         if (a * a + b * b < radius * radius
                             || DesertCaves.InPocket(worldX0 + x, worldY0 + y, worldZ0 + z, depth, gate))
@@ -200,47 +232,74 @@ public static class NoiseCaves
                     }
                     if (biome == CaveBiome.JungleEcho)
                     {
-                        if (IsJungleTube(samples, g, fx, fy, fz, gate, intensity))
+                        if (IsJungleTube(slice, cell, fx, gate, intensity))
                             blocks[idx] = BlockType.Air;
                         continue;
                     }
                     if (CaveShape.Shapes(biome))
                     {
-                        var k = 1f + WorldGenerationConfig.CaveShapeScaleVariation
-                            * Trilinear(samples, ChShapeScale * GridCount + g, fx, fy, fz);
+                        var k = 1f + WorldGenerationConfig.CaveShapeScaleVariation * BlendX(slice, ChShapeScale, cell, fx);
                         cheeseBoost = CaveShape.CheeseBoost(biome) * k * gate;
                         tunnelScale = 1f + CaveShape.TunnelBoost(biome) * k;
                         cavernBoost = CaveShape.CavernBoost(biome) * k;
                     }
 
-                    if (IsCave(samples, g, fx, fy, fz, depth, gate, intensity, cheeseBoost, tunnelScale, cavernBoost))
+                    if (IsCave(slice, cell, fx, ramp, gate, intensity, cheeseBoost, tunnelScale, cavernBoost))
                         blocks[idx] = BlockType.Air;
                 }
             }
         }
     }
 
-    private static bool IsCave(float[] samples, int g, float fx, float fy, float fz, float depth, float gate,
+    // Fills the slice at lattice z gz, fraction fz, for every channel the lattice sampled
+    private static void BlendSlice(float[] samples, Span<float> slice, int gz, float fz, bool withShape, bool withDesert)
+    {
+        for (var ch = 0; ch < Channels; ch++)
+        {
+            if (ch == ChShapeScale && !withShape) continue;
+            if (ch is ChDesertA or ChDesertB && !withDesert) continue;
+            BlendChannel(samples.AsSpan(ch * GridCount, GridCount), slice.Slice(ch * SliceChannel, SliceChannel), gz, fz);
+        }
+    }
+
+    private static void BlendChannel(ReadOnlySpan<float> s, Span<float> into, int gz, float fz)
+    {
+        Span<float> alongZ = stackalloc float[Grid];
+        for (var gx = 0; gx < Grid; gx++)
+        {
+            for (var gy = 0; gy < Grid; gy++)
+            {
+                var b = gx * GridSq + gy * Grid + gz;
+                alongZ[gy] = s[b] + (s[b + 1] - s[b]) * fz;
+            }
+
+            var row = into.Slice(gx * SliceRow, SliceRow);
+            for (var y = 0; y < Chunk.Size; y++)
+            {
+                var gy = y / Stride;
+                var fy = ((y % Stride) + 0.5f) * InvStride;
+                row[y] = alongZ[gy] + (alongZ[gy + 1] - alongZ[gy]) * fy;
+            }
+        }
+    }
+
+    private static bool IsCave(ReadOnlySpan<float> slice, int cell, float fx, int ramp, float gate,
         float intensity, float cheeseBoost, float tunnelScale, float cavernBoost)
     {
         // Cheese rooms: threshold falls with depth so rooms grow; the gate term closes them near the surface
-        var cheese = Trilinear(samples, ChCheese * GridCount + g, fx, fy, fz);
-        var cheeseThreshold = MathUtils.Lerp(
-            WorldGenerationConfig.CheeseThresholdShallow,
-            WorldGenerationConfig.CheeseThresholdDeep,
-            MathUtils.SmoothStep(WorldGenerationConfig.CheeseDepthStart, WorldGenerationConfig.CheeseDepthEnd, depth));
-        if (cheese > cheeseThreshold - intensity + (1f - gate) - cheeseBoost)
+        var cheese = BlendX(slice, ChCheese, cell, fx);
+        if (cheese > CheeseThresholdByDepth[ramp] - intensity + (1f - gate) - cheeseBoost)
             return true;
 
         // Smaller rooms bridge the size gap between a tunnel and the broad cheese regions.
-        var pocket = Trilinear(samples, ChPocket * GridCount + g, fx, fy, fz);
-        if (pocket > PocketThreshold(depth) + (1f - gate) - intensity)
+        var pocket = BlendX(slice, ChPocket, cell, fx);
+        if (pocket > PocketThresholdByDepth[ramp] + (1f - gate) - intensity)
             return true;
 
         // Wide spaghetti: inside the tube around the curve where both fields are zero
-        var a = Trilinear(samples, ChSpaghettiA * GridCount + g, fx, fy, fz);
-        var b = Trilinear(samples, ChSpaghettiB * GridCount + g, fx, fy, fz);
-        var thick = Trilinear(samples, ChThickness * GridCount + g, fx, fy, fz);
+        var a = BlendX(slice, ChSpaghettiA, cell, fx);
+        var b = BlendX(slice, ChSpaghettiB, cell, fx);
+        var thick = BlendX(slice, ChThickness, cell, fx);
         var radius = gate * (WorldGenerationConfig.SpaghettiRadius + WorldGenerationConfig.SpaghettiRadiusVariation * thick + intensity * 0.5f)
                      * tunnelScale;
         if (a * a + b * b < radius * radius)
@@ -250,21 +309,21 @@ public static class NoiseCaves
         var narrowMask = MathUtils.SmoothStep(
             WorldGenerationConfig.NarrowSpaghettiMaskStart,
             WorldGenerationConfig.NarrowSpaghettiMaskEnd,
-            Trilinear(samples, ChNarrowMask * GridCount + g, fx, fy, fz));
+            BlendX(slice, ChNarrowMask, cell, fx));
         if (narrowMask > 0f)
         {
-            a = Trilinear(samples, ChNarrowA * GridCount + g, fx, fy, fz);
-            b = Trilinear(samples, ChNarrowB * GridCount + g, fx, fy, fz);
+            a = BlendX(slice, ChNarrowA, cell, fx);
+            b = BlendX(slice, ChNarrowB, cell, fx);
             radius = gate * narrowMask * (WorldGenerationConfig.NarrowSpaghettiRadius + intensity * 0.25f) * tunnelScale;
             if (a * a + b * b < radius * radius)
                 return true;
         }
 
         // Deep caverns: the depth ramp scales the field down so they cannot exist shallow
-        var cavernScale = MathUtils.SmoothStep(WorldGenerationConfig.CavernDepthStart, WorldGenerationConfig.CavernDepthEnd, depth);
+        var cavernScale = CavernScaleByDepth[ramp];
         if (cavernScale > 0f)
         {
-            var cavern = Trilinear(samples, ChCavern * GridCount + g, fx, fy, fz);
+            var cavern = BlendX(slice, ChCavern, cell, fx);
             if (cavern * cavernScale > WorldGenerationConfig.CavernThreshold - intensity - cavernBoost)
                 return true;
         }
@@ -278,18 +337,18 @@ public static class NoiseCaves
     /// everywhere, unmasked, at <see cref="WorldGenerationConfig.JungleBranchRadius"/>; no cheese rooms, pockets or
     /// caverns. Reads only channels every chunk samples, so the lattice needs nothing extra.
     /// </summary>
-    private static bool IsJungleTube(float[] samples, int g, float fx, float fy, float fz, float gate, float intensity)
+    private static bool IsJungleTube(ReadOnlySpan<float> slice, int cell, float fx, float gate, float intensity)
     {
-        var a = Trilinear(samples, ChSpaghettiA * GridCount + g, fx, fy, fz);
-        var b = Trilinear(samples, ChSpaghettiB * GridCount + g, fx, fy, fz);
-        var thick = Trilinear(samples, ChThickness * GridCount + g, fx, fy, fz);
+        var a = BlendX(slice, ChSpaghettiA, cell, fx);
+        var b = BlendX(slice, ChSpaghettiB, cell, fx);
+        var thick = BlendX(slice, ChThickness, cell, fx);
         var radius = gate * (WorldGenerationConfig.JungleTunnelRadius
                              + WorldGenerationConfig.JungleTunnelRadiusVariation * thick + intensity * 0.5f);
         if (a * a + b * b < radius * radius)
             return true;
 
-        a = Trilinear(samples, ChNarrowA * GridCount + g, fx, fy, fz);
-        b = Trilinear(samples, ChNarrowB * GridCount + g, fx, fy, fz);
+        a = BlendX(slice, ChNarrowA, cell, fx);
+        b = BlendX(slice, ChNarrowB, cell, fx);
         radius = gate * (WorldGenerationConfig.JungleBranchRadius + intensity * 0.25f);
         return a * a + b * b < radius * radius;
     }
@@ -299,17 +358,23 @@ public static class NoiseCaves
         WorldGenerationConfig.CavePocketThresholdShallow, WorldGenerationConfig.CavePocketThresholdDeep,
         MathUtils.SmoothStep(WorldGenerationConfig.CavePocketDepthStart, WorldGenerationConfig.CavePocketDepthEnd, depth));
 
-    /// <summary>Interpolates one channel at fractional lattice offset (fx, fy, fz) from lattice index base.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float Trilinear(float[] s, int b, float fx, float fy, float fz)
+    private static float[] Tabulate(Func<float, float> ramp)
     {
-        var x0y0 = s[b] + (s[b + 1] - s[b]) * fz;
-        var x0y1 = s[b + Grid] + (s[b + Grid + 1] - s[b + Grid]) * fz;
-        var x1y0 = s[b + GridSq] + (s[b + GridSq + 1] - s[b + GridSq]) * fz;
-        var x1y1 = s[b + GridSq + Grid] + (s[b + GridSq + Grid + 1] - s[b + GridSq + Grid]) * fz;
+        var table = new float[MaxRampDepth + 1];
+        for (var depth = 0; depth < table.Length; depth++)
+            table[depth] = ramp(depth);
+        return table;
+    }
 
-        var x0 = x0y0 + (x0y1 - x0y0) * fy;
-        var x1 = x1y0 + (x1y1 - x1y0) * fy;
-        return x0 + (x1 - x0) * fx;
+    /// <summary>
+    /// The last step of a trilinear blend: one channel of the slice at a cell (gx * Size + y), blended between
+    /// lattice x gx and gx + 1 at fraction fx.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static float BlendX(ReadOnlySpan<float> slice, int channel, int cell, float fx)
+    {
+        var i = channel * SliceChannel + cell;
+        var x0 = slice[i];
+        return x0 + (slice[i + SliceRow] - x0) * fx;
     }
 }

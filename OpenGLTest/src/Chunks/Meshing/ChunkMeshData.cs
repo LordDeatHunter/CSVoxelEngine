@@ -49,4 +49,12 @@ public record ChunkMeshData(List<Vertex> Vertices, List<ushort> Indices,
     /// <summary>Whether any of the chunk's own cells holds sun (sky) light, from the light flood; null when the build
     /// ran no flood (an all-air or fully enclosed chunk), where the cave cull estimates it from the terrain.</summary>
     public bool? HasSkyLight { get; init; }
+
+    /// <summary>First index of the shadow caster range, which runs to the end of <see cref="Indices"/>
+    /// (<see cref="ShadowCasterMesh"/>); 0 when the build made no caster quads, so the cascades draw the whole mesh.</summary>
+    public int CasterIndexStart { get; init; }
+
+    /// <summary>How many trailing <see cref="Indices"/> are depth-only caster quads, which only the shadow
+    /// cascades draw; the camera and the mirror draw the indices before them.</summary>
+    public int CasterIndexCount { get; init; }
 }

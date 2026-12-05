@@ -49,10 +49,10 @@ public sealed class StampGateTests
     private delegate void StampCall(ushort[] blocks, ref byte[]? state, ColumnData column, int x0, int y0, int z0);
 
     /// <summary>
-    /// A gated stamp: the stage it runs in, its band over (own column, neighborhood max height), the
+    /// A gated stamp: the stage it runs in, its band over (own column, neighborhood min and max height), the
     /// direct call, and whether the sample must see it write at least once.
     /// </summary>
-    private sealed record Feature(string Name, Stage Stage, Func<ColumnData, int, StampBand> Band, StampCall Stamp,
+    private sealed record Feature(string Name, Stage Stage, Func<ColumnData, (int Min, int Max), StampBand> Band, StampCall Stamp,
         bool MustWrite);
 
     private static readonly Feature[] Features =
@@ -74,37 +74,39 @@ public sealed class StampGateTests
                 OceanFormationCaps.Stamp(b, s, c, x, y, z, field);
                 OceanFlora.Stamp(b, s, c, x, y, z);
             }, false),
-        new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb),
+        new("Trees", Stage.Trees, (_, nb) => TreeGenerator.WriteBand(nb.Min, nb.Max),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TreeGenerator.Stamp(b, ref s, x, y, z), true),
+        new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => FallenLogGenerator.Stamp(b, ref s, x, y, z), true),
-        new("Boulders", Stage.Boulders, (_, nb) => BoulderGenerator.WriteBand(nb),
+        new("Boulders", Stage.Boulders, (_, nb) => BoulderGenerator.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => BoulderGenerator.Stamp(b, x, y, z), true),
         new("Cairns", Stage.Cairns, (c, _) => CairnGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => CairnGenerator.Stamp(b, x, y, z), false),
         new("RuinedPillars", Stage.RuinedPillars, (c, _) => RuinedPillarGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => RuinedPillarGenerator.Stamp(b, x, y, z), false),
-        new("DesertWells", Stage.DesertWells, (_, nb) => DesertWellGenerator.WriteBand(nb),
+        new("DesertWells", Stage.DesertWells, (_, nb) => DesertWellGenerator.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => DesertWellGenerator.Stamp(b, x, y, z), false),
-        new("RuinsSurface", Stage.RuinsSurface, (_, nb) => RuinPlacement.SurfaceBand(nb),
+        new("RuinsSurface", Stage.RuinsSurface, (_, nb) => RuinPlacement.SurfaceBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSurface(b, ref s, x, y, z), false),
-        new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb),
+        new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => SpiderDenStamp.Stamp(b, ref s, c, x, y, z), false),
-        new("JungleGroves", Stage.JungleGroves, (_, nb) => JungleGroves.WriteBand(nb),
+        new("JungleGroves", Stage.JungleGroves, (_, nb) => JungleGroves.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) =>
             {
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic) JungleGroves.Stamp(b, ref s, x, y, z);
             }, false),
-        new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb),
+        new("Outposts", Stage.Outposts, (_, nb) => OutpostStamp.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
             {
-                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, c, x, y, z);
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) OutpostStamp.Stamp(b, ref s, c, x, y, z, stampGates: false);
             }, false),
-        new("RuinsUnderground", Stage.RuinsUnderground, (_, nb) => RuinPlacement.UndergroundBand(nb),
+        new("RuinsUnderground", Stage.RuinsUnderground, (_, nb) => RuinPlacement.UndergroundBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampUnderground(b, ref s, x, y, z), false),
-        new("WaystonesSurface", Stage.WaystonesSurface, (_, nb) => WaystonePlacement.SurfaceBand(nb),
+        new("WaystonesSurface", Stage.WaystonesSurface, (_, nb) => WaystonePlacement.SurfaceBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => WaystonePlacement.StampSurface(b, ref s, x, y, z), false),
-        new("Dungeons", Stage.Dungeons, (_, nb) => DungeonPlacement.WriteBand(nb),
+        new("Dungeons", Stage.Dungeons, (_, nb) => DungeonPlacement.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => DungeonPlacement.Stamp(b, ref s, x, y, z), false),
-        new("WaystonesUnderground", Stage.WaystonesUnderground, (_, nb) => WaystonePlacement.UndergroundBand(nb),
+        new("WaystonesUnderground", Stage.WaystonesUnderground, (_, nb) => WaystonePlacement.UndergroundBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => WaystonePlacement.StampUnderground(b, ref s, x, y, z), false),
         new("Geodes", Stage.Geodes, (_, _) => GeodeGenerator.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => GeodeGenerator.Stamp(b, x, y, z), true),
@@ -163,7 +165,7 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => FlowerGenerator.Stamp(b, c, x, y, z), true),
         new("Foliage", Stage.Foliage, (c, _) => FoliageGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => FoliageGenerator.Stamp(b, c, x, y, z), true),
-        new("Towers", Stage.Towers, (_, nb) => TowerPlacement.Band(nb),
+        new("Towers", Stage.Towers, (_, nb) => TowerPlacement.Band(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TowerPlacement.Stamp(b, ref s, x, y, z), true),
         new("Clouds", Stage.Clouds, (_, _) => CloudPatchGenerator.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => CloudPatchGenerator.Stamp(b, x, y, z), true),
@@ -270,7 +272,7 @@ public sealed class StampGateTests
             if (timer.MarksOf(Stage.Fill) == 0 && timer.MarksOf(Stage.Clouds) == 0) continue;
 
             var column = ColumnCache.Get((int)pos.X, (int)pos.Z);
-            var neighborhood = ChunkTerrainFill.NeighborhoodMaxHeight((int)pos.X, (int)pos.Z);
+            var neighborhood = ChunkTerrainFill.NeighborhoodHeights((int)pos.X, (int)pos.Z);
             for (var f = 0; f < Features.Length; f++)
             {
                 if (Features[f].Band(column, neighborhood).Reaches(gated.LowerBoundY))
@@ -302,7 +304,7 @@ public sealed class StampGateTests
             var cx = (int)pos.X;
             var cz = (int)pos.Z;
             var column = ColumnCache.Get(cx, cz);
-            var neighborhood = ChunkTerrainFill.NeighborhoodMaxHeight(cx, cz);
+            var neighborhood = ChunkTerrainFill.NeighborhoodHeights(cx, cz);
             var x0 = cx * Chunk.Size;
             var y0 = current.LowerBoundY;
             var z0 = cz * Chunk.Size;

@@ -459,7 +459,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             BuildAcceptedForTests?.Invoke(chunk);
 
             var revision = chunk.MeshRevision;
-            var meshData = chunk.GenerateMeshData(manager);
+            var meshData = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
             if (meshData == null)
             {
                 // A face neighbor was unloaded between the scheduling check and this
@@ -601,7 +601,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
         }
 
-        var meshData = chunk.GenerateMeshData(manager);
+        var meshData = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
         if (meshData == null)
         {
             // Lost a face neighbor to an unload mid-call: retry rather than bake a hole in

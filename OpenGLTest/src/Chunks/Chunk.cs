@@ -172,6 +172,14 @@ public class Chunk : IDisposable
     /// </summary>
     public GeometrySlice? OpaqueSlice { get; private set; }
 
+    /// <summary>How many of <see cref="OpaqueSlice"/>'s indices the camera and the mirror draw, from its first; the
+    /// rest are depth-only shadow caster quads (<see cref="ChunkMeshData.CasterIndexCount"/>).</summary>
+    public int OpaqueIndexCount { get; private set; }
+
+    /// <summary>First index of <see cref="OpaqueSlice"/>'s shadow caster range, which runs to its end: what the
+    /// shadow cascades draw (<see cref="ChunkMeshData.CasterIndexStart"/>).</summary>
+    public int CasterFirstIndex { get; private set; }
+
     /// <summary>
     /// Where this chunk's fluid and glass geometry lives in the render manager's translucent
     /// <see cref="ChunkGeometryPool"/>, or <c>null</c> when there is nothing to draw. Fluid
@@ -679,10 +687,19 @@ public class Chunk : IDisposable
     /// field is the chunk's own, from the stored corner climate of its lattice columns
     /// (<see cref="BiomeTint.FieldsFromNeighborhood"/>).
     /// </summary>
-    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy)
+    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy) =>
+        GenerateMeshData(chunkManager, greedy, shadowCasters: false);
+
+    /// <summary>
+    /// <see cref="GenerateMeshData(ChunkManager, bool)"/>, optionally with the depth-only shadow caster quads
+    /// appended (<see cref="ShadowCasterMesh"/>, <see cref="ChunkMeshData.CasterIndexStart"/>): the mesh scheduler's
+    /// build, which <see cref="UpdateMesh"/> uploads. The other builds (tests, the felled-tree cell batches) keep
+    /// the plain visible mesh.
+    /// </summary>
+    internal ChunkMeshData? GenerateMeshData(ChunkManager chunkManager, bool greedy, bool shadowCasters)
     {
         using var _ = TraceRecorder.Zone("meshBuild");
-        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy);
+        return ChunkMeshBuilder.GenerateMeshData(this, chunkManager, greedy, shadowCasters);
     }
 
     /// <summary>
@@ -732,6 +749,8 @@ public class Chunk : IDisposable
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
             OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
                 CollectionsMarshal.AsSpan(meshData.Indices));
+            OpaqueIndexCount = meshData.Indices.Count - meshData.CasterIndexCount;
+            CasterFirstIndex = meshData.CasterIndexStart;
         }
 
         if (meshData.TranslucentVertices.Count > 0)

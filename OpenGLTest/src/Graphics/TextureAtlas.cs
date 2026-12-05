@@ -40,6 +40,11 @@ public static class TextureAtlas
     /// nothing): what the map paints a block's top face with (<c>MapColors</c>). Black for a fully clear tile.</summary>
     public static IReadOnlyList<Vector3> TileMeanLinear { get; private set; } = [];
 
+    /// <summary>Whether each slice is fully opaque: every level-0 texel has alpha 255, so no sample at any mip
+    /// or filter can fail the shadow pass's alpha test. Lets the shadow caster mesh merge such faces without
+    /// their texture (<c>ShadowCasterMesh</c>). Empty until a build or <see cref="RegisterTilesWithoutUpload"/>.</summary>
+    public static IReadOnlyList<bool> TileOpaque { get; private set; } = [];
+
     private static readonly Dictionary<string, ushort> Tiles = new();
 
     /// <summary>The decoded level-0 tiles of the last <see cref="Build"/>, kept only until
@@ -156,6 +161,7 @@ public static class TextureAtlas
 
         TileNames = names;
         TileMeanLinear = layers.Select(MeanLinear).ToArray();
+        TileOpaque = layers.Select(IsOpaque).ToArray();
         LayerCount = layers.Count;
         TileWidth = tileWidth;
         TileHeight = tileHeight;
@@ -184,6 +190,14 @@ public static class TextureAtlas
             weight += alpha;
         }
         return weight > 0f ? sum / weight : Vector3.Zero;
+    }
+
+    /// <summary>Whether every texel of an RGBA tile has full alpha.</summary>
+    private static bool IsOpaque(byte[] rgba)
+    {
+        for (var i = 3; i < rgba.Length; i += 4)
+            if (rgba[i] != 255) return false;
+        return true;
     }
 
     private static void AddLayer(string name, byte[] data, List<byte[]> layers, List<string> names)

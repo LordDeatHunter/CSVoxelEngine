@@ -133,6 +133,42 @@ public sealed class OutpostTests : IDisposable
     }
 
     [Fact]
+    public void AChunkOutsideTheGalleryBandIsTheSameWithoutThePlan()
+    {
+        // The chunks round every gallery's lanes, from two chunks under its band to two over it: the gated fill (which
+        // reads the plan only inside OutpostPlans.GalleryBand) must equal the ungated one (which digs every gallery
+        // into every chunk), and the sample must hold chunks on both sides of the band
+        var site = Nearest();
+        var band = OutpostPlans.GalleryBand(site);
+        var columns = new HashSet<(int, int)>();
+        foreach (var gallery in site.Galleries)
+        for (var t = gallery.Start; t <= gallery.End + 1; t++)
+        for (var side = -2; side <= 2; side++)
+        {
+            var (x, z) = gallery.Column(site.CenterX, site.CenterZ, t, side);
+            columns.Add((x >> Chunk.SizeShift, z >> Chunk.SizeShift));
+        }
+
+        int inside = 0, outside = 0;
+        foreach (var (cx, cz) in columns)
+        for (var cy = (band.Min >> Chunk.SizeShift) - 2; cy <= (band.Max >> Chunk.SizeShift) + 2; cy++)
+        {
+            var gated = new Chunk(null!, new Vector3(cx, cy, cz), generateBlockData: false);
+            var ungated = new Chunk(null!, new Vector3(cx, cy, cz), generateBlockData: false);
+            ChunkTerrainFill.GenerateBlockData(gated);
+            ChunkTerrainFill.GenerateBlockData(ungated, stampGates: false);
+            Assert.True(gated.Storage.ToDense().AsSpan().SequenceEqual(ungated.Storage.ToDense()), $"blocks differ at chunk {cx},{cy},{cz}");
+            Assert.True(gated.StateArray is null ? ungated.StateArray is null
+                    : ungated.StateArray is not null && gated.StateArray.AsSpan().SequenceEqual(ungated.StateArray),
+                $"state differs at chunk {cx},{cy},{cz}");
+            if (band.Reaches(cy << Chunk.SizeShift)) inside++;
+            else outside++;
+        }
+
+        Assert.True(inside > 0 && outside > 0, "the sample did not hold chunks both inside and outside the band");
+    }
+
+    [Fact]
     public void ALegacyWorldBuildsNoOutpostCells()
     {
         var site = Nearest();
