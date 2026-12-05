@@ -150,7 +150,7 @@ public static class PostProcessConfig
 
     /// <summary>Sub-boxes per axis each chunk's box is tested as (<see cref="Rendering.HizOcclusion.IsBoxOccluded"/>):
     /// the chunk is culled only when every one is hidden. A whole chunk's rect is far larger than its geometry, so
-    /// smaller boxes see past a ridge that hides most of it. Measured on the T1000 (PERF.md F43): worldPass at the
+    /// smaller boxes see past a ridge that hides most of it. Measured on the T1000 (PERF.md F45): worldPass at the
     /// perf-lab worldgen pose 10.24 ms at 1, 9.60 at 2, 9.29 at 4; 8 cost more in the cull than it saved.</summary>
     public const int ChunkOcclusionSubBoxes = 4;
 
