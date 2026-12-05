@@ -144,9 +144,10 @@ public static class PostProcessConfig
     /// <summary>Where the front-to-back opaque run is split, as shares of its chunk count, ascending:
     /// after each split the pyramid is rebuilt from the depth drawn so far and every later chunk is
     /// tested against it (<see cref="Rendering.HizOcclusion.SegmentStarts"/>). Each split costs one
-    /// pyramid build and one cull dispatch. Measured on perf-fly (PERF_TODO F9): one to five splits all
-    /// landed within run-to-run noise of each other; two keep a near split for caves at little cost.</summary>
-    public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 2f];
+    /// pyramid build and one cull dispatch (~0.17 ms on a Quadro T1000 at 720p). Measured on perf-fly (PERF_TODO F9):
+    /// one to five splits all landed within run-to-run noise of each other; in the denser forests since, a third split
+    /// at a quarter saves 0.4-1 ms of the opaque draw where trees stand behind trees (PERF.md F37).</summary>
+    public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 4f, 1f / 2f];
 
     // --- GPU timer queries (GpuPassTimer.BeginGpuFrame / BeginGpuPass, item R6) ---
     // One frame in this many still issues its TIME_ELAPSED queries while the X overlay is down,
