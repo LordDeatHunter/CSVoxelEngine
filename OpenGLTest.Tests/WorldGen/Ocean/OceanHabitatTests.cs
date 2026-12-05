@@ -1,12 +1,15 @@
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Ocean;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Ocean;
 
-/// <summary>Explicit-input ocean rules; no content, seed, column or engine initialization.</summary>
-public sealed class OceanS6bPureTests
+/// <summary>Explicit-input ocean habitat rules; no content, seed, column or engine initialization.</summary>
+public sealed class OceanHabitatTests
 {
+    private const int Sea = WorldGenerationConfig.SeaLevel;
+
     [Fact]
     public void SharedCornerAndZeroAdmissionProtectTheDominantFloor()
     {
@@ -14,14 +17,42 @@ public sealed class OceanS6bPureTests
         var east = new OceanHabitatField(0.8f, 0.2f, 0.7f, 0.4f);
         Assert.Equal(west.Sample(Chunk.Size, 5f), east.Sample(0f, 5f));
         Assert.Equal(west.Sample(Chunk.Size, Chunk.Size), east.Sample(0f, Chunk.Size));
-        Assert.Equal(OceanHabitat.None, west.Classify(false, true, 0, -12, 8f, 8f));
-        Assert.Equal(OceanHabitat.None, west.Classify(true, false, 0, -12, 8f, 8f));
-        Assert.Equal(OceanHabitat.None, west.Classify(true, true, -1, -12, 8f, 8f));
-        Assert.Equal(OceanHabitat.None, west.Classify(true, true, 0, -2, 8f, 8f));
+        var reefFloor = Sea - WorldFeatureConfig.OceanReefMaxDepth;
+        Assert.Equal(OceanHabitat.None, west.Classify(false, true, Sea, reefFloor, 8f, 8f));
+        Assert.Equal(OceanHabitat.None, west.Classify(true, false, Sea, reefFloor, 8f, 8f));
+        Assert.Equal(OceanHabitat.None, west.Classify(true, true, Sea - 1, reefFloor, 8f, 8f));
+        Assert.Equal(OceanHabitat.None,
+            west.Classify(true, true, Sea, Sea - WorldFeatureConfig.OceanHabitatMinDepth + 1, 8f, 8f));
         Assert.Equal(OceanFloorMaterial.None,
-            OceanFloorMaterials.Select(OceanHabitat.None, west.Sample(8f, 8f), 12));
+            OceanFloorMaterials.Select(OceanHabitat.None, west.Sample(8f, 8f), Sea - reefFloor));
+        // The east field's corner (0, 0) is warm enough for reef
         Assert.Equal(OceanFloorMaterial.Coral,
-            OceanFloorMaterials.Select(east.Classify(true, true, 0, -12, 0f, 0f), 0.8f, 12));
+            OceanFloorMaterials.Select(east.Classify(true, true, Sea, reefFloor, 0f, 0f), 0.8f, Sea - reefFloor));
+    }
+
+    [Fact]
+    public void WarmthAndDepthOrderTheHabitats()
+    {
+        static OceanHabitat At(float warmth, int depth) =>
+            new OceanHabitatField(warmth, warmth, warmth, warmth).Classify(true, true, Sea, Sea - depth, 8f, 8f);
+
+        var cold = WorldFeatureConfig.OceanColdShelfMaxWarmth;
+        var warm = WorldFeatureConfig.OceanReefMinWarmth;
+        var mild = (cold + warm) * 0.5f;
+        var reefDepth = WorldFeatureConfig.OceanReefMaxDepth;
+        var meadowDepth = WorldFeatureConfig.OceanMeadowMaxDepth;
+        var deep = Math.Max(reefDepth, meadowDepth) + 1;
+        Assert.True(cold < warm);
+
+        // Cold water is bare shelf at every depth
+        Assert.Equal(OceanHabitat.ColdShelf, At(cold, WorldFeatureConfig.OceanHabitatMinDepth));
+        Assert.Equal(OceanHabitat.ColdShelf, At(cold, deep));
+        // Warm water is reef down to its depth, the deep plain below it
+        Assert.Equal(OceanHabitat.Reef, At(warm, reefDepth));
+        Assert.Equal(OceanHabitat.DeepPlain, At(warm, reefDepth + 1));
+        // Milder water is meadow down to its depth, the deep plain below it
+        Assert.Equal(OceanHabitat.MeadowFloor, At(mild, meadowDepth));
+        Assert.Equal(OceanHabitat.DeepPlain, At(mild, meadowDepth + 1));
     }
 
     [Fact]
@@ -184,18 +215,20 @@ public sealed class OceanS6bPureTests
     [Fact]
     public void DominantHabitatsMapToTheirFloorMaterials()
     {
+        var glowWarmth = WorldFeatureConfig.OceanGlowMossMinWarmth;
+        var glowDepth = WorldFeatureConfig.OceanGlowMossMinDepth;
         Assert.Equal(OceanFloorMaterial.Coral,
-            OceanFloorMaterials.Select(OceanHabitat.Reef, 0.8f, 12));
+            OceanFloorMaterials.Select(OceanHabitat.Reef, glowWarmth, WorldFeatureConfig.OceanReefMaxDepth));
         Assert.Equal(OceanFloorMaterial.SeaMoss,
-            OceanFloorMaterials.Select(OceanHabitat.MeadowFloor, 0.4f, 20));
+            OceanFloorMaterials.Select(OceanHabitat.MeadowFloor, glowWarmth, WorldFeatureConfig.OceanMeadowMaxDepth));
+        Assert.Equal(OceanFloorMaterial.None,
+            OceanFloorMaterials.Select(OceanHabitat.ColdShelf, glowWarmth, glowDepth));
+        // The deep plain glows only where it is both warm and deep enough
         Assert.Equal(OceanFloorMaterial.GlowMoss,
-            OceanFloorMaterials.Select(OceanHabitat.DeepPlain,
-                WorldFeatureConfig.OceanGlowMossMinWarmth, WorldFeatureConfig.OceanGlowMossMinDepth));
+            OceanFloorMaterials.Select(OceanHabitat.DeepPlain, glowWarmth, glowDepth));
         Assert.Equal(OceanFloorMaterial.None,
-            OceanFloorMaterials.Select(OceanHabitat.ColdShelf, 0.1f, 20));
+            OceanFloorMaterials.Select(OceanHabitat.DeepPlain, glowWarmth - 0.01f, glowDepth));
         Assert.Equal(OceanFloorMaterial.None,
-            OceanFloorMaterials.Select(OceanHabitat.DeepPlain, 0.4f, 60));
-        Assert.Equal(OceanFloorMaterial.None,
-            OceanFloorMaterials.Select(OceanHabitat.DeepPlain,
-                WorldFeatureConfig.OceanGlowMossMinWarmth, WorldFeatureConfig.OceanGlowMossMinDepth - 1));    }
+            OceanFloorMaterials.Select(OceanHabitat.DeepPlain, glowWarmth, glowDepth - 1));
+    }
 }

@@ -733,6 +733,15 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float DynamicMountainRockHeight = 96f;
     public const int DynamicMountainSnowFullHeight = 140;
     public const int DynamicScreeTopHeight = 120;
+    // Scree band edges: the lower edge wanders 0..ScreeEdgeJitter above the rock line, the upper one
+    // +-ScreeEdgeJitter around DynamicScreeTopHeight, each by its own offset sample of the gravel noise.
+    public const int ScreeEdgeJitter = 8;
+    // Gravel-noise level above which a band column is loose (lower than GravelThreshold: the band is dense).
+    public const float ScreeThreshold = 0.1f;
+    // Scree settles only where the land is gentle: the largest height step to a neighbor ScreeSlopeProbe
+    // blocks away; a sheer face stays bare rock.
+    public const int ScreeSlopeProbe = 2;
+    public const float ScreeMaxStep = 2.5f;
     public const float DynamicReliefCeilingHeight = 186f;
     public const float DynamicReliefCeilingKnee = 22f;
     public const float DynamicReliefSpawnClearStart = 384f;
@@ -774,6 +783,22 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float ShelfPlateauLift = 64f;
     public const float ShelfStepHeight = 12f;
     public const float ShelfRiserShare = 0.1f;
+
+    // Dynamic lowland tablelands (TerrainShelves.WithTablelands, BIOMEGEN §6): a rare low-frequency
+    // region whose land climbs inward in flat treads joined by short smoothstep risers, badlands in
+    // the desert. Off the region (and on Legacy) the land height is bit-identical.
+    public const bool TablelandsEnabled = true;
+    public const float TablelandFrequency = 1f / 1100f;
+    public const float TablelandMaskStart = 0.66f;
+    public const float TablelandMaskEnd = 0.73f;
+    // The rise climbs linearly from the mask start to here and holds past it, so the treads ring
+    // the region's heart; past the mask end it already exceeds a step, so a tread never sinks a hill.
+    public const float TablelandRiseEnd = 0.95f;
+    public const float TablelandRise = 44f;
+    public const float TablelandStepHeight = 8f;
+    public const float TablelandRiserShare = 0.18f;
+    // A riser column of at least this mask is bare rock, so a ledge reads as a rock band
+    public const float TablelandRockMask = 0.5f;
     public const float CanyonFrequency = 1f / 900f;
     public const float CanyonWarpFrequency = 1f / 400f;
     public const float CanyonWarpAmplitude = 100f;

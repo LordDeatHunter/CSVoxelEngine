@@ -31,6 +31,14 @@ internal static class TerrainStrata
         };
     }
 
+    /// <summary>Whether the strata own the bare rock of a column: a Dynamic bare (soil 0) arid column, a
+    /// mesa wall, a tableland riser or a canyon or ravine wall. <see cref="Caves.BiomeStone"/> leaves such a
+    /// column's rock to <see cref="Stamp"/>, so a desert wall shows the bands instead of the desert echo.</summary>
+    internal static bool OwnsColumn(ColumnData column, int index) =>
+        WorldSeed.Profile == WorldGenProfile.Dynamic
+        && column.DirtDepth[index] == 0
+        && IsArid(column.Biomes[index]);
+
     internal static bool Admits(ColumnData column, int index, int y) =>
         column.DirtDepth[index] == 0
         && IsArid(column.Biomes[index])
@@ -44,7 +52,7 @@ internal static class TerrainStrata
         for (var z = 0; z < Chunk.Size; z++)
         {
             var columnIndex = (x << Chunk.SizeShift) | z;
-            if (column.DirtDepth[columnIndex] != 0 || !IsArid(column.Biomes[columnIndex])) continue;
+            if (!OwnsColumn(column, columnIndex)) continue;
             var firstY = Math.Max(lowerBoundY, column.Heights[columnIndex] - WorldGenerationConfig.StrataMaxDepth);
             var lastY = Math.Min(lowerBoundY + Chunk.Size - 1, column.Heights[columnIndex] - 1);
             for (var y = firstY; y <= lastY; y++)
