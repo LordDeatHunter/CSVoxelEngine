@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F43 landed: Hi-Z sub-boxes; F44 opened: settled main-thread allocations; F45-F48 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -36,8 +36,26 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
     leg. **Invariant**: LOD nesting and burial unchanged; GL on the main thread.
 
 - [ ] **`F9` GPU occlusion culling** (the old Phase 5): the opaque chunk pass's order-preserving Hi-Z cull
-  landed 2026-11-01, see Reference. Left open: the mirror and translucent passes are not occlusion-culled, the
-  shadow cascades gain nothing, and the frustum test and sort stay on the CPU.
+  landed 2026-11-01, see Reference (its sub-box test, F43, 2026-12-05). Left open: the mirror and translucent
+  passes are not occlusion-culled, the shadow cascades gain nothing, and the frustum test and sort stay on the CPU.
+  The lever left is inside the commands the cull keeps: a 2026-12-05 `// TEMP-DIAG` (perf-cull, T1000) redrew every
+  kept opaque command alone against the final depth under an any-samples query, and ~180 kept commands holding
+  70-74% of the drawn indices at the perf-lab worldgen pose (47-98% along perf-fly) passed no sample. They are whole
+  chunks the Hi-Z cannot prove hidden at its half-resolution, conservative-max pyramid. Untried: per-section commands
+  (a chunk's opaque range split into vertical slabs with their own boxes, so a slab under the surface is culled
+  while the top one draws; that is a mesh-layout change, perf-mesh-weight's area), and a depth pyramid from a cheap
+  occluder pass (the LOD or the previous frame's near chunks) drawn before the first segment.
+
+- [ ] **`F44` Settled main-thread allocations** (CPU, low priority while GPU-bound; perf-cull, 2026-12-05).
+  - **Measured** (`// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around every `FrameProfiler` section, T1000,
+    perf-lab worldgen settled and perf-fly): 11-14 KB a frame after F43's selection fix, by section about
+    `fluidTick` 2.3-4.8 KB, `fluidWake` 0-2.0 KB, `entities` 1.9 KB, `uiPass` 1.0-3.3 KB, `chunkDirty` 1.0-1.1 KB,
+    `entityPass` 0.55 KB, `shadowNear` 0.35 KB, `lod` 0.2-0.4 KB, `publish` 0.26 KB, `lighting` 88 B, `godPass` 32 B.
+    The selection outline was 3.97 KB a frame and is fixed (see Landed results, F43).
+  - **Files**: attribute each with a section-local `// TEMP-DIAG` byte counter first (closures, LINQ, boxed
+    enumerators, string formatting); `Simulation/Fluid*`, `Entities/`, `UI/`.
+  - **Win**: estimated; fewer gen0 collections settled (~0.8 MB/s at 60 fps). **Verify**: the same per-section byte
+    counter, deterministic. **Invariant**: no behavior change; pools hold no state between frames.
 
 - [ ] **`F11` GC attribution while streaming** (10-45 gen0/s streaming, 3-7 settled, 2026-10-31).
   - **Files**: measure first with `// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around the main-thread
@@ -421,6 +439,21 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Hi-Z sub-boxes (F43, 2026-12-05, branch perf-cull)**. F9's cull tested each chunk's whole grown box, whose
+  screen rect is far larger than the chunk's geometry, so a chunk half behind a ridge and half off screen (or behind
+  another ridge) was kept. `hiz-cull-compute.glsl` (twin `HizOcclusion.IsBoxOccluded`) now cuts the box into
+  `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes and culls the command when every one is off the frame or
+  strictly behind the pyramid over its own rect (see "Opaque occlusion cull" in `docs/agents/meshing-and-chunks.md`).
+  Exact: every fragment is a point of the box, so of some sub-box; a `// TEMP-DIAG` redrew every culled command
+  against the final depth under a samples-passed query, 0 samples in all ~230 checks over perf-lab worldgen and
+  perf-fly (~1,800 culled commands each; the same draws with depth `ALWAYS` passed 2.7-4.3 M samples). Measured: T1000,
+  `high`, one binary switched by a `// TEMP-DIAG` env var, two interleaved rounds each, medians: perf-lab worldgen
+  `worldPass` 10.25/10.23 (1 sub-box) -> 9.61/9.59 (2) -> 9.28/9.30 ms (4), settled GPU 22.2 -> 21.3 ms; perf-fly
+  `worldPass` 7.83/7.79 -> 7.44/7.44 -> 7.29/7.30. 8 sub-boxes (512 projections a command) cost ~2 ms more `worldPass`
+  in the cull than they saved. Drawn indices at the worldgen pose (an earlier tree, before F36 and F38 landed): 5.01 M (1) -> 4.04 M (2) -> 3.62 M (4).
+  Same branch: the selection outline (`SelectionPasses`) reuses its edges and face region while the target's boxes
+  stay the same; `selectPass` main-thread allocation 3,968 B a frame -> 0 on most frames (per-section byte counter).
 
 - **Face buckets (F38, 2026-12-05, branch perf-mesh-weight)**. The camera pass culls back faces, but only after the
   vertex stage: every chunk off to one side of the eye on an axis still shaded that axis's far-side faces. The greedy
@@ -957,6 +990,32 @@ and steps the far key light by under half a texel between renders).
   `ColumnFileCodec`, `ChunkNetCodec`, `LodNetCodec`).
 
 ### Ruled out (do not retry without new evidence)
+
+- **`F45` More Hi-Z segments or finer pyramid taps** (perf-cull, 2026-12-05, T1000, perf-lab worldgen and perf-fly,
+  with F43's sub-boxes, medians of interleaved modes in one process): splits [1/16, 1/8, 1/4, 1/2] cut the drawn
+  indices 3.61 -> 3.03 M but `worldPass` only 10.49 -> 10.37 ms (perf-fly 8.11 -> 8.06); adding a level-finer pyramid
+  lookup (up to 4x4 taps) 2.84 M, 10.38 ms; six splits plus the finer lookup 2.68 M but 10.84 ms (perf-fly 8.73). Each
+  split's pyramid build, barriers and dispatch cost what the extra culled vertices save; the depth the earlier segments
+  write is already enough. Keep two splits and the 2x2 taps.
+- **`F46` Trimming the far LOD past the fog** (perf-cull, 2026-12-05): the fog reaches the sky color exactly at
+  `FogFar` (1800 blocks) and the L2 regions run to ~2,560, so regions wholly past `FogFar` look skippable, but the
+  sky pass adds stars and the sun disc after `SkySample` only where no geometry wrote depth, so a fogged silhouette
+  still hides them: dropping it shows stars through the horizon at night. Not exact, and `lodPass` is 0.8-1.2 ms in
+  all, its far rings a fraction of that.
+- **`F47` Caching the near shadow map, or tightening it to visible receivers** (perf-cull, 2026-12-05): the near map
+  (`shadowNear` 4.5-5.9 ms on the T1000) re-renders every frame because the sun moves continuously and the leaves
+  sway in the depth pass, so a reused map is not exact (F3's far-map reuse is behind a tolerance). Tightening the
+  receivers to the visible ones needs this frame's depth, which the forward world pass only has after it sampled the
+  shadow map (F5, a depth pre-pass, is ruled out), and last frame's depth is not exact; F9's light-space occlusion
+  measured ~0%. A static/dynamic split of the near map (chunks without sway cached, sway drawn on top) only pays
+  while the sun is still, which it never is in daylight.
+- **`F48` Trimming the chunk draw distance** (perf-cull, 2026-12-05, T1000, perf-lab worldgen, `high`, after F43, two
+  interleaved rounds): a `// TEMP-DIAG` cap left the camera's opaque pass only the chunks within N chunks (holes left
+  open, no LOD in their place, so this is the most a cap could save): 4 chunks (45 drawn) `worldPass` 5.94/5.99 ms,
+  settled GPU 18.05/18.07; 8 (209) 8.36/8.36, 20.19/20.34; 12 (529) 9.75/9.31, 21.81/21.27; all 16 (889) 9.30/9.28,
+  21.30/21.24. With the Hi-Z cull the outer ring (12-16 chunks, 360 chunks) costs nothing measurable and the nearest
+  45 chunks cost 6 ms, so the pass scales with near geometry (leaves, plants, overdraw; perf-mesh-weight's area), not
+  chunk count. F39 found the same from the LOD side.
 
 - **`F39` A real-block mid-LOD**: far-LOD level 0 (2-block cells, already built over the whole chunk ring) standing in
   for the full chunks past a chunk distance (perf-mesh-weight, 2026-12-05). A `// TEMP-DIAG` switch hid the chunks past
