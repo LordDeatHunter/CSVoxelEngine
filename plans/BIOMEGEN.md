@@ -17,15 +17,14 @@ dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
 phase E's great-lake river ramps and outflows. Each is documented where it lives: §4 (the island
 fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-17), §10 (tests), §11 (limits). Their
 perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
-cave biomes, a 3D cave biome field under the surface biomes (§12).
-Last updated 2026-11-19.
+cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
+habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
+"Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
+Last updated 2026-12-05.
 
 ## In progress
 
-- [ ] S6b Dynamic coral, sea moss and glow moss: source/content/art and one-step coral
-  support correction with unrun controls are prepared on published S6a PR78. The earlier
-  same-height natural cohort found no mounds; corrected placement, natural visuals and
-  publication await separate Release validation and root review.
+Nothing.
 
 ## Open
 

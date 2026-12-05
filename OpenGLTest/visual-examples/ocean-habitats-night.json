@@ -1,9 +1,11 @@
 {
-  "output": "/tmp/s6b-ad8492f8-natural-night-b613b406",
+  // Glow moss lighting a warm deep plain at night (seed 1337, VOXEL_TIME=1494), goggles on, around
+  // (-3656, 3624): the same frame as ocean-habitats.json's last shot.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-3516.5, -66.5, 3659.5], "yaw": 180, "pitch": -45 },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "teleport", "pos": [-3656.5, -51.5, 3640.5], "yaw": -90, "pitch": -35 },
     { "op": "wait", "seconds": 30 },
     { "op": "screenshot", "name": "glow_moss_night", "hideHud": true }
   ]
