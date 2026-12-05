@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Ocean;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -31,6 +32,7 @@ public static class SeaStackGenerator
         var minCellZ = (z - radius) >> shift;
         var maxCellZ = (z + radius) >> shift;
         var best = height;
+        var dynamic = WorldSeed.Profile == WorldGenProfile.Dynamic;
         for (var cellX = minCellX; cellX <= maxCellX; cellX++)
         for (var cellZ = minCellZ; cellZ <= maxCellZ; cellZ++)
         {
@@ -39,7 +41,10 @@ public static class SeaStackGenerator
             var dz = z - centerZ;
             var distanceSquared = dx * dx + dz * dz;
             if (distanceSquared > radius * radius) continue;
-            var tapered = WorldSeed.Profile == WorldGenProfile.Dynamic
+            // The archipelago shelf lays a whole chain in the shallow band; it grows no land, so no stack
+            // stands on it. Decided at the site's center, so a stack is whole or absent.
+            if (dynamic && ArchipelagoShelf.Weight(centerX, centerZ) > 0f) continue;
+            var tapered = dynamic
                 ? top - IrregularDrop(cellX, cellZ, dx, dz)
                 : top - (int)MathF.Sqrt(distanceSquared);
             if (tapered > best) best = tapered;
