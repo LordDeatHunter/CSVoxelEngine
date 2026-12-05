@@ -136,7 +136,9 @@ OpenGLTest/
                                #   for the mob spawn searches' torch-safe ground
       IColumnSource.cs         # the seam a mesh build, the fluid-surface query and the pop/debris tint read
                                #   chunk-column terrain through (ChunkManager.ColumnSource): IsReady + TryGet
-      PaletteSweep.cs          # every loaded cell holding one of a BlockIdMask's ids, skipping chunks whose palette holds none (power, pipes, machines)
+      PaletteSweep.cs          # every loaded cell holding one of a BlockIdMask's ids, walking only the SweptChunks index (power, pipes, machines)
+      SweptChunks.cs           # ChunkMap.Swept: the loaded chunks that may hold a BlockType.SweptById block (a superset fed by the
+                               #   storage, the raw writes and the table's set/remove, pruned by the sweep), so a sweep skips the ring
       PlayerPlacedIndex.cs     # the player-placed cells bucketed by chunk, the restored-placement queue and its adoption, the unload snapshot's placed indices
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks

@@ -5,9 +5,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Chunks;
 
 /// <summary>
-/// Which chunks a one-cell player edit queues for an async rebuild (<see cref="ChunkManager.MarkEditDirty"/>): the
-/// whole light radius when the swap changes light or shadow, otherwise only the chunks the cell touches, since the
-/// light flood reads nothing of a cell but its emission, color slot and light passing.
+/// Which chunks a one-cell edit queues for an async rebuild, from a player (<see cref="ChunkManager.MarkEditDirty"/>) or
+/// a simulation writing through <see cref="ChunkCellCache"/> (the fluid tick, the leaf decay, the random ticks): every
+/// chunk whose light volume holds the cell when the swap changes light or shadow, otherwise only the chunks the cell
+/// touches, since the light flood reads nothing of a cell but its emission, color slot and light passing.
 /// </summary>
 public sealed class EditRemeshScopeTests
 {
@@ -76,5 +77,52 @@ public sealed class EditRemeshScopeTests
         Assert.True(Dirty(manager, new Vector3(1, 1, 1)));
         Assert.True(Dirty(manager, new Vector3(-1, -1, -1)));
         Assert.False(Dirty(manager, Vector3.Zero));
+    }
+
+    [Fact]
+    public void ALightChangeQueuesOnlyTheChunksWhoseLightVolumeHoldsTheCell()
+    {
+        var (manager, center) = Neighborhood();
+
+        // On the low x face: the chunk below in x floods over it, the one above in x starts its volume one cell past it
+        Assert.True(center.PlaceBlockAt(Cell(0, 8, 8), BlockWhere(changesLight: true), manager));
+
+        Assert.True(Dirty(manager, new Vector3(-1, 1, 1)));
+        Assert.False(Dirty(manager, new Vector3(1, 0, 0)));
+        Assert.False(Dirty(manager, new Vector3(1, 1, 1)));
+    }
+
+    [Fact]
+    public void ASimulationWriteThatChangesLightRelightsItsWholeReachAtTheFlush()
+    {
+        // The fluid tick's write path (lava flowing into air): the glow must not stop at the touched chunks
+        var (manager, _) = Neighborhood();
+        var cells = new ChunkCellCache();
+        cells.BeginFrame(manager);
+
+        Assert.True(cells.Write((int)Cell(8, 8, 8).X, (int)Cell(8, 8, 8).Y, (int)Cell(8, 8, 8).Z,
+            BlockWhere(changesLight: true), 0, remesh: true));
+        Assert.False(Dirty(manager, new Vector3(1, 1, 1)));
+        cells.FlushDirty(manager);
+
+        Assert.True(Dirty(manager, new Vector3(1, 1, 1)));
+        Assert.True(Dirty(manager, new Vector3(-1, -1, -1)));
+        Assert.True(Dirty(manager, Vector3.Zero));
+    }
+
+    [Fact]
+    public void ASimulationWriteThatLeavesLightAloneQueuesOnlyTheTouchedChunks()
+    {
+        // Water flowing into air: a light-neutral swap, so a settling pond costs no light-radius rebuilds
+        var (manager, _) = Neighborhood();
+        var cells = new ChunkCellCache();
+        cells.BeginFrame(manager);
+
+        var cell = Cell(8, 8, 8);
+        Assert.True(cells.Write((int)cell.X, (int)cell.Y, (int)cell.Z, BlockWhere(changesLight: false), 0, remesh: true));
+        cells.FlushDirty(manager);
+
+        Assert.Equal(1, manager.DirtyCount);
+        Assert.True(Dirty(manager, Vector3.Zero));
     }
 }

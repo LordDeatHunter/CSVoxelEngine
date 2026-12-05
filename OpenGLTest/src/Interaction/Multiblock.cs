@@ -35,7 +35,7 @@ namespace VoxelEngine.Interaction;
 /// <b>Callers remesh afterwards.</b> <see cref="Convert"/> and <see cref="Revert"/> write through
 /// <see cref="Chunk.SetBlockRaw"/> and only collect the chunk positions they touched: the caller
 /// runs <see cref="Chunk.RemeshAfterBatchEdit"/> on each (the asynchronous
-/// <see cref="ChunkManager.MarkAreaDirty"/> rebuild that a felled tree and a TNT crater already
+/// <see cref="ChunkManager.MarkLightDirty"/> rebuild that a felled tree and a TNT crater already
 /// use, so the far cells refresh a frame or two later) and
 /// <see cref="ChunkManager.ImmediateRemeshWithBorders"/> on the clicked or mined cell's chunk so
 /// the click frame already shows the change — never a loop of immediate remeshes.

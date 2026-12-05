@@ -394,20 +394,13 @@ single-arc player.
 
 ### 5. Misc / foundations
 
-- [ ] **`M-33` · Flowing lava does not relight past the chunks it touches** — P2, S.
-  The fluid tick's writes (`FluidCells.Write` -> `ChunkCellCache.AddTouchedChunks`) rebuild only the cell's chunk and
-  the ones across a border it sits on, but lava emits 15, so a lava front that flows into air changes the block light
-  up to 15 cells away and the chunks past the touched set keep their old light until something else rebuilds them
-  (a glow cut off at a chunk seam). The bucket and the player edit paths already relight (`MarkEditDirty`).
-  *Hook:* call `ChunkCellCache.ChangesLightOrShadow(previous, id)` in the tick's write and mark the light radius once
-  per tick for the cells that need it; mind the cost, a long lava fall would otherwise queue 27 chunks every step.
-
-- [ ] **`M-34` · Greedy-vs-per-quad mesh tests trip the vertex guard** — P2, S.
-  `GreedyMeshingTests.GreedyMeshDrawsExactlyWhatThePerQuadPathDraws` (seeds 1-4) and
-  `FullLeafChunkStaysWithinUshortIndices` fail on master 21e6deea: the per-quad build of the random soup now emits
-  66-67k opaque vertices, past the tests' 60,000 guard, and the greedy all-leaf chunk keeps 24,960 vertices, more than
-  an eighth of its per-quad build (leaf faces stopped merging). Either content grew the per-quad output (blade grass,
-  fringes, leaf style) or the guard or the soup needs adjusting. *Hook:* `GreedyMeshingTests`.
+- [ ] **`M-35` - Surface structures cut the trees they land on** - P2, M.
+  Trees stamp before the surface ruins, towers, waystones, pillars and wells (`ChunkTerrainFill`), and only the spawn
+  waystone's footprint is refused by `TreeGenerator.TryGetTree` (`WaystonePlacement.SpawnIntersects`, 2026-12-05). Any
+  other stamp that lands on a tree replaces cells of it, leaving a trunk standing on, or hanging off, a ruin block (a
+  2026-12-05 probe of 12 forest columns found one: a trunk base turned to `oak_planks` near chunk (-261, 139)).
+  *Hook:* a shared surface-footprint query the tree gate reads, like `FeatureExclusion`, fed by the ruin, tower and
+  satellite-waystone sites; then widen `TreeWorldgenTests.EveryStampedWoodCellCarriesAGraphState` past the spawn.
 
 - [ ] **`M-32` Â· Two failing chunk save store tests** â€” P1, S.
   `ChunkSaveStoreTests.ArchiveFailureAtShutdownRetriesAcceptedPayloadAfterRejectedLateEnqueue(wholeFile: True)` and

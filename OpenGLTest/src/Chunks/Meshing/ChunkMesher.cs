@@ -498,12 +498,15 @@ internal static class ChunkMesher
 
     /// <summary>One arbitrary quad: four cell-local corners, one normal, one tile-local UV per
     /// corner, all on atlas slice <paramref name="tile"/>; each corner's light is sampled from
-    /// <paramref name="light"/> at its cell-local position.</summary>
+    /// <paramref name="light"/> at its cell-local position. Dropped once the list is full: the
+    /// indices are ushort, and the box and stack emitters (tree wood, pebbles, branch piles, snow)
+    /// that build on this would otherwise wrap them past 65,535.</summary>
     internal static void EmitQuad(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
         Vector3 basePos, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal,
         Vector2 uva, Vector2 uvb, Vector2 uvc, Vector2 uvd, ushort tile,
         byte shade, in FaceLight light, byte alpha = 255)
     {
+        if (vertices.Count > ushort.MaxValue - 3) return;
         light.Sample(a, out var sa, out var ba, out var ta);
         light.Sample(b, out var sb, out var bb, out var tb);
         light.Sample(c, out var sc, out var bc, out var tc);

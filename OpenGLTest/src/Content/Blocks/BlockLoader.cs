@@ -74,6 +74,11 @@ internal static class BlockLoader
         links.Resolve(types);
         BlockType.Types = types;
 
+        // Swept needs the multiblock links: a part is swept when its anchor is a power block
+        foreach (var type in types.Values)
+            BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None
+                                           || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
+
         // The vectorized set of covering ids, built once every block's tables are written: every
         // covering id as a char, since the search runs over the id span reinterpreted as chars
         var coverChars = new List<char>();

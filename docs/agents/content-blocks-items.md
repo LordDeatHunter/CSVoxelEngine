@@ -245,7 +245,7 @@ every other shell cell still holding the anchor or part id becomes the source bl
 Both `Convert` and `Revert` write through `Chunk.SetBlockRaw` and only collect the chunk
 positions they touched, because the remesh follows the `BlockEditor.FellWood` batch idiom — one
 `ChunkManager.ImmediateRemeshWithBorders` on the clicked or mined cell's chunk so the click frame
-already shows the change, and `Chunk.RemeshAfterBatchEdit` (the asynchronous `MarkAreaDirty`
+already shows the change, and `Chunk.RemeshAfterBatchEdit` (the asynchronous `MarkLightDirty`
 rebuild a felled tree and a TNT crater already use) on the rest — never a loop of immediate
 remeshes.
 

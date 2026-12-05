@@ -201,6 +201,14 @@ uniformly zero. Merely placing test blocks high above generated terrain is insuf
 because opaque blocks still shade the faces beneath them. Light-gradient and roof tests keep
 the normal `WalledArea` fixture.
 
+**The ushort index cap.** A chunk's lists are indexed with `ushort`, so every emitter stops adding
+quads once a list holds 65,533 vertices: the shared `ChunkMesher.EmitQuad` (under `EmitBoxFace`,
+so tree wood, pebbles, branch piles and snow) drops the quad itself, and the multi-quad shapes
+(fringe, panes, pipes, beams, rims, bites, fluids) check room for the whole shape up front so
+none is half drawn. A chunk full of small shapes asks for over twice that (`GreedyMeshingTests`);
+a capped build loses its last cells' quads instead of wrapping indices into garbage triangles.
+The greedy-vs-per-quad differential soup is half air so its per-quad build stays under the cap.
+
 **Chests are not meshed.** A chest block (`BlockType.Chest`) emits no quads: `GenerateMeshDataFromSnapshot` records its
 cell in `ChunkMeshData.ChestCells` (local `Chunk.Idx` indices, published as `Chunk.ChestCells` like the flame points) and
 the entity pass draws it from the shared chest model with its lid as it stands (`ChestPasses`, see "Chest model and lid").

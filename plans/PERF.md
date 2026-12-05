@@ -79,16 +79,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   - **Win**: estimated; halves the 2 GB opaque pool (F15), the upload bandwidth and the vertex fetch of `worldPass`,
     the shadows and `reflect`. **Verify**: perf-fly GPU pairs, every visual scenario.
 
-- [ ] **`F21` Palette sweeps with no machines in the world** - P2, S.
-  - **Measured** (2026-12-01): `PowerManager.Sweep`, `PipeNetworks.Pipes` (item and fluid) and `MachineStructures.Update`
-    each walk `PaletteSweep.CellsHolding` over the whole ring every 0.5-1.5 s: 4.5 ms a sweep (max 11 ms) on a
-    17,000-chunk ring, about six sweeps a second. `BlockIdMask` halved it (see Landed results) to 2.2 ms (max 10.5);
-    left is the walk itself. Gate each on a loaded count per block id, or an index the edit and load hooks feed.
-    (`LanternManager.StockUnclaimed` is already incremental.)
-  - **Since** (2026-12-04, Quadro T1000 Max-Q laptop, headless 16,810-chunk ring, 8 interleaved samples): the sweeps walk
-    `ChunkMap.Packed` instead of the locked `ConcurrentDictionary.Values` copy, 134,680 -> 184 B a sweep (no LOH copy),
-    time unchanged at 2.3-4.3 ms: what is left is the per-chunk pointer chase into each palette. The index is the fix.
-
 - [ ] **`F22` Map scanning** - P3, S. `MapTracker.ScanDue` / `MapColumnScanner`: 4.0% of the main thread at the surface
   (2026-12-01). Budget it in us per frame, or move the column scan to a worker. **Files**: `Map/`.
 
@@ -149,6 +139,16 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   with `Slots` 3 and 4 interleaved, and their work landed in this process's `TIME_ELAPSED` queries. **Verify** on a
   quiet GPU: `Slots` 3 vs 4, interleaved `flat` lab pairs; a real stall shows as a lower frame time, not just a
   smaller `lighting` row.
+
+- [ ] **`F35` A client relights the whole light reach of every chunk a cell batch touches** - P2, S. Found
+  2026-12-05 (perf-scans-tests, by reading, not measured). `ClientMirror.ApplyNetworkBlockChanges` ends with
+  `Chunk.RemeshAfterBatchEdit` on each touched chunk, which marks every chunk whose light volume overlaps it (up to 27)
+  whatever changed, so a server's settling water or a farm's crops rebuild ~27 chunks per touched chunk per batch on
+  every client, where singleplayer rebuilds only the touched chunks (`ChunkCellCache.Write`). Apply the same rule
+  there: the touched chunks always, the light reach (`MarkLightDirty`, per-chunk box) only for a swap
+  `ChunkCellCache.ChangesLightOrShadow` flags. **Verify**: a loopback `GameServerTests` case counting dirty chunks on
+  the client for a water flow (deterministic) and a lava flow (must still relight). **Invariant**: identical meshes
+  once settled.
 
 ### B. Worldgen, meshing and streaming
 
@@ -435,6 +435,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
+  `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk
+  `ChunkMap.Swept`, the chunks that may hold a `BlockType.SweptById` block (power, powered multiblock parts, pipes),
+  fed by the storage setter, every raw write and the table's set/remove, and pruned by a sweep that finds none left.
+  Exact: the same cells come back (`PaletteSweepTests`, the power/pipe/machine classes).
+  - **Measured** (2026-12-05, Quadro T1000 Max-Q laptop, Release, temp headless probe: a 16,428-chunk table of random
+    6-id palettes, the old loop and `CellsHolding` interleaved, 8 rounds each). Deterministic: chunks a sweep visits
+    16,428 -> 0 with no machine loaded, -> 10 with 10 machine chunks (the index's size). Timings, taken while other
+    sessions' builds and tests loaded the machine (so only the order of magnitude counts):
+    no machines 6.2-9.0 ms -> 0.006-0.008 ms a sweep; 10 machine chunks 5.2-9.0 -> 0.61-0.91 ms (what is left is the
+    cell walk of those 10 chunks). Before this the `ChunkMap.Packed` walk (2026-12-04) had cut the allocation
+    134,680 -> 184 B a sweep but not the time.
 
 - **The depth-only shadow caster range (F34, 2026-12-05, branch perf-shadow-mesh)**. The near cascade was
   vertex-bound: at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, F33 at Medium) `shadowNear` was ~10.5 GPU
