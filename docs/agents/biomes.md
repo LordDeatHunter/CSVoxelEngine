@@ -388,8 +388,8 @@ vista, a massif from afar, its flank and its crown, a lone peak and a massif in 
 island from offshore, its beach, a sand knoll, an archipelago chain and islands in the far LOD
 (`island_far`, `island_beach`, `island_knoll`, `archipelago_chain`, `island_lod_vista`). On a
 **Dynamic** world an **archipelago shelf** (`WorldGen/Ocean/ArchipelagoShelf.cs`) lifts the sea floor under
-each archipelago ellipse to wadeable water: `LandHeightCore` hands the height after the ocean lerp (before
-the shore clamp) to `ArchipelagoShelf.Lift`, which lerps a floor lying below the shelf top toward it by the
+each archipelago ellipse to wadeable water: `LandHeightCore` hands the height after the shore clamp (so the
+clamp never raises a lifted floor on an island's sand rim into a beach) to `ArchipelagoShelf.Lift`, which lerps a floor lying below the shelf top toward it by the
 shelf weight and never past it. The top is `SeaLevel` minus `ArchipelagoShelfMaxDepth` 6 between the islets,
 easing to `ArchipelagoShelfMinDepth` 3 where `IslandSmallNoise` climbs (`ArchipelagoShelfDepthNoise*`
 -0.4..0.1) toward an islet. The weight (`Weight`, a `TerrainSites.CellRange` scan over the archipelago

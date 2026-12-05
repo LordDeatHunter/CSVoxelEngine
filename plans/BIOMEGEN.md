@@ -405,8 +405,8 @@ archipelagos and 19 % inside their footprints, 0.5 % of the coast band (0.35 < p
 archipelago cells, the highest island land 92.9 and 55 % of island columns at or above
 `ForestBaseHeight`; there are 3 island lone peaks within ±20000 and no island massif.
 
-**The archipelago shelf (`WorldGen/Ocean/ArchipelagoShelf.cs`, Dynamic only).** After the ocean lerp and
-before the shore clamp, `LandHeightCore` passes a Dynamic height with ocean weight above 0 through
+**The archipelago shelf (`WorldGen/Ocean/ArchipelagoShelf.cs`, Dynamic only).** After the shore clamp
+(before it, a lifted floor on an island's 0.35..0.5 sand rim was clamped up into a beach), `LandHeightCore` passes a Dynamic height with ocean weight above 0 through
 `ArchipelagoShelf.Lift`: `h < top ? min(lerp(h, top, w), top) : h`, with `top = SeaLevel -
 lerp(ArchipelagoShelfMaxDepth 6, ArchipelagoShelfMinDepth 3, smooth(-0.4, 0.1, IslandSmallNoise))` (shallowest
 where the small channel climbs toward an islet) and `w` the shelf weight: the max over the reaching
