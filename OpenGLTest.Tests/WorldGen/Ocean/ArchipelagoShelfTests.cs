@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Ocean;
 using Xunit;
 using Xunit.Abstractions;
@@ -256,6 +257,39 @@ public sealed class ArchipelagoShelfTests
         _output.WriteLine($"{walked} rim steps, steepest {steepest} (bound {bound})");
         Assert.True(walked > 0, "no rim was walked");
         Assert.True(steepest <= bound, $"the shelf tilts the deepest floor {steepest} per block, past {bound}");
+    }
+
+    [Fact]
+    public void NoSeaStackStandsOnTheShelf()
+    {
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            var shallow = WorldGenerationConfig.SeaLevel - (int)WorldGenerationConfig.ArchipelagoShelfMinDepth;
+            var onShelf = 0;
+            var offShelf = 0;
+            var shift = WorldFeatureConfig.SeaStackCellShift;
+            for (var cellX = -150; cellX <= 150; cellX += 3)
+            for (var cellZ = -150; cellZ <= 150; cellZ += 3)
+            {
+                if (!SeaStackGenerator.TryGetStack(cellX, cellZ, out var x, out var z, out var top)) continue;
+                var raised = SeaStackGenerator.TopAt(x, z, shallow, Biome.Ocean);
+                if (ArchipelagoShelf.Weight(x, z) > 0f)
+                {
+                    onShelf++;
+                    Assert.True(raised == shallow, $"stack ({x}, {z}) rose to {raised} on the shelf");
+                }
+                else if (raised == top) offShelf++;
+            }
+
+            _output.WriteLine($"{onShelf} stack sites on a shelf, {offShelf} raised off it (cells of {1 << shift})");
+            // Positive controls: both sides of the gate were seen
+            Assert.True(onShelf > 0 && offShelf > 0, "the sweep never met both a shelf stack and an open one");
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
     }
 
     /// <summary>Points of the scan grid that carry some shelf weight.</summary>
