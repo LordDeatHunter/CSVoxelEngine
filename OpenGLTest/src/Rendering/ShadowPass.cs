@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
@@ -166,7 +167,7 @@ internal sealed class ShadowPass
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWind, Lighting.WindDirection * SkyConfig.WindLean);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowWindOffset, Lighting.WindOffset);
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.NearShadow.ViewProj);
-        DrawChunkCasters(chunks, frustum, _nearCull);
+        DrawChunkCasters(chunks, frustum, _nearCull, camera.RenderEye);
         _owner.ShadowShader.Use();
 
         foreach (var tnt in primed)
@@ -268,7 +269,7 @@ internal sealed class ShadowPass
 
         if (_owner.FarShadow.RenderThisFrame)
         {
-            RenderFarCascade(chunks, lodRegions);
+            RenderFarCascade(chunks, lodRegions, camera.RenderEye);
             _owner.FarShadow.MarkRendered();
         }
 
@@ -289,7 +290,7 @@ internal sealed class ShadowPass
     /// casters - they are sub-texel at this range, and skipping them keeps the pass to two
     /// indirect draws. The caller restores the scene target and the blend state.
     /// </summary>
-    private void RenderFarCascade(IReadOnlyList<Chunk> chunks, IReadOnlyList<LodRegion>? lodRegions)
+    private void RenderFarCascade(IReadOnlyList<Chunk> chunks, IReadOnlyList<LodRegion>? lodRegions, Vector3 eye)
     {
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _owner.FarShadow.Fbo);
         _gl.Viewport(0, 0, (uint)_owner.FarShadow.MapSize, (uint)_owner.FarShadow.MapSize);
@@ -300,7 +301,7 @@ internal sealed class ShadowPass
         _owner.ChunkShadowShader.Use();
         _owner.ChunkShadowShader.SetUniform(_locChunkShadowViewProj, _owner.FarShadow.ViewProj);
         var farFrustum = new Frustum(_owner.FarShadow.ViewProj);
-        DrawChunkCasters(chunks, farFrustum, null);
+        DrawChunkCasters(chunks, farFrustum, null, eye);
 
         // The LOD ring casts into the far cascade only: the near box never reaches it. Only the groups that draw cast
         // (LodRegion.OpaqueRuns): a chunk volume a real chunk or a finer level stands in for casts from there. A caster
@@ -404,9 +405,11 @@ internal sealed class ShadowPass
     /// cached far map) keeps every caster in the frustum. <c>_owner.ChunkShadowShader</c> must
     /// be bound with the cascade's view-proj already set.
     /// </summary>
-    private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull)
+    private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye)
     {
-        _owner.ChunkDraws.BeginPass(chunks.Count);
+        // Up to two ranges a chunk (ChunkIndexRanges.ShadowRanges)
+        _owner.ChunkDraws.BeginPass(chunks.Count * 2);
+        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
 
         for (var i = 0; i < chunks.Count; i++)
         {
@@ -433,10 +436,13 @@ internal sealed class ShadowPass
             if (cull != null && !cull.MayShadowReceivers(chunk.WorldMin, chunk.WorldMax)) continue;
 
             // The shadow caster range: the depth-only merged quads stand in for the solid faces' visible ones
-            // (ShadowCasterMesh)
+            // (ShadowCasterMesh); a chunk casts its leaf fringe fins only where the camera draws them (FringeDistance)
             var slice = chunk.OpaqueSlice!.Value;
-            _owner.ChunkDraws.AddRange(slice, chunk.CasterFirstIndex, slice.IndexCount - chunk.CasterFirstIndex,
-                chunk.WorldMin, 1f);
+            var fins = FringeDistance.ShowsFins(chunk.WorldMin, eye, fringeReach);
+            var ranges = chunk.IndexRanges.ShadowRanges(fins, out var firstA, out var countA, out var firstB, out var countB);
+            _owner.ChunkDraws.AddRange(slice, firstA, countA, chunk.WorldMin, 1f);
+            if (ranges == 2 && countB > 0)
+                _owner.ChunkDraws.AddRange(slice, firstB, countB, chunk.WorldMin, 1f);
         }
 
         // The atlas is on unit 0 for these draws only (the entity casters bind their own skins there)

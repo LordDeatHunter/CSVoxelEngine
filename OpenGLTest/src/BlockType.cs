@@ -412,6 +412,13 @@ public sealed record BlockType
     /// passes. Set with <see cref="SolidCasterFaces"/>.</summary>
     internal static ushort SolidCasterTile { get; set; }
 
+    // One flag per atlas slice: whether some block wears it as its FringeTile. Set in ModelBakeSteps.ResolveFringes.
+    internal static bool[] FringeLayers { get; set; } = [];
+
+    /// <summary>Whether atlas slice <paramref name="layer"/> is some block's <see cref="FringeTile"/>, so a quad on it
+    /// is a leaf fringe fin (<c>ShadowCasterMesh.Compose</c> lays those out as their own range).</summary>
+    internal static bool IsFringeLayer(ushort layer) => layer < FringeLayers.Length && FringeLayers[layer];
+
     /// <summary>
     /// How reflective the block's surface is, or null for the ordinary diffuse blocks (all but
     /// the ores). The renderer never reads this per block: <see cref="TileMaterials"/> spreads it

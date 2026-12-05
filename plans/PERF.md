@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-05 (F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-05 (F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -118,6 +118,19 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   `ChunkCellCache.ChangesLightOrShadow` flags. **Verify**: a loopback `GameServerTests` case counting dirty chunks on
   the client for a water flow (deterministic) and a lava flow (must still relight). **Invariant**: identical meshes
   once settled.
+
+- [ ] **`F42` The greedy merge rate** - P2, L. A headless composition probe over three generated sites
+  (perf-mesh-weight, 2026-12-05) found the greedy pass merging almost nothing: unit-size quads were 34-71% of the
+  camera indices and merges above one cell only 2-9% of the axis-aligned ones (stone in cave walls, frost stone and
+  permafrost lead). A run grows only where its per-corner AO, light and tint codes match at both ends, and smooth light
+  and AO differ from cell to cell on any uneven surface.
+  - **Files**: `Chunks/Meshing/ChunkMesher.cs` (`EmitGreedyRun`), the world vertex and fragment shaders
+    (`shader-sync`). The lever is moving AO and light out of the merge key: sample them per fragment (a per-chunk 3D
+    light texture, or AO from the block bits) so a plane merges like the shadow casters do.
+  - **Win**: estimated; the camera indices of the solid part could fall by half or more, and with them `worldPass`'s
+    vertex work (F38 showed the camera pass is partly vertex-bound: leaving out back-facing buckets saved 0.46 ms).
+    **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
+    per pixel.
 
 ### B. Worldgen, meshing and streaming
 
@@ -430,6 +443,43 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   - **Sharpening**: at CAS sharpness 0.5 the 70% image showed dark speckle over the grass slopes (the texture's dark
     pixels lifted at every other screen pixel); at 0, CAS's lightest setting, it is gone and the image stays crisp,
     so `PostProcessConfig.UpscaleSharpness` ships at 0.
+
+- **Face buckets (F38, 2026-12-05, branch perf-mesh-weight)**. The camera pass culls back faces, but only after the
+  vertex stage: every chunk off to one side of the eye on an axis still shaded that axis's far-side faces. The greedy
+  pass already emits the solid part one face direction after the other, so the build records the six bucket ends and
+  the camera and the mirror draw only the buckets that may face their eye (at most four index runs a chunk; see "Face
+  buckets" in `docs/agents/meshing-and-chunks.md`). Exact (the left-out faces drew no pixel; a pixel diff of five
+  views against the switch off showed only leaf sway, wildlife and the streaming horizon). Measured: perf-lab worldgen,
+  `high`, two interleaved rounds against a `// TEMP-DIAG` switch, settled GPU 23.19 -> 22.62 ms (`worldPass` 10.74 ->
+  10.28, `reflect` idle at that pose), spread under 0.1 ms.
+
+- **Thin wood wall merge (F37, 2026-12-05, branch perf-mesh-weight)**. A thin tree-wood cell drew its node's four
+  sides plus four walls per tube, so a straight limb or thin trunk segment was 12 side quads where 4 coplanar ones
+  show the same pixels: a full-width tube's walls lie in the node face's plane. `TreeWoodEmitter.MergeWalls` stretches
+  the node face over them (one in-plane axis, so the result stays a rectangle) when the face's light is linear
+  (`FaceLight.IsLinear`; the cropped UVs are a function of position, so they match anyway). Exact but for the light's
+  byte rounding at the vanished inner corners. Measured with the headless composition probe (three generated sites,
+  camera indices): forest (0, 0) 2.19 -> 2.11 M (-3.5%; bark side quads 293 k -> 219 k indices), snowy taiga
+  (-900, 700) 1.12 -> 1.10 M (-2.1%), the nearly treeless (400, -300) unchanged. Too small to separate from GPU noise; it shrinks
+  the vertex and index uploads by the same share.
+
+- **Leaf Fringe Distance (F36, 2026-12-05, branch perf-mesh-weight)**. A `// TEMP-DIAG` count of the indices each chunk
+  pass submits (before the Hi-Z cull) at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, `high`): camera 14.3 M
+  over 889 chunks, near shadow 5.5 M, far LOD 0.3-0.8 M. A headless composition probe over three generated sites put the
+  leaf fringe fins at 34% of a forest site's camera indices (unit cube faces 34%, sub-cell boxes 23%; greedy merges
+  above one cell only 2-9% of the axis-aligned indices). Meshing without fins (a temporary switch, fancy cutout leaves
+  kept) took the settled frame 26.5 -> 18.2 GPU ms in two interleaved pairs (`worldPass` 12.6 -> 7.8, `shadowNear`
+  6.7 -> 4.0, `shadowFar` -1), camera indices 14.3 -> 7.8 M: the fins were 46% of them; the whole fast style reaches 15.0.
+  The fins are now the camera range's tail (see "Shadow caster range" in `docs/agents/meshing-and-chunks.md`) and the
+  new option draws them only on chunks within 32, 64 or 128 blocks of the eye, or All; the mirror also drops each fin's
+  redundant second winding. Measured: perf-lab worldgen, `-Repeat 2`, GPU ms All 25.3, 128 23.6, 64 20.6 (one clean
+  round), 32 19.4 (camera indices 14.3 / 10.2 / 8.6 / 8.0 M); in one process (`fringe-distance.json`'s holds, a pose
+  facing a forest across 64-128 blocks, 12 s per level, two rounds, spread under 1 ms) All 56.3, 128 39.4, 64 35.8,
+  32 35.6 GPU ms (`worldPass` 23.7 / 12.0 / 10.4 / 10.5, `reflect` 15.8 / 12.8 / 12.9 / 12.9; mirror indices 6.6 ->
+  4.6 M). The fins that cost are the mid-distance ones a grazing view stacks deep, not the far, tiny ones. High now
+  stops them at 128 blocks (the crowns' horizon silhouettes a little blockier side by side), Ultra draws all, Medium and
+  Low have fast leaves. Trimming a fin quad to its tile's opaque texels was ruled out by reading the tile (35% opaque,
+  scattered over the whole square); the discard is already the fragment shader's first test.
 
 - **Swept-chunk index for the palette sweeps (F21, 2026-12-05)**. `PowerManager.Sweep`, `PipeNetworks.Pipes` and
   `MachineStructures.Update` (about six sweeps a second) walked every loaded chunk's palette; they now walk
@@ -947,6 +997,25 @@ and steps the far key light by under half a texel between renders).
 - The bloom's glow attachment in the world pass (perf-gl-driver, 2026-12-05): with `bloom=0` (the glow draw buffer
   off) `worldPass` read 12.26/12.34 ms against 12.27/12.28 with it, so the second color target costs nothing
   measurable; only the bloom pass's own 0.48 ms goes with it.
+
+- **`F39` A real-block mid-LOD**: far-LOD level 0 (2-block cells, already built over the whole chunk ring) standing in
+  for the full chunks past a chunk distance (perf-mesh-weight, 2026-12-05). A `// TEMP-DIAG` switch hid the chunks past
+  N columns from the camera, mirror and translucent passes and let `LodCoverPass` draw level 0 there. perf-lab worldgen,
+  `high`, two interleaved rounds, settled GPU ms: all chunks 22.62; past 10 chunks 23.00 (`worldPass` -0.27, `lodPass`
+  +0.55); past 8 chunks 22.20 (`worldPass` -1.23, `lodPass` +0.74). The level-0 cells cost almost what the chunk meshes
+  they replace do (their faces barely merge across a 2-block grid either), so even 128 blocks out the frame gains
+  0.4 ms for the LOD's flat lighting and coarser cells from that distance on. Retry only with a LOD mesh that merges far
+  better than the chunks' (or after F18 shrinks the chunk vertex).
+- **`F40` Sun-facing caster buckets**: the merged caster quads are also emitted one direction at a time, and in an
+  orthographic sun view three directions face away everywhere, so the cascades could leave them out exactly (the
+  nearest surface along a light ray on the closed solid surface faces the light). Built and measured with F38 (same
+  pose and rounds): `shadowNear` 5.93 -> 5.88, `shadowFar` unchanged. The caster quads are already few (merged per
+  slice ignoring texture, PERF.md F34); the cascades' cost is the rest of the range (tree wood, leaves, fins).
+- **`F41` A cross-plant distance**: the same tail mechanism as F36 for grass tufts and flowers. The headless
+  composition probe put cross plants at 2.3% of a forest site's camera indices (0.1% elsewhere), so not worth a
+  setting. Also not worth it: reordering for the post-transform vertex cache. Every quad owns its four vertices (the
+  corner AO, light and UV differ between neighbors), so 6 indices on 4 vertices is already the floor for unshared
+  quads, and the indices are already `ushort`.
 
 - Raising the worker priorities or the gen0 budget for F31's inflated GC pauses (perf-streaming, 2026-12-05). A
   temporary in-process `EventListener` on the runtime's GC events (timed by each event's own `TimeStamp`: EventPipe

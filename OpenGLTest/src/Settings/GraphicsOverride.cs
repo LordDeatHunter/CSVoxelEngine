@@ -57,6 +57,7 @@ public static class GraphicsOverride
             "shadows" when on is { } b => o with { Shadows = b },
             "shadowquality" when number is { } n && n == MathF.Floor(n) => o with { ShadowQuality = (int)n },
             "fancyleaves" when on is { } b => o with { FancyLeaves = b },
+            "fringedistance" when number is { } n && n == MathF.Floor(n) => o with { FringeDistance = (int)n },
             "godrays" when on is { } b => o with { Godrays = b },
             "contactao" when on is { } b => o with { ContactAo = b },
             "waterreflections" when on is { } b => o with { WaterReflections = b },

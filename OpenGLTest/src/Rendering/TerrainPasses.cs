@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.UI;
 
 namespace VoxelEngine.Rendering;
 
@@ -130,15 +132,23 @@ internal sealed class TerrainPasses : IDisposable
 
         LastVisibleChunkCount = _visibleChunks.Count;
 
-        _owner.ChunkDraws.BeginPass(_visibleChunks.Count);
+        _owner.ChunkDraws.BeginPass(_visibleChunks.Count * ChunkIndexRanges.MaxFacingRuns);
 
+        var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
+        var eye = camera.RenderEye;
+        Span<int> firsts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
+        Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
         foreach (var (chunk, _) in _visibleChunks)
         {
             // Water-only chunks are in the list purely to have their lifetime advanced
             if (chunk.OpaqueSlice is not { } slice) continue;
 
-            _owner.ChunkDraws.AddRange(slice, 0, chunk.OpaqueIndexCount, chunk.WorldMin,
-                MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME)));
+            var ranges = chunk.IndexRanges;
+            var fins = FringeDistance.ShowsFins(chunk.WorldMin, eye, fringeReach);
+            var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins), eye, chunk.WorldMin, firsts, counts);
+            var alpha = MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME));
+            for (var r = 0; r < runs; r++)
+                _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha);
         }
 
         DrawOpaqueRun(viewProj);

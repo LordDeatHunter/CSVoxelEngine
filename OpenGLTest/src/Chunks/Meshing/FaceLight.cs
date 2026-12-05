@@ -114,6 +114,28 @@ internal readonly struct FaceLight
         tint = (ushort)LightTint.FromWeights(acc);
     }
 
+    /// <summary>
+    /// Whether <see cref="Sample(Vector3, out float, out float, out ushort)"/> is linear over the face's plane: one tint
+    /// code on every corner and no twist in the sun or block level (the two diagonals' corner sums match). A quad lit
+    /// by such a light interpolates exactly what <see cref="Sample(Vector3, out float, out float, out ushort)"/> gives
+    /// at every point, however it is split, so coplanar pieces of the face may merge into one quad.
+    /// </summary>
+    public bool IsLinear()
+    {
+        if (C0 == C1 && C0 == C2 && C0 == C3) return true;
+        var t0 = C0 >> 12;
+        if (t0 != C1 >> 12 || t0 != C2 >> 12 || t0 != C3 >> 12) return false;
+        Span<int> byBits = stackalloc int[4];
+        var bits = Face * 4;
+        for (var j = 0; j < 4; j++)
+            byBits[CornerBits[bits + j]] = j switch { 0 => C0, 1 => C1, 2 => C2, _ => C3 };
+        return Twist(byBits, 0) == 0 && Twist(byBits, 6) == 0;
+    }
+
+    // One level's bilinear twist: the (0,0) and (1,1) corners against the (1,0) and (0,1) ones
+    private static int Twist(ReadOnlySpan<int> byBits, int shift) =>
+        (byBits[0] >> shift & 63) + (byBits[3] >> shift & 63) - (byBits[1] >> shift & 63) - (byBits[2] >> shift & 63);
+
     private static byte[] BuildCornerBits()
     {
         var bits = new byte[6 * 4];
