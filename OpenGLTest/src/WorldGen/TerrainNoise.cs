@@ -27,6 +27,8 @@ internal static class TerrainNoise
     private const int OceanRidgeMaskSeedOffset = 208;
     private const int OceanSeamountWarpSeedOffset = 209;
     private const int OceanDetailSeedOffset = 210;
+    private const int TablelandSeedOffset = 230;
+    private const int CoastWarpSeedOffset = 240;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
     internal static FastNoiseLite HillMaskNoise;
@@ -40,6 +42,10 @@ internal static class TerrainNoise
     internal static FastNoiseLite IntensityNoise;
     internal static FastNoiseLite GravelNoise;
     internal static FastNoiseLite ContinentNoise;
+
+    /// <summary>The coast warp of the continent sample (<see cref="BiomeClassifier.PreIslandOceanWeight"/>
+    /// is its one reader); null in a Legacy world or with <see cref="WorldGenerationConfig.CoastWarpEnabled"/> off.</summary>
+    internal static FastNoiseLite? CoastWarp;
     internal static FastNoiseLite TemperatureNoise;
     internal static FastNoiseLite HumidityNoise;
     internal static FastNoiseLite ClimateWarp;
@@ -70,6 +76,7 @@ internal static class TerrainNoise
     internal static FastNoiseLite CanyonWarp;
     internal static FastNoiseLite CanyonMaskNoise;
     internal static FastNoiseLite ShelfNoise;
+    internal static FastNoiseLite TablelandNoise;
     internal static FastNoiseLite StrataNoise;
     internal static FastNoiseLite ErgNoise;
     internal static FastNoiseLite ErgRidgeNoise;
@@ -143,6 +150,11 @@ internal static class TerrainNoise
         var dynamic = WorldSeed.Profile == WorldGenProfile.Dynamic;
         ContinentNoise = MakeNoise(70, dynamic ? WorldGenerationConfig.DynamicContinentFrequency
             : WorldGenerationConfig.ContinentFrequency, octaves: 2);
+        // Offset 240 was unused (the hell halls took 224); Legacy keeps its unwarped coasts.
+        CoastWarp = dynamic && WorldGenerationConfig.CoastWarpEnabled
+            ? MakeWarp(CoastWarpSeedOffset, WorldGenerationConfig.CoastWarpFrequency, WorldGenerationConfig.CoastWarpAmplitude,
+                WorldGenerationConfig.CoastWarpOctaves)
+            : null;
         // Temperature is a single octave on purpose: the fine octave only steepened the gradient,
         // which is what squeezes the temperate band between snow and sand. Single-octave output
         // spans the raw [-1, 1] where two-octave FBm was scaled by 1/1.5, so this choice also set
@@ -197,6 +209,7 @@ internal static class TerrainNoise
             WorldGenerationConfig.CanyonWarpAmplitude);
         CanyonMaskNoise = MakeNoise(CanyonMaskSeedOffset, WorldGenerationConfig.CanyonMaskFrequency);
         ShelfNoise = MakeNoise(ShelfSeedOffset, WorldGenerationConfig.ShelfFrequency);
+        TablelandNoise = MakeNoise(TablelandSeedOffset, WorldGenerationConfig.TablelandFrequency);
         StrataNoise = MakeNoise(StrataSeedOffset, WorldGenerationConfig.StrataFrequency);
         ErgNoise = MakeNoise(ErgSeedOffset, WorldGenerationConfig.ErgFrequency);
         ErgRidgeNoise = MakeNoise(ErgRidgeSeedOffset, WorldGenerationConfig.ErgRidgeFrequency);
@@ -225,13 +238,17 @@ internal static class TerrainNoise
         MountainWarp = MakeWarp(87, WorldGenerationConfig.MountainWarpFrequency, WorldGenerationConfig.MountainWarpAmplitude);
     }
 
-    /// <summary>An OpenSimplex2 domain warp seeded from the world seed plus <paramref name="seedOffset"/>.</summary>
-    private static FastNoiseLite MakeWarp(int seedOffset, float frequency, float amplitude)
+    /// <summary>An OpenSimplex2 domain warp seeded from the world seed plus <paramref name="seedOffset"/>;
+    /// more than one octave warps progressively (each octave displaces the point the next one reads).</summary>
+    private static FastNoiseLite MakeWarp(int seedOffset, float frequency, float amplitude, int octaves = 1)
     {
         var warp = new FastNoiseLite(WorldGenerationConfig.Seed + seedOffset);
         warp.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
         warp.SetFrequency(frequency);
         warp.SetDomainWarpAmp(amplitude);
+        if (octaves <= 1) return warp;
+        warp.SetFractalType(FastNoiseLite.FractalType.DomainWarpProgressive);
+        warp.SetFractalOctaves(octaves);
         return warp;
     }
 

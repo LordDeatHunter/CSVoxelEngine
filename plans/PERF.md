@@ -411,6 +411,36 @@ The output comparison found 8,045 changed fine columns within the sampled mesa f
 Sampled origin and existing dunes, all sampled Legacy cells, and sampled water levels and
 oasis flags matched. This checks locality on the measured windows.
 
+#### 2026-12-05 Dynamic coast warp (headless)
+
+Branch coast-warp, Release, seed 1337, a temporary probe (deleted). The coast warp is two progressive
+OpenSimplex2 domain-warp octaves inside `BiomeClassifier.PreIslandOceanWeight`, so its cost is that read's:
+
+| Measure | Warp off | Warp on |
+|---|---:|---|
+| `PreIslandOceanWeight`, ns per read (2M reads, `DOTNET_TieredCompilation=0`, 3 runs) | 61-74 | 171-181 |
+| Reads per chunk column, cold `Compute` (counted) | 330 inland / 459 coastal | same |
+
+So about +110 ns a read, +36 us an inland and +50 us a coastal chunk column against a `Compute` of
+about 0.9-1.0 ms a column: roughly +4-5 %. The interleaved `Compute` A/B (9 pairs of 245 columns
+around five coasts and five inland points) ran while other sessions loaded the machine and only
+bounds it: inland medians matched within noise, coastal ones read 10-30 % higher, but the warp also
+moves which coastal columns are ocean, so that window computes different terrain. A single octave
+would halve the read's extra cost but only rounds the contour (no inlets); the spawn clearing
+skips the warp entirely.
+#### 2026-12-05 Scree slope probe (headless, branch scree-cost)
+
+`IsScree` (ace1e30b) re-ran `LandHeight` at four neighbors for every bare-rock column in the scree band on a gravel
+patch. Measured over 48 Dynamic massif chunk columns (every chunk layer of each, warm column cache, only
+`ColumnCache.GenerateColumn` timed, seed `WorldSeed.Default`, a temporary probe, not kept): 318 columns reach the probe
+per pass, so 1,272 extra `LandHeight` calls (about 6.6 columns, 26 calls per chunk column) and ~34 KB of allocation.
+Time on a contended shared machine (T1000 box, 5 interleaved pairs of fresh processes): fill median 16-22 ms probing
+against 11-13 ms reading `ColumnData.Land`, about 3 us a call. Against 07ae5997 (before the band) the fill was ~7-10 ms,
+so the probe was most of the band's cost. The neighbor heights now come from `ColumnData.Land` (stored by
+`TerrainGenerator.Compute`, one float a column; a neighbor chunk column's at an edge), 0 extra calls, 0 B; the generated
+blocks hash identically to before (FNV over all 48 columns' chunks). Rule locked by
+`DynamicReliefTests.ScreeFromTheColumnsLandHeightsMatchesProbingTheNeighbors`.
+
 #### Worldgen and LOD (headless)
 
 Method: a temporary `Compute` probe, 64-column warm-up, median of 5 interleaved pairs in fresh
@@ -465,6 +495,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   6400 band chunks at y 352 around the origin the island stamp averages 17 us a chunk (three passes) against
   10-25 us at the previous commit, though the band now holds about 30x as many islands: the old zone and
   landmass gate cost about what the 2 x 2 island rolls cost now.
+- Tablelands (2026-12-05, branch terraces, `TerrainShelves.TablelandMask`/`WithTablelands` in `LandHeight`):
+  no allocation; one 1-octave OpenSimplex2 sample per Dynamic land column off the coast band and the
+  spawn clearing, plus `CordilleraSupport` only inside the region (11 % of land). Same-process share of
+  `LandHeight` (25600 points per set, best of 5, `DOTNET_TieredCompilation=0`, two runs): 2.0-2.3 % on
+  ordinary land (0.07-0.09 of 3.7-3.8 us), 6.4-6.6 % in a forest tableland and 8.2 % in the desert one.
+  Whole `Compute` against a HEAD worktree (400 land and 100 tableland chunk columns, 5 interleaved pairs)
+  stayed inside the shared machine's noise: median pair ratio 0.97 land, 0.96 tableland, spread +-50 %.
 - Identity recipe: dump `LandHeight`, `WaterLevelAt` and `SurfaceWaterWeight` bits before and after
   on a +-20000 grid at stride 37, plus `Compute` on 1000 random chunk columns; zero changes allowed
   outside the intended footprint.

@@ -71,7 +71,7 @@ public static class ColumnCache
     /// whether the column is water.
     /// </summary>
     internal static void GenerateColumn(ushort[] blocks, int chunkX, int chunkZ, int x, int z,
-        int terrainHeight, int bed, int dirtDepth, int lowerBoundY, Biome biome)
+        int terrainHeight, int bed, int dirtDepth, int lowerBoundY, Biome biome, ColumnData? column = null)
     {
         var worldX = chunkX * Size + x;
         var worldZ = chunkZ * Size + z;
@@ -176,11 +176,36 @@ public static class ColumnCache
 
             blocks[Idx(x, y, z)] = soilDepth == 0
                 ? biome == Biome.Charred && depth == 0 ? TerrainGenerator.CharredStoneBlock
-                : depth == 0 && TerrainGenerator.IsScree(worldX, worldZ, terrainHeight)
+                : depth == 0 && IsScree(column, chunkX, chunkZ, x, z, terrainHeight)
                     ? TerrainGenerator.GravelBlock : TerrainGenerator.RockBlock
                 : depth == 0 ? topBlock
                 : depth <= soilDepth ? soilBlock
                 : TerrainGenerator.RockBlock;
         }
+    }
+
+    /// <summary>
+    /// <see cref="TerrainGenerator.IsScree"/> for a column of a chunk. A generated <paramref name="column"/> carries
+    /// the land height of every cell, so the four slope neighbors come from it (or from the neighbor chunk
+    /// column's, which the mesh gate has ready anyway) instead of four more height evaluations; a supplied
+    /// column has none and probes. Both give the same answer.
+    /// </summary>
+    private static bool IsScree(ColumnData? column, int chunkX, int chunkZ, int x, int z, int height)
+    {
+        var worldX = chunkX * Size + x;
+        var worldZ = chunkZ * Size + z;
+        if (!TerrainGenerator.IsScreeCandidate(worldX, worldZ, height)) return false;
+        if (column?.Land is null) return TerrainGenerator.IsGentleByProbe(worldX, worldZ, height);
+        var p = WorldGenerationConfig.ScreeSlopeProbe;
+        return TerrainGenerator.IsGentle(height, LandAt(column, chunkX, chunkZ, x + p, z),
+            LandAt(column, chunkX, chunkZ, x - p, z), LandAt(column, chunkX, chunkZ, x, z + p),
+            LandAt(column, chunkX, chunkZ, x, z - p));
+    }
+
+    // The land height at a cell offset from this chunk column, which may lie in a neighbor column
+    private static float LandAt(ColumnData column, int chunkX, int chunkZ, int x, int z)
+    {
+        var owner = (x | z) is >= 0 and < Size ? column : Get(chunkX + (x >> SizeShift), chunkZ + (z >> SizeShift));
+        return owner.Land![((x & SizeMask) << SizeShift) | (z & SizeMask)];
     }
 }

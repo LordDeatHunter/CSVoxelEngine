@@ -238,7 +238,23 @@ ocean biome and slopes below the waterline into the sea. The ocean ramp falls to
 `OceanFloorHeight` with rare warped **trenches** cut in, and its floor wears sand, gravel or stone by
 depth (`OceanSandDepth`/`OceanGravelDepth`). Under a saved Dynamic profile, the temperature,
 humidity and continent fields use broader frequencies, while Legacy retains the EA values and
-the same undithered `BiomeAt` and height ownership. Dynamic stores a coherent, low-frequency
+the same undithered `BiomeAt` and height ownership. **Coast warp (Dynamic only).** The continent is
+read at a domain-warped position (`BiomeClassifier.CoastWarped`, inside `PreIslandOceanWeight`, the one
+reader of `ContinentNoise`; `TerrainNoise.CoastWarp`, seed offset 240, `WorldGenerationConfig.CoastWarp*`):
+two progressive OpenSimplex2 octaves at 1/200 and 1/100, peak shift about 63 blocks (bound
+`CoastWarpMaxShiftBlocks` 72; the amplitude is a `SetDomainWarpAmp` value, about three times the
+shift), so a coast bends into bays and headlands and now and then folds into a narrow inlet, a
+lagoon or a sea stack instead of tracing the smooth contour of the 4200-block continent noise.
+Every reader of the ocean weight (land height, the ocean biome and its water, the island gate,
+massif and peak site acceptance, volcano sites, the minimap and [M] map through the stored biome
+and heights, the far LOD through the real blocks) goes through that one function, so they agree;
+climate (`SampleClimate`) and every other channel read the unwarped position. The warp fades to
+exactly zero inside `DynamicReliefSpawnClear*` (the spawn's coast keeps its place) and is null in
+Legacy worlds (`TerrainNoise.CoastWarp` is built only for Dynamic, so Legacy coasts keep their
+bits); `CoastWarpEnabled` switches it off. It re-laid every Dynamic coast: Dynamic saves made
+before it regenerate their unmodified coastal chunks on the new shoreline, so an edited chunk near
+the sea can show a seam (the saved profile protects only Legacy worlds). Rules in
+`BiomeCoastWarpTests`; shots in `visual-examples/coast-warp.json`. Dynamic stores a coherent, low-frequency
 ecotone choice only in the column's surface biome: nearby land biomes interleave within a narrow
 decision band, while a column outside the band keeps its pure biome. Trees, grass cover, flowers
 and fallen logs select that Dynamic surface biome; Legacy retains their historical undithered
@@ -294,39 +310,43 @@ contour lines: sand on the shelf with `shell_sand` and gravel patches, mud down 
 Slope is the largest step to the four neighbors inside the chunk's own heights (`SlopeAt`, one-sided
 at a chunk edge), so no neighbor chunk is read. Only the base floor is replaced (stone, gravel, sand,
 and rock salt under soft ground, which a rock column keeps showing), so ore, formations and structures
-keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region). Habitat floors
-(coral, sea moss, glow moss) now lie in patches (`OceanFloorMaterials.Covers`, the ocean detail noise
-against `OceanHabitatFloorPatch`), dressing whatever cover is at the floor, with the sediment showing
-between them, near and far alike (`OceanSedimentTests`, `OceanHabitatStampFacts`).
-The S6b habitat stage reads four fill-owned generated ColumnCache corner-warmth values after profile,
-sea-column and Y-band admission (cache calls, not guaranteed hits under eviction or concurrency; no
-field read returns to Compute). After the floors, `OceanFormationCaps` dresses formation tops with the
-same field: a formation cell with open source water over it (across a chunk's top face that is the
-`IsRockAt` query, not a neighbor read), inside an `OceanDetailNoise` patch (`OceanFormationCapPatch`),
-takes its column's habitat floor material, or gravel where the habitat has none; sides and undersides
-stay rock (`OceanFormationCapTests`). Last of the ocean stamps, `OceanFlora` plants **kelp** and
-**seagrass**, both submerged plants (`submergedIn`, see the block schema) written only into source
-water: kelp in noise-patched forests (`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth`
-deep, a stalk of `kelp` cells stacked from the floor whose height is the column's hash scaled by the
-patch strength and always leaves `OceanKelpSurfaceClearance` cells of open water over it; seagrass,
-one cell, in its own meadow patches on the shallower floor. A column's plant is a pure function of
-position, floor depth and seed (`PlantHeightAt`), so a stalk crossing a chunk's top face is
-continued by the chunk above; a column carrying formations grows none, and a cell that is not source
-water, or does not stand on the solid floor or its own stalk, ends the stalk (`OceanFloraTests`;
-`visual-examples/ocean-flora.json`). The formations run first; eligible reef, meadow
-and warmer deep floors replace the visible solid top at h only when its expected host and
-overlying source-water:0 cell remain intact. An independent OCOR hash admits a small coral
-mound only when the center floor is the lowest of five actual coral:0 supports: each
-cardinal floor is at the center height or one block above it. The three center targets
-and four targets immediately above their own supports must all be distinct source-water:0
-cells in the own Y chunk before any write. Failed sites leave all cells unchanged;
-seven connected mound cells are written in ascending Y order with zero state.
-The deeper warm glow threshold is `OceanGlowMossMinWarmth`/`OceanGlowMossMinDepth` in
-`WorldFeatureConfig`; cold shelves and other deep floors keep their original material.
-Both normal and generateLakes:false probe fill stamp after volcano/rock and before underground rooms.
-Natural teal glow
-moss uses the existing colored block-light slot. The one-step mound correction and its
-controls are source-prepared but UNRUN; natural mound placement and visuals remain unverified.
+keep their cells. Formation tops cap with the same rule at slope 0 (none inside a rock region).
+**Ocean habitats.** Every sea column at least `OceanHabitatMinDepth` deep under sea-level water gets a
+habitat label (`OceanHabitatField.Classify`, pure) from its floor depth and the ocean warmth, which is
+interpolated across the chunk from the generated corner warmth of the four columns at its corners
+(`ColumnData.CornerWarmth`, read from `ColumnCache` only once the profile, sea-column and Y-band
+admission passed, so neighboring chunks agree along their shared edge): water at or below
+`OceanColdShelfMaxWarmth` is a bare cold shelf; water at or above `OceanReefMinWarmth` is **reef** down
+to `OceanReefMaxDepth`; milder water is a **meadow** down to `OceanMeadowMaxDepth`; anything deeper is
+the deep plain (all in `WorldFeatureConfig`). `OceanFloorMaterials.Select` turns the label into a
+floor: `coral_amber` on the reef, `sea_moss` on the meadow, and `glow_moss` on the deep plain where the
+water is at least `OceanGlowMossMinWarmth` warm and `OceanGlowMossMinDepth` deep (emissive, with a teal
+natural block light, so warm deep floors glow at night); cold shelves and the rest of the deep plain
+keep their sediment. `OceanHabitats.Stamp` dresses the floor's top cell in patches
+(`OceanFloorMaterials.Covers`, the ocean detail noise against `OceanHabitatFloorPatch`), with the
+sediment showing between them, and only where that cell is still a base or sediment floor block
+(`OceanSediments.IsFloorBlock`) under source water, so ore, rock salt, formations and structures keep
+their cells. A second pass grows **coral mounds** on the finished reef: an interior column whose hash
+(its own site salt) rolls under `OceanCoralMoundChance` grows a `coral_rose` or `coral_blue` mound when
+its floor and its four neighbors' floors are amber coral, each neighbor at the same height or one
+higher, and all seven target cells (three stacked over the center, one over each neighbor's floor) are
+source water inside the floor's own chunk; otherwise nothing is written, so a floor in the top three
+cells of its chunk grows none. Every mound cell stands on coral or on the mound's own spine
+(`OceanHabitatTests`, `OceanHabitatStampTests`; `visual-examples/ocean-habitats.json` at
+`VOXEL_TIME=147`, `ocean-habitats-night.json` at 1494 for the glow). After the floors,
+`OceanFormationCaps` dresses formation tops with the same field: a formation cell with open source
+water over it (across a chunk's top face that is the `IsRockAt` query, not a neighbor read), inside an
+`OceanDetailNoise` patch (`OceanFormationCapPatch`), takes its column's habitat floor material, or
+gravel where the habitat has none; sides and undersides stay rock (`OceanFormationCapTests`). Last of
+the ocean stamps, `OceanFlora` plants **kelp** and **seagrass**, both submerged plants
+(`submergedIn`, see the block schema) written only into source water: kelp in noise-patched forests
+(`OceanKelpForest*`) on floors `OceanKelpMinDepth..MaxDepth` deep, a stalk of `kelp` cells stacked
+from the floor whose height is the column's hash scaled by the patch strength and always leaves
+`OceanKelpSurfaceClearance` cells of open water over it; seagrass, one cell, in its own meadow patches
+on the shallower floor. A column's plant is a pure function of position, floor depth and seed
+(`PlantHeightAt`), so a stalk crossing a chunk's top face is continued by the chunk above; a column
+carrying formations grows none, and a cell that is not source water, or does not stand on the solid
+floor or its own stalk, ends the stalk (`OceanFloraTests`; `visual-examples/ocean-flora.json`).
 The forest floor is a broad swell plus a positive-only
 hill field gated by a hill-region mask (`Hill*`/`ForestBaseHeight`), so hills rise in patches with
 flats between them. A **relief layer** (`WorldGen/TerrainRelief.cs`, BIOMEGEN §6) rides
@@ -419,7 +439,7 @@ Dynamic spawn fade leaves the new relief neutral at the origin. The final terrai
 cannot exceed 186, while the separate surface writer gates keep their blocks below the
 cloud slab starting at Y 198. Legacy keeps the earlier terrain formula and the frozen EA
 identity fixture. Dynamic high grass land begins showing bare rock at Y 96, occasional
-gravel scree appears from 96 through 120, and snow reaches full altitude weight at Y 140;
+a scree band of gravel patches sits on the bare rock from just above the rock line to about Y 120 (both edges wander by up to 8 blocks with offset samples of the gravel noise, and `TerrainGenerator.IsScree` allows it only where no neighbor 2 blocks away steps more than 2.5, so sheer faces stay bare; the chunk fill reads those four heights from `ColumnData.Land`, the column's own `LandHeight`, and from the neighbor chunk column's at an edge, instead of evaluating the height noise again, and the answer is bit-identical to probing; surface blocks only, heights untouched; it re-lays blocks on existing seeds' massif flanks), and snow reaches full altitude weight at Y 140;
 `ColumnCache` and `SnowGenerator` use these same profile rules.
 The valley transfer flattens its low band while returning continuously to the original
 height at its knee; that return can steepen the upper transition band by up to about 1.22×.
@@ -450,6 +470,26 @@ writer clearance gates. Optional undercuts and later issue #64
 content stages are still separate. `visual-examples/dynamic-canyons-s2a.json` records
 candidate shape views; `visual-examples/dynamic-strata-s2-materials.json` records the
 bounded arid-band views for a separate Release visual review.
+
+**Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,
+low-frequency lowland region (`TablelandNoise`, seed offset 230, 1/1100) where the land climbs inward
+in broad flat treads joined by short `smoothstep` risers: badlands in the desert. The mask is a
+smoothstep of the region noise times a coast fade (0 at `OceanShoreWeight`, so no column that can sit
+under the sea is touched), the Dynamic spawn clearing, `1 - highland` (the highland shelves above own
+stepped highland relief) and `1 - CordilleraSupport`; the rise climbs linearly with the noise toward the
+region's heart. The stage terraces `height + rise` with the shared stair `MathUtils.Terrace` (the one
+step rule, also used by the shelves, the canyon walls and the terraced seamounts) on absolute
+`TablelandStepHeight` levels, never below the incoming height, lerped in by the mask, and returns its
+input float itself where the mask is 0. It runs on the forest profile after `FlattenValley` (massifs,
+peaks, knolls and the river valley stand on it; a river on a raised tread dries into a wash) and on the
+dune profile after the erg, faded out across a sand sea, before the mesa. A riser column at a mask of at
+least `TablelandRockMask` is bare rock (`LandHeightCore`'s `bareRock`, shared with the mesa walls), so a
+ledge reads as a rock band and an arid one wears the strata bands; `BiomeStone` leaves every bare
+Dynamic arid column (`TerrainStrata.OwnsColumn`) to the strata, so desert walls show the bands rather
+than the desert echo's sandstone. About 11 % of land carries some mask and 2.8 % a full one, in every
+land biome; outside it the land is bit-identical except for lone peaks, knolls and massifs whose rim
+samples land in it (re-judged on the terraced land). `TablelandTests`;
+`visual-examples/terrain-tablelands.json` frames a forest tableland and desert badlands.
 
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;
@@ -707,7 +747,8 @@ spot per biome), `LayerBandTests.CaveBiomeBandsLieAboveTheBarrierInOrder`; `visu
 reading the cave biome map. The echo leaves its cover (`CaveEchoCoverBlocks` plus jitter) plain, which used to leave a
 taiga's shallow caves, cave mouths and ravine walls in plain stone; now every plain stone cell in the top
 `BiomeStone.ShallowDepth` blocks of a frozen or taiga column takes the frozen echo's palette (frost stone, permafrost
-floors) and of a desert column the desert echo's (sandstone), and every plain stone cell of a Charred column down to
+floors) and of a desert column the desert echo's (sandstone; a bare Dynamic desert column, a wall, is left to the arid strata),
+and every plain stone cell of a Charred column down to
 `CaveEchoBottomY` becomes `charred_stone` (the province had no cave stone of its own). Only exact stone is rewritten,
 like the palette. `BiomeStoneTests`.
 

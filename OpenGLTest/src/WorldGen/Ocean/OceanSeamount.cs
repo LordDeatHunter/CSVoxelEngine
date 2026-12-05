@@ -57,9 +57,7 @@ internal readonly struct OceanSeamount(int x, int z, int peak, float radius, flo
         var lift = Math.Min(peak - baseTop, radius * WorldFeatureConfig.OceanSeamountMaxAspect) * shape;
         if (kind != OceanSeamountKind.Terraced) return baseTop + lift;
 
-        var steps = lift / WorldFeatureConfig.OceanSeamountTerraceStep;
-        var bench = MathF.Floor(steps);
-        var riser = MathUtils.SmoothStep(WorldFeatureConfig.OceanSeamountTerraceRiserStart, 1f, steps - bench);
-        return baseTop + (bench + riser) * WorldFeatureConfig.OceanSeamountTerraceStep;
+        return baseTop + MathUtils.Terrace(lift, WorldFeatureConfig.OceanSeamountTerraceStep,
+            WorldFeatureConfig.OceanSeamountTerraceRiserStart);
     }
 }

@@ -50,8 +50,8 @@ internal static class TerrainCanyons
         if (height - floor < 1f) return 0;
         var wall = MathUtils.SmoothStep(WorldGenerationConfig.CanyonFloorRidge,
             WorldGenerationConfig.CanyonOuterRidge, ridge);
-        var rise = TerrainShelves.Terrace(wall * (height - floor),
-            WorldGenerationConfig.CanyonWallStepHeight, WorldGenerationConfig.CanyonWallRiserShare);
+        var rise = MathUtils.Terrace(wall * (height - floor),
+            WorldGenerationConfig.CanyonWallStepHeight, 1f - WorldGenerationConfig.CanyonWallRiserShare);
         var target = floor + rise;
         target = MathUtils.Lerp(target, height, MathUtils.SmoothStep(0.85f, 1f, wall));
         var cut = (int)MathF.Floor(MathF.Max(0f, (height - target) * support));

@@ -71,8 +71,17 @@ internal static class BiomeClassifier
     }
 
     /// <summary>The ocean weight before the island fold: the share of continentalness that falls
-    /// low. The one reader of <see cref="TerrainNoise.ContinentNoise"/> for the biome weights.</summary>
+    /// low, read at the coast-warped position (<see cref="CoastWarped"/>). The one reader of
+    /// <see cref="TerrainNoise.ContinentNoise"/> for the biome weights, so every consumer of the ocean
+    /// weight sees the same warped coast.</summary>
     internal static float PreIslandOceanWeight(float x, float z)
+    {
+        CoastWarped(ref x, ref z);
+        return UnwarpedOceanWeight(x, z);
+    }
+
+    /// <summary>The pre-island ocean weight of the continent sampled at exactly (x, z), with no coast warp.</summary>
+    internal static float UnwarpedOceanWeight(float x, float z)
     {
         // Not "if (!enabled) return": the flag is a compile-time const, and a dead branch would
         // read as unreachable. Zeroing the weights keeps the toggle a real expression.
@@ -80,6 +89,22 @@ internal static class BiomeClassifier
         var continent = TerrainNoise.ContinentNoise.GetNoise(x, z);
         return (1f - MathUtils.SmoothStep(WorldGenerationConfig.ContinentOceanStart,
             WorldGenerationConfig.ContinentOceanEnd, continent)) * gate;
+    }
+
+    /// <summary>Moves (x, z) to where the continent is sampled: the coast warp
+    /// (<see cref="TerrainNoise.CoastWarp"/>), faded to exactly nothing inside the Dynamic spawn
+    /// clearing (<see cref="TerrainRelief.DynamicSpawnClear"/>). Leaves (x, z) untouched in a Legacy
+    /// world, so its coasts keep their bits. Never read for climate (invariant 8).</summary>
+    internal static void CoastWarped(ref float x, ref float z)
+    {
+        if (TerrainNoise.CoastWarp is not { } warp) return;
+        var clear = TerrainRelief.DynamicSpawnClear(x, z);
+        if (clear <= 0f) return;
+        var wx = x;
+        var wz = z;
+        warp.DomainWarp(ref wx, ref wz);
+        x += (wx - x) * clear;
+        z += (wz - z) * clear;
     }
 
     /// <summary>The desert and arid weights and the biome of (x, z) for a given (already folded)
