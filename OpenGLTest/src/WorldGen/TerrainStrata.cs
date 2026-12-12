@@ -63,5 +63,6 @@ internal static class TerrainStrata
                 blocks[index] = BlockAt(worldX0 + x, y, worldZ0 + z, column.Biomes[columnIndex]);
             }
         }
+        CliffStrata.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
     }
 }

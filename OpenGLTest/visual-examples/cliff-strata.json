@@ -1,0 +1,26 @@
+{
+  // Wavy rock bands on cliff faces (CliffStrata): run from OpenGLTest/ with
+  //   VOXEL_TIME=200 VOXEL_SCRIPT=visual-examples/cliff-strata.json
+  //   forest_ledge_*  - the forest tableland's western rock risers near (996, -5040)
+  //   mountain_*      - a bare Forest crest near (288, -892), top at 100
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [990.5, 40.5, -5040.5], "yaw": 10, "pitch": 0 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [990.5, 40.5, -5040.5], "yaw": 10, "pitch": 0 },
+    { "op": "screenshot", "name": "forest_ledge_a", "hideHud": true },
+    { "op": "teleport", "pos": [1010.5, 50.5, -5000.5], "yaw": 40, "pitch": -8 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "forest_ledge_b", "hideHud": true },
+    { "op": "teleport", "pos": [255.5, 118.5, -892.5], "yaw": 0, "pitch": -22 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [255.5, 118.5, -892.5], "yaw": 0, "pitch": -22 },
+    { "op": "screenshot", "name": "mountain_a", "hideHud": true },
+    { "op": "teleport", "pos": [288.5, 108.5, -870.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "mountain_b", "hideHud": true },
+    { "op": "teleport", "pos": [288.5, 108.5, -915.5], "yaw": 90, "pitch": -15 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "mountain_c", "hideHud": true }
+  ]
+}
