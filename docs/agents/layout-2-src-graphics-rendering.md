@@ -463,7 +463,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from known
                                #   parts (SetKnownParts), wire values (see "Mana")
       PlayerStamina.cs         # GL-free stamina pool: activity-rated refill, sprint drain, whole-or-refused spends, exhaustion
-      StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting), which sets the refill
+      StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming), which sets the refill
       Guard/                   # the guard (held right-click with a shield or a sword), namespace VoxelEngine.Player.Guard
         PlayerGuard.cs         # GL-free guard state: raise (paid), up after the raise time, block, spent until re-pressed
         GuardState.cs          # lowered, raising, up, spent
@@ -506,6 +506,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   each), and their BladeSwingFrames
         SwimPose.cs            # the swim stroke shape and the swim and surface-float leg pose
         ThrowPose.cs           # the right arm's throw and timed-use overrides
+      Swimming/                # the swim rules, namespace VoxelEngine.Player.Swimming
+        SwimStroke.cs          # GL-free: the swim heading (the look in 3D under water, level at the surface), the paddle,
+                               #   the stroke clock and the stamina-paid boost kick that keeps momentum
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)

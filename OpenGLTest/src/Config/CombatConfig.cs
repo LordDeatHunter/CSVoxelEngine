@@ -29,6 +29,10 @@ public static class CombatConfig
     /// <summary>What a jump costs (a ground jump, a swim hop or an air jump). Refused when the pool is short.</summary>
     public const float JumpCost = 5f;
 
+    /// <summary>What a boost swim stroke costs (sprint held in water). Refused, leaving a plain paddle stroke, when the
+    /// pool is short or exhausted; boost-swimming refills nothing in between (<see cref="VoxelEngine.Player.StaminaActivity.SwimBoosting"/>).</summary>
+    public const float SwimBoostCost = 8f;
+
     /// <summary>Seconds a dodge lasts (<see cref="VoxelEngine.Player.Dodge.PlayerDodge"/>): the slide, the burst
     /// that carries the body and the time no blow lands.</summary>
     public const float DodgeSeconds = 0.55f;

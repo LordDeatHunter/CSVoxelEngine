@@ -46,8 +46,10 @@ public class Camera : IMobTarget
     /// <summary>True while crouched on foot (Left Ctrl): slower, a lowered view and the model's crouch pose.
     /// The body and its collision keep their size, so the server's movement rules are unaffected.</summary>
     public bool IsSneaking { get; private set; }
-    /// <summary>Strokes the swimmer has started so far; moves on each one (see <c>PlayerPhysics.SwimStrokeSeconds</c>).</summary>
+    /// <summary>Strokes the swimmer has started so far; moves on each one (see <see cref="SwimConfig.StrokeSeconds"/>).</summary>
     public int SwimStrokeCount => _physics.SwimStrokeCount;
+    /// <summary>Boost strokes so far (sprint held in water): each kicked the body and paid stamina.</summary>
+    public int SwimBoostCount => _physics.SwimBoostCount;
     /// <summary>Jumps the body has taken so far; moves on each one (<c>PlayerPhysics.JumpCount</c>).</summary>
     public int JumpCount => _physics.JumpCount;
     /// <summary>Air jumps the body has taken so far (<c>PlayerPhysics.AirJumpCount</c>); never counted in

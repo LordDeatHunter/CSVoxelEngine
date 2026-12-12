@@ -152,8 +152,8 @@ public class PlayerModel
     // Smoothed 0..1 surface-float amount (floating in Update), at most the swim amount
     private float _floatBlend;
     // Seconds since the last swim stroke began; the stroke is over (the arms rest in front) once it
-    // reaches PlayerPhysics.SwimStrokeSeconds, and the first stroke after entering the water is ready.
-    private float _swimT = PlayerPhysics.SwimStrokeSeconds;
+    // reaches SwimConfig.StrokeSeconds, and the first stroke after entering the water is ready.
+    private float _swimT = SwimConfig.StrokeSeconds;
     private float _swimFwd;
     private float _swimSide;
     private float _swimBobTime;
@@ -478,7 +478,7 @@ public class PlayerModel
     /// How far through the current swim stroke the arms are, 0 at the thrust out to the sides and 1
     /// once they have crept back to the front (also while no stroke is under way).
     /// </summary>
-    public float SwimStrokeProgress => MathUtils.Clamp01(_swimT / PlayerPhysics.SwimStrokeSeconds);
+    public float SwimStrokeProgress => MathUtils.Clamp01(_swimT / SwimConfig.StrokeSeconds);
 
     /// <summary>
     /// When true the model starts its own strokes while it swims and moves (a remote player, whose
@@ -611,7 +611,7 @@ public class PlayerModel
         _flightSpeed = MathUtils.Damp(_flightSpeed, flying ? flightSpeed : 0f, PlayerConfig.FlightSpeedEaseRate, deltaTime);
         _swimBobTime += deltaTime;
         _swimT += deltaTime;
-        if (swimming && AutoSwimStroke && _swimT >= PlayerPhysics.SwimStrokeSeconds && horizontalSpeed > 0.8f)
+        if (swimming && AutoSwimStroke && _swimT >= SwimConfig.StrokeSeconds && horizontalSpeed > 0.8f)
             _swimT = 0f;
         // The float pose shows at rest; a stroke (a floater swimming off) hands the body to the swim pose
         _floatBlend = MathUtils.Damp(_floatBlend,
