@@ -4,7 +4,7 @@ The climate grid, terrain shape, relief, water bodies, cold weather, vegetation,
 
 ## Biomes
 
-Nine biomes (`WorldGen/Biome.cs`; new values are appended, never inserted, since the ordinals ride
+Eleven biomes (`WorldGen/Biome.cs`; new values are appended, never inserted, since the ordinals ride
 `ColumnFileCodec` and index `TreeGenerator.SpeciesByBiome`; the network column sends heights,
 water level and corner climate, not biome bytes). **Ocean** is a
 flooded basin ramping from a sandy shore down to bare stone. The original land biomes sit on a **3x3
@@ -57,6 +57,29 @@ haunt widens to the whole jungle (`WildlifeSpawnRule.AnywhereBiomes`). The grass
 wet corner, so the jungle needed no palette row of its own. Its animals are the corpse bloom and the giant centipede (jungle-only wildlife species, see "Corpse Bloom" and "Giant
 Centipede" in `entities.md`) beside the dragonfly; the centipede's physical body is `P-63`.
 Framed in `visual-examples/jungle.json` (aerial canopy, canopy level, floor with vines, up the trunks, a bloom and a centipede; seed 1337 grows a natural giant at (4004, 811), ground y 32).
+
+**Swamps and mangroves** (`Biome.Swamp = 9`, `Biome.Mangrove = 10`; Dynamic only, the Legacy weights are exactly 0) are
+low-lying wetlands in their own classes (`WorldGen/Wetlands/`, tuning `WetlandConfig`). `Wetland.Weights` reads the
+`SampleClimate` sample and a wetland province noise (seed offset 411, `ProvinceFrequency` 1/1600): the swamp is
+`min(swampProvince, wet, not cold)`, the mangrove `min(mangroveProvince, wet, warm, coast)` where `coast` ramps up with the
+folded ocean weight (`MangroveCoastStart/End`), both times the land share, the Dynamic spawn clearing and a lowland mask
+that fades them out over the relief's highlands and cordilleras (pure noise masks, never a height read). `Classify` takes
+`Mangrove` then `Swamp` at weight >= 0.5 on non-cold, wet air after the charred check, and `DitherBiome` dithers their borders.
+`LandHeightCore` pulls the height (after the shore clamp, before the archipelago shelf) toward a sea-level hummock profile
+(`Wetland.Shape`: hummock noise 412, `SwampLevelBias`/`MangroveLevelBias`, `*HummockAmplitude`, never deeper than
+`MaxPoolDepth` under the sea) by the weight's `ShapeShare` and a lowland-height fade, an exact identity where both weights
+are 0. `WaterBodies.WaterLevelFor` raises a wetland column's level to the sea level, so every dip is a shallow pool (never
+a dry pit), and the wetlands count as surface water, so ravines and canyons stay out. `ColumnCache` gives a mangrove an all
+mud surface and the swamp mud in noise patches (413) over grass, with mud for its beach. Trees: the `swamp_oak` (a dark,
+low oak hung with `hanging_moss`) on the hummocks and the wading `mangrove` (see "Trees"). `WetlandFlora`, a stage after
+the lily pads, adds pool lily pads and reeds, bank reeds, ferns, tall ferns and grass, and mangrove root tangles
+(`mangrove_roots`) on the water surface beside the mangrove's wood. Their grass and leaves wear the tint's marsh row (see
+"Biome-tinted grass and leaves"), their atmosphere is `AtmosphereConfig.Swamp/Mangrove` (a misty olive haze), and the
+frog, dragonfly (anywhere in them), duck, firefly, water strider and (the swamp) crow, moth and snail spawn there. The
+water color is one global uniform (`WaterRenderConfig.WaterAbsorb/WaterScatter`), so the pools are not murkier: a
+per-biome water tint would need a per-column water color baked into the water vertices like the grass tint, which is not
+done. Framed in `visual-examples/swamps.json` (a swamp from a hummock and from above, a mangrove stand at water level, at
+its prop roots and from above; `VOXEL_TIME=147` and `840` for dusk); `WetlandTests` hold the rules.
 
 **Charred** (`Biome.Charred = 8`, Dynamic only) is a volcanic province independent of the
 temperature/humidity sample. `TerrainNoise.VolcanicProvinceNoise` uses seed offset 199 and

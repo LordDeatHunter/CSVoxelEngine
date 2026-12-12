@@ -1128,6 +1128,13 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // reach by that maximum
     public const float TreeButtressFinChance = 0.75f;
     public const int TreeButtressMaxReach = 2;
+    // Prop roots (PropRootsFeature, the mangrove): each cardinal side wins a root with TreePropRootChance; it leaves
+    // the trunk 1..TreePropRootMaxStart blocks over the root, arches out 1..TreePropRootMaxReach blocks (a step out,
+    // a step down, ...) and drops to the ground, TreePropRootPx wide (never wider than the trunk where it leaves).
+    public const float TreePropRootChance = 0.8f;
+    public const int TreePropRootMaxStart = 2;
+    public const int TreePropRootMaxReach = 3;
+    public const float TreePropRootPx = 6f;
     // Pixel-rim bevel (TreeWoodShape.RimBoxes): the quarter-round radius in pixels a rim:"pixel"
     // species carves into each exposed corner of a trunk shell. Valid 2..8: at least 2 so the
     // corner row is carved, at most half a cell so two rounds on one edge never meet

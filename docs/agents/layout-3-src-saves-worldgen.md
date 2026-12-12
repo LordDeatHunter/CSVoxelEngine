@@ -765,6 +765,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SeaCliffColumns.cs     # one chunk column's strength, distance behind the face and cold flag
         SeaCliffCarver.cs      # the block stage: rock bands, lean, notch, rubble, hollows, the seal, the grotto glow;
                                #   CarvesAt, the point twin
+      Wetlands/                # the swamp and mangrove biomes (see Biomes, "Swamps and mangroves"; Dynamic only),
+                               #   namespace VoxelEngine.WorldGen.Wetlands
+        Wetland.cs             # the wetland weights (province 411, wet, not cold, lowland; mangrove also warm and coastal),
+                               #   the sea-level hummock profile (412) and the surface mud (413)
+        WetlandFlora.cs        # the wetlands' flora stage: pool lily pads and reeds, bank ferns and grass, mangrove root tangles
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
@@ -906,8 +911,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TreeFooting.cs                        # Dynamic placement gate: dry, uncarved ground under the trunk, no structure in reach
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
         TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
-        Features/              # features[]: post-growth stages (roots, buttress) and their registry
+        Features/              # features[]: post-growth stages (roots, buttress, prop roots) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins
+          PropRootsFeature.cs  # a mangrove's arching prop roots, kept only where they land on ground
           ITreeFeature.cs, TreeFeatureRegistry.cs,
             TreeFeatureSpec.cs # features[]: post-growth stages
         Logics/                # growth.logic direction choosers and their registry

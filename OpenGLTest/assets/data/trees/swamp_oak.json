@@ -1,0 +1,38 @@
+{
+  // The swamp's tree (Dynamic): a dark, low, spreading oak (a low first fork and a weak pull upward, so the limbs
+  // reach out gnarled), hung with moss. Its own wood, leaves and stump, so felling and leaf decay resolve to it.
+  // It stands on the swamp's dry hummocks only (never in its pools). Placeholder bark (USER_TODO.md).
+  "wood": "block/swamp_oak_log",
+  "leaves": "block/swamp_oak_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 12,
+    "upProbability": 2,
+    "lowestBranchHeight": 4,
+    "maturitySteps": [70, 100]
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 16,
+    "girthProfile": [[0, 2.6], [0.4, 1.6], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 4, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
+  "vines": { "block": "block/hanging_moss", "chance": 0.22, "maxLength": 6 },
+  "features": [ { "type": "roots", "depth": 4 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["swamp"],
+    "dynamicWeight": 1,
+    "density": 0.016,
+    "spacing": 3,
+    "maxSlope": 2,
+    "minSoil": 1,
+    "minGround": 0,
+    "maxGround": 60,
+    "openness": 0,
+    "fallenLog": "block/hollow_oak_log"
+  }
+}

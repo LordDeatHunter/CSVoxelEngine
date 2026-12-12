@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
+using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.Tests.WorldGen;
 
@@ -147,8 +148,14 @@ public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
                         var nearProvince = MathF.Abs(province - WorldGenerationConfig.VolcanicClassifyThreshold);
                         near = MathF.Min(near, nearProvince);
                     }
+                    // A wetland edge is its own boundary: the swamp or mangrove weight's 0.5 line
+                    if (Wetland.IsWetland(pure) || Wetland.IsWetland(stored))
+                    {
+                        Wetland.Weights(x, z, temperature, humidity, oceanWeight, out var swamp, out var mangrove);
+                        near = MathF.Min(near, MathF.Min(MathF.Abs(swamp - 0.5f), MathF.Abs(mangrove - 0.5f)));
+                    }
                     Assert.True(near <= WorldGenerationConfig.DynamicEcotoneBand,
-                        $"surface biome changed away from a climate or volcanic province boundary at ({x},{z})");
+                        $"surface biome changed away from a climate, volcanic province or wetland boundary at ({x},{z})");
                     var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                     Assert.Equal(stored, column.Biomes[0]);
                     Assert.Equal(stored, TerrainGenerator.FloraBiomeAt(x, z));

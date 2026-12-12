@@ -170,6 +170,13 @@ public static class SurfaceShadingConfig
     public static readonly Vector3 FoliageColorWarmDry = new Vector3(140f, 150f, 50f) / 255f;
     public static readonly Vector3 FoliageColorWarmMid = new Vector3(122f, 150f, 46f) / 255f;
     public static readonly Vector3 FoliageColorWarmWet = new Vector3(60f, 146f, 50f) / 255f;
+    // The marsh row (wetness 2): a wetland's tint climate runs its wetness past the Wet row by its wetland weight
+    // (TerrainGenerator.TintClimate), toward this darker olive green, so a swamp and a mangrove read murky beside
+    // the forest around them, blending in across their fringe.
+    public static readonly Vector3 GrassColorColdMarsh = new Vector3(70f, 90f, 52f) / 255f;
+    public static readonly Vector3 GrassColorWarmMarsh = new Vector3(78f, 98f, 44f) / 255f;
+    public static readonly Vector3 FoliageColorColdMarsh = new Vector3(52f, 76f, 44f) / 255f;
+    public static readonly Vector3 FoliageColorWarmMarsh = new Vector3(58f, 84f, 36f) / 255f;
     // The sRGB gray every textureless tile averages to (the two supplied grass tiles measure 98.4
     // and 97.4, and every leaf tile is normalized to it), so the
     // one BiomeTint.Gain fits them all.

@@ -61,6 +61,10 @@ public sealed class TreeWorldgenRules
     /// <c>TreeGrowthWriter.IsSaplingGround</c>).</summary>
     public ushort[] GroundIds { get; init; } = [];
 
+    /// <summary>The deepest water the species roots in (<c>worldgen.wadeDepth</c>), its base one above the water
+    /// surface; 0 keeps it on dry ground.</summary>
+    public int WadeDepth { get; init; }
+
     /// <summary>Whether the species grows in <paramref name="biome"/>.</summary>
     public bool GrowsIn(Biome biome)
     {

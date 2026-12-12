@@ -765,9 +765,9 @@ They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHo
 fireflies by night, butterflies and beetles by day, frogs at any hour; a spawn rule only picks a species in its hours
 (`WildlifeSpawnRule.LivesIn`'s `night`) and `WildlifeManager.IsOutOfHours` (the `RealmMobManager` hook beside the despawn
 radius) fades one out, dropping nothing, once its hours end. A spawn turn that picks a critter places a **group**
-(`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna and
-steppe; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest ground; frogs at the
-waterside (anywhere in the jungle). They drop nothing (no loot table) and squish when hit. Their models are authored four
+(`WildlifeSpecies.GroupOf`, within `CritterGroupSpreadBlocks`). Fireflies drift over forest, taiga, jungle, savanna,
+steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle; beetles on desert, savanna and forest
+ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four
 times too big and drawn at the entity file's `scale`; the config sizes are the drawn body's and the bases divide the scale
 out (`DrawnHeight`), so the species table's size is the true one. The firefly's lantern glows (`emissive` and its mask).
 Placeholder art from `tools/generate-small-critter-models.py` (`USER_TODO.md`). `CritterTests`; `visual-examples/critters.json`

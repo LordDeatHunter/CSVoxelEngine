@@ -765,6 +765,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   CaveOres amethyst 183, jade 184, cinnabar 185 (3D, the cave biome exclusive ores; CB-2),
   VulcaniteGenerator.VeinNoise 186 (3D, the vulcanite veins in basalt);
   NoiseCaves intermediate pockets 187 (3D, 2 octaves), JungleMud.PatchNoise 188 (2D, the jungle mud patches), RockSaltGenerator 189,
+  the wetlands 411 to 413 (Wetland province 411, hummock profile 412 with 2 octaves, swamp mud patches 413),
   the ocean floor 211 to 220 (OceanFormations 211-216, OceanFlora 217-218, OceanSediments 219-220),
   SkyPlates warp 221 and 222 (2 octaves, the borders of a sky landmass's plates), SkyIslandShapes lobes 223
   (an island's outline lobes), HellHalls.HallNoise 224 (3D, the hell halls); 190 to 210 belong to
@@ -955,7 +956,7 @@ Grep `Biome\.` to confirm; at time of writing:
 * **Net/save:** imported `ColumnFileCodec` stores a biome byte per column; `ChunkNetCodec` columns
   send heights, water level, warmth and wetness only. Adding an enum value changes a persisted byte's meaning space;
   append, don't reorder (`Biome` ordinals: Forest 0, Desert 1, Ocean 2, Taiga 3, Frozen 4, Steppe 5,
-  Savanna 6, Jungle 7, Charred 8; `TreeGenerator.SpeciesByBiome` sizes itself from the enum).
+  Savanna 6, Jungle 7, Charred 8, Swamp 9, Mangrove 10; `TreeGenerator.SpeciesByBiome` sizes itself from the enum).
 * **Climate-only (not biome):** tint, grade, aurora, snow, ice, grass tuft density. Cold-related visuals
   follow `ColdWeight`.
 * **Cave biomes:** `WorldGen/Caves/CaveBiomes.Classify` reads the column's stored, dithered surface biome:

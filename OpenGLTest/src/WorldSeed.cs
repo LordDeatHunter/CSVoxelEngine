@@ -20,6 +20,7 @@ using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine;
 
@@ -142,6 +143,7 @@ public static class WorldSeed
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
         DoubleHills.Reseed();
+        Wetland.Reseed();
         GravelPocketGenerator.Reseed();
         CoastShores.Reseed();
         CoastFeatures.Reseed();

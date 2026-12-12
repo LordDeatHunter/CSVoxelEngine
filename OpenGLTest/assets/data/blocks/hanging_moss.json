@@ -1,0 +1,23 @@
+{
+  // Moss hanging under a swamp oak's crown (trees/swamp_oak.json "vines", TreeRasterizer.HangVines): each cell hangs
+  // from the cell above it (support "above"), so mining any cell, or a leaf decaying over it, drops the rest below.
+  // Cutout, swaying, dropping the vine item like the jungle vine. Placeholder art (USER_TODO.md).
+  "name": "Hanging Moss",
+  "model": { "parent": "block/cross", "textures": { "cross": "hanging_moss" } },
+  "hardness": 0,
+  "cutBySwings": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "randomTick": { "behavior": "growDown" },
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "loot": "jungle_vine",
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] }
+}

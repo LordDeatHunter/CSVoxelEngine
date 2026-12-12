@@ -188,7 +188,9 @@ public static class TreeGenerator
             maxDensity = Math.Max(maxDensity, species.Worldgen!.DensityFor(profile));
             var (horizontal, up, down) = TreeRasterizer.ReachOf(species);
             reachHorizontal = Math.Max(reachHorizontal, horizontal);
-            reachUp = Math.Max(reachUp, up);
+            // A wading species' base stands up to its wade depth over its ground (the water floor), and every
+            // reader of the up reach measures from the ground
+            reachUp = Math.Max(reachUp, up + species.Worldgen!.WadeDepth);
             reachDown = Math.Max(reachDown, down);
         }
         if (2 * reachHorizontal > WorldGenerationConfig.TreeCellBlocks)
@@ -296,14 +298,22 @@ public static class TreeGenerator
         var li = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
         var height = column.Heights[li];
         // Nothing grows in water; a trunk in a lake or river would still poke its crown out of
-        // the surface. A dry basin below the waterline is land, so the test is the wet one.
+        // the surface. A dry basin below the waterline is land, so the test is the wet one. A wading
+        // species (a mangrove) is the exception: in water at most its wade depth deep, its base stands
+        // one above the surface and its roots reach down through the water to the floor.
+        var baseGround = height;
         if (TerrainGenerator.IsWaterColumn(x, z, height))
-            return false;
+        {
+            var level = column.WaterLevel[li];
+            if (rules.WadeDepth <= 0 || level - height > rules.WadeDepth)
+                return false;
+            baseGround = level;
+        }
         if (column.DirtDepth[li] < rules.MinSoil)
             return false;
         if (height < rules.MinGround || height > rules.MaxGround)
             return false;
-        if (!SurfaceClearance.Allows(height, 1 + TreeRasterizer.ReachOf(found).Up))
+        if (!SurfaceClearance.Allows(baseGround, 1 + TreeRasterizer.ReachOf(found).Up))
             return false;
 
         var slope = rules.MaxSlope;
@@ -314,7 +324,7 @@ public static class TreeGenerator
             return false;
 
         species = found;
-        baseY = height + 1;
+        baseY = baseGround + 1;
         return true;
     }
 

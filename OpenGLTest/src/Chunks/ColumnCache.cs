@@ -3,6 +3,7 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Wetlands;
 using static VoxelEngine.Chunks.Chunk;
 
 namespace VoxelEngine.Chunks;
@@ -184,6 +185,14 @@ public static class ColumnCache
                 if (biome == Biome.Jungle && topBlock == TerrainGenerator.SurfaceBlock
                     && JungleMud.IsMud(worldX, worldZ))
                     topBlock = JungleMud.MudBlock;
+            }
+
+            // A wetland's ground is mud and grass and its rims mud, never a beach (Wetland.SurfaceBlock); a flooded
+            // column's dirt rots to mud with the water (StampMud)
+            if (Wetland.IsWetland(biome))
+            {
+                if (beach) soilBlock = TerrainGenerator.SoilBlock;
+                if (needTop) topBlock = Wetland.SurfaceBlock(biome, worldX, worldZ, topBlock);
             }
         }
 

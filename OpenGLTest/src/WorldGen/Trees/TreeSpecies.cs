@@ -68,12 +68,17 @@ public sealed class TreeSpecies
     /// (<c>growth.overgrowsFoliage</c>).</summary>
     public bool OvergrowsFoliage { get; init; }
 
+    /// <summary>Whether the tree grows through water, replacing it (<c>growth.overgrowsWater</c>, a mangrove).</summary>
+    public bool OvergrowsWater { get; init; }
+
     /// <summary>Whether the tree's growth may replace the cell (<paramref name="id"/>, <paramref name="state"/>): a block
     /// of its <see cref="OvergrowTag"/>, or with <see cref="OvergrowsFoliage"/> another tree's non-persistent leaf or a
-    /// placement-replaceable cover. Never its own wood, a fluid or anything else.</summary>
+    /// placement-replaceable cover, or with <see cref="OvergrowsWater"/> water. Never its own wood, any other fluid or
+    /// anything else.</summary>
     public bool Overgrows(ushort id, byte state)
     {
-        if (id == 0 || id == WoodId || BlockType.IsFluid(id)) return false;
+        if (id == 0 || id == WoodId) return false;
+        if (BlockType.IsFluid(id)) return OvergrowsWater && id == TerrainGenerator.SeaBlock;
         if (OvergrowTag != null && ContentRegistry.IsInTag(OvergrowTag, id)) return true;
         if (!OvergrowsFoliage) return false;
         return (TreeGenerator.IsLeaf(id) && !LeafState.IsPersistent(state)) || BlockType.IsReplaceableByPlacement(id, state);

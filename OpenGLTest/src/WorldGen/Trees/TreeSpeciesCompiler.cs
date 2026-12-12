@@ -181,6 +181,8 @@ internal static class TreeSpeciesCompiler
                     throw Fail(path, $"features[{i}].depth must be at least 0, got {depth}.");
                 if (feature.Name == "roots" && depth < 1)
                     throw Fail(path, $"features[{i}] 'roots' needs a depth of at least 1, got {depth}.");
+                if (feature.Name == "prop_roots" && depth < 1)
+                    throw Fail(path, $"features[{i}] 'prop_roots' needs a depth of at least 1, got {depth}.");
                 if (feature.Name == "buttress" && depth != 0)
                     throw Fail(path, $"features[{i}] 'buttress' takes no depth (0), got {depth}.");
                 // Reactive growth recognizes root-level fins by height alone (TreeGraph.FromWorld),
@@ -188,6 +190,11 @@ internal static class TreeSpeciesCompiler
                 if (feature.Name == "buttress" && lowestBranch < 1)
                     throw Fail(path, $"features[{i}] 'buttress' needs growth.lowestBranchHeight of at least 1 "
                         + $"(root-level nodes are read back as fins), got {lowestBranch}.");
+                // Likewise prop roots' arches, read back by height up to their highest start
+                if (feature.Name == "prop_roots" && lowestBranch <= WorldGenerationConfig.TreePropRootMaxStart)
+                    throw Fail(path, $"features[{i}] 'prop_roots' needs growth.lowestBranchHeight above "
+                        + $"{WorldGenerationConfig.TreePropRootMaxStart} (low nodes off the trunk are read back as "
+                        + $"prop roots), got {lowestBranch}.");
                 features.Add(new TreeFeatureSpec(feature, depth));
             }
         }
@@ -209,6 +216,7 @@ internal static class TreeSpeciesCompiler
             FeedPulses = feedPulses,
             OvergrowTag = string.IsNullOrWhiteSpace(growth.Overgrows) ? null : growth.Overgrows,
             OvergrowsFoliage = growth.OvergrowsFoliage ?? false,
+            OvergrowsWater = growth.OvergrowsWater ?? false,
             HelixId = helixId,
             HelixTurnHeight = helixTurn,
             TipPx = tipPx,
@@ -227,12 +235,13 @@ internal static class TreeSpeciesCompiler
             VineChance = vineChance,
             VineMaxLength = vineMaxLength,
             Features = features.ToArray(),
-            Worldgen = dto.Worldgen == null ? null : Worldgen(path, dto.Worldgen, resolveBlock),
+            Worldgen = dto.Worldgen == null ? null : Worldgen(path, dto.Worldgen, resolveBlock,
+                growth.OvergrowsWater ?? false, features),
         };
     }
 
     private static TreeWorldgenRules Worldgen(string path, TreeSpeciesDefinition.WorldgenDefinition w,
-        Func<string, ushort?> resolveBlock)
+        Func<string, ushort?> resolveBlock, bool overgrowsWater, List<TreeFeatureSpec> features)
     {
         var profiles = new List<WorldGenProfile>();
         if (w.Profiles == null)
@@ -284,6 +293,14 @@ internal static class TreeSpeciesCompiler
         if (maxSlope < 0)
             throw Fail(path, $"worldgen.maxSlope must be at least 0, got {maxSlope}.");
         int minSoil = w.MinSoil ?? 0;
+        int wadeDepth = w.WadeDepth ?? 0;
+        if (wadeDepth < 0)
+            throw Fail(path, $"worldgen.wadeDepth must be at least 0, got {wadeDepth}.");
+        // A wading tree's base stands one above the water, so its roots must reach through all of it to the floor
+        if (wadeDepth > 0 && !overgrowsWater)
+            throw Fail(path, "worldgen.wadeDepth needs growth.overgrowsWater.");
+        if (wadeDepth > 0 && !features.Exists(f => f.Feature.Name == "roots" && f.Depth > wadeDepth))
+            throw Fail(path, $"worldgen.wadeDepth {wadeDepth} needs a 'roots' feature deeper than it.");
         if (minSoil < 0)
             throw Fail(path, $"worldgen.minSoil must be at least 0, got {minSoil}.");
         int minGround = Require(path, "worldgen.minGround", w.MinGround);
@@ -328,6 +345,7 @@ internal static class TreeSpeciesCompiler
             SpawnClear = w.SpawnClear ?? true,
             FallenLogId = fallenLogId,
             GroundIds = groundIds,
+            WadeDepth = wadeDepth,
         };
     }
 

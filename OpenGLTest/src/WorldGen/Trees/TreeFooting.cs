@@ -14,7 +14,8 @@ namespace VoxelEngine.WorldGen.Trees;
 /// footprint; either would leave a trunk or a crown hanging. So a tree roots only where:
 /// <list type="bullet">
 /// <item>no base cell of its trunk footprint (the widest trunk the species grows) is flooded by the water fill, and
-/// every cell under that footprint that the heightmap calls ground survives both carvers (<see cref="NoiseCaves.CarvesAt"/>, <see cref="WormCarver.CarvesAt"/>, exact point twins of
+/// every cell under that footprint that the heightmap calls ground (for a wading species the water's floor under it)
+/// survives both carvers (<see cref="NoiseCaves.CarvesAt"/>, <see cref="WormCarver.CarvesAt"/>, exact point twins of
 /// the chunk carves, so the cell under a base in the chunk below is judged the same from every chunk), and</item>
 /// <item>no surface structure footprint meets its reach box (<see cref="SurfaceStructureFootprints"/>).</item>
 /// </list>
@@ -48,10 +49,17 @@ internal static class TreeFooting
             // can reach a base cell IsWaterColumn called dry
             if (WorldGenerationConfig.WaterEnabled && column.Bed[li] < column.WaterLevel[li] && column.WaterLevel[li] >= baseY)
                 return false;
-            if (column.Heights[li] < y) continue;
-            if (WorldGenerationConfig.NoiseCavesEnabled && NoiseCaves.CarvesAt(cx, y, cz, column, li)) return false;
-            if (WorldGenerationConfig.WormCavesEnabled && WormCarver.CarvesAt(cx, y, cz, column, li)) return false;
-            if (SeaCliffCarver.CarvesAt(cx, y, cz, column, li)) return false;
+            // A wading tree's base stands over the water (TreeGenerator.TryGetSite): its roots end on the water's
+            // floor, which must hold as a dry base's ground does
+            var groundY = y;
+            if (column.Heights[li] < y)
+            {
+                if (species.Worldgen is not { WadeDepth: > 0 }) continue;
+                groundY = column.Heights[li];
+            }
+            if (WorldGenerationConfig.NoiseCavesEnabled && NoiseCaves.CarvesAt(cx, groundY, cz, column, li)) return false;
+            if (WorldGenerationConfig.WormCavesEnabled && WormCarver.CarvesAt(cx, groundY, cz, column, li)) return false;
+            if (SeaCliffCarver.CarvesAt(cx, groundY, cz, column, li)) return false;
         }
         return true;
     }

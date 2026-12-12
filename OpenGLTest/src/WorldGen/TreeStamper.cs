@@ -20,7 +20,7 @@ internal static class TreeStamper
     /// write). Runs on a generation worker thread, after the cave carvers, before the solid
     /// recount. Trees are grown per 64x64 cell (<see cref="TreeBatch"/>): the chunk reads every
     /// cell whose reach-expanded box meets it, visited in cell order (x, then z) and within a
-    /// cell in placement-hash order. Every wood cell goes in first (into air or leaves), then the
+    /// cell in placement-hash order. Every wood cell goes in first (into air, leaves or, for a species that overgrows it, water), then the
     /// leaves (into air only), so a crossing canopy never overwrites wood. That fixed order is
     /// what settles the leftover overlap deterministically: a cell's trees and a neighbor cell's
     /// trees (which grew against this cell's SOLO shapes, not its batch) can still meet at the
@@ -69,7 +69,10 @@ internal static class TreeStamper
             {
                 if (!TryLocal(cells[i], worldX0, worldY0, worldZ0, out var index)) continue;
                 var current = blocks[index];
-                if (current != BlockType.Air && !TreeGenerator.LeafById[current]) continue;
+                // Into air or leaves, or into water for a species that grows through it (a mangrove's
+                // trunk and roots standing in the shallows)
+                if (current != BlockType.Air && !TreeGenerator.LeafById[current]
+                    && !(current == TerrainGenerator.SeaBlock && shape.Species.OvergrowsWater)) continue;
                 blocks[index] = cells[i].Block;
                 state ??= new byte[Chunk.BlockCount];
                 state[index] = cells[i].State;

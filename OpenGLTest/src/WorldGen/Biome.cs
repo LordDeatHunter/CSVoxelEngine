@@ -35,4 +35,12 @@ public enum Biome : byte
 
     /// <summary>Dynamic volcanic province: rocky ash and cinder around rare owned calderas.</summary>
     Charred = 8,
+
+    /// <summary>Dynamic temperate or warm wet lowland inside the wetland province: grass and mud hummocks between
+    /// shallow pools at the sea level, under dark swamp oaks hung with moss (<see cref="Wetland"/>).</summary>
+    Swamp = 9,
+
+    /// <summary>Dynamic warm wet coast inside the wetland province: shallow water over mud with mud islets, a
+    /// mangrove wood standing in it on prop roots (<see cref="Wetland"/>).</summary>
+    Mangrove = 10,
 }

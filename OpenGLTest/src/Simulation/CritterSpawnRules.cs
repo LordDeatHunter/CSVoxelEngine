@@ -43,7 +43,7 @@ public static class CritterSpawnRules
     public static readonly RealmCritterRule<Biome>[] WaterSurface =
     [
         new(WildlifeKind.WaterStrider, WildlifeConfig.StriderSpawnWeight,
-            [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle]),
+            [Biome.Forest, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle, Biome.Swamp, Biome.Mangrove]),
     ];
 
     /// <summary>Every sky critter rule.</summary>

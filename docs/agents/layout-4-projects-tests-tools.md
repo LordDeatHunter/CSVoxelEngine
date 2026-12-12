@@ -248,6 +248,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Ranges/                    # ExtremeRangesTests: absent on Legacy, at the spawn and past the coast; the climb stays
                                #   between land and summit and under the ceiling; rare but present; a steep rise out of
                                #   low land; bare rock without funk; no hanging water; a pure function of position and seed
+                               #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
+                               #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
+                               #   pools without dry pits and mangrove roots that all end on the ground
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
@@ -402,6 +405,8 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
+  generate-swamp-mangrove-art.py      # placeholder swamp oak and mangrove bark, mangrove leaves, hanging moss, mangrove roots
+                                      #   and the propagule sprite (recolors by luminance rank, hashed root bands); USER_TODO.md
   generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside

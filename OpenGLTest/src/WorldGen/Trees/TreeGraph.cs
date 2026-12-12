@@ -77,6 +77,23 @@ public sealed class TreeGraph
     }
 
     /// <summary>
+    /// How many levels from the root's up hold feature nodes off the root column: 0, or 1 with a buttress (its
+    /// fins), or <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> + 1 with prop roots (their arches). The
+    /// compiler keeps <c>growth.lowestBranchHeight</c> at or above it.
+    /// </summary>
+    public static int FeatureLevels(TreeSpecies species)
+    {
+        var levels = 0;
+        for (var f = 0; f < species.Features.Count; f++)
+        {
+            var name = species.Features[f].Feature.Name;
+            if (name == "buttress") levels = Math.Max(levels, 1);
+            else if (name == "prop_roots") levels = Math.Max(levels, WorldGenerationConfig.TreePropRootMaxStart + 1);
+        }
+        return levels;
+    }
+
+    /// <summary>
     /// Rebuilds a tree's graph from the world's wood state bytes, starting at the root cell
     /// (x, y, z), which must hold <see cref="TreeSpecies.WoodId"/> with the
     /// <see cref="WoodState.ParentRoot"/> parent code; null otherwise. The walk is breadth-first
@@ -86,10 +103,11 @@ public sealed class TreeGraph
     /// exactly on the current cell. Detached cells and cells whose parent no longer exists are
     /// therefore never reached, so a cut branch stays cut. A node below the root's level loads as
     /// a feature node (roots), which is exact because <see cref="TreeGrower.Pulse(TreeGraph, TreeSpecies, ITreeSpace, SplitMix64)"/> never
-    /// descends; for a species with a <c>buttress</c> feature a non-root node at the root's own
-    /// level loads as a feature node too (a fin), which is exact because the compiler requires
-    /// such a species to have <c>growth.lowestBranchHeight</c> of at least 1, so growth never
-    /// leaves the root column at the root's level. Every node's thickness floor
+    /// descends; for a species with a <c>buttress</c> feature a node off the root column at the root's own
+    /// level loads as a feature node too (a fin), and for one with <c>prop_roots</c> a node off the root column up
+    /// to <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> over it (a prop root's arch), which is exact
+    /// because the compiler requires such a species' <c>growth.lowestBranchHeight</c> to sit above those levels,
+    /// so growth never leaves the root column there. Every node's thickness floor
     /// (<see cref="Node.FloorPx"/>) is its stored diameter, so a later
     /// <see cref="TreeGrower.Thicken"/> never thins the tree; until the caller runs it, the
     /// thickness floats are just those integer diameters. A wide trunk's core only stores the
@@ -107,9 +125,7 @@ public sealed class TreeGraph
             || !WoodState.IsRoot(rootState))
             return null;
 
-        var hasButtress = false;
-        for (var f = 0; f < species.Features.Count; f++)
-            hasButtress |= species.Features[f].Feature.Name == "buttress";
+        var featureLevels = FeatureLevels(species);
         // 0 for every species that never grows shells, which then skips the girth reads
         var maxShellR = TreeRasterizer.BlockRadius(species.MaxPx);
 
@@ -145,7 +161,8 @@ public sealed class TreeGraph
                     return null;
 
                 float d = WoodState.DiameterPx(state);
-                var child = graph.AddChild(head, dir, d, feature: ny < y || (ny == y && hasButtress));
+                var feature = ny < y || (ny < y + featureLevels && (nx != x || nz != z));
+                var child = graph.AddChild(head, dir, d, feature);
                 graph.SetFloor(child, d);
 
                 if (head == trunkTip && dir == TreeDirections.Up)

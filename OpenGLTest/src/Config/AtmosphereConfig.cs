@@ -75,4 +75,12 @@ public static class AtmosphereConfig
     /// <summary>The volcanic province: an ashen, reddish-brown haze and a thick smoke that hides the distance.</summary>
     public static readonly SurfaceAtmosphere Charred = new(new(0.6f, 0.45f, 0.4f), 0.4f, 0.65f, 80f, 900f,
         0.014f, 20f, new(0.55f, 0.42f, 0.38f), 0.8f, 1f);
+
+    /// <summary>The swamp: a murky olive haze and a low, thick ground mist over the pools that swells at dawn and dusk.</summary>
+    public static readonly SurfaceAtmosphere Swamp = new(new(0.7f, 0.76f, 0.6f), 0.1f, 0.42f, 70f, 850f,
+        0.022f, 6f, new(0.72f, 0.78f, 0.62f), 0.7f, 2.6f);
+
+    /// <summary>The mangrove coast: a warm, salt-damp green haze and a low mist over the shallows.</summary>
+    public static readonly SurfaceAtmosphere Mangrove = new(new(0.68f, 0.8f, 0.7f), 0.08f, 0.38f, 90f, 1000f,
+        0.016f, 5f, new(0.74f, 0.84f, 0.76f), 0.6f, 2.2f);
 }

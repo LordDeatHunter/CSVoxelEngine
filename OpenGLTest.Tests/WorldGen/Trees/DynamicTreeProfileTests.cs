@@ -84,14 +84,10 @@ public sealed class DynamicTreeProfileTests
                 Assert.Contains(TreeSpeciesRegistry.Require("violet_oak"), row);
                 continue;
             }
-            if (biome == Biome.Charred)
-            {
-                Assert.Null(TreeGenerator.SpeciesByBiome[(int)biome]);
-                Assert.Equal([TreeSpeciesRegistry.Require("charred_tree")], row);
-                continue;
-            }
             var primary = TreeGenerator.SpeciesByBiome[(int)biome];
-            if (primary == null) Assert.Empty(row);
+            // A biome without a Legacy primary (charred, the wetlands) grows only Dynamic-only species, if any
+            if (primary == null)
+                Assert.All(row, s => Assert.False(s.Worldgen!.Allows(WorldGenProfile.Legacy), s.Name));
             else Assert.Equal([primary], row);
         }
         Assert.Null(TreeSpeciesRegistry.Require("dead_tree").Worldgen!.DynamicWeight);

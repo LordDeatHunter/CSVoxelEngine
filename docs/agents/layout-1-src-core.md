@@ -330,6 +330,7 @@ OpenGLTest/
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SurfaceShadingConfig.cs  # per-tile shader terms (ore, snow, leaf backlight, grass shimmer, ice, glass, wet
                                #   albedo, lava), biome tint palette, LOD sky exposure, leaf sway
+      WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
       UplandsConfig.cs         # the double hills and the earth pillars (fields, shape, strata, tree clearing, alcove)

@@ -22,8 +22,10 @@ biome palettes (see "Hell flora"); nor do the sky's broad `sky_oak` and glowing 
 grows only under Legacy (its frozen output), while Dynamic grows the `mahogany` canopy tree (umbrella
 growth, a ~20-block bare trunk on buttress fins, about 32 tall) and the emergent `jungle_giant` (oak
 growth, about 45 tall), both hanging `jungle_vine` under their crowns; each owns its wood, leaves and
-stump. The `magic_stalk`, grown only from a magic bean and fed with ash, climbs to an absolute ceiling under the sky
-islands (see "The magic stalk" below). Fifteen species ship in all. See
+stump. The Dynamic wetlands have two: the `swamp_oak` (a dark, low oak hung with `hanging_moss`) and the wading
+`mangrove` (a short trunk standing in up to `wadeDepth` water on arching `prop_roots`, a low dense crown, leaves dropping
+the `mangrove_propagule` that plants it), each with its own wood, leaves and stump. The `magic_stalk`, grown only from a magic bean and fed with ash, climbs to an absolute ceiling under the sky
+islands (see "The magic stalk" below). Seventeen species ship in all. See
 `### Trees` for what the fields drive.
 
 | field | default | meaning |
@@ -39,6 +41,7 @@ islands (see "The magic stalk" below). Fifteen species ship in all. See
 | `growth.minHeight` | 0 | >= 0: rows over its root a tree may always reach, so a root at or over `maxY` still grows a stub (`CeilingFor` = max(`maxY`, root + `minHeight`)) |
 | `growth.feedPulses` | `AshGrowthPulses` | >= 1: the pulses one ash use feeds the tree (`WorldItemUse.Grow`) |
 | `growth.overgrows` | none | a tag (`data/tags`, checked at load) of blocks reactive growth grows through, replacing them (`TreeSpecies.Overgrows`, read by `WorldTreeSpace` and the writer's `IsOwnGrowable`): the stalk's `magic_stalk_overgrows` holds `cloud_block`, so it breaks through the solid clouds and the cloud sea |
+| `growth.overgrowsWater` | false | the species grows through the sea fluid: worldgen stamps its wood into water and reactive growth replaces water (`TreeSpecies.Overgrows`); needed by `worldgen.wadeDepth` |
 | `growth.overgrowsFoliage` | false | reactive growth also replaces other trees' non-persistent leaves and placement-replaceable cover (grass, flowers, snow layers); never another tree's wood, so no crown is orphaned |
 | `thickness.tipPx` | required, 1..16 | diameter of a branch tip in pixels |
 | `thickness.pipeExponent` | required, finite > 0 | exponent of the pipe model that sums child diameters into the parent's |
@@ -55,9 +58,10 @@ islands (see "The magic stalk" below). Fifteen species ship in all. See
 | `leafCluster.tipMaxPx` | required, 1..`maxPx` | the thickest childless wood (in pixels) that still counts as a live tip and grows a cluster |
 | `vines` | none | `{ "block", "chance", "maxLength" }`: hanging vines under the crown (needs `leaves`). `block` must hang (`needsSupport` with `support: "above"`); under each leaf with free air below, a position hash hangs one with `chance` (0..1) and a length of 1..`maxLength` (1..16), stopping at any obstacle and above the root's level (`TreeRasterizer.HangVines`) |
 | `helix` | none | `{ "block", "turnHeight" }`: a climbing spiral round the trunk (see "The magic stalk"). `block` is its own block (not the wood, the leaves or a fluid); `turnHeight` (>= 8, default 16) is the heights one turn climbs |
-| `features[].type` | none | a registered post-growth `ITreeFeature` (`TreeFeatureRegistry`): `roots` (feature nodes walked down through free cells) or `buttress` (full-cube fins along the four axes at the root's level); each at most once per species |
-| `features[].depth` | 0 | >= 0; `roots` needs >= 1 (its depth in blocks), `buttress` takes exactly 0 |
-| `worldgen.biomes` | required | non-empty, duplicate-free list of `Biome` names (`forest`, `desert`, `ocean`, `taiga`, `frozen`) the species is planted in |
+| `features[].type` | none | a registered post-growth `ITreeFeature` (`TreeFeatureRegistry`): `roots` (feature nodes walked down through free cells), `buttress` (full-cube fins along the four axes at the root's level) or `prop_roots` (`PropRootsFeature`: per cardinal side with `TreePropRootChance`, a root leaves the trunk 1..`TreePropRootMaxStart` over the root, arches out 1..`TreePropRootMaxReach` blocks and drops to the ground, kept only when it lands within its depth, never as thin as a tip); each at most once per species |
+| `features[].depth` | 0 | >= 0; `roots` needs >= 1 (its depth in blocks), `buttress` takes exactly 0, `prop_roots` needs >= 1 (its most drops) and `growth.lowestBranchHeight` above `TreePropRootMaxStart`, since reactive growth reads nodes off the root column below `TreeGraph.FeatureLevels` back as features |
+| `worldgen.biomes` | required | non-empty, duplicate-free list of `Biome` names (`forest`, `desert`, `ocean`, `taiga`, `frozen`, ..., `swamp`, `mangrove`) the species is planted in |
+| `worldgen.wadeDepth` | 0 | >= 0: the deepest water the species roots in (`TreeGenerator.TryGetSite`): its base stands one over the surface, it grows over the water's floor (`TreeBatches.SpaceFor`) and the footing checks the floor; needs `growth.overgrowsWater` and a `roots` feature deeper than it |
 | `worldgen.density` | required, 0..1 | chance per candidate column |
 | `worldgen.profiles` | both | optional nonempty `Legacy`/`Dynamic` eligibility; omitted existing files retain both profiles |
 | `worldgen.dynamicDensity` | `density` | Dynamic-only chance per candidate column, 0..1; Legacy still reads `density` |
