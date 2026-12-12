@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Data;
@@ -88,6 +89,53 @@ public sealed class ChunkManagerTests
         Assert.Equal(total - StreamingConfig.MaxDirtyScanPerFrame, manager.DirtyCount);
         manager.Update(camera);
         Assert.Equal(0, manager.DirtyCount);
+    }
+
+    /// <summary>
+    /// After a fast flight the dirty set holds thousands of entries, more than one frame's capped scan reads. The
+    /// builds a frame starts must still be the chunks nearest the camera, not whichever entries the set happens to
+    /// enumerate first: here the meshable chunks around the camera are marked after a larger crowd of farther
+    /// entries, and the frame's few starts must take the nearest of them.
+    /// </summary>
+    [Fact]
+    public void ABigDirtySetStartsTheChunksNearestTheCameraFirst()
+    {
+        var manager = new ChunkManager(null!);
+        var meshable = new List<Vector3>();
+        for (var x = -2; x <= 3; x++)
+        for (var y = -2; y <= 3; y++)
+        for (var z = -2; z <= 3; z++)
+        {
+            var pos = new Vector3(x, y, z);
+            manager.Chunks[pos] = new Chunk(null!, pos, generateBlockData: false) { IsBlockDataReady = true };
+            if (x is >= -1 and <= 2 && y is >= -1 and <= 2 && z is >= -1 and <= 2) meshable.Add(pos);
+        }
+
+        // In range of the camera, farther than every meshable chunk, and more of them than one scan reads
+        var crowd = 0;
+        for (var y = -12; y <= -6; y++)
+        for (var x = -8; x <= 8; x++)
+        for (var z = -8; z <= 8; z++)
+        {
+            manager.MarkDirty(new Vector3(x, y, z));
+            crowd++;
+        }
+        Assert.True(crowd > StreamingConfig.MaxDirtyScanPerFrame);
+        foreach (var pos in meshable) manager.MarkDirty(pos);
+
+        manager.DirtyStartBudget = 8;
+        var camera = new Camera(null, null);
+        camera.TestTeleport(new Vector3(8f, 8f, 8f), yaw: 0f, pitch: 0f);
+        var focus = new Vector3(0, 0, 0);
+        manager.Update(camera);
+
+        var started = meshable.FindAll(p => !manager.IsChunkDirty(ChunkKey.Pack(p)));
+        var waiting = meshable.FindAll(p => manager.IsChunkDirty(ChunkKey.Pack(p)));
+        Assert.Equal(manager.DirtyStartBudget, started.Count);
+        var farthestStarted = started.ConvertAll(p => Vector3.DistanceSquared(p, focus)).Max();
+        var nearestWaiting = waiting.ConvertAll(p => Vector3.DistanceSquared(p, focus)).Min();
+        Assert.True(farthestStarted <= nearestWaiting,
+            $"a chunk {farthestStarted} away started before one {nearestWaiting} away");
     }
 
     [Fact]

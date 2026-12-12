@@ -5,7 +5,6 @@ using System.Numerics;
 using System.Threading;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
-using VoxelEngine.Data;
 using VoxelEngine.Lod;
 using VoxelEngine.Rendering.Geometry;
 
@@ -99,6 +98,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     // The value owns the claim. An unloaded chunk's old worker must not remove a replacement's
     // claim for the same packed position when it eventually leaves its finally block.
     private readonly ConcurrentDictionary<long, Chunk> _generatingMeshes = new();
+
+    // Chooses which dirty chunks start building each frame; shares the dirty set and the in-flight claims
+    private readonly DirtyChunkPicker _picker = new(manager);
 
     // Mesh builds are dispatched as plain thread-pool work items rather than one
     // Task.Run(async ...) per chunk: at up to MaxDirtyChunksPerFrame starts a frame, the closure +
@@ -202,15 +204,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         }
     }
 
-    // Reused across frames: the dirty entries eligible to mesh this frame, with the distance
-    // the per-frame budget sorts on. Cleared after every pass so it holds no chunk references
-    // at rest.
-    // The packed key travels with the candidate so the over-budget re-add below reuses the one
-    // the scan already computed instead of re-packing on the frame the budget is saturated.
-    private readonly List<(long key, Vector3 pos, Chunk chunk, float distSq)> _dirtyCandidates = new(256);
-
     // Reused across frames: finished mesh builds waiting for upload, with the distance the
-    // upload budget sorts on. Same clear-after-pass contract as _dirtyCandidates.
+    // upload budget sorts on. Cleared after every pass so it holds no chunk references at rest.
     private readonly List<(Vector3 pos, Chunk chunk, ChunkMeshData meshData, long revision, long seq, float distSq)> _applyScratch = new(64);
 
     internal void ProcessDirtyChunks(Vector3[] foci)
@@ -226,87 +221,10 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         var startBudget = Math.Min(DirtyStartBudget, MeshUploadBudget * StreamingConfig.MeshBacklogFrames - backlog);
         if (startBudget <= 0) return;
 
-        _dirtyCandidates.Clear();
-
-        // The set holds thousands of entries mid-stream and every one costs several
-        // dictionary probes, so the scan itself is capped: leftovers wait for the next
-        // frames, which meshgen (DirtyStartBudget starts/frame, 4 concurrent builds) cannot outrun
-        // anyway. Drops do not need a second visit — out-of-range entries are removed
-        // on sight and missing-neighbor ones are re-added by QueueChunk on arrival.
-        var scanned = 0;
-
-        // Removing the current entry while enumerating is safe (HashSet.Remove does not invalidate the
-        // enumerator); nothing is added until the loop is done
-        foreach (var key in _dirtyChunks)
-        {
-            if (++scanned > StreamingConfig.MaxDirtyScanPerFrame)
-                break;
-
-            // Unpacked once per entry and reused by everything below that still speaks Vector3:
-            // the distance test, HasAllNeighbors and StartMeshGeneration. The Chunks probe takes
-            // the packed key directly - it is the same key this entry is stored under.
-            ChunkKey.Unpack(key, out var cx, out var cy, out var cz);
-            var pos = new Vector3(cx, cy, cz);
-            var distSq = StreamingFocus.MinDistanceSquared(foci, pos);
-
-            // Out of range of every focus, or unloaded — just drop the entry
-            if (distSq > StreamingConfig.ChunkRadiusSq || !manager.Chunks.TryGetPacked(key, out var chunk))
-            {
-                _dirtyChunks.Remove(key);
-                continue;
-            }
-
-            // A build is already in flight for this chunk. The entry stays: it was added after
-            // that build took its snapshot, so the chunk has to mesh again once it finishes.
-            if (_generatingMeshes.ContainsKey(key))
-                continue;
-
-            // Block data is always ready for a chunk in Chunks (QueueChunk generates before
-            // inserting), but the check is cheap and keeps the contract honest
-            if (!chunk.IsBlockDataReady)
-                continue;
-
-            // Claim the entry and drop a chunk that is still missing a face neighbor instead
-            // of retrying it every frame. QueueChunk re-dirties all six neighbors of a chunk
-            // when it arrives (with its block data already generated), so the missing
-            // neighbor's arrival is what wakes this chunk back up. This is what lets _dirtyChunks reach empty at
-            // rest: the rim chunks of the load sphere never get their outer neighbor until
-            // the camera moves, and used to be rescanned every single frame. A chunk whose
-            // streamed columns have not arrived is dropped the same way:
-            // ClientChunkStreamer.ApplyColumn re-dirties the 3x3 chunk columns around every
-            // column it stores, which is what wakes it. The arrival's mark reaches the set
-            // through the inbox, drained above or next frame, never lost to this removal.
-            _dirtyChunks.Remove(key);
-
-            if (!HasAllNeighbors(pos))
-                continue;
-
-            if (!HasColumnNeighborhood(chunk, cx, cz))
-                continue;
-
-            _dirtyCandidates.Add((key, pos, chunk, distSq));
-        }
-
-        if (_dirtyCandidates.Count > startBudget)
-        {
-            // Only sorted when the budget actually has to choose between candidates
-            _dirtyCandidates.Sort((a, b) => a.distSq.CompareTo(b.distSq));
-
-            for (var i = 0; i < startBudget; i++)
-                StartMeshGeneration(_dirtyCandidates[i].key, _dirtyCandidates[i].pos, _dirtyCandidates[i].chunk);
-
-            // Everything past the budget goes back in the dirty set for next frame
-            for (var i = startBudget; i < _dirtyCandidates.Count; i++)
-                _dirtyChunks.Add(_dirtyCandidates[i].key);
-        }
-        else
-        {
-            for (var i = 0; i < _dirtyCandidates.Count; i++)
-                StartMeshGeneration(_dirtyCandidates[i].key, _dirtyCandidates[i].pos, _dirtyCandidates[i].chunk);
-        }
-
+        foreach (var (key, pos, chunk) in _picker.Pick(foci, startBudget, _dirtyChunks, _generatingMeshes))
+            StartMeshGeneration(key, pos, chunk);
         // Don't keep the chunk references alive between frames
-        _dirtyCandidates.Clear();
+        _picker.Clear();
     }
 
     /// <summary>
@@ -590,12 +508,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         if (!manager.Chunks.TryGetPacked(key, out var chunk)) return;
         if (!chunk.IsBlockDataReady) return;
         chunk.AdvanceMeshRevision();
-        if (!HasAllNeighbors(pos)) return;
+        if (!_picker.HasAllNeighbors(pos)) return;
 
         // A streamed column is missing: mesh once it arrives instead of baking dark light and
         // no water now. The entry is re-added once per edit, never per frame, and the next
         // ProcessDirtyChunks drops it until ApplyColumn wakes it, so nothing spins.
-        if (!HasColumnNeighborhood(chunk, (int)pos.X, (int)pos.Z))
+        if (!_picker.HasColumnNeighborhood(chunk, (int)pos.X, (int)pos.Z))
         {
             _dirtyInbox.Enqueue(key);
             return;
@@ -641,50 +559,6 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         else if (localZ == Chunk.Size - 1) ImmediateRemesh(chunkPos + new Vector3(0, 0, 1));
     }
 
-    /// <summary>
-    /// Checks if all 6 cardinal neighbors of a chunk are loaded and have block data ready.
-    /// </summary>
-    private bool HasAllNeighbors(Vector3 pos)
-    {
-        // Hoisted once, then six probes from ints in hand. CardinalOffsets is in the same order
-        // as CardinalDirections, so the early return still fires on the same neighbor.
-        var cx = MathUtils.FloorToInt(pos.X);
-        var cy = MathUtils.FloorToInt(pos.Y);
-        var cz = MathUtils.FloorToInt(pos.Z);
-        foreach (var d in Vector3Directions.CardinalOffsets)
-        {
-            if (!manager.Chunks.TryGetValue(cx + d.X, cy + d.Y, cz + d.Z, out var neighbor)
-                || !neighbor.IsBlockDataReady)
-                return false;
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// Whether <see cref="ChunkManager.ColumnSource"/> has the nine chunk columns around (<paramref name="cx"/>,
-    /// <paramref name="cz"/>) that a build of <paramref name="chunk"/> resolves: the light volume's
-    /// heights, the water surface codes and the +1 tint corners. The worldgen source always says
-    /// yes, so singleplayer pays nine trivial virtual calls per dirty entry. An all-air chunk is
-    /// exempt, since its build returns before it reads any column and a sky chunk at a client's
-    /// rim must keep meshing at once; a fully enclosed chunk cannot be told apart without its
-    /// neighbors and so waits for its columns too, which only delays <see cref="Chunk.IsMeshed"/>
-    /// for <c>LodCoverPass.IsShownInFull</c> at a client's load-sphere rim.
-    /// </summary>
-    private bool HasColumnNeighborhood(Chunk chunk, int cx, int cz)
-    {
-        if (chunk.SolidCount == 0)
-            return true;
-
-        var source = manager.ColumnSource;
-        for (var dx = -1; dx <= 1; dx++)
-        for (var dz = -1; dz <= 1; dz++)
-        {
-            if (!source.IsReady(cx + dx, cz + dz))
-                return false;
-        }
-        return true;
-    }
-
     /// <summary>Marks the chunk with this packed key dirty; thread-safe, called by QueueChunk on the generation workers and by ApplyStreamedChunk.</summary>
     internal void MarkDirtyKey(long key) => _dirtyInbox.Enqueue(key);
 
@@ -719,6 +593,6 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _dirtyChunks.Clear();
         _generatingMeshes.Clear();
         _applyScratch.Clear();
-        _dirtyCandidates.Clear();
+        _picker.Clear();
     }
 }
