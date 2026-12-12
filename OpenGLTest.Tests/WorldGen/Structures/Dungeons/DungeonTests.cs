@@ -267,5 +267,31 @@ public sealed class DungeonTests
         }
     }
 
+    [Fact]
+    public void TheHeadframeRoofIsAFrameRestingOnItsCornerPosts()
+    {
+        var frame = StructureRegistry.All.Single(t => t.Name == "mineshaft_headframe");
+        var last = frame.Size - 1;
+        for (var turns = 0; turns < 4; turns++)
+        {
+            bool Solid(int x, int y, int z)
+            {
+                var cell = frame.CellAt(turns, x, y, z);
+                return cell >= 0 && StructureCell.BlockOf(cell) != 0;
+            }
+
+            // The roof row is the top of the corner posts; the beams must run edge to edge on it, and every corner holds a post under it
+            var roof = 0;
+            for (var y = 0; y < frame.Height; y++) if (Solid(0, y, 0)) roof = y;
+            foreach (var (cx, cz) in new[] { (0, 0), (last, 0), (0, last), (last, last) })
+                Assert.True(Solid(cx, roof - 1, cz) && Solid(cx, roof, cz), $"turn {turns}: a corner post does not hold the roof");
+            for (var i = 0; i <= last; i++)
+            {
+                Assert.True(Solid(i, roof, 0) && Solid(i, roof, last), $"turn {turns}: gap in a roof edge along x");
+                Assert.True(Solid(0, roof, i) && Solid(last, roof, i), $"turn {turns}: gap in a roof edge along z");
+            }
+        }
+    }
+
     private static int Floor(int v) => v & ~Chunk.SizeMask;
 }

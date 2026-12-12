@@ -389,7 +389,7 @@ The **collapsed mineshaft** (`dungeons/collapsed_mineshaft.json`, cell 256, chan
 land biome) is a shaft: the `mineshaft` set (`mineshaft_landing`, `_drift`, `_bend`, `_cavein` and `_vein`, seven
 wide and six rows (four of them the timbered passage, the top one the lintel beams), each a block of stone with its timbered passage carved through it: framed drifts, a gravel cave-in with a
 crawl over it, and the vein face of coal, hematite and tin with the miners' `outpost_chest`) under `mineshaft_headframe`, four
-timber posts and crossed beams over the shaft's hole in a plank deck, the shaft lined with planks. No ladder block exists, so
+timber posts over the shaft's hole in a plank deck, a beam frame resting on their tops and crossed beams from its sides to the center plank block, the shaft lined with planks. No ladder block exists, so
 the rope is its ladder. Its `linkOutposts` (0.4) lends the same shaft to the abandoned outposts (**OutpostShafts**,
 `WorldGen/Structures/Dungeons/`, stamped in the dungeons' stage after the outposts, Dynamic worlds only): an outpost rolling
 it (salt 0x5E83) gets the shaft halfway out from its hall's center, in the first of eight hashed directions whose column
