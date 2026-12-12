@@ -338,9 +338,10 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
 
 Dynamic only, inside step 1 right after the cordillera: the **double hills** term
 (`DoubleHills.HeightDelta`, `UplandsConfig.DoubleHill*`, noise offsets 337-340), stacked hills: a broad
-base swell, a back hill riding on the base or the main hill, a hump riding on the back hill, weighted by a
+base swell, a back hill on its crest, a hump on the back hill's crest, weighted by a
 regional mask and `(1 - ocean)(1 - desert)(1 - jungle)(1 - highland)(1 - wetland shape share)`; an exact
-`0f` outside that weight, and never negative. See "Double hills" and
+`0f` outside that weight, and never negative. Each tier has a flat crest and the next one stands centered on it,
+past a bench. See "Double hills" and
 "Earth pillars" in `docs/agents/biomes.md`.
 **Relief (`WorldGen/TerrainRelief.cs`, phase A).** `HighlandWeight` is
 `smooth(HighlandMaskStart 0.1, HighlandMaskEnd 0.35, ReliefNoise) * SpawnClear`, orthogonal to the

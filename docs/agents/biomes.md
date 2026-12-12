@@ -699,29 +699,29 @@ from the water or the ground, and through each one's first arch. Tests: `MegaArc
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
 `UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries
-stacked hills, so from a distance a big hill reads as carrying further hills on its back. `DoubleHills.HeightDelta` is one term
+stacked hills, so from a distance a big hill reads as carrying further hills on its shoulders. `DoubleHills.HeightDelta` is one term
 added to the forest profile in `TerrainGenerator.LandHeightCore` right after the cordillera (so every height variant, the site
-verdicts and the far LOD see it); it only ever raises land, and never flattens the main hill. Three tiers (`DoubleHills.Tiers`),
-each a positive field eased in from 0 and scaled by how high the tier below stands (`DoubleHillRide*`), so a tier only rides on
-higher ground:
+verdicts and the far LOD see it); it only ever raises land. Three tiers (`DoubleHills.Tiers`), each a smoothstep of its own noise
+from `*Start` to `*End`, so each has a flank and a flat crest above `*End`, and each next tier eases in only where the tier
+below's noise has climbed well past its crest's edge (`DoubleHillBackRide*`, `DoubleHillHumpRide*`). So a tier stands centered on
+the crest below with a bench of plain crest round it, which is what makes the stack read:
 
-- the **base**, a broad low swell (offset 339, ~1/650, `DoubleHillBase*`, up to ~20 blocks) hundreds of blocks across; where its
-  noise is below `DoubleHillBaseStart` it is 0 and the valley between bases stays open;
-- the **back hill** (offset 338, ~1/200, up to ~9 blocks), riding on the base or on an ordinary hill (`max(base, hill * hillMask *
-  hillScale)`, the main hill's share of its full height);
-- the **hump** (offset 340, ~1/100, up to ~3 blocks), riding on the back hill.
+- the **base**, a broad swell (offset 339, ~1/600, up to 20 blocks) hundreds of blocks across; below `DoubleHillBaseStart` it is 0
+  and the valley between bases stays open;
+- the **back hill** (offset 338, ~1/260, up to 14 blocks) on the base's crest;
+- the **hump** (offset 340, ~1/130, up to 8 blocks) on the back hill's crest.
 
 The weight is a regional mask (offset 337, ~1/1600, set low so only some regions stay plain) times
 `(1 - ocean)(1 - desert)(1 - jungle)(1 - highland)(1 - Wetland.ShapeShare(wetland))`, eased down by `DoubleHillAridReduction` on the
-semi-dry plains. The wetland fade uses the marsh's own shape share, so the term fades exactly where `Wetland.Shape` pulls the land
-onto the marsh and adds no step of its own in the wetland fringe. The amplitudes and frequencies keep every tier's per-block slope
-low enough that, on temperate land, the term changes by at most one block between neighboring columns: its flanks break into
-single grassy steps, never a cliff or an overhang. The term is an exact `0f` outside the mask and on sea, desert, jungle, highland
-and wetland land and in the Dynamic spawn clearing (`TerrainRelief.DynamicSpawnClear`, so the spawn stays the lowland its
-fixtures and the spawn rules know), so that land keeps its bits. On the default
-seed (12,000 x 12,000 blocks, every Forest/Taiga/Steppe/Savanna column) about two thirds of temperate columns are raised and 45%
-by 3 blocks or more (57% of the non-highland ones; it was 0.4% before the rework); the term costs about 95 ns a column (four
-one-octave noises). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`, `stacked_hills_*`).
+semi-dry plains and faded out in the Dynamic spawn clearing (`TerrainRelief.DynamicSpawnClear`, so the spawn stays the lowland its
+fixtures and the spawn rules know). The wetland fade uses the marsh's own shape share, so the term fades exactly where
+`Wetland.Shape` pulls the land onto the marsh. On temperate land the term changes by at most two blocks between neighboring
+columns (about 1.7 at most on the default seed): its flanks break into grassy steps, never a cliff or an overhang. The term is an
+exact `0f` outside the mask, on sea, desert, jungle, highland and wetland land and at the spawn, so that land keeps its bits. On
+the default seed (12,000 x 12,000 blocks, every Forest/Taiga/Steppe/Savanna column) about 54% of temperate columns are raised and
+41% by 3 blocks or more (51% of the non-highland ones; 0.4% before the rework); about 15% carry a back hill and 3% a hump. The term
+costs about 73 ns a column (at most four one-octave noises). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`,
+`stacked_hills_*`).
 
 **Earth pillars** (`WorldGen/Uplands/EarthPillars.cs`, `PillarSite.cs`, `EarthPillarStamp.cs`, tuning `UplandsConfig.EarthPillar*`,
 Dynamic only). Tall, narrow, tapering dirt spires (12-26 above the ground, 3-5 wide at the base) with stone strata, grass on every

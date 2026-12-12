@@ -7,7 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 
 /// <summary>
 /// Double hills, stacked hills (<see cref="DoubleHills"/>): most temperate hill country wears a broad base swell
-/// with smaller hills riding on it and humps riding on those, each tier only on higher ground, valleys left open,
+/// with smaller hills on its crest and humps on theirs, each rising from a bench, valleys left open,
 /// slopes walkable, and every column outside the temperate mask keeps its height exactly.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -43,10 +43,10 @@ public sealed class DoubleHillTests
             for (var z = -4000; z <= 4000; z += 59)
             {
                 // Sea, desert, jungle, highland or wetland ground wears none, whatever the mask says
-                foreach (var climate in excluded) Assert.Equal(0f, DoubleHills.HeightDelta(x, z, 1f, climate));
+                foreach (var climate in excluded) Assert.Equal(0f, DoubleHills.HeightDelta(x, z, climate));
                 if (DoubleHills.Weight(x, z, Temperate) > 0f) continue;
                 unmasked++;
-                Assert.Equal(0f, DoubleHills.HeightDelta(x, z, 0.9f, Temperate));
+                Assert.Equal(0f, DoubleHills.HeightDelta(x, z, Temperate));
             }
             Assert.True(unmasked > 0, "some temperate regions stay plain");
         });
@@ -73,24 +73,26 @@ public sealed class DoubleHillTests
     }
 
     [Fact]
-    public void EachTierRidesOnlyOnTheTierBelow()
+    public void EachTierRisesFromABenchOnTheCrestOfTheTierBelow()
     {
         WithDynamicSeed(() =>
         {
-            var fullStacks = 0;
+            int fullStacks = 0, baseBenches = 0, backBenches = 0;
             for (var x = -4000; x <= 4000; x += 23)
             for (var z = -4000; z <= 4000; z += 29)
-            foreach (var mainHill in new[] { 0f, 0.5f, 1f })
             {
-                var tiers = DoubleHills.Tiers(x, z, mainHill);
-                if (tiers.Back > 0f)
-                    Assert.True(MathF.Max(tiers.Base, mainHill) > UplandsConfig.DoubleHillRideStart,
-                        $"a back hill at ({x}, {z}) stands on low ground");
-                if (tiers.Hump > 0f)
-                    Assert.True(tiers.Back > UplandsConfig.DoubleHillRideStart, $"a hump at ({x}, {z}) stands off a hill");
+                var tiers = DoubleHills.Tiers(x, z);
+                // A back hill stands only on the base's flat crest, and a hump only on a back hill standing there
+                if (tiers.Back > 0f) Assert.Equal(1f, tiers.Base);
+                if (tiers.Hump > 0f) Assert.True(tiers.Back > 0f, $"a hump at ({x}, {z}) stands off a back hill");
                 if (tiers.Hump > 0f) fullStacks++;
+                // The crest of a tier is a bench where nothing stands yet
+                if (tiers.Base >= 1f && tiers.Back <= 0f) baseBenches++;
+                if (tiers.Back > 0f && tiers.Hump <= 0f) backBenches++;
             }
             Assert.True(fullStacks > 0, "some hills carry all three tiers");
+            Assert.True(baseBenches > 0, "the base's crest leaves a bench round its back hills");
+            Assert.True(backBenches > 0, "the back hills' crests leave a bench round their humps");
         });
     }
 
@@ -104,15 +106,15 @@ public sealed class DoubleHillTests
             for (var z = -4000; z <= 4000; z += 37)
             {
                 if (DoubleHills.Weight(x, z, Temperate) <= 0f) continue;
-                var delta = DoubleHills.HeightDelta(x, z, 0f, Temperate);
+                var delta = DoubleHills.HeightDelta(x, z, Temperate);
                 // The term only ever raises land
                 Assert.True(delta >= 0f);
-                if (DoubleHills.Tiers(x, z, 0f).Base > 0f)
+                if (DoubleHills.Tiers(x, z).Base > 0f)
                 {
                     raised++;
                     continue;
                 }
-                // Off every base and off every ordinary hill the valley floor gains nothing
+                // Off every base the valley floor gains nothing
                 valleys++;
                 Assert.Equal(0f, delta);
             }
@@ -127,14 +129,13 @@ public sealed class DoubleHillTests
         WithDynamicSeed(() =>
         {
             // Neighboring columns (chunk borders included: the term is a function of world position only) differ by
-            // at most one block, so the term's slopes break into single grassy steps and never into a cliff
+            // at most two blocks, so the term's flanks break into grassy steps a player climbs and never into a cliff
             for (var x = -3000; x <= 3000; x += 41)
             for (var z = -3000; z <= 3000; z += 43)
-            foreach (var mainHill in new[] { 0f, 0.6f })
             {
-                var here = DoubleHills.HeightDelta(x, z, mainHill, Temperate);
-                Assert.True(MathF.Abs(DoubleHills.HeightDelta(x + 1, z, mainHill, Temperate) - here) <= 1f);
-                Assert.True(MathF.Abs(DoubleHills.HeightDelta(x, z + 1, mainHill, Temperate) - here) <= 1f);
+                var here = DoubleHills.HeightDelta(x, z, Temperate);
+                Assert.True(MathF.Abs(DoubleHills.HeightDelta(x + 1, z, Temperate) - here) <= 2f);
+                Assert.True(MathF.Abs(DoubleHills.HeightDelta(x, z + 1, Temperate) - here) <= 2f);
             }
         });
     }
@@ -145,15 +146,15 @@ public sealed class DoubleHillTests
         WithDynamicSeed(() =>
         {
             var before = new float[40];
-            for (var i = 0; i < before.Length; i++) before[i] = DoubleHills.HeightDelta(i * 173f, i * -211f, 0.4f, Temperate);
+            for (var i = 0; i < before.Length; i++) before[i] = DoubleHills.HeightDelta(i * 173f, i * -211f, Temperate);
             WorldSeed.Apply(WorldSeed.Default + 1, WorldGenProfile.Dynamic);
             var other = 0;
             for (var i = 0; i < before.Length; i++)
-                if (DoubleHills.HeightDelta(i * 173f, i * -211f, 0.4f, Temperate) != before[i]) other++;
+                if (DoubleHills.HeightDelta(i * 173f, i * -211f, Temperate) != before[i]) other++;
             Assert.True(other > 0, "another seed lays other hills");
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
             for (var i = 0; i < before.Length; i++)
-                Assert.Equal(before[i], DoubleHills.HeightDelta(i * 173f, i * -211f, 0.4f, Temperate));
+                Assert.Equal(before[i], DoubleHills.HeightDelta(i * 173f, i * -211f, Temperate));
         });
     }
 }

@@ -405,7 +405,7 @@ public static class TerrainGenerator
         {
             reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
             // Double hills (Uplands): stacked hills on temperate land; an exact 0f outside its mask
-            reliefForest += DoubleHills.HeightDelta(worldX, worldZ, hill * hillMask * hillScale,
+            reliefForest += DoubleHills.HeightDelta(worldX, worldZ,
                 new DoubleHillClimate(oceanWeight, desertWeight, aridWeight, jungleWeight, highland, wetland));
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);

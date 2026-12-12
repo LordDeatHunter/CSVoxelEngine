@@ -5,8 +5,8 @@
   //   pillar_alcove   - the cobwebbed chest dug into the foot of the pillar at (113, 28, -132)
   //   double_hills_*  - stacked, terraced rolling hills: an open meadow near (2360, -3080) from a low vantage, and
   //                    the wooded ones near (0, -630) from above
-  //   stacked_hills_* - hills on hills in the steppe near (-1767, 3307): from the hilltop, from the valley floor
-  //                    120 blocks west looking up at it, and from high above (a broad swell carrying smaller hills)
+  //   stacked_hills_* - hills on hills in the steppe round (-1655, 3097): at eye level from the open valley 200
+  //                    blocks off (the stacked silhouette against the sky, two angles), and from high above
   "steps": [
     { "op": "fly", "on": true },
     { "op": "teleport", "pos": [-200.5, 15.6, -102.5], "yaw": -120, "pitch": 14 },
@@ -30,15 +30,15 @@
     { "op": "teleport", "pos": [-20.5, 130.0, -540.5], "yaw": -90, "pitch": -40 },
     { "op": "wait", "seconds": 10 },
     { "op": "screenshot", "name": "double_hills_above", "hideHud": true },
-    { "op": "teleport", "pos": [-1766.5, 40.0, 3307.5], "yaw": 160, "pitch": -6 },
+    { "op": "teleport", "pos": [-1855.5, 18.6, 3097.5], "yaw": 0, "pitch": 3 },
     { "op": "wait", "seconds": 15 },
-    { "op": "teleport", "pos": [-1766.5, 40.0, 3307.5], "yaw": 160, "pitch": -6 },
+    { "op": "teleport", "pos": [-1855.5, 18.6, 3097.5], "yaw": 0, "pitch": 3 },
     { "op": "wait", "seconds": 2 },
-    { "op": "screenshot", "name": "stacked_hills_top", "hideHud": true },
-    { "op": "teleport", "pos": [-1900.5, 16.0, 3307.5], "yaw": 0, "pitch": 8 },
-    { "op": "wait", "seconds": 8 },
-    { "op": "screenshot", "name": "stacked_hills_valley", "hideHud": true },
-    { "op": "teleport", "pos": [-2020.5, 150.0, 3307.5], "yaw": 0, "pitch": -28 },
+    { "op": "screenshot", "name": "stacked_hills_eye", "hideHud": true },
+    { "op": "teleport", "pos": [-1849.5, 16.5, 3194.5], "yaw": -22, "pitch": 3 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "stacked_hills_eye_b", "hideHud": true },
+    { "op": "teleport", "pos": [-1960.5, 150.0, 3097.5], "yaw": 0, "pitch": -26 },
     { "op": "wait", "seconds": 14 },
     { "op": "screenshot", "name": "stacked_hills_above", "hideHud": true }
   ]

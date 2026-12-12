@@ -347,9 +347,9 @@ columns in `ColumnCache` or prefilter more candidates on `LandHeight`.
 
 #### 2026-12-12 Stacked hills (headless, branch stacked-hills)
 
-Release, single thread, default seed, Dynamic: `DoubleHills.HeightDelta` (mask, base, back hill and hump, four one-octave
-noises; the term returns at the mask on the rest) costs about 95 ns a call against about 68 ns for one `HillNoise` sample,
-i.e. roughly 0.1 ms over a chunk column's 1,024 `LandHeight` calls. The old two-noise term (mask plus a two-octave back
+Release, single thread, default seed, Dynamic: `DoubleHills.HeightDelta` (mask, base, back hill and hump, at most four
+one-octave noises; it returns at the mask, and off the base's crest after two) costs about 73 ns a call, about one `HillNoise`
+sample, i.e. under 0.1 ms over a chunk column's 1,024 `LandHeight` calls. The old two-noise term (mask plus a two-octave back
 hill) cost about the same; next to a chunk's fill (milliseconds) it is noise.
 
 #### 2026-12-12 Hill outcrops (headless, branch boulders)

@@ -20,24 +20,32 @@ public static class UplandsConfig
     public const float DoubleHillMaskStart = -0.8f;
     public const float DoubleHillMaskEnd = -0.2f;
     // Share of the weight semi-dry plains (steppe, savanna) drop, so they stay a little gentler than the forest
-    public const float DoubleHillAridReduction = 0.35f;
-    // Tier 1, the base: a broad, low swell eased in from Start to End of its noise; below Start the valley stays open
-    public const float DoubleHillBaseFrequency = 1f / 650f;
-    public const float DoubleHillBaseStart = -0.6f;
-    public const float DoubleHillBaseEnd = 0.4f;
+    public const float DoubleHillAridReduction = 0.15f;
+    // Every tier's profile is a smoothstep of its noise from Start to End: 0 below Start, a flank between, and a flat
+    // crest above End, so the tier's top is a bench the next tier rises from
+    // Tier 1, the base: a broad swell hundreds of blocks across; below Start the valley between bases stays open
+    public const float DoubleHillBaseFrequency = 1f / 600f;
+    public const float DoubleHillBaseStart = -0.35f;
+    public const float DoubleHillBaseEnd = 0.1f;
     public const float DoubleHillBaseAmplitude = 20f;      // blocks the base swell adds at full strength
-    // Tier 2, the back hill: a smaller-scale positive field, its noise eased in from 0 to Knee
-    public const float DoubleHillBackFrequency = 1f / 200f;
+    // Tier 2, the back hill: a smaller hill on the base's bench
+    public const float DoubleHillBackFrequency = 1f / 260f;
     public const int DoubleHillBackOctaves = 1;
-    public const float DoubleHillBackKnee = 1f;
-    public const float DoubleHillBackAmplitude = 9f;      // blocks the back hill adds at full strength
-    // Tier 3, the hump: smaller again, riding on the back hill
-    public const float DoubleHillHumpFrequency = 1f / 100f;
-    public const float DoubleHillHumpKnee = 1f;
-    public const float DoubleHillHumpAmplitude = 3f;       // blocks the hump adds at full strength
-    // A tier rises only where the tier below already stands past Start, at full strength past End (0..1 shares)
-    public const float DoubleHillRideStart = 0.2f;
-    public const float DoubleHillRideEnd = 0.8f;
+    public const float DoubleHillBackStart = 0f;
+    public const float DoubleHillBackEnd = 0.4f;
+    public const float DoubleHillBackAmplitude = 14f;      // blocks the back hill adds at full strength
+    // It stands only well inside the base's crest: its height eases in as the base's noise climbs from RideStart to
+    // RideEnd, both past DoubleHillBaseEnd, so a bench of plain base crest rings it
+    public const float DoubleHillBackRideStart = 0.2f;
+    public const float DoubleHillBackRideEnd = 0.45f;
+    // Tier 3, the hump: smaller again, on the back hill's crest
+    public const float DoubleHillHumpFrequency = 1f / 130f;
+    public const float DoubleHillHumpStart = 0f;
+    public const float DoubleHillHumpEnd = 0.4f;
+    public const float DoubleHillHumpAmplitude = 8f;       // blocks the hump adds at full strength
+    // It stands only well inside the back hill's crest (its noise past DoubleHillBackEnd)
+    public const float DoubleHillHumpRideStart = 0.5f;
+    public const float DoubleHillHumpRideEnd = 0.7f;
 
     // --- Earth pillars (EarthPillars): tall, narrow, tapering dirt spires in temperate valleys ---
     public const float EarthPillarsEnabled = 1f;
