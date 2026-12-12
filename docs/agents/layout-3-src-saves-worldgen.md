@@ -719,6 +719,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps; its band
+      Funky/                   # the funky terrain (see Biomes, "Funky terrain")
+        FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
+                               #   cover-based fill of a funky column (FillColumn)
+        FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the

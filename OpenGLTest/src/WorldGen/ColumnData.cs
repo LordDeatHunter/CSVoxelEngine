@@ -1,5 +1,7 @@
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Funky;
 
 namespace VoxelEngine.WorldGen;
 
@@ -81,6 +83,17 @@ public sealed class ColumnData
     /// </summary>
     public readonly float[]? Land;
 
+    /// <summary>
+    /// The funky terrain's cells (<see cref="FunkyTerrain"/>): null unless a column of this chunk column is funky.
+    /// Its columns' <see cref="Heights"/> are already their real tops. Only <see cref="TerrainGenerator.Compute"/>
+    /// fills it; a supplied column has none (its blocks come from elsewhere).
+    /// </summary>
+    internal readonly FunkyColumns? Funky;
+
+    /// <summary>The lowest y the surface reaches anywhere in this chunk column: <see cref="MinHeight"/>, or lower
+    /// where a funky hollow opens under a column's top. A chunk wholly below it is buried.</summary>
+    public int LowestSurfaceY => Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase);
+
     public readonly int MinHeight;
     public readonly int MaxHeight;
 
@@ -92,7 +105,7 @@ public sealed class ColumnData
     public ColumnData(int[] heights, byte[] dirtDepth, float[] entranceWeight, float[] caveIntensity,
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
-        float[]? land = null)
+        float[]? land = null, FunkyColumns? funky = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -104,6 +117,7 @@ public sealed class ColumnData
         Oasis = oasis ?? new bool[heights.Length];
         LavaPool = lavaPool ?? new bool[heights.Length];
         Land = land;
+        Funky = funky;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 

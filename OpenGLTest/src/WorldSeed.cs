@@ -6,6 +6,7 @@ using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
@@ -105,6 +106,7 @@ public static class WorldSeed
         _profile = profile;
 
         TerrainNoise.Reseed();
+        FunkyTerrain.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
         OceanFlora.Reseed();

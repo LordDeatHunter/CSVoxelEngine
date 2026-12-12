@@ -5,6 +5,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 
 namespace VoxelEngine.WorldGen;
@@ -483,6 +484,7 @@ public static class TerrainGenerator
         var oasis = new bool[count];
         var lavaPool = new bool[count];
         var land = new float[count];
+        float[]? funkWeight = null;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -664,6 +666,11 @@ public static class TerrainGenerator
 
                 dirtDepth[i] = (byte)soil;
 
+                // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
+                var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
+                    surfaceWater, waterLevel[i]);
+                if (funk > 0f) (funkWeight ??= new float[count])[i] = funk;
+
                 // Surface cave entrances fade out before the shore band too: an entrance on a beach
                 // let a cave breach the sand into a water-filled hole (see the ravine fade above).
                 var entranceShore = 1f - MathUtils.SmoothStep(
@@ -685,8 +692,11 @@ public static class TerrainGenerator
         // far LOD, the felled tree), so both paths see the same bits; do not reuse baseX/baseZ.
         Climate(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift, out var cornerWarmth, out var cornerWetness);
 
+        // Raises each funky column's height to its real top, before ColumnData takes the min and max
+        var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
+
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky);
     }
 
     /// <summary>

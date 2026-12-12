@@ -315,6 +315,13 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
+
+Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk
+columns (min height over 20) round the origin, three passes: funky 0.50, 0.50, 0.72 ms per column; plain land 0.27, 0.28,
+0.54 ms. A funky chunk column pays about 0.2 ms more (the 3D lattice, ~1000 noise samples); about 11 % of chunk columns
+hold funk, and every land column pays one more 2D noise for the mask.
+
 #### 2026-12-05 GPU cost by pass and inside the passes (T1000, branch perf-gpu-profile)
 
 Quadro T1000 Max-Q 4 GB laptop, driver 597.06, Release, `VOXEL_GRAPHICS=high`, 1280x720, perf-lab worldgen settled

@@ -216,11 +216,12 @@ internal sealed class LodFarScanner
     {
         var source = _chunks.WorldSource;
         var column = source.GetColumn(cx, cz);
-        var lowest = column.MinHeight;
+        // The lowest surface, a funky hollow under a column's top included (ColumnData.LowestSurfaceY)
+        var lowest = column.LowestSurfaceY;
         for (var dx = -1; dx <= 1; dx++)
         for (var dz = -1; dz <= 1; dz++)
             if (dx != 0 || dz != 0)
-                lowest = Math.Min(lowest, source.GetColumn(cx + dx, cz + dz).MinHeight);
+                lowest = Math.Min(lowest, source.GetColumn(cx + dx, cz + dz).LowestSurfaceY);
 
         return (FloorDiv(lowest - LodConfig.BandDepthBlocks),
             Math.Max(column.MaxHeight, column.MaxWaterLevel) + LodConfig.BandHeadroomBlocks);
