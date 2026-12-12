@@ -29,8 +29,9 @@ public static class WaystonePlacement
     private static readonly double MaxCenterDistance =
         Math.Max(WorldFeatureConfig.WaystoneMaxDistance, (LargestClearance + 0.5) * Math.Sqrt(2));
 
-    // How far past a chunk's columns a ruin's center may lie and still put its satellite's footprint into the chunk
-    private static readonly int CellReach = (int)Math.Ceiling(MaxCenterDistance) + 1 + RuinPlacement.Reach;
+    /// <summary>How far past a chunk's (or any box's) columns a ruin's center may lie and still put its satellite's footprint
+    /// there.</summary>
+    internal static readonly int CellReach = (int)Math.Ceiling(MaxCenterDistance) + 1 + RuinPlacement.Reach;
 
     // ---- Surface ----
 
@@ -147,7 +148,7 @@ public static class WaystonePlacement
 
     // How far past a chunk's columns a tower's center may lie and still put its waystone's footprint into the chunk: the
     // tower's reach, the waystone's whole footprint, the gap, the rolled extra distance and a column of rounding slack
-    private static readonly int TowerCellReach = TowerPlacement.Reach + StructureRegistry.MaxSize + WorldFeatureConfig.WaystoneRuinGap
+    internal static readonly int TowerCellReach = TowerPlacement.Reach + StructureRegistry.MaxSize + WorldFeatureConfig.WaystoneRuinGap
         + (int)Math.Ceiling(WorldFeatureConfig.WaystoneTowerExtraDistance) + 2;
 
     // Stamps every tower's waystone whose footprint reaches the chunk

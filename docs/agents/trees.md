@@ -204,6 +204,18 @@ of 56 (chunk radius 2). Dynamic stamper, batch-neighbor, column-fill and arrival
 that profile bound even outside Jungle. `Stamp` writes wood with its state
 into air or leaves, then leaves into air, in a fixed scan order (the root walk extends the trunk
 down through cave air only inside the chunk holding the base).
+**Footing** (`Trees/TreeFooting.cs`, Dynamic only; `TreeGenerator.TryGetTree` is `TryGetSite`, the heightmap gates,
+plus this as the last and dearest gate). Trees grow over the heightmap, but the cave carvers run before the stamp and
+the surface structures after it, so a tree roots only where its ground holds: no base cell of its trunk footprint (the
+widest the species grows, `BlockRadius(MaxPx)`) is flooded by the water fill (`Bed < WaterLevel` up to the base, which
+`IsWaterColumn` can call dry), no carver opens the cell under the base in a footprint column the heightmap calls ground
+(`NoiseCaves.CarvesAt`, `WormCarver.CarvesAt`: exact point twins of the chunk carves, so a cell in the chunk below a
+base on a chunk floor, which the root walk cannot reach, is judged the same from every chunk), and no surface structure
+footprint meets its reach box (`SurfaceStructureFootprints`: surface ruins, their and the towers' waystones, the spawn
+waystone, the battle towers, the buried dungeons' shaft entrances and adit tunnels). It is a placement verdict, so every
+chunk, batch and solo shape agrees on whether the tree exists; the carve queries read no noise outside the entrance
+zones and under the worm margin. On the default seed it drops about 5% of the trees, nearly all of them by structures.
+The root walk stays for Legacy, which keeps its hanging trunks and cut crowns. `TreeFootingTests`.
 The far LOD shows trees as what they are: it is built from the recorded real blocks (see "Far LOD from real
 blocks" in `architecture-and-worldgen.md`), so a tree's wood and leaves become cells like any other block, a felled
 or grown tree changes with its chunk, and no tree has a proxy of its own. The solo shapes and batches remain
