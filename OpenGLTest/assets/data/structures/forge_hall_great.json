@@ -4,7 +4,7 @@
   "kind": "room",
   "set": "forge_hall",
   "weight": 1.0,
-  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "e": "spider_egg_sac", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
   "doors": [{"side": "north", "offset": 7}, {"side": "south", "offset": 7}, {"side": "west", "offset": 7}, {"side": "east", "offset": 7}],
   "layers": [
     [
@@ -26,7 +26,7 @@
     ],
     [
       "bbbbbbmbbbbbbbb",
-      "b.............b",
+      "be............b",
       "b.............b",
       "m..S.......S..b",
       "b.............b",
@@ -38,7 +38,7 @@
       "b.............b",
       "b..S.......S..b",
       "m.............b",
-      "b.............b",
+      "b............eb",
       "bbbbbmbbbbbbbbm"
     ],
     [
@@ -94,19 +94,19 @@
     ],
     [
       "bbbmbbbbbbbbmbb",
-      "bw............b",
+      "bw.w...w...w.wb",
       "b.............b",
-      "b..S.......S..b",
+      "bw.S.......S.wb",
       "b.............b",
       "b.............b",
       "m.............b",
-      "b..S.......S..b",
+      "bw.S.......S.wb",
       "b.............m",
       "b.............b",
       "b.............b",
-      "b..S.......S..b",
+      "bw.S.......S.wb",
       "b.............b",
-      "b............wb",
+      "bw.w...w...w.wb",
       "bbmbbbbbbbbmbbb"
     ],
     [

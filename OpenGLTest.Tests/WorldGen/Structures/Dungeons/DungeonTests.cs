@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Structures;
@@ -240,6 +241,30 @@ public sealed class DungeonTests
             }
         }
         Assert.True(wrote > 0);
+    }
+
+    [Fact]
+    public void EveryRoomOfTheDeepForgeHallIsWebbedAndHoldsABrood()
+    {
+        var web = ContentRegistry.RequireBlock("cobweb").Id;
+        var brood = ContentRegistry.RequireBlock("spider_egg_sac").Id;
+        var rooms = StructureRegistry.RoomsOf("forge_hall");
+        Assert.NotEmpty(rooms);
+        foreach (var room in rooms)
+        {
+            int webs = 0, sacs = 0;
+            for (var y = 0; y < room.Height; y++)
+            for (var z = 0; z < room.Size; z++)
+            for (var x = 0; x < room.Size; x++)
+            {
+                var id = StructureCell.BlockOf(room.CellAt(0, x, y, z));
+                if (id == web) webs++;
+                else if (id == brood) sacs++;
+            }
+
+            Assert.True(webs >= 2, $"{room.Name}: no cobwebs");
+            Assert.True(sacs >= 1, $"{room.Name}: no egg sac to hatch spiders");
+        }
     }
 
     private static int Floor(int v) => v & ~Chunk.SizeMask;

@@ -7,7 +7,7 @@
   "heart": "forge_hall_vault",
   "entrance": "forge_hall_gate",
   "cellShift": 9,
-  "chance": 0.4,
+  "chance": 0.2,
   "floors": [1, 2],
   "maxRooms": [7, 4],
   "maxExtent": 26,
