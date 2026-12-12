@@ -408,28 +408,57 @@ internal sealed class HudRenderer : IDisposable
     /// </summary>
     internal void DrawEffects(byte mask, int health)
     {
-        if (mask == 0 || health <= 0)
+        if (health <= 0)
             return;
+        var shown = ShownEffects(mask);
+        if (shown == 0)
+            return;
+
+        var heartsLeft = (_ui.ScreenSize.X - (HeartDrawWidth + (PlayerHealth.HeartCount - 1) * HeartStride)) * 0.5f;
+        var hotbarTop = _ui.ScreenSize.Y - BottomMargin - SlotSize;
+        var centerY = hotbarTop - HeartGap - HeartDrawHeight * 0.5f;
+        DrawEffectIcons(mask, heartsLeft - HudConfig.EffectIconGap - (shown - 1) * EffectStride - HudConfig.EffectIconSize * 0.5f,
+            centerY);
+    }
+
+    /// <summary>
+    /// A centered row of the status effects' icons in <paramref name="mask"/>, its top at <paramref name="top"/>, the
+    /// same icons <see cref="DrawEffects"/> draws (the look-at label's mob line). Returns the y below the row, or
+    /// <paramref name="top"/> when no effect has an icon.
+    /// </summary>
+    internal float DrawEffectRow(byte mask, float centerX, float top)
+    {
+        var shown = ShownEffects(mask);
+        if (shown == 0)
+            return top;
+        const float size = HudConfig.EffectIconSize;
+        DrawEffectIcons(mask, centerX - (shown - 1) * EffectStride * 0.5f, top + size * 0.5f);
+        return top + size + HudConfig.EffectIconGap;
+    }
+
+    private const float EffectStride = HudConfig.EffectIconSize + HudConfig.EffectIconGap;
+
+    // How many effects of `mask` have an icon to draw
+    private int ShownEffects(byte mask)
+    {
         var shown = 0;
         for (var id = 0; id < StatusEffect.MaxKinds; id++)
             if ((mask & (1 << id)) != 0 && _effectIcons[id] != 0)
                 shown++;
-        if (shown == 0)
-            return;
+        return shown;
+    }
 
-        const float size = HudConfig.EffectIconSize;
-        const float stride = size + HudConfig.EffectIconGap;
-        var heartsLeft = (_ui.ScreenSize.X - (HeartDrawWidth + (PlayerHealth.HeartCount - 1) * HeartStride)) * 0.5f;
-        var hotbarTop = _ui.ScreenSize.Y - BottomMargin - SlotSize;
-        var centerY = hotbarTop - HeartGap - HeartDrawHeight * 0.5f;
-        var x = heartsLeft - HudConfig.EffectIconGap - (shown - 1) * stride - size * 0.5f;
+    // The icons of `mask`'s effects in id order, left to right from the first icon's center at firstX
+    private void DrawEffectIcons(byte mask, float firstX, float centerY)
+    {
+        var x = firstX;
         for (var id = 0; id < StatusEffect.MaxKinds; id++)
         {
             if ((mask & (1 << id)) == 0 || _effectIcons[id] == 0)
                 continue;
-            _ui.DrawMesh(_bubbleMesh, RectTransform(new Vector2(x, centerY), new Vector2(size)), Rgba.White,
+            _ui.DrawMesh(_bubbleMesh, RectTransform(new Vector2(x, centerY), new Vector2(HudConfig.EffectIconSize)), Rgba.White,
                 _effectIcons[id]);
-            x += stride;
+            x += EffectStride;
         }
     }
 

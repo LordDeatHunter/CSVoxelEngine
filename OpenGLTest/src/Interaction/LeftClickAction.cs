@@ -209,12 +209,16 @@ internal sealed class LeftClickAction
     /// The look-at label's state under the crosshair, or null with no target (see
     /// <see cref="LookLabel"/>): the block's name ("Unknown" until its item is obtained), whether
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
-    /// lines read.
+    /// lines read. A mob the punch would land on takes the label instead (<see cref="EntityLookLabel"/>): the same cone
+    /// and line of sight, so a block nearer on the aim hides the mob and a mob in front of a block wins over it.
     /// </summary>
     internal LookLabelState? LookAt
     {
         get
         {
+            var player = LocalPlayer.LocalContext();
+            if (TryFindPunchTarget(player.Eye, player.ViewDirection, out var mob))
+                return EntityLookLabel.For(mob, _chunkManager);
             if (!_hasSelectedBlock) return null;
             var (x, y, z) = _selectedBlockPosition.BlockCell();
             // Any cell of a multi-cell block shows the whole object, not the one cell under the crosshair
@@ -947,38 +951,11 @@ internal sealed class LeftClickAction
         return false;
     }
 
-    /// <summary>
-    /// Nearest mob inside the forward punch cone from <paramref name="origin"/> along
-    /// <paramref name="direction"/> with an unobstructed line of sight, or false when none is in
-    /// reach. The punch fires from the head along the aim, so a wall between the player and a mob
-    /// stops it.
-    /// </summary>
+    // The punch's target from the head along the aim (Combat.NearestPunchTarget), or false when none is in reach
     private bool TryFindPunchTarget(Vector3 origin, Vector3 direction, out Mob target)
     {
-        target = null!;
-        if (_mobs.Count == 0)
-            return false;
-
-        var bestDistance = float.PositiveInfinity;
-        Mob? best = null;
-
-        foreach (var mob in _mobs)
-        {
-            if (mob.AimPointFrom(origin) is not { } aim) continue;
-            if (!Combat.InPunchCone(origin, direction, aim, out var distance))
-                continue;
-            if (BlockRaycaster.SegmentHitsBlock(origin, aim, _chunkManager))
-                continue;
-            if (!(distance < bestDistance)) continue;
-            bestDistance = distance;
-            best = mob;
-        }
-
-        if (best == null)
-            return false;
-
-        target = best;
-        return true;
+        target = Combat.NearestPunchTarget(_mobs, origin, direction, _chunkManager)!;
+        return target != null;
     }
 
     /// <summary>

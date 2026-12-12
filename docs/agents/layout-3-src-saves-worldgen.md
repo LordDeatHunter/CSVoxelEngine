@@ -386,6 +386,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         PickupFeed.cs          # bottom-right "+N (total)" rows of recent pickups: same item merges, a row leaves 3 s after its last pickup
         ItemTooltip.cs         # the hover panel's lines, built from the item's own fields; Hover packs them with the rarity
         HoverTooltip.cs        # the tooltip one frame shows: anchor, lines, line colors and the hovered item's rarity
+        EntityLookLabel.cs     # the look-at label for a mob: name, attitude line, health bar, effect mask
         LookLabel.cs           # the look-at label's rule: name, "Unknown", the mineable flag
         LookLabelState.cs      # what one frame's label draws: text, flags, cell, state byte, light, detail line, station bars
         StationBar.cs          # one progress bar (caption, fraction, fuel/progress/done kind)
