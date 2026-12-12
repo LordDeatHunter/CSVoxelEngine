@@ -96,8 +96,9 @@ public static class CaveDressing
         {
             var ci = (x << Chunk.SizeShift) | z;
             var height = column.Heights[ci];
-            // Nothing over the column's top is a cave; the top cell itself is the ground
-            var top = Math.Min(Chunk.SizeMask, height - 1 - worldY0);
+            // Nothing over the column's top is a cave; the top cell itself is the ground (a funky column's hollows
+            // are open air under the sky, not a cave either)
+            var top = Math.Min(Chunk.SizeMask, column.UndergroundTop(ci) - 1 - worldY0);
             if (top < bottom) continue;
 
             var surface = column.Biomes[ci];

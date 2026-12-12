@@ -488,39 +488,55 @@ content stages are still separate. `visual-examples/dynamic-canyons-s2a.json` re
 candidate shape views; `visual-examples/dynamic-strata-s2-materials.json` records the
 bounded arid-band views for a separate Release visual review.
 
-**Funky terrain** (`WorldGen/Funky/FunkyTerrain.cs`, `FunkyColumns.cs`, tuning `FunkyTerrainConfig`, Dynamic only).
-Rare regions where the surface stops being a clean heightmap and becomes an old-alpha 3D density: grassy arches you
-can walk under, overhangs with alcoves, sheer carved spires and the odd floating lump near the cliffs. **Where**:
+**Funky terrain** (`WorldGen/Funky/FunkyTerrain.cs`, `FunkyCleanup.cs`, `FunkyDrips.cs`, `FunkyColumns.cs`, tuning
+`FunkyTerrainConfig`, Dynamic only). Rare regions where the surface stops being a clean heightmap and becomes an
+old-alpha 3D density: thick grass-capped shelves cantilevered off a hillside, arches you can walk under, stone
+mushrooms (a cap on a narrow stem) with drips under them and the odd big floating chunk near a cliff. **Where**:
 `FunkyTerrain.Weight`, read once per column at the end of `TerrainGenerator.Compute` on its final height, is a
 low-frequency mask noise (seed offset 250, `MaskFrequency`) past a threshold that drops from `MaskThresholdLowland`
 to `MaskThresholdHighland` with the land's height, so hills and mountains get patches far more often than plains
-(about 11 % of chunk columns hold some funk on the default seed). It is exactly 0 in a Legacy world, in the Dynamic
-spawn clearing, on any column holding water, in the ocean, desert and Charred land, and it fades out smoothly
-before each by the ocean, desert, surface-water and volcanic-province weights (never a biome switch, which would
-cut a wall into a patch), and is capped so the band stays under the terrain ceiling. **Shape**:
-`FunkyTerrain.Build` evaluates `d = (center - y) [* UpperSteepness above the center] + reach * noise + spire`,
-solid where `d > 0`. The noise is two 3D fields (seed offsets 251, 252) blended by a clamped selector (253),
-the old terrain's shelves-against-cliffs trick, sampled on a `LatticeXZ` x `LatticeY` lattice aligned to world
-coordinates and interpolated (the straight facets of the reference); `spire` lifts whole columns on the narrow
-crests of a 2D noise (254) into sheer shafts. `center` is the height lifted by at least `Lift` of the reach and
-further on low land, so a band never sinks within `SeaMargin` of the sea (low land only builds up); the reach
-grows from `LowlandReach` to `Reach` with height. Each column's band (at most 128 cells) is stored as a
-`UInt128` bit mask in `ColumnData.Funky` (null for a chunk column without funk, so the rest pay one null test),
-`Tidy` drops one- and two-cell floating flecks and one-cell pinholes, and the column's **height is raised to the
-band's real top**, so every heightmap reader (trees, scenery, snow, mob spawns, the map, skylight seeds,
-`World` height queries) sees the true surface: trees grow on arch crowns and floating lumps, never inside a
-hollow. **Fill**: `ColumnCache.GenerateColumn` hands a funky column to `FunkyTerrain.FillColumn`, which lays each
-solid cell by its own cover (cells of solid right above it): the top block when uncovered, soil to
-`min(DirtDepth, MaxSoilDepth)`, rock below, so an arch's crown and the floor under it both wear grass while its
-underside and carved walls show soil and stone; a bare-rock column (mountain cap) stays all rock. The carvers
-measure depth from the raised height, so caves can open into the alcoves. `ColumnData.LowestSurfaceY` (the
-lowest band base) replaces `MinHeight` where a chunk's buried test matters (`Chunk.SurfaceMinY` for the shadow
-caster skip, the far-LOD scanner's band floor). **Coherence**: the far LOD shows the real blocks; skylight is
-seeded from the raised height like any cave mouth, so a deep alcove is dark; a structure that accepts a site on
-a patch sees the raised heights (the flatness tests reject most of them). **Cost**: one 2D noise per land column;
-a funky chunk column's `Compute` costs about 0.5 ms against 0.28 for plain land (2026-12-12, `PERF.md`).
-`visual-examples/funky-terrain.json` films a forest patch (arches, floaters, a spire) and a steppe patch (spires,
-overhangs). Tests: `FunkyTerrainTests`.
+(about 4.6 % of chunk columns hold some funk on the default seed, a patch every 800 blocks or so). It is exactly 0
+in a Legacy world, in the Dynamic spawn clearing, on any column holding water, in the ocean, desert and Charred
+land, and it fades out smoothly before each by the ocean, desert, surface-water and volcanic-province weights
+(never a biome switch, which would cut a wall into a patch), and is capped so the band stays under the terrain
+ceiling. **Shape**: `FunkyTerrain.Build` evaluates `d = (center - y) * slope + reach * noise`, solid where `d > 0`,
+where the slope is `UpperSteepness` above the center and `LowerSteepness` below it (over 1 both: what the noise
+raises stays near the top as shelves and crowns, and the hill under the surface is biased solid, so the noise opens
+alcoves and walk-under gaps instead of riddling it). The noise is one low-frequency 3D field (seed offset 251,
+`ShapeFrequency`, Y squashed by `ShapeVerticalScale` into shelves and slabs, `ShapeGain` then clamped) sampled on a
+`LatticeXZ` x `LatticeY` lattice aligned to world coordinates and interpolated (the straight facets of the
+reference). `center` is the height lifted by at least `Lift` of the reach and further on low land, so a band never
+sinks within `SeaMargin` of the sea (low land only builds up); the reach grows from `LowlandReach` to `Reach` with
+height. Each column's band (at most 128 cells) is stored as a `UInt128` bit mask in `ColumnData.Funky` (null for a
+chunk column without funk, so the rest pay one null test); `Tidy` drops one- and two-cell flecks and pinholes per
+column. **Cleanup**: `FunkyCleanup.Clean` then floods the chunk column's band in 3D: a solid mass joined to nothing
+grounded is dropped when it holds fewer than `MinFloatingCells` cells (so only big floating chunks survive), and
+every air cell more than `MaxAlcoveDepth` air steps from open sky is filled (sealed pockets and the deep ends of
+alcoves, which skylight cannot reach). To stay a pure function of the chunk column it never decides across a chunk
+side: a mass touching a side is kept and the air on a side column counts as open, so a feature that straddles two
+chunk columns is judged the same from both. **Drips**: `FunkyDrips.Hang` hangs a stone drip of 1 to
+`DripMaxLength` cells under a hashed `DripChance` share of overhang undersides, never closer than `DripHeadroom`
+cells to the ground below, so a walk-under gap stays walkable. The column's **height is raised to the band's real
+top**, so every heightmap reader (trees, scenery, snow, mob spawns, the map, skylight seeds, `World` height
+queries) sees the true surface: trees grow on arch crowns and floating chunks, never inside a hollow.
+**Fill**: `ColumnCache.GenerateColumn` hands a funky column to `FunkyTerrain.FillColumn`, which lays each solid cell
+by its own cover (cells of solid right above it): the top block when uncovered, soil to `min(DirtDepth,
+MaxSoilDepth)`, rock below, and the bottom `UndersideRock` cells of an overhang are rock whatever their cover, so an
+arch's crown and the floor under it both wear grass while a shelf's soil cap sits on a stone underside; a bare-rock
+column (mountain cap) stays all rock, and `CliffStrata` bands the exposed stone afterwards. The carvers measure
+depth from the raised height, so caves can open into the alcoves, but the cave stamps (`CaveDressing`,
+`GlowMushroomGenerator`) measure from `ColumnData.UndergroundTop` (the band base of a funky column), so a hollow
+under the sky never grows cobwebs or glow plants. `ColumnData.LowestSurfaceY` (the lowest band base) replaces
+`MinHeight` where a chunk's buried test matters (`Chunk.SurfaceMinY` for the shadow caster skip, the far-LOD
+scanner's band floor). **Coherence**: the far LOD shows the real blocks; skylight is seeded from the raised height
+like any cave mouth and spreads sideways one level per block (`ChunkLighting`, the same flood `LightFloodTests`
+checks against a naive one), so under a one-to-three-block overhang it is 14 to 12 and only the downward faces and
+their ambient occlusion read darker; the cleanup's depth cap keeps every hollow at skylight 15 minus
+`MaxAlcoveDepth` or more (a pocket straddling a chunk side can stay darker, see Cleanup). A structure that accepts a
+site on a patch sees the raised heights (the flatness tests reject most of them). **Cost**: one 2D noise per land
+column; a funky chunk column's `Compute` costs about 0.2 to 0.5 ms more than plain land (2026-12-12, `PERF.md`).
+`visual-examples/funky-terrain.json` films a steppe patch from the ground (standing under an arch, under a shelf,
+round a stone mushroom) and a taiga patch. Tests: `FunkyTerrainTests`.
 
 **Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `CliffStrataTests`; `visual-examples/cliff-strata.json`.
 

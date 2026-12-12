@@ -94,6 +94,11 @@ public sealed class ColumnData
     /// where a funky hollow opens under a column's top. A chunk wholly below it is buried.</summary>
     public int LowestSurfaceY => Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase);
 
+    /// <summary>The y cave stamps (the dressing, glow mushrooms) measure their depth under: the column's height, or a
+    /// funky column's band base, so the sunlit hollows under an overhang or an arch are never dressed as a cave.</summary>
+    internal int UndergroundTop(int index) =>
+        Funky is null || Funky.Solid[index] == UInt128.Zero ? Heights[index] : Math.Min(Heights[index], Funky.Base[index]);
+
     /// <summary>Whether the column fill makes cell y of column <paramref name="index"/> solid, before any carver or
     /// stamp: at or under the height, except in a funky column's hollows. A stamp that cannot read a neighbor
     /// chunk's cells asks this instead of comparing with <see cref="Heights"/>.</summary>

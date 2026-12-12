@@ -321,6 +321,9 @@ Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky 
 columns (min height over 20) round the origin, three passes: funky 0.50, 0.50, 0.72 ms per column; plain land 0.27, 0.28,
 0.54 ms. A funky chunk column pays about 0.2 ms more (the 3D lattice, ~1000 noise samples); about 11 % of chunk columns
 hold funk, and every land column pays one more 2D noise for the mask.
+Rework (branch funky-shapes, same method, a busier desktop): funky 1.06, 1.21, 0.93 ms; plain land 0.86, 0.71, 0.74 ms.
+The cleanup flood (FunkyCleanup) keeps a funky column's extra cost at about 0.2 to 0.5 ms, and only about 4.6 % of
+chunk columns hold funk now.
 
 #### 2026-12-05 GPU cost by pass and inside the passes (T1000, branch perf-gpu-profile)
 
