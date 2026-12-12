@@ -1,0 +1,45 @@
+// Mist weather check (MistCycle, WeatherClock.ForceMist, EyeAtmosphere's mist fog, ground mist and veil): /mist holds
+// each strength over weather.json's forest spot, clear sky held. Run from OpenGLTest/:
+//   $env:VOXEL_SCRIPT='visual-examples/mist.json'; $env:VOXEL_TIME='147'
+// Shots: 1 strength 0 (reference); 2 strength 0.5 (the distance softened, a pale layer in the hollows); 3 strength 1
+// (visibility down to a few dozen blocks); 4 strength 1 looking down from above the trees (ground-hugging, thinner
+// upward); 5 strength 0.7 just after sunrise (/time set 2160, the clear sky held again since the hold follows the
+// clock: the mist takes the dawn's warm horizon); 6 back to /mist auto.
+{
+  "steps": [
+    { "op": "wait", "seconds": 5 },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/mist 0" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-122.5, 32.5, -37.5], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "1_mist_0", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/mist 0.5" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "2_mist_half", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/mist 1" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "3_mist_full", "hideHud": true },
+    { "op": "teleport", "pos": [-122.5, 60.5, -37.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "4_mist_full_above", "hideHud": true },
+    { "op": "teleport", "pos": [-122.5, 32.5, -37.5], "yaw": -90, "pitch": -4 },
+    { "op": "chat", "action": "type", "text": "/time set 2160" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "chat", "action": "type", "text": "/mist 0.7" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "5_mist_dawn", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/mist auto" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "6_mist_auto", "hideHud": true }
+  ]
+}

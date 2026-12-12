@@ -351,8 +351,9 @@ sun (`MistSunScatter`). `EyeAtmosphere.MistFor` sums the biome's ground mist and
 under water, in lava, in hell, indoors or in a cave biome. The same pass lays a uniform **veil** over it
 (`FrameLighting.Veil`, a `MistVeil`: constant density from the eye, `Mist.VeilAmount`, capped, one color), composed into
 one output by `Mist.Compose` so blending it equals the mist then the veil; the pass runs when either is visible. The inside
-of a cloud feeds it (see "Inside a cloud" above); a new all-round fog source (a weather mist) adds its own veil with
-`MistVeil.Plus` rather than a new pass.
+of a cloud feeds it (see "Inside a cloud" above); the mist weather adds its own veil with `MistVeil.Plus`
+(`EyeAtmosphere.VeilFor`, see "Weather" below), and any further all-round fog source does the same rather than add a
+new pass.
 
 **Weather.** The world's weather (`Weather/`, GL-free) is a pure function of the seed and the lighting clock
 (`WeatherCycle`): the clock is cut into spells of `WeatherConfig.SpellSeconds` (a quarter day), each drawing clear,
@@ -360,7 +361,16 @@ overcast, rain or storm and a strength from a hash of (seed, spell), the first `
 from the last, so it needs no saving and never jumps. `WeatherState` is cloudiness, precipitation and storm (0..1).
 `WeatherClock` (`World.Weather`; `World.WeatherNow` at the clock) adds the `/weather` hold (`Force`: a quick fade in,
 the cycle's transition back out) on an authoritative world, and on a client mirrors what `TimeSync` carries
-(`Mirror`, sanitized). What falls is the eye's climate's business (`LocalWeather.Resolve` over `EyeClimate`): snow past
+(`Mirror`, sanitized). The state's fourth part, `Mist` (0..1), is its own drift (`MistCycle`, the same pattern on its
+own hash and clock: spells of `MistSpellSeconds`, `MistCalmChance` of them calm, the rest a strength from
+`MistMinSpellStrength` to 1 weighted light by `MistStrengthPower`, built up and cleared over `MistTransitionSeconds`,
+times `MorningShare`, which peaks `MistPeakAfterSunrise` of a day after sunrise and sinks to `MistAfternoonShare`), unless
+`/mist <0..1>|clear|auto` holds a strength (`WeatherClock.ForceMist`, until `auto`; exact at every hour, not saved, like
+the `/weather` hold). At the eye (`LocalWeather.Mist`, faded by the reach) it closes the dry fog in toward
+`MistFogNear/FarBlocks` by the strength, adds a ground-hugging layer to the height mist (`MistGroundDensity`
+over `MistGroundHeightBlocks`) and an all-round veil (`EyeAtmosphere.VeilFor`: `MistVeilDensity` times the strength
+squared, capped at `MistVeilMaxAmount` times the strength, so a light mist leaves the sky showing), both hued `MistHue` over the horizon so dawn warms them and night darkens them,
+and both faded indoors, under water and in caves like the rest of the mist. What falls is the eye's climate's business (`LocalWeather.Resolve` over `EyeClimate`): snow past
 `SnowColdStart..SnowColdFull` of coldness, blown dust instead of rain over the hot dry lands (a storm raises it with
 little rain), rain elsewhere; lightning only with rain. `EyeAtmosphere` eases it (`LocalEaseRate`) and fades it with
 the reach (gone toward the sky islands, as asked: the clouds' own color still follows the global sky). It then shapes
@@ -386,7 +396,8 @@ first cell `StopsRain` holds and, when that is water (not lava), starts a small 
 `Program.OnRender` with the eye's local rain, runs it in singleplayer and on each client from the mirrored weather,
 never on a server (`RainRipplesTests`, `visual-examples/rain-ripples.json` at `VOXEL_TIME=147`). `WeatherTests`, `SurfaceAtmosphereTests`, the weather cases in
 `GameServerTests` and `NetworkProtocolTests`; `visual-examples/weather.json` (`VOXEL_TIME=147`: clear, overcast, rain,
-storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands). The rain is heard too:
+storm, under a canopy, snow, a dust storm, above the cloud slab and at the sky islands); `visual-examples/mist.json`
+(`VOXEL_TIME=147`: `/mist` 0, 0.5 and 1, a full mist from above the trees, 0.7 just after sunrise, then `auto`). The rain is heard too:
 `Audio/RainAmbience` loops `assets/sfx/ambience/rain_loop.wav` at `EyeAtmosphere.Weather.Rain` (so not in snow, dust or
 hell), fades it out over `RainFadeDepthBlocks` below the top of the eye's column (`FrameLighting.EyeDepthBelowGround`)
 and through the cloud slab, and muffles it with a low-pass that follows the sky light at the eye

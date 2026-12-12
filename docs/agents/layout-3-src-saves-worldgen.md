@@ -507,6 +507,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WeatherKind.cs           # clear, overcast, rain, storm: what a spell can be
       WeatherState.cs          # the world's weather at one moment: cloudiness, precipitation, storm (0..1), a kind's state
       WeatherCycle.cs          # the weather as a pure function of seed and lighting clock: hashed spells, blended transitions
+      MistCycle.cs             # the mist weather's drift: hashed calm or misty spells, slow build-ups, thickest in the morning
       WeatherClock.cs          # one world's weather: the cycle plus a /weather hold, or a client's mirror of its server's
       LocalWeather.cs          # the weather at the eye: rain, snow or dust by climate, faded toward the sky islands and in hell
       Lightning.cs             # a storm's flashes as a pure function of the clock (every client flashes together)

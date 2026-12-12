@@ -49,6 +49,12 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
         broadcasts.BroadcastTime();
     }
 
+    public void ForceMist(float? strength)
+    {
+        state.World.Weather.ForceMist(strength);
+        broadcasts.BroadcastTime();
+    }
+
     public bool SpawnEntity(string name, Vector3 feet) => state.World.SpawnEntity(name, feet);
 
     public int KillMobs(MobSelector selector) => state.World.KillMobs(selector);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Effects.Sky;
 using VoxelEngine.Weather;
 using Xunit;
 
@@ -7,8 +8,9 @@ namespace VoxelEngine.Tests.Weather;
 
 /// <summary>
 /// The dynamic weather's rules: the seeded cycle is a pure, continuous function of the clock that draws every kind, a
-/// forced kind holds and hands back, what falls follows the climate, the sky islands and hell see none, lightning only
-/// strikes in a storm, and the roof map stops drops at the first cover.
+/// forced kind holds and hands back, the mist drifts slowly in range and a held mist holds and hands back, what falls
+/// follows the climate, the sky islands and hell see none, lightning only strikes in a storm, and the roof map stops
+/// drops at the first cover.
 /// </summary>
 public sealed class WeatherTests
 {
@@ -74,22 +76,89 @@ public sealed class WeatherTests
         const double now = 5000.0;
         clock.Force(WeatherKind.Storm, 1f, now, 300.0);
 
-        Assert.Equal(WeatherState.Of(WeatherKind.Storm, 1f), clock.At(now + 120.0));
-        Assert.Equal(WeatherCycle.At(Seed, now + 300.0 + WeatherConfig.TransitionSeconds + 1.0),
-            clock.At(now + 300.0 + WeatherConfig.TransitionSeconds + 1.0));
+        // The sky parts only: the mist drifts on its own beside them
+        Assert.Equal(WeatherState.Of(WeatherKind.Storm, 1f), clock.At(now + 120.0) with { Mist = 0f });
+        var after = now + 300.0 + WeatherConfig.TransitionSeconds + 1.0;
+        Assert.Equal(WeatherCycle.At(Seed, after) with { Mist = MistCycle.At(Seed, after) }, clock.At(after));
         // Before the command nothing changed
-        Assert.Equal(WeatherCycle.At(Seed, now - 1.0), clock.At(now - 1.0));
+        Assert.Equal(WeatherCycle.At(Seed, now - 1.0) with { Mist = MistCycle.At(Seed, now - 1.0) }, clock.At(now - 1.0));
+    }
+
+    [Fact]
+    public void TheMistDriftsSlowlyInRangeWithCalmsAndThickSpells()
+    {
+        // A second's step moves the mist at most the steepest smoothstep slope over the transition plus the steepest
+        // slope of the morning curve
+        var maxStep = 1.5 / WeatherConfig.MistTransitionSeconds
+                      + (1.0 - WeatherConfig.MistAfternoonShare) * 0.5 * Math.Tau / SkyConfig.DayLengthSeconds;
+        var last = MistCycle.At(Seed, 0.0);
+        float lowest = 1f, highest = 0f;
+        for (var t = 1.0; t < WeatherConfig.MistSpellSeconds * 60; t += 1.0)
+        {
+            var now = MistCycle.At(Seed, t);
+            Assert.InRange(now, 0f, 1f);
+            Assert.True(Math.Abs(now - last) <= maxStep + 1e-5, $"the mist jumped at {t}: {last} -> {now}");
+            Assert.Equal(now, MistCycle.At(Seed, t));
+            lowest = MathF.Min(lowest, now);
+            highest = MathF.Max(highest, now);
+            last = now;
+        }
+        // It has calm stretches and builds up into thick mist
+        Assert.Equal(0f, lowest);
+        Assert.True(highest > 0.5f, $"the mist never thickened past {highest}");
+    }
+
+    [Fact]
+    public void TheMistDriftIsThickestInTheMorning()
+    {
+        // Over a day, the hour that leaves the most of the drift has the sun low and rising, and the one that leaves
+        // the least has it sinking
+        double best = 0, worst = 0;
+        for (var t = 0.0; t < SkyConfig.DayLengthSeconds; t += 5.0)
+        {
+            if (MistCycle.MorningShare(t) > MistCycle.MorningShare(best)) best = t;
+            if (MistCycle.MorningShare(t) < MistCycle.MorningShare(worst)) worst = t;
+        }
+        Assert.InRange(DayCycle.SunDirection(best).Y, 0f, 0.5f);
+        Assert.True(DayCycle.SunDirection(best + 10.0).Y > DayCycle.SunDirection(best).Y, "the peak is not a morning");
+        Assert.True(DayCycle.SunDirection(worst + 10.0).Y < DayCycle.SunDirection(worst).Y, "the low is not an evening");
+    }
+
+    [Fact]
+    public void AHeldMistHoldsAtEveryHourUntilAutoHandsBackToTheDrift()
+    {
+        var clock = new WeatherClock(Seed);
+        clock.ForceMist(0.8f);
+        for (var t = 0.0; t < SkyConfig.DayLengthSeconds * 2; t += 333.0)
+            Assert.Equal(0.8f, clock.At(t).Mist);
+
+        clock.ForceMist(7f);
+        Assert.Equal(1f, clock.At(0.0).Mist);
+
+        clock.ForceMist(null);
+        for (var t = 0.0; t < SkyConfig.DayLengthSeconds * 2; t += 333.0)
+            Assert.Equal(MistCycle.At(Seed, t), clock.At(t).Mist);
+    }
+
+    [Fact]
+    public void TheMistReachesTheGroundButNotTheSkyIslandsOrHell()
+    {
+        var misty = new WeatherState(WeatherConfig.ClearCloudiness, 0f, 0f, 1f);
+        Assert.Equal(1f, LocalWeather.Resolve(misty, true, 0.5f, 0.5f, 1f).Mist);
+        Assert.Equal(0f, LocalWeather.Resolve(misty, true, 0.5f, 0.5f, LocalWeather.Reach(1f, 0f)).Mist);
+        Assert.Equal(0f, LocalWeather.Resolve(misty, true, 0.5f, 0.5f, LocalWeather.Reach(0f, 1f)).Mist);
     }
 
     [Fact]
     public void AMirroredStateIgnoresTheLocalCycleAndIsSanitized()
     {
         var clock = new WeatherClock(Seed);
-        clock.Mirror(new WeatherState(float.NaN, 4f, -1f));
+        clock.Mirror(new WeatherState(float.NaN, 4f, -1f, float.PositiveInfinity));
         var state = clock.At(123.0);
         Assert.True(float.IsFinite(state.Cloudiness));
         Assert.InRange(state.Precipitation, 0f, 1f);
         Assert.InRange(state.Storm, 0f, 1f);
+        Assert.InRange(state.Mist, 0f, 1f);
         Assert.Equal(state, clock.At(99999.0));
     }
 

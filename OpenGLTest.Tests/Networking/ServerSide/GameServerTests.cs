@@ -197,7 +197,8 @@ public sealed class GameServerTests : IDisposable
                     case NetMessage.TimeSync:
                         // ClientSession's TimeSync case: the clock, then the weather
                         reader.ReadDouble();
-                        Weather = new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat());
+                        Weather = new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat(),
+                            reader.ReadFloat());
                         break;
                     case NetMessage.PlayerCorrection:
                     {
@@ -718,6 +719,36 @@ public sealed class GameServerTests : IDisposable
         var mirror = new WeatherClock(WorldSeed.Default + 1);
         mirror.Mirror(inbox.Weather.Value);
         Assert.Equal(inbox.Weather.Value, mirror.At(_world.LightingTime + 12345.0));
+    }
+
+    [Fact]
+    public void AnOperatorsMistCommandReachesEveryClientAndAutoHandsBackToTheDrift()
+    {
+        using var op = Connect("Fogmaker");
+        using var watcher = Connect("Walker");
+        _server.Operators.Add(op.PlayerName);
+        SendLine(op, "/mist 0.75");
+        AwaitSystemLine(watcher, m => m.Text.Contains("mist", StringComparison.Ordinal));
+        Assert.Equal(0.75f, _world.WeatherNow.Mist);
+
+        // The command sends the clock at once: the watcher's mirror shows the same mist
+        var sw = Stopwatch.StartNew();
+        var inbox = InboxOf(watcher);
+        while (inbox.Weather is not { Mist: > 0.7f } && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(watcher);
+        }
+        Assert.Equal(0.75f, inbox.Weather!.Value.Mist);
+
+        // Out of range is refused and changes nothing; auto returns to the seeded drift
+        SendLine(op, "/mist 3");
+        AwaitSystemLine(op, _ => true);
+        Assert.Equal(0.75f, _world.WeatherNow.Mist);
+        SendLine(op, "/mist auto");
+        AwaitSystemLine(watcher, m => m.Text.Contains("drift", StringComparison.Ordinal));
+        Assert.Equal(MistCycle.At(WorldGenerationConfig.Seed, _world.LightingTime), _world.WeatherNow.Mist);
     }
 
     [Fact]

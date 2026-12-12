@@ -588,8 +588,11 @@ internal sealed class FrameLighting
         _skyWaterBelow = Vector4.Zero;
         // The mist over the dry air: the biome's ground mist and the weather's, gone under water, in hell and in a
         // cave biome's own fog
-        _mist = _air.MistFor(_sky.Horizon, (1f - wet) * open * (1f - cave.Strength));
-        _veil = CloudInterior.Veil(_inCloud, _sunSrgb, _cloudSunIntensity, _cloudAmbientSrgb);
+        var airShare = (1f - wet) * open * (1f - cave.Strength);
+        _mist = _air.MistFor(_sky.Horizon, airShare);
+        // The uniform veil: the inside of a drawn cloud plus the mist weather's
+        _veil = CloudInterior.Veil(_inCloud, _sunSrgb, _cloudSunIntensity, _cloudAmbientSrgb)
+            .Plus(_air.VeilFor(_sky.Horizon, airShare));
 
         if (wet <= 0f) return;
 

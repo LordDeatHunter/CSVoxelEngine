@@ -29,6 +29,10 @@ public interface ICommandHost
     /// lighting clock, for everyone. A host without weather of its own refuses.</summary>
     void ForceWeather(WeatherKind kind, double seconds) => throw new CommandException("This world has no weather");
 
+    /// <summary>Holds the mist weather at <paramref name="strength"/> (0..1) for everyone until changed again; null
+    /// returns it to its seeded drift. A host without weather of its own refuses.</summary>
+    void ForceMist(float? strength) => throw new CommandException("This world has no weather");
+
     /// <summary>Spawns one mob of the named entity kind with its feet at <paramref name="feet"/>; false when it
     /// cannot (an unspawnable kind, a full mob cap).</summary>
     bool SpawnEntity(string name, Vector3 feet);
