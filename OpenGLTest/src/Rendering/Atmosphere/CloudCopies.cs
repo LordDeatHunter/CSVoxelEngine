@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.WorldGen;
 
 namespace VoxelEngine.Rendering.Atmosphere;
 
@@ -82,7 +83,7 @@ internal static class CloudCopies
     /// Fills <paramref name="offsets"/> with the world-space (x, z) origin of every copy of the 3x3
     /// that survives the frustum cull, packed to the front in visit order, and returns how many
     /// there are. Each copy is tested as the AABB spanning one field in x and z and the full stack
-    /// thickness in y, based at <see cref="SkyConfig.CloudHeight"/>.
+    /// thickness in y, based at the drawn volume's floor (<see cref="CloudField.LevelY"/> 0).
     /// </summary>
     /// <param name="frustum">Culling frustum, built from the pass's view-projection.</param>
     /// <param name="snapX">Camera x snapped to a field multiple, from <see cref="Snap"/>.</param>
@@ -105,7 +106,7 @@ internal static class CloudCopies
         {
             var minX = snapX + ix * field + drift.X;
             var minZ = snapZ + iz * field + drift.Y;
-            var min = new Vector3(minX, SkyConfig.CloudHeight, minZ);
+            var min = new Vector3(minX, CloudField.LevelY(0), minZ);
             if (!frustum.IntersectsAABB(min, min + new Vector3(field, thickness, field)))
                 continue;
 

@@ -1,0 +1,49 @@
+{
+  // The view from inside the drawn cloud layer and its padded faces: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cloud-mist.json
+  // Shots land in visual/cloud-mist/. With the default cloud field a two-layer core stays over
+  // (-384, -60) for the whole run at that clock (the layer drifts ~1.5 blocks/s), so the camera hovers
+  // under it, at its edge (a thin mist, the layer half faded), deep inside it (the layer gone, a
+  // whiteout lit like the clouds), looking up from inside, and above it. Then stone rows are set with
+  // their bottom faces on the nominal cloud base (y 160) and their top faces on the two-layer top (168),
+  // the planes the layer used to share with blocks, and filmed from below and from above: the padded
+  // layer now lies in front of each face instead of z-fighting with it.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-384.5, 140.5, -60.5], "yaw": -90, "pitch": 70 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "below", "hideHud": true },
+
+    { "op": "teleport", "pos": [-384.5, 160.6, -60.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "edge", "hideHud": true },
+
+    { "op": "teleport", "pos": [-384.5, 164.0, -60.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "inside", "hideHud": true },
+    { "op": "look", "yaw": -90, "pitch": 60 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "inside_up", "hideHud": true },
+
+    { "op": "teleport", "pos": [-384.5, 185.5, -60.5], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "above", "hideHud": true },
+
+    { "op": "setblock", "pos": [-387, 160, -66], "block": "stone" },
+    { "op": "setblock", "pos": [-386, 160, -66], "block": "stone" },
+    { "op": "setblock", "pos": [-385, 160, -66], "block": "stone" },
+    { "op": "setblock", "pos": [-384, 160, -66], "block": "stone" },
+    { "op": "setblock", "pos": [-383, 160, -66], "block": "stone" },
+    { "op": "setblock", "pos": [-387, 167, -56], "block": "stone" },
+    { "op": "setblock", "pos": [-386, 167, -56], "block": "stone" },
+    { "op": "setblock", "pos": [-385, 167, -56], "block": "stone" },
+    { "op": "setblock", "pos": [-384, 167, -56], "block": "stone" },
+    { "op": "setblock", "pos": [-383, 167, -56], "block": "stone" },
+    { "op": "teleport", "pos": [-384.5, 154.5, -61.5], "yaw": -90, "pitch": 45 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "zfight_base_from_below", "hideHud": true },
+    { "op": "teleport", "pos": [-384.5, 173.5, -51.5], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "zfight_top_from_above", "hideHud": true }
+  ]
+}

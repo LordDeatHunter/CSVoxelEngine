@@ -46,4 +46,25 @@ public static class Mist
         var depth = MathF.Min(startDensity * along, p.Density * AtmosphereConfig.MistBelowBaseCap * d);
         return p.MaxAmount * (1f - MathF.Exp(-depth));
     }
+
+    /// <summary>
+    /// How much of a pixel <paramref name="distance"/> blocks away the uniform veil takes,
+    /// 0..<see cref="MistVeil.MaxAmount"/>: the plain Beer-Lambert share of a constant density, from the eye on.
+    /// </summary>
+    public static float VeilAmount(float distance, in MistVeil v) =>
+        v.Visible ? v.MaxAmount * (1f - MathF.Exp(-v.Density * MathF.Max(distance, 0f))) : 0f;
+
+    /// <summary>
+    /// The pass's one output for a pixel: the height mist (<paramref name="mistColor"/> taking
+    /// <paramref name="mistAmount"/>) with the veil (<paramref name="veilColor"/>, <paramref name="veilAmount"/>) laid
+    /// over it, as a single color and share for the (SrcAlpha, OneMinusSrcAlpha) blend. Blending the result over a
+    /// scene gives exactly what blending the mist and then the veil would.
+    /// </summary>
+    public static (Vector3 Color, float Amount) Compose(Vector3 mistColor, float mistAmount, Vector3 veilColor,
+        float veilAmount)
+    {
+        var amount = 1f - (1f - mistAmount) * (1f - veilAmount);
+        if (amount <= 1e-6f) return (Vector3.Zero, 0f);
+        return ((mistColor * (mistAmount * (1f - veilAmount)) + veilColor * veilAmount) / amount, amount);
+    }
 }

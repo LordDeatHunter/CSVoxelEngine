@@ -129,8 +129,8 @@ public static class CloudField
                 nb[dx + 1, dz + 1] = levels[((x + dx) % sizeX + sizeX) % sizeX, ((z + dz) % sizeZ + sizeZ) % sizeZ];
 
             var cell = new Cell(nb, level, x * s, (x + 1) * s, z * s, (z + 1) * s);
-            EmitCap(builder, cell, SkyConfig.CloudHeight + level * SkyConfig.CloudLayerThickness, 1f, true);
-            EmitCap(builder, cell, SkyConfig.CloudHeight, -1f, false);
+            EmitCap(builder, cell, LevelY(level), 1f, true);
+            EmitCap(builder, cell, LevelY(0), -1f, false);
             EmitWalls(builder, cell);
             EmitCornerColumns(builder, cell);
             EmitRiserPatches(builder, cell);
@@ -138,6 +138,30 @@ public static class CloudField
 
         cellIndexStart[sizeX * sizeZ] = builder.Indices.Count;
         return (builder.Vertices.ToArray(), builder.Indices.ToArray(), cellIndexStart);
+    }
+
+    /// <summary>
+    /// The height of layer boundary <paramref name="k"/> of the drawn volume: the base (k = 0) sits
+    /// <see cref="SkyConfig.CloudFacePadBlocks"/> below <see cref="SkyConfig.CloudHeight"/> and every boundary above
+    /// it that much over its whole-block height, so no cloud face shares a plane with a block face and z-fights with
+    /// it. Every cell reads its caps, walls, ledges and riser patches from here, so neighbors still meet exactly.
+    /// </summary>
+    public static float LevelY(int k) => k == 0
+        ? SkyConfig.CloudHeight - SkyConfig.CloudFacePadBlocks
+        : SkyConfig.CloudHeight + k * SkyConfig.CloudLayerThickness + SkyConfig.CloudFacePadBlocks;
+
+    /// <summary>Height of the whole drawn volume, floor to the top of a full stack, padding included.</summary>
+    public static float DrawnThickness => LevelY(SkyConfig.CloudMaxLevels) - LevelY(0);
+
+    /// <summary>
+    /// The flat stretch of layer band <paramref name="k"/> in a cell <paramref name="level"/> layers tall that its
+    /// walls and corner cylinders cover: the band's own boundaries, less the corner radius where the floor's or the
+    /// top cap's fillet takes over.
+    /// </summary>
+    private static (float Low, float High) Band(int k, int level)
+    {
+        var r = SkyConfig.CloudCornerRadius;
+        return (k == 1 ? LevelY(0) + r : LevelY(k - 1), k == level ? LevelY(level) - r : LevelY(k));
     }
 
     /// <summary>One cell's footprint plus the 3x3 block of levels around it, already wrapped.</summary>
@@ -371,10 +395,7 @@ public static class CloudField
     /// </summary>
     private static void EmitWalls(MeshBuilder b, in Cell c)
     {
-        var t = SkyConfig.CloudLayerThickness;
-        var y0 = SkyConfig.CloudHeight;
         var r = SkyConfig.CloudCornerRadius;
-        var yt = y0 + c.Level * t;
 
         foreach (var (dx, dz) in Dirs)
         {
@@ -384,8 +405,7 @@ public static class CloudField
             var n = new Vector3(dx, 0f, dz);
             for (var k = nd + 1; k <= c.Level; k++)
             {
-                var low = k == 1 ? y0 + r : y0 + (k - 1) * t;
-                var high = k == c.Level ? yt - r : y0 + k * t;
+                var (low, high) = Band(k, c.Level);
                 if (dz == 0)
                 {
                     var cx = c.CornerX(dx);
@@ -415,11 +435,8 @@ public static class CloudField
     /// </summary>
     private static void EmitCornerColumns(MeshBuilder b, in Cell c)
     {
-        var t = SkyConfig.CloudLayerThickness;
-        var y0 = SkyConfig.CloudHeight;
         var r = SkyConfig.CloudCornerRadius;
         var seg = SkyConfig.CloudFilletSegments;
-        var yt = y0 + c.Level * t;
         Span<uint> below = stackalloc uint[seg + 1];
         Span<uint> above = stackalloc uint[seg + 1];
         Span<Vector3> rim = stackalloc Vector3[seg + 1];
@@ -437,8 +454,7 @@ public static class CloudField
                 if (!c.IsConvex(sx, sz, k)) continue;
                 if (first == 0) first = k;
 
-                var low = k == 1 ? y0 + r : y0 + (k - 1) * t;
-                var high = k == c.Level ? yt - r : y0 + k * t;
+                var (low, high) = Band(k, c.Level);
                 if (carried != low) AddRing(b, below, ax, az, sx, sz, low);
                 AddRing(b, above, ax, az, sx, sz, high);
                 for (var i = 0; i < seg; i++) b.Quad(below[i], below[i + 1], above[i + 1], above[i]);
@@ -449,7 +465,7 @@ public static class CloudField
 
             if (first <= 1) continue;
 
-            var y = y0 + (first - 1) * t;
+            var y = LevelY(first - 1);
             for (var i = 0; i <= seg; i++)
             {
                 var d = Ring(sx, sz, Angle(i));
@@ -483,8 +499,6 @@ public static class CloudField
     /// </summary>
     private static void EmitRiserPatches(MeshBuilder b, in Cell c)
     {
-        var t = SkyConfig.CloudLayerThickness;
-        var y0 = SkyConfig.CloudHeight;
         var seg = SkyConfig.CloudFilletSegments;
         Span<Vector3> rim = stackalloc Vector3[seg + 1];
 
@@ -498,7 +512,7 @@ public static class CloudField
             if (nd < 1 || nd > c.Level || c.At(sx, sz) >= nd) continue;
             if (nd == c.Level && np <= c.Level) continue;
 
-            var yd = y0 + nd * t;
+            var yd = LevelY(nd);
             var n = axis == 0 ? new Vector3(sx, 0f, 0f) : new Vector3(0f, 0f, sz);
             for (var i = 0; i <= seg; i++) rim[i] = PatchPoint(c, sx, sz, axis, yd, Angle(i));
             b.FlatFan(new Vector3(c.CornerX(sx), yd, c.CornerZ(sz)), n, rim);

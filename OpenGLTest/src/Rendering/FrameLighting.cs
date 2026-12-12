@@ -179,6 +179,10 @@ internal sealed class FrameLighting
     private readonly EyeAtmosphere _air = new();
     // This frame's mist (MistParams.None under water, in lava, in hell and indoors), drawn by ScreenPasses.RenderMist
     private MistParams _mist = MistParams.None;
+    // How far inside a drawn cloud the eye is, eased (CloudInterior): fades the cloud layer out and _veil in
+    private float _inCloud;
+    // This frame's uniform veil (the inside of a cloud), laid over the mist by ScreenPasses.RenderMist
+    private MistVeil _veil = MistVeil.None;
 
     private readonly Vector3[] _pointPos = new Vector3[LightingConfig.MaxPointLights];
     private readonly Vector3[] _pointColors = new Vector3[LightingConfig.MaxPointLights];
@@ -229,6 +233,7 @@ internal sealed class FrameLighting
     internal float DryFogFar => _dryFogFar;
     internal float OpenWaterAmount => _eyeInLava ? 0f : _openWater;
     internal MistParams Mist => _mist;
+    internal MistVeil Veil => _veil;
     internal EyeAtmosphere Air => _air;
 
     /// <summary>The deep-water dim of the wet fog at an eye depth, as the wearer sees it (<see cref="WaterGoggles"/>).</summary>
@@ -508,6 +513,17 @@ internal sealed class FrameLighting
         _moonVisibility *= 1f - lavaWet;
         UpdateShadowCamera(camera, moonLit);
 
+        // Inside a drawn cloud the layer fades out and a uniform mist lit like the cloud closes in (CloudInterior, the
+        // veil below); the sun's camera effects go with the view of it
+        var inCloud = _owner.CloudShadow == null || camera == null
+            ? 0f
+            : CloudInterior.Target(CloudInterior.Depth(_owner.CloudShadow.Coverage, CloudField.Cells, _cameraPos,
+                _skyFrame.CloudDrift), GameSettings.CloudOpacity) * (1f - wet);
+        _inCloud = CloudInterior.Ease(_inCloud, inCloud, dt);
+        if (_owner.Clouds != null) _owner.Clouds.Fade = 1f - _inCloud;
+        sunShare *= 1f - _inCloud;
+        _sunVisibility *= 1f - _inCloud;
+        _moonVisibility *= 1f - _inCloud;
         // The lens glare (SunGlare) is a camera effect, so it fades out with the eye underwater or
         // in lava: the dome stays dry there for the Snell window, and a lens flare seen through the
         // surface from below would read as a bug. The cloud over the sun's disc is eased, so a
@@ -573,6 +589,7 @@ internal sealed class FrameLighting
         // The mist over the dry air: the biome's ground mist and the weather's, gone under water, in hell and in a
         // cave biome's own fog
         _mist = _air.MistFor(_sky.Horizon, (1f - wet) * open * (1f - cave.Strength));
+        _veil = CloudInterior.Veil(_inCloud, _sunSrgb, _cloudSunIntensity, _cloudAmbientSrgb);
 
         if (wet <= 0f) return;
 
@@ -669,6 +686,8 @@ internal sealed class FrameLighting
         _eyeSkyLight = 1f;
         _eyeDepth = 0f;
         _mist = MistParams.None;
+        _inCloud = 0f;
+        _veil = MistVeil.None;
         // The cached far map holds the released world's terrain.
         _owner.FarShadow.Invalidate();
     }

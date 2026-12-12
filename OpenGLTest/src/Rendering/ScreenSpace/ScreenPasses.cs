@@ -199,13 +199,15 @@ internal sealed class ScreenPasses : IDisposable
     /// The near-player mist (<see cref="MistRenderer"/>): the surface biome's ground mist and the weather's, blended
     /// over the finished world after everything that writes depth (it reads the HDR scene's own depth texture through
     /// the color-only framebuffer, so no scene copy and no feedback loop) and before the godrays, whose shafts then
-    /// show through it. Skipped when the frame has none (<see cref="FrameLighting.Mist"/>: under water, in lava, in
-    /// hell, indoors).
+    /// show through it. The in-cloud veil (<see cref="FrameLighting.Veil"/>) is laid over it in the same pass. Skipped
+    /// when the frame has neither (<see cref="FrameLighting.Mist"/>: under water, in lava, in hell, indoors; the veil
+    /// outside a cloud).
     /// </summary>
     internal void RenderMist(Camera? camera)
     {
         var mist = Lighting.Mist;
-        if (camera == null || _mist == null || !mist.Visible || Targets.HdrColorOnlyFbo == 0) return;
+        var veil = Lighting.Veil;
+        if (camera == null || _mist == null || !(mist.Visible || veil.Visible) || Targets.HdrColorOnlyFbo == 0) return;
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, Targets.HdrColorOnlyFbo);
         _gl.Viewport(Targets.ViewportSize);
         _gl.Disable(EnableCap.DepthTest);
@@ -214,7 +216,7 @@ internal sealed class ScreenPasses : IDisposable
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         Units.BindUnit(0, TextureTarget.Texture2D, Targets.HdrDepthTex);
         Units.ActiveUnit(0);
-        _mist.Render(Lighting.InvViewProj, camera.RenderEye, mist, Lighting.SkySunDir,
+        _mist.Render(Lighting.InvViewProj, camera.RenderEye, mist, veil, Lighting.SkySunDir,
             Lighting.SunDiscColor * Lighting.SunVisibility);
         // Unit 0 must not keep the scene depth (the next frame renders into it)
         Units.BindUnit(0, TextureTarget.Texture2D, 0);

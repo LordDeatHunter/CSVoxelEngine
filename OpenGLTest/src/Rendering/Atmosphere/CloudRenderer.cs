@@ -29,6 +29,13 @@ public sealed class CloudRenderer : IDisposable
     /// <summary>Bytes per instance: one <c>vec2</c> copy offset, the only thing that varies per copy.</summary>
     private const uint InstanceStride = 8;
 
+    /// <summary>
+    /// The opacity below which the layer is not drawn at all: under half a display level it cannot show, yet both
+    /// sweeps would still run and the depth pre-pass would still hand an invisible layer's depth to the later
+    /// depth-reading passes (the mist measures its distance from it), as it eases toward zero inside a cloud.
+    /// </summary>
+    private const float MinDrawnOpacity = 1f / 512f;
+
     private readonly GL _gl;
     private readonly Shader _shader;
     private readonly uint _vao;
@@ -46,6 +53,13 @@ public sealed class CloudRenderer : IDisposable
     /// elevation), set by <see cref="FrameLighting.SetLighting"/>; 0, the default, draws none.
     /// </summary>
     public float SilverLining { get; set; }
+
+    /// <summary>
+    /// The share of the layer drawn this frame, 0..1: 1 minus how far inside a cloud the eye is
+    /// (<see cref="CloudInterior"/>), set by <see cref="FrameLighting.SetLighting"/>. Inside a cloud the layer fades
+    /// out while the in-cloud mist takes over, and once it is too faint to show nothing is drawn, the mirror included.
+    /// </summary>
+    public float Fade { get; set; } = 1f;
 
     /// <param name="gl">The context.</param>
     /// <param name="cloudShadowUnit">The texture unit the cloud-shadow coverage map stays bound on;
@@ -152,14 +166,15 @@ public sealed class CloudRenderer : IDisposable
         Vector3 fogColor, float fogNear, float fogFar, in SkyPalette sky, float fogWet, int sceneUnit,
         bool singleSweep = false)
     {
-        if (GameSettings.CloudOpacity <= 0f)
+        var opacity = GameSettings.CloudOpacity * Fade;
+        if (opacity < MinDrawnOpacity)
             return;
 
         var field = SkyConfig.CloudFieldSize;
         var drift = CloudCopies.Drift(time, field);
         var snapX = CloudCopies.Snap(cameraPos.X, field);
         var snapZ = CloudCopies.Snap(cameraPos.Z, field);
-        var thickness = SkyConfig.CloudMaxLevels * SkyConfig.CloudLayerThickness;
+        var thickness = CloudField.DrawnThickness;
 
         // Both sweeps draw the same tile runs in the same order, so both culls run once and both
         // sweeps draw the one command list. The culls sit up here, beside the opacity guard and
@@ -184,7 +199,7 @@ public sealed class CloudRenderer : IDisposable
         _shader.SetUniform("uFogColor", fogColor);
         _shader.SetUniform("uFogNear", fogNear);
         _shader.SetUniform("uFogFar", fogFar);
-        _shader.SetUniform("uOpacity", GameSettings.CloudOpacity);
+        _shader.SetUniform("uOpacity", opacity);
         _shader.SetUniform("uSkyZenith", sky.Zenith);
         _shader.SetUniform("uSkyHorizon", sky.Horizon);
         _shader.SetUniform("uSkyGlow", sky.Glow);
@@ -270,7 +285,7 @@ public sealed class CloudRenderer : IDisposable
         Span<Vector2> offsets = stackalloc Vector2[CloudCopies.MaxCopies];
         var frustum = new Frustum(viewProj);
         var count = CloudCopies.Gather(frustum, center.X, center.Z, Vector2.Zero, field,
-            SkyConfig.CloudMaxLevels * SkyConfig.CloudLayerThickness, offsets);
+            CloudField.DrawnThickness, offsets);
         _tiles.Gather(frustum, offsets[..count], _tileScratch, _commands);
         offsets[0] = Vector2.Zero;
         _commands[0] = new DrawElementsIndirectCommand { Count = 3, InstanceCount = 1 };

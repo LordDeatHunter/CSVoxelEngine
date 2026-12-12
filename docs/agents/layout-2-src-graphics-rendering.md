@@ -662,6 +662,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         CloudCopies.cs         # the GL-free arithmetic behind the cloud layer's 3x3
                                #   sweep: where each copy of the field sits this frame
         CloudCover.cs          # whether the cloud layer, as CloudRenderer draws it, stands between an eye and the sky along a ray
+        CloudInterior.cs       # the view from inside a drawn cloud: the eye's depth in the volume, the eased in-cloud
+                               #   amount (fades the layer out) and the veil it lays over the view, lit like the clouds
         CloudTiles.cs          # GL-free twin of the cloud cull: per-tile vertex bounds of the field mesh and the
                                #   frustum-culled indirect commands both cloud sweeps draw (an order-preserving
                                #   subsequence of the full instanced draw; the margin covers

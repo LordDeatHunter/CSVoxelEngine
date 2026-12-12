@@ -629,8 +629,10 @@ OpenGLTest/
                                #   distances, ambient factor and motes (CB-3)
         EyeAtmosphere.cs       # the open air at the eye, eased: the surface biome's air and the local weather, faded
                                #   indoors and above the clouds; the palette shift, sun/shadow/cloud shares, fog, mist
-        Mist.cs                # GL-free twin of mist-fragment.glsl (Mist.Amount, an exponential height fog along the ray)
-                               #   and MistParams, one frame's mist
+        Mist.cs                # GL-free twin of mist-fragment.glsl (Mist.Amount, an exponential height fog along the ray;
+                               #   Mist.VeilAmount and Mist.Compose, the uniform veil over it) and MistParams, one frame's mist
+        MistVeil.cs            # one frame's uniform veil (an all-round fog of constant density: the inside of a cloud);
+                               #   Plus adds another source's
         SurfaceAtmosphere.cs   # one surface biome's air: sky hue and mixes, fog range, ground mist; TowardHue
         SurfaceClimate.cs      # GL-free surface biome atmosphere: per-biome target, the ease, the palette shift, mist density
         Moonlight.cs           # GL-free key-light rule: sun by day, moon at night, handed over with both dark

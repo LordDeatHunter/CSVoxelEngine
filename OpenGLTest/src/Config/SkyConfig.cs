@@ -371,6 +371,31 @@ public const float DayLengthSeconds = 2400f;
     /// (test-fragment.glsl CloudShadow); a one-layer cloud removes half of it.
     /// </summary>
     public const float CloudShadowStrength = 0.4f;
+    /// <summary>
+    /// How far the drawn cloud volume reaches past its nominal layer boundaries, in blocks
+    /// (CloudField.LevelY): the base sits this much below <see cref="CloudHeight"/> and every layer top this much
+    /// above its whole-block height, so no cloud face lands on a block face and z-fights with it. A few texels of a
+    /// 32-texel tile.
+    /// </summary>
+    public const float CloudFacePadBlocks = 0.125f;
+
+    // The view from inside a cloud (CloudInterior, FrameLighting): the drawn layer fades out and a uniform mist
+    // (MistVeil, mist-fragment.glsl) closes in, lit like the cloud's side faces.
+    /// <summary>Depth inside the drawn cloud volume, in blocks from its nearest face, at which the in-cloud mist is
+    /// full and the drawn layer gone.</summary>
+    public const float CloudMistFullDepthBlocks = 2.5f;
+    /// <summary>Exponential ease rate of the in-cloud amount (per second), so a teleport into or out of a cloud
+    /// fades instead of popping.</summary>
+    public const float CloudMistEaseRate = 5f;
+    /// <summary>The in-cloud mist's density per block at full depth: a pixel this many blocks away is veiled by
+    /// 1 - e^-(density * distance).</summary>
+    public const float CloudMistDensity = 0.3f;
+    /// <summary>The most of a pixel the in-cloud mist ever takes.</summary>
+    public const float CloudMistMaxAmount = 0.96f;
+    /// <summary>The in-cloud mist's display-space light as a share of the cloud layer's own unlit-side light: above 1,
+    /// since light scattered from the sunlit top fills a cloud's inside, so it reads whitish rather than as the gray
+    /// of its underside.</summary>
+    public const float CloudMistBrightness = 1.25f;
 
     // Silver lining (CloudSilverLining, cloud-fragment.glsl): thin cloud edges near the sun light up.
     /// <summary>Peak brightness of the lining, as a share of the cloud's own display-space sun term.</summary>
