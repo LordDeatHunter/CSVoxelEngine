@@ -112,6 +112,16 @@ public static class MathUtils
     public static float SmoothStep(float edge0, float edge1, float x) => SmoothStep(InverseLerp(edge0, edge1, x));
 
     /// <summary>
+    /// The crouch edge slowdown: the speed factor of a crouched body with <paramref name="margin"/> blocks of
+    /// footing left before it tips off an edge. Full speed at or beyond <paramref name="slowStart"/>, easing
+    /// (Hermite, so the slowdown starts and settles without a kink) down to <paramref name="minFactor"/> at
+    /// <paramref name="fullSlow"/>, held there below it. Never zero, so a body that keeps pushing still tips.
+    /// Non-decreasing in <paramref name="margin"/>.
+    /// </summary>
+    public static float CrouchEdgeSpeed(float margin, float slowStart, float fullSlow, float minFactor) =>
+        Lerp(minFactor, 1f, SmoothStep(fullSlow, slowStart, margin));
+
+    /// <summary>
     /// A continuous stair over <paramref name="value"/>: flat treads at every multiple of
     /// <paramref name="stepHeight"/>, each joined to the next by a <see cref="SmoothStep(float)"/> riser
     /// that starts at the <paramref name="riserStart"/> fraction of its step. 0 at or below 0. The one

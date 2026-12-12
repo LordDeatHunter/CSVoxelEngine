@@ -165,12 +165,30 @@ internal sealed class BlockPlacer
         if (!IsPlaying) return false;
         if (blockId == 0) return false;
 
-        if (!player.Raycast(maxDistance, _chunkManager, out var hitPos, out var hitNormal))
-            return false;
+        var aimed = player.Raycast(maxDistance, _chunkManager, out var hitPos, out var hitNormal);
+        // A crouched aim at the edge of the block underfoot bridges: the block goes beyond that edge, against the
+        // support's outward face, even when the ray looks past the support down through that empty cell
+        if (player.IsSneaking && TryBridgeTarget(player, maxDistance, _chunkManager, out var support, out var edgeFace))
+            (aimed, hitPos, hitNormal) = (true, support, edgeFace);
+        if (!aimed) return false;
 
         _lastPlaceHit = hitPos;
         _lastPlaceNormal = hitNormal;
         return PlaceAgainstFace(hitPos, hitNormal, blockId, player);
+    }
+
+    /// <summary>
+    /// <see cref="CrouchBridge.TryTarget"/> along <paramref name="player"/>'s head ray (the camera's aim eye and
+    /// direction for the local player, the context's eye and forward otherwise, which is the ray the server replays
+    /// the placement with). The outline (<see cref="LeftClickAction.BridgeCell"/>) reads the same rule, so it shows
+    /// where the block will go.
+    /// </summary>
+    private static bool TryBridgeTarget(PlayerContext player, float maxDistance, ChunkManager chunkManager,
+        out Vector3 support, out Vector3 edgeFace)
+    {
+        var camera = player.Camera;
+        return CrouchBridge.TryTarget(camera?.AimEye ?? player.Eye, camera?.LastAimDirection ?? player.Forward,
+            maxDistance, chunkManager, out support, out edgeFace);
     }
 
     /// <summary>

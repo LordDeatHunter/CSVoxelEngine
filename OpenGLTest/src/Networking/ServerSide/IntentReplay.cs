@@ -293,6 +293,13 @@ internal sealed class IntentReplay
     private bool AimsAt(ServerPlayer player, in WorldIntent intent, out Vector3 normal) =>
         _state.World.RaycastFor(player.Context, includeFluids: false, out var hit, out normal) && hit == intent.Cell;
 
+    // Whether the placement is the crouch bridge the player's own ray finds: the very support and face it names
+    private bool IsBridgeFor(ServerPlayer player, in WorldIntent intent) =>
+        player.Context.IsSneaking
+        && CrouchBridge.TryTarget(player.Context.Eye, player.Context.Forward, World.InteractionReach,
+            _state.World.GetChunkManager(), out var support, out var face)
+        && support == intent.Cell && face == intent.Normal;
+
     // A loaded cell holding a block that can be mined: not air, not a fluid
     private bool TryMineable(in WorldIntent intent, out ushort id, out byte state) =>
         _state.World.GetChunkManager().TryGetCell(intent.X, intent.Y, intent.Z, out id, out state)
@@ -403,12 +410,16 @@ internal sealed class IntentReplay
     {
         // The face placed against: the server ray's own, or another face of the same cell turned
         // toward the eye (a third-person aim reports the camera ray's face). Never a face the eye
-        // cannot see, which would place through the block.
-        if (!AimsAt(player, intent, out var normal))
-            return false;
+        // cannot see, which would place through the block. A crouched bridge (CrouchBridge) is judged by its own rule
+        // along the player's ray instead, since that ray may look past the block underfoot through the empty cell.
         var face = intent.Normal;
-        if (face != normal && !NetValidation.FaceFacesEye(intent.Cell, face, intent.Eye))
-            return false;
+        if (!IsBridgeFor(player, intent))
+        {
+            if (!AimsAt(player, intent, out var normal))
+                return false;
+            if (face != normal && !NetValidation.FaceFacesEye(intent.Cell, face, intent.Eye))
+                return false;
+        }
         if (!_state.World.TryPlaceSelectedBlockAt(player.Context, intent.Cell, face, out var offhand))
             return false;
         player.NoteAction(offhand ? NetPlayerAction.PunchOffhand : NetPlayerAction.Punch);

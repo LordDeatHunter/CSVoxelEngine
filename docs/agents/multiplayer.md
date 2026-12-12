@@ -471,7 +471,9 @@ empty. Then, by kind:
   hooks (the far LOD hears of the change through the raw write's `Chunk.MarkModified`).
 - **Place** — the ray must hit the named cell, and the named face must be the ray's own or another
   face of that cell turned toward the eye (`NetValidation.FaceFacesEye`: a third-person aim reports
-  the camera ray's face; the far side of a wall never qualifies). `World.TryPlaceSelectedBlockAt`
+  the camera ray's face; the far side of a wall never qualifies), unless it is the crouch bridge the
+  player's own ray finds (`CrouchBridge.TryTarget` from the intent's eye with the reported sneaking flag:
+  exactly the named cell and face, though that ray may look past the cell). `World.TryPlaceSelectedBlockAt`
   then places the player's **selected** block (owned, placeable, one spent unless creative) under
   the placement rules (`Placement`, no live falling cube, fragile blocks on solid ground, and no
   connected player's body in the cell — `BlockPlacer.BodyBlocksPlacement` checks every `ServerPlayer`, the

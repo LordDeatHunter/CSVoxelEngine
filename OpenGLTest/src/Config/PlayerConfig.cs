@@ -89,6 +89,15 @@ public static class PlayerConfig
     // swimming's, with the normal jump.
     public const float WadeSpeedFactor = 0.75f;
 
+    // --- Crouch edge slowdown (CrouchEdge, MathUtils.CrouchEdgeSpeed) ---
+    // A crouched body on the ground slows on each axis as its footing toward that axis's move runs out: the margin
+    // is how far it can still go before no part of its footprint stands on a block (the tipping point). Full speed
+    // with CrouchEdgeSlowStartMargin or more left, easing down to CrouchEdgeMinSpeedFactor (the strongest damping)
+    // at CrouchEdgeFullSlowMargin, held there until the margin runs out and the body falls.
+    public const float CrouchEdgeSlowStartMargin = 0.45f;
+    public const float CrouchEdgeFullSlowMargin = 0.12f;
+    public const float CrouchEdgeMinSpeedFactor = 0.08f;
+
     // Blocks per second a body climbs or descends a rope (a climbable block), and how far either side of the
     // cell's center its strand can be grabbed
     public const float ClimbSpeed = 3.2f;

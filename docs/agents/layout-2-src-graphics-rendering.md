@@ -42,6 +42,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BlockRaycaster.cs        # the DDA block raycast + line-of-sight segment test, split out of Camera.cs
       BlockSupport.cs          # GL-free needsSupport rule: the cell holding a block up (below, or
                                #   behind the front of a support "attached" block)
+      CrouchBridge.cs          # GL-free crouch bridging target: the block underfoot and its outward face a crouched look
+                               #   down at its edge places against (outline, placement and the server's Place replay)
       WeaponPace.cs            # GL-free: a melee weapon's damage per second and average hit from its swing pattern
       Combat.cs                # GL-free punch rules: the forward cone (3 blocks, 30° half-angle)
                                #   and entity damage, shared by the punch loop and the tests
@@ -427,7 +429,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Breath.cs                # GL-free air under water: drain, refill, drowning ticks, the wire step (see "Drowning")
       BodyCollision.cs         # GL-free, state-free player-body collision rule (BodyCollides, which the server's
                                #   MovementRules and PlayerBodyProbe judge by), the stepped axis moves and auto-step, stepping by BoxSweep.StepSize,
-                               #   the crouch edge rule (IsSupported, MoveOnAxisKeepingSupport), and the falling-cube shove behind Camera.PushOutOf
+                               #   the footing test the crouch edge slowdown reads (IsSupported), and the falling-cube shove behind Camera.PushOutOf
+      CrouchEdge.cs            # GL-free crouch edge slowdown: the footing margin toward a move and the speed factor PlayerPhysics
+                               #   scales a crouched grounded body's move by (MathUtils.CrouchEdgeSpeed, PlayerConfig.CrouchEdge*)
       Camera.cs                # the camera's pose, mouse look, eye water state and IMobTarget side, and the facade over
                                #   its components (ViewProjectionCache, ModeToggles, HeadMotion, ShoulderRig); the view and
                                #   projection matrices and the cache key; movement lives in PlayerPhysics.cs, the body

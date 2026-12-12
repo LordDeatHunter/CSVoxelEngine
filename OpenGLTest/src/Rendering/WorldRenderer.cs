@@ -286,12 +286,15 @@ internal sealed class WorldRenderer
         // return, which would skip the passes below.
         SetGlow(renderManager, false);
         var placePopGrow = Placer.PlacePopGrowNow;
-        if (LeftClick.HasSelectedBlock || placePopGrow > 0f)
+        if (LeftClick.HasSelectedBlock || LeftClick.BridgeCell != null || placePopGrow > 0f)
         {
             FrameProfiler.Begin(ProfileSection.SelectPass);
             renderManager.GpuTimer.BeginGpuPass(ProfileSection.SelectPass);
 
-            if (LeftClick.HasSelectedBlock)
+            // Looking down past the edge the ray may hit nothing at all, and the bridge outline still shows
+            if (LeftClick.BridgeCell is { } bridgeOnly && !LeftClick.HasSelectedBlock)
+                renderManager.Selection.RenderBlockSelection(Camera, bridgeOnly, LeftClick.BridgeFace);
+            else if (LeftClick.HasSelectedBlock)
             {
                 // While mining, the outline and the break overlay ride along with the popping block
                 var popGrow = LeftClick.IsBreaking ? LeftClick.BlockPopGrowNow : 0f;
@@ -301,9 +304,16 @@ internal sealed class WorldRenderer
                 if (popGrow > 0f && BlockPopGeometry.CanPop(BlockType.ById[LeftClick.BreakingBlockId], placing: false))
                     RenderPop(renderManager, LeftClick.BreakingBlockPosition, LeftClick.BreakingBlockId, popGrow);
 
-                var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
-                renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
-                    selectedId, LeftClick.SelectedBoxIndex, HitboxesAt(LeftClick.SelectedBlockPosition, selectedId), mining: LeftClick.IsBreaking);
+                // A crouched aim at the edge underfoot outlines the empty cell a placement would bridge into, unless a
+                // mining hit is under way on the real target
+                if (LeftClick.BridgeCell is { } bridgeCell && !LeftClick.IsBreaking)
+                    renderManager.Selection.RenderBlockSelection(Camera, bridgeCell, LeftClick.BridgeFace);
+                else
+                {
+                    var selectedId = Edits.BlockIdAt(LeftClick.SelectedBlockPosition);
+                    renderManager.Selection.RenderBlockSelection(Camera, LeftClick.SelectedBlockPosition, LeftClick.SelectedFaceNormal, popGrow,
+                        selectedId, LeftClick.SelectedBoxIndex, HitboxesAt(LeftClick.SelectedBlockPosition, selectedId), mining: LeftClick.IsBreaking);
+                }
 
                 // A chopped natural trunk shows its progress as the eaten face instead of the crack overlay
                 if (LeftClick.IsBreaking && !LeftClick.ShowsEatenFace)
