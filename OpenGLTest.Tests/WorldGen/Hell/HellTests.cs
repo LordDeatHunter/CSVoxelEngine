@@ -81,23 +81,29 @@ public sealed class HellTests
             Assert.Equal(LayerTop(layer + 1), bottom - 1);
             Assert.True(HellLayers.Height(layer + 1) >= HellLayers.Height(layer));
 
-            var open = 0;
+            var opens = false;
             for (var y = top; y >= bottom; y--)
             {
                 // A row is a slab row exactly when it lies under the layer's pocket
-                Assert.Equal(top - y >= HellLayers.PocketHeight(layer), HellGenerator.InSlab(y));
+                var slab = HellGenerator.InSlab(y);
+                Assert.Equal(top - y >= HellLayers.PocketHeight(layer), slab);
+                // The pocket only has to open somewhere, so its rows are scanned until the first open cell
+                if (!slab)
+                {
+                    opens = opens || RowOpens(y);
+                    continue;
+                }
+
                 for (var x = 0; x < 128; x += 3)
                 for (var z = 0; z < 128; z += 3)
                 {
                     var block = HellGenerator.BlockAt(x, y, z);
-                    if (HellGenerator.InSlab(y))
-                        Assert.Equal(HellGenerator.HellrockBlock, block);
-                    else if (HellGenerator.IsOpen(x, y, z))
-                        open++;
+                    if (block != HellGenerator.HellrockBlock)
+                        Assert.Fail($"slab cell ({x}, {y}, {z}) of layer {layer} holds {block}, not hellrock");
                 }
             }
 
-            Assert.True(open > 0, $"layer {layer}'s pocket never opens");
+            Assert.True(opens, $"layer {layer}'s pocket never opens");
         }
 
         // The slab sits at the bottom of the layer and is the configured thickness
@@ -107,6 +113,15 @@ public sealed class HellTests
         Assert.Equal(WorldGenerationConfig.HellSlabThicknessBlocks, slabRows);
         Assert.True(HellGenerator.InSlab(LayerTop(4) + 1));
         Assert.False(HellGenerator.InSlab(LayerTop(3)));
+    }
+
+    // Whether any cell of row y on the sampled 128-block square is open
+    private static bool RowOpens(int y)
+    {
+        for (var x = 0; x < 128; x += 3)
+        for (var z = 0; z < 128; z += 3)
+            if (HellGenerator.IsOpen(x, y, z)) return true;
+        return false;
     }
 
     [Fact]

@@ -48,6 +48,7 @@ namespace VoxelEngine.Tests.Chunks;
 /// moment production retunes. No wall clock is read anywhere in this file and no assertion anywhere
 /// in it is a timing.</para>
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class ChunkRekeyReplayProbe
 {
     private readonly ITestOutputHelper _output;

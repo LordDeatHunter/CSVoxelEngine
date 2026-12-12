@@ -285,7 +285,8 @@ filter run in parallel collections and inflate the mesh probe by ~25%), from the
 $env:DOTNET_ROLL_FORWARD='LatestMajor'; & "$HOME\.dotnet\dotnet.exe" test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
 ```
 
-The probes assert no timing and print through `ITestOutputHelper`:
+The probes assert no timing, print through `ITestOutputHelper` and carry `[Trait("Category", "Probe")]`, so a
+`--filter "Category!=Probe"` run skips them:
 
 - `MeshBuildCostProbe` (Chunks/Meshing): warm single-thread `GenerateMeshData` over a cube-and-lamp soup, seed 26.
 - `LodBuildCostProbe` (Lod): regions per level; the first builds are biased by the cold column prefetch.
@@ -294,7 +295,7 @@ The probes assert no timing and print through `ITestOutputHelper`:
 - `WorldgenCostProbe` (WorldGen): `TerrainGenerator.Compute` per column category (all, land, ocean, lake/river,
   highland, massif, great lake), cold and warm; per-stage `ChunkTerrainFill.GenerateBlockData` through
   `WorldgenStageTimer` on surface, above-surface, sky, deep-stone, cave-heavy and sea-floor chunks, cold and warm.
-  Runs in the default suite (~9 s); see the G1 entry under Landed results; cold and warm bracket the in-game rate.
+  See the G1 entry under Landed results; cold and warm bracket the in-game rate.
 
 Traps:
 

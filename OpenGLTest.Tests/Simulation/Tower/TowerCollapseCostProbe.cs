@@ -25,6 +25,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// cells. The remeshing the writes queue is not in the step's cost; it is bounded by the mesh scheduler's per-frame budgets.
 /// A synthetic site keeps it off the world seed.
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class TowerCollapseCostProbe(ITestOutputHelper output)
 {
     private const float Dt = 1f / 60f;

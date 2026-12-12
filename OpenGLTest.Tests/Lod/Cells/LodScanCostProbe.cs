@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Lod.Cells;
 /// anti-vacuity.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Category", "Probe")]
 public sealed class LodScanCostProbe(ITestOutputHelper output)
 {
     [Fact]
