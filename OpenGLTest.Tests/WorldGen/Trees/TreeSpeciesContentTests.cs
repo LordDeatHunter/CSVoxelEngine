@@ -23,6 +23,19 @@ public sealed class TreeSpeciesContentTests
     public void ShippedSpeciesShipAtAll() => Assert.NotEmpty(TreeSpeciesRegistry.All);
 
     [Fact]
+    public void EveryLeafySpeciesResolvesFromItsLeavesAndItsOwnWood()
+    {
+        // Felling, the growth item and leaf decay look a species up from a block, so two leafy species
+        // sharing a leaf (or, today, the sky oak and apple tree sharing a wood) would turn one into the other
+        foreach (var s in TreeSpeciesRegistry.All.Where(s => s.HasLeaves))
+        {
+            var woodSharers = TreeSpeciesRegistry.All.Count(o => o.HasLeaves && o.WoodId == s.WoodId);
+            if (woodSharers == 1) Assert.Same(s, TreeSpeciesRegistry.ForBlock(s.WoodId));
+            Assert.Same(s, TreeSpeciesRegistry.ForBlock(s.LeavesId));
+        }
+    }
+
+    [Fact]
     public void EveryShippedSpeciesResolvesToRealContent()
     {
         foreach (var s in TreeSpeciesRegistry.All)

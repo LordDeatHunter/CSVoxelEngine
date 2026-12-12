@@ -1,5 +1,5 @@
 {
-  "wood": "block/oak_log",
+  "wood": "block/violet_oak_log",
   "leaves": "block/violet_oak_leaves",
   "growth": {
     "logic": "oak",

@@ -9,7 +9,7 @@ One file per species; the file name is the species name (`TreeSpeciesRegistry.By
 the blocks** (`TreeSpeciesLoader.LoadTreeSpecies`; a missing folder is an empty registry), compiles each file through
 the pure `TreeSpeciesCompiler.Compile` (DTO `TreeSpeciesDefinition.cs`) into an immutable
 `TreeSpecies`, and every error starts `Tree species '<path>'`. Block references take an optional
-`block/` prefix and never resolve to an item. Thirteen species ship: `oak` (the forest; its Dynamic-only variant `violet_oak` shares its wood and carries untinted violet `violet_oak_leaves`, weight 0.05 against the oak's 1), `spruce` (the
+`block/` prefix and never resolve to an item. Thirteen species ship: `oak` (the forest; its Dynamic-only variant `violet_oak` owns its wood `violet_oak_log` (oak bark, so `ForBlock` resolves felling, growth and decay to it) and carries untinted violet `violet_oak_leaves`, weight 0.05 against the oak's 1), `spruce` (the
 taiga), the leafless `cactus` (the desert), the leafless `dead_tree` (the desert, the frozen
 plains and the steppe, which borrows the oak's wood — `TreeSpeciesRegistry.ForBlock` resolves a
 shared wood to the leafy owner, so the growth item never turns an oak into a snag) and the sparse
