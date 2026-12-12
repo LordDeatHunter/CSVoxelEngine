@@ -170,6 +170,30 @@ public sealed class FunkyTerrainTests
     }
 
     [Fact]
+    public void FilledSolidFollowsTheFunkyBandAndTheHeightmapElsewhere()
+    {
+        TestContent.EnsureLoaded();
+        var heights = new int[Count];
+        Array.Fill(heights, 70);
+        var weights = new float[Count];
+        for (var i = 0; i < Count; i += 3) weights[i] = 1f;
+        var funky = FunkyTerrain.Build(5, 8, heights, weights)!;
+        var column = new ColumnData(heights, new byte[Count], new float[Count], new float[Count], funky: funky);
+
+        var sawHollow = false;
+        for (var i = 0; i < Count; i++)
+        for (var y = 0; y < 200; y++)
+        {
+            var expected = funky.Solid[i] != UInt128.Zero
+                ? FunkyColumns.IsSolid(funky.Base[i], funky.Solid[i], y)
+                : y <= heights[i];
+            Assert.Equal(expected, column.IsFilledSolid(i, y));
+            if (y < heights[i] && !expected) sawHollow = true;
+        }
+        Assert.True(sawHollow);
+    }
+
+    [Fact]
     public void TidyDropsFloatingFlecksAndPinholesButKeepsThickerRuns()
     {
         // Bits from 0: solid 0..5, air 6, solid 7..9, air 10..11, solid 12 (a fleck), air 13..14,

@@ -393,7 +393,8 @@ public sealed class DynamicReliefTests(ITestOutputHelper output)
             for (var cz = -200; cz < 200 && chunks < 12; cz += 2)
             {
                 var column = ColumnCache.Get(cx, cz);
-                if (column.Heights.Count(h => h >= rock && h <= top) < 150) continue;
+                // A funky column fills from its own band, which the probing path (no column) cannot see
+                if (column.Funky is not null || column.Heights.Count(h => h >= rock && h <= top) < 150) continue;
                 chunks++;
                 // every chunk layer of the column, so each surface column is a chunk's top block, the edge
                 // columns included (their probes reach into the neighbor chunk column)
