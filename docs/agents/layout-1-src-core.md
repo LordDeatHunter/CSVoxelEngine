@@ -327,6 +327,7 @@ OpenGLTest/
                                #   heavy-weather fog and mist, lightning, the falling rain/snow/dust and their roof map
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
+      LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share

@@ -1818,6 +1818,44 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ASwimmerBreaksALilyPadItSwimsIntoOnTheServerAndEveryClientSeesIt()
+    {
+        using var client = Connect("Swimmer");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var water = ContentRegistry.RequireBlock("water").Id;
+        var padId = ContentRegistry.RequireBlock("lily_pad").Id;
+        // A pond three cells deep over the arena's floor with a pad on its surface above the swimmer's column
+        for (var x = arena.X - 2; x <= arena.X + 2; x++)
+        for (var z = arena.Z - 2; z <= arena.Z + 2; z++)
+        {
+            SetCell(new Vector3(x, arena.Y - 3, z), Dirt);
+            SetCell(new Vector3(x, arena.Y - 2, z), water);
+            SetCell(new Vector3(x, arena.Y - 1, z), water);
+        }
+        var padCell = new Vector3(arena.X, arena.Y, arena.Z);
+        // A swimmer rising gently into the pad's column from beside it spares it; the same move level or down breaks it
+        var beside = new Vector3(arena.X + 2.5f, arena.Y - 1.1f + Camera.EyeHeight, arena.Z + 0.5f);
+        SendState(client, beside, NetPlayerFlags.Swimming);
+        TickUntil(() => PlayerOf(client).Position == beside, "the swimmer never reached the pond");
+        SetCell(padCell, padId);
+        var rising = new Vector3(arena.X + 0.5f, beside.Y + 0.05f, arena.Z + 0.5f);
+        SendState(client, rising, NetPlayerFlags.Swimming);
+        TickUntil(() => PlayerOf(client).Position == rising, "the rising move was not accepted");
+        Assert.Equal(padId, CellAt(padCell).Id);
+
+        var level = rising with { Y = rising.Y - 0.05f };
+        SendState(client, level, NetPlayerFlags.Swimming);
+        TickUntil(() => CellAt(padCell).Id == BlockType.Air, "the swimmer never broke the pad");
+
+        var inbox = InboxOf(watcher);
+        var wait = Stopwatch.StartNew();
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)padCell.X, (int)padCell.Y, (int)padCell.Z) && c.Id == BlockType.Air);
+        while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Seen(), "the watcher never saw the pad break");
+    }
+
+    [Fact]
     public void APlacementSpendsExactlyOneAndFollowsThePlacementRules()
     {
         using var client = Connect("Builder");

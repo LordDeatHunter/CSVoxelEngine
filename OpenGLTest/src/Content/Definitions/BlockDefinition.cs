@@ -690,6 +690,13 @@ public sealed class BlockDefinition
     /// </summary>
     public bool? CollidesByHitbox { get; set; }
 
+    /// <summary>
+    /// A floating pad (the lily pad): bodies stand on it by its hitbox, but a swimmer whose feet are well under it
+    /// swims through it and breaks it, unless it is surfacing gently (see <c>LilyPads</c>). Requires
+    /// <c>collidesByHitbox</c>. Omitted means false.
+    /// </summary>
+    public bool? SwimBreaks { get; set; }
+
     /// <summary>Loot table name, or "none" for nothing. Omitted: the table sharing this
     /// block's name if one exists, otherwise the block drops itself.</summary>
     public string? Loot { get; set; }

@@ -112,6 +112,7 @@ internal sealed class PlayerSessions
                 var gap = _state.Elapsed - current.LastStateAt;
                 // A body standing on a platform mob (a sky jellyfish's bell) is held by it
                 var platforms = _state.World.Mobs;
+                var previousEye = current.Position;
                 var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                     current.Movement, out var accepted, airJumps: current.AirJumps, platforms,
                     slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor);
@@ -135,6 +136,8 @@ internal sealed class PlayerSessions
                         PressOnLanding(current, current.ObserveAcceptedState(chunks, gap, platforms));
                         break;
                 }
+                if (verdict != MoveVerdict.Rejected)
+                    BreakSwumPads(current, previousEye, chunks);
             }
             current.LastStateAt = _state.Elapsed;
             // Between intents the context stands where the player does (a pour bound to
@@ -145,6 +148,15 @@ internal sealed class PlayerSessions
             if (current.ShouldReportModes(requested))
                 SendPlayerStatus(client, current);
         }
+    }
+
+    /// <summary>The lily pads <paramref name="player"/>'s accepted move from <paramref name="previousEye"/> swam through
+    /// break (<see cref="World.BreakSwumPads"/>); the cell edits reach every client like any break.</summary>
+    private void BreakSwumPads(ServerPlayer player, Vector3 previousEye, ChunkManager chunks)
+    {
+        if (player.IsDead || player.Flying || !PlayerBodyProbe.IsKnown(player.Position, chunks)) return;
+        _state.World.BreakSwumPads(player.Context, previousEye, player.Position, PlayerBodyProbe.InWater(player.Position, chunks),
+            ((NetPlayerFlags)player.Flags & NetPlayerFlags.Sprinting) != 0);
     }
 
     /// <summary>A landing of <paramref name="player"/> after a drop of <paramref name="landedDrop"/> blocks (see

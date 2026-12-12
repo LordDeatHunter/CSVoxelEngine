@@ -34,6 +34,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Swimming;
 using VoxelEngine.Quests;
 using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Geometry;
@@ -287,6 +288,19 @@ public class World
     /// <paramref name="drop"/> blocks: the egg sacs it came down on burst (<see cref="SpiderDenManager.NoteLanding"/>).</summary>
     internal void TrampleEggSacs(PlayerContext player, Vector3 feet, float drop) =>
         Dens?.NoteLanding(_chunkManager, feet, drop, cell => Edits.RemoveBlock(cell, player));
+
+    private readonly List<(int X, int Y, int Z)> _padCells = [];
+
+    /// <summary>A body of <paramref name="player"/> moved from <paramref name="previousEye"/> to <paramref name="eye"/>:
+    /// a swimmer breaks the lily pads it swims through (<see cref="LilyPads.CellsToBreak"/>), each through the usual break
+    /// path. Only where the world is authoritative (singleplayer, the server); a client sees the cell edits.</summary>
+    internal void BreakSwumPads(PlayerContext player, Vector3 previousEye, Vector3 eye, bool swimming, bool sprinting)
+    {
+        _padCells.Clear();
+        LilyPads.CellsToBreak(_chunkManager, previousEye, eye, swimming, sprinting, _padCells);
+        foreach (var (x, y, z) in _padCells)
+            Edits.RemoveBlock(new Vector3(x, y, z), player);
+    }
 
     /// <summary>The world's draw: the frame's render passes in order and the HUD.</summary>
     internal WorldRenderer Renderer { get; }

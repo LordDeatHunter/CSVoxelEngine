@@ -509,6 +509,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Swimming/                # the swim rules, namespace VoxelEngine.Player.Swimming
         SwimStroke.cs          # GL-free: the swim heading (the look in 3D under water, level at the surface), the paddle,
                                #   the stroke clock and the stamina-paid boost kick that keeps momentum
+        LilyPads.cs            # GL-free lily pad rules: the swim-through test BodyCollision reads, the pads a swimmer breaks
+                               #   (CellsToBreak: gently rising without sprint spares a pad) and the climb onto a pad (ClimbOnto)
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
