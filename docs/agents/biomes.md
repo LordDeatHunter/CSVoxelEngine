@@ -697,16 +697,31 @@ chunk (nothing new on the wire). **Cost**: a chunk column an arch crosses pays a
 `visual-examples/mega-arches.json` (`VOXEL_TIME=147`) films a small, a medium and a huge arch on the sea and on land
 from the water or the ground, and through each one's first arch. Tests: `MegaArchTests`.
 
-**Double hills** (`WorldGen/Uplands/DoubleHills.cs`, tuning `UplandsConfig.DoubleHill*`, Dynamic only). Stacked, modest rolling hills: in
-temperate hill country a smaller hill rides on the back of an existing one, so a low rise carries a second hump further up and the
-slopes break into many small grassy steps. `DoubleHills.HeightDelta` is one term added to the forest profile in
-`TerrainGenerator.LandHeightCore` right after the cordillera (so every height variant, the site verdicts and the far LOD see it):
-a regional mask (`DoubleHillMaskNoise`, seed offset 337, ~1/900) times the temperate share `(1 - arid)(1 - jungle)(1 - highland)`
-weights the back hill (a smaller-scale positive field, offset 338, ~1/110, two octaves, eased in by `DoubleHillBackKnee`, at most
-`DoubleHillBackAmplitude`), which rises only where the main hill already stands (`hill * hillMask` through `DoubleHillOnHill*`),
-less `DoubleHillMainFlatten` of the main hill itself, so the stack stays modest and a flat valley gains nothing. The term is an exact
-`0f` outside the mask and on arid, jungle and highland land, so that land keeps its bits; the spawn clearing does not apply (it is
-ordinary hill country). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`).
+**Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
+`UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries
+stacked hills, so from a distance a big hill reads as carrying further hills on its shoulders. `DoubleHills.HeightDelta` is one term
+added to the forest profile in `TerrainGenerator.LandHeightCore` right after the cordillera (so every height variant, the site
+verdicts and the far LOD see it); it only ever raises land. Three tiers (`DoubleHills.Tiers`), each a smoothstep of its own noise
+from `*Start` to `*End`, so each has a flank and a flat crest above `*End`, and each next tier eases in only where the tier
+below's noise has climbed well past its crest's edge (`DoubleHillBackRide*`, `DoubleHillHumpRide*`). So a tier stands centered on
+the crest below with a bench of plain crest round it, which is what makes the stack read:
+
+- the **base**, a broad swell (offset 339, ~1/600, up to 20 blocks) hundreds of blocks across; below `DoubleHillBaseStart` it is 0
+  and the valley between bases stays open;
+- the **back hill** (offset 338, ~1/260, up to 14 blocks) on the base's crest;
+- the **hump** (offset 340, ~1/130, up to 8 blocks) on the back hill's crest.
+
+The weight is a regional mask (offset 337, ~1/1600, set low so only some regions stay plain) times
+`(1 - ocean)(1 - desert)(1 - jungle)(1 - highland)(1 - Wetland.ShapeShare(wetland))`, eased down by `DoubleHillAridReduction` on the
+semi-dry plains and faded out in the Dynamic spawn clearing (`TerrainRelief.DynamicSpawnClear`, so the spawn stays the lowland its
+fixtures and the spawn rules know). The wetland fade uses the marsh's own shape share, so the term fades exactly where
+`Wetland.Shape` pulls the land onto the marsh. On temperate land the term changes by at most two blocks between neighboring
+columns (about 1.7 at most on the default seed): its flanks break into grassy steps, never a cliff or an overhang. The term is an
+exact `0f` outside the mask, on sea, desert, jungle, highland and wetland land and at the spawn, so that land keeps its bits. On
+the default seed (12,000 x 12,000 blocks, every Forest/Taiga/Steppe/Savanna column) about 54% of temperate columns are raised and
+41% by 3 blocks or more (51% of the non-highland ones; 0.4% before the rework); about 15% carry a back hill and 3% a hump. The term
+costs about 73 ns a column (at most four one-octave noises). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`,
+`stacked_hills_*`).
 
 **Earth pillars** (`WorldGen/Uplands/EarthPillars.cs`, `PillarSite.cs`, `EarthPillarStamp.cs`, tuning `UplandsConfig.EarthPillar*`,
 Dynamic only). Tall, narrow, tapering dirt spires (12-26 above the ground, 3-5 wide at the base) with stone strata, grass on every
@@ -936,7 +951,9 @@ larger shapes on top of the ordinary rivers and ponds:
   from the cliff foot `WaterfallSlotOvershoot` columns into the water, its walls raised to the water level
   (`ShapeColumn`, a hook at the end of `TerrainGenerator.Compute`). The stamp (`Stage.Waterfalls`, after the surface
   scatter) writes each lane's source, a level-1 lip and falling cells down to the water, and seals the cells round each
-  spring with stone. That is the state the fluid simulation settles into and the cells stand above their columns'
+  spring with stone. It also plugs the basin: every air cell from the slot floor up to the water level in the box and the
+  column round it is made stone (the water has filled every wet column by then, so such air is a cave or a cave entrance
+  breaking out beside the pool, which would drain it). That is the state the fluid simulation settles into and the cells stand above their columns'
   heights, so they are never woken and cost the simulation nothing. Neighbors resolve by lowest hash; a site whose box
   meets a structure footprint is dropped, and trees never root in a box (`TreeFooting.Holds`). A client receives the cells
   and state with the chunk like any other. Most falls pour off coastal bluffs and river banks; a raised lake fed from a

@@ -2,30 +2,50 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of the temperate hill-country features (<c>WorldGen/Uplands/</c>, Dynamic worlds only): the
-/// "double hills" second hill layer (<c>DoubleHills</c>) and the earth pillars with their rare cobwebbed
+/// "double hills" stacked hill tiers (<c>DoubleHills</c>) and the earth pillars with their rare cobwebbed
 /// alcove chest (<c>EarthPillars</c>, <c>EarthPillarStamp</c>).
 /// </summary>
 public static class UplandsConfig
 {
-    // --- Double hills (DoubleHills): a smaller hill riding on the back of an existing one ---
+    // --- Double hills (DoubleHills): stacked hills, a broad base swell carrying smaller hills and humps ---
     // Written as a multiplier so the compiler never flags a dead branch (1 on, 0 off)
     public const float DoubleHillsEnabled = 1f;
     public const int DoubleHillMaskSeedOffset = 337;
     public const int DoubleHillBackSeedOffset = 338;
-    // The regions that wear double hills: a low-frequency mask, none below Start and full above End
-    public const float DoubleHillMaskFrequency = 1f / 900f;
-    public const float DoubleHillMaskStart = -0.15f;
-    public const float DoubleHillMaskEnd = 0.25f;
-    // The back hill: a smaller-scale positive field, its noise eased in from 0 to Knee
-    public const float DoubleHillBackFrequency = 1f / 110f;
-    public const int DoubleHillBackOctaves = 2;
-    public const float DoubleHillBackKnee = 0.55f;
-    public const float DoubleHillBackAmplitude = 12f;      // blocks the back hill adds at full strength
-    // The back hill rises only where the main hill already stands (hill * hill mask, 0..1)
-    public const float DoubleHillOnHillStart = 0.2f;
-    public const float DoubleHillOnHillEnd = 0.55f;
-    // Share of the main hill a double-hill region drops, so the stack stays modest
-    public const float DoubleHillMainFlatten = 0.35f;
+    public const int DoubleHillBaseSeedOffset = 339;
+    public const int DoubleHillHumpSeedOffset = 340;
+    // The regions that wear stacked hills: a low-frequency mask, none below Start and full above End. Set low so
+    // most temperate hill country wears them and only some regions stay plain
+    public const float DoubleHillMaskFrequency = 1f / 1600f;
+    public const float DoubleHillMaskStart = -0.8f;
+    public const float DoubleHillMaskEnd = -0.2f;
+    // Share of the weight semi-dry plains (steppe, savanna) drop, so they stay a little gentler than the forest
+    public const float DoubleHillAridReduction = 0.15f;
+    // Every tier's profile is a smoothstep of its noise from Start to End: 0 below Start, a flank between, and a flat
+    // crest above End, so the tier's top is a bench the next tier rises from
+    // Tier 1, the base: a broad swell hundreds of blocks across; below Start the valley between bases stays open
+    public const float DoubleHillBaseFrequency = 1f / 600f;
+    public const float DoubleHillBaseStart = -0.35f;
+    public const float DoubleHillBaseEnd = 0.1f;
+    public const float DoubleHillBaseAmplitude = 20f;      // blocks the base swell adds at full strength
+    // Tier 2, the back hill: a smaller hill on the base's bench
+    public const float DoubleHillBackFrequency = 1f / 260f;
+    public const int DoubleHillBackOctaves = 1;
+    public const float DoubleHillBackStart = 0f;
+    public const float DoubleHillBackEnd = 0.4f;
+    public const float DoubleHillBackAmplitude = 14f;      // blocks the back hill adds at full strength
+    // It stands only well inside the base's crest: its height eases in as the base's noise climbs from RideStart to
+    // RideEnd, both past DoubleHillBaseEnd, so a bench of plain base crest rings it
+    public const float DoubleHillBackRideStart = 0.2f;
+    public const float DoubleHillBackRideEnd = 0.45f;
+    // Tier 3, the hump: smaller again, on the back hill's crest
+    public const float DoubleHillHumpFrequency = 1f / 130f;
+    public const float DoubleHillHumpStart = 0f;
+    public const float DoubleHillHumpEnd = 0.4f;
+    public const float DoubleHillHumpAmplitude = 8f;       // blocks the hump adds at full strength
+    // It stands only well inside the back hill's crest (its noise past DoubleHillBackEnd)
+    public const float DoubleHillHumpRideStart = 0.5f;
+    public const float DoubleHillHumpRideEnd = 0.7f;
 
     // --- Earth pillars (EarthPillars): tall, narrow, tapering dirt spires in temperate valleys ---
     public const float EarthPillarsEnabled = 1f;

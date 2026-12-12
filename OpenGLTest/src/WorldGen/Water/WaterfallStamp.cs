@@ -16,7 +16,9 @@ namespace VoxelEngine.WorldGen.Water;
 /// loads and the simulation has nothing to do: the cells sit above their columns' heights, which the fluid wake never
 /// schedules, and a player's edit beside them wakes them like any other water. The cells under, over, beside and
 /// behind each spring are made stone wherever they are open, so a cave cutting through the cliff never gives a spring
-/// a second outlet. A fall whose box meets a surface structure
+/// a second outlet, and every cell its box and the column round it leave open at or under the water's level (a cave or
+/// a cave entrance breaking out beside the pool) is made stone, so the pool and the slot never drain into one. A fall
+/// whose box meets a surface structure
 /// (which would overwrite part of it later) is left out whole.
 /// </summary>
 internal static class WaterfallStamp
@@ -63,6 +65,34 @@ internal static class WaterfallStamp
             {
                 for (var y = site.SpringY - 1; y <= site.SpringY + 1; y++) Sill(blocks, ref state, x, y, z, worldY0);
             }
+        }
+
+        var last = Chunk.Size - 1;
+        foreach (var site in WaterfallSites.SitesMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
+            PlugBasin(blocks, ref state, site, worldX0, worldY0, worldZ0);
+        foreach (var site in SpireFalls.FallsMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
+            PlugBasin(blocks, ref state, site, worldX0, worldY0, worldZ0);
+    }
+
+    // Water has filled every wet column's open cells by now, so air at or under the level in the box or the column round
+    // it is a dry column's cave or cave entrance beside the pool: it becomes stone, so the water has nowhere to go
+    private static void PlugBasin(ushort[] blocks, ref byte[]? state, WaterfallSite site, int worldX0, int worldY0,
+        int worldZ0)
+    {
+        var (minX, minZ, maxX, maxZ) = site.Box;
+        if (SurfaceStructureFootprints.Meets(minX, minZ, maxX, maxZ)) return;
+        var fromX = Math.Max(minX - 1, worldX0);
+        var toX = Math.Min(maxX + 1, worldX0 + Chunk.Size - 1);
+        var fromZ = Math.Max(minZ - 1, worldZ0);
+        var toZ = Math.Min(maxZ + 1, worldZ0 + Chunk.Size - 1);
+        var fromY = Math.Max(site.Level - BigWaterConfig.WaterfallSlotDepth, worldY0);
+        var toY = Math.Min(site.Level, worldY0 + Chunk.Size - 1);
+        for (var wx = fromX; wx <= toX; wx++)
+        for (var wz = fromZ; wz <= toZ; wz++)
+        for (var y = fromY; y <= toY; y++)
+        {
+            var i = Chunk.Idx(wx - worldX0, y - worldY0, wz - worldZ0);
+            if (blocks[i] == BlockType.Air) Write(blocks, ref state, wx - worldX0, y, wz - worldZ0, worldY0, TerrainGenerator.RockBlock, 0);
         }
     }
 

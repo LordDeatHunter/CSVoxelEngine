@@ -404,9 +404,9 @@ public static class TerrainGenerator
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
-            // Double hills (Uplands): a smaller hill on the back of a temperate one; an exact 0f outside its mask
-            reliefForest += DoubleHills.HeightDelta(worldX, worldZ, hill, hillMask, hillScale, aridWeight,
-                jungleWeight, highland);
+            // Double hills (Uplands): stacked hills on temperate land; an exact 0f outside its mask
+            reliefForest += DoubleHills.HeightDelta(worldX, worldZ,
+                new DoubleHillClimate(oceanWeight, desertWeight, aridWeight, jungleWeight, highland, wetland));
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);

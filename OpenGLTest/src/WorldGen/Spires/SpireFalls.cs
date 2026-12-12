@@ -57,15 +57,16 @@ internal static class SpireFalls
     }
 
     /// <summary>The world-y band the spire falls reaching the chunk column at (<paramref name="worldX0"/>,
-    /// <paramref name="worldZ0"/>) write: from the lowest fall cell or spring support up to the highest spring.</summary>
+    /// <paramref name="worldZ0"/>) write: from the basin's plugged cells (<see cref="WaterfallStamp"/>, the box and
+    /// one column round it, down to the slot's floor) up to the highest spring.</summary>
     internal static StampBand WriteBand(int worldX0, int worldZ0)
     {
         var min = int.MaxValue;
         var max = int.MinValue;
         var last = Chunks.Chunk.Size - 1;
-        foreach (var site in FallsMeeting(worldX0, worldZ0, worldX0 + last, worldZ0 + last))
+        foreach (var site in FallsMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
         {
-            min = Math.Min(min, site.Level + 1);
+            min = Math.Min(min, site.Level - BigWaterConfig.WaterfallSlotDepth);
             max = Math.Max(max, site.SpringY + 1);
         }
         return new StampBand(min, max);
@@ -97,7 +98,7 @@ internal static class SpireFalls
         return true;
     }
 
-    private static IEnumerable<WaterfallSite> FallsMeeting(int minX, int minZ, int maxX, int maxZ)
+    internal static IEnumerable<WaterfallSite> FallsMeeting(int minX, int minZ, int maxX, int maxZ)
     {
         foreach (var cell in SpireSites.CellsNear(minX - SlotReach, minZ - SlotReach, maxX + SlotReach, maxZ + SlotReach))
         {

@@ -11,11 +11,12 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 [Collection("Worldgen seed")]
 public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
 {
-    // Seed 1337 Dynamic witnesses on either side of the X seam at -15968, checked by both fill paths.
+    // Seed 1337 Dynamic witnesses on either side of the X seam at -24000, checked by both fill paths. Re-frozen when the
+    // stacked hills re-laid the old pair at the -15968 seam (one rose onto a chunk's bottom cell, which no stamp writes).
     private static readonly (int X, int Z, int Cx, int Cz, int Lx, int Lz)[] Sites =
     [
-        (-15969, 10341, -999, 646, 15, 5),
-        (-15968, 10344, -998, 646, 0, 8),
+        (-24001, -6946, -1501, -435, 15, 14),
+        (-24000, -6948, -1500, -435, 0, 12),
     ];
 
     [Fact]
@@ -41,17 +42,14 @@ public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
                 Assert.Equal(site.Cz, MathUtils.FloorDiv(site.Z, Chunk.Size));
                 Assert.Equal(site.Lx, site.X - site.Cx * Chunk.Size);
                 Assert.Equal(site.Lz, site.Z - site.Cz * Chunk.Size);
-                const int cy = 0;
-                const int height = 13;
-                const int worldY = height + 1;
-                var localY = worldY - cy * Chunk.Size;
-                Assert.InRange(localY, 1, Chunk.Size - 2);
-
                 columnAttempts++;
                 var column = ColumnCache.Get(site.Cx, site.Cz);
                 var ci = (site.Lx << Chunk.SizeShift) | site.Lz;
                 siteMembers++;
                 var observedHeight = column.Heights[ci];
+                // The witness keeps its plant, not its height: the terrain shape over it may be re-laid
+                var height = observedHeight;
+                var worldY = height + 1;
                 siteMembers++;
                 var stored = column.Biomes[ci];
                 siteMembers++;
@@ -73,17 +71,13 @@ public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
                 Assert.Equal(fern, DynamicGroundCover.CandidateAt(site.X, site.Z, stored));
                 Assert.True(FoliageGenerator.WriteBand(column).Contains(worldY));
 
-                var key = new Vector3(site.Cx, cy, site.Cz);
+                // The ground, the plant and the cell over it, each read from the chunk that holds it (normal fill) and
+                // from a planner-probe fill of the same chunk
                 normalAttempts++;
-                var normal = new Chunk(null!, key, generateBlockData: true);
-                var probe = new Chunk(null!, key, generateBlockData: false);
                 probeAttempts++;
-                ChunkTerrainFill.GenerateBlockData(probe, generateLakes: false);
-                Assert.True(normal.IsBlockDataReady && probe.IsBlockDataReady);
-
-                var actual = Read(normal, site.Lx, localY, site.Lz);
-                var planned = Read(probe, site.Lx, localY, site.Lz);
-                output.WriteLine($"S4a Taiga fixedsite x={site.X} z={site.Z} key=({site.Cx},{cy},{site.Cz}) local=({site.Lx},{localY},{site.Lz}) stored={stored} height={observedHeight} normalGround={actual.Ground} normalBase={actual.Base} normalAbove={actual.Above} normalGroundState={actual.GroundState} normalBaseState={actual.BaseState} normalAboveState={actual.AboveState} probeGround={planned.Ground} probeBase={planned.Base} probeAbove={planned.Above} probeGroundState={planned.GroundState} probeBaseState={planned.BaseState} probeAboveState={planned.AboveState}");
+                var actual = Read(site.Cx, site.Cz, site.Lx, worldY, site.Lz, probe: false);
+                var planned = Read(site.Cx, site.Cz, site.Lx, worldY, site.Lz, probe: true);
+                output.WriteLine($"S4a Taiga fixedsite x={site.X} z={site.Z} chunk=({site.Cx},{site.Cz}) local=({site.Lx},{worldY},{site.Lz}) stored={stored} height={observedHeight} normalGround={actual.Ground} normalBase={actual.Base} normalAbove={actual.Above} normalGroundState={actual.GroundState} normalBaseState={actual.BaseState} normalAboveState={actual.AboveState} probeGround={planned.Ground} probeBase={planned.Base} probeAbove={planned.Above} probeGroundState={planned.GroundState} probeBaseState={planned.BaseState} probeAboveState={planned.AboveState}");
                 Assert.Equal(grass, actual.Ground);
                 Assert.Equal(fern, actual.Base);
                 Assert.Equal((byte)0, actual.BaseState);
@@ -100,13 +94,30 @@ public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
         }
 
         (ushort Ground, ushort Base, ushort Above, byte GroundState, byte BaseState, byte AboveState)
-            Read(Chunk chunk, int x, int y, int z)
+            Read(int cx, int cz, int x, int worldY, int z, bool probe)
         {
             blockReads += 3;
             stateReads += 3;
-            return (chunk.GetLocalBlock(x, y - 1, z), chunk.GetLocalBlock(x, y, z),
-                chunk.GetLocalBlock(x, y + 1, z), chunk.GetLocalState(x, y - 1, z),
-                chunk.GetLocalState(x, y, z), chunk.GetLocalState(x, y + 1, z));
+            var below = Cell(cx, cz, x, worldY - 1, z, probe);
+            var at = Cell(cx, cz, x, worldY, z, probe);
+            var above = Cell(cx, cz, x, worldY + 1, z, probe);
+            return (below.Id, at.Id, above.Id, below.State, at.State, above.State);
+        }
+
+        static (ushort Id, byte State) Cell(int cx, int cz, int x, int worldY, int z, bool probe)
+        {
+            var cy = MathUtils.FloorDiv(worldY, Chunk.Size);
+            var key = new Vector3(cx, cy, cz);
+            Chunk chunk;
+            if (probe)
+            {
+                chunk = new Chunk(null!, key, generateBlockData: false);
+                ChunkTerrainFill.GenerateBlockData(chunk, generateLakes: false);
+            }
+            else chunk = new Chunk(null!, key, generateBlockData: true);
+            Assert.True(chunk.IsBlockDataReady);
+            var ly = worldY - cy * Chunk.Size;
+            return (chunk.GetLocalBlock(x, ly, z), chunk.GetLocalState(x, ly, z));
         }
     }
 }
