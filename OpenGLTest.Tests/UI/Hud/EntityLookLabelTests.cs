@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Interaction;
+using VoxelEngine.UI.Hud;
+using Xunit;
+
+namespace VoxelEngine.Tests.UI.Hud;
+
+/// <summary>
+/// The look-at label's mob pick (<see cref="EntityLookLabel.Pick"/>): the crosshair ray against each mob's slightly
+/// grown hitbox, the nearest hit winning, a block hit first hiding it; a mob merely inside the attack's wide cone shows
+/// nothing; and the label a picked mob shows reads its name, health and attitude.
+/// </summary>
+public sealed class EntityLookLabelTests
+{
+    private const float Range = 10f;
+    private static readonly Vector3 Eye = new(1.5f, 8.5f, 8.5f);
+
+    public EntityLookLabelTests() => TestContent.EnsureLoaded();
+
+    // Open air around the eye, with stone at cell (stoneX, 8, 8) when one is given
+    private static ChunkManager EmptyArea(int? stoneX = null)
+    {
+        var (manager, center) = MeshTestWorld.WalledArea();
+        MeshTestWorld.FillAll(center, BlockType.Air);
+        if (stoneX is { } x) center.SetBlockRaw(x, 8, 8, ContentRegistry.RequireBlock("stone").Id, 0);
+        return manager;
+    }
+
+    private static Goblin GoblinAt(float x, float z = 8.5f) =>
+        new(EntityRegistry.Require("goblin"), new Vector3(x, Eye.Y, z), ammo: 0, spawnIn: false);
+
+    [Fact]
+    public void AMobOnTheCrosshairWinsOverABlockBehindIt()
+    {
+        var manager = EmptyArea(stoneX: 6);
+        var goblin = GoblinAt(4.5f);
+
+        Assert.Same(goblin, EntityLookLabel.Pick([goblin], Eye, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void ABlockInFrontHidesTheMob()
+    {
+        var manager = EmptyArea(stoneX: 3);
+        var goblin = GoblinAt(4.5f);
+
+        Assert.Null(EntityLookLabel.Pick([goblin], Eye, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void TheNearestMobOnTheRayWinsAndOneBehindTheEyeIsNever()
+    {
+        var manager = EmptyArea();
+        var far = GoblinAt(6.5f);
+        var near = GoblinAt(3.5f);
+        Assert.Same(near, EntityLookLabel.Pick(new List<Mob> { far, near }, Eye, Vector3.UnitX, Range, manager));
+        Assert.Null(EntityLookLabel.Pick([near], Eye, -Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void AMobOffTheCrosshairButInsideTheAttackConeShowsNoLabel()
+    {
+        var manager = EmptyArea();
+        // Beside the ray by well over its body and the margin, yet within the punch's 30-degree cone
+        // (4 blocks ahead, 1.6 aside: about 22 degrees off the aim)
+        var aside = 1.6f;
+        var goblin = GoblinAt(Eye.X + 4f, Eye.Z + aside);
+        Assert.True(aside > goblin.BodyHalfExtent + HudConfig.LookLabelMobMargin);
+        Assert.Same(goblin, Combat.NearestPunchTarget([goblin], Eye, Vector3.UnitX, manager));
+
+        Assert.Null(EntityLookLabel.Pick([goblin], Eye, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void ARayGrazingJustPastTheBodyWithinTheMarginStillPicksIt()
+    {
+        var manager = EmptyArea();
+        var goblin = GoblinAt(4.5f);
+        var graze = Eye + new Vector3(0f, 0f, goblin.BodyHalfExtent + HudConfig.LookLabelMobMargin * 0.5f);
+        Assert.Same(goblin, EntityLookLabel.Pick([goblin], graze, Vector3.UnitX, Range, manager));
+
+        var miss = Eye + new Vector3(0f, 0f, goblin.BodyHalfExtent + HudConfig.LookLabelMobMargin * 1.5f);
+        Assert.Null(EntityLookLabel.Pick([goblin], miss, Vector3.UnitX, Range, manager));
+    }
+
+    [Fact]
+    public void APickedMobsLabelShowsItsNameHealthAndAttitude()
+    {
+        var goblin = GoblinAt(4.5f);
+        goblin.RestoreState(goblin.MaxHealth - 2, 0f, Vector3.Zero);
+
+        var label = EntityLookLabel.For(goblin, null);
+        Assert.True(label.IsEntity);
+        Assert.Equal(goblin.Type.DisplayName, label.Text);
+        Assert.Equal(goblin.Type.Attitude == EntityAttitude.Hostile ? "Hostile" : "Neutral", label.Detail);
+        var bar = Assert.Single(label.Bars!);
+        Assert.Equal($"Health {goblin.Health} / {goblin.MaxHealth}", bar.Label);
+        Assert.Equal((float)goblin.Health / goblin.MaxHealth, bar.Fraction, 4);
+
+        // A champion's name and trait follow it onto the label
+        goblin.MakeChampion(ChampionTrait.Armored);
+        label = EntityLookLabel.For(goblin, null);
+        Assert.StartsWith("Champion ", label.Text);
+        Assert.EndsWith(ChampionTrait.Armored.ToString(), label.Detail);
+    }
+}

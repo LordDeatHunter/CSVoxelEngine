@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
@@ -6,13 +8,38 @@ using VoxelEngine.Interaction;
 namespace VoxelEngine.UI.Hud;
 
 /// <summary>
-/// The look-at label's rule for a mob, GL-free: the mob the punch would land on (<see cref="Combat.NearestPunchTarget"/>)
-/// shows in the block label's place with its kind's display name ("Champion" in front for a champion), how it treats a
+/// The look-at label's rule for a mob, GL-free: the mob under the crosshair (<see cref="Pick"/>, a narrow ray pick,
+/// not the attack's wide cone) shows in the block label's place with its kind's display name ("Champion" in front for a champion), how it treats a
 /// player (boss, hostile or neutral, and a champion's trait), its health as a bar of current over max, and its active
 /// status effects. Everything read is what the world holds for that mob, which on a client is the server's mirror.
 /// </summary>
 public static class EntityLookLabel
 {
+    /// <summary>
+    /// The mob the crosshair ray from <paramref name="origin"/> along <paramref name="direction"/> rests on: the nearest
+    /// one whose hitbox, grown by <see cref="HudConfig.LookLabelMobMargin"/> on every side, the ray enters within
+    /// <paramref name="range"/>; a block the ray hits first (<see cref="BlockRaycaster.Raycast"/>) hides it. A mob with
+    /// no hittable part (<see cref="Mob.AimPointFrom"/> null, a buried worm) is never picked. Null when none is hit.
+    /// </summary>
+    public static Mob? Pick(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, float range, ChunkManager chunks)
+    {
+        if (mobs.Count == 0) return null;
+        var nearest = BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, chunks,
+            out _, out _, out _, out var blockT, includeFluids: false) ? blockT : range;
+        Mob? best = null;
+        foreach (var mob in mobs)
+        {
+            if (mob.AimPointFrom(origin) is null) continue;
+            var half = new Vector3(mob.BodyHalfExtent, mob.BodyHalfHeight, mob.BodyHalfExtent)
+                       + new Vector3(HudConfig.LookLabelMobMargin);
+            if (!BlockRaycaster.RayIntersectsBox(origin, direction, mob.Position - half, mob.Position + half, nearest,
+                    out var t, out _)) continue;
+            nearest = t;
+            best = mob;
+        }
+        return best;
+    }
+
     /// <summary>The label state for <paramref name="mob"/>; <paramref name="chunks"/> lights the debug lines.</summary>
     public static LookLabelState For(Mob mob, ChunkManager? chunks) =>
         new(mob.LabelName, Known: true, Mineable: true, mob.Position, BlockId: 0, BlockState: 0,

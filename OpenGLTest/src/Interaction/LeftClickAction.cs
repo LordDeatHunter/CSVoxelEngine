@@ -209,15 +209,15 @@ internal sealed class LeftClickAction
     /// The look-at label's state under the crosshair, or null with no target (see
     /// <see cref="LookLabel"/>): the block's name ("Unknown" until its item is obtained), whether
     /// the held item can mine it, and the cell, state byte and voxel light the profiler's debug
-    /// lines read. A mob the punch would land on takes the label instead (<see cref="EntityLookLabel"/>): the same cone
-    /// and line of sight, so a block nearer on the aim hides the mob and a mob in front of a block wins over it.
+    /// lines read. A mob the crosshair ray rests on takes the label instead (<see cref="EntityLookLabel.Pick"/>, from the
+    /// head along the selection ray's aim): a block nearer on the ray hides the mob and a mob in front of a block wins.
     /// </summary>
     internal LookLabelState? LookAt
     {
         get
         {
-            var player = LocalPlayer.LocalContext();
-            if (TryFindPunchTarget(player.Eye, player.ViewDirection, out var mob))
+            if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
+                is { } mob)
                 return EntityLookLabel.For(mob, _chunkManager);
             if (!_hasSelectedBlock) return null;
             var (x, y, z) = _selectedBlockPosition.BlockCell();

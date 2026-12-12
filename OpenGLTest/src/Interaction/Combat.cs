@@ -45,7 +45,7 @@ public static class Combat
     /// The mob a punch from <paramref name="origin"/> along <paramref name="direction"/> lands on: the nearest one whose aim
     /// point (<see cref="Mob.AimPointFrom"/>) sits inside the punch cone (<see cref="InPunchCone"/>) with no sight-blocking
     /// block on the segment to it (<see cref="BlockRaycaster.SegmentHitsBlock"/>), so a wall between the eye and a mob
-    /// stops it; null when none is in reach. The one rule the punch and the look-at label both target with.
+    /// stops it; null when none is in reach.
     /// </summary>
     public static Mob? NearestPunchTarget(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, ChunkManager chunks)
     {
