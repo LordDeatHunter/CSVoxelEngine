@@ -725,6 +725,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)
         FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask
+      Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
+        ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
+                               #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the

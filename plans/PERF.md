@@ -315,6 +315,16 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-12 Extreme range column cost (dev desktop, branch mountains, shared with other sessions)
+
+Release, single thread, default seed, warm `TerrainGenerator.Compute` over 200 range chunk columns (profile over 0.3)
+and 200 plain land chunk columns, three passes, two runs: range 2.5 and 8.1 ms per column, plain 1.4 and 6.3 ms (the
+machine was loaded by other sessions, so read the ratio, about 1.3-1.7x, not the absolutes). Off a range the only new
+work is `ExtremeRanges.Profile`, 0.2-0.6 us per call (one region noise read, early out), about 50-150 us per chunk
+column, plus one more `Profile` per funky column for `FunkShare`. A range column is taller (up to ~180), so its fill,
+skylight and far-LOD scan touch more solid cells than a plain one; in game near a red range crest the run held 31-53
+FPS while streaming (VOXEL_DEBUG, not an A/B).
+
 #### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk

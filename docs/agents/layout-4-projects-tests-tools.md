@@ -244,6 +244,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DynamicIslandReliefTests cover the island profile's budget cap and the near-shore thinning;
                                #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill
+    Ranges/                    # ExtremeRangesTests: absent on Legacy, at the spawn and past the coast; the climb stays
+                               #   between land and summit and under the ceiling; rare but present; a steep rise out of
+                               #   low land; bare rock without funk; no hanging water; a pure function of position and seed
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)

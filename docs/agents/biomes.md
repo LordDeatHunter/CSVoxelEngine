@@ -544,6 +544,33 @@ land biome; outside it the land is bit-identical except for lone peaks, knolls a
 samples land in it (re-judged on the terraced land). `TablelandTests`;
 `visual-examples/terrain-tablelands.json` frames a forest tableland and desert badlands.
 
+**Extreme ranges** (`WorldGen/Ranges/ExtremeRanges.cs`, tuning `ExtremeRangeConfig`, Dynamic only). Rare, elongated
+chains of sheer, jagged summits that rise out of the land within a few dozen blocks, like a sawtooth skyline over a
+plain. **Where**: `Profile` (0..1, the share of the climb to the summit) is a low-frequency region noise past
+`RegionStart..RegionEnd` (seed offset 271) times the relief spawn clearing (`TerrainRelief.SpawnClear`) and a coast fade
+on the pre-island ocean weight (0 at `OceanShoreWeight`, so no island or shore grows one); inside it the zero line of a
+spine noise (272) read through a two-octave domain warp (273) is the crest line, so a range is a winding ridge, not a
+blob. **Shape**: the cross section is a steep wall (`SpineStart` plus `WallWidth` of ridge value, a few dozen blocks)
+up to a shoulder at `ShoulderShare`, then a dome toward the crest line; two ridged crest fields read on the warped point
+(the broad `CrestNoise` 274 and the finer `CragNoise` 275) cut it into horns, saddles (`SaddleFloor`) and valleys.
+`Apply` climbs from the incoming height toward `SummitAt`: `WetSummit` lowered toward `AridSummit` by the arid weight,
+minus up to `SummitVariation` of a summit noise (276), so humid and cold ranges stand near the ceiling with snow caps
+while arid ones stay lower with at most a dusting. The faces are terraced (`MathUtils.Terrace`, `StepHeight` with a
+riser from `StepRiserStart`, the levels jittered by the crest field) and the steps fade in from the foot. `Apply` never
+lowers land, never passes the summit (every summit stays under `DynamicReliefCeilingHeight`) and returns its input float
+where the profile is 0, so land off a range keeps its bits. It runs on the forest profile right after the Dynamic soft
+ceiling (which would round the horns) and on the dune profile after the mesa, so a desert range stands too; massifs,
+peaks, volcanoes and knolls see it through `ReliefLandHeight` and are refused or ride on it by their own rules, lakes
+read it through `LandHeight`, and rivers dry into washes on it. **Materials**: a column at `BareProfile` or more is
+bare rock (`LandHeightCore`'s `bareRock`): no soil, no trees, the arid strata band an arid range red, ochre and
+sandstone and the cliff strata band the others, and the snow rules cap it by altitude. The foot band
+(`ScreeProfileStart..End`) sheds gravel scree below the rock line on gentle ground (`TerrainGenerator.IsScreeCandidate`,
+`ExtremeRanges.IsFootBand`). The funky terrain is held off a range's bare body (`FunkShare`, read in `Compute` only where
+the funk is above 0), whose faces it would shred into floating lumps. The far LOD shows the real blocks. On the default
+seed about 6 % of land within ±9000 carries a bare range body. `ExtremeRangesTests`; `visual-examples/extreme-ranges.json`
+(`VOXEL_TIME=147`) films a snowy gray range from the plains and from its cliff foot, along its crest and down a flank, and
+an arid banded range from its foot and its crest.
+
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;
 outside support the earlier dune calculation is unchanged. A hard sand-sea core is an entire

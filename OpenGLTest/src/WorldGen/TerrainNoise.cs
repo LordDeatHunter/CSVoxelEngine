@@ -240,7 +240,7 @@ internal static class TerrainNoise
 
     /// <summary>An OpenSimplex2 domain warp seeded from the world seed plus <paramref name="seedOffset"/>;
     /// more than one octave warps progressively (each octave displaces the point the next one reads).</summary>
-    private static FastNoiseLite MakeWarp(int seedOffset, float frequency, float amplitude, int octaves = 1)
+    internal static FastNoiseLite MakeWarp(int seedOffset, float frequency, float amplitude, int octaves = 1)
     {
         var warp = new FastNoiseLite(WorldGenerationConfig.Seed + seedOffset);
         warp.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
