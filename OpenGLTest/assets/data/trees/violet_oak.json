@@ -1,0 +1,37 @@
+{
+  "wood": "block/oak_log",
+  "leaves": "block/violet_oak_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 12,
+    "upProbability": 2,
+    "lowestBranchHeight": 5,
+    "maturitySteps": [60, 90]
+  },
+  // The trunk carries the crown: the low pipe exponent and strong base girth grow the root to a
+  // full block by maturity, so the leaf cluster (minRadius..radius over fullRadiusPx) widens with
+  // it. Measured over 8 flat-ground seeds at 15/25/50/75/100 % of maturity: root 5-8 / 9-12 /
+  // 14-16 / 16 / 16 px, cluster radius 1 up to 25 % and 2 at maturity, the lowest third of the
+  // trunk a full 16 px log at maturity, 28-37 live tips.
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.5,
+    "maxPx": 16,
+    "girthProfile": [[0, 2.4], [0.4, 1.6], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 4, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 16 },
+  "features": [ { "type": "roots", "depth": 4 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["forest"],
+    "dynamicWeight": 0.05,
+    "density": 0.02,
+    "spacing": 2,
+    "maxSlope": 2,
+    "minSoil": 2,
+    "minGround": 4,
+    "maxGround": 90
+  }
+}

@@ -1,0 +1,26 @@
+{
+  // Livelier biome tints: forest, open forest/plains, jungle and taiga at VOXEL_TIME 147/360.
+  // Run from OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/vibrant-tint.json
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-80.5, 90.5, 8.5], "yaw": 0, "pitch": -18 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-80.5, 90.5, 8.5], "yaw": 0, "pitch": -18 },
+    { "op": "screenshot", "name": "forest_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [-80.5, 22.5, 8.5], "yaw": 0, "pitch": -4 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "forest_ground", "hideHud": true },
+    { "op": "teleport", "pos": [-328.5, 82.5, 8.5], "yaw": 0, "pitch": -22 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-328.5, 82.5, 8.5], "yaw": 0, "pitch": -22 },
+    { "op": "screenshot", "name": "open_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [-171.5, 40.5, -100.5], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-171.5, 40.5, -100.5], "yaw": -90, "pitch": -20 },
+    { "op": "screenshot", "name": "taiga_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [3940.5, 120.5, 811.5], "yaw": 0, "pitch": -28 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [3940.5, 120.5, 811.5], "yaw": 0, "pitch": -28 },
+    { "op": "screenshot", "name": "jungle_aerial", "hideHud": true }
+  ]
+}

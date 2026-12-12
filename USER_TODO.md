@@ -143,6 +143,7 @@ body wears.
 - [ ] **Forgefather's Signet** — `items/forgefathers_signet.png` (the deep forge hall's relic, 32x32, 10 colors: a gold
   signet ring, an ember anvil on its black stone), made by `tools/generate-forge-relic-sprite.py`. Redraw, then delete the
   generator. The `forge_hall_chest` wears the bronze chest's skin and the `forge_vault_chest` the iron chest's.
+- [ ] **Violet oak leaves** — `blocks/violet_oak_leaves.png` (the oak leaf tile's four greens remapped to a four-step violet ramp; untinted, cutout, swaying). Draw a real bold-foliage leaf tile (32x32, seamless, limited palette, no flat fills) so the rare `violet_oak` (Dynamic forests) reads like the references' purple trees.
 - [ ] **Apple tree** — `blocks/apple_leaves.png` (the sky oak's leaf tile with three 11-texel apples set in) and
   `blocks/hanging_apple.png` (the apple at half size on a stem), made by `tools/generate-apple-tree-tiles.py` from the
   user's `items/apple.png` (committed art). Redraw both (the leaves keep the sky oak's teal), then delete the generator.
