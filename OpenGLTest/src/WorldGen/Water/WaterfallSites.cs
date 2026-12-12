@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Water;
@@ -327,8 +328,32 @@ internal static class WaterfallSites
         var drop = springY - level;
         if (drop < BigWaterConfig.WaterfallMinDrop || drop > BigWaterConfig.WaterfallMaxDrop) return false;
 
-        // Every lane reaches the same water within the slot's reach; the slot overshoots into it
-        var slot = 0;
+        // The spring row and the row behind it are dry cliff, checked with the slot
+        if (!TrySlot(probe, frame, width, level, -1, out var slot)) return false;
+
+        site = frame with { Slot = slot, SpringY = springY };
+        var (minX, minZ, maxX, maxZ) = site.Box;
+        if (FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)) return false;
+        // A spire cluster owns its ground, its forms and its own fall (SpireFalls)
+        if (SpireSites.Meets(minX - SpireFalls.SlotReach, minZ - SpireFalls.SlotReach, maxX + SpireFalls.SlotReach,
+                maxZ + SpireFalls.SlotReach))
+            return false;
+        var cx = (minX + maxX) * 0.5f;
+        var cz = (minZ + maxZ) * 0.5f;
+        return !VolcanoSites.IntersectsConeDisc(cx, cz, Math.Max(maxX - minX, maxZ - minZ));
+    }
+
+    /// <summary>
+    /// The slot of a fall in <paramref name="frame"/>: every lane reaches the same water (standing at
+    /// <paramref name="level"/>) within <see cref="BigWaterConfig.WaterfallMaxSlot"/> dry columns from along 1, the slot
+    /// overshoots <see cref="BigWaterConfig.WaterfallSlotOvershoot"/> columns into it, and from along
+    /// <paramref name="firstAlong"/> to the slot's end the slot and its walls hold no water but the fall's own while the
+    /// overshoot really is open water. Shared by the cliff falls and the spire falls (<see cref="SpireFalls"/>).
+    /// </summary>
+    internal static bool TrySlot(WaterfallProbe probe, WaterfallSite frame, int width, int level, int firstAlong,
+        out int slot)
+    {
+        slot = 0;
         for (var lane = 0; lane < width; lane++)
         {
             var reached = 0;
@@ -347,9 +372,8 @@ internal static class WaterfallSites
         }
         slot += BigWaterConfig.WaterfallSlotOvershoot;
 
-        // The slot and its walls hold no water but the fall's own, and the overshoot really is open water
         const int pad = BigWaterConfig.WaterfallSlotPad;
-        for (var along = -1; along <= slot; along++)
+        for (var along = firstAlong; along <= slot; along++)
         for (var across = -pad - 1; across <= width + pad; across++)
         {
             var (x, z) = frame.At(along, across);
@@ -357,13 +381,7 @@ internal static class WaterfallSites
             if (!ownWater && !probe.IsDry(x, z)) return false;
             if (along == slot && across >= 0 && across < width && !ownWater) return false;
         }
-
-        site = frame with { Slot = slot, SpringY = springY };
-        var (minX, minZ, maxX, maxZ) = site.Box;
-        if (FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)) return false;
-        var cx = (minX + maxX) * 0.5f;
-        var cz = (minZ + maxZ) * 0.5f;
-        return !VolcanoSites.IntersectsConeDisc(cx, cz, Math.Max(maxX - minX, maxZ - minZ));
+        return true;
     }
 
     /// <summary>Whether a spring may open in land of this biome: not the desert, the Charred province or the sea.</summary>

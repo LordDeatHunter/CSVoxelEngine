@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Wetlands;
@@ -524,9 +525,10 @@ public static class TerrainGenerator
     public static ColumnData Compute(int chunkX, int chunkZ) => Compute(chunkX, chunkZ, waterfalls: true);
 
     /// <summary>
-    /// <see cref="Compute(int, int)"/>, with or without the waterfalls' shaping (<see cref="WaterfallSites.ShapeColumn"/>).
+    /// <see cref="Compute(int, int)"/>, with or without the waterfalls' shaping (<see cref="WaterfallSites.ShapeColumn"/>)
+    /// and the funky spires that carry falls of their own (<see cref="SpireColumns"/>, <see cref="SpireFalls.ShapeColumn"/>).
     /// A waterfall's verdict measures the columns it would shape with <paramref name="waterfalls"/> false, which never
-    /// asks for a waterfall and so cannot recurse into the verdict being built.
+    /// asks for a waterfall or a spire and so cannot recurse into the verdict being built.
     /// </summary>
     internal static ColumnData Compute(int chunkX, int chunkZ, bool waterfalls)
     {
@@ -722,6 +724,9 @@ public static class TerrainGenerator
                 // A waterfall cuts its slot into the final column and walls its spring in (WaterfallSites)
                 var waterfall = waterfalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
                     ref waterLevel[i]);
+                // A spire's fall joins its sheet to the water the same way (SpireFalls)
+                if (waterfalls && !waterfall)
+                    waterfall = SpireFalls.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i], ref waterLevel[i]);
                 if (waterfall) lavaPool[i] = false;
 
                 var dirt = WorldGenerationConfig.DirtDepthBase
@@ -795,6 +800,8 @@ public static class TerrainGenerator
 
         // Raises each funky column's height to its real top, before ColumnData takes the min and max
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
+        // The funky spires fold their sculpted forms into the same bands (and raise those columns too)
+        if (waterfalls) funky = SpireColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;

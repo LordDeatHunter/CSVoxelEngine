@@ -2,6 +2,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees.Shape;
+using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen.Trees;
@@ -29,6 +30,7 @@ internal static class TreeFooting
     internal static bool Holds(TreeSpecies species, int x, int baseY, int z, int reach) =>
         !SurfaceStructureFootprints.Meets(x - reach, z - reach, x + reach, z + reach)
         && !WaterfallSites.Meets(x - reach, z - reach, x + reach, z + reach)
+        && !SpireFalls.Meets(x - reach, z - reach, x + reach, z + reach)
         && GroundHolds(species, x, baseY, z);
 
     /// <summary>Whether the trunk's footprint stands dry on uncarved ground: no footprint column's base cell is flooded by

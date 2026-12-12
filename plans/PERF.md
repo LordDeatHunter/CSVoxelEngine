@@ -345,6 +345,16 @@ candidate a `LandHeight` walk, then `TerrainGenerator.Compute` probes of the rea
 lookup per column for `ShapeColumn`; Legacy returns before any of it. If it shows in streaming, cache the probe's
 columns in `ColumnCache` or prefilter more candidates on `LandHeight`.
 
+#### 2026-12-12 Funky spires column cost (dev desktop, branch funky-spires)
+
+Release, single thread, default seed, `TerrainGenerator.Compute` over the chunk columns of four clusters and the plain
+chunk columns within three chunks of them, two warm passes: spire columns 1.63, 1.17, 1.30, 1.01 ms; plain neighbors
+0.82, 0.41, 0.40, 0.48 ms. A spire chunk column pays about 0.6 to 0.8 ms more (each column evaluates every covering
+form's section per cell, three `Pow` and a `Sqrt`, then the cleanup flood); the clusters' boxes cover well under 2 % of
+land, and every other column pays one or two cache lookups for the cluster cells near it. The cluster verdict (with its
+water search, which probes a few real columns) costs under 1 ms warm and the fall verdict under 2 ms, once per cluster.
+If it shows in streaming, tabulate each form's per-level spine, radii and stretch once per chunk column.
+
 #### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk
