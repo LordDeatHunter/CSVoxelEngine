@@ -1,6 +1,8 @@
 {
-  // A crouched player walking at a ledge stops with part of the body over the edge; the same walk uncrouched
-  // drops off it. Flat floor at y=20 with a one-block stone platform (x 0..3) the player starts on.
+  // The crouch edge slowdown and the bridging outline. A crouched walk at a ledge creeps to a near stop at the
+  // edge (shots 2 and 3, a moment apart, from the same look), a crouched look straight down at the edge outlines the
+  // empty cell beyond it (4), a crouched right-click fills that cell (5), and pushing on past the bridge's end tips
+  // the crouched body off (6). Flat floor at y=20 with a one-block stone platform (x -3..3) the player starts on.
   "testWorld": {
     "floor": { "top": 20 },
     "naturalMobs": false,
@@ -11,18 +13,24 @@
   "steps": [
     { "op": "creative" },
     { "op": "wait", "seconds": 8 },
-    { "op": "teleport", "pos": [0.5, 22.5, 0.5], "yaw": 0, "pitch": -45 },
+    { "op": "teleport", "pos": [0.5, 23.8, 0.5], "yaw": 0, "pitch": -45 },
     { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "oak_planks", "count": 8 },
     { "op": "screenshot", "name": "1-start", "hideHud": true },
+    { "op": "walk", "keys": ["W", "ControlLeft"], "seconds": 1.3 },
+    { "op": "screenshot", "name": "2-creeping-at-edge", "hideHud": true },
+    { "op": "walk", "keys": ["W", "ControlLeft"], "seconds": 0.25 },
+    { "op": "screenshot", "name": "3-still-at-edge", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": -86 },
+    { "op": "walk", "keys": ["ControlLeft"], "seconds": 0.3 },
+    { "op": "screenshot", "name": "4-bridge-outline" },
+    { "op": "place", "sneak": true },
+    { "op": "walk", "keys": ["ControlLeft"], "seconds": 0.3 },
+    { "op": "screenshot", "name": "5-bridge-placed" },
+    { "op": "look", "yaw": 0, "pitch": -45 },
     { "op": "walk", "keys": ["W", "ControlLeft"], "seconds": 4 },
-    { "op": "look", "yaw": 180, "pitch": 5 },
+    { "op": "look", "yaw": 180, "pitch": 10 },
     { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "2-crouched-at-edge", "hideHud": true },
-    { "op": "look", "yaw": 0, "pitch": 5 },
-    { "op": "wait", "seconds": 0.3 },
-    { "op": "walk", "keys": ["W"], "seconds": 1.5 },
-    { "op": "look", "yaw": 180, "pitch": 5 },
-    { "op": "wait", "seconds": 0.5 },
-    { "op": "screenshot", "name": "3-uncrouched-dropped", "hideHud": true }
+    { "op": "screenshot", "name": "6-pushed-off-the-end", "hideHud": true }
   ]
 }

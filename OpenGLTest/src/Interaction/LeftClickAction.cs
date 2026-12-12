@@ -73,6 +73,14 @@ internal sealed class LeftClickAction
     /// <summary>Which of the targeted block's hitboxes the crosshair raycast hit.</summary>
     internal int SelectedBoxIndex => _selectedBoxIndex;
 
+    /// <summary>The empty cell beyond the edge of the block underfoot that a crouched right-click with a block in hand
+    /// would fill (<see cref="CrouchBridge"/>), where the outline draws instead of on the targeted block; null when
+    /// the aim does not bridge. Mining still works on <see cref="SelectedBlockPosition"/>.</summary>
+    internal Vector3? BridgeCell => _bridgeCell;
+
+    /// <summary>The outward face of the block underfoot that <see cref="BridgeCell"/> lies against.</summary>
+    internal Vector3 BridgeFace => _bridgeFace;
+
     /// <summary>Whether a block is being mined (hit-based, survival only).</summary>
     internal bool IsBreaking => _isBreaking;
 
@@ -99,6 +107,13 @@ internal sealed class LeftClickAction
             out _selectedBlockPosition, out _selectedFaceNormal, out _selectedBoxIndex,
             includeFluids: ItemRegistry.TryGet(Inventory.SelectedBlockId)?.TargetsFluids ?? false);
         _selectedAimDirection = Camera.LastAimDirection;
+
+        // The crouched right-click places a held block straight away (RightClickAction), bridging when the aim does
+        _bridgeCell = null;
+        if (Camera.IsSneaking && Inventory.CanPlaceSelected && Inventory.HeldItem is BlockItem
+            && CrouchBridge.TryTarget(Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager,
+                out var support, out _bridgeFace))
+            _bridgeCell = support + _bridgeFace;
     }
 
     // A hit makes the block jump out and settle back. Kept below BlockHitSeconds so the
@@ -114,6 +129,8 @@ internal sealed class LeftClickAction
     private Vector3 _selectedBlockPosition;
     private Vector3 _selectedFaceNormal;
     private int _selectedBoxIndex;
+    private Vector3? _bridgeCell;
+    private Vector3 _bridgeFace;
     private bool _isBreaking;
     private Vector3 _breakingBlockPosition;
     private ushort _breakingBlockId;

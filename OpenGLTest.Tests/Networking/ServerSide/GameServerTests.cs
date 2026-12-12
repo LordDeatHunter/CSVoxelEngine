@@ -1783,6 +1783,41 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ACrouchedBridgePlacementBeyondTheEdgeUnderfootReachesEveryClient()
+    {
+        using var client = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        GrantAsSurvival(client, Dirt, 1);
+        // The floor cell beyond the +X edge of the one underfoot is dug out, and the player crouches leaning out past
+        // that edge, its footprint still on the block
+        var beyond = arena.FloorBelow + Vector3.UnitX;
+        SetCell(beyond, BlockType.Air);
+        var eye = new Vector3(arena.X + 1.15f, arena.Y + Camera.EyeHeight, arena.Z + 0.5f);
+        SendState(client, eye, NetPlayerFlags.Sneaking);
+        var sw = Stopwatch.StartNew();
+        while (PlayerOf(client).Position != eye && sw.Elapsed.TotalSeconds < 15)
+            Tick(0.05);
+        Assert.Equal(eye, PlayerOf(client).Position);
+
+        // Looking straight down past the edge the ray never touches the block underfoot; the client's bridge rule names
+        // that block's outward face, and the server's own run of the rule must agree
+        var aim = Vector3.Normalize(new Vector3(arena.X + 1.2f, arena.Y - 3f, arena.Z + 0.5f) - eye);
+        Assert.True(CrouchBridge.TryTarget(eye, aim, World.InteractionReach, _world.GetChunkManager(),
+            out var support, out var face));
+        Assert.Equal(arena.FloorBelow, support);
+        var seq = SendWorld(client, WorldIntent.Place(eye, aim, support, face));
+        Assert.True(AwaitResult(client, seq), "the server refused the bridge placement");
+        Assert.Equal(Dirt, CellAt(beyond).Id);
+
+        var inbox = InboxOf(watcher);
+        var wait = Stopwatch.StartNew();
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)beyond.X, (int)beyond.Y, (int)beyond.Z) && c.Id == Dirt);
+        while (!Seen() && wait.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Seen(), "the watcher never saw the bridge block");
+    }
+
+    [Fact]
     public void APlacementSpendsExactlyOneAndFollowsThePlacementRules()
     {
         using var client = Connect("Builder");

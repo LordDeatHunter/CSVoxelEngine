@@ -465,26 +465,19 @@ internal sealed class PlayerPhysics
         }
 
         var horizontalStart = camera.Position;
-        // A crouched body on the ground never walks off an edge (BodyCollision.MoveOnAxisKeepingSupport), per axis,
-        // so it slides along one. Jumping, flying, swimming and climbing are not grounded walking and skip it.
-        var edgeGuard = sneaking && camera.IsGrounded && !swimming && !IsClimbing;
-        bool collidedX, collidedZ, clippedX = false, clippedZ = false;
-        Vector3 afterX, afterZ;
-        if (edgeGuard)
+        // A crouched body on the ground slows as its footing runs out toward an edge (CrouchEdge), per axis, so it
+        // creeps up to the edge, walks along one at full speed and only tips off if it keeps pushing. Only the
+        // frame's move is scaled, not the velocity, so the slowdown is the same at every frame rate. Jumping,
+        // flying, swimming and climbing are not grounded walking and skip it.
+        if (sneaking && camera.IsGrounded && !swimming && !IsClimbing)
         {
-            afterX = BodyCollision.MoveOnAxisKeepingSupport(camera.Position, frameMovement.X, 0, chunkManager,
-                out collidedX, out clippedX);
-            afterZ = BodyCollision.MoveOnAxisKeepingSupport(afterX, frameMovement.Z, 2, chunkManager,
-                out collidedZ, out clippedZ);
+            var edgeStart = camera.Position;
+            frameMovement.X *= CrouchEdge.SpeedFactor(edgeStart, 0, frameMovement.X, chunkManager);
+            frameMovement.Z *= CrouchEdge.SpeedFactor(edgeStart, 2, frameMovement.Z, chunkManager);
         }
-        else
-        {
-            afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out collidedX);
-            afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out collidedZ);
-        }
+        var afterX = BodyCollision.MoveOnAxis(camera.Position, frameMovement.X, 0, chunkManager, out var collidedX);
+        var afterZ = BodyCollision.MoveOnAxis(afterX, frameMovement.Z, 2, chunkManager, out var collidedZ);
         camera.SetPosition(afterZ);
-        if (clippedX) _horizontalVelocity.X = 0f;
-        if (clippedZ) _horizontalVelocity.Y = 0f;
 
         // Auto-step: on foot and grounded, a low ledge is climbed instead of stopping the
         // move — sprinting clears a full block, walking only half. The raised attempt replays

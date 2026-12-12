@@ -80,48 +80,10 @@ internal static class BodyCollision
     private const float SupportProbe = 0.05f;
 
     /// <summary>Whether any part of the body's footprint at <paramref name="eyePosition"/> rests on something solid
-    /// (<see cref="BodyCollides"/> a hair under the feet).</summary>
+    /// (<see cref="BodyCollides"/> a hair under the feet): the footing the crouch edge slowdown measures
+    /// (<see cref="CrouchEdge"/>).</summary>
     internal static bool IsSupported(Vector3 eyePosition, ChunkManager chunkManager) =>
         BodyCollides(eyePosition with { Y = eyePosition.Y - SupportProbe }, chunkManager);
-
-    /// <summary>
-    /// The crouch's edge rule, the one the local physics moves a sneaking body under: <see cref="MoveOnAxis"/> that also
-    /// stops at the last step on which some part of the body still stands on a block, so a crouched walker leans out
-    /// over an edge but never off it. A body with no support to begin with moves freely (it is not on the ground);
-    /// <paramref name="clipped"/> reports a stop at an edge (not a collision, so no auto-step is tried).
-    /// </summary>
-    internal static Vector3 MoveOnAxisKeepingSupport(Vector3 start, float delta, int axis, ChunkManager chunkManager,
-        out bool collided, out bool clipped)
-    {
-        clipped = false;
-        if (!IsSupported(start, chunkManager))
-            return MoveOnAxis(start, delta, axis, chunkManager, out collided);
-
-        collided = false;
-        var position = start;
-        var remaining = delta;
-        while (MathF.Abs(remaining) > float.Epsilon)
-        {
-            var step = MathUtils.ClampStep(remaining, BoxSweep.StepSize);
-            var candidate = BoxSweep.OffsetAxis(position, axis, step);
-            if (BodyCollides(candidate, chunkManager))
-            {
-                collided = true;
-                break;
-            }
-
-            if (!IsSupported(candidate, chunkManager))
-            {
-                clipped = true;
-                break;
-            }
-
-            position = candidate;
-            remaining -= step;
-        }
-
-        return position;
-    }
 
     /// <summary>
     /// Whether the body box at <paramref name="eyePosition"/> overlaps a solid or collidesByHitbox
