@@ -62,7 +62,7 @@ internal static class ChunkRestore
             LootChestSeal.Seal(dense, ref state, chunk.Storage.IdSpan, snapshot.PlayerPlaced);
             chunk.StateArray = state;
         }
-        chunk.SurfaceMinY = column.MinHeight;
+        chunk.SurfaceMinY = column.LowestSurfaceY;
         // A restored chunk can hold fluid anywhere, so it always scans (a chunk with no fluid
         // cell simply reports nothing). An all-air chunk has nothing to scan; any other uniform
         // chunk is spelled out in the dense scratch so the scan stays the one fluid rule

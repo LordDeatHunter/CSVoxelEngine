@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Funky;
 using static VoxelEngine.Chunks.Chunk;
 
 namespace VoxelEngine.Chunks;
@@ -141,8 +142,13 @@ public static class ColumnCache
         var t = terrainHeight - lowerBoundY;
         if (t < 0) return;
 
-        var needTop = soilDepth != 0 && t < Size;
-        var needSoil = soilDepth != 0 && Math.Max(1, t - (Size - 1)) <= Math.Min(soilDepth, t);
+        // A funky column (FunkyTerrain) has exposed tops all down its band, not just at its height, so it always
+        // takes its top and soil blocks
+        var funky = column?.Funky;
+        var funkyIndex = (x << SizeShift) | z;
+        var isFunky = funky is not null && funky.Solid[funkyIndex] != UInt128.Zero;
+        var needTop = soilDepth != 0 && (t < Size || isFunky);
+        var needSoil = soilDepth != 0 && (Math.Max(1, t - (Size - 1)) <= Math.Min(soilDepth, t) || isFunky);
 
         if (biome is not Biome.Desert and not Biome.Ocean and not Biome.Frozen and not Biome.Charred)
         {
@@ -167,6 +173,13 @@ public static class ColumnCache
                     && JungleMud.IsMud(worldX, worldZ))
                     topBlock = JungleMud.MudBlock;
             }
+        }
+
+        if (isFunky)
+        {
+            FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
+                topBlock, soilBlock, soilDepth);
+            return;
         }
 
         for (var y = 0; y < Size; y++)

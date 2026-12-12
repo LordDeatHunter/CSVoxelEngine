@@ -47,7 +47,7 @@ internal static class ChunkTerrainFill
         Array.Clear(blocks);
         var column = ColumnCache.Get((int)chunk.Position.X, (int)chunk.Position.Z);
         var lowerBoundY = chunk.LowerBoundY;
-        chunk.SurfaceMinY = column.MinHeight;
+        chunk.SurfaceMinY = column.LowestSurfaceY;
 
         // Wholly in hell: every cell is the hell generator's, which writes all of them, so nothing
         // the overworld pipeline would put here first survives. Skipping it is bit-identical (the

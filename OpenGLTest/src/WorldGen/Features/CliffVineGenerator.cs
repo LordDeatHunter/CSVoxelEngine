@@ -59,13 +59,15 @@ internal static class CliffVineGenerator
                 var nx = x + dx;
                 var nz = z + dz;
                 var inside = (uint)nx < Chunk.Size && (uint)nz < Chunk.Size;
-                var top = inside
-                    ? column.Heights[(nx << Chunk.SizeShift) | nz]
-                    : ColumnCache.Get(cx + (nx >> Chunk.SizeShift), cz + (nz >> Chunk.SizeShift))
-                        .Heights[((nx & Chunk.Size - 1) << Chunk.SizeShift) | (nz & Chunk.Size - 1)];
+                var wallColumn = inside
+                    ? column
+                    : ColumnCache.Get(cx + (nx >> Chunk.SizeShift), cz + (nz >> Chunk.SizeShift));
+                var wallIndex = ((nx & Chunk.Size - 1) << Chunk.SizeShift) | (nz & Chunk.Size - 1);
+                var top = wallColumn.Heights[wallIndex];
                 var length = StrandLength(worldX0 + x, worldZ0 + z, w, ground, top);
                 if (length == 0) continue;
-                if (HangStrand(blocks, ref state, x, z, nx, nz, inside, top, length, worldY0, facing)) break;
+                if (HangStrand(blocks, ref state, x, z, nx, nz, inside, wallColumn, wallIndex, top, length, worldY0,
+                        facing)) break;
             }
         }
     }
@@ -73,7 +75,7 @@ internal static class CliffVineGenerator
     /// <summary>Writes one strand's cells that fall inside this chunk; whether any was written, so a corner
     /// cell keeps the first wall that holds it.</summary>
     private static bool HangStrand(ushort[] blocks, ref byte[]? state, int x, int z, int nx, int nz, bool inside,
-        int top, int length, int worldY0, byte facing)
+        ColumnData wallColumn, int wallIndex, int top, int length, int worldY0, byte facing)
     {
         var wrote = false;
         for (var y = top; y > top - length; y--)
@@ -83,8 +85,10 @@ internal static class CliffVineGenerator
             var i = Chunk.Idx(x, ly, z);
             if (blocks[i] != BlockType.Air) continue;
             // A wall cell in this chunk must really hold a full face (a cave or a tree may have opened it);
-            // across the chunk border the heightmap's solid ground stands in for it
-            if (inside && !BlockType.HoldsFullFace(blocks[Chunk.Idx(nx, ly, nz)], 0)) continue;
+            // across the chunk border the column fill's solid stands in for it, which is the heightmap except
+            // in a funky column's hollows (an overhang's underside holds nothing)
+            if (inside ? !BlockType.HoldsFullFace(blocks[Chunk.Idx(nx, ly, nz)], 0)
+                    : !wallColumn.IsFilledSolid(wallIndex, y)) continue;
             blocks[i] = Vine;
             (state ??= new byte[Chunk.BlockCount])[i] = facing;
             wrote = true;

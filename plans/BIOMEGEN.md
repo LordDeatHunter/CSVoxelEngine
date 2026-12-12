@@ -1237,6 +1237,9 @@ unchanged); 23 of 300 random chunk columns changed.
   tablelands, §6), not a biome. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **Funky terrain re-lays its patches.** Existing Dynamic seeds regenerate their unmodified chunks with the
+  3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
+  overhang comes only from the side (seeded from the raised height, like a cave mouth), so deep alcoves are dark.
 * **Tablelands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   treads inside the tableland mask (and with the lone peaks, knolls and massifs whose rim samples land
   there re-judged), so seams appear at the edge of edited chunks there. Desert walls now wear the strata
