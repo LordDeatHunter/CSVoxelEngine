@@ -1,0 +1,39 @@
+{
+  // Hill outcrops (WorldGen/Uplands/HillOutcrops, Dynamic, default seed): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/hill-outcrops.json
+  //   outcrops_steppe_*  - the cluster of tilted ribs on the steppe east of spawn (211..246, 76..134), from the ground
+  //   outcrops_steppe_c  - the steppe cluster near (-90, 335), from the ground
+  //   outcrops_forest_b  - the forest cluster near (-250, 87), from the ground
+  //   outcrops_taiga     - the taiga cluster near (-415, 120), from the ground
+  //   outcrops_above     - the steppe cluster from above
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [221.5, 40.0, 113.5], "yaw": 95, "pitch": -4 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [221.5, 30.0, 113.5], "yaw": 95, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "outcrops_steppe_a", "hideHud": true },
+    { "op": "teleport", "pos": [229.5, 30.0, 104.5], "yaw": -70, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "outcrops_steppe_b", "hideHud": true },
+    { "op": "teleport", "pos": [-86.5, 40.0, 322.5], "yaw": 115, "pitch": -4 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-86.5, 40.0, 322.5], "yaw": 115, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "outcrops_steppe_c", "hideHud": true },
+    { "op": "teleport", "pos": [-241.5, 40.0, 96.5], "yaw": -135, "pitch": -4 },
+    { "op": "wait", "seconds": 10 },
+    { "op": "teleport", "pos": [-241.5, 40.0, 96.5], "yaw": -135, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "outcrops_forest_b", "hideHud": true },
+    { "op": "teleport", "pos": [-399.5, 45.0, 128.5], "yaw": 185, "pitch": -4 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-399.5, 45.0, 128.5], "yaw": 185, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "outcrops_taiga", "hideHud": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [205.5, 35.0, 100.5], "yaw": 50, "pitch": -35 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "outcrops_above", "hideHud": true }
+  ]
+}

@@ -1,6 +1,7 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Structures;
+using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -108,6 +109,10 @@ public static class FallenLogGenerator
         if (!TryGetLog(cellX, cellZ, out startX, out startZ, out length, out alongX)) return false;
         if (FeatureExclusion.Intersects(startX, startZ, startX + (alongX ? length - 1 : 0),
                 startZ + (alongX ? 0 : length - 1))) return false;
+        // A log never lies against a hill outcrop's rock (Dynamic): both its ends keep clear of one
+        if (HillOutcrops.IsNear(startX, startZ)
+            || HillOutcrops.IsNear(alongX ? startX + length - 1 : startX, alongX ? startZ : startZ + length - 1))
+            return false;
 
         var biome = TerrainGenerator.FloraBiomeAt(startX, startZ);
         log = HollowLogFor(biome);

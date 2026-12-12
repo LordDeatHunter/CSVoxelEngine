@@ -74,4 +74,68 @@ public static class UplandsConfig
     // The site verdict cache
     public const int EarthPillarCacheCapacity = 2048;
     public const int EarthPillarCacheGenerations = 4;
+
+    // --- Hill outcrops (HillOutcrops): tilted, half-buried stone ribs and low rounded stones on grassy slopes ---
+    public const float HillOutcropsEnabled = 1f;
+    // An outcrop field (a loose cluster): one candidate per FieldCellBlocks cell, a disc of FieldMin..MaxRadius
+    public const int HillOutcropFieldCellBlocks = 96;
+    public const float HillOutcropFieldChance = 0.45f;
+    public const float HillOutcropFieldMinRadius = 14f;
+    public const float HillOutcropFieldMaxRadius = 32f;
+    // One outcrop candidate per CellBlocks cell inside a field, accepted with Chance scaled by the slope: FlatKeep
+    // of it on flat ground, all of it once the ground round the site spreads SlopeFull blocks (from SlopeStart)
+    public const int HillOutcropCellBlocks = 11;
+    public const float HillOutcropChance = 0.75f;
+    public const float HillOutcropFlatKeep = 0.12f;
+    public const float HillOutcropSlopeStart = 1f;
+    public const float HillOutcropSlopeFull = 4f;
+    // The rim the slope is judged on (blocks from the center), and the widest ground spread a site accepts (no cliffs)
+    public const float HillOutcropSlopeRim = 4f;
+    public const int HillOutcropMaxGroundSpread = 9;
+    // No outcrop reaches this close to the origin spawn (blocks)
+    public const int HillOutcropSpawnClearRadius = 96;
+    // The share of sites that are a low rounded stone instead of a tilted rib
+    public const float HillOutcropRoundShare = 0.2f;
+    // A rib: a thin superellipsoid slab, half extents along its length, its width and its thickness (blocks), leaned
+    // off upright round its length axis by Min..MaxLean degrees and its length pitched by up to MaxPitch degrees
+    public const float HillOutcropRibMinLength = 2.5f;
+    public const float HillOutcropRibMaxLength = 5f;
+    public const float HillOutcropRibMinWidth = 2.6f;
+    public const float HillOutcropRibMaxWidth = 4.5f;
+    public const float HillOutcropRibMinThickness = 0.75f;
+    public const float HillOutcropRibMaxThickness = 1.1f;
+    public const float HillOutcropRibMinLean = 12f;
+    public const float HillOutcropRibMaxLean = 55f;
+    public const float HillOutcropRibMaxPitch = 25f;
+    // Blocks a rib and a rounded stone aim to rise over the center column's ground (the shape's size can cap it), and
+    // the farthest the rock's center may sit over the ground surface, as a share of its half height (so at least about a
+    // quarter of it stays buried)
+    public const int HillOutcropRibMinRise = 3;
+    public const int HillOutcropRibMaxRise = 6;
+    public const int HillOutcropRoundMinRise = 1;
+    public const int HillOutcropRoundMaxRise = 2;
+    public const float HillOutcropMaxLift = 0.5f;
+    // A rounded stone's half extents: horizontal Min..MaxRadius, vertical Min..MaxHalfHeight
+    public const float HillOutcropRoundMinRadius = 1.4f;
+    public const float HillOutcropRoundMaxRadius = 2.4f;
+    public const float HillOutcropRoundMinHalfHeight = 1f;
+    public const float HillOutcropRoundMaxHalfHeight = 1.6f;
+    // Edge roughness: each cell's inside test moves by up to this share, so the rock's outline is ragged
+    public const float HillOutcropRoughness = 0.18f;
+    // Superellipse exponent of the rock's length and width (2 an ellipse, higher a squarer slab)
+    public const float HillOutcropSquareness = 2.6f;
+    // Cells deeper than this under their own column's ground are never written (they would only replace soil)
+    public const int HillOutcropBurial = 3;
+    // Material: the chance a site is mossy, the share of a mossy site's upward faces that are mossy cobblestone, and
+    // the share of any rock cell that is cobblestone
+    public const float HillOutcropMossyChance = 0.5f;
+    public const float HillOutcropMossShare = 0.35f;
+    public const float HillOutcropCobbleShare = 0.1f;
+    // The chance a rib wears a soil cap (grass over dirt) where its back is shallow
+    public const float HillOutcropCapChance = 0.4f;
+    // Blocks a tree trunk, a boulder or a fallen log keeps clear of an outcrop's widest reach
+    public const float HillOutcropClearance = 3f;
+    // The site verdict cache
+    public const int HillOutcropCacheCapacity = 2048;
+    public const int HillOutcropCacheGenerations = 4;
 }

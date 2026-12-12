@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -62,7 +63,8 @@ public static class BoulderGenerator
         blockId = (SplitMix64.Mix(h + MaterialStream) & 1) == 0 ? StoneBlock : CobblestoneBlock;
         if (FeatureExclusion.Intersects(centerX - HorizontalReach, centerZ - HorizontalReach,
                 centerX + HorizontalReach, centerZ + HorizontalReach)) return false;
-        return true;
+        // A boulder never sits against a hill outcrop's rock (Dynamic)
+        return !HillOutcrops.IsNear(centerX, centerZ);
     }
 
     /// <summary>

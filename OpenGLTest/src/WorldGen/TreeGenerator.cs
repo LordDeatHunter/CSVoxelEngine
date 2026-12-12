@@ -284,6 +284,9 @@ public static class TreeGenerator
         // An earth-pillar field is an open meadow and keeps trunks off its spires (Uplands)
         if (EarthPillars.ClearsTree(x, z, own / density))
             return false;
+        // No trunk stands on a hill outcrop's rock or close round it (Dynamic)
+        if (HillOutcrops.IsNear(x, z))
+            return false;
 
         var s = rules.Spacing;
         for (var dx = -s; dx <= s; dx++)

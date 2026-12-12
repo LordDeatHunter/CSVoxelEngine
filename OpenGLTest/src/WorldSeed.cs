@@ -169,6 +169,7 @@ public static class WorldSeed
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();
+        HillOutcrops.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();

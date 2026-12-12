@@ -345,6 +345,14 @@ candidate a `LandHeight` walk, then `TerrainGenerator.Compute` probes of the rea
 lookup per column for `ShapeColumn`; Legacy returns before any of it. If it shows in streaming, cache the probe's
 columns in `ColumnCache` or prefilter more candidates on `LandHeight`.
 
+#### 2026-12-12 Hill outcrops (headless, branch boulders)
+
+Release, single thread, default seed, Dynamic, column cache warmed over an 880-block square round the origin (6561
+outcrop cells, 65 accepted sites, 3050 rock cells): the cold site verdicts (`HillOutcrops.SiteAt`, voxelization included)
+cost 115 ms in all, about 38 us per chunk column; `HillOutcropStamp.Stamp` with the sites cached about 10 us per chunk
+(5796 chunks, most leave at the field test); `HillOutcrops.IsNear` (the tree, boulder and log gate) about 0.75 us per call
+warm. Next to a chunk's fill (milliseconds) this is noise.
+
 #### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk

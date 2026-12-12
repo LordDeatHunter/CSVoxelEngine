@@ -119,6 +119,8 @@ internal sealed class WorldgenStageTimer
         WaystonesUnderground,
         /// <summary>DungeonPlacement.Stamp: the buried room-set dungeons, their shafts and entrances.</summary>
         Dungeons,
+        /// <summary>HillOutcropStamp.Stamp: the tilted stone ribs and rounded stones on grassy slopes.</summary>
+        HillOutcrops,
         /// <summary>IceSpikeGenerator.Stamp.</summary>
         IceSpikes,
         /// <summary>SnowGenerator.StampGround and StampCanopy.</summary>
