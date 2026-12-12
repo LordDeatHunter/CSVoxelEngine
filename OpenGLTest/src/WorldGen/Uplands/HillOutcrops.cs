@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
@@ -142,15 +143,20 @@ internal static class HillOutcrops
         var groundY = HeightAt(x, z);
         if (TerrainGenerator.IsWaterColumn(x, z, groundY)) return OutcropSite.None;
         if (!SurfaceClearance.Allows(groundY, OutcropShape.MaxRise)) return OutcropSite.None;
+        // The rim's ground: its spread (the slope) and the uphill direction, the rim offsets weighted by how far each
+        // point lies over the center
         int min = groundY, max = groundY;
+        var uphill = Vector2.Zero;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, UplandsConfig.HillOutcropSlopeRim, k, out var rx, out var rz);
             var h = HeightAt((int)MathF.Round(rx), (int)MathF.Round(rz));
             min = Math.Min(min, h);
             max = Math.Max(max, h);
+            uphill += new Vector2(rx - x, rz - z) * (h - groundY);
         }
         var spread = max - min;
+        if (spread < UplandsConfig.HillOutcropSlopeStart) uphill = Vector2.Zero;
         if (spread > UplandsConfig.HillOutcropMaxGroundSpread) return OutcropSite.None;
         var keep = MathUtils.Lerp(UplandsConfig.HillOutcropFlatKeep, 1f,
             MathUtils.SmoothStep(UplandsConfig.HillOutcropSlopeStart, UplandsConfig.HillOutcropSlopeFull, spread));
@@ -159,7 +165,7 @@ internal static class HillOutcrops
         if (SurfaceStructureFootprints.Meets(x - Reach, z - Reach, x + Reach, z + Reach)
             || WaterfallSites.Meets(x - Reach, z - Reach, x + Reach, z + Reach))
             return OutcropSite.None;
-        return OutcropShape.Build(hash, x, z, groundY);
+        return OutcropShape.Build(hash, x, z, groundY, uphill);
     }
 
     private static int HeightAt(int x, int z) =>

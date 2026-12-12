@@ -86,27 +86,29 @@ public static class UplandsConfig
     // of it on flat ground, all of it once the ground round the site spreads SlopeFull blocks (from SlopeStart)
     public const int HillOutcropCellBlocks = 11;
     public const float HillOutcropChance = 0.75f;
-    public const float HillOutcropFlatKeep = 0.12f;
-    public const float HillOutcropSlopeStart = 1f;
-    public const float HillOutcropSlopeFull = 4f;
+    public const float HillOutcropFlatKeep = 0.04f;
+    public const float HillOutcropSlopeStart = 1.5f;
+    public const float HillOutcropSlopeFull = 5f;
     // The rim the slope is judged on (blocks from the center), and the widest ground spread a site accepts (no cliffs)
     public const float HillOutcropSlopeRim = 4f;
     public const int HillOutcropMaxGroundSpread = 9;
+    // A rib on a slope runs up it, turned off the uphill heading by up to this many degrees
+    public const float HillOutcropSlopeYawJitter = 35f;
     // No outcrop reaches this close to the origin spawn (blocks)
     public const int HillOutcropSpawnClearRadius = 96;
     // The share of sites that are a low rounded stone instead of a tilted rib
     public const float HillOutcropRoundShare = 0.2f;
-    // A rib: a thin superellipsoid slab, half extents along its length, its width and its thickness (blocks), leaned
-    // off upright round its length axis by Min..MaxLean degrees and its length pitched by up to MaxPitch degrees
-    public const float HillOutcropRibMinLength = 2.5f;
-    public const float HillOutcropRibMaxLength = 5f;
-    public const float HillOutcropRibMinWidth = 2.6f;
-    public const float HillOutcropRibMaxWidth = 4.5f;
-    public const float HillOutcropRibMinThickness = 0.75f;
-    public const float HillOutcropRibMaxThickness = 1.1f;
-    public const float HillOutcropRibMinLean = 12f;
-    public const float HillOutcropRibMaxLean = 55f;
-    public const float HillOutcropRibMaxPitch = 25f;
+    // A rib: a thin superellipsoid plate, half extents along its length, its width and its thickness (blocks), leaned
+    // off upright round its length axis by up to MaxLean degrees either way and its length pitched up MinPitch..MaxPitch
+    public const float HillOutcropRibMinLength = 4f;
+    public const float HillOutcropRibMaxLength = 7f;
+    public const float HillOutcropRibMinWidth = 1f;
+    public const float HillOutcropRibMaxWidth = 1.5f;
+    public const float HillOutcropRibMinThickness = 0.55f;
+    public const float HillOutcropRibMaxThickness = 0.85f;
+    public const float HillOutcropRibMaxLean = 25f;
+    public const float HillOutcropRibMinPitch = 30f;
+    public const float HillOutcropRibMaxPitch = 48f;
     // Blocks a rib and a rounded stone aim to rise over the center column's ground (the shape's size can cap it), and
     // the farthest the rock's center may sit over the ground surface, as a share of its half height (so at least about a
     // quarter of it stays buried)
@@ -115,24 +117,30 @@ public static class UplandsConfig
     public const int HillOutcropRoundMinRise = 1;
     public const int HillOutcropRoundMaxRise = 2;
     public const float HillOutcropMaxLift = 0.5f;
-    // A rounded stone's half extents: horizontal Min..MaxRadius, vertical Min..MaxHalfHeight
+    // A rounded stone's half extents: horizontal Min..MaxRadius (its short side times RoundAspect), vertical
+    // Min..MaxHalfHeight
     public const float HillOutcropRoundMinRadius = 1.4f;
     public const float HillOutcropRoundMaxRadius = 2.4f;
-    public const float HillOutcropRoundMinHalfHeight = 1f;
-    public const float HillOutcropRoundMaxHalfHeight = 1.6f;
+    public const float HillOutcropRoundAspect = 0.7f;
+    public const float HillOutcropRoundMinHalfHeight = 0.9f;
+    public const float HillOutcropRoundMaxHalfHeight = 1.3f;
     // Edge roughness: each cell's inside test moves by up to this share, so the rock's outline is ragged
-    public const float HillOutcropRoughness = 0.18f;
+    public const float HillOutcropRoughness = 0.12f;
     // Superellipse exponent of the rock's length and width (2 an ellipse, higher a squarer slab)
     public const float HillOutcropSquareness = 2.6f;
     // Cells deeper than this under their own column's ground are never written (they would only replace soil)
     public const int HillOutcropBurial = 3;
-    // Material: the chance a site is mossy, the share of a mossy site's upward faces that are mossy cobblestone, and
-    // the share of any rock cell that is cobblestone
-    public const float HillOutcropMossyChance = 0.5f;
-    public const float HillOutcropMossShare = 0.35f;
-    public const float HillOutcropCobbleShare = 0.1f;
-    // The chance a rib wears a soil cap (grass over dirt) where its back is shallow
-    public const float HillOutcropCapChance = 0.4f;
+    // Material, plain stone with sparse accents: the chance a site is mossy, the share of a mossy site's top cells that
+    // are mossy cobblestone, and the share of any rock cell that is cobblestone
+    public const float HillOutcropMossyChance = 0.4f;
+    public const float HillOutcropMossShare = 0.2f;
+    public const float HillOutcropCobbleShare = 0.05f;
+    // The soil cap (grass over dirt): the chance a rib and a rounded stone wear one, how high up a rib's back it reaches
+    // (a hashed share up to CapShare of its rise, at least one block) and the share of those column tops it covers
+    public const float HillOutcropCapChance = 0.75f;
+    public const float HillOutcropRoundCapChance = 0.8f;
+    public const float HillOutcropCapShare = 0.8f;
+    public const float HillOutcropCapCover = 0.9f;
     // Blocks a tree trunk, a boulder or a fallen log keeps clear of an outcrop's widest reach
     public const float HillOutcropClearance = 3f;
     // The site verdict cache

@@ -664,17 +664,20 @@ Taiga or Steppe biome (none in the desert, savanna, jungle, snow or wetlands), a
 `SurfaceStructureFootprints` and `WaterfallSites` footprint, and passes `HillOutcropChance` scaled from `HillOutcropFlatKeep` on flat
 ground to all of it once the rim spreads `HillOutcropSlopeFull` (so they crowd the slopes and hills and are rare on the flat). It
 reads the column heights (`ColumnCache`), never a tree or a boulder. **Shape** (`OutcropShape.Build`, voxelized whole per site
-so every chunk stamps the same cells): a rib is a thin superellipsoid slab (`HillOutcropSquareness`) turned to a hashed heading,
-leaned `RibMinLean..MaxLean` off upright round its length axis and pitched up to `RibMaxPitch` along it; a rounded stone
-(`HillOutcropRoundShare`) is squat and upright. Its center sits so the top reaches the hashed rise over the center column's
+so every chunk stamps the same cells): a rib is a thin (1-2 block) superellipsoid plate (`HillOutcropSquareness`) whose length
+runs up the slope (the rim's uphill direction, jittered by `HillOutcropSlopeYawJitter`; a hashed heading on the flat), leaned up
+to `RibMaxLean` round its length axis and pitched up `RibMinPitch..MaxPitch`, steeper than the hill, so its top climbs the slope
+in a clear diagonal staircase like the reference's leaning slabs; a rounded stone (`HillOutcropRoundShare`) is low, squat and
+elongated (`HillOutcropRoundAspect`), never a cube. Its center sits so the top reaches the hashed rise over the center column's
 ground but no higher than `HillOutcropMaxLift` of its half height over the ground surface, so a good share stays buried; each
-cell's inside test is roughened by a per-cell hash. A cell is kept only when it is buried (at most `HillOutcropBurial` deep),
-rests on its column's ground or on a kept cell, or is a one-block ledge beside such a cell, so nothing floats and a lean never
-roofs over the ground; no higher than `OutcropShape.MaxRise` over the center's ground; and a site with a kept column over water
-or under two blocks showing is dropped. **Material**: stone, `HillOutcropCobbleShare` cobblestone, on a mossy site
-(`HillOutcropMossyChance`) mossy cobblestone on `HillOutcropMossShare` of the upward faces, and on a capped rib
-(`HillOutcropCapChance`) a soil cap, grass over dirt, wherever its back is shallow (three of four neighbor columns top out
-level or a block lower). **Blocks** (`HillOutcropStamp`, stage `HillOutcrops` after the dungeons, before the ice spikes and the
+cell's inside test is roughened by a per-cell hash. The shape's cells are kept down to `HillOutcropBurial` under their column's
+ground, and every column it reaches above the ground is filled with earth from the ground up to the shape's lowest cell there, so
+the stone band rests on a soil bank, nothing floats and nothing overhangs; no higher than `OutcropShape.MaxRise` over the center's ground; and a site with a kept column over water
+or under two blocks showing is dropped. **Material**: mostly plain stone, with sparse accents (about a tenth of the rock):
+`HillOutcropCobbleShare` cobblestone and, on a mossy site (`HillOutcropMossyChance`), mossy cobblestone on `HillOutcropMossShare`
+of its column tops. Most rocks (`HillOutcropCapChance` of ribs, `HillOutcropRoundCapChance` of rounded stones) wear a soil cap,
+grass over dirt, on `HillOutcropCapCover` of the column tops along their low stretch (up to a hashed `HillOutcropCapShare` of
+the rise over the ground), so the back blends into the hillside and the high end stays bare stone. **Blocks** (`HillOutcropStamp`, stage `HillOutcrops` after the dungeons, before the ice spikes and the
 snow): cells above their column's ground go into air only, cells at or under it replace the soil but never a cave's air or a
 fluid, each zeroing its state byte; after `TerrainStrata`, the cave palettes and `BiomeStone`, so the rock stays plain stone,
 and before the surface scatter, whose plants need grass under them, so none stands on or floats beside the rock. Its band
@@ -684,7 +687,8 @@ boulder (`BoulderGenerator.TryGetBoulder`) or fallen log (`FallenLogGenerator.Tr
 LOD shows the real blocks. Known gap: snow does not settle on an outcrop's top (the snow pass reads the column heights).
 `HillOutcropTests` (no Legacy outcrops; biome, water, spawn and structure exclusion; every cell supported, in reach and in its
 chunk column's band; the same cells from every chunk across borders; no floating plant or trunk beside the rock; pure of
-cell and seed); `visual-examples/hill-outcrops.json` (`outcrops_*`, from the ground on the steppe, in the forest and the taiga).
+cell and seed); `visual-examples/hill-outcrops.json` (`outcrops_*`, low shots beside single ribs on the steppe, in the forest and
+the taiga, and one from above).
 
 **Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
 way to tall pale cliffs rising sheer out of deep water, with grottos, arches and passages cut into them (the Capri / blue

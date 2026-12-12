@@ -8,14 +8,15 @@ namespace VoxelEngine.WorldGen.Uplands;
 
 /// <summary>
 /// The rock of one hill outcrop (<see cref="HillOutcrops"/>), voxelized whole from its hash and the ground round it,
-/// so every chunk it reaches stamps the same cells. A rib is a thin superellipsoid slab turned to a hashed heading,
-/// leaned off upright round its length axis and pitched along it, like a stratum breaking the surface; a rounded stone
-/// is a low, squat one. Either sits with its center near the ground surface, so it is partly buried, and rises a hashed
-/// number of blocks over the center column's ground. A cell is kept only when it is buried, rests on its column's ground
-/// or on a kept cell, or is a one-block ledge beside such a cell, so no part floats and a lean never roofs over the ground;
-/// cells deeper than <see cref="UplandsConfig.HillOutcropBurial"/> under their column's ground are dropped.
-/// The rock is stone with some cobblestone, mossy cobblestone on a mossy site's upward faces, and on a capped rib grass
-/// over dirt wherever its back is shallow. A pure function of the hash, the center and the column heights.
+/// so every chunk it reaches stamps the same cells. A rib is a thin (1-2 block) superellipsoid plate whose length runs
+/// up the slope and is pitched up steeper than it, so it rises out of the hillside at a clear diagonal like a stratum breaking the
+/// surface; a rounded stone is a low, squat, elongated one. Either sits with its center near the ground surface, so it
+/// is partly buried, and rises a hashed number of blocks over the center column's ground. Every column the shape reaches
+/// above the ground is filled from the ground up to the shape's highest cell there, so the top edge steps up like a
+/// staircase and no part floats or overhangs; cells deeper than <see cref="UplandsConfig.HillOutcropBurial"/> under their
+/// column's ground are dropped. The rock is plain stone with sparse cobblestone and mossy accents, and on most rocks grass
+/// over dirt caps the low stretch of the back so it blends into the hillside. A pure function of the hash, the center,
+/// the uphill direction and the column heights.
 /// </summary>
 internal static class OutcropShape
 {
@@ -54,12 +55,13 @@ internal static class OutcropShape
     /// <summary>
     /// The outcrop of site hash <paramref name="hash"/> centered on column (<paramref name="centerX"/>,
     /// <paramref name="centerZ"/>) whose ground is <paramref name="groundY"/>, or <see cref="OutcropSite.None"/> when
-    /// it would stand in water or show less than two blocks above the ground.
+    /// it would stand in water or show less than two blocks above the ground. A rib's length runs along
+    /// <paramref name="uphill"/> (any length; zero picks a hashed heading).
     /// </summary>
-    internal static OutcropSite Build(ulong hash, int centerX, int centerZ, int groundY)
+    internal static OutcropSite Build(ulong hash, int centerX, int centerZ, int groundY, Vector2 uphill)
     {
         var round = SplitMix64.Unit(hash, 4) < UplandsConfig.HillOutcropRoundShare;
-        Orient(hash, round, out var l, out var w, out var n, out var a, out var b, out var c, out var rise);
+        Orient(hash, round, uphill, out var l, out var w, out var n, out var a, out var b, out var c, out var rise);
 
         // The center sits so the top reaches about rise blocks over the ground, but never far above the ground surface
         // (HillOutcropMaxLift: a good share of the rock stays buried)
@@ -89,16 +91,19 @@ internal static class OutcropShape
         if (maxY < minY) return OutcropSite.None;
         var height = maxY - minY + 1;
 
-        // 0 outside, 1 inside but unsupported, 2 supported: buried, resting on the ground or on the supported cell under
-        // it (columns run bottom-up, so that cell is already judged), 3 a one-block ledge beside a supported cell
+        // The rock's cells: those the shape holds (1), and under them every column filled with earth (2) from its ground
+        // up, so a pitched rib is a stone band stepping up like a staircase over a soil bank and nothing overhangs
         var cells = new byte[size * size * height];
+        var top = new int[size * size];
         var p = UplandsConfig.HillOutcropSquareness;
+        var above = 0;
         for (var ox = -reach; ox <= reach; ox++)
         for (var oz = -reach; oz <= reach; oz++)
         {
             var k = (ox + reach) * size + oz + reach;
             var g = ground[k];
             var yLow = Math.Max(minY, g - UplandsConfig.HillOutcropBurial);
+            top[k] = int.MinValue;
             for (var y = yLow; y <= maxY; y++)
             {
                 var pos = new Vector3(ox, y + 0.5f - centerY, oz);
@@ -107,42 +112,21 @@ internal static class OutcropShape
                 var rough = (SplitMix64.Unit(CellHash(centerX + ox, y, centerZ + oz), 0) * 2f - 1f)
                             * UplandsConfig.HillOutcropRoughness;
                 if (f > 1f + rough) continue;
-                var index = k * height + y - minY;
-                cells[index] = y <= g + 1 || y > yLow && cells[index - 1] == 2 ? (byte)2 : (byte)1;
+                cells[k * height + y - minY] = 1;
+                top[k] = y;
             }
-        }
-
-        // A leaning rib keeps one block of overhang past its supported stack, never a roof over the ground
-        var ledges = new List<int>();
-        for (var ix = 0; ix < size; ix++)
-        for (var iz = 0; iz < size; iz++)
-        for (var iy = 0; iy < height; iy++)
-        {
-            var index = (ix * size + iz) * height + iy;
-            if (cells[index] != 1) continue;
-            if (ix > 0 && cells[index - size * height] == 2 || ix < size - 1 && cells[index + size * height] == 2
-                || iz > 0 && cells[index - height] == 2 || iz < size - 1 && cells[index + height] == 2)
-                ledges.Add(index);
-        }
-        foreach (var index in ledges) cells[index] = 3;
-
-        // Each column's highest kept cell, and the site's footing: no kept column may stand in water
-        var top = new int[size * size];
-        var above = 0;
-        for (var k = 0; k < top.Length; k++)
-        {
-            top[k] = int.MinValue;
-            for (var iy = height - 1; iy >= 0; iy--)
-            {
-                if (cells[k * height + iy] < 2) continue;
-                if (top[k] == int.MinValue) top[k] = minY + iy;
-                if (minY + iy > ground[k]) above++;
-            }
-            if (top[k] != int.MinValue && flooded[k]) return OutcropSite.None;
+            if (top[k] == int.MinValue) continue;
+            if (flooded[k]) return OutcropSite.None;
+            for (var y = g + 1; y < top[k]; y++)
+                if (cells[k * height + y - minY] == 0) cells[k * height + y - minY] = 2;
+            above += Math.Max(0, top[k] - g);
         }
         if (above < 2) return OutcropSite.None;
 
-        var capped = !round && SplitMix64.Unit(hash, 12) < UplandsConfig.HillOutcropCapChance;
+        // Grass caps the tops of the low stretch of a capped rock (up to capHeight over the ground), so its back blends
+        // into the hillside while the high end stays bare stone
+        var capped = SplitMix64.Unit(hash, 12) < (round ? UplandsConfig.HillOutcropRoundCapChance : UplandsConfig.HillOutcropCapChance);
+        var capHeight = round ? MaxRise : 1 + (int)(SplitMix64.Unit(hash, 14) * UplandsConfig.HillOutcropCapShare * rise);
         var mossy = SplitMix64.Unit(hash, 13) < UplandsConfig.HillOutcropMossyChance;
         var xs = new List<int>();
         var ys = new List<int>();
@@ -156,25 +140,28 @@ internal static class OutcropShape
             var k = ix * size + iz;
             if (top[k] == int.MinValue) continue;
             radius = MathF.Max(radius, MathF.Sqrt(Sq(ix - reach) + Sq(iz - reach)));
-            var capTop = capped && top[k] > ground[k] && IsShallow(top, size, ix, iz, top[k]);
+            int columnX = centerX + ix - reach, columnZ = centerZ + iz - reach;
+            var capTop = capped && top[k] > ground[k] && top[k] - ground[k] <= capHeight
+                         && SplitMix64.Unit(CellHash(columnX, top[k], columnZ), 3) < UplandsConfig.HillOutcropCapCover;
             for (var iy = 0; iy < height; iy++)
             {
-                if (cells[k * height + iy] < 2) continue;
-                int x = centerX + ix - reach, y = minY + iy, z = centerZ + iz - reach;
-                var exposedTop = y > ground[k] && (iy == height - 1 || cells[k * height + iy + 1] < 2);
+                var cell = cells[k * height + iy];
+                if (cell == 0) continue;
+                var y = minY + iy;
+                var exposedTop = y > ground[k] && y == top[k];
                 ushort block;
                 if (capTop && y == top[k]) block = Grass;
-                else if (capTop && y == top[k] - 1 && y > ground[k]) block = Dirt;
+                else if (cell == 2 || (capTop && y == top[k] - 1 && y > ground[k])) block = Dirt;
                 else
                 {
-                    var roll = SplitMix64.Unit(CellHash(x, y, z), 1);
+                    var roll = SplitMix64.Unit(CellHash(columnX, y, columnZ), 1);
                     block = mossy && exposedTop && roll < UplandsConfig.HillOutcropMossShare ? MossyCobblestone
-                        : SplitMix64.Unit(CellHash(x, y, z), 2) < UplandsConfig.HillOutcropCobbleShare ? Cobblestone
+                        : SplitMix64.Unit(CellHash(columnX, y, columnZ), 2) < UplandsConfig.HillOutcropCobbleShare ? Cobblestone
                         : Stone;
                 }
-                xs.Add(x);
+                xs.Add(columnX);
                 ys.Add(y);
-                zs.Add(z);
+                zs.Add(columnZ);
                 blocks.Add(block);
                 aboveGround.Add(y > ground[k]);
             }
@@ -183,11 +170,15 @@ internal static class OutcropShape
             blocks.ToArray(), aboveGround.ToArray());
     }
 
-    // The rock's axes (length, width, thickness), half extents along them and the rise it aims for
-    private static void Orient(ulong hash, bool round, out Vector3 l, out Vector3 w, out Vector3 n, out float a, out float b,
-        out float c, out int rise)
+    // The rock's axes (length, width, thickness), half extents along them and the rise it aims for. A rib's length runs
+    // up the slope (jittered), pitched up steeper than it so its high end stands out of the hillside
+    private static void Orient(ulong hash, bool round, Vector2 uphill, out Vector3 l, out Vector3 w, out Vector3 n,
+        out float a, out float b, out float c, out int rise)
     {
-        var yaw = SplitMix64.Unit(hash, 5) * MathF.Tau;
+        var yaw = uphill.LengthSquared() > 0f
+            ? MathF.Atan2(uphill.Y, uphill.X)
+              + (SplitMix64.Unit(hash, 5) * 2f - 1f) * UplandsConfig.HillOutcropSlopeYawJitter * (MathF.PI / 180f)
+            : SplitMix64.Unit(hash, 5) * MathF.Tau;
         var along = new Vector3(MathF.Cos(yaw), 0f, MathF.Sin(yaw));
         var side = new Vector3(-MathF.Sin(yaw), 0f, MathF.Cos(yaw));
         if (round)
@@ -199,7 +190,7 @@ internal static class OutcropShape
             a = MathUtils.Lerp(UplandsConfig.HillOutcropRoundMinRadius, UplandsConfig.HillOutcropRoundMaxRadius,
                 SplitMix64.Unit(hash, 6));
             c = MathUtils.Lerp(UplandsConfig.HillOutcropRoundMinRadius, UplandsConfig.HillOutcropRoundMaxRadius,
-                SplitMix64.Unit(hash, 7));
+                SplitMix64.Unit(hash, 7)) * UplandsConfig.HillOutcropRoundAspect;
             b = MathUtils.Lerp(UplandsConfig.HillOutcropRoundMinHalfHeight, UplandsConfig.HillOutcropRoundMaxHalfHeight,
                 SplitMix64.Unit(hash, 8));
             rise = UplandsConfig.HillOutcropRoundMinRise + (int)(SplitMix64.Unit(hash, 9)
@@ -216,28 +207,15 @@ internal static class OutcropShape
         rise = UplandsConfig.HillOutcropRibMinRise + (int)(SplitMix64.Unit(hash, 9)
             * (UplandsConfig.HillOutcropRibMaxRise - UplandsConfig.HillOutcropRibMinRise + 1));
 
-        // Lean the upright plate round its length axis, then pitch its length up or down inside the leaned plane
-        var lean = MathUtils.Lerp(UplandsConfig.HillOutcropRibMinLean, UplandsConfig.HillOutcropRibMaxLean,
-            SplitMix64.Unit(hash, 10)) * (MathF.PI / 180f);
-        var pitch = (SplitMix64.Unit(hash, 11) * 2f - 1f) * UplandsConfig.HillOutcropRibMaxPitch * (MathF.PI / 180f);
+        // Lean the upright plate a little round its length axis, then pitch its length up inside the leaned plane
+        var lean = (SplitMix64.Unit(hash, 10) * 2f - 1f) * UplandsConfig.HillOutcropRibMaxLean * (MathF.PI / 180f);
+        var pitch = MathUtils.Lerp(UplandsConfig.HillOutcropRibMinPitch, UplandsConfig.HillOutcropRibMaxPitch,
+            SplitMix64.Unit(hash, 11)) * (MathF.PI / 180f);
         var up = MathF.Cos(lean) * Vector3.UnitY + MathF.Sin(lean) * side;
         n = -MathF.Sin(lean) * Vector3.UnitY + MathF.Cos(lean) * side;
         l = MathF.Cos(pitch) * along + MathF.Sin(pitch) * up;
         w = -MathF.Sin(pitch) * along + MathF.Cos(pitch) * up;
     }
-
-    // A capped rib's back: at least three of the four neighbor columns top out level with this one or a block under it
-    private static bool IsShallow(int[] top, int size, int ix, int iz, int t)
-    {
-        var level = 0;
-        if (ix > 0 && IsLevel(top[(ix - 1) * size + iz], t)) level++;
-        if (ix < size - 1 && IsLevel(top[(ix + 1) * size + iz], t)) level++;
-        if (iz > 0 && IsLevel(top[ix * size + iz - 1], t)) level++;
-        if (iz < size - 1 && IsLevel(top[ix * size + iz + 1], t)) level++;
-        return level >= 3;
-    }
-
-    private static bool IsLevel(int neighborTop, int t) => neighborTop == t || neighborTop == t - 1;
 
     private static ulong CellHash(int x, int y, int z) =>
         SplitMix64.Mix(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ CellSalt) + (ulong)(uint)y * 0x9E3779B97F4A7C15UL);

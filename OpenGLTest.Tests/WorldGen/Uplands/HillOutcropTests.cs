@@ -143,9 +143,8 @@ public sealed class HillOutcropTests(ITestOutputHelper output)
                     Assert.True(Math.Abs(x - site.CenterX) <= HillOutcrops.Reach && Math.Abs(z - site.CenterZ) <= HillOutcrops.Reach,
                         "a cell lies out of reach");
                     rise = Math.Max(rise, y - site.GroundY);
-                    // Never floating: a cell is supported or a one-block ledge beside a supported cell
-                    Assert.True(Supported(x, y, z) || Supported(x + 1, y, z) || Supported(x - 1, y, z)
-                                || Supported(x, y, z + 1) || Supported(x, y, z - 1),
+                    // Never floating or overhanging: every cell rests on the ground or on another cell of the rock
+                    Assert.True(Supported(x, y, z),
                         $"cell {x},{y},{z} of the outcrop at {site.CenterX},{site.CenterZ} hangs in the air");
                 }
                 Assert.True(rise >= 1, "the rock shows over the ground");
@@ -209,7 +208,9 @@ public sealed class HillOutcropTests(ITestOutputHelper output)
                         var id = world.BlockAt(x, y, z);
                         if (id == BlockType.Air || BlockType.IsSolid(id) || BlockType.IsFluid(id) || BlockType.IsClimbable(id))
                             continue;
-                        Assert.True(BlockType.IsSolid(world.BlockAt(x, y - 1, z)),
+                        // A tall plant's top stands on its own bottom half, so anything but air or a fluid holds it
+                        var below = world.BlockAt(x, y - 1, z);
+                        Assert.True(below != BlockType.Air && !BlockType.IsFluid(below),
                             $"{BlockType.ById[id]?.Name} at {x},{y},{z} floats beside the outcrop at {site.CenterX},{site.CenterZ}");
                     }
                 }
