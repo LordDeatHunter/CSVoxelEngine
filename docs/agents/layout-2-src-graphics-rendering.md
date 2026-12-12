@@ -656,6 +656,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   fuel lying flat) and RenderCastings (the pouring liquid
                                #   dissolving into the cast, drawn at CastingRenderer.ResultSize
                                #   — the pocket's width — not drop size)
+        StumpLogPass.cs        # the logs standing on stumps: a whole log is its block cube, a log being split
+                               #   its two SplitLogHalf meshes (built on first sight, owned here), leaning apart
       Atmosphere/              # the sky dome and the cloud layer: their passes, GL-free twins and the cloud-shadow map
         CloudCopies.cs         # the GL-free arithmetic behind the cloud layer's 3x3
                                #   sweep: where each copy of the field sits this frame

@@ -18,7 +18,6 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Simulation.Ingots;
 using VoxelEngine.Simulation.Smithing;
-using VoxelEngine.Simulation.Stumps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
@@ -62,6 +61,9 @@ internal sealed class StationPasses : IDisposable
 
     private TextureUnits Units => _owner.Units;
 
+    /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
+    internal StumpLogPass StumpLogs { get; }
+
     /// <summary>
     /// The mesh an item or block id draws as in a station pass, binding the texture it samples:
     /// an item's own sprite texture, or the world atlas - a no-op while that is already bound,
@@ -95,6 +97,7 @@ internal sealed class StationPasses : IDisposable
         _owner = owner;
         _quernTop = BuildQuernTopMesh();
         _crucibleMesh = BuildCrucibleMesh();
+        StumpLogs = new StumpLogPass(gl, owner, this);
     }
 
     /// <summary>
@@ -215,64 +218,6 @@ internal sealed class StationPasses : IDisposable
             var model = Matrix4x4.CreateRotationZ(angle) * lay * Matrix4x4.CreateTranslation(center);
             _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(center));
             mesh.Render();
-        }
-    }
-
-    /// <summary>
-    /// Draws every log standing on a stump: the log block's cube squashed to <see cref="StumpConfig.LogWidth"/> by
-    /// <see cref="StumpConfig.LogHeight"/>, standing where it was put on the stump's top, turned as placed and, while it
-    /// wobbles, tilting about its foot in a ring-down (<see cref="MathUtils.DampedWobble"/>). Skips the shadow pass, like
-    /// the quern tops.
-    /// </summary>
-    internal void RenderStumpLogs(Camera camera, StumpManager stumps)
-    {
-        if (camera == null || stumps == null || !stumps.HasAny) return;
-
-        _owner.WorldShader.Use();
-        _owner.BindWorldTextures();
-
-        var viewProj = camera.GetViewProjection();
-        var atlasBound = true;
-
-        foreach (var (cell, log) in stumps.View())
-        {
-            var mesh = BindStationMesh(log.LogId, ref atlasBound);
-            if (mesh == null) continue;
-
-            var foot = cell + new Vector3(0.5f + log.OffsetX, StumpConfig.StumpTop, 0.5f + log.OffsetZ);
-            var progress = 1f - log.WobbleLeft / StumpConfig.WobbleSeconds;
-            var tilt = log.WobbleLeft > 0f
-                ? StumpConfig.WobbleTilt * MathUtils.DampedWobble(progress, StumpConfig.WobbleCycles)
-                : 0f;
-            // A log being split shows as two halves that open a little more with every blow; a whole one is one piece
-            var block = BlockType.ById[log.LogId];
-            var halves = log.SplitHits > 0 ? 2 : 1;
-            var gap = log.SplitHits * StumpConfig.SplitGapPerHit;
-            var lean = log.SplitHits * StumpConfig.SplitLeanPerHit;
-            // A hollow log's tube runs along the model's Z: turned upright it stands on its end
-            var upright = block is { StandsOnStump: true };
-            var size = upright
-                ? new Vector3(StumpConfig.LogWidth, StumpConfig.LogWidth, StumpConfig.LogHeight)
-                : new Vector3(StumpConfig.LogWidth, StumpConfig.LogHeight, StumpConfig.LogWidth);
-            var stand = upright ? Matrix4x4.CreateRotationX(-MathF.PI / 2f) : Matrix4x4.Identity;
-            var place = Matrix4x4.CreateRotationX(tilt) * Matrix4x4.CreateRotationY(log.Yaw) * Matrix4x4.CreateTranslation(foot);
-            var light = _owner.LightAt(foot + new Vector3(0f, 0.4f, 0f));
-
-            for (var half = 0; half < halves; half++)
-            {
-                // The cube is centered on its origin: squash it (to half its width for a half), lift it onto its foot,
-                // lean it away from the other half, push it aside, tip it about the foot, turn it
-                var side = halves == 1 ? 0f : half == 0 ? -1f : 1f;
-                var model = Matrix4x4.CreateScale(halves == 1 ? 1f : 0.5f, 1f, 1f)
-                            * Matrix4x4.CreateScale(size)
-                            * stand
-                            * Matrix4x4.CreateTranslation(0f, StumpConfig.LogHeight / 2f, 0f)
-                            * Matrix4x4.CreateRotationZ(-side * lean)
-                            * Matrix4x4.CreateTranslation(side * (StumpConfig.LogWidth / 4f + gap / 2f), 0f, 0f)
-                            * place;
-                _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
-                mesh.Render();
-            }
         }
     }
 
@@ -730,5 +675,6 @@ internal sealed class StationPasses : IDisposable
         foreach (var quad in _moltenQuads.Values)
             quad.Dispose();
         _moltenQuads.Clear();
+        StumpLogs.Dispose();
     }
 }

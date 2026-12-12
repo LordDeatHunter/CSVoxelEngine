@@ -14,6 +14,8 @@
   "sfx": "hit_wood",
   "requiresTool": true,
   "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump: the oak hollow log's inner wood
+  "splitFace": "hollow_oak_log_inner",
   "wood": {
     "stump": "block/sky_oak_stump",
     "split": "log_split",

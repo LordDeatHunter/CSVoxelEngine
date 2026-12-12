@@ -343,6 +343,8 @@ tools/                                # asset generators: models, animation clip
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check
   generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, armor, tools and heads: palette swaps of the
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
+  generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
+                                      #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
   generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay, fire
                                       #   bricks, coke, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and

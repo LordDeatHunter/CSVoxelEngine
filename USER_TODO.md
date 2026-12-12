@@ -304,6 +304,12 @@ fully opaque and tileable on both axes.
   beanstalk bark (vertical fibers), a ringed end and broad cutout leaves (keep the transparent gaps); delete the generator
   in the same change. The basalt ruins'
   `ruin_chest_basalt` reuses the charred chest's skin; give it its own if it should read differently.
+- [ ] **Split log faces** — `blocks/hollow_baobab_log_inner.png`, `hollow_mahogany_log_inner.png`,
+  `hollow_mangrove_log_inner.png`, `hollow_swamp_oak_log_inner.png` and `hollow_magic_stalk_log_inner.png`: the inner wood a
+  log of those species shows on its cut face while an axe splits it on a stump (`splitFace`), made by
+  `tools/generate-log-inner-tiles.py` as oak's `hollow_oak_log_inner.png` with its four shades swapped for each log's own end
+  tile ramp (4 colors each). Draw each species' own inner wood (a future hollow log of that species reuses it); delete the
+  generator in the same change.
 - [ ] **Sky oak leaves** — `sky_oak_leaves.png`. Cutout and swaying; untinted (the sky has no
   climate of its own), so keep transparent holes and a canopy silhouette.
 

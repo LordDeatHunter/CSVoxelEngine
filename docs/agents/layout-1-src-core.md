@@ -446,13 +446,15 @@ OpenGLTest/
         MeltRecipe.cs          # block/item -> (material, ml)
         RecipeLoader.cs        # data/recipes (craft, cook, crush, melt, cast, alloy, and every work station folder the blocks
                                #   name: forge, scrape, cut) and data/molten -> the compiled lists
-      Shapes/                  # hitboxes and the shape resolvers (pane, multiblock, tree wood, snow, facing, break overlay)
+      Shapes/                  # hitboxes and the shape resolvers (pane, multiblock, tree wood, snow, facing, break overlay, split log)
         BlockHitbox.cs         # one axis-aligned selection box in cell-local 0..1 space
         BlockShape.cs          # the one live-world box resolver (raycast, outline, pop,
                                #   shape collision): tree wood, snow, pane, facing, plain
         BreakOverlayUv.cs      # cell-space crop of the block-breaking crack sprite for one hitbox face
         HorizontalFacing.cs    # quarter turns about a footprint's center: points, boxes,
                                #   baked models (multiblocks at their size, facing blocks at 1)
+        SplitLogHalf.cs        # one half of a log split on a stump: the baked model cropped to its side of the cut
+                               #   (UVs cropped, not squashed) and closed with the hitboxes' section in the splitFace tile
         MultiblockBoxes.cs     # a shaped multiblock's `multiblock.boxes` turned to each facing and cut up per
                                #   cell (Build), and the piece a cell's state byte names (At)
         MultiblockShape.cs     # a multiblock volume's geometry at any size (2..4): rotating a point,

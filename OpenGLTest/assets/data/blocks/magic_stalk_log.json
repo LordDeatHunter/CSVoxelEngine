@@ -14,6 +14,8 @@
   "requiresTool": true,
   "tools": { "axe": 1 },
   // Same thickness curve and loot bands as the oak log (see oak_log.json); no stump, like the cactus
+  // The cut face its halves show while an axe splits it on a stump: the magic stalk hollow log's inner wood
+  "splitFace": "hollow_magic_stalk_log_inner",
   "wood": {
     "split": "log_split",
     "tipHardness": 0.25,

@@ -12,7 +12,7 @@ using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Content.Models;
 
-/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the leaf fringe tiles, the two-cell plant sway chain, and the built-in parent self-check.</summary>
+/// <summary>The steps <see cref="ContentRegistry.BakeModels"/> runs around its bake loop: the facing and multiblock bake checks, the open-model bake, the greedy-cube test, the biome and model tint resolution, the leaf fringe tiles, the split logs' cut-face tiles, the two-cell plant sway chain, and the built-in parent self-check.</summary>
 internal static class ModelBakeSteps
 {
     // Texture variables the built-in parents leave to their children; the startup self-check
@@ -92,6 +92,36 @@ internal static class ModelBakeSteps
                     $"Block '{path}' declares modelTint but its model is not a plain non-full-cube model; a full cube uses biomeTint's per-face tiles instead.");
 
             type.ModelBiomeTint = BiomeTintFaces.ParsePalette(paletteName, path);
+        }
+    }
+
+    /// <summary>
+    /// Resolves each splittable log's <c>splitFace</c> tile (<see cref="BlockType.SplitFaceTile"/>), the cut face its
+    /// halves show on a stump. A block that splits must name one and a block that does not must not.
+    /// </summary>
+    internal static void ResolveSplitFaces()
+    {
+        foreach (var (id, definition) in ContentRegistry.BlockDefinitions)
+        {
+            var type = BlockType.ById[id]!;
+            if (definition.SplitFace is not { } tile)
+            {
+                if (type.SplitLoot != null)
+                    throw new InvalidOperationException($"Block '{type.Name}' splits on a stump but names no splitFace tile.");
+                continue;
+            }
+
+            if (type.SplitLoot == null)
+                throw new InvalidOperationException($"Block '{type.Name}' names a splitFace but never splits on a stump.");
+            try
+            {
+                type.SplitFaceTile = TextureAtlas.TileOf(tile);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' splitFace names texture '{tile}', which is not an atlas tile.", e);
+            }
         }
     }
 
