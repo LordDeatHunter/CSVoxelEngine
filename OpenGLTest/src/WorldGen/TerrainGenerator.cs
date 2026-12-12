@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen;
 
@@ -382,6 +383,9 @@ public static class TerrainGenerator
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
+            // Double hills (Uplands): a smaller hill on the back of a temperate one; an exact 0f outside its mask
+            reliefForest += DoubleHills.HeightDelta(worldX, worldZ, hill, hillMask, hillScale, aridWeight,
+                jungleWeight, highland);
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
@@ -686,6 +690,14 @@ public static class TerrainGenerator
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ);
                 if (funk > 0f) (funkWeight ??= new float[count])[i] = funk;
+
+                // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the
+                // identity off every pillar
+                if (EarthPillars.Raise((int)worldX, (int)worldZ, ref heights[i], ref bed[i], ref soil))
+                {
+                    dirtDepth[i] = (byte)soil;
+                    if (funkWeight is not null) funkWeight[i] = 0f;
+                }
 
                 // Surface cave entrances fade out before the shore band too: an entrance on a beach
                 // let a cave breach the sand into a water-filled hole (see the ravine fade above).

@@ -13,6 +13,7 @@ using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -137,6 +138,7 @@ public static class WorldSeed
         MeadowGrass.Reseed();
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
+        DoubleHills.Reseed();
         GravelPocketGenerator.Reseed();
 
         // Every cached value is a function of (key, seed, profile), so all of them are wrong now.
@@ -159,6 +161,7 @@ public static class WorldSeed
         TowerPlacement.ResetCache();
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
+        EarthPillars.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();

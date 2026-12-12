@@ -538,6 +538,44 @@ column; a funky chunk column's `Compute` costs about 0.2 to 0.5 ms more than pla
 `visual-examples/funky-terrain.json` films a steppe patch from the ground (standing under an arch, under a shelf,
 round a stone mushroom) and a taiga patch. Tests: `FunkyTerrainTests`.
 
+**Double hills** (`WorldGen/Uplands/DoubleHills.cs`, tuning `UplandsConfig.DoubleHill*`, Dynamic only). Stacked, modest rolling hills: in
+temperate hill country a smaller hill rides on the back of an existing one, so a low rise carries a second hump further up and the
+slopes break into many small grassy steps. `DoubleHills.HeightDelta` is one term added to the forest profile in
+`TerrainGenerator.LandHeightCore` right after the cordillera (so every height variant, the site verdicts and the far LOD see it):
+a regional mask (`DoubleHillMaskNoise`, seed offset 337, ~1/900) times the temperate share `(1 - arid)(1 - jungle)(1 - highland)`
+weights the back hill (a smaller-scale positive field, offset 338, ~1/110, two octaves, eased in by `DoubleHillBackKnee`, at most
+`DoubleHillBackAmplitude`), which rises only where the main hill already stands (`hill * hillMask` through `DoubleHillOnHill*`),
+less `DoubleHillMainFlatten` of the main hill itself, so the stack stays modest and a flat valley gains nothing. The term is an exact
+`0f` outside the mask and on arid, jungle and highland land, so that land keeps its bits; the spawn clearing does not apply (it is
+ordinary hill country). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`).
+
+**Earth pillars** (`WorldGen/Uplands/EarthPillars.cs`, `PillarSite.cs`, `EarthPillarStamp.cs`, tuning `UplandsConfig.EarthPillar*`,
+Dynamic only). Tall, narrow, tapering dirt spires (12-26 above the ground, 3-5 wide at the base) with stone strata, grass on every
+ledge and a stepped one-column point, standing in groups in snowless forest and taiga meadows. **Where**: a two-level hash: a field
+per 192-block cell (chance 0.3, salt `EPFI`, a disc of 40-80 blocks) and inside a field one candidate per 24-block cell (chance 0.5,
+salt `EPPI`), whose verdict (`EarthPillars.SiteAt`, a `GenerationalCache`, reset by `WorldSeed.Apply`) needs its center in a field,
+`EarthPillarSpawnClearRadius` (128) from the origin, clear of every `FeatureExclusion` footprint, a Forest or Taiga biome below the
+snow line (`ColdWeight < SnowColdThreshold`), no lake or river weight at the center or the rim, the rim's land height within
+`EarthPillarMaxGroundSpread`, at least `EarthPillarMinGroundAboveSea` above sea and the top under the rock line. It reads only
+`LandHeight`, never a pillar. **Shape** (`PillarSite.TopAt`): per level a turned, stretched ellipse whose radius tapers by
+`(1 - t)^taper` with a per-ledge wobble, its center drifting along a whole-block lean, so the top level is exactly one column.
+**Heightmap**: `TerrainGenerator.Compute` raises each covered column to its pillar top (`EarthPillars.Raise`, after the ravine cut and
+the funk weight; a raised column's funk weight is zeroed so the funky terrain never reshapes a spire), deepening its soil by the raise
+so the whole spire is dirt under grass, which the fill, the far LOD, the flowers and the cliff vines all see. **Blocks**
+(`EarthPillarStamp`, stage `EarthPillars` after the cliff vines): the stone strata (`PillarSite.IsStone`: bands of
+`EarthPillarMinBand..MaxBand` alternating dirt and stone up from the ground, a column's band edge jittered a block, a stone band covering
+a column by `EarthPillarStoneCover`, the top `EarthPillarTopDirt` always dirt) replace pillar dirt only, after `TerrainStrata`, so their
+stone stays plain. **Trees** (`EarthPillars.ClearsTree`, read in `TreeGenerator.TryGetSite` under the density gates): a field is an open
+meadow keeping `EarthPillarFieldTreeKeep` of its candidates, and no trunk stands within `EarthPillarTreeClearance` of a pillar's widest
+reach; the slope gate keeps them off the ledges anyway. **The cobwebbed alcove** (`EarthPillarStamp.TryPlanAlcove`): a pillar of base
+radius at least `EarthPillarAlcoveMinRadius` rolls one by `EarthPillarAlcoveChance`, facing a hashed cardinal; walking out from the
+center, the last pillar column is its mouth side and the one before its back, the first column past the pillar is the ground it opens
+onto (within a block of the pillar's ground), and both alcove columns must keep a roof over the two-block hollow inside their dirt band.
+The back holds a `pillar_chest` (Cobwebbed Chest, the `earth_pillar` loot table) facing out with a cobweb over it, the mouth a cobweb on
+its top cell and air below, and plants on the two cells over the mouth's ground are cleared. The chest is sealed by the chunk fill like
+every generated loot chest (`LootChestSeal`), so it rolls on first open, saves and syncs like the ruin and den chests.
+`EarthPillarTests`; `visual-examples/uplands.json` (`pillar_*`).
+
 **Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `CliffStrataTests`; `visual-examples/cliff-strata.json`.
 
 **Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,

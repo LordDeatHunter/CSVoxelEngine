@@ -21,7 +21,9 @@ perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.jso
 cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
 habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
 "Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
-Last updated 2026-12-05.
+Also done: the temperate uplands (double hills and earth pillars, `WorldGen/Uplands/`, §6 step 1 and 5,
+invariant 20).
+Last updated 2026-12-12.
 
 ## In progress
 
@@ -327,7 +329,14 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    (`TrenchDepth 34`), lerped in by `ocean`.
 4. Shore clamp: land held ≥ `SeaLevel+1` (SeaLevel = 0), clamp eased out across `[OceanShoreWeight 0.35, 0.5]`
    of ocean weight so the coast slopes.
-5. Lakes/rivers/ravines/oases/hot springs/sea stacks cut after this (`Compute`).
+5. Lakes/rivers/ravines/oases/hot springs/sea stacks cut after this (`Compute`); the earth pillars
+   (`EarthPillars.Raise`, Dynamic, after the ravine cut) raise their columns last.
+
+Dynamic only, inside step 1 right after the cordillera: the **double hills** term
+(`DoubleHills.HeightDelta`, `UplandsConfig.DoubleHill*`, noise offsets 337 and 338), a smaller back
+hill where `hill * hillMask` already stands less a share of the main hill, weighted by a regional mask
+and `(1 - arid)(1 - jungle)(1 - highland)`; an exact `0f` outside that weight. See "Double hills" and
+"Earth pillars" in `docs/agents/biomes.md`.
 **Relief (`WorldGen/TerrainRelief.cs`, phase A).** `HighlandWeight` is
 `smooth(HighlandMaskStart 0.1, HighlandMaskEnd 0.35, ReliefNoise) * SpawnClear`, orthogonal to the
 climate (it never moves a biome border; altitude reaches the biome only through rock and snow,
@@ -1068,6 +1077,10 @@ Grep `Biome\.` to confirm; at time of writing:
    and climate never reads it (`BiomeCoastWarpTests`). Every other channel, the island noises included,
    reads the unwarped (x, z), and invariants 13-17 hold on the warped weight as they did on the plain one,
    since each reads the ocean weight only through `PreIslandOceanWeight`.
+20. **Uplands touch only their own land.** `DoubleHills.HeightDelta` is an exact `0f` outside its mask
+   and on arid, jungle and highland land; `EarthPillars.TopAt` is `int.MinValue` (and `Raise` the
+   identity) off every pillar and in a Legacy world, and a pillar verdict reads `LandHeight`, never a
+   pillar (`DoubleHillTests`, `EarthPillarTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1254,6 +1267,9 @@ unchanged); 23 of 300 random chunk columns changed.
   3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
   overhang comes only from the side (seeded from the raised height, like a cave mouth); the cleanup fills every hollow
   deeper than `MaxAlcoveDepth`, so none is pitch black.
+* **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
+  double hills inside the mask (and with whatever site whose rim samples land there) and with earth
+  pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks.
 * **Tablelands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   treads inside the tableland mask (and with the lone peaks, knolls and massifs whose rim samples land
   there re-judged), so seams appear at the edge of edited chunks there. Desert walls now wear the strata

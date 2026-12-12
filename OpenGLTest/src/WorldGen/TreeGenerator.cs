@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
+using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen;
 
@@ -276,6 +277,10 @@ public static class TreeGenerator
         // density, so the common case never pays for the noise.
         if (rules.Openness > 0f
             && own >= density * (1f - rules.Openness * TerrainGenerator.ForestOpenness(x, z)))
+            return false;
+
+        // An earth-pillar field is an open meadow and keeps trunks off its spires (Uplands)
+        if (EarthPillars.ClearsTree(x, z, own / density))
             return false;
 
         var s = rules.Spacing;
