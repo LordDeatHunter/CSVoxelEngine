@@ -2,18 +2,22 @@
   "wood": "block/spruce_log",
   "leaves": "block/spruce_leaves",
   // A tall, narrow, ragged spruce: a straight trunk with irregular tiers of short level arms (the tiered logic),
-  // longer low down and shorter toward the spike top, each arm and twig tip wearing a flat spray of needles, gaps
-  // between the tiers where the trunk shows, and an occasional flare at the base. The per-tree height roll spans
-  // short bushy trees (energy about 11) to tall slender ones (24), whose arms cap at maxArm.
+  // 4-5 blocks long at the bottom and shrinking steadily to one under a bare spike top that ends in a single
+  // leaf, the longest arms drooping at their tips, each tier one leaf thick with gaps between the tiers where the
+  // trunk shows, and an occasional flare at the base. The per-tree height roll spans short bushy trees (energy
+  // about 11) to tall slender ones (24), whose arms cap at maxArm.
   "growth": {
     "logic": "tiered",
     "signalEnergy": 24,
     "upProbability": 1,
-    "lowestBranchHeight": 2,
-    "maturitySteps": [140, 200],
-    "tiers": { "gap": [2, 3], "arms": [2, 4], "maxArm": 5, "spread": 0.35, "twigChance": 0.6, "heightVariation": 0.55 }
+    "lowestBranchHeight": 3,
+    "maturitySteps": [100, 130],
+    "tiers": {
+      "gap": [2, 3], "arms": [2, 3], "maxArm": 5, "spread": 0.4, "twigChance": 0.35, "heightVariation": 0.55,
+      "spike": [2, 3], "droop": 4
+    }
   },
-  "thickness": { "tipPx": 1, "pipeExponent": 2.0, "maxPx": 16, "girthProfile": [[0, 2.0], [1, 1.0]] },
+  "thickness": { "tipPx": 1, "pipeExponent": 1.5, "maxPx": 16, "girthProfile": [[0, 2.4], [1, 1.0]] },
   "leafCluster": { "shape": "spray", "radius": 1, "hydration": 4, "tipMaxPx": 3 },
   "features": [ { "type": "roots", "depth": 4 }, { "type": "root_flares", "depth": 2 } ],
   "worldgen": {

@@ -69,7 +69,8 @@ public static class LeafCluster
     /// <paramref name="radius"/> one level above, and nothing below the tip, so the limb under it
     /// stays bare. A fan adds the full disc of <paramref name="radius"/> one level below the tip,
     /// so the crown has some depth. A spray is a flat diamond of <paramref name="radius"/> at the tip's level and the
-    /// diamond one smaller a level above and below. Every shape is nested in its radius: an offset inside
+    /// diamond one smaller a level above, nothing below, so a spruce's tier stays one leaf thick and its leader ends
+    /// in a single leaf. Every shape is nested in its radius: an offset inside
     /// the shape at radius <c>r'</c> is inside it at every <c>r &gt;= r'</c>, which is what keeps
     /// the decay manager's full-radius, best-first offset table exact at a smaller radius.
     /// </summary>
@@ -88,8 +89,8 @@ public static class LeafCluster
         }
         if (shape == LeafClusterShape.Spray)
         {
-            // The diamond shrinks one a level above and below, so it nests in its radius
-            int reach = dy switch { 0 => radius, -1 or 1 => radius - 1, _ => -1 };
+            // The diamond shrinks one a level above, so it nests in its radius
+            int reach = dy switch { 0 => radius, 1 => radius - 1, _ => -1 };
             return Math.Abs(dx) + Math.Abs(dz) <= reach;
         }
         if (shape == LeafClusterShape.Cone)

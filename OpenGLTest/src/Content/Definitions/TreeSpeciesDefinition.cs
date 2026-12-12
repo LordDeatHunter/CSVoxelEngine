@@ -120,6 +120,12 @@ public sealed class TreeSpeciesDefinition
 
         /// <summary>The share (0..1) of the signal energy a tree may lose to its per-tree roll (default 0).</summary>
         public float? HeightVariation { get; set; }
+
+        /// <summary><c>[min, max]</c>, at least 0: rows at the top of the trunk with no arm, the bare leader (default none).</summary>
+        public int[]? Spike { get; set; }
+
+        /// <summary>The shortest arm whose last cell droops one block, at least 0; 0 or omitted means none droops.</summary>
+        public int? Droop { get; set; }
     }
 
     /// <summary>A climbing spiral round the trunk; omitted means none.</summary>

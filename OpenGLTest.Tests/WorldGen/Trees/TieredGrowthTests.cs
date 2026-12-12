@@ -9,8 +9,9 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>
 /// Rules of the <c>tiered</c> growth logic (<see cref="TreeTiers"/>, the spruce) and its root flares: a straight
-/// trunk whose arms leave it only at tier heights and run level, arms that reach further low on the tree than near
-/// its top, height variety from short bushy trees to tall slender ones, tiers that a tree rebuilt from the world
+/// trunk whose arms leave it only at tier heights and run level (bar a long arm's drooped tip), arms that reach
+/// further low on the tree than near its top, a bare leader over the top tier, height variety from short bushy trees
+/// to tall slender ones, tiers that a tree rebuilt from the world
 /// keeps, and flares that stand on the ground beside a thick root only. Every shipped tiered species is checked at
 /// several roots and seeds on flat ground; nothing pins a height, a length or a count.
 /// </summary>
@@ -71,15 +72,53 @@ public sealed class TieredGrowthTests
                     continue;
                 }
 
-                // Off the trunk: a level arm (or its twig) at a tier, never further out than the species' longest arm
+                Assert.True(Reach(graph, i) <= species.Logic.MaxSpread(species),
+                    $"{where}: reaches {Reach(graph, i)}, past the species' spread");
                 var height = node.Y - RootY;
+                if (node.ParentDir == TreeDirections.Up)
+                {
+                    // A drooped tip: one block under a level arm cell, childless, over the levels read back as features
+                    var parent = graph[node.Parent];
+                    Assert.True(node.ChildCount == 0 && TreeDirections.IsSide(parent.ParentDir)
+                                && height >= TreeGraph.FeatureLevels(species),
+                        $"{where}: a sinking branch that is no drooped arm tip");
+                    continue;
+                }
+
+                // Off the trunk: a level arm (or its twig) at a tier, never further out than the species' longest arm
                 Assert.True(height >= species.LowestBranchHeight
                             && species.Tiers!.IsTier(key, species.LowestBranchHeight, height),
                     $"{where}: an arm at height {height}, which is no tier");
-                Assert.True(TreeDirections.IsSide(node.ParentDir), $"{where}: an arm climbs or sinks");
-                Assert.True(Reach(graph, i) <= species.Logic.MaxSpread(species),
-                    $"{where}: reaches {Reach(graph, i)}, past the species' spread");
+                Assert.True(TreeDirections.IsSide(node.ParentDir), $"{where}: an arm climbs");
             }
+        }
+    }
+
+    [Fact]
+    public void TheLeaderRisesBareOverTheTopTierAndOnlyLongArmsDroop()
+    {
+        foreach (var species in TieredSpecies)
+        {
+            var drooped = 0;
+            foreach (var at in Samples)
+            {
+                var graph = Mature(species, at);
+                var where = $"{species.Name} at ({at.X}, {at.Z}) seed {at.Seed}";
+                var top = graph.MaxY - RootY;
+                for (var i = 1; i < graph.Count; i++)
+                {
+                    if (graph[i].IsFeature || OnTrunk(graph, i))
+                        continue;
+                    Assert.True(graph[i].Y - RootY < top - species.Tiers!.SpikeMin, $"{where}: an arm in the bare spike");
+                    if (graph[i].ParentDir != TreeDirections.Up)
+                        continue;
+                    drooped++;
+                    // The arm the tip hangs from runs at least the droop length, counting the tip
+                    Assert.True(Reach(graph, i) + 1 >= species.Tiers.DroopLength, $"{where}: a short arm droops");
+                }
+            }
+            if (species.Tiers!.DroopLength > 0)
+                Assert.True(drooped > 0, $"{species.Name}: no arm droops");
         }
     }
 

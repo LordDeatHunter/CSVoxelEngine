@@ -105,7 +105,7 @@ public sealed class TreeGraph
     /// exactly on the current cell. Detached cells and cells whose parent no longer exists are
     /// therefore never reached, so a cut branch stays cut. A node below the root's level loads as
     /// a feature node (roots), which is exact because <see cref="TreeGrower.Pulse(TreeGraph, TreeSpecies, ITreeSpace, SplitMix64)"/> never
-    /// descends; for a species with a <c>buttress</c> feature a node off the root column at the root's own
+    /// descends below the root's feature levels (<see cref="Logics.IGrowthLogic.MayDescend"/>); for a species with a <c>buttress</c> feature a node off the root column at the root's own
     /// level loads as a feature node too (a fin), and for one with <c>prop_roots</c> a node off the root column up
     /// to <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> over it (a prop root's arch), which is exact
     /// because the compiler requires such a species' <c>growth.lowestBranchHeight</c> to sit above those levels,

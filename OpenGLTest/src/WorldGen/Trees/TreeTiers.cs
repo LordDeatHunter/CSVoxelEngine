@@ -4,7 +4,8 @@ namespace VoxelEngine.WorldGen.Trees;
 
 /// <summary>
 /// The compiled <c>growth.tiers</c> of a species grown by the <c>tiered</c> logic (a spruce): a
-/// straight trunk with irregular whorls ("tiers") of short horizontal arms. Every choice it makes
+/// straight trunk with irregular whorls ("tiers") of short horizontal arms tapering to a bare spike
+/// top, the longest arms drooping at their tips. Every choice it makes
 /// is a pure hash of the tree's key (<see cref="KeyOf"/>: the root cell and the tree's energy), the
 /// tier height, the arm's side and its cell, never a random draw, so every pulse of one tree, a
 /// tree rebuilt from the world and the sapling clock all see the same tiers. Immutable.
@@ -35,8 +36,17 @@ public sealed class TreeTiers
     /// <summary>The share of the signal energy a tree may lose to its per-tree roll.</summary>
     public required float HeightVariation { get; init; }
 
+    /// <summary>Fewest rows at the top of the trunk that carry no arm (the bare leader).</summary>
+    public required int SpikeMin { get; init; }
+
+    /// <summary>Most rows at the top of the trunk that carry no arm.</summary>
+    public required int SpikeMax { get; init; }
+
+    /// <summary>The shortest arm whose last cell droops one block below the tier, or 0 when no arm droops.</summary>
+    public required int DroopLength { get; init; }
+
     // Salts that keep the hashed choices independent of each other
-    private const int GapSalt = 1, CountSalt = 2, OrderSalt = 3, LengthSalt = 4, TwigSalt = 5;
+    private const int GapSalt = 1, CountSalt = 2, OrderSalt = 3, LengthSalt = 4, TwigSalt = 5, SpikeSalt = 6;
 
     /// <summary>The hash key of the tree rooted at the cell growing with <paramref name="energy"/>. The energy is a
     /// per-tree roll of the world seed, so the same root grows different tiers in different worlds.</summary>
@@ -73,23 +83,32 @@ public sealed class TreeTiers
         return mask;
     }
 
+    /// <summary>The rows at the top of a tree's trunk that carry no arm: <see cref="SpikeMin"/>..<see cref="SpikeMax"/>,
+    /// hashed per tree.</summary>
+    public int SpikeOf(ulong key) => SpikeMin + Pick(key, SpikeSalt, 0, SpikeMax - SpikeMin + 1);
+
     /// <summary>
     /// How far the arm of the tier at <paramref name="height"/> toward <paramref name="side"/> reaches from the trunk
-    /// on a tree of <paramref name="energy"/>: the tree's widest reach (<see cref="Spread"/> per block of energy, at
-    /// most <see cref="MaxArm"/>) scaled by the share of the tree still above the tier, rounded up, and one block
-    /// shorter on a hashed half of the arms. At least 1, so a tall tree tapers to a narrow spire, a short one stays
-    /// bushy, and no two tiers match.
+    /// on a tree of <paramref name="energy"/> whose tiers start at <paramref name="lowest"/>: the tree's widest reach
+    /// (<see cref="Spread"/> per block of energy, at most <see cref="MaxArm"/>) at the lowest tier, shrinking in
+    /// step with the height to a single block under the spike (<see cref="SpikeOf"/>), rounded, and one block
+    /// shorter on a hashed half of the arms, at least 1. 0 in the spike: the side grows no arm there, so the tree is
+    /// a cone with a bare leader and no two tiers match.
     /// </summary>
-    public int ArmLength(ulong key, int energy, int height, int side)
+    public int ArmLength(ulong key, int energy, int lowest, int height, int side)
     {
-        if (energy <= 0)
-            return 1;
+        var top = energy - SpikeOf(key);
+        if (height >= top)
+            return 0;
         var widest = MathF.Min(MaxArm, energy * Spread);
-        var above = Math.Clamp((float)(energy - height) / energy, 0f, 1f);
-        var length = (int)MathF.Ceiling(widest * above);
-        length -= Pick(key, LengthSalt, height * 4 + side, 2);
+        var share = Math.Clamp((float)(top - height) / Math.Max(1, top - lowest), 0f, 1f);
+        var length = (int)(widest * share + 0.5f) - Pick(key, LengthSalt, height * 4 + side, 2);
         return Math.Max(1, length);
     }
+
+    /// <summary>Whether an arm <paramref name="length"/> blocks long droops: its last cell hangs one block below the
+    /// tier (<see cref="DroopLength"/>), so the long low arms sag and the short upper ones stay level.</summary>
+    public bool Droops(int length) => DroopLength > 0 && length >= DroopLength;
 
     /// <summary>The side the arm cell <paramref name="run"/> blocks out (toward <paramref name="side"/>) of the tier at
     /// <paramref name="height"/> sprouts its one-block twig toward, or -1: one of the two sides square to the arm, with

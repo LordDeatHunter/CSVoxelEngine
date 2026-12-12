@@ -42,4 +42,12 @@ public interface IGrowthLogic
     /// much climbing before it may turn. A logic that bounds its limbs tighter returns that bound.
     /// </summary>
     int MaxSpread(TreeSpecies species) => Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
+
+    /// <summary>
+    /// Whether the grower lets this logic's down weight through (<c>TreeGrower.MaskBlocked</c>); false by default, so a
+    /// signal never descends. A logic that returns true must only step down over <see cref="TreeGraph.FeatureLevels"/>
+    /// of the root, never below it, so <see cref="Shape.TreeRasterizer.ReachOf"/> and <see cref="TreeGraph.FromWorld"/>
+    /// stay exact (the tiered logic's drooping arm tips).
+    /// </summary>
+    bool MayDescend => false;
 }

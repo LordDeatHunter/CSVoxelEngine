@@ -322,6 +322,9 @@ public sealed class TreeSpeciesCompilerTests
         RejectsTiers(t => t.Spread = 1.5f);
         RejectsTiers(t => t.TwigChance = -0.1f);
         RejectsTiers(t => t.HeightVariation = 2f);
+        RejectsTiers(t => t.Spike = [3, 1]);
+        RejectsTiers(t => t.Spike = [-1, 1]);
+        RejectsTiers(t => t.Droop = -1);
     }
 
     [Fact]

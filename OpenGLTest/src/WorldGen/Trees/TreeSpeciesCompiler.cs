@@ -381,6 +381,10 @@ internal static class TreeSpeciesCompiler
         float variation = t.HeightVariation ?? 0f;
         if (!float.IsFinite(variation) || variation < 0f || variation > 1f)
             throw Fail(path, $"growth.tiers.heightVariation must be 0..1, got {variation}.");
+        var (spikeMin, spikeMax) = t.Spike == null ? (0, 0) : Range(path, "growth.tiers.spike", t.Spike, 0);
+        int droop = t.Droop ?? 0;
+        if (droop < 0)
+            throw Fail(path, $"growth.tiers.droop must be at least 0, got {droop}.");
         return new TreeTiers
         {
             GapMin = gapMin,
@@ -391,6 +395,9 @@ internal static class TreeSpeciesCompiler
             Spread = spread,
             TwigChance = twig,
             HeightVariation = variation,
+            SpikeMin = spikeMin,
+            SpikeMax = spikeMax,
+            DroopLength = droop,
         };
     }
 

@@ -25,9 +25,8 @@ public enum LeafClusterShape : byte
 
     /// <summary>
     /// A flat spray of needles round a conifer's arm tip: the diamond (Manhattan) of <c>radius</c> at the tip's own
-    /// level and the diamond one smaller one level above and one below (a lone cell at radius 1: a drooping tuft
-    /// under an arm's end, a spike over the trunk's top). Flat and short, so the tiers of a tiered tree stay apart
-    /// and the trunk shows between them.
+    /// level and the diamond one smaller one level above, nothing below (a lone cell at radius 1: the leaf point over
+    /// the trunk's top). One leaf thick, so the tiers of a tiered tree stay apart and the trunk shows between them.
     /// </summary>
     Spray = 4,
 }

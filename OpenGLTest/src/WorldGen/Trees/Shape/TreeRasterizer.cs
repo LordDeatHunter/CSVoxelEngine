@@ -371,7 +371,7 @@ public static class TreeRasterizer
     /// energy plus the leaf radius; downward the larger of the leaf radius and the roots
     /// feature's depth; a buttress species also covers its fins, which run at most
     /// <see cref="WorldGenerationConfig.TreeButtressMaxReach"/> past the trunk's widest footprint
-    /// along the ground, and a root-flare species its flares, one block beside the root. Relies on the grower never descending (<c>TreeGrower.MaskBlocked</c>);
+    /// along the ground, and a root-flare species its flares, one block beside the root. Relies on the grower never descending below the root (<c>TreeGrower.MaskBlocked</c>, <see cref="Logics.IGrowthLogic.MayDescend"/>);
     /// phase 3 reads it for the chunk-border margin.
     /// </summary>
     public static (int Horizontal, int Up, int Down) ReachOf(TreeSpecies species)
