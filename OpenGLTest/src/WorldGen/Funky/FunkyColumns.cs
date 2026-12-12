@@ -43,6 +43,19 @@ public sealed class FunkyColumns
         return (int)UInt128.TrailingZeroCount(~(solid >> (k + 1)));
     }
 
+    /// <summary>
+    /// How many solid cells stand right below <paramref name="y"/> before the first air, in a column whose band
+    /// starts at <paramref name="bandBase"/>: 0 for the bottom cell of an overhang, and at least
+    /// <c>y - bandBase</c> for a cell standing on the ground under the band.
+    /// </summary>
+    internal static int SolidBelow(int bandBase, UInt128 solid, int y)
+    {
+        var k = y - bandBase;
+        if (k <= 0) return int.MaxValue;
+        var run = (int)UInt128.LeadingZeroCount(~(solid << (128 - k)));
+        return run >= k ? int.MaxValue : run;
+    }
+
     /// <summary>Whether <paramref name="y"/> is solid in the band (below it is solid, above it is air).</summary>
     internal static bool IsSolid(int bandBase, UInt128 solid, int y)
     {

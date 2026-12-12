@@ -5,11 +5,14 @@ namespace VoxelEngine.WorldGen.Funky;
 
 /// <summary>
 /// Occasional old-alpha terrain: inside a rare regional mask (<see cref="Weight"/>) the surface becomes a 3D density,
-/// <c>d = height + 0.5 - y + Reach * weight * noise(x, y, z)</c>, solid where <c>d &gt; 0</c>, so solid can stand
-/// above the heightmap (overhangs, arches, spires, a floating lump) and air can open below it (alcoves, the space
-/// under an arch). The noise is two 3D fields blended by a clamped selector, the old terrain's trick for flat shelves
-/// against sheer walls, sampled on a coarse <see cref="FunkyTerrainConfig.LatticeXZ"/> x <see cref="FunkyTerrainConfig.LatticeY"/>
-/// lattice aligned to world coordinates and interpolated, which gives the straight facets of the reference.
+/// <c>d = slope * (center - y) + reach * noise(x, y, z)</c>, solid where <c>d &gt; 0</c>, so solid can stand above the
+/// heightmap (shelves cantilevered off a hill, arches, stem overhangs, the odd big floating chunk) and air can open
+/// below it (alcoves, the space under an arch). The noise is one low-frequency 3D field squashed in Y (shelves and
+/// slabs) and sampled on a coarse <see cref="FunkyTerrainConfig.LatticeXZ"/> x <see cref="FunkyTerrainConfig.LatticeY"/>
+/// lattice aligned to world coordinates and interpolated, which gives the straight facets of the reference; the slope
+/// is steeper below the center than above it, so the hill stays solid and what the noise raises stays near the top.
+/// <see cref="FunkyCleanup"/> then drops the small floating masses and fills the deep hollows, and
+/// <see cref="FunkyDrips"/> hangs stone drips under the overhangs.
 /// <see cref="TerrainGenerator.Compute"/> folds the result into the column (<see cref="ColumnData.Funky"/>) and raises
 /// each funky column's height to its real top, so every reader of the heightmap (trees, scenery, snow, mobs, the map,
 /// skylight) sees the true surface; <see cref="FillColumn"/> lays grass, soil and rock by each cell's own cover.
@@ -19,9 +22,6 @@ internal static class FunkyTerrain
 {
     private static FastNoiseLite _maskNoise = null!;
     private static FastNoiseLite _shapeNoise = null!;
-    private static FastNoiseLite _roughNoise = null!;
-    private static FastNoiseLite _selectorNoise = null!;
-    private static FastNoiseLite _spireNoise = null!;
 
     static FunkyTerrain() => Reseed();
 
@@ -30,9 +30,6 @@ internal static class FunkyTerrain
     {
         _maskNoise = TerrainNoise.MakeNoise(250, FunkyTerrainConfig.MaskFrequency, octaves: 2);
         _shapeNoise = TerrainNoise.MakeNoise(251, FunkyTerrainConfig.ShapeFrequency, FunkyTerrainConfig.ShapeOctaves);
-        _roughNoise = TerrainNoise.MakeNoise(252, FunkyTerrainConfig.RoughFrequency, octaves: 2);
-        _selectorNoise = TerrainNoise.MakeNoise(253, FunkyTerrainConfig.SelectorFrequency);
-        _spireNoise = TerrainNoise.MakeNoise(254, FunkyTerrainConfig.SpireFrequency);
     }
 
     /// <summary>
@@ -84,13 +81,10 @@ internal static class FunkyTerrain
         var worldZ0 = chunkZ * Chunk.Size;
         var lowest = int.MaxValue;
         var highest = int.MinValue;
-        var spires = new float[count];
         for (var i = 0; i < count; i++)
         {
             if (weights[i] <= 0f) continue;
-            spires[i] = FunkyTerrainConfig.SpireLift * weights[i]
-                        * Spire(worldX0 + (i >> Chunk.SizeShift), worldZ0 + (i & Chunk.SizeMask));
-            var band = Band(heights[i], weights[i], spires[i]);
+            var band = Band(heights[i], weights[i]);
             lowest = Math.Min(lowest, band.Lo);
             highest = Math.Max(highest, band.Hi);
         }
@@ -121,7 +115,7 @@ internal static class FunkyTerrain
                 if (weights[i] <= 0f) continue;
                 var lz = z / sxz;
                 var fz = (z % sxz) / (float)sxz;
-                var (lo, hi, reach, center) = Band(heights[i], weights[i], spires[i]);
+                var (lo, hi, reach, center) = Band(heights[i], weights[i]);
 
                 var c00 = (lx * nxz + lz) * ny;
                 var c01 = (lx * nxz + lz + 1) * ny;
@@ -133,13 +127,20 @@ internal static class FunkyTerrain
                     var ly = (y - y0) / sy;
                     var fy = ((y - y0) % sy) / (float)sy;
                     var n = Trilinear(lattice, c00 + ly, c01 + ly, c10 + ly, c11 + ly, fx, fy, fz);
-                    if (Density(center, y, reach, n, spires[i]) > 0f) bits |= UInt128.One << (y - lo);
+                    if (Density(center, y, reach, n) > 0f) bits |= UInt128.One << (y - lo);
                 }
-                bits = Tidy(bits);
                 bandBase[i] = lo;
-                solid[i] = bits;
-                heights[i] = FunkyColumns.TopOf(lo, bits);
+                solid[i] = Tidy(bits);
             }
+        }
+
+        FunkyCleanup.Clean(heights, bandBase, solid, lowest, highest);
+        for (var i = 0; i < count; i++)
+        {
+            if (solid[i] == UInt128.Zero) continue;
+            solid[i] = FunkyDrips.Hang(solid[i], worldX0 + (i >> Chunk.SizeShift), bandBase[i],
+                worldZ0 + (i & Chunk.SizeMask));
+            heights[i] = FunkyColumns.TopOf(bandBase[i], solid[i]);
         }
         return new FunkyColumns(bandBase, solid, lowest);
     }
@@ -150,18 +151,19 @@ internal static class FunkyTerrain
     /// within <see cref="FunkyTerrainConfig.SeaMargin"/> of the sea: low land only builds up, high land is also
     /// hollowed. The reach itself grows from <see cref="FunkyTerrainConfig.LowlandReach"/> to
     /// <see cref="FunkyTerrainConfig.Reach"/> with the land's height. The band runs from one cell below the lowest
-    /// the noise and the <paramref name="spire"/> lift can raise: at most Reach + (Reach + SpireLift) / UpperSteepness
-    /// + 3 cells, inside the 128 bits.
+    /// the noise can hollow (Reach / LowerSteepness under the center) to the highest it can raise (Reach /
+    /// UpperSteepness over it), inside the 128 bits.
     /// </summary>
-    private static (int Lo, int Hi, float Reach, float Center) Band(int height, float weight, float spire)
+    private static (int Lo, int Hi, float Reach, float Center) Band(int height, float weight)
     {
         var above = height - WorldGenerationConfig.SeaLevel;
         var highland = MathUtils.SmoothStep(FunkyTerrainConfig.LowlandHeight, FunkyTerrainConfig.HighlandHeight, above);
         var reach = MathUtils.LerpUnclamped(FunkyTerrainConfig.LowlandReach, FunkyTerrainConfig.Reach, highland) * weight;
-        var lift = Math.Clamp(reach - (above - FunkyTerrainConfig.SeaMargin), FunkyTerrainConfig.Lift * reach, reach);
+        var depth = reach / FunkyTerrainConfig.LowerSteepness;
+        var lift = Math.Clamp(depth - (above - FunkyTerrainConfig.SeaMargin), FunkyTerrainConfig.Lift * reach, depth);
         var center = height + 0.5f + lift;
-        return ((int)MathF.Floor(center - reach) - 1,
-            (int)MathF.Ceiling(center + (reach + spire) / FunkyTerrainConfig.UpperSteepness), reach, center);
+        return ((int)MathF.Floor(center - depth) - 1,
+            (int)MathF.Ceiling(center + reach / FunkyTerrainConfig.UpperSteepness), reach, center);
     }
 
     /// <summary>
@@ -178,31 +180,21 @@ internal static class FunkyTerrain
     }
 
     /// <summary>
-    /// The density of a cell: falls one per block below the center and <see cref="FunkyTerrainConfig.UpperSteepness"/>
-    /// per block above it, so the noise reaches less far up than down: fewer, lower floating lumps and no speckle of
-    /// stray cells at the top of the band. <paramref name="spire"/> lifts the whole column (a spire's shaft).
+    /// The density of a cell: rises <see cref="FunkyTerrainConfig.LowerSteepness"/> per block below the center, so
+    /// the ground under the surface stays solid and the noise only opens alcoves and the space under arches near the
+    /// top, and falls <see cref="FunkyTerrainConfig.UpperSteepness"/> per block above it, so what the noise raises
+    /// stays near the surface: shelves and arch crowns, not towers.
     /// </summary>
-    private static float Density(float center, int y, float reach, float n, float spire)
+    private static float Density(float center, int y, float reach, float n)
     {
         var below = center - y;
-        return (below < 0f ? below * FunkyTerrainConfig.UpperSteepness : below) + reach * n + spire;
+        return below * (below < 0f ? FunkyTerrainConfig.UpperSteepness : FunkyTerrainConfig.LowerSteepness) + reach * n;
     }
-
-    /// <summary>
-    /// 0..1 spire support of a column: nonzero only on the narrow crests of a 2D noise, so it stands up sheer stone
-    /// shafts a few blocks across wherever a crest falls inside a patch.
-    /// </summary>
-    private static float Spire(float x, float z) =>
-        MathUtils.SmoothStep(FunkyTerrainConfig.SpireStart, FunkyTerrainConfig.SpireEnd, _spireNoise.GetNoise(x, z));
 
     /// <summary>The shape noise at a lattice point, clamped to -1..1 so the band bounds hold exactly.</summary>
-    private static float Shape(float x, float y, float z)
-    {
-        var smooth = _shapeNoise.GetNoise(x, y * FunkyTerrainConfig.ShapeVerticalScale, z);
-        var rough = _roughNoise.GetNoise(x, y * FunkyTerrainConfig.RoughVerticalScale, z);
-        var select = Math.Clamp(_selectorNoise.GetNoise(x, y, z) * FunkyTerrainConfig.SelectorGain + 0.5f, 0f, 1f);
-        return Math.Clamp(MathUtils.LerpUnclamped(smooth, rough, select) * FunkyTerrainConfig.ShapeGain, -1f, 1f);
-    }
+    private static float Shape(float x, float y, float z) =>
+        Math.Clamp(_shapeNoise.GetNoise(x, y * FunkyTerrainConfig.ShapeVerticalScale, z) * FunkyTerrainConfig.ShapeGain,
+            -1f, 1f);
 
     private static float Trilinear(float[] l, int c00, int c01, int c10, int c11, float fx, float fy, float fz)
     {
@@ -216,7 +208,9 @@ internal static class FunkyTerrain
     /// <summary>
     /// Writes one funky column of a chunk: every solid cell of the band takes the top block when nothing covers it,
     /// soil when at most <paramref name="soilDepth"/> cells cover it, rock below (a bare column, soil depth 0, is all
-    /// rock; soil is at most <see cref="FunkyTerrainConfig.MaxSoilDepth"/> deep, so carved walls show stone), so an arch's crown and the floor under it both wear grass while its underside is soil and stone.
+    /// rock; soil is at most <see cref="FunkyTerrainConfig.MaxSoilDepth"/> deep, so carved walls show stone). The
+    /// bottom <see cref="FunkyTerrainConfig.UndersideRock"/> cells of an overhang are rock whatever their cover, so an
+    /// arch's crown and the floor under it both wear grass while a shelf's soil cap sits on a stone underside.
     /// </summary>
     internal static void FillColumn(ushort[] blocks, int x, int z, int lowerBoundY, int bandBase, UInt128 solid,
         ushort topBlock, ushort soilBlock, int soilDepth)
@@ -229,9 +223,11 @@ internal static class FunkyTerrain
             if (y > top) break;
             if (!FunkyColumns.IsSolid(bandBase, solid, y)) continue;
             var cover = FunkyColumns.CoverAbove(bandBase, solid, y);
+            // The bottom cells of an overhang show stone under its soil cap, like the old terrain's
+            var underside = FunkyColumns.SolidBelow(bandBase, solid, y) < FunkyTerrainConfig.UndersideRock;
             blocks[Chunk.Idx(x, ly, z)] = soilDepth == 0 ? TerrainGenerator.RockBlock
                 : cover == 0 ? topBlock
-                : cover <= soilDepth ? soilBlock
+                : cover <= soilDepth && !underside ? soilBlock
                 : TerrainGenerator.RockBlock;
         }
     }

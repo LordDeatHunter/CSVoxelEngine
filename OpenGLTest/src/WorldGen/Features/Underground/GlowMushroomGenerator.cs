@@ -36,7 +36,8 @@ public static class GlowMushroomGenerator
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
-            var height = column.Heights[(x << Chunk.SizeShift) | z];
+            // A funky column's hollows are open air, not a cave
+            var height = column.UndergroundTop((x << Chunk.SizeShift) | z);
 
             // Down from the deepest cell this chunk could hold to the depth line (one short of the
             // chunk top, so the headroom read stays inside the chunk)

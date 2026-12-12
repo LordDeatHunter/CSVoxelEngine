@@ -243,7 +243,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces;
                                #   DynamicIslandReliefTests cover the island profile's budget cap and the near-shore thinning;
                                #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
-                               #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill
+                               #   bounds, water and Legacy gates, rarity, the speckle tidy, the cover-based fill with
+                               #   its stone underside, the cleanup (floaters, deep hollows), drips and cave-stamp tops
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)

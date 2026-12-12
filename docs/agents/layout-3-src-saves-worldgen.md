@@ -725,6 +725,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)
         FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask
+        FunkyCleanup.cs        # the per-chunk-column 3D pass: drops small floating masses, fills hollows deeper
+                               #   than the alcove depth (seam-safe: never decides across a chunk side)
+        FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the
