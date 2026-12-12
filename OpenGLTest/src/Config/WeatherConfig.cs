@@ -35,6 +35,42 @@ public static class WeatherConfig
     /// <summary>How long a <c>/weather</c> command holds its kind when no duration is given.</summary>
     public const double DefaultForcedSeconds = SpellSeconds;
 
+    // ---- Mist weather (MistCycle) ----
+
+    /// <summary>Seconds one spell of mist weather lasts before the next strength is drawn, and the seconds at its
+    /// start over which the mist builds up or clears from the last spell's: slow, so a fog bank rolls in over minutes.</summary>
+    public const double MistSpellSeconds = SkyConfig.DayLengthSeconds * 0.2;
+    public const double MistTransitionSeconds = MistSpellSeconds * 0.6;
+
+    /// <summary>The chance a mist spell is calm (no mist at all); the others draw a strength between
+    /// <see cref="MistMinSpellStrength"/> and 1, weighted toward the light end by <see cref="MistStrengthPower"/>.</summary>
+    public const float MistCalmChance = 0.6f;
+    public const float MistMinSpellStrength = 0.15f;
+    public const float MistStrengthPower = 1.6f;
+
+    /// <summary>Mist favors the morning: the drift peaks this share of a day after sunrise and is scaled down to
+    /// <see cref="MistAfternoonShare"/> half a day from there. A <c>/mist</c> strength is exact at every hour.</summary>
+    public const float MistPeakAfterSunrise = 0.03f;
+    public const float MistAfternoonShare = 0.45f;
+
+    /// <summary>The dry fog range a full mist closes in to (blocks): visibility down to a few dozen blocks.</summary>
+    public const float MistFogNearBlocks = 4f;
+    public const float MistFogFarBlocks = 70f;
+
+    /// <summary>The ground-hugging mist density a full mist adds (per block) and its height falloff (blocks), and the
+    /// uniform veil (<c>MistVeil</c>) over everything at full mist, with the most of a pixel it takes: the ground mist
+    /// lies thick in the hollows while the veil softens the whole view, the sky above included.</summary>
+    public const float MistGroundDensity = 0.09f;
+    public const float MistGroundHeightBlocks = 10f;
+    public const float MistVeilDensity = 0.035f;
+    public const float MistVeilMaxAmount = 0.9f;
+
+    /// <summary>The mist's hue (sRGB, scaled to the horizon's brightness times <see cref="MistBrightness"/> and mixed
+    /// in by <see cref="MistHueMix"/>): a pale gray-white that takes the dawn's warmth from the horizon.</summary>
+    public static readonly Vector3 MistHue = new(0.86f, 0.88f, 0.9f);
+    public const float MistBrightness = 1.1f;
+    public const float MistHueMix = 0.55f;
+
     // ---- The local form (LocalWeather) ----
 
     /// <summary>Coldness (<c>EyeClimate.Coldness</c>) where precipitation starts turning to snow, and where it is all

@@ -322,7 +322,8 @@ internal sealed class ClientSession
                 break;
             case NetMessage.TimeSync:
                 w.SetLightingTime(reader.ReadDouble());
-                w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat()));
+                w.Weather.Mirror(new WeatherState(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat(),
+                    reader.ReadFloat()));
                 break;
             case NetMessage.PlayerList:
             {

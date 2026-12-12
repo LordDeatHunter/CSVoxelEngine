@@ -901,7 +901,7 @@ a percent per snapshot and need nothing), the mirrored TNT fuses and the cosmeti
 `World.UpdateClient` so nothing hangs in mid-air. `UpdateNetwork` sends `PlayerState` every
 `NetPlayerStateSeconds`, carrying the newest correction it applied (`netCorrectionAck`); chat
 feeds `ChatView`, `TimeSync` calls `World.SetLightingTime` and mirrors the weather that rides after the clock
-(protocol 108: cloudiness, precipitation, storm as floats, into `World.Weather.Mirror`; see "Weather" in
+(protocol 108: cloudiness, precipitation, storm as floats, and since 139 the mist, into `World.Weather.Mirror`; see "Weather" in
 `rendering.md`), `PlayerStatus` also carries the surface biome under the eye (`EyeSurfaceBiomeProbe`, mirrored by
 `ClientMirror.ApplyNetworkSurfaceBiome`),
 `PlayerList` reconciles `ClientMirror.SyncRemotePlayers`, `StationState` replaces the station mirrors
@@ -960,7 +960,9 @@ coordinates the feet land on the face of the block the source looks at, `SpawnCo
 `ICommandHost.RaycastBlock` from `ICommandPlayer.Eye`/`Look`, or `CommandConfig.SpawnMissBlocks` along the look when it
 hits nothing within `SpawnReachBlocks`), `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
 and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|storm [seconds]` (holds that
-weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once),
+weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once), `/mist <0..1> |
+clear | auto` (holds the mist weather at that strength for everyone until `auto` hands it back to its drift; broadcast
+the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
 which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|basalt_ruin` and `/op <name>`

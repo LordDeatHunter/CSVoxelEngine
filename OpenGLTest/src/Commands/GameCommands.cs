@@ -15,6 +15,7 @@ public static class GameCommands
         SpawnCommand.Register(dispatcher);
         TimeCommand.Register(dispatcher);
         WeatherCommand.Register(dispatcher);
+        MistCommand.Register(dispatcher);
         GameModeCommand.Register(dispatcher);
         FlyCommand.Register(dispatcher);
         KillCommand.Register(dispatcher);

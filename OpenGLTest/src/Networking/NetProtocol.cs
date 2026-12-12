@@ -502,8 +502,10 @@ public static class NetFraming
     /// the end of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread all of them.
     /// 138: hold-to-pour: the <see cref="NetIntentKind.UseRelease"/> intent, and each <see cref="NetMessage.PlayerList"/>
     /// entry ends with the held crucible's molten metal and fill and the mold cell the player is pouring into; an
-    /// older peer would misread both.</summary>
-    public const int ProtocolVersion = 138;
+    /// older peer would misread both.
+    /// 139: <see cref="NetMessage.TimeSync"/> ends with the mist weather (a float, <c>WeatherState.Mist</c>) after the
+    /// storm; an older peer would misread it.</summary>
+    public const int ProtocolVersion = 139;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

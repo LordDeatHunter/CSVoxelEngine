@@ -7,12 +7,13 @@ namespace VoxelEngine.Weather;
 /// The weather as it shows at the eye, each part 0..1, GL-free: the global <see cref="WeatherState"/> turned into
 /// what falls there by the eye's climate (<see cref="Resolve"/>) — snow where it is cold, blown dust over the hot dry
 /// lands, rain elsewhere — and faded away above the cloud slab toward the sky islands and below the barrier, where no
-/// weather reaches. <see cref="Cloudiness"/> and <see cref="Storm"/> carry the global sky through the same fade.
+/// weather reaches. <see cref="Cloudiness"/>, <see cref="Storm"/> and <see cref="Mist"/> carry the global sky through
+/// the same fade.
 /// </summary>
-public readonly record struct LocalWeather(float Rain, float Snow, float Dust, float Cloudiness, float Storm)
+public readonly record struct LocalWeather(float Rain, float Snow, float Dust, float Cloudiness, float Storm, float Mist)
 {
     /// <summary>No weather at all (hell, the sky islands).</summary>
-    public static readonly LocalWeather None = new(0f, 0f, 0f, 0f, 0f);
+    public static readonly LocalWeather None = new(0f, 0f, 0f, 0f, 0f, 0f);
 
     /// <summary>How much falls in all, whatever its form.</summary>
     public float Precipitation => Rain + Snow + Dust;
@@ -40,7 +41,8 @@ public readonly record struct LocalWeather(float Rain, float Snow, float Dust, f
             wet * cold,
             MathF.Max(state.Precipitation, state.Storm) * desert * reach,
             state.Cloudiness * reach,
-            state.Storm * reach * (1f - cold));
+            state.Storm * reach * (1f - cold),
+            state.Mist * reach);
     }
 
     /// <summary>How much of the weather reaches an eye at <paramref name="altitude"/> (the realm layer's 0..1 shift
@@ -59,6 +61,7 @@ public readonly record struct LocalWeather(float Rain, float Snow, float Dust, f
             MathUtils.Damp(current.Snow, target.Snow, rate, dt),
             MathUtils.Damp(current.Dust, target.Dust, rate, dt),
             MathUtils.Damp(current.Cloudiness, target.Cloudiness, rate, dt),
-            MathUtils.Damp(current.Storm, target.Storm, rate, dt));
+            MathUtils.Damp(current.Storm, target.Storm, rate, dt),
+            MathUtils.Damp(current.Mist, target.Mist, rate, dt));
     }
 }
