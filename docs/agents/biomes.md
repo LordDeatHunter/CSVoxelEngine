@@ -488,6 +488,8 @@ content stages are still separate. `visual-examples/dynamic-canyons-s2a.json` re
 candidate shape views; `visual-examples/dynamic-strata-s2-materials.json` records the
 bounded arid-band views for a separate Release visual review.
 
+**Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `CliffStrataTests`; `visual-examples/cliff-strata.json`.
+
 **Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,
 low-frequency lowland region (`TablelandNoise`, seed offset 230, 1/1100) where the land climbs inward
 in broad flat treads joined by short `smoothstep` risers: badlands in the desert. The mask is a

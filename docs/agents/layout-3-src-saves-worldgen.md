@@ -553,6 +553,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       TerrainMesas.cs          # cached Dynamic desert mesa sites, flat cap, cliff and sandy apron
       FeatureExclusion.cs     # shared erg and owned-caldera guard footprint rejection for surface writers
       TerrainStrata.cs         # seeded Dynamic bare-arid rock bands; the near fill reads the selector
+      CliffStrata.cs           # wavy stone/dirt/clay bands on non-arid exposed rock (bare crests, ravine walls, cliff faces); called from TerrainStrata.Stamp
       TerrainIslands.cs        # the ocean-gated island term folded into BiomeWeights (LandWeight: large and small
                                #   island noise, plus the Dynamic rise budget and offshore fade), the Dynamic island land
                                #   profile (IslandProfile) and the stateless hashed archipelago footprints (TryGetFootprint)
