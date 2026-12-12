@@ -114,6 +114,15 @@ public sealed class ColumnData
     internal int UndergroundTop(int index) =>
         Funky is null || Funky.Solid[index] == UInt128.Zero ? Heights[index] : Math.Min(Heights[index], Funky.Base[index]);
 
+    /// <summary>
+    /// The y the carvers (the noise and worm caves) and the underground stamps (pools, lava, cave formations, the
+    /// strata) measure their depth under: the column's height, or in a sealed column (a mega arch's, see
+    /// <see cref="FunkyColumns.Sealed"/>) its band base, the ground the arch stands on, so no cave riddles a pillar
+    /// or the roof and no pool or pocket of sand hangs in them.
+    /// </summary>
+    internal int CarveTop(int index) =>
+        Funky?.Sealed is { } sealedColumns && sealedColumns[index] ? UndergroundTop(index) : Heights[index];
+
     /// <summary>Whether the column fill makes cell y of column <paramref name="index"/> solid, before any carver or
     /// stamp: at or under the height, except in a funky column's hollows. A stamp that cannot read a neighbor
     /// chunk's cells asks this instead of comparing with <see cref="Heights"/>.</summary>

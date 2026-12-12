@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
@@ -178,5 +179,6 @@ public static class WorldSeed
         WaterfallSites.ResetCaches();
         SpireSites.ResetCache();
         SpireFalls.ResetCache();
+        MegaArchSites.ResetCache();
     }
 }

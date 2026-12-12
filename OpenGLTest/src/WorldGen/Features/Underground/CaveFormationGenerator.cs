@@ -72,7 +72,7 @@ public static class CaveFormationGenerator
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
-            var height = column.Heights[(x << Chunk.SizeShift) | z];
+            var height = column.CarveTop((x << Chunk.SizeShift) | z);
             var top = Math.Min(height - WorldFeatureConfig.CaveFormationMinDepth,
                 worldY0 + Chunk.Size - 2);
             for (var y = top; y >= worldY0; y--)

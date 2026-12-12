@@ -58,7 +58,7 @@ public static class LavaGenerator
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
-            var surfaceHeight = column.Heights[(x << Chunk.SizeShift) | z];
+            var surfaceHeight = column.CarveTop((x << Chunk.SizeShift) | z);
 
             for (var ly = 1; ly < Chunk.Size; ly++)
             {

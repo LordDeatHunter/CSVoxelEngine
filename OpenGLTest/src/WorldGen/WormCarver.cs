@@ -89,7 +89,7 @@ public static class WormCarver
     /// </summary>
     internal static bool CarvesAt(int x, int y, int z, ColumnData column, int li)
     {
-        var depth = column.Heights[li] - y;
+        var depth = column.CarveTop(li) - y;
         if (depth < WorldGenerationConfig.WormSurfaceMargin * (1f - column.EntranceWeight[li])) return false;
 
         var point = new Vector3(x, y, z);
@@ -166,7 +166,7 @@ public static class WormCarver
                 if (horizontal > 1f) continue;
 
                 var col = (x << Chunk.SizeShift) | z;
-                var height = column.Heights[col];
+                var height = column.CarveTop(col);
                 var margin = WorldGenerationConfig.WormSurfaceMargin * (1f - column.EntranceWeight[col]);
 
                 for (var y = yMin; y <= yMax; y++)

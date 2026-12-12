@@ -1305,6 +1305,12 @@ unchanged); 23 of 300 random chunk columns changed.
 * **Funky spires re-lay their clusters.** Existing Dynamic seeds regenerate their unmodified chunks with the spire
   clusters (`SpireSites`, hashed sites, no new noise), so seams appear at the edge of edited chunks inside a cluster, and
   a cliff fall whose box meets a cluster's is dropped. A dense forest can hide a cluster's lower half.
+* **Mega arches re-lay their sites.** Existing Dynamic seeds regenerate their unmodified chunks with the mega arches
+  (`MegaArchSites`, hashed sites with salt 0x4D415243, no new noise), so seams appear at the edge of edited chunks under
+  an arch; trees, ruins, towers, cliff falls and offshore features near an arch move out of its box. Every column an
+  arch touches is sealed from the carvers, so a cave that used to run under it ends at its box. The vault centers of the
+  largest arches keep skylight 8, and the vault top under the crown can dip toward 4, since the light comes only from
+  the open sides.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The hill outcrops

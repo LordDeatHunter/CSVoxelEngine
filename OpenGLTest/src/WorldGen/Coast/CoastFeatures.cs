@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Ocean;
 
@@ -74,6 +75,8 @@ internal static class CoastFeatures
         if (ArchipelagoShelf.Weight(x, z) > 0f) return null;
         var margin = CoastConfig.FeatureMargin;
         if (FeatureExclusion.Intersects(x - margin, z - margin, x + margin, z + margin)) return null;
+        // A mega arch stands here already
+        if (MegaArchSites.Meets(x - margin, z - margin, x + margin, z + margin)) return null;
 
         var land = CoastShores.LandBiomeAt(x, z);
         return new CoastFeatureSite(x, z, KindFor(land, SplitMix64.Unit(h, 3)), land, h);

@@ -152,7 +152,8 @@ public sealed class FunkyTerrainTests
         const ushort top = 101, soil = 102;
         var blocks = new ushort[Chunk.BlockCount];
 
-        FunkyTerrain.FillColumn(blocks, 3, 4, 0, bandBase, solid, top, soil, soilDepth: 2);
+        FunkyTerrain.FillColumn(blocks, 3, 4, 0, bandBase, solid, top, soil, soilDepth: 2, wetTop: int.MinValue,
+            dryTop: top, drySoil: soil);
 
         for (var y = 0; y < Chunk.Size; y++)
         {

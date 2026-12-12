@@ -353,6 +353,18 @@ cost 115 ms in all, about 38 us per chunk column; `HillOutcropStamp.Stamp` with 
 (5796 chunks, most leave at the field test); `HillOutcrops.IsNear` (the tree, boulder and log gate) about 0.75 us per call
 warm. Next to a chunk's fill (milliseconds) this is noise.
 
+#### 2026-12-12 Mega arches column cost (dev desktop, branch mega-arches)
+
+Release, single thread, default seed, Dynamic: the chunk column under each of the 25 arches of a 24x24 cell square
+(6912 blocks a side) and 25 plain land chunk columns one cell over, each timed cold (every cache cleared by
+`WorldSeed.Apply`, then a GC) and warm (five repeats). `TerrainGenerator.Compute` warm: arch columns 1.46 ms, plain
+columns 1.20 ms; `MegaArchColumns.Apply` alone 0.28 ms on an arch column (each cell tests every arch's roof
+superellipse, its two value noises and the pillars' sections) and 0.0006 ms elsewhere (one or two cached cell
+lookups). Cold, the arch verdict (its probe of the real columns under the pillars, or the land footprint on a 4-block
+grid) is lost in the other caches' rebuild (7.1 ms arch columns, 12.1 ms plain, both dominated by the shared
+caches). The arches cover a tiny share of land (about one 288-block cell in 18 holds an arch on the default seed, most of them small).
+If it shows in streaming, tabulate the roof's per-column span once per chunk column.
+
 #### 2026-12-12 Funky spires column cost (dev desktop, branch funky-spires)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over the chunk columns of four clusters and the plain

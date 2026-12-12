@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 
@@ -96,6 +97,7 @@ public static class TowerPlacement
         if (!SurfaceClearance.Allows(ground, MaxHeightAboveGround)) return null;
         if (!GroundIsLevelAndDry(cx, cz, ground)) return null;
         if (SeaCliffSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
+        if (MegaArchSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
 
         var floors = Math.Clamp(
             WorldGenerationConfig.TowerMinFloors

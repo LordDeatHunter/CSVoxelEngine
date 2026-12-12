@@ -198,8 +198,23 @@ public static class ColumnCache
 
         if (isFunky)
         {
+            // A band standing in water (a mega arch in the sea or a lake, a spire's overhang over a river) is stone
+            // under the water and wears the land's cover above it: the coast's land cover over the sea, grass rather
+            // than a water column's dirt elsewhere. A mega arch's rock (a sealed band) wears its cover straight on the
+            // stone, with no soil under it, so its stepped sides read as rock with a mossy cap
+            var (dryTop, drySoil, wetTop) = (topBlock, soilBlock, int.MinValue);
+            var level = column!.WaterLevel[funkyIndex];
+            if (bed < level)
+            {
+                wetTop = level;
+                if (biome == Biome.Ocean)
+                    CoastShores.LandCover(CoastShores.LandBiomeAt(worldX, worldZ), out dryTop, out drySoil);
+                else if (dryTop == TerrainGenerator.SoilBlock)
+                    dryTop = TerrainGenerator.SurfaceBlock;
+            }
+            if (funky!.Sealed?[funkyIndex] == true) drySoil = TerrainGenerator.RockBlock;
             FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
-                topBlock, soilBlock, soilDepth);
+                topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil);
             return;
         }
 

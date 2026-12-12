@@ -535,7 +535,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
                                #   Land (LandHeight before any carve; the scree slope test reads it; null on a supplied column),
                                #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point),
-                               #   Shore (the Dynamic shore kind and coast land biome per column; null off the shore band)
+                               #   Shore (the Dynamic shore kind and coast land biome per column; null off the shore band);
+                               #   CarveTop, the depth the carvers and underground stamps measure from (a sealed
+                               #   column's ground)
       GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2);
                                #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)
       GreatLakeLobe.cs         # one disc of a great lake's outline, or its island (Radius 0 = none)
@@ -756,7 +758,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Funky/                   # the funky terrain (see Biomes, "Funky terrain")
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)
-        FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask
+        FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask, and
+                               #   the sealed columns (a mega arch's) no carver reaches into
         FunkyCleanup.cs        # the per-chunk-column 3D pass: drops small floating masses, fills hollows deeper
                                #   than the alcove depth (seam-safe: never decides across a chunk side)
         FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
@@ -769,6 +772,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SpireColumns.cs        # Compute's hook: the forms' cells OR-ed into the funky bands, water kept clear, the
                                #   cleanup, the raised heights
         SpireFalls.cs          # the fall off a horn's tip as a WaterfallSite: its cached verdict, slot shape and band
+      Arches/                  # the mega arches (see Biomes, "Mega arches"; Dynamic only)
+        MegaArch.cs            # one accepted arch: its pillars (SweptForms), the roof slab over them (underside vaults,
+                               #   rugged domed top), Contains, Bits, RoofSpan, the arch midpoints and box
+        MegaArchSites.cs       # the cached arch verdicts: cell roll, size skew, wet or land gates, the layout and the
+                               #   floors read on the real columns (WaterfallProbe)
+        MegaArchColumns.cs     # Compute's hook: the arch cells OR-ed into the funky bands, sealed columns, the raised
+                               #   heights
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

@@ -186,7 +186,7 @@ public static class NoiseCaves
             for (var x = 0; x < Chunk.Size; x++)
             {
                 var col = (x << Chunk.SizeShift) | z;
-                var height = column.Heights[col];
+                var height = column.CarveTop(col);
                 var entrance = column.EntranceWeight[col];
                 var intensity = column.CaveIntensity[col];
 
@@ -233,7 +233,7 @@ public static class NoiseCaves
     /// </summary>
     internal static bool CarvesAt(int x, int y, int z, ColumnData column, int li)
     {
-        var height = column.Heights[li];
+        var height = column.CarveTop(li);
         var depth = height - y;
         if (depth < 0) return false;
         var ramp = Math.Min(depth, MaxRampDepth);

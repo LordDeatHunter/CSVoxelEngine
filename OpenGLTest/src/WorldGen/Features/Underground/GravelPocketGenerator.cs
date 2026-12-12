@@ -61,18 +61,19 @@ public static class GravelPocketGenerator
         // Every cell's y is at least worldY0, so none can be buried deep enough
         if (worldY0 > column.MaxHeight - WorldFeatureConfig.GravelPocketMinBurial) return;
         OreNoiseLattice.Stamp(blocks, PocketNoise, WorldFeatureConfig.GravelPocketThreshold,
-            worldX0, worldY0, worldZ0, new PocketRule(column.Heights, worldY0));
+            worldX0, worldY0, worldZ0, new PocketRule(column, worldY0));
     }
 
     /// <summary>
     /// A pocket replaces stone buried at least <see cref="WorldFeatureConfig.GravelPocketMinBurial"/>
-    /// under its column's surface, with sand or gravel picked by a per-cell hash.
+    /// under its column's surface (<see cref="ColumnData.CarveTop"/>: a mega arch's ground, not its roof), with sand or
+    /// gravel picked by a per-cell hash.
     /// </summary>
-    private readonly struct PocketRule(int[] heights, int worldY0) : IOreLatticeRule
+    private readonly struct PocketRule(ColumnData column, int worldY0) : IOreLatticeRule
     {
         public bool IsHost(ushort block, int localX, int localY, int localZ) =>
             block == StoneBlock
-            && worldY0 + localY <= heights[(localX << Chunk.SizeShift) | localZ] - WorldFeatureConfig.GravelPocketMinBurial;
+            && worldY0 + localY <= column.CarveTop((localX << Chunk.SizeShift) | localZ) - WorldFeatureConfig.GravelPocketMinBurial;
 
         public ushort Replacement(int worldX, int worldY, int worldZ) =>
             UnitHash(worldX, worldY, worldZ) < WorldFeatureConfig.GravelPocketSandShare ? SandBlock : GravelBlock;

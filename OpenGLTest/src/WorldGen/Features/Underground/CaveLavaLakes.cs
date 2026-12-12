@@ -100,7 +100,7 @@ internal static class CaveLavaLakes
                 || reached.Count > areaBudget * WorldGenerationConfig.CaveLavaLakeMaxDepth) return [];
             var column = ColumnCache.Get(p.X >> Chunk.SizeShift, p.Z >> Chunk.SizeShift);
             var i = VoxelCoords.ColumnIndex(p.X & Chunk.SizeMask, p.Z & Chunk.SizeMask);
-            if (level + WorldGenerationConfig.CaveLavaLakeAirHeight > column.Heights[i] - WorldGenerationConfig.CaveLavaLakeBurial)
+            if (level + WorldGenerationConfig.CaveLavaLakeAirHeight > column.CarveTop(i) - WorldGenerationConfig.CaveLavaLakeBurial)
                 return [];
             if (p.Y == level)
             {
