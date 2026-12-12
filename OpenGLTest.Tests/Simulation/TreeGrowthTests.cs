@@ -240,10 +240,11 @@ public sealed class TreeGrowthTests
         {
             var rootX = RootXOf(test++);
             var reach = TreeRasterizer.ReachOf(species);
-            // A quarter-grown tree: a mature one, or even a half-grown low-energy conifer whose
-            // leader and whorls all ran out of energy, may already fill its whole reach, and then
-            // the grow is a no-op.
-            var young = TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 4;
+            // An eighth-grown tree: a mature one, or even a quarter-grown short spruce (its maturity
+            // is sized for the tallest of its kind) or a half-grown low-energy conifer whose leader
+            // and whorls all ran out of energy, may already fill its whole reach, and then the grow
+            // is a no-op.
+            var young = TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 8;
             var tree = StampedTree.Stamp(species, Seed, rootX, RootY, RootZ, young);
             tree.LoadAround(3 * reach.Horizontal);
             var before = SnapshotReach(tree, rootX);

@@ -2,7 +2,7 @@
   "wood": "block/spruce_log",
   "leaves": "block/spruce_leaves",
   // A tall, narrow, ragged spruce: a straight trunk with irregular tiers of short level arms (the tiered logic),
-  // stacked a row or two apart into a continuous cone: 4-5 blocks long at the bottom and shrinking steadily to one
+  // stacked a row or two apart into a continuous cone: about a third of the tree's height long at the bottom (up to 8 on the tallest) and shrinking steadily to one
   // at the top, the longest arms drooping at their tips, each tier one leaf thick, and the leader ending in a narrow
   // spire of leaves. Low girth only at the base, so a bare stretch of arm stays a thin twig; an occasional flare at
   // the base. The per-tree height roll spans short bushy trees (energy about 11) to tall slender ones (24).
@@ -11,9 +11,9 @@
     "signalEnergy": 24,
     "upProbability": 1,
     "lowestBranchHeight": 3,
-    "maturitySteps": [100, 130],
+    "maturitySteps": [280, 320],
     "tiers": {
-      "gap": [1, 2], "arms": [2, 3], "maxArm": 5, "spread": 0.4, "twigChance": 0.7, "heightVariation": 0.55,
+      "gap": [1, 2], "arms": [2, 3], "maxArm": 8, "spread": 0.34, "twigChance": 0.7, "heightVariation": 0.55,
       "droop": 4
     }
   },

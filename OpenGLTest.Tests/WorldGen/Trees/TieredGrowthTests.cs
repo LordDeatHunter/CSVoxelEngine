@@ -10,8 +10,8 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 /// <summary>
 /// Rules of the <c>tiered</c> growth logic (<see cref="TreeTiers"/>, the spruce) and its root flares: a straight
 /// trunk whose arms leave it only at tier heights and run level (bar a long arm's drooped tip), arms that reach
-/// further low on the tree than near its top, no arm in a bare spike, height variety from short bushy trees
-/// to tall slender ones, tiers that a tree rebuilt from the world
+/// further low on the tree than near its top, no arm in a bare spike, height variety with taller trees
+/// spreading wider, tiers that a tree rebuilt from the world
 /// keeps, and flares that stand on the ground beside a thick root only. Every shipped tiered species is checked at
 /// several roots and seeds on flat ground; nothing pins a height, a length or a count.
 /// </summary>
@@ -104,12 +104,14 @@ public sealed class TieredGrowthTests
             {
                 var graph = Mature(species, at);
                 var where = $"{species.Name} at ({at.X}, {at.Z}) seed {at.Seed}";
-                var top = graph.MaxY - RootY;
+                var energy = Energy(species, at);
+                // The spike starts its tree's spike under the trunk's full height, whatever the trunk reached so far
+                var spikeFoot = energy - species.Tiers!.SpikeOf(TreeTiers.KeyOf(at.X, RootY, at.Z, energy));
                 for (var i = 1; i < graph.Count; i++)
                 {
                     if (graph[i].IsFeature || OnTrunk(graph, i))
                         continue;
-                    Assert.True(graph[i].Y - RootY < top - species.Tiers!.SpikeMin, $"{where}: an arm in the bare spike");
+                    Assert.True(graph[i].Y - RootY < spikeFoot, $"{where}: an arm in the bare spike");
                     if (graph[i].ParentDir != TreeDirections.Up)
                         continue;
                     drooped++;
@@ -147,7 +149,7 @@ public sealed class TieredGrowthTests
     }
 
     [Fact]
-    public void HeightsVaryFromShortBushyTreesToTallSlenderOnes()
+    public void HeightsVaryAndATallerTreeSpreadsWider()
     {
         foreach (var species in TieredSpecies)
         {
@@ -161,8 +163,9 @@ public sealed class TieredGrowthTests
             Assert.True(trees.Select(t => t.Height).Distinct().Count() >= 3, $"{species.Name}: the heights barely vary");
             var shortest = trees.MinBy(t => t.Height);
             var tallest = trees.MaxBy(t => t.Height);
-            Assert.True((double)shortest.Width / shortest.Height > (double)tallest.Width / tallest.Height,
-                $"{species.Name}: the shortest tree ({shortest}) is no bushier than the tallest ({tallest})");
+            // The arms scale with the tree's height, so a tall tree is a broad cone and a short one a small one
+            Assert.True(tallest.Width > shortest.Width,
+                $"{species.Name}: the tallest tree ({tallest}) spreads no wider than the shortest ({shortest})");
         }
     }
 
