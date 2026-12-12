@@ -1,0 +1,25 @@
+{
+  // A blue meadow flower; Dynamic worlds grow it in one-kind clumps (MeadowFlowers). Placeholder art (USER_TODO.md).
+  "name": "Cornflower",
+  "model": {
+    "parent": "block/cross",
+    "textures": { "cross": "cornflower" }
+  },
+  "hardness": 0,
+  "cutBySwings": true,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  // A punch or a goblin throw reaches through the plant (BlockRaycaster sightOnly)
+  "blocksSight": false,
+  // A placement aimed at the plant fills its own cell, discarding it (Placement)
+  "replaceableByPlacement": true,
+  "hitbox": { "min": [0.25, 0, 0.25], "max": [0.75, 1, 0.75] },
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true
+}

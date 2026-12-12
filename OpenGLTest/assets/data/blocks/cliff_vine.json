@@ -1,0 +1,26 @@
+{
+  // A flat vine hugging a cliff face (CliffVineGenerator, Dynamic forest, jungle and taiga): attached to the
+  // full face behind it like a wall torch, its state byte the facing away from the wall, so mining the rock
+  // drops it. Gray art tinted by the biome's grass color. Placeholder art (USER_TODO.md).
+  "name": "Cliff Vine",
+  "model": "block/wall_vine",
+  "modelTint": "grass",
+  "hardness": 0,
+  "cutBySwings": true,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "attached",
+  "supportFullFace": true,
+  "facing": "horizontal",
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "loot": "jungle_vine",
+  "sfx": "hit_grass",
+  "hitbox": { "min": [0, 0, 0.875], "max": [1, 1, 1] }
+}

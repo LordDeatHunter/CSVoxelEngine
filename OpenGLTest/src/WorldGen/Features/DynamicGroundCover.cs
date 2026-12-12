@@ -4,7 +4,8 @@ using VoxelEngine.Content;
 
 namespace VoxelEngine.WorldGen.Features;
 
-/// <summary>Dynamic-only weighted ground cover on real dry grass or Jungle mud.</summary>
+/// <summary>Dynamic-only weighted ground cover on real dry grass or Jungle mud, thickened on open grass by
+/// <see cref="MeadowGrass"/>'s plain tall grass where the weighted roll grows nothing.</summary>
 internal static class DynamicGroundCover
 {
     private const int VariantSalt = 0x44474356; // DGCV, separate from the Legacy density roll.
@@ -93,9 +94,11 @@ internal static class DynamicGroundCover
             }
             if (ground != Grass && (biome != Biome.Jungle || ground != JungleMud)) continue;
             if (!dry || !SurfaceClearance.Allows(height, 1)) continue;
-            if (!FoliageGenerator.TryGetGrassTuft(wx, wz)
-                || TerrainGenerator.IsWaterColumn(wx, wz, height)) continue;
-            var plant = CandidateAt(wx, wz, biome);
+            // The weighted roll first; where it grows nothing, open grass may still take meadow grass
+            var tuft = FoliageGenerator.TryGetGrassTuft(wx, wz);
+            if (!tuft && (ground != Grass || !MeadowGrass.Grows(wx, wz, biome))) continue;
+            if (TerrainGenerator.IsWaterColumn(wx, wz, height)) continue;
+            var plant = tuft ? CandidateAt(wx, wz, biome) : FoliageGenerator.GrassTuftBlock;
             if (plant == TallFern)
             {
                 // The top cannot be independently stamped in another y chunk.

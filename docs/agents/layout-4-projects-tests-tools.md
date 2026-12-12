@@ -392,6 +392,7 @@ tools/                                # asset generators: models, animation clip
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
+  generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted
                                       #   hide, leather, bark) and the rock salt tile; --check

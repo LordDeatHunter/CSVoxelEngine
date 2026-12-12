@@ -165,6 +165,11 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => FlowerGenerator.Stamp(b, c, x, y, z), true),
         new("Foliage", Stage.Foliage, (c, _) => FoliageGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => FoliageGenerator.Stamp(b, c, x, y, z), true),
+        new("CliffVines", Stage.CliffVines, (c, nb) => CliffVineGenerator.WriteBand(c, nb.Max),
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
+            {
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) CliffVineGenerator.Stamp(b, ref s, c, x, y, z);
+            }, false),
         new("Towers", Stage.Towers, (_, nb) => TowerPlacement.Band(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TowerPlacement.Stamp(b, ref s, x, y, z), true),
         new("Clouds", Stage.Clouds, (_, _) => CloudPatchGenerator.WriteBand(),

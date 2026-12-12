@@ -244,6 +244,8 @@ OpenGLTest/
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
       GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
+      GroundCoverConfig.cs     # Dynamic ground cover: meadow grass field and shares, flower clump field, kinds and sunflower share,
+                               #   cliff vine drop, chance and strand length
                                #   and the machine it needs, the tier for an unknown GPU
       UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
                                #   wrapped text's line spacing and shrink floor

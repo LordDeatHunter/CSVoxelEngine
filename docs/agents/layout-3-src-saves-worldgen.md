@@ -791,6 +791,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         DesertFloraGenerator.cs # Dynamic desert clumps: short cacti, cactus blossoms and dry flowers outside erg cores
         FoliageGenerator.cs    # Legacy tuft/shrub ground cover and Dynamic density entry
         DynamicGroundCover.cs  # Dynamic weighted grass, fern, tall-fern pair and bush on dry biome ground
+        MeadowGrass.cs         # Dynamic extra tall grass on open grass from a meadow field (seed offset 261): thick meadows, thin patches
+        MeadowFlowers.cs       # Dynamic flower clumps: a clump field (262) and a one-kind-per-region field (263), two-tall sunflowers
+        CliffVineGenerator.cs  # Dynamic wall-attached cliff_vine strands hanging from the top of forest/jungle/taiga cliff faces
         JungleBushGenerator.cs # Dynamic whole-footprint horizontal bushes on flat Jungle/Forest ground
         JungleMud.cs           # the jungle floor's mud: noise patches (seed offset 188) read by the column fill for jungle columns only
         IceSpikeGenerator.cs   # rare single-column ice spikes on the frozen plains

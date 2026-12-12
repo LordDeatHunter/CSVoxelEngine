@@ -629,6 +629,25 @@ Bushes are non-solid, slow movement and cannot hold another block or a full-face
 they are not species leaves, so a fluid washing them away does not schedule tree leaf decay.
 Hard erg-core intersections, occupied cells, water and insufficient cloud clearance reject whole
 plants. Legacy's former tuft and shrub decisions are unchanged.
+**Dense Dynamic ground cover** (tuning in `GroundCoverConfig`; Legacy reads none of it). Where the weighted roll
+grows nothing on open grass of the forest, steppe, savanna or taiga, `MeadowGrass` may still add plain `tall_grass`:
+its share follows a meadow field (seed offset 261, `MeadowGrassFrequency`) through a smoothstep from `MeadowGrassThin`
+to `MeadowGrassThick`, scaled down to `MeadowGrassDryScale` in a dry climate, so thick meadows alternate with thinner
+patches and the fern, tall-fern and bush counts stay the weighted roll's. Dynamic flowers come from `MeadowFlowers`
+instead of the Legacy spread rule: a clump field (262, `FlowerClumpFrequency`) admits a column only above
+`FlowerClumpThreshold`, its share rising from the rim's `FlowerClumpEdgeDensity` to the core's
+`FlowerClumpCoreDensity`, scaled by forest openness (`FlowerOpennessMin..Full`), in the forest and steppe or on an
+oasis disc; a coarser kind field (263) bands the clumps into one kind each (`MeadowFlowerKinds`: `poppy`,
+`buttercup`, the two-tall `sunflower`, the rose `flower`, `cornflower`, each with its own density scale), so each
+clump is one color. A sunflower stand and a rose bed are sparser than the small flowers, and a sunflower needs its head's air cell in the same chunk, or it is left out (its
+`sunflower_top` holds only on its stem, `supportBlock`, and sways with it as one stem). `CliffVineGenerator`
+(its own `Stage.CliffVines` after the foliage) hangs `cliff_vine` strands on forest, jungle and taiga cliff faces:
+where a column's ground lies at least `CliffVineMinDrop` under a horizontal neighbor's, a strand hashed from
+(column, direction) with `CliffVineChance` fills the low column's air beside the wall from the neighbor's top cell
+down `CliffVineMinLength..MaxLength` cells (never past the foot). The vine is a flat, grass-tinted `support:
+"attached"` model block (`block/wall_vine`) whose state byte is its facing away from the wall, so it pops with the
+rock behind it; a wall cell inside the chunk must hold a full face, across the chunk border the neighbor's
+heightmap stands in. `GroundCoverTests`; `visual-examples/ground-cover.json` (`VOXEL_TIME=147`).
 Wild cotton grows in **clumps** in the savanna (`CottonGenerator`: a savanna center whose desert
 weight stays under `CottonMaxDesertWeight`, where the savanna/sand dither starts, so a clump never
 lands on dithered sand), stamped after the pebbles and before the flowers and foliage. Placement is the reusable

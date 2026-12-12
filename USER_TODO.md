@@ -61,6 +61,7 @@
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`; `models/block/ore_washer.json` is a one-box placeholder (planks, cobblestone
   ends). Delete the script once hand-drawn art replaces them.
+- [ ] **Ground cover** — `tools/generate-ground-cover-art.py` draws `blocks/poppy.png`, `buttercup.png` and `cornflower.png` (three-head flower clumps), `sunflower_bottom.png`/`sunflower_top.png` (the two-tall sunflower's leafy stem and head) and `cliff_vine.png` (hanging strands in four grays, tinted by the grass color; keep its mean gray near 98) from fixed palettes. Draw real ones (32x32, small palettes) and delete the script.
 - [ ] **Plant tint tiles** — `blocks/bush_textureless.png`, `fern_textureless.png`, `tall_fern_bottom_textureless.png` and `tall_fern_top_textureless.png` are generated from their colored twins (`tools/generate-plant-textureless.py`, four grays). Hand-shade them if the quartile cut reads noisy; keep the twins' alpha masks and a mean gray near 98, then delete the generator.
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with

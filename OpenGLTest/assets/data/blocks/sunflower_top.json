@@ -1,0 +1,26 @@
+{
+  // The head of a two-tall sunflower: held only by its stem, and mining it takes the stem with it.
+  // Placeholder art (USER_TODO.md).
+  "name": "Sunflower Top",
+  "model": { "parent": "block/cross", "textures": { "cross": "sunflower_top" } },
+  "hardness": 0,
+  "cutBySwings": true,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "supportBlock": "block/sunflower",
+  "breaksHolder": true,
+  "blocksSight": false,
+  "loot": "none",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  // A flower in bloom: nectar feeders (the hummingbird) hover at it
+  "nectar": true,
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 1, 0.8] }
+}
