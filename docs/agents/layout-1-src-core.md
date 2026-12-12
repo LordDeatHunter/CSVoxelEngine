@@ -156,8 +156,10 @@ OpenGLTest/
         ChunkIndexRanges.cs    # where a chunk's opaque list parts lie and which index runs the camera, mirror and shadow passes draw
         FaceBucketEnds.cs      # the per-face-direction buckets of a chunk's solid part, and whether a bucket can face an eye
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
-        ChunkMeshScheduler.cs  # the dirty set, the per-frame dirty scan, the thread-pool mesh runners, the completed queue and budgeted upload,
+        ChunkMeshScheduler.cs  # the dirty set, the thread-pool mesh runners, the completed queue and budgeted upload,
                                #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*)
+        DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
+                               #   and the meshing preconditions (six face neighbors, nine columns ready)
         ThinWoodBite.cs        # the chop slit of a thin (node-and-tubes) wood cell: the bite box, box subtraction, emission
         SwingingCells.cs       # the cells of the doors that are mid-swing (thread-safe): out of the chunk mesh and the body sweeps until the panel arrives
         WoodDamage.cs          # the permanent chop damage per natural trunk cell (damage + first-hit side face) the mesher reads, and the damage -> slit depth rule

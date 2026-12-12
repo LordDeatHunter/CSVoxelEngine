@@ -515,6 +515,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Nearest-first dirty walk (2026-12-12, branch chunk-gaps)**. After a fast flight the dirty set held ~9,000
+  entries and `ProcessDirtyChunks` read only `MaxDirtyScanPerFrame` (1,024) of them a frame, in hash order, so the
+  chunks under the camera were picked at random among the backlog: holes onto the sky for seconds after stopping
+  (the user's screenshot). A set larger than the scan cap is now first walked from every focus outward over
+  `ChunkGenerationWorker.SortedOffsets` until the start budget has its candidates, and the capped scan then only evicts
+  out-of-range entries (see the threading model in `docs/agents/architecture-and-worldgen.md`). Measured with
+  `visual-examples/fly-chunk-gaps.json` (160 b/s for 8 s, then stop) and a `// TEMP-DIAG` count of non-uniform chunks
+  within 8 chunks of the camera that are not meshed or not faded in, dev desktop: during the flight 186 unmeshed on
+  average (max 285) -> 0; at the stop 194 unmeshed -> 0, the last one meshed 3.45 s after the stop -> already meshed,
+  last fade done 3.98 s -> 0.0-0.2 s. `chunkDirty` mean during the flight 0.47 -> 0.17 ms (the first cut, which still
+  evaluated the 1,024 scanned entries after the walk, cost 0.72 ms). Mesh throughput is unchanged (the whole dirty set
+  still drains in ~4 s); only the order changed. Generation never lagged at this speed (0 missing chunks).
+
 - **Hi-Z sub-boxes (F51, 2026-12-05, branch perf-cull)**. F9's cull tested each chunk's whole grown box, whose
   screen rect is far larger than the chunk's geometry, so a chunk half behind a ridge and half off screen (or behind
   another ridge) was kept. `hiz-cull-compute.glsl` (twin `HizOcclusion.IsBoxOccluded`) now cuts the box into
