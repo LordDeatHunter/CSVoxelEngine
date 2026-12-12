@@ -176,6 +176,12 @@ internal static class ChunkTerrainFill
         }
         timer?.Mark(Stage.JungleShafts);
 
+        // The sea cliff coast's lean, grottos, arches and pale rock, after the carvers (so a grotto floods the cave air
+        // it meets in its own cells) and before the ores, which then rim its walls like any cave face
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SeaCliffCarver.WriteBand(column), lowerBoundY))
+            SeaCliffCarver.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.SeaCliffs);
+
         // After the carvers, so veins rim cave walls instead of being eaten by them. Each ore's richness follows
         // the cave biome map (a per-cell threshold shift; null keeps the plain field).
         if (WorldGenerationConfig.MalachiteEnabled)

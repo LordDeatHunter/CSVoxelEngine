@@ -472,6 +472,12 @@ public static class TerrainGenerator
             heightF = MathUtils.Lerp(heightF,
                 MathF.Max(heightF, WorldGenerationConfig.SeaLevel + 1f), shoreClamp);
 
+        // A sea cliff coast (SeaCliffs) raises its land into a plateau and sinks the sea at its foot, the face on the
+        // ocean biome's line; the exact identity off its region, so every other coast keeps its bits
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+            heightF = SeaCliffs.Shape(worldX, worldZ, heightF, oceanWeight,
+                BiomeClassifier.IslandFolded(preOceanWeight, island));
+
         // The archipelago shelf lifts a Dynamic floor under an island chain to wadeable water. It runs after the
         // shore clamp and only lifts water below its always-submerged top, so it grows no land (before the clamp,
         // a lifted floor on an island's sand rim would be clamped up into a beach); it is the exact identity
@@ -506,6 +512,8 @@ public static class TerrainGenerator
         var land = new float[count];
         float[]? funkWeight = null;
         ShoreColumn[]? shore = null;
+        float[]? cliffStrength = null;
+        float[]? cliffOcean = null;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -713,6 +721,14 @@ public static class TerrainGenerator
                     if (funkWeight is not null) funkWeight[i] = 0f;
                 }
 
+                // The sea cliff coast's strength here, for its carver (SeaCliffColumns.Build after the loop)
+                var seaCliff = SeaCliffs.Region(worldX, worldZ, oceanWeight);
+                if (seaCliff > 0f)
+                {
+                    (cliffStrength ??= new float[count])[i] = seaCliff;
+                    (cliffOcean ??= new float[count])[i] = oceanWeight;
+                }
+
                 // Surface cave entrances fade out before the shore band too: an entrance on a beach
                 // let a cave breach the sand into a water-filled hole (see the ravine fade above).
                 var entranceShore = 1f - MathUtils.SmoothStep(
@@ -737,8 +753,11 @@ public static class TerrainGenerator
         // Raises each funky column's height to its real top, before ColumnData takes the min and max
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
 
+        var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
+            ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
+
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs);
     }
 
     /// <summary>

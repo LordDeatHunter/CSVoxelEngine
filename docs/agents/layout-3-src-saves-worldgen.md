@@ -745,6 +745,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
+      Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
+        SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
+        SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across
+        SeaCliffSiteKind.cs    # the four kinds: arch, sea cave, carve-in, passage to a clearing
+        SeaCliffSites.cs       # where sites sit (cached per cell), the headland fold, the clearing and skylight cuts
+        SeaCliffSiteShapes.cs  # each kind's hollow as a pure per-cell function
+        SeaCliffCell.cs        # what a cell becomes: kept, hollowed, rock
+        SeaCliffColumns.cs     # one chunk column's strength, distance behind the face and cold flag
+        SeaCliffCarver.cs      # the block stage: rock bands, lean, notch, rubble, hollows, the seal, the grotto glow;
+                               #   CarvesAt, the point twin
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the

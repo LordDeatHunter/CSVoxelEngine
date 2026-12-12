@@ -100,7 +100,14 @@ public sealed class ColumnData
 
     /// <summary>The lowest y the surface reaches anywhere in this chunk column: <see cref="MinHeight"/>, or lower
     /// where a funky hollow opens under a column's top. A chunk wholly below it is buried.</summary>
-    public int LowestSurfaceY => Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase);
+    public int LowestSurfaceY => Math.Min(Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase),
+        SeaCliffs is null ? MinHeight : SeaCliffColumns.LowestHollow);
+
+    /// <summary>
+    /// The sea cliff coast's inputs for its carver (<see cref="SeaCliffColumns"/>): null unless the cliff coast or one of its
+    /// sites reaches this chunk column. Only <see cref="TerrainGenerator.Compute"/> fills it; a supplied column has none.
+    /// </summary>
+    internal readonly SeaCliffColumns? SeaCliffs;
 
     /// <summary>The y cave stamps (the dressing, glow mushrooms) measure their depth under: the column's height, or a
     /// funky column's band base, so the sunlit hollows under an overhang or an arch are never dressed as a cave.</summary>
@@ -128,7 +135,8 @@ public sealed class ColumnData
     public ColumnData(int[] heights, byte[] dirtDepth, float[] entranceWeight, float[] caveIntensity,
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
-        float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null)
+        float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
+        SeaCliffColumns? seaCliffs = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -142,6 +150,7 @@ public sealed class ColumnData
         Land = land;
         Funky = funky;
         Shore = shore;
+        SeaCliffs = seaCliffs;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 

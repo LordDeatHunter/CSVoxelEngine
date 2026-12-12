@@ -111,6 +111,7 @@ public static class WorldSeed
         TerrainNoise.Reseed();
         FunkyTerrain.Reseed();
         ExtremeRanges.Reseed();
+        SeaCliffs.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
         OceanFlora.Reseed();

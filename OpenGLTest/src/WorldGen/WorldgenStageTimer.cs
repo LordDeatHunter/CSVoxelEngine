@@ -37,6 +37,8 @@ internal sealed class WorldgenStageTimer
         WormCaves,
         /// <summary>JungleShafts.Stamp.</summary>
         JungleShafts,
+        /// <summary>SeaCliffCarver.Stamp.</summary>
+        SeaCliffs,
         /// <summary>MalachiteGenerator.Stamp.</summary>
         Malachite,
         /// <summary>CoalGenerator.Stamp.</summary>

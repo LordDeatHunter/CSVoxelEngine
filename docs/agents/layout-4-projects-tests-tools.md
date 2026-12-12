@@ -259,6 +259,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   src/WorldGen/Caves)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
                                #   (mirrors src/WorldGen/Coast)
+    Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
+                               #   sites, every kind's opening and still water against the point twin, the grotto glow,
+                               #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)

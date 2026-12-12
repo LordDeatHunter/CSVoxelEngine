@@ -246,6 +246,8 @@ OpenGLTest/
                                #   steepness, lattice, shape noise, cleanup sizes, drips, the soil cap and stone underside
       ExtremeRangeConfig.cs    # the extreme ranges: seed offsets, region, warped spine, wall and dome, crest and crag
                                #   fields, wet and arid summits, face steps, bare and scree profiles
+      SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
+                               #   site cells, kind shares and each kind's sizes, the grotto glow
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
