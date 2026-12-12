@@ -121,7 +121,7 @@ public sealed class SurfaceFloatPoseTests
         var last = model.FloatBlend;
 
         model.TriggerSwimStroke();
-        for (var t = 0f; t < PlayerPhysics.SwimStrokeSeconds + 2f; t += Dt)
+        for (var t = 0f; t < SwimConfig.StrokeSeconds + 2f; t += Dt)
         {
             model.Update(Dt, 0f, swimming: true, floating: true);
             lowest = MathF.Min(lowest, model.FloatBlend);

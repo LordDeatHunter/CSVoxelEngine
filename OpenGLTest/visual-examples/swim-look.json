@@ -1,0 +1,46 @@
+{
+  // Swimming along the look, the paddle and the sprint boost: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_DEBUG=1 VOXEL_SCRIPT=visual-examples/swim-look.json
+  // Shots land in visual/swim-look/. The world loads under a flying camera above the sea, so the swimmer never
+  // drowns while it waits. Goggles on (they clear the underwater fog), in the Dynamic deep
+  // ocean around (-3840, -760) (seed 1337, sea level 0, about 50 deep; see ocean-rework.json), seen from the shoulder camera.
+  //   paddle-level    forward held, no sprint: a slow steady paddle, level (the debug log's position creeps in +X)
+  //   dive-down       looking straight down with forward held: the body swims straight down
+  //   boost           sprint + forward looking level: a boost stroke lunges the body on, bubbles behind its head
+  //   boost-glide     a moment later, still gliding on the boost's momentum
+  //   climb-up        looking up with forward held: it swims up toward the surface
+  //   surface         swum on up to the surface, then forward held looking slightly down: still level, floating
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-3840.5, 10.0, -760.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/goggles", "count": 1 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "teleport", "pos": [-3840.5, -4.0, -760.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "walk", "keys": ["W"], "seconds": 1.6 },
+    { "op": "screenshot", "name": "paddle-level", "hideHud": true },
+    { "op": "teleport", "pos": [-3840.5, -3.0, -760.5], "yaw": 0, "pitch": -89 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["W"], "seconds": 1.5 },
+    { "op": "screenshot", "name": "dive-down", "hideHud": true },
+    { "op": "teleport", "pos": [-3847.5, -5.0, -760.5], "yaw": 0, "pitch": -5 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 0.25 },
+    { "op": "screenshot", "name": "boost", "hideHud": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "boost-glide" },
+    { "op": "teleport", "pos": [-3840.5, -7.0, -760.5], "yaw": 0, "pitch": 60 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["W"], "seconds": 1.5 },
+    { "op": "screenshot", "name": "climb-up", "hideHud": true },
+    { "op": "walk", "keys": ["W"], "seconds": 3 },
+    { "op": "look", "yaw": 0, "pitch": -15 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "walk", "keys": ["W"], "seconds": 2 },
+    { "op": "screenshot", "name": "surface", "hideHud": true }
+  ]
+}

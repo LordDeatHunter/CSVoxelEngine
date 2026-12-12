@@ -78,14 +78,14 @@ public sealed class WaterFloatTests
     }
 
     [Fact]
-    public void AStrokeUpHopsTheFloaterAndItSettlesBack()
+    public void ABoostStrokeUpHopsTheFloaterAndItSettlesBack()
     {
         var pool = MobTestWorld.Pool(12);
         var camera = BodyAt(RestFeet);
         var keys = new ScriptedKeyboard();
         Run(camera, pool, keys, 2f);
 
-        keys.Press([Key.Space]);
+        keys.Press([Key.Space, Key.ShiftLeft]);
         var highest = Feet(camera);
         Run(camera, pool, keys, 0.1f, c => highest = MathF.Max(highest, Feet(c)));
         keys.ReleaseAll();

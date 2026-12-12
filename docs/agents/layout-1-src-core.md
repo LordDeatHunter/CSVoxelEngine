@@ -328,6 +328,8 @@ OpenGLTest/
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
+      SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
+                               #   backing share, the surface dive pitch and the dive heading share
       SurfaceShadingConfig.cs  # per-tile shader terms (ore, snow, leaf backlight, grass shimmer, ice, glass, wet
                                #   albedo, lava), biome tint palette, LOD sky exposure, leaf sway
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora

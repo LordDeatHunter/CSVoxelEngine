@@ -31,7 +31,7 @@ public sealed class PlayerStamina
     public bool CanSprint => !IsExhausted && Current > 0f;
 
     /// <summary>How fast the pool refills per second while doing <paramref name="activity"/>: idle beats walking,
-    /// walking beats the air, and a sprint never refills.</summary>
+    /// walking beats the air, and a sprint (on foot or boost-swimming) never refills.</summary>
     public static float RegenRate(StaminaActivity activity) => activity switch
     {
         StaminaActivity.Idle => CombatConfig.IdleRegenPerSecond,
@@ -40,9 +40,11 @@ public sealed class PlayerStamina
         _ => 0f,
     };
 
-    /// <summary>What a body is doing for stamina's sake: sprinting first, then in the air, then moving.</summary>
-    public static StaminaActivity Classify(bool sprinting, bool airborne, bool moving) =>
+    /// <summary>What a body is doing for stamina's sake: sprinting first, then boost-swimming, then in the air, then
+    /// moving.</summary>
+    public static StaminaActivity Classify(bool sprinting, bool airborne, bool moving, bool swimBoosting = false) =>
         sprinting ? StaminaActivity.Sprinting
+        : swimBoosting ? StaminaActivity.SwimBoosting
         : airborne ? StaminaActivity.Airborne
         : moving ? StaminaActivity.Walking
         : StaminaActivity.Idle;

@@ -297,8 +297,11 @@ public sealed class RemotePlayer
         Pitch = MathUtils.Damp(Pitch, _targetPitch, LookRate, dt);
 
         var flying = _flags.HasFlag(NetPlayerFlags.Flying);
+        // A swimmer counts its climb or dive too (swimming follows the look), so one heading straight down still
+        // strokes (PlayerModel.AutoSwimStroke)
+        var swimming = _flags.HasFlag(NetPlayerFlags.Swimming);
         var speed = _hasPrev && !flying
-            ? new Vector3(Eye.X - _prev.X, 0f, Eye.Z - _prev.Z).Length() / dt
+            ? new Vector3(Eye.X - _prev.X, swimming ? Eye.Y - _prev.Y : 0f, Eye.Z - _prev.Z).Length() / dt
             : 0f;
         var vy = _hasPrev ? (Eye.Y - _prevY) / dt : 0f;
         // The heading along and across the look, which tips a swimmer toward where it is going.
@@ -329,7 +332,7 @@ public sealed class RemotePlayer
             grounded: !airborne,
             verticalVelocity: airborne || climbing ? vy : 0f,
             sneaking: _flags.HasFlag(NetPlayerFlags.Sneaking),
-            swimming: _flags.HasFlag(NetPlayerFlags.Swimming),
+            swimming: swimming,
             swimForward: headingForward, swimSide: headingSide,
             floating: _flags.HasFlag(NetPlayerFlags.Floating),
             flying: flying, flightSpeed: step.Length() / dt, climbing: climbing);

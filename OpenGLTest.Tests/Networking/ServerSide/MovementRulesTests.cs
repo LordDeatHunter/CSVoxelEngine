@@ -151,7 +151,7 @@ public sealed class MovementRulesTests
         // auto-step fits the slack of one state, and a jump's climb ends well inside the hover grace
         foreach (var rise in new[]
                  {
-                     PlayerPhysics.JumpSpeed, PlayerPhysics.SwimUpSpeed, PlayerPhysics.SwimExitBoost,
+                     PlayerPhysics.JumpSpeed, PlayerPhysics.SwimUpSpeed, PlayerPhysics.SwimExitBoost, SwimConfig.MaxSpeed,
                      MobConfig.SlimeKnockbackLift, MobConfig.GoblinKnockbackLift,
                  })
             Assert.True(rise <= NetworkConfig.NetMaxRiseBlocksPerSecond);
@@ -310,15 +310,16 @@ public sealed class MovementRulesTests
     /// The states the client's own physics reports at its cadence over <paramref name="seconds"/> for
     /// a body starting at <paramref name="eye"/> with <paramref name="keys"/> held for the first
     /// <paramref name="holdSeconds"/>, or, when <paramref name="keysAt"/> is given, with the keys it
-    /// names for each moment instead. <paramref name="airJump"/> wears the cloud boots' air jump.
+    /// names for each moment instead. <paramref name="airJump"/> wears the cloud boots' air jump; the body looks
+    /// <paramref name="pitch"/> degrees up (negative down).
     /// </summary>
     private static List<Vector3> Simulated(ChunkManager chunks, Vector3 eye, float seconds,
         Silk.NET.Input.Key[] keys, float holdSeconds, bool airJump = false,
-        Func<float, Silk.NET.Input.Key[]>? keysAt = null)
+        Func<float, Silk.NET.Input.Key[]>? keysAt = null, float pitch = 0f)
     {
         const float step = 1f / 120f;
         var camera = new Camera(null, null);
-        camera.TestTeleport(eye, yaw: 0f, pitch: 0f);
+        camera.TestTeleport(eye, yaw: 0f, pitch: pitch);
         camera.GearAirJump = airJump;
         var keyboard = new ScriptedKeyboard();
         var path = new List<Vector3> { camera.Position };
@@ -409,9 +410,27 @@ public sealed class MovementRulesTests
         Assert.True(PlayerBodyProbe.InWater(floating[^1], pool));
         AssertNeverRejected("float at rest", pool, floating);
 
-        // A stroke up from the float, out over the surface and back down to it
-        var hop = Simulated(pool, floating[^1], 4f, [Silk.NET.Input.Key.Space], 0.1f);
+        // A boost stroke up from the float, out over the surface and back down to it
+        var hop = Simulated(pool, floating[^1], 4f, [Silk.NET.Input.Key.Space, Silk.NET.Input.Key.ShiftLeft], 0.1f);
         AssertNeverRejected("float stroke hop", pool, hop);
+    }
+
+    [Fact]
+    public void TheClientsOwnBoostSwimAlongTheLookIsNeverRejected()
+    {
+        // Sprint-boosted strokes chained along the look, straight up out of the deep, straight down, level and
+        // backing off, and the plain paddle: every state the client reports passes the server's rules
+        var pool = MobTestWorld.Pool(12);
+        var deep = new Vector3(8.5f, 6f, 8.5f);
+        Silk.NET.Input.Key[] boost = [Silk.NET.Input.Key.W, Silk.NET.Input.Key.ShiftLeft];
+        AssertNeverRejected("boost up", pool, Simulated(pool, deep, 4f, boost, 4f, pitch: 89f));
+        AssertNeverRejected("boost down", pool, Simulated(pool, new Vector3(8.5f, 11f, 8.5f), 3f, boost, 3f,
+            pitch: -89f));
+        AssertNeverRejected("boost level", pool, Simulated(pool, new Vector3(1.5f, 6f, 8.5f), 2f, boost, 2f));
+        AssertNeverRejected("boost back", pool, Simulated(pool, new Vector3(14.5f, 6f, 8.5f), 2f,
+            [Silk.NET.Input.Key.S, Silk.NET.Input.Key.ShiftLeft], 2f));
+        AssertNeverRejected("paddle down", pool, Simulated(pool, new Vector3(8.5f, 11f, 8.5f), 3f,
+            [Silk.NET.Input.Key.W], 3f, pitch: -60f));
     }
 
     [Fact]

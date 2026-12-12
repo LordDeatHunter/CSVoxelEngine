@@ -228,7 +228,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   pulled side. `PlayerModelJuiceTests.TheShouldersAndTheNeckStayOnTheTorsoThroughEveryAnimation` runs every
   debugger mode and asserts that no shoulder or neck is ever farther off its place on the torso than the pull bound.
 - **Swim stroke animation**: `PlayerModel` runs the physics' stroke clock (`SwimStrokeProgress`, started
-  by `TriggerSwimStroke`; a remote model with `AutoSwimStroke` starts its own while it moves): the arms
+  by `TriggerSwimStroke` on every stroke, paddle or boost; a remote model with `AutoSwimStroke` starts its own while
+  it moves, its climb or dive counted too since swimming follows the look): the arms
   reach forward together, thrust out to the sides (slightly behind the shoulders) in the first 20 %,
   hold for a beat, then creep back to the front over the rest, where the cycle rests until the next
   stroke. The legs snap straight with the thrust and draw up during the recovery, and the whole body

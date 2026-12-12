@@ -120,19 +120,19 @@ public sealed class PlayerModelJuiceTests
         Assert.True(Ahead() > 0.35f);
 
         model.TriggerSwimStroke();
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.25f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.25f);
         // Thrust and hold: the arms are out at the sides, no longer in front.
         Assert.True(Spread() > readySpread + 0.6f);
         Assert.True(Ahead() < 0.2f);
         var heldSpread = Spread();
 
         // Recovery is slow: partway through the arms are still well out ...
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.25f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.25f);
         Assert.True(Spread() > readySpread + 0.2f);
         Assert.True(Spread() < heldSpread);
 
         // ... and by the end of the stroke they are back in front, ready for the next.
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.6f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.6f);
         Assert.Equal(1f, model.SwimStrokeProgress);
         Assert.InRange(Spread(), readySpread - 0.1f, readySpread + 0.1f);
         Assert.True(Ahead() > 0.35f);
@@ -146,7 +146,7 @@ public sealed class PlayerModelJuiceTests
         var ready = Spread();
 
         model.TriggerSwimStroke();
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.22f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.22f);
         var thrust = Spread() - ready;
         Assert.True(thrust > 0.6f);
 
@@ -157,7 +157,7 @@ public sealed class PlayerModelJuiceTests
             model.Update(Dt, 0f, swimming: true);
             framesBack++;
         }
-        Assert.True(framesBack * Dt > PlayerPhysics.SwimStrokeSeconds * 0.2f);
+        Assert.True(framesBack * Dt > SwimConfig.StrokeSeconds * 0.2f);
     }
 
     [Fact]
@@ -165,10 +165,10 @@ public sealed class PlayerModelJuiceTests
     {
         var model = Swimmer();
         model.TriggerSwimStroke();
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.22f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.22f);
         var kicked = model.GetPose().LeftKnee;
 
-        Advance(model, PlayerPhysics.SwimStrokeSeconds * 0.7f);
+        Advance(model, SwimConfig.StrokeSeconds * 0.7f);
         var drawnUp = model.GetPose().LeftKnee;
 
         Assert.True(drawnUp < kicked - 0.3f);

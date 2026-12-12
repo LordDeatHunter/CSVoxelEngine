@@ -172,7 +172,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Surface => 3f,
         // One slow ramp from hovering up to the full-speed trail and back
         Fly => FlyCycleSeconds,
-        Swim => PlayerPhysics.SwimStrokeSeconds * 2f,
+        Swim => SwimConfig.StrokeSeconds * 2f,
         Jump or SprintJump => 2f * JumpSpeed / Gravity + 0.9f,
         SlideLeft or SlideRight or SlideBack or SlideBackLeft or SlideBackRight => CombatConfig.DodgeSeconds + 0.9f,
         Land => 0.25f + 0.9f,

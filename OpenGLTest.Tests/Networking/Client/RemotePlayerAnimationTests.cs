@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Interaction;
@@ -364,6 +365,38 @@ public sealed class RemotePlayerAnimationTests
         for (var i = 0; i < 120; i++) remote.Update(Dt);
         Assert.True(remote.Model.SwimBlend > 0.9f);
         Assert.True(remote.Model.FloatBlend < 0.05f);
+    }
+
+    [Fact]
+    public void ARemoteSwimmerHeadingStraightDownStillStrokes()
+    {
+        // Swimming follows the look, so a dive straight down has no horizontal speed: it strokes all the same
+        var diver = NewRemote();
+        var still = NewRemote();
+        var eye = new Vector3(0f, 20f, 0f);
+        // Both first settle where they were first seen, so a first sighting's snap is no stroke
+        for (var i = 0; i < 90; i++)
+        {
+            diver.SetTarget(eye, -90f, -89f, NetPlayerFlags.Swimming);
+            diver.Update(Dt);
+            still.SetTarget(eye, -90f, -89f, NetPlayerFlags.Swimming);
+            still.Update(Dt);
+        }
+        var lowest = 1f;
+        var stillLowest = 1f;
+        for (var i = 0; i < 90; i++)
+        {
+            eye.Y -= SwimConfig.PaddleSpeed * Dt;
+            diver.SetTarget(eye, -90f, -89f, NetPlayerFlags.Swimming);
+            diver.Update(Dt);
+            still.SetTarget(new Vector3(0f, 20f, 0f), -90f, -89f, NetPlayerFlags.Swimming);
+            still.Update(Dt);
+            lowest = MathF.Min(lowest, diver.Model.SwimStrokeProgress);
+            stillLowest = MathF.Min(stillLowest, still.Model.SwimStrokeProgress);
+        }
+
+        Assert.True(lowest < 0.5f, "the diver never stroked");
+        Assert.Equal(1f, stillLowest);
     }
 
     [Fact]

@@ -5,6 +5,7 @@ using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Swimming;
 
 namespace VoxelEngine.Player;
 
@@ -41,39 +42,32 @@ internal sealed class PlayerPhysics
     internal const float SprintStepHeight = 1f;
 
     // Swimming. Water has no gravity term: vertical speed eases toward a target instead, so it
-    // stays capped by SwimUpSpeed/SinkSpeed however long the player stays under.
+    // stays capped by SwimUpSpeed/SinkSpeed however long the player stays under. The stroke, the
+    // paddle and the boost are SwimStroke's rules (tuning in SwimConfig). Shallow water still uses the
+    // swim factor for its steady rise-and-paddle.
     internal const float SwimSpeedFactor = 0.5f;
     // Crouched walking speed as a share of the base walk.
     private const float SneakSpeedFactor = 0.4f;
     internal const float SwimUpSpeed = 4f;
+    // Reaching a bank still lifts the swimmer out through SwimExitBoost below; a boost's kick stays
+    // under the server's rise cap (SwimConfig.MaxSpeed).
 
-    // Swimming is a series of strokes rather than a steady paddle. A stroke is the arms thrusting out
-    // from in front of the body to the sides, and it kicks the swimmer in the direction of the
-    // movement input: the speed is *set* to SwimBurstSpeed at that instant and then glides off under
-    // SwimGlideDrag until the next stroke is ready, SwimStrokeSeconds after the last (the arms
-    // recover slowly to the front in the meantime; PlayerModel runs the same clock). Space and Ctrl
-    // stroke straight up and down. The first stroke after entering the water is ready at once.
-    internal const float SwimStrokeSeconds = 1.15f;
-    internal const float SwimBurstSpeed = 6.5f;
-    internal const float SwimBurstUp = 9f;
-    internal const float SwimBurstDown = -6f;
-    internal const float SwimGlideDrag = 1.6f;
-    // Reaching a bank still lifts the swimmer out through SwimExitBoost below, which is the one
-    // vertical speed here the server's rise rule is documented against; a stroke stays under it.
-
-    private float _swimStrokeTimer = SwimStrokeSeconds;
-    private float _pendingSwimVertical;
+    private readonly SwimStroke _swim = new();
     // Water depth states (WaterImmersion). A swimmer stays on the swim physics, off the ground, even
     // while a stroke up bobs it out above the float band, so it is caught by the buoyancy on the way
-    // back down instead of falling through the surface; landing on ground ends the latch. A down
-    // stroke dives: the dive keeps today's slow sink under water until the eye surfaces again, while
-    // a body under water that never dived floats back up.
+    // back down instead of falling through the surface; landing on ground ends the latch. A heading
+    // down dives: the dive keeps the slow sink under water once the swimmer stops, until the eye
+    // surfaces again, while a body under water that never dived floats back up.
     private bool _swimLatched;
     private bool _diving;
     private WaterPhase _lastPhase;
 
-    /// <summary>Counts strokes started, so the body can start its stroke animation on the same frame.</summary>
-    public int SwimStrokeCount { get; private set; }
+    /// <summary>Counts strokes started (boosted or paddled), so the body can start its stroke animation on the same
+    /// frame.</summary>
+    public int SwimStrokeCount => _swim.StrokeCount;
+
+    /// <summary>Counts boost strokes (sprint held in water), each of which kicked the body and paid stamina.</summary>
+    public int SwimBoostCount => _swim.BoostCount;
 
     /// <summary>Counts jumps taken (a land jump, or one off the bottom of a shallow puddle; see
     /// <see cref="Camera.JumpCount"/>).</summary>
@@ -121,6 +115,30 @@ internal sealed class PlayerPhysics
 
     /// <summary>Feet-relative eye height of the body being simulated.</summary>
     public const float EyeHeight = Camera.EyeHeight;
+
+    // The swimmer's vertical speed this frame. A paddle with the eye under (or any heading down) eases toward the
+    // heading's own vertical paddle at the glide drag, so a boost's climb or dive glides off rather than stopping.
+    // Otherwise it glides toward the gentle sink for a diver, and toward the float height for everyone else
+    // (floating at the top of deep water, or under it without having dived), so the surface bob stays as it was.
+    private float SwimVerticalTarget(Camera camera, Vector3 heading, bool eyeUnder, bool backing, float statusFactor,
+        float deltaTime)
+    {
+        if (heading != Vector3.Zero && (eyeUnder || heading.Y < 0f))
+        {
+            var factor = camera.MovementFactor * statusFactor * camera.GearMoveFactor
+                         * (camera.IsInLava ? PlayerConfig.LavaSpeedFactor : 1f);
+            var target = SwimStroke.PaddleVelocity(heading, backing, factor).Y;
+            // A swimmer that never dived still floats up unless it heads down
+            if (!_diving && heading.Y >= 0f)
+                target = MathF.Max(target, WaterImmersion.BuoyancySpeed(camera.ImmersionShare));
+            return MathUtils.Damp(_verticalVelocity, target,
+                SwimStroke.EaseRate(new Vector3(0f, _verticalVelocity, 0f), new Vector3(0f, target, 0f)), deltaTime);
+        }
+        return _diving
+            ? MathUtils.Damp(_verticalVelocity, SinkSpeed, SwimConfig.GlideDrag, deltaTime)
+            : MathUtils.Damp(_verticalVelocity, WaterImmersion.BuoyancySpeed(camera.ImmersionShare),
+                PlayerConfig.FloatSettleRate, deltaTime);
+    }
 
     /// <summary>Clears the vertical, horizontal and knockback velocity (a teleport is not a fall).</summary>
     public void ResetMotion()
@@ -272,8 +290,12 @@ internal sealed class PlayerPhysics
             _dodgeHeading = DodgeRules.Heading(dodgeDirection, forward, right);
         var dodging = camera.Dodge.IsActive && !camera.IsFlying && !swimming;
         camera.SetSprinting(sprinting && moving && !camera.IsFlying && !swimming && camera.IsGrounded && !sneaking);
+        // Sprint held in the water is the boost swim: it refills nothing, and each boost stroke pays its own cost
+        var swimBoostHeld = swimming && camera.SprintHeld && !guarding && !aimingCharge
+                            && (staminaFree || camera.Stamina?.CanSprint != false);
         camera.Stamina?.Tick(deltaTime,
-            PlayerStamina.Classify(camera.IsSprinting, !camera.IsGrounded && !camera.IsInWater, moving), staminaFree);
+            PlayerStamina.Classify(camera.IsSprinting, !camera.IsGrounded && !camera.IsInWater, moving,
+                swimBoosting: swimBoostHeld && moving), staminaFree);
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
@@ -291,37 +313,43 @@ internal sealed class PlayerPhysics
         var wish = new Vector2(moveInput.X * moveSpeed, moveInput.Z * moveSpeed);
         float accelRate;
         var shallowRise = false;
+        // The swim heading (SwimStroke.Heading): the look in 3D with the eye under, level at the surface
+        var swimHeading = Vector3.Zero;
+        var eyeUnder = phase == WaterPhase.Swim;
         if (camera.IsFlying)
             accelRate = FlyAccelRate;
         else if (swimming)
         {
-            // No steady paddle: the speed only changes at a stroke and glides off in between.
-            accelRate = SwimGlideDrag;
-            wish = Vector2.Zero;
-            _swimStrokeTimer += deltaTime;
             // In shallow water Space swims straight up at once, no stroke to wait for, and the WASD
-            // direction paddles steadily too, so a ledge ahead is pushed against and climbed out at once
+            // direction paddles steadily at the swim pace, so a ledge ahead is pushed against and climbed out at once
             shallowRise = !_diving && keyboard.IsKeyPressed(Key.Space)
                           && PlayerBodyProbe.GroundedWithin(camera.Position, PlayerConfig.ShallowSwimDepth, chunkManager);
             if (shallowRise)
             {
                 accelRate = AirAccelRate;
-                wish = new Vector2(moveInput.X * moveSpeed, moveInput.Z * moveSpeed);
+                _swim.Leave();
             }
-            var strokeUp = keyboard.IsKeyPressed(Key.Space) && !shallowRise;
-            var strokeDown = keyboard.IsKeyPressed(Key.ControlLeft);
-            if (!shallowRise && _swimStrokeTimer >= SwimStrokeSeconds && (moving || strokeUp || strokeDown))
+            else
             {
-                _swimStrokeTimer = 0f;
-                SwimStrokeCount++;
-                if (moving)
+                // A steady slow paddle toward the heading; sprint held turns each stroke into a boost that adds
+                // to the speed the body has, which the water then eases back toward the paddle
+                swimHeading = SwimStroke.Heading(direction, right, eyeUnder, keyboard.IsKeyPressed(Key.W),
+                    keyboard.IsKeyPressed(Key.S), keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D),
+                    keyboard.IsKeyPressed(Key.Space), keyboard.IsKeyPressed(Key.ControlLeft));
+                var swimFactor = camera.MovementFactor * statusFactor * camera.GearMoveFactor
+                                 * (camera.IsInLava ? PlayerConfig.LavaSpeedFactor : 1f);
+                var paddle = SwimStroke.PaddleVelocity(swimHeading, backing, swimFactor);
+                wish = new Vector2(paddle.X, paddle.Z);
+                if (_swim.Tick(deltaTime, swimHeading, swimBoostHeld, camera.Stamina, staminaFree))
                 {
-                    var burst = SwimBurstSpeed * (backing ? 0.6f : 1f) * camera.MovementFactor * statusFactor * camera.GearMoveFactor;
-                    if (camera.IsInLava) burst *= PlayerConfig.LavaSpeedFactor;
-                    _horizontalVelocity = new Vector2(moveInput.X, moveInput.Z) * burst;
+                    var kicked = SwimStroke.Kick(new Vector3(_horizontalVelocity.X, _verticalVelocity,
+                        _horizontalVelocity.Y), swimHeading, backing, swimFactor);
+                    _horizontalVelocity = new Vector2(kicked.X, kicked.Z);
+                    _verticalVelocity = kicked.Y;
                 }
-                _pendingSwimVertical = strokeUp ? SwimBurstUp : strokeDown ? SwimBurstDown : 0f;
-                if (!strokeUp && strokeDown)
+                accelRate = SwimStroke.EaseRate(new Vector3(_horizontalVelocity.X, 0f, _horizontalVelocity.Y),
+                    new Vector3(paddle.X, 0f, paddle.Z));
+                if (swimHeading.Y < -SwimConfig.DiveHeadingShare)
                     _diving = true;
             }
         }
@@ -334,7 +362,7 @@ internal sealed class PlayerPhysics
         {
             accelRate = AirAccelRate;
         }
-        if (!swimming) _swimStrokeTimer = SwimStrokeSeconds;
+        if (!swimming) _swim.Leave();
         if (dodging)
         {
             // The dodge commits the body: its own speed along the heading it started on, whatever is held
@@ -393,24 +421,12 @@ internal sealed class PlayerPhysics
             }
             else
             {
-                // A vertical stroke sets the speed, which then glides: toward the gentle sink for a
-                // diver, and toward the float height for everyone else (floating at the top of deep
-                // water, or under it without having dived), so SinkSpeed stops pulling at the surface
-                if (_pendingSwimVertical != 0f)
-                {
-                    _verticalVelocity = _pendingSwimVertical > 0f
-                        ? MathF.Max(_verticalVelocity, _pendingSwimVertical)
-                        : MathF.Min(_verticalVelocity, _pendingSwimVertical);
-                    _pendingSwimVertical = 0f;
-                }
                 // Only while the body is still well under: at the surface the rise would lift it out and
                 // hop it along the top, so there Space does nothing (a bank is left through SwimExitBoost)
                 if (shallowRise && camera.ImmersionShare > PlayerConfig.WaterFloatRestShare + 0.05f)
                     _verticalVelocity = MathF.Max(_verticalVelocity, SwimUpSpeed);
-                _verticalVelocity = _diving
-                    ? MathUtils.Damp(_verticalVelocity, SinkSpeed, SwimGlideDrag, deltaTime)
-                    : MathUtils.Damp(_verticalVelocity, WaterImmersion.BuoyancySpeed(camera.ImmersionShare),
-                        PlayerConfig.FloatSettleRate, deltaTime);
+                _verticalVelocity = SwimVerticalTarget(camera, swimHeading, eyeUnder, backing, statusFactor,
+                    deltaTime);
             }
 
             frameMovement.Y = _verticalVelocity * deltaTime;

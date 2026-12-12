@@ -15,4 +15,7 @@ public enum StaminaActivity : byte
 
     /// <summary>Sprinting: no refill, a steady drain.</summary>
     Sprinting,
+
+    /// <summary>Swimming with sprint held (boost strokes): no refill, and no drain beyond what each boost pays.</summary>
+    SwimBoosting,
 }
