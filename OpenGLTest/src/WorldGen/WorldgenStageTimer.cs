@@ -133,6 +133,8 @@ internal sealed class WorldgenStageTimer
         Foliage,
         /// <summary>CliffVineGenerator.Stamp (Dynamic only).</summary>
         CliffVines,
+        /// <summary>WaterfallStamp.Stamp, the springs and falls (Dynamic only).</summary>
+        Waterfalls,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
         /// <summary>CloudPatchGenerator.Stamp.</summary>

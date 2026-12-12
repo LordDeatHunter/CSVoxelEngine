@@ -13,6 +13,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.WorldGen.Water;
 using static VoxelEngine.Chunks.Chunk;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -530,6 +531,17 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.CliffVines);
+
+        // The waterfalls, after every surface plant and scatter so nothing stands in a fall or on a spring, and
+        // before the towers, whose footprint a fall stays out of
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, WaterfallSites.WriteBand(worldX0, worldZ0), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            WaterfallStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Waterfalls);
 
         // The battle towers: after the heightmap-reading scatter (snow, pebbles, cotton, flowers,
         // foliage), which would otherwise float inside a tower's cleared interior, and before the

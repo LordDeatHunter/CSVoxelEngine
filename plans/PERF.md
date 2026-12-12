@@ -315,6 +315,17 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-12 Big water column cost (dev desktop, branch big-water)
+
+Release, single thread, default Dynamic seed, cold caches (`WorldSeed.Apply` + GC before each pass), against a detached
+worktree of the parent commit, three passes each. A dense 48x48 block of chunk columns (the streaming case: a
+64-block waterfall cell's verdict serves about 16 chunk columns): 0.81, 0.82, 0.85 ms per column before, 0.94, 0.94,
+1.02 after (about +15 %). A sparse sample (one chunk column in every 21, so every column pays for fresh cells' verdicts,
+the worst case): 0.86-0.88 before, 2.7-2.8 after. The cost is the waterfall verdict (`WaterfallSites.Build`: per
+candidate a `LandHeight` walk, then `TerrainGenerator.Compute` probes of the real columns near a cliff) plus one site
+lookup per column for `ShapeColumn`; Legacy returns before any of it. If it shows in streaming, cache the probe's
+columns in `ColumnCache` or prefilter more candidates on `LandHeight`.
+
 #### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk

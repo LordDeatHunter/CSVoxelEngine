@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Structures.Citadels;
 
@@ -161,5 +162,6 @@ public static class WorldSeed
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();
         WaterBodies.ResetCaches();
+        WaterfallSites.ResetCaches();
     }
 }

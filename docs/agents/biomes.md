@@ -598,6 +598,34 @@ whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great 
 pack ice like any water. `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
 `great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`).
+**Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Three rarer,
+larger shapes on top of the ordinary rivers and ponds:
+- **Big rivers** (`BigRivers`): a low-frequency mask (`TerrainNoise.BigRiverMask`, seed offset 311), scaled toward its dry
+  share in dry climate (`BigRiverDryShare`, read through `SampleClimate`), grades each stretch of the ordinary river band
+  0..1. At grade 0 every term is the ordinary river's; toward 1 the channel widens to `BigRiverWidthScale` times, the
+  valley to `BigRiverValleyScale` times (with a floodplain share that grows so a wide channel keeps a bank), and the bed
+  deepens from `RiverBedDepth` to `BigRiverBedDepth`. The river field and its level are unchanged, so a big river stays
+  continuous and meets the sea at sea level like any river; about a fifth of the river band is big.
+- **Pond islands** (`LakeIslands`): a pond of size at least `LakeIslandMinSize` holds, at `LakeIslandChance`, a wobbled
+  dome a share of its radius across, off center, cresting `LakeIslandMinCrest..MaxCrest` over the surface. It raises the
+  pond floor in `SampleSurfaceWater` and the carve (`LakeIslands.CarveTarget`) lifts the column to that crest, so the
+  island is dry ground the shore fill and trees treat as land. A desert's or dry edge's pond never fills, so it holds no
+  island either.
+- **Waterfalls** (`WaterfallSites`, `WaterfallStamp`): one hashed candidate cell per `WaterfallCellBlocks` tries up to
+  `WaterfallCandidatesPerCell` points standing in water (a pond, a river or the sea; not desert, Charred or cold) and walks
+  the four directions to a cliff at least `WaterfallMinDrop` over the water within `WaterfallMaxReach`, climbing on up a
+  steep face. The verdict reads real columns (`WaterfallProbe`: `TerrainGenerator.Compute` without falls), since a column
+  can sit dry above an ocean biome's sea level. A site's springs (`WaterfallMinWidth..MaxWidth` lanes) open a block under
+  the lowest cliff top around them; a slot `WaterfallSlotDepth` deep and `WaterfallSlotPad` wider than the fall is cut
+  from the cliff foot `WaterfallSlotOvershoot` columns into the water, its walls raised to the water level
+  (`ShapeColumn`, a hook at the end of `TerrainGenerator.Compute`). The stamp (`Stage.Waterfalls`, after the surface
+  scatter) writes each lane's source, a level-1 lip and falling cells down to the water, and seals the cells round each
+  spring with stone. That is the state the fluid simulation settles into and the cells stand above their columns'
+  heights, so they are never woken and cost the simulation nothing. Neighbors resolve by lowest hash; a site whose box
+  meets a structure footprint is dropped, and trees never root in a box (`TreeFooting.Holds`). A client receives the cells
+  and state with the chunk like any other. Most falls pour off coastal bluffs and river banks; a raised lake fed from a
+  cliff is rarer.
+`BigWaterShapeTests`, `WaterfallTests`; `visual-examples/big-water.json` (`VOXEL_TIME=294`).
 A desert column is sand over `SandstoneDepth` sandstone blocks, then stone; a frozen column is a
 `permafrost` top and two cells of permafrost soil over stone, under the snow layer the snow pass
 lays (a ravine strips it down to bare stone, like a stripped desert column); forest, taiga, steppe and savanna share the grass-over-dirt fill

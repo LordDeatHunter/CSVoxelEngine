@@ -73,6 +73,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/ColumnData.cs` | Per-chunk-column arrays incl. `Biomes[]`, `CornerWarmth`, `CornerWetness`. |
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
+| `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
 | `WorldGen/GreatLakes.cs`, `GreatLakeSite.cs`, `GreatLakeLobe.cs` | The great-lake tier (§6): the cached verdict `SiteAt` (built by `BuildSite`), the per-column `Sample` (bowl weight, surface, floor, ravine guard, river level, river bank, outflow weight), `RiverLevelAt` (the river ramp), `RampRiverBeside` (the bank-raise support test), `RiverShare`, `NearAnyFootprint` (the pond yield), `ResetCaches` (from `WorldSeed.Apply`); `GreatLakeSite` is one cell's verdict (`default` = none) with its ramp length and outflow channel, `GreatLakeLobe` one disc of its outline or its island. |
 | `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule). |
 | `WorldGen/Features/*`, `WorldGen/Features/Underground/*` | Per-biome vegetation/scenery (see §8). |
@@ -110,6 +111,7 @@ down, which matters for ramp thresholds).
 | `IslandSmallNoise` | 160 | 1/420 | 2 | small islands, eased in by the archipelago footprints (`TerrainIslands.LandWeight` only) |
 | `GreatLakeShapeNoise` | 161 | 1/120 | 2 | pulls a great-lake lobe's outline inward into bays (`GreatLakes.Sample` only) |
 | `VolcanicProvinceNoise` | 199 | 1/9000 | 1 | Dynamic Charred province, distinct from warped temperature/humidity |
+| `BigRiverMask` | 311 | 1/1100 | 2 | Dynamic big-river grade of the river band (`BigRivers.Grade` only) |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
 `MountainWarp`, gated by `MountainMask` (offset 84); those keep their offsets and frequencies.
@@ -610,6 +612,13 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   (`RiverLowStart 14 .. RiverLowEnd 30`).
 * Island land (phase C) is land of its climate biome, so it holds lakes and rivers under the same
   rules; nothing gates them on islands (§11).
+* Big water (Dynamic, `BigWaterConfig`): `BigRivers.Grade` (mask `BigRiverMaskStart 0.5 .. End 0.72`, times
+  `Lerp(BigRiverDryShare 0.4, 1, wetness)`) widens the channel to x`BigRiverWidthScale 2.6`, the valley to
+  x`BigRiverValleyScale 1.5`, and deepens the bed toward `BigRiverBedDepth 7`; grade 0 is exactly the ordinary river.
+  Pond islands: ponds of size >= 0.35, chance 0.7, radius 0.18..0.3 of the pond's, cresting 2..5 over it. Waterfalls:
+  one 64-block cell, 3 candidate points, reach 30, drop 8..48, width 2..3 (narrowed to fit), slot <= 14 + overshoot 2,
+  no cold (> 0.3), desert or Charred; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
+  banks (§11).
 * Great lakes (phase D): hashed 1280-block cells, `GreatLakeChance 0.3`, one to three lobes with a
   main radius 120..400, depth 15..30, the rim-chosen surface; composed with ponds and rivers in
   `WaterBodies.SampleSurfaceWater` (above).
@@ -1237,6 +1246,11 @@ unchanged); 23 of 300 random chunk columns changed.
   tablelands, §6), not a biome. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **Big water re-lays Dynamic water.** Existing Dynamic seeds regenerate their unmodified chunks with wider, deeper big
+  rivers, pond islands and waterfalls (a new noise, offset 311), so seams appear at the edge of edited chunks there.
+  Falls are mostly coastal and riverside: a pond sits on a flat rim by construction, so a cliff over a pond is rare. A
+  slot's floor under the water may wear a grass top (the surface fill reads the point water test). Ponds on a steep
+  slope fill only part of their bowl, so a small one can hug its island closely.
 * **Funky terrain re-lays its patches.** Existing Dynamic seeds regenerate their unmodified chunks with the
   3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
   overhang comes only from the side (seeded from the raised height, like a cave mouth), so deep alcoves are dark.

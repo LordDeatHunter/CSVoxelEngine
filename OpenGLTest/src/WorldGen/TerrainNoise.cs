@@ -28,6 +28,7 @@ internal static class TerrainNoise
     private const int OceanSeamountWarpSeedOffset = 209;
     private const int OceanDetailSeedOffset = 210;
     private const int TablelandSeedOffset = 230;
+    private const int BigRiverMaskSeedOffset = 311;
     private const int CoastWarpSeedOffset = 240;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
@@ -56,6 +57,8 @@ internal static class TerrainNoise
     internal static FastNoiseLite RiverMask;
     internal static FastNoiseLite RiverRidge;
     internal static FastNoiseLite RiverWarp;
+    /// <summary>The big-river stretches' mask (<see cref="Water.BigRivers"/>), Dynamic only.</summary>
+    internal static FastNoiseLite BigRiverMask;
     internal static FastNoiseLite MountainMask;
     internal static FastNoiseLite MountainNoise;
     internal static FastNoiseLite MountainWarp;
@@ -183,6 +186,7 @@ internal static class TerrainNoise
 
         // Like the trench, a river winds rather than tracking a straight noise contour
         RiverWarp = MakeWarp(83, WorldGenerationConfig.RiverWarpFrequency, WorldGenerationConfig.RiverWarpAmplitude);
+        BigRiverMask = MakeNoise(BigRiverMaskSeedOffset, BigWaterConfig.BigRiverMaskFrequency);
 
         MountainMask = MakeNoise(84, WorldGenerationConfig.MountainMaskFrequency, octaves: 2);
         MountainNoise = MakeNoise(85, WorldGenerationConfig.MountainFrequency, octaves: 3);

@@ -1,0 +1,43 @@
+{
+  // Big water check (Dynamic, default seed): big river stretches, pond islands and waterfalls
+  // (WorldGen/Water). Run from OpenGLTest/ with
+  //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/big-water.json
+  // Shots land in visual/big-water/. Vantage points from a headless probe over WaterfallSites.SiteAt,
+  // LakeIslands.TryGetIsland and BigRivers.Grade:
+  //   lake_fall        - a fall into a raised steppe lake (level 38) off the cliff at (-1873, 3392),
+  //                      falling toward +Z, filmed from the lake at its foot
+  //   river_fall       - a two-lane fall into the big river stretch below, spring (-1295, 3693), falling toward -X
+  //   sea_fall         - a three-lane fall off a steppe bluff into the sea, spring (-528, -3419), falling toward +Z
+  //   big_river        - a forest big river stretch (grade 0.8, about 30 blocks of water) around (-1328, 3696),
+  //                      from over the east hills, looking down it to the southwest
+  //   island_lake      - a steppe pond (radius 43, surface 10) with an island at (650, -3683), from above
+  //   island_lake_2    - a steppe pond (radius 42, surface 6) with an island at (-1947, 3672)
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-1872.5, 41.5, 3418.5], "yaw": -90, "pitch": 8 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-1872.5, 41.5, 3418.5], "yaw": -90, "pitch": 8 },
+    { "op": "screenshot", "name": "lake_fall", "hideHud": true },
+    { "op": "teleport", "pos": [-1313.5, 5.5, 3694.5], "yaw": 0, "pitch": 12 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-1313.5, 5.5, 3694.5], "yaw": 0, "pitch": 12 },
+    { "op": "screenshot", "name": "river_fall", "hideHud": true },
+    { "op": "teleport", "pos": [-526.5, 5.5, -3398.5], "yaw": -90, "pitch": 12 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-526.5, 5.5, -3398.5], "yaw": -90, "pitch": 12 },
+    { "op": "screenshot", "name": "sea_fall", "hideHud": true },
+    { "op": "teleport", "pos": [-1268.5, 44.5, 3668.5], "yaw": 150, "pitch": -18 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-1268.5, 44.5, 3668.5], "yaw": 150, "pitch": -18 },
+    { "op": "screenshot", "name": "big_river", "hideHud": true },
+    { "op": "teleport", "pos": [650.5, 75.5, -3630.5], "yaw": -90, "pitch": -48 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [650.5, 75.5, -3630.5], "yaw": -90, "pitch": -48 },
+    { "op": "screenshot", "name": "island_lake", "hideHud": true },
+    { "op": "teleport", "pos": [-1947.5, 70.5, 3725.5], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-1947.5, 70.5, 3725.5], "yaw": -90, "pitch": -45 },
+    { "op": "screenshot", "name": "island_lake_2", "hideHud": true }
+  ]
+}
