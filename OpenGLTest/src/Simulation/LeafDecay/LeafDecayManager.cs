@@ -25,7 +25,7 @@ namespace VoxelEngine.Simulation.LeafDecay;
 /// species' leaf radius.
 ///
 /// <para><b>Hydration.</b> A scheduled, non-persistent leaf re-derives its hydration with the
-/// exact rule worldgen stamped it with: the best <see cref="LeafCluster.HydrationFromTip(TreeSpecies, int, int, int, int)"/> over
+/// exact rule worldgen stamped it with: the best <see cref="LeafCluster.HydrationFromTip(TreeSpecies, int, bool, int, int, int)"/> over
 /// every live tip of its species whose cluster shape holds the cell, capped at
 /// <see cref="LeafState.MaxHydration"/>. The cluster's radius follows the tree's support
 /// (<see cref="LeafCluster.ClusterRadius(TreeSpecies, int)"/>): the world re-derives it as the
@@ -134,7 +134,7 @@ public class LeafDecayManager
             if (!species.HasLeaves) continue;
             _speciesByLeaf[species.LeavesId] = species;
             _hydration.AddSpecies(species);
-            maxRadius = Math.Max(maxRadius, species.LeafRadius);
+            maxRadius = Math.Max(maxRadius, species.LeafReach);
         }
 
         ScheduleReach = Math.Max(1, maxRadius + 1);

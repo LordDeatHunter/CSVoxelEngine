@@ -41,17 +41,19 @@ internal sealed class TipHydration
     // LeafRadius, the largest cluster any tree of the species wears: a smaller tree's cluster is
     // a subset of it (shapes are nested) with the same h on every shared offset, so
     // TryHydrationAt only has to drop the offsets outside the tip's own radius
-    // and the best-first order stays exact
+    // and the best-first order stays exact. Built for a leader, so a leader's spire is in it
+    // too; TryHydrationAt drops the spire for a tip that is no leader
     private static TipOffset[] TipOffsets(TreeSpecies species)
     {
         var radius = species.LeafRadius;
+        var reach = species.LeafReach;
         var offsets = new List<TipOffset>();
         for (var dx = -radius; dx <= radius; dx++)
-        for (var dy = -radius; dy <= radius; dy++)
+        for (var dy = -radius; dy <= reach; dy++)
         for (var dz = -radius; dz <= radius; dz++)
         {
             if (dx == 0 && dy == 0 && dz == 0) continue;
-            var h = LeafCluster.HydrationFromTip(species, dx, dy, dz);
+            var h = LeafCluster.HydrationFromTip(species, radius, leader: true, dx, dy, dz);
             if (h >= 1) offsets.Add(new TipOffset(dx, dy, dz, h));
         }
 
@@ -91,7 +93,7 @@ internal sealed class TipHydration
             // nested) and never changes h, so the first tip whose own cluster holds the cell is
             // still the best one
             if (!TryTipSupport(species, tx, ty, tz, tstate, out var support)) return false;
-            if (!LeafCluster.InShape(species.LeafShape, LeafCluster.ClusterRadius(species, support), dx, dy, dz))
+            if (!LeafCluster.InCluster(species, LeafCluster.ClusterRadius(species, support), IsLeader(tstate), dx, dy, dz))
                 continue;
 
             hydration = Math.Min(h, LeafState.MaxHydration);
@@ -100,6 +102,10 @@ internal sealed class TipHydration
 
         return true;
     }
+
+    // Whether a tip grew straight up from its parent (the world side of LeafCluster.IsLeader)
+    private static bool IsLeader(byte tstate) =>
+        WoodState.TryParentOffset(tstate, out var px, out var py, out var pz) && px == 0 && py == -1 && pz == 0;
 
     /// <summary>
     /// Whether a cell of the species' wood is a live tip: not detached, no thicker than the

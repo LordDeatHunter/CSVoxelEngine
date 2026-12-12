@@ -211,6 +211,9 @@ public sealed class TreeSpeciesCompilerTests
         Rejects(d => d.LeafCluster!.Hydration = 0);
         Rejects(d => d.LeafCluster!.Hydration = LeafState.MaxHydration + 1);
         Rejects(d => d.LeafCluster!.Radius = 0);
+        // A spire leaf must keep at least 1 hydration
+        Rejects(d => d.LeafCluster!.Spire = d.LeafCluster.Hydration);
+        Rejects(d => d.LeafCluster!.Spire = -1);
         Rejects(d => d.LeafCluster!.TipMaxPx = d.Thickness!.MaxPx + 1);
         Rejects(d => d.LeafCluster!.Shape = "cube");
 

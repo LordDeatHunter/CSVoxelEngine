@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Trees.Shape;
 /// The leaf rule, a pure function of a grown <see cref="TreeGraph"/> plus the obstacles of an
 /// <see cref="ITreeSpace"/>: every <b>live tip</b> (a childless, non-feature node at or under the
 /// species' <see cref="TreeSpecies.TipMaxPx"/>) carries a cluster of the species'
-/// <see cref="TreeSpecies.LeafShape"/>, at the tree's <see cref="ClusterRadius(TreeSpecies, int)"/>:
+/// <see cref="TreeSpecies.LeafShape"/>, at the tree's <see cref="ClusterRadius(TreeSpecies, int)"/>, and a
+/// <b>leader</b> (a live tip grown straight up) also the species' <see cref="TreeSpecies.LeafSpire"/> above it:
 /// the radius grows from <see cref="TreeSpecies.LeafMinRadius"/> to
 /// <see cref="TreeSpecies.LeafRadius"/> with the tree's <see cref="SupportPx"/> (its root
 /// diameter), so a thin young trunk carries a small crown and every tip of one tree shares one
@@ -17,7 +18,7 @@ namespace VoxelEngine.WorldGen.Trees.Shape;
 /// nearest live tip whose cluster shape contains the cell; a leaf is emitted only while that is at
 /// least 1, and 0 would decay. The radius changes shape membership only, never that number.
 /// Phase 5's leaf decay (<c>TipHydration</c>) re-derives the same number on world cells through
-/// <see cref="HydrationFromTip(TreeSpecies, int, int, int, int)"/>, the one per-tip formula this
+/// <see cref="HydrationFromTip(TreeSpecies, int, bool, int, int, int)"/>, the one per-tip formula this
 /// rule is built from.
 /// </summary>
 public static class LeafCluster
@@ -28,6 +29,20 @@ public static class LeafCluster
         ref readonly var n = ref graph[i];
         return !n.IsFeature && n.ChildCount == 0 && n.ThicknessPx <= species.TipMaxPx;
     }
+
+    /// <summary>Whether node <paramref name="i"/> grew straight up from its parent: a leader, which carries the
+    /// species' spire (the world side reads the same from the tip's stored parent offset).</summary>
+    public static bool IsLeader(TreeGraph graph, int i) => graph[i].Parent >= 0 && graph[i].ParentDir == TreeDirections.Down;
+
+    /// <summary>Whether the offset from a leader tip lies in its spire: the one-wide column of
+    /// <see cref="TreeSpecies.LeafSpire"/> cells straight above it. Independent of the cluster radius.</summary>
+    public static bool InSpire(TreeSpecies species, int dx, int dy, int dz) =>
+        dx == 0 && dz == 0 && dy >= 1 && dy <= species.LeafSpire;
+
+    /// <summary>Whether a tip's leaves hold the offset: its cluster shape at <paramref name="radius"/>, plus the spire
+    /// when the tip is a <paramref name="leader"/>.</summary>
+    public static bool InCluster(TreeSpecies species, int radius, bool leader, int dx, int dy, int dz) =>
+        InShape(species.LeafShape, radius, dx, dy, dz) || (leader && InSpire(species, dx, dy, dz));
 
     /// <summary>The hydration metric: the Manhattan length of an offset.</summary>
     public static int Distance(int dx, int dy, int dz) => Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
@@ -106,23 +121,17 @@ public static class LeafCluster
     /// <summary>
     /// The hydration one live tip gives the cell at offset (<paramref name="dx"/>,
     /// <paramref name="dy"/>, <paramref name="dz"/>) from it in a cluster of
-    /// <paramref name="radius"/>: <c>LeafHydration - Distance</c> while the species' cluster shape
-    /// at that radius holds the offset, floored at 0, else 0. The one per-tip formula the graph
-    /// rule here and the decay manager's world rule share; the radius only decides membership.
+    /// <paramref name="radius"/>: <c>LeafHydration - Distance</c> while the tip's leaves hold the offset
+    /// (<see cref="InCluster"/>), floored at 0, else 0. The one per-tip formula the graph rule here, reactive
+    /// growth and the decay manager's world rule share; the radius and the leader flag only decide membership.
+    /// At the species' full <see cref="TreeSpecies.LeafRadius"/> as a leader it is the largest cluster any tip of
+    /// the species wears, which is what <c>TipHydration.TipOffsets</c> precomputes: because shapes are nested, a
+    /// smaller or non-leader cluster is a subset of it with the same hydration on every shared offset.
     /// </summary>
-    public static int HydrationFromTip(TreeSpecies species, int radius, int dx, int dy, int dz)
-        => InShape(species.LeafShape, radius, dx, dy, dz)
+    public static int HydrationFromTip(TreeSpecies species, int radius, bool leader, int dx, int dy, int dz)
+        => InCluster(species, radius, leader, dx, dy, dz)
             ? Math.Max(0, species.LeafHydration - Distance(dx, dy, dz))
             : 0;
-
-    /// <summary>
-    /// <see cref="HydrationFromTip(TreeSpecies, int, int, int, int)"/> at the species' full
-    /// <see cref="TreeSpecies.LeafRadius"/>: the largest cluster any tree of the species wears,
-    /// which is what <c>TipHydration.TipOffsets</c> precomputes. Because shapes are nested, a
-    /// smaller tree's cluster is a subset of it with the same hydration on every shared offset.
-    /// </summary>
-    public static int HydrationFromTip(TreeSpecies species, int dx, int dy, int dz)
-        => HydrationFromTip(species, species.LeafRadius, dx, dy, dz);
 
     /// <summary>
     /// The hydration the rule gives the cell: the maximum over live tips whose shape holds it of
@@ -141,7 +150,7 @@ public static class LeafCluster
             if (!IsLiveTip(graph, species, i))
                 continue;
             ref readonly var t = ref graph[i];
-            best = Math.Max(best, HydrationFromTip(species, radius, x - t.X, y - t.Y, z - t.Z));
+            best = Math.Max(best, HydrationFromTip(species, radius, IsLeader(graph, i), x - t.X, y - t.Y, z - t.Z));
         }
         return best;
     }
@@ -173,12 +182,14 @@ public static class LeafCluster
             if (!IsLiveTip(graph, species, i))
                 continue;
             int tx = graph[i].X, ty = graph[i].Y, tz = graph[i].Z;
+            bool leader = IsLeader(graph, i);
+            int top = Math.Max(radius, leader ? species.LeafSpire : 0);
 
             for (int dx = -radius; dx <= radius; dx++)
-            for (int dy = -radius; dy <= radius; dy++)
+            for (int dy = -radius; dy <= top; dy++)
             for (int dz = -radius; dz <= radius; dz++)
             {
-                int h = HydrationFromTip(species, radius, dx, dy, dz);
+                int h = HydrationFromTip(species, radius, leader, dx, dy, dz);
                 if (h < 1)
                     continue;
                 int x = tx + dx, y = ty + dy, z = tz + dz;

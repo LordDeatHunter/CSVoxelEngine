@@ -10,7 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 /// <summary>
 /// Rules of the <c>tiered</c> growth logic (<see cref="TreeTiers"/>, the spruce) and its root flares: a straight
 /// trunk whose arms leave it only at tier heights and run level (bar a long arm's drooped tip), arms that reach
-/// further low on the tree than near its top, a bare leader over the top tier, height variety from short bushy trees
+/// further low on the tree than near its top, no arm in a bare spike, height variety from short bushy trees
 /// to tall slender ones, tiers that a tree rebuilt from the world
 /// keeps, and flares that stand on the ground beside a thick root only. Every shipped tiered species is checked at
 /// several roots and seeds on flat ground; nothing pins a height, a length or a count.
@@ -95,7 +95,7 @@ public sealed class TieredGrowthTests
     }
 
     [Fact]
-    public void TheLeaderRisesBareOverTheTopTierAndOnlyLongArmsDroop()
+    public void NoArmGrowsInTheSpikeAndOnlyLongArmsDroop()
     {
         foreach (var species in TieredSpecies)
         {

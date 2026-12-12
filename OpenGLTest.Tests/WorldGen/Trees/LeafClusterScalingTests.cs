@@ -71,7 +71,7 @@ public sealed class LeafClusterScalingTests
         foreach (var s in LeafySpeciesAndScaledClones())
         {
             // A margin past the full radius catches a scaled cluster leaking outside it
-            var reach = s.LeafRadius + 1;
+            var reach = s.LeafReach + 1;
             for (var support = 0; support <= WoodState.PixelsPerBlock; support++)
             {
                 var radius = LeafCluster.ClusterRadius(s, support);
@@ -79,8 +79,9 @@ public sealed class LeafClusterScalingTests
                 for (var dy = -reach; dy <= reach; dy++)
                 for (var dz = -reach; dz <= reach; dz++)
                 {
-                    var scaled = LeafCluster.HydrationFromTip(s, radius, dx, dy, dz);
-                    var full = LeafCluster.HydrationFromTip(s, dx, dy, dz);
+                    var full = LeafCluster.HydrationFromTip(s, s.LeafRadius, leader: true, dx, dy, dz);
+                    var scaled = Math.Max(LeafCluster.HydrationFromTip(s, radius, leader: false, dx, dy, dz),
+                        LeafCluster.HydrationFromTip(s, radius, leader: true, dx, dy, dz));
                     Assert.True(scaled <= full,
                         $"{s.Name}: support {support} (radius {radius}) gives ({dx},{dy},{dz}) hydration {scaled} over the full cluster's {full}");
                 }

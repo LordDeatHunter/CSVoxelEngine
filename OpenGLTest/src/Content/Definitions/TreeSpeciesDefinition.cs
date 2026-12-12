@@ -198,6 +198,10 @@ public sealed class TreeSpeciesDefinition
         /// (<see cref="WoodState.PixelsPerBlock"/>).
         /// </summary>
         public int? FullRadiusPx { get; set; }
+
+        /// <summary>Leaves a leader tip (grown straight up) carries in a one-wide column above it, 0..hydration - 1
+        /// (default 0).</summary>
+        public int? Spire { get; set; }
     }
 
     /// <summary>One entry of the <c>features</c> array.</summary>

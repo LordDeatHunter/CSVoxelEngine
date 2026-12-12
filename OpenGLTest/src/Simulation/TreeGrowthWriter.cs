@@ -362,10 +362,12 @@ public sealed class TreeGrowthWriter
                 || !LeafCluster.IsLiveTip(graph, species, i))
                 continue;
             int tx = graph[i].X, ty = graph[i].Y, tz = graph[i].Z;
+            var leader = LeafCluster.IsLeader(graph, i);
+            var top = Math.Max(radius, leader ? species.LeafSpire : 0);
             for (var dx = -radius; dx <= radius; dx++)
-            for (var dy = -radius; dy <= radius; dy++)
+            for (var dy = -radius; dy <= top; dy++)
             for (var dz = -radius; dz <= radius; dz++)
-                if (LeafCluster.HydrationFromTip(species, radius, dx, dy, dz) >= 1)
+                if (LeafCluster.HydrationFromTip(species, radius, leader, dx, dy, dz) >= 1)
                     regrow.Add(CellKey.Pack(tx + dx, ty + dy, tz + dz));
         }
 

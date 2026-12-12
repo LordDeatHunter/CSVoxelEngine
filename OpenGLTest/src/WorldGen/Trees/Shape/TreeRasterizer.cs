@@ -396,7 +396,7 @@ public static class TreeRasterizer
                 roots = Math.Max(roots, species.Features[i].Depth - 1);
             }
         }
-        int up = species.SignalEnergy + leaf;
+        int up = species.SignalEnergy + (species.HasLeaves ? species.LeafReach : 0);
         int spread = species.Logic.MaxSpread(species);
         int horizontal = spread + Math.Max(leaf, BlockRadius(species.MaxPx));
         // The climbing spiral's outer ring

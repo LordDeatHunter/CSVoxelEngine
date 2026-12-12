@@ -97,7 +97,7 @@ internal static class TreeSpeciesCompiler
 
         // Leaf cluster: present exactly when the species has leaves.
         var leafShape = LeafClusterShape.Blob;
-        int leafRadius = 0, leafHydration = 0, tipMaxPx = 0, leafMinRadius = 0, leafFullRadiusPx = 0;
+        int leafRadius = 0, leafHydration = 0, tipMaxPx = 0, leafMinRadius = 0, leafFullRadiusPx = 0, leafSpire = 0;
         if (leavesId == 0 && dto.LeafCluster != null)
             throw Fail(path, "has a 'leafCluster' but no 'leaves'.");
         if (leavesId != 0)
@@ -110,6 +110,9 @@ internal static class TreeSpeciesCompiler
             leafHydration = Require(path, "leafCluster.hydration", cluster.Hydration);
             if (leafHydration < 1 || leafHydration > LeafState.MaxHydration)
                 throw Fail(path, $"leafCluster.hydration must be 1..{LeafState.MaxHydration}, got {leafHydration}.");
+            leafSpire = cluster.Spire ?? 0;
+            if (leafSpire < 0 || leafSpire >= leafHydration)
+                throw Fail(path, $"leafCluster.spire must be 0..hydration - 1 ({leafHydration - 1}), got {leafSpire}.");
             tipMaxPx = Require(path, "leafCluster.tipMaxPx", cluster.TipMaxPx);
             if (tipMaxPx < 1 || tipMaxPx > maxPx)
                 throw Fail(path, $"leafCluster.tipMaxPx must be 1..thickness.maxPx ({maxPx}), got {tipMaxPx}.");
@@ -236,6 +239,7 @@ internal static class TreeSpeciesCompiler
             LeafShape = leafShape,
             LeafRadius = leafRadius,
             LeafHydration = leafHydration,
+            LeafSpire = leafSpire,
             TipMaxPx = tipMaxPx,
             LeafMinRadius = leafMinRadius,
             LeafFullRadiusPx = leafFullRadiusPx,

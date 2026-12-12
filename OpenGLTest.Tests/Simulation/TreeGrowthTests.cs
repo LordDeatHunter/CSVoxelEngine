@@ -318,7 +318,7 @@ public sealed class TreeGrowthTests
                         continue;
                     Assert.True(tips.Any(t =>
                             tree.Read((graph[t].X, graph[t].Y, graph[t].Z)).Id == species.WoodId
-                            && LeafCluster.HydrationFromTip(species, radius,
+                            && LeafCluster.HydrationFromTip(species, radius, LeafCluster.IsLeader(graph, t),
                                 cell.X - graph[t].X, cell.Y - graph[t].Y, cell.Z - graph[t].Z) >= 1),
                         $"{species.Name}: leaf {cell} was written outside every live tip's cluster");
                 }
