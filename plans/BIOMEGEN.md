@@ -637,7 +637,7 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   x`BigRiverValleyScale 1.5`, and deepens the bed toward `BigRiverBedDepth 7`; grade 0 is exactly the ordinary river.
   Pond islands: ponds of size >= 0.35, chance 0.7, radius 0.18..0.3 of the pond's, cresting 2..5 over it. Waterfalls:
   one 64-block cell, 3 candidate points, reach 30, drop 8..48, width 2..3 (narrowed to fit), slot <= 14 + overshoot 2,
-  no cold (> 0.3), desert or Charred; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
+  no cold (> 0.3), desert, Charred or province >= `WaterfallMaxProvince 0.4`; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
   banks (§11).
 * Great lakes (phase D): hashed 1280-block cells, `GreatLakeChance 0.3`, one to three lobes with a
   main radius 120..400, depth 15..30, the rim-chosen surface; composed with ponds and rivers in
@@ -680,6 +680,12 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   of the savanna/sand dither).
 * Boulders: Forest, Taiga, Steppe, Savanna floor.
 * Mobs: every land biome, including Charred, subject to ordinary ground rules (`MobSpawner.SpawnsMobs`).
+* Charred rivers and heat: the river network runs on through Charred land (only a volcano cone fades it,
+  `WaterBodies.VolcanoRiverGate`); past the undithered Charred line (`WaterBodies.IsLavaRiver`) a river floods with
+  lava (`ColumnData.LavaPool`, obsidian bed and banks), a water column beside lava is quenched to an obsidian plug
+  (`LavaPoolCrust.IsQuenched`), and no snow or ice lies on Charred land at any height
+  (`SnowGenerator.CharredHeat` scales `ColdWeightAt`). Lava columns read as submerged, so spawns, trees and plants skip
+  them as they skip water.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1265,6 +1271,12 @@ unchanged); 23 of 300 random chunk columns changed.
 ---------------------------------------------------------------------------------------------------
 
 ### 11. Known quirks / limits (things the next model may want to change)
+
+* **Charred lava rivers re-lay the volcanic province** (`WaterBodies.IsLavaRiver`): rivers used to dry out before the
+  Charred line (the retired `CharredRiverGate`), so a Dynamic save made before them regenerates its unmodified
+  Charred and fringe chunks with the river channels, valleys and lava, and its snow line thins out across the
+  province's fringe (`CharredSnowFadeStart 0.2` to `CharredSnowFadeEnd` = line - ecotone band); an edited chunk there
+  can show a seam. Volcano sites are unchanged (their verdict reads valley-free heights). Legacy is untouched.
 
 * **Dynamic shores and offshore features re-lay every Dynamic coast** (`WorldGen/Coast`, see "Shores" in
   `docs/agents/biomes.md`): a Dynamic save made before them regenerates its unmodified coastal chunks with the new

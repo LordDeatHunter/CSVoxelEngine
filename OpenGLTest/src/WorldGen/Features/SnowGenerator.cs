@@ -79,9 +79,21 @@ public static class SnowGenerator
     /// <see cref="WorldGenerationConfig.MountainRockHeight"/> wears snow even in a warm biome —
     /// full snow at <see cref="WorldGenerationConfig.MountainSnowFullHeight"/>. The near stamp
     /// and the drawn depth both read this one function and feed it to
-    /// <see cref="IsFrozenWater"/>, so their snow and ice lines agree.
+    /// <see cref="IsFrozenWater"/>, so their snow and ice lines agree. Charred land is scorched instead: the
+    /// result is scaled by <c>1 - </c><see cref="CharredHeat"/>, so neither the climate nor any altitude brings snow
+    /// or ice to it, and the snow line fades out across the province's fringe instead of stopping in a wall.
     /// </summary>
     public static float ColdWeightAt(float x, float z, int height)
+    {
+        var cold = AltitudeCold(x, z, height);
+        // Below both the snow and the pack-ice start the heat changes no verdict, so its noise read is skipped
+        if (cold <= MathF.Min(WorldGenerationConfig.SnowColdThreshold, WorldGenerationConfig.PackIceColdStart))
+            return cold;
+        return cold * (1f - CharredHeat(x, z));
+    }
+
+    // The climate's cold raised by altitude, before the Charred heat
+    private static float AltitudeCold(float x, float z, int height)
     {
         var cold = TerrainGenerator.ColdWeight(x, z);
         var rock = TerrainGenerator.MountainRockHeight;
@@ -90,6 +102,20 @@ public static class SnowGenerator
         if (height <= rock) return cold;
         var altitude = (height - rock) / (fullSnow - rock);
         return MathF.Max(cold, MathUtils.Clamp01(altitude));
+    }
+
+    /// <summary>
+    /// 0..1 how scorched (x, z) is: 0 off the volcanic province, rising across its fringe
+    /// (<see cref="WorldGenerationConfig.CharredSnowFadeStart"/> to <see cref="WorldGenerationConfig.CharredSnowFadeEnd"/>)
+    /// to 1 one ecotone band before the Charred line, so every column that can classify Charred, dithered or not, reads
+    /// 1. Exactly 0 in a Legacy world, which has no province.
+    /// </summary>
+    internal static float CharredHeat(float x, float z)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return 0f;
+        var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+        return MathUtils.SmoothStep(WorldGenerationConfig.CharredSnowFadeStart, WorldGenerationConfig.CharredSnowFadeEnd,
+            BiomeClassifier.VolcanicProvince(x, z, ocean));
     }
 
     /// <summary>
