@@ -130,6 +130,8 @@ public static class WorldSeed
         PebbleGenerator.Reseed();
         SnowGenerator.Reseed();
         FoliageGenerator.Reseed();
+        MeadowGrass.Reseed();
+        MeadowFlowers.Reseed();
         JungleMud.Reseed();
         GravelPocketGenerator.Reseed();
 

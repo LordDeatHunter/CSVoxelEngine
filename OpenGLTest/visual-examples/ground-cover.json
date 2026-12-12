@@ -1,0 +1,35 @@
+{
+  // Dense ground cover (Dynamic, default seed): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/ground-cover.json
+  // Shots land in visual/ground-cover/.
+  //   meadow_ground / meadow_low / meadow_aerial - the open forest/steppe meadow around (-36, 11, 18):
+  //     tuft density varying between thick meadow and thinner patches, flower clumps of one color each,
+  //     the odd sunflower stand.
+  //   cliff_face / cliff_close - the steep east wall of a forest river valley running from (304, -240) to
+  //     (323, -200) (floor about -7, rims 11-13), seen from the west rim and from inside: vines hanging
+  //     from the top of its faces.
+  // Coordinates come from a headless probe over ColumnCache heights and TerrainGenerator.FloraBiomeAt.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-22.5, 14.2, 34.5], "yaw": -130, "pitch": -12 },
+    { "op": "wait", "seconds": 18 },
+    { "op": "teleport", "pos": [-22.5, 14.2, 34.5], "yaw": -130, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "meadow_ground", "hideHud": true },
+    { "op": "teleport", "pos": [-34.5, 12.6, 22.5], "yaw": -100, "pitch": -18 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "meadow_low", "hideHud": true },
+    { "op": "teleport", "pos": [-10.5, 40.5, 50.5], "yaw": -125, "pitch": -32 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "meadow_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [308.5, 16.5, -218.5], "yaw": -5, "pitch": -20 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "teleport", "pos": [308.5, 16.5, -218.5], "yaw": -5, "pitch": -20 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "cliff_face", "hideHud": true },
+    { "op": "teleport", "pos": [314.5, 4.5, -216.5], "yaw": -15, "pitch": 12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "cliff_close", "hideHud": true }
+  ]
+}

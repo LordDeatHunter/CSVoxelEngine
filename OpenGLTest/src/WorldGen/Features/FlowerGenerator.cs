@@ -10,7 +10,8 @@ namespace VoxelEngine.WorldGen.Features;
 /// <see cref="IsOpenMeadow"/> (open forest or steppe), so a meadow grows whole or not at all; inside it
 /// the flowers are spread out (<see cref="IsSpreadSpot"/>), never bunched. A pure function of (x, z) and
 /// the seed, so chunks agree without shared state. Only dry grass columns qualify (no beaches, no sea
-/// floors), and the cell above the ground must be air over grass.
+/// floors), and the cell above the ground must be air over grass. A Dynamic world grows its flowers through
+/// <see cref="MeadowFlowers"/> instead (noise-drawn clumps of one kind each); this rule is Legacy's.
 /// </summary>
 public static class FlowerGenerator
 {
@@ -88,6 +89,11 @@ public static class FlowerGenerator
     /// </summary>
     public static void Stamp(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
     {
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+        {
+            MeadowFlowers.Stamp(blocks, column, worldX0, worldY0, worldZ0);
+            return;
+        }
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
@@ -116,5 +122,8 @@ public static class FlowerGenerator
     /// <c>ly = height + 1 - worldY0</c>, one above a column height, so the band is
     /// <see cref="StampBand.AboveSurface"/>.
     /// </summary>
-    internal static StampBand WriteBand(ColumnData column) => StampBand.AboveSurface(column);
+    internal static StampBand WriteBand(ColumnData column) =>
+        WorldSeed.Profile == WorldGenProfile.Dynamic
+            ? MeadowFlowers.WriteBand(column)
+            : StampBand.AboveSurface(column);
 }
