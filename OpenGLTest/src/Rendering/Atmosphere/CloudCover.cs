@@ -25,8 +25,15 @@ internal static class CloudCover
     public static int LevelAt(ReadOnlySpan<byte> coverage, int cells, float x, float z, Vector2 drift)
     {
         var uv = CloudCopies.FieldUv(x, z, drift, SkyConfig.CloudFieldSize);
-        var i = MathUtils.Mod(MathUtils.FloorToInt(uv.X * cells), cells);
-        var j = MathUtils.Mod(MathUtils.FloorToInt(uv.Y * cells), cells);
+        return LevelOfCell(coverage, cells, MathUtils.FloorToInt(uv.X * cells), MathUtils.FloorToInt(uv.Y * cells));
+    }
+
+    /// <summary>How many layers field cell (<paramref name="i"/>, <paramref name="j"/>) stacks; the indices wrap,
+    /// so a neighbor across the field edge reads the cell on the far side.</summary>
+    public static int LevelOfCell(ReadOnlySpan<byte> coverage, int cells, int i, int j)
+    {
+        i = MathUtils.Mod(i, cells);
+        j = MathUtils.Mod(j, cells);
         // The bake stores round(255 * level / maxLevels), which this inverts exactly
         return (int)MathF.Round(coverage[j * cells + i] * SkyConfig.CloudMaxLevels / 255f);
     }

@@ -48,10 +48,11 @@ public sealed class MistRenderer : IDisposable
         gl.BindVertexArray(0);
     }
 
-    /// <summary>Draws <paramref name="mist"/> over every pixel of the bound framebuffer, seen from
-    /// <paramref name="eye"/>; <paramref name="sunDir"/> and <paramref name="sunColor"/> (linear, already scaled by how
-    /// much of the sun shows) light its glow toward the sun.</summary>
-    public void Render(Matrix4x4 invViewProj, Vector3 eye, in MistParams mist, Vector3 sunDir, Vector3 sunColor)
+    /// <summary>Draws <paramref name="mist"/> and the uniform <paramref name="veil"/> over it over every pixel of the
+    /// bound framebuffer, seen from <paramref name="eye"/>; <paramref name="sunDir"/> and <paramref name="sunColor"/>
+    /// (linear, already scaled by how much of the sun shows) light the mist's glow toward the sun.</summary>
+    public void Render(Matrix4x4 invViewProj, Vector3 eye, in MistParams mist, in MistVeil veil, Vector3 sunDir,
+        Vector3 sunColor)
     {
         _shader.Use();
         _shader.SetUniform("uInvViewProj", invViewProj);
@@ -63,6 +64,9 @@ public sealed class MistRenderer : IDisposable
         _shader.SetUniform("uMistMax", mist.MaxAmount);
         _shader.SetUniform("uSunDir", sunDir);
         _shader.SetUniform("uSunColor", sunColor);
+        _shader.SetUniform("uVeilDensity", veil.Visible ? veil.Density : 0f);
+        _shader.SetUniform("uVeilColor", veil.Color);
+        _shader.SetUniform("uVeilMax", veil.Visible ? veil.MaxAmount : 0f);
         _gl.BindVertexArray(_vao);
         _gl.DrawArrays(PrimitiveType.Triangles, 0, 3);
         _gl.BindVertexArray(0);

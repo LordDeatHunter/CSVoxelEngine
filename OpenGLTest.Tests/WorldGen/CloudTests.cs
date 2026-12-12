@@ -180,7 +180,7 @@ public sealed class CloudTests(ITestOutputHelper output)
 
             var low = MathF.Min(a.Y, MathF.Min(b.Y, c.Y));
             var high = MathF.Max(a.Y, MathF.Max(b.Y, c.Y));
-            if (low >= Y0 + T - 1e-3f && high <= Y0 + 2f * T - R + 1e-3f) risers++;
+            if (low >= CloudField.LevelY(1) - 1e-3f && high <= CloudField.LevelY(2) - R + 1e-3f) risers++;
         }
 
         Assert.True(risers > 0, "The step between a 2-layer and a 1-layer cell emitted no riser");
@@ -242,7 +242,7 @@ public sealed class CloudTests(ITestOutputHelper output)
         Assert.True(vertices.Length < 1_000_000, $"Runaway field: {vertices.Length} verts");
         Assert.Equal(0, indices.Length % 3);
 
-        var top = Y0 + SkyConfig.CloudMaxLevels * T;
+        var top = CloudField.LevelY(SkyConfig.CloudMaxLevels);
         // Fillet and octant points can land a hair outside their plane after float rounding, so
         // allow a few ulps of slack (float epsilon at the 2048-block field edge is ~2.4e-4):
         // this catches runaway geometry, not rounding.
@@ -251,8 +251,30 @@ public sealed class CloudTests(ITestOutputHelper output)
         {
             Assert.InRange(vertex.Position.X, -slack, SkyConfig.CloudFieldSize + slack);
             Assert.InRange(vertex.Position.Z, -slack, SkyConfig.CloudFieldSize + slack);
-            Assert.InRange(vertex.Position.Y, Y0 - slack, top + slack);
+            Assert.InRange(vertex.Position.Y, CloudField.LevelY(0) - slack, top + slack);
         }
+    }
+
+    [Fact]
+    public void NoFlatCloudFaceLiesOnABlockFace()
+    {
+        // A horizontal cloud face at a whole-block height shares its plane with the top or bottom of any block there
+        // and z-fights with it; every cap, ledge and riser height must sit off the block grid.
+        var (vertices, _, _) = CloudField.BuildMesh(CloudField.BuildLevels());
+        foreach (var vertex in vertices)
+        {
+            if (MathF.Abs(vertex.Normal.Y) < 0.999f) continue;
+            var y = vertex.Position.Y;
+            Assert.True(MathF.Abs(y - MathF.Round(y)) > 0.01f, $"A flat cloud face lies on the block plane y = {y}");
+        }
+    }
+
+    [Fact]
+    public void TheDrawnVolumeReachesPastItsNominalLayer()
+    {
+        Assert.True(CloudField.LevelY(0) < SkyConfig.CloudHeight);
+        for (var k = 1; k <= SkyConfig.CloudMaxLevels; k++)
+            Assert.True(CloudField.LevelY(k) > SkyConfig.CloudHeight + k * SkyConfig.CloudLayerThickness);
     }
 
     [Fact]
@@ -328,8 +350,8 @@ public sealed class CloudTests(ITestOutputHelper output)
 
             // Nothing solid lives outside this box, so a sample beyond it can never be deep inside
             // the material and the scan can start where the ray enters instead of at the origin.
-            var fieldLo = new Vector3(0f, Y0, 0f);
-            var fieldHi = new Vector3(5f * S, Y0 + testMaxLevels * T, 5f * S);
+            var fieldLo = new Vector3(0f, CloudField.LevelY(0), 0f);
+            var fieldHi = new Vector3(5f * S, CloudField.LevelY(testMaxLevels), 5f * S);
 
             for (var ray = 0; ray < rays; ray++)
             {
@@ -420,7 +442,7 @@ public sealed class CloudTests(ITestOutputHelper output)
     /// </summary>
     private static float DistToComplement(byte[,] levels, Vector3 p, float cutoff)
     {
-        var best = p.Y - Y0;
+        var best = p.Y - CloudField.LevelY(0);
         if (best <= cutoff) return best;
 
         var cells = levels.GetLength(0);
@@ -453,7 +475,7 @@ public sealed class CloudTests(ITestOutputHelper output)
     {
         var dx = MathF.Max(MathF.Max(cx * S - p.X, p.X - (cx + 1) * S), 0f);
         var dz = MathF.Max(MathF.Max(cz * S - p.Z, p.Z - (cz + 1) * S), 0f);
-        var dy = MathF.Max(Y0 + levels[cx, cz] * T - p.Y, 0f);
+        var dy = MathF.Max(CloudField.LevelY(levels[cx, cz]) - p.Y, 0f);
         return MathF.Sqrt(dx * dx + dy * dy + dz * dz);
     }
 
@@ -464,14 +486,14 @@ public sealed class CloudTests(ITestOutputHelper output)
         var cells = levels.GetLength(0);
         var span = cells * S;
         if (p.X < -slack || p.X > span + slack || p.Z < -slack || p.Z > span + slack) return false;
-        if (p.Y < Y0 - slack) return false;
+        if (p.Y < CloudField.LevelY(0) - slack) return false;
 
         // A face on a cell boundary belongs to whichever side is taller, so widen the lookup by the
         // same slack instead of trusting one cell index.
-        var top = Y0;
+        var top = CloudField.LevelY(0);
         for (var cx = Index(p.X - slack, cells); cx <= Index(p.X + slack, cells); cx++)
         for (var cz = Index(p.Z - slack, cells); cz <= Index(p.Z + slack, cells); cz++)
-            top = MathF.Max(top, Y0 + levels[cx, cz] * T);
+            top = MathF.Max(top, CloudField.LevelY(levels[cx, cz]));
 
         return p.Y <= top + slack;
     }

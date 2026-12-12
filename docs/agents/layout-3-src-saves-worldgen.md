@@ -526,7 +526,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       ChunkTerrainFill.cs      # the worldgen fill of a fresh chunk (column fill, carvers, water, mud, lava, every feature
                                #   stamp, each gated by its StampBand, the fluid frontier scan; behind Chunk.GenerateBlockData)
       CloudField.cs            # the cloud layer as a 2D grid of cells, each holding 0..CloudMaxLevels stacked slabs;
-                               #   BuildMesh also returns each cell's index-run start (cells are emitted x-major)
+                               #   BuildMesh also returns each cell's index-run start (cells are emitted x-major);
+                               #   LevelY, the padded layer heights the mesh and the in-cloud test share
       ColumnData.cs            # per-chunk-column arrays: Heights (ravines cut in), DirtDepth, EntranceWeight,
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
                                #   Land (LandHeight before any carve; the scree slope test reads it; null on a supplied column),

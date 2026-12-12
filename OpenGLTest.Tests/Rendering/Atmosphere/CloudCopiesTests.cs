@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Atmosphere;
+using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Rendering.Atmosphere;
@@ -22,7 +23,7 @@ namespace VoxelEngine.Tests.Rendering.Atmosphere;
 public sealed class CloudCopiesTests
 {
     private const float Field = SkyConfig.CloudFieldSize;
-    private const float Thickness = SkyConfig.CloudMaxLevels * SkyConfig.CloudLayerThickness;
+    private static readonly float Thickness = CloudField.DrawnThickness;
 
     /// <summary>
     /// A frustum that accepts every copy the tests place: an axis-aligned box ten million blocks on
@@ -46,7 +47,7 @@ public sealed class CloudCopiesTests
         {
             var minX = snapX + ix * Field + drift.X;
             var minZ = snapZ + iz * Field + drift.Y;
-            var min = new Vector3(minX, SkyConfig.CloudHeight, minZ);
+            var min = new Vector3(minX, CloudField.LevelY(0), minZ);
             if (!frustum.IntersectsAABB(min, min + new Vector3(Field, Thickness, Field)))
                 continue;
 

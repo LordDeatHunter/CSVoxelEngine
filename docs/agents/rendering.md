@@ -194,6 +194,30 @@ sun's elevation (zero at and below the horizon), set on `CloudRenderer.SilverLin
 GL-free twin `CloudSilverLining` (`CloudSilverLiningTests`); `visual-examples/cloud-silver-lining.json`
 (`VOXEL_TIME` 343, 400, 147) frames it.
 
+**Inside a cloud.** Entering a drawn cloud (the shader layer, never the cloud blocks) hides the layer and veils the
+view instead. `CloudInterior.Depth` (GL-free, `Rendering/Atmosphere/`) measures how deep the eye is inside the volume
+`CloudRenderer` draws, from the same coverage grid as the cover and the same padded heights as the mesh
+(`CloudField.LevelY`): to the floor, its own column's top, or the side of any of the eight neighbor cells that is open at
+the eye's height, so a gap at cloud height is never inside (the fillets are ignored: they differ only within a corner
+radius of a face, where the amount is near zero). `CloudInterior.Target` ramps it to the in-cloud amount (0 at a face,
+1 from `SkyConfig.CloudMistFullDepthBlocks` in, times `CloudCover.Blocking`, so clouds turned off leave nothing to be in,
+and zero in water) and `FrameLighting.SetLighting` eases it (`CloudMistEaseRate`, so a teleport fades). The layer's
+`CloudRenderer.Fade` is 1 minus it (main view and mirror; under `MinDrawnOpacity` nothing is drawn, not even the depth
+pre-pass), the sun's and moon's visibility and the sun share (glare, godrays, dazzle, flare, stars, aurora) fade by it,
+and `CloudInterior.Veil` turns it into a `MistVeil`: density `CloudMistDensity` and cap `CloudMistMaxAmount` scaled by
+the amount, colored by the cloud shader's own display-space light (`CloudSunIntensity`, `CloudAmbientSrgb`, the sun)
+lifted by `CloudMistBrightness`, so it follows the day, the dusk, the night, the overcast and a lightning flash like the
+clouds do. The veil is the mist pass's second layer (see "Mist" below); any other all-round fog adds its own with
+`MistVeil.Plus`. A client computes all of it from its own clock and coverage map, the same as singleplayer. **The faces
+are padded**: `CloudField.LevelY` puts the drawn floor `CloudFacePadBlocks` below `CloudHeight` and every layer
+boundary that much above its whole-block height, so no cloud face shares a plane with a block face (it z-fought with
+blocks at 160 and 168); the copy cull boxes use `CloudField.DrawnThickness`. The star cover, the silver lining and the
+godrays still read the nominal heights, a fraction of a block off. `CloudInteriorTests`, `MistVeilTests`,
+`CloudTests.NoFlatCloudFaceLiesOnABlockFace`; `visual-examples/cloud-mist.json` (`VOXEL_TIME=147`) films a cloud from
+below, at its edge, inside, inside looking up and from above, and stone rows on the old z-fight planes from below and
+above. Through the veil's last few percent the cloud blocks (around y 200) still show faintly; they are blocks, not the
+layer.
+
 **Moon (V-6).** `SkyPasses.RenderMoon`, called by `SkyPasses.RenderSky` right after `RenderSun` (so the
 mirror draws it too and the Snell window shows it through the scene copy), draws the sun's quad and
 `sun-vertex.glsl` again opposite the sun (`-FrameLighting.SkySunDir`), additively and depth-free,
@@ -324,7 +348,11 @@ at `BaseY` (the terrain under the eye, eased) thinning by e every `HeightBlocks`
 never more than `MistMaxAmount` of a pixel, sky pixels read as `MistSkyDistanceBlocks` away, and glowing toward the
 sun (`MistSunScatter`). `EyeAtmosphere.MistFor` sums the biome's ground mist and the weather's (below) into one
 `MistParams`, its color the sky's decoded horizon moved toward each source's hue by its share of the density; none
-under water, in lava, in hell, indoors or in a cave biome.
+under water, in lava, in hell, indoors or in a cave biome. The same pass lays a uniform **veil** over it
+(`FrameLighting.Veil`, a `MistVeil`: constant density from the eye, `Mist.VeilAmount`, capped, one color), composed into
+one output by `Mist.Compose` so blending it equals the mist then the veil; the pass runs when either is visible. The inside
+of a cloud feeds it (see "Inside a cloud" above); a new all-round fog source (a weather mist) adds its own veil with
+`MistVeil.Plus` rather than a new pass.
 
 **Weather.** The world's weather (`Weather/`, GL-free) is a pure function of the seed and the lighting clock
 (`WeatherCycle`): the clock is cut into spells of `WeatherConfig.SpellSeconds` (a quarter day), each drawing clear,

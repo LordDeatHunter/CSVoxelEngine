@@ -23,7 +23,7 @@ public sealed class CloudTilesTests
     private const int Cells = 32;
     private const int TileCells = 4;
     private const float Field = Cells * SkyConfig.CloudCellSize;
-    private const float Thickness = SkyConfig.CloudMaxLevels * SkyConfig.CloudLayerThickness;
+    private static readonly float Thickness = CloudField.DrawnThickness;
 
     private static readonly byte[,] Levels = CloudField.BuildLevels(Cells, SkyConfig.CloudSeed,
         SkyConfig.CloudThreshold, SkyConfig.CloudLevelStep, SkyConfig.CloudMaxLevels);
