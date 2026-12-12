@@ -133,6 +133,8 @@ Environment variables for scripted captures:
   framed. An unknown name logs a warning.
 - `DEV_STUDIO_TREE_STEP=<n|mature>` pins the TREES step (an integer, clamped to the slider range,
   or `mature`). Without it a selected species shows its mature tree.
+- `DEV_STUDIO_TREE_SEED=<n>` grows the TREES species from that world seed (as REGROW steps it), applied
+  before the step, so `mature` shows that seed's worldgen tree.
 - `DEV_STUDIO_ANIM=<clip|hurt|hop|spawn|death|...>` picks the entity mode. An unknown mode logs a
   warning listing the valid ones.
 - `DEV_STUDIO_PLAYER_ANIM=<mode>` picks the player animation (`idle`, `walk`, `run`, `sneak`, `jump`,

@@ -1,19 +1,21 @@
 {
   "wood": "block/spruce_log",
   "leaves": "block/spruce_leaves",
+  // A tall, narrow, ragged spruce: a straight trunk with irregular tiers of short level arms (the tiered logic),
+  // longer low down and shorter toward the spike top, each arm and twig tip wearing a flat spray of needles, gaps
+  // between the tiers where the trunk shows, and an occasional flare at the base. The per-tree height roll spans
+  // short bushy trees (energy about 11) to tall slender ones (24), whose arms cap at maxArm.
   "growth": {
-    "logic": "conifer",
-    "signalEnergy": 13,
-    "upProbability": 4,
-    "lowestBranchHeight": 3,
-    "maturitySteps": [70, 110]
+    "logic": "tiered",
+    "signalEnergy": 24,
+    "upProbability": 1,
+    "lowestBranchHeight": 2,
+    "maturitySteps": [140, 200],
+    "tiers": { "gap": [2, 3], "arms": [2, 4], "maxArm": 5, "spread": 0.35, "twigChance": 0.6, "heightVariation": 0.55 }
   },
-  // Measured over 8 flat-ground seeds at 15/25/50/75/100 % of maturity: root 6-11 / 10-12 /
-  // 15-16 / 15-16 / 15-16 px, so the cone is radius 1-2 while young and the full radius from
-  // about half-grown (fullRadiusPx 14); lowest third 12-14 px at maturity, 13-17 live tips.
-  "thickness": { "tipPx": 1, "pipeExponent": 1.6, "maxPx": 16, "girthProfile": [[0, 3.0], [1, 1.0]] },
-  "leafCluster": { "shape": "cone", "radius": 3, "hydration": 6, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 14 },
-  "features": [ { "type": "roots", "depth": 4 } ],
+  "thickness": { "tipPx": 1, "pipeExponent": 2.0, "maxPx": 16, "girthProfile": [[0, 2.0], [1, 1.0]] },
+  "leafCluster": { "shape": "spray", "radius": 1, "hydration": 4, "tipMaxPx": 3 },
+  "features": [ { "type": "roots", "depth": 4 }, { "type": "root_flares", "depth": 2 } ],
   "worldgen": {
     "biomes": ["taiga"],
     "density": 0.03,

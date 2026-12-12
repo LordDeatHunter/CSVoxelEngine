@@ -94,6 +94,32 @@ public sealed class TreeSpeciesDefinition
         /// <summary>Whether the tree grows through water, replacing it (a mangrove's trunk and roots standing in the
         /// shallows); default false. No other fluid is ever overgrown.</summary>
         public bool? OvergrowsWater { get; set; }
+
+        /// <summary>The tiered logic's whorls of short arms (<c>growth.logic: "tiered"</c>); required by that logic and
+        /// refused by every other.</summary>
+        public TiersDefinition? Tiers { get; set; }
+    }
+
+    /// <summary>The <c>growth.tiers</c> object; see <see cref="TreeTiers"/>.</summary>
+    public sealed class TiersDefinition
+    {
+        /// <summary><c>[min, max]</c>, at least 1: trunk cells from one tier to the next. Required.</summary>
+        public int[]? Gap { get; set; }
+
+        /// <summary><c>[min, max]</c> within 1..4: arms per tier. Required.</summary>
+        public int[]? Arms { get; set; }
+
+        /// <summary>Longest arm in blocks, at least 1. Required.</summary>
+        public int? MaxArm { get; set; }
+
+        /// <summary>Lowest tier's arm length per block of the tree's energy (its height), above 0. Required.</summary>
+        public float? Spread { get; set; }
+
+        /// <summary>The chance (0..1) an arm cell sprouts a one-block twig to one side (default 0).</summary>
+        public float? TwigChance { get; set; }
+
+        /// <summary>The share (0..1) of the signal energy a tree may lose to its per-tree roll (default 0).</summary>
+        public float? HeightVariation { get; set; }
     }
 
     /// <summary>A climbing spiral round the trunk; omitted means none.</summary>
@@ -141,7 +167,7 @@ public sealed class TreeSpeciesDefinition
     /// <summary>The <c>leafCluster</c> object.</summary>
     public sealed class LeafClusterDefinition
     {
-        /// <summary><c>blob</c> (default), <c>cone</c> or <c>pad</c>; see <see cref="LeafClusterShape"/>.</summary>
+        /// <summary><c>blob</c> (default), <c>cone</c>, <c>pad</c>, <c>fan</c> or <c>spray</c>; see <see cref="LeafClusterShape"/>.</summary>
         public string? Shape { get; set; }
 
         /// <summary>Cluster radius in blocks, 1..8. Required.</summary>
@@ -174,7 +200,8 @@ public sealed class TreeSpeciesDefinition
         /// <summary>Name of a registered <see cref="ITreeFeature"/>. Required; at most once per species.</summary>
         public string? Type { get; set; }
 
-        /// <summary>Feature depth in blocks; default 0. <c>roots</c> needs at least 1, <c>buttress</c> takes 0.</summary>
+        /// <summary>Feature depth in blocks; default 0. <c>roots</c> needs at least 1, <c>buttress</c> takes 0,
+        /// <c>root_flares</c> needs at least 1 (the tallest flare).</summary>
         public int? Depth { get; set; }
     }
 

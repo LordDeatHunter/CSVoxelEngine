@@ -429,13 +429,15 @@ public sealed class TreeGrowthTests
         foreach (var species in LeafySpecies)
         {
             var rootX = RootXOf(test++);
-            var tree = StampLoaded(species, rootX);
+            // A half-grown tree, which has room to grow whatever the species (a tiered spruce
+            // finishes its shape at maturity and then has none)
+            var tree = StampedTree.Stamp(species, Seed, rootX, RootY, RootZ,
+                TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 2);
+            tree.LoadAround(2 * TreeRasterizer.ReachOf(species).Horizontal);
             var before = SnapshotReach(tree, rootX);
             var fluids = new FluidManager();
             var decay = new LeafDecayManager();
 
-            // Enough pulses that a mature tree of any species still has room to grow (the loop
-            // shifts columns as species are added, and some columns are tighter than others)
             var result = Grow(new TreeGrowthWriter(), tree, rootX, 120, fluids, decay);
 
             Assert.True(result.MeshCellsWritten > 0,

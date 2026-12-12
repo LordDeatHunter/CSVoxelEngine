@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Trees.Features;
 
 namespace VoxelEngine.WorldGen.Trees.Shape;
 
@@ -361,16 +362,16 @@ public static class TreeRasterizer
 
     /// <summary>
     /// The box every rasterized cell of the species stays inside, relative to the root:
-    /// horizontally the signal energy left once a signal reaches <c>lowestBranchHeight</c> (no growth
-    /// node is further than that from the root column: the grower closes every side of the trunk
-    /// below that height, so a signal spends at least that much climbing before it may turn, and no
+    /// horizontally the growth logic's <see cref="Logics.IGrowthLogic.MaxSpread"/> (by default the signal
+    /// energy left once a signal reaches <c>lowestBranchHeight</c>: no growth node is further than that
+    /// from the root column, since the grower closes every side of the trunk below that height and no
     /// logic reopens a side the grower closed) plus
     /// the larger of the leaf radius and the trunk's <see cref="BlockRadius"/> (shells stand
     /// around the trunk chain only, which never leaves the root column); upward the signal
     /// energy plus the leaf radius; downward the larger of the leaf radius and the roots
     /// feature's depth; a buttress species also covers its fins, which run at most
     /// <see cref="WorldGenerationConfig.TreeButtressMaxReach"/> past the trunk's widest footprint
-    /// along the ground. Relies on the grower never descending (<c>TreeGrower.MaskBlocked</c>);
+    /// along the ground, and a root-flare species its flares, one block beside the root. Relies on the grower never descending (<c>TreeGrower.MaskBlocked</c>);
     /// phase 3 reads it for the chunk-border margin.
     /// </summary>
     public static (int Horizontal, int Up, int Down) ReachOf(TreeSpecies species)
@@ -379,12 +380,15 @@ public static class TreeRasterizer
         int roots = 0;
         bool buttress = false;
         bool propRoots = false;
+        bool flares = false;
         for (int i = 0; i < species.Features.Count; i++)
         {
             if (species.Features[i].Feature.Name == "roots")
                 roots = Math.Max(roots, species.Features[i].Depth);
             else if (species.Features[i].Feature.Name == "buttress")
                 buttress = true;
+            else if (species.Features[i].Feature.Name == RootFlaresFeature.FeatureName)
+                flares = true;
             else if (species.Features[i].Feature.Name == "prop_roots")
             {
                 // A prop root leaves the trunk at least one over the root and drops at most its depth
@@ -393,13 +397,15 @@ public static class TreeRasterizer
             }
         }
         int up = species.SignalEnergy + leaf;
-        int spread = Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
+        int spread = species.Logic.MaxSpread(species);
         int horizontal = spread + Math.Max(leaf, BlockRadius(species.MaxPx));
         // The climbing spiral's outer ring
         if (species.HelixId != 0)
             horizontal = Math.Max(horizontal, Math.Max(BlockRadius(species.MaxPx) + 1, HelixMinRing) + 1);
         if (buttress)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreeButtressMaxReach);
+        if (flares)
+            horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + 1);
         if (propRoots)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreePropRootMaxReach);
         return (horizontal, up, Math.Max(leaf, roots));

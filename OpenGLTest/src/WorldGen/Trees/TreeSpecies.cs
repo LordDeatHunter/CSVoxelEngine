@@ -38,6 +38,10 @@ public sealed class TreeSpecies
     /// <summary>Height above the root below which no branch forks.</summary>
     public required int LowestBranchHeight { get; init; }
 
+    /// <summary>The tiered logic's whorls of short arms (<c>growth.tiers</c>); set exactly when <see cref="Logic"/> is
+    /// the <c>tiered</c> logic.</summary>
+    public TreeTiers? Tiers { get; init; }
+
     /// <summary>Fewest growth steps to maturity.</summary>
     public required int MaturityStepsMin { get; init; }
 

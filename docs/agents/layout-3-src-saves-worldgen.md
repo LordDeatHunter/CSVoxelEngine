@@ -914,17 +914,20 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TreeFooting.cs                        # Dynamic placement gate: dry, uncarved ground under the trunk, no structure in reach
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
         TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
-        Features/              # features[]: post-growth stages (roots, buttress, prop roots) and their registry
+        TreeTiers.cs                          # growth.tiers compiled: the tiered logic's pure-hash tier, arm and twig rules
+        Features/              # features[]: post-growth stages (roots, buttress, prop roots, root flares) and their registry
           RootsFeature.cs, ButtressFeature.cs  # roots down into carved air; buttress fins
           PropRootsFeature.cs  # a mangrove's arching prop roots, kept only where they land on ground
+          RootFlaresFeature.cs # a spruce's root-thick flares standing on the ground beside a thick root
           ITreeFeature.cs, TreeFeatureRegistry.cs,
             TreeFeatureSpec.cs # features[]: post-growth stages
         Logics/                # growth.logic direction choosers and their registry
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
             UmbrellaGrowthLogic.cs,
-            StalkGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms),
-                                 #   baobab, umbrella (bare limbs), stalk (the magic stalk's trunk and spiral shoots) logics
+            StalkGrowthLogic.cs, TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
+                                 #   umbrella (bare limbs), stalk (the magic stalk's trunk and spiral shoots),
+                                 #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims
           LeafCluster.cs, LeafClusterShape.cs  # leaves around live tips and their hydration

@@ -285,6 +285,58 @@ public sealed class TreeSpeciesCompilerTests
         Assert.Empty(Compile(dto).Features);
     }
 
+    private static TreeSpeciesDefinition.TiersDefinition ValidTiers() => new()
+    {
+        Gap = [2, 3],
+        Arms = [2, 4],
+        MaxArm = 4,
+        Spread = 0.3f,
+    };
+
+    [Fact]
+    public void TiersGoExactlyWithTheTieredLogic()
+    {
+        // The tiered logic needs its tiers, and no other logic takes them
+        Rejects(d => d.Growth!.Logic = "tiered");
+        Rejects(d => d.Growth!.Tiers = ValidTiers());
+
+        var dto = Valid();
+        dto.Growth!.Logic = "tiered";
+        dto.Growth.Tiers = ValidTiers();
+        var species = Compile(dto);
+        Assert.NotNull(species.Tiers);
+        Assert.Null(Compile(Valid()).Tiers);
+
+        void RejectsTiers(Action<TreeSpeciesDefinition.TiersDefinition> mutate) => Rejects(d =>
+        {
+            d.Growth!.Logic = "tiered";
+            d.Growth.Tiers = ValidTiers();
+            mutate(d.Growth.Tiers);
+        });
+        RejectsTiers(t => t.Gap = [0, 2]);
+        RejectsTiers(t => t.Gap = [3, 2]);
+        RejectsTiers(t => t.Arms = [1, 5]);
+        RejectsTiers(t => t.Arms = null);
+        RejectsTiers(t => t.MaxArm = 0);
+        RejectsTiers(t => t.Spread = 0f);
+        RejectsTiers(t => t.Spread = 1.5f);
+        RejectsTiers(t => t.TwigChance = -0.1f);
+        RejectsTiers(t => t.HeightVariation = 2f);
+    }
+
+    [Fact]
+    public void RootFlaresNeedADepthTheTrunkBranchesAbove()
+    {
+        Rejects(d => d.Features = [new() { Type = "root_flares" }]);
+        // Flares are read back by height, so the trunk may not branch at or under their top
+        Rejects(d => { d.Growth!.LowestBranchHeight = 1; d.Features = [new() { Type = "root_flares", Depth = 2 }]; });
+
+        var dto = Valid();
+        dto.Growth!.LowestBranchHeight = 2;
+        dto.Features = [new() { Type = "root_flares", Depth = 2 }];
+        Assert.Equal(2, TreeGraph.FeatureLevels(Compile(dto)));
+    }
+
     [Fact]
     public void RejectsBadWorldgen()
     {
