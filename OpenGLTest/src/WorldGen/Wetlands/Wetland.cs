@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.WorldGen.Wetlands;
@@ -7,7 +8,7 @@ namespace VoxelEngine.WorldGen.Wetlands;
 /// The Dynamic wetlands: the swamp (<see cref="Biome.Swamp"/>, temperate or warm wet lowland) and the mangrove swamp
 /// (<see cref="Biome.Mangrove"/>, warm wet coast). One low-frequency province noise picks where they lie; the swamp
 /// weight is min(province, wet, not cold) and the mangrove weight min(province, wet, warm, coast), both scaled by the
-/// land share, the lowland (no highland, cordillera or tableland) and the Dynamic spawn clearing, so both are exactly 0 in a Legacy world, at the origin and off their
+/// land share, the lowland (no highland, cordillera or tableland), the coast that is not a sea cliff coast and the Dynamic spawn clearing, so both are exactly 0 in a Legacy world, at the origin and off their
 /// climate. Where a weight is above 0 the land is pulled onto a sea-level profile of hummocks and pools at most
 /// <see cref="WetlandConfig.MaxPoolDepth"/> deep (<see cref="Shape"/>), and the column's water stands at the sea level
 /// (<see cref="WaterBodies.WaterLevelFor"/>), so every pool the profile digs is flooded, at the level every river and
@@ -58,7 +59,8 @@ internal static class Wetland
             TerrainShelves.TablelandMask(x, z, highland, oceanWeight, out _));
         var lowland = 1f - MathUtils.SmoothStep(WetlandConfig.UplandStart, WetlandConfig.UplandEnd, upland);
         if (lowland <= 0f) return;
-        var land = (1f - oceanWeight) * clear * lowland;
+        // A sea cliff coast (SeaCliffs) owns its shore: its sunk sea floor and its plateau are never pulled onto the marsh
+        var land = (1f - oceanWeight) * clear * lowland * (1f - SeaCliffs.Region(x, z, oceanWeight));
         var swampProvince = MathUtils.SmoothStep(WetlandConfig.SwampProvinceStart, WetlandConfig.SwampProvinceEnd, province);
         var notCold = 1f - MathUtils.SmoothStep(WetlandConfig.ColdFadeStart, WetlandConfig.ColdFadeEnd,
             BiomeClassifier.ColdOf(temperature));

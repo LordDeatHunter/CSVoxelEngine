@@ -597,8 +597,12 @@ public static class TerrainGenerator
                 {
                     var lowland = WaterBodies.RiverLowland(forestHeight, riverLevel);
                     var river = riverWeight * gate * lowland * riverClimb;
+                    // A river through a wetland stays a marsh channel, never deeper than the marsh's own pools
+                    var riverBed = riverLevel - BigRivers.BedDepth(worldX, worldZ);
+                    if (wetland > 0f)
+                        riverBed = MathF.Max(riverBed, WorldGenerationConfig.SeaLevel - WetlandConfig.MaxPoolDepth);
                     if (river > 0f)
-                        heightF = MathUtils.Lerp(heightF, riverLevel - BigRivers.BedDepth(worldX, worldZ), river);
+                        heightF = MathUtils.Lerp(heightF, riverBed, river);
                 }
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,

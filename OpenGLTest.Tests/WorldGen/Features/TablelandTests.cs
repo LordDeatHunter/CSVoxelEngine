@@ -118,6 +118,9 @@ public sealed class TablelandTests(ITestOutputHelper output)
                     last = mask;
                     if (mask <= 0f || (int)t % 7 != 0) continue;
                     masked++;
+                    // A wetland in the mask's faint fringe pulls its land onto its sea-level marsh on purpose
+                    var ocean = BiomeClassifier.FoldedOceanWeight(point.X, point.Y, out _, out _, out _);
+                    if (BiomeClassifier.WetlandWeight(point.X, point.Y, ocean) > 0f) continue;
                     Assert.True(TerrainGenerator.LandHeight(point.X, point.Y, out _, out _, out _, out _)
                         > WorldGenerationConfig.SeaLevel, $"tableland land at {point} fell to the sea");
                 }

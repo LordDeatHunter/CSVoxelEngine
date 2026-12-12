@@ -63,13 +63,14 @@ low-lying wetlands in their own classes (`WorldGen/Wetlands/`, tuning `WetlandCo
 `SampleClimate` sample and a wetland province noise (seed offset 411, `ProvinceFrequency` 1/1600): the swamp is
 `min(swampProvince, wet, not cold)`, the mangrove `min(mangroveProvince, wet, warm, coast)` where `coast` ramps up with the
 folded ocean weight (`MangroveCoastStart/End`), both times the land share, the Dynamic spawn clearing and a lowland mask
-that fades them out over the relief's highlands and cordilleras (pure noise masks, never a height read). `Classify` takes
+that fades them out over the relief's highlands, cordilleras and tablelands (pure noise masks, never a height read),
+and they fade out on a sea cliff coast (`SeaCliffs.Region`), which owns its sunk sea floor and plateau. `Classify` takes
 `Mangrove` then `Swamp` at weight >= 0.5 on non-cold, wet air after the charred check, and `DitherBiome` dithers their borders.
 `LandHeightCore` pulls the height (after the shore clamp, before the archipelago shelf) toward a sea-level hummock profile
 (`Wetland.Shape`: hummock noise 412, `SwampLevelBias`/`MangroveLevelBias`, `*HummockAmplitude`, never deeper than
 `MaxPoolDepth` under the sea) by the weight's `ShapeShare` and a lowland-height fade, an exact identity where both weights
 are 0. `WaterBodies.WaterLevelFor` raises a wetland column's level to the sea level, so every dip is a shallow pool (never
-a dry pit), and the wetlands count as surface water, so ravines and canyons stay out. `ColumnCache` gives a mangrove an all
+a dry pit) (a river through a wetland, big ones included, cuts its bed no deeper than `MaxPoolDepth` either), and the wetlands count as surface water, so ravines and canyons stay out. `ColumnCache` gives a mangrove an all
 mud surface and the swamp mud in noise patches (413) over grass, with mud for its beach. Trees: the `swamp_oak` (a dark,
 low oak hung with `hanging_moss`) on the hummocks and the wading `mangrove` (see "Trees"). `WetlandFlora`, a stage after
 the lily pads, adds pool lily pads and reeds, bank reeds, ferns, tall ferns and grass, and mangrove root tangles
