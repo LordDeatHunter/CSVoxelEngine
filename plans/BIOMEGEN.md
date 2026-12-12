@@ -1302,6 +1302,9 @@ unchanged); 23 of 300 random chunk columns changed.
   3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
   overhang comes only from the side (seeded from the raised height, like a cave mouth); the cleanup fills every hollow
   deeper than `MaxAlcoveDepth`, so none is pitch black.
+* **Funky spires re-lay their clusters.** Existing Dynamic seeds regenerate their unmodified chunks with the spire
+  clusters (`SpireSites`, hashed sites, no new noise), so seams appear at the edge of edited chunks inside a cluster, and
+  a cliff fall whose box meets a cluster's is dropped. A dense forest can hide a cluster's lower half.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The hill outcrops

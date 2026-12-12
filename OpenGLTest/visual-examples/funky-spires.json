@@ -1,0 +1,42 @@
+{
+  // Funky spires (WorldGen/Spires, docs/agents/biomes.md "Funky spires"): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/funky-spires.json
+  // Default seed, Dynamic. Shots land in visual/funky-spires/. The spots come from a headless scan of SpireSites and
+  // SpireFalls: a cluster by a river at (6908, 1438) whose horn pours a fall off its tip at (6907, 59, 1384) north
+  // into the river (filmed from the far bank and from above), a lake cluster at (-1844, 2898) with a fall at
+  // (-1879, 64, 2928) pouring west, and a dry cluster of four forms at (6348, -7476) with no water near.
+  "steps": [
+    {"op": "fly"},
+    {"op": "creative"},
+    {"op": "teleport", "pos": [6907.5, 90.5, 1350.5], "yaw": 90, "pitch": -30},
+    {"op": "wait", "seconds": 26},
+    {"op": "teleport", "pos": [6905.5, 14.62, 1340.5], "yaw": 88, "pitch": 22},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "river_bank", "hideHud": true},
+    {"op": "teleport", "pos": [6880.5, 13.62, 1350.5], "yaw": 55, "pitch": 22},
+    {"op": "wait", "seconds": 0.9},
+    {"op": "screenshot", "name": "river_bank_side", "hideHud": true},
+    {"op": "teleport", "pos": [6906.5, 4.62, 1372.5], "yaw": 90, "pitch": 50},
+    {"op": "wait", "seconds": 0.9},
+    {"op": "screenshot", "name": "fall_foot", "hideHud": true},
+    {"op": "teleport", "pos": [6860.5, 140.5, 1360.5], "yaw": 40, "pitch": -50},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "river_above", "hideHud": true},
+    {"op": "teleport", "pos": [-1879.5, 100.5, 2928.5], "yaw": 0, "pitch": -30},
+    {"op": "wait", "seconds": 22},
+    {"op": "teleport", "pos": [-1920.5, 16.62, 2928.5], "yaw": 0, "pitch": 18},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "lake_bank", "hideHud": true},
+    {"op": "teleport", "pos": [-1920.5, 120.5, 2880.5], "yaw": 40, "pitch": -45},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "lake_above", "hideHud": true},
+    {"op": "teleport", "pos": [6348.5, 100.5, -7476.5], "yaw": 0, "pitch": -30},
+    {"op": "wait", "seconds": 22},
+    {"op": "teleport", "pos": [6280.5, 32.5, -7476.5], "yaw": 0, "pitch": 12},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "dry_cluster", "hideHud": true},
+    {"op": "teleport", "pos": [6300.5, 150.5, -7520.5], "yaw": 40, "pitch": -45},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "dry_above", "hideHud": true}
+  ]
+}

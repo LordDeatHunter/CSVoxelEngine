@@ -62,6 +62,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
                                #   MeshTestWorld, MobTestWorld, FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
+                               #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
@@ -245,6 +246,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
                                #   bounds, water and Legacy gates, rarity, the speckle tidy, the cover-based fill with
                                #   its stone underside, the cleanup (floaters, deep hollows), drips and cave-stamp tops
+    Spires/                    # SpireTests: rare clusters in grassland and hill country, a fall only by a river or
+                               #   lake, a sealed spring in the horn's tip over a falling sheet into the water, poured
+                               #   off an overhang and already settled, chunk sides keep every form cell (no seam),
+                               #   water clear under an overhang, raised heights, determinism, Legacy none
     Ranges/                    # ExtremeRangesTests: absent on Legacy, at the spawn and past the coast; the climb stays
                                #   between land and summit and under the ceiling; rare but present; a steep rise out of
                                #   low land; bare rock without funk; no hanging water; a pure function of position and seed

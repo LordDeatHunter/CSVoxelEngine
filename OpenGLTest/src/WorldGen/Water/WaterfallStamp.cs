@@ -1,5 +1,8 @@
+using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.WorldGen.Water;
@@ -18,6 +21,16 @@ namespace VoxelEngine.WorldGen.Water;
 /// </summary>
 internal static class WaterfallStamp
 {
+    /// <summary>The world-y band the waterfalls reaching the chunk column at (<paramref name="worldX0"/>,
+    /// <paramref name="worldZ0"/>) write: the cliff falls' (<see cref="WaterfallSites"/>) and the spire falls'
+    /// (<see cref="SpireFalls"/>).</summary>
+    internal static StampBand WriteBand(int worldX0, int worldZ0)
+    {
+        var cliffs = WaterfallSites.WriteBand(worldX0, worldZ0);
+        var spires = SpireFalls.WriteBand(worldX0, worldZ0);
+        return new StampBand(Math.Min(cliffs.Min, spires.Min), Math.Max(cliffs.Max, spires.Max));
+    }
+
     /// <summary>Writes the cells of every waterfall reaching this chunk (pure per chunk: each chunk writes only its own
     /// cells of a site every chunk derives the same way).</summary>
     internal static void Stamp(ushort[] blocks, ref byte[]? state, int worldX0, int worldY0, int worldZ0)
@@ -27,7 +40,7 @@ internal static class WaterfallStamp
         {
             var wx = worldX0 + x;
             var wz = worldZ0 + z;
-            if (!WaterfallSites.TryGetAt(wx, wz, out var site)) continue;
+            if (!WaterfallSites.TryGetAt(wx, wz, out var site) && !SpireFalls.TryGetAt(wx, wz, out site)) continue;
             var (minX, minZ, maxX, maxZ) = site.Box;
             if (SurfaceStructureFootprints.Meets(minX, minZ, maxX, maxZ)) continue;
 

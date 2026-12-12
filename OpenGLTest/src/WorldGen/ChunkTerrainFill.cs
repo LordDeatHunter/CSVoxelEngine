@@ -571,7 +571,7 @@ internal static class ChunkTerrainFill
         // The waterfalls, after every surface plant and scatter so nothing stands in a fall or on a spring, and
         // before the towers, whose footprint a fall stays out of
         if (WorldSeed.Profile == WorldGenProfile.Dynamic
-            && Admits(stampGates, WaterfallSites.WriteBand(worldX0, worldZ0), lowerBoundY))
+            && Admits(stampGates, WaterfallStamp.WriteBand(worldX0, worldZ0), lowerBoundY))
         {
             var state = chunk.StateArray;
             WaterfallStamp.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);

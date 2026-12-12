@@ -245,6 +245,8 @@ OpenGLTest/
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
+      SpireConfig.cs           # the funky spires: cluster cells and gates, form spread and footprint, horn, column and
+                               #   crest shapes, ledges and lobes, water headroom, the fall's water search, chance and drop
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
                                #   steepness, lattice, shape noise, cleanup sizes, drips, the soil cap and stone underside
       ExtremeRangeConfig.cs    # the extreme ranges: seed offsets, region, warped spine, wall and dome, crest and crag

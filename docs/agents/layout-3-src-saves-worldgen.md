@@ -760,6 +760,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FunkyCleanup.cs        # the per-chunk-column 3D pass: drops small floating masses, fills hollows deeper
                                #   than the alcove depth (seam-safe: never decides across a chunk side)
         FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
+      Spires/                  # the funky spires (see Biomes, "Funky spires"; Dynamic only)
+        SweptForm.cs           # one sculpted form: an elliptical section swept up a leaning spine, tapered, skirted,
+                               #   stretched, ledged and lobed (Contains, Bits); shared shape code
+        SpireCluster.cs        # one accepted cluster: its center, forms, joint box and the fall horn's direction
+        SpireSites.cs          # the cached cluster verdicts: cell roll, land gates, the forms, the water search and
+                               #   the fall horn on the bank
+        SpireColumns.cs        # Compute's hook: the forms' cells OR-ed into the funky bands, water kept clear, the
+                               #   cleanup, the raised heights
+        SpireFalls.cs          # the fall off a horn's tip as a WaterfallSite: its cached verdict, slot shape and band
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

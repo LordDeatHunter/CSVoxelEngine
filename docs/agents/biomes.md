@@ -615,6 +615,48 @@ column; a funky chunk column's `Compute` costs about 0.2 to 0.5 ms more than pla
 `visual-examples/funky-terrain.json` films a steppe patch from the ground (standing under an arch, under a shelf,
 round a stone mushroom) and a taiga patch. Tests: `FunkyTerrainTests`.
 
+**Funky spires** (`WorldGen/Spires/`, tuning `SpireConfig`, Dynamic only). Rare clusters of tall sculpted rock forms rising
+30-70 blocks out of temperate and dry grassland and hill country: a steep hill whose top sweeps up into a leaning horn that
+overhangs, a sheer flat-topped column, a lower crest overhanging one side, grass on every ledge and stone faces banded by
+the cliff strata. **Where** (`SpireSites`): one candidate per `ClusterCellBlocks` cell (chance `ClusterChance`, kept
+`ClusterCellMargin` off the cell's edges), a cluster when its center is forest, steppe or savanna below the snow line, off
+an extreme range's bare body (`ExtremeRanges.FunkShare`), away from the Charred line and every `FeatureExclusion`
+footprint and out of the `SpawnClearRadius`. Its `MinForms..MaxForms` forms stand `FormMinSpread..FormMaxSpread` round the
+center wherever their own footprint is dry land (no lake or river weight, not ocean, desert or Charred), the rim's land
+spreads at most `MaxGroundSpread` and stands `MinGroundAboveSea` over the sea; a form is cut down to stay
+`CeilingClearance` under the 186 ceiling, or dropped under `MinHeightShare` of its roll. Water does not decide where a
+cluster stands (about 1 cell in 13 holds one on the default seed, the forms' boxes cover well under 2 % of land). The
+verdict reads the column functions, plus the real columns (`WaterfallProbe`, computed without spires or falls) for the
+water, and is cached per cell. **Shape** (`SweptForm`, shared shape code): an elliptical section swept up a spine that
+leans `t^Curve` of the way to its lean vector, the radius narrowing from base to tip as `(1 - t)^Taper`, stretched along
+an axis by a factor running from the foot's to the top's (a horn rises round and ends in a blade along its lean; a crest
+is stretched across its lean, so it is a wall overhanging its front), a round skirt widening the foot (`SkirtPower`), and
+every `LedgeBlocks` a ledge with a radius jitter (a stepped face) and two- and three-lobed bulges blended between ledges.
+Below the base the foot runs straight down; the top is cut flat (a wide tip reads as a mesa, a thin one as a point).
+**Columns** (`SpireColumns.Apply`, the last step of `TerrainGenerator.Compute` after `FunkyTerrain.Build`): the forms'
+cells go into the funky terrain's bands (`FunkyColumns`), OR-ed onto a funky column's band or onto a new band starting at
+the column's ground; a column holding river or lake water keeps no cell up to `WaterHeadroom` over its water, so the water
+fills and flows under an overhang; `FunkyCleanup` then drops stray flecks and fills dark pockets exactly as for the funky
+terrain (it never decides across a chunk side, so a chunk side holds every form cell and neighbors meet without a seam);
+and every banded column's height is raised to its band top. So the fill (`FunkyTerrain.FillColumn`: grass on exposed
+tops, soil under, stone faces and undersides), the cliff strata, trees on the tops, skylight, the map and the far LOD all
+see the spires with no hook of their own. **The fall** (`SpireFalls`): when the nearest of the closest
+`WaterConfirmations` lake or river hits within `WaterSearchRadius` of the center really holds water, the cluster rolls
+`FallChance`; then its first form is a horn standing on the bank, leaning along the cardinal step toward the water so its
+tip ends `TipOverWater` columns past the bank. The fall is an ordinary `WaterfallSite` judged on the real columns: the
+spring row is the farthest column along the lean holding any of the horn's upper half, the spring a block under that
+column's top, the lip the next column out, which must be clear of every form of the cluster from the water to past the
+spring, the drop `FallMinDrop..FallMaxDrop`, `FallMinWidth..FallMaxWidth` lanes, and `WaterfallSites.TrySlot` (shared
+with the cliff falls) joins the lip to the water; `SpireFalls.ShapeColumn` cuts the slot (the spring rows are the horn's)
+and `WaterfallStamp` writes the source, lip and falling sheet and seals the spring in stone, the state the fluid
+simulation settles into, so nothing moves when it wakes. A cluster with no water near has no fall; about three in four
+rolled falls pass the verdict (the rest keep the horn dry). Cliff falls stay out of every cluster's box, and trees out
+of a spire fall's box. The client receives the cells like any other chunk (nothing new on the wire). **Cost**: a spire
+chunk column's `Compute` costs about 1.0 to 1.6 ms against 0.4 to 0.8 ms for its plain neighbors (the per-cell sweep
+over the forms' boxes and the cleanup flood); the cluster verdict costs under 1 ms and the fall verdict under 2 ms, once
+per cluster (`PERF.md`). `visual-examples/funky-spires.json` (`VOXEL_TIME=147`) films a river cluster's fall from the
+bank, its foot and from above, a lake cluster from its bank and above, and a dry cluster. Tests: `SpireTests`.
+
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, tuning `UplandsConfig.DoubleHill*`, Dynamic only). Stacked, modest rolling hills: in
 temperate hill country a smaller hill rides on the back of an existing one, so a low rise carries a second hump further up and the
 slopes break into many small grassy steps. `DoubleHills.HeightDelta` is one term added to the forest profile in
@@ -858,7 +900,9 @@ larger shapes on top of the ordinary rivers and ponds:
   heights, so they are never woken and cost the simulation nothing. Neighbors resolve by lowest hash; a site whose box
   meets a structure footprint is dropped, and trees never root in a box (`TreeFooting.Holds`). A client receives the cells
   and state with the chunk like any other. Most falls pour off coastal bluffs and river banks; a raised lake fed from a
-  cliff is rarer.
+  cliff is rarer. A cliff fall stays out of every spire cluster's box; the funky spires' own falls off a horn's tip
+  (`SpireFalls`, see "Funky spires") share the slot rule (`WaterfallSites.TrySlot`) and the stamp, whose band
+  (`WaterfallStamp.WriteBand`) covers both.
 `BigWaterShapeTests`, `WaterfallTests`; `visual-examples/big-water.json` (`VOXEL_TIME=294`).
 A desert column is sand over `SandstoneDepth` sandstone blocks, then stone; a frozen column is a
 `permafrost` top and two cells of permafrost soil over stone, under the snow layer the snow pass

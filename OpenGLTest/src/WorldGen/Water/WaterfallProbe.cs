@@ -20,6 +20,14 @@ internal sealed class WaterfallProbe
         return column.WaterLevel[i] == level && column.Bed[i] < level && !column.LavaPool[i];
     }
 
+    /// <summary>The level water stands at in the column (x, z), or <see cref="WaterBodies.NoWater"/> where it holds no
+    /// water (a dry column or a lava pool).</summary>
+    internal int LevelAt(int x, int z)
+    {
+        var (column, i) = At(x, z);
+        return column.Bed[i] < column.WaterLevel[i] && !column.LavaPool[i] ? column.WaterLevel[i] : WaterBodies.NoWater;
+    }
+
     /// <summary>Whether the column (x, z) holds no water at all.</summary>
     internal bool IsDry(int x, int z)
     {
