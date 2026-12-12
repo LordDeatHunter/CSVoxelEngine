@@ -542,7 +542,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   guard, river level, bank, outflow), RiverLevelAt, RampRiverBeside, RiverShare,
                                #   NearAnyFootprint
       NoiseCaves.cs            # 3D-noise caves (cheese rooms, wide/narrow spaghetti, deep caverns) on a strided lattice,
-                               #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182)
+                               #   nine channels (the ninth the cave sub-biomes' shape scale, seed offset 182);
+                               #   CarvesAt, the exact point twin (tree footing)
       SharedCacheBuilds.cs     # which threads share GenerationalCache misses (the chunk and LOD workers join; never main)
       SplitMix64.cs            # deterministic integer-hash PRNG so worms don't depend on System.Random internals
       TerrainGenerator.cs      # the 2D column build: the palette, LandHeight (with the relief layer, trenches and ravines), Compute ->
@@ -709,7 +710,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
       WormCarver.cs            # worm-carved tunnels: per-XZ-cell deterministic paths, cached, carved sphere by sphere
-                               #   (CarveNode, shared with the dens' cracks);
+                               #   (CarveNode, shared with the dens' cracks; CarvesAt, the exact point twin);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
       Outposts/                # the abandoned cave outposts (see "Abandoned outposts"; Dynamic only)
         OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts, galleries and cracks; Holds
@@ -764,6 +765,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           RoomLayoutOptions.cs # floors, max rooms per floor, extent, attempts, an optional fixed first room (a heart)
           RoomLink.cs          # an opened door: the two rooms and the shared wall cell
         WaystonePlacement.cs   # a waystone satellite a short walk from a placed ruin, by the ruin's realm rule
+        SurfaceStructureFootprints.cs  # whether a box meets a footprint stamped after the trees (ruins, waystones,
+                               #   towers, dungeon ways in): the Dynamic tree footing's structure half
         TowerPlacement.cs      # the battle towers: 1536-block hashed cells (salt 0x5E7F), the cached
                                #   site verdict, the band, the per-chunk stamp, TryGetSite/TryFindAt/Meets/TopReaching
         TowerSite.cs           # one accepted tower: center, ground, radius, floors, palette, dressing picks, and the BT-4/6/8
@@ -860,6 +863,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TreeSpecies.cs, TreeSpeciesCompiler.cs,
           TreeSpeciesRegistry.cs, TreeWorldgenRules.cs  # compiled species, its validation, the registry, worldgen rules
         TreeSupport.cs, TreeSupportResult.cs  # which wood stands: paths to an anchor (felling, crumbling)
+        TreeFooting.cs                        # Dynamic placement gate: dry, uncarved ground under the trunk, no structure in reach
         TreeStump.cs                          # what a trunk cut above its root leaves: the root cell as the wood's stump (FellWood)
         TreeRoot.cs                           # a tree's root from any attached wood cell, up the stored parent directions
         Features/              # features[]: post-growth stages (roots, buttress) and their registry

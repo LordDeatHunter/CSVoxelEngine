@@ -212,43 +212,121 @@ public static class NoiseCaves
                         blended = true;
                     }
 
-                    var cell = gx * SliceRow + y;
-
-                    // The cave biome's shape: a plain or echo cell keeps a boost of 0f and a scale of 1f, and
-                    // subtracting 0f or multiplying by 1f is exact, so it carves bit for bit as before
-                    var cheeseBoost = 0f;
-                    var tunnelScale = 1f;
-                    var cavernBoost = 0f;
                     var biome = caves is null ? CaveBiome.Plain : (CaveBiome)caves.Cells[idx];
-                    if (biome == CaveBiome.DesertEcho)
-                    {
-                        var a = BlendX(slice, ChDesertA, cell, fx);
-                        var b = BlendX(slice, ChDesertB, cell, fx);
-                        var radius = gate * WorldGenerationConfig.DesertTunnelRadius;
-                        if (a * a + b * b < radius * radius
-                            || DesertCaves.InPocket(worldX0 + x, worldY0 + y, worldZ0 + z, depth, gate))
-                            blocks[idx] = BlockType.Air;
-                        continue;
-                    }
-                    if (biome == CaveBiome.JungleEcho)
-                    {
-                        if (IsJungleTube(slice, cell, fx, gate, intensity))
-                            blocks[idx] = BlockType.Air;
-                        continue;
-                    }
-                    if (CaveShape.Shapes(biome))
-                    {
-                        var k = 1f + WorldGenerationConfig.CaveShapeScaleVariation * BlendX(slice, ChShapeScale, cell, fx);
-                        cheeseBoost = CaveShape.CheeseBoost(biome) * k * gate;
-                        tunnelScale = 1f + CaveShape.TunnelBoost(biome) * k;
-                        cavernBoost = CaveShape.CavernBoost(biome) * k;
-                    }
-
-                    if (IsCave(slice, cell, fx, ramp, gate, intensity, cheeseBoost, tunnelScale, cavernBoost))
+                    if (CellCarves(slice, gx * SliceRow + y, fx, biome, ramp, gate, intensity,
+                            worldX0 + x, worldY0 + y, worldZ0 + z, depth))
                         blocks[idx] = BlockType.Air;
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The point twin of <see cref="Carve"/>: whether carving the chunk that holds world cell (x, y, z) clears it, given
+    /// that the terrain fill left it solid. <paramref name="column"/> is that cell's chunk column and
+    /// <paramref name="li"/> its column index. The lattice corners are the very points the chunk samples (the
+    /// lattice is aligned to world multiples of the stride), each read from the scalar noise the batch is bit for bit
+    /// equal to, blended in the chunk's order (z, then y, then x), and the cell is decided by the chunk's own rule
+    /// (<see cref="CellCarves"/>), so the answer is exactly the chunk's. The cave biome is <see cref="CaveBiomes.At"/>,
+    /// which is what the chunk's map holds for the cell. Cheap where the carve cannot reach (above the column's top,
+    /// or under the surface gate outside an entrance): no noise is read there.
+    /// </summary>
+    internal static bool CarvesAt(int x, int y, int z, ColumnData column, int li)
+    {
+        var height = column.Heights[li];
+        var depth = height - y;
+        if (depth < 0) return false;
+        var ramp = Math.Min(depth, MaxRampDepth);
+        var gate = MathF.Max(SurfaceFadeByDepth[ramp], column.EntranceWeight[li]);
+        if (gate <= 0f) return false;
+
+        var biome = WorldGenerationConfig.CaveBiomesEnabled
+            ? CaveBiomes.At(x, y, z, column.Biomes[li], height)
+            : CaveBiome.Plain;
+        int lx = x & Chunk.SizeMask, ly = y & Chunk.SizeMask, lz = z & Chunk.SizeMask;
+        var gx = lx / Stride;
+        var cell = gx * SliceRow + ly;
+        Span<float> slice = stackalloc float[Channels * SliceChannel];
+        var corner = new LatticeCorner(x - lx + gx * Stride, y - ly + ly / Stride * Stride, z - lz + lz / Stride * Stride,
+            ((ly % Stride) + 0.5f) * InvStride, ((lz % Stride) + 0.5f) * InvStride);
+        corner.Fill(slice, Cheese, ChCheese, cell, 1f, WorldGenerationConfig.CheeseYScale);
+        corner.Fill(slice, Cavern, ChCavern, cell, 1f, WorldGenerationConfig.CavernYScale);
+        corner.Fill(slice, Pocket, ChPocket, cell, 1f, WorldGenerationConfig.CavePocketYScale);
+        corner.Fill(slice, Thickness, ChThickness, cell, 1f, 1f);
+        corner.Fill(slice, NarrowMask, ChNarrowMask, cell, 1f, 1f);
+        if (CaveShape.Shapes(biome)) corner.Fill(slice, ShapeScale, ChShapeScale, cell, 1f, 1f);
+        corner.Fill(slice, SpaghettiA, ChSpaghettiA, cell, 1f, WorldGenerationConfig.SpaghettiYScale);
+        corner.Fill(slice, SpaghettiB, ChSpaghettiB, cell, 1f, WorldGenerationConfig.SpaghettiYScale);
+        corner.Fill(slice, NarrowA, ChNarrowA, cell, 1f, WorldGenerationConfig.SpaghettiYScale);
+        corner.Fill(slice, NarrowB, ChNarrowB, cell, 1f, WorldGenerationConfig.SpaghettiYScale);
+        if (biome == CaveBiome.DesertEcho)
+        {
+            corner.Fill(slice, SpaghettiA, ChDesertA, cell, WorldGenerationConfig.DesertTunnelXScale, WorldGenerationConfig.SpaghettiYScale);
+            corner.Fill(slice, SpaghettiB, ChDesertB, cell, WorldGenerationConfig.DesertTunnelXScale, WorldGenerationConfig.SpaghettiYScale);
+        }
+
+        return CellCarves(slice, cell, ((lx % Stride) + 0.5f) * InvStride, biome, ramp, gate, column.CaveIntensity[li],
+            x, y, z, depth);
+    }
+
+    /// <summary>
+    /// The lattice cell round one point for <see cref="CarvesAt"/>: its lowest corner in world blocks and the point's y and
+    /// z fractions. <see cref="Fill"/> writes a channel's two slice entries the point's x blend reads (lattice x and the
+    /// next), each blended along z and then y from its four corners exactly as <see cref="BlendChannel"/> does. The
+    /// coordinates scale like <see cref="SampleLattice"/>'s (an int corner to float, times the channel's scale; a scale
+    /// of 1f is exact).
+    /// </summary>
+    private readonly record struct LatticeCorner(int X0, int Y0, int Z0, float Fy, float Fz)
+    {
+        public void Fill(Span<float> slice, OpenSimplex2Batch noise, int channel, int cell, float xScale, float yScale)
+        {
+            for (var step = 0; step <= 1; step++)
+            {
+                var x = (float)(X0 + step * Stride) * xScale;
+                var y0 = (float)Y0 * yScale;
+                var y1 = (float)(Y0 + Stride) * yScale;
+                float z0 = Z0, z1 = Z0 + Stride;
+                var s00 = noise.GetNoise(x, y0, z0);
+                var lo = s00 + (noise.GetNoise(x, y0, z1) - s00) * Fz;
+                var s10 = noise.GetNoise(x, y1, z0);
+                var hi = s10 + (noise.GetNoise(x, y1, z1) - s10) * Fz;
+                slice[channel * SliceChannel + cell + step * SliceRow] = lo + (hi - lo) * Fy;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether one solid cell under the surface gate is cave: the rule <see cref="CarveBlocks"/> and <see cref="CarvesAt"/>
+    /// share. <paramref name="slice"/> holds the cell's channels at <paramref name="cell"/> (see <see cref="BlendX"/>).
+    /// The cave biome's shape: a plain or echo cell keeps a boost of 0f and a scale of 1f, and subtracting 0f or
+    /// multiplying by 1f is exact, so it carves bit for bit as before the biomes.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool CellCarves(ReadOnlySpan<float> slice, int cell, float fx, CaveBiome biome, int ramp, float gate,
+        float intensity, int wx, int wy, int wz, int depth)
+    {
+        if (biome == CaveBiome.DesertEcho)
+        {
+            var a = BlendX(slice, ChDesertA, cell, fx);
+            var b = BlendX(slice, ChDesertB, cell, fx);
+            var radius = gate * WorldGenerationConfig.DesertTunnelRadius;
+            return a * a + b * b < radius * radius || DesertCaves.InPocket(wx, wy, wz, depth, gate);
+        }
+        if (biome == CaveBiome.JungleEcho)
+            return IsJungleTube(slice, cell, fx, gate, intensity);
+
+        var cheeseBoost = 0f;
+        var tunnelScale = 1f;
+        var cavernBoost = 0f;
+        if (CaveShape.Shapes(biome))
+        {
+            var k = 1f + WorldGenerationConfig.CaveShapeScaleVariation * BlendX(slice, ChShapeScale, cell, fx);
+            cheeseBoost = CaveShape.CheeseBoost(biome) * k * gate;
+            tunnelScale = 1f + CaveShape.TunnelBoost(biome) * k;
+            cavernBoost = CaveShape.CavernBoost(biome) * k;
+        }
+
+        return IsCave(slice, cell, fx, ramp, gate, intensity, cheeseBoost, tunnelScale, cavernBoost);
     }
 
     // Fills the slice at lattice z gz, fraction fz, for every channel the lattice sampled

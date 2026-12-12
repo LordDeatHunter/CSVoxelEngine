@@ -222,12 +222,22 @@ public static class TreeGenerator
 
     /// <summary>
     /// Whether (x, z) roots a tree, of which species and at which base cell (the air cell over
-    /// the column's ground). The gates run cheapest first and are side-effect free: the
-    /// placement hash against the profile's highest density, species choice, the spawn clearing,
-    /// species density and openness thinning, lowest-hash spacing, then water, soil, ground
-    /// height and slope.
+    /// the column's ground): a <see cref="TryGetSite"/> that, in a Dynamic world, keeps its footing
+    /// (<see cref="TreeFooting"/>: no carved or flooded ground under the trunk, no surface structure
+    /// in reach), checked last as the dearest gate. A Legacy world keeps generating exactly what it did.
     /// </summary>
-    public static bool TryGetTree(int x, int z, out TreeSpecies species, out int baseY)
+    public static bool TryGetTree(int x, int z, out TreeSpecies species, out int baseY) =>
+        TryGetSite(x, z, out species, out baseY)
+        && (WorldSeed.Profile != WorldGenProfile.Dynamic
+            || TreeFooting.Holds(species, x, baseY, z, TreeRasterizer.ReachOf(species).Horizontal));
+
+    /// <summary>
+    /// Whether (x, z) passes every placement gate over the heightmap, before the footing. The gates
+    /// run cheapest first and are side-effect free: the placement hash against the profile's highest
+    /// density, species choice, the spawn clearing, species density and openness thinning,
+    /// lowest-hash spacing, then water, soil, ground height and slope.
+    /// </summary>
+    internal static bool TryGetSite(int x, int z, out TreeSpecies species, out int baseY)
     {
         species = null!;
         baseY = 0;

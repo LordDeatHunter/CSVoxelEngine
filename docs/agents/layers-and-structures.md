@@ -293,7 +293,9 @@ distance stepping out from `WaystoneSpawnMinDistance` to `WaystoneSpawnMaxDistan
 winning with a surface satellite of that site's biome. It is worldgen, so an older save gains it only in chunks it never
 saved. The site is found once per seed and profile (reset by `WorldSeed.Apply`), and no tree roots where its crown reach
 meets the footprint (`WaystonePlacement.SpawnIntersects`, read by `TreeGenerator.TryGetTree`): the stamp runs after the
-trees and would otherwise cut one, leaving its trunk on a slab. Other surface stamps can still cut trees (plans/TODO.md M-35).
+trees and would otherwise cut one, leaving its trunk on a slab. In a Dynamic world the same holds for every surface
+structure stamped after the trees (`SurfaceStructureFootprints`: the surface ruins and their waystones, the towers and
+theirs, the dungeons' shaft entrances and adit tunnels; see "Footing" in `trees.md`); a Legacy world keeps the cut trees.
 
 ### Sky citadels
 

@@ -5,16 +5,17 @@ using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Trees;
 
-/// <summary>Terrain-backed solo growth at the first observed natural Dynamic giant root.</summary>
+/// <summary>Terrain-backed solo growth at a natural Dynamic giant root: the one nearest the first observed root, (4004, 811),
+/// which the tree footing refuses since a dungeon shaft entrance meets its reach box.</summary>
 [Collection("Worldgen seed")]
 public sealed class DynamicJungleGiantSoloTests
 {
     [Fact]
     public void FrozenNaturalGiantSoloShapeMatchesAdmissionAcrossSameProfileReset()
     {
-        const int x = 4004;
-        const int z = 811;
-        const int expectedBaseY = 32;
+        const int x = 3999;
+        const int z = 815;
+        const int expectedBaseY = 30;
 
         try
         {

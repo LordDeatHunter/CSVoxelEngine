@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
 
@@ -78,27 +79,82 @@ public static class WormCarver
         }
     }
 
+    /// <summary>
+    /// The point twin of <see cref="Carve"/>: whether carving the chunk that holds world cell (x, y, z) clears it, given
+    /// that the fill left it solid. <paramref name="column"/> is that cell's chunk column and <paramref name="li"/> its
+    /// column index. It walks the same cells' worms the chunk does (the chunk's carver cell is the point's, as a carver
+    /// cell holds whole chunks) and tests each node with <see cref="CarveNode"/>'s own bounds and brush, so the answer is
+    /// exactly the chunk's. Cheap under the worm margin (outside an entrance, the top few rows of a column): no worm is
+    /// read there.
+    /// </summary>
+    internal static bool CarvesAt(int x, int y, int z, ColumnData column, int li)
+    {
+        var depth = column.Heights[li] - y;
+        if (depth < WorldGenerationConfig.WormSurfaceMargin * (1f - column.EntranceWeight[li])) return false;
+
+        var point = new Vector3(x, y, z);
+        var cellX = x >> CellShift;
+        var cellZ = z >> CellShift;
+        for (var cx = cellX - Reach; cx <= cellX + Reach; cx++)
+        for (var cz = cellZ - Reach; cz <= cellZ + Reach; cz++)
+        {
+            foreach (var worm in GetCellWorms(cx, cz))
+            {
+                if (!worm.Intersects(point, point + Vector3.One)) continue;
+                foreach (var node in worm.Nodes)
+                {
+                    var b = NodeBounds.Of(node);
+                    if (x < b.X0 || x > b.X1 || y < b.Y0 || y > b.Y1 || z < b.Z0 || z > b.Z1) continue;
+                    var dx = x + 0.5f - node.Center.X;
+                    var dz = z + 0.5f - node.Center.Z;
+                    var horizontal = (dx * dx + dz * dz) * b.InvR2;
+                    if (horizontal <= 1f && InBrush(horizontal, (y + 0.5f - node.Center.Y) * b.InvRy)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>One node's (slightly flattened) sphere brush: the world cells its bounding box spans and the reciprocals
+    /// its test scales by. Shared by <see cref="CarveNode"/> and <see cref="CarvesAt"/>, so both test the identical
+    /// expression for the identical block.</summary>
+    private readonly record struct NodeBounds(int X0, int X1, int Y0, int Y1, int Z0, int Z1, float InvR2, float InvRy)
+    {
+        // Block b spans [b, b + 1) and is tested at its center
+        public static NodeBounds Of(CaveNode node)
+        {
+            var r = node.Radius;
+            var ry = r * WorldGenerationConfig.WormVerticalSquash;
+            var c = node.Center;
+            return new NodeBounds(
+                (int)MathF.Floor(c.X - r - 0.5f), (int)MathF.Ceiling(c.X + r - 0.5f),
+                (int)MathF.Floor(c.Y - ry - 0.5f), (int)MathF.Ceiling(c.Y + ry - 0.5f),
+                (int)MathF.Floor(c.Z - r - 0.5f), (int)MathF.Ceiling(c.Z + r - 0.5f),
+                1f / (r * r), 1f / ry);
+        }
+    }
+
+    // Inside the brush, given the cell's horizontal share (already within 1) and its scaled vertical offset: the bottom
+    // slice of the sphere is skipped for a flatter, walkable floor
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool InBrush(float horizontal, float dy) => dy >= -0.7f && horizontal + dy * dy <= 1f;
+
     /// <summary>Clears the blocks inside one node's (slightly flattened) sphere that lie in this chunk, keeping the worm
     /// margin under the ground outside entrance zones. Shared with the spider dens' cracks
     /// (<see cref="Dens.SpiderDenStamp"/>).</summary>
     internal static void CarveNode(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, CaveNode node)
     {
-        var r = node.Radius;
-        var ry = r * WorldGenerationConfig.WormVerticalSquash;
         var c = node.Center;
+        var b = NodeBounds.Of(node);
 
-        // Block b spans [b, b + 1) and is tested at its center, so both chunks sharing a border
-        // evaluate the identical expression for the identical block
-        var xMin = Math.Max(0, (int)MathF.Floor(c.X - r - 0.5f) - worldX0);
-        var xMax = Math.Min(Chunk.Size - 1, (int)MathF.Ceiling(c.X + r - 0.5f) - worldX0);
-        var yMin = Math.Max(0, (int)MathF.Floor(c.Y - ry - 0.5f) - worldY0);
-        var yMax = Math.Min(Chunk.Size - 1, (int)MathF.Ceiling(c.Y + ry - 0.5f) - worldY0);
-        var zMin = Math.Max(0, (int)MathF.Floor(c.Z - r - 0.5f) - worldZ0);
-        var zMax = Math.Min(Chunk.Size - 1, (int)MathF.Ceiling(c.Z + r - 0.5f) - worldZ0);
+        // Both chunks sharing a border evaluate the identical expression for the identical block
+        var xMin = Math.Max(0, b.X0 - worldX0);
+        var xMax = Math.Min(Chunk.Size - 1, b.X1 - worldX0);
+        var yMin = Math.Max(0, b.Y0 - worldY0);
+        var yMax = Math.Min(Chunk.Size - 1, b.Y1 - worldY0);
+        var zMin = Math.Max(0, b.Z0 - worldZ0);
+        var zMax = Math.Min(Chunk.Size - 1, b.Z1 - worldZ0);
         if (xMin > xMax || yMin > yMax || zMin > zMax) return;
-
-        var invR2 = 1f / (r * r);
-        var invRy = 1f / ry;
 
         for (var x = xMin; x <= xMax; x++)
         {
@@ -106,7 +162,7 @@ public static class WormCarver
             for (var z = zMin; z <= zMax; z++)
             {
                 var dz = worldZ0 + z + 0.5f - c.Z;
-                var horizontal = (dx * dx + dz * dz) * invR2;
+                var horizontal = (dx * dx + dz * dz) * b.InvR2;
                 if (horizontal > 1f) continue;
 
                 var col = (x << Chunk.SizeShift) | z;
@@ -115,11 +171,7 @@ public static class WormCarver
 
                 for (var y = yMin; y <= yMax; y++)
                 {
-                    var dy = (worldY0 + y + 0.5f - c.Y) * invRy;
-
-                    // Skip the bottom slice of the sphere for a flatter, walkable floor
-                    if (dy < -0.7f) continue;
-                    if (horizontal + dy * dy > 1f) continue;
+                    if (!InBrush(horizontal, (worldY0 + y + 0.5f - c.Y) * b.InvRy)) continue;
 
                     var depth = height - (worldY0 + y);
                     if (depth < margin) continue; // stays under the surface outside entrance zones
