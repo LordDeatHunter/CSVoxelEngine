@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Player.Swimming;
 
 namespace VoxelEngine.Player;
 
@@ -125,6 +126,8 @@ internal static class BodyCollision
             // under high branches and onto a low slab; every other solid block keeps the
             // full-cube test it always had.
             if (!BlockType.IsTreeWood(blockId) && !BlockType.CollidesByHitboxOf(blockId)) return true;
+            // A floating pad lets a swimmer well under it through (LilyPads)
+            if (LilyPads.SwimsThrough(blockId, min.Y, y)) continue;
             if (TreeWoodShape.OverlapsShape(blockId, chunkManager, x, y, z, min, max))
                 return true;
         }

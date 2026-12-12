@@ -1,11 +1,13 @@
 {
   // A lily pad: a flat pad floating on a still lake's surface, stamped by LilyPadGenerator on the
-  // cell above the lake's top water cell. No needsSupport (water cannot hold a block up); a thin
-  // hitbox, walked through. The tile is committed placeholder art.
+  // cell above the lake's top water cell. No needsSupport (water cannot hold a block up). A thin floor:
+  // bodies stand on it by its hitbox (collidesByHitbox); a swimmer whose feet are well under it swims
+  // through it and breaks it, unless it surfaces gently (swimBreaks, see LilyPads). The tile is committed
+  // placeholder art.
   "name": "Lily Pad",
   "model": { "parent": "block/lily_pad", "textures": { "pad": "lily_pad" } },
   "hardness": 0,
-  "solid": false,
+  "solid": true,
   "occludes": false,
   "castsAO": false,
   "cutout": true,
@@ -13,5 +15,7 @@
   "hasItem": false,
   "blocksSight": false,
   "loot": "none",
+  "collidesByHitbox": true,
+  "swimBreaks": true,
   "hitbox": { "min": [0, 0, 0], "max": [1, 0.0625, 1] }
 }

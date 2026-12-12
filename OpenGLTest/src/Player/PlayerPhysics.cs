@@ -523,6 +523,14 @@ internal sealed class PlayerPhysics
         var feetBefore = camera.Position.Y - EyeHeight;
         var afterY = BodyCollision.MoveOnAxis(camera.Position, frameMovement.Y, 1, chunkManager, out var collidedY);
         camera.SetPosition(afterY);
+        // A swimmer surfacing gently (Space, no sprint) under a lily pad that stops its rise is pulled up onto it
+        if (swimming && collidedY && frameMovement.Y > 0f && spaceDown && !camera.SprintHeld
+            && LilyPads.ClimbOnto(chunkManager, camera.Position) is { } onPad)
+        {
+            camera.SetPosition(onPad);
+            collidedY = false;
+            _verticalVelocity = 0f;
+        }
 
         if (collidedY)
         {

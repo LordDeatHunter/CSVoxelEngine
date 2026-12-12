@@ -263,6 +263,7 @@ internal static class BlockLoader
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
             Hitboxes = hitboxes ?? [BlockHitbox.FullCube],
             CollidesByHitbox = collidesByHitbox,
+            SwimBreaks = collidesByHitbox && (definition.SwimBreaks ?? false),
             HardensToId = 0,
             HardensTouchingId = 0,
             Flammable = definition.Flammable ?? false,

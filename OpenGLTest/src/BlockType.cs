@@ -843,6 +843,10 @@ public sealed record BlockType
     /// resolve (<see cref="MultiblockCellBoxes"/>).</summary>
     public bool CollidesByHitbox { get; internal set; }
 
+    /// <summary>A floating pad (<c>swimBreaks</c> in JSON): a swimmer under it goes through it and breaks it, see
+    /// <see cref="VoxelEngine.Player.Swimming.LilyPads"/>.</summary>
+    public bool SwimBreaks { get; init; }
+
     /// <summary>Loot rolled on break. Null means "drop yourself";
     /// <see cref="VoxelEngine.Content.Loot.LootTable.None"/> means "drop nothing".</summary>
     public LootTable? LootTable { get; init; }

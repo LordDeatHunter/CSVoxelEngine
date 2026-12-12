@@ -247,6 +247,9 @@ internal sealed class LocalPlayer
             QuestView = view;
     }
 
+    // The eye the last health update saw: the lily pad rule needs the move's direction (LilyPads.CellsToBreak)
+    private Vector3? _padPreviousEye;
+
     // Standing against a cactus pricks: one tick per ContactDamage.TickSeconds while the body box
     // touches one; leaving it (or going creative/flying) clears the partial tick. Singleplayer
     // only: a client mirrors the server's pool, and a server's players tick their own
@@ -611,6 +614,10 @@ internal sealed class LocalPlayer
             _respawnEye = Camera.Position;
             _hasRespawnEye = true;
         }
+
+        _world.BreakSwumPads(LocalContext(), _padPreviousEye ?? Camera.Position, Camera.Position,
+            PlayerBodyProbe.InWater(Camera.Position, chunkManager) && !Camera.IsFlying, Camera.IsSprinting);
+        _padPreviousEye = Camera.Position;
 
         var beforeHp = _health.Health;
         var feet = Camera.Position.Y - Camera.EyeHeight;
