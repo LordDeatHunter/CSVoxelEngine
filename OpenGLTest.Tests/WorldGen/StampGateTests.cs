@@ -87,6 +87,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => FallenLogGenerator.Stamp(b, ref s, x, y, z), true),
         new("Boulders", Stage.Boulders, (_, nb) => BoulderGenerator.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => BoulderGenerator.Stamp(b, x, y, z), true),
+        new("HillOutcrops", Stage.HillOutcrops, (c, nb) => HillOutcropStamp.WriteBand(c, nb.Max),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => HillOutcropStamp.Stamp(b, s, x, y, z), false),
         new("Cairns", Stage.Cairns, (c, _) => CairnGenerator.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => CairnGenerator.Stamp(b, x, y, z), false),
         new("RuinedPillars", Stage.RuinedPillars, (c, _) => RuinedPillarGenerator.WriteBand(c),

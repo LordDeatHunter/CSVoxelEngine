@@ -653,6 +653,43 @@ its top cell and air below, and plants on the two cells over the mouth's ground 
 every generated loot chest (`LootChestSeal`), so it rolls on first open, saves and syncs like the ruin and den chests.
 `EarthPillarTests`; `visual-examples/uplands.json` (`pillar_*`).
 
+**Hill outcrops** (`WorldGen/Uplands/HillOutcrops.cs`, `OutcropShape.cs`, `OutcropSite.cs`, `HillOutcropStamp.cs`, tuning
+`UplandsConfig.HillOutcrop*`, Dynamic only). Tilted, half-buried ribs of stone (a stratum breaking the surface) and a few low
+rounded stones poking out of grassy slopes in loose clusters, 1-6 blocks over the ground. **Where**: a two-level hash like the
+pillars': a field per 96-block cell (chance 0.45, salt `HOFI`, a disc of 14-32 blocks, the cluster) and inside a field one
+candidate per 11-block cell (salt `HOSI`), whose verdict (`HillOutcrops.SiteAt`, a `GenerationalCache`, reset by
+`WorldSeed.Apply`) needs its center in a field, the rock clear of `HillOutcropSpawnClearRadius` (96) round the origin, a Forest,
+Taiga or Steppe biome (none in the desert, savanna, jungle, snow or wetlands), a dry center column, a rim (radius
+`HillOutcropSlopeRim`) whose ground spreads at most `HillOutcropMaxGroundSpread`, clear of every `FeatureExclusion`,
+`SurfaceStructureFootprints` and `WaterfallSites` footprint, and passes `HillOutcropChance` scaled from `HillOutcropFlatKeep` on flat
+ground to all of it once the rim spreads `HillOutcropSlopeFull` (so they crowd the slopes and hills and are rare on the flat). It
+reads the column heights (`ColumnCache`), never a tree or a boulder. **Shape** (`OutcropShape.Build`, voxelized whole per site
+so every chunk stamps the same cells): a rib is a thin (1-2 block) superellipsoid plate (`HillOutcropSquareness`) whose length
+runs up the slope (the rim's uphill direction, jittered by `HillOutcropSlopeYawJitter`; a hashed heading on the flat), leaned up
+to `RibMaxLean` round its length axis and pitched up `RibMinPitch..MaxPitch`, steeper than the hill, so its top climbs the slope
+in a clear diagonal staircase like the reference's leaning slabs; a rounded stone (`HillOutcropRoundShare`) is low, squat and
+elongated (`HillOutcropRoundAspect`), never a cube. Its center sits so the top reaches the hashed rise over the center column's
+ground but no higher than `HillOutcropMaxLift` of its half height over the ground surface, so a good share stays buried; each
+cell's inside test is roughened by a per-cell hash. The shape's cells are kept down to `HillOutcropBurial` under their column's
+ground, and every column it reaches above the ground is filled with earth from the ground up to the shape's lowest cell there, so
+the stone band rests on a soil bank, nothing floats and nothing overhangs; no higher than `OutcropShape.MaxRise` over the center's ground; and a site with a kept column over water
+or under two blocks showing is dropped. **Material**: mostly plain stone, with sparse accents (about a tenth of the rock):
+`HillOutcropCobbleShare` cobblestone and, on a mossy site (`HillOutcropMossyChance`), mossy cobblestone on `HillOutcropMossShare`
+of its column tops. Most rocks (`HillOutcropCapChance` of ribs, `HillOutcropRoundCapChance` of rounded stones) wear a soil cap,
+grass over dirt, on `HillOutcropCapCover` of the column tops along their low stretch (up to a hashed `HillOutcropCapShare` of
+the rise over the ground), so the back blends into the hillside and the high end stays bare stone. **Blocks** (`HillOutcropStamp`, stage `HillOutcrops` after the dungeons, before the ice spikes and the
+snow): cells above their column's ground go into air only, cells at or under it replace the soil but never a cave's air or a
+fluid, each zeroing its state byte; after `TerrainStrata`, the cave palettes and `BiomeStone`, so the rock stays plain stone,
+and before the surface scatter, whose plants need grass under them, so none stands on or floats beside the rock. Its band
+reads the neighborhood maximum (`ChunkTerrainFill.FeatureReachChunks` includes `HillOutcrops.Reach`). **Clearance**
+(`HillOutcrops.IsNear`, within `HillOutcropClearance` of a site's widest reach): no tree trunk (`TreeGenerator.TryGetSite`),
+boulder (`BoulderGenerator.TryGetBoulder`) or fallen log (`FallenLogGenerator.TryGetPlacedLog`, both ends) stands there. The far
+LOD shows the real blocks. Known gap: snow does not settle on an outcrop's top (the snow pass reads the column heights).
+`HillOutcropTests` (no Legacy outcrops; biome, water, spawn and structure exclusion; every cell supported, in reach and in its
+chunk column's band; the same cells from every chunk across borders; no floating plant or trunk beside the rock; pure of
+cell and seed); `visual-examples/hill-outcrops.json` (`outcrops_*`, low shots beside single ribs on the steppe, in the forest and
+the taiga, and one from above).
+
 **Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
 way to tall pale cliffs rising sheer out of deep water, with grottos, arches and passages cut into them (the Capri / blue
 grotto look). **Where**: `SeaCliffs.Region` is a low-frequency mask noise (seed offset 310) past `RegionThreshold`,
@@ -969,7 +1006,8 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   facings) and `SceneryTests` (a whole stamped log in every biome that has one, turned along its
   axis); `visual-examples/hollow-logs.json` (`VOXEL_TIME=147`) frames one in each biome.
 - **Boulders** (`BoulderGenerator`): a rare 2-4 cell blob of stone or cobblestone on the forest,
-  taiga, steppe and savanna floor.
+  taiga, steppe and savanna floor, never beside a Dynamic hill outcrop (`HillOutcrops.IsNear`, see
+  "Hill outcrops", which are the tilted, half-buried bigger rocks of the same biomes).
 - **Cairns** (`CairnGenerator`): a three-cell cobblestone stack with a one-stone pebble hat on a
   local summit.
 - **Ruined pillars** (`RuinedPillarGenerator`) and the **desert well** (`DesertWellGenerator`):

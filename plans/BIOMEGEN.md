@@ -679,6 +679,7 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
 * Cotton: Savanna centers with `desertWeight < CottonMaxDesertWeight` (= 0.5 - `BiomeBorderDither`, clear
   of the savanna/sand dither).
 * Boulders: Forest, Taiga, Steppe, Savanna floor.
+* Hill outcrops (Dynamic): Forest, Taiga, Steppe slopes (`HillOutcrops`, biome read at the site center).
 * Mobs: every land biome, including Charred, subject to ordinary ground rules (`MobSpawner.SpawnsMobs`).
 * Charred rivers and heat: the river network runs on through Charred land (only a volcano cone fades it,
   `WaterBodies.VolcanoRiverGate`); past the undithered Charred line (`WaterBodies.IsLavaRiver`) a river floods with
@@ -1098,7 +1099,9 @@ Grep `Biome\.` to confirm; at time of writing:
 20. **Uplands touch only their own land.** `DoubleHills.HeightDelta` is an exact `0f` outside its mask
    and on arid, jungle and highland land; `EarthPillars.TopAt` is `int.MinValue` (and `Raise` the
    identity) off every pillar and in a Legacy world, and a pillar verdict reads `LandHeight`, never a
-   pillar (`DoubleHillTests`, `EarthPillarTests`).
+   pillar (`DoubleHillTests`, `EarthPillarTests`). A hill outcrop (`HillOutcrops.SiteAt`) is `OutcropSite.None` and
+   `IsNear` false in a Legacy world, and its verdict reads the column heights, never a tree, boulder or log, so the
+   trunk/boulder/log gates that ask it cannot recurse (`HillOutcropTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1301,7 +1304,8 @@ unchanged); 23 of 300 random chunk columns changed.
   deeper than `MaxAlcoveDepth`, so none is pitch black.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
-  pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks.
+  pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The hill outcrops
+  (branch boulders) do the same in their fields: their rock, and the trees, boulders and fallen logs they clear.
 * **Sea cliffs re-lay their coasts.** Existing Dynamic seeds regenerate their unmodified chunks with the cliff
   coasts (`WorldGen/Coast/`, seed offsets 310-316, site salt 0x5C1F), so seams appear at the edge of edited chunks
   there; an arch headland also moves the ocean biome line (it folds into the ocean weight like an island). A worm or
