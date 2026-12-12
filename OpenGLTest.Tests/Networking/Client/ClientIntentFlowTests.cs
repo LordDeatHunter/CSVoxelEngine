@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Player;
 using VoxelEngine.Networking.ServerSide;
+using VoxelEngine.Simulation;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
@@ -17,7 +21,8 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// intents sent from <see cref="World.IntentRaised"/>, answers sorted by
 /// <see cref="ClientPrediction"/>): the client's own mining and placing loops produce intents the
 /// server accepts and replays, the client never rolls loot of its own, and both worlds end on the
-/// same cells and the same inventory.
+/// same cells and the same inventory. A tree the server fells never goes missing on the client: its chunks keep
+/// the standing tree's mesh until the falling copy can be drawn, whichever order its cells and its fell arrive in.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class ClientIntentFlowTests : IDisposable
@@ -33,6 +38,27 @@ public sealed class ClientIntentFlowTests : IDisposable
     private readonly List<NetCellChange> _cells = [];
     private readonly List<NetCellChange> _apply = [];
     private readonly Dictionary<int, bool> _results = new();
+
+    /// <summary>How the harness hands this client the server's fell messages, against the cell updates that carry the
+    /// same fell (the server sends a pump's cells first).</summary>
+    public enum FellDelivery
+    {
+        /// <summary>As they come off the wire.</summary>
+        AsSent,
+        /// <summary>The fell a few frames after its cells.</summary>
+        FellLate,
+        /// <summary>The fell before its cells.</summary>
+        FellFirst,
+        /// <summary>The fell never.</summary>
+        FellLost,
+    }
+
+    private FellDelivery _fellDelivery = FellDelivery.AsSent;
+    private bool _fellDelivered;
+    // FellFirst: the cell updates waiting for the fell; FellLate: the fells waiting out their frames
+    private readonly List<byte[]> _heldBack = [];
+    private int _heldFrames;
+    private const int LateFellFrames = 4;
 
     public ClientIntentFlowTests()
     {
@@ -95,12 +121,52 @@ public sealed class ClientIntentFlowTests : IDisposable
     /// <summary>What ClientSession.HandleNetworkMessage does with the messages this flow needs.</summary>
     private void HandleInbound()
     {
-        var world = _client!;
         while (_connection!.Inbound.TryDequeue(out var payload))
         {
-            using var reader = new PacketReader(payload);
+            var message = MessageOf(payload);
+            if (message == NetMessage.TreeFelled && _fellDelivery == FellDelivery.FellLost)
+                continue;
+            if (message == NetMessage.TreeFelled && _fellDelivery == FellDelivery.FellLate)
+            {
+                _heldBack.Add(payload);
+                continue;
+            }
+            if (message == NetMessage.BlockChanges && _fellDelivery == FellDelivery.FellFirst && !_fellDelivered)
+            {
+                _heldBack.Add(payload);
+                continue;
+            }
+
+            Handle(payload);
+            if (message != NetMessage.TreeFelled || _fellDelivery != FellDelivery.FellFirst) continue;
+            foreach (var cells in _heldBack)
+                Handle(cells);
+            _heldBack.Clear();
+        }
+
+        if (_fellDelivery != FellDelivery.FellLate || _heldBack.Count == 0 || ++_heldFrames < LateFellFrames) return;
+        foreach (var fell in _heldBack)
+            Handle(fell);
+        _heldBack.Clear();
+    }
+
+    private static NetMessage MessageOf(byte[] payload)
+    {
+        using var reader = new PacketReader(payload);
+        return reader.Message;
+    }
+
+    private void Handle(byte[] payload)
+    {
+        var world = _client!;
+        using (var reader = new PacketReader(payload))
+        {
             switch (reader.Message)
             {
+                case NetMessage.TreeFelled:
+                    world.Edits.MirrorFell(TreeFellCodec.Read(reader));
+                    _fellDelivered = true;
+                    break;
                 case NetMessage.ChunkData:
                 {
                     var cx = reader.ReadInt();
@@ -197,15 +263,18 @@ public sealed class ClientIntentFlowTests : IDisposable
     private ushort ClientCell(Vector3 cell) =>
         _client!.GetChunkManager().TryGetCell((int)cell.X, (int)cell.Y, (int)cell.Z, out var id, out _) ? id : ushort.MaxValue;
 
-    private void SetServerCell(int x, int y, int z, ushort id)
+    private void SetServerCell(int x, int y, int z, ushort id, byte state = 0)
     {
         var chunk = _server.GetChunkManager().ChunkAt(x, y, z)!;
         var (lx, ly, lz) = VoxelCoords.LocalOf(x, y, z);
-        chunk.SetBlockRaw(lx, ly, lz, id, 0);
+        chunk.SetBlockRaw(lx, ly, lz, id, state);
     }
 
-    [Fact]
-    public void TheClientsOwnMiningAndPlacingAreReplayedByTheServer()
+    /// <summary>
+    /// Connects and clears the pocket the server tests use around the spawn: a dirt floor under the feet and air for
+    /// four rows above it, seven blocks across. Returns the feet cell.
+    /// </summary>
+    private (int X, int Y, int Z) ConnectInPocket()
     {
         Connect();
         var eye = _connection!.Server!.Value.Spawn;
@@ -213,8 +282,6 @@ public sealed class ClientIntentFlowTests : IDisposable
         var fy = (int)MathF.Floor(eye.Y - Camera.EyeHeight + 1e-3f);
         var fz = (int)MathF.Floor(eye.Z);
 
-        // The same cleared pocket the server tests use: a dirt floor under the feet, air above,
-        // and one dirt block at eye height two blocks along +X
         var manager = _server.GetChunkManager();
         var sw = Stopwatch.StartNew();
         bool ServerLoaded()
@@ -236,6 +303,93 @@ public sealed class ClientIntentFlowTests : IDisposable
         for (var y = fy - 1; y <= fy + 4; y++)
         for (var z = fz - 3; z <= fz + 3; z++)
             SetServerCell(x, y, z, y == fy - 1 ? Dirt : BlockType.Air);
+        return (fx, fy, fz);
+    }
+
+    [Theory]
+    [InlineData(FellDelivery.AsSent)]
+    [InlineData(FellDelivery.FellLate)]
+    [InlineData(FellDelivery.FellFirst)]
+    [InlineData(FellDelivery.FellLost)]
+    public void AClientNeverShowsAFelledTreeMissing(FellDelivery delivery)
+    {
+        var (fx, fy, fz) = ConnectInPocket();
+        // A slim natural oak in the pocket (too thin to leave a stump, so all of it falls): a root on the floor,
+        // three logs up and a leaf cap
+        var oak = TreeSpeciesRegistry.Require("oak");
+        var root = new Vector3(fx + 2, fy, fz + 1);
+        var cells = new List<Vector3> { root };
+        SetServerCell((int)root.X, fy, (int)root.Z, oak.WoodId, WoodState.Encode(3, WoodState.ParentRoot, false));
+        for (var dy = 1; dy <= 3; dy++)
+        {
+            SetServerCell((int)root.X, fy + dy, (int)root.Z, oak.WoodId, WoodState.Encode(3, TreeDirections.Down, false));
+            cells.Add(root + new Vector3(0, dy, 0));
+        }
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            if (dx == 0 && dz == 0) continue;
+            SetServerCell((int)root.X + dx, fy + 3, (int)root.Z + dz, oak.LeavesId, LeafState.Encode(LeafState.MaxHydration, false));
+            cells.Add(root + new Vector3(dx, 3, dz));
+        }
+
+        // The client stands in the pocket and waits until the whole tree is drawn there
+        _client!.Camera.TestTeleport(new Vector3(fx + 0.5f, fy + Camera.EyeHeight + 0.01f, fz + 0.5f), 0f, 0f);
+        var sw = Stopwatch.StartNew();
+        while (cells.Any(cell => ClientCell(cell) is 0 or ushort.MaxValue) && sw.Elapsed.TotalSeconds < 30)
+            Frame();
+        Assert.All(cells, cell => Assert.NotEqual(0, ClientCell(cell)));
+        for (var i = 0; i < 30; i++)
+            Frame();
+
+        // Every mesh the client swaps in from here on: one that shows a tree chunk without its cells must come with
+        // a falling copy that can be drawn
+        var manager = _client.GetChunkManager();
+        var treeChunks = cells.Select(VoxelCoords.ChunkPosOf).ToHashSet();
+        var missing = 0;
+        var rebuiltWithout = 0;
+        var frame = 0;
+        var firstRebuildFrame = -1;
+        manager.MeshSchedulerForTests.MeshBeforeApplyForTests = (chunk, _) =>
+        {
+            if (!treeChunks.Contains(chunk.Position)) return;
+            if (!cells.Any(cell => VoxelCoords.ChunkPosOf(cell) == chunk.Position && ClientCell(cell) != oak.WoodId
+                                    && ClientCell(cell) != oak.LeavesId))
+                return;
+            rebuiltWithout++;
+            if (firstRebuildFrame < 0) firstRebuildFrame = frame;
+            if (_client.Toppling.Count == 0 || !_client.Toppling.All(tree => tree.IsMeshReady))
+                missing++;
+        };
+
+        _fellDelivery = delivery;
+        Assert.True(_host.TryGetPlayer(_connection!.Server!.Value.PlayerId, out var player));
+        Assert.True(_server.BreakBlockFor(player.Context, root));
+        var fellFrame = frame;
+        sw.Restart();
+        while (rebuiltWithout == 0 && sw.Elapsed.TotalSeconds < 15)
+        {
+            Frame();
+            frame++;
+        }
+
+        Assert.True(rebuiltWithout > 0, "the client never rebuilt the felled tree's chunks");
+        Assert.All(cells, cell => Assert.Equal(0, ClientCell(cell)));
+        if (delivery == FellDelivery.FellLost)
+        {
+            // No fell ever came: nothing falls, and the cells' grace holds the chunks no longer than it lasts
+            Assert.Empty(_client.Toppling);
+            Assert.InRange((firstRebuildFrame - fellFrame) * Dt, 0, SimulationConfig.TreeFellCellGraceSeconds + 10 * Dt);
+            return;
+        }
+        Assert.Single(_client.Toppling);
+        Assert.Equal(0, missing);
+    }
+
+    [Fact]
+    public void TheClientsOwnMiningAndPlacingAreReplayedByTheServer()
+    {
+        var (fx, fy, fz) = ConnectInPocket();
         var front = new Vector3(fx + 2, fy + 1, fz);
         SetServerCell(fx + 2, fy + 1, fz, Dirt);
 
@@ -244,7 +398,7 @@ public sealed class ClientIntentFlowTests : IDisposable
         var toFront = front + new Vector3(0.5f) - standing;
         var pitch = MathF.Atan2(toFront.Y, new Vector2(toFront.X, toFront.Z).Length()) * 180f / MathF.PI;
         _client!.Camera.TestTeleport(standing, 0f, pitch);
-        sw.Restart();
+        var sw = Stopwatch.StartNew();
         while (ClientCell(front) != Dirt && sw.Elapsed.TotalSeconds < 30)
             Frame();
         Assert.Equal(Dirt, ClientCell(front));

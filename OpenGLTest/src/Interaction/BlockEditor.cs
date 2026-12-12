@@ -42,13 +42,16 @@ internal sealed class BlockEditor
     private readonly LeafParticleSystem _leaves;
     private readonly FallingBlockManager _falling;
     private readonly List<TopplingTree> _toppling;
-    private readonly FellRemesh _fellRemesh;
     private readonly bool _clientMode;
     private readonly bool _serverMode;
 
     /// <summary>The trees this server felled since the last pump, which <see cref="Networking.ServerSide.ServerBroadcasts"/>
     /// sends to every client and clears; always empty off a server.</summary>
     internal List<TreeFell> PendingFells { get; } = [];
+
+    /// <summary>Holds a fell's chunks on the standing tree's mesh until its falling copy can be drawn; a multiplayer
+    /// client's cell updates hold through it too (<see cref="Interaction.FellRemesh.HoldForFell"/>).</summary>
+    internal FellRemesh FellRemesh { get; }
 
     private bool IsPlaying => _world.IsPlaying;
     private Camera Camera => _world.Camera;
@@ -72,7 +75,7 @@ internal sealed class BlockEditor
         _leaves = leaves;
         _falling = falling;
         _toppling = toppling;
-        _fellRemesh = new FellRemesh(chunkManager);
+        FellRemesh = new FellRemesh(chunkManager);
         _clientMode = clientMode;
         _serverMode = serverMode;
     }
@@ -381,7 +384,7 @@ internal sealed class BlockEditor
             terrain: FellTerrain.Of(_chunkManager), meshed: !_serverMode);
         _toppling.Add(tree);
         // The chunks that lost cells rebuild once the falling copy can be drawn, so the tree never blinks out
-        _fellRemesh.After(tree, touchedChunks, feller);
+        FellRemesh.After(tree, touchedChunks, feller);
         // Every client runs the same fall as a cosmetic copy (MirrorFell)
         if (_serverMode)
             PendingFells.Add(new TreeFell(pivot, away, collected));
@@ -653,15 +656,22 @@ internal sealed class BlockEditor
         }
         if (felledLeaves != null)
             _leaves.BurstCells(felledLeaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
-        _toppling.Add(new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager),
-            meshed: true));
+        var tree = new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager),
+            meshed: true);
+        _toppling.Add(tree);
+        // The fell's cells reach this client as cell updates, before or after this message: either way their chunks
+        // stay on the standing tree's mesh until this copy can be drawn
+        var chunks = new HashSet<Vector3>();
+        foreach (var block in fell.Blocks)
+            chunks.Add(VoxelCoords.ChunkPosOf(block.Cell));
+        FellRemesh.After(tree, chunks, Camera.Position);
     }
 
     internal void UpdateToppling(float deltaTime)
     {
         foreach (var tree in _toppling)
             tree.PollMeshes();
-        _fellRemesh.Update(_toppling);
+        FellRemesh.Update(_toppling, deltaTime);
 
         for (var i = _toppling.Count - 1; i >= 0; i--)
         {

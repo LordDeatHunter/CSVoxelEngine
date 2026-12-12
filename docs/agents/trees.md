@@ -262,9 +262,15 @@ the felled cells span, so a crown of any size is drawn whole) and drops through
 `TopplingTree.TakeDrops`. The mesh is built on a worker (`TopplingTree.StartMesh`, `Task.Run`; a mahogany's
 crown took ~17 ms of the fell frame on the main thread) and taken in by `TopplingTree.PollMeshes` at the top of
 `BlockEditor.UpdateToppling`, all parts at once, so a frame sees one state. Until then the chunks the fell cleared
-are not remeshed (`Interaction/FellRemesh`: their light-dirty marks and the `TreeFellSyncRemeshChunks` synchronous
-rebuilds wait for `TopplingTree.IsMeshReady`), so the standing tree stays drawn from their old meshes for those
-frames and never blinks out; the cells themselves are gone at once. A branch snap's rebuild is a worker build too:
+are held on their old meshes (`Interaction/FellRemesh` through `ChunkManager.HoldRemesh`: the scheduler parks their
+dirty marks and immediate remeshes and discards a build already running, so nothing else swaps them early), and
+their light-dirty marks and the `TreeFellSyncRemeshChunks` synchronous rebuilds run when `TopplingTree.IsMeshReady`
+or `TreeFellRemeshHoldSeconds` passes; the standing tree stays drawn for those frames and never blinks out, and the
+cells themselves are gone at once. A multiplayer client holds the same way whichever order a fell's two messages
+come in: `MirrorFell` holds the fell's chunks, and a cell update that removes a tree cell
+(`ClientMirror.ApplyNetworkBlockChanges`, `FellRemesh.HoldForFell`) holds its chunk for `TreeFellCellGraceSeconds`
+on its own until the fell message claims it (the server sends a pump's cells first); a removal no fell claims (leaf
+decay, a lone log) remeshes when the grace runs out (`ClientIntentFlowTests.AClientNeverShowsAFelledTreeMissing`). A branch snap's rebuild is a worker build too:
 the parent keeps drawing its old mesh (branch included) under its new body until both new meshes are in. Only a
 tree built with `meshed` builds a mesh at all (`!_serverMode` in `FellWood`, always in `MirrorFell`): a dedicated
 server never meshes, and the fall never reads the mesh, so the server and its clients land it identically

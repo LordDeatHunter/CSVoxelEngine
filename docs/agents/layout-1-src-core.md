@@ -157,7 +157,8 @@ OpenGLTest/
         FaceBucketEnds.cs      # the per-face-direction buckets of a chunk's solid part, and whether a bucket can face an eye
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
         ChunkMeshScheduler.cs  # the dirty set, the thread-pool mesh runners, the completed queue and budgeted upload,
-                               #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*)
+                               #   the immediate remesh paths (behind ChunkManager.Update, MarkDirty, ImmediateRemesh*), the remesh
+                               #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
         DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
                                #   and the meshing preconditions (six face neighbors, nine columns ready)
         ThinWoodBite.cs        # the chop slit of a thin (node-and-tubes) wood cell: the bite box, box subtraction, emission

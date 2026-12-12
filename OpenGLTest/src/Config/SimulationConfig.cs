@@ -93,6 +93,12 @@ public static class SimulationConfig
     /// <summary>How many of a felled tree's chunks (nearest to the feller first) remesh synchronously, so the standing tree vanishes the frame its falling copy appears; the rest rebuild through the dirty queue.</summary>
     public const int TreeFellSyncRemeshChunks = 8;
 
+    /// <summary>Longest a fell holds its chunks on the standing tree's mesh while the falling copy's mesh builds on a worker (FellRemesh); a model that is lost or late past it lets the chunks remesh anyway. A mahogany's builds in ~20 ms.</summary>
+    public const float TreeFellRemeshHoldSeconds = 1f;
+
+    /// <summary>How long a multiplayer client keeps a chunk whose tree cell the server removed on its old mesh, waiting for the fell message that may explain it (the server sends a pump's cells before its fells); a removal no fell claims (leaf decay, a lone log) remeshes after it.</summary>
+    public const float TreeFellCellGraceSeconds = 0.25f;
+
     // --- Reactive tree growth (TreeGrowthWriter) ---
     // Node cap of a grown tree (graph nodes only, never shells); it also bounds the
     // TreeGraph.FromWorld rebuild walk. Sized for the tallest grown tree, the magic stalk (a

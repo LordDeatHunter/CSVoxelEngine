@@ -504,6 +504,12 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         // re-adds below all take it, where the Vector3 spelling packed once for the lookup and
         // again below.
         var key = ChunkKey.Pack(pos);
+        // A held chunk keeps the mesh it shows; the remesh waits for the release
+        if (_holds.ContainsKey(key))
+        {
+            _heldDirty.Add(key);
+            return;
+        }
 
         if (!manager.Chunks.TryGetPacked(key, out var chunk)) return;
         if (!chunk.IsBlockDataReady) return;
@@ -567,8 +573,55 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     internal void DrainDirtyInbox()
     {
         while (_dirtyInbox.TryDequeue(out var key))
-            _dirtyChunks.Add(key);
+        {
+            if (_holds.ContainsKey(key)) _heldDirty.Add(key);
+            else _dirtyChunks.Add(key);
+        }
     }
+
+    // Held chunks by packed key, with how many holders each has, and the held chunks that were asked to remesh
+    // meanwhile. Main thread only
+    private readonly Dictionary<long, int> _holds = [];
+    private readonly HashSet<long> _heldDirty = [];
+
+    /// <summary>
+    /// Holds the chunk at <paramref name="pos"/> on the mesh it shows now until every holder has called
+    /// <see cref="ReleaseRemesh"/>: its dirty marks and immediate remeshes wait (it stays dirty, never built), and a
+    /// build already running is discarded when it finishes. For an edit whose look changes elsewhere at a moment of
+    /// its own (a felled tree's cells, drawn from the old mesh until the falling copy can be drawn). Holds count, so
+    /// two holders of one chunk each release it once. Main thread only.
+    /// </summary>
+    public void HoldRemesh(Vector3 pos)
+    {
+        var key = ChunkKey.Pack(pos);
+        _holds[key] = _holds.GetValueOrDefault(key) + 1;
+        if (_holds[key] > 1) return;
+
+        DrainDirtyInbox();
+        if (_dirtyChunks.Remove(key)) _heldDirty.Add(key);
+        // A build that started before the hold carries a newer state than the screen should show yet
+        if (manager.Chunks.TryGetPacked(key, out var chunk))
+            chunk.AdvanceMeshRevision();
+    }
+
+    /// <summary>Drops one hold of <see cref="HoldRemesh"/>; the last one lets the chunk mesh again, dirty again if
+    /// anything asked for a remesh while it was held. Main thread only.</summary>
+    public void ReleaseRemesh(Vector3 pos)
+    {
+        var key = ChunkKey.Pack(pos);
+        if (!_holds.TryGetValue(key, out var count)) return;
+        if (count > 1)
+        {
+            _holds[key] = count - 1;
+            return;
+        }
+
+        _holds.Remove(key);
+        if (_heldDirty.Remove(key)) _dirtyInbox.Enqueue(key);
+    }
+
+    /// <summary>Whether the chunk at <paramref name="pos"/> is held (<see cref="HoldRemesh"/>).</summary>
+    public bool IsRemeshHeld(Vector3 pos) => _holds.ContainsKey(ChunkKey.Pack(pos));
 
     /// <summary>Forgets an unloading chunk's in-flight and dirty entries, in that order (the unload's own order).
     /// Main thread only. Drains the inbox first, so a mark posted before the unload is forgotten with it.</summary>
@@ -577,6 +630,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _generatingMeshes.TryRemove(key, out _);
         DrainDirtyInbox();
         _dirtyChunks.Remove(key);
+        // A chunk reloaded here later starts unheld: its first mesh must not wait on a hold made for this one
+        _holds.Remove(key);
+        _heldDirty.Remove(key);
     }
 
     /// <summary>Empties every table of the pipeline for <see cref="ChunkManager.ReleaseAll"/>, under its precondition (no worker, no runner).</summary>
@@ -591,6 +647,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
 
         _dirtyInbox.Clear();
         _dirtyChunks.Clear();
+        _holds.Clear();
+        _heldDirty.Clear();
         _generatingMeshes.Clear();
         _applyScratch.Clear();
         _picker.Clear();
