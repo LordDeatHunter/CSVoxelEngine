@@ -1,4 +1,5 @@
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees.Shape;
 
@@ -48,6 +49,7 @@ internal static class TreeFooting
             if (column.Heights[li] < y) continue;
             if (WorldGenerationConfig.NoiseCavesEnabled && NoiseCaves.CarvesAt(cx, y, cz, column, li)) return false;
             if (WorldGenerationConfig.WormCavesEnabled && WormCarver.CarvesAt(cx, y, cz, column, li)) return false;
+            if (SeaCliffCarver.CarvesAt(cx, y, cz, column, li)) return false;
         }
         return true;
     }

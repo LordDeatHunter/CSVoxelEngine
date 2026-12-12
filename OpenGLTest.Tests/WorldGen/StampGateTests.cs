@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -129,6 +130,11 @@ public sealed class StampGateTests
             {
                 if (WorldSeed.Profile == WorldGenProfile.Dynamic) JungleShafts.Stamp(b, ref s, c, x, y, z);
             }, false),
+        new(SeaCliffsFeature, Stage.SeaCliffs, (c, _) => SeaCliffCarver.WriteBand(c),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) =>
+            {
+                if (WorldSeed.Profile == WorldGenProfile.Dynamic) SeaCliffCarver.Stamp(b, c, x, y, z);
+            }, false),
         new("CaveBiomes", Stage.CaveBiomes, (c, _) => CaveBiomes.WriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => CaveBiomes.Stamp(b, c, x, y, z), true),
         new("BiomeStone", Stage.CaveBiomes, (c, _) => BiomeStone.WriteBand(c),
@@ -237,6 +243,8 @@ public sealed class StampGateTests
             // hell stamps run only on the wholly-hell path, which the byte comparison above already covers
             var hellOnly = Features[f].Name.EndsWith("Hell") && (WorldGenerationConfig.HellTopY + 1) % Chunk.Size == 0;
             if (hellOnly) continue;
+            // The sea cliffs exist only in a Dynamic world, whose cliff sites DynamicSeaCliffGateMatchesTheUngatedFill samples
+            if (Features[f].Name == SeaCliffsFeature) continue;
             Assert.True(admitted[f], $"{Features[f].Name}: its gate never admitted a filled sample chunk");
         }
     }
@@ -249,6 +257,40 @@ public sealed class StampGateTests
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
             var positions = new List<Vector3> { new(0, 2, 0), new(27, 2, 51) };
             CompareGatedWithUngated(positions, new bool[Features.Length], new bool[Features.Length]);
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    private const string SeaCliffsFeature = "SeaCliffs";
+
+    [Fact]
+    public void DynamicSeaCliffGateMatchesTheUngatedFill()
+    {
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            // The chunk stacks through the nearest cliff site of each kind, from under the rock repaint to over the top
+            var positions = new List<Vector3>();
+            var kinds = new HashSet<SeaCliffSiteKind>();
+            for (var g = 0; g <= 40 && kinds.Count < 4; g++)
+            for (var gx = -g; gx <= g; gx++)
+            for (var gz = -g; gz <= g; gz++)
+            {
+                if (Math.Max(Math.Abs(gx), Math.Abs(gz)) != g) continue;
+                var site = SeaCliffSites.SiteAt(gx, gz);
+                if (!site.Exists || !kinds.Add(site.Kind)) continue;
+                int cx = (int)MathF.Floor(site.X) >> Chunk.SizeShift, cz = (int)MathF.Floor(site.Z) >> Chunk.SizeShift;
+                for (var cy = -3; cy <= 3; cy++) positions.Add(new Vector3(cx, cy, cz));
+            }
+
+            var rejected = new bool[Features.Length];
+            var admitted = new bool[Features.Length];
+            CompareGatedWithUngated(positions, rejected, admitted);
+            var f = Array.FindIndex(Features, feature => feature.Name == SeaCliffsFeature);
+            Assert.True(rejected[f] && admitted[f], "the sea cliff gate must both skip and run");
         }
         finally
         {

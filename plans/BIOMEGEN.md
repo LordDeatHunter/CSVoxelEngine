@@ -1240,6 +1240,11 @@ unchanged); 23 of 300 random chunk columns changed.
 * **Funky terrain re-lays its patches.** Existing Dynamic seeds regenerate their unmodified chunks with the
   3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
   overhang comes only from the side (seeded from the raised height, like a cave mouth), so deep alcoves are dark.
+* **Sea cliffs re-lay their coasts.** Existing Dynamic seeds regenerate their unmodified chunks with the cliff
+  coasts (`WorldGen/Coast/`, seed offsets 310-316, site salt 0x5C1F), so seams appear at the edge of edited chunks
+  there; an arch headland also moves the ocean biome line (it folds into the ocean weight like an island). A worm or
+  noise cave that meets a grotto's water is sealed at its wall at load; the dungeons and outposts do not ask
+  `SeaCliffSites.Meets` (ruins and battle towers do).
 * **Tablelands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   treads inside the tableland mask (and with the lone peaks, knolls and massifs whose rim samples land
   there re-judged), so seams appear at the edge of edited chunks there. Desert walls now wear the strata

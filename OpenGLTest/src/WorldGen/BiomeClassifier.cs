@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Coast;
 
 namespace VoxelEngine.WorldGen;
 
@@ -74,14 +75,27 @@ internal static class BiomeClassifier
     /// for the land profile. One continent read feeds both the weight and the island's offshore fade.
     /// </summary>
     internal static float FoldedOceanWeight(float x, float z, out float preOceanWeight, out float island,
+        out float islandRise) =>
+        SeaCliffs.WithHeadlands(x, z, CoastOceanWeight(x, z, out preOceanWeight, out island, out islandRise));
+
+    /// <summary>
+    /// <see cref="FoldedOceanWeight"/> before the sea cliffs' headlands are folded in: the island-folded weight, which
+    /// the cliff sites read to find the coast without recursing through their own fold.
+    /// </summary>
+    internal static float CoastOceanWeight(float x, float z, out float preOceanWeight, out float island,
         out float islandRise)
     {
         var continent = ContinentAt(x, z);
         preOceanWeight = OceanWeightOf(continent);
         island = TerrainIslands.LandWeight(x, z, preOceanWeight, continent, out islandRise);
         // No multiply when the island term is 0, so land, the coast band and the spawn keep their bits.
-        return island > 0f ? preOceanWeight * (1f - island) : preOceanWeight;
+        return IslandFolded(preOceanWeight, island);
     }
+
+    /// <summary>The pre-island ocean weight folded by an island land weight: pre * (1 - island), or pre itself when
+    /// the island term is 0, so land, the coast band and the spawn keep their bits.</summary>
+    internal static float IslandFolded(float preOceanWeight, float island) =>
+        island > 0f ? preOceanWeight * (1f - island) : preOceanWeight;
 
     /// <summary>The ocean weight before the island fold: the share of continentalness that falls
     /// low.</summary>

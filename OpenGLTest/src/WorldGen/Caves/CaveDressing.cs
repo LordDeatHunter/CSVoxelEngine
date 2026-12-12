@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
@@ -119,7 +120,7 @@ public static class CaveDressing
 
                 if (id == BlockType.Air)
                 {
-                    DressAir(blocks, x, y, z, wx, wy, wz, depth, cave, vineRate);
+                    DressAir(blocks, column, ci, x, y, z, wx, wy, wz, depth, cave, vineRate);
                     continue;
                 }
 
@@ -139,10 +140,11 @@ public static class CaveDressing
 
     // An air cell on a floor: a pot now and then. Under a ceiling: a vine near the surface of a column that grows
     // them, else a web in a corner
-    private static void DressAir(ushort[] blocks, int x, int y, int z, int wx, int wy, int wz, int depth, CaveBiome cave,
+    private static void DressAir(ushort[] blocks, ColumnData column, int ci, int x, int y, int z, int wx, int wy, int wz,
+        int depth, CaveBiome cave,
         int vineRate)
     {
-        if (TryPot(blocks, x, y, z, wx, wy, wz, depth, cave)) return;
+        if (TryPot(blocks, column, ci, x, y, z, wx, wy, wz, depth, cave)) return;
         if (y >= Chunk.SizeMask) return;
         var above = blocks[Chunk.Idx(x, y + 1, z)];
         // A ceiling of rock or soil: nothing hangs under a root or a buried log
@@ -159,9 +161,16 @@ public static class CaveDressing
 
         if (depth < CaveLifeConfig.WebMinDepth || cave == CaveBiome.MagmaDeep || !AgainstWall(blocks, x, y, z)) return;
         var chance = WebChanceAt(wx, wy, wz);
-        if (chance > 0f && SplitMix64.Unit(HellBiomes.Hash(wx, wy, wz, WebSalt), 0) < chance)
+        if (chance > 0f && SplitMix64.Unit(HellBiomes.Hash(wx, wy, wz, WebSalt), 0) < chance
+            && !InSeaHollow(column, ci, wx, wy, wz))
             blocks[Chunk.Idx(x, y, z)] = Cobweb;
     }
+
+    // A sea cliff's hollow (a grotto, an arch, the lean over the sea) lies under its column's top but opens on the sea
+    // and the sky: no webs or pots in it or in a cave pocket open on it, only what grows (asked last, for the rare
+    // cell that rolled one)
+    private static bool InSeaHollow(ColumnData column, int ci, int wx, int wy, int wz) =>
+        column.SeaCliffs is not null && SeaCliffCarver.HollowsAtOrBeside(column, wx, wy, wz, ci);
 
     /// <summary>The share of cave corners webbed around world cell (x, y, z): 0 through most of the caves, rising to
     /// <see cref="CaveLifeConfig.WebChance"/> at the heart of a cluster.</summary>
@@ -184,7 +193,8 @@ public static class CaveDressing
 
     // An air cell standing on a rock or soil floor below the cave mouths, in a hoard: a pot, against a wall more
     // often than out in the open, now and then a tall urn. Never in the magma deep, whose floors run with lava
-    private static bool TryPot(ushort[] blocks, int x, int y, int z, int wx, int wy, int wz, int depth, CaveBiome cave)
+    private static bool TryPot(ushort[] blocks, ColumnData column, int ci, int x, int y, int z, int wx, int wy, int wz,
+        int depth, CaveBiome cave)
     {
         if (y == 0 || depth < CaveLifeConfig.PotMinDepth || cave == CaveBiome.MagmaDeep) return false;
         var below = blocks[Chunk.Idx(x, y - 1, z)];
@@ -193,7 +203,7 @@ public static class CaveDressing
         if (chance <= 0f) return false;
         if (!AgainstWall(blocks, x, y, z)) chance *= CaveLifeConfig.PotOpenFloorShare;
         var hash = HellBiomes.Hash(wx, wy, wz, PotSalt);
-        if (SplitMix64.Unit(hash, 0) >= chance) return false;
+        if (SplitMix64.Unit(hash, 0) >= chance || InSeaHollow(column, ci, wx, wy, wz)) return false;
         blocks[Chunk.Idx(x, y, z)] = SplitMix64.Unit(hash, 1) * CaveLifeConfig.UrnRate < 1f ? Urn : Pot;
         return true;
     }

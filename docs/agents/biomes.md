@@ -522,6 +522,44 @@ a funky chunk column's `Compute` costs about 0.5 ms against 0.28 for plain land 
 `visual-examples/funky-terrain.json` films a forest patch (arches, floaters, a spire) and a steppe patch (spires,
 overhangs). Tests: `FunkyTerrainTests`.
 
+**Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
+way to tall pale cliffs rising sheer out of deep water, with grottos, arches and passages cut into them (the Capri / blue
+grotto look). **Where**: `SeaCliffs.Region` is a low-frequency mask noise (seed offset 310) past `RegionThreshold`,
+non-zero only on the coast band (folded ocean weight above 0 and under `DeepFadeEnd`), outside the spawn clearing, away
+from the volcanic province and off the islands of the deep sea (a continent's coast only); exactly 0 in a Legacy world. **Shape**: `SeaCliffs.Shape`, called in
+`TerrainGenerator.LandHeightCore` before the archipelago shelf, lerps by the region strength: a land column (ocean weight
+under `OceanShoreWeight`) rises to a plateau `SeaLevel + TopAbove` (311, `MinTop`..`MaxTop`), full within
+`PlateauFullWeight` of the coast, and an ocean column drops to `SeaLevel - FootDepth` (312) until the deep sea fades it
+out, so the face stands exactly on the ocean biome's line: land is always dry over the sea and the sea always under it
+(no beach, no dry pit). **Sites** (`SeaCliffSites`, a `TerrainSites` cell grid of `SiteCellBlocks`, salt 0x5C1F, cached
+verdicts): a jittered point projected onto the coast line (bisection of the ocean weight before the headland fold, so the
+factory never reads `LandHeight` or its own fold), kept where the region holds and the plateau is tall enough, rolls
+one of four kinds (`SeaCliffSiteKind`) with its size: an **Arch** (a headland finger folded into the ocean weight by
+`FoldHeadlands`, like an island, with a half-ellipse opening across it near its tip that a boat passes under), a
+**SeaCave** (a low wide mouth at the waterline, a passage bending once, a domed chamber; half of them with a skylight
+shaft, which lowers those columns' heights to the sea so skylight falls in), a **CarveIn** (an open-fronted bite with
+a deep roof sloping down to the back, the floor rising to shallow water over shelves and boulders, a dry ledge along
+one wall) and a **Through** (a straight passage to a pool under a rock arch opening onto a sheltered clearing, whose
+columns `CutHeight` lowers to a bowl one block over the sea, so grass and trees grow in it). **Blocks**
+(`SeaCliffCarver`, its own `Stage.SeaCliffs` after the jungle shafts, `StampGateTests` row): the cliff's rock is the
+pale sandstone in `RockBandBlocks` bands with one gray stone band in `RockStoneBandEvery` on a warm or temperate coast
+(the cliff strata dress those), plain stone on a cold one (`ColdBiomeMinCold`); the face leans out over its foot
+(`MaxLean` by a noise, 313, much less on a headland so the finger keeps its body) with a notch at the waterline and
+vertical grooves (315), rubble lies at the foot (314), and the sites' shapes (`SeaCliffSiteShapes`) hollow their cells.
+A hollowed cell at or under the sea is a still water source and air above, so a grotto's water rests at the sea's level
+and never flows at load: a carved cave that meets it at or under that level is sealed with rock. Deeper than
+`GlowFromMouth` in a grotto, patches of glow moss (316) on the floor under the water light it turquoise from below (the
+blue grotto), worldgen only: no renderer change. `SeaCliffColumns` (null on a chunk column the coast never reaches, so
+the rest pay one null test) holds each column's strength, distance behind the face and cold flag; `CarvesAt` is the
+stamp's exact point twin. **Coherence**: heights are the real surface (cliff tops, a skylight shaft, the clearing
+bowl), so the skylight seeds, the far LOD and every heightmap reader agree, and the hollows lie under the surface like
+funky alcoves (`ColumnData.LowestSurfaceY` reaches down to `SeaCliffColumns.LowestHollow`); `TreeFooting` rejects a
+trunk over a hollow; the cave dressing hangs no web and sets no pot within `DressingClearance` of a sea hollow;
+ruins and battle towers refuse a footprint a site reaches (`SeaCliffSites.Meets`). Multiplayer needs nothing: the
+server generates the cells. **Cost**: on cliff chunk stacks the stage takes about 0.4-0.6 ms a chunk (6-10 % of the
+fill, tiering off, 2026-12-12); elsewhere one region noise per coast column. `visual-examples/sea-cliffs.json`
+(`VOXEL_TIME=200`) films each kind from a boat, inside and from above. Tests: `SeaCliffTests`.
+
 **Cliff strata** (`CliffStrata`, Dynamic only, run at the end of `TerrainStrata.Stamp`, so after the carvers, ores and cave palettes). Non-arid land (not Ocean or Charred) bands its exposed rock: a bare column (soil 0: a crest above the rock line, a ravine or canyon wall) down to `StrataMaxDepth`, and a soiled column only where a cardinal neighbor's ground is at least `CliffStrataMinDrop` lower, from that ground up (a cliff face). Flat soiled ground is untouched. The band is a table lookup on `y + warp(x, z) + tilt`: one `StrataNoise` read per column scaled by `CliffStrataWarpScale`, times `CliffStrataWarpBlocks`, plus `CliffStrataTiltX/Z` per block, in `CliffStrataBandBlocks` bands; temperate land cycles stone, dirt, stone, stone, ochre clay, stone, a frozen or taiga column stone, frost stone, permafrost. Only exact plain stone (Plain cave cells) is replaced, so ores, air, fluids, soil, cave palettes and every feature keep their cells and ore counts are unchanged; the far LOD reads the real blocks, so it shows the same bands. `CliffStrataTests`; `visual-examples/cliff-strata.json`.
 
 **Tablelands** (`TerrainShelves.TablelandMask` / `WithTablelands`, Dynamic only). A rare,

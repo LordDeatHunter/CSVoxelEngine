@@ -243,6 +243,8 @@ OpenGLTest/
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper steepness, lattice,
                                #   shape, rough, selector and spire noises, the soil cap
+      SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
+                               #   site cells, kind shares and each kind's sizes, the grotto glow
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack

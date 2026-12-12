@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 
@@ -92,7 +93,14 @@ public sealed class ColumnData
 
     /// <summary>The lowest y the surface reaches anywhere in this chunk column: <see cref="MinHeight"/>, or lower
     /// where a funky hollow opens under a column's top. A chunk wholly below it is buried.</summary>
-    public int LowestSurfaceY => Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase);
+    public int LowestSurfaceY => Math.Min(Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase),
+        SeaCliffs is null ? MinHeight : SeaCliffColumns.LowestHollow);
+
+    /// <summary>
+    /// The sea cliff coast's inputs for its carver (<see cref="SeaCliffColumns"/>): null unless the cliff coast or one of its
+    /// sites reaches this chunk column. Only <see cref="TerrainGenerator.Compute"/> fills it; a supplied column has none.
+    /// </summary>
+    internal readonly SeaCliffColumns? SeaCliffs;
 
     /// <summary>Whether the column fill makes cell y of column <paramref name="index"/> solid, before any carver or
     /// stamp: at or under the height, except in a funky column's hollows. A stamp that cannot read a neighbor
@@ -115,7 +123,7 @@ public sealed class ColumnData
     public ColumnData(int[] heights, byte[] dirtDepth, float[] entranceWeight, float[] caveIntensity,
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
-        float[]? land = null, FunkyColumns? funky = null)
+        float[]? land = null, FunkyColumns? funky = null, SeaCliffColumns? seaCliffs = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -128,6 +136,7 @@ public sealed class ColumnData
         LavaPool = lavaPool ?? new bool[heights.Length];
         Land = land;
         Funky = funky;
+        SeaCliffs = seaCliffs;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 
