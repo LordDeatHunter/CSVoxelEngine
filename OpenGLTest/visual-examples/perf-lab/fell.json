@@ -1,0 +1,31 @@
+{
+  // Perf lab: fell three full-grown mahoganies (1000-1800 cells each) one after another on the flat floor, each
+  // with one creative mine at the trunk. The profiler's `breaking` row (the fell frame) and `entities` row (the
+  // fall) are the readings; the second and third fells are the warm (jitted) ones. Creative mining breaks once per
+  // CreativeBreakRepeatSeconds (0.2 s) of held button and a scenario never releases it, so the later mines hold
+  // just past one repeat.
+  "testWorld": { "floor": { } },
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [-6.5, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 12},
+    {"op": "grow", "species": "mahogany", "pos": [0, 0], "steps": 200, "grid": [3, 1], "spacing": 48},
+    {"op": "wait", "seconds": 8},
+    {"op": "mark", "name": "fell-1"},
+    {"op": "mine", "seconds": 0.001},
+    {"op": "wait", "seconds": 1.4},
+    {"op": "screenshot", "name": "falling"},
+    {"op": "wait", "seconds": 11},
+    {"op": "teleport", "pos": [41.5, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 3},
+    {"op": "mark", "name": "fell-2"},
+    {"op": "mine", "seconds": 0.21},
+    {"op": "wait", "seconds": 11},
+    {"op": "teleport", "pos": [89.5, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 3},
+    {"op": "mark", "name": "fell-3"},
+    {"op": "mine", "seconds": 0.21},
+    {"op": "wait", "seconds": 11}
+  ]
+}

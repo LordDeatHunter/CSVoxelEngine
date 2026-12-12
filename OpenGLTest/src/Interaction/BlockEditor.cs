@@ -42,6 +42,7 @@ internal sealed class BlockEditor
     private readonly LeafParticleSystem _leaves;
     private readonly FallingBlockManager _falling;
     private readonly List<TopplingTree> _toppling;
+    private readonly FellRemesh _fellRemesh;
     private readonly bool _clientMode;
     private readonly bool _serverMode;
 
@@ -71,6 +72,7 @@ internal sealed class BlockEditor
         _leaves = leaves;
         _falling = falling;
         _toppling = toppling;
+        _fellRemesh = new FellRemesh(chunkManager);
         _clientMode = clientMode;
         _serverMode = serverMode;
     }
@@ -356,20 +358,6 @@ internal sealed class BlockEditor
         // Chebyshev-2 sweep lose their tips
         _leafDecay.ScheduleBox(min, max);
 
-        foreach (var chunkPos in touchedChunks)
-        {
-            if (_chunkManager.Chunks.TryGetValue(chunkPos, out var touched))
-                touched.RemeshAfterBatchEdit(_chunkManager);
-        }
-
-        // The falling copy shows at once, so the chunks that lost cells rebuild now too (nearest
-        // first, capped against a hitch): left to the dirty queue behind every light-radius
-        // neighbor, the standing tree stayed drawn beside its falling copy for seconds.
-        foreach (var chunkPos in touchedChunks
-                     .OrderBy(c => Vector3.DistanceSquared((c + new Vector3(0.5f)) * Chunk.Size, feller))
-                     .Take(SimulationConfig.TreeFellSyncRemeshChunks))
-            _chunkManager.ImmediateRemesh(chunkPos);
-
         // Sand stacked on the felled wood loses its support with it
         foreach (var block in collected)
             _falling.TryTopple(_chunkManager, _fluidManager, (int)block.Cell.X, (int)block.Cell.Y + 1, (int)block.Cell.Z);
@@ -388,9 +376,12 @@ internal sealed class BlockEditor
             blockPos.X + 0.5f - feller.X, 0f,
             blockPos.Z + 0.5f - feller.Z);
         var pivot = new Vector3(blockPos.X + 0.5f, blockPos.Y + (leavesStump ? 1 : 0), blockPos.Z + 0.5f);
-        _toppling.Add(new TopplingTree(collected, pivot, away, drops: !creative,
+        var tree = new TopplingTree(collected, pivot, away, drops: !creative,
             // The felled cells are already gone
-            terrain: FellTerrain.Of(_chunkManager)));
+            terrain: FellTerrain.Of(_chunkManager), meshed: !_serverMode);
+        _toppling.Add(tree);
+        // The chunks that lost cells rebuild once the falling copy can be drawn, so the tree never blinks out
+        _fellRemesh.After(tree, touchedChunks, feller);
         // Every client runs the same fall as a cosmetic copy (MirrorFell)
         if (_serverMode)
             PendingFells.Add(new TreeFell(pivot, away, collected));
@@ -662,11 +653,16 @@ internal sealed class BlockEditor
         }
         if (felledLeaves != null)
             _leaves.BurstCells(felledLeaves, ParticleConfig.LeafParticleBurstFell, columns: _chunkManager.ColumnSource);
-        _toppling.Add(new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager)));
+        _toppling.Add(new TopplingTree(fell.Blocks, fell.Pivot, fell.Away, drops: false, terrain: FellTerrain.Of(_chunkManager),
+            meshed: true));
     }
 
     internal void UpdateToppling(float deltaTime)
     {
+        foreach (var tree in _toppling)
+            tree.PollMeshes();
+        _fellRemesh.Update(_toppling);
+
         for (var i = _toppling.Count - 1; i >= 0; i--)
         {
             var tree = _toppling[i];

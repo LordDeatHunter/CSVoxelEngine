@@ -3901,6 +3901,44 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ATreeFelledOnTheServerNeverMeshesAndEveryClientFallsIt()
+    {
+        using var feller = Connect("Feller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(feller.Server!.Value.Spawn);
+        var oak = TreeSpeciesRegistry.Require("oak");
+        // A natural trunk standing on the arena floor in front of the feller, three logs above its root
+        var root = new Vector3(arena.X + 2, arena.Y, arena.Z);
+        SetCell(root, oak.WoodId, WoodState.Encode(3, WoodState.ParentRoot, false));
+        for (var dy = 1; dy <= 3; dy++)
+            SetCell(root + new Vector3(0, dy, 0), oak.WoodId, WoodState.Encode(3, TreeDirections.Down, false));
+
+        _server.Operators.Add(feller.PlayerName);
+        SendModes(feller, NetPlayerFlags.Creative);
+        PumpFor(0.05);
+        var aim = Vector3.Normalize(root + new Vector3(0.5f) - arena.Eye);
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakStart(arena.Eye, aim, root))));
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakComplete(arena.Eye, aim, root))));
+
+        // The server fells it at once and draws nothing: its falling tree builds no mesh to wait for
+        for (var dy = 1; dy <= 3; dy++)
+            Assert.Equal(BlockType.Air, CellAt(root + new Vector3(0, dy, 0)).Id);
+        var tree = Assert.Single(_world.Toppling);
+        Assert.True(tree.IsMeshReady);
+
+        // Every client, the feller included, gets the same fell to run
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(feller).Fells.Count == 0 || InboxOf(watcher).Fells.Count == 0) && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.01);
+        foreach (var client in new[] { feller, watcher })
+        {
+            var fell = Assert.Single(InboxOf(client).Fells);
+            for (var dy = 1; dy <= 3; dy++)
+                Assert.Contains(fell.Blocks, block => block.Cell == root + new Vector3(0, dy, 0) && block.Id == oak.WoodId);
+        }
+    }
+
+    [Fact]
     public void AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection()
     {
         using var feller = Connect("Feller");

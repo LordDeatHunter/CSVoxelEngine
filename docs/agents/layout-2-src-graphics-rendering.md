@@ -32,6 +32,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   placement, left and right click, throws, station clicks, mob strikes
       BlockEditor.cs           # World component: the removal edit paths (RemoveBlock, FellWood, tall blocks),
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
+      FellRemesh.cs            # holds back the remesh of a fell's chunks until the falling tree's worker mesh is in
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it (recipes/quench)
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the

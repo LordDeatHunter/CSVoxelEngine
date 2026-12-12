@@ -230,7 +230,8 @@ because the planar water mirror only reflects there (`RenderManager.WaterPlaneY`
 the origin column. `spawn` and `grow` take an optional `"grid": [nx, nz]` and `"spacing"` (default 8) that
 repeat the step over a grid from `pos`, and `mark` (`{ "op": "mark", "name": "water-view" }`) logs
 `perf-mark <name>`. `tools/perf-lab.ps1 [-Scenario a,b]` runs `visual-examples/perf-lab/*.json` (void, flat,
-flat-nolod, water, shapes, trees, mobs and the generated world as the reference) with `VOXEL_DEBUG=1`, averages
+flat-nolod, water, shapes, trees, mobs, fell (three mahoganies felled; the fell frame is the `breaking` row) and the
+generated world as the reference) with `VOXEL_DEBUG=1`, averages
 the `perf` lines after each mark (the first dropped, as its window straddles the mark) and prints one row per
 phase (frame, fps, CPU, GPU, chunks, the costliest sections) plus a `results.csv` with every section. Compare
 rows of one run (machine clocks drift between sessions), and set the generated world's settled row against
