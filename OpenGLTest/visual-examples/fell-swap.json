@@ -1,0 +1,33 @@
+{
+  // The first frames of a mahogany fell, one shot per frame (each screenshot step is one frame): the standing tree
+  // stays drawn until its falling copy's worker-built mesh is in, so no frame shows the tree missing or doubled.
+  // Run from OpenGLTest/ with VOXEL_TIME=147.
+  "testWorld": { "floor": { } },
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "teleport", "pos": [-6.5, 3.0, 0.5], "yaw": 0, "pitch": -8},
+    {"op": "wait", "seconds": 12},
+    {"op": "grow", "species": "mahogany", "pos": [0, 0], "steps": 200},
+    {"op": "wait", "seconds": 6},
+    {"op": "screenshot", "name": "standing", "hideHud": true},
+    {"op": "mine", "seconds": 0.001},
+    {"op": "screenshot", "name": "f01", "hideHud": true},
+    {"op": "screenshot", "name": "f02", "hideHud": true},
+    {"op": "screenshot", "name": "f03", "hideHud": true},
+    {"op": "screenshot", "name": "f04", "hideHud": true},
+    {"op": "screenshot", "name": "f05", "hideHud": true},
+    {"op": "screenshot", "name": "f06", "hideHud": true},
+    {"op": "screenshot", "name": "f07", "hideHud": true},
+    {"op": "screenshot", "name": "f08", "hideHud": true},
+    {"op": "screenshot", "name": "f09", "hideHud": true},
+    {"op": "screenshot", "name": "f10", "hideHud": true},
+    {"op": "screenshot", "name": "f11", "hideHud": true},
+    {"op": "screenshot", "name": "f12", "hideHud": true},
+    {"op": "screenshot", "name": "f13", "hideHud": true},
+    {"op": "screenshot", "name": "f14", "hideHud": true},
+    {"op": "screenshot", "name": "f15", "hideHud": true},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "fallen", "hideHud": true}
+  ]
+}

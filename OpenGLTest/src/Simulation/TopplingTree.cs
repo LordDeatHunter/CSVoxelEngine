@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Threading.Tasks;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks;
@@ -17,10 +18,12 @@ namespace VoxelEngine.Simulation;
 /// A felled tree: the wood a mined tree-wood cell held up (see <see cref="Collect"/>) and the
 /// canopy around it, falling as one rigid body (<see cref="FellBody"/>: gravity, a tip over the
 /// cut, terrain contacts, a tumble and a settle) and popping out item drops after coming to rest. The mesh is baked
-/// once from the real chunk mesher (correct node and tube boxes, AO and crop UVs), one mesh per
-/// chunk the tree's cells span, rebased to pivot-relative coords; only the GPU upload waits for
-/// a GL context on first render.
-/// Everything here runs on the main thread; the block set is fixed at fell time, so chunk
+/// from the real chunk mesher (correct node and tube boxes, AO and crop UVs), one mesh per
+/// chunk the tree's cells span, rebased to pivot-relative coords, on a worker thread (a big crown
+/// took most of a frame to mesh): <see cref="PollMeshes"/> takes it in on the main thread and the GPU upload
+/// waits for a GL context on first render. A tree built without <c>meshed</c> (a dedicated server's, a test's)
+/// never meshes at all; the fall itself never reads the mesh.
+/// Everything but that mesh build runs on the main thread; the block set is fixed at fell time, so chunk
 /// streaming and later edits cannot disturb the fall.
 /// </summary>
 public class TopplingTree : IDisposable
@@ -34,6 +37,7 @@ public class TopplingTree : IDisposable
     private readonly Vector3 _pivot;
     private readonly Vector3 _axis;
     private readonly bool _drops;
+    private readonly bool _meshed;
     private bool _dropsTaken;
     // The physics: the tree is one rigid body (see FellBody), pinned to the stump at the cut while
     // it tips over like a trunk, or simply dropped when it is a limb. A side branch that hits the
@@ -67,13 +71,16 @@ public class TopplingTree : IDisposable
     /// and holds its pin (see <see cref="FellTerrain.Ground"/>).</param>
     /// <param name="terrain">The world as the tree feels it (the felled cells are already gone from
     /// it); wins over <paramref name="isSolid"/>. Without either nothing stops the tree.</param>
+    /// <param name="meshed">Whether the tree is drawn: its parts' meshes are built on a worker
+    /// (<see cref="IsMeshReady"/>). Off for a dedicated server, which never renders.</param>
     public TopplingTree(List<FellBlock> blocks, Vector3 pivot, Vector3 fallDirection, bool drops = true,
-        Func<int, int, int, bool>? isSolid = null, FellTerrain? terrain = null)
+        Func<int, int, int, bool>? isSolid = null, FellTerrain? terrain = null, bool meshed = false)
     {
         terrain ??= isSolid != null ? FellTerrain.Ground(isSolid) : null;
         _blocks = blocks;
         _pivot = pivot;
         _drops = drops;
+        _meshed = meshed;
 
         var flat = fallDirection.NormalizeHorizontalOr(Vector3.UnitX);
         // Tipping the +Y axis toward the fall direction rotates around Y x fallDir
@@ -111,7 +118,7 @@ public class TopplingTree : IDisposable
         var body = NewBody(all, pinned, null);
         _partOf = new FellPart?[blocks.Count];
         _branches = new FellBranches(blocks, pivot);
-        var part = new FellPart(pivot, all, body, BuildMeshData(blocks, pivot));
+        var part = new FellPart(pivot, all, body, StartMesh(all));
         _parts.Add(part);
         foreach (var i in all)
             _partOf[i] = part;
@@ -483,21 +490,43 @@ public class TopplingTree : IDisposable
 
         foreach (var members in broken)
         {
-            var child = new FellPart(_pivot, members, NewBody(members, false, parentBody), MeshOf(members));
+            var child = new FellPart(_pivot, members, NewBody(members, false, parentBody), StartMesh(members));
             _parts.Add(child);
             foreach (var i in members)
                 _partOf[i] = child;
         }
-        part.Rebuild(remaining, NewBody(remaining, parentBody.Hinged, parentBody), MeshOf(remaining));
+        part.Rebuild(remaining, NewBody(remaining, parentBody.Hinged, parentBody), StartMesh(remaining));
         return true;
     }
 
-    private List<ChunkMeshData> MeshOf(List<int> indices)
+    /// <summary>
+    /// Starts meshing the blocks at <paramref name="indices"/> on a worker (<see cref="BuildMeshData"/> is GL-free
+    /// and meshes into its own scratch chunks, so it needs nothing from the main thread but this copy of the
+    /// blocks), or null for a tree that is never drawn.
+    /// </summary>
+    internal Task<List<ChunkMeshData>>? StartMesh(List<int> indices)
     {
+        if (!_meshed) return null;
         var blocks = new List<FellBlock>(indices.Count);
         foreach (var i in indices)
             blocks.Add(_blocks[i]);
-        return BuildMeshData(blocks, _pivot);
+        var pivot = _pivot;
+        return Task.Run(() => BuildMeshData(blocks, pivot));
+    }
+
+    /// <summary>True once every part's latest mesh is built (always for a tree that is never drawn). Until then the
+    /// world keeps the standing tree's chunks as they were drawn (<c>BlockEditor.FellWood</c>), so the tree never
+    /// blinks out between the two.</summary>
+    public bool IsMeshReady => _parts.TrueForAll(part => part.MeshReady);
+
+    /// <summary>Takes in the part meshes once every one of them is built (main thread, once per update, before the
+    /// frame draws), so the swap lands on a frame boundary and all at once: a snapped branch never shows both in its
+    /// parent's old mesh and as its own part.</summary>
+    public void PollMeshes()
+    {
+        if (!_parts.TrueForAll(part => part.MeshBuilt)) return;
+        foreach (var part in _parts)
+            part.PollMesh();
     }
 
     /// <summary>True exactly once: on the first call after the update in which the tree first hit the

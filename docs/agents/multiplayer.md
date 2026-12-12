@@ -859,7 +859,8 @@ the crucible lowered and tipped and the metal running (`GameServerTests.APourRun
 `ServerBroadcasts.BroadcastFells` sends it to every client as one `TreeFelled` frame (`TreeFellCodec`) right after
 `DrainCellJournal`, so the cells are already gone there. Each client, the feller's included, runs the same fall as a
 cosmetic `TopplingTree` (`BlockEditor.MirrorFell`, ticked by `UpdateToppling` in `UpdateClient`): no drops, no
-strikes, the thud and leaf burst only; the loot arrives as the server's drops
+strikes, the thud and leaf burst only, and its chunks stay on the standing tree's mesh until that copy can be drawn,
+whether its cells come before or after the fell (see "Trees", `FellRemesh`); the loot arrives as the server's drops
 (`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`). The whole fall runs in fixed ticks that
 never drop time (`TopplingTree.Update`), so every client's copy comes to rest where the server's did, whatever its frame
 rate (`TreeThudTests.AFellComesToRestTheSameWayWhateverTheFrameRate`).
