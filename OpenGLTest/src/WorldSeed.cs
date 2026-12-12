@@ -3,6 +3,7 @@ using System.Threading;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -136,6 +137,8 @@ public static class WorldSeed
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
         GravelPocketGenerator.Reseed();
+        CoastShores.Reseed();
+        CoastFeatures.Reseed();
 
         // Every cached value is a function of (key, seed, profile), so all of them are wrong now.
         ColumnCache.Reset();

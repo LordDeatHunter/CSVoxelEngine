@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using static VoxelEngine.Chunks.Chunk;
@@ -97,6 +98,17 @@ public static class ColumnCache
                 break;
 
             case Biome.Ocean:
+                // A Dynamic shore column above the sand shelf's foot wears its stretch of coast (CoastShores):
+                // sand, gravel, rock, a cliff, grass, mud or ice, by its land biome and the shore noise
+                var shore = column?.Shore?[(x << SizeShift) | z] ?? default;
+                if (shore.Kind != ShoreKind.None
+                    && terrainHeight >= WorldGenerationConfig.SeaLevel - WorldGenerationConfig.OceanSandDepth)
+                {
+                    CoastShores.Materials(shore.Kind, shore.Land, worldX, worldZ, terrainHeight,
+                        out topBlock, out soilBlock, out soilDepth);
+                    break;
+                }
+
                 // Depth below the waterline picks the floor: shelf sand, slope gravel, deep
                 // basin stone. Each material fills its own band, so there is no soil gradient.
                 (topBlock, soilBlock) =

@@ -530,7 +530,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       ColumnData.cs            # per-chunk-column arrays: Heights (ravines cut in), DirtDepth, EntranceWeight,
                                #   CaveIntensity, Biomes, Bed (pre-ravine profile: decides wetness), WaterLevel,
                                #   Land (LandHeight before any carve; the scree slope test reads it; null on a supplied column),
-                               #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point)
+                               #   CornerWarmth/CornerWetness (the climate at the column's tint lattice point),
+                               #   Shore (the Dynamic shore kind and coast land biome per column; null off the shore band)
       GenerationalCache.cs     # the shared eviction policy behind the deterministic worldgen caches (PERF_TODO D2);
                                #   joined worker threads share a miss instead of building it twice (point 12, PERF G17)
       GreatLakeLobe.cs         # one disc of a great lake's outline, or its island (Radius 0 = none)
@@ -609,6 +610,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanSeamountKind.cs   # the seamount profile family
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
+      Coast/                   # the Dynamic sea shore and its small offshore features; namespace VoxelEngine.WorldGen.Coast
+        ShoreKind.cs           # Sand / Gravel / Rocky / Cliff / Grass / Mud / Icy (None off the shore band)
+        ShoreColumn.cs         # a shore column's kind and coast land biome, stored in ColumnData.Shore
+        CoastShores.cs         # the kind per biome table and shore noise, the low cliff height hook, the kind's materials
+        CoastFeatureKind.cs    # Skerries / Stack / Arch / Islet
+        CoastFeatureSite.cs    # one accepted site: center, kind, coast land biome, hash
+        CoastFeatureShape.cs   # a site's solid cells (stack with capped drips, arch over a passage, skerry mounds, islet dome)
+        CoastFeatures.cs       # hashed shallow-band sites (cached) and the stamp into a chunk's air and source water
       Caves/                   # the overworld cave biomes, namespace VoxelEngine.WorldGen.Caves
         CaveBiome.cs           # Plain / FrozenEcho / DesertEcho / Crystal / Fungal / MagmaDeep, apart from the surface Biome
         CaveCellRole.cs        # Interior / Wall / Floor / Ceiling: where a rock cell sits against the open cave

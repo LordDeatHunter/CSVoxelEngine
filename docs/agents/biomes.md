@@ -297,6 +297,46 @@ never writes below the floor or into the deep volcanic chamber (whose top is -18
 does not assume every volcano flank is non-Ocean. Generated fallback beside imported terrain
 retains the existing seam limitation; supplied chunks remain authoritative
 (`OceanFormationStampTests`, `OceanS6aPureTests`; `visual-examples/ocean-rework.json`).
+**Shores (Dynamic only, `WorldGen/Coast/CoastShores`, tuning `CoastConfig`).** The sea's coast is no longer one
+sand shelf. Every column whose folded ocean weight lies in `ShoreWeightStart..ShoreWeightEnd` gets a `ShoreKind`
+in `TerrainGenerator.Compute`, stored with its coast's land biome in `ColumnData.Shore` (null off the band, in
+Legacy and on a supplied column, which keep the old sand). The land biome is the climate classified with no
+ocean (`CoastShores.LandBiomeAt`); it picks a table of kinds in coast order (temperate: grass, sand, gravel,
+rock, cliff; taiga: sand, gravel, rock, cliff; frozen: icy, gravel, rock, cliff; steppe: grass, sand, gravel,
+cliff; savanna: grass, sand, rock, cliff; jungle: grass, mud, sand; desert: sand, rock, cliff; Charred: rock,
+gravel), and a two-octave shore noise (offset 271, 1/260) running along the coast picks the entry, jittered by a
+fine noise (272) so two kinds meet in ragged patches. The fill (`ColumnCache.GenerateColumn`, Ocean case) asks
+`CoastShores.Materials` for every shore column at or above the sand shelf's foot (`-OceanSandDepth`): sand;
+gravel with sand pockets (broken rock in the cold and by Charred land); stone, cobble (mossy at the waterline)
+and gravel; grass to the waterline over dirt; mud with grass tufts; permafrost on the dry edge and ice, frost
+cobble and gravel at the line. A shore column more than `ShoreDryReach` above the sea (and a cliff or grass column
+already from 2 up) wears its land biome's own cover, so a hillside running into the sea is grass, not a sand
+slope. Rock follows the land (frost stone in the cold, sandstone by the desert, charred stone by Charred).
+**Low cliffs**: on a Cliff stretch `CoastShores.WithCliff` holds the column up at a cliff top 3..7 over the sea
+(`CliffMin/MaxHeight`, noise 273) from `CliffRiseStart` to a jittered `CliffEdgeWeight`, and drops it to
+`CliffFootDepth` under the sea past the edge, so the coast is a short wall into the water; its strength eases in
+and out across `CliffFade` of the shore noise at both ends of the stretch, fades out where a lake or river covers
+the column (a river mouth keeps its banks) and inside the Dynamic spawn clearing, and is the exact identity at
+strength 0. Only low shore walls: tall and undercut sea cliffs, headland arches and sea caves are not part of the
+shore kinds. Lakes and rivers keep their own sand and gravel rims (`BiomeTraits.RimsWaterWithSand`). Crabs and
+seagulls still want sand or gravel (`MobSpawner.IsBeach`), so a rock, grass or mud coast has none.
+**Offshore features (`CoastFeatures`, stage `CoastFeatures` after the ocean habitats and before the snow).** One
+site per 32-block cell at most (`FeatureCellShift`), kept by a hash (salt 0xC0A5) against `FeatureChance` times a
+regional noise (offset 274, 1/700), so whole stretches of coast have none and others a cluster; a site stands only
+where its column is Ocean, sea-level water `FeatureMinDepth..FeatureMaxDepth` deep, with a folded ocean weight at
+most `FeatureMaxOceanWeight` (the shallow band beside land, never the open sea), off the archipelago shelf, out of
+the spawn clearing and clear of the `FeatureExclusion` footprints (verdicts cached in a `GenerationalCache`). The
+coast's land biome picks the kind (`KindFor`): skerries (low rock mounds around the waterline), a sea stack (a
+tapering pillar under a soil cap whose rim hangs stone drips), a small arch (two legs and a 2..3 cell span over a
+half-ellipse opening 4..6 tall that a boat passes through, drips leaving `ArchDripClearance`) or an islet (a low
+dome of grass, sand, frozen soil or mud-rimmed grass over a beach rim, with grass tufts). Frozen coasts raise
+ice-capped frost-stone skerries, stacks and arches; desert and savanna coasts sandstone ones and sand islets; the
+jungle mud-rimmed islets. Every shape keeps `FeatureMargin` inside its cell and a 16-block chunk lies inside one cell,
+so a chunk reads one site; the stamp writes only air and source water above each column's floor, never a column
+whose floor is deeper than `2 * FeatureMaxDepth`, and lays snow over a cold dry top itself (the snow pass reads the
+heightmap, which the features do not change). Rules in `CoastShoreTests` and `CoastFeatureTests`; shots in
+`visual-examples/coasts.json` (several biomes' coasts, boat height and above) and `visual-examples/coast-features.json`
+(each feature kind and the low cliffs), both at `VOXEL_TIME=147`.
 **The sea floor's cover.** The base fill still lays the depth bands (sand, gravel, then stone), and
 on a Dynamic world `OceanSediment` then covers them: after the formations and before the habitat
 floors it replaces the top `OceanSedimentDepth` cells of every sea column at least

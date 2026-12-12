@@ -100,6 +100,8 @@ down, which matters for ramp thresholds).
 | `HumidityNoise` | 88 | 1/1700 | 2 | dry and semi-dry ramps |
 | `ClimateWarp` | 151 | 1/1400 | 1 (warp) | displaces the temperature and humidity sample position |
 | `CoastWarp` | 240 | 1/200 | 2 (progressive warp) | Dynamic only (null in Legacy): displaces the continent sample position (`BiomeClassifier.CoastWarped` only) |
+| `CoastShores` shore / jitter / cliff height | 271 / 272 / 273 | 1/260, 1/9, 1/40 | 2 / 1 / 1 | Dynamic only: which shore kind a stretch of coast wears, ragged kind borders and cliff edge, cliff top height |
+| `CoastFeatures` region | 274 | 1/700 | 1 | Dynamic only: which stretches of coast carry offshore features (hash salts 0xC0A4..0xC0A8) |
 | `BiomeDitherNoise` | 89 | 1/28 | 1 | ragged desert material line |
 | `OpennessNoise` | 86 | 1/900 | 2 | forest woodland vs open (trees + hill flattening) |
 | `PackIceNoise` | 152 | 1/36 | 2 | floes vs open leads in the pack-ice band (`SnowGenerator.IsFrozenWater` only) |
@@ -593,7 +595,7 @@ from the origin. Lakes and great lakes read `LandHeight` and so see the treads.
 |---|---|---|---|
 | Forest, Taiga, Steppe, Savanna (default case) | grass (dirt if wet column) | dirt `DirtDepth` | sand/gravel on beach height **only** where `SurfaceWaterWeight > 0` (`BiomeTraits.RimsWaterWithSand`) |
 | Desert | sand | sandstone, `SandstoneDepth 4` | soil 0 if ravine-stripped |
-| Ocean | sand ≥ -4, gravel ≥ -16, else stone | same | soil depth 2 |
+| Ocean | sand ≥ -4, gravel ≥ -16, else stone | same | soil depth 2; a Dynamic shore column (`ColumnData.Shore`) above -4 wears its shore kind instead (`CoastShores.Materials`: sand, gravel, rock, low cliff, grass, mud, icy; its land biome's cover more than `ShoreDryReach` above the sea) |
 | Frozen | permafrost | permafrost, depth 2, then stone | soil 0 (bare stone) if ravine-stripped; the snow pass covers it; frozen lake beds wear permafrost too |
 
 Taiga uses the **default** (grass) branch: its "snowiness" comes entirely from `SnowGenerator`, not the
@@ -1231,6 +1233,9 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **Dynamic shores and offshore features re-lay every Dynamic coast** (`WorldGen/Coast`, see "Shores" in
+  `docs/agents/biomes.md`): a Dynamic save made before them regenerates its unmodified coastal chunks with the new
+  shore materials, cliffs and features, so an edited chunk by the sea can show a seam. Legacy is untouched.
 * Only **three** climate inputs (continentalness, temperature, humidity) decide the biome; relief
   (`ReliefNoise`, §6) is a fourth, orthogonal input that shapes the height only and never the biome.
   No latitude-style gradient, no hills or mountains biome or swamp; badlands are relief (the desert

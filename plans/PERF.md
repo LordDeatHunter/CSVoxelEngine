@@ -315,6 +315,15 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-12 Dynamic coasts (headless, branch coasts)
+
+A throwaway probe over 148 coastal chunk columns of seed 1337 Dynamic (centers at folded ocean weight 0.3..0.5,
+all inside the shore band): `TerrainGenerator.Compute` 1.59 ms per column including the shore hook, whose own work
+(`LandBiomeAt` plus `KindAt`, measured with an extra ocean-weight read per cell) is at most 0.32 ms per column. The
+`CoastFeatures` stamp costs about 0.2 ms per coastal chunk on a cold site cache (site verdicts build neighbor
+columns) and about 1 µs warm, after the 2D footprint bound (`CoastFeatureShape.Covers`) skips columns the shape
+cannot reach. Off the shore band and in Legacy both are a weight compare.
+
 #### 2026-12-12 Funky terrain column cost (dev desktop, branch funky-terrain)
 
 Release, single thread, default seed, `TerrainGenerator.Compute` over 150 funky chunk columns and 150 plain land chunk

@@ -3,6 +3,7 @@ using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
@@ -485,6 +486,7 @@ public static class TerrainGenerator
         var lavaPool = new bool[count];
         var land = new float[count];
         float[]? funkWeight = null;
+        ShoreColumn[]? shore = null;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -595,6 +597,18 @@ public static class TerrainGenerator
 
                 var height = (int)heightF;
 
+                // A Dynamic coast column: its shore kind, and on a cliff stretch the wall into the sea. A river
+                // mouth or a lake keeps its own banks, so the cliff fades out where surface water covers the column
+                if (CoastShores.InBand(oceanWeight))
+                {
+                    var coastLand = CoastShores.LandBiomeAt(worldX, worldZ);
+                    var kind = CoastShores.KindAt(worldX, worldZ, coastLand, out var cliff);
+                    (shore ??= new ShoreColumn[count])[i] = new ShoreColumn(kind, coastLand);
+                    cliff *= 1f - MathUtils.SmoothStep(0f, 0.25f, MathF.Max(lakeWeight, riverWeight) * gate);
+                    height = CoastShores.WithCliff(worldX, worldZ, height, oceanWeight,
+                        cliff * TerrainRelief.DynamicSpawnClear(worldX, worldZ));
+                }
+
                 // A sea stack: a hashed site in the shallow ocean raises the column into a tapered
                 // rock pillar, part of the heightmap so the far LOD reads it too
                 if (WorldFeatureConfig.SeaStacksEnabled)
@@ -696,7 +710,7 @@ public static class TerrainGenerator
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore);
     }
 
     /// <summary>

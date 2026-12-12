@@ -253,6 +253,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the
                                #   jungle groves (JungleGroveTests) (mirrors
                                #   src/WorldGen/Caves)
+    Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
+                               #   (mirrors src/WorldGen/Coast)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)

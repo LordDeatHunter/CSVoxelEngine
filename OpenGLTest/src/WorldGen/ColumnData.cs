@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 
@@ -90,6 +91,13 @@ public sealed class ColumnData
     /// </summary>
     internal readonly FunkyColumns? Funky;
 
+    /// <summary>
+    /// The Dynamic shore kind and coast land biome of each column (<see cref="CoastShores"/>): null when no column of this chunk column
+    /// lies in the shore band, and on a Legacy or supplied column, whose ocean columns keep the plain sand shelf.
+    /// Only <see cref="TerrainGenerator.Compute"/> fills it.
+    /// </summary>
+    public readonly ShoreColumn[]? Shore;
+
     /// <summary>The lowest y the surface reaches anywhere in this chunk column: <see cref="MinHeight"/>, or lower
     /// where a funky hollow opens under a column's top. A chunk wholly below it is buried.</summary>
     public int LowestSurfaceY => Funky is null ? MinHeight : Math.Min(MinHeight, Funky.LowestBase);
@@ -115,7 +123,7 @@ public sealed class ColumnData
     public ColumnData(int[] heights, byte[] dirtDepth, float[] entranceWeight, float[] caveIntensity,
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
-        float[]? land = null, FunkyColumns? funky = null)
+        float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -128,6 +136,7 @@ public sealed class ColumnData
         LavaPool = lavaPool ?? new bool[heights.Length];
         Land = land;
         Funky = funky;
+        Shore = shore;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 
