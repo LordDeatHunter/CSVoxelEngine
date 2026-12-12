@@ -14,6 +14,8 @@
   // Thickness lives in the state byte: a twig keeps tipHardness of the full log's hardness,
   // and wood under 8 px across yields sticks (the wood table) instead of a log; that same thin wood
   // (thickness code up to handMaxThickness) ignores the axe gate and can be punched bare-handed
+  // The cut face its halves show while an axe splits it on a stump: the oak hollow log's inner wood
+  "splitFace": "hollow_oak_log_inner",
   "wood": {
     "stump": "block/oak_stump",
     "split": "log_split",

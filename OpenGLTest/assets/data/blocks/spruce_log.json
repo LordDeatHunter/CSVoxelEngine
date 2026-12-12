@@ -12,6 +12,8 @@
   "requiresTool": true,
   "tools": { "axe": 1 },
   // Same thickness curve and loot bands as the oak log (see oak_log.json)
+  // The cut face its halves show while an axe splits it on a stump: the spruce hollow log's inner wood
+  "splitFace": "hollow_spruce_log_inner",
   "wood": {
     "stump": "block/spruce_stump",
     "split": "log_split",

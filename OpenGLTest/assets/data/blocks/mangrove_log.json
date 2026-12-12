@@ -13,6 +13,8 @@
   "sfx": "hit_wood",
   "requiresTool": true,
   "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump: the mangrove hollow log's inner wood
+  "splitFace": "hollow_mangrove_log_inner",
   "wood": {
     "stump": "block/mangrove_stump",
     "split": "log_split",

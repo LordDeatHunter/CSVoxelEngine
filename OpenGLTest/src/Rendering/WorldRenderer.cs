@@ -222,7 +222,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
         renderManager.Stations.RenderPower(Camera, _world.Power, _chunkManager);
-        renderManager.Stations.RenderStumpLogs(Camera, _world.Stumps);
+        renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
         renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);
         renderManager.Stations.RenderKilns(Camera, _kilns);

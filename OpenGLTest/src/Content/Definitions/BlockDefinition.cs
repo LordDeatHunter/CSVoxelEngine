@@ -332,6 +332,12 @@ public sealed class BlockDefinition
     /// </summary>
     public StumpLogDefinition? StumpLog { get; set; }
 
+    /// <summary>
+    /// The atlas tile the cut face of this log wears when an axe splits it on a stump: its species' hollow-log inner
+    /// wood. Required on every block that splits (<c>wood.split</c> or <c>stumpLog</c>), illegal on any other.
+    /// </summary>
+    public string? SplitFace { get; set; }
+
     /// <summary>What a block that stands on a stump splits into, and in how many blows (see <see cref="StumpLog"/>).</summary>
     public sealed class StumpLogDefinition
     {
