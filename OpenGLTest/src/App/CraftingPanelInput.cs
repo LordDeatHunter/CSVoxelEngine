@@ -84,7 +84,7 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         var p = Canvas(window);
         if (SidePanelLayout.PageAt(p, Screen) is { } page)
         {
-            view.Page = page;
+            view.ShowPage(page);
             return true;
         }
         if (view.Page != SidePage.Crafting) return false;

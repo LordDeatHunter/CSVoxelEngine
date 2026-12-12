@@ -1,0 +1,27 @@
+{
+  // Chest tooltip and the equipment page: run with VOXEL_SCRIPT=visual-examples/ui-tooltips-gear.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/ui-tooltips-gear/. Hovers a row of an open chest (it shows the same tooltip as a
+  // row of the inventory list) and turns the side panel to the equipment page, which also narrows the list to Gear.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "item/coal", "count": 4 },
+    { "op": "setblock", "pos": [-42, 10, 59], "block": "wooden_chest", "state": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "chest", "pos": [-42, 10, 59] },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "tab", "tab": "misc" },
+    { "op": "row", "row": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "hover", "pos": [1000, 255] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "chest-tooltip" },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false },
+    { "op": "panel", "open": true },
+    { "op": "tab", "tab": "gear" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "gear-tab" }
+  ]
+}

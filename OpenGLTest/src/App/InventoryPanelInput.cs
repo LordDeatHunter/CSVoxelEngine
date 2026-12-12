@@ -7,6 +7,8 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
+using VoxelEngine.Simulation.Chests;
+using VoxelEngine.UI.Chest;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -114,6 +116,9 @@ internal sealed class InventoryPanelInput
             return ItemTooltip.Hover(position, entry.Id, stack, inventory.Equipment);
         }
 
+        if (ChestRowAt(position, world) is { } chestSlot)
+            return ItemTooltip.Hover(position, chestSlot.Id, chestSlot.Instance, inventory.Equipment);
+
         if (!Chest.IsOpen && Crafting.RecipeAt(position, inventory, BrowseCreative) is { } recipe)
             return ItemTooltip.Hover(position, recipe.ResultId, null, inventory.Equipment);
 
@@ -128,6 +133,19 @@ internal sealed class InventoryPanelInput
         var tool = inventory.ToolInstanceAt(slot);
         var slotStack = tool != 0 ? inventory.GetToolStack(tool) : null;
         return ItemTooltip.Hover(position, inventory.IdAt(slot), slotStack, inventory.Equipment);
+    }
+
+    // The open chest's (or lantern's) slot whose row is under a window-pixel point; null off the rows
+    private ChestSlot? ChestRowAt(Vector2 window, World world)
+    {
+        var view = world.ChestPanel;
+        if (!view.IsOpen || view.Contents is not { } contents) return null;
+        var screen = renderManager.Ui.ScreenSize;
+        var rows = view.Rows();
+        var offset = ChestCardLayout.ClampedOffset(view.ScrollOffset, rows.Count, screen);
+        return ChestCardLayout.RowAt(renderManager.Ui.ToCanvas(window), screen, offset, rows.Count) is { } row
+            ? contents[rows[row]]
+            : null;
     }
 
     /// <summary>What a listed row names: its item id and the tool or gear instance it stands for (else 0).</summary>
@@ -498,7 +516,7 @@ internal sealed class InventoryPanelInput
         else
             inventoryView.ShowOnly(tab);
         if (tab == InventoryCategory.Gear)
-            inventoryView.Page = SidePage.Equipment;
+            inventoryView.ShowPage(SidePage.Equipment);
         inventoryView.ClearSelection();
     }
 

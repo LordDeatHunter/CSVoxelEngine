@@ -78,6 +78,15 @@ public sealed class InventoryView
         Search.Highlight = -1;
     }
 
+    /// <summary>Turns the side panel to <paramref name="page"/>; the equipment page also narrows the list to the gear
+    /// category, so the worn slots and the pieces that fill them are shown together.</summary>
+    public void ShowPage(SidePage page)
+    {
+        Page = page;
+        if (page == SidePage.Equipment)
+            ShowOnly(InventoryCategory.Gear);
+    }
+
     /// <summary>Shows <paramref name="category"/> alone (or every category for null) by selecting its tab.</summary>
     public void ShowOnly(InventoryCategory? category)
     {
