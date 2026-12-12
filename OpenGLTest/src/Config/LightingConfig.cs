@@ -101,6 +101,18 @@ public static class LightingConfig
     // lamp's flood-fill reach. It stands in for occlusion until fires bake their light (SH-2).
     public const float FireLightRange = 8f;
 
+    // --- Sun and sky light (FrameLighting.SetLighting mixes them by the dayness and decodes them) ---
+    // The sRGB color of the direct sun by day and of its last light at night (the moon takes over below the horizon,
+    // Moonlight). Warm by day, against the cool skylight below, so lit and shaded faces split warm and cool.
+    public static readonly System.Numerics.Vector3 DaySunSrgb = new(1f, 0.94f, 0.82f);
+    public static readonly System.Numerics.Vector3 NightSunSrgb = new(0.3f, 0.4f, 0.7f);
+
+    // The sRGB sky ambient (the hemispheric fill every face gets, through SkyGate, before the ground bounce darkens the
+    // downward half). By day a clear blue sky's fill, bright enough that a face in shade still shows its own green or
+    // brown rather than a muddy gray; at night the moonlit sky's blue.
+    public static readonly System.Numerics.Vector3 DayAmbientSrgb = new(0.47f, 0.54f, 0.68f);
+    public static readonly System.Numerics.Vector3 NightAmbientSrgb = new(0.09f, 0.105f, 0.165f);
+
     // Distance fog that blends far terrain into the sky (also hides the LOD edge at night)
     public const float FogNearBlocks = 200f;
     public const float FogFarBlocks = 1800f;

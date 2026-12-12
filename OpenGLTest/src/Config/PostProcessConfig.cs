@@ -19,6 +19,21 @@ public static class PostProcessConfig
     /// <summary>How fast the grade follows the eye's climate (MathUtils.Damp rate, per second): a slow drift across a border.</summary>
     public const float BiomeGradeEaseRate = 0.5f;
 
+    // --- Display grade (Tonemap.Grade, post-fragment.glsl's Grade) ---
+    /// <summary>
+    /// Strength of the gentle contrast S-curve the post pass lays over the finished display image, 0..1 (0 leaves it
+    /// alone, 1 is a full smoothstep on the luma). It moves every channel of a pixel by the same amount, so grays stay
+    /// gray and black and white stay put.
+    /// </summary>
+    public const float GradeContrast = 0.2f;
+    /// <summary>
+    /// The vibrance boost: how much further from its own luma a fully muted color is pushed (0.4 = 40 %); a color
+    /// already saturated is pushed less, in proportion to its chroma (max - min), and a fully saturated one not at all.
+    /// </summary>
+    public const float GradeVibrance = 0.4f;
+    /// <summary>Luma from which the vibrance fades out toward white, so snow, white sand and clouds keep clipping clean.</summary>
+    public const float GradeVibranceWhiteStart = 0.7f;
+
     // --- Damage chromatic fringe (DamageFringe, post-fragment.glsl's uDamageFringe) ---
     /// <summary>How long after a hit the screen edges stay split red and blue, in seconds.</summary>
     public const float DamageFringeSeconds = 0.3f;

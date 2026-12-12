@@ -46,15 +46,27 @@ public const float DayLengthSeconds = 2400f;
     public const float SunGlareCloudEaseRate = 2.5f;
 
     // --- Sky dome (SkyPalette, SkySample in the sky/world/cloud shaders) ---
+    // The dome's sRGB colors (SkyPalette.Compute mixes them by the dayness and the dusk and FrameLighting decodes the
+    // result): a deep blue zenith fading to a paler horizon by day, so the sky reads as a gradient rather than a flat
+    // color. The horizon is also every fully fogged fragment's color, so it sets how far land melts into the sky.
+    public static readonly System.Numerics.Vector3 DaySkyZenith = new(0.24f, 0.47f, 0.9f);
+    public static readonly System.Numerics.Vector3 DaySkyHorizon = new(0.5f, 0.7f, 0.95f);
+    public static readonly System.Numerics.Vector3 NightSkyZenith = new(0.008f, 0.012f, 0.038f);
+    public static readonly System.Numerics.Vector3 NightSkyHorizon = new(0.02f, 0.03f, 0.062f);
+    // The dusk orange the sky moves toward with the sun on the horizon (SkyDuskMix at the horizon, SkyDuskZenithMix overhead)
+    public static readonly System.Numerics.Vector3 DuskSky = new(0.98f, 0.45f, 0.2f);
+    // sRGB hue of the sunset glow band, scaled by SkyDuskGlowStrength * GlowAmount
+    public static readonly System.Numerics.Vector3 DuskGlow = new(1f, 0.42f, 0.12f);
+
     /// <summary>Sine of the view elevation at which the zenith color has fully taken over from the horizon.</summary>
-    public const float SkyHorizonBand = 0.35f;
+    public const float SkyHorizonBand = 0.5f;
 
     /// <summary>Sine of the view elevation over which the brighter horizon haze band fades out.</summary>
     public const float SkyHazeWidth = 0.08f;
 
     /// <summary>
     /// How much brighter the haze band makes the horizon right at elevation 0 (0.2 = 20 %).
-    /// 0 while the palette is the flat 28198cc sky color: the haze multiplies the (linearized)
+    /// 0: the paler horizon color already carries the gradient, and the haze multiplies the (linearized)
     /// horizon, which would push the low sky and every fogged fragment away from that color.
     /// </summary>
     public const float SkyHazeStrength = 0f;
@@ -62,13 +74,16 @@ public const float DayLengthSeconds = 2400f;
     /// <summary>Azimuthal falloff exponent of the dusk glow toward the sun; higher is a narrower lobe.</summary>
     public const float SkyGlowExponent = 4f;
 
-    /// <summary>How far the flat sky color moves toward the dusk orange at full dusk (the 28198cc mix).</summary>
+    /// <summary>How far the horizon color moves toward the dusk orange at full dusk (the 28198cc mix).</summary>
     public const float SkyDuskMix = 0.5f;
+
+    /// <summary>How far the zenith moves toward the dusk orange at full dusk: less than the horizon, so the sky overhead stays blue.</summary>
+    public const float SkyDuskZenithMix = 0.2f;
 
     /// <summary>Brightness of the sunset glow band toward the sun at its peak (a scale on its sRGB hue in SkyPalette).</summary>
     public const float SkyDuskGlowStrength = 0.5f;
 
-    /// <summary>Sine of the sun's elevation at and above which there is no sunset glow (the flat day sky).</summary>
+    /// <summary>Sine of the sun's elevation at and above which there is no sunset glow (the day sky, no glow).</summary>
     public const float SkyGlowAboveSunElevation = 0.2f;
 
     /// <summary>Sine of the sun's elevation at which the sunset glow is strongest (the sun on the horizon).</summary>

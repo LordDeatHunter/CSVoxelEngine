@@ -1,12 +1,12 @@
 #version 460 core
 // The frame's resolve pass: reads the linear RGBA16F scene target RenderManager renders the
 // world into and writes the gamma default framebuffer, in this order: exposure, a per-channel
-// clamp to 0..1, the exact sRGB encode, then the frame's one half-LSB dither (the per-shader
-// dithers are gone; everything before this pass is float).
+// clamp to 0..1, the exact sRGB encode, then (after FXAA and the biome grade) the display grade and the
+// frame's one half-LSB dither (the per-shader dithers are gone; everything before this pass is float).
 // The clamp is what the old 8-bit target did to every over-bright channel, so sunlit snow and
 // white sand still clip to white and lava to yellow; a hue-preserving max-channel shoulder was
 // tried and kept those saturated (cream snow, orange sand, red lava), which read worse.
-// C# twin: Tonemap.cs (Tonemap.Apply); keep the two in step.
+// C# twin: Tonemap.cs (Tonemap.Apply and Tonemap.Grade); keep the two in step.
 // FXAA (SH-9) runs unconditionally between the tonemap and the dither, on display values:
 // every tap goes through ToDisplay first, so the edge search and the blend see the image the
 // way it will be shown.
@@ -23,6 +23,11 @@ uniform float uFxaaEdgeThresholdMin;  // PostProcessConfig.FxaaEdgeThresholdMin
 // The biome color grade (BiomeGrade): a faint display-space multiplier over the finished image,
 // warm over the desert and cool over the snow; (1, 1, 1) leaves the image alone.
 uniform vec3 uGrade;
+// The display grade (Grade below, Tonemap.Grade's twin): a contrast S-curve on the luma and a vibrance boost that
+// saturates muted colors most and fades out toward white. The PostProcessConfig.Grade* constants; 0, 0 is no grade.
+uniform float uGradeContrast;
+uniform float uGradeVibrance;
+uniform float uGradeWhiteStart;
 // The damage chromatic fringe (DamageFringe): for a moment after a hit the screen edges split into
 // red and blue, read up to uFringeShare of the screen height apart at the corners. 0 draws none.
 uniform float uDamageFringe;
@@ -98,6 +103,20 @@ vec3 DisplayBilinear(vec2 pixelPos)
 }
 
 float Luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+// The display grade, the twin of Tonemap.Grade: the contrast curve moves every channel by the same amount (grays stay
+// gray), then the vibrance pushes the channels away from the luma by less the more chroma the color already has and
+// not at all near white, so snow and white sand still clip clean
+vec3 Grade(vec3 c)
+{
+    float luma = Luma(c);
+    float curved = mix(luma, luma * luma * (3.0 - 2.0 * luma), uGradeContrast);
+    c = clamp(c + (curved - luma), 0.0, 1.0);
+    luma = Luma(c);
+    float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    float boost = uGradeVibrance * (1.0 - chroma) * (1.0 - smoothstep(uGradeWhiteStart, 1.0, luma));
+    return clamp(luma + (c - luma) * (1.0 + boost), 0.0, 1.0);
+}
 
 // Classic single-pass FXAA (Lottes, PC/console variant) in pixel units, with FXAA 3.11's
 // contrast early-out: the four half-pixel
@@ -204,7 +223,7 @@ void main()
         c.b = DisplayBilinear(pos - shift).b;
     }
     // The grade after the anti-aliasing, so FXAA keeps judging edges on the image itself
-    c = min(c * uGrade, vec3(1.0));
+    c = Grade(min(c * uGrade, vec3(1.0)));
     // Half-LSB dither before the 8-bit write, so long fog, sky and lighting gradients break up
     // instead of banding. Static per pixel (no time term), so it never crawls. It runs after
     // FXAA so the blur never smooths the dither away.

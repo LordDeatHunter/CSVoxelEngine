@@ -37,6 +37,9 @@ public sealed class PostProcessRenderer : IDisposable
         _shader.SetUniform("uWaveCount", 0);
         _shader.SetUniform("uExposure", LightingConfig.TonemapExposure);
         _shader.SetUniform("uGrade", System.Numerics.Vector3.One);
+        _shader.SetUniform("uGradeContrast", PostProcessConfig.GradeContrast);
+        _shader.SetUniform("uGradeVibrance", PostProcessConfig.GradeVibrance);
+        _shader.SetUniform("uGradeWhiteStart", PostProcessConfig.GradeVibranceWhiteStart);
         _shader.SetUniform("uDamageFringe", 0f);
         _shader.SetUniform("uFringeShare", PostProcessConfig.DamageFringeScreenShare);
         _shader.SetUniform("uUnderwater", 0f);
