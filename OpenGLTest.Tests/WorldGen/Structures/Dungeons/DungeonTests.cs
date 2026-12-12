@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Structures;
@@ -240,6 +241,56 @@ public sealed class DungeonTests
             }
         }
         Assert.True(wrote > 0);
+    }
+
+    [Fact]
+    public void EveryRoomOfTheDeepForgeHallIsWebbedAndHoldsABrood()
+    {
+        var web = ContentRegistry.RequireBlock("cobweb").Id;
+        var brood = ContentRegistry.RequireBlock("spider_egg_sac").Id;
+        var rooms = StructureRegistry.RoomsOf("forge_hall");
+        Assert.NotEmpty(rooms);
+        foreach (var room in rooms)
+        {
+            int webs = 0, sacs = 0;
+            for (var y = 0; y < room.Height; y++)
+            for (var z = 0; z < room.Size; z++)
+            for (var x = 0; x < room.Size; x++)
+            {
+                var id = StructureCell.BlockOf(room.CellAt(0, x, y, z));
+                if (id == web) webs++;
+                else if (id == brood) sacs++;
+            }
+
+            Assert.True(webs >= 2, $"{room.Name}: no cobwebs");
+            Assert.True(sacs >= 1, $"{room.Name}: no egg sac to hatch spiders");
+        }
+    }
+
+    [Fact]
+    public void TheHeadframeRoofIsAFrameRestingOnItsCornerPosts()
+    {
+        var frame = StructureRegistry.All.Single(t => t.Name == "mineshaft_headframe");
+        var last = frame.Size - 1;
+        for (var turns = 0; turns < 4; turns++)
+        {
+            bool Solid(int x, int y, int z)
+            {
+                var cell = frame.CellAt(turns, x, y, z);
+                return cell >= 0 && StructureCell.BlockOf(cell) != 0;
+            }
+
+            // The roof row is the top of the corner posts; the beams must run edge to edge on it, and every corner holds a post under it
+            var roof = 0;
+            for (var y = 0; y < frame.Height; y++) if (Solid(0, y, 0)) roof = y;
+            foreach (var (cx, cz) in new[] { (0, 0), (last, 0), (0, last), (last, last) })
+                Assert.True(Solid(cx, roof - 1, cz) && Solid(cx, roof, cz), $"turn {turns}: a corner post does not hold the roof");
+            for (var i = 0; i <= last; i++)
+            {
+                Assert.True(Solid(i, roof, 0) && Solid(i, roof, last), $"turn {turns}: gap in a roof edge along x");
+                Assert.True(Solid(0, roof, i) && Solid(last, roof, i), $"turn {turns}: gap in a roof edge along z");
+            }
+        }
     }
 
     private static int Floor(int v) => v & ~Chunk.SizeMask;

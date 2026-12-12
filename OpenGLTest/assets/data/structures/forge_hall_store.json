@@ -3,7 +3,7 @@
   "kind": "room",
   "set": "forge_hall",
   "weight": 1.5,
-  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
+  "palette": {"b": "stone_bricks", "S": "slag_bricks", "k": "cobblestone", "f": "cobblestone_slab", "m": "mossy_cobblestone", "B": "bloomery_bricks", "A": "anvil", "L": "lantern", "F": "oak_fence", "t": "oak_planks_slab", "g": "gold_block", "u": "bronze_ingot_block", "p": "copper_ingot_block", "n": "tin_ingot_block", "w": "cobweb", "e": "spider_egg_sac", "C": {"block": "forge_hall_chest", "facing": "south"}, "R": {"block": "forge_vault_chest", "facing": "south"}, "x": "stone_pebble_pile"},
   "doors": [{"side": "west", "offset": 4}],
   "layers": [
     [
@@ -25,7 +25,7 @@
       "b.......b",
       "b.......b",
       "bp......b",
-      "bun...C.b",
+      "bun...Ceb",
       "bbbbbbbbm"
     ],
     [
@@ -63,13 +63,13 @@
     ],
     [
       "bbbmbbbbb",
-      "b.......b",
+      "bw.w...wb",
       "b.......m",
+      "bw......b",
       "b.......b",
-      "b.......b",
-      "b.......b",
+      "b......wb",
       "m.......b",
-      "b.......b",
+      "bw...w.wb",
       "bbbbbmbbb"
     ],
     [

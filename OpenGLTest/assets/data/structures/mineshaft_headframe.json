@@ -1,6 +1,6 @@
 {
   // The headframe of a collapsed mineshaft (dungeons/collapsed_mineshaft.json): four timber posts round the shaft's hole
-  // in a plank deck, crossed beams on top and the rope hung from a plank block where they meet. The same headframe
+  // in a plank deck, a beam frame round the posts' tops with crossed beams from its sides to the plank block in the middle, where the rope hangs. The same headframe
   // stands over the shafts the mineshaft lends the abandoned outposts (OutpostShafts).
   "kind": "entrance",
   "weight": 1,
@@ -43,11 +43,11 @@
       "P   P"
     ],
     [
-      "  Z  ",
-      "  Z  ",
+      "XXXXX",
+      "Z Z Z",
       "XXpXX",
-      "  Z  ",
-      "  Z  "
+      "Z Z Z",
+      "XXXXX"
     ],
     [
       "     ",
