@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in normal-block visibility diagnosis of five close fixed rays around the verified giant.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleCameraVisibilityDiagnostic
 {
     private const string OptInVariable = "VOXEL_S4B_CAMERA_VISIBILITY_DIAGNOSTIC";

@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.Items;
 /// the hold completes; letting go early cancels it and spends nothing.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class UseTimeTests : IDisposable
 {
     private const float Dt = 1f / 60f;

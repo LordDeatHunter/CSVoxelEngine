@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// patches that follow the world seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CloudPatchTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

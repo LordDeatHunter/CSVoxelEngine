@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Coast;
 /// headlands with an opening under them, a clearing open to the sky behind a passage, and trees kept off the hollows.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SeaCliffTests
 {
     private const int Sea = WorldGenerationConfig.SeaLevel;

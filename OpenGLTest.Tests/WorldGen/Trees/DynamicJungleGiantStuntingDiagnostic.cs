@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in diagnosis of the fixed giant root that was short in a natural batch.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleGiantStuntingDiagnostic
 {
     private const string OptInVariable = "VOXEL_S4B_GIANT_STUNTING_DIAGNOSTIC";

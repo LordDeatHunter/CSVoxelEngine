@@ -15,6 +15,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Commands;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GiveCreditTests : IDisposable
 {
     private World? _world;

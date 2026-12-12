@@ -28,6 +28,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// stands open for everyone while any player looks into it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ChestServerTests : IDisposable
 {
     private readonly World _world;

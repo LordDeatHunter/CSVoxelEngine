@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell.BasaltRuins;
 /// the first one from above hell, linking the coordinates it shows.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BasaltRuinLocateTests
 {
     public BasaltRuinLocateTests()

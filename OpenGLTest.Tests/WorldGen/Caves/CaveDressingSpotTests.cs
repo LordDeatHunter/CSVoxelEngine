@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// collection because it generates chunks under the shared seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveDressingSpotTests
 {
     private const int MaxGeneratedChunks = 2400;

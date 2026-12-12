@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Opt-in normal/probe fill control at the frozen natural S5a caldera and its dungeon shaft.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoFrozenDeepPipelineDiagnostic(ITestOutputHelper output)
 {
     private const string OptInVariable = "VOXEL_S5B_FROZEN_DEEP_PIPELINE";

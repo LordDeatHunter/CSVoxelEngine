@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.Magic;
 /// and only an authoritative world installs the effect at all.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpellEffectsTests : IDisposable
 {
     private SupportTestWorld? _world;

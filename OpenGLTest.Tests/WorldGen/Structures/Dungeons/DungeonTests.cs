@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures.Dungeons;
 /// over ground at its floor; and the stamp equals the point query across every chunk seam, writing nothing outside the site.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DungeonTests
 {
     public DungeonTests()

@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// with its prong tips across the view and its grip in the fist.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SlingshotTests : IDisposable
 {
     private SupportTestWorld? _world;

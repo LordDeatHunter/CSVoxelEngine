@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>One frozen deep normal fill and its lake-free probe counterpart.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoFrozenDeepNormalPlanDiagnostic(ITestOutputHelper output)
 {
     private const string OptInVariable = "VOXEL_S5B_FROZEN_NORMAL_DEEP";

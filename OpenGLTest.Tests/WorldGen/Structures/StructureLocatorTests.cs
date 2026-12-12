@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// beside its tower, outside the footprint and inside the tower's own cell and site ring.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StructureLocatorTests
 {
     private const int Rings = 2;

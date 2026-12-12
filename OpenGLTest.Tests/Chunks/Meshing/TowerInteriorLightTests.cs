@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// sun at all; and a client, which only has the streamed blocks and column terrain, lights the same chunk byte for byte.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerInteriorLightTests
 {
     public TowerInteriorLightTests()

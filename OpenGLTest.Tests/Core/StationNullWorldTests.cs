@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.Core;
 
 /// <summary>A real save-backed world keeps valid station siblings around null records.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StationNullWorldTests
 {
     private const float High = 1e6f;

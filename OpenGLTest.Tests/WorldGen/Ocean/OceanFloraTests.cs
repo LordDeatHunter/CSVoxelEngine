@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>Where the sea's plants grow and what the stamp may write.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OceanFloraTests
 {
     private const float Heart = 1f;   // a forest or meadow noise at the patch's heart

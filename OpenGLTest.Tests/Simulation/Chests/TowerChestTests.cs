@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.Simulation.Chests;
 /// unless every table loads.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerChestTests
 {
     public TowerChestTests() => TestContent.EnsureLoaded();

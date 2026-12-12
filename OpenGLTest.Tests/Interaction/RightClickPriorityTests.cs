@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// (a bandage) starts charging, and the timed use charges when no block claims the click.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RightClickPriorityTests : IDisposable
 {
     private readonly SupportTestWorld _world;

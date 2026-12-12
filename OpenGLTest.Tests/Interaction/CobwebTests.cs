@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// pass-through block.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CobwebTests : IDisposable
 {
     private const float Dt = 0.05f;

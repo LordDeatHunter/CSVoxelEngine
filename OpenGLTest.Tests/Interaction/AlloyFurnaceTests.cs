@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// conversion, and the revert leaves the center empty.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class AlloyFurnaceTests : IDisposable
 {
     private SupportTestWorld? _world;

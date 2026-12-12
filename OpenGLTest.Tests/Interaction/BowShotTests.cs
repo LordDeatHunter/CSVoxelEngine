@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// a creative player), a bow with no arrows shoots nothing, and the arrow stays stuck in what it hits.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BowShotTests : IDisposable
 {
     private SupportTestWorld? _world;

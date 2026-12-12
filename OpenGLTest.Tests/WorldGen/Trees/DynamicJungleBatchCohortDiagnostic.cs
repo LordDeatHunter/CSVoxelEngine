@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in observation of every returned tree in one frozen natural batch cell.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleBatchCohortDiagnostic
 {
     private const string OptInVariable = "VOXEL_S4B_BATCH_COHORT_DIAGNOSTIC";

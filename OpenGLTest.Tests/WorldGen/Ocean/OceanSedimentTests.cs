@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>The sea floor's cover: soft on flat ground, rock where it is steep, and what the stamp may replace.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OceanSedimentTests
 {
     private const float NoRegion = -1f;   // a region noise outside every outcrop

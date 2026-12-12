@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Bounded behavior checks for the Dynamic climate, coast and ocean stage.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicClimateOceanTests(ITestOutputHelper output)
 {
     private static readonly int[] Seeds = [WorldSeed.Default, WorldSeed.Default + 7, WorldSeed.Default + 7919];

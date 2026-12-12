@@ -10,6 +10,7 @@ using P = VoxelEngine.WorldGen.Features.Underground.CaveLavaLakes.CellPosition;
 namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveLavaLakeTests
 {
     public CaveLavaLakeTests() => TestContent.EnsureLoaded();

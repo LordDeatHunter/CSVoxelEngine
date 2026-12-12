@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 /// temperate regions its mask picks, and leaves every other column's height exactly as it was.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DoubleHillTests
 {
     private static void WithDynamicSeed(Action body)

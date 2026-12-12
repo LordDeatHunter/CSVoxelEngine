@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// same cells and the same inventory.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ClientIntentFlowTests : IDisposable
 {
     private const double Dt = 1.0 / 30.0;

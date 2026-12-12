@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Opt-in fixed-column metadata check for the S5a natural rocky-plain view.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoVisualPlainMetadataDiagnostic(ITestOutputHelper output)
 {
     private const string OptInVariable = "VOXEL_S5A_VISUAL_PLAIN_METADATA";

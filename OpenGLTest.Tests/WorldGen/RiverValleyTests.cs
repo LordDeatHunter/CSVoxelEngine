@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// the water, so the banks beside a river stay low, and it only ever lowers land.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RiverValleyTests
 {
     public RiverValleyTests() => TestContent.EnsureLoaded();

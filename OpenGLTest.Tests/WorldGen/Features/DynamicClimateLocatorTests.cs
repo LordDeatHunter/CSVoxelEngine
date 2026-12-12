@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Fixed coarse climate grid for locating later real Jungle and Taiga fill controls.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicClimateLocatorTests(ITestOutputHelper output) : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

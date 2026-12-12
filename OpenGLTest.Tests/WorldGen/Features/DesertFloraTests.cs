@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Real Dynamic desert sites and the local stamp's ground, core and y-boundary rules.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DesertFloraTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

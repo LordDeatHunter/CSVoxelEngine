@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// it is kept (and saved) for natural wood only, and what clears it (<see cref="WoodDamage"/>).
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ChoppedWoodTests : IDisposable
 {
     private const float Dt = 1f / 60f;

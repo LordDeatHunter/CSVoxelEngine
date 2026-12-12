@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Magic;
 /// and singleplayer flies the real bolt with no preview beside it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpellFeedbackTests : IDisposable
 {
     private SupportTestWorld? _server;

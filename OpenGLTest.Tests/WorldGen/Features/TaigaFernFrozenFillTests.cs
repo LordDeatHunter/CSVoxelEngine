@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Real-fill follow-up for two fixed public Taiga fern admissions.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
 {
     // Seed 1337 Dynamic witnesses on either side of the X seam at -15968, checked by both fill paths.

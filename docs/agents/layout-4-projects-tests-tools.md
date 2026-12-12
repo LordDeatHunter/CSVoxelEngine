@@ -420,6 +420,9 @@ tools/                                # asset generators: models, animation clip
   perf-lab.ps1                        # runs visual-examples/perf-lab/*.json (one feature per test world) and tabulates
                                       #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv;
                                       #   -Graphics runs each scenario once per VOXEL_GRAPHICS variant, -Repeat interleaves rounds
+  test.py                             # runs the xUnit suite in tiers: fast (no Category=Slow/Probe), --changed (the test
+                                      #   areas the diff maps to), --full; the Isolation=Seed classes run in their own
+                                      #   sharded processes beside the parallel rest (functional-tests skill)
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild

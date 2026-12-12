@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Real writer follow-up at the four previously observed snow-free Jungle shrub roots.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class JungleWriterFrozenFillTests(ITestOutputHelper output) : IDisposable
 {
     private static readonly (int X, int Z, int Height, bool Third)[] FirstRoots =

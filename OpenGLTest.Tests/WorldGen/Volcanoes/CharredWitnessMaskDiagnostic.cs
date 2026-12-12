@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Opt-in metadata only at previously frozen S4a/S4b Jungle witnesses.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CharredWitnessMaskDiagnostic
 {
     private const string OptInVariable = "VOXEL_S5A_WITNESS_MASK";

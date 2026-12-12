@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in, fixed natural-root observation; excluded from ordinary test runs.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleGiantLocator
 {
     private const string OptInVariable = "VOXEL_S4B_GIANT_LOCATOR";

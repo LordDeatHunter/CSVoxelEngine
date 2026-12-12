@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// piece, dropped on the table, without ever mining the table.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class PotteryWorldTests : IDisposable
 {
     private readonly SupportTestWorld _world;

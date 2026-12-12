@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// hollow log in its facing plus an upright bit.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LogPlacementTests
 {
     public LogPlacementTests() => TestContent.EnsureLoaded();

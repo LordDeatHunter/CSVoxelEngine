@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// worked there and thrown out over the structure; and a blast that takes a cell out reverts the rest to frames.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StampMillWorldTests : IDisposable
 {
     private SupportTestWorld? _world;

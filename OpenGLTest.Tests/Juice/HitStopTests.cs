@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Juice;
 /// bounded beat and still ends when it would have; a miss never freezes anything.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HitStopTests : IDisposable
 {
     private const float Dt = 1f / 60f;

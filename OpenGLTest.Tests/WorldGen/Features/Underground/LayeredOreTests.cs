@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// the higher their metal (lead, then iron, then silver, then gold).
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LayeredOreTests
 {
     public LayeredOreTests() => TestContent.EnsureLoaded();

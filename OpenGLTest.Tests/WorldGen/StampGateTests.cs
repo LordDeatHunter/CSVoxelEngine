@@ -38,6 +38,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter FullyQualifiedName~StampGateTests</c>.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StampGateTests
 {
     // A second world seed for the exhaustive identity pass; any seed other than the default works

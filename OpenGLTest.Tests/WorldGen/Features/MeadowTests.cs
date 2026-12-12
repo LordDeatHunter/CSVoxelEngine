@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// to the wet end, and every flower stands in a clump whose center is open forest.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class MeadowTests : IDisposable
 {
     public MeadowTests()

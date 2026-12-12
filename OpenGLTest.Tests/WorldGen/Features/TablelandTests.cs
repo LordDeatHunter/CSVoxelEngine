@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// <summary>The lowland tablelands (<see cref="TerrainShelves.TablelandMask"/>, <see cref="TerrainShelves.WithTablelands"/>):
 /// the stair rule, the mask's exact zeros, treads on real terrain and the desert risers' strata.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TablelandTests(ITestOutputHelper output)
 {
     private const float Step = WorldGenerationConfig.TablelandStepHeight;

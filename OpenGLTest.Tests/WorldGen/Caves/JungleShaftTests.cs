@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// mouth, and nothing at all outside Dynamic.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class JungleShaftTests(ITestOutputHelper output)
 {
     private const int Cell = WorldGenerationConfig.JungleShaftCellBlocks;

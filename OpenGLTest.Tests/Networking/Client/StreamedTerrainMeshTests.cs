@@ -29,6 +29,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// stream, comparing meshes) are shared with <see cref="ClientWorldgenIsolationTests"/>.
 /// </remarks>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StreamedTerrainMeshTests
 {
     public StreamedTerrainMeshTests() => TestContent.EnsureLoaded();

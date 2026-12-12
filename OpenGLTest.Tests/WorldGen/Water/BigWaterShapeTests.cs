@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Water;
 /// band, and pond islands (<see cref="LakeIslands"/>), which stand dry inside a ring of water.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BigWaterShapeTests : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

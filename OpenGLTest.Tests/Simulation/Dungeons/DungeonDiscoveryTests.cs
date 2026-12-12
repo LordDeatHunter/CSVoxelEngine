@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Simulation.Dungeons;
 /// marks survive the save and the inventory snapshot.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DungeonDiscoveryTests
 {
     public DungeonDiscoveryTests()

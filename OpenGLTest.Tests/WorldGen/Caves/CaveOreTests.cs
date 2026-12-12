@@ -21,6 +21,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// collection because it reads the worldgen noises and one fact reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveOreTests
 {
     private static readonly CaveBiome[] OreBiomes = Enum.GetValues<CaveBiome>().Where(b => CaveOres.OreOf(b) != 0).ToArray();

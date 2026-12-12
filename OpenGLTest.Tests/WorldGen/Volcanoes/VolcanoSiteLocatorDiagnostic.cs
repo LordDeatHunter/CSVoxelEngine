@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Opt-in, first-hit metadata locator over one frozen Dynamic volcano-cell grid.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoSiteLocatorDiagnostic
 {
     private const string OptInVariable = "VOXEL_S5A_SITE_LOCATOR";

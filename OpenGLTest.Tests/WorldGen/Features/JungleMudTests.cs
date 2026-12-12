@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>The jungle's mud: patches on jungle ground only, and a patch is a minority of it.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class JungleMudTests
 {
     private const int Height = 12;

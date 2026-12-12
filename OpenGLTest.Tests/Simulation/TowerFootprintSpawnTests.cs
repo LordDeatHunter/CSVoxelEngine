@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.Simulation;
 /// agrees with the tower site lookup.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerFootprintSpawnTests
 {
     public TowerFootprintSpawnTests()

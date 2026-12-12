@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Magic;
 /// and the per-cast hit budget ends a cast.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpellStagesTests : IDisposable
 {
     private readonly SupportTestWorld _world;

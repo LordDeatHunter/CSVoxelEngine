@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 
 /// <summary>Wood-damage sidecar preservation across an actual world save lifecycle.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WoodDamageSaveLifecycleTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

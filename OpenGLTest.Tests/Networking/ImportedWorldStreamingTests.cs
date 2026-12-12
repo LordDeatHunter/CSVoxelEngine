@@ -27,6 +27,7 @@ namespace VoxelEngine.Tests.Networking;
 /// the save does not hold.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ImportedWorldStreamingTests : IDisposable
 {
     private const int ColumnArea = Chunk.Size * Chunk.Size;
