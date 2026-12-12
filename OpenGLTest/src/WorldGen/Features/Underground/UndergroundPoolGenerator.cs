@@ -46,7 +46,7 @@ public static class UndergroundPoolGenerator
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
         {
-            var surfaceHeight = column.Heights[(x << Chunk.SizeShift) | z];
+            var surfaceHeight = column.CarveTop((x << Chunk.SizeShift) | z);
             // Exactly the y the loop below admits: above the bottom layer and the lava band, at or
             // below the chunk top, the sea and the burial line
             var lo = Math.Max(worldY0 + 1, WorldGenerationConfig.LavaMaxY + 1);

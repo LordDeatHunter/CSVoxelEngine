@@ -1,0 +1,69 @@
+{
+  // Mega arches (WorldGen/Arches, docs/agents/biomes.md "Mega arches"): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/mega-arches.json
+  // Default seed, Dynamic. Shots land in visual/mega-arches/. The spots come from a headless scan of MegaArchSites:
+  // each arch filmed side on from the water or the ground (like the reference), then from under its first arch
+  // from just outside its first arch looking through the opening. Sea: a small arch at (137, -2734), a medium three-pillar arch at (-3326, -447) on a
+  // frozen coast, a large four-pillar arch at (5593, 983). Steppe: a small arch at (-185, 454), a medium three-pillar
+  // arch at (-368, 455), a large four-pillar arch at (169, -3017).
+  "steps": [
+    {"op": "fly"},
+    {"op": "creative"},
+    {"op": "teleport", "pos": [110.2, 30.5, -2724.9], "yaw": -20, "pitch": -10},
+    {"op": "wait", "seconds": 24},
+    {"op": "teleport", "pos": [110.2, 2.62, -2724.9], "yaw": -20, "pitch": 9},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "sea_small", "hideHud": true},
+    {"op": "teleport", "pos": [143.5, 1.62, -2736.9], "yaw": 160, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "sea_small_through", "hideHud": true},
+
+    {"op": "teleport", "pos": [-3332.0, 30.5, -404.6], "yaw": -82, "pitch": -10},
+    {"op": "wait", "seconds": 22},
+    {"op": "teleport", "pos": [-3332.0, 2.62, -404.6], "yaw": -82, "pitch": 16},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "sea_medium", "hideHud": true},
+    {"op": "teleport", "pos": [-3332.0, 1.62, -456.9], "yaw": 98, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "sea_medium_through", "hideHud": true},
+
+    {"op": "teleport", "pos": [5557.4, 40.5, 1041.4], "yaw": -58, "pitch": -10},
+    {"op": "wait", "seconds": 24},
+    {"op": "teleport", "pos": [5557.4, 2.62, 1041.4], "yaw": -58, "pitch": 17},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "sea_large", "hideHud": true},
+    {"op": "teleport", "pos": [5598.5, 1.62, 973.6], "yaw": 122, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "sea_large_through", "hideHud": true},
+
+    {"op": "teleport", "pos": [-211.2, 40.5, 443.5], "yaw": 22, "pitch": -10},
+    {"op": "wait", "seconds": 22},
+    {"op": "teleport", "pos": [-211.2, 16.62, 443.5], "yaw": 22, "pitch": 12},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "land_small", "hideHud": true},
+    {"op": "teleport", "pos": [-178.4, 17.62, 456.7], "yaw": 202, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "land_small_through", "hideHud": true},
+
+    {"op": "teleport", "pos": [-411.1, 40.5, 447.4], "yaw": 10, "pitch": -10},
+    {"op": "wait", "seconds": 16},
+    {"op": "teleport", "pos": [-411.1, 22.62, 447.4], "yaw": 10, "pitch": 10},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "land_medium", "hideHud": true},
+    {"op": "teleport", "pos": [-358.1, 17.62, 449.4], "yaw": 190, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "land_medium_through", "hideHud": true},
+
+    {"op": "teleport", "pos": [161.0, 40.5, -2946.9], "yaw": -84, "pitch": -10},
+    {"op": "wait", "seconds": 24},
+    {"op": "teleport", "pos": [161.0, 4.62, -2946.9], "yaw": -84, "pitch": 22},
+    {"op": "wait", "seconds": 1.2},
+    {"op": "screenshot", "name": "land_large", "hideHud": true},
+    {"op": "teleport", "pos": [171.3, 13.62, -3027.5], "yaw": 96, "pitch": 14},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "land_large_through", "hideHud": true},
+    {"op": "teleport", "pos": [120.5, 110.5, -2920.5], "yaw": -70, "pitch": -35},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "land_large_above", "hideHud": true}
+  ]
+}

@@ -6,6 +6,7 @@ using VoxelEngine.Effects.Climate;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
@@ -526,7 +527,8 @@ public static class TerrainGenerator
 
     /// <summary>
     /// <see cref="Compute(int, int)"/>, with or without the waterfalls' shaping (<see cref="WaterfallSites.ShapeColumn"/>)
-    /// and the funky spires that carry falls of their own (<see cref="SpireColumns"/>, <see cref="SpireFalls.ShapeColumn"/>).
+    /// and the funky spires that carry falls of their own (<see cref="SpireColumns"/>, <see cref="SpireFalls.ShapeColumn"/>),
+    /// and of the mega arches (<see cref="MegaArchColumns"/>), whose verdicts measure the columns the same way.
     /// A waterfall's verdict measures the columns it would shape with <paramref name="waterfalls"/> false, which never
     /// asks for a waterfall or a spire and so cannot recurse into the verdict being built.
     /// </summary>
@@ -802,6 +804,8 @@ public static class TerrainGenerator
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);
         // The funky spires fold their sculpted forms into the same bands (and raise those columns too)
         if (waterfalls) funky = SpireColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
+        // And the mega arches their pillars and roofs, over land or standing in the water
+        if (waterfalls) funky = MegaArchColumns.Apply(chunkX, chunkZ, heights, funky);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;

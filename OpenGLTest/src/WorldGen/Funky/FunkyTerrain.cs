@@ -211,9 +211,13 @@ internal static class FunkyTerrain
     /// rock; soil is at most <see cref="FunkyTerrainConfig.MaxSoilDepth"/> deep, so carved walls show stone). The
     /// bottom <see cref="FunkyTerrainConfig.UndersideRock"/> cells of an overhang are rock whatever their cover, so an
     /// arch's crown and the floor under it both wear grass while a shelf's soil cap sits on a stone underside.
+    /// A band standing in water (a mega arch in the sea or a lake) is stone from its floor up to
+    /// <paramref name="wetTop"/> (its water level; <see cref="int.MinValue"/> in a dry column) and wears
+    /// <paramref name="dryTop"/> over <paramref name="drySoil"/> above it, while the floor itself keeps the water
+    /// column's own <paramref name="topBlock"/> and <paramref name="soilBlock"/>.
     /// </summary>
     internal static void FillColumn(ushort[] blocks, int x, int z, int lowerBoundY, int bandBase, UInt128 solid,
-        ushort topBlock, ushort soilBlock, int soilDepth)
+        ushort topBlock, ushort soilBlock, int soilDepth, int wetTop, ushort dryTop, ushort drySoil)
     {
         var top = FunkyColumns.TopOf(bandBase, solid);
         soilDepth = Math.Min(soilDepth, FunkyTerrainConfig.MaxSoilDepth);
@@ -222,12 +226,18 @@ internal static class FunkyTerrain
             var y = lowerBoundY + ly;
             if (y > top) break;
             if (!FunkyColumns.IsSolid(bandBase, solid, y)) continue;
+            if (y > bandBase && y <= wetTop)
+            {
+                blocks[Chunk.Idx(x, ly, z)] = TerrainGenerator.RockBlock;
+                continue;
+            }
+            var (top0, soil0) = y > bandBase ? (dryTop, drySoil) : (topBlock, soilBlock);
             var cover = FunkyColumns.CoverAbove(bandBase, solid, y);
             // The bottom cells of an overhang show stone under its soil cap, like the old terrain's
             var underside = FunkyColumns.SolidBelow(bandBase, solid, y) < FunkyTerrainConfig.UndersideRock;
             blocks[Chunk.Idx(x, ly, z)] = soilDepth == 0 ? TerrainGenerator.RockBlock
-                : cover == 0 ? topBlock
-                : cover <= soilDepth && !underside ? soilBlock
+                : cover == 0 ? top0
+                : cover <= soilDepth && !underside ? soil0
                 : TerrainGenerator.RockBlock;
         }
     }

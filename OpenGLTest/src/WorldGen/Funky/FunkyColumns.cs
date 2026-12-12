@@ -20,11 +20,18 @@ public sealed class FunkyColumns
     /// <summary>The lowest band base among the funky columns: no hollow of this chunk column reaches below it.</summary>
     internal readonly int LowestBase;
 
-    internal FunkyColumns(int[] bandBase, UInt128[] solid, int lowestBase)
+    /// <summary>
+    /// The columns whose band is sealed rock no carver or underground stamp may open (a mega arch's pillars and roof,
+    /// see <see cref="ColumnData.CarveTop"/>), or null when none is.
+    /// </summary>
+    internal readonly bool[]? Sealed;
+
+    internal FunkyColumns(int[] bandBase, UInt128[] solid, int lowestBase, bool[]? sealedColumns = null)
     {
         Base = bandBase;
         Solid = solid;
         LowestBase = lowestBase;
+        Sealed = sealedColumns;
     }
 
     /// <summary>The highest solid cell of a band (bit 0 must be set).</summary>

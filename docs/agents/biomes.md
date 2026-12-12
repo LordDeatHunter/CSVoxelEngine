@@ -600,8 +600,13 @@ queries) sees the true surface: trees grow on arch crowns and floating chunks, n
 by its own cover (cells of solid right above it): the top block when uncovered, soil to `min(DirtDepth,
 MaxSoilDepth)`, rock below, and the bottom `UndersideRock` cells of an overhang are rock whatever their cover, so an
 arch's crown and the floor under it both wear grass while a shelf's soil cap sits on a stone underside; a bare-rock
-column (mountain cap) stays all rock, and `CliffStrata` bands the exposed stone afterwards. The carvers measure
-depth from the raised height, so caves can open into the alcoves, but the cave stamps (`CaveDressing`,
+column (mountain cap) stays all rock, and `CliffStrata` bands the exposed stone afterwards. Under water the fill is
+rock: a band cell over its base up to the column's water level (`wetTop`, a wet column's level) is stone, and a band
+cell over its base takes the dry land's cover (an Ocean column's from `CoastShores.LandCover` of its coast land, a
+sealed column's grass straight on stone), so an islet's top never wears sea sand. The carvers measure
+depth from the raised height (`ColumnData.CarveTop`), so caves can open into the alcoves, except in a sealed column
+(`FunkyColumns.Sealed`, a mega arch's), where `CarveTop` is the ground under the band and the carvers and underground
+stamps (lava, pools, cave lava lakes, formations, gravel pockets) stay below it; the cave stamps (`CaveDressing`,
 `GlowMushroomGenerator`) measure from `ColumnData.UndergroundTop` (the band base of a funky column), so a hollow
 under the sky never grows cobwebs or glow plants. `ColumnData.LowestSurfaceY` (the lowest band base) replaces
 `MinHeight` where a chunk's buried test matters (`Chunk.SurfaceMinY` for the shadow caster skip, the far-LOD
@@ -656,6 +661,41 @@ chunk column's `Compute` costs about 1.0 to 1.6 ms against 0.4 to 0.8 ms for its
 over the forms' boxes and the cleanup flood); the cluster verdict costs under 1 ms and the fall verdict under 2 ms, once
 per cluster (`PERF.md`). `visual-examples/funky-spires.json` (`VOXEL_TIME=147`) films a river cluster's fall from the
 bank, its foot and from above, a lake cluster from its bank and above, and a dry cluster. Tests: `SpireTests`.
+
+**Mega arches** (`WorldGen/Arches/`, tuning `MegaArchConfig`, Dynamic only). Free-standing rock arches from a small
+two-legged arch up to a landmass on thick legs (the Hvitserkur look): a row of 2-4 irregular pillars, wider at the
+foot, under one thick roof slab with a rugged grassy top, and open arches between them, standing in shallow to
+medium sea or a big lake (the arches open at the waterline) or on grassland and hill country (open ground under
+them). They grow out of the existing funky shape code rather than a parallel system. **Where** (`MegaArchSites`): one
+candidate per `CellBlocks` cell (chance `Chance`, kept `CellMargin` off the edges), out of the `SpawnClearRadius`, away
+from the lava rivers, Charred and desert. A center on the Ocean or on lake or river water (`SurfaceWaterWeight`) is a
+wet arch; any other is a land arch, which needs forest, steppe, savanna or taiga below the snow line, off an extreme
+range's bare body. The size is `u^SizeSkew` of a hashed unit (so the large ones are rare: about two in three arches
+are small, one in eight huge; about one cell in 18 holds an arch, a quarter of them wet, on the default seed) and drives the pillar count, radius and span, the crown, the roof
+thickness, width and dome. The arch's box must miss every `FeatureExclusion` footprint, the volcano cones, the sea
+cliffs and the spire clusters. The floors come from the real columns (`WaterfallProbe`, computed without spires, arches
+or falls): a wet arch needs every pillar and arch middle on water of the center's level, each pillar `MinDepth..MaxDepth`
+deep; a land arch needs its whole footprint dry, its ground spread under `LandMinSpread..LandMaxSpread` (by size) and
+`LandMinAboveSea` over the sea, and its crown stands over its highest ground. The verdict is cached per cell.
+**Shape** (`MegaArch`): each pillar is a `SweptForm` (the spires' shape: a skirted foot, ledges and lobes, leaning a
+little toward the middle) rising from its own floor into the roof; one end pillar may be a spire leg (`SpikeChance`) that
+rises `SpikeMinRise..SpikeMaxRise` past the roof to a point. The roof is a superellipse slab along the axis: its
+underside sits on each pillar's seat (`PillarSeatShare` of its radius) and vaults up as `sin^0.6` between the pillar
+faces, with value-noise jitter and a lifted rim; its top is domed, drops at the rim and carries two bump noises, so it
+reads as rugged rock with grass where flat. A column holds one roof run, so no fleck floats and no pocket hides inside.
+**Columns** (`MegaArchColumns.Apply`, the last step of `TerrainGenerator.Compute`, after the spires): the arch's cells are
+OR-ed into the funky bands (a new band starts at the column's ground or sea floor) and the height is raised to the band
+top; each touched column is sealed, so the carvers and underground stamps measure from its ground (`CarveTop`) and no
+cave, lava or gravel pocket opens in a pillar. No cleanup runs (the shape is whole), so a chunk side never cuts it and
+neighbors meet without a seam. Water stays: a wet column keeps its bed and level, and the fill floods every band cell the
+arch leaves open up to the level, the cells in the band under the level are stone. The fill, the cliff strata and the ores
+(exposed coal reads as dark patches on the walls, as on any cliff), skylight (the vault centers keep 8 or more), the map
+and the far LOD all see the arch with no hook of their own. Trees (`TreeFooting`), ruins, towers, cliff falls and the
+offshore features stay out of an arch's box. The server generates the cells and a client receives them like any other
+chunk (nothing new on the wire). **Cost**: a chunk column an arch crosses pays about 0.3 ms more in `Compute` (about
+1.5 ms against 1.2 ms warm); every other column pays one cached cell lookup (well under 0.01 ms) (`PERF.md`).
+`visual-examples/mega-arches.json` (`VOXEL_TIME=147`) films a small, a medium and a huge arch on the sea and on land
+from the water or the ground, and through each one's first arch. Tests: `MegaArchTests`.
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, tuning `UplandsConfig.DoubleHill*`, Dynamic only). Stacked, modest rolling hills: in
 temperate hill country a smaller hill rides on the back of an existing one, so a low rise carries a second hump further up and the

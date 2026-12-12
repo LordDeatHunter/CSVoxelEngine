@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -338,6 +339,8 @@ internal static class WaterfallSites
         if (SpireSites.Meets(minX - SpireFalls.SlotReach, minZ - SpireFalls.SlotReach, maxX + SpireFalls.SlotReach,
                 maxZ + SpireFalls.SlotReach))
             return false;
+        // A mega arch owns its footprint too
+        if (MegaArchSites.Meets(minX, minZ, maxX, maxZ)) return false;
         var cx = (minX + maxX) * 0.5f;
         var cz = (minZ + maxZ) * 0.5f;
         return !VolcanoSites.IntersectsConeDisc(cx, cz, Math.Max(maxX - minX, maxZ - minZ));

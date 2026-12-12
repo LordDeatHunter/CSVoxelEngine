@@ -1,4 +1,5 @@
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -18,7 +19,8 @@ namespace VoxelEngine.WorldGen.Trees;
 /// every cell under that footprint that the heightmap calls ground (for a wading species the water's floor under it)
 /// survives both carvers (<see cref="NoiseCaves.CarvesAt"/>, <see cref="WormCarver.CarvesAt"/>, exact point twins of
 /// the chunk carves, so the cell under a base in the chunk below is judged the same from every chunk), and</item>
-/// <item>no surface structure footprint meets its reach box (<see cref="SurfaceStructureFootprints"/>).</item>
+/// <item>no surface structure footprint, waterfall, spire fall or mega arch meets its reach box
+/// (<see cref="SurfaceStructureFootprints"/>, <see cref="MegaArchSites"/>).</item>
 /// </list>
 /// Both are pure functions of position and seed. Only the few columns that pass every cheaper gate ask, and the carve
 /// queries read no noise outside the entrance zones.
@@ -31,6 +33,7 @@ internal static class TreeFooting
         !SurfaceStructureFootprints.Meets(x - reach, z - reach, x + reach, z + reach)
         && !WaterfallSites.Meets(x - reach, z - reach, x + reach, z + reach)
         && !SpireFalls.Meets(x - reach, z - reach, x + reach, z + reach)
+        && !MegaArchSites.Meets(x - reach, z - reach, x + reach, z + reach)
         && GroundHolds(species, x, baseY, z);
 
     /// <summary>Whether the trunk's footprint stands dry on uncarved ground: no footprint column's base cell is flooded by
