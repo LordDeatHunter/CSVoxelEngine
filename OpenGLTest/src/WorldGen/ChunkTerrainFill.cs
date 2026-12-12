@@ -230,7 +230,7 @@ internal static class ChunkTerrainFill
         // pebbles, which skip submerged columns rather than growing underwater
         if (WorldGenerationConfig.WaterEnabled)
         {
-            FillWater(blocks, column, lowerBoundY);
+            FillWater(blocks, column, worldX0, lowerBoundY, worldZ0);
             timer?.Mark(Stage.Water);
             StampMud(blocks, column, worldX0, lowerBoundY, worldZ0);
             // A Charred lava lake's bed and banks cool to obsidian
@@ -864,13 +864,14 @@ internal static class ChunkTerrainFill
     /// merely cut a dry column below its level holds no water, while a ravine under the ocean just
     /// deepens it (the cut is faded out across every other water body, see
     /// <c>TerrainGenerator.RavineCutFade</c>). A <see cref="ColumnData.LavaPool"/> column (a lake centered in
-    /// Charred land) floods with lava instead. Generated fluid is always a source (state 0), which
+    /// Charred land, or a river past the Charred line) floods with lava instead, and a water column beside one
+    /// (<see cref="LavaPoolCrust.IsQuenched"/>) is plugged with obsidian, so the two fluids never touch. Generated fluid is always a source (state 0), which
     /// is what an untouched
     /// state byte reads as, so nothing is written to <c>_state</c> here. A pure per-column function
     /// of world position like the rest of worldgen: neighbors agree at their borders with no shared
     /// state. The final palette, after every feature, decides whether to scan a fluid frontier.
     /// </summary>
-    private static void FillWater(ushort[] blocks, ColumnData column, int lowerBoundY)
+    private static void FillWater(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
     {
         for (var x = 0; x < Size; x++)
         for (var z = 0; z < Size; z++)
@@ -882,7 +883,9 @@ internal static class ChunkTerrainFill
             var top = Math.Min(level - lowerBoundY, Size - 1);
             if (top < 0) continue;
 
-            var fluid = column.LavaPool[local] ? LavaGenerator.LavaBlock : TerrainGenerator.SeaBlock;
+            var fluid = column.LavaPool[local] ? LavaGenerator.LavaBlock
+                : LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
+                : TerrainGenerator.SeaBlock;
             for (var y = 0; y <= top; y++)
             {
                 var i = Idx(x, y, z);
@@ -948,7 +951,8 @@ internal static class ChunkTerrainFill
             var wz = worldZ0 + z + dz;
             var neighbor = ColumnCache.Get(wx >> SizeShift, wz >> SizeShift);
             var local = ((wx & SizeMask) << SizeShift) | (wz & SizeMask);
-            if (wy > neighbor.Heights[local] && wy <= neighbor.WaterLevel[local] && !neighbor.LavaPool[local])
+            if (wy > neighbor.Heights[local] && wy <= neighbor.WaterLevel[local] && !neighbor.LavaPool[local]
+                && !LavaPoolCrust.IsQuenched(neighbor, wx & SizeMask, wz & SizeMask, wx & ~SizeMask, wz & ~SizeMask))
                 return true;
         }
 

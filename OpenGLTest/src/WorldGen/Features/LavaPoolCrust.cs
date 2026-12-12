@@ -4,9 +4,11 @@ using VoxelEngine.Content;
 namespace VoxelEngine.WorldGen.Features;
 
 /// <summary>
-/// The obsidian crust of a Charred lava lake (<see cref="ColumnData.LavaPool"/>): the top terrain cell under the lava,
-/// and the top cell of every bank column that touches the lava's surface, cool to obsidian, so a lava lake reads as a
-/// glassy black-rimmed pool. A pure per-column function of the column data: a bank column beside a lava column across
+/// The obsidian crust of a Charred lava lake or lava river (<see cref="ColumnData.LavaPool"/>): the top terrain cell under
+/// the lava, and the top cell of every bank column that touches the lava's surface, cool to obsidian, so lava reads as
+/// glassy and black-rimmed. Where a water column meets a lava column (a river crossing the Charred line, a water lake a
+/// lava river runs into) the water column is quenched (<see cref="IsQuenched"/>): the fill writes obsidian in place of
+/// its water, a cooled plug that keeps the two fluids apart so neither ever meets the other. A pure per-column function of the column data: a bank column beside a lava column across
 /// a chunk border reads that neighbor's <see cref="ColumnCache"/> column, the same split the mud stamp uses, so every
 /// chunk stamps the same cells. Runs on a generation worker right after the fluids fill.
 /// </summary>
@@ -50,19 +52,45 @@ public static class LavaPoolCrust
             || LavaBeside(column, x, z - 1, worldX0, worldZ0, top) || LavaBeside(column, x, z + 1, worldX0, worldZ0, top);
     }
 
+    /// <summary>
+    /// Whether chunk-local column (<paramref name="x"/>, <paramref name="z"/>) is a quenched water column: it holds
+    /// generated water (its bed under its level, not lava) and one of its four sides holds generated lava. The fill
+    /// writes <see cref="CrustBlock"/> in place of its water, so generated water never touches generated lava. A pure
+    /// function of the column data (a side across a chunk border reads that neighbor's <see cref="ColumnCache"/>
+    /// column), so both chunks agree.
+    /// </summary>
+    public static bool IsQuenched(ColumnData column, int x, int z, int worldX0, int worldZ0)
+    {
+        var local = (x << Chunk.SizeShift) | z;
+        if (column.LavaPool[local] || column.Bed[local] >= column.WaterLevel[local]) return false;
+        return LavaFluidAt(column, x - 1, z, worldX0, worldZ0) || LavaFluidAt(column, x + 1, z, worldX0, worldZ0)
+            || LavaFluidAt(column, x, z - 1, worldX0, worldZ0) || LavaFluidAt(column, x, z + 1, worldX0, worldZ0);
+    }
+
     // Whether the column at chunk-local (x, z), possibly in a neighbor chunk, is lava standing close enough under top
     private static bool LavaBeside(ColumnData column, int x, int z, int worldX0, int worldZ0, int top)
     {
-        var source = column;
-        if ((uint)x >= Chunk.Size || (uint)z >= Chunk.Size)
-        {
-            var wx = worldX0 + x;
-            var wz = worldZ0 + z;
-            source = ColumnCache.Get(wx >> Chunk.SizeShift, wz >> Chunk.SizeShift);
-            x = wx & Chunk.SizeMask;
-            z = wz & Chunk.SizeMask;
-        }
+        var source = Resolve(column, ref x, ref z, worldX0, worldZ0);
         var local = (x << Chunk.SizeShift) | z;
         return source.LavaPool[local] && source.WaterLevel[local] >= top - WorldFeatureConfig.LavaCrustBankRise;
+    }
+
+    // Whether the column at chunk-local (x, z), possibly in a neighbor chunk, holds generated lava
+    private static bool LavaFluidAt(ColumnData column, int x, int z, int worldX0, int worldZ0)
+    {
+        var source = Resolve(column, ref x, ref z, worldX0, worldZ0);
+        var local = (x << Chunk.SizeShift) | z;
+        return source.LavaPool[local] && source.Bed[local] < source.WaterLevel[local];
+    }
+
+    // The column data holding chunk-local (x, z): this chunk's, or a neighbor chunk's with (x, z) made local to it
+    private static ColumnData Resolve(ColumnData column, ref int x, ref int z, int worldX0, int worldZ0)
+    {
+        if ((uint)x < Chunk.Size && (uint)z < Chunk.Size) return column;
+        var wx = worldX0 + x;
+        var wz = worldZ0 + z;
+        x = wx & Chunk.SizeMask;
+        z = wz & Chunk.SizeMask;
+        return ColumnCache.Get(wx >> Chunk.SizeShift, wz >> Chunk.SizeShift);
     }
 }

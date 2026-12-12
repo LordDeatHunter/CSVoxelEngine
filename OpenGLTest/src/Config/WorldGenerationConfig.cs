@@ -436,9 +436,11 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float VolcanicProvinceStart = 0.16f;
     public const float VolcanicProvinceEnd = 0.34f;
     public const float VolcanicClassifyThreshold = 0.5f;
-    // Rivers dry out toward the Charred line (WaterBodies.CharredRiverGate): fully open below this
-    // province value, fully closed at VolcanicClassifyThreshold, so no river water reaches Charred land.
-    public const float CharredRiverFadeStart = 0.38f;
+    // Charred land never wears snow or ice at any altitude (SnowGenerator.ColdWeightAt): the cold the snow
+    // rules read fades to 0 from this province value to CharredSnowFadeEnd. The end sits one ecotone band
+    // under the Charred line, so even a dithered Charred column (province + shift) has none.
+    public const float CharredSnowFadeStart = 0.2f;
+    public const float CharredSnowFadeEnd = VolcanicClassifyThreshold - DynamicEcotoneBand;
     public const float VolcanoSiteProvinceMin = 0.75f;
     public const int VolcanoCellBlocks = 2048;
     public const float VolcanoChance = 0.35f;

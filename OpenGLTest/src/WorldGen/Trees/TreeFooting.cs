@@ -55,6 +55,8 @@ internal static class TreeFooting
             if (column.Heights[li] < y)
             {
                 if (species.Worldgen is not { WadeDepth: > 0 }) continue;
+                // Roots never reach down through a lava pool or river
+                if (column.LavaPool[li]) return false;
                 groundY = column.Heights[li];
             }
             if (WorldGenerationConfig.NoiseCavesEnabled && NoiseCaves.CarvesAt(cx, groundY, cz, column, li)) return false;

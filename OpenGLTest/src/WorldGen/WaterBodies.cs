@@ -54,14 +54,31 @@ internal static class WaterBodies
 
         var level = WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight, lakeSurface,
             MathF.Max(swamp, mangrove));
-        lava = IsLavaLevel(level, lakeSurface, lavaLake);
+        lava = IsLavaLevel(x, z, oceanWeight, biome, level, lakeSurface, lavaLake, riverLevel);
         return level;
     }
 
-    /// <summary>Whether a column flooding to <paramref name="level"/> floods with lava: only when the level is the
-    /// lava lake's own surface (a river or the sea standing there stays water).</summary>
-    internal static bool IsLavaLevel(int level, int lakeSurface, bool lavaLake) =>
-        lavaLake && level != NoWater && level == lakeSurface;
+    /// <summary>
+    /// Whether a column flooding to <paramref name="level"/> floods with lava: at a lava lake's own surface
+    /// (<paramref name="lavaLake"/>, one verdict per lake), or at the river's level past the Charred line
+    /// (<see cref="IsLavaRiver"/>), so a river keeps its winding channel into Charred land and runs with lava there. The
+    /// sea is never lava. Where the two fluids would meet, the water column is quenched to obsidian
+    /// (<see cref="Features.LavaPoolCrust.IsQuenched"/>).
+    /// </summary>
+    internal static bool IsLavaLevel(float x, float z, float oceanWeight, Biome biome, int level, int lakeSurface,
+        bool lavaLake, int riverLevel)
+    {
+        if (level == NoWater || biome == Biome.Ocean) return false;
+        if (level == lakeSurface && lavaLake) return true;
+        return level == riverLevel && IsLavaRiver(x, z, oceanWeight);
+    }
+
+    /// <summary>Whether a river standing at (x, z) runs with lava: the column lies past the undithered Charred line
+    /// (its volcanic province at <see cref="WorldGenerationConfig.VolcanicClassifyThreshold"/>, the line
+    /// <see cref="BiomeClassifier.Classify"/> draws and <see cref="IsCharredPool"/> reads at a lake's center). One clean,
+    /// deterministic switch per river crossing instead of the dithered border's patches. Never in a Legacy world.</summary>
+    internal static bool IsLavaRiver(float x, float z, float oceanWeight) =>
+        BiomeClassifier.VolcanicProvince(x, z, oceanWeight) >= WorldGenerationConfig.VolcanicClassifyThreshold;
 
     /// <summary>
     /// The lake and river fields at (x, z), with both lake tiers composed: the pond bowl of
@@ -81,12 +98,12 @@ internal static class WaterBodies
     /// <see cref="WorldGenerationConfig.SeaLevel"/>. The biome is not tested here: callers gate on
     /// <see cref="CanHoldSurfaceWater"/> as before.
     /// <para>
-    /// Charred land holds no river and no water lake: the river weight (the outflow included) is scaled by
-    /// <see cref="CharredRiverGate"/> at the column, so a channel dries into a wash before the Charred line the way it
-    /// closes before a desert, and <paramref name="lavaLake"/> reports that the lake reaching the column is centered in
-    /// Charred land (<see cref="IsCharredPool"/>, decided once per lake at its center so a lake never splits into water
-    /// and lava), which floods with lava instead of water. <paramref name="oceanWeight"/> is the column's, as the
-    /// province reads it.
+    /// Charred land holds no water lake: <paramref name="lavaLake"/> reports that the lake reaching the column is centered
+    /// in Charred land (<see cref="IsCharredPool"/>, decided once per lake at its center so a lake never splits into water
+    /// and lava), which floods with lava instead of water. Its rivers run on through it and carry lava past the Charred
+    /// line (<see cref="IsLavaLevel"/>); only a volcano's cone turns them aside (<see cref="VolcanoRiverGate"/>, which
+    /// scales the river weight, the outflow included). <paramref name="oceanWeight"/> is the column's, as the province
+    /// reads it.
     /// </para>
     /// </summary>
     internal static void SampleSurfaceWater(float x, float z, float oceanWeight, out float lakeWeight,
@@ -110,7 +127,7 @@ internal static class WaterBodies
         var great = GreatLakes.Sample(x, z, out var greatSurface, out var greatFloor, out ravineGuard,
             out riverLevel, out riverBank, out var outflow, out var greatCell);
         if (outflow > riverWeight) riverWeight = outflow;
-        if (riverWeight > 0f) riverWeight *= CharredRiverGate(x, z, oceanWeight);
+        if (riverWeight > 0f) riverWeight *= VolcanoRiverGate(x, z);
         if (great <= 0f)
         {
             lavaLake = lakeWeight > 0f && IsCharredPool(pond.CenterX, pond.CenterZ);
@@ -128,13 +145,18 @@ internal static class WaterBodies
     }
 
     /// <summary>
-    /// 0..1 share of a river that survives at (x, z): 1 away from the volcanic province, easing to 0 by the Charred
-    /// line (<see cref="WorldGenerationConfig.VolcanicClassifyThreshold"/>), so no river water flows in Charred land,
-    /// whose lakes are lava (<see cref="IsCharredPool"/>). Exactly 1 outside the Dynamic profile.
+    /// 0..1 share of a river that survives at (x, z): 1 off every volcano's cone, easing to 0 from the cone's foot to
+    /// its caldera guard (<see cref="VolcanoShape.InGuard(VolcanoSite, float, float)"/>, where the channel is cut off
+    /// outright), so a lava river bends around a cone and dries out up its flank instead of trenching it or ending in a
+    /// wall at the guard. Exactly 1 outside the Dynamic profile, which has no volcanoes.
     /// </summary>
-    internal static float CharredRiverGate(float x, float z, float oceanWeight) =>
-        1f - MathUtils.SmoothStep(WorldGenerationConfig.CharredRiverFadeStart,
-            WorldGenerationConfig.VolcanicClassifyThreshold, BiomeClassifier.VolcanicProvince(x, z, oceanWeight));
+    internal static float VolcanoRiverGate(float x, float z)
+    {
+        var site = VolcanoSites.At(x, z);
+        if (!site.Exists) return 1f;
+        return MathUtils.SmoothStep(site.CraterRadius + WorldGenerationConfig.VolcanoGuard, site.Radius,
+            VolcanoShape.Distance(site, x, z));
+    }
 
     /// <summary>Whether a lake centered at (<paramref name="centerX"/>, <paramref name="centerZ"/>) is a lava lake:
     /// its center classifies as Charred land.</summary>
@@ -429,7 +451,7 @@ internal static class WaterBodies
     /// wide on each side of the channel the land eases down to a floodplain <see cref="WorldGenerationConfig.RiverValleyFloorHeight"/>
     /// above the sea, flat near the channel and rising smoothly back to the untouched land at the band's
     /// edge, so the channel cut later sits a block or two below open banks.
-    /// <para>The valley fades out with the river's own fades (the rarity mask, the desert gate, the Charred
+    /// <para>The valley fades out with the river's own fades (the rarity mask, the desert gate, the volcano
     /// gate) and as the land climbs (<paramref name="climb"/>, 1 below <see cref="WorldGenerationConfig.RiverValleyLandStart"/>,
     /// 0 at <see cref="WorldGenerationConfig.RiverValleyLandEnd"/>, which <see cref="TerrainGenerator.Compute"/>
     /// also scales the channel by), so a river heading into high ground climbs a shallowing valley and
@@ -439,7 +461,7 @@ internal static class WaterBodies
     /// whose rim and raised river ramp are measured on valley-free land. It only ever lowers land, and is
     /// the exact identity outside the band.</para>
     /// </summary>
-    internal static float WithRiverValley(float x, float z, float land, float oceanWeight, float desertWeight,
+    internal static float WithRiverValley(float x, float z, float land, float desertWeight,
         out float climb)
     {
         climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
@@ -455,7 +477,7 @@ internal static class WaterBodies
 
         var fades = mask * SurfaceWaterGate(desertWeight);
         if (fades <= 0f) return land;
-        fades *= CharredRiverGate(x, z, oceanWeight);
+        fades *= VolcanoRiverGate(x, z);
         var strength = MathF.Min(1f, 2f * fades) * MathF.Min(1f, 2f * climb);
         if (strength <= 0f) return land;
         strength *= 1f - GreatLakes.RiverValleyShield(x, z);

@@ -215,6 +215,7 @@ internal static class WaterfallSites
         if (level == WaterBodies.NoWater || lava) return default;
         if (TerrainGenerator.ColdWeight(px, pz) > BigWaterConfig.WaterfallMaxCold) return default;
         if (TerrainGenerator.BiomeAt(px, pz) is Biome.Desert or Biome.Charred) return default;
+        if (NearLavaRivers(px, pz)) return default;
         if (!HighGroundWithinReach(px, pz, level)) return default;
 
         // Then the real columns, measured without any waterfall's shaping
@@ -367,4 +368,12 @@ internal static class WaterfallSites
 
     /// <summary>Whether a spring may open in land of this biome: not the desert, the Charred province or the sea.</summary>
     private static bool HoldsSprings(Biome biome) => biome is not (Biome.Desert or Biome.Charred or Biome.Ocean);
+
+    /// <summary>Whether a candidate at (x, z) lies close enough to the Charred line, where the rivers run with lava
+    /// (<see cref="WaterBodies.IsLavaRiver"/>), that its fall could pour water into or beside one.</summary>
+    internal static bool NearLavaRivers(float x, float z)
+    {
+        var ocean = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+        return BiomeClassifier.VolcanicProvince(x, z, ocean) >= BigWaterConfig.WaterfallMaxProvince;
+    }
 }

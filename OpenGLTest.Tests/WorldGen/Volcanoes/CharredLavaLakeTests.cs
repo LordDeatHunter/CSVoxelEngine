@@ -15,8 +15,8 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>
 /// The Charred province's fluids, obsidian and <c>/locate volcano</c>: a lake centered in Charred land floods with lava
-/// over its whole footprint (never split into water and lava) and its bed and banks cool to obsidian, no river water
-/// flows in Charred land, obsidian craters and pebbles are more common there than elsewhere, and the volcano locate
+/// over its whole footprint (never split into water and lava) and its bed and banks cool to obsidian (its rivers are
+/// <see cref="CharredRiverTests"/>), obsidian craters and pebbles are more common there than elsewhere, and the volcano locate
 /// answers the nearest accepted site with a teleport onto ground outside its caldera.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -191,24 +191,5 @@ public sealed class CharredLavaLakeTests : IDisposable
             $"craters: {charredCraters}/{charredCells} in Charred land vs {otherCraters}/{otherCells} elsewhere");
         Assert.True((double)charredObsidian / charredStones > 5.0 * otherObsidian / Math.Max(1, otherStones),
             $"obsidian pebbles: {charredObsidian}/{charredStones} in Charred land vs {otherObsidian}/{otherStones} elsewhere");
-    }
-
-    [Fact]
-    public void NoRiverWaterFlowsInCharredLand()
-    {
-        var volcano = NearestVolcano();
-        var checkedCharred = 0;
-        for (var dx = -2500; dx <= 2500; dx += 37)
-        for (var dz = -2500; dz <= 2500; dz += 37)
-        {
-            var x = volcano.X + dx;
-            var z = volcano.Z + dz;
-            var biome = BiomeClassifier.BiomeWeights(x, z, out var ocean, out _);
-            if (biome != Biome.Charred) continue;
-            checkedCharred++;
-            WaterBodies.SampleSurfaceWater(x, z, ocean, out _, out _, out _, out var river, out _, out _, out _, out _);
-            Assert.Equal(0f, river);
-        }
-        Assert.True(checkedCharred > 0, "no Charred land sampled around the volcano");
     }
 }

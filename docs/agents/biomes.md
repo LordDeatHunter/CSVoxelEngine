@@ -96,12 +96,25 @@ Charred land holds no surface water. A pond or great lake whose center classifie
 with lava: `SampleSurfaceWater`'s `lavaLake` becomes `ColumnData.LavaPool` in `TerrainGenerator.Compute`,
 `ChunkTerrainFill.FillWater` writes lava there and the mud stamp ignores it (`WaterBodies.WaterLevelAt(x, z, out lava)`). Its bed and the banks
 it laps (up to `WorldFeatureConfig.LavaCrustBankRise` above the surface) cool to obsidian
-(`Features/LavaPoolCrust`, right after the fluids), and snow skips that shore. Rivers close before the
-Charred line (`WaterBodies.CharredRiverGate`, from `CharredRiverFadeStart` to `VolcanicClassifyThreshold`
-of the province), the way they close before a desert, so no river water touches the lava; oceans are
-never Charred and stay water. Obsidian is commoner too: a meteor crater centered in Charred land rolls
+(`Features/LavaPoolCrust`, right after the fluids), and snow skips that shore. Its rivers are lava: the
+river network runs on into Charred land in the same winding channels and valleys, and a river column past the
+undithered Charred line (`WaterBodies.IsLavaRiver`: province at `VolcanicClassifyThreshold`, one clean switch per
+crossing, not the dithered border's patches) floods with lava (`WaterBodies.IsLavaLevel`, the same `LavaPool` mark as a
+lava lake, so its bed and banks cool to obsidian too). Only a volcano's cone turns a river aside
+(`WaterBodies.VolcanoRiverGate`: the river and its valley fade from the cone's foot to the caldera guard). Wherever
+generated water would touch generated lava (the switch point, a lava river entering a water lake, a mouth at the sea) the
+water column is quenched: `ChunkTerrainFill.FillWater` writes obsidian in place of its water
+(`LavaPoolCrust.IsQuenched`, a 4-neighbor test that reads the neighbor chunk's `ColumnCache` column across a border), a
+one-column cooled plug flush with the surface, so the fluids never meet and nothing wakes (generated fluid is static, see
+`ScanFluidFrontier`). No waterfall opens near the line (`WaterfallSites.NearLavaRivers`, province at
+`WaterfallMaxProvince`). The sea is never lava. Charred land never wears snow or ice at any height: the cold the snow
+rules read (`SnowGenerator.ColdWeightAt`, climate raised by altitude) is scaled by `1 - SnowGenerator.CharredHeat`,
+which rises from `CharredSnowFadeStart` to `CharredSnowFadeEnd` of the province (one ecotone band under the line, so a
+dithered Charred column is covered too), so its peaks stay bare and the snow line thins out across the fringe instead of
+stopping in a wall. All of it is Dynamic only: a Legacy world has no province. Obsidian is commoner too: a meteor crater centered in Charred land rolls
 `MeteorCharredChanceFactor` times the chance (every other crater is unchanged), and a third of its
-pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredLavaLakeTests`.
+pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredLavaLakeTests`, `CharredRiverTests`;
+framed in `visual-examples/charred-rivers.json`.
 
 `WorldGen/Volcanoes/` adds rare hashed cone sites. The cached verdict reads Q0 relief,
 biome/province and massif sites only; `WorldSeed.Apply` clears it. Center and eight rim samples
@@ -795,7 +808,8 @@ larger shapes on top of the ordinary rivers and ponds:
   island is dry ground the shore fill and trees treat as land. A desert's or dry edge's pond never fills, so it holds no
   island either.
 - **Waterfalls** (`WaterfallSites`, `WaterfallStamp`): one hashed candidate cell per `WaterfallCellBlocks` tries up to
-  `WaterfallCandidatesPerCell` points standing in water (a pond, a river or the sea; not desert, Charred or cold) and walks
+  `WaterfallCandidatesPerCell` points standing in water (a pond, a river or the sea; not desert, Charred, near the lava
+  rivers' Charred line or cold) and walks
   the four directions to a cliff at least `WaterfallMinDrop` over the water within `WaterfallMaxReach`, climbing on up a
   steep face. The verdict reads real columns (`WaterfallProbe`: `TerrainGenerator.Compute` without falls), since a column
   can sit dry above an ocean biome's sea level. A site's springs (`WaterfallMinWidth..MaxWidth` lanes) open a block under
@@ -913,8 +927,8 @@ How a tree is grown, stamped, felled and decays is in `### Trees`. Mob spawning 
 shared by slimes and goblins) takes a column whose biome spawns mobs (`MobSpawner.SpawnsMobs`:
 every land biome, so only the ocean spawns nothing; a supplied column's stored biome, a generated column's undithered
 `TerrainGenerator.BiomeAt`). Steppe and savanna hold lakes and rivers like the forest
-(`WaterBodies.CanHoldSurfaceWater`: every land biome but the desert; Charred lakes are lava and its
-rivers dry out, see **Charred**).
+(`WaterBodies.CanHoldSurfaceWater`: every land biome but the desert; Charred lakes and rivers are
+lava, see **Charred**).
 
 **Scenery and landmarks** are pure per-cell functions like the rest of worldgen — each decided
 from a hash of (cell, seed) or a `PlantClumps` clump, stamped per chunk and clipped at its border,

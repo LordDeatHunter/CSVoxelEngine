@@ -1,0 +1,26 @@
+{
+  // Charred lava rivers and snowless Charred peaks, seed 1337 Dynamic (the storeless VOXEL_SCRIPT world).
+  // Run twice: VOXEL_TIME=147 for day, VOXEL_TIME=820 for dusk (the lava glow).
+  // (-105, 13653) is a quenched column where a river crosses the Charred line near the volcano at
+  // (-1262, 13645): water on one side, lava on the other, a one-column obsidian plug between.
+  // (-6053, 10005) is a lava river deep in the province; (-6133, 161, 11749) a bare Charred peak.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-105.5, 30, 13675.5], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "crossing_from_south", "hideHud": true },
+    { "op": "teleport", "pos": [-105.5, 14, 13638.5], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "crossing_close", "hideHud": true },
+    { "op": "teleport", "pos": [-80.5, 20, 13653.5], "yaw": 180, "pitch": -30 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "crossing_from_east", "hideHud": true },
+    { "op": "teleport", "pos": [-6053.5, 25, 10035.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "deep_lava_river", "hideHud": true },
+    { "op": "teleport", "pos": [-6100.5, 195, 11780.5], "yaw": -137, "pitch": -30 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "bare_charred_peak", "hideHud": true }
+  ]
+}

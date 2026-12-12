@@ -429,7 +429,7 @@ public static class TerrainGenerator
         // A river's valley is pressed in last, over every peak: the peak sites measure land without it
         // (their factories never reach a great lake through it), and so do the great lakes, which it yields to
         if (valley)
-            forestHeight = WaterBodies.WithRiverValley(worldX, worldZ, forestHeight, oceanWeight, desertWeight,
+            forestHeight = WaterBodies.WithRiverValley(worldX, worldZ, forestHeight, desertWeight,
                 out riverClimb);
         var heightF = forestHeight;
 
@@ -607,9 +607,10 @@ public static class TerrainGenerator
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,
                     lakeSurface, wetland);
-                // A lake centered in Charred land floods with lava (an oasis, a spring or a caldera that
-                // takes the column over below clears the mark with the level it replaces)
-                lavaPool[i] = WaterBodies.IsLavaLevel(waterLevel[i], lakeSurface, lavaLake);
+                // A lake centered in Charred land, and a river past the Charred line, flood with lava (an oasis, a
+                // spring or a caldera that takes the column over below clears the mark with the level it replaces)
+                lavaPool[i] = WaterBodies.IsLavaLevel(worldX, worldZ, oceanWeight, biome, waterLevel[i], lakeSurface,
+                    lavaLake, riverLevel);
 
                 // A dry column beside a great lake's ramp water must stand at least at the highest
                 // level a neighbor can hold, or the step between two ramp levels would expose a

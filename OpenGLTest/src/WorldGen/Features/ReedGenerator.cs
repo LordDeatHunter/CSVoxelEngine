@@ -53,7 +53,8 @@ public static class ReedGenerator
             var i2 = (x << Chunk.SizeShift) | z;
             var height = column.Heights[i2];
             var depth = column.WaterLevel[i2] - height;
-            if (depth < 0 || depth > WorldFeatureConfig.ReedShallowDepth) continue;
+            // Never in the shallows of a lava pool or river
+            if (depth < 0 || depth > WorldFeatureConfig.ReedShallowDepth || column.LavaPool[i2]) continue;
 
             var ly = height + 1 - worldY0;
             if ((uint)ly >= Chunk.Size || ly == 0) continue;

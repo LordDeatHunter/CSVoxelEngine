@@ -59,6 +59,10 @@ public static class BigWaterConfig
     public const int WaterfallSlotDepth = 2;
     public const int WaterfallSlotOvershoot = 2;
     public const float WaterfallMaxCold = 0.3f;
+    // Nor near the Charred line, where the rivers turn to lava (WaterBodies.IsLavaRiver at the province's
+    // VolcanicClassifyThreshold): a candidate whose volcanic province reaches this value is refused, so a fall never
+    // pours water into, or right beside, a lava river.
+    public const float WaterfallMaxProvince = 0.4f;
     public const int WaterfallSpawnClear = 48;
     public const int WaterfallSiteCacheCapacity = 2048;
     public const int WaterfallSiteCacheGenerations = 4;
