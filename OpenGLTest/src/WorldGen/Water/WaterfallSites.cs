@@ -115,7 +115,7 @@ internal static class WaterfallSites
 
     /// <summary>Every accepted site whose box meets the world box. A site belongs to the cell of its candidate point,
     /// which stands up to <see cref="Reach"/> from any column of its box, so the scan widens the box by that much.</summary>
-    private static IEnumerable<WaterfallSite> SitesMeeting(int minX, int minZ, int maxX, int maxZ)
+    internal static IEnumerable<WaterfallSite> SitesMeeting(int minX, int minZ, int maxX, int maxZ)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) yield break;
         const int cell = BigWaterConfig.WaterfallCellBlocks;
@@ -171,15 +171,16 @@ internal static class WaterfallSites
     }
 
     /// <summary>The world-y band the waterfalls reaching the chunk column at (<paramref name="worldX0"/>,
-    /// <paramref name="worldZ0"/>) write: from the lowest fall cell or spring support up to the highest spring.</summary>
+    /// <paramref name="worldZ0"/>) write: from the basin's plugged cells (<see cref="WaterfallStamp"/>, the box and
+    /// one column round it, down to the slot's floor) up to the highest spring.</summary>
     internal static StampBand WriteBand(int worldX0, int worldZ0)
     {
         var min = int.MaxValue;
         var max = int.MinValue;
         var last = Chunk.Size - 1;
-        foreach (var site in SitesMeeting(worldX0, worldZ0, worldX0 + last, worldZ0 + last))
+        foreach (var site in SitesMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
         {
-            min = Math.Min(min, site.Level + 1);
+            min = Math.Min(min, site.Level - BigWaterConfig.WaterfallSlotDepth);
             max = Math.Max(max, site.SpringY);
         }
         return new StampBand(min, max);

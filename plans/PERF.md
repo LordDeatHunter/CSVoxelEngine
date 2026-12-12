@@ -345,6 +345,13 @@ candidate a `LandHeight` walk, then `TerrainGenerator.Compute` probes of the rea
 lookup per column for `ShapeColumn`; Legacy returns before any of it. If it shows in streaming, cache the probe's
 columns in `ColumnCache` or prefilter more candidates on `LandHeight`.
 
+#### 2026-12-12 Stacked hills (headless, branch stacked-hills)
+
+Release, single thread, default seed, Dynamic: `DoubleHills.HeightDelta` (mask, base, back hill and hump, four one-octave
+noises; the term returns at the mask on the rest) costs about 95 ns a call against about 68 ns for one `HillNoise` sample,
+i.e. roughly 0.1 ms over a chunk column's 1,024 `LandHeight` calls. The old two-noise term (mask plus a two-octave back
+hill) cost about the same; next to a chunk's fill (milliseconds) it is noise.
+
 #### 2026-12-12 Hill outcrops (headless, branch boulders)
 
 Release, single thread, default seed, Dynamic, column cache warmed over an 880-block square round the origin (6561

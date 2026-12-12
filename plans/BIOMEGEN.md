@@ -337,9 +337,10 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    (`EarthPillars.Raise`, Dynamic, after the ravine cut) raise their columns last.
 
 Dynamic only, inside step 1 right after the cordillera: the **double hills** term
-(`DoubleHills.HeightDelta`, `UplandsConfig.DoubleHill*`, noise offsets 337 and 338), a smaller back
-hill where `hill * hillMask` already stands less a share of the main hill, weighted by a regional mask
-and `(1 - arid)(1 - jungle)(1 - highland)`; an exact `0f` outside that weight. See "Double hills" and
+(`DoubleHills.HeightDelta`, `UplandsConfig.DoubleHill*`, noise offsets 337-340), stacked hills: a broad
+base swell, a back hill riding on the base or the main hill, a hump riding on the back hill, weighted by a
+regional mask and `(1 - ocean)(1 - desert)(1 - jungle)(1 - highland)(1 - wetland shape share)`; an exact
+`0f` outside that weight, and never negative. See "Double hills" and
 "Earth pillars" in `docs/agents/biomes.md`.
 **Relief (`WorldGen/TerrainRelief.cs`, phase A).** `HighlandWeight` is
 `smooth(HighlandMaskStart 0.1, HighlandMaskEnd 0.35, ReliefNoise) * SpawnClear`, orthogonal to the
@@ -1097,7 +1098,7 @@ Grep `Biome\.` to confirm; at time of writing:
    reads the unwarped (x, z), and invariants 13-17 hold on the warped weight as they did on the plain one,
    since each reads the ocean weight only through `PreIslandOceanWeight`.
 20. **Uplands touch only their own land.** `DoubleHills.HeightDelta` is an exact `0f` outside its mask
-   and on arid, jungle and highland land; `EarthPillars.TopAt` is `int.MinValue` (and `Raise` the
+   and on sea, desert, jungle, highland and wetland land; `EarthPillars.TopAt` is `int.MinValue` (and `Raise` the
    identity) off every pillar and in a Legacy world, and a pillar verdict reads `LandHeight`, never a
    pillar (`DoubleHillTests`, `EarthPillarTests`). A hill outcrop (`HillOutcrops.SiteAt`) is `OutcropSite.None` and
    `IsNear` false in a Legacy world, and its verdict reads the column heights, never a tree, boulder or log, so the
@@ -1313,7 +1314,8 @@ unchanged); 23 of 300 random chunk columns changed.
   the open sides.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
-  pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The hill outcrops
+  pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The 2026-12-12
+  stacked-hills rework (tiers, offsets 339 and 340, a wider mask) re-laid most temperate land again. The hill outcrops
   (branch boulders) do the same in their fields: their rock, and the trees, boulders and fallen logs they clear.
 * **Sea cliffs re-lay their coasts.** Existing Dynamic seeds regenerate their unmodified chunks with the cliff
   coasts (`WorldGen/Coast/`, seed offsets 310-316, site salt 0x5C1F), so seams appear at the edge of edited chunks

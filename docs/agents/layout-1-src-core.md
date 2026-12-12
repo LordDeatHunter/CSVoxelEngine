@@ -341,7 +341,7 @@ OpenGLTest/
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
-      UplandsConfig.cs         # the double hills, the earth pillars (fields, shape, strata, tree clearing, alcove) and the hill outcrops
+      UplandsConfig.cs         # the double hills (stacked tiers), the earth pillars (fields, shape, strata, tree clearing, alcove) and the hill outcrops
       WorldFeatureConfig.cs    # pebbles, flowers, foliage, cotton and the scenery generators
       WorldGenerationConfig.cs # the seed and every worldgen knob: terrain, water levels, biomes, snow and ice, ores,
                                #   lava, ravines, caves, worms, islands and archipelagos (Island*, Archipelago*),

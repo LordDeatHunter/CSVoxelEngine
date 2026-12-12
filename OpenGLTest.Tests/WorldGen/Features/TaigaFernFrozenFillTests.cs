@@ -41,17 +41,17 @@ public sealed class TaigaFernFrozenFillTests(ITestOutputHelper output)
                 Assert.Equal(site.Cz, MathUtils.FloorDiv(site.Z, Chunk.Size));
                 Assert.Equal(site.Lx, site.X - site.Cx * Chunk.Size);
                 Assert.Equal(site.Lz, site.Z - site.Cz * Chunk.Size);
-                const int cy = 0;
-                const int height = 13;
-                const int worldY = height + 1;
-                var localY = worldY - cy * Chunk.Size;
-                Assert.InRange(localY, 1, Chunk.Size - 2);
-
                 columnAttempts++;
                 var column = ColumnCache.Get(site.Cx, site.Cz);
                 var ci = (site.Lx << Chunk.SizeShift) | site.Lz;
                 siteMembers++;
                 var observedHeight = column.Heights[ci];
+                // The witness keeps its plant, not its height: the terrain shape over it may be re-laid
+                var height = observedHeight;
+                var worldY = height + 1;
+                var cy = MathUtils.FloorDiv(worldY, Chunk.Size);
+                var localY = worldY - cy * Chunk.Size;
+                Assert.InRange(localY, 1, Chunk.Size - 2);
                 siteMembers++;
                 var stored = column.Biomes[ci];
                 siteMembers++;

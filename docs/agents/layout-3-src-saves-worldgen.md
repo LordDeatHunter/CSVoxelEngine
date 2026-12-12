@@ -597,7 +597,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         WaterfallProbe.cs      # the verdict's view of real columns (TerrainGenerator.Compute without falls)
         WaterfallSites.cs      # the hashed, cached fall verdict, lowest-hash spacing, ShapeColumn (the Compute hook),
                                #   WriteBand, Meets (trees)
-        WaterfallStamp.cs      # the chunk stamp: sealed springs, lips and falling cells (Stage.Waterfalls)
+        WaterfallStamp.cs      # the chunk stamp: sealed springs, lips, falling cells and the plugged basin (Stage.Waterfalls)
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
@@ -747,7 +747,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps; its band
       Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars" and "Hill outcrops")
-        DoubleHills.cs         # the second, smaller hill on the back of a temperate one: a LandHeight term
+        DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
+        DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
+        DoubleHillTiers.cs     # one column's three tier shares (base, back hill, hump)
         EarthPillars.cs        # pillar fields and sites (cached verdicts), the column raise, the tree gate
         PillarSite.cs          # one accepted pillar: its leaning, tapering shape (TopAt), stone strata, alcove roll
         EarthPillarStamp.cs    # a chunk's share: the pillar strata and the cobwebbed alcove chest; its band
