@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -77,6 +78,9 @@ public sealed class StampGateTests
                 OceanFormationCaps.Stamp(b, s, c, x, y, z, field);
                 OceanFlora.Stamp(b, s, c, x, y, z);
             }, false),
+        new("CoastFeatures", Stage.CoastFeatures, (_, _) => CoastFeatures.WriteBand(),
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
+                CoastFeatures.Stamp(b, s, c, x, y, z), false),
         new("Trees", Stage.Trees, (_, nb) => TreeGenerator.WriteBand(nb.Min, nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TreeGenerator.Stamp(b, ref s, x, y, z), true),
         new("FallenLogs", Stage.FallenLogs, (_, nb) => FallenLogGenerator.WriteBand(nb.Max),

@@ -99,6 +99,8 @@ internal sealed class WorldgenStageTimer
         OceanFormations,
         /// <summary>Dynamic source-water-closed coral mounds and dominant ocean floor materials.</summary>
         OceanHabitats,
+        /// <summary>CoastFeatures.Stamp: the Dynamic skerries, stacks, arches and islets off a coast.</summary>
+        CoastFeatures,
         /// <summary>CaveDressing.Stamp: scattered webs, vines, loam and ice.</summary>
         CaveDressing,
         /// <summary>JungleGroves.Stamp: the forested caverns deep under the jungle.</summary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
@@ -398,6 +399,12 @@ internal static class ChunkTerrainFill
             OceanFlora.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
         }
         timer?.Mark(Stage.OceanHabitats);
+
+        // The rock and islets in the shallows off a coast, after the sea's own dressing (they fill only source
+        // water and air) and before the snow, which settles on what they leave dry
+        if (Admits(stampGates, CoastFeatures.WriteBand(), lowerBoundY))
+            CoastFeatures.Stamp(blocks, chunk.StateArray, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.CoastFeatures);
 
         // The scattered cave dressing (webs, vines, loam, ice), after the cave palette and every natural stamp, and
         // before the dens and the rooms, which own their cells. Cave life, so a lake plan's probe skips it; Dynamic
