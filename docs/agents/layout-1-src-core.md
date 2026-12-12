@@ -593,7 +593,8 @@ OpenGLTest/
         LensFlareGhost.cs      # one circle of the lens flare: offset along the flare's line, radius, hollow, softness, tint, brightness
         SunDazzle.cs           # GL-free twin of the sun dazzle: its strength (facing, disc, wet), disc radius, visibility ease and glow
         Tonemap.cs             # the C# twin of post-fragment.glsl's tonemap, used only
-                               #   by tests: exposure, then a per-channel clamp to 0..1
+                               #   by tests: exposure, then a per-channel clamp to 0..1, and Grade, the display grade
+                               #   (contrast S-curve on the luma, vibrance that spares saturated colors and near-whites)
         Shockwave.cs           # one expanding cylindrical shell the post pass bends the screen with (a conquered tower floor's pulse)
         UnderwaterWobble.cs    # GL-free twin of the post pass's underwater screen sway: the offset and its wrapped clock
       Sky/                     # sun, moon, stars, aurora, glare, silver lining, wind and the day cycle

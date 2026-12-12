@@ -342,7 +342,7 @@ internal sealed class FrameLighting
         _dayness = dayness;
         var duskAmount = MathUtils.Clamp01(1f - MathF.Abs(elevation) * 5f);
 
-        _sunColor = Mix(new Vector3(0.3f, 0.4f, 0.7f), new Vector3(1f, 0.96f, 0.88f), dayness);
+        _sunColor = Mix(LightingConfig.NightSunSrgb, LightingConfig.DaySunSrgb, dayness);
         _sunColor = Mix(_sunColor, new Vector3(1f, 0.5f, 0.25f), duskAmount * 0.55f);
         // Every palette color here is authored in sRGB (display) space and decoded once, where
         // it is computed, so fog, the clear color, clouds, the mirror and the rays all see linear
@@ -377,9 +377,9 @@ internal sealed class FrameLighting
         if (_owner.Clouds != null)
             _owner.Clouds.SilverLining = CloudSilverLining.Strength(elevation);
 
-        // The night end is a touch bluer than it was: the moonlit sky the shaded faces see
-        _ambient = ColorSpace.SrgbToLinear(
-            Mix(new Vector3(0.09f, 0.105f, 0.165f), new Vector3(0.42f, 0.45f, 0.52f), dayness));
+        // The skylight a shaded face sees: cool against the warm sun by day, so shade keeps its color, and the moonlit
+        // sky's blue at night
+        _ambient = ColorSpace.SrgbToLinear(Mix(LightingConfig.NightAmbientSrgb, LightingConfig.DayAmbientSrgb, dayness));
 
         // The realm layers color the sky around the eye: hell turns it (and with it the fog and the
         // clear color) red, the heights above the cloud slab a deeper blue; both eased like the
