@@ -28,7 +28,8 @@ namespace VoxelEngine.DevStudio;
 /// quest graphs under <c>assets/data/quests</c> (<see cref="QuestEditorPage"/>) and saves them back.
 /// <c>DEV_STUDIO_SELECT</c> resolves an item, then an entity, then a species (a <c>tree/</c>
 /// prefix forces the species, a <c>quest/</c> prefix selects a quest on the QUESTS tab), and
-/// <c>DEV_STUDIO_TREE_STEP</c> (an integer or <c>mature</c>) pins the shown growth step for a scripted capture.
+/// <c>DEV_STUDIO_TREE_STEP</c> (an integer or <c>mature</c>) pins the shown growth step for a scripted capture, and
+/// <c>DEV_STUDIO_TREE_SEED</c> the world seed the tree grows from.
 /// </summary>
 public static class DevStudioProgram
 {
@@ -183,6 +184,16 @@ public static class DevStudioProgram
                 _scene.RodBait = baitItem.Id;
             else
                 Log.Warn($"DEV_STUDIO_BAIT: '{bait}' is not a bait item.");
+        }
+
+        // The tree seed to grow with (DEV_STUDIO_TREE_SEED), before the step so "mature" follows it.
+        var treeSeed = Environment.GetEnvironmentVariable("DEV_STUDIO_TREE_SEED")?.Trim();
+        if (!string.IsNullOrEmpty(treeSeed))
+        {
+            if (int.TryParse(treeSeed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seed))
+                _trees.SetSeed(seed);
+            else
+                Log.Warn($"DEV_STUDIO_TREE_SEED: '{treeSeed}' is not an integer.");
         }
 
         // The tree growth step to show: an integer (clamped to the species' range) or "mature".

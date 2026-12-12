@@ -88,7 +88,7 @@ public sealed class LeafDecayTests
         var radius = LeafCluster.ClusterRadius(s, g);
         var best = 0;
         foreach (var t in tips)
-            best = Math.Max(best, LeafCluster.HydrationFromTip(s, radius, cell.X - g[t].X, cell.Y - g[t].Y, cell.Z - g[t].Z));
+            best = Math.Max(best, LeafCluster.HydrationFromTip(s, radius, LeafCluster.IsLeader(g, t), cell.X - g[t].X, cell.Y - g[t].Y, cell.Z - g[t].Z));
         return Math.Min(best, LeafState.MaxHydration);
     }
 

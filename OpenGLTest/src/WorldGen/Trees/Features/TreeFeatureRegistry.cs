@@ -16,6 +16,7 @@ public static class TreeFeatureRegistry
         ["roots"] = new RootsFeature(),
         ["buttress"] = new ButtressFeature(),
         ["prop_roots"] = new PropRootsFeature(),
+        [RootFlaresFeature.FeatureName] = new RootFlaresFeature(),
     };
 
     /// <summary>Every registered feature by name.</summary>

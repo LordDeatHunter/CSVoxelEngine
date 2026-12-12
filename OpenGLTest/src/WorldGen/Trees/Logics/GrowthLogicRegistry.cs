@@ -19,6 +19,7 @@ public static class GrowthLogicRegistry
         ["umbrella"] = new UmbrellaGrowthLogic(),
         ["baobab"] = new BaobabGrowthLogic(),
         ["stalk"] = new StalkGrowthLogic(),
+        ["tiered"] = new TieredGrowthLogic(),
     };
 
     /// <summary>Every registered growth logic by name.</summary>

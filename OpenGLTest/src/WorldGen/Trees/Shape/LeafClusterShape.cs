@@ -22,4 +22,11 @@ public enum LeafClusterShape : byte
     /// some depth. Nothing deeper, so the trunk under it stays bare.
     /// </summary>
     Fan = 3,
+
+    /// <summary>
+    /// A flat spray of needles round a conifer's arm tip: the diamond (Manhattan) of <c>radius</c> at the tip's own
+    /// level and the diamond one smaller one level above, nothing below (a lone cell at radius 1: the leaf point over
+    /// the trunk's top). One leaf thick, so the tiers of a tiered tree stay apart and the trunk shows between them.
+    /// </summary>
+    Spray = 4,
 }

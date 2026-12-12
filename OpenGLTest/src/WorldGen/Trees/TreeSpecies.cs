@@ -38,6 +38,10 @@ public sealed class TreeSpecies
     /// <summary>Height above the root below which no branch forks.</summary>
     public required int LowestBranchHeight { get; init; }
 
+    /// <summary>The tiered logic's whorls of short arms (<c>growth.tiers</c>); set exactly when <see cref="Logic"/> is
+    /// the <c>tiered</c> logic.</summary>
+    public TreeTiers? Tiers { get; init; }
+
     /// <summary>Fewest growth steps to maturity.</summary>
     public required int MaturityStepsMin { get; init; }
 
@@ -116,6 +120,14 @@ public sealed class TreeSpecies
 
     /// <summary>Hydration a fresh leaf starts with (meaningful only when <see cref="HasLeaves"/>).</summary>
     public required int LeafHydration { get; init; }
+
+    /// <summary>Leaves a leader tip (one grown straight up) carries in a one-wide column above it, the spire of a
+    /// conifer, 0..<see cref="LeafHydration"/> - 1 (see <see cref="LeafCluster.InSpire"/>).</summary>
+    public int LeafSpire { get; init; }
+
+    /// <summary>The farthest a leaf stands from its tip along any axis: the larger of <see cref="LeafRadius"/> and
+    /// <see cref="LeafSpire"/>, which bounds every per-tip leaf scan.</summary>
+    public int LeafReach => Math.Max(LeafRadius, LeafSpire);
 
     /// <summary>Largest branch diameter still growing a cluster (meaningful only when <see cref="HasLeaves"/>).</summary>
     public required int TipMaxPx { get; init; }

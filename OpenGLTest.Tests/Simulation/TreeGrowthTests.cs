@@ -240,10 +240,11 @@ public sealed class TreeGrowthTests
         {
             var rootX = RootXOf(test++);
             var reach = TreeRasterizer.ReachOf(species);
-            // A quarter-grown tree: a mature one, or even a half-grown low-energy conifer whose
-            // leader and whorls all ran out of energy, may already fill its whole reach, and then
-            // the grow is a no-op.
-            var young = TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 4;
+            // An eighth-grown tree: a mature one, or even a quarter-grown short spruce (its maturity
+            // is sized for the tallest of its kind) or a half-grown low-energy conifer whose leader
+            // and whorls all ran out of energy, may already fill its whole reach, and then the grow
+            // is a no-op.
+            var young = TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 8;
             var tree = StampedTree.Stamp(species, Seed, rootX, RootY, RootZ, young);
             tree.LoadAround(3 * reach.Horizontal);
             var before = SnapshotReach(tree, rootX);
@@ -318,7 +319,7 @@ public sealed class TreeGrowthTests
                         continue;
                     Assert.True(tips.Any(t =>
                             tree.Read((graph[t].X, graph[t].Y, graph[t].Z)).Id == species.WoodId
-                            && LeafCluster.HydrationFromTip(species, radius,
+                            && LeafCluster.HydrationFromTip(species, radius, LeafCluster.IsLeader(graph, t),
                                 cell.X - graph[t].X, cell.Y - graph[t].Y, cell.Z - graph[t].Z) >= 1),
                         $"{species.Name}: leaf {cell} was written outside every live tip's cluster");
                 }
@@ -429,13 +430,15 @@ public sealed class TreeGrowthTests
         foreach (var species in LeafySpecies)
         {
             var rootX = RootXOf(test++);
-            var tree = StampLoaded(species, rootX);
+            // A half-grown tree, which has room to grow whatever the species (a tiered spruce
+            // finishes its shape at maturity and then has none)
+            var tree = StampedTree.Stamp(species, Seed, rootX, RootY, RootZ,
+                TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 2);
+            tree.LoadAround(2 * TreeRasterizer.ReachOf(species).Horizontal);
             var before = SnapshotReach(tree, rootX);
             var fluids = new FluidManager();
             var decay = new LeafDecayManager();
 
-            // Enough pulses that a mature tree of any species still has room to grow (the loop
-            // shifts columns as species are added, and some columns are tighter than others)
             var result = Grow(new TreeGrowthWriter(), tree, rootX, 120, fluids, decay);
 
             Assert.True(result.MeshCellsWritten > 0,

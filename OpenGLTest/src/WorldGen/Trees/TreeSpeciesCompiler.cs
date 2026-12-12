@@ -75,6 +75,7 @@ internal static class TreeSpeciesCompiler
         int minHeight = growth.MinHeight ?? 0;
         if (minHeight < 0)
             throw Fail(path, $"growth.minHeight must be at least 0, got {minHeight}.");
+        var tiers = Tiers(path, growth.Tiers, logic);
         int feedPulses = growth.FeedPulses ?? SimulationConfig.AshGrowthPulses;
         if (feedPulses < 1)
             throw Fail(path, $"growth.feedPulses must be at least 1, got {feedPulses}.");
@@ -96,7 +97,7 @@ internal static class TreeSpeciesCompiler
 
         // Leaf cluster: present exactly when the species has leaves.
         var leafShape = LeafClusterShape.Blob;
-        int leafRadius = 0, leafHydration = 0, tipMaxPx = 0, leafMinRadius = 0, leafFullRadiusPx = 0;
+        int leafRadius = 0, leafHydration = 0, tipMaxPx = 0, leafMinRadius = 0, leafFullRadiusPx = 0, leafSpire = 0;
         if (leavesId == 0 && dto.LeafCluster != null)
             throw Fail(path, "has a 'leafCluster' but no 'leaves'.");
         if (leavesId != 0)
@@ -109,6 +110,9 @@ internal static class TreeSpeciesCompiler
             leafHydration = Require(path, "leafCluster.hydration", cluster.Hydration);
             if (leafHydration < 1 || leafHydration > LeafState.MaxHydration)
                 throw Fail(path, $"leafCluster.hydration must be 1..{LeafState.MaxHydration}, got {leafHydration}.");
+            leafSpire = cluster.Spire ?? 0;
+            if (leafSpire < 0 || leafSpire >= leafHydration)
+                throw Fail(path, $"leafCluster.spire must be 0..hydration - 1 ({leafHydration - 1}), got {leafSpire}.");
             tipMaxPx = Require(path, "leafCluster.tipMaxPx", cluster.TipMaxPx);
             if (tipMaxPx < 1 || tipMaxPx > maxPx)
                 throw Fail(path, $"leafCluster.tipMaxPx must be 1..thickness.maxPx ({maxPx}), got {tipMaxPx}.");
@@ -183,6 +187,12 @@ internal static class TreeSpeciesCompiler
                     throw Fail(path, $"features[{i}] 'roots' needs a depth of at least 1, got {depth}.");
                 if (feature.Name == "prop_roots" && depth < 1)
                     throw Fail(path, $"features[{i}] 'prop_roots' needs a depth of at least 1, got {depth}.");
+                if (feature.Name == RootFlaresFeature.FeatureName && depth < 1)
+                    throw Fail(path, $"features[{i}] '{RootFlaresFeature.FeatureName}' needs a depth of at least 1, got {depth}.");
+                // Flares are read back by height up to their tallest, like the fins below
+                if (feature.Name == RootFlaresFeature.FeatureName && lowestBranch < depth)
+                    throw Fail(path, $"features[{i}] '{RootFlaresFeature.FeatureName}' needs growth.lowestBranchHeight of at "
+                        + $"least its depth {depth} (low nodes off the trunk are read back as flares), got {lowestBranch}.");
                 if (feature.Name == "buttress" && depth != 0)
                     throw Fail(path, $"features[{i}] 'buttress' takes no depth (0), got {depth}.");
                 // Reactive growth recognizes root-level fins by height alone (TreeGraph.FromWorld),
@@ -205,6 +215,7 @@ internal static class TreeSpeciesCompiler
             WoodId = woodId,
             LeavesId = leavesId,
             Logic = logic,
+            Tiers = tiers,
             SignalEnergy = signalEnergy,
             UpProbability = upProbability,
             LowestBranchHeight = lowestBranch,
@@ -228,6 +239,7 @@ internal static class TreeSpeciesCompiler
             LeafShape = leafShape,
             LeafRadius = leafRadius,
             LeafHydration = leafHydration,
+            LeafSpire = leafSpire,
             TipMaxPx = tipMaxPx,
             LeafMinRadius = leafMinRadius,
             LeafFullRadiusPx = leafFullRadiusPx,
@@ -346,6 +358,50 @@ internal static class TreeSpeciesCompiler
             FallenLogId = fallenLogId,
             GroundIds = groundIds,
             WadeDepth = wadeDepth,
+        };
+    }
+
+    // growth.tiers: required by the tiered logic, refused by every other
+    private static TreeTiers? Tiers(string path, TreeSpeciesDefinition.TiersDefinition? t, IGrowthLogic logic)
+    {
+        var tiered = logic is TieredGrowthLogic;
+        if (t == null)
+            return tiered ? throw Fail(path, $"growth.logic '{logic.Name}' needs 'growth.tiers'.") : null;
+        if (!tiered)
+            throw Fail(path, $"has 'growth.tiers' but growth.logic '{logic.Name}' does not read it (only 'tiered' does).");
+        var (gapMin, gapMax) = Range(path, "growth.tiers.gap", t.Gap, 1);
+        var (armsMin, armsMax) = Range(path, "growth.tiers.arms", t.Arms, 1);
+        if (armsMax > TreeDirections.Up)
+            throw Fail(path, $"growth.tiers.arms max must be at most {TreeDirections.Up}, got {armsMax}.");
+        int maxArm = Require(path, "growth.tiers.maxArm", t.MaxArm);
+        if (maxArm < 1)
+            throw Fail(path, $"growth.tiers.maxArm must be at least 1, got {maxArm}.");
+        float spread = Require(path, "growth.tiers.spread", t.Spread);
+        if (!float.IsFinite(spread) || spread <= 0f || spread > 1f)
+            throw Fail(path, $"growth.tiers.spread must be above 0 and at most 1, got {spread}.");
+        float twig = t.TwigChance ?? 0f;
+        if (!float.IsFinite(twig) || twig < 0f || twig > 1f)
+            throw Fail(path, $"growth.tiers.twigChance must be 0..1, got {twig}.");
+        float variation = t.HeightVariation ?? 0f;
+        if (!float.IsFinite(variation) || variation < 0f || variation > 1f)
+            throw Fail(path, $"growth.tiers.heightVariation must be 0..1, got {variation}.");
+        var (spikeMin, spikeMax) = t.Spike == null ? (0, 0) : Range(path, "growth.tiers.spike", t.Spike, 0);
+        int droop = t.Droop ?? 0;
+        if (droop < 0)
+            throw Fail(path, $"growth.tiers.droop must be at least 0, got {droop}.");
+        return new TreeTiers
+        {
+            GapMin = gapMin,
+            GapMax = gapMax,
+            ArmsMin = armsMin,
+            ArmsMax = armsMax,
+            MaxArm = maxArm,
+            Spread = spread,
+            TwigChance = twig,
+            HeightVariation = variation,
+            SpikeMin = spikeMin,
+            SpikeMax = spikeMax,
+            DroopLength = droop,
         };
     }
 

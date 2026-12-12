@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Trees.Features;
 using VoxelEngine.WorldGen.Trees.Shape;
 
 namespace VoxelEngine.WorldGen.Trees;
@@ -78,7 +79,7 @@ public sealed class TreeGraph
 
     /// <summary>
     /// How many levels from the root's up hold feature nodes off the root column: 0, or 1 with a buttress (its
-    /// fins), or <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> + 1 with prop roots (their arches). The
+    /// fins), the feature's depth with root flares (their tallest), or <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> + 1 with prop roots (their arches). The
     /// compiler keeps <c>growth.lowestBranchHeight</c> at or above it.
     /// </summary>
     public static int FeatureLevels(TreeSpecies species)
@@ -88,6 +89,7 @@ public sealed class TreeGraph
         {
             var name = species.Features[f].Feature.Name;
             if (name == "buttress") levels = Math.Max(levels, 1);
+            else if (name == RootFlaresFeature.FeatureName) levels = Math.Max(levels, species.Features[f].Depth);
             else if (name == "prop_roots") levels = Math.Max(levels, WorldGenerationConfig.TreePropRootMaxStart + 1);
         }
         return levels;
@@ -103,7 +105,7 @@ public sealed class TreeGraph
     /// exactly on the current cell. Detached cells and cells whose parent no longer exists are
     /// therefore never reached, so a cut branch stays cut. A node below the root's level loads as
     /// a feature node (roots), which is exact because <see cref="TreeGrower.Pulse(TreeGraph, TreeSpecies, ITreeSpace, SplitMix64)"/> never
-    /// descends; for a species with a <c>buttress</c> feature a node off the root column at the root's own
+    /// descends below the root's feature levels (<see cref="Logics.IGrowthLogic.MayDescend"/>); for a species with a <c>buttress</c> feature a node off the root column at the root's own
     /// level loads as a feature node too (a fin), and for one with <c>prop_roots</c> a node off the root column up
     /// to <see cref="WorldGenerationConfig.TreePropRootMaxStart"/> over it (a prop root's arch), which is exact
     /// because the compiler requires such a species' <c>growth.lowestBranchHeight</c> to sit above those levels,

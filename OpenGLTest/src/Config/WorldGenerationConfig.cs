@@ -1130,6 +1130,11 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // reach by that maximum
     public const float TreeButtressFinChance = 0.75f;
     public const int TreeButtressMaxReach = 2;
+    // Root flares (RootFlaresFeature, the spruce): each cardinal side of a root at least TreeRootFlareMinRootPx thick
+    // wins a flare as thick as the root beside it with TreeRootFlareChance, 1..the feature's depth blocks tall,
+    // resting on ground
+    public const float TreeRootFlareChance = 0.45f;
+    public const float TreeRootFlareMinRootPx = 12f;
     // Prop roots (PropRootsFeature, the mangrove): each cardinal side wins a root with TreePropRootChance; it leaves
     // the trunk 1..TreePropRootMaxStart blocks over the root, arches out 1..TreePropRootMaxReach blocks (a step out,
     // a step down, ...) and drops to the ground, TreePropRootPx wide (never wider than the trunk where it leaves).

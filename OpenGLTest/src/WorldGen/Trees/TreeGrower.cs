@@ -122,14 +122,16 @@ public static class TreeGrower
     }
 
     /// <summary>
-    /// Zeroes every direction the signal may not take, after the logic ran: down (in phase 2 a
-    /// signal never descends; features grow downward), straight back, every new cell above the
+    /// Zeroes every direction the signal may not take, after the logic ran: down (a signal never
+    /// descends unless its logic opts in through <see cref="IGrowthLogic.MayDescend"/>, and then only
+    /// over the root's feature levels; features grow downward), straight back, every new cell above the
     /// species' ceiling (<see cref="TreeSpecies.CeilingFor"/>), and every new cell the graph
     /// already holds or the space reports blocked. Negative weights clamp to 0.
     /// </summary>
     private static void MaskBlocked(in GrowthSignal s, Span<float> w)
     {
-        w[TreeDirections.Down] = 0f;
+        if (!s.Species.Logic.MayDescend)
+            w[TreeDirections.Down] = 0f;
         w[TreeDirections.Opposite(s.IncomingDir)] = 0f;
 
         for (var d = 0; d < TreeDirections.Count; d++)

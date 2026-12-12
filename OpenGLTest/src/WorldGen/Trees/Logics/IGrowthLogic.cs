@@ -34,4 +34,20 @@ public interface IGrowthLogic
     /// result to 0..<paramref name="energy"/>, so a turn can cost energy but never add any.
     /// </summary>
     int EnergyAfterTurn(in GrowthSignal signal, int chosenDir, int energy);
+
+    /// <summary>
+    /// The farthest (Chebyshev, in blocks) a growth node of the species may stand from the root column, which sizes
+    /// <see cref="Shape.TreeRasterizer.ReachOf"/>. By default the energy left once a signal reaches
+    /// <c>lowestBranchHeight</c>: the grower closes every side of the trunk below it, so a signal spends at least that
+    /// much climbing before it may turn. A logic that bounds its limbs tighter returns that bound.
+    /// </summary>
+    int MaxSpread(TreeSpecies species) => Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
+
+    /// <summary>
+    /// Whether the grower lets this logic's down weight through (<c>TreeGrower.MaskBlocked</c>); false by default, so a
+    /// signal never descends. A logic that returns true must only step down over <see cref="TreeGraph.FeatureLevels"/>
+    /// of the root, never below it, so <see cref="Shape.TreeRasterizer.ReachOf"/> and <see cref="TreeGraph.FromWorld"/>
+    /// stay exact (the tiered logic's drooping arm tips).
+    /// </summary>
+    bool MayDescend => false;
 }

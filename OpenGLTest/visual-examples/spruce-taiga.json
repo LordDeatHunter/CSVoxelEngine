@@ -1,0 +1,34 @@
+{
+  // Irregular spruce check: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/spruce-taiga.json
+  // Shots land in visual/spruce-taiga/. The interior taiga round (-354, -146) on the default seed (the Dynamic
+  // profile a scripted run plays; probed headless: every column within 24 blocks is taiga, ground about 14): an
+  // aerial and a near-eye-level view from its eastern edge into its worldgen spruces (tiered arms, gaps where the trunk shows, spike tops, short
+  // bushy and tall slender trees), then a sapling planted on the
+  // open steppe at (33, 33) (ground about 12) and grown through the tiered logic in steps (20, 60, 260 pulses),
+  // to show reactive growth reaching the same shape.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-354.5, 48.5, -120.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-354.5, 48.5, -120.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "taiga-aerial", "hideHud": true },
+    { "op": "teleport", "pos": [-318.5, 15.5, -124.5], "yaw": 210, "pitch": 4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "taiga-edge-southwest", "hideHud": true },
+
+    { "op": "teleport", "pos": [33.5, 21.5, 56.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "grow", "species": "spruce", "pos": [33, 33], "steps": 20 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "sapling-20", "hideHud": true },
+    { "op": "grow", "species": "spruce", "pos": [33, 33], "steps": 40 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "sapling-60", "hideHud": true },
+    { "op": "grow", "species": "spruce", "pos": [33, 33], "steps": 200 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "sapling-260", "hideHud": true }
+  ]
+}
