@@ -521,6 +521,16 @@ internal static class ChunkTerrainFill
             FoliageGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Foliage);
 
+        // Vines on the cliff faces, after the ground cover so a strand's foot never takes a tuft's cell
+        if (WorldFeatureConfig.FoliageEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, CliffVineGenerator.WriteBand(column, neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            CliffVineGenerator.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.CliffVines);
+
         // The battle towers: after the heightmap-reading scatter (snow, pebbles, cotton, flowers,
         // foliage), which would otherwise float inside a tower's cleared interior, and before the
         // sky layers. A tower writes every cell of its disc from its foundation to its top, air

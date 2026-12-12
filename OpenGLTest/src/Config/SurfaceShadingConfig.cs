@@ -157,19 +157,19 @@ public static class SurfaceShadingConfig
     // (70, 132, 77) lands near grass_top's measured mean, so near-spawn grass matches the
     // inventory icon. Every channel must stay under the ceiling BiomeTint.Gain reaches against
     // the gray tiles (about sRGB 183), which BiomeTintTests enforces.
-    public static readonly Vector3 GrassColorColdDry = new Vector3(112f, 138f, 104f) / 255f;
-    public static readonly Vector3 GrassColorColdMid = new Vector3(100f, 134f, 98f) / 255f;
-    public static readonly Vector3 GrassColorColdWet = new Vector3(74f, 124f, 88f) / 255f;
-    public static readonly Vector3 GrassColorWarmDry = new Vector3(142f, 146f, 70f) / 255f;
-    public static readonly Vector3 GrassColorWarmMid = new Vector3(128f, 145f, 68f) / 255f;
-    public static readonly Vector3 GrassColorWarmWet = new Vector3(66f, 140f, 66f) / 255f;
+    public static readonly Vector3 GrassColorColdDry = new Vector3(128f, 160f, 112f) / 255f;
+    public static readonly Vector3 GrassColorColdMid = new Vector3(112f, 158f, 100f) / 255f;
+    public static readonly Vector3 GrassColorColdWet = new Vector3(80f, 148f, 98f) / 255f;
+    public static readonly Vector3 GrassColorWarmDry = new Vector3(176f, 176f, 60f) / 255f;
+    public static readonly Vector3 GrassColorWarmMid = new Vector3(150f, 176f, 52f) / 255f;
+    public static readonly Vector3 GrassColorWarmWet = new Vector3(86f, 176f, 48f) / 255f;
     // Foliage (leaves, spruce leaves): the same climate axes and rows, a little darker than the grass.
-    public static readonly Vector3 FoliageColorColdDry = new Vector3(92f, 118f, 86f) / 255f;
-    public static readonly Vector3 FoliageColorColdMid = new Vector3(82f, 116f, 80f) / 255f;
-    public static readonly Vector3 FoliageColorColdWet = new Vector3(58f, 106f, 70f) / 255f;
-    public static readonly Vector3 FoliageColorWarmDry = new Vector3(120f, 126f, 58f) / 255f;
-    public static readonly Vector3 FoliageColorWarmMid = new Vector3(110f, 127f, 56f) / 255f;
-    public static readonly Vector3 FoliageColorWarmWet = new Vector3(52f, 120f, 52f) / 255f;
+    public static readonly Vector3 FoliageColorColdDry = new Vector3(104f, 136f, 96f) / 255f;
+    public static readonly Vector3 FoliageColorColdMid = new Vector3(90f, 134f, 88f) / 255f;
+    public static readonly Vector3 FoliageColorColdWet = new Vector3(62f, 122f, 78f) / 255f;
+    public static readonly Vector3 FoliageColorWarmDry = new Vector3(140f, 150f, 50f) / 255f;
+    public static readonly Vector3 FoliageColorWarmMid = new Vector3(122f, 150f, 46f) / 255f;
+    public static readonly Vector3 FoliageColorWarmWet = new Vector3(60f, 146f, 50f) / 255f;
     // The sRGB gray every textureless tile averages to (the two supplied grass tiles measure 98.4
     // and 97.4, and every leaf tile is normalized to it), so the
     // one BiomeTint.Gain fits them all.

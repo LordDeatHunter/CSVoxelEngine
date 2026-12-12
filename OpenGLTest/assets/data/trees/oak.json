@@ -25,6 +25,7 @@
   "features": [ { "type": "roots", "depth": 4 } ],
   "worldgen": {
     "biomes": ["forest"],
+    "dynamicWeight": 1,
     "density": 0.02,
     "spacing": 2,
     "maxSlope": 2,

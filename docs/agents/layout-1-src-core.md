@@ -246,6 +246,8 @@ OpenGLTest/
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
       GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
+      GroundCoverConfig.cs     # Dynamic ground cover: meadow grass field and shares, flower clump field, kinds and sunflower share,
+                               #   cliff vine drop, chance and strand length
                                #   and the machine it needs, the tier for an unknown GPU
       UiConfig.cs              # the menus' and panels' feel: hover ease, press depth, drop shadow, scroll fades and scrollbar,
                                #   wrapped text's line spacing and shrink floor
@@ -595,7 +597,8 @@ OpenGLTest/
         LensFlareGhost.cs      # one circle of the lens flare: offset along the flare's line, radius, hollow, softness, tint, brightness
         SunDazzle.cs           # GL-free twin of the sun dazzle: its strength (facing, disc, wet), disc radius, visibility ease and glow
         Tonemap.cs             # the C# twin of post-fragment.glsl's tonemap, used only
-                               #   by tests: exposure, then a per-channel clamp to 0..1
+                               #   by tests: exposure, then a per-channel clamp to 0..1, and Grade, the display grade
+                               #   (contrast S-curve on the luma, vibrance that spares saturated colors and near-whites)
         Shockwave.cs           # one expanding cylindrical shell the post pass bends the screen with (a conquered tower floor's pulse)
         UnderwaterWobble.cs    # GL-free twin of the post pass's underwater screen sway: the offset and its wrapped clock
       Sky/                     # sun, moon, stars, aurora, glare, silver lining, wind and the day cycle

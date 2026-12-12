@@ -84,6 +84,43 @@ public sealed class SkyPaletteTests
         Assert.True(dusk.X / dusk.Z > calm.X / calm.Z);
     }
 
+    private static float Luma(Vector3 c) => Vector3.Dot(c, new Vector3(0.299f, 0.587f, 0.114f));
+
+    private static float BlueShare(Vector3 c) => c.Z / (c.X + c.Y + c.Z);
+
+    [Fact]
+    public void ByDayTheZenithIsADeeperBlueThanTheHorizon()
+    {
+        var day = SkyPalette.Compute(1f, 0f);
+
+        Assert.True(Luma(day.Horizon) > Luma(day.Zenith), "the horizon is not paler than the zenith");
+        Assert.True(BlueShare(day.Zenith) > BlueShare(day.Horizon), "the zenith is not a deeper blue than the horizon");
+    }
+
+    [Fact]
+    public void TheDaySkyDeepensSteadilyFromTheHorizonUp()
+    {
+        var sun = SunDirAt(MathF.PI / 2f);
+        var sky = PaletteFor(sun);
+        var previous = float.MaxValue;
+        for (var y = 0f; y <= 1f; y += 0.02f)
+        {
+            var luma = Luma(sky.Sample(Horizontal(1f, y), sun));
+            Assert.True(luma <= previous + Eps, $"the sky brightens again at elevation {y}");
+            previous = luma;
+        }
+    }
+
+    [Theory]
+    [InlineData(0.3f)]
+    [InlineData(1f)]
+    public void AtDuskTheSkyOverheadStaysBluerThanTheHorizon(float dayness)
+    {
+        var dusk = SkyPalette.Compute(dayness, 1f);
+
+        Assert.True(dusk.Zenith.Z / dusk.Zenith.X > dusk.Horizon.Z / dusk.Horizon.X);
+    }
+
     [Theory]
     [InlineData(0f)]
     [InlineData(0.3f)]

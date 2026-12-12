@@ -1,0 +1,19 @@
+{
+    // A vine lying flat on a wall, authored facing north like block/wall_torch: the leaves hang half a
+    // pixel in front of the wall on the south (+Z) side, facing out. The engine turns it to the other
+    // three facings (HorizontalFacing.RotateModel).
+    "textures": {
+        "particle": "#vine",
+        "vine": "cliff_vine"
+    },
+    "elements": [
+        {
+            "from": [0, 0, 15.5],
+            "to": [16, 16, 15.5],
+            "shade": false,
+            "faces": {
+                "north": { "uv": [0, 0, 16, 16], "texture": "#vine" }
+            }
+        }
+    ]
+}

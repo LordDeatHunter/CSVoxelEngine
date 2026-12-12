@@ -77,6 +77,13 @@ public sealed class DynamicTreeProfileTests
                 Assert.Contains(giant, row);
                 continue;
             }
+            if (biome == Biome.Forest)
+            {
+                // The oak keeps the legacy primary and shares the weighted row with its rare violet variant
+                Assert.Contains(TreeGenerator.SpeciesByBiome[(int)biome]!, row);
+                Assert.Contains(TreeSpeciesRegistry.Require("violet_oak"), row);
+                continue;
+            }
             if (biome == Biome.Charred)
             {
                 Assert.Null(TreeGenerator.SpeciesByBiome[(int)biome]);

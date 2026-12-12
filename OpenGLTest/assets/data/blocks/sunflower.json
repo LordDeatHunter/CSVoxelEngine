@@ -1,0 +1,22 @@
+{
+  // A sunflower's stem, the lower cell of a two-tall meadow plant (MeadowFlowers); its head (sunflower_top)
+  // stands on it and sways with it as one stem. Placeholder art (USER_TODO.md).
+  "name": "Sunflower",
+  "model": { "parent": "block/cross", "textures": { "cross": "sunflower_bottom" } },
+  "hardness": 0,
+  "cutBySwings": true,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "blocksSight": false,
+  "loot": "tall_grass",
+  "sfx": "hit_grass",
+  "stepSfx": "step_grass",
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 1, 0.8] }
+}

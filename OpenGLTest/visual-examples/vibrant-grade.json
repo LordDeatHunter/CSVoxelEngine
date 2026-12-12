@@ -1,0 +1,41 @@
+// Color grade, colored shade and sky gradient check. Run from OpenGLTest/ at VOXEL_TIME 147 and 360 (day),
+// 894 (dusk) and 1494 (night): the ground vista with sunlit and shaded faces, the sky gradient looking up,
+// the far fog from a hover, under water, a cave over lava, hell and the sky-island layer.
+{
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    // Hold a clear sky so every run compares the same air (the seeded weather cycle follows the clock)
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 40.5, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "ground", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 40.5, 0.5], "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "ground_back", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 40.5, 0.5], "yaw": -90, "pitch": 40 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "sky_up", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 140.5, 0.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "vista", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1912.5, -6.5, 104.5], "yaw": 0, "pitch": 0 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "underwater", "hideHud": true },
+
+    { "op": "teleport", "pos": [-41.5, -51.5, 79.5], "yaw": -45, "pitch": -45 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "cave", "hideHud": true },
+
+    { "op": "teleport", "pos": [104.5, -379.5, 104.5], "yaw": -90, "pitch": 20 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "hell", "hideHud": true },
+
+    { "op": "teleport", "pos": [-30.5, 500.5, 40.5], "yaw": 150, "pitch": -15 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "sky_layer", "hideHud": true }
+  ]
+}

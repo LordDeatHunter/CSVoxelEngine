@@ -817,6 +817,14 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float StrataWobbleBlocks = 2f;
     public const int StrataBandBlocks = 6;
     public const int StrataMaxDepth = 72;
+    // Wavy bands on the exposed rock of the non-arid land (CliffStrata): thickness, the warp's reach in blocks and its
+    // sampling scale against StrataFrequency, a slight tilt per block, and the cliff drop under which a soiled column wears none
+    public const int CliffStrataBandBlocks = 4;
+    public const float CliffStrataWarpBlocks = 9f;
+    public const float CliffStrataWarpScale = 1.7f;
+    public const float CliffStrataTiltX = 0.035f;
+    public const float CliffStrataTiltZ = -0.02f;
+    public const int CliffStrataMinDrop = 3;
 
     // --- Relief: massifs and lone peaks (BIOMEGEN §6, phase B) ---
     // Hashed sites (TerrainSites, TerrainPeaks) summed into the forest profile after the ranges.

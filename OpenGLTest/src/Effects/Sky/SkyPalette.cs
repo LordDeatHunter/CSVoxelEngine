@@ -8,42 +8,36 @@ namespace VoxelEngine.Effects.Sky;
 /// glow toward the sun. Computed once a frame on the CPU from the sun's elevation terms and
 /// uploaded as uniforms; <see cref="Sample"/> is the C# reference of the GLSL <c>SkySample</c>
 /// helper shared by the sky dome, the world fog and the cloud fog, so a fully fogged fragment
-/// comes out exactly the color of the dome behind it. The palette is the flat sky color of
-/// 28198cc (the look before the SH-11 dome): zenith and horizon are the same color, so every
-/// direction samples that one color and its dusk/night mix, except for the sunset glow
-/// (<see cref="GlowAmount"/>): a warm band low toward the sun that only lights up while the sun
-/// crosses the horizon, so the day sky stays flat.
+/// comes out exactly the color of the dome behind it. By day a deep blue zenith fades to a paler
+/// horizon over <see cref="SkyConfig.SkyHorizonBand"/>; the same at every azimuth, except for the
+/// sunset glow (<see cref="GlowAmount"/>): a warm band low toward the sun that only lights up while
+/// the sun crosses the horizon.
 /// </summary>
 public readonly record struct SkyPalette(Vector3 Zenith, Vector3 Horizon, Vector3 Glow)
 {
-    // sRGB, exactly the old SetLighting sky colors; FrameLighting.SetLighting decodes the
-    // computed palette to linear light before the dome and the fog read it
-    private static readonly Vector3 NightSky = new(0.012f, 0.018f, 0.045f);
-    private static readonly Vector3 DaySky = new(0.3f, 0.6f, 0.9f);
-    private static readonly Vector3 DuskSky = new(0.98f, 0.45f, 0.2f);
-    // sRGB hue of the sunset glow band, scaled by SkyDuskGlowStrength * GlowAmount
-    private static readonly Vector3 DuskGlow = new(1f, 0.42f, 0.12f);
-
     /// <summary>
     /// Builds the palette from <paramref name="dayness"/> (0 night, 1 full day) and
-    /// <paramref name="duskAmount"/> (1 with the sun on the horizon, 0 well away from it):
-    /// night mixed toward day by dayness, then toward the dusk orange by
-    /// <c>duskAmount * SkyDuskMix</c>, used for both zenith and horizon.
+    /// <paramref name="duskAmount"/> (1 with the sun on the horizon, 0 well away from it): the
+    /// <see cref="SkyConfig"/> night colors mixed toward the day ones by dayness, then toward the dusk
+    /// orange by <c>duskAmount * SkyDuskMix</c> at the horizon and <c>SkyDuskZenithMix</c> overhead.
+    /// The colors are sRGB; FrameLighting decodes the result before the dome and the fog read it.
     /// <paramref name="glowAmount"/> (<see cref="GlowAmount"/>, 0..1) scales the warm glow toward
     /// the sun; 0 leaves the sky the same color in every direction.
     /// </summary>
     public static SkyPalette Compute(float dayness, float duskAmount, float glowAmount = 0f)
     {
-        var flat = Vector3.Lerp(NightSky, DaySky, dayness);
-        flat = Vector3.Lerp(flat, DuskSky, duskAmount * SkyConfig.SkyDuskMix);
-        var glow = DuskGlow * (SkyConfig.SkyDuskGlowStrength * MathUtils.Clamp01(glowAmount));
-        return new SkyPalette(flat, flat, glow);
+        var zenith = Vector3.Lerp(SkyConfig.NightSkyZenith, SkyConfig.DaySkyZenith, dayness);
+        var horizon = Vector3.Lerp(SkyConfig.NightSkyHorizon, SkyConfig.DaySkyHorizon, dayness);
+        zenith = Vector3.Lerp(zenith, SkyConfig.DuskSky, duskAmount * SkyConfig.SkyDuskZenithMix);
+        horizon = Vector3.Lerp(horizon, SkyConfig.DuskSky, duskAmount * SkyConfig.SkyDuskMix);
+        var glow = SkyConfig.DuskGlow * (SkyConfig.SkyDuskGlowStrength * MathUtils.Clamp01(glowAmount));
+        return new SkyPalette(zenith, horizon, glow);
     }
 
     /// <summary>
     /// How strong the sunset glow is for a sun at sine-elevation <paramref name="sunElevation"/>,
     /// 0..1: zero with the sun at or above <see cref="SkyConfig.SkyGlowAboveSunElevation"/>
-    /// (the flat day sky) and at or below <see cref="SkyConfig.SkyGlowBelowSunElevation"/>
+    /// (the day sky, no glow) and at or below <see cref="SkyConfig.SkyGlowBelowSunElevation"/>
     /// (night, once the afterglow has faded), rising smoothly to 1 at
     /// <see cref="SkyConfig.SkyGlowPeakSunElevation"/>. The same at dawn, the sun
     /// climbing back through the same band. Below the lower edge the glow is exactly zero, which is
