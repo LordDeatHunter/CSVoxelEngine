@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
 
@@ -121,13 +122,18 @@ public static class TerrainGenerator
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
         var rock = WorldGenerationConfig.DynamicMountainRockHeight;
         var jitter = WorldGenerationConfig.ScreeEdgeJitter;
-        if (height < rock || height > WorldGenerationConfig.DynamicScreeTopHeight + jitter) return false;
+        // An extreme range's foot sheds scree below the rock line too
+        if (height < rock) return IsGravel(x, z) && ExtremeRanges.IsFootBand(x, z);
+        if (height > WorldGenerationConfig.DynamicScreeTopHeight + jitter) return false;
         var lower = rock + jitter * 0.5f * (1f + TerrainNoise.GravelNoise.GetNoise(x + 3001f, z - 3001f));
         var upper = WorldGenerationConfig.DynamicScreeTopHeight
                     + jitter * TerrainNoise.GravelNoise.GetNoise(x - 5003f, z + 5003f);
         if (height < lower || height > upper) return false;
-        return TerrainNoise.GravelNoise.GetNoise(x, z) > WorldGenerationConfig.ScreeThreshold;
+        return IsGravel(x, z);
     }
+
+    private static bool IsGravel(int x, int z) =>
+        TerrainNoise.GravelNoise.GetNoise(x, z) > WorldGenerationConfig.ScreeThreshold;
 
     /// <summary>The slope half of <see cref="IsScree"/>, reading the four neighbor heights from
     /// <see cref="LandHeight"/>; the chunk fill reads them from <see cref="ColumnData.Land"/> instead.</summary>
@@ -358,6 +364,10 @@ public static class TerrainGenerator
         // A highland steepens the hills; the arid reduction above still applies, so an arid
         // highland reads as a lifted plateau
         hillScale *= TerrainRelief.HillGain(highland);
+        // An extreme range (ExtremeRanges, Dynamic only) climbs out of both the forest and the dune profile
+        // toward its summit; its profile is exactly 0 off its line, where both heights pass through untouched
+        var range = ExtremeRanges.Profile(worldX, worldZ, preOceanWeight);
+        var rangeSummit = range > 0f ? ExtremeRanges.SummitAt(worldX, worldZ, aridWeight) : 0f;
         // The lift goes right after the swell: at a highland weight of 0 it adds an exact 0f,
         // so the float sums keep their association and unmasked land is bit-identical
         var lift = TerrainRelief.HighlandLift(highland);
@@ -376,6 +386,8 @@ public static class TerrainGenerator
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
             reliefForest = TerrainPeaks.DynamicSoftCeiling(reliefForest);
+            // After the soft ceiling, which would round its horns; its summits stay under the ceiling themselves
+            reliefForest = ExtremeRanges.Apply(worldX, worldZ, reliefForest, range, rangeSummit);
         }
         // Massifs (TerrainPeaks) rise from the forest profile alone, after the ranges. WithMassif is
         // the exact identity outside every site's disc, so land outside them is bit-identical. The
@@ -412,10 +424,13 @@ public static class TerrainGenerator
             var mesaRock = false;
             if (biome == Biome.Desert)
                 dune = TerrainMesas.WithMesa(worldX, worldZ, dune, desertWeight, out mesaRock);
+            dune = ExtremeRanges.Apply(worldX, worldZ, dune, range, rangeSummit);
             bareRock = mesaRock;
             heightF = MathUtils.Lerp(heightF, dune, desertWeight);
         }
         bareRock |= forestRiser;
+        // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
+        bareRock |= ExtremeRanges.IsBare(range);
 
         // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
         // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
@@ -669,6 +684,7 @@ public static class TerrainGenerator
                 // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
+                if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ);
                 if (funk > 0f) (funkWeight ??= new float[count])[i] = funk;
 
                 // Surface cave entrances fade out before the shore band too: an entrance on a beach

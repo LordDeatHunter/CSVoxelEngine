@@ -1,0 +1,47 @@
+{
+  // Extreme ranges (ExtremeRanges, Dynamic only): a snowy gray forest range around (-3500, -2150), running
+  // north-south out of a flat taiga plain (from 1500 blocks, the plain, the near/LOD seam, its west cliff foot,
+  // its crest and a flank), and an arid steppe range around (300, -3800) with banded red rock (from its coast, its crest).
+  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/extreme-ranges.json (storeless seed 1337, Dynamic).
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1950.5, 105.5, -2150.5], "yaw": 180, "pitch": -2 },
+    { "op": "wait", "seconds": 150 },
+    { "op": "teleport", "pos": [-1950.5, 105.5, -2150.5], "yaw": 180, "pitch": -2 },
+    { "op": "screenshot", "name": "gray_far_lod", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2620.5, 40.0, -2150.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-2620.5, 40.0, -2150.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "gray_from_plains", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3020.5, 60.5, -2150.5], "yaw": 180, "pitch": 6 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "teleport", "pos": [-3020.5, 60.5, -2150.5], "yaw": 180, "pitch": 6 },
+    { "op": "screenshot", "name": "gray_near_lod_seam", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3800.5, 11.5, -2150.5], "yaw": 0, "pitch": 30 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [-3800.5, 11.5, -2150.5], "yaw": 0, "pitch": 30 },
+    { "op": "screenshot", "name": "gray_foot", "hideHud": true },
+
+    { "op": "teleport", "pos": [-3460.5, 150.5, -2300.5], "yaw": 90, "pitch": -18 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [-3460.5, 150.5, -2300.5], "yaw": 90, "pitch": -18 },
+    { "op": "screenshot", "name": "gray_summit_along", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -40 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "gray_summit_down_flank", "hideHud": true },
+
+    { "op": "teleport", "pos": [300.5, 9.0, -2930.5], "yaw": -90, "pitch": 7 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [300.5, 9.0, -2930.5], "yaw": -90, "pitch": 7 },
+    { "op": "screenshot", "name": "red_from_plains", "hideHud": true },
+
+    { "op": "teleport", "pos": [300.5, 140.5, -3300.5], "yaw": 90, "pitch": -24 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "teleport", "pos": [300.5, 140.5, -3300.5], "yaw": 90, "pitch": -24 },
+    { "op": "screenshot", "name": "red_crest", "hideHud": true }
+  ]
+}

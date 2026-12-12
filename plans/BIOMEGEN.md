@@ -588,6 +588,15 @@ has a mask above 0 and 2.8 % a full mask, in every land biome (Charred and Fores
 Desert, Taiga, Frozen, Steppe, Jungle, Savanna); the nearest full tableland lies about 1770 blocks
 from the origin. Lakes and great lakes read `LandHeight` and so see the treads.
 
+**Extreme ranges (`WorldGen/Ranges/ExtremeRanges.cs`, `ExtremeRangeConfig`, Dynamic only).** Rare winding chains of
+sheer stepped summits: a region noise times the relief spawn clearing and a pre-island coast fade, the warped zero line
+of a spine noise as the crest line, a steep wall then a dome across it, ridged crest and crag fields for horns and
+saddles. `Apply` runs on the forest profile after `DynamicSoftCeiling` and on the dune profile after the mesa; it
+climbs from the land toward an absolute summit (wet ranges near the ceiling, arid ones lower), terraces the faces,
+never lowers land or passes the summit, and is the exact identity where the profile is 0. Bare rock from
+`BareProfile`, scree at the foot, no funky terrain on the body. Full description: `docs/agents/biomes.md`
+"Extreme ranges".
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -740,7 +749,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   SkyPlates warp 221 and 222 (2 octaves, the borders of a sky landmass's plates), SkyIslandShapes lobes 223
   (an island's outline lobes), HellHalls.HallNoise 224 (3D, the hell halls); 190 to 210 belong to
   TerrainNoise's Dynamic profile noises (its SeedOffset constants), TerrainNoise.TablelandNoise 230 (the
-  tablelands), and the next free noise offset is 225 (225-229 stay free)
+  tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
+  crag, summit; ExtremeRangeConfig), and the next free noise offset is 225 (225-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
@@ -1237,6 +1247,9 @@ unchanged); 23 of 300 random chunk columns changed.
   tablelands, §6), not a biome. The steppe,
   the savanna and the tundra are plains through the arid weight, lifted plateaus inside a highland;
   there is no separate grassland height profile.
+* **Extreme ranges re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks inside a range
+  (about 6 % of land) with the range, so a saved world shows a cliff at the edge of its edited chunks there. Any change
+  to an `ExtremeRangeConfig` frequency, threshold or offset re-lays every range again.
 * **Funky terrain re-lays its patches.** Existing Dynamic seeds regenerate their unmodified chunks with the
   3D-density patches (`FunkyTerrain`), so seams appear at the edge of edited chunks inside a patch. Skylight under an
   overhang comes only from the side (seeded from the raised height, like a cave mouth); the cleanup fills every hollow
