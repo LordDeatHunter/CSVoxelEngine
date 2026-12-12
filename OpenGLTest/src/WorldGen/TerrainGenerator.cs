@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Uplands;
+using VoxelEngine.WorldGen.Water;
 
 namespace VoxelEngine.WorldGen;
 
@@ -497,7 +498,14 @@ public static class TerrainGenerator
         static (x, z) => LandHeight(x, z, out _, out _, out _, out _);
 
     /// <summary>Computes every 2D input for the chunk column at (chunkX, chunkZ).</summary>
-    public static ColumnData Compute(int chunkX, int chunkZ)
+    public static ColumnData Compute(int chunkX, int chunkZ) => Compute(chunkX, chunkZ, waterfalls: true);
+
+    /// <summary>
+    /// <see cref="Compute(int, int)"/>, with or without the waterfalls' shaping (<see cref="WaterfallSites.ShapeColumn"/>).
+    /// A waterfall's verdict measures the columns it would shape with <paramref name="waterfalls"/> false, which never
+    /// asks for a waterfall and so cannot recurse into the verdict being built.
+    /// </summary>
+    internal static ColumnData Compute(int chunkX, int chunkZ, bool waterfalls)
     {
         const int count = Chunk.Size * Chunk.Size;
         var heights = new int[count];
@@ -557,8 +565,8 @@ public static class TerrainGenerator
                 {
                     // Never fills ground the lake already sits below: on a slope the bowl only
                     // ever digs, and where the land is lower the water simply covers it, the
-                    // same way an ocean would.
-                    var target = MathF.Min(lakeFloor, heightF);
+                    // same way an ocean would. A floor over the surface is a pond island's crest.
+                    var target = LakeIslands.CarveTarget(lakeFloor, lakeSurface, heightF);
                     heightF = MathUtils.Lerp(heightF, target, lakeWeight * gate);
                 }
 
@@ -567,7 +575,7 @@ public static class TerrainGenerator
                     var lowland = WaterBodies.RiverLowland(forestHeight, riverLevel);
                     var river = riverWeight * gate * lowland * riverClimb;
                     if (river > 0f)
-                        heightF = MathUtils.Lerp(heightF, riverLevel - WorldGenerationConfig.RiverBedDepth, river);
+                        heightF = MathUtils.Lerp(heightF, riverLevel - BigRivers.BedDepth(worldX, worldZ), river);
                 }
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,
@@ -681,6 +689,11 @@ public static class TerrainGenerator
                 bed[i] = height;
                 heights[i] = height - totalCut;
 
+                // A waterfall cuts its slot into the final column and walls its spring in (WaterfallSites)
+                var waterfall = waterfalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
+                    ref waterLevel[i]);
+                if (waterfall) lavaPool[i] = false;
+
                 var dirt = WorldGenerationConfig.DirtDepthBase
                            + WorldGenerationConfig.DirtDepthVariation * TerrainNoise.DirtNoise.GetNoise(worldX, worldZ);
                 var soil = Math.Clamp((int)MathF.Round(dirt), 1, 8);
@@ -711,7 +724,7 @@ public static class TerrainGenerator
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
                 if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ);
-                if (funk > 0f) (funkWeight ??= new float[count])[i] = funk;
+                if (funk > 0f && !waterfall) (funkWeight ??= new float[count])[i] = funk;
 
                 // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the
                 // identity off every pillar

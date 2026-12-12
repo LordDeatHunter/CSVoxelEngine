@@ -263,6 +263,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   sites, every kind's opening and still water against the point twin, the grotto glow,
                                #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
+    Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
+                               #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),
+                               #   WaterfallTests (sealed spring over a falling column, already settled under the fluid
+                               #   simulation, streamed cell for cell, no tree roots in a fall, Legacy none, determinism)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held

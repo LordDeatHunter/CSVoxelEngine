@@ -139,6 +139,8 @@ internal sealed class WorldgenStageTimer
         CliffVines,
         /// <summary>EarthPillarStamp: the earth pillars' stone strata and cobwebbed alcoves (Uplands).</summary>
         EarthPillars,
+        /// <summary>WaterfallStamp.Stamp, the springs and falls (Dynamic only).</summary>
+        Waterfalls,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
         /// <summary>CloudPatchGenerator.Stamp.</summary>

@@ -582,6 +582,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   miss and in TerrainGenerator.Climate (off in production)
       WorldgenStageTimer.cs    # test/probe seam: per-stage wall time of ChunkTerrainFill.GenerateBlockData,
                                #   passed explicitly (null in production)
+      Water/                   # Dynamic big water (see "Big water"); namespace VoxelEngine.WorldGen.Water
+        BigRivers.cs           # the big-river grade (mask x climate) and the channel width, valley width, floodplain
+                               #   share and bed depth it scales; grade 0 is the ordinary river
+        PondCandidate.cs       # a pond candidate's hash, center, nominal radius and size, as LakeSample rolled it
+        LakeIslands.cs         # a larger pond's island: TryGetIsland, the raised floor dome (Floor) and CarveTarget
+        WaterfallSite.cs       # an accepted fall: springs, along/across frame, width, slot, level, spring height, Box
+        WaterfallProbe.cs      # the verdict's view of real columns (TerrainGenerator.Compute without falls)
+        WaterfallSites.cs      # the hashed, cached fall verdict, lowest-hash spacing, ShapeColumn (the Compute hook),
+                               #   WriteBand, Meets (trees)
+        WaterfallStamp.cs      # the chunk stamp: sealed springs, lips and falling cells (Stage.Waterfalls)
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
