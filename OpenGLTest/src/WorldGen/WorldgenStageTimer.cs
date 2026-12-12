@@ -133,6 +133,8 @@ internal sealed class WorldgenStageTimer
         Foliage,
         /// <summary>CliffVineGenerator.Stamp (Dynamic only).</summary>
         CliffVines,
+        /// <summary>EarthPillarStamp: the earth pillars' stone strata and cobwebbed alcoves (Uplands).</summary>
+        EarthPillars,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
         /// <summary>CloudPatchGenerator.Stamp.</summary>

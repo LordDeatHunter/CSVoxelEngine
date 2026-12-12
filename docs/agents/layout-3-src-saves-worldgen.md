@@ -721,6 +721,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps; its band
+      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills" and "Earth pillars")
+        DoubleHills.cs         # the second, smaller hill on the back of a temperate one: a LandHeight term
+        EarthPillars.cs        # pillar fields and sites (cached verdicts), the column raise, the tree gate
+        PillarSite.cs          # one accepted pillar: its leaning, tapering shape (TopAt), stone strata, alcove roll
+        EarthPillarStamp.cs    # a chunk's share: the pillar strata and the cobwebbed alcove chest; its band
       Funky/                   # the funky terrain (see Biomes, "Funky terrain")
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)

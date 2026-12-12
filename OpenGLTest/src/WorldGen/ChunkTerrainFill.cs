@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using static VoxelEngine.Chunks.Chunk;
@@ -530,6 +531,16 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.CliffVines);
+
+        // The earth pillars' stone strata and their rare cobwebbed alcove chest (Uplands): after the strata, so their
+        // stone stays plain, and after the surface scatter, so no plant or vine stands in an alcove or its mouth
+        if (Admits(stampGates, EarthPillarStamp.WriteBand(column), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            EarthPillarStamp.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.EarthPillars);
 
         // The battle towers: after the heightmap-reading scatter (snow, pebbles, cotton, flowers,
         // foliage), which would otherwise float inside a tower's cleared interior, and before the

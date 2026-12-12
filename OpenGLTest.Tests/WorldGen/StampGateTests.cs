@@ -12,6 +12,7 @@ using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
+using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
@@ -60,6 +61,8 @@ public sealed class StampGateTests
         new("Volcano", Stage.Volcano, (_, _) => VolcanoStamp.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
                 VolcanoStamp.Stamp(b, ref s, c, x, y, z), false),
+        new("EarthPillars", Stage.EarthPillars, (c, _) => EarthPillarStamp.WriteBand(c),
+            (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) => EarthPillarStamp.Stamp(b, ref s, c, x, y, z), false),
         new("OceanFormations", Stage.OceanFormations, (_, _) => OceanFormations.WriteBand(),
             (ushort[] b, ref byte[]? s, ColumnData c, int x, int y, int z) =>
                 OceanFormations.Stamp(b, s, c, x, y, z), false),
