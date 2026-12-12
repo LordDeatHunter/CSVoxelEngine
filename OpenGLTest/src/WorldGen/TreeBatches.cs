@@ -94,7 +94,7 @@ internal static class TreeBatches
                       ?? throw new InvalidOperationException($"No tree species grows at ({key.X}, {key.Z}).");
             baseY = TreeGenerator.HeightAt(key.X, key.Z) + 1;
         }
-        var space = new VirtualTreeSpace(GrowthGround);
+        var space = SpaceFor(species, new VirtualTreeSpace(GrowthGround));
         var graph = TreeGrower.GrowToMaturity(species, key.X, baseY, key.Z, space);
         var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount).ToArray();
         var shape = TreeShape.Build(species, key.X, baseY, key.Z, cells, woodCount);
@@ -124,6 +124,16 @@ internal static class TreeBatches
         var level = column.WaterLevel[li];
         return WorldGenerationConfig.WaterEnabled && column.Bed[li] < level ? Math.Max(height, level) : height;
     };
+
+    // A species that overgrows water (a wading mangrove) grows over the water's floor, so its roots reach down through
+    // the water to the ground under it; every other species over GrowthGround's water-raised ground
+    private static VirtualTreeSpace SpaceFor(TreeSpecies species, VirtualTreeSpace space) =>
+        species.OvergrowsWater ? space.WithGround(FloorGround) : space;
+
+    // The terrain heightmap alone: the water's floor in a flooded column
+    private static readonly Func<int, int, int> FloorGround = static (x, z) =>
+        ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift)
+            .Heights[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)];
 
     /// <summary>Lifetime shape-cache misses, for the profiler's console line.</summary>
     internal static long ShapeCacheMisses => ShapeCache.Misses;
@@ -234,8 +244,9 @@ internal static class TreeBatches
             var t = trunks[i];
             // One AddGrow per tree, so `grows` and `grow ms/tree` keep their meaning
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
-            var graph = TreeGrower.GrowToMaturity(t.Species, t.X, t.BaseY, t.Z, space);
-            var cells = TreeRasterizer.Rasterize(graph, t.Species, space, out var woodCount).ToArray();
+            var own = SpaceFor(t.Species, space);
+            var graph = TreeGrower.GrowToMaturity(t.Species, t.X, t.BaseY, t.Z, own);
+            var cells = TreeRasterizer.Rasterize(graph, t.Species, own, out var woodCount).ToArray();
             space.OccupyAll(cells);
             var shape = TreeShape.Build(t.Species, t.X, t.BaseY, t.Z, cells, woodCount);
             _growsOnThread++;

@@ -17,6 +17,7 @@ using static VoxelEngine.Chunks.Chunk;
 using Stage = VoxelEngine.WorldGen.WorldgenStageTimer.Stage;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
 
@@ -329,6 +330,11 @@ internal static class ChunkTerrainFill
         if (WorldFeatureConfig.LilyPadsEnabled && Admits(stampGates, LilyPadGenerator.WriteBand(column), lowerBoundY))
             LilyPadGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.LilyPads);
+
+        // The wetlands' flora, after the trees (a mangrove's root tangle reads its wood) and the plain pads and reeds
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, WetlandFlora.WriteBand(column), lowerBoundY))
+            WetlandFlora.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.Wetlands);
 
         // Cave life, after the carvers and the water: only carved, dry air takes any
         if (generateLakes && WorldFeatureConfig.GlowMushroomsEnabled

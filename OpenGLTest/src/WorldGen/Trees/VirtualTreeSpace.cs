@@ -18,7 +18,7 @@ public sealed class VirtualTreeSpace : ITreeSpace
     private readonly Func<int, int, int, bool>? _carvedAt;
 
     // Membership only, never iterated, so no order can leak into growth output.
-    private readonly HashSet<long> _occupied = new();
+    private readonly HashSet<long> _occupied;
 
     /// <param name="heightAt">(x, z) -> the column's top solid block; cells at or below it are terrain.</param>
     /// <param name="carvedAt">(x, y, z) -> whether a terrain cell was emptied by caves; null means none.</param>
@@ -26,7 +26,23 @@ public sealed class VirtualTreeSpace : ITreeSpace
     {
         _heightAt = heightAt ?? throw new ArgumentNullException(nameof(heightAt));
         _carvedAt = carvedAt;
+        _occupied = new HashSet<long>();
     }
+
+    private VirtualTreeSpace(Func<int, int, int> heightAt, Func<int, int, int, bool>? carvedAt, HashSet<long> occupied)
+    {
+        _heightAt = heightAt;
+        _carvedAt = carvedAt;
+        _occupied = occupied;
+    }
+
+    /// <summary>
+    /// A view of this space over other ground (<paramref name="heightAt"/>) that shares its carved cells and its
+    /// occupied set, both ways: a wading species grows over the water's floor where every other species of the same
+    /// batch grows over the water's surface, and their cells still block each other.
+    /// </summary>
+    public VirtualTreeSpace WithGround(Func<int, int, int> heightAt) =>
+        new(heightAt ?? throw new ArgumentNullException(nameof(heightAt)), _carvedAt, _occupied);
 
     /// <summary>A space over the generated terrain heights (ravines included), no carved cells.</summary>
     public static VirtualTreeSpace FromTerrain() => new(TerrainHeight);

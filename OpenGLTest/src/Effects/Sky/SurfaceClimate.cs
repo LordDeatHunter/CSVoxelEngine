@@ -28,6 +28,8 @@ public static class SurfaceClimate
         targets[(int)Biome.Savanna] = AtmosphereConfig.Savanna;
         targets[(int)Biome.Jungle] = AtmosphereConfig.Jungle;
         targets[(int)Biome.Charred] = AtmosphereConfig.Charred;
+        targets[(int)Biome.Swamp] = AtmosphereConfig.Swamp;
+        targets[(int)Biome.Mangrove] = AtmosphereConfig.Mangrove;
         return targets;
     }
 

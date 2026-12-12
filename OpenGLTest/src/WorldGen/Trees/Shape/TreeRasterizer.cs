@@ -378,12 +378,19 @@ public static class TreeRasterizer
         int leaf = species.HasLeaves ? species.LeafRadius : 0;
         int roots = 0;
         bool buttress = false;
+        bool propRoots = false;
         for (int i = 0; i < species.Features.Count; i++)
         {
             if (species.Features[i].Feature.Name == "roots")
                 roots = Math.Max(roots, species.Features[i].Depth);
             else if (species.Features[i].Feature.Name == "buttress")
                 buttress = true;
+            else if (species.Features[i].Feature.Name == "prop_roots")
+            {
+                // A prop root leaves the trunk at least one over the root and drops at most its depth
+                propRoots = true;
+                roots = Math.Max(roots, species.Features[i].Depth - 1);
+            }
         }
         int up = species.SignalEnergy + leaf;
         int spread = Math.Max(0, species.SignalEnergy - species.LowestBranchHeight);
@@ -393,6 +400,8 @@ public static class TreeRasterizer
             horizontal = Math.Max(horizontal, Math.Max(BlockRadius(species.MaxPx) + 1, HelixMinRing) + 1);
         if (buttress)
             horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreeButtressMaxReach);
+        if (propRoots)
+            horizontal = Math.Max(horizontal, BlockRadius(species.MaxPx) + WorldGenerationConfig.TreePropRootMaxReach);
         return (horizontal, up, Math.Max(leaf, roots));
     }
 }

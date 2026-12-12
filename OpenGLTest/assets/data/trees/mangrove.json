@@ -1,0 +1,42 @@
+{
+  // The mangrove swamp's tree (Dynamic): a short trunk on arching prop roots and a low, dense crown. It wades: in
+  // water up to worldgen.wadeDepth deep its base stands one above the surface and its roots reach down through the
+  // water (growth.overgrowsWater) to the mud, the straight root under the trunk and the prop roots arching out
+  // around it (PropRootsFeature, which only keeps a root that lands on ground). Its own wood, leaves and stump, so
+  // felling and leaf decay resolve to it; its leaves drop the propagule that plants one on mud or under shallow
+  // water. Placeholder art (USER_TODO.md).
+  "wood": "block/mangrove_log",
+  "leaves": "block/mangrove_leaves",
+  "growth": {
+    "logic": "oak",
+    "signalEnergy": 9,
+    "upProbability": 1,
+    "lowestBranchHeight": 4,
+    "maturitySteps": [55, 80],
+    "overgrowsWater": true
+  },
+  "thickness": {
+    "tipPx": 1,
+    "pipeExponent": 1.6,
+    "maxPx": 12,
+    "girthProfile": [[0, 2.0], [0.4, 1.4], [1, 1.0]],
+    "trunkShape": "circle",
+    "rim": "block"
+  },
+  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 4, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 12 },
+  "features": [ { "type": "roots", "depth": 5 }, { "type": "prop_roots", "depth": 7 } ],
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["mangrove"],
+    "dynamicWeight": 1,
+    "density": 0.045,
+    "spacing": 3,
+    "maxSlope": 3,
+    "minSoil": 1,
+    "minGround": -4,
+    "maxGround": 20,
+    "openness": 0,
+    "wadeDepth": 3,
+    "ground": ["block/mud", "block/jungle_mud", "block/dirt", "block/grass"]
+  }
+}

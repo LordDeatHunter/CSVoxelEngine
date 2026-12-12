@@ -1,0 +1,23 @@
+{
+  // The mangrove's trunk and prop roots (trees/mangrove.json): tree wood in a gray-red bark on placeholder art
+  // (USER_TODO.md). Its own block, so felling, growth and leaf decay resolve to the mangrove.
+  "name": "Mangrove Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "mangrove_log_top", "side": "mangrove_log_side" }
+  },
+  "hardness": 20,
+  "renderer": "tree_wood",
+  // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  "wood": {
+    "stump": "block/mangrove_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+  }
+}

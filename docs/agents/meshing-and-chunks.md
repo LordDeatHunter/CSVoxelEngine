@@ -280,13 +280,18 @@ slightly darker `FoliageColor*`) sit on the biome lines: Dry on the desert and t
 steppe, the savanna and the dry taiga edge, Wet on the forest and taiga. `BiomeTint.PaletteSrgb`
 interpolates them piecewise (Dry to Mid up to wetness 0.5, Mid to Wet above), and each Mid corner
 is yellower than the plain average of its Dry and Wet corners, so the grass dries monotonically
-and the dry grasslands read dry (`TheGrassDriesMonotonically`). `BiomeTint` samples it on a 16-block lattice of
+and the dry grasslands read dry (`TheGrassDriesMonotonically`). A fourth, **marsh** row
+(`GrassColorColdMarsh/WarmMarsh`, `FoliageColorColdMarsh/WarmMarsh`, a darker olive) lies past the wet one: the tint's
+climate is `TerrainGenerator.TintClimate`, which pulls the wetness toward 2 by the wetland weight's shape share
+(`BiomeClassifier.WetlandWeight`, `Wetland.ShapeShare`; Dynamic only, exactly the plain `Climate` elsewhere), and
+`PaletteSrgb` blends Wet to Marsh over wetness 1..2, so a swamp or a mangrove wears the marsh tint and its fringe fades back
+continuously. It rides the stored corner wetness (a float), so the wire and saves needed no change. `BiomeTint` samples it on a 16-block lattice of
 chunk-column corners: `TintsAt` reads the climate once and returns both palettes (through
 `TintsFromClimate`), `FieldsFor(cx, cz)` gives a chunk column's `BiomeTintFields` (a grass and a
 foliage `BiomeTintField`, four corners each) and `BiomeTintField.Sample` interpolates bilinearly in
 weighted-sum form, which makes two columns sharing lattice points agree bit for bit, so the color
 is continuous across chunk borders. The lattice climate is stored per column:
-`TerrainGenerator.Compute` evaluates `Climate` once at the column's minimum corner into
+`TerrainGenerator.Compute` evaluates `TintClimate` once at the column's minimum corner into
 `ColumnData.CornerWarmth/CornerWetness`, and the chunk mesher reads that through
 `ChunkManager.ColumnSource` (`BiomeTint.FieldsFromNeighborhood` over the build's resolved 3x3
 `ColumnTerrain`; `TryFieldsFor`/`TryCellTint` for any `IColumnSource`, false when a streamed corner

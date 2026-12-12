@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
+using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine.WorldGen;
 
@@ -190,6 +191,20 @@ public static class TerrainGenerator
         wetness01 = BiomeClassifier.WetnessOf(h);
     }
 
+    /// <summary>
+    /// The climate the grass and foliage tint reads (<see cref="BiomeTint"/>): <see cref="Climate"/>, with the
+    /// wetness pulled toward 2 (the palettes' marsh row, past the wet row at 1) by the wetland weight's shape share
+    /// (<see cref="BiomeClassifier.WetlandWeight"/>, <see cref="Wetland.ShapeShare"/>), so a swamp or a mangrove core
+    /// wears the full marsh tint, its fringe fades back continuously and every other column is untouched. The column's stored corner climate is this value, so a client tints from the wire.
+    /// </summary>
+    public static void TintClimate(float x, float z, out float warmth01, out float wetness01)
+    {
+        Climate(x, z, out warmth01, out wetness01);
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return;
+        var wetland = BiomeClassifier.WetlandWeight(x, z, BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _));
+        if (wetland > 0f) wetness01 += (2f - wetness01) * Wetland.ShapeShare(wetland);
+    }
+
     /// <summary>Water level of a column that holds no water at all (<see cref="WaterBodies.NoWater"/>).</summary>
     public const int NoWater = WaterBodies.NoWater;
 
@@ -256,7 +271,7 @@ public static class TerrainGenerator
     internal static float LandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
 
     /// <summary>
     /// <see cref="LandHeight"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
@@ -267,7 +282,7 @@ public static class TerrainGenerator
     internal static float ValleyFreeLandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
 
     /// <summary>
     /// The land height without any hashed peak: the relief land a massif's acceptance and rise are
@@ -275,14 +290,14 @@ public static class TerrainGenerator
     /// never recurses into itself.
     /// </summary>
     internal static float ReliefLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="ReliefLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float ReliefLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
 
     /// <summary>
     /// <see cref="ReliefLandHeight(float, float)"/> as a (x, z) height function, for the massif rim samples
@@ -297,14 +312,14 @@ public static class TerrainGenerator
     /// cannot recurse into itself.
     /// </summary>
     internal static float PreFeatureLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="PreFeatureLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float PreFeatureLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
 
     /// <summary>
     /// <see cref="PreFeatureLandHeight(float, float)"/> as a (x, z) height function, for the lone-peak
@@ -318,7 +333,8 @@ public static class TerrainGenerator
     /// <see cref="ReliefLandHeight(float, float)"/> and <see cref="PreFeatureLandHeight(float, float)"/>.</summary>
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
-        out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb)
+        out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb,
+        out float wetland)
     {
         bareRock = false;
         riverClimb = 1f;
@@ -349,7 +365,8 @@ public static class TerrainGenerator
         oceanWeight = BiomeClassifier.FoldedOceanWeight(worldX, worldZ, out var preOceanWeight, out var island,
             out var islandRise);
         biome = BiomeClassifier.WeightsForOcean(worldX, worldZ, oceanWeight, out desertWeight, out var aridWeight,
-            out var jungleWeight);
+            out var jungleWeight, out var swampWeight, out var mangroveWeight);
+        wetland = MathF.Max(swampWeight, mangroveWeight);
         var hillScale = 1f - WorldGenerationConfig.OpennessHillReduction * openness;
         hillScale *= 1f - WorldGenerationConfig.DryHillReduction * aridWeight;
         // The jungle is a gently rolling lowland: its weight is exactly 0 elsewhere, so 1 - 0 is an exact
@@ -452,6 +469,12 @@ public static class TerrainGenerator
             heightF = MathUtils.Lerp(heightF,
                 MathF.Max(heightF, WorldGenerationConfig.SeaLevel + 1f), shoreClamp);
 
+        // A wetland (Wetlands, Dynamic only) pulls its lowland onto the sea-level marsh after the clamp, so its pools
+        // dig under the sea level; its water stands there (WaterBodies.WaterLevelFor). The exact identity where both
+        // weights are 0
+        if (wetland > 0f)
+            heightF = Wetland.Shape(worldX, worldZ, heightF, swampWeight, mangroveWeight);
+
         // The archipelago shelf lifts a Dynamic floor under an island chain to wadeable water. It runs after the
         // shore clamp and only lifts water below its always-submerged top, so it grows no land (before the clamp,
         // a lifted floor on an island's sand rim would be clamped up into a beach); it is the exact identity
@@ -499,7 +522,7 @@ public static class TerrainGenerator
 
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
                     out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var bareRock,
-                    out var riverClimb);
+                    out var riverClimb, out var wetland);
                 land[i] = heightF;
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
@@ -542,7 +565,7 @@ public static class TerrainGenerator
                 }
 
                 waterLevel[i] = WaterBodies.WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight,
-                    lakeSurface);
+                    lakeSurface, wetland);
                 // A lake centered in Charred land floods with lava (an oasis, a spring or a caldera that
                 // takes the column over below clears the mark with the level it replaces)
                 lavaPool[i] = WaterBodies.IsLavaLevel(waterLevel[i], lakeSurface, lavaLake);
@@ -625,6 +648,8 @@ public static class TerrainGenerator
                 var guarded = ravineGuard * WorldGenerationConfig.WaterBodyThreshold;
                 if (guarded > surfaceWater) surfaceWater = guarded;
                 if (calderaGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
+                // A ravine or canyon never cuts a wetland's marsh (it would drain its pools into a gorge)
+                if (wetland > 0f) surfaceWater = MathF.Max(surfaceWater, WorldGenerationConfig.WaterBodyThreshold);
 
                 // Sampled once and reused: the same value cuts the ravine into the heightmap and
                 // decides how much soil is left on the column.
@@ -690,7 +715,7 @@ public static class TerrainGenerator
         // the chunk mesher reads it instead of noise. The int arguments convert to float exactly
         // as BiomeTint.TintsAt(chunkX << LatticeShift, ...) receives them on the direct path (the
         // far LOD, the felled tree), so both paths see the same bits; do not reuse baseX/baseZ.
-        Climate(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift, out var cornerWarmth, out var cornerWetness);
+        TintClimate(chunkX << Chunk.SizeShift, chunkZ << Chunk.SizeShift, out var cornerWarmth, out var cornerWetness);
 
         // Raises each funky column's height to its real top, before ColumnData takes the min and max
         var funky = funkWeight is null ? null : FunkyTerrain.Build(chunkX, chunkZ, heights, funkWeight);

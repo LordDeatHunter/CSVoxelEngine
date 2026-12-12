@@ -92,13 +92,14 @@ public sealed class LeafDecayTests
         return Math.Min(best, LeafState.MaxHydration);
     }
 
-    /// <summary>Flat ground grows no root walk, which is what makes the graph's live tips and
-    /// the world's live tips the same cells.</summary>
-    private static void AssertNoFeatureNodes(StampedTree tree)
+    /// <summary>The graph skips feature nodes as tips while the world reads any childless wood no thicker than the
+    /// species' tip limit as one, so the two rules name the same cells only while every feature node on flat ground
+    /// (a prop root; flat ground grows no root walk) is thicker than that limit.</summary>
+    private static void AssertNoTipThinFeatures(StampedTree tree)
     {
         for (var i = 0; i < tree.Graph.Count; i++)
-            Assert.False(tree.Graph[i].IsFeature,
-                $"{tree.Species.Name}: node {i} is a feature node on flat ground; the graph rule no longer matches the world rule");
+            Assert.False(tree.Graph[i].IsFeature && tree.Graph[i].ThicknessPx <= tree.Species.TipMaxPx,
+                $"{tree.Species.Name}: feature node {i} is tip-thin; the graph rule no longer matches the world rule");
     }
 
     /// <summary>Stamps the species and loads empty chunks over its cells grown by twice the
@@ -164,7 +165,7 @@ public sealed class LeafDecayTests
             var manager = new LeafDecayManager();
             var drops = new DropManager();
             var tree = StampLoaded(species, manager);
-            AssertNoFeatureNodes(tree);
+            AssertNoTipThinFeatures(tree);
 
             var (min, max) = StampedTree.Bounds(tree.Wood.Keys.Concat(tree.Leaves.Keys));
             manager.ScheduleBox(min, max);
@@ -239,7 +240,7 @@ public sealed class LeafDecayTests
             var manager = new LeafDecayManager();
             var drops = new DropManager();
             var tree = StampLoaded(species, manager);
-            AssertNoFeatureNodes(tree);
+            AssertNoTipThinFeatures(tree);
 
             var limb = StampedTree.PickLimb(tree.Graph);
             if (limb < 0)

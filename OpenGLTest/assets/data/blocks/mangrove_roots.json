@@ -1,0 +1,15 @@
+{
+  // The mangrove's roots tangled at the waterline (WetlandFlora lays them on the water surface beside a mangrove's
+  // wood): a solid, see-through tangle the player walks over and mines with an axe, dropping itself. Placeholder art
+  // (USER_TODO.md).
+  "name": "Mangrove Roots",
+  "model": { "parent": "block/cube_all", "textures": { "all": "mangrove_roots" } },
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "tools": { "axe": 1 },
+  "flammable": true,
+  "cutout": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true }
+}

@@ -83,6 +83,8 @@ internal sealed class WorldgenStageTimer
         Reeds,
         /// <summary>LilyPadGenerator.Stamp.</summary>
         LilyPads,
+        /// <summary>WetlandFlora.Stamp: the swamp and mangrove pools, banks and root tangles.</summary>
+        Wetlands,
         /// <summary>GlowMushroomGenerator.Stamp.</summary>
         GlowMushrooms,
         /// <summary>CaveFormationGenerator.Stamp.</summary>

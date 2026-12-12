@@ -1,0 +1,7 @@
+{
+  // A mangrove leaf's drop (assets/data/loot/mangrove_leaves.json). Placeholder sprite (USER_TODO.md).
+  "name": "Mangrove Propagule",
+  "description": "Right-click mud, or the floor of shallow water, to plant a mangrove.",
+  "texture": "assets/textures/items/mangrove_propagule.png",
+  "use": { "action": "plant_tree", "tree": "mangrove" }
+}

@@ -38,7 +38,9 @@ internal static class WaterBodies
     /// </summary>
     public static int WaterLevelAt(float x, float z, out bool lava)
     {
-        var biome = BiomeClassifier.BiomeWeights(x, z, out var oceanWeight, out var desertWeight);
+        var oceanWeight = BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _);
+        var biome = BiomeClassifier.WeightsForOcean(x, z, oceanWeight, out var desertWeight, out _, out _,
+            out var swamp, out var mangrove);
         var gate = SurfaceWaterGate(desertWeight);
         var lakeWeight = 0f;
         var lakeSurface = NoWater;
@@ -49,7 +51,8 @@ internal static class WaterBodies
             SampleSurfaceWater(x, z, oceanWeight, out lakeWeight, out lakeSurface, out _, out riverWeight,
                 out riverLevel, out _, out _, out lavaLake);
 
-        var level = WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight, lakeSurface);
+        var level = WaterLevelFor(biome, gate, riverWeight, riverLevel, lakeWeight, lakeSurface,
+            MathF.Max(swamp, mangrove));
         lava = IsLavaLevel(level, lakeSurface, lavaLake);
         return level;
     }
@@ -150,10 +153,12 @@ internal static class WaterBodies
     /// water, raised to the lake's surface where a lake stands higher. Shared by
     /// <see cref="WaterLevelAt"/> and by <see cref="TerrainGenerator.Compute"/>, which evaluates the same weights
     /// itself and stores the result per column, so a stored level is by construction the level the
-    /// carve that made the bowl was working toward.
+    /// carve that made the bowl was working toward. A column a wetland shapes (<paramref name="wetland"/> above 0,
+    /// <see cref="Wetlands.Wetland"/>) holds water at least up to the sea level, so every pool its sea-level profile
+    /// digs is flooded and a hummock (its ground at or over the sea level) stays dry.
     /// </summary>
     internal static int WaterLevelFor(Biome biome, float gate, float riverWeight, int riverLevel, float lakeWeight,
-        int lakeSurface)
+        int lakeSurface, float wetland = 0f)
     {
         // The master water toggle is a compile-time const, so it is folded into these runtime
         // tests: a branch of its own would read as unreachable code (see BiomeWeights).
@@ -166,6 +171,8 @@ internal static class WaterBodies
             level = riverLevel;
         if (lakeWeight * gate > WorldGenerationConfig.WaterBodyThreshold && lakeSurface > level)
             level = lakeSurface;
+        if (wetland > 0f && WorldGenerationConfig.SeaLevel > level)
+            level = WorldGenerationConfig.SeaLevel;
         return level;
     }
 

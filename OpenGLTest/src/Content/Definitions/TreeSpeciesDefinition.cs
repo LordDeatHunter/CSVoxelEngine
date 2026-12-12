@@ -90,6 +90,10 @@ public sealed class TreeSpeciesDefinition
         /// <summary>Whether the tree also grows through other trees' non-persistent leaves and placement-replaceable cover
         /// such as grass, flowers and snow layers (default false).</summary>
         public bool? OvergrowsFoliage { get; set; }
+
+        /// <summary>Whether the tree grows through water, replacing it (a mangrove's trunk and roots standing in the
+        /// shallows); default false. No other fluid is ever overgrown.</summary>
+        public bool? OvergrowsWater { get; set; }
     }
 
     /// <summary>A climbing spiral round the trunk; omitted means none.</summary>
@@ -231,5 +235,12 @@ public sealed class TreeSpeciesDefinition
         /// species off bare-rock columns (a mesa cap, a ravine floor).
         /// </summary>
         public string[]? Ground { get; set; }
+
+        /// <summary>
+        /// The deepest water, in blocks, the species roots in: a flooded column at most this deep takes the tree with
+        /// its base one above the water surface, its roots reaching down through the water to the floor (a mangrove).
+        /// Needs <c>growth.overgrowsWater</c> and a <c>roots</c> feature deeper than it. Default 0: never in water.
+        /// </summary>
+        public int? WadeDepth { get; set; }
     }
 }

@@ -243,9 +243,13 @@ public sealed class TreeGrowerTests
                 var n = graph[i];
                 if (n.IsFeature)
                 {
-                    // Features never climb: roots run below the root, buttress fins along its level
-                    Assert.True(n.Y <= graph.RootY, $"{species.Name}: feature node {i} above the root");
-                    if (n.Y < graph.RootY) belowRoot++;
+                    // Features stay where reactive growth reads them back as features (TreeGraph.FromWorld): below
+                    // the root, or off the root column under the species' feature levels (buttress fins, prop
+                    // roots' arches)
+                    var offColumn = n.X != pos.X || n.Z != pos.Z;
+                    Assert.True(n.Y < graph.RootY || (offColumn && n.Y < graph.RootY + TreeGraph.FeatureLevels(species)),
+                        $"{species.Name}: feature node {i} where it would load back as growth");
+                    if (!offColumn) belowRoot++;
                     else atRoot++;
                     continue;
                 }
@@ -266,11 +270,10 @@ public sealed class TreeGrowerTests
                 Assert.InRange(c.Y - pos.Y, -reach.Down, reach.Up);
             }
             // One growth node per pulse plus the root; roots are one straight column inside the
-            // downward reach; fins are at most one straight cardinal walk per side inside the
-            // horizontal reach
+            // downward reach; fins and prop roots are at most one walk per side inside the reach box
             Assert.True(growth <= species.MaturityStepsMax + 1);
             Assert.True(belowRoot <= reach.Down);
-            Assert.True(atRoot <= 4 * reach.Horizontal);
+            Assert.True(atRoot <= 4 * (reach.Horizontal + reach.Down + TreeGraph.FeatureLevels(species)));
         }
     }
 
@@ -457,7 +460,8 @@ public sealed class TreeGrowerTests
                 for (var i = 0; i < graph.Count; i++)
                 {
                     var n = graph[i];
-                    if (!n.IsFeature)
+                    // The straight roots under the root (prop roots never enter its column)
+                    if (!n.IsFeature || n.X != pos.X || n.Z != pos.Z)
                         continue;
                     features++;
                     Assert.Equal(previous, n.Parent);

@@ -243,7 +243,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   S3aTerrainTests cover connected sand cores, generated sand, outside-root feature exclusion and dune faces;
                                #   DynamicIslandReliefTests cover the island profile's budget cap and the near-shore thinning;
                                #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
-                               #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill
+                               #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
+                               #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
+                               #   pools without dry pits and mangrove roots that all end on the ground
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
@@ -389,6 +391,8 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
+  generate-swamp-mangrove-art.py      # placeholder swamp oak and mangrove bark, mangrove leaves, hanging moss, mangrove roots
+                                      #   and the propagule sprite (recolors by luminance rank, hashed root bands); USER_TODO.md
   generate-jungle-rework-art.py       # placeholder mahogany bark/leaves, jungle vine, overgrown stone and mossy cobblestone tiles,
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside

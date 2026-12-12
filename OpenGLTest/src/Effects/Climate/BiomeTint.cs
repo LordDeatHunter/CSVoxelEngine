@@ -43,10 +43,22 @@ public static class BiomeTint
     /// cold and a warm corner along wetness (Dry at 0, Mid at 0.5, Wet at 1), interpolated
     /// piecewise, bilinear over the Dry and Mid rows up to wetness 0.5 and over the Mid and Wet
     /// rows above it (first axis warmth, second wetness). Both pieces give exactly the Mid row at
-    /// 0.5, so the color is continuous in the climate.
+    /// 0.5, so the color is continuous in the climate. A wetland's tint climate runs past 1
+    /// (<see cref="TerrainGenerator.TintClimate"/>): from the Wet row at 1 to the marsh row at 2, bilinear again, so
+    /// the color stays continuous across a wetland's fringe.
     /// </summary>
-    public static Vector3 PaletteSrgb(BiomeTintPalette palette, float warmth01, float wetness01) =>
-        palette == BiomeTintPalette.Foliage
+    public static Vector3 PaletteSrgb(BiomeTintPalette palette, float warmth01, float wetness01)
+    {
+        var foliage = palette == BiomeTintPalette.Foliage;
+        if (wetness01 > 1f)
+            return foliage
+                ? Bilinear(SurfaceShadingConfig.FoliageColorColdWet, SurfaceShadingConfig.FoliageColorWarmWet,
+                    SurfaceShadingConfig.FoliageColorColdMarsh, SurfaceShadingConfig.FoliageColorWarmMarsh,
+                    warmth01, MathF.Min(wetness01 - 1f, 1f))
+                : Bilinear(SurfaceShadingConfig.GrassColorColdWet, SurfaceShadingConfig.GrassColorWarmWet,
+                    SurfaceShadingConfig.GrassColorColdMarsh, SurfaceShadingConfig.GrassColorWarmMarsh,
+                    warmth01, MathF.Min(wetness01 - 1f, 1f));
+        return foliage
             ? ThreeRows(SurfaceShadingConfig.FoliageColorColdDry, SurfaceShadingConfig.FoliageColorWarmDry,
                 SurfaceShadingConfig.FoliageColorColdMid, SurfaceShadingConfig.FoliageColorWarmMid,
                 SurfaceShadingConfig.FoliageColorColdWet, SurfaceShadingConfig.FoliageColorWarmWet,
@@ -55,6 +67,7 @@ public static class BiomeTint
                 SurfaceShadingConfig.GrassColorColdMid, SurfaceShadingConfig.GrassColorWarmMid,
                 SurfaceShadingConfig.GrassColorColdWet, SurfaceShadingConfig.GrassColorWarmWet,
                 warmth01, wetness01);
+    }
 
     /// <summary>A palette's piecewise interpolation over its Dry, Mid and Wet rows (each a cold
     /// and a warm corner); see <see cref="PaletteSrgb"/>.</summary>
@@ -79,7 +92,7 @@ public static class BiomeTint
     /// </summary>
     public static void TintsAt(float worldX, float worldZ, out Vector3 grass, out Vector3 foliage)
     {
-        TerrainGenerator.Climate(worldX, worldZ, out var warmth, out var wetness);
+        TerrainGenerator.TintClimate(worldX, worldZ, out var warmth, out var wetness);
         TintsFromClimate(warmth, wetness, out grass, out foliage);
     }
 

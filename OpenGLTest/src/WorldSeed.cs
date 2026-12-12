@@ -16,6 +16,7 @@ using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Structures.Dungeons;
 using VoxelEngine.WorldGen.Structures.Citadels;
+using VoxelEngine.WorldGen.Wetlands;
 
 namespace VoxelEngine;
 
@@ -135,6 +136,7 @@ public static class WorldSeed
         MeadowGrass.Reseed();
         MeadowFlowers.Reseed();
         JungleMud.Reseed();
+        Wetland.Reseed();
         GravelPocketGenerator.Reseed();
 
         // Every cached value is a function of (key, seed, profile), so all of them are wrong now.
