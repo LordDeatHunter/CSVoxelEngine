@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
+using VoxelEngine.Interaction;
+
+namespace VoxelEngine.UI.Hud;
+
+/// <summary>
+/// The look-at label's rule for a mob, GL-free: the mob under the crosshair (<see cref="Pick"/>, a narrow ray pick,
+/// not the attack's wide cone) shows in the block label's place with its kind's display name ("Champion" in front for a champion), how it treats a
+/// player (boss, hostile or neutral, and a champion's trait), its health as a bar of current over max, and its active
+/// status effects. Everything read is what the world holds for that mob, which on a client is the server's mirror.
+/// </summary>
+public static class EntityLookLabel
+{
+    /// <summary>
+    /// The mob the crosshair ray from <paramref name="origin"/> along <paramref name="direction"/> rests on: the nearest
+    /// one whose hitbox, grown by <see cref="HudConfig.LookLabelMobMargin"/> on every side, the ray enters within
+    /// <paramref name="range"/>; a block the ray hits first (<see cref="BlockRaycaster.Raycast"/>) hides it. A mob with
+    /// no hittable part (<see cref="Mob.AimPointFrom"/> null, a buried worm) is never picked. Null when none is hit.
+    /// </summary>
+    public static Mob? Pick(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, float range, ChunkManager chunks)
+    {
+        if (mobs.Count == 0) return null;
+        var nearest = BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, chunks,
+            out _, out _, out _, out var blockT, includeFluids: false) ? blockT : range;
+        Mob? best = null;
+        foreach (var mob in mobs)
+        {
+            if (mob.AimPointFrom(origin) is null) continue;
+            var half = new Vector3(mob.BodyHalfExtent, mob.BodyHalfHeight, mob.BodyHalfExtent)
+                       + new Vector3(HudConfig.LookLabelMobMargin);
+            if (!BlockRaycaster.RayIntersectsBox(origin, direction, mob.Position - half, mob.Position + half, nearest,
+                    out var t, out _)) continue;
+            nearest = t;
+            best = mob;
+        }
+        return best;
+    }
+
+    /// <summary>The label state for <paramref name="mob"/>; <paramref name="chunks"/> lights the debug lines.</summary>
+    public static LookLabelState For(Mob mob, ChunkManager? chunks) =>
+        new(mob.LabelName, Known: true, Mineable: true, mob.Position, BlockId: 0, BlockState: 0,
+            EntityLight.Sample(chunks, mob.Position), Detail(mob), [HealthBar(mob)],
+            EntityDebugLine: $"entity {mob.Type.Name}   tier {mob.DangerTier}", Effects: mob.Effects.Mask);
+
+    /// <summary>How the mob treats a player, the line under its name: a boss reads "Boss", else its kind's attitude,
+    /// followed by a champion's trait.</summary>
+    public static string Detail(Mob mob)
+    {
+        var attitude = mob.IsBoss ? "Boss" : mob.Type.Attitude == EntityAttitude.Neutral ? "Neutral" : "Hostile";
+        return mob.Trait == ChampionTrait.None ? attitude : $"{attitude} - {mob.Trait}";
+    }
+
+    /// <summary>The health bar: "Health current / max", filled by the share left (never below empty).</summary>
+    public static StationBar HealthBar(Mob mob)
+    {
+        var health = Math.Max(0, mob.Health);
+        var max = Math.Max(1, mob.MaxHealth);
+        return new StationBar($"Health {health} / {max}", Math.Min(1f, (float)health / max), StationBarKind.Health);
+    }
+}

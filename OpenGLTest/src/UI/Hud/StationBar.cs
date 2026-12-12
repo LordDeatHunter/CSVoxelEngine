@@ -11,6 +11,9 @@ public enum StationBarKind
 
     /// <summary>A finished piece waiting to be collected.</summary>
     Done,
+
+    /// <summary>A mob's health left (<see cref="EntityLookLabel"/>).</summary>
+    Health,
 }
 
 /// <summary>One progress bar under the look-at label: its caption, how full it is (0..1) and its kind.</summary>

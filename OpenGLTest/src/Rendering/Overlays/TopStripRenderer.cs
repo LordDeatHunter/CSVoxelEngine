@@ -50,7 +50,9 @@ internal sealed class TopStripRenderer
     /// The look-at label at the top of the screen: a small 3D render of the targeted block (its
     /// own cube mesh and atlas tile, or a flat dark silhouette while the player has not obtained
     /// it) with its name below it — red when the held item cannot mine it — and, with the
-    /// profiler on, the debug lines (id, state byte, sun and block light, chunk and cell).
+    /// profiler on, the debug lines (id, state byte, sun and block light, chunk and cell). A mob's label
+    /// (<see cref="LookLabelState.IsEntity"/>) draws no cube: its name starts at the top, then its attitude, its health
+    /// bar and a row of its status effects' icons, all through the same lines and bars as a block's.
     /// <paramref name="top"/> is the y its layout starts at; <see cref="LookLabelTop"/> gives the
     /// value for the frame's compass/clock state, so the strip pushes the label below it.
     /// </summary>
@@ -61,7 +63,7 @@ internal sealed class TopStripRenderer
         var center = _ui.ScreenCenter;
         // Anchored by the spinning cube's largest half-height, so no yaw ever rises above `top`
         var cubeCenter = new Vector2(center.X, top + LookLabelCubeHalfHeight);
-        if (_ui.BlockCubes.GetLookAt(label.BlockId, label.BlockState) is { } cube)
+        if (!label.IsEntity && _ui.BlockCubes.GetLookAt(label.BlockId, label.BlockState) is { } cube)
         {
             // The shape is centered on its own origin, so it spins in place; an unknown block is
             // the same mesh with uUseTexture off, a flat dark silhouette. FlipToScreen mirrors
@@ -93,7 +95,7 @@ internal sealed class TopStripRenderer
             _gl.Disable(EnableCap.DepthTest);
         }
 
-        var textTop = cubeCenter.Y + LookLabelNameGap;
+        var textTop = label.IsEntity ? top : cubeCenter.Y + LookLabelNameGap;
         textTop = DrawWrappedCentered(label.Text, center.X, textTop, label.Mineable ? Rgba.White : DangerRed) + 2f;
         // The name stays the display font; what it holds and its details read in the body font
         using var _ = _ui.UseFont(UiFont.Body);
@@ -104,12 +106,13 @@ internal sealed class TopStripRenderer
             detailTop = DrawWrappedCentered(label.Detail, center.X, detailTop, TextDim);
         if (label.Bars != null)
             detailTop = DrawStationBars(label.Bars, center.X, detailTop);
+        detailTop = _ui.Hud.DrawEffectRow(label.Effects, center.X, detailTop);
         if (!debug) return;
 
         var chunkPos = VoxelCoords.ChunkPosOf(label.Cell);
         var lines = new[]
         {
-            $"id {label.BlockId}   state {label.BlockState}",
+            label.EntityDebugLine ?? $"id {label.BlockId}   state {label.BlockState}",
             $"sun {label.Light.Sun:0}   block {label.Light.Block:0}",
             $"chunk {(int)chunkPos.X} {(int)chunkPos.Y} {(int)chunkPos.Z}   cell {(int)label.Cell.X & Chunk.SizeMask} {(int)label.Cell.Y & Chunk.SizeMask} {(int)label.Cell.Z & Chunk.SizeMask}",
         };
@@ -148,6 +151,7 @@ internal sealed class TopStripRenderer
                     {
                         StationBarKind.Fuel => StationBarFuel,
                         StationBarKind.Done => StationBarDone,
+                        StationBarKind.Health => StationBarHealth,
                         _ => StationBarProgress,
                     });
             top += StationBarHeight + StationBarGap;
@@ -210,6 +214,7 @@ internal sealed class TopStripRenderer
     private static readonly Rgba StationBarFuel = new(255, 160, 60);
     private static readonly Rgba StationBarProgress = new(110, 200, 255);
     private static readonly Rgba StationBarDone = new(120, 220, 120);
+    private static readonly Rgba StationBarHealth = new(220, 60, 60);
     private readonly List<string> _wrapScratch = [];
 
     /// <summary>

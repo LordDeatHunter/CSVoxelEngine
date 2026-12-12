@@ -1,0 +1,41 @@
+{
+  // The look-at label over a mob (EntityLookLabel): run with VOXEL_SCRIPT=visual-examples/entity-look-label.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/entity-look-label/. On the flat test floor under a hovering
+  // (creative, immune) camera, each mob is spawned four blocks ahead and the crosshair pitched onto its body: an unhurt
+  // deer (neutral), a wounded, burning champion goblin, a slime and a skeleton. The label shows the name, the attitude
+  // line, the health bar and the effect icons in the block label's place. One shot drops the crosshair onto the ground
+  // under the goblin, still inside the attack's cone: the label is the block's, since only the crosshair ray picks a mob.
+  "testWorld": { "floor": { } },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 3, 2.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "spawn", "entity": "deer", "pos": [0.5, -1.5] },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "deer" },
+    { "op": "teleport", "pos": [16.5, 3, 2.5], "yaw": -90, "pitch": -15 },
+    { "op": "spawn", "entity": "goblin", "pos": [16.5, -1.5] },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "champion", "pos": [16.5, 0, -1.5], "trait": "swift" },
+    { "op": "damage", "amount": 4 },
+    { "op": "effect", "effect": "burning", "scale": 4 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "goblin-champion" },
+    { "op": "look", "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "goblin-off-crosshair" },
+    { "op": "teleport", "pos": [32.5, 3, 2.5], "yaw": -90, "pitch": -20 },
+    { "op": "spawn", "entity": "slime", "pos": [32.5, -1.5], "size": 2 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "damage", "amount": 4 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "slime" },
+    { "op": "teleport", "pos": [48.5, 3, 2.5], "yaw": -90, "pitch": -14 },
+    { "op": "spawn", "entity": "skeleton", "pos": [48.5, -1.5] },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "damage", "amount": 4 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "skeleton" }
+  ]
+}

@@ -6,6 +6,10 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class HudConfig
 {
+    /// <summary>How far each mob's hitbox is grown on every side, in blocks, for the look-at label's crosshair pick
+    /// (<see cref="VoxelEngine.UI.Hud.EntityLookLabel.Pick"/>), so a thin or small body is not missed by a hair.</summary>
+    public const float LookLabelMobMargin = 0.15f;
+
     /// <summary>
     /// Selection outline beam thickness per block of camera distance, so the outline keeps a
     /// roughly constant on-screen width (about 2 px at 1080p with the default FOV).

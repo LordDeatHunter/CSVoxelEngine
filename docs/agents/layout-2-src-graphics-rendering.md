@@ -45,7 +45,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CrouchBridge.cs          # GL-free crouch bridging target: the block underfoot and its outward face a crouched look
                                #   down at its edge places against (outline, placement and the server's Place replay)
       WeaponPace.cs            # GL-free: a melee weapon's damage per second and average hit from its swing pattern
-      Combat.cs                # GL-free punch rules: the forward cone (3 blocks, 30° half-angle)
+      Combat.cs                # GL-free punch rules: the forward cone (30° half-angle), the punch's target pick (NearestPunchTarget)
                                #   and entity damage, shared by the punch loop and the tests
       DoorState.cs             # GL-free state byte of an openable block: facing in bits 0-1, the
                                #   open bit 2, a side-hinged block's hinge bit 3, the shape counts

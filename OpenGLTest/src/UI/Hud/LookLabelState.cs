@@ -10,7 +10,9 @@ namespace VoxelEngine.UI.Hud;
 /// light there (for the debug lines the profiler overlay adds), and an optional status line
 /// (<see cref="Detail"/>, the heat of a bloomery, a hammered piece) drawn after the icon of <see cref="DetailIcon"/> when
 /// one is set (what a stamp mill or a quern holds), and the station's progress <see cref="Bars"/>. Built by the world from
-/// the selection raycast; null with no target.
+/// the selection raycast; null with no target. A mob under the crosshair (<see cref="EntityLookLabel"/>) fills the same
+/// label with no block: <see cref="EntityDebugLine"/> is set, the cell is its body center, its health is a bar and
+/// <see cref="Effects"/> its status-effect mask.
 /// </summary>
 public readonly record struct LookLabelState(
     string Text,
@@ -22,4 +24,10 @@ public readonly record struct LookLabelState(
     EntityLightSample Light,
     string? Detail = null,
     IReadOnlyList<StationBar>? Bars = null,
-    ushort DetailIcon = 0);
+    ushort DetailIcon = 0,
+    string? EntityDebugLine = null,
+    byte Effects = 0)
+{
+    /// <summary>Whether the label is a mob's (<see cref="EntityLookLabel"/>) rather than a block's.</summary>
+    public bool IsEntity => EntityDebugLine != null;
+}

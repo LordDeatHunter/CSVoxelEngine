@@ -2304,6 +2304,45 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void TheLookAtLabelAClientDrawsForAMobReadsTheServersHealthEffectsAndChampion()
+    {
+        using var client = Connect("Watcher");
+        var spawn = client.Server!.Value.Spawn;
+        Assert.True(_world.SpawnEntity("goblin", spawn + new Vector3(3f, -Camera.EyeHeight, 0f)));
+        var served = Assert.Single(_world.Goblins);
+        served.MakeChampion(ChampionTrait.Swift);
+        served.RestoreState(served.MaxHealth - 3, 0f, Vector3.Zero);
+        var slowness = StatusEffectRegistry.Require("slowness");
+        Assert.True(served.Effects.Apply(slowness, 10f));
+
+        var inbox = InboxOf(client);
+        WaitForEntities(inbox, entities => entities.Exists(e => e.Kind == NetEntityKind.Goblin && e.Effects != 0));
+        var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.Goblin);
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var label = EntityLookLabel.For(Assert.Single(mirror.Goblins), null);
+            var expected = EntityLookLabel.For(served, null);
+            // The name (champion included), the attitude and trait line, and the effect icons are the server's own
+            Assert.Equal(expected.Text, label.Text);
+            Assert.Equal(expected.Detail, label.Detail);
+            Assert.True((label.Effects & slowness.Bit) != 0);
+            // The bar reads the wounded health the snapshot carried, over the champion's pool
+            var bar = Assert.Single(label.Bars!);
+            Assert.Equal(StationBarKind.Health, bar.Kind);
+            Assert.Contains($"{carried.Health} / {served.MaxHealth}", bar.Label);
+            Assert.InRange(bar.Fraction, 0f, 0.999f);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void SkyMobsReachTheClientsEntityListByKindAndAFlyerAtItsHeight()
     {
         using var client = Connect("Watcher");

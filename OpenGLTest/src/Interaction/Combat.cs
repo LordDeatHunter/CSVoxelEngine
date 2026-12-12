@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 
@@ -37,6 +39,27 @@ public static class Combat
         distance = to.Length();
         if (distance < 1e-4f || distance > reach) return false;
         return Vector3.Dot(direction, to / distance) >= PunchMinDot;
+    }
+
+    /// <summary>
+    /// The mob a punch from <paramref name="origin"/> along <paramref name="direction"/> lands on: the nearest one whose aim
+    /// point (<see cref="Mob.AimPointFrom"/>) sits inside the punch cone (<see cref="InPunchCone"/>) with no sight-blocking
+    /// block on the segment to it (<see cref="BlockRaycaster.SegmentHitsBlock"/>), so a wall between the eye and a mob
+    /// stops it; null when none is in reach.
+    /// </summary>
+    public static Mob? NearestPunchTarget(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, ChunkManager chunks)
+    {
+        var bestDistance = float.PositiveInfinity;
+        Mob? best = null;
+        foreach (var mob in mobs)
+        {
+            if (mob.AimPointFrom(origin) is not { } aim) continue;
+            if (!InPunchCone(origin, direction, aim, out var distance) || !(distance < bestDistance)) continue;
+            if (BlockRaycaster.SegmentHitsBlock(origin, aim, chunks)) continue;
+            bestDistance = distance;
+            best = mob;
+        }
+        return best;
     }
 
     /// <summary>How far a melee swing with <paramref name="held"/> reaches: its own <c>reach</c>, else <see cref="PunchReach"/>.</summary>
