@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Spires;
 
@@ -19,7 +20,7 @@ namespace VoxelEngine.WorldGen.Spires;
 /// </summary>
 internal readonly record struct SweptForm(float BaseX, float BaseZ, int BaseY, int Height, float LeanX, float LeanZ,
     float Curve, float BaseRadius, float TipRadius, float Taper, float Skirt, float AxisX, float AxisZ, float BaseStretch,
-    float Stretch, ulong Hash)
+    float Stretch, ulong Hash) : ISolidShape
 {
     /// <summary>The highest solid cell's y.</summary>
     internal int Top => BaseY + Height;
@@ -40,6 +41,17 @@ internal readonly record struct SweptForm(float BaseX, float BaseZ, int BaseY, i
         }
     }
 
+    /// <inheritdoc />
+    /// <remarks>Below its base the foot runs on straight down, so the box has no floor.</remarks>
+    public (int MinX, int MinY, int MinZ, int MaxX, int MaxY, int MaxZ) Bounds
+    {
+        get
+        {
+            var (minX, minZ, maxX, maxZ) = Box;
+            return (minX, int.MinValue / 2, minZ, maxX, Top, maxZ);
+        }
+    }
+
     /// <summary>Whether the column (x, z) lies in <see cref="Box"/>.</summary>
     internal bool MayCover(int x, int z)
     {
@@ -55,7 +67,7 @@ internal readonly record struct SweptForm(float BaseX, float BaseZ, int BaseY, i
     }
 
     /// <summary>Whether the cell (x, y, z) is solid rock of this form.</summary>
-    internal bool Contains(int x, int y, int z)
+    public bool Contains(int x, int y, int z)
     {
         if (y > Top) return false;
         var t = y <= BaseY ? 0f : (y - BaseY) / (float)Height;

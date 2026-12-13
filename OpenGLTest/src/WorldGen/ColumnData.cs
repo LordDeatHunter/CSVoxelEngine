@@ -3,6 +3,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Scorch;
 
 namespace VoxelEngine.WorldGen;
 
@@ -109,6 +110,13 @@ public sealed class ColumnData
     /// </summary>
     internal readonly SeaCliffColumns? SeaCliffs;
 
+    /// <summary>
+    /// The cover each column of the shattered scorchlands wears in place of the Charred province's own
+    /// (<see cref="ScorchRelief"/>: a dune's ash, a glass scar's or a glassy crater's obsidian): null when no column of
+    /// this chunk column has one. Only <see cref="TerrainGenerator.Compute"/> fills it; a supplied column has none.
+    /// </summary>
+    internal readonly ScorchSurface[]? Scorch;
+
     /// <summary>The y cave stamps (the dressing, glow mushrooms) measure their depth under: the column's height, or a
     /// funky column's band base, so the sunlit hollows under an overhang or an arch are never dressed as a cave.</summary>
     internal int UndergroundTop(int index) =>
@@ -145,7 +153,7 @@ public sealed class ColumnData
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
         float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
-        SeaCliffColumns? seaCliffs = null)
+        SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -160,6 +168,7 @@ public sealed class ColumnData
         Funky = funky;
         Shore = shore;
         SeaCliffs = seaCliffs;
+        Scorch = scorch;
         CornerWarmth = cornerWarmth;
         CornerWetness = cornerWetness;
 

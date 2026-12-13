@@ -7,6 +7,7 @@ using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
@@ -124,6 +125,9 @@ public sealed class CharredLavaLakeTests : IDisposable
                 var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
                 var local = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
                 if (column.WaterLevel[local] != pond.Surface || column.Bed[local] >= pond.Surface) continue;
+                // A fissure or sinkhole of the shattered scorchlands beside the pond holds lava of its own, which may
+                // stand at the same level; it is not the pond's
+                if (ScorchStrength.At(x, z) > 0f && WaterBodies.WaterLevelAt(x, z) == TerrainGenerator.NoWater) continue;
                 flooded++;
                 Assert.True(column.LavaPool[local], $"a column of the Charred pond at ({pond.X}, {pond.Z}) floods with water");
                 Assert.True(WaterBodies.WaterLevelAt(x, z, out var pure) == pond.Surface && pure,

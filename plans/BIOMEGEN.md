@@ -116,6 +116,7 @@ down, which matters for ramp thresholds).
 | `GreatLakeShapeNoise` | 161 | 1/120 | 2 | pulls a great-lake lobe's outline inward into bays (`GreatLakes.Sample` only) |
 | `VolcanicProvinceNoise` | 199 | 1/9000 | 1 | Dynamic Charred province, distinct from warped temperature/humidity |
 | `BigRiverMask` | 311 | 1/1100 | 2 | Dynamic big-river grade of the river band (`BigRivers.Grade` only) |
+| `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
 `MountainWarp`, gated by `MountainMask` (offset 84); those keep their offsets and frequencies.
@@ -1313,6 +1314,10 @@ unchanged); 23 of 300 random chunk columns changed.
   arch touches is sealed from the carvers, so a cave that used to run under it ends at its box. The vault centers of the
   largest arches keep skylight 8, and the vault top under the crown can dip toward 4, since the light comes only from
   the open sides.
+* **The shattered scorchlands re-lay the Charred interior.** Existing Dynamic seeds regenerate their unmodified chunks
+  past `ScorchConfig.StrengthStartProvince` with the wreck (noise offsets 401-410, hashed craters, sinkholes and forms),
+  so seams appear at the edge of edited chunks there. Every generated lava cell is now walled in (`LavaPoolCrust.HoldsLava`),
+  so an older lava lake or river cell over a cave opening regenerates as obsidian.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The 2026-12-12

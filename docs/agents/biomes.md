@@ -114,7 +114,12 @@ dithered Charred column is covered too), so its peaks stay bare and the snow lin
 stopping in a wall. All of it is Dynamic only: a Legacy world has no province. Obsidian is commoner too: a meteor crater centered in Charred land rolls
 `MeteorCharredChanceFactor` times the chance (every other crater is unchanged), and a third of its
 pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredLavaLakeTests`, `CharredRiverTests`;
-framed in `visual-examples/charred-rivers.json`.
+framed in `visual-examples/charred-rivers.json`. Generated lava is always walled in: `ChunkTerrainFill.FillLava` fills a
+lava column from its bed up and writes lava only into a cell `LavaPoolCrust.HoldsLava` says is held (the cell under the
+bed cell is solid, and each side is another lava-to-be cell or, inside the chunk, a non-air block after the carvers ran,
+or across a chunk border a column whose ground reaches the cell); any other cell (a cave opened under the bed or beside
+the shore) becomes obsidian, so no generated lava ever wakes and flows. The interior of the province is wrecked further, see "Shattered
+scorchlands" below.
 
 `WorldGen/Volcanoes/` adds rare hashed cone sites. The cached verdict reads Q0 relief,
 biome/province and massif sites only; `WorldSeed.Apply` clears it. Center and eight rim samples
@@ -696,6 +701,45 @@ chunk (nothing new on the wire). **Cost**: a chunk column an arch crosses pays a
 1.5 ms against 1.2 ms warm); every other column pays one cached cell lookup (well under 0.01 ms) (`PERF.md`).
 `visual-examples/mega-arches.json` (`VOXEL_TIME=147`) films a small, a medium and a huge arch on the sea and on land
 from the water or the ground, and through each one's first arch. Tests: `MegaArchTests`.
+
+**Shattered scorchlands** (`WorldGen/Scorch/`, shared shapes in `WorldGen/Shapes/`, tuning `ScorchConfig`, Dynamic only).
+The Charred province's interior is wrecked land: almost no stretch is plain. **Strength** (`ScorchStrength.Of`) rises
+from 0 at `StrengthStartProvince` (one ecotone band past the Charred line, so the fringe and Legacy worlds are untouched
+bit for bit) to 1 at `StrengthFullProvince`, and fades under desert weight, surface water and a volcano's cone.
+**Districts** (`ScorchDistricts`): a jittered Voronoi (`Shapes/JitteredCells`, cells of `DistrictBlocks`, salt `SCHD`)
+gives each cell one `ScorchDistrict` kind (Shattered plateaus, Fissured, Cratered, Ridged, Sinkholes, Dunes, Slabs,
+Shards), blended with the second-nearest across a `DistrictFade` band so district borders slope instead of stepping.
+Every district also carries a sparse share of its neighbors' features (fissures, craters, sinkholes), so even a dune
+sea is cut.
+**Heightmap** (`ScorchRelief.Apply`, in `TerrainGenerator.Compute` after the crater soil, noise offsets 401..410; a
+column already holding a lake, pond or river level is left alone, so its level stays the far LOD's pure one):
+shattered plateaus lift jittered blocks by their own tilted planes with cracks between them; fissures are warped
+ridged-noise lines cut 16..30 deep with raised lips (a coarse and a fine set), the deep core of a strong fissure holding
+static lava one cell over its floor; craters (`ScorchCraters`, hashed, dense in Cratered districts, sparse elsewhere)
+are bowls with a raised rim and an outer apron, about half floored with obsidian glass; ridges are warped upthrusts
+with a steep scarp, a gentle back and broken teeth on the crest; sinkholes (`ScorchSinkholes`, cached verdicts) are
+collapsed shafts with a slumped rim, a ledge and, in most, a shallow lava pool; ash dunes are warped crescents of ash
+(`ScorchSurface.Ash`, laid `DuneAshDepth` deep by `ColumnCache`); obsidian scars are thin glassy streaks
+(`ScorchSurface.Glass`). The column keeps its cinder soil everywhere (never bare stone, which would grow rock-salt
+patches), and the height is clamped `CeilingClearance` under the relief ceiling. Lava columns lose their cave entrance.
+**Forms** (`ScorchForms`, cached per `FormCellBlocks` cell, by district kind): obsidian **shards** (leaning `SweptForm`
+needles), basalt **slabs** (`Shapes/TiltedSlab`: thick, jagged-edged plates tipped up out of the ground, half buried)
+and **floating rocks** (`Shapes/FloatingRock`: flat-domed, keeled, lobed masses hovering `RockHover` over the ground).
+A form needs strength `FormMinStrength` and dry ground, and its ground is `ScorchRelief.GroundAt`, so it stands on the
+wrecked surface. `ScorchColumns.Apply` (after the mega arches) ORs the forms' cells into the funky bands (through
+`Shapes/BandShapes.Bits` over any `ISolidShape`), keeps `LavaHeadroom` air over lava, runs `FunkyCleanup.Clean` with
+`OpenAirDepth` (so small floaters are dropped but the lit air under a floating rock is not filled into a stalk), seals
+the touched columns (no cave or ore pocket opens in a form) and raises the heights; `ScorchColumns.StampMaterials`
+(after `BiomeStone`) paints shards obsidian and slabs basalt. Ruins and towers stay out of a form set's box
+(`ScorchForms.Meets`). All of it is a pure function of position and seed with no cross-chunk writes; `WorldSeed.Apply`
+reseeds the noises and clears both caches. The far LOD, map, server and clients read the real blocks (nothing new on
+the wire). **Cost**: a fully scorched chunk column pays about 1.9 ms in `Compute` warm against about 1.0 ms for a
+temperate one (`PERF.md`); every column outside the province pays one province read. The shapes in `WorldGen/Shapes/`
+(`JitteredCells`, `ISolidShape`, `BandShapes`, `TiltedSlab`, `FloatingRock`, and `SweptForm` now implementing
+`ISolidShape`) are shared for later anomalies elsewhere. `visual-examples/scorchlands.json` (`VOXEL_TIME=147`) films two
+wide aerials, one shot per district kind, the floating rocks, a fissure, the lava pits and eye-level views. Tests:
+`ScorchTests` (every kind appears inside and none outside, almost nothing plain, determinism, seams, no small floaters,
+lava walled in).
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
 `UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries

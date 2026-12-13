@@ -360,6 +360,16 @@ cost 115 ms in all, about 38 us per chunk column; `HillOutcropStamp.Stamp` with 
 (5796 chunks, most leave at the field test); `HillOutcrops.IsNear` (the tree, boulder and log gate) about 0.75 us per call
 warm. Next to a chunk's fill (milliseconds) this is noise.
 
+#### 2026-12-13 Shattered scorchlands column cost (headless, branch scorch-wasteland)
+
+Release, single thread, default seed, Dynamic, `ScorchTests.ReportCostAndPlaces`: 64 chunk columns deep in the Charred
+province (strength 1) and 64 temperate columns, `TerrainGenerator.Compute` warm (caches filled by a first pass, shared
+with other sessions' load): scorched 1.86..2.17 ms, temperate 0.99..1.22 ms a chunk column. The extra ~0.9 ms is the
+relief's ten noise reads per column cell (districts, fissures and their warp, plateau, ridge, dunes, scars, lava) plus
+the form bits and the forms' `FunkyCleanup` pass on the columns a form crosses; outside the province a column pays one
+strength read (the province noise is already sampled for the biome). If it shows in streaming, the first cut is to skip
+the noises whose district weight is 0 for the whole chunk column.
+
 #### 2026-12-12 Mega arches column cost (dev desktop, branch mega-arches)
 
 Release, single thread, default seed, Dynamic: the chunk column under each of the 25 arches of a 24x24 cell square

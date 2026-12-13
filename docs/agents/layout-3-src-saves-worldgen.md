@@ -767,7 +767,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
       Spires/                  # the funky spires (see Biomes, "Funky spires"; Dynamic only)
         SweptForm.cs           # one sculpted form: an elliptical section swept up a leaning spine, tapered, skirted,
-                               #   stretched, ledged and lobed (Contains, Bits); shared shape code
+                               #   stretched, ledged and lobed (an ISolidShape: Contains, Bits); shared shape code
         SpireCluster.cs        # one accepted cluster: its center, forms, joint box and the fall horn's direction
         SpireSites.cs          # the cached cluster verdicts: cell roll, land gates, the forms, the water search and
                                #   the fall horn on the bank
@@ -781,6 +781,25 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   floors read on the real columns (WaterfallProbe)
         MegaArchColumns.cs     # Compute's hook: the arch cells OR-ed into the funky bands, sealed columns, the raised
                                #   heights
+      Scorch/                  # the shattered scorchlands (see Biomes, "Shattered scorchlands"; Dynamic only)
+        ScorchStrength.cs      # the 0..1 wreck strength: province ramp, desert, water and volcano fades
+        ScorchDistrict.cs      # the eight district kinds
+        ScorchDistricts.cs     # the district Voronoi: nearest and second kind with blend weights, KindAt
+        ScorchRelief.cs        # the heightmap: plateaus, fissures and lips, craters, ridges, sinkholes, dunes, scars,
+                               #   fissure lava, the cover; GroundAt for the forms
+        ScorchSurface.cs       # the cover a column wears: none, ash or glass (ColumnData.Scorch)
+        ScorchCraters.cs       # hashed blast craters: bowl, rim, apron and the glass floor
+        ScorchSinkholes.cs     # the cached sinkhole verdicts and their shaft, ledge, slump and lava pool
+        ScorchForms.cs         # the cached form sets per cell: shards, slabs, floating rocks on the wrecked ground
+        ScorchFormSet.cs       # one cell's forms, their joint box, Meets and Bits
+        ScorchColumns.cs       # Compute's hook (forms into the funky bands, lava headroom, cleanup, seal) and the
+                               #   material stamp (obsidian shards, basalt slabs)
+      Shapes/                  # shared shape code for sculpted worldgen forms
+        ISolidShape.cs         # a voxel solid: Bounds and Contains
+        BandShapes.cs          # any ISolidShape's cells in one column as a funky band mask
+        JitteredCells.cs       # a jittered Voronoi: nearest and second cell with hashes and the edge gap
+        TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
+        FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
@@ -376,6 +377,8 @@ internal static class ChunkTerrainFill
         // Charred province's whole crust): material only, after the palette so its roles read the same cells
         if (WorldGenerationConfig.CaveBiomesEnabled && Admits(stampGates, BiomeStone.WriteBand(column), lowerBoundY))
             BiomeStone.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        // The scorchlands' shards turn to obsidian and their slabs to basalt over the province's stone
+        ScorchColumns.StampMaterials(blocks, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveBiomes);
 
         // Dress the natural plain rock left below an exposed arid wall after the carvers,
@@ -889,8 +892,12 @@ internal static class ChunkTerrainFill
             var top = Math.Min(level - lowerBoundY, Size - 1);
             if (top < 0) continue;
 
-            var fluid = column.LavaPool[local] ? LavaGenerator.LavaBlock
-                : LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
+            if (column.LavaPool[local])
+            {
+                FillLava(blocks, column, x, z, worldX0, lowerBoundY, worldZ0, top);
+                continue;
+            }
+            var fluid = LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
                 : TerrainGenerator.SeaBlock;
             for (var y = 0; y <= top; y++)
             {
@@ -898,6 +905,26 @@ internal static class ChunkTerrainFill
                 if (blocks[i] != BlockType.Air) continue;
                 blocks[i] = fluid;
             }
+        }
+    }
+
+    /// <summary>
+    /// Floods a lava column (<see cref="ColumnData.LavaPool"/>) from its bed up to its level, never into a cave under
+    /// the bed. A cell whose lava could spill (<see cref="LavaPoolCrust.HoldsLava"/>: a side or the bed under it open,
+    /// a cave carved through a wall included) is plugged with the crust's obsidian instead, so generated lava always
+    /// stands contained and nothing wakes.
+    /// </summary>
+    private static void FillLava(ushort[] blocks, ColumnData column, int x, int z, int worldX0, int lowerBoundY,
+        int worldZ0, int top)
+    {
+        var local = (x << SizeShift) | z;
+        var from = Math.Max(0, column.Bed[local] + 1 - lowerBoundY);
+        for (var y = from; y <= top; y++)
+        {
+            var i = Idx(x, y, z);
+            if (blocks[i] != BlockType.Air) continue;
+            blocks[i] = LavaPoolCrust.HoldsLava(blocks, column, x, y, z, worldX0, lowerBoundY, worldZ0)
+                ? LavaGenerator.LavaBlock : LavaPoolCrust.CrustBlock;
         }
     }
 

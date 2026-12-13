@@ -22,9 +22,12 @@ internal static class FunkyCleanup
     /// Clears the small floating masses from the funky columns' <paramref name="solid"/> bands (based at
     /// <paramref name="bandBase"/>) and fills their deep and sealed air pockets. A column whose mask is 0 is plain ground up
     /// to its <paramref name="heights"/> entry; <paramref name="lowest"/> and <paramref name="highest"/> bound every
-    /// funky cell.
+    /// funky cell. <paramref name="maxAlcoveDepth"/> is how many air steps from open sky a hollow may reach before it is
+    /// filled (<see cref="FunkyTerrainConfig.MaxAlcoveDepth"/> by default; a form floating high over open ground, whose
+    /// underside is lit from every side, passes more so the air under it stays open).
     /// </summary>
-    internal static void Clean(int[] heights, int[] bandBase, UInt128[] solid, int lowest, int highest)
+    internal static void Clean(int[] heights, int[] bandBase, UInt128[] solid, int lowest, int highest,
+        int maxAlcoveDepth = FunkyTerrainConfig.MaxAlcoveDepth)
     {
         var layers = highest - lowest + 1;
         // Index (y * Count) + column, so the bottom layer is the first Count cells
@@ -85,7 +88,7 @@ internal static class FunkyCleanup
             }
         }
         var ringStart = 0;
-        for (var step = 0; step < FunkyTerrainConfig.MaxAlcoveDepth && ringStart < tail; step++)
+        for (var step = 0; step < maxAlcoveDepth && ringStart < tail; step++)
         {
             var ringEnd = tail;
             Flood(cells, queue, ringStart, ref tail, layers, Air, Open, ringEnd);
