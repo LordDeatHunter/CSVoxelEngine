@@ -15,6 +15,7 @@
   "light": { "passes": true },
   "hasItem": false,
   "needsSupport": true,
+  "climbable": true,
   "support": "attached",
   "supportFullFace": true,
   "facing": "horizontal",

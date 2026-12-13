@@ -123,6 +123,25 @@ public sealed class RopeTests : IDisposable
         Assert.True(pool.Current >= pool.Max - 1e-3f);
     }
 
+    [Theory]
+    [InlineData("cliff_vine")]
+    [InlineData("jungle_vine")]
+    [InlineData("sky_vine")]
+    [InlineData("hell_vine")]
+    [InlineData("hanging_moss")]
+    public void ABodyOnAVineClimbsIt(string id)
+    {
+        var vine = ContentRegistry.RequireBlock(id).Id;
+        Assert.True(BlockType.IsClimbable(vine));
+        var start = new Vector3(8.5f, 10f + Camera.EyeHeight, 8.5f);
+        var manager = RopeColumn(1, out var camera, start);
+        var chunk = manager.Chunks[Vector3.Zero];
+        for (var y = 2; y <= 24; y++)
+            chunk.SetBlockRaw(8, y, 8, vine, 0);
+        Assert.Equal(start.Y, Run(camera, manager, 20), 3);
+        Assert.True(Run(camera, manager, 20, Key.Space) > start.Y + 1f);
+    }
+
     [Fact]
     public void ABodyBesideTheStrandOrPastItsEndFalls()
     {
