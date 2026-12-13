@@ -18,6 +18,7 @@ using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Structures.Dungeons;
@@ -114,6 +115,7 @@ public static class WorldSeed
 
         TerrainNoise.Reseed();
         FunkyTerrain.Reseed();
+        ScorchRelief.Reseed();
         ExtremeRanges.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
@@ -180,5 +182,7 @@ public static class WorldSeed
         SpireSites.ResetCache();
         SpireFalls.ResetCache();
         MegaArchSites.ResetCache();
+        ScorchSinkholes.ResetCache();
+        ScorchForms.ResetCache();
     }
 }

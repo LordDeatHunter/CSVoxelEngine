@@ -3,6 +3,7 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Wetlands;
 using static VoxelEngine.Chunks.Chunk;
 
@@ -82,6 +83,8 @@ public static class ColumnCache
         var topBlock = TerrainGenerator.SurfaceBlock;
         var soilBlock = TerrainGenerator.SoilBlock;
         var soilDepth = dirtDepth;
+        // The top of a bare Charred column: its charred stone, or a scorched column's glass
+        var charredBare = TerrainGenerator.CharredStoneBlock;
 
         switch (biome)
         {
@@ -138,6 +141,17 @@ public static class ColumnCache
                     ? TerrainGenerator.CharredStoneBlock : TerrainGenerator.AshBlock;
                 soilBlock = TerrainGenerator.CinderSoilBlock;
                 soilDepth = dirtDepth == 0 ? 0 : Math.Min(dirtDepth, 2);
+                // A scorched column's own cover (ScorchRelief): a dune's deep ash, a glass scar's or crater's obsidian
+                switch (column?.Scorch?[(x << SizeShift) | z] ?? ScorchSurface.None)
+                {
+                    case ScorchSurface.Ash:
+                        topBlock = soilBlock = TerrainGenerator.AshBlock;
+                        if (soilDepth != 0) soilDepth = ScorchConfig.DuneAshDepth;
+                        break;
+                    case ScorchSurface.Glass:
+                        topBlock = charredBare = LavaPoolCrust.CrustBlock;
+                        break;
+                }
                 break;
 
             default:
@@ -224,7 +238,7 @@ public static class ColumnCache
             if (depth < 0) break;
 
             blocks[Idx(x, y, z)] = soilDepth == 0
-                ? biome == Biome.Charred && depth == 0 ? TerrainGenerator.CharredStoneBlock
+                ? biome == Biome.Charred && depth == 0 ? charredBare
                 : depth == 0 && IsScree(column, chunkX, chunkZ, x, z, terrainHeight)
                     ? TerrainGenerator.GravelBlock : TerrainGenerator.RockBlock
                 : depth == 0 ? topBlock

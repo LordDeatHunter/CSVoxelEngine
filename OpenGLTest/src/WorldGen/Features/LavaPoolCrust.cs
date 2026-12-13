@@ -67,6 +67,37 @@ public static class LavaPoolCrust
             || LavaFluidAt(column, x, z - 1, worldX0, worldZ0) || LavaFluidAt(column, x, z + 1, worldX0, worldZ0);
     }
 
+    /// <summary>
+    /// Whether chunk-local cell (<paramref name="x"/>, <paramref name="ly"/>, <paramref name="z"/>) of a lava column can
+    /// hold its lava without spilling, read after the carvers: the cell under it is solid when it is the bed (a cave
+    /// may have opened it; a bed in the chunk below cannot be read and is taken as solid), and each of its four sides
+    /// is fluid-to-be (a lava or water column whose fluid reaches this y over its own bed: lava, or obsidian where it
+    /// cannot hold or is quenched) or, inside this chunk, any filled cell. Across a chunk border, where the neighbor's
+    /// carved cells cannot be read, a side holds when its column's ground reaches this y. The fill writes
+    /// <see cref="CrustBlock"/> in a cell that cannot hold: a pure function of this chunk's cells and the column data.
+    /// </summary>
+    public static bool HoldsLava(ushort[] blocks, ColumnData column, int x, int ly, int z, int worldX0, int worldY0,
+        int worldZ0)
+    {
+        var y = worldY0 + ly;
+        if (ly > 0 && y - 1 == column.Bed[(x << Chunk.SizeShift) | z] && blocks[Chunk.Idx(x, ly - 1, z)] == BlockType.Air)
+            return false;
+        return Side(blocks, column, x - 1, ly, z, worldX0, worldZ0, y) && Side(blocks, column, x + 1, ly, z, worldX0, worldZ0, y)
+            && Side(blocks, column, x, ly, z - 1, worldX0, worldZ0, y) && Side(blocks, column, x, ly, z + 1, worldX0, worldZ0, y);
+    }
+
+    // Whether the side cell (x, ly, z), possibly in a neighbor chunk, walls a lava cell at world y
+    private static bool Side(ushort[] blocks, ColumnData column, int x, int ly, int z, int worldX0, int worldZ0, int y)
+    {
+        var inside = (uint)x < Chunk.Size && (uint)z < Chunk.Size;
+        var source = Resolve(column, ref x, ref z, worldX0, worldZ0);
+        var local = (x << Chunk.SizeShift) | z;
+        if (source.Bed[local] < y && y <= source.WaterLevel[local]) return true;
+        // Across a chunk side the neighbor's blocks are not at hand: its column's ground reaching y walls the cell
+        if (!inside) return source.Heights[local] >= y;
+        return blocks[Chunk.Idx(x, ly, z)] != BlockType.Air;
+    }
+
     // Whether the column at chunk-local (x, z), possibly in a neighbor chunk, is lava standing close enough under top
     private static bool LavaBeside(ColumnData column, int x, int z, int worldX0, int worldZ0, int top)
     {

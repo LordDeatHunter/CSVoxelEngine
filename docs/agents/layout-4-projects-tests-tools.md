@@ -250,6 +250,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   away from spawn, the roof joined to the floor through its pillars, the arches open
                                #   (water at the waterline), every hollow near the sky, no carver or pocket in a pillar,
                                #   chunk sides keep every arch cell (no seam), determinism, Legacy none
+    Scorch/                    # ScorchTests: every anomaly kind appears in the Charred province and none outside it
+                               #   (nor in Legacy), almost no plain stretch, determinism, forms keep every cell across
+                               #   chunk sides, no small floating mass, generated lava walled in; prints cost and spots
     Spires/                    # SpireTests: rare clusters in grassland and hill country, a fall only by a river or
                                #   lake, a sealed spring in the horn's tip over a falling sheet into the water, poured
                                #   off an overhang and already settled, chunk sides keep every form cell (no seam),

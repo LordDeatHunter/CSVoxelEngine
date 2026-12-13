@@ -10,6 +10,7 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
+using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Water;
@@ -549,6 +550,7 @@ public static class TerrainGenerator
         ShoreColumn[]? shore = null;
         float[]? cliffStrength = null;
         float[]? cliffOcean = null;
+        ScorchSurface[]? scorchCover = null;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -755,6 +757,18 @@ public static class TerrainGenerator
                 if (TerrainErg.IsCore(chunkX, chunkZ)) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;
 
+                // The shattered scorchlands (ScorchRelief): fissures, broken plateaus, craters, ridges, sinkholes and
+                // dunes over deep Charred land; the identity wherever the strength is 0 and on a column that already
+                // holds a lake, pond or river level (its level is the far LOD's pure one and stays so)
+                var scorch = waterfall || waterLevel[i] != NoWater ? 0f
+                    : ScorchStrength.Of(worldX, worldZ, biome, oceanWeight, desertWeight, surfaceWater, volcano);
+                if (scorch > 0f)
+                {
+                    var cover = ScorchRelief.Apply(worldX, worldZ, scorch, ref heights[i], ref bed[i], ref waterLevel[i],
+                        ref lavaPool[i]);
+                    if (cover != ScorchSurface.None) (scorchCover ??= new ScorchSurface[count])[i] = cover;
+                }
+
                 dirtDepth[i] = (byte)soil;
 
                 // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
@@ -788,6 +802,8 @@ public static class TerrainGenerator
                     WorldGenerationConfig.EntranceStart,
                     WorldGenerationConfig.EntranceEnd,
                     TerrainNoise.EntranceNoise.GetNoise(worldX, worldZ)) * entranceShore;
+                // No cave mouth opens under a scorched lava floor (it would drain it)
+                if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
@@ -806,12 +822,14 @@ public static class TerrainGenerator
         if (waterfalls) funky = SpireColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the mega arches their pillars and roofs, over land or standing in the water
         if (waterfalls) funky = MegaArchColumns.Apply(chunkX, chunkZ, heights, funky);
+        // And the scorchlands' shards, slabs and floating rocks
+        funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover);
     }
 
     /// <summary>

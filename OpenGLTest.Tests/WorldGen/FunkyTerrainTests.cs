@@ -126,6 +126,9 @@ public sealed class FunkyTerrainTests
                 {
                     if (column.WaterLevel[i] == TerrainGenerator.NoWater) land++;
                     if (column.Funky is not { } funky || funky.Solid[i] == UInt128.Zero) continue;
+                    // A sealed band is a sculpted form's (a mega arch, a scorched shard, slab or rock), which stands on
+                    // whatever floor it was given, not the funky terrain's
+                    if (funky.Sealed?[i] == true) continue;
                     funkyColumns++;
                     Assert.True(funky.Base[i] >= WorldGenerationConfig.SeaLevel);
                     Assert.True(column.Heights[i] <= WorldGenerationConfig.DynamicReliefCeilingHeight + 1);
