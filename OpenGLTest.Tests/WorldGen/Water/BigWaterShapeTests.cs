@@ -109,7 +109,7 @@ public sealed class BigWaterShapeTests : IDisposable
             var site = WaterBodies.PondSiteAt(gx, gz);
             if (!site.Accepted) continue;
             var nominal = MathUtils.Lerp(WorldGenerationConfig.LakeMinRadius, WorldGenerationConfig.LakeMaxRadius, size);
-            if (!LakeIslands.TryGetIsland(new PondCandidate(hash, cx, cz, nominal, size), out var ix, out var iz,
+            if (!LakeIslands.TryGetIsland(new PondCandidate(hash, cx, cz, nominal, size, site.Steep), out var ix, out var iz,
                     out var radius, out _)) continue;
             int x = (int)MathF.Floor(ix), z = (int)MathF.Floor(iz);
             // Only a pond that holds water all round (a desert's, or one by its edge, never fills) and is no other

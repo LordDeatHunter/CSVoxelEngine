@@ -136,9 +136,13 @@ internal static class WaterfallSites
     /// the row behind it stands at least a block over the spring. Returns whether the column belongs to a waterfall (a
     /// Legacy world and every other column are untouched).
     /// </summary>
-    internal static bool ShapeColumn(int x, int z, ref int bed, ref int height, ref int waterLevel)
+    internal static bool ShapeColumn(int x, int z, ref int bed, ref int height, ref int waterLevel) =>
+        TryGetAt(x, z, out var site) && ShapeSite(site, x, z, ref bed, ref height, ref waterLevel);
+
+    /// <summary>The shape of <paramref name="site"/> on the column (x, z) of its box (see <see cref="ShapeColumn"/>):
+    /// shared by the cliff falls and the river steps' falls (<see cref="RiverFalls"/>). Always true.</summary>
+    internal static bool ShapeSite(in WaterfallSite site, int x, int z, ref int bed, ref int height, ref int waterLevel)
     {
-        if (!TryGetAt(x, z, out var site)) return false;
         var along = site.Along(x, z);
         var across = site.Across(x, z);
         if (along <= 0)
@@ -352,7 +356,10 @@ internal static class WaterfallSites
     /// <paramref name="level"/>) within <see cref="BigWaterConfig.WaterfallMaxSlot"/> dry columns from along 1, the slot
     /// overshoots <see cref="BigWaterConfig.WaterfallSlotOvershoot"/> columns into it, and from along
     /// <paramref name="firstAlong"/> to the slot's end the slot and its walls hold no water but the fall's own while the
-    /// overshoot really is open water. Shared by the cliff falls and the spire falls (<see cref="SpireFalls"/>).
+    /// overshoot really is open water, which the snow pass never freezes (a fall onto ice would spread over it): no slot
+    /// lane's cold at the water's level (<see cref="SnowGenerator.ColdWeightAt"/>, an upper bound over any bed under it)
+    /// reaches <see cref="WorldGenerationConfig.PackIceColdStart"/>. Shared by the cliff falls, the spire falls
+    /// (<see cref="SpireFalls"/>) and the river steps' falls (<see cref="RiverFalls"/>).
     /// </summary>
     internal static bool TrySlot(WaterfallProbe probe, WaterfallSite frame, int width, int level, int firstAlong,
         out int slot)
@@ -384,12 +391,15 @@ internal static class WaterfallSites
             var ownWater = along >= 1 && probe.IsWet(x, z, level);
             if (!ownWater && !probe.IsDry(x, z)) return false;
             if (along == slot && across >= 0 && across < width && !ownWater) return false;
+            if (along >= 1 && across >= 0 && across < width
+                && SnowGenerator.ColdWeightAt(x, z, level) > WorldGenerationConfig.PackIceColdStart)
+                return false;
         }
         return true;
     }
 
     /// <summary>Whether a spring may open in land of this biome: not the desert, the Charred province or the sea.</summary>
-    private static bool HoldsSprings(Biome biome) => biome is not (Biome.Desert or Biome.Charred or Biome.Ocean);
+    internal static bool HoldsSprings(Biome biome) => biome is not (Biome.Desert or Biome.Charred or Biome.Ocean);
 
     /// <summary>Whether a candidate at (x, z) lies close enough to the Charred line, where the rivers run with lava
     /// (<see cref="WaterBodies.IsLavaRiver"/>), that its fall could pour water into or beside one.</summary>

@@ -179,6 +179,8 @@ public static class WorldSeed
         WaterfallSites.ResetCaches();
         SpireSites.ResetCache();
         SpireFalls.ResetCache();
+        HighRivers.ResetCache();
+        RiverFalls.ResetCaches();
         MegaArchSites.ResetCache();
     }
 }

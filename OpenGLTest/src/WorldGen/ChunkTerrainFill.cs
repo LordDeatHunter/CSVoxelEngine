@@ -579,6 +579,16 @@ internal static class ChunkTerrainFill
         }
         timer?.Mark(Stage.Waterfalls);
 
+        // Raised water's openings (a cave under or beside a river above the sea level) are plugged after the falls, so no
+        // stamp opens one afterwards (ElevatedWaterSeal); the identity where no water stands above the sea level
+        if (Admits(stampGates, ElevatedWaterSeal.WriteBand(column, (int)chunk.Position.X, (int)chunk.Position.Z), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            ElevatedWaterSeal.Stamp(blocks, ref state, column, (int)chunk.Position.X, (int)chunk.Position.Z, lowerBoundY);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.WaterSeal);
+
         // The battle towers: after the heightmap-reading scatter (snow, pebbles, cotton, flowers,
         // foliage), which would otherwise float inside a tower's cleared interior, and before the
         // sky layers. A tower writes every cell of its disc from its foundation to its top, air
@@ -875,7 +885,10 @@ internal static class ChunkTerrainFill
     /// is what an untouched
     /// state byte reads as, so nothing is written to <c>_state</c> here. A pure per-column function
     /// of world position like the rest of worldgen: neighbors agree at their borders with no shared
-    /// state. The final palette, after every feature, decides whether to scan a fluid frontier.
+    /// state. The final palette, after every feature, decides whether to scan a fluid frontier. A column whose water stands
+    /// above the sea level floods only over its own top (a funky column's band base, so the hollows under an overhang
+    /// fill): its caves stay dry, and <see cref="ElevatedWaterSeal"/> plugs the
+    /// openings beside and under the water instead, so a raised river or lake never drains into one.
     /// </summary>
     private static void FillWater(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
     {
@@ -888,11 +901,13 @@ internal static class ChunkTerrainFill
 
             var top = Math.Min(level - lowerBoundY, Size - 1);
             if (top < 0) continue;
+            var bottom = HighRivers.Active && level > WorldGenerationConfig.SeaLevel
+                ? Math.Max(0, column.UndergroundTop(local) + 1 - lowerBoundY) : 0;
 
             var fluid = column.LavaPool[local] ? LavaGenerator.LavaBlock
                 : LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
                 : TerrainGenerator.SeaBlock;
-            for (var y = 0; y <= top; y++)
+            for (var y = bottom; y <= top; y++)
             {
                 var i = Idx(x, y, z);
                 if (blocks[i] != BlockType.Air) continue;

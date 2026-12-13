@@ -112,7 +112,7 @@ public sealed class PondSiteCacheTests
             var first = cells.Select(c => WaterBodies.PondSiteAt(c.X, c.Z)).ToList();
 
             WorldSeed.Apply(WorldSeed.Default + 7);
-            var other = new List<(bool Accepted, int Surface, int Floor)>();
+            var other = new List<(bool Accepted, int Surface, int Floor, bool Steep)>();
             foreach (var (gx, gz) in cells)
             {
                 var uncached = WaterBodies.BuildPondSite((gx, gz));

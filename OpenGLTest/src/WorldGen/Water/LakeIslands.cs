@@ -51,6 +51,8 @@ internal static class LakeIslands
         x = z = radius = 0f;
         crest = 0;
         if (WorldSeed.Profile != WorldGenProfile.Dynamic || pond.Size < BigWaterConfig.LakeIslandMinSize) return false;
+        // A steep tarn fills only the low side of its bowl, so an island there would stand on dry ground
+        if (pond.Steep) return false;
         if (SplitMix64.Unit(pond.Hash, 8) >= BigWaterConfig.LakeIslandChance) return false;
 
         var angle = SplitMix64.Unit(pond.Hash, 9) * MathF.Tau;
