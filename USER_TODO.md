@@ -174,9 +174,6 @@ body wears.
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholders back. The fleshing beam, leather table and tanning vat models
   (`models/block/fleshing_beam.json`, `leather_table.json`, `tanning_vat.json`) are plain boxes wearing the oak tiles.
-- [ ] **Codex Arcana** — `codex_arcana.png`, a closed leather book with a rune circle on its cover
-  (`tools/generate-codex-sprite.py`: replace it by editing that generator, or remove the generator in the
-  same change, or a re-run puts the placeholder back).
 
 ### Tools and weapons
 
