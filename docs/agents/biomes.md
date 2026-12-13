@@ -755,7 +755,8 @@ needles, sinkholes, all bare rock: `BandCover.Bare`, so no sand hangs). None sta
 scorchlands have their own), in a wetland, by a lava river, in the `SpawnClearRadius` or the deep sea. The kind's
 builder (`AnomalyForms`) is tried at the center and then at up to `SpotTries` spots of the cell on the same land, the
 first whose ground holds it kept, and the whole box must miss the volcano guards and the erg (`FeatureExclusion`),
-every spire cluster and spire fall, mega arch, sea cliff and waterfall, and the funky terrain (sampled every
+every spire cluster and spire fall, mega arch, sea cliff, waterfall and raised river's fall (`RiverFalls`), every hot
+spring and oasis pond (each digs and floods its own pool, which a cut or form would split), and the funky terrain (sampled every
 `FunkySampleBlocks`, since the forms are measured on the plain land height). Every spot a form stands on is dry, not
 ocean (but a coast's shallow sea) and uncut by a ravine or canyon (`TerrainGenerator.CutDepthAt`). The verdict reads
 the column functions and those features' verdicts only (they measure `WaterfallProbe` columns, which carry no

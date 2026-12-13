@@ -39,6 +39,20 @@ public static class HotSpringGenerator
     /// <summary>Whether the column (x, z) is inside a spring's disc.</summary>
     public static bool IsSite(int x, int z) => TryGetSite(x, z, out _);
 
+    /// <summary>Whether any spring's disc meets the inclusive world box (a worldgen anomaly keeps clear of them).</summary>
+    internal static bool Meets(int minX, int minZ, int maxX, int maxZ)
+    {
+        var radius = WorldFeatureConfig.SpringRadius;
+        var shift = WorldFeatureConfig.SpringCellShift;
+        for (var cellX = (minX - radius) >> shift; cellX <= (maxX + radius) >> shift; cellX++)
+        for (var cellZ = (minZ - radius) >> shift; cellZ <= (maxZ + radius) >> shift; cellZ++)
+        {
+            if (!TryGetCenter(cellX, cellZ, out var x, out var z)) continue;
+            if (x >= minX - radius && x <= maxX + radius && z >= minZ - radius && z <= maxZ + radius) return true;
+        }
+        return false;
+    }
+
     /// <summary>
     /// The spring a cell holds: its center column (jittered inside the cell), gated on the center's
     /// climate being cold enough (<see cref="WorldFeatureConfig.SpringMinCold"/>), or false.

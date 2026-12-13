@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
@@ -16,7 +18,7 @@ namespace VoxelEngine.WorldGen.Anomalies;
 /// islands and hollow hills, the taiga needles and slots, the steppe and savanna pillars and mushroom rocks, the desert
 /// bare-rock mushrooms, needles and slots, the jungle islands and sinkholes). The Charred province (the scorchlands have
 /// their own), the wetlands, the spawn clearing, the volcanoes' guards and the erg stay clear, and a site's whole box
-/// misses every waterfall, spire, mega arch and sea cliff and the funky terrain (its forms are measured on the plain
+/// misses every waterfall (a raised river's too), hot spring, oasis, spire, mega arch and sea cliff and the funky terrain (its forms are measured on the plain
 /// land height); every spot a form stands on is dry and uncut by a ravine or canyon. Ruins and towers keep clear of the
 /// sites in turn (<see cref="Meets"/>).
 /// <para>
@@ -213,7 +215,20 @@ internal static class AnomalySites
                && !MegaArchSites.Meets(minX, minZ, maxX, maxZ)
                && !SeaCliffSites.Meets(minX, minZ, maxX, maxZ)
                && !WaterfallSites.Meets(minX, minZ, maxX, maxZ)
+               && !RiverFalls.Meets(minX, minZ, maxX, maxZ)
+               && !SmallWaterMeets(minX, minZ, maxX, maxZ)
                && !Funky(minX, minZ, maxX, maxZ);
+    }
+
+    // Whether a hot spring or an oasis pond stands in the box: each digs its own pool and holds its own water there, which
+    // the anomaly's cut and forms would split or bury (the oasis test is its raw roll, a little wider than the pond)
+    private static bool SmallWaterMeets(int minX, int minZ, int maxX, int maxZ)
+    {
+        var halfX = (maxX - minX) / 2;
+        var halfZ = (maxZ - minZ) / 2;
+        var radius = (int)MathF.Ceiling(MathF.Sqrt(halfX * halfX + halfZ * halfZ));
+        return (WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ))
+               || (WorldFeatureConfig.OasesEnabled && OasisGenerator.IntersectsCandidateDisc(minX + halfX, minZ + halfZ, radius));
     }
 
     // Whether the funky terrain reshapes any of the box (sampled every FunkySampleBlocks): its patch would swallow the
