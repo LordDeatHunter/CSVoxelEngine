@@ -202,13 +202,13 @@ the eye's height, so a gap at cloud height is never inside (the fillets are igno
 radius of a face, where the amount is near zero). `CloudInterior.Target` ramps it to the in-cloud amount (0 at a face,
 1 from `SkyConfig.CloudMistFullDepthBlocks` in, times `CloudCover.Blocking`, so clouds turned off leave nothing to be in,
 and zero in water) and `FrameLighting.SetLighting` eases it (`CloudMistEaseRate`, so a teleport fades). The layer's
-`CloudRenderer.Fade` is 1 minus it (main view and mirror; under `MinDrawnOpacity` nothing is drawn, not even the depth
+`CloudRenderer.Fade` is `CloudInterior.LayerVisibility` of it (gone from `CloudLayerHideAmount`, well before the mist is full, so no geometry shows through a half veil; main view and mirror; under `MinDrawnOpacity` nothing is drawn, not even the depth
 pre-pass), the sun's and moon's visibility and the sun share (glare, godrays, dazzle, flare, stars, aurora) fade by it,
 and `CloudInterior.Veil` turns it into a `MistVeil`: density `CloudMistDensity` and cap `CloudMistMaxAmount` scaled by
 the amount, colored by the cloud shader's own display-space light (`CloudSunIntensity`, `CloudAmbientSrgb`, the sun)
 lifted by `CloudMistBrightness`, so it follows the day, the dusk, the night, the overcast and a lightning flash like the
 clouds do. The veil is the mist pass's second layer (see "Mist" below); any other all-round fog adds its own with
-`MistVeil.Plus`. A client computes all of it from its own clock and coverage map, the same as singleplayer. **The faces
+`MistVeil.Plus`. A client computes all of it from its own clock and coverage map, the same as singleplayer. Cloud fragments within `CloudNearFadeBlocks` of the eye fade out in `cloud-fragment.glsl` (`uNearFade`; twin `CloudInterior.NearVisibility`), so a face beside an eye at a cloud's edge never fills the view. **The faces
 are padded**: `CloudField.LevelY` puts the drawn floor `CloudFacePadBlocks` below `CloudHeight` and every layer
 boundary that much above its whole-block height, so no cloud face shares a plane with a block face (it z-fought with
 blocks at 160 and 168); the copy cull boxes use `CloudField.DrawnThickness`. The star cover, the silver lining and the

@@ -1,0 +1,24 @@
+{
+  // Entering and leaving a drawn cloud: run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/cloud-enter.json
+  // Shots land in visual/cloud-enter/. The two-layer core over (-384, -60) at that clock: filmed approaching from
+  // below, just inside its floor (the layer fading out, no blocks filling the view), deep inside (only the mist),
+  // and a moment after teleporting out of the top (the layer fading back in, no pop).
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-384.5, 150.5, -60.5], "yaw": -90, "pitch": 30 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "approach", "hideHud": true },
+    { "op": "teleport", "pos": [-384.5, 160.5, -60.5], "yaw": -90, "pitch": 20 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "entering", "hideHud": true },
+    { "op": "teleport", "pos": [-384.5, 164.0, -60.5], "yaw": -90, "pitch": 10 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "deep", "hideHud": true },
+    { "op": "teleport", "pos": [-384.5, 170.0, -60.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "leaving", "hideHud": true },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "left", "hideHud": true }
+  ]
+}

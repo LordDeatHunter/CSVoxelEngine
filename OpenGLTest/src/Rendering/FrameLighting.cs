@@ -520,7 +520,7 @@ internal sealed class FrameLighting
             : CloudInterior.Target(CloudInterior.Depth(_owner.CloudShadow.Coverage, CloudField.Cells, _cameraPos,
                 _skyFrame.CloudDrift), GameSettings.CloudOpacity) * (1f - wet);
         _inCloud = CloudInterior.Ease(_inCloud, inCloud, dt);
-        if (_owner.Clouds != null) _owner.Clouds.Fade = 1f - _inCloud;
+        if (_owner.Clouds != null) _owner.Clouds.Fade = CloudInterior.LayerVisibility(_inCloud);
         sunShare *= 1f - _inCloud;
         _sunVisibility *= 1f - _inCloud;
         _moonVisibility *= 1f - _inCloud;

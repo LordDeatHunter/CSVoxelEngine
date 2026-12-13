@@ -150,4 +150,29 @@ public sealed class CloudInteriorTests
         var night = CloudInterior.Veil(1f, sun, 0.05f, new Vector3(0.06f, 0.07f, 0.11f));
         Assert.True(night.Color.Length() < thick.Color.Length(), "a cloud at night is darker inside than by day");
     }
+
+    [Fact]
+    public void TheLayerIsGoneBeforeTheMistIsFullAndNeverPopsOnTheWay()
+    {
+        Assert.Equal(1f, CloudInterior.LayerVisibility(0f));
+        Assert.Equal(0f, CloudInterior.LayerVisibility(1f));
+        Assert.True(CloudInterior.LayerVisibility(0.9f) <= 0f, "no cloud geometry shows through a half-veiled view");
+        var previous = 1f;
+        for (var a = 0f; a <= 1f; a += 0.02f)
+        {
+            var v = CloudInterior.LayerVisibility(a);
+            Assert.True(v <= previous + 1e-6f, "the layer only fades further the deeper the eye is");
+            Assert.True(previous - v < 0.15f, "no pop between neighboring amounts");
+            previous = v;
+        }
+    }
+
+    [Fact]
+    public void CloudSurfacesNextToTheEyeAreHiddenAndFadeInWithDistance()
+    {
+        Assert.Equal(0f, CloudInterior.NearVisibility(0f));
+        Assert.Equal(1f, CloudInterior.NearVisibility(SkyConfig.CloudNearFadeBlocks));
+        Assert.True(CloudInterior.NearVisibility(1f) < CloudInterior.NearVisibility(3f));
+        Assert.True(CloudInterior.NearVisibility(1f) < 0.1f, "a face right beside the eye does not fill the view");
+    }
 }

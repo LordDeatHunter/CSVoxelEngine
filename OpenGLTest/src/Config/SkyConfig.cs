@@ -389,13 +389,20 @@ public const float DayLengthSeconds = 2400f;
     public const float CloudMistEaseRate = 5f;
     /// <summary>The in-cloud mist's density per block at full depth: a pixel this many blocks away is veiled by
     /// 1 - e^-(density * distance).</summary>
-    public const float CloudMistDensity = 0.3f;
+    public const float CloudMistDensity = 0.6f;
     /// <summary>The most of a pixel the in-cloud mist ever takes.</summary>
-    public const float CloudMistMaxAmount = 0.96f;
+    public const float CloudMistMaxAmount = 1f;
     /// <summary>The in-cloud mist's display-space light as a share of the cloud layer's own unlit-side light: above 1,
     /// since light scattered from the sunlit top fills a cloud's inside, so it reads whitish rather than as the gray
     /// of its underside.</summary>
     public const float CloudMistBrightness = 1.25f;
+    /// <summary>The in-cloud amount at which the drawn layer is fully gone: the layer hides well before the mist is
+    /// full, so no cloud geometry shows through a half-veiled view and the eased amount never has to creep to 1.</summary>
+    public const float CloudLayerHideAmount = 0.5f;
+    /// <summary>Distance from the eye, in blocks, inside which drawn cloud fades out (cloud-fragment.glsl
+    /// <c>uNearFade</c>): the surfaces around an eye at or just inside a cloud's face never fill the view with blocks,
+    /// and a flight through a cloud's edge fades instead of popping.</summary>
+    public const float CloudNearFadeBlocks = 7f;
 
     // Silver lining (CloudSilverLining, cloud-fragment.glsl): thin cloud edges near the sun light up.
     /// <summary>Peak brightness of the lining, as a share of the cloud's own display-space sun term.</summary>
