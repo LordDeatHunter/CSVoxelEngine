@@ -803,7 +803,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         AnomalyKind.cs         # the eight kinds: island, overhang, pillars, needle, sinkhole, slot canyon, mushroom
                                #   rock, hollow hill
         AnomalySites.cs        # the cached verdict per cell: roll, land class, the kind tables, spot tries, Clear
-                               #   (spawn, volcanoes, erg, spires, arches, sea cliffs, falls, funky terrain); Meets
+                               #   (spawn, volcanoes, erg, spires, arches, sea cliffs, falls, hot springs, oases,
+                               #   funky terrain); Meets
         AnomalySite.cs         # one accepted site: its forms and cuts, box, cover, Cut and Bits
         AnomalyForms.cs        # each kind's builder on the land height (slope, hill, level and dry gates)
         AnomalyColumns.cs      # Compute's hooks: Gather, the heightmap Cut, and Apply (forms into the funky bands,
