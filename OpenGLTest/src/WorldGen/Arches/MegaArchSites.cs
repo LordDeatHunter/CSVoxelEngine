@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -107,7 +108,9 @@ internal static class MegaArchSites
         if (FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)) return null;
         if (VolcanoSites.IntersectsConeDisc(cx, cz, Reach)) return null;
         if (SeaCliffSites.Meets(minX, minZ, maxX, maxZ)) return null;
-        if (SpireSites.Meets(minX, minZ, maxX, maxZ)) return null;
+        const int gap = MegaArchConfig.SpireGap;
+        if (SpireSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)) return null;
+        if (FunkyTerrain.Reshapes(minX, minZ, maxX, maxZ, MegaArchConfig.FunkySampleBlocks)) return null;
 
         var probe = new WaterfallProbe();
         return wet ? OnWater(layout, probe) : OnLand(layout, probe);

@@ -17,10 +17,10 @@ public static class FunkyTerrainConfig
     public const float MaskFrequency = 1f / 520f;
 
     /// <summary>Mask noise level a patch starts at on low land (plains): high, so plains rarely get one.</summary>
-    public const float MaskThresholdLowland = 0.72f;
+    public const float MaskThresholdLowland = 0.52f;
 
     /// <summary>Mask noise level a patch starts at on high land (hills, mountains): lower, so they get more and larger patches.</summary>
-    public const float MaskThresholdHighland = 0.52f;
+    public const float MaskThresholdHighland = 0.28f;
 
     /// <summary>Width of the mask noise ramp from no funk to full funk past the threshold.</summary>
     public const float MaskRamp = 0.14f;

@@ -315,6 +315,14 @@ Traps:
 
 ### Measured baselines
 
+#### 2026-12-13 Funky features made common (headless, branch funky-common, a busy shared desktop)
+
+Release, single thread, default seed, Dynamic, `TerrainGenerator.Compute` warm over four 16 x 16 chunk-column squares
+(1,024 columns, best of three rounds), interleaved with a baseline worktree: before 1.565, 1.551 ms; after 1.810, 1.552 ms a
+chunk column (0 to 15 %, within the noise of the shared machine). Funky terrain now covers 6 % of chunk columns (2.4 %
+before), each paying the patch's usual ~0.2-0.5 ms; the new `FunkyTerrain.Reshapes` sample in the spire, arch and anomaly
+verdicts runs once per cached cell.
+
 #### 2026-12-12 Extreme range column cost (dev desktop, branch mountains, shared with other sessions)
 
 Release, single thread, default seed, warm `TerrainGenerator.Compute` over 200 range chunk columns (profile over 0.3)

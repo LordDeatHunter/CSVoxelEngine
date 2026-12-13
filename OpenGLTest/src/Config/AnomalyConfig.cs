@@ -14,7 +14,7 @@ public static class AnomalyConfig
 
     // --- Sites: one candidate per CellBlocks cell, rolled with Chance, kept CellMargin off the cell's edges ---
     public const int CellBlocks = 176;
-    public const float Chance = 0.8f;
+    public const float Chance = 1f;
     public const int CellMargin = 40;
     // The kind's form is tried at the cell's center and at up to this many spots of it in all, the first whose ground
     // holds it kept (a ledge needs a slope, a slot a hill, a hollow hill level ground)
@@ -32,6 +32,8 @@ public static class AnomalyConfig
     public const int OpenAirDepth = 24;
     // A site's box keeps clear of the funky terrain, sampled on a grid of this step
     public const int FunkySampleBlocks = 8;
+    // ...and stays this many blocks clear of every spire cluster's and mega arch's box, so the landmarks stay apart
+    public const int LandmarkGap = 48;
     public const int CacheCapacity = 512;
     public const int CacheGenerations = 4;
 

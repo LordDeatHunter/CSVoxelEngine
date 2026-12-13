@@ -199,7 +199,8 @@ internal static class AnomalySites
         return table[^1].Kind;
     }
 
-    // The whole box misses the spawn clearing, the volcano guards and the erg, and every other big landform
+    // The whole box misses the spawn clearing, the volcano guards and the erg, and every other big landform; the
+    // spire clusters and mega arches by LandmarkGap more, so two kinds of landmark never crowd one spot
     private static bool Clear(AnomalySite site)
     {
         var (minX, minZ, maxX, maxZ) = site.Box;
@@ -207,30 +208,14 @@ internal static class AnomalySites
         var nearZ = Math.Clamp(0, minZ, maxZ);
         if ((long)nearX * nearX + (long)nearZ * nearZ < (long)AnomalyConfig.SpawnClearRadius * AnomalyConfig.SpawnClearRadius)
             return false;
+        const int gap = AnomalyConfig.LandmarkGap;
         return !FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)
-               && !SpireSites.Meets(minX, minZ, maxX, maxZ)
+               && !SpireSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SpireFalls.Meets(minX, minZ, maxX, maxZ)
-               && !MegaArchSites.Meets(minX, minZ, maxX, maxZ)
+               && !MegaArchSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SeaCliffSites.Meets(minX, minZ, maxX, maxZ)
                && !WaterfallSites.Meets(minX, minZ, maxX, maxZ)
-               && !Funky(minX, minZ, maxX, maxZ);
-    }
-
-    // Whether the funky terrain reshapes any of the box (sampled every FunkySampleBlocks): its patch would swallow the
-    // form or bury its foot, since the forms are measured on the plain land's height
-    private static bool Funky(int minX, int minZ, int maxX, int maxZ)
-    {
-        const int step = AnomalyConfig.FunkySampleBlocks;
-        for (var x = minX; x <= maxX + step - 1; x += step)
-        for (var z = minZ; z <= maxZ + step - 1; z += step)
-        {
-            float px = Math.Min(x, maxX), pz = Math.Min(z, maxZ);
-            var biome = TerrainGenerator.BiomeWeights(px, pz, out var ocean, out var desert);
-            var height = (int)TerrainGenerator.LandHeightAt(px, pz);
-            if (FunkyTerrain.Weight(px, pz, height, biome, ocean, desert, TerrainGenerator.SurfaceWaterWeight(px, pz),
-                    TerrainGenerator.NoWater) > 0f) return true;
-        }
-        return false;
+               && !FunkyTerrain.Reshapes(minX, minZ, maxX, maxZ, AnomalyConfig.FunkySampleBlocks);
     }
 
     private static int FloorDiv(int a, int b) => (int)MathF.Floor(a / (float)b);

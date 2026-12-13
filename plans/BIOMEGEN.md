@@ -1322,6 +1322,11 @@ unchanged); 23 of 300 random chunk columns changed.
   (`AnomalySites`, hashed sites with salt 0x414E4F4D, no new noise): islands, ledges, pillars, needles, sinkholes, slot
   canyons, mushroom rocks and hollow hills appear in old land, so seams appear at the edge of edited chunks there, and
   ruins and towers whose box meets a site move away.
+* **The funky features were made common (2026-12-13).** Lower funky-terrain thresholds (same mask frequency, so old
+  patches only spread), smaller spire and arch cells with higher chances, wider stacked-hill tiers and denser outcrop
+  fields re-lay those features in existing Dynamic seeds: new spires, arches and outcrops appear in old land (and some old
+  ones move, their cells resized), patches grow, and an anomaly that now meets a spire's or an arch's gap, or a grown patch,
+  moves to another spot or cell, so seams appear at the edge of edited chunks there.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The 2026-12-12

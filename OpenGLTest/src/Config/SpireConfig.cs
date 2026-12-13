@@ -12,10 +12,12 @@ public static class SpireConfig
     public const float Enabled = 1f;
 
     // --- Clusters (SpireSites): one candidate per ClusterCellBlocks cell, rolled with ClusterChance ---
-    public const int ClusterCellBlocks = 512;
-    public const float ClusterChance = 0.6f;
+    public const int ClusterCellBlocks = 352;
+    public const float ClusterChance = 0.9f;
     // A candidate's center is kept CellMargin off its cell's edges, so two clusters never crowd each other
     public const int ClusterCellMargin = 96;
+    // A cluster's center square of FormMaxSpread stays out of the funky terrain's patches (sampled every this many blocks)
+    public const int FunkySampleBlocks = 16;
     // No cluster within this many blocks of the origin spawn
     public const int SpawnClearRadius = 384;
     // Forms per cluster (the fall horn, if any, counts as one) and how far a form's base stands from the center
