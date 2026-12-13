@@ -246,6 +246,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   FunkyTerrainTests cover the funky terrain's zero-weight identity, determinism, band
                                #   bounds, water and Legacy gates, rarity, the speckle tidy, the cover-based fill with
                                #   its stone underside, the cleanup (floaters, deep hollows), drips and cave-stamp tops
+                               #   FunkyLandmarkSpacingTests: spires and arches avoid funky patches, arches keep
+                               #   SpireGap from spire clusters and anomalies LandmarkGap from both
     Arches/                    # MegaArchTests: sizes span small to huge with the large ones rarer, water or grassland
                                #   away from spawn, the roof joined to the floor through its pillars, the arches open
                                #   (water at the waterline), every hollow near the sky, no carver or pocket in a pillar,

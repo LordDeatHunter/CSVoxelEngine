@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Water;
 
@@ -139,7 +140,11 @@ internal static class SpireSites
         if (TerrainGenerator.ColdWeight(cx, cz) >= WorldGenerationConfig.SnowColdThreshold) return false;
         if (ExtremeRanges.FunkShare(cx, cz) < 0.5f) return false;
         if (WaterfallSites.NearLavaRivers(cx, cz)) return false;
-        return !FeatureExclusion.IntersectsDisc((int)cx, (int)cz, Reach);
+        if (FeatureExclusion.IntersectsDisc((int)cx, (int)cz, Reach)) return false;
+        // Out of the funky terrain's patches, so the two never pile up on one hill
+        const int spread = (int)SpireConfig.FormMaxSpread;
+        return !FunkyTerrain.Reshapes((int)cx - spread, (int)cz - spread, (int)cx + spread, (int)cz + spread,
+            SpireConfig.FunkySampleBlocks);
     }
 
     /// <summary>

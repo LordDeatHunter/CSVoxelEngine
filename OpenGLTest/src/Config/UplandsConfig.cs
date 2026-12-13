@@ -25,27 +25,27 @@ public static class UplandsConfig
     // crest above End, so the tier's top is a bench the next tier rises from
     // Tier 1, the base: a broad swell hundreds of blocks across; below Start the valley between bases stays open
     public const float DoubleHillBaseFrequency = 1f / 600f;
-    public const float DoubleHillBaseStart = -0.35f;
-    public const float DoubleHillBaseEnd = 0.1f;
+    public const float DoubleHillBaseStart = -0.45f;
+    public const float DoubleHillBaseEnd = 0f;
     public const float DoubleHillBaseAmplitude = 20f;      // blocks the base swell adds at full strength
     // Tier 2, the back hill: a smaller hill on the base's bench
     public const float DoubleHillBackFrequency = 1f / 260f;
     public const int DoubleHillBackOctaves = 1;
-    public const float DoubleHillBackStart = 0f;
-    public const float DoubleHillBackEnd = 0.4f;
+    public const float DoubleHillBackStart = -0.3f;
+    public const float DoubleHillBackEnd = 0.1f;
     public const float DoubleHillBackAmplitude = 14f;      // blocks the back hill adds at full strength
     // It stands only well inside the base's crest: its height eases in as the base's noise climbs from RideStart to
     // RideEnd, both past DoubleHillBaseEnd, so a bench of plain base crest rings it
-    public const float DoubleHillBackRideStart = 0.2f;
-    public const float DoubleHillBackRideEnd = 0.45f;
+    public const float DoubleHillBackRideStart = 0.02f;
+    public const float DoubleHillBackRideEnd = 0.22f;
     // Tier 3, the hump: smaller again, on the back hill's crest
     public const float DoubleHillHumpFrequency = 1f / 130f;
-    public const float DoubleHillHumpStart = 0f;
-    public const float DoubleHillHumpEnd = 0.4f;
+    public const float DoubleHillHumpStart = -0.2f;
+    public const float DoubleHillHumpEnd = 0.2f;
     public const float DoubleHillHumpAmplitude = 8f;       // blocks the hump adds at full strength
     // It stands only well inside the back hill's crest (its noise past DoubleHillBackEnd)
-    public const float DoubleHillHumpRideStart = 0.5f;
-    public const float DoubleHillHumpRideEnd = 0.7f;
+    public const float DoubleHillHumpRideStart = 0.2f;
+    public const float DoubleHillHumpRideEnd = 0.4f;
 
     // --- Earth pillars (EarthPillars): tall, narrow, tapering dirt spires in temperate valleys ---
     public const float EarthPillarsEnabled = 1f;
@@ -98,8 +98,8 @@ public static class UplandsConfig
     // --- Hill outcrops (HillOutcrops): tilted, half-buried stone ribs and low rounded stones on grassy slopes ---
     public const float HillOutcropsEnabled = 1f;
     // An outcrop field (a loose cluster): one candidate per FieldCellBlocks cell, a disc of FieldMin..MaxRadius
-    public const int HillOutcropFieldCellBlocks = 96;
-    public const float HillOutcropFieldChance = 0.45f;
+    public const int HillOutcropFieldCellBlocks = 80;
+    public const float HillOutcropFieldChance = 0.85f;
     public const float HillOutcropFieldMinRadius = 14f;
     public const float HillOutcropFieldMaxRadius = 32f;
     // One outcrop candidate per CellBlocks cell inside a field, accepted with Chance scaled by the slope: FlatKeep

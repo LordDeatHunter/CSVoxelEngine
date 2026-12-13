@@ -1,0 +1,33 @@
+{
+  // Funky features made common (docs/agents/biomes.md "Funky terrain" .. "Hill outcrops"): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/funky-common.json
+  // Default seed, Dynamic. Shots land in visual/funky-common/. The same spots filmed before and after the frequency
+  // raise (run the scenario in a checkout of each): an aerial over the land north of spawn (two spire clusters at
+  // (-143, 557) and (135, 540), absent before), an aerial over the arch row south of spawn (x -120..300, z -100..-1100),
+  // an aerial over the funky hill country round (-1150, 1300), and an eye-level view of the spire at (135, 540), a
+  // near view of the huge land arch at (127, -295) and a low view over a new steppe patch round (-384, 384).
+  "steps": [
+    {"op": "fly"},
+    {"op": "creative"},
+    {"op": "teleport", "pos": [0.5, 140.5, 400.5], "yaw": 90, "pitch": -32},
+    {"op": "wait", "seconds": 26},
+    {"op": "screenshot", "name": "aerial_north", "hideHud": true},
+    {"op": "teleport", "pos": [135.5, 30.62, 470.5], "yaw": 90, "pitch": 12},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "eye_spire", "hideHud": true},
+
+    {"op": "teleport", "pos": [330.5, 140.5, -100.5], "yaw": -126, "pitch": -28},
+    {"op": "wait", "seconds": 24},
+    {"op": "screenshot", "name": "aerial_arches", "hideHud": true},
+    {"op": "teleport", "pos": [64.5, 80.5, -246.5], "yaw": -38, "pitch": -10},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "near_arch", "hideHud": true},
+
+    {"op": "teleport", "pos": [-700.5, 150.5, 1000.5], "yaw": 135, "pitch": -28},
+    {"op": "wait", "seconds": 26},
+    {"op": "screenshot", "name": "aerial_funky", "hideHud": true},
+    {"op": "teleport", "pos": [-250.5, 60.5, 300.5], "yaw": 141, "pitch": -12},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "low_funky_steppe", "hideHud": true}
+  ]
+}

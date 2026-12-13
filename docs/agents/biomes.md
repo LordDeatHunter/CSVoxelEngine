@@ -577,7 +577,9 @@ mushrooms (a cap on a narrow stem) with drips under them and the odd big floatin
 `FunkyTerrain.Weight`, read once per column at the end of `TerrainGenerator.Compute` on its final height, is a
 low-frequency mask noise (seed offset 250, `MaskFrequency`) past a threshold that drops from `MaskThresholdLowland`
 to `MaskThresholdHighland` with the land's height, so hills and mountains get patches far more often than plains
-(about 4.6 % of chunk columns hold some funk on the default seed, a patch every 800 blocks or so). It is exactly 0
+(on the default seed about 8.4 % of land columns and 6 % of chunk columns hold some funk, against 3.0 % and 2.4 %
+before the 2026-12-13 raise, which lowered both thresholds and kept the mask frequency, so every older patch stays
+where it was and only spreads wider). It is exactly 0
 in a Legacy world, in the Dynamic spawn clearing, on any column holding water, in the ocean, desert and Charred
 land, and it fades out smoothly before each by the ocean, desert, surface-water and volcanic-province weights
 (never a biome switch, which would cut a wall into a patch), and is capped so the band stays under the terrain
@@ -625,7 +627,9 @@ their ambient occlusion read darker; the cleanup's depth cap keeps every hollow 
 site on a patch sees the raised heights (the flatness tests reject most of them). **Cost**: one 2D noise per land
 column; a funky chunk column's `Compute` costs about 0.2 to 0.5 ms more than plain land (2026-12-12, `PERF.md`).
 `visual-examples/funky-terrain.json` films a steppe patch from the ground (standing under an arch, under a shelf,
-round a stone mushroom) and a taiga patch. Tests: `FunkyTerrainTests`.
+round a stone mushroom) and a taiga patch; `visual-examples/funky-common.json` films the same spots before and after
+the 2026-12-13 frequency raise. Tests: `FunkyTerrainTests`; `FunkyLandmarkSpacingTests` checks that spires, arches and
+anomalies keep their gaps and stay out of the funky patches.
 
 **Funky spires** (`WorldGen/Spires/`, tuning `SpireConfig`, Dynamic only). Rare clusters of tall sculpted rock forms rising
 30-70 blocks out of temperate and dry grassland and hill country: a steep hill whose top sweeps up into a leaning horn that
@@ -633,11 +637,13 @@ overhangs, a sheer flat-topped column, a lower crest overhanging one side, grass
 the cliff strata. **Where** (`SpireSites`): one candidate per `ClusterCellBlocks` cell (chance `ClusterChance`, kept
 `ClusterCellMargin` off the cell's edges), a cluster when its center is forest, steppe or savanna below the snow line, off
 an extreme range's bare body (`ExtremeRanges.FunkShare`), away from the Charred line and every `FeatureExclusion`
-footprint and out of the `SpawnClearRadius`. Its `MinForms..MaxForms` forms stand `FormMinSpread..FormMaxSpread` round the
+footprint, out of the `SpawnClearRadius`, and with no funky terrain in the `FormMaxSpread` square round its center
+(`FunkyTerrain.Reshapes`, sampled every `FunkySampleBlocks`), so a cluster never piles onto a funky patch. Its `MinForms..MaxForms` forms stand `FormMinSpread..FormMaxSpread` round the
 center wherever their own footprint is dry land (no lake or river weight, not ocean, desert or Charred), the rim's land
 spreads at most `MaxGroundSpread` and stands `MinGroundAboveSea` over the sea; a form is cut down to stay
 `CeilingClearance` under the 186 ceiling, or dropped under `MinHeightShare` of its roll. Water does not decide where a
-cluster stands (about 1 cell in 13 holds one on the default seed, the forms' boxes cover well under 2 % of land). The
+cluster stands (on the default seed about one cluster per 1,400 x 1,400 blocks, 78 in a 12,288-block square against
+34 before the 2026-12-13 raise, the forms' boxes covering about 0.3 % of land). The
 verdict reads the column functions, plus the real columns (`WaterfallProbe`, computed without spires or falls) for the
 water, and is cached per cell. **Shape** (`SweptForm`, shared shape code): an elliptical section swept up a spine that
 leans `t^Curve` of the way to its lean vector, the radius narrowing from base to tip as `(1 - t)^Taper`, stretched along
@@ -678,9 +684,11 @@ candidate per `CellBlocks` cell (chance `Chance`, kept `CellMargin` off the edge
 from the lava rivers, Charred and desert. A center on the Ocean or on lake or river water (`SurfaceWaterWeight`) is a
 wet arch; any other is a land arch, which needs forest, steppe, savanna or taiga below the snow line, off an extreme
 range's bare body. The size is `u^SizeSkew` of a hashed unit (so the large ones are rare: about two in three arches
-are small, one in eight huge; about one cell in 18 holds an arch, a quarter of them wet, on the default seed) and drives the pillar count, radius and span, the crown, the roof
+are small, one in eight huge; on the default seed about one arch per 765 x 765 blocks, 258 in a 12,288-block square
+against 96 before the 2026-12-13 raise, two in five of them wet) and drives the pillar count, radius and span, the crown, the roof
 thickness, width and dome. The arch's box must miss every `FeatureExclusion` footprint, the volcano cones, the sea
-cliffs and the spire clusters. The floors come from the real columns (`WaterfallProbe`, computed without spires, arches
+cliffs, every spire cluster's box by `SpireGap` and the funky terrain (`FunkyTerrain.Reshapes`, every
+`FunkySampleBlocks`), so arches, spires and funky patches stay apart. The floors come from the real columns (`WaterfallProbe`, computed without spires, arches
 or falls): a wet arch needs every pillar and arch middle on water of the center's level, each pillar `MinDepth..MaxDepth`
 deep; a land arch needs its whole footprint dry, its ground spread under `LandMinSpread..LandMaxSpread` (by size) and
 `LandMinAboveSea` over the sea, and its crown stands over its highest ground. The verdict is cached per cell.
@@ -757,6 +765,8 @@ builder (`AnomalyForms`) is tried at the center and then at up to `SpotTries` sp
 first whose ground holds it kept, and the whole box must miss the volcano guards and the erg (`FeatureExclusion`),
 every spire cluster and spire fall, mega arch, sea cliff, waterfall and raised river's fall (`RiverFalls`), every hot
 spring and oasis pond (each digs and floods its own pool, which a cut or form would split), and the funky terrain (sampled every
+every spire fall, sea cliff and waterfall, every spire cluster's and mega arch's box by `LandmarkGap` more (so two
+kinds of landmark never crowd one spot), and the funky terrain (`FunkyTerrain.Reshapes`, sampled every
 `FunkySampleBlocks`, since the forms are measured on the plain land height). Every spot a form stands on is dry, not
 ocean (but a coast's shallow sea) and uncut by a ravine or canyon (`TerrainGenerator.CutDepthAt`). The verdict reads
 the column functions and those features' verdicts only (they measure `WaterfallProbe` columns, which carry no
@@ -784,9 +794,10 @@ under it, so an island over the sea is green, and `ColumnCache` keeps at least `
 through) for needles and desert sites. Both run only with `waterfalls` (the real columns), never in the probe. The fill,
 the cliff strata, trees (they root on islands, roofs and caps), snow, skylight, the map and the far LOD all read the
 real columns, so none needs a hook; the server generates the cells and a client receives them like any chunk (nothing
-on the wire). **Frequency** (default seed, a 53 x 53 cell square, 87 km2): 646 sites, one per about 370 x 370 blocks: 178
-floating islands, 143 needles, 90 sinkholes, 69 pillar clusters, 59 hollow hills, 55 mushroom rock groups, 33 overhangs and
-19 slot canyons. **Cost**: an anomaly's chunk column pays about 1.8-2.0 ms in `Compute` against 1.2-1.3 ms plain, other
+on the wire). **Frequency** (default seed, a 12,288-block square, 151 km2, after the 2026-12-13 raise of the other funky
+features, which `Chance` 1 offsets so the anomalies hold their count): 996 sites, one per about 390 x 390 blocks: 253
+floating islands, 237 needles, 154 sinkholes, 117 mushroom rock groups, 101 pillar clusters, 66 hollow hills, 41 overhangs
+and 27 slot canyons. **Cost**: an anomaly's chunk column pays about 1.8-2.0 ms in `Compute` against 1.2-1.3 ms plain, other
 columns one cached lookup per chunk column (`PERF.md`). `visual-examples/anomalies.json` (`VOXEL_TIME=147`) films every
 kind. Tests: `AnomalyTests`.
 
@@ -812,7 +823,9 @@ fixtures and the spawn rules know). The wetland fade uses the marsh's own shape 
 columns (about 1.7 at most on the default seed): its flanks break into grassy steps, never a cliff or an overhang. The term is an
 exact `0f` outside the mask, on sea, desert, jungle, highland and wetland land and at the spawn, so that land keeps its bits. On
 the default seed (12,000 x 12,000 blocks, every Forest/Taiga/Steppe/Savanna column) about 54% of temperate columns are raised and
-41% by 3 blocks or more (51% of the non-highland ones; 0.4% before the rework); about 15% carry a back hill and 3% a hump. The term
+41% by 3 blocks or more (51% of the non-highland ones; 0.4% before the rework); about 26% carry a back hill and 9% a hump
+(15% and 3% before the 2026-12-13 raise, which widened the base crest and let the back hill and the hump ride lower on
+the tier below). The term
 costs about 73 ns a column (at most four one-octave noises). `DoubleHillTests`; `visual-examples/uplands.json` (`double_hills_*`,
 `stacked_hills_*`).
 
@@ -846,7 +859,8 @@ every generated loot chest (`LootChestSeal`), so it rolls on first open, saves a
 **Hill outcrops** (`WorldGen/Uplands/HillOutcrops.cs`, `OutcropShape.cs`, `OutcropSite.cs`, `HillOutcropStamp.cs`, tuning
 `UplandsConfig.HillOutcrop*`, Dynamic only). Tilted, half-buried ribs of stone (a stratum breaking the surface) and a few low
 rounded stones poking out of grassy slopes in loose clusters, 1-6 blocks over the ground. **Where**: a two-level hash like the
-pillars': a field per 96-block cell (chance 0.45, salt `HOFI`, a disc of 14-32 blocks, the cluster) and inside a field one
+pillars': a field per 80-block cell (chance 0.85, salt `HOFI`; about 180 sites per km2 of the default seed's land round
+the origin, 77 before the 2026-12-13 raise, a disc of 14-32 blocks, the cluster) and inside a field one
 candidate per 11-block cell (salt `HOSI`), whose verdict (`HillOutcrops.SiteAt`, a `GenerationalCache`, reset by
 `WorldSeed.Apply`) needs its center in a field, the rock clear of `HillOutcropSpawnClearRadius` (96) round the origin, a Forest,
 Taiga or Steppe biome (none in the desert, savanna, jungle, snow or wetlands), a dry center column, a rim (radius

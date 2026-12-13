@@ -12,10 +12,14 @@ public static class MegaArchConfig
     public const float Enabled = 1f;
 
     // --- Sites (MegaArchSites): one candidate per CellBlocks cell, rolled with Chance ---
-    public const int CellBlocks = 288;
-    public const float Chance = 0.55f;
+    public const int CellBlocks = 200;
+    public const float Chance = 1f;
     // A candidate's center is kept CellMargin off its cell's edges, so two arches never crowd each other
     public const int CellMargin = 72;
+    // An arch's box keeps this many blocks clear of every spire cluster's, and out of the funky terrain's patches
+    // (sampled on a grid of FunkySampleBlocks), so the landmarks stay apart
+    public const int SpireGap = 48;
+    public const int FunkySampleBlocks = 12;
     // No arch within this many blocks of the origin spawn
     public const int SpawnClearRadius = 320;
     // The size roll is u^SizeSkew: many small arches, few huge ones (a share 1 - 0.67^(1/SizeSkew) is over two thirds)

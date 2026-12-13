@@ -71,6 +71,26 @@ internal static class FunkyTerrain
     }
 
     /// <summary>
+    /// Whether the funky terrain reshapes any of the inclusive world box, sampled every <paramref name="step"/> blocks
+    /// (and on its far edges) on the plain land's height: a sculpted landmark (a spire cluster, a mega arch, a worldgen
+    /// anomaly) keeps out of a patch, which would swallow its form or bury its foot, so the funky features stay apart.
+    /// Reads the column functions only, never a computed column, so a site verdict can call it.
+    /// </summary>
+    internal static bool Reshapes(int minX, int minZ, int maxX, int maxZ, int step)
+    {
+        for (var x = minX; x <= maxX + step - 1; x += step)
+        for (var z = minZ; z <= maxZ + step - 1; z += step)
+        {
+            float px = Math.Min(x, maxX), pz = Math.Min(z, maxZ);
+            var biome = TerrainGenerator.BiomeWeights(px, pz, out var ocean, out var desert);
+            var height = (int)TerrainGenerator.LandHeightAt(px, pz);
+            if (Weight(px, pz, height, biome, ocean, desert, TerrainGenerator.SurfaceWaterWeight(px, pz),
+                    TerrainGenerator.NoWater) > 0f) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
     /// The funky cells of one chunk column from its final <paramref name="heights"/> and per-column
     /// <paramref name="weights"/>, or null when every weight is 0. Raises each funky column's height to its band's top.
     /// </summary>
