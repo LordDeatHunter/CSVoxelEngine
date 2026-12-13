@@ -608,7 +608,9 @@ arch's crown and the floor under it both wear grass while a shelf's soil cap sit
 column (mountain cap) stays all rock, and `CliffStrata` bands the exposed stone afterwards. Under water the fill is
 rock: a band cell over its base up to the column's water level (`wetTop`, a wet column's level) is stone, and a band
 cell over its base takes the dry land's cover (an Ocean column's from `CoastShores.LandCover` of its coast land, a
-sealed column's grass straight on stone), so an islet's top never wears sea sand. The carvers measure
+sealed column's grass straight on stone), so an islet's top never wears sea sand. A band's `FunkyColumns.Cover`
+overrides the column's rule: `Earthen` wears the column biome's grass over at least `MaxSoilDepth` of soil (a
+worldgen anomaly's island over the sea or a desert shore), `Bare` is rock all through (a needle, a desert anomaly). The carvers measure
 depth from the raised height (`ColumnData.CarveTop`), so caves can open into the alcoves, except in a sealed column
 (`FunkyColumns.Sealed`, a mega arch's), where `CarveTop` is the ground under the band and the carvers and underground
 stamps (lava, pools, cave lava lakes, formations, gravel pockets) stay below it; the cave stamps (`CaveDressing`,
@@ -740,6 +742,52 @@ temperate one (`PERF.md`); every column outside the province pays one province r
 wide aerials, one shot per district kind, the floating rocks, a fissure, the lava pits and eye-level views. Tests:
 `ScorchTests` (every kind appears inside and none outside, almost nothing plain, determinism, seams, no small floaters,
 lava walled in).
+
+**Worldgen anomalies** (`WorldGen/Anomalies/`, shared shapes in `WorldGen/Shapes/`, tuning `AnomalyConfig`, Dynamic only).
+Old-alpha oddities over the rest of the world, each one big coherent form. **Where** (`AnomalySites`): one candidate per
+`CellBlocks` (176) cell, rolled with `Chance`, kept `CellMargin` off the edges; the land at the center picks the kind from
+a weighted table (`KindFor`): a **coast** (the Ocean biome no deeper than `CoastMaxDepth`, or land with ocean weight over
+`CoastOceanWeight`) draws floating islands, sea needles and overhangs; **mountain** land (over the rock line) needles,
+overhangs, slots and islands; then forest (islands, hollow hills, overhangs, sinkholes, a few of the rest), taiga and
+frozen (needles, slots, overhangs, sinkholes, hollow hills), steppe (pillars, mushroom rocks, slots, hollow hills),
+savanna (mushroom rocks, pillars), jungle (islands, sinkholes, pillars) and the desert (mushroom rocks, slot canyons,
+needles, sinkholes, all bare rock: `BandCover.Bare`, so no sand hangs). None stands on Charred land or its fringe (the
+scorchlands have their own), in a wetland, by a lava river, in the `SpawnClearRadius` or the deep sea. The kind's
+builder (`AnomalyForms`) is tried at the center and then at up to `SpotTries` spots of the cell on the same land, the
+first whose ground holds it kept, and the whole box must miss the volcano guards and the erg (`FeatureExclusion`),
+every spire cluster and spire fall, mega arch, sea cliff and waterfall, and the funky terrain (sampled every
+`FunkySampleBlocks`, since the forms are measured on the plain land height). Every spot a form stands on is dry, not
+ocean (but a coast's shallow sea) and uncut by a ravine or canyon (`TerrainGenerator.CutDepthAt`). The verdict reads
+the column functions and those features' verdicts only (they measure `WaterfallProbe` columns, which carry no
+anomaly), so it is cached per cell and ruins and towers keep clear of it (`AnomalySites.Meets`).
+**Kinds**: **floating islands** (`FloatingRock`, `IslandMinRadius..Max` 8-15, hovering `IslandMinHover..Max` over the
+highest ground under them or over the sea, a keel of 1.1-1.9 radii, up to two lesser islands); **giant overhangs** (one
+`TiltedSlab` 24-40 long, 12-20 wide, 4-7 thick, its long axis down the steepest of eight headings, its back buried in the
+hill and its front at least `LedgeMinGap` over the ground); **skinny pillars** (4-9 near-straight `SweptForm` posts 1.3-2.6
+in radius rising 16-42 over the highest ground round their foot); **sky needles** (a tall `SweptForm` needle 60-118 high
+on a skirted foot, up to two lesser ones, bare stone); **sinkholes** (`SinkholeCut`: a sheer wobbling shaft 6-12 in
+radius, 32-62 deep but never under `SinkholeMinFloorY`, a shelf spiraling down half its wall, a slumped mouth; the ring
+round it level within 12 and dry); **slot canyons** (`SlotCut`: a 2.4-5 wide slot winding up to `SlotWander` off a line
+of 70-120 blocks along the first of four headings whose middle stands `SlotMinHill` over both ends, its floor ramping
+from one end's ground to the other's, so it daylights at both; `SlotBridgeChance` of them carry a **natural bridge**, a
+level `TiltedSlab` spanning the slot under the lower rim with `SlotBridgeHeadroom` under it); **mushroom rocks** (1-4
+stems with a `FloatingRock` cap 5.5-10 in radius, the stem lengthened by the rise of the ground under the cap); **hollow
+hills** (`Shapes/HollowDome`: a lobed grassy dome 14-20 in radius on ground level within `HollowMaxGroundSpread`, its
+shell `HollowShell` thick round a hall floored at the highest ground, lit by an oculus over `HollowSkylightShare` of the
+hall's radius and a 4-wide, 5-tall doorway). **Columns**: `AnomalyColumns.Gather` collects the sites reaching a chunk
+column once before the column loop; `Cut` lowers a sinkhole's or slot's columns there (bare walls inside, the slump keeps
+its soil) on a dry column; `Apply`, after the scorchlands, ORs the forms' cells into the funky bands (`BandShapes.Bits`),
+fills one-cell pinholes, runs `FunkyCleanup` with `OpenAirDepth`, seals the touched columns (no cave or ore pocket in a
+form) and marks their `FunkyColumns.Cover`: `Earthen` (grass over dirt on every exposed top whatever the biome or shore
+under it, so an island over the sea is green, and `ColumnCache` keeps at least `MaxSoilDepth` of soil) or `Bare` (rock all
+through) for needles and desert sites. Both run only with `waterfalls` (the real columns), never in the probe. The fill,
+the cliff strata, trees (they root on islands, roofs and caps), snow, skylight, the map and the far LOD all read the
+real columns, so none needs a hook; the server generates the cells and a client receives them like any chunk (nothing
+on the wire). **Frequency** (default seed, a 53 x 53 cell square, 87 km2): 646 sites, one per about 370 x 370 blocks: 178
+floating islands, 143 needles, 90 sinkholes, 69 pillar clusters, 59 hollow hills, 55 mushroom rock groups, 33 overhangs and
+19 slot canyons. **Cost**: an anomaly's chunk column pays about 1.8-2.0 ms in `Compute` against 1.2-1.3 ms plain, other
+columns one cached lookup per chunk column (`PERF.md`). `visual-examples/anomalies.json` (`VOXEL_TIME=147`) films every
+kind. Tests: `AnomalyTests`.
 
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
 `UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries

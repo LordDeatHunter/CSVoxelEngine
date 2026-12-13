@@ -6,6 +6,7 @@ using VoxelEngine.Effects.Climate;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
@@ -554,6 +555,9 @@ public static class TerrainGenerator
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
+        // The worldgen anomalies reaching this chunk column (none in a Legacy world, and none in the waterfall probe's
+        // columns, which the verdicts of the features the anomalies keep clear of measure)
+        var anomalies = waterfalls ? AnomalyColumns.Gather(chunkX, chunkZ) : null;
 
         for (var x = 0; x < Chunk.Size; x++)
         {
@@ -782,6 +786,11 @@ public static class TerrainGenerator
                     if (cover != ScorchSurface.None) (scorchCover ??= new ScorchSurface[count])[i] = cover;
                 }
 
+                // An anomaly's sinkhole or slot canyon (AnomalyColumns.Cut) on a dry column: the walls inside are bare
+                if (anomalies is not null && !waterfall && waterLevel[i] == NoWater
+                    && AnomalyColumns.Cut(anomalies, worldX, worldZ, ref heights[i]) == 2)
+                    soil = 0;
+
                 dirtDepth[i] = (byte)soil;
 
                 // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
@@ -837,6 +846,8 @@ public static class TerrainGenerator
         if (waterfalls) funky = MegaArchColumns.Apply(chunkX, chunkZ, heights, funky);
         // And the scorchlands' shards, slabs and floating rocks
         funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
+        // And the worldgen anomalies' islands, ledges, pillars, needles, bridges, mushroom rocks and hollow hills
+        funky = AnomalyColumns.Apply(chunkX, chunkZ, anomalies, heights, funky);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
@@ -882,6 +893,22 @@ public static class TerrainGenerator
     /// already gone at a great lake's outline and tapers back in across its guard band, leaving
     /// its banks and island whole.
     /// </summary>
+    /// <summary>
+    /// How deep the ravines and canyons cut the dry land column (x, z), as <see cref="Compute(int, int, bool)"/> cuts it
+    /// from the column's land height (<see cref="LandHeightAt"/>): 0 off every cut. What a feature measured on the land
+    /// height (an anomaly's form) reads to keep its foot off a gorge it would otherwise hang over.
+    /// </summary>
+    internal static int CutDepthAt(float x, float z)
+    {
+        BiomeWeights(x, z, out var oceanWeight, out _);
+        var fade = RavineCutFade(oceanWeight, SurfaceWaterWeight(x, z));
+        var ravine = WorldGenerationConfig.RavinesEnabled ? (int)(RavineDepthAt(x, z) * fade) : 0;
+        var canyon = WorldSeed.Profile == WorldGenProfile.Dynamic
+            ? TerrainCanyons.CutDepth((int)x, (int)z, (int)LandHeightAt(x, z) - ravine, NoWater, oceanWeight, fade)
+            : 0;
+        return ravine + canyon;
+    }
+
     private static float RavineCutFade(float oceanWeight, float surfaceWaterWeight) =>
         (1f - MathUtils.SmoothStep(WorldGenerationConfig.OceanShoreWeight, 0.5f, oceanWeight))
         * (1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.WaterBodyThreshold,

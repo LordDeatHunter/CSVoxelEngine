@@ -226,7 +226,21 @@ public static class ColumnCache
                 else if (dryTop == TerrainGenerator.SoilBlock)
                     dryTop = TerrainGenerator.SurfaceBlock;
             }
-            if (funky!.Sealed?[funkyIndex] == true) drySoil = TerrainGenerator.RockBlock;
+            switch (funky!.Cover?[funkyIndex] ?? BandCover.Default)
+            {
+                // A worldgen anomaly's earth (a floating island, a hollow hill) is grass over dirt whatever lies under it
+                case BandCover.Earthen:
+                    (dryTop, drySoil) = (TerrainGenerator.SurfaceBlock, TerrainGenerator.SoilBlock);
+                    soilDepth = Math.Max(soilDepth, FunkyTerrainConfig.MaxSoilDepth);
+                    break;
+                // And a desert or stone one is rock through, its ground cell included
+                case BandCover.Bare:
+                    soilDepth = 0;
+                    break;
+                default:
+                    if (funky.Sealed?[funkyIndex] == true) drySoil = TerrainGenerator.RockBlock;
+                    break;
+            }
             FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
                 topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil);
             return;

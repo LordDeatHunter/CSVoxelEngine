@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Scorch;
+using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
@@ -81,6 +82,8 @@ public static class RuinPlacement
         if (MegaArchSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or under a scorched shard, slab or floating rock
         if (ScorchForms.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or in a worldgen anomaly
+        if (AnomalySites.Meets(x - half, z - half, x + half, z + half)) return false;
         if (WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(x - half - 1, z - half - 1, x + half + 1, z + half + 1))
             return false;
         var step = template.MaxStep ?? WorldFeatureConfig.RuinSurfaceMaxStep;

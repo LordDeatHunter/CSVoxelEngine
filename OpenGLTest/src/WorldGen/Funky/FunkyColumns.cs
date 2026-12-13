@@ -26,12 +26,20 @@ public sealed class FunkyColumns
     /// </summary>
     internal readonly bool[]? Sealed;
 
-    internal FunkyColumns(int[] bandBase, UInt128[] solid, int lowestBase, bool[]? sealedColumns = null)
+    /// <summary>
+    /// What each column's band wears in place of its own cover rule (<see cref="BandCover"/>: a worldgen anomaly's
+    /// earth or bare rock), or null when every column keeps its own.
+    /// </summary>
+    internal readonly BandCover[]? Cover;
+
+    internal FunkyColumns(int[] bandBase, UInt128[] solid, int lowestBase, bool[]? sealedColumns = null,
+        BandCover[]? cover = null)
     {
         Base = bandBase;
         Solid = solid;
         LowestBase = lowestBase;
         Sealed = sealedColumns;
+        Cover = cover;
     }
 
     /// <summary>The highest solid cell of a band (bit 0 must be set).</summary>
