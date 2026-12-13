@@ -10,6 +10,23 @@ public sealed class MapLayoutTests
     private static readonly Vector2 Canvas = new(1920f, 1080f);
 
     [Fact]
+    public void OpeningTheMapStartsOnThePlayerAfterAPan()
+    {
+        var view = new MapScreenView();
+        view.Open();
+        view.PanTo(new Vector2(500f, -300f));
+        Assert.False(view.Following);
+        view.Close();
+        view.Open();
+        Assert.True(view.Following);
+        var player = new Vector2(12f, 34f);
+        view.Follow(player);
+        Assert.Equal(player, view.Center);
+        view.PanTo(new Vector2(1f, 1f));
+        Assert.False(view.Following);
+    }
+
+    [Fact]
     public void AWorldPointRoundTripsThroughTheMapScreen()
     {
         var center = new Vector2(-123.5f, 456.25f);

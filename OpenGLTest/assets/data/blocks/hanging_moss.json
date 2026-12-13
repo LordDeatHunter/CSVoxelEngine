@@ -14,6 +14,7 @@
   "light": { "passes": true },
   "hasItem": false,
   "needsSupport": true,
+  "climbable": true,
   "support": "above",
   "randomTick": { "behavior": "growDown" },
   "blocksSight": false,

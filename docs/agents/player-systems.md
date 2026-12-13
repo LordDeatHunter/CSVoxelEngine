@@ -41,7 +41,7 @@ around the player with the player's arrow turning, square or round (`GameSetting
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`
 like the quest book, from a clean play state; M, E or Escape close it, and the death screen, the pause menu and a world
 switch put it down): a drag pans, the wheel zooms about the pointer (`MapScreenView`, GL-free: it follows the player
-until panned, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, and the
+until panned, every open starts on the player again, and CENTER goes back to that at `MapConfig.DefaultZoom`), the MINIMAP button flips the shape, and the
 name of a waystone under the pointer shows, and so do the pointer's block coordinates, but only in creative or with a compass on the hotbar. The data is GL-free in `src/Map/`:
 - **Tiles.** `MapTracker` (one per client world, built by `WorldRenderer` on the first HUD frame, so a server never
   scans) keeps a `MapTile` (16x16 packed sRGB texels, alpha 0 unexplored, plus each column's height) per (layer, chunk
@@ -125,7 +125,7 @@ surfaces again, while at the surface Space without sprint only holds the float (
 `PlayerBodyProbe.InWater`, so the hover rule never trips (`MovementRulesTests` feeds it the client's own
 simulated float and boost hop).
 
-**Climbing.** A body whose box overlaps the middle of a `climbable` cell (`PlayerBodyProbe.OnClimbable`: the strand,
+**Climbing.** (Ropes and every vine, `cliff_vine`, `jungle_vine`, `sky_vine`, `hell_vine`, `hanging_moss`, carry `climbable`.) A body whose box overlaps the middle of a `climbable` cell (`PlayerBodyProbe.OnClimbable`: the strand,
 `PlayerConfig.ClimbGrabHalfWidth` either side of the cell's center) and is off the ground, or holds Space, is held by it:
 `PlayerPhysics` drops gravity, Space climbs and crouch descends at `PlayerConfig.ClimbSpeed`, neither hangs still, and the
 air jump is ready again (`PlayerPhysics.IsClimbing`, `Camera.IsClimbing`). Walking off the strand lets go. Holding sprint on a rope (`PlayerPhysics.ClimbVelocity`, the one rule singleplayer, a client's prediction and the server's accepted states share): a descent becomes the slide at `PlayerConfig.RopeSlideSpeed`, an ascent the faster climb at `ClimbSprintSpeed`, which drains stamina like a sprint (`ClimbSprintDrainFactor` times `CombatConfig.SprintDrainPerSecond`) and falls back to `ClimbSpeed` once the pool is empty or exhausted. The slide bills no fall damage because the rope holds the fall (below); a body leaving the rope's end falls from there like any other. Other players see the same slide, since a remote climb animates from the mirrored body's motion. Both fall

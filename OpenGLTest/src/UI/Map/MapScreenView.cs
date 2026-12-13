@@ -9,8 +9,8 @@ namespace VoxelEngine.UI.Map;
 /// The [M] map screen's state: whether it is open, its open/close fade, the world XZ at the canvas center and the zoom
 /// (canvas units per block), the pointer, and the press being tracked (a click until it travels
 /// <see cref="MapConfig.DragThreshold"/>, then a pan). Until the player pans it, the view follows the player
-/// (<see cref="Following"/>); CENTER goes back to that at the default zoom. The view survives closing and reopening
-/// within a world. GL-free; main thread only.
+/// (<see cref="Following"/>); CENTER goes back to that at the default zoom. Opening the map always starts on the player (a pan from the last
+/// open is dropped; the zoom stays). GL-free; main thread only.
 /// </summary>
 internal sealed class MapScreenView
 {
@@ -44,6 +44,7 @@ internal sealed class MapScreenView
     public void Open()
     {
         IsOpen = true;
+        Following = true;
         EndPress();
     }
 
