@@ -139,9 +139,6 @@ body wears.
   made by
   `tools/generate-poi-ruin-tiles.py`. Redraw at single-texel detail with 4-8 well-separated shades per hue (the bone
   reads on every face, since ribs run every way), then delete the generator.
-- [ ] **Goblin hideout map pin** — `ui/map/hideout.png` (32x32, 9 colors: a grassy mound with a plank door and two
-  red eyes in the doorway, outlined like the other pins), made by `tools/generate-dungeon-map-icons.py`. Redraw (it sits
-  low in contrast on forest green), then delete the generator.
 - [ ] **Forgefather's Signet** — `items/forgefathers_signet.png` (the deep forge hall's relic, 32x32, 10 colors: a gold
   signet ring, an ember anvil on its black stone), made by `tools/generate-forge-relic-sprite.py`. Redraw, then delete the
   generator. The `forge_hall_chest` wears the bronze chest's skin and the `forge_vault_chest` the iron chest's.
@@ -697,10 +694,6 @@ placeholders back (`--check` compares).
 - [ ] **Quest book nodes** — `quest_node_circle.png` (a non-root quest's frame) and `quest_node_hex.png` (a root's, a
   pointy-top hexagon), 64x64: a dark fill inside a light rim, near gray, since `QuestBookRenderer` tints them by state
   (open, complete, hovered, the gold selection ring). Keep the item icon's room in the middle (about the inner 60%).
-- [ ] **Map icons** — `map/pin_arrow.png` (an arrowhead pointing up: a white fill inside a dark outline, since
-  `MapRenderer` tints the fill per pin kind and turns it to the heading), `map/waystone.png` (an obelisk on a plinth with
-  a rune line, drawn untinted) and `map/tower.png` (a battle tower marked with a tower map), 32x32, made by
-  `tools/generate-map-icons.py`. Keep the arrow pointing straight up and near white, and every icon centered.
 - [ ] **Quest check badge** — `quest_check.png`, 64x64, a green disc with a white check, drawn untinted at the top-right
   of a complete quest's node.
 - [ ] **Featherfall effect icon** — `effect_featherfall.png`, 32x32, a white feather on a diagonal (5 colors), the HUD
