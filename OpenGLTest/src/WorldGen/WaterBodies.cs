@@ -108,9 +108,22 @@ internal static class WaterBodies
     /// </summary>
     internal static void SampleSurfaceWater(float x, float z, float oceanWeight, out float lakeWeight,
         out int lakeSurface, out int lakeFloor, out float riverWeight, out int riverLevel, out int riverBank,
-        out float ravineGuard, out bool lavaLake)
+        out float ravineGuard, out bool lavaLake) =>
+        SampleSurfaceWater(x, z, oceanWeight, out lakeWeight, out lakeSurface, out lakeFloor, out riverWeight,
+            out riverLevel, out riverBank, out ravineGuard, out lavaLake, out _);
+
+    /// <summary><see cref="SampleSurfaceWater(float, float, float, out float, out int, out int, out float, out int, out int, out float, out bool)"/>,
+    /// plus <paramref name="riverReach"/>: the column's distance from the river's center line over the channel's
+    /// half-width (under 1 inside the channel, <see cref="float.MaxValue"/> where the river mask is shut), which tells the
+    /// seal (<see cref="WaterSeal"/>) the banks just past the channel's last wet column. Outside every great lake's guard a
+    /// river with weight stands at its own level (<see cref="HighRivers.LevelAt"/>), which is the sea level wherever its
+    /// land is low.</summary>
+    internal static void SampleSurfaceWater(float x, float z, float oceanWeight, out float lakeWeight,
+        out int lakeSurface, out int lakeFloor, out float riverWeight, out int riverLevel, out int riverBank,
+        out float ravineGuard, out bool lavaLake, out float riverReach)
     {
         lavaLake = false;
+        riverReach = float.MaxValue;
         if (VolcanoSites.InGuard(x, z))
         {
             lakeWeight = 0f;
@@ -123,11 +136,13 @@ internal static class WaterBodies
             return;
         }
         lakeWeight = LakeSample(x, z, out lakeSurface, out lakeFloor, out var pond);
-        riverWeight = RiverWeight(x, z);
+        riverWeight = RiverWeight(x, z, out riverReach);
         var great = GreatLakes.Sample(x, z, out var greatSurface, out var greatFloor, out ravineGuard,
             out riverLevel, out riverBank, out var outflow, out var greatCell);
         if (outflow > riverWeight) riverWeight = outflow;
         if (riverWeight > 0f) riverWeight *= VolcanoRiverGate(x, z);
+        // A great lake's guard keeps its own levels (its ramp, or the sea level); elsewhere the river stands at its own
+        if (riverWeight > 0f && ravineGuard <= 0f) riverLevel = HighRivers.LevelAt(x, z);
         if (great <= 0f)
         {
             lavaLake = lakeWeight > 0f && IsCharredPool(pond.CenterX, pond.CenterZ);
@@ -207,6 +222,23 @@ internal static class WaterBodies
     public static bool IsWaterColumn(int x, int z, int height) => height < WaterLevelAt(x, z);
 
     /// <summary>
+    /// The highest level a lake or river could flood the column (x, z) to, ignoring the biome and its desert gate (which
+    /// only ever shut water): the river's level where its channel passes the threshold, raised to the lake's surface where
+    /// a lake does, <see cref="NoWater"/> where neither does. An upper bound of <see cref="WaterLevelAt(float, float)"/>
+    /// on land, cheap enough for the seal (<see cref="WaterSeal"/>) to ask of a column's four neighbors. The sea and the
+    /// wetlands are not counted: they stand at the sea level, which a raised river's reference keeps away from.
+    /// </summary>
+    internal static int PotentialLevel(float x, float z)
+    {
+        SampleSurfaceWater(x, z, 0f, out var lake, out var lakeSurface, out _, out var river, out var riverLevel,
+            out _, out _, out _);
+        var level = NoWater;
+        if (river > WorldGenerationConfig.WaterBodyThreshold) level = riverLevel;
+        if (lake > WorldGenerationConfig.WaterBodyThreshold && lakeSurface > level) level = lakeSurface;
+        return level;
+    }
+
+    /// <summary>
     /// 0..1 multiplicative gate on a surface water body at (x, z): 1 away from a desert, fading to
     /// 0 as the column reaches the desert line (desert weight 0.5). Both the carve in <see cref="TerrainGenerator.Compute"/> and
     /// the flood test in <see cref="IsWaterColumn"/> read it, so a lake or river tapers out and
@@ -222,17 +254,17 @@ internal static class WaterBodies
 
     // One pond verdict per lake cell, accepted or not. A pure function of (cell, seed), so it lives
     // in the GenerationalCache like the other worldgen caches; sizing knobs in WorldGenerationConfig.
-    private static readonly GenerationalCache<(int X, int Z), (bool Accepted, int Surface, int Floor)> PondCache =
+    private static readonly GenerationalCache<(int X, int Z), (bool Accepted, int Surface, int Floor, bool Steep)> PondCache =
         new(WorldGenerationConfig.PondSiteCacheCapacity, WorldGenerationConfig.PondSiteCacheGenerations);
 
     // Static delegate, not a lambda at the call site: a closure would allocate on every call,
     // hits included, on the generation workers and the LOD builder.
-    private static readonly Func<(int X, int Z), (bool Accepted, int Surface, int Floor)> BuildPondSiteFor =
+    private static readonly Func<(int X, int Z), (bool Accepted, int Surface, int Floor, bool Steep)> BuildPondSiteFor =
         BuildPondSite;
 
     /// <summary>The cached pond verdict of lake cell (<paramref name="gx"/>, <paramref name="gz"/>):
     /// <see cref="BuildPondSite"/>, computed once per cell.</summary>
-    internal static (bool Accepted, int Surface, int Floor) PondSiteAt(int gx, int gz) =>
+    internal static (bool Accepted, int Surface, int Floor, bool Steep) PondSiteAt(int gx, int gz) =>
         PondCache.GetOrAdd((gx, gz), BuildPondSiteFor);
 
     /// <summary>Drops every cached pond verdict. Only for <see cref="WorldSeed.Apply"/>, while no worldgen
@@ -241,12 +273,12 @@ internal static class WaterBodies
 
     /// <summary>
     /// The uncached pond verdict of a lake cell: whether its rolled candidate is a pond
-    /// (<see cref="TryLakeSite"/>) and, when it is, the pond's surface and floor; <c>default</c> when the
+    /// (<see cref="TryLakeSite"/>) and, when it is, the pond's surface and floor and whether it is a steep tarn; <c>default</c> when the
     /// cell rolls no candidate or the site is refused. The spawn clearing is not tested here:
     /// <see cref="LakeSample"/> skips those cells before it asks, and the verdict is the same function
     /// either way.
     /// </summary>
-    internal static (bool Accepted, int Surface, int Floor) BuildPondSite((int X, int Z) cell)
+    internal static (bool Accepted, int Surface, int Floor, bool Steep) BuildPondSite((int X, int Z) cell)
     {
         if (!TerrainSites.TryRoll(cell.X, cell.Z, WorldGenerationConfig.LakeCellBlocks, LakeSalt,
                 WorldGenerationConfig.LakeChance, WorldGenerationConfig.LakeRadiusSkew, out _, out var centerX,
@@ -255,8 +287,8 @@ internal static class WaterBodies
 
         var nominal = MathUtils.Lerp(WorldGenerationConfig.LakeMinRadius,
             WorldGenerationConfig.LakeMaxRadius, size);
-        return TryLakeSite(centerX, centerZ, nominal, size, out var surface, out var floor)
-            ? (true, surface, floor)
+        return TryLakeSite(centerX, centerZ, nominal, size, out var surface, out var floor, out var steep)
+            ? (true, surface, floor, steep)
             : default;
     }
 
@@ -320,7 +352,7 @@ internal static class WaterBodies
                 best = w;
                 surface = site.Surface;
                 floor = site.Floor;
-                pond = new PondCandidate(hash, centerX, centerZ, nominal, size);
+                pond = new PondCandidate(hash, centerX, centerZ, nominal, size, site.Steep);
             }
         }
 
@@ -343,8 +375,9 @@ internal static class WaterBodies
     /// river ramp) is dropped first, so the two lake tiers never share a column and never split a surface.
     /// </summary>
     private static bool TryLakeSite(float centerX, float centerZ, float radius, float size,
-        out int surface, out int floor)
+        out int surface, out int floor, out bool steep)
     {
+        steep = false;
         if (VolcanoSites.IntersectsConeDisc(centerX, centerZ, radius))
         {
             surface = 0;
@@ -364,7 +397,11 @@ internal static class WaterBodies
 
         surface = 0;
         floor = 0;
-        if (rimMax - rimMin > WorldGenerationConfig.LakeSiteFlatness) return false;
+        if (rimMax - rimMin > SiteFlatness(rimMin)) return false;
+        steep = rimMax - rimMin > WorldGenerationConfig.LakeSiteFlatness;
+        // A tarn holds water only: a steep bowl fills only its low side, and a Charred pond's dry lava bed would then
+        // lie open for the stamps after its crust
+        if (steep && IsCharredPool(centerX, centerZ)) return false;
 
         var depth = MathUtils.Lerp(WorldGenerationConfig.LakeMinDepth,
             WorldGenerationConfig.LakeMaxDepth, size * size);
@@ -376,6 +413,14 @@ internal static class WaterBodies
             return false;
         return true;
     }
+
+    /// <summary>How far a pond's rim may climb over its lowest point: <see cref="WorldGenerationConfig.LakeSiteFlatness"/>,
+    /// or in a Dynamic world <see cref="HighWaterConfig.TarnFlatness"/> for a mountain tarn, whose lowest rim stands at least
+    /// <see cref="HighWaterConfig.TarnMinRim"/> over the sea level (its surface still sits under that lowest point).</summary>
+    private static float SiteFlatness(float rimMin) =>
+        HighRivers.Active && rimMin >= WorldGenerationConfig.SeaLevel + HighWaterConfig.TarnMinRim
+            ? HighWaterConfig.TarnFlatness
+            : WorldGenerationConfig.LakeSiteFlatness;
 
     /// <summary>Blocks between river samples across a lake candidate's footprint, ring to ring and along a ring.</summary>
     internal const float RiverSampleSpacing = 6f;
@@ -415,15 +460,22 @@ internal static class WaterBodies
     /// <summary>0..1 river weight: a warped ridge band (|noise| near zero) gated by a rarity mask. The band is
     /// <see cref="WorldGenerationConfig.RiverWidth"/> wide, widened along a big river's stretch
     /// (<see cref="BigRivers.ChannelWidth"/>), whose broader parabola also slopes its banks more gently.</summary>
-    internal static float RiverWeight(float x, float z)
+    internal static float RiverWeight(float x, float z) => RiverWeight(x, z, out _);
+
+    /// <summary><see cref="RiverWeight(float, float)"/>, plus <paramref name="reach"/>: the ridge over the channel's width
+    /// (under 1 inside the channel), <see cref="float.MaxValue"/> past <see cref="HighWaterConfig.RiverNearShare"/> of the
+    /// widest channel or where the mask is shut.</summary>
+    internal static float RiverWeight(float x, float z, out float reach)
     {
+        reach = float.MaxValue;
         var ridge = RiverRidge(x, z, out var mask);
-        if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale) return 0f;
+        if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale * HighWaterConfig.RiverNearShare)
+            return 0f;
 
         var width = BigRivers.ChannelWidth(BigRivers.Grade(x, z));
-        if (ridge >= width) return 0f;
-
         var t = ridge / width;
+        reach = t;
+        if (t >= 1f) return 0f;
         return mask * (1f - t * t);
     }
 
@@ -467,13 +519,27 @@ internal static class WaterBodies
         climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
             WorldGenerationConfig.RiverValleyLandEnd, land);
         var floor = WorldGenerationConfig.SeaLevel + WorldGenerationConfig.RiverValleyFloorHeight;
-        if (!WorldGenerationConfig.LakesAndRiversEnabled || land <= floor || climb <= 0f) return land;
+        if (!WorldGenerationConfig.LakesAndRiversEnabled || land <= floor) return land;
+        // A raised river (HighRivers) measures its climb from its own level, so only a sea-level world can stop here
+        if (climb <= 0f && !HighRivers.Active) return land;
 
         var ridge = RiverRidge(x, z, out var mask);
         if (ridge >= WorldGenerationConfig.RiverValleyWidth * BigRivers.MaxValleyScale) return land;
         var grade = BigRivers.Grade(x, z);
         var valleyWidth = BigRivers.ValleyWidth(grade);
         if (ridge >= valleyWidth) return land;
+
+        // The floodplain stands over the river's own level, and the climb is measured from it; at the sea level both are
+        // exactly the values above
+        var lift = ValleyLevel(x, z) - WorldGenerationConfig.SeaLevel;
+        if (lift > 0)
+        {
+            floor += lift;
+            climb = 1f - MathUtils.SmoothStep(WorldGenerationConfig.RiverValleyLandStart,
+                WorldGenerationConfig.RiverValleyLandEnd, land - lift);
+            if (land <= floor) return land;
+        }
+        if (climb <= 0f) return land;
 
         var fades = mask * SurfaceWaterGate(desertWeight);
         if (fades <= 0f) return land;
@@ -496,6 +562,17 @@ internal static class WaterBodies
             BigRivers.ChannelWidth(grade) / valleyWidth, floodplain, t);
         var shape = relief + (1f - relief) * rise;
         return MathUtils.Lerp(land, floor + (land - floor) * shape, strength);
+    }
+
+    /// <summary>The river level a valley at (x, z) is pressed toward: <see cref="HighRivers.LevelAt"/>, but the sea level
+    /// inside a great lake's guard, where the valley keeps its old floodplain and yields to the lake
+    /// (<see cref="GreatLakes.RiverValleyShield"/>).</summary>
+    private static int ValleyLevel(float x, float z)
+    {
+        var level = HighRivers.LevelAt(x, z);
+        if (level == WorldGenerationConfig.SeaLevel) return level;
+        GreatLakes.Sample(x, z, out _, out _, out var guard, out _, out _, out _, out _);
+        return guard > 0f ? WorldGenerationConfig.SeaLevel : level;
     }
 
     /// <summary>

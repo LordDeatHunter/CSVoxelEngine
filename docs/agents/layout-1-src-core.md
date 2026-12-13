@@ -260,6 +260,7 @@ OpenGLTest/
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
       AudioConfig.cs           # ambience clip folders, volume, gaps and outdoor gate; the rain loop's fades and muffle; the sfx volume
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
+      HighWaterConfig.cs       # high water (Dynamic): river level grid, margin and step, river falls, tarn rim and flatness
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
       GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
       GroundCoverConfig.cs     # Dynamic ground cover: meadow grass field and shares, flower clump field, kinds and sunflower share,

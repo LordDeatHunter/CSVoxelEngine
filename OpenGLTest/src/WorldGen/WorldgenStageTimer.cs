@@ -145,6 +145,8 @@ internal sealed class WorldgenStageTimer
         EarthPillars,
         /// <summary>WaterfallStamp.Stamp, the springs and falls (Dynamic only).</summary>
         Waterfalls,
+        /// <summary>ElevatedWaterSeal.Stamp, the plugs beside and under water above the sea level (Dynamic only).</summary>
+        WaterSeal,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
         /// <summary>CloudPatchGenerator.Stamp.</summary>

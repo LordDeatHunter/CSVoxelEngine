@@ -586,9 +586,11 @@ public static class TerrainGenerator
                 var riverBank = NoWater;
                 var ravineGuard = 0f;
                 var lavaLake = false;
+                var riverReach = float.MaxValue;
                 if (WaterBodies.CanHoldSurfaceWater(biome))
                     WaterBodies.SampleSurfaceWater(worldX, worldZ, oceanWeight, out lakeWeight, out lakeSurface,
-                        out lakeFloor, out riverWeight, out riverLevel, out riverBank, out ravineGuard, out lavaLake);
+                        out lakeFloor, out riverWeight, out riverLevel, out riverBank, out ravineGuard, out lavaLake,
+                        out riverReach);
 
                 if (lakeWeight > 0f)
                 {
@@ -725,12 +727,21 @@ public static class TerrainGenerator
                 bed[i] = height;
                 heights[i] = height - totalCut;
 
+                // Water above the sea level stands sealed (WaterSeal): a step in a raised river becomes a stone sill at the
+                // upper level, and a bank lower than raised water beside it rises to it. The identity at the sea level
+                var sill = WaterSeal.Shape(worldX, worldZ, lakeWeight * gate, lakeSurface, riverLevel, riverReach,
+                    ravineGuard, ref bed[i], ref heights[i], ref waterLevel[i]);
+                if (sill) lavaPool[i] = false;
+
                 // A waterfall cuts its slot into the final column and walls its spring in (WaterfallSites)
                 var waterfall = waterfalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
                     ref waterLevel[i]);
                 // A spire's fall joins its sheet to the water the same way (SpireFalls)
                 if (waterfalls && !waterfall)
                     waterfall = SpireFalls.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i], ref waterLevel[i]);
+                // And a raised river's step pours over its sill the same way (RiverFalls)
+                if (waterfalls && !waterfall)
+                    waterfall = RiverFalls.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i], ref waterLevel[i]);
                 if (waterfall) lavaPool[i] = false;
 
                 var dirt = WorldGenerationConfig.DirtDepthBase
@@ -756,6 +767,8 @@ public static class TerrainGenerator
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
                 if (TerrainErg.IsCore(chunkX, chunkZ)) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;
+                // A river step's sill is a bare stone weir
+                if (sill) soil = 0;
 
                 // The shattered scorchlands (ScorchRelief): fissures, broken plateaus, craters, ridges, sinkholes and
                 // dunes over deep Charred land; the identity wherever the strength is 0 and on a column that already
