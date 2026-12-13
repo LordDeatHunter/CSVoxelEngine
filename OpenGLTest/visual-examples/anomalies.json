@@ -1,0 +1,417 @@
+{
+  // The worldgen anomalies (docs/agents/biomes.md "Worldgen anomalies"): floating islands, a hollow hill from
+  // outside, inside and up through its oculus, mushroom rocks, skinny pillars, sky needles, sinkholes from above,
+  // slot canyons from inside and giant overhangs. Seed default, Dynamic. Run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/anomalies.json
+  // Shots land in visual/anomalies/. Spots come from AnomalyTests.ReportCostAndPlaces.
+
+ "steps": [
+  {
+   "op": "creative",
+   "on": true
+  },
+  {
+   "op": "fly",
+   "on": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    13.5,
+    62,
+    -385.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 30
+  },
+  {
+   "op": "screenshot",
+   "name": "island_forest",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -89.5,
+    64,
+    396.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "island_steppe",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -266.5,
+    62,
+    -467.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "island_forest_far",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    31.5,
+    38,
+    470.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 12
+  },
+  {
+   "op": "screenshot",
+   "name": "hollow_hill_outside",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    85.5,
+    22.6,
+    470.5
+   ],
+   "yaw": 0,
+   "pitch": 8
+  },
+  {
+   "op": "wait",
+   "seconds": 6
+  },
+  {
+   "op": "screenshot",
+   "name": "hollow_hill_inside",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    85.5,
+    22.6,
+    470.5
+   ],
+   "yaw": 0,
+   "pitch": 75
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "hollow_hill_oculus",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    57.5,
+    56,
+    602.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "mushroom_rocks",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    23.5,
+    100,
+    -797.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "mushroom_rock_forest",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -174.5,
+    90,
+    618.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "pillars_steppe",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -286.5,
+    70,
+    601.5
+   ],
+   "yaw": 0,
+   "pitch": -15
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "pillars_steppe_2",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    341.5,
+    62,
+    -81.5
+   ],
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "needle_desert",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    208.5,
+    75,
+    460.5
+   ],
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "needle_desert_2",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -640.5,
+    85,
+    -66.5
+   ],
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "needle_taiga",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    447.5,
+    40,
+    95.5
+   ],
+   "yaw": 90,
+   "pitch": -62
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "sinkhole_desert",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -307.5,
+    30,
+    -300.5
+   ],
+   "yaw": 90,
+   "pitch": -60
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "sinkhole_taiga",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -405.5,
+    32,
+    605.5
+   ],
+   "yaw": 90,
+   "pitch": -60
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "sinkhole_steppe",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -258.5,
+    26,
+    -822.5
+   ],
+   "yaw": 176,
+   "pitch": 5
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "slot_taiga",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    2034.5,
+    108,
+    2757.5
+   ],
+   "yaw": 164,
+   "pitch": 5
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "slot_desert",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -1701.5,
+    62,
+    824.5
+   ],
+   "yaw": 0,
+   "pitch": -17
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "overhang_frozen",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -2102.5,
+    42,
+    -972.5
+   ],
+   "yaw": 0,
+   "pitch": -8
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "overhang_frozen_2",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -1905.5,
+    30,
+    -1324.5
+   ],
+   "yaw": 0,
+   "pitch": -11
+  },
+  {
+   "op": "wait",
+   "seconds": 14
+  },
+  {
+   "op": "screenshot",
+   "name": "overhang_frozen_3",
+   "hideHud": true
+  }
+ ]
+}

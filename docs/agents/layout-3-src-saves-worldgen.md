@@ -761,7 +761,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)
         FunkyColumns.cs        # one chunk column's funky cells: each column's band base and UInt128 solid mask, and
-                               #   the sealed columns (a mega arch's) no carver reaches into
+                               #   the sealed columns (a mega arch's) no carver reaches into, and each band's cover
+        BandCover.cs           # what a band wears in place of its column's rule: default, earth (grass on dirt), bare rock
         FunkyCleanup.cs        # the per-chunk-column 3D pass: drops small floating masses, fills hollows deeper
                                #   than the alcove depth (seam-safe: never decides across a chunk side)
         FunkyDrips.cs          # hashed stone drips under overhang undersides that keep the walk-under headroom
@@ -794,12 +795,24 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         ScorchFormSet.cs       # one cell's forms, their joint box, Meets and Bits
         ScorchColumns.cs       # Compute's hook (forms into the funky bands, lava headroom, cleanup, seal) and the
                                #   material stamp (obsidian shards, basalt slabs)
+      Anomalies/               # the worldgen anomalies (see Biomes, "Worldgen anomalies"; Dynamic only)
+        AnomalyKind.cs         # the eight kinds: island, overhang, pillars, needle, sinkhole, slot canyon, mushroom
+                               #   rock, hollow hill
+        AnomalySites.cs        # the cached verdict per cell: roll, land class, the kind tables, spot tries, Clear
+                               #   (spawn, volcanoes, erg, spires, arches, sea cliffs, falls, funky terrain); Meets
+        AnomalySite.cs         # one accepted site: its forms and cuts, box, cover, Cut and Bits
+        AnomalyForms.cs        # each kind's builder on the land height (slope, hill, level and dry gates)
+        AnomalyColumns.cs      # Compute's hooks: Gather, the heightmap Cut, and Apply (forms into the funky bands,
+                               #   pinholes, cleanup, seal, cover, raised heights)
+        SinkholeCut.cs         # a sinkhole's shaft, spiral ledge and slumped mouth in the heightmap
+        SlotCut.cs             # a slot canyon's winding cut, floor ramp from end to end
       Shapes/                  # shared shape code for sculpted worldgen forms
         ISolidShape.cs         # a voxel solid: Bounds and Contains
         BandShapes.cs          # any ISolidShape's cells in one column as a funky band mask
         JitteredCells.cs       # a jittered Voronoi: nearest and second cell with hashes and the edge gap
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
+        HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

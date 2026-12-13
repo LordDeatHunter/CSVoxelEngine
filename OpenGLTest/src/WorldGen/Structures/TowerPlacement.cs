@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Scorch;
+using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
@@ -100,6 +101,7 @@ public static class TowerPlacement
         if (SeaCliffSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (MegaArchSites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
         if (ScorchForms.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
+        if (AnomalySites.Meets(cx - Reach, cz - Reach, cx + Reach, cz + Reach)) return null;
 
         var floors = Math.Clamp(
             WorldGenerationConfig.TowerMinFloors

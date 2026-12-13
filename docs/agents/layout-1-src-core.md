@@ -251,6 +251,9 @@ OpenGLTest/
                                #   thickness, dome, width and rugged top, the spire leg, water depth and land spread
       ScorchConfig.cs          # the shattered scorchlands: strength ramp and fades, districts, fissures, plateaus,
                                #   craters, ridges, sinkholes, dunes, scars, the forms (shards, slabs, rocks), open air
+      AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,
+                               #   and each kind's sizes (islands, ledges, pillars, needles, sinkholes, slots and
+                               #   bridges, mushroom rocks, hollow hills)
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
                                #   steepness, lattice, shape noise, cleanup sizes, drips, the soil cap and stone underside
       ExtremeRangeConfig.cs    # the extreme ranges: seed offsets, region, warped spine, wall and dome, crest and crag

@@ -360,6 +360,15 @@ cost 115 ms in all, about 38 us per chunk column; `HillOutcropStamp.Stamp` with 
 (5796 chunks, most leave at the field test); `HillOutcrops.IsNear` (the tree, boulder and log gate) about 0.75 us per call
 warm. Next to a chunk's fill (milliseconds) this is noise.
 
+#### 2026-12-13 Worldgen anomalies column cost (headless, branch anomalies)
+
+Release, single thread, default seed, Dynamic, `AnomalyTests.ReportCostAndPlaces`: the chunk column at the center of 60
+anomaly sites against a plain one 9 chunks off each, `TerrainGenerator.Compute` warm: anomaly 1.8..2.0 ms, plain
+1.2..1.3 ms a chunk column (the forms' band bits over their boxes and the `FunkyCleanup` flood of a tall needle's
+layers). Every other column pays one cached site lookup per chunk column (`AnomalyColumns.Gather`, before the column
+loop) and nothing per column cell. The cell verdict (land class, the kind's builder over up to `SpotTries` spots, the
+other features' `Meets` and the funky sample of the box) averages 1.2..1.5 ms per cell, once per 176-block cell.
+
 #### 2026-12-13 Shattered scorchlands column cost (headless, branch scorch-wasteland)
 
 Release, single thread, default seed, Dynamic, `ScorchTests.ReportCostAndPlaces`: 64 chunk columns deep in the Charred

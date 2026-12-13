@@ -1318,6 +1318,10 @@ unchanged); 23 of 300 random chunk columns changed.
   past `ScorchConfig.StrengthStartProvince` with the wreck (noise offsets 401-410, hashed craters, sinkholes and forms),
   so seams appear at the edge of edited chunks there. Every generated lava cell is now walled in (`LavaPoolCrust.HoldsLava`),
   so an older lava lake or river cell over a cave opening regenerates as obsidian.
+* **Worldgen anomalies re-lay their sites.** Existing Dynamic seeds regenerate their unmodified chunks with the anomalies
+  (`AnomalySites`, hashed sites with salt 0x414E4F4D, no new noise): islands, ledges, pillars, needles, sinkholes, slot
+  canyons, mushroom rocks and hollow hills appear in old land, so seams appear at the edge of edited chunks there, and
+  ruins and towers whose box meets a site move away.
 * **Uplands re-lay their regions.** Existing Dynamic seeds regenerate their unmodified chunks with
   double hills inside the mask (and with whatever site whose rim samples land there) and with earth
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The 2026-12-12
