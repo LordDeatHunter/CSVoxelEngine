@@ -23,6 +23,7 @@ uniform float uFogNear;
 uniform float uFogFar;
 uniform vec3 uCameraPos;
 uniform float uOpacity;
+uniform float uNearFade;      // blocks: cloud nearer than this fades out (CloudInterior.NearVisibility)
 uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uSkyGlow;        // dusk-scaled on the CPU: zero at noon and at night
@@ -118,7 +119,7 @@ void main() {
     col = min(col, vec3(1.0));
     float f = clamp((dist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
     col = mix(col, LinearToSrgb(min(mix(SkySample(V), uFogColor, uFogWet), vec3(1.0))), f * f);
-    float a = uOpacity * (1.0 - f * f * f);
+    float a = uOpacity * (1.0 - f * f * f) * smoothstep(0.0, uNearFade, dist);
     // The tonemap is a plain clamp at exposure 1, so the encode alone is the display value of
     // anything up to 1. The background is clamped to that range before the mix: the sun disc is
     // additively drawn well above 1 in the target behind us, and preserving that overflow here

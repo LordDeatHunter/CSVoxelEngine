@@ -11,7 +11,7 @@ namespace VoxelEngine.Rendering.Atmosphere;
 /// <see cref="CloudCover"/> and with the same padded layer heights as the mesh (<see cref="CloudField.LevelY"/>), so
 /// "inside" means inside a drawn cloud, never merely at its height in a gap. <see cref="Target"/> turns that depth
 /// into the in-cloud amount: 0 at a face, 1 from <see cref="SkyConfig.CloudMistFullDepthBlocks"/> in, which fades
-/// the layer out (<see cref="CloudRenderer.Fade"/>) and the in-cloud mist in (<see cref="Veil"/>);
+/// the layer out (<see cref="LayerVisibility"/>, <see cref="CloudRenderer.Fade"/>) and the in-cloud mist in (<see cref="Veil"/>);
 /// <see cref="Ease"/> smooths it over time so a teleport never pops. The rounded fillets are ignored: the eye is
 /// measured against the blocky cells the mesh is carved from, which differs only within a corner radius of a face,
 /// where the amount is near zero anyway.
@@ -67,6 +67,21 @@ internal static class CloudInterior
     /// </summary>
     public static float Target(float depth, float opacity) =>
         MathUtils.SmoothStep(0f, SkyConfig.CloudMistFullDepthBlocks, depth) * CloudCover.Blocking(opacity);
+
+    /// <summary>
+    /// How much of the drawn layer shows at in-cloud amount <paramref name="amount"/>: 1 outside, 0 from
+    /// <see cref="SkyConfig.CloudLayerHideAmount"/> on, smooth between, so entering fades the layer out rather than
+    /// popping it.
+    /// </summary>
+    public static float LayerVisibility(float amount) =>
+        1f - MathUtils.SmoothStep(0f, SkyConfig.CloudLayerHideAmount, amount);
+
+    /// <summary>
+    /// How much of a cloud surface <paramref name="distance"/> blocks from the eye shows: 0 at the eye, 1 from
+    /// <see cref="SkyConfig.CloudNearFadeBlocks"/> out. The twin of cloud-fragment.glsl's near fade.
+    /// </summary>
+    public static float NearVisibility(float distance) =>
+        MathUtils.SmoothStep(0f, SkyConfig.CloudNearFadeBlocks, distance);
 
     /// <summary>One frame's step of the eased in-cloud amount toward <paramref name="target"/>.</summary>
     public static float Ease(float current, float target, float dt) =>

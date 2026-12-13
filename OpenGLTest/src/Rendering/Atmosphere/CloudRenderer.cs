@@ -200,6 +200,7 @@ public sealed class CloudRenderer : IDisposable
         _shader.SetUniform("uFogNear", fogNear);
         _shader.SetUniform("uFogFar", fogFar);
         _shader.SetUniform("uOpacity", opacity);
+        _shader.SetUniform("uNearFade", SkyConfig.CloudNearFadeBlocks);
         _shader.SetUniform("uSkyZenith", sky.Zenith);
         _shader.SetUniform("uSkyHorizon", sky.Horizon);
         _shader.SetUniform("uSkyGlow", sky.Glow);
