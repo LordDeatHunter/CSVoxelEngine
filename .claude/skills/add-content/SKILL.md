@@ -30,10 +30,10 @@ Aim for bold silhouettes with very few faces per segment or object. Use off-grid
 pieces and simple non-cube forms such as wedges or tapered limbs where they improve the silhouette.
 Snap authored model rotations to multiples of **22.5°**. Leave animation interpolation smooth.
 
-Check the target importer before authoring. Block JSON supports element angles. The current
-`BbmodelLoader` accepts fractional cube coordinates but rejects meshes and nonzero cube or group
-rest rotations. For a static angle or shape it cannot represent, extend and verify importer support
-before shipping that geometry. Avoid approximating a slope with a stack of tiny cubes.
+For Blockbench rigs, put each cube or mesh in a named group. Cubes use absolute corners. Mesh vertices
+are relative to the element origin, with triangle or quad faces and per-vertex UVs in project pixels.
+The importer supports element and nested group rest rotations. Check pivot placement in DevStudio
+during movement, especially where angled pieces meet. Block JSON has a separate element rotation field.
 
 ## Model and sprite palettes
 When creating or revising model skins, sprites or their generators, use **4–8 clearly distinct shades

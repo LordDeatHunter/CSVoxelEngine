@@ -33,7 +33,11 @@ kind deals through `Mob.DangerDamage`. `ContentRegistry.Load` parses them into
 clips). The entity, the renderer and DevStudio all share that one parse. A broken entity model
 therefore fails content load, and with it every test through `TestContent`. Entity models reuse
 `BbmodelLoader`, which takes an optional required-group list: the player rig passes `RequiredParts`,
-entities pass none. The slime draws through `EntityModel`, which bakes the whole project into one mesh
+entities pass none. Each element belongs to a named group. Cubes use absolute corners and rectangular UVs.
+Mesh vertex positions are relative to the mesh origin. Triangles and quads carry UVs keyed by vertex ID,
+in project pixels. The importer skips loose edges and faces with cleared textures. `PlayerRig.Bake` builds
+the same triangles for posed rigs, static entities and held models. Bounds remain axis-aligned in the rest pose.
+The slime draws through `EntityModel`, which bakes the whole project into one mesh
 plus its skin. The goblin draws per part: `PlayerRig.FromBbmodel(type.Model)` +
 `PlayerRig.BuildMeshes`, one mesh per group, each placed by its `EntityAnimator`.
 

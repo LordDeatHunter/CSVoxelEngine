@@ -1,30 +1,29 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
+using VoxelEngine.Player;
 using VoxelEngine.Content.Models;
-using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Entities;
 
 /// <summary>
-/// A runtime entity model: the cubes parsed from a Blockbench project, baked into one
+/// A runtime entity model: the elements parsed from a Blockbench project, baked into one
 /// <see cref="Mesh"/> in model space (each part's pivot added back) plus the skin pixels. A
 /// single model matrix places the whole entity, so there is no per-part posing — entity motion
 /// and squish are expressed by the caller's transform instead.
 /// </summary>
 public sealed class EntityModel
 {
-    private readonly List<(Vector3 Min, Vector3 Max, UvRect?[] Faces)> _cubes = [];
+    private readonly PlayerRig.RigPart _part;
 
-    private EntityModel(byte[] pixels, int width, int height)
+    private EntityModel(BbmodelData data)
     {
-        TexturePixels = pixels;
-        TextureWidth = width;
-        TextureHeight = height;
+        TexturePixels = data.TexturePixels!;
+        TextureWidth = data.TextureWidth;
+        TextureHeight = data.TextureHeight;
+        _part = PlayerRig.Flatten(data);
     }
 
     /// <summary>Top-first RGBA skin, as the Blockbench project supplied it.</summary>
@@ -49,17 +48,11 @@ public sealed class EntityModel
     {
         RequireTexture(data, path);
 
-        var model = new EntityModel(data.TexturePixels!, data.TextureWidth, data.TextureHeight);
-        foreach (var part in data.Parts.Values)
-            foreach (var cube in part.Cubes)
-                model._cubes.Add((CubeMin(part, cube), CubeMax(part, cube), cube.Faces));
-        return model;
+        return new EntityModel(data);
     }
 
     /// <summary>
-    /// Every cube of a project in model space, in blocks: the one cube frame the baked mesh is
-    /// built in (each part's pivot added back), so collision read from a model agrees with what
-    /// <see cref="BuildMesh"/> draws.
+    /// Rest bounds of each rigid element in model space, including all joint and element rotations.
     /// </summary>
     public static IEnumerable<(Vector3 Min, Vector3 Max)> CubeBoxes(BbmodelData data)
     {
@@ -79,8 +72,8 @@ public sealed class EntityModel
     /// <summary>The model-space boxes of the baked cubes, in build order (test seam).</summary>
     internal IEnumerable<(Vector3 Min, Vector3 Max)> BakedBoxes()
     {
-        foreach (var (min, max, _) in _cubes)
-            yield return (min, max);
+        foreach (var cube in _part.Cubes)
+            yield return (cube.Min, cube.Max);
     }
 
     private static Vector3 CubeMin(BbmodelPart part, BbmodelCube cube) => cube.Min + part.Pivot;
@@ -88,37 +81,5 @@ public sealed class EntityModel
     private static Vector3 CubeMax(BbmodelPart part, BbmodelCube cube) => cube.Max + part.Pivot;
 
     /// <summary>Builds the one mesh a draw needs. The caller owns and disposes it.</summary>
-    public Mesh BuildMesh(GL gl)
-    {
-        var vertices = new List<Vertex>();
-        var indices = new List<ushort>();
-        Span<Vector2> corners = stackalloc Vector2[4];
-
-        foreach (var (min, max, faces) in _cubes)
-        {
-            var size = max - min;
-            for (var face = 0; face < 6; face++)
-            {
-                if (faces[face] is not { } rect) continue;
-                rect.CornersTo(corners);
-
-                var positions = Chunk.CubeFaces[face].face;
-                var normal = Chunk.CubeFaces[face].normal;
-                var quadBase = (ushort)vertices.Count;
-                for (var corner = 0; corner < 4; corner++)
-                {
-                    var p = positions[corner];
-                    vertices.Add(new Vertex(
-                        min + p.Scale(size),
-                        255, 255, 255, 255, corners[corner], 0, 1f, 0f, normal));
-                }
-                indices.AddRange([(ushort)quadBase, (ushort)(quadBase + 1), (ushort)(quadBase + 2),
-                    quadBase, (ushort)(quadBase + 2), (ushort)(quadBase + 3)]);
-            }
-        }
-
-        return new Mesh(gl,
-            CollectionsMarshal.AsSpan(vertices),
-            CollectionsMarshal.AsSpan(indices));
-    }
+    public Mesh BuildMesh(GL gl) => PlayerRig.BuildTransformedMesh(gl, _part, Matrix4x4.Identity);
 }

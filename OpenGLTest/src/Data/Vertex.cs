@@ -46,6 +46,21 @@ public struct Vertex
     /// (<see cref="BlockTint"/>).</summary>
     public byte Normal;
 
+    /// <summary>Model-only face code 6 stores an octahedral normal in the unused water word.
+    /// The non-chunk path of test-vertex.glsl unfolds it before applying the entity transform.</summary>
+    internal void SetModelNormal(Vector3 normal)
+    {
+        Normal = EncodeNormal(normal);
+        if (normal == Chunk.CubeFaces[Normal].normal) return;
+        Normal = 6;
+        var p = normal / (MathF.Abs(normal.X) + MathF.Abs(normal.Y) + MathF.Abs(normal.Z));
+        if (p.Z < 0)
+            (p.X, p.Y) = (MathF.CopySign(1 - MathF.Abs(p.Y), p.X), MathF.CopySign(1 - MathF.Abs(p.X), p.Y));
+        WaterSurface = (ushort)(Pack(p.X) | Pack(p.Y) << 8);
+
+        static int Pack(float x) => (int)MathF.Round((x + 1) * 127.5f);
+    }
+
     /// <summary>High byte of the attribute-5 ushort: bits 2-9 of the 10-bit block-light tint code
     /// (<see cref="BlockTint"/>, <see cref="VoxelEngine.Effects.Lighting.LightTint"/> layout: slot A, slot B and
     /// B's weight), which the world vertex shader decodes against the light palette.</summary>

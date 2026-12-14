@@ -8,6 +8,8 @@ using System.Text;
 using System.Text.Json.Nodes;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Player;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
@@ -362,13 +364,107 @@ public sealed class BbmodelLoaderTests
     }
 
     [Fact]
-    public void RotatedCubeAndFaceNameTheFile()
+    public void CubeRotationUsesItsOwnOriginBeforeSubtractingTheJointPivot()
     {
-        Assert.Contains(Path, Assert.Throws<InvalidOperationException>(
-            () => BbmodelLoader.Parse(MinimalModel(rotatedCube: true), Path, _ => [])).Message);
-
+        var data = BbmodelLoader.Parse(MinimalModel(rotatedCube: true), Path, _ => []);
+        var cube = Assert.Single(data.Parts["Torso"].Cubes);
+        var expected = Vector3.Transform(new Vector3(4, 22, 2) / 16, Matrix4x4.CreateRotationY(MathF.PI / 4));
+        Assert.Equal(expected.X, cube.Max.X, 5);
+        Assert.Equal(expected.Y - data.Parts["Torso"].Pivot.Y, cube.Max.Y, 5);
         Assert.Contains(Path, Assert.Throws<InvalidOperationException>(
             () => BbmodelLoader.Parse(MinimalModel(faceRotation: 90), Path, _ => [])).Message);
+    }
+
+    private const string JointMesh = """
+        {
+          "resolution": {"width":32,"height":16},
+          "elements": [{
+            "type":"mesh","uuid":"m","name":"facet","origin":[32,0,0],"rotation":[0,0,90],
+            "vertices":{"a":[0,0,0],"b":[16,0,0],"c":[16,16,0],"d":[0,16,0],"e":[0,0,16]},
+            "faces":{
+              "panel":{"vertices":["a","c","b","d"],"texture":0,
+                       "uv":{"a":[0,0],"b":[16,0],"c":[16,16],"d":[0,16]}},
+              "slope":{"vertices":["b","c","e"],"texture":0,
+                       "uv":{"b":[0,0],"c":[32,0],"e":[0,16]}},
+              "hidden":{"vertices":["a","d","e"],"texture":null}
+            }
+          }],
+          "outliner":[{"name":"base","origin":[16,0,0],"rotation":[0,0,90],"children":[
+            {"name":"joint","origin":[32,0,0],"children":["m"]}
+          ]}]
+        }
+        """;
+
+    [Fact]
+    public void MeshOriginsRotateWithParentsAndFlattenIntoTheSameSpaceAsPosedVertices()
+    {
+        var data = BbmodelLoader.Parse(JointMesh, Path, _ => [], ["joint"]);
+        var rig = PlayerRig.FromBbmodel(data);
+        var part = rig.Parts["joint"];
+        var matrix = RigPose.PartMatrix(default(ClipPose), "joint", rig, Matrix4x4.Identity);
+        var (posed, indices) = PlayerRig.Bake(part, matrix);
+        var (flat, _) = PlayerRig.Bake(PlayerRig.Flatten(data), Matrix4x4.Identity);
+        Assert.Equal(9, indices.Count); // Two triangles for the panel, one slope, no hidden face.
+        for (var i = 0; i < posed.Count; i++)
+            AssertClose(flat[i].Position, posed[i].Position);
+
+        AssertClose(new Vector3(1, 1, 0), part.Pivot);
+        AssertClose(Vector3.Zero, Assert.Single(EntityModel.CubeBoxes(data)).Min);
+        AssertClose(Vector3.One, Assert.Single(EntityModel.CubeBoxes(data)).Max);
+        // Reordering the crossing quad must also reorder its per-corner UVs.
+        foreach (var i in indices.Take(6))
+        {
+            var v = posed[i];
+            AssertClose(new Vector3(1 - 2 * v.Uv.X, 1 - v.Uv.Y, 0), v.Position);
+        }
+        var slope = indices.Skip(6).Select(i => posed[i]).ToArray();
+        var expected = Vector3.Normalize(Vector3.Cross(slope[1].Position - slope[0].Position,
+            slope[2].Position - slope[0].Position));
+        foreach (var vertex in slope)
+        {
+            // Mirror the world shader's octahedral decode.
+            var p = new Vector2(vertex.WaterSurface & 255, vertex.WaterSurface >> 8) / 127.5f - Vector2.One;
+            var n = new Vector3(p, 1 - Math.Abs(p.X) - Math.Abs(p.Y));
+            if (n.Z < 0)
+                (n.X, n.Y) = (MathF.CopySign(1 - Math.Abs(p.Y), p.X), MathF.CopySign(1 - Math.Abs(p.X), p.Y));
+            Assert.True(Vector3.Dot(expected, Vector3.Normalize(n)) > 0.999f);
+        }
+    }
+
+    private sealed class JointPose : IBonePose
+    {
+        public AnimationClip.BoneTransform LocalTransform(string bone) => bone == "joint"
+            ? new(Vector3.UnitX, Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI / 2), Vector3.One)
+            : AnimationClip.BoneTransform.Identity;
+    }
+
+    [Fact]
+    public void ChildAnimationUsesTheRestAxesOfItsRotatedParent()
+    {
+        var data = BbmodelLoader.Parse(JointMesh, Path, _ => [], []);
+        var rig = PlayerRig.FromBbmodel(data);
+        var joint = RigPose.PartMatrix(new JointPose(), "joint", rig, Matrix4x4.Identity);
+        // The parent's quarter turn maps a local X shift to Y and a local X hinge to Y.
+        AssertClose(new Vector3(1, 2, 0), Vector3.Transform(Vector3.Zero, joint));
+        AssertClose(Vector3.UnitX, Vector3.TransformNormal(Vector3.UnitZ, joint));
+    }
+
+    private static void AssertClose(Vector3 expected, Vector3 actual) =>
+        Assert.True(Vector3.Distance(expected, actual) < 1e-5f, $"Expected {expected}, got {actual}");
+
+    [Theory]
+    [InlineData("vertices")]
+    [InlineData("uv")]
+    public void InvalidMeshCornerNamesTheFileAndFace(string field)
+    {
+        var json = JsonNode.Parse(JointMesh)!;
+        var panel = json["elements"]![0]!["faces"]!["panel"]!;
+        if (field == "vertices") panel[field]![0] = "unknown";
+        else panel[field]!.AsObject().Remove("a");
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            BbmodelLoader.Parse(json.ToJsonString(), Path, _ => [], []));
+        Assert.Contains(Path, error.Message);
+        Assert.Contains("panel", error.Message);
     }
 
     [Fact]

@@ -37,10 +37,13 @@ public static class RigPose
 
         Matrix4x4 parentMatrix;
         Vector3 parentPivot;
+        var tr = pose.LocalTransform(name);
+        var shift = tr.Translation;
         if (part.Parent != null && rig.Parts.TryGetValue(part.Parent, out var parent))
         {
             if (!TryCompose(pose, part.Parent, rig, root, depth + 1, out parentMatrix)) return false;
             parentPivot = parent.Pivot;
+            if (!parent.RestAxes.IsIdentity) shift = Vector3.TransformNormal(shift, parent.RestAxes);
         }
         else
         {
@@ -48,10 +51,11 @@ public static class RigPose
             parentPivot = Vector3.Zero;
         }
 
-        var tr = pose.LocalTransform(name);
-        var local = Matrix4x4.CreateScale(tr.Scale)
-            * Matrix4x4.CreateFromQuaternion(tr.Rotation)
-            * Matrix4x4.CreateTranslation(part.Pivot - parentPivot + tr.Translation);
+        var local = Matrix4x4.CreateScale(tr.Scale) * Matrix4x4.CreateFromQuaternion(tr.Rotation);
+        // Geometry already includes the rest pose. Apply joint deltas in its authored axes.
+        if (!part.RestAxes.IsIdentity)
+            local = Matrix4x4.Transpose(part.RestAxes) * local * part.RestAxes;
+        local *= Matrix4x4.CreateTranslation(part.Pivot - parentPivot + shift);
         matrix = local * parentMatrix;
         return true;
     }

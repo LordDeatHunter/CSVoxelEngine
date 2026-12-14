@@ -435,11 +435,8 @@ OpenGLTest/
       Models/                  # Minecraft model format and Blockbench projects: parents, baking, quads
         ModelBaker.cs, BakedModel.cs, BakedQuad.cs  # elements -> atlas-ready quads + full-cube flags
         HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space
-        BbmodelLoader.cs       # Blockbench .bbmodel: groups (nested, with Parent),
-                               #   cubes, per-face UVs, the skin texture and the
-                               #   keyframe `animations`; rest rotations rejected
-                               #   (the player's posing is procedural, entities
-                               #   animate from their clips)
+        BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
+        BbmodelGeometry.cs     # rotated boxes and triangle/quad meshes, per-corner UVs and rest bounds
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
         ChestModel.cs          # the one Blockbench model every chest is drawn with (models/block/chest.bbmodel): its rig,
                                #   the open/close/wobble clips, the contract check, SkinPath, Root (facing) and PartMatrix

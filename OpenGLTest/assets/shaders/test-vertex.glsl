@@ -257,6 +257,14 @@ void main() {
     fTangent = vTangent;
     fBitangent = vBitangent;
 #else
+    // Vertex.SetModelNormal uses the water word for two octahedral coordinates on sloped model faces.
+    if (face == 6) {
+        vec2 p = vec2(vWaterSurface & 255u, vWaterSurface >> 8u) / 127.5 - 1.0;
+        vNormal = vec3(p, 1.0 - abs(p.x) - abs(p.y));
+        if (vNormal.z < 0.0)
+            vNormal.xy = (1.0 - abs(p.yx)) * sign(p);
+        vNormal = normalize(vNormal);
+    }
     fNormal = mat3(entityModel) * vNormal;
     fTangent = mat3(entityModel) * vTangent;
     fBitangent = mat3(entityModel) * vBitangent;

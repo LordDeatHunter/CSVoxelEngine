@@ -12,7 +12,7 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Player;
 
 /// <summary>
-/// The shape being posed: one skin texture plus a pivot and pivot-relative cuboids per part,
+/// The shape being posed: one skin texture plus a pivot and pivot-relative elements per part,
 /// keyed by the player body-part names. Either parsed out of the Blockbench project
 /// (<see cref="FromBbmodel"/>) or the built-in Steve (<see cref="BuiltIn"/>). Extracted from
 /// <see cref="PlayerModel"/> so the rig/mesh building is separate from the pose animation.
@@ -60,11 +60,24 @@ public sealed class PlayerRig
         /// <summary>Enclosing part's name from the Blockbench outliner, null at the top level.
         /// The player's own posing ignores it; <see cref="EntityAnimator"/> walks it.</summary>
         public string? Parent;
+        internal Matrix4x4 RestAxes = Matrix4x4.Identity;
         public readonly List<RigCube> Cubes = new();
+
+        internal void Append(BbmodelPart part, Vector3 offset)
+        {
+            foreach (var cube in part.Cubes)
+                Cubes.Add(new RigCube
+                {
+                    Min = cube.Min + offset, Max = cube.Max + offset, Faces = cube.Faces,
+                    Polygons = cube.Polygons, Offset = offset,
+                });
+        }
     }
 
     public sealed class RigCube
     {
+        internal BbmodelGeometry.Face[]? Polygons;
+        internal Vector3 Offset;
         public Vector3 Min, Max;
         public UvRect?[] Faces = new UvRect?[6];
     }
@@ -132,8 +145,9 @@ public sealed class PlayerRig
         foreach (var (name, part) in data.Parts)
         {
             var rigPart = new RigPart { Pivot = part.Pivot, Parent = part.Parent };
-            foreach (var cube in part.Cubes)
-                rigPart.Cubes.Add(new RigCube { Min = cube.Min, Max = cube.Max, Faces = cube.Faces });
+            rigPart.RestAxes = part.Rest;
+            rigPart.RestAxes.Translation = Vector3.Zero;
+            rigPart.Append(part, Vector3.Zero);
             rig.Parts[name] = rigPart;
         }
         return rig;
@@ -192,7 +206,7 @@ public sealed class PlayerRig
     private static readonly int[] ShinSwatches = [Pants, Pants, Pants, Pants, Pants, Shoe];
 
     /// <summary>
-    /// One mesh per rig part: every present face of every cuboid in the shared
+    /// One mesh per rig part: every visible face in the shared
     /// <see cref="Vertex"/> layout, textured from the rig's skin. The vertex color stays
     /// white; asymmetric sculpts get their own left/right meshes automatically.
     /// </summary>
@@ -223,43 +237,80 @@ public sealed class PlayerRig
     public static Mesh BuildTransformedMesh(GL gl, RigPart part, in Matrix4x4 transform) =>
         BuildPartMesh(gl, part, transform: transform);
 
+    internal static RigPart Flatten(BbmodelData data)
+    {
+        var flat = new RigPart();
+        foreach (var part in data.Parts.Values) flat.Append(part, part.Pivot);
+        return flat;
+    }
+
     private static Mesh BuildPartMesh(GL gl, PlayerRig.RigPart part, float inflate = 0f, (byte R, byte G, byte B)? tint = null,
         int openFace = -1, Matrix4x4? transform = null, bool textured = false)
     {
-        var bake = transform ?? Matrix4x4.Identity;
+        var (vertices, indices) = Bake(part, transform ?? Matrix4x4.Identity, inflate, tint, openFace, textured);
+        return new Mesh(gl, CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices));
+    }
+
+    internal static (List<Vertex>, List<ushort>) Bake(RigPart part, Matrix4x4 bake, float inflate = 0f,
+        (byte R, byte G, byte B)? tint = null, int openFace = -1, bool textured = false)
+    {
         var vertices = new List<Vertex>();
         var indices = new List<ushort>();
         Span<Vector2> corners = stackalloc Vector2[4];
-
         foreach (var cube in part.Cubes)
         {
+            if (cube.Polygons != null)
+            {
+                foreach (var face in cube.Polygons)
+                    if (openFace < 0 || face.Side != openFace) AddPolygon(face, cube.Offset);
+                continue;
+            }
+
             var grow = new Vector3(inflate);
             var min = cube.Min - grow;
             var size = cube.Max - cube.Min + grow * 2f;
             for (var face = 0; face < 6; face++)
             {
-                // A face omitted in the file leaves a hole (open reinforced edges, no cap).
                 if (face == openFace || cube.Faces[face] is not { } rect) continue;
                 rect.CornersTo(corners);
-
-                var positions = Chunk.CubeFaces[face].face;
-                var normal = Vector3.TransformNormal(Chunk.CubeFaces[face].normal, bake);
-                var quadBase = (ushort)vertices.Count;
-                for (var corner = 0; corner < 4; corner++)
+                var (normal, positions) = Chunk.CubeFaces[face];
+                var start = vertices.Count;
+                for (var i = 0; i < 4; i++) Add(min + positions[i] * size, corners[i], normal);
+                checked
                 {
-                    var p = positions[corner];
-                    vertices.Add(new Vertex(
-                        Vector3.Transform(min + new Vector3(p.X * size.X, p.Y * size.Y, p.Z * size.Z), bake),
-                        tint?.R ?? 255, tint?.G ?? 255, tint?.B ?? 255, 255,
-                        tint == null || textured ? corners[corner] : new Vector2(0.5f, 0.5f), 0, 1f, 0f, normal));
+                    indices.AddRange([(ushort)start, (ushort)(start + 1), (ushort)(start + 2),
+                        (ushort)start, (ushort)(start + 2), (ushort)(start + 3)]);
                 }
-                indices.AddRange([(ushort)quadBase, (ushort)(quadBase + 1), (ushort)(quadBase + 2),
-                    quadBase, (ushort)(quadBase + 2), (ushort)(quadBase + 3)]);
+            }
+        }
+        return (vertices, indices);
+
+        void AddPolygon(BbmodelGeometry.Face face, Vector3 offset)
+        {
+            var points = face.Positions;
+            var uv = face.Uvs;
+            // A bent quad needs separate normals along its diagonal.
+            for (var i = 2; i < points.Length; i++)
+            {
+                var n = Vector3.Cross(points[i - 1] - points[0], points[i] - points[0]);
+                if (n.LengthSquared() == 0) continue;
+                n = Vector3.Normalize(n);
+                var delta = offset + n * inflate;
+                var start = vertices.Count;
+                Add(points[0] + delta, uv[0], n);
+                Add(points[i - 1] + delta, uv[i - 1], n);
+                Add(points[i] + delta, uv[i], n);
+                checked { indices.AddRange([(ushort)start, (ushort)(start + 1), (ushort)(start + 2)]); }
             }
         }
 
-        return new Mesh(gl,
-            CollectionsMarshal.AsSpan(vertices),
-            CollectionsMarshal.AsSpan(indices));
+        void Add(Vector3 position, Vector2 uv, Vector3 normal)
+        {
+            var vertex = new Vertex(Vector3.Transform(position, bake),
+                tint?.R ?? 255, tint?.G ?? 255, tint?.B ?? 255, 255,
+                tint == null || textured ? uv : new Vector2(0.5f), 0, 1f, 0f);
+            vertex.SetModelNormal(Vector3.TransformNormal(normal, bake));
+            vertices.Add(vertex);
+        }
     }
 }

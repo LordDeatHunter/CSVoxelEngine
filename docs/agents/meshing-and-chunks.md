@@ -22,7 +22,9 @@ to 255 at its tip, never 253/254, and the vertex shader hands the fragment an al
 the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; the one exception is a fast-style
 canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
-submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on every dry face). The mesher
+submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On non-chunk models, face code 6 repurposes
+that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
+`test-vertex.glsl` unfolds it before applying the model matrix. Axis-aligned normals keep codes 0–5. The mesher
 gets it from `WaterSurfaceCodes.SubmergedSurfaceCode`, which walks the fluid column in the padded snapshot and
 resolves a column that leaves the snapshot from the build's resolved `ColumnTerrain.WaterLevel`
 (`MeshScratch.Columns`, worldgen or streamed, see "Chunk meshing"); it rides the greedy key

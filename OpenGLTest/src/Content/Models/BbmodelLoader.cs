@@ -14,7 +14,7 @@ namespace VoxelEngine.Content.Models;
 
 /// <summary>
 /// Parsed Blockbench project: one skin texture plus named rigid parts
-/// with pivot-relative cuboids. Cube faces land in <see cref="Chunk.CubeFaces"/> order, so the
+/// with pivot-relative geometry. Cube faces land in <see cref="Chunk.CubeFaces"/> order, so the
 /// mesh builder reuses the exact winding the chunk mesher uses.
 /// </summary>
 public sealed class BbmodelData
@@ -39,36 +39,39 @@ public sealed class BbmodelPart
     public string? Parent;
     /// <summary>The group's Blockbench uuid ("" when the file has none); animators key it.</summary>
     public string Uuid = "";
+    /// <summary>Composed transform around this group’s original pivot and its ancestors.</summary>
+    internal Matrix4x4 Rest = Matrix4x4.Identity;
     public readonly List<BbmodelCube> Cubes = new();
 }
 
+/// <summary>One rigid element. A rotated box or free mesh carries explicit polygons alongside its bounds.</summary>
 public sealed class BbmodelCube
 {
     /// <summary>Bounds in blocks, relative to the owning part's pivot.</summary>
     public Vector3 Min, Max;
-    /// <summary>One entry per <see cref="Chunk.CubeFaces"/> face; null = face omitted in the file.</summary>
+    internal BbmodelGeometry.Face[]? Polygons;
+    /// <summary>Axis-aligned fast path in <see cref="Chunk.CubeFaces"/> order.</summary>
     public UvRect?[] Faces = new UvRect?[6];
 }
 
 /// <summary>
-/// Minimal Blockbench (.bbmodel) reader for rigid models: axis-aligned cubes with per-face UVs,
+/// Minimal Blockbench (.bbmodel) reader for rigid models: cubes and triangle/quad meshes,
 /// grouped by named parts. The player rig gives <see cref="RequiredParts"/> so a partially
 /// authored rig fails fast; entity models pass no required parts and keep whatever groups the
 /// file has. Groups keep their outliner nesting (<see cref="BbmodelPart.Parent"/>), and the
-/// project's keyframe <c>animations</c> are parsed into <see cref="AnimationClip"/>s. Rest
-/// rotations are not supported, so group and cube angles must be zero; every failure names the
-/// file that caused it.
+/// project's keyframe <c>animations</c> are parsed into <see cref="AnimationClip"/>s.
+/// Rest transforms are baked into geometry and joint pivots.
 /// </summary>
 public static class BbmodelLoader
 {
-    /// <summary>Group names the rig needs; anything else in the file is ignored.</summary>
+    /// <summary>Group names required for a player rig.</summary>
     public static readonly string[] RequiredParts =
         ["Torso", "Head", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR",
          "ThighL", "ThighR", "ShinL", "ShinR"];
 
     // Blockbench face keys in Chunk.CubeFaces order: -Z, +Z, -X, +X, +Y, -Y.
     private static readonly string[] FaceKeys = ["north", "south", "west", "east", "up", "down"];
-    private const float UnitsPerBlock = 16f;
+    internal const float UnitsPerBlock = 16f;
 
     /// <summary>Loads a player rig model: every <see cref="RequiredParts"/> group must be non-empty.</summary>
     public static BbmodelData Load(string path) => Load(path, RequiredParts);
@@ -89,7 +92,7 @@ public static class BbmodelLoader
     /// <summary>
     /// Parses bbmodel JSON. <paramref name="readBytes"/> resolves a relative texture source
     /// against the model's location (a stub in tests). <paramref name="requiredParts"/> is the set
-    /// of groups that must each hold at least one cube; empty means no such requirement.
+    /// of groups that must each hold at least one element; empty means no such requirement.
     /// </summary>
     public static BbmodelData Parse(string json, string path, Func<string, byte[]> readBytes,
         IReadOnlyList<string> requiredParts)
@@ -118,9 +121,14 @@ public static class BbmodelLoader
             if (data.ResolutionWidth <= 0 || data.ResolutionHeight <= 0)
                 throw new InvalidOperationException($"Model '{path}' needs a positive 'resolution'.");
 
-            var cubesByUuid = IndexCubes(Req(root, "elements", path, "the model"), path,
-                data.ResolutionWidth, data.ResolutionHeight);
-            ReadOutliner(Req(root, "outliner", path, "the model"), path, data, cubesByUuid, IndexGroups(root), null);
+            var elements = Req(root, "elements", path, "the model");
+            if (elements.ValueKind != JsonValueKind.Array)
+                throw new InvalidOperationException($"Model '{path}' needs an elements array.");
+            var index = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            foreach (var element in elements.EnumerateArray())
+                if (element.ValueKind == JsonValueKind.Object && element.TryGetProperty("uuid", out var id))
+                    index[id.GetString() ?? ""] = element;
+            ReadOutliner(Req(root, "outliner", path, "the model"), path, data, index, IndexGroups(root), null);
 
             var missing = new List<string>();
             foreach (var name in requiredParts)
@@ -134,38 +142,6 @@ public static class BbmodelLoader
             ReadTexture(root, path, readBytes, data);
             return data;
         }
-    }
-
-    private static Dictionary<string, (Vector3 Min, Vector3 Max, UvRect?[] Faces)> IndexCubes(
-        JsonElement elements, string path, int texWidth, int texHeight)
-    {
-        if (elements.ValueKind != JsonValueKind.Array)
-            throw new InvalidOperationException($"Model '{path}' has no 'elements' array.");
-
-        var cubes = new Dictionary<string, (Vector3, Vector3, UvRect?[])>(StringComparer.Ordinal);
-        foreach (var el in elements.EnumerateArray())
-        {
-            if (el.ValueKind != JsonValueKind.Object) continue;
-            if (el.TryGetProperty("type", out var type) && type.GetString() != "cube")
-                throw new InvalidOperationException(
-                    $"Model '{path}' element '{NameOf(el)}' is not a cube: only cubes are supported.");
-            if (CubeAngle(el) != 0f)
-                throw new InvalidOperationException(
-                    $"Model '{path}' cube '{NameOf(el)}' is rotated: un-rotate it, posing is procedural.");
-
-            var from = ReadVec3(Req(el, "from", path, $"cube '{NameOf(el)}'"), path, $"cube '{NameOf(el)}'") / UnitsPerBlock;
-            var to = ReadVec3(Req(el, "to", path, $"cube '{NameOf(el)}'"), path, $"cube '{NameOf(el)}'") / UnitsPerBlock;
-            var inflate = 0f;
-            if (el.TryGetProperty("inflate", out var inflateEl))
-                inflate = Num(inflateEl, path, $"cube '{NameOf(el)}'") / UnitsPerBlock;
-            from -= new Vector3(inflate);
-            to += new Vector3(inflate);
-
-            var faces = ReadFaces(el, path, NameOf(el), texWidth, texHeight);
-            var uuid = el.TryGetProperty("uuid", out var uuidEl) ? uuidEl.GetString() ?? "" : "";
-            cubes[uuid] = (from, to, faces);
-        }
-        return cubes;
     }
 
     // Blockbench 5 keeps a group's name, origin and rotation in the root 'groups' array and leaves only
@@ -197,7 +173,7 @@ public static class BbmodelLoader
     }
 
     private static void ReadOutliner(JsonElement outliner, string path, BbmodelData data,
-        Dictionary<string, (Vector3 Min, Vector3 Max, UvRect?[] Faces)> cubesByUuid,
+        Dictionary<string, JsonElement> elements,
         Dictionary<string, JsonElement> groups, string? group)
     {
         if (outliner.ValueKind != JsonValueKind.Array)
@@ -205,15 +181,17 @@ public static class BbmodelLoader
 
         foreach (var entry in outliner.EnumerateArray())
         {
-            // A bare string references a top-level cube; only groups carry pivots, so those
+            // A bare string references a top-level element; only groups carry pivots, so those
             // need a named group around them.
             if (entry.ValueKind == JsonValueKind.String)
             {
                 if (group == null)
                     throw new InvalidOperationException(
-                        $"Model '{path}' has a cube outside any group: put every cube in a part group.");
-                if (cubesByUuid.TryGetValue(entry.GetString() ?? "", out var cube))
-                    AddCube(data, group, cube);
+                        $"Model '{path}' has an element outside any group: put every element in a part group.");
+                if (!elements.TryGetValue(entry.GetString() ?? "", out var element))
+                    throw new InvalidOperationException($"Model '{path}' references missing element '{entry}'.");
+                var owner = data.Parts[group];
+                owner.Cubes.Add(BbmodelGeometry.Read(element, path, data, owner.Rest, owner.Pivot));
                 continue;
             }
 
@@ -221,15 +199,16 @@ public static class BbmodelLoader
             var info = GroupData(entry, groups);
             var name = NameOf(info);
             var pivot = ReadVec3(Req(info, "origin", path, $"group '{name}'"), path, $"group '{name}'") / UnitsPerBlock;
-            if (GroupAngle(info) != 0f)
-                throw new InvalidOperationException(
-                    $"Model '{path}' group '{name}' is rotated: keep groups unrotated, posing is procedural.");
+            var rotation = BbmodelGeometry.Rotation(info, path, ref pivot);
+            var parent = group == null ? Matrix4x4.Identity : data.Parts[group].Rest;
+            var rest = Matrix4x4.CreateTranslation(-pivot) * rotation * Matrix4x4.CreateTranslation(pivot) * parent;
 
             // A duplicate group name keeps the first entry's parent and uuid.
             if (!data.Parts.ContainsKey(name))
                 data.Parts[name] = new BbmodelPart
                 {
-                    Pivot = pivot,
+                    Pivot = Vector3.Transform(pivot, parent),
+                    Rest = rest,
                     Parent = group,
                     Uuid = entry.TryGetProperty("uuid", out var uuidEl) && uuidEl.ValueKind == JsonValueKind.String
                         ? uuidEl.GetString() ?? ""
@@ -237,26 +216,11 @@ public static class BbmodelLoader
                 };
 
             if (entry.TryGetProperty("children", out var children))
-                ReadOutliner(children, path, data, cubesByUuid, groups, name);
+                ReadOutliner(children, path, data, elements, groups, name);
         }
     }
 
-    private static void AddCube(BbmodelData data, string group,
-        (Vector3 Min, Vector3 Max, UvRect?[] Faces) cube)
-    {
-        if (!data.Parts.TryGetValue(group, out var part))
-            return;
-        // Geometry is stored pivot-relative, so a part's mesh hangs off its joint exactly
-        // like the built-in cuboids do.
-        data.Parts[group].Cubes.Add(new BbmodelCube
-        {
-            Min = cube.Min - part.Pivot,
-            Max = cube.Max - part.Pivot,
-            Faces = cube.Faces,
-        });
-    }
-
-    private static UvRect?[] ReadFaces(JsonElement cube, string path, string cubeName, int texWidth, int texHeight)
+    internal static UvRect?[] ReadFaces(JsonElement cube, string path, string cubeName, int texWidth, int texHeight)
     {
         var faces = new UvRect?[6];
         if (!cube.TryGetProperty("faces", out var facesEl) || facesEl.ValueKind != JsonValueKind.Object)
@@ -493,7 +457,7 @@ public static class BbmodelLoader
         if (!point.TryGetProperty(axis, out var el))
             throw new InvalidOperationException(
                 $"Model '{path}' animation '{anim}' bone '{bone}' has a keyframe without '{axis}'.");
-        if (el.ValueKind == JsonValueKind.Number) return (float)el.GetDouble();
+        if (el.ValueKind == JsonValueKind.Number && el.TryGetSingle(out var number) && float.IsFinite(number)) return number;
         var s = el.ValueKind == JsonValueKind.String ? el.GetString() ?? "" : el.ToString();
         if (el.ValueKind == JsonValueKind.String
             && float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
@@ -561,50 +525,24 @@ public static class BbmodelLoader
         }
     }
 
-    // A cube's rest rotation: the object form Blockbench writes, defaulting to unrotated.
-    private static float CubeAngle(JsonElement cube)
-    {
-        if (!cube.TryGetProperty("rotation", out var rotation)) return 0f;
-        if (rotation.ValueKind == JsonValueKind.Object && rotation.TryGetProperty("angle", out var angle))
-            return (float)Math.Abs(angle.GetDouble());
-        if (rotation.ValueKind == JsonValueKind.Array)
-        {
-            var sum = 0.0;
-            foreach (var v in rotation.EnumerateArray())
-                if (v.ValueKind == JsonValueKind.Number) sum += Math.Abs(v.GetDouble());
-            return (float)sum;
-        }
-        return 0f;
-    }
-
-    private static float GroupAngle(JsonElement group)
-    {
-        if (!group.TryGetProperty("rotation", out var rotation) || rotation.ValueKind != JsonValueKind.Array)
-            return 0f;
-        var sum = 0.0;
-        foreach (var v in rotation.EnumerateArray())
-            if (v.ValueKind == JsonValueKind.Number) sum += Math.Abs(v.GetDouble());
-        return (float)sum;
-    }
-
-    private static string NameOf(JsonElement el) =>
+    internal static string NameOf(JsonElement el) =>
         el.TryGetProperty("name", out var name) ? name.GetString() ?? "?" : "?";
 
-    private static JsonElement Req(JsonElement obj, string name, string path, string context)
+    internal static JsonElement Req(JsonElement obj, string name, string path, string context)
     {
         if (obj.ValueKind == JsonValueKind.Object && obj.TryGetProperty(name, out var value))
             return value;
         throw new InvalidOperationException($"Model '{path}' {context} is missing '{name}'.");
     }
 
-    private static Vector3 ReadVec3(JsonElement array, string path, string context)
+    internal static Vector3 ReadVec3(JsonElement array, string path, string context)
     {
         if (array.ValueKind != JsonValueKind.Array || array.GetArrayLength() != 3)
             throw new InvalidOperationException($"Model '{path}' {context} needs 3 numbers.");
         return new Vector3(Num(array[0], path, context), Num(array[1], path, context), Num(array[2], path, context));
     }
 
-    private static float Num(JsonElement el, string path, string context)
+    internal static float Num(JsonElement el, string path, string context)
     {
         if (el.ValueKind == JsonValueKind.Number) return (float)el.GetDouble();
         throw new InvalidOperationException($"Model '{path}' {context} needs a number.");

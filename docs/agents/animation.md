@@ -6,7 +6,8 @@ Blockbench clips and the `EntityAnimator`, springs, mob life cycle, player secon
 
 Entity rigs come from Blockbench. **Groups may nest**: `BbmodelPart.Parent` names the enclosing group
 (null at the top level), and the goblin keeps `Head`, `ArmL` and `ArmR` under `Torso`. Group origins
-stay absolute, as Blockbench stores them. Rest rotations on groups and cubes are still rejected. The
+are absolute in the file. `BbmodelGeometry` applies element rotations about their origins and composes group
+rest rotations from child to parent. It bakes the result into joint-relative vertices and model-space pivots. The
 project's top-level `animations` array is parsed by `BbmodelLoader.ReadAnimations` into GL-free
 `AnimationClip`s (`BbmodelData.Animations`, in file order):
 - **Loop modes:** `loop`, `once` and `hold`.
@@ -57,6 +58,7 @@ order: scale, rotation, then pivot delta plus animated translation, then the par
 `RotY(facing) * T(feet)`. `HandAnchor(part, ...)` is that matrix dropped to the part's lowest cube; it
 is where the goblin's held flint is drawn (`Goblin.HandPart` = `ArmR`, `Goblin.HeldStoneScale`). The
 player's `PlayerModel` still poses procedurally and ignores `Parent`.
+For rotated groups, `RigPose` applies scale and rotation in the joint’s rest axes and translation in the parent’s axes.
 The chain composition itself is `RigPose.PartMatrix(pose, part, rig, root)` (`Entities/Posing/`), generic over an
 `IBonePose` (a bone's animated local transform): the animator is one, and `ClipPose`, one clip sampled at one time with
 no layers and no blending, is the other. A chest's lid is posed that way (`ChestModel`, see "Chest model and lid").
