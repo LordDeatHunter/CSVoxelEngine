@@ -2,7 +2,7 @@
   "name": "Magma Elemental",
   // The volcano dungeon's living-magma boss (MagmaElemental), summoned by an ember heart thrown into the arena's lava
   // opening (VolcanoBoss): it rises out of the chamber's lava, attacks, melts back down and surfaces elsewhere. Its pool
-  // is never scaled. Placeholder model built in Blockbench (USER_TODO.md)
+  // is never scaled.
   "hp": 900,
   "immune": ["burning"],
   "lavaProof": true,

@@ -1,4 +1,4 @@
-"""Deterministic generator of the sandworm's model, skin and fang sprite (placeholder art).
+"""Deterministic generator of the sandworm's model, skin and fang sprite.
 
 Writes, under OpenGLTest/assets:
   models/entity/sandworm.bbmodel + sandworm.png   the desert boss (plans/SANDWORM.md)
@@ -38,93 +38,132 @@ _spec = importlib.util.spec_from_file_location("hell_mobs", os.path.join(HERE, "
 hell = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hell)
 
-Clip, v, hash2 = hell.Clip, hell.v, hell.hash2
+Clip, v = hell.Clip, hell.v
 
 # The hell generator's humanoid bone list drives its clip and uuid code; this rig has its own.
 hell.BONES = ("Head", "Jaw", "Body", "Tail")
 
 BODY_LINK_PX = 40  # the chain's link distance for a body segment, in pixels (2.5 blocks)
 
-SAND = (214, 184, 120)
-SAND_DARK = (170, 138, 84)
-SAND_LIGHT = (236, 214, 160)
-PLATE = (140, 108, 66)
-PLATE_DARK = (104, 78, 48)
-BONE = (240, 232, 208)
-BONE_SHADE = (196, 186, 158)
-MOUTH = (150, 40, 40)
-MOUTH_DARK = (96, 22, 28)
-EYE = (255, 130, 40)
+pair = hell.pair
+OCHRE = hell.palette("39202a 67302b 95442a c36b35 df9948 f5c76c ffe5a1")
+ENAMEL = hell.palette("916049 c99261 e8bf82 f6dfa8 fff5d9")
+AMBER = hell.palette("ca3217 ff701a ffac13 fff164")
+MAW = hell.carved(hell.palette("1c1021 521328 942038 d64848"))
+PLATE = hell.carved(OCHRE[:4])
 
 
-def palette(colors, seed, weights=None):
-    """A small-palette mottle: every texel is one of `colors`, picked by a hash (the first most often)."""
-    weights = weights or [6, 2, 1][: len(colors)] + [1] * max(0, len(colors) - 3)
-    total = sum(weights)
+def shell(face, x, y, w, h, ax, ay):
+    """Interlocking rows of scales under a stepped ridge and a pale worn lip."""
+    edge = min(x, w - x - 1)
+    if face == "down":
+        return OCHRE[2]
+    if edge == 0 or y == h - 1:
+        return OCHRE[1]
+    if y == 0:
+        return OCHRE[6]
+    ridge = y - min(5, edge // 3)
+    if ridge in (0, 1, 2):
+        return OCHRE[(2, 1, 5)[ridge]]
+    if ridge < 0:
+        return OCHRE[3 if y > 1 else 4]
+    if y >= h - 3:
+        return OCHRE[5 if y == h - 3 else 3]
+    # Stagger the rows by half a scale. Keep whole scales on one swatch.
+    row = y // 7
+    col, u = divmod(x + 5 * (row % 2), 10)
+    v = y % 7 + abs(u - 5) // 2
+    if v == 6:
+        return OCHRE[3]
+    if v == 5 and 2 <= u <= 6:
+        return OCHRE[5]
+    return OCHRE[5 if (col + 3 * row) % 5 == 0 else 4]
 
-    def paint(face, x, y, w, h, ax, ay):
-        r = hash2(ax // 2, ay // 2, seed) % total
-        for color, weight in zip(colors, weights):
-            if r < weight:
-                return color
-            r -= weight
-        return colors[0]
-    return paint
+
+def snout(face, x, y, w, h, ax, ay):
+    """Paired vents and a stepped stripe across the digging plate."""
+    if face == "north":
+        dx = min(x, w - 1 - x)
+        notch = y - dx // 3
+        if 4 <= dx <= 10 and 5 <= notch <= 8:
+            return OCHRE[0 if notch < 8 else 3]
+        if 10 <= notch <= 12:
+            return OCHRE[(3, 2, 5)[notch - 10]]
+        if dx >= 18 and 5 <= notch < 10:
+            return OCHRE[3]
+    return shell(face, x, y, w, h, ax, ay)
 
 
-def ringed(colors, seed, every, groove):
-    """The body ring: the palette mottle with a dark groove across every `every`-th row of each side."""
-    base = palette(colors, seed)
+def ivory(face, x, y, w, h, ax, ay, root=True):
+    """Long flutes with dark roots and a bright cutting edge."""
+    if face in ("down", "up"):
+        return ENAMEL[3]
+    edge = min(x, w - x - 1)
+    if root and y < h // 5 + (x // 2) % 2:
+        return ENAMEL[1 if edge else 0]
+    return ENAMEL[2 if edge == 0 else 4 if edge == 1 or y > h * 2 // 3 else 3]
 
-    def paint(face, x, y, w, h, ax, ay):
-        if face not in ("up", "down", "north", "south") and y % every == every - 1:
-            return groove
-        return base(face, x, y, w, h, ax, ay)
-    return paint
+
+def tip(face, x, y, w, h, ax, ay):
+    return ivory(face, x, y, w, h, ax, ay, root=False)
 
 
-def eye(seed):
-    base = palette([SAND_DARK, PLATE], seed)
-
-    def paint(face, x, y, w, h, ax, ay):
-        if face in ("west", "east", "north") and 1 <= x < w - 1 and 1 <= y < h - 1:
-            return EYE
-        return base(face, x, y, w, h, ax, ay)
-    return paint
+def eye(face, x, y, w, h, ax, ay):
+    """Amber lateral eye with a slit pupil under a dark lid."""
+    if face not in ("east", "west"):
+        return OCHRE[0]
+    dx, dy = abs(2 * x + 1 - w), abs(2 * y + 1 - h)
+    if dx + dy > w + 1 or dy >= h - 1:
+        return OCHRE[0]
+    if x in (w // 2 - 2, w // 2 - 1) and y in (2, 3):
+        return ENAMEL[4]
+    if dx <= 2 or (dx <= 4 and dy <= 3):
+        return OCHRE[0]
+    return AMBER[min(3, (h - dy) // 3 - 1)]
 
 
 SANDWORM = {
     "name": "sandworm",
     "uuid": 0xf0,
-    "skin": 288,
+    "skin": 384,
     "origins": {"Head": (0, 0, 0), "Jaw": (0, -16, -18), "Body": (0, 0, 0), "Tail": (0, 0, 0)},
+    "shapes": {
+        "skull": (0.82, 1), "snout": (1, 0.72),
+        "cheek": (0.7, 1), "visor": (1, 0.87, 0, 22.5),
+        "sabre": (0.8, 1), "hook": (0.22, 1),
+        "fang": (0.52, 1), "incisor": (0.74, 1),
+        "jaw": (0.76, 1), "tusk": (1, 0.44), "tooth": (1, 0.65),
+        "ring": (0.83, 1), "shell": (1, 0.76), "flank": (0.4, 1, -22.5),
+        "sail": (1, 0.74, 0, 22.5, 0), "crest": (1, 0.8, 0, 22.5, 0),
+        "tail": (1, 0.5, 0, 90, 0), "sting": (1, 0.24, 0, 90, 0),
+    },
     "cubes": [
-        # ---- Head: faces -Z, about 3 blocks across; the mouth opens under the upper jaw ----
-        ("skull", "Head", (-24, -20, -18), (24, 24, 24), palette([SAND, SAND_DARK, PLATE], 71)),
-        ("brow", "Head", (-24, 14, -26), (24, 24, -18), palette([PLATE, PLATE_DARK, SAND_DARK], 72)),
-        ("upper_jaw", "Head", (-20, -10, -36), (20, 14, -18), palette([SAND_LIGHT, SAND, SAND_DARK], 73)),
-        ("palate", "Head", (-16, -12, -34), (16, -10, -18), palette([MOUTH, MOUTH_DARK], 74)),
-        ("fang_upper_front_right", "Head", (14, -30, -35), (20, -10, -29), palette([BONE, BONE_SHADE], 75)),
-        ("fang_upper_front_left", "Head", (-20, -30, -35), (-14, -10, -29), palette([BONE, BONE_SHADE], 75)),
-        ("fang_upper_back_right", "Head", (15, -22, -27), (20, -10, -22), palette([BONE, BONE_SHADE], 76)),
-        ("fang_upper_back_left", "Head", (-20, -22, -27), (-15, -10, -22), palette([BONE, BONE_SHADE], 76)),
-        ("eye_right", "Head", (24, 2, -14), (27, 12, -4), eye(77)),
-        ("eye_left", "Head", (-27, 2, -14), (-24, 12, -4), eye(77)),
-        ("crest", "Head", (-4, 24, -12), (4, 34, 22), palette([PLATE, PLATE_DARK], 78)),
-        # ---- Jaw: nested under Head, hinged at the back of the mouth ----
-        ("lower_jaw", "Jaw", (-14, -26, -34), (14, -16, -18), palette([SAND, SAND_DARK, PLATE], 79)),
-        ("tongue", "Jaw", (-10, -16, -32), (10, -14, -18), palette([MOUTH, MOUTH_DARK], 80)),
-        ("fang_lower_right", "Jaw", (7, -16, -34), (12, -6, -30), palette([BONE, BONE_SHADE], 81)),
-        ("fang_lower_left", "Jaw", (-12, -16, -34), (-7, -6, -30), palette([BONE, BONE_SHADE], 81)),
-        # ---- Body: one ring, a hand's width longer than the link so a bent chain shows no gap ----
-        ("ring", "Body", (-20, -20, -22), (20, 20, 22),
-         ringed([SAND, SAND_DARK, PLATE], 82, 11, PLATE_DARK)),
-        ("belly", "Body", (-14, -23, -20), (14, -20, 20), palette([SAND_LIGHT, SAND], 83)),
-        ("ridge", "Body", (-10, 20, -18), (10, 25, 18), palette([PLATE, PLATE_DARK], 84)),
-        # ---- Tail: tapering last segment with a spike pointing back (+Z) ----
-        ("tail_ring", "Tail", (-14, -14, -22), (14, 14, 14), ringed([SAND, SAND_DARK, PLATE], 85, 9, PLATE_DARK)),
-        ("tail_spike", "Tail", (-6, -6, 14), (6, 6, 30), palette([PLATE, PLATE_DARK, SAND_DARK], 86)),
-        ("tail_tip", "Tail", (-2.5, -2.5, 30), (2.5, 2.5, 42), palette([BONE, BONE_SHADE], 87)),
+        ("skull", "Head", (-23, -20, -19), (23, 21, 24), PLATE),
+        ("snout", "Head", (-20, -5, -37), (20, 17, -13), snout),
+        ("maw", "Head", (-15, -20, -24), (15, -4, -15), MAW),
+        *pair("jowl", "Head", (14, -21, -30), (20, -4, -14), PLATE),
+        ("gum", "Head", (-18, -7, -36), (18, -5, -22), MAW),
+        *pair("cheek", "Head", (16, -15, -29), (27, 4, 14), shell),
+        *pair("socket", "Head", (17, 1, -29), (25, 15, -8), PLATE),
+        *pair("eye", "Head", (24, 2, -27), (26, 14, -10), eye),
+        *pair("visor", "Head", (13, 12, -30), (28, 19, -4), shell),
+        ("crest", "Head", (-18, 15, -15), (18, 25, 15), shell),
+        # The upper tusk sweeps forward, then bends back under the jaw.
+        *pair("sabre", "Head", (14, -16, -41), (24, -3, -31), ivory),
+        *pair("hook", "Head", (15, -29, -40), (23, -16, -32), tip),
+        *pair("fang", "Head", (7, -16, -37), (14, -6, -30), ivory),
+        *pair("incisor", "Head", (1, -12, -37), (7, -6, -31), ivory),
+        ("jaw", "Jaw", (-16, -26, -36), (16, -16, -15), shell),
+        ("tongue", "Jaw", (-12, -16, -34), (12, -14, -18), MAW),
+        *pair("tusk", "Jaw", (10, -18, -36), (16, -7, -30), ivory),
+        *pair("tooth", "Jaw", (2, -17, -36), (8, -10, -30), ivory),
+        ("ring", "Body", (-19, -19, -BODY_LINK_PX // 2 - 2), (19, 17, BODY_LINK_PX // 2 + 2), PLATE),
+        ("shell", "Body", (-22, 8, -18), (22, 22, 18), shell),
+        *pair("flank", "Body", (15, -16, -17), (24, 12, 17), shell),
+        ("sail", "Body", (-13, 19, -12), (13, 27, 9), PLATE),
+        # Pitch these pieces along the chain so each narrows toward the next.
+        ("tail", "Tail", (-16, 0, -38), (16, 38, -6), shell),
+        ("sting", "Tail", (-9, 0, 5), (9, 30, 23), ivory),
     ],
 }
 
@@ -170,42 +209,68 @@ def clips():
 # ---- the fang sprite -----------------------------------------------------------------------------
 
 FANG_SIZE = 32
-FANG_OUTLINE = (84, 70, 46)
-FANG_BODY, FANG_SHADE, FANG_LIGHT = BONE_SHADE, (168, 154, 120), BONE
-# A curved tooth at half resolution ('#' outline, '.' body, '+' bright edge, ',' shade); each character
-# covers 2x2 texels of the 32x32 sprite, like the shard sprites.
+# One character per texel. The fluted root gives way to a narrow ivory cutting edge.
+FANG_COLORS = dict(zip("#:-=.+", [OCHRE[0], *ENAMEL]))
 FANG = [
-    "                ",
-    "   ######       ",
-    "  #++++..#      ",
-    "  #+++....#     ",
-    "   #+...,,.#    ",
-    "   #+....,,.#   ",
-    "    #+....,,#   ",
-    "    #+....,,#   ",
-    "     #+...,#    ",
-    "     #+..,,#    ",
-    "      #+.,#     ",
-    "      #+.#      ",
-    "       #.#      ",
-    "       #,#      ",
-    "        #       ",
-    "                ",
+    "                                ",
+    "                                ",
+    "           #####  ####          ",
+    "         ##:::::##::::##        ",
+    "        #::---::--:---::#       ",
+    "       #:-==--::-:--==-:#       ",
+    "       #:==---:---===--::#      ",
+    "        #--==---==---::--#      ",
+    "         ##---==--::--==-#      ",
+    "          #++..===...==--:#     ",
+    "           #++...=..===--:#     ",
+    "            #++.....===--:#     ",
+    "             #++....===--:#     ",
+    "             #++....==--::#     ",
+    "             #++...===--:#      ",
+    "             #++...===--:#      ",
+    "            #++....==---:#      ",
+    "            #++...===--:#       ",
+    "           #++....==---:#       ",
+    "           #++...===--:#        ",
+    "          #++...===--:#         ",
+    "         #++...===--:#          ",
+    "        #++...===--:#           ",
+    "       #++...===--:#            ",
+    "      #++...==---##             ",
+    "     #++..===--##               ",
+    "    #+..===--##                 ",
+    "   #+.==---##                   ",
+    "  #.==--###                     ",
+    "  #--###                        ",
+    "  ###                           ",
+    "                                ",
 ]
 
 
 def fang_texel(x, y):
-    c = FANG[y // 2][x // 2]
-    if c == " ":
-        return (0, 0, 0, 0)
-    color = {"#": FANG_OUTLINE, "+": FANG_LIGHT, ",": FANG_SHADE}.get(c, FANG_BODY)
-    return color + (255,)
+    c = FANG[y][x]
+    return (0, 0, 0, 0) if c == " " else FANG_COLORS[c] + (255,)
 
 
 # ---- outputs -------------------------------------------------------------------------------------
 
+def model():
+    """Each tusk bends at a shared ring. Shear both ends back and omit the internal caps."""
+    project = hell.project(SANDWORM, clips())
+    for piece in project["elements"]:
+        section = piece["name"].split("_")[0]
+        if section not in ("sabre", "hook"):
+            continue
+        root = section == "sabre"
+        del piece["faces"]["down" if root else "up"]
+        for vertex in piece["vertices"].values():
+            if (vertex[1] > 0) == root:
+                vertex[2] += 5 if root else 7
+    return project
+
+
 def outputs():
-    text = hell.inline_number_arrays(json.dumps(hell.project(SANDWORM, clips()), indent=4)) + "\n"
+    text = hell.inline_number_arrays(json.dumps(model(), indent=4)) + "\n"
     return [
         (os.path.join(hell.ENTITY_DIR, "sandworm.bbmodel"), text.encode("utf-8"), True),
         (os.path.join(hell.ENTITY_DIR, "sandworm.png"), hell.skin(SANDWORM), False),

@@ -202,7 +202,6 @@ body wears.
 
 - [ ] **Bone** — `bone.png`. Made by `tools/generate-skeleton-model.py`.
 - [ ] **Bloom** — `bloom.png`. The bloomery output.
-- [ ] **Sandworm fang** — `sandworm_fang.png`. Made by `tools/generate-sandworm-model.py`.
 
 ### Tin (everything but the ring)
 
@@ -484,13 +483,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   (head and arms under the torso), the clips (`idle`, `walk`, `melee` with `impact`, `shoot` with `release`, `hurt`,
   `death`, `spawn`) that `Skeleton.ValidateContent` checks, and whole `Head`/`Torso`/`LegL`/`LegR` parts: the armor
   shells (`SkeletonOutfit`) cover them.
-- [ ] **Skeleton King** — `skeleton_king.bbmodel` and `skeleton_king.png` (128x128 skin, small
-  palette: the skeleton's bone shades, gold, purple, red eyes). Made by
-  `tools/generate-skeleton-king-model.py`. Keep the humanoid groups (`Torso`, `Head`, `ArmL`, `ArmR`,
-  `LegL`, `LegR`, with the head and arms under the torso), the clip names (`idle`, `walk`, `slam`,
-  `volley`, `summon`, `hurt`, `death`, `spawn`) and their events (`impact` on `slam`, `release` on
-  `volley`, `summon` on `summon`), which `SkeletonKing.ValidateContent` checks at startup, and a
-  height near 3 blocks (`MobConfig.SkeletonKingHeight`).
 - [ ] **Jungle Stalker and Venom Spitter** — `jungle_stalker.bbmodel`/`.png` (a black jungle cat with yellow eyes,
   128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
   `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the
@@ -658,14 +650,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   hood with glowing eyes, ember hands). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups, the clip
   names (`idle`, `walk`, `throw`, `hurt`, `death`, `spawn`) and the `release` event on `throw`
   (`Ashcaller.ValidateContent`), and the `.bbmodel`'s UV layout.
-- [ ] **Magma Elemental** — `magma_elemental.bbmodel` (the volcano dungeon's boss: a legless, 6-block
-  living-magma torso with a toothed maw and two long clawed arms rising out of a molten puddle; 512x256 skin in 9 flat
-  colors: a 4-step crust ramp, a 4-step molten ramp and a white-yellow for the throat, eyes and hottest core). Built and
-  saved in Blockbench 5 through its MCP plugin (no generator in the repo, the skin embedded): edit it in Blockbench.
-  The group, clip and event names to keep are in `docs/agents/entities.md` "Modeled, not wired" and
-  `MagmaElemental.ValidateContent`. No rest
-  rotations (the arms lie flat along X and every clip poses them), per-face UVs. The molten parts do not glow: the
-  entity pass has no emissive path yet.
 
 ## UI
 

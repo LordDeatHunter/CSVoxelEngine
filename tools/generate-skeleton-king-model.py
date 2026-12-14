@@ -1,19 +1,15 @@
-"""Deterministic generator of the Skeleton King's model and skin (placeholder art).
+"""Deterministic generator of the Skeleton King's model and skin.
 
 Writes, under OpenGLTest/assets:
   models/entity/skeleton_king.bbmodel + skeleton_king.png   the battle tower's roof boss (BT-6)
 
-The rig, UV, PNG, JSON and clip machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py), and the
-bone palette and painters are the skeleton's (tools/generate-skeleton-model.py), both loaded from their files like
-the skeleton's generator loads the hell one, so every script writes its projects the same way: no randomness and
-no image library, every shade picked from a small hand-picked palette by an integer hash of the texel, so
-re-running reproduces both files byte for byte. Run from the repo root:
+The hell mob generator supplies the rig, UV, skin and clip helpers. Run from the repo root:
     python -I tools/generate-skeleton-king-model.py           (writes the two files)
     python -I tools/generate-skeleton-king-model.py --check   (exit 1 if any file differs)
 
 Rig contract (EntityContract.RequireHumanoid): the groups Torso, Head, ArmL, ArmR, LegL and LegR, with Head and
 the arms nested under Torso and the legs at the top level; the model faces -Z, units are pixels (16 px = 1 block)
-with the feet on y = 0, 48 px tall (3 blocks, MobConfig.SkeletonKingHeight) with broad gold pauldrons. The head
+with the feet on y = 0, the crown tip at 51 px and a 3-block hitbox (MobConfig.SkeletonKingHeight). The head
 wears a gold crown, the torso a dark purple loin robe and cape, and a big bone club hangs from the right hand
 along the arm, so raised overhead it stands up behind the head and swung down it reaches the ground in front.
 Clips: idle, walk, "slam" (the club raised two-handed straight over the crown, then smashed down) carrying the
@@ -31,8 +27,6 @@ For limbs a NEGATIVE x raises a hanging limb forward; for the torso and head a p
 positive angle lifts the right arm (+X) out to the side and swings the left one in. Position keys are in pixels,
 y up, +z backward.
 
-Pixel art: every surface picks among two or three shades of one hand-picked palette (paletted), the skeleton's
-bone shades recolored with gold and purple, never a noisy speckle.
 """
 import importlib.util
 import json
@@ -49,92 +43,63 @@ def _load(name, file):
 
 
 hell = _load("hell_mobs", "generate-hell-mob-models.py")
-bones = _load("skeleton_model", "generate-skeleton-model.py")
-
 Clip, v, cycle = hell.Clip, hell.v, hell.cycle
-paletted, ribcage, spine, limb = bones.paletted, bones.ribcage, bones.spine, bones.limb
-
-# ---- the palette: the skeleton's bone shades, its socket and red eye, gold and purple ------------
-
-BONE, BONE_SHADE, BONE_DARK = bones.BONE, bones.BONE_SHADE, bones.BONE_DARK
-SOCKET, EYE = bones.SOCKET, bones.EYE
-GOLD = (222, 176, 58)
-GOLD_DARK = (156, 112, 34)
-PURPLE = (78, 36, 102)
-PURPLE_DARK = (48, 22, 64)
-
-
-def king_skull(seed):
-    """The face: two dark sockets each holding a red glint, a nose hole and two rows of teeth."""
-    bone = paletted((BONE, BONE, BONE_SHADE), seed)
-
-    def paint(face, x, y, w, h, ax, ay):
-        if face == "north":
-            if y in (3, 4) and x in (2, 3, w - 4, w - 3):
-                return EYE if y == 3 and x in (3, w - 4) else SOCKET
-            if y == 5 and x in (w // 2 - 1, w // 2):
-                return SOCKET
-            if y >= h - 2 and 2 <= x <= w - 3:
-                return SOCKET if (x + y) % 2 == 0 else BONE
-        return bone(face, x, y, w, h, ax, ay)
-    return paint
-
-
-def crown_band(seed):
-    """The crown's band: gold over a dark gold rim row, a red gem in the middle of the front."""
-    gold = paletted((GOLD, GOLD, GOLD_DARK), seed)
-
-    def paint(face, x, y, w, h, ax, ay):
-        if face == "north" and y == 0 and x in (w // 2 - 1, w // 2):
-            return EYE
-        if face not in ("up", "down") and y == h - 1:
-            return GOLD_DARK
-        return gold(face, x, y, w, h, ax, ay)
-    return paint
-
-
-def robe(seed, hem_rows):
-    """Deep purple cloth with a gold trim along its hem (the bottom rows of every side)."""
-    cloth = paletted((PURPLE, PURPLE, PURPLE_DARK), seed)
-    trim = paletted((GOLD, GOLD_DARK), seed + 1)
-
-    def paint(face, x, y, w, h, ax, ay):
-        if face not in ("up", "down") and y >= h - hem_rows:
-            return trim(face, x, y, w, h, ax, ay)
-        return cloth(face, x, y, w, h, ax, ay)
-    return paint
-
-
-# ---- the rig: cubes as (name, bone, from, to, material) -----------------------------------------
+pair = hell.pair
+BONE = hell.carved(hell.palette("877362 bba889 e6d4ad fff4d6"))
+GOLD = hell.carved(hell.palette("813e20 c67b22 f5b938 ffe588"))
+VELVET = hell.carved(hell.palette("311738 58245f 873d94 c572c8"))
+RUBY = hell.carved(hell.palette("861333 d91b37 ff4835 ff9062"))
+VOID = hell.carved(hell.palette("130f20 241933 311738 58245f"))
 
 KING = {
     "name": "skeleton_king",
     "uuid": 0x9a,
-    "skin": 128,
+    "skin": 160,
     "origins": {"Torso": (0, 17, 0), "Head": (0, 36, 0), "ArmR": (9.5, 34, 0), "ArmL": (-9.5, 34, 0),
                 "LegR": (3, 17, 0), "LegL": (-3, 17, 0)},
+    "shapes": {
+        "mantle": (1.4, 1), "robe": (1.3, 1), "tabard": (0.15, 1),
+        "chest": (0.72, 1), "brooch": (1, 1, 45), "jaw": (0.78, 1),
+        "brow": (1, 1, 22.5), "crown": (1, 1.12), "spire": (1, 0),
+        "ray": (1, 0, -22.5, 0, 0), "rear_ray": (1, 0, -22.5, 0, 0), "ruby": (1, 1, 45),
+        "pauldron": (1.15, 0.67, -22.5), "rim": (1, 1, -22.5),
+        "cuff": (0.8, 1), "greave": (0.72, 1), "club_head": (1, 0.62),
+    },
     "cubes": [
-        ("robe", "Torso", (-5.5, 11, -2.5), (5.5, 20, 2.5), robe(101, 2)),
-        ("spine", "Torso", (-1.5, 20, -1.5), (1.5, 25, 1.5), spine(102)),
-        ("ribcage", "Torso", (-7, 25, -3.5), (7, 36, 3.5), ribcage(103)),
-        ("cape", "Torso", (-7, 13, 3.5), (7, 35, 4.5), robe(104, 2)),
-        ("skull", "Head", (-5, 36, -5), (5, 45, 5), king_skull(105)),
-        ("crown", "Head", (-5.5, 44, -5.5), (5.5, 46, 5.5), crown_band(106)),
-        ("crown_spike_nw", "Head", (-5.5, 46, -5.5), (-3.5, 48, -3.5), paletted((GOLD, GOLD_DARK), 107)),
-        ("crown_spike_ne", "Head", (3.5, 46, -5.5), (5.5, 48, -3.5), paletted((GOLD, GOLD_DARK), 107)),
-        ("crown_spike_sw", "Head", (-5.5, 46, 3.5), (-3.5, 48, 5.5), paletted((GOLD, GOLD_DARK), 107)),
-        ("crown_spike_se", "Head", (3.5, 46, 3.5), (5.5, 48, 5.5), paletted((GOLD, GOLD_DARK), 107)),
-        ("crown_spike_front", "Head", (-1, 46, -5.5), (1, 49, -4.5), paletted((GOLD, GOLD_DARK), 108)),
-        ("pauldron_right", "ArmR", (7.5, 32, -3), (12, 36, 3), paletted((GOLD, GOLD, GOLD_DARK), 109)),
-        ("arm_right", "ArmR", (8, 19, -1.5), (11, 33, 1.5), limb(110)),
-        ("club_shaft", "ArmR", (8.5, 7, -1), (10.5, 19, 1), limb(111)),
-        ("club_head", "ArmR", (7.5, 1, -2), (11.5, 7, 2), paletted((BONE, BONE_SHADE, BONE_DARK), 112)),
-        ("pauldron_left", "ArmL", (-12, 32, -3), (-7.5, 36, 3), paletted((GOLD, GOLD, GOLD_DARK), 109)),
-        ("arm_left", "ArmL", (-11, 19, -1.5), (-8, 33, 1.5), limb(110)),
-        ("leg_right", "LegR", (1.5, 2, -1.5), (4.5, 17, 1.5), limb(113)),
-        ("foot_right", "LegR", (1, 0, -3), (5, 2, 1.5), paletted((BONE_SHADE, BONE_DARK), 114)),
-        ("leg_left", "LegL", (-4.5, 2, -1.5), (-1.5, 17, 1.5), limb(113)),
-        ("foot_left", "LegL", (-5, 0, -3), (-1, 2, 1.5), paletted((BONE_SHADE, BONE_DARK), 114)),
+        ("mantle", "Torso", (-7, 9, 5), (7, 35, 7), VELVET),
+        ("robe", "Torso", (-5.5, 12, -3), (5.5, 20, 3), VELVET),
+        ("belt", "Torso", (-6, 19, -3.5), (6, 21, 3.5), GOLD),
+        ("tabard", "Torso", (-3, 8, -5), (3, 20, -4), VELVET),
+        ("spine", "Torso", (-1.5, 20, -1), (1.5, 28, 2), BONE),
+        ("chest", "Torso", (-7, 25, -3), (7, 35, 5), VOID),
+        *[(f"rib_{i}", "Torso", (-5 - i, 25 + 3 * i, -3.8), (5 + i, 26.5 + 3 * i, 2), BONE) for i in range(3)],
+        ("sternum", "Torso", (-1, 24, -4), (1, 34, -3), BONE),
+        ("collar", "Torso", (-8, 33, -4), (8, 36, 6), VELVET),
+        ("brooch", "Torso", (-2, 31, -5), (2, 35, -4), GOLD),
+        ("heart", "Torso", (-1, 32, -6), (1, 34, -5), RUBY),
+        ("skull", "Head", (-5, 38, -4), (5, 45, 5), BONE),
+        ("jaw", "Head", (-4, 36, -5), (4, 39, 2), BONE),
+        ("grin", "Head", (-3.5, 37, -5.1), (3.5, 39, -4), VOID),
+        *[(f"tooth_{i}", "Head", (i - 0.6, 37.6, -5.4), (i + 0.6, 39, -4), BONE) for i in (-2, 0, 2)],
+        ("nose", "Head", (-0.6, 39, -4.5), (0.6, 40.5, -4), VOID),
+        *pair("socket", "Head", (0.75, 39.5, -5), (4.6, 43, -4), VOID),
+        *pair("eye", "Head", (1.3, 40.3, -5.3), (3.1, 41.6, -5), RUBY),
+        *pair("brow", "Head", (0.3, 42, -5.7), (5.3, 43.5, -3), BONE),
+        ("crown", "Head", (-5.5, 44, -5.5), (5.5, 46, 5.5), GOLD),
+        ("spire", "Head", (-2, 45, -6), (2, 51, -4), GOLD),
+        *pair("ray", "Head", (3, 45, -6), (6, 50, -3), GOLD),
+        *pair("rear_ray", "Head", (3, 45, 3), (6, 49, 6), GOLD),
+        ("ruby", "Head", (-1.2, 44, -6.5), (1.2, 46.4, -5.5), RUBY),
+        *pair("pauldron", "Arm", (6, 32, -4), (14, 38, 4), GOLD),
+        *pair("rim", "Arm", (6, 31, -4.6), (15, 33, 4.6), VELVET),
+        *pair("arm", "Arm", (8, 18, -1.5), (11, 34, 1.5), BONE),
+        *pair("cuff", "Arm", (7, 20, -2.5), (12, 25, 2.5), GOLD),
+        ("club_shaft", "ArmR", (8.5, 6, -1), (10.5, 19, 1), BONE),
+        ("club_head", "ArmR", (6, 1, -3.5), (13, 8, 3.5), BONE),
+        ("club_band", "ArmR", (6, 3, -3.5), (13, 5, 3.5), GOLD),
+        *pair("leg", "Leg", (1.5, 2, -1.5), (4.5, 17, 1.5), BONE),
+        *pair("greave", "Leg", (0.8, 2, -2.2), (5.2, 7, 2.2), GOLD),
+        *pair("foot", "Leg", (1, 0, -4), (5, 2, 2), VOID),
     ],
 }
 

@@ -431,7 +431,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
 - **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a column that
-  flares into a molten puddle, a hunched chest, a head that is mostly mouth and two long arms. y = 0 is the lava
+  flares into a molten puddle, a plated chest with a glowing core, a basalt-framed head and long clawed arms. y = 0 is the lava
   surface. Top-level `Pool` (the puddle, with `Bubble1..4`) stays on the surface while top-level `Body` rises, sinks and
   squashes; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` > `ArmLowerL/R` >
   `HandL/R`), the arms lying flat along X. Clips: `idle`, `emerge` (events `surface`, `roar`; ends in the idle pose),
