@@ -71,6 +71,14 @@ CLOUD = hell.carved(SKY[4:])
 GOLD = hell.carved(hell.palette("95602d d89b3d f4c45a ffe795"))
 AETHER = hell.carved(hell.palette("00b9db 13ddee 51faff adffff"))
 GOLEM = {
+    "shapes": {
+        "socket": (1, 1, 45), "dial": (1, 1, 45), "core": (1, 1, 45),
+        "wing": (1, 0.7, -22.5, 0, 0), "feather": (1, 0, -45, 0, 0),
+        "wisp": (1, 0.12, -67.5, 0, 0), "billow": (1.2, 0.65), "collar": (0.7, 1),
+        "pinion": (1, 1, 22.5), "quill": (1, 1, 22.5), "bridge": (0.25, 1),
+        "bracer": (1, 0.82), "greave": (0.75, 1), "sigil": (0.45, 1),
+        "inlay": (0.3, 1), "crown": (1, 0.78), "fist": (0.86, 1),
+    },
     "name": "cloudgolem",
     "uuid": 0xe0,
     "skin": 256,
@@ -81,7 +89,7 @@ GOLEM = {
         ("belt", "Torso", (-7, 17, -4.5), (7, 19, 4.5), GOLD),
         ("vault", "Torso", (-9, 21, -5), (9, 32, 5), STONE),
         ("mantle", "Torso", (-8, 30, -6), (8, 34, 6), MIST),
-        ("socket", "Torso", (-4, 22, -6), (4, 30, -5), SLATE),
+        ("socket", "Torso", (-3.6, 22.4, -6), (3.6, 29.6, -5), SLATE),
         ("dial", "Torso", (-3, 23, -6.5), (3, 29, -6), GOLD),
         ("core", "Torso", (-2, 24, -7), (2, 28, -6.5), AETHER),
         ("keystone", "Torso", (-1, 21, -6.6), (1, 24, -5.8), GOLD),
@@ -89,13 +97,13 @@ GOLEM = {
         ("crown", "Head", (-4.5, 38, -8.5), (4.5, 40, 0.5), CLOUD),
         *hell.pair("eye", "Head", (0.8, 35, -8.4), (3.2, 36.5, -8), AETHER),
         ("bridge", "Head", (-0.6, 34, -8.7), (0.6, 39, -8), GOLD),
-        *hell.pair("wing", "Head", (4, 36, -4), (6, 39, 2), GOLD),
-        *hell.pair("feather", "Head", (5, 38, -2), (7, 40, 3), CLOUD),
+        *hell.pair("wing", "Head", (3.2, 35.5, -4), (6, 39, 2), GOLD),
+        *hell.pair("feather", "Head", (4.5, 37, -4), (7, 43, 2), CLOUD),
         *hell.pair("collar", "Torso", (4, 29, -7), (10, 34.6, 4), CLOUD),
         *hell.pair("arm", "Arm", (10.5, 14, -3.5), (15.5, 31, 3.5), SLATE),
         *hell.pair("cloud", "Arm", (9, 27, -5), (18, 34, 5), CLOUD),
         *hell.pair("billow", "Arm", (11, 34, -4), (16, 37, 4), CLOUD),
-        *hell.pair("wisp", "Arm", (17, 28, -3), (21, 32, 4), MIST),
+        *hell.pair("wisp", "Arm", (14.5, 29, -4), (20, 38, 4), MIST),
         *hell.pair("coil", "Arm", (10, 23, -4), (16, 25, 4), GOLD),
         *hell.pair("current", "Arm", (10.3, 21, -3.7), (15.7, 22, 3.7), AETHER),
         *hell.pair("bracer", "Arm", (9, 12, -5), (17, 20, 5), STONE),
@@ -110,8 +118,8 @@ GOLEM = {
         *hell.pair("heel", "Leg", (1.5, 2, 4), (8.5, 5, 6), MIST),
         *hell.pair("pinion", "Torso", (4, 26, -5.7), (8, 28, -5), MIST),
         *hell.pair("quill", "Torso", (4, 24, -5.5), (6, 26, -5), MIST),
-        *hell.pair("sigil", "Arm", (12, 16, -5.3), (14, 19, -5), AETHER),
-        *hell.pair("inlay", "Leg", (4, 5, -4.3), (6, 8, -4), MIST),
+        *hell.pair("sigil", "Arm", (11.5, 15.8, -5.3), (14.5, 18.8, -3.8), AETHER),
+        *hell.pair("inlay", "Leg", (4, 5, -4.3), (6, 8, -3), MIST),
     ],
 }
 

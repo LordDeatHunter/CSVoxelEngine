@@ -14,7 +14,7 @@ re-running reproduces every file byte for byte. Run from the repo root:
 Rig contract (EntityContract.RequireHumanoid, the goblin's): the groups Torso, Head, ArmL, ArmR, LegL and
 LegR, with Head, ArmL and ArmR nested under Torso and the legs at the top level; the model faces -Z (the
 "north" face is the front); units are pixels (16 px = 1 block) with the feet on y = 0. Group origins are
-absolute pivots and nothing carries a rest rotation (BbmodelLoader rejects one).
+absolute pivots. Element rotations use the authored axes and mesh vertices are local to their origin.
 
 Clip contract: both models have idle, walk, hurt, death and spawn; the brute's "melee" carries the
 "impact" event and the caster's "throw" (its cast) carries "release" (Hellbrute.ValidateContent,
@@ -136,6 +136,14 @@ BRASS = carved(palette("673820 9d582d c57c39 e9a858"))
 IVORY = carved(palette("947055 c89f72 e9cd98 fff0cd"))
 FLAME = carved(palette("ff8b16 ffaf21 ffd344 fff36b"))
 BRUTE = {
+    "shapes": {
+        "chest": (0.78, 1.04), "pelt": (0.48, 1), "buckle": (0.68, 1),
+        "horn_base": (1, 0.85, 22.5), "horn": (1, 0.55, -22.5, 0, 0),
+        "tip": (1, 0, 45, 0, 0), "tusk": (1, 0, -22.5, -22.5, 0),
+        "brow": (1, 1, 22.5), "jaw": (0.8, 1), "pec": (0.82, 1),
+        "spike": (1, 0, -22.5, 0, 0), "deltoid": (0.8, 1.08),
+        "pauldron": (1.1, 0.8), "shackle": (1, 0.94), "scar": (1, 1, -22.5),
+    },
     "name": "hellbrute",
     "uuid": 0xb0,
     "skin": 128,
@@ -153,11 +161,11 @@ BRUTE = {
         ("snout", "Head", (-1.5, 24, -8), (1.5, 25.8, -6), HIDE),
         *pair("eye", "Head", (1, 25.8, -6.3), (3.2, 26.6, -5.9), FLAME),
         *pair("brow", "Head", (0.3, 26.6, -7), (4.3, 28, -5), HIDE),
-        *pair("tusk", "Head", (2, 23, -8.5), (3, 25.6, -7), IVORY),
+        *pair("tusk", "Head", (1.7, 22.3, -9), (3.3, 26, -6.8), IVORY),
         *pair("horn_base", "Head", (4, 26, -4), (7, 29, -1), BRASS),
-        *pair("horn", "Head", (5.5, 29, -3.8), (7.5, 32, -1.2), IVORY),
-        *pair("tip", "Head", (6, 32, -3.5), (7, 33, -2), IVORY),
-        *pair("pec", "Torso", (0.3, 18, -5), (6.6, 22, -4), HIDE),
+        *pair("horn", "Head", (4.8, 28, -4), (7.7, 32, -1), IVORY),
+        *pair("tip", "Head", (6.6, 30.9, -3.6), (9, 34.8, -1.4), IVORY),
+        *pair("pec", "Torso", (0.3, 18, -5), (6.6, 22, -3.3), HIDE),
         *pair("arm", "Arm", (7.1, 10.2, -2.5), (12, 23, 2.5), HIDE),
         *pair("deltoid", "Arm", (7, 18, -3.5), (13, 24, 3.5), OXBLOOD),
         *pair("shackle", "Arm", (6.5, 10, -3.5), (12.5, 14, 3.5), IRON),
@@ -169,11 +177,11 @@ BRUTE = {
         *pair("anklet", "Leg", (0.7, 2, -3), (6.3, 4, 3), IRON),
         *pair("hoof", "Leg", (0.5, 0, -4), (6.5, 2, 3), IRON),
         ("pauldron", "ArmR", (6.8, 21, -4.2), (14, 25, 4.2), IRON),
-        ("spike", "ArmR", (10, 25, -1), (12, 28, 1), IVORY),
+        ("spike", "ArmR", (9, 24, -2), (13, 30, 2), IVORY),
         ("stud", "ArmR", (12, 22, -4.5), (13, 23, -4), BRASS),
         *pair("nostril", "Head", (0.4, 24.5, -8.3), (1.2, 25.3, -8), IRON),
-        *pair("scar", "Torso", (3, 19, -5.2), (4, 21, -5), OXBLOOD),
-        *pair("bolt", "Arm", (10, 11, -3.9), (11, 12, -3.5), BRASS),
+        *pair("scar", "Torso", (3, 19, -5.2), (4, 21, -4.4), OXBLOOD),
+        *pair("bolt", "Arm", (10, 11, -3.9), (11, 12, -3), BRASS),
     ],
 }
 
@@ -233,13 +241,57 @@ def bone_uuid(rig, bone):
     return uuid(rig, 0x100 + BONES.index(bone))
 
 
+def sculpt(element, bottom=1, top=1, roll=0, pitch=0, anchor=0.5):
+    """Taper two rectangular rings, collapsing a zero-size end to one vertex.
+    Keep untapered pieces as cubes. Anchor is the pivot height as a fraction of the piece."""
+    lo, hi = element["from"], element["to"]
+    origin = [(a + b) / 2 for a, b in zip(lo, hi)]
+    origin[1] = lo[1] + (hi[1] - lo[1]) * anchor
+    element["origin"] = origin
+    element["rotation"] = [pitch, 0, -roll if element["name"].endswith("_left") else roll]
+    if bottom == top == 1:
+        return element
+
+    vertices = {}
+    for level, scale in enumerate((bottom, top)):
+        for corner, (x, z) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            vertices[str(level * 4 + corner)] = [
+                x * (hi[0] - lo[0]) * scale / 2,
+                (hi if level else lo)[1] - origin[1],
+                z * (hi[2] - lo[2]) * scale / 2,
+            ]
+            if scale == 0:
+                break
+
+    # Perimeter order and UV corners match Chunk.CubeFaces, including both caps.
+    faces = {}
+    for side, corners in (("north", "0451"), ("south", "2673"), ("west", "3740"),
+                          ("east", "1562"), ("up", "4765"), ("down", "3012")):
+        u, v, r, b = element["faces"][side]["uv"]
+        uv = dict(zip(corners, ([u, b], [u, v], [r, v], [r, b])))
+        for keys, apex, edge in (("0123", "0", b), ("4567", "4", v)):
+            if (bottom if apex == "0" else top) != 0:
+                continue
+            uv = {key: value for key, value in uv.items() if key not in keys}
+            if not uv:
+                break
+            if len(uv) == 2:
+                uv[apex] = [(u + r) / 2, edge]
+                # Keep the apex in the winding position of the collapsed edge.
+                corners = "".join(dict.fromkeys(apex if key in keys else key for key in corners))
+        if uv:
+            faces[side] = {"vertices": list(corners), "uv": uv, "texture": 0}
+    return {"name": element["name"], "uuid": element["uuid"], "type": "mesh", "origin": origin,
+            "rotation": element["rotation"], "vertices": vertices, "faces": faces}
+
+
 def element(rig, i, cube, places):
     name, bone, frm, to, _ = cube
     faces = {}
     for face in FACES:
         u, v, w, h = places[(i, face)]
         faces[face] = {"uv": [u, v, u + w, v + h], "texture": 0}
-    return {
+    piece = {
         "name": name,
         "box_uv": False,
         "rescale": False,
@@ -254,6 +306,9 @@ def element(rig, i, cube, places):
         "uuid": uuid(rig, i + 1),
         "faces": faces,
     }
+    key = name.removesuffix("_left").removesuffix("_right")
+    shape = rig.get("shapes", {}).get(key)
+    return sculpt(piece, *shape) if shape else piece
 
 
 def group(rig, bone, children):

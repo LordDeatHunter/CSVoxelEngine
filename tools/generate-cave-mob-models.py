@@ -14,8 +14,7 @@ hash of the texel, so re-running reproduces every file byte for byte. Run from t
 
 Rig contract (EntityContract.RequireHumanoid): all three carry the groups Torso, Head, ArmL, ArmR, LegL and
 LegR, with Head and the arms nested under Torso and the legs at the top level; the model faces -Z, units are
-pixels (16 px = 1 block) with the feet on y = 0. Group origins are absolute pivots and nothing carries a rest
-rotation (BbmodelLoader rejects one).
+pixels (16 px = 1 block) with the feet on y = 0. Group origins are absolute pivots.
 
 Clip contract: every model has idle, walk and the shared hurt, death and spawn. The shardling's "throw" (its
 cast) carries the "release" event; the sporeling's "melee" (its spore burst) and the magmaborn's "melee" (its
@@ -97,6 +96,14 @@ CRYSTAL = hell.palette("85a0ea a5c5ff c8e1ff e5f6ff ffffff")
 ICE = hell.carved(CRYSTAL[:4])
 LIGHT = hell.carved(CRYSTAL[1:])
 SHARDLING = {
+    "shapes": {
+        "breast": (0.58, 1.16), "prism": (1, 1, 45), "spire": (1, 0.6),
+        "tip": (1, 0), "fan": (1, 0.65, -22.5, 0, 0), "cap": (1, 0, -22.5, 0, 0),
+        "prong": (1, 0, -45, 0, 0), "shardlet": (1, 0, -22.5, 0, 0),
+        "thorn": (1, 0, -45, 0, 0), "pauldron": (0.65, 1.1),
+        "shard": (0.55, 1), "claw": (0, 1), "knee": (1, 1, 45),
+        "shin": (0.54, 1), "cheek": (0.25, 1), "wrist": (1, 0.65),
+    },
     "name": "shardling",
     "uuid": 0xa0,
     "skin": 128,
@@ -105,7 +112,7 @@ SHARDLING = {
     "cubes": [
         ("stem", "Torso", (-2, 12, -1.5), (2, 20, 1.5), DEEP),
         ("breast", "Torso", (-3.5, 17, -2), (3.5, 22, 2), AMETHYST),
-        ("prism", "Torso", (-1.5, 17, -2.6), (1.5, 21, -2), ICE),
+        ("prism", "Torso", (-1.5, 17, -2.6), (1.5, 21, -1.1), ICE),
         ("point", "Torso", (-0.6, 15, -2.4), (0.6, 17, -1.5), LILAC),
         ("mask", "Head", (-3, 22, -3), (3, 28, 2), DEEP),
         *hell.pair("eye", "Head", (0.6, 24.5, -3.3), (2.3, 26, -3), LIGHT),
@@ -114,10 +121,10 @@ SHARDLING = {
         ("spire", "Head", (-1, 28, -3.8), (1, 31, -0.5), ICE),
         ("tip", "Head", (-0.5, 31, -3), (0.5, 32, -1), LIGHT),
         *hell.pair("fan", "Torso", (2, 20, 2), (4, 27, 4), LILAC),
-        *hell.pair("cap", "Torso", (2.5, 27, 2.5), (3.5, 29, 3.5), ICE),
+        *hell.pair("cap", "Torso", (4.8, 26.2, 2.2), (6.4, 30, 3.8), ICE),
         *hell.pair("arm", "Arm", (4, 13, -1), (6, 21, 1), DEEP),
-        *hell.pair("pauldron", "Arm", (3.5, 19, -2), (7, 23, 2), LILAC),
-        *hell.pair("thorn", "Arm", (5, 23, -1), (6.5, 26, 1), ICE),
+        *hell.pair("pauldron", "Arm", (2.9, 19, -2), (7, 23, 2), LILAC),
+        *hell.pair("thorn", "Arm", (4.5, 22, -1.5), (7, 27, 1.5), ICE),
         *hell.pair("wrist", "Arm", (3.5, 12, -2), (6.5, 16, 2), AMETHYST),
         *hell.pair("shard", "Arm", (4, 9, -1.5), (6, 12, 1.5), ICE),
         *hell.pair("claw", "Arm", (4.5, 8, -1), (5.5, 9, 1), LIGHT),
@@ -125,9 +132,9 @@ SHARDLING = {
         *hell.pair("shin", "Leg", (0.4, 2, -1.6), (3.1, 7, 1.6), AMETHYST),
         *hell.pair("knee", "Leg", (1, 6, -2), (2.5, 8, -1), LILAC),
         *hell.pair("foot", "Leg", (0.5, 0, -2.5), (3, 2, 1.5), LILAC),
-        *hell.pair("prong", "Torso", (3.5, 23, 2.3), (5, 26, 3.7), AMETHYST),
-        *hell.pair("facet", "Arm", (4, 13, -2.2), (5, 16, -2), LILAC),
-        *hell.pair("shardlet", "Head", (2, 29, -1), (3, 30.5, 1), ICE),
+        *hell.pair("prong", "Torso", (3.5, 23, 2.3), (5, 29, 3.7), AMETHYST),
+        *hell.pair("facet", "Arm", (4, 13, -2.2), (5, 16, -1), LILAC),
+        *hell.pair("shardlet", "Head", (1.5, 28, -2), (3.3, 31.5, 1), ICE),
     ],
 }
 
@@ -159,6 +166,14 @@ ASH = hell.carved(ROCK[2:])
 LAVA = hell.carved(MOLTEN[:4])
 HEAT = hell.carved(MOLTEN[1:])
 MAGMABORN = {
+    "shapes": {
+        "heart": (0.22, 1), "furnace": (0.65, 1), "rib": (1, 1, 22.5), "chin": (0.7, 1),
+        "tooth": (0, 1), "cap": (1, 0.74), "shoulder": (0.83, 1.12),
+        "crag": (1, 0.35, -22.5, 0, 0), "stack": (1, 0.6, -22.5, 0, 0),
+        "vent": (1, 0.83, 22.5, 0, 0), "caldera": (1, 1, 22.5),
+        "forearm": (1, 0.7), "knuckle": (0.6, 1), "digit": (0.6, 1),
+        "knee": (0.7, 1), "foot": (1, 0.77), "ledge": (1, 1, -22.5),
+    },
     "name": "magmaborn",
     "uuid": 0xa8,
     "skin": 128,
@@ -169,7 +184,7 @@ MAGMABORN = {
         ("flow", "Torso", (-6.3, 15, -3.3), (6.3, 17, 3.3), LAVA),
         ("chest", "Torso", (-8, 17, -4), (8, 26, 4), BASALT),
         ("furnace", "Torso", (-4, 18, -5), (4, 25, -4), LAVA),
-        ("heart", "Torso", (-2, 20, -5.3), (2, 24, -5), HEAT),
+        ("heart", "Torso", (-2.3, 17.8, -5.6), (2.3, 23.8, -4.4), HEAT),
         *hell.pair("rib", "Torso", (2, 19, -5.6), (7, 21, -3.8), COAL),
         *hell.pair("ledge", "Torso", (3, 22, -5.4), (8, 26, -4), ASH),
         ("chin", "Head", (-3, 23, -8), (3, 25, -5.4), BASALT),
@@ -177,12 +192,12 @@ MAGMABORN = {
         ("skull", "Head", (-4, 25, -7), (4, 30, 0), COAL),
         *hell.pair("eye", "Head", (0.5, 27, -7.5), (3.5, 28, -7), HEAT),
         ("cap", "Head", (-4.5, 28, -8), (4.5, 31, 0.5), BASALT),
-        ("vent", "Torso", (-6, 25, 1), (-2, 31, 5), COAL),
-        ("caldera", "Torso", (-5.5, 31, 1.5), (-2.5, 31.3, 4.5), LAVA),
-        ("stack", "Torso", (1, 25, 2), (5, 29, 6), BASALT),
+        ("vent", "Torso", (-6, 25, 1), (-2, 34, 5), COAL),
+        ("caldera", "Torso", (-8.95, 33.1, 1.5), (-5.95, 33.65, 4.5), LAVA),
+        ("stack", "Torso", (1, 25, 2), (5, 33, 6), BASALT),
         *hell.pair("arm", "Arm", (8.5, 10.2, -2.5), (12.5, 25, 2.5), LAVA),
         *hell.pair("shoulder", "Arm", (8, 20, -4), (15, 27, 4), COAL),
-        *hell.pair("crag", "Arm", (9, 27, -3), (13, 29, 2), ASH),
+        *hell.pair("crag", "Arm", (9, 25.5, -3), (14, 30.5, 2), ASH),
         *hell.pair("tricep", "Arm", (8, 16, -3), (13, 19, 3), BASALT),
         *hell.pair("forearm", "Arm", (7.5, 10, -4), (14.5, 15, 4), ASH),
         *hell.pair("palm", "Arm", (7.5, 5.2, -3.5), (14.5, 9.8, 3.5), LAVA),
@@ -195,8 +210,8 @@ MAGMABORN = {
         *hell.pair("knee", "Leg", (1, 6, -3.5), (7, 10, 3), BASALT),
         *hell.pair("foot", "Leg", (0.7, 0, -4.5), (7.3, 5, 3.5), BASALT),
         *hell.pair("tooth", "Head", (1.5, 25.5, -7.8), (2.4, 26.5, -7), BASALT),
-        *hell.pair("split", "Arm", (11, 21, -4.2), (12, 24, -4), LAVA),
-        *hell.pair("vein", "Arm", (12, 23, -4.2), (14, 24, -4), LAVA),
+        *hell.pair("split", "Arm", (11, 21, -4.6), (12, 24, -3), LAVA),
+        *hell.pair("vein", "Arm", (12, 23, -4.6), (14, 24, -3), LAVA),
     ],
 }
 

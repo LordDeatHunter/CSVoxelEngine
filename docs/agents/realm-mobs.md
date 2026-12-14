@@ -432,5 +432,7 @@ counter-swing is the kind's `Counter` (the warrior's dagger, the chieftain's swi
 clip raises both arms before the chest and face (`guard_clips()` in `tools/generate-hell-mob-models.py`, appended to
 the hellbrute's, the cloud golem's and the magmaborn's clips, which the cinder knight wears too).
 The hellbrute’s spiked shoulder, cloud golem’s billows and cinder knight’s pauldrons move with the arms.
-The four brutes and the shardling share the fixed-palette painter in `generate-hell-mob-models.py`. Each material
+The four brutes and the shardling use `sculpt` to turn selected boxes into tapered meshes. Each shape
+specifies bottom and top scale, roll, pitch and pivot height fraction. A zero scale makes a pointed end.
+They share the fixed-palette painter in `generate-hell-mob-models.py`. Each material
 uses four adjacent shades, with overlapping ranges for related materials. Regenerate the matching skins with their realm scripts and refresh the masks with `tools/generate-emissive-masks.py`. `MobGuardTests`.
