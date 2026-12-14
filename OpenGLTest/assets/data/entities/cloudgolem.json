@@ -3,6 +3,7 @@
   // A sky bruiser, tougher than a first-layer hellbrute; SkyDifficulty scales it with the zone's tier
   "hp": 150,
   "loot": "cloudgolem",
+  "emissive": 1.2,
   "model": "assets/models/entity/cloudgolem.bbmodel",
   "guard": "arms"
 }

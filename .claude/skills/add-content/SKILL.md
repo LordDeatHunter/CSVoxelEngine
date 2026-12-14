@@ -1,6 +1,6 @@
 ---
 name: add-content
-description: Recipe for adding data-driven content to CSVoxelEngine - a block, item, loot table, model, entity, tree species, molten material, recipe, spell part or status effect - as JSON rather than C#. Includes the id rules, known traps and which tests to extend.
+description: Add data-driven CSVoxelEngine content or create and edit models, skins and sprites. Covers JSON definitions, low-poly geometry, palettes, ID rules, common pitfalls and tests.
 ---
 
 # Adding content (JSON, not C#)
@@ -24,6 +24,26 @@ description: Recipe for adding data-driven content to CSVoxelEngine - a block, i
 | normal map / material tile | `assets/textures/blocks_material/<name>.png` (**never** in `blocks/`) |
 
 `assets/**/*.json` is copied by a wildcard rule; a new asset *extension* needs a `<None Update>` entry in the csproj.
+
+## Model geometry
+Aim for bold silhouettes with very few faces per segment or object. Use off-grid placement, angled
+pieces and simple non-cube forms such as wedges or tapered limbs where they improve the silhouette.
+Snap authored model rotations to multiples of **22.5°**. Leave animation interpolation smooth.
+
+Check the target importer before authoring. Block JSON supports element angles. The current
+`BbmodelLoader` accepts fractional cube coordinates but rejects meshes and nonzero cube or group
+rest rotations. For a static angle or shape it cannot represent, extend and verify importer support
+before shipping that geometry. Avoid approximating a slope with a stack of tiny cubes.
+
+## Model and sprite palettes
+When creating or revising model skins, sprites or their generators, use **4–8 clearly distinct shades
+per color family**. Combine colors freely. Reuse a swatch when two shades look nearly identical at
+game size. Keep pixel edges crisp and choose highlights and shadows from the palette. Avoid smoothing
+and continuous brightness noise.
+
+Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`plank.png`) uses seven
+browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
+pixels in the exported PNG for stray shades before judging the lit result in-game.
 
 ## Placeholder art
 If the tile, sprite, model or skin you add is a stand-in, record it in `USER_TODO.md` at the repo root

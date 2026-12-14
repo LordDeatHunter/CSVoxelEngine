@@ -465,7 +465,7 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,
-  `hellbrute` (molten veins), `fire_salamander` (blotches, plates, eyes), `fire_wisp` (all but the eyes), `skeleton`, `skeleton_warrior`, `skeleton_king`, `spider` (eyes),
+  `hellbrute` (eyes), `cloudgolem` (cyan inlays), `fire_salamander` (blotches, plates, eyes), `fire_wisp` (all but the eyes), `skeleton`, `skeleton_warrior`, `skeleton_king`, `spider` (eyes),
   `spider_broodmother` (eyes and marks), `shardling` (crystals), `sporeling` (spots), `jellyfish` (bands).
 
 ## Entity models
@@ -649,26 +649,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `ArmL`/`ArmR` forelegs and `LegL`/`LegR` hind legs with their `...Lower` halves, plus `Jaw`, `EarL`/`EarR`, `Tail`),
   everything nested under `Torso`, the clips `idle`, `walk`, `run`, `root`, `threat`, `gore` (with `impact`), `hurt`
   (starts and ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations.
-- [ ] **Shardling** — `shardling.bbmodel` and `shardling.png` (64x64 skin, small palette: pale violet
-  body, white-to-lilac faceted crystal spikes and shard hands, white eyes). Made by
-  `tools/generate-cave-mob-models.py`. Keep the humanoid groups (`Torso`, `Head`, `ArmL`, `ArmR`, `LegL`,
-  `LegR`, with the head and arms under the torso), the clip names (`idle`, `walk`, `throw`, `hurt`,
-  `death`, `spawn`) and the `release` event on `throw`, which `Shardling.ValidateContent` checks at
-  startup, and the `.bbmodel`'s UV layout (every cube face has its own rectangle of the skin).
 - [ ] **Sporeling** — `sporeling.bbmodel` and `sporeling.png` (64x64 skin, small palette: brown stem
   body, a teal mushroom cap with pale spots, glowing teal eyes). Made by
-  `tools/generate-cave-mob-models.py`. Keep the humanoid groups (as above), the clip names (`idle`,
+  `tools/generate-cave-mob-models.py`. Keep the humanoid groups (head and arms under the torso), the clip names (`idle`,
   `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee` (its spore burst), which
   `Sporeling.ValidateContent` checks at startup, and the `.bbmodel`'s UV layout.
-- [ ] **Magmaborn** — `magmaborn.bbmodel` and `magmaborn.png` (128x128 skin, small palette: black
-  cooled rock split by orange glowing cracks, ember eyes and mouth). Made by
-  `tools/generate-cave-mob-models.py`. Keep the humanoid groups (as above), the clip names (`idle`,
-  `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee`, which
-  `Magmaborn.ValidateContent` checks at startup, and the `.bbmodel`'s UV layout.
-- [ ] **Cinder knight** — `cinder_knight.bbmodel` and `cinder_knight.png` (128x128 skin, small palette: obsidian plate
-  with glowing cracks, an ember visor and crest). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups,
-  the clip names (`idle`, `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee`
-  (`CinderKnight.ValidateContent`), and the `.bbmodel`'s UV layout.
 - [ ] **Ashcaller** — `ashcaller.bbmodel` and `ashcaller.png` (64x64 skin, small palette: an ember-red robe under an ash
   hood with glowing eyes, ember hands). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups, the clip
   names (`idle`, `walk`, `throw`, `hurt`, `death`, `spawn`) and the `release` event on `throw`

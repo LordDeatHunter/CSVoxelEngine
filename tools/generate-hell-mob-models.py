@@ -1,4 +1,4 @@
-"""Deterministic generator of the hell mobs' models, skins and the ember shard sprite (placeholder art).
+"""Deterministic generator of the hell mobs' models, skins and the ember shard sprite.
 
 Writes, under OpenGLTest/assets:
   models/entity/hellbrute.bbmodel + hellbrute.png      the melee brute (L-10)
@@ -62,10 +62,8 @@ def shade(base, x, y, seed, spread=18):
 
 # ---- materials: (u, v, w, h, face, x, y) -> rgb, x and y the texel inside the face ------------------
 
-def material(base, seed, spread=18, glow=None, glow_every=0):
+def material(base, seed, spread=18):
     def paint(face, x, y, w, h, ax, ay):
-        if glow is not None and glow_every and hash2(ax, ay, seed + 3) % glow_every == 0:
-            return glow
         return shade(base, ax, ay, seed, spread)
     return paint
 
@@ -96,8 +94,47 @@ def banded(base, band, seed, band_rows):
 
 # ---- the two rigs: cubes as (name, bone, from, to, material) --------------------------------------
 
-BRUTE_HIDE = (112, 42, 32)
-BRUTE_EMBER = (255, 132, 44)
+def palette(swatches):
+    """Read a dark-to-light row of hex colors shared by related materials."""
+    return [tuple(bytes.fromhex(color)) for color in swatches.split()]
+
+
+def carved(shades):
+    """Pick from four adjacent swatches. Cluster chipped highlights in two-pixel patches."""
+    shadow, base, light, glint = shades
+
+    def paint(face, x, y, w, h, ax, ay):
+        chip = hash2(ax // 2, ay // 2) % 8
+        if h == 1 and face == "down":
+            return shadow
+        if y == 0 and h > 1:
+            return glint if chip < 2 else light
+        if y == h - 1 and h > 2:
+            return shadow
+        if w > 3 and x in (0, w - 1):
+            return shadow if chip < 5 else base
+        if (h == 1 or w == 1) and chip < 3:
+            return shades[chip + 1]
+        return light if chip == 1 else base
+    return paint
+
+
+def pair(name, bone, start, end, paint):
+    """Mirror the right-hand detail across X. Only limbs get a side-specific pivot."""
+    x, y, z = start
+    u, v, w = end
+    limb = bone in ("Arm", "Leg")
+    return [(name + "_right", bone + "R" if limb else bone, start, end, paint),
+            (name + "_left", bone + "L" if limb else bone, (-u, y, z), (-x, v, w), paint)]
+
+
+RED = palette("411b24 69232a 94312b b84a31 e47542")
+OXBLOOD = carved(RED[:4])
+HIDE = carved(RED[1:])
+IRON = carved(palette("211d29 403643 605260 847480"))
+BRASS = carved(palette("673820 9d582d c57c39 e9a858"))
+IVORY = carved(palette("947055 c89f72 e9cd98 fff0cd"))
+FLAME = carved(palette("ff8b16 ffaf21 ffd344 fff36b"))
 BRUTE = {
     "name": "hellbrute",
     "uuid": 0xb0,
@@ -105,19 +142,38 @@ BRUTE = {
     "origins": {"Torso": (0, 11, 0), "Head": (0, 23, -1), "ArmR": (9.5, 22, 0), "ArmL": (-9.5, 22, 0),
                 "LegR": (3.5, 11, 0), "LegL": (-3.5, 11, 0)},
     "cubes": [
-        ("torso", "Torso", (-7, 11, -3.5), (7, 24, 3.5), material(BRUTE_HIDE, 1, glow=BRUTE_EMBER, glow_every=29)),
-        ("belt", "Torso", (-7.5, 10, -4), (7.5, 13, 4), material((58, 40, 34), 2)),
-        ("hump", "Torso", (-5, 20, 2), (5, 25, 5), material((84, 34, 28), 3)),
-        ("head", "Head", (-3.5, 23, -6), (3.5, 30, 1),
-         face_with_eyes((128, 52, 40), 4, (255, 214, 72), 3, (1, 2, 4, 5), mouth=(40, 18, 14))),
-        ("horn_right", "Head", (2.5, 28, -3), (4.5, 33, -1), material((214, 202, 172), 5, 10)),
-        ("horn_left", "Head", (-4.5, 28, -3), (-2.5, 33, -1), material((214, 202, 172), 5, 10)),
-        ("arm_right", "ArmR", (7, 10, -2.5), (12, 23, 2.5), material(BRUTE_HIDE, 6, glow=BRUTE_EMBER, glow_every=31)),
-        ("fist_right", "ArmR", (6.5, 5, -3), (12.5, 10, 3), material((72, 30, 26), 7, glow=BRUTE_EMBER, glow_every=9)),
-        ("arm_left", "ArmL", (-12, 10, -2.5), (-7, 23, 2.5), material(BRUTE_HIDE, 6, glow=BRUTE_EMBER, glow_every=31)),
-        ("fist_left", "ArmL", (-12.5, 5, -3), (-6.5, 10, 3), material((72, 30, 26), 7, glow=BRUTE_EMBER, glow_every=9)),
-        ("leg_right", "LegR", (1, 0, -2.5), (6, 11, 2.5), material((66, 46, 40), 8)),
-        ("leg_left", "LegL", (-6, 0, -2.5), (-1, 11, 2.5), material((66, 46, 40), 8)),
+        ("torso", "Torso", (-5, 11, -3), (5, 20, 3), OXBLOOD),
+        ("chest", "Torso", (-7, 17, -4), (7, 24, 4), HIDE),
+        ("hump", "Torso", (-5, 20, 3), (5, 26, 6), OXBLOOD),
+        ("belt", "Torso", (-6, 10, -3.5), (6, 13, 3.5), IRON),
+        ("buckle", "Torso", (-2, 10, -4), (2, 13, -3.5), BRASS),
+        ("pelt", "Torso", (-2.5, 6, -3.7), (2.5, 10, -3), OXBLOOD),
+        ("skull", "Head", (-4, 23, -6), (4, 30, 1), OXBLOOD),
+        ("jaw", "Head", (-3.5, 21, -8), (3.5, 24, -4.1), HIDE),
+        ("snout", "Head", (-1.5, 24, -8), (1.5, 25.8, -6), HIDE),
+        *pair("eye", "Head", (1, 25.8, -6.3), (3.2, 26.6, -5.9), FLAME),
+        *pair("brow", "Head", (0.3, 26.6, -7), (4.3, 28, -5), HIDE),
+        *pair("tusk", "Head", (2, 23, -8.5), (3, 25.6, -7), IVORY),
+        *pair("horn_base", "Head", (4, 26, -4), (7, 29, -1), BRASS),
+        *pair("horn", "Head", (5.5, 29, -3.8), (7.5, 32, -1.2), IVORY),
+        *pair("tip", "Head", (6, 32, -3.5), (7, 33, -2), IVORY),
+        *pair("pec", "Torso", (0.3, 18, -5), (6.6, 22, -4), HIDE),
+        *pair("arm", "Arm", (7.1, 10.2, -2.5), (12, 23, 2.5), HIDE),
+        *pair("deltoid", "Arm", (7, 18, -3.5), (13, 24, 3.5), OXBLOOD),
+        *pair("shackle", "Arm", (6.5, 10, -3.5), (12.5, 14, 3.5), IRON),
+        *pair("rim", "Arm", (6.3, 13, -3.7), (12.7, 14.1, 3.7), BRASS),
+        *pair("fist", "Arm", (6.5, 5, -3), (12.5, 10, 3), OXBLOOD),
+        *pair("thumb", "Arm", (6, 7, -4), (8, 9.8, -2), HIDE),
+        *pair("knuckles", "Arm", (8, 6, -3.6), (12, 9, -3), HIDE),
+        *pair("leg", "Leg", (1, 2.2, -2.5), (5.8, 11, 2.5), OXBLOOD),
+        *pair("anklet", "Leg", (0.7, 2, -3), (6.3, 4, 3), IRON),
+        *pair("hoof", "Leg", (0.5, 0, -4), (6.5, 2, 3), IRON),
+        ("pauldron", "ArmR", (6.8, 21, -4.2), (14, 25, 4.2), IRON),
+        ("spike", "ArmR", (10, 25, -1), (12, 28, 1), IVORY),
+        ("stud", "ArmR", (12, 22, -4.5), (13, 23, -4), BRASS),
+        *pair("nostril", "Head", (0.4, 24.5, -8.3), (1.2, 25.3, -8), IRON),
+        *pair("scar", "Torso", (3, 19, -5.2), (4, 21, -5), OXBLOOD),
+        *pair("bolt", "Arm", (10, 11, -3.9), (11, 12, -3.5), BRASS),
     ],
 }
 

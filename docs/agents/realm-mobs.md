@@ -161,7 +161,8 @@ open sky never blocks its view); at the
 The overworld's cave sub-biomes (see "Cave biomes") each hold one kind (`CB-4`), all `CaveMob`s
 (`src/Entities/CaveMobs/`): `RealmMob`s like the hell and sky mobs, scaled by a **depth tier**. Their models and palette skins
 come from `tools/generate-cave-mob-models.py` (deterministic, `--check`; on the hell script's rig, UV, PNG and clip machinery,
-with its own small-palette painters), placeholder art listed in `USER_TODO.md`; all three are humanoid rigs (head and arms
+with its own small-palette painters). The shardling has a crystal crown and paired spires. The magmaborn has split basalt over a furnace core.
+All three are humanoid rigs (head and arms
 under the torso) checked at startup (each kind's `ValidateContent` over `EntityContract.RequireHumanoid`).
 - **The shardling** (`shardling.json`, hp 24, loot amethyst ore and sometimes a crystal block; crystal caves) is a caster
   copied from the cinderwitch: it keeps `CaveShardlingMinRange..MaxRange` (inside the level range of `CaveShardSpeed`), and
@@ -221,7 +222,7 @@ blow at the melee clip's `impact` on a target still in reach, billed with the ki
 **`CaveCaster`** (the shardling and the ashcaller: keep the band, cast inside it too with a clear line, the missile at the
 `throw` clip's `release` on `GoblinAim`'s low arc), each kind a sealed subclass naming its `BruteTuning` or `CasterTuning`
 from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
-painters and clips: the knight wears the magmaborn's, the ashcaller the shardling's; placeholder art in `USER_TODO.md`).
+painters and clips: the knight wears the magmaborn's, the ashcaller the shardling's). The ashcaller is listed in `USER_TODO.md`.
 - **The cinder knight** (`cinder_knight.json`, hp 110, immune to `burning`): an obsidian-armored brute, tougher and harder
   hitting than the magmaborn, whose blow sets its target burning.
 - **The ashcaller** (`ashcaller.json`, hp 50, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
@@ -429,5 +430,7 @@ hellbrute adds its charge) never raises it, the guard clip follows its state (`S
 `Mob.MirrorGuard` from `NetEntity.Guard`), reacting, up or staggered holds it still (`GuardHolds`: no `Decide`), and a block's
 counter-swing is the kind's `Counter` (the warrior's dagger, the chieftain's swing; the brutes' tuning sets no counter). The brutes' `guard`
 clip raises both arms before the chest and face (`guard_clips()` in `tools/generate-hell-mob-models.py`, appended to
-the hellbrute's, the cloud golem's and the magmaborn's clips, which the cinder knight wears too); their bbmodels were
-rewritten alone, since their skins were edited by hand. `MobGuardTests`.
+the hellbrute's, the cloud golem's and the magmaborn's clips, which the cinder knight wears too).
+The hellbrute’s spiked shoulder, cloud golem’s billows and cinder knight’s pauldrons move with the arms.
+The four brutes and the shardling share the fixed-palette painter in `generate-hell-mob-models.py`. Each material
+uses four adjacent shades, with overlapping ranges for related materials. Regenerate the matching skins with their realm scripts and refresh the masks with `tools/generate-emissive-masks.py`. `MobGuardTests`.

@@ -1,4 +1,4 @@
-"""Deterministic generator of the cave mobs' models and skins (placeholder art).
+"""Deterministic generator of the cave mobs' models and skins.
 
 Writes, under OpenGLTest/assets:
   models/entity/shardling.bbmodel + shardling.png    the crystal caves' shard caster (CB-4)
@@ -27,8 +27,7 @@ Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees 
 torso and head a positive x leans forward. About z a positive angle lifts the right arm (+X) out to the side
 and swings the left one in. Position keys are in pixels, y up.
 
-Pixel art: every surface picks among two or three shades of one hand-picked palette per mob (pale violet and
-white, teal and brown, black and orange), never a noisy speckle or a gradient.
+Carved edges and split basalt use the shared hell painters alongside the sporeling palette.
 """
 import importlib.util
 import json
@@ -63,14 +62,6 @@ def faced(base, eye, eye_row, eye_cols, mouth=None):
     return paint
 
 
-def faceted(light, mid, dark):
-    """Crystal: diagonal bands of three shades, so a spike reads as cut facets."""
-    def paint(face, x, y, w, h, ax, ay):
-        band = (x + y) % 4
-        return light if band == 0 else dark if band == 3 else mid
-    return paint
-
-
 def spotted(base, spot, seed):
     """A mushroom cap: its shades with pale spots, each spot a 2x2 block picked by a hash."""
     def paint(face, x, y, w, h, ax, ay):
@@ -91,40 +82,52 @@ def cracked(rock, crack, glow, seed):
 
 # ---- the palettes ---------------------------------------------------------------------------------
 
-VIOLET, VIOLET_DARK, VIOLET_DEEP = (176, 144, 214), (132, 100, 176), (88, 62, 128)
-CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK = (248, 244, 255), (214, 196, 246), (164, 132, 222)
-SHARD_EYE = (255, 255, 255)
-
 TEAL, TEAL_DARK, TEAL_DEEP = (64, 172, 150), (40, 128, 112), (26, 88, 78)
 SPOT = (214, 246, 226)
 STEM, STEM_DARK, STEM_DEEP = (150, 112, 78), (112, 80, 54), (76, 52, 36)
 SPORE_EYE = (120, 255, 200)
 
-ROCK, ROCK_DARK, ROCK_DEEP = (52, 46, 46), (36, 32, 32), (22, 20, 20)
-EMBER, EMBER_HOT = (232, 104, 24), (255, 186, 64)
-
-
 # ---- the three rigs: cubes as (name, bone, from, to, painter) -------------------------------------
 
+VIOLET = hell.palette("24183f 432866 643e99 8855c1 af7aea d5abff")
+DEEP = hell.carved(VIOLET[:4])
+AMETHYST = hell.carved(VIOLET[1:5])
+LILAC = hell.carved(VIOLET[2:])
+CRYSTAL = hell.palette("85a0ea a5c5ff c8e1ff e5f6ff ffffff")
+ICE = hell.carved(CRYSTAL[:4])
+LIGHT = hell.carved(CRYSTAL[1:])
 SHARDLING = {
     "name": "shardling",
     "uuid": 0xa0,
-    "skin": 64,
+    "skin": 128,
     "origins": {"Torso": (0, 12, 0), "Head": (0, 22, 0), "ArmR": (5, 21, 0), "ArmL": (-5, 21, 0),
                 "LegR": (1.75, 12, 0), "LegL": (-1.75, 12, 0)},
     "cubes": [
-        ("torso", "Torso", (-3.5, 12, -2), (3.5, 22, 2), paletted((VIOLET, VIOLET, VIOLET_DARK), 1)),
-        ("spike_left", "Torso", (-2.5, 19, 2), (-0.5, 26, 4), faceted(CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK)),
-        ("spike_right", "Torso", (0.5, 17, 2), (2.5, 24, 4), faceted(CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK)),
-        ("head", "Head", (-3, 22, -3), (3, 28, 3),
-         faced(paletted((VIOLET, VIOLET_DARK), 2), SHARD_EYE, 2, (1, 4))),
-        ("head_crystal", "Head", (-1, 28, -1), (1, 32, 1), faceted(CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK)),
-        ("arm_right", "ArmR", (3.5, 13, -1.5), (6.5, 22, 1.5), paletted((VIOLET, VIOLET_DARK, VIOLET_DEEP), 3)),
-        ("shard_right", "ArmR", (4, 9, -1.5), (6, 13, 1.5), faceted(CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK)),
-        ("arm_left", "ArmL", (-6.5, 13, -1.5), (-3.5, 22, 1.5), paletted((VIOLET, VIOLET_DARK, VIOLET_DEEP), 3)),
-        ("shard_left", "ArmL", (-6, 9, -1.5), (-4, 13, 1.5), faceted(CRYSTAL, CRYSTAL_MID, CRYSTAL_DARK)),
-        ("leg_right", "LegR", (0.5, 0, -1.5), (3, 12, 1.5), paletted((VIOLET_DARK, VIOLET_DEEP), 4)),
-        ("leg_left", "LegL", (-3, 0, -1.5), (-0.5, 12, 1.5), paletted((VIOLET_DARK, VIOLET_DEEP), 4)),
+        ("stem", "Torso", (-2, 12, -1.5), (2, 20, 1.5), DEEP),
+        ("breast", "Torso", (-3.5, 17, -2), (3.5, 22, 2), AMETHYST),
+        ("prism", "Torso", (-1.5, 17, -2.6), (1.5, 21, -2), ICE),
+        ("point", "Torso", (-0.6, 15, -2.4), (0.6, 17, -1.5), LILAC),
+        ("mask", "Head", (-3, 22, -3), (3, 28, 2), DEEP),
+        *hell.pair("eye", "Head", (0.6, 24.5, -3.3), (2.3, 26, -3), LIGHT),
+        *hell.pair("cheek", "Head", (2.5, 23, -3.5), (3.5, 27, 1), AMETHYST),
+        ("crown", "Head", (-3.2, 27, -3.5), (3.2, 29, 2.5), LILAC),
+        ("spire", "Head", (-1, 28, -3.8), (1, 31, -0.5), ICE),
+        ("tip", "Head", (-0.5, 31, -3), (0.5, 32, -1), LIGHT),
+        *hell.pair("fan", "Torso", (2, 20, 2), (4, 27, 4), LILAC),
+        *hell.pair("cap", "Torso", (2.5, 27, 2.5), (3.5, 29, 3.5), ICE),
+        *hell.pair("arm", "Arm", (4, 13, -1), (6, 21, 1), DEEP),
+        *hell.pair("pauldron", "Arm", (3.5, 19, -2), (7, 23, 2), LILAC),
+        *hell.pair("thorn", "Arm", (5, 23, -1), (6.5, 26, 1), ICE),
+        *hell.pair("wrist", "Arm", (3.5, 12, -2), (6.5, 16, 2), AMETHYST),
+        *hell.pair("shard", "Arm", (4, 9, -1.5), (6, 12, 1.5), ICE),
+        *hell.pair("claw", "Arm", (4.5, 8, -1), (5.5, 9, 1), LIGHT),
+        *hell.pair("leg", "Leg", (0.7, 2.2, -1), (2.8, 12, 1), DEEP),
+        *hell.pair("shin", "Leg", (0.4, 2, -1.6), (3.1, 7, 1.6), AMETHYST),
+        *hell.pair("knee", "Leg", (1, 6, -2), (2.5, 8, -1), LILAC),
+        *hell.pair("foot", "Leg", (0.5, 0, -2.5), (3, 2, 1.5), LILAC),
+        *hell.pair("prong", "Torso", (3.5, 23, 2.3), (5, 26, 3.7), AMETHYST),
+        *hell.pair("facet", "Arm", (4, 13, -2.2), (5, 16, -2), LILAC),
+        *hell.pair("shardlet", "Head", (2, 29, -1), (3, 30.5, 1), ICE),
     ],
 }
 
@@ -148,6 +151,13 @@ SPORELING = {
     ],
 }
 
+ROCK = hell.palette("161320 2d242e 483942 655454 87716a ad9080")
+MOLTEN = hell.palette("c93e13 f36a14 ff981a ffc636 fff184")
+COAL = hell.carved(ROCK[:4])
+BASALT = cracked(hell.carved(ROCK[1:5]), MOLTEN[0], MOLTEN[2], 22)
+ASH = hell.carved(ROCK[2:])
+LAVA = hell.carved(MOLTEN[:4])
+HEAT = hell.carved(MOLTEN[1:])
 MAGMABORN = {
     "name": "magmaborn",
     "uuid": 0xa8,
@@ -155,22 +165,38 @@ MAGMABORN = {
     "origins": {"Torso": (0, 12, 0), "Head": (0, 26, -1), "ArmR": (10.5, 25, 0), "ArmL": (-10.5, 25, 0),
                 "LegR": (4, 12, 0), "LegL": (-4, 12, 0)},
     "cubes": [
-        ("torso", "Torso", (-8, 12, -4), (8, 27, 4),
-         cracked(paletted((ROCK, ROCK, ROCK_DARK), 21), EMBER, EMBER_HOT, 22)),
-        ("shoulders", "Torso", (-9, 23, -5), (9, 28, 5),
-         cracked(paletted((ROCK_DARK, ROCK, ROCK_DEEP), 23), EMBER, EMBER_HOT, 24)),
-        ("head", "Head", (-3.5, 25, -7), (3.5, 31, 0),
-         faced(paletted((ROCK, ROCK_DARK), 25), EMBER_HOT, 2, (1, 2, 4, 5), mouth=EMBER)),
-        ("arm_right", "ArmR", (8, 11, -3), (13, 25, 3),
-         cracked(paletted((ROCK, ROCK_DARK), 26), EMBER, EMBER_HOT, 27)),
-        ("fist_right", "ArmR", (7.5, 5, -3.5), (13.5, 11, 3.5),
-         cracked(paletted((ROCK_DARK, ROCK_DEEP), 28), EMBER, EMBER_HOT, 29)),
-        ("arm_left", "ArmL", (-13, 11, -3), (-8, 25, 3),
-         cracked(paletted((ROCK, ROCK_DARK), 26), EMBER, EMBER_HOT, 27)),
-        ("fist_left", "ArmL", (-13.5, 5, -3.5), (-7.5, 11, 3.5),
-         cracked(paletted((ROCK_DARK, ROCK_DEEP), 28), EMBER, EMBER_HOT, 29)),
-        ("leg_right", "LegR", (1, 0, -3), (7, 12, 3), cracked(paletted((ROCK_DARK, ROCK_DEEP), 30), EMBER, EMBER_HOT, 31)),
-        ("leg_left", "LegL", (-7, 0, -3), (-1, 12, 3), cracked(paletted((ROCK_DARK, ROCK_DEEP), 30), EMBER, EMBER_HOT, 31)),
+        ("waist", "Torso", (-6, 11, -3), (6, 19, 3), COAL),
+        ("flow", "Torso", (-6.3, 15, -3.3), (6.3, 17, 3.3), LAVA),
+        ("chest", "Torso", (-8, 17, -4), (8, 26, 4), BASALT),
+        ("furnace", "Torso", (-4, 18, -5), (4, 25, -4), LAVA),
+        ("heart", "Torso", (-2, 20, -5.3), (2, 24, -5), HEAT),
+        *hell.pair("rib", "Torso", (2, 19, -5.6), (7, 21, -3.8), COAL),
+        *hell.pair("ledge", "Torso", (3, 22, -5.4), (8, 26, -4), ASH),
+        ("chin", "Head", (-3, 23, -8), (3, 25, -5.4), BASALT),
+        ("maw", "Head", (-2.5, 24.9, -7.6), (2.5, 26, -6), LAVA),
+        ("skull", "Head", (-4, 25, -7), (4, 30, 0), COAL),
+        *hell.pair("eye", "Head", (0.5, 27, -7.5), (3.5, 28, -7), HEAT),
+        ("cap", "Head", (-4.5, 28, -8), (4.5, 31, 0.5), BASALT),
+        ("vent", "Torso", (-6, 25, 1), (-2, 31, 5), COAL),
+        ("caldera", "Torso", (-5.5, 31, 1.5), (-2.5, 31.3, 4.5), LAVA),
+        ("stack", "Torso", (1, 25, 2), (5, 29, 6), BASALT),
+        *hell.pair("arm", "Arm", (8.5, 10.2, -2.5), (12.5, 25, 2.5), LAVA),
+        *hell.pair("shoulder", "Arm", (8, 20, -4), (15, 27, 4), COAL),
+        *hell.pair("crag", "Arm", (9, 27, -3), (13, 29, 2), ASH),
+        *hell.pair("tricep", "Arm", (8, 16, -3), (13, 19, 3), BASALT),
+        *hell.pair("forearm", "Arm", (7.5, 10, -4), (14.5, 15, 4), ASH),
+        *hell.pair("palm", "Arm", (7.5, 5.2, -3.5), (14.5, 9.8, 3.5), LAVA),
+        *hell.pair("knuckle", "Arm", (10, 4, -4.5), (12, 10, -3), COAL),
+        *hell.pair("digit", "Arm", (12.5, 5, -4.3), (15, 11, -3), BASALT),
+        *hell.pair("thumb", "Arm", (7, 6, -4.2), (9.5, 11, -2), COAL),
+        *hell.pair("heel", "Arm", (7, 5, 0), (15, 10, 4), COAL),
+        *hell.pair("leg", "Leg", (1.5, 2, -2.5), (6.5, 12, 2.5), COAL),
+        *hell.pair("seam", "Leg", (1, 4, -3), (7, 6, 3), LAVA),
+        *hell.pair("knee", "Leg", (1, 6, -3.5), (7, 10, 3), BASALT),
+        *hell.pair("foot", "Leg", (0.7, 0, -4.5), (7.3, 5, 3.5), BASALT),
+        *hell.pair("tooth", "Head", (1.5, 25.5, -7.8), (2.4, 26.5, -7), BASALT),
+        *hell.pair("split", "Arm", (11, 21, -4.2), (12, 24, -4), LAVA),
+        *hell.pair("vein", "Arm", (12, 23, -4.2), (14, 24, -4), LAVA),
     ],
 }
 

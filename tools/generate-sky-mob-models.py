@@ -1,4 +1,4 @@
-"""Deterministic generator of the sky mobs' models, skins and the cloud shard sprite (placeholder art).
+"""Deterministic generator of the sky mobs' models, skins and the cloud shard sprite.
 
 Writes, under OpenGLTest/assets:
   models/entity/galeraptor.bbmodel + galeraptor.png    the diving flyer (L-15)
@@ -34,11 +34,6 @@ _spec.loader.exec_module(hell)
 Clip, v, cycle, material, face_with_eyes = hell.Clip, hell.v, hell.cycle, hell.material, hell.face_with_eyes
 
 
-def puffy(base, seed):
-    """A cloud: a soft, pale material whose speckle is gentle, so it reads as vapor over the stone."""
-    return material(base, seed, spread=8)
-
-
 # ---- the two rigs: cubes as (name, bone, from, to, material) --------------------------------------
 
 RAPTOR_FEATHER = (92, 132, 176)
@@ -68,9 +63,13 @@ RAPTOR = {
     ],
 }
 
-GOLEM_STONE = (148, 156, 168)
-GOLEM_CLOUD = (238, 242, 248)
-GOLEM_GLOW = (150, 228, 255)
+SKY = hell.palette("243651 3c5678 587ca0 79a0c0 9fc3dc c2dded e0effa ffffff")
+SLATE = hell.carved(SKY[:4])
+STONE = hell.carved(SKY[2:6])
+MIST = hell.carved(SKY[3:7])
+CLOUD = hell.carved(SKY[4:])
+GOLD = hell.carved(hell.palette("95602d d89b3d f4c45a ffe795"))
+AETHER = hell.carved(hell.palette("00b9db 13ddee 51faff adffff"))
 GOLEM = {
     "name": "cloudgolem",
     "uuid": 0xe0,
@@ -78,19 +77,41 @@ GOLEM = {
     "origins": {"Torso": (0, 16, 0), "Head": (0, 33, -1), "ArmR": (13, 31, 0), "ArmL": (-13, 31, 0),
                 "LegR": (5, 16, 0), "LegL": (-5, 16, 0)},
     "cubes": [
-        ("torso", "Torso", (-10, 15, -5), (10, 33, 5), material(GOLEM_STONE, 51, glow=GOLEM_GLOW, glow_every=41)),
-        ("core", "Torso", (-2, 23, -6), (2, 28, -5), material(GOLEM_GLOW, 52, 14)),
-        ("mantle", "Torso", (-9, 30, -6), (9, 35, 6), puffy(GOLEM_CLOUD, 53)),
-        ("head", "Head", (-4, 32, -7), (4, 40, 1),
-         face_with_eyes((128, 136, 150), 54, GOLEM_GLOW, 3, (1, 2, 5, 6))),
-        ("arm_right", "ArmR", (10, 13, -4), (16, 31, 4), material(GOLEM_STONE, 55)),
-        ("cloud_right", "ArmR", (9, 28, -5), (17, 35, 5), puffy(GOLEM_CLOUD, 56)),
-        ("fist_right", "ArmR", (9, 5, -5), (17, 13, 5), material((112, 120, 134), 57, glow=GOLEM_GLOW, glow_every=17)),
-        ("arm_left", "ArmL", (-16, 13, -4), (-10, 31, 4), material(GOLEM_STONE, 55)),
-        ("cloud_left", "ArmL", (-17, 28, -5), (-9, 35, 5), puffy(GOLEM_CLOUD, 56)),
-        ("fist_left", "ArmL", (-17, 5, -5), (-9, 13, 5), material((112, 120, 134), 57, glow=GOLEM_GLOW, glow_every=17)),
-        ("leg_right", "LegR", (1, 0, -4), (9, 16, 4), material((122, 130, 142), 58)),
-        ("leg_left", "LegL", (-9, 0, -4), (-1, 16, 4), material((122, 130, 142), 58)),
+        ("waist", "Torso", (-6, 15, -4), (6, 24, 4), SLATE),
+        ("belt", "Torso", (-7, 17, -4.5), (7, 19, 4.5), GOLD),
+        ("vault", "Torso", (-9, 21, -5), (9, 32, 5), STONE),
+        ("mantle", "Torso", (-8, 30, -6), (8, 34, 6), MIST),
+        ("socket", "Torso", (-4, 22, -6), (4, 30, -5), SLATE),
+        ("dial", "Torso", (-3, 23, -6.5), (3, 29, -6), GOLD),
+        ("core", "Torso", (-2, 24, -7), (2, 28, -6.5), AETHER),
+        ("keystone", "Torso", (-1, 21, -6.6), (1, 24, -5.8), GOLD),
+        ("mask", "Head", (-4, 32, -8), (4, 39, 0), SLATE),
+        ("crown", "Head", (-4.5, 38, -8.5), (4.5, 40, 0.5), CLOUD),
+        *hell.pair("eye", "Head", (0.8, 35, -8.4), (3.2, 36.5, -8), AETHER),
+        ("bridge", "Head", (-0.6, 34, -8.7), (0.6, 39, -8), GOLD),
+        *hell.pair("wing", "Head", (4, 36, -4), (6, 39, 2), GOLD),
+        *hell.pair("feather", "Head", (5, 38, -2), (7, 40, 3), CLOUD),
+        *hell.pair("collar", "Torso", (4, 29, -7), (10, 34.6, 4), CLOUD),
+        *hell.pair("arm", "Arm", (10.5, 14, -3.5), (15.5, 31, 3.5), SLATE),
+        *hell.pair("cloud", "Arm", (9, 27, -5), (18, 34, 5), CLOUD),
+        *hell.pair("billow", "Arm", (11, 34, -4), (16, 37, 4), CLOUD),
+        *hell.pair("wisp", "Arm", (17, 28, -3), (21, 32, 4), MIST),
+        *hell.pair("coil", "Arm", (10, 23, -4), (16, 25, 4), GOLD),
+        *hell.pair("current", "Arm", (10.3, 21, -3.7), (15.7, 22, 3.7), AETHER),
+        *hell.pair("bracer", "Arm", (9, 12, -5), (17, 20, 5), STONE),
+        *hell.pair("cuff", "Arm", (8.7, 13, -5.3), (17.3, 15, 5.3), GOLD),
+        *hell.pair("fist", "Arm", (9, 5, -4.5), (17, 12, 4.5), SLATE),
+        *hell.pair("thumb", "Arm", (8.5, 8, -5.5), (11, 11.8, -3.5), STONE),
+        *hell.pair("knuckle", "Arm", (11, 6, -5), (16, 10, -4.5), STONE),
+        *hell.pair("leg", "Leg", (2, 3.2, -3), (8, 16, 3), SLATE),
+        *hell.pair("greave", "Leg", (1, 3, -4), (9, 10, 4), STONE),
+        *hell.pair("trim", "Leg", (0.8, 9, -4.2), (9.2, 10.2, 4.2), GOLD),
+        *hell.pair("foot", "Leg", (1, 0, -6), (9, 3, 4), SLATE),
+        *hell.pair("heel", "Leg", (1.5, 2, 4), (8.5, 5, 6), MIST),
+        *hell.pair("pinion", "Torso", (4, 26, -5.7), (8, 28, -5), MIST),
+        *hell.pair("quill", "Torso", (4, 24, -5.5), (6, 26, -5), MIST),
+        *hell.pair("sigil", "Arm", (12, 16, -5.3), (14, 19, -5), AETHER),
+        *hell.pair("inlay", "Leg", (4, 5, -4.3), (6, 8, -4), MIST),
     ],
 }
 
