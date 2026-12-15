@@ -499,6 +499,22 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void GoblinMirrorSwitchesToTheAssignedRigWhenAKindReplacesAnother()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        var pos = new Vector3(4f, 60f, 4f);
+        foreach (var (kind, name) in new[] { (NetEntityKind.Goblin, "goblin"),
+                     (NetEntityKind.GoblinChieftain, Goblin.ChieftainEntityName), (NetEntityKind.Goblin, "goblin") })
+        {
+            _world.ClientMirror.ApplyNetworkEntities([new NetEntity(kind, 21, pos, 0f, 10, 0, 0, Vector3.Zero)]);
+            // The outgoing rig remains visible during its death clip.
+            var goblin = Assert.Single(_world.Goblins, g => !g.IsDying);
+            Assert.Same(EntityRegistry.Require(name).Model, goblin.Type.Model);
+        }
+    }
+
+    [Fact]
     public void ADungeonSleeperMirrorsLyingDownAndGetsUpWhenTheServerWakesIt()
     {
         WorldSeed.Apply(WorldSeed.Default);

@@ -207,12 +207,13 @@ internal sealed class ShadowPass
                 AddCaster(slimeMesh, _owner.AtlasTexture, MobPasses.SlimeTransform(slime), frustum);
         }
 
-        if (goblins != null && goblins.Count > 0 && Mobs.GoblinRig is { } goblinRig)
+        if (goblins != null && goblins.Count > 0)
         {
             // On the goblin skin, like the player casters: cutout texels would otherwise be alpha-tested against the
             // atlas
             foreach (var goblin in goblins)
             {
+                if (Mobs.RigOf(goblin.Type) is not { } goblinRig) continue;
                 AddRigCasters(goblin, goblinRig, frustum);
 
                 // The flint in the hand casts too, on its own texture.
@@ -342,7 +343,7 @@ internal sealed class ShadowPass
         if (mobs == null) return;
         foreach (var mob in mobs)
         {
-            if (Mobs.RealmRigOf(mob.Type) is not { } rig) continue;
+            if (Mobs.RigOf(mob.Type) is not { } rig) continue;
             AddRigCasters(mob, rig, frustum);
         }
     }

@@ -1,6 +1,6 @@
 {
   "name": "Goblin Chieftain",
-  // A goblin camp's leader (CB-12, Goblin.IsChieftain): the goblin's own model grown half again, about
+  // A goblin camp's leader (CB-12, Goblin.IsChieftain): a red mantle and bone armor, about
   // four goblins' pool and harder blows, an obsidian dagger in the right fist and a wooden shield it raises against
   // frontal blows on the left arm. It throws no stones and never flees
   "miniboss": true,
@@ -8,7 +8,7 @@
   "scale": 1.45,
   "damage": 1.8,
   "loot": "goblin_chieftain",
-  "model": "assets/models/entity/goblin.bbmodel",
+  "model": "assets/models/entity/goblin_chieftain.bbmodel",
   "guard": "chieftain",
   "held": {
     "item": "obsidian_dagger",

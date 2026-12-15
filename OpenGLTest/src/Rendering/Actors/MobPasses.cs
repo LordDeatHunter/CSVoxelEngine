@@ -40,11 +40,8 @@ internal sealed class MobPasses : IDisposable
     private Mesh? _slimeMesh;
     private uint _slimeTexture;
 
-    // The goblin rig, posed per frame by each goblin's EntityAnimator. Null only when no 'goblin'
-    // entity kind is registered, in which case the passes are no-ops.
-    private RigMeshes? _goblin;
-    // The realm (hell, sky and tower) mobs' rigs by kind; a kind whose content is not registered has none and is not drawn.
-    private readonly Dictionary<EntityType, RigMeshes> _realmRigs = [];
+    // One rig per registered kind, including separate skins for goblins and their chieftains.
+    private readonly Dictionary<EntityType, RigMeshes> _rigs = [];
     // The sandworm rig (one mesh per part: Body, Head, Jaw, Tail) drawn once per chain segment; null when the
     // entity is not registered. The part indices are looked up once from its sorted names.
     private RigMeshes? _sandworm;
@@ -64,16 +61,15 @@ internal sealed class MobPasses : IDisposable
     private ushort _flintId;
     private ushort _torchId;
 
-    // Live views of the slime mesh and the goblin rig, for the shadow and mirror passes.
+    // Live views of the slime mesh and flint ID, for the shadow and mirror passes.
     internal Mesh? SlimeMesh => _slimeMesh;
-    internal RigMeshes? GoblinRig => _goblin;
     internal ushort FlintId => _flintId;
 
     private TextureUnits Units => _owner.Units;
 
-    // The realm mob kinds a rig is built for, when their content is registered: the hostile ones and every wild animal
-    private static readonly string[] RealmRigNames =
-        [Hellbrute.EntityName, Cinderwitch.EntityName, Galeraptor.EntityName, Cloudgolem.EntityName, Skeleton.EntityName,
+    private static readonly string[] RigNames =
+        ["goblin", Goblin.ChieftainEntityName, Hellbrute.EntityName, Cinderwitch.EntityName, Galeraptor.EntityName,
+            Cloudgolem.EntityName, Skeleton.EntityName,
             Skeleton.WarriorEntityName, SkeletonKing.EntityName, Shardling.EntityName, Sporeling.EntityName,
             Magmaborn.EntityName, Spider.EntityName, Spider.BroodmotherEntityName, Spider.SpiderlingEntityName,
             Scorpion.EntityName,
@@ -92,11 +88,9 @@ internal sealed class MobPasses : IDisposable
                 slimeModel.TextureWidth, slimeModel.TextureHeight, srgb: true);
         }
         // The parse happened once at content load (EntityType.Model); only GL work is left.
-        if (EntityRegistry.TryGet("goblin") is { } goblinType)
-            _goblin = RigMeshes.Build(gl, goblinType);
-        foreach (var name in RealmRigNames)
+        foreach (var name in RigNames)
             if (EntityRegistry.TryGet(name) is { } realmType)
-                _realmRigs[realmType] = RigMeshes.Build(gl, realmType);
+                _rigs[realmType] = RigMeshes.Build(gl, realmType);
         if (EntityRegistry.TryGet(Sandworm.EntityName) is { } wormType)
         {
             _sandworm = RigMeshes.Build(gl, wormType);
@@ -192,9 +186,9 @@ internal sealed class MobPasses : IDisposable
     // plus the flint held in the right hand while it still has stones to throw and a lit torch in the off hand
     private void GatherGoblins(IReadOnlyList<Goblin> goblins, in Frustum frustum)
     {
-        if (_goblin is not { } rig) return;
         foreach (var goblin in goblins)
         {
+            if (RigOf(goblin.Type) is not { } rig) continue;
             var feet = goblin.Feet;
             var light = _owner.LightAt(goblin.Position);
             var effect = goblin.BodyEffect(feet);
@@ -223,10 +217,10 @@ internal sealed class MobPasses : IDisposable
     // posed by the mob's own animator and body effect
     private void GatherRealmMobs(IReadOnlyList<RiggedMob> mobs, in Frustum frustum)
     {
-        if (mobs.Count == 0 || _realmRigs.Count == 0) return;
+        if (mobs.Count == 0 || _rigs.Count == 0) return;
         foreach (var mob in mobs)
         {
-            if (!_realmRigs.TryGetValue(mob.Type, out var rig)) continue;
+            if (RigOf(mob.Type) is not { } rig) continue;
             GatherRigParts(mob, rig, frustum, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet), LookOf(mob));
         }
     }
@@ -276,9 +270,9 @@ internal sealed class MobPasses : IDisposable
         return _wormParts;
     }
 
-    /// <summary>The rig of a realm mob kind, or null when its content is not registered (the shadow
+    /// <summary>The rig of a mob kind, or null when its content is not registered (the shadow
     /// pass's lookup).</summary>
-    internal RigMeshes? RealmRigOf(EntityType type) => _realmRigs.GetValueOrDefault(type);
+    internal RigMeshes? RigOf(EntityType type) => _rigs.GetValueOrDefault(type);
 
     // Every part of one rigged mob that may reach a pixel of the frustum, with its armor shells, then the items its
     // kind holds
@@ -376,13 +370,11 @@ internal sealed class MobPasses : IDisposable
         _slimeMesh?.Dispose();
         if (_slimeTexture != 0)
             _gl.DeleteTexture(_slimeTexture);
-        _goblin?.Dispose();
-        _goblin = null;
         _sandworm?.Dispose();
         _sandworm = null;
-        foreach (var rig in _realmRigs.Values)
+        foreach (var rig in _rigs.Values)
             rig.Dispose();
-        _realmRigs.Clear();
+        _rigs.Clear();
         foreach (var shell in _armorShells.Values)
             shell.Dispose();
         _armorShells.Clear();

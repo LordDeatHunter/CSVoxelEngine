@@ -40,6 +40,8 @@ the same triangles for posed rigs, static entities and held models. Bounds remai
 The slime draws through `EntityModel`, which bakes the whole project into one mesh
 plus its skin. The goblin draws per part: `PlayerRig.FromBbmodel(type.Model)` +
 `PlayerRig.BuildMeshes`, one mesh per group, each placed by its `EntityAnimator`.
+The main, mirror and shadow passes use `MobPasses.RigOf` to select the rig by entity type,
+including when a goblin and a chieftain share the same draw list.
 
 Every hostile derives from the abstract **`Mob`** (`Mob.cs`). It exposes `Type`, `Position` (the body
 center), `Health`/`IsDead`, `Facing` (yaw, the model faces -Z at 0), `HitFlash`, and the body box as
@@ -371,9 +373,10 @@ campfire. The `goblincamp` scenario op pitches one at once (`MobDirector.PitchGo
 `visual-examples/goblin-camp.json` (`VOXEL_TIME=1494`).
 
 **Goblin chieftain** (CB-12; `assets/data/entities/goblin_chieftain.json`, `Goblin.IsChieftain`): a
-miniboss that is the same `Goblin` from its own entity file on the goblin model (with its `guard` and `guard_break`
-clips, `tools/generate-goblin-clips.py`): grown by its `scale`, about four goblins' pool, harder blows by its `damage`, an
-obsidian dagger (`held`) and a wooden shield (`offhand`), its own loot table, no stones or torches, and it never flees.
+miniboss using the same `Goblin` class. Its `goblin_chieftain.bbmodel` has a red crest and bone pauldrons.
+`tools/generate-goblin-clips.py` generates both rigs and adds `guard` and `guard_break` to the chieftain.
+Its entity file sets a larger `scale`, about four goblins' health, harder blows via `damage`, an obsidian dagger
+(`held`), a wooden shield (`offhand`) and its own loot table. It carries no stones or torches and never flees.
 It raises the shared mob guard (`guard: "chieftain"`, `MobConfig.ChieftainGuard`, see "Mob guards" in
 `realm-mobs.md`): `RiggedMob.TickGuard` runs in `Goblin.Update`, which holds still while `GuardHolds`, and a block
 can answer with a counter-swing (`Goblin.Counter`). Its melee reach grows with its body (`Goblin.Reaches`). Every camp
@@ -384,7 +387,7 @@ pitches one first, on a ring spot by the fire (`GoblinCamps.PitchChieftain`, `Go
 travels as `NetEntityKind.GoblinChieftain` (protocol 91). `GoblinChieftainTests`.
 
 **Sleepers** (a goblin hideout's goblins and chieftains, see "Buried dungeons" in `layers-and-structures.md`). A
-`RiggedMob` whose model authors a `sleep` clip (`RiggedMob.SleepClip`; the goblin's, shared by the chieftain, from
+`RiggedMob` whose model authors a `sleep` clip (`RiggedMob.SleepClip`; both goblin rigs, from
 `tools/generate-goblin-clips.py`: flat on its back, breathing) can lie **dormant** (`Doze`): it lies in that clip, its
 manager hands it no target and no wander goal, it never idle-despawns (only the out-of-play radius takes it) and it is never
 saved. `Rouse` gets it up into its idle and walk (`TakeRoused` reports it once); a blow on a dormant mob is an **ambush**:

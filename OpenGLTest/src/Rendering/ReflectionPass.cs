@@ -430,9 +430,8 @@ internal sealed class ReflectionPass
         if (Mobs.SlimeMesh != null)
             foreach (var slime in entities.Slimes)
                 if (KeepForMirror(eye, slime.Position)) _mirrorSlimes.Add(slime);
-        if (Mobs.GoblinRig != null)
-            foreach (var goblin in entities.Goblins)
-                if (KeepForMirror(eye, goblin.Position)) _mirrorGoblins.Add(goblin);
+        foreach (var goblin in entities.Goblins)
+            if (KeepForMirror(eye, goblin.Position)) _mirrorGoblins.Add(goblin);
         // A felled tree's base stays put while it tips, so its crown stands in for it.
         foreach (var tree in entities.Toppling)
             if (KeepForMirror(eye, Vector3.Transform(new Vector3(0f, 4f, 0f), tree.Parts[0].Model)))
