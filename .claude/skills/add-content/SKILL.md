@@ -29,6 +29,9 @@ description: Add data-driven CSVoxelEngine content or create and edit models, sk
 Aim for bold silhouettes with very few faces per segment or object. Use off-grid placement, angled
 pieces and simple non-cube forms such as wedges or tapered limbs where they improve the silhouette.
 Snap authored model rotations to multiples of **22.5°**. Leave animation interpolation smooth.
+Use spikes sparingly and avoid repeating raw pyramids as decoration. Shape armor with overlapping
+plates or blunt facets. For a curved fang or claw, join short tapered sections at a shared edge.
+Check the silhouette from the front and side at gameplay scale.
 
 For Blockbench rigs, put each cube or mesh in a named group. Cubes use absolute corners. Mesh vertices
 are relative to the element origin, with triangle or quad faces and per-vertex UVs in project pixels.
@@ -39,7 +42,8 @@ during movement, especially where angled pieces meet. Block JSON has a separate 
 When creating or revising model skins, sprites or their generators, use **4–8 clearly distinct shades
 per color family**. Combine colors freely. Reuse a swatch when two shades look nearly identical at
 game size. Keep pixel edges crisp and choose highlights and shadows from the palette. Avoid smoothing
-and continuous brightness noise.
+and continuous brightness noise. Draw sprites at their native resolution. For a 32x32 item, author
+all 32 rows and columns so the contour can use single-pixel steps.
 
 Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`plank.png`) uses seven
 browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
