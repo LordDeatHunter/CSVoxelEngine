@@ -491,29 +491,20 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
   skins of 9 colors, built in Blockbench through its MCP plugin from a throwaway session script. Item sprite
   `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
-- [ ] **Duck** — `duck.bbmodel` (a mallard: green head, white ring, brown chest, blue wing patch;
-  the shy birds' rig and clips), embedded 64x64 skin, built in Blockbench through its MCP plugin from a throwaway session script. Item sprites `raw_duck.png` and
+- [ ] **Duck drops** — `raw_duck.png` and
   `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.
 - [ ] **Small flyers** — `bat.bbmodel` and `cave_bat.bbmodel` (one rig; brown, and slate gray; clips `idle`, `fly`,
-  `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`), `hummingbird.bbmodel` (green, red throat, long
-  beak; `idle` and `fly` are both the wing blur) and `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
+  `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`) and `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
   tuft arms are `ArmR`/`ArmL`/`LegR`/`LegL`), embedded 64x64 skins of 12-14 colors, built in Blockbench through its
   MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso`.
-- [ ] **Shy birds** — `owl.bbmodel` (brown barred, pale face disc, amber eyes with the emissive mask
-  `textures/entities_emissive/owl.png`), `seagull.bbmodel` (white, gray back, black wing tips, yellow beak) and
-  `parrot.bbmodel` (red, blue and yellow wings, long tail), embedded 64x64 skins of 13-14 colors, built in Blockbench
-  through its MCP plugin from a throwaway session script. Keep the six humanoid group names (`ArmR`/`ArmL` are the
-  wings, authored spread) and `Tail` under `Torso`, and the clips `idle` (wings folded), `fly`, `takeoff`, `land`,
-  `hurt`, `death` and `spawn`. No bird calls yet.
 - [ ] **Rats** — `cave_rat.bbmodel` and `plague_rat.bbmodel` (the mouse's rig with a snout, teeth and a `Tail` group;
   gray, and sickly green with yellow sores and red eyes), embedded 64x64 skins of 6-7 colors, built in Blockbench
   through its MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso` and the
   clips `idle`, `walk`, `bite` (with its `impact` event), `hurt`, `death` and `spawn`. The plague effect has no HUD
   icon yet.
-- [ ] **The deer's kin** — `mountain_goat.bbmodel` (white, horned, bearded), `snow_hare.bbmodel` and `penguin.bbmodel`,
+- [ ] **The deer's kin** — `mountain_goat.bbmodel` (white, horned, bearded) and `snow_hare.bbmodel`,
   embedded 64x64 skins of 5-6 colors, built in Blockbench through its MCP plugin from a throwaway session script.
-  Keep the six humanoid group names and `Tail` under `Torso` and the clips `idle`, `walk`, `run` (the penguin's is its
-  belly slide), `graze` (the penguin preens), `alert`, `sleep`, `hurt`, `death` and `spawn`. Item sprites
+  Keep the six humanoid group names and `Tail` under `Torso` and the clips `idle`, `walk`, `run`, `graze`, `alert`, `sleep`, `hurt`, `death` and `spawn`. Item sprites
   `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`: the venison sprites palette-swapped by
   `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
   feather, now shared by every bird.
@@ -527,12 +518,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
   MCP plugin from a throwaway session script. Keep the group names and the clips `idle`, `walk`, `hide` (a looping
   pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
-- [ ] **Crow and Deer** — `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
-  `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. Both are wired in, and
-  each class checks the clips it plays at startup (`Deer` and `Crow`). Keep the six humanoid group names each rig carries among its own
-  bones (wings and forelegs are `ArmL`/`ArmR`), everything nested under `Torso`, the clip names listed in the
-  generator's header, the `impact` event on `peck`, `swoop` and `butt`, a `hurt` clip that starts and ends at
-  the identity (it is added on top of other clips), and the `.bbmodel`'s UV layout.
+- [ ] **Deer** — `deer.bbmodel` and `deer.png` (a spotted stag, 128x128) from `tools/generate-critter-models.py`.
+  Keep the humanoid bones under `Torso`, the `butt` impact event and the additive `hurt` clip.
 - [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
   The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
 - [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5

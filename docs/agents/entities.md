@@ -561,7 +561,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `takeoff` clip, with a kick upward) when the rest is over, when hurt, or when it heeds somebody it will not sit
   still for (`StaysPerchedNear`). The locomotion pair follows the state through `SetGait`, and since a mirror
   cannot tell a hovering body from a sitting one, the state rides `Animal.Posture` in the entry's item byte.
-- **Crow** (`Crow`): a thief in flocks. It never attacks until hurt; for `CrowAngerSeconds` after a blow, a player
+- **Crow** (`Crow`): a thief in flocks. `tools/generate-critter-models.py` builds the 192×192 skin and the rig,
+  including separate wing tips, an articulated bill and the `flap` and `sleep` clips. It never attacks until hurt; for `CrowAngerSeconds` after a blow, a player
   within `CrowNoticeRangeBlocks` draws it: it circles overhead and swoops (its `swoop` clip flown at the chest),
   raking whoever is within `CrowStrikeReach` at the impact; a hurt crow, or any crow going after a player, also calls its flock
   (`WildlifeManager.RallyFlocks`, so a calm crow that wanders into earshot joins too): every calm, unprovoked crow within `CrowFlockCallRangeBlocks` gets the same anger
@@ -677,7 +678,7 @@ with `sleep`). All keep the deer's habits: watch from the alert range, bolt insi
 The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns only, in every land (a
 `HighlandOnly` spawn rule) and jumps like a climber; the **snow hare** (hp 8, `raw_hare`, drawn at scale 0.6) in the
 taiga and the tundra; the **penguin** (hp 10, feathers, scale 0.85) on the tundra's shores (`NearWater`), its `run`
-clip a belly slide. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
+clip a belly slide with both tapered flippers extended. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 
@@ -694,7 +695,8 @@ underground search a dark, torch-safe cave floor of any cave biome (`WildlifeMan
 the wildlife population, not the hostile one. `RatTests`; `visual-examples/rats.json`.
 
 **The shy birds** (`Bird`, one class over four species, each with a `BirdTuning` in `WildlifeConfig`; Blockbench
-models, `USER_TODO.md`): the **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8), the
+models with embedded skins). Their wings sweep back along the sides at rest. The same pose starts takeoff and
+ends landing. The owl mask covers just the amber irises. The **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8), the
 **parrot** (jungle, hp 6, in pairs: a wildlife turn that picks a species whose `WildlifeSpecies.GroupOf` is above 1
 places the rest of the group within `CompanySpreadBlocks`) and the **duck** (waterside, hp 6, rafts of 2-4, loot
 `duck`: raw duck, which a campfire roasts, and feathers). Proper animals of the wildlife budget, loot table `bird`
@@ -717,7 +719,7 @@ straight up for a ceiling whose air is dark (`Bat.IsDark`, block light under `Ba
 ceiling by position (a flyer keeps clear of one). Whoever a hit could hurt within `BatWakeRangeBlocks` (a hanging
 bat is the only one that heeds anybody), a light or a blow bursts it into flight (`Wake`). Hanging is bit 2 of its
 posture, so a mirror hangs with it. The surface bat does not come out of cave mouths: it just spawns by night. The
-**hummingbird** (`Hummingbird`, jungle days) flies the round of a `NectarVisit`: it holds a point for
+**hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail. It flies the round of a `NectarVisit`: it holds a point for
 `NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
 about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts.

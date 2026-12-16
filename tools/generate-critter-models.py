@@ -28,7 +28,7 @@ nests under Torso, so pitching or lifting the body carries the whole animal:
 
 Clips. All three have idle, hurt, death and spawn. Attacks carry the "impact" timeline event.
   dragonfly  idle (hover), fly, bite (impact), land, perch, takeoff, sleep
-  crow       idle, walk, fly, glide, peck (impact), swoop (impact), caw, takeoff, land
+  crow       idle, walk, fly, flap (beat), glide, peck (impact), swoop (impact), caw, takeoff, land, sleep
   deer       idle, walk, run, graze, alert, butt (impact)
 An action clip overrides only the bones it keys (EntityAnimator), so the dragonfly's wings keep beating
 through its bite and a crow's hurt leaves its wings wherever the locomotion clip has them.
@@ -38,7 +38,7 @@ Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees 
 pivot (a tail tip, an abdomen); on a hanging limb a negative x swings it forward. A positive z lifts a
 part on the right (+X) side and a positive y sweeps it back; the left side mirrors both (see `both`).
 
-Skins use small hand-picked palettes, two texels per model unit on the dragonfly, one elsewhere. A material may answer RGBA: alpha 0 cuts the
+Skins use small hand-picked palettes, three texels per unit on the crow, two on the dragonfly, one on the deer. A material may answer RGBA: alpha 0 cuts the
 texel out (the dragonfly's wing cells, the crow's feather tips) and keeps a sensible color underneath.
 """
 import importlib.util
@@ -207,71 +207,65 @@ DRAGONFLY = {
 
 # ---- the crow ------------------------------------------------------------------------------------
 
-CROW_FEATHER = [(26, 26, 34), (36, 40, 58), (58, 66, 104)]
-CROW_BLACK = (20, 20, 26)
-CROW_SHEEN = (44, 50, 78)
-CROW_EYE = (160, 170, 192)
-CROW_BEAK = [(42, 42, 50), (30, 30, 36)]
-CROW_BEAK_RIDGE = (70, 70, 82)
-CROW_LEG = [(58, 54, 56), (42, 40, 44)]
-
-
-def crow_head_rule(face, x, y, w, h):
-    return CROW_EYE if face in ("east", "west") and (front_dist(face, x, y, w, h), y) == (1, 1) else None
-
-
-def crow_beak_rule(face, x, y, w, h):
-    return CROW_BEAK_RIDGE if face == "up" else None
+RAVEN = hell.palette("10111e 1b2034 292f50 414c78 616fa0 97abda e4f6ff")
+SLATE = hell.palette("12111b 242535 3b4052 5a6276 8994a4")
+CROW_EYE = hell.surface(RAVEN, hell.sides(("1231", "1600", "0000", "0123")))
+CROW_BILL = hell.surface(SLATE, hell.sides(("333223", "22.1.1", "110100", "000000")))
+CROW_PLUME = hell.surface(RAVEN, hell.sides((
+    "1232332312", "2323223232", "1212112121", "2123223212", "3212112123", "1121221211",
+    "0212112120", "0011001100",
+)))
+CROW_TAIL = hell.surface(RAVEN, {"up": ("112112112112", "232232232232", "232232232232",
+                                         "122122122122", "121121121121", "010010010010")})
 
 
 def crow_wing(right, fingered):
-    """Rows of flight feathers behind a dark leading edge; the outer wing ends in spread feather tips."""
-    feathers = mottle(CROW_FEATHER, 21)
-
+    """Overlapping rows of blue-black coverts leading into separated primary feathers."""
     def paint(face, x, y, w, h, ax, ay):
         if face not in ("up", "down"):
-            return CROW_BLACK
-        out = out_dist(face, x, w, right)
-        chord = front_dist(face, x, y, w, h)
-        if fingered and ((chord == h - 1 and out % 2 == 1) or (out == w - 1 and chord % 2 == 1)):
-            return cut(CROW_BLACK)
-        if chord == 0:
-            return CROW_BLACK
-        if chord >= 2:
-            return CROW_SHEEN if out % 2 == 0 else CROW_BLACK
-        return feathers(face, x, y, w, h, ax, ay)
+            return cut(RAVEN[0]) if fingered else RAVEN[1]
+        u = out_dist(face, x, w, right)
+        d = front_dist(face, x, y, w, h)
+        if fingered:
+            if w - u <= (1, 2, 2, 4)[d % 4] or d % 4 == 3 and u > w * .56:
+                return cut(RAVEN[0])
+            return RAVEN[(3, 2, 1, 0)[d % 4] + (u < w // 3)]
+        edge = d + abs(u % 4 - 2)
+        if edge <= h // 2:
+            return RAVEN[(2, 3, 4, 3, 1)[edge % 5]]
+        return RAVEN[(1, 3, 2, 1)[u % 4] - (d >= h - 2)]
     return paint
-
-
-def crow_tail_rule(face, x, y, w, h):
-    if face not in ("up", "down"):
-        return None
-    along = front_dist(face, x, y, w, h)
-    if along == h - 1 and x % 2 == 1:
-        return cut(CROW_BLACK)
-    return CROW_SHEEN if x % 2 == 0 and along >= 1 else None
 
 
 CROW = {
     "name": "crow",
     "uuid": 0x84,
-    "skin": 64,
+    "skin": 192, "texels_per_unit": 3,
+    "shapes": {"body": (.74, 1), "head": (.9, 1), "beak": (.76, 1),
+               "beak_tip": (.7, 1, 0, 22.5), "bib": (.48, 1),
+               "wing_tip": (1, .95), "tail": (.86, 1), "hackle": (.6, 1, 22.5)},
     "bones": ("Torso", "Head", "Jaw", "ArmR", "ArmL", "WingTipR", "WingTipL", "LegR", "LegL", "Tail"),
     "parents": {"Head": "Torso", "Jaw": "Head", "Tail": "Torso", **both_parents("Arm", "Torso"),
                 **both_parents("WingTip", "Arm", paired_parent=True), **both_parents("Leg", "Torso")},
     "origins": {"Torso": (0, 3, 0), "Head": (0, 8, -3), "Jaw": (0, 8.5, -7), "Tail": (0, 6.5, 3),
                 **sides({"Arm": (2.5, 8.25, -3.5), "WingTip": (7.5, 8.25, -3.5), "Leg": (1.25, 3, 0)})},
     "cubes": [
-        ("body", "Torso", (-2.5, 3, -4), (2.5, 8, 3), mottle(CROW_FEATHER, 22)),
-        ("head", "Head", (-2, 7.5, -7), (2, 11.5, -3), over(mottle(CROW_FEATHER, 23), crow_head_rule)),
-        ("beak", "Head", (-1, 8.5, -10), (1, 10, -7), over(mottle(CROW_BEAK, 24), crow_beak_rule)),
-        ("beak_tip", "Head", (-0.5, 8.5, -11), (0.5, 9.5, -10), mottle(CROW_BEAK, 25)),
-        ("beak_lower", "Jaw", (-1, 8, -9.5), (1, 8.5, -7), mottle(CROW_BEAK, 26)),
+        ("body", "Torso", (-2.5, 3, -4), (2.5, 8, 3), CROW_PLUME),
+        ("head", "Head", (-2.18, 7.1, -7), (2.18, 11.65, -2.65), hell.surface(RAVEN)),
+        ("bib", "Torso", (-2.3, 4, -4.85), (2.3, 8.4, -2.9), CROW_PLUME),
+        *pair("eye", "Head", (1.92, 9, -6.5), (2.26, 10.34, -5.16), CROW_EYE, shared=True),
+        *pair("hackle", "Head", (1.35, 6.35, -5.1), (2.25, 8.55, -3), CROW_PLUME, shared=True),
+        ("beak", "Head", (-1.18, 8.5, -10), (1.18, 10.2, -6.85), CROW_BILL),
+        ("beak_tip", "Head", (-.72, 8.16, -10.98), (.72, 9.66, -9.6), CROW_BILL),
+        ("beak_lower", "Jaw", (-1, 8, -9.5), (1, 8.5, -7), CROW_BILL),
         *pair("wing", "Arm", (2.5, 8, -3.5), (7.5, 8.5, 1.5), crow_wing(True, False), crow_wing(False, False)),
         *pair("wing_tip", "WingTip", (7.5, 8, -3), (13.5, 8.5, 1), crow_wing(True, True), crow_wing(False, True)),
-        *pair("leg", "Leg", (0.75, 0.5, -0.5), (1.75, 3, 0.5), mottle(CROW_LEG, 27)),
-        *pair("foot", "Leg", (0.25, 0, -2), (2.25, 0.5, 1), mottle(CROW_LEG, 28)),
-        ("tail", "Tail", (-2, 6, 3), (2, 7, 8), over(mottle(CROW_FEATHER, 29), crow_tail_rule)),
+        *pair("leg", "Leg", (0.75, 0.5, -0.5), (1.75, 3, 0.5), hell.surface(SLATE)),
+        *pair("foot", "Leg", (.58, 0, -.94), (1.92, .6, .75), hell.surface(SLATE)),
+        *[toe for i in range(3) for toe in pair(f"toe_{i}", "Leg", (.46 + i * .58, 0, -2.3 + abs(i - 1) * .4),
+                                               (.88 + i * .58, .4, -.42), CROW_BILL)],
+        ("train", "Tail", (-1.1, 6.28, 4), (1.1, 7.12, 9.8), CROW_TAIL),
+        ("tail", "Tail", (-2, 6, 2.6), (2, 7, 8.8), CROW_TAIL),
     ],
 }
 
@@ -673,7 +667,21 @@ def crow_clips():
     spawn.pos("Torso", [(0, v(0, -1.2)), (0.18, v(0, 0.8)), (0.32, v(0, -0.2)), (0.45, v())])
     spawn.rot("Head", [(0, v(18)), (0.18, v(-8)), (0.45, v())])
     spawn.rot("Tail", [(0, v(-20)), (0.18, v(10)), (0.45, v())])
-    return [idle, walk, fly, glide, peck, swoop, caw, takeoff, land, hurt, death, spawn]
+    # Calm flight uses the same wing stroke, with an explicit beat event.
+    flap = Clip("flap", fly.length, "once", 13)
+    flap.tracks = {bone: channels.copy() for bone, channels in fly.tracks.items()}
+    flap.event(.1, "beat")
+    sleep = Clip("sleep", 3.2, "loop", 14)
+    sleep.pos("Torso", [(0, v(0, -2)), (1.6, v(0, -1.85)), (3.2, v(0, -2))])
+    sleep.tracks["Torso"]["scale"] = [(0, v(1.08, 1.06, 1.04)), (1.6, v(1.12, 1.1, 1.05)),
+                                      (3.2, v(1.08, 1.06, 1.04))]
+    sleep.pos("Head", hold(sleep, v(-.6, -.8, 1)))
+    sleep.rot("Head", [(0, v(-8, 150)), (1.6, v(-10, 150)), (3.2, v(-8, 150))])
+    folded(sleep)
+    sleep.rot("Tail", hold(sleep, v(14)))
+    for leg in ("LegR", "LegL"):
+        sleep.tracks[leg] = {"scale": hold(sleep, v(1, .3, 1))}
+    return [idle, walk, fly, flap, glide, peck, swoop, caw, takeoff, land, hurt, death, spawn, sleep]
 
 
 # ---- deer clips ----------------------------------------------------------------------------------
