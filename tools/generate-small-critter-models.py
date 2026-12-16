@@ -1,4 +1,4 @@
-"""Deterministic generator of the small critters' models, skins and the firefly's glow mask (placeholder art).
+"""Deterministic generator of the small critters' models, skins and the firefly's glow mask.
 
 Writes, under OpenGLTest/assets:
   models/entity/firefly.bbmodel + firefly.png       a firefly: a small dark beetle with a glowing lantern
@@ -13,8 +13,7 @@ no randomness and no image library, so re-running reproduces every file byte for
     python -I tools/generate-small-critter-models.py           (writes the nine files)
     python -I tools/generate-small-critter-models.py --check   (exit 1 if any file differs)
 
-Every model is authored four times too large (16 px = 1 block, feet on y = 0, facing -Z, no rest rotation) and
-drawn at its entity file's "scale", so a critter's few cubes still get a texel or two per face. Each keeps the six
+Models face -Z and use the entity file's scale. Insects use three texels per model unit. Each keeps the six
 groups EntityContract.HumanoidParts asks for (Torso, Head, ArmR/L, LegR/L): on the flyers ArmR/L are the wings, on
 the walkers the front legs. Clips: idle, fly (the flyers) or walk (the walkers), hurt, death and spawn.
 """
@@ -56,46 +55,33 @@ def common_clips(clip, hurt_bone="Torso", death_roll=170.0):
 
 # ---- the firefly ---------------------------------------------------------------------------------
 
-FIRE_SHELL = [(46, 38, 34), (34, 28, 26), (62, 50, 42)]
-FIRE_PRONOTUM = [(206, 92, 52), (176, 72, 42), (226, 118, 70)]
-FIRE_SPOT = (36, 28, 26)
-FIRE_LANTERN = [(232, 255, 128), (206, 246, 96), (250, 255, 178)]
-FIRE_WING = (214, 226, 220)
-FIRE_LEG = [(30, 24, 22), (52, 42, 36)]
-
-
-def pronotum_rule(face, x, y, w, h):
-    return FIRE_SPOT if face == "up" and x in (w // 2 - 1, w // 2) and 1 <= y <= h - 2 else None
-
-
-def fire_wing(right):
-    """A glassy hind wing: veined at its root and leading edge, open cells toward the tip."""
-    def paint(face, x, y, w, h, ax, ay):
-        out = out_dist(face, x, w, right)
-        chord = front_dist(face, x, y, w, h)
-        if face not in ("up", "down") or chord == 0 or out == 0:
-            return FIRE_SHELL[1]
-        return cut(FIRE_WING) if hash2(out, chord, 41) % 3 else FIRE_WING
-    return paint
+ORANGE = hell.palette("692036 aa3828 e56c23 fba834 ffe48d")
+COAL = critters.COAL
+LAMP = hell.surface(hell.palette("5e842e 8ecb41 c6f756 e8ff92 ffffdf"),
+                    hell.sides(("112211", "233332", "344443", "233332", "011110")))
+EYE = hell.surface(critters.INK, hell.sides(("420", "210", "000")))
 
 
 FIREFLY = {
     "name": "firefly",
     "uuid": 0xA0,
-    "skin": 64,
+    "skin": 160, "texels_per_unit": 3,
+    "shapes": {"thorax": (.75, 1), "head": (.8, 1), "wing": (1, .99), "elytron": (1, .73),
+               "antenna": (1, 1, 0, 22.5), "lantern": (.66, 1)},
     "bones": ("Torso", "Head", "ArmR", "ArmL", "LegR", "LegL", "Lantern"),
     "parents": {"Head": "Torso", "Lantern": "Torso", **both_parents("Arm", "Torso"), **both_parents("Leg", "Torso")},
     "origins": {"Torso": (0, 4, 0), "Head": (0, 5, -3), "Lantern": (0, 5, 2),
                 **sides({"Arm": (1, 7, -2), "Leg": (1.5, 3, 0)})},
     "cubes": [
-        ("thorax", "Torso", (-2, 3, -3), (2, 7, 2), mottle(FIRE_SHELL, 40)),
-        ("head", "Head", (-1.5, 3.5, -6), (1.5, 6.5, -3), over(mottle(FIRE_PRONOTUM, 42), pronotum_rule)),
-        *pair("antenna", "Head", (0.5, 6, -9), (1.5, 7, -6), mottle(FIRE_LEG, 43), shared=True),
-        *pair("elytron", "Arm", (0, 7, -3), (2, 8, 6), mottle(FIRE_SHELL, 44)),
-        *pair("wing", "Arm", (1, 7, -1), (7, 8, 5), fire_wing(True), fire_wing(False)),
-        *pair("leg_front", "Leg", (1, 0, -2), (2, 3, -1), mottle(FIRE_LEG, 45)),
-        *pair("leg_back", "Leg", (1, 0, 1), (2, 3, 2), mottle(FIRE_LEG, 46)),
-        ("lantern", "Lantern", (-2, 2.5, 2), (2, 6.5, 8), mottle(FIRE_LANTERN, 47)),
+        ("thorax", "Torso", (-2, 3, -3), (2, 7, 2), COAL),
+        ("head", "Head", (-1.5, 3.5, -6), (1.5, 6.5, -3), hell.surface(ORANGE)),
+        *pair("antenna", "Head", (0.5, 6, -9), (1.5, 7, -6), COAL, shared=True),
+        *pair("elytron", "Arm", (0, 7, -3), (2, 8, 6), critters.STRIPE),
+        *pair("wing", "Arm", (1, 7, -1), (7, 7.35, 5), critters.glass_wing(True), critters.glass_wing(False)),
+        *pair("leg_front", "Leg", (1, 0, -2), (2, 3, -1), COAL),
+        *pair("leg_back", "Leg", (1, 0, 1), (2, 3, 2), COAL),
+        *pair("eye", "Head", (.7, 4, -6.3), (1.8, 5.8, -5.1), EYE, shared=True),
+        ("lantern", "Lantern", (-2, 2.5, 2), (2, 6.5, 8), LAMP),
     ],
 }
 
@@ -117,46 +103,63 @@ def firefly_clips():
 
 # ---- the butterfly -------------------------------------------------------------------------------
 
-BUTTER_BODY = [(40, 32, 28), (28, 22, 20), (58, 46, 38)]
-BUTTER_ORANGE = [(238, 132, 36), (226, 110, 26), (246, 156, 58)]
-BUTTER_BLACK = (26, 20, 18)
-BUTTER_WHITE = (246, 240, 226)
-
-
-def butter_wing(right, seed):
-    """An orange wing with black veins and a black border dotted white along its outer edge."""
-    orange = mottle(BUTTER_ORANGE, seed)
+def butter_wing(right, fore):
+    """Monarch cells and paired cream spots on the scalloped outer margin."""
+    tile = (
+        "       kkkkkkkkkk ",
+        "   kkkkkkwwwkkkwkk",
+        " kk433332kkk22kkwk",
+        "k332kk33333kk22kkk",
+        "k22kkk2233333kk1kk",
+        "kkk233kk222233kkwk",
+        " kkk2233kk2222kkwk",
+        "  kk112333kk11kkk ",
+        "    kkk11122kkkwk ",
+        "       kkkkkkkk   ",
+    ) if fore else (
+        "kkkkkkkkkkkkkk",
+        "k2333k2333kkwk",
+        "kk2233k233kkwk",
+        " k2k233k22kkk ",
+        " k22k233k1kwk ",
+        " kk22k122kkk  ",
+        "  kwkkkkkwk   ",
+        "   kkwkwkk    ",
+        "     kkk      ",
+    )
 
     def paint(face, x, y, w, h, ax, ay):
         if face not in ("up", "down"):
-            return BUTTER_BLACK
-        out = out_dist(face, x, w, right)
-        chord = front_dist(face, x, y, w, h)
-        edge = out >= w - 2 or chord == 0 or chord >= h - 2
-        if edge:
-            return BUTTER_WHITE if (out + chord) % 3 == 0 and out >= w - 2 else BUTTER_BLACK
-        if out % 3 == 2 or chord == h // 2:
-            return BUTTER_BLACK
-        return orange(face, x, y, w, h, ax, ay)
+            return cut(critters.INK[0])
+        row = tile[front_dist(face, x, y, w, h) * len(tile) // h]
+        c = row[out_dist(face, x, w, right) * len(row) // w]
+        if c == " ":
+            return cut(critters.INK[0])
+        if c == "w":
+            return critters.GLASS[4]
+        return critters.INK[0] if c == "k" else ORANGE[int(c)]
     return paint
 
 
 BUTTERFLY = {
     "name": "butterfly",
     "uuid": 0xA4,
-    "skin": 64,
+    "skin": 192, "texels_per_unit": 3,
+    "shapes": {"fore_wing": (1, .99), "hind_wing": (1, .99), "antenna": (1, 1, 0, 22.5),
+               "body": (.65, 1), "head": (.86, 1)},
     "bones": ("Torso", "Head", "ArmR", "ArmL", "WingBackR", "WingBackL", "LegR", "LegL"),
     "parents": {"Head": "Torso", **both_parents("Arm", "Torso"), **both_parents("WingBack", "Torso"),
                 **both_parents("Leg", "Torso")},
     "origins": {"Torso": (0, 4, 0), "Head": (0, 4, -4),
                 **sides({"Arm": (1, 4.5, -1), "WingBack": (1, 4.5, 1), "Leg": (0.5, 3, -1)})},
     "cubes": [
-        ("body", "Torso", (-1, 3, -4), (1, 5, 6), mottle(BUTTER_BODY, 50)),
-        ("head", "Head", (-1, 3, -6), (1, 5, -4), mottle(BUTTER_BODY, 51)),
-        *pair("antenna", "Head", (0.5, 5, -10), (1.5, 6, -5), mottle([BUTTER_BLACK], 52), shared=True),
-        *pair("fore_wing", "Arm", (1, 4, -7), (13, 5, 1), butter_wing(True, 53), butter_wing(False, 53)),
-        *pair("hind_wing", "WingBack", (1, 4, 0), (10, 5, 8), butter_wing(True, 54), butter_wing(False, 54)),
-        *pair("leg", "Leg", (0, 0, -2), (1, 3, 1), mottle([BUTTER_BLACK, BUTTER_BODY[0]], 55)),
+        ("body", "Torso", (-1, 3, -4), (1, 5, 6), COAL),
+        ("head", "Head", (-1, 3, -6), (1, 5, -4), COAL),
+        *pair("antenna", "Head", (0.5, 5, -10), (1.5, 6, -5), COAL, shared=True),
+        *pair("eye", "Head", (.5, 3.5, -6.4), (1.35, 4.7, -5.3), EYE, shared=True),
+        *pair("fore_wing", "Arm", (1, 4, -7), (13, 5, 1), butter_wing(True, True), butter_wing(False, True)),
+        *pair("hind_wing", "WingBack", (1, 4, 0), (10, 5, 8), butter_wing(True, False), butter_wing(False, False)),
+        *pair("leg", "Leg", (0, 0, -2), (1, 3, 1), COAL),
     ],
 }
 
@@ -177,35 +180,33 @@ def butterfly_clips():
 
 # ---- the beetle ----------------------------------------------------------------------------------
 
-BEETLE_SHELL = [(46, 112, 84), (34, 86, 70), (72, 140, 96)]
-BEETLE_SHEEN = (150, 120, 52)
-BEETLE_DARK = [(30, 34, 30), (44, 46, 40)]
-BEETLE_LEG = [(28, 26, 24), (46, 40, 34)]
-
-
-def shell_rule(face, x, y, w, h):
-    if face == "up" and x == w // 2:
-        return BEETLE_DARK[0]
-    return BEETLE_SHEEN if face == "up" and hash2(x, y, 60) % 7 == 0 else None
+ELYTRA = hell.surface(critters.JADE, {"up": (
+    "0111001110", "1233113321", "2342112432", "2432112342", "23.2112.32",
+    "2..2112..2", "1..2112..1", "12.2112.21", "1221001221", "0110000110",
+)})
 
 
 BEETLE = {
     "name": "beetle",
     "uuid": 0xA8,
-    "skin": 64,
+    "skin": 160, "texels_per_unit": 3,
+    "shapes": {"shell": (1, .72), "horn": (1, .68, 0, -22.5), "head": (.82, 1),
+               "leg_front": (.65, 1, 22.5), "leg_mid": (.65, 1, 22.5), "leg_back": (.65, 1, 22.5)},
     "bones": ("Torso", "Head", "ArmR", "ArmL", "LegMidR", "LegMidL", "LegR", "LegL"),
     "parents": {"Head": "Torso", **both_parents("Arm", "Torso"), **both_parents("LegMid", "Torso"),
                 **both_parents("Leg", "Torso")},
     "origins": {"Torso": (0, 2, 0), "Head": (0, 3, -4),
                 **sides({"Arm": (3, 3, -3), "LegMid": (3, 3, 0), "Leg": (3, 3, 3)})},
     "cubes": [
-        ("shell", "Torso", (-3, 2, -3), (3, 7, 6), over(mottle(BEETLE_SHELL, 61), shell_rule)),
-        ("belly", "Torso", (-2, 1, -3), (2, 2, 5), mottle(BEETLE_DARK, 62)),
-        ("head", "Head", (-2, 2, -6), (2, 5, -3), mottle(BEETLE_DARK, 63)),
-        ("horn", "Head", (-0.5, 4, -8), (0.5, 6, -6), mottle(BEETLE_DARK, 64)),
-        *pair("leg_front", "Arm", (3, 0, -4), (5, 3, -3), mottle(BEETLE_LEG, 65)),
-        *pair("leg_mid", "LegMid", (3, 0, -0.5), (5, 3, 0.5), mottle(BEETLE_LEG, 66)),
-        *pair("leg_back", "Leg", (3, 0, 3), (5, 3, 4), mottle(BEETLE_LEG, 67)),
+        ("shell", "Torso", (-3, 2, -3), (3, 7, 6), ELYTRA),
+        ("belly", "Torso", (-2, 1, -3), (2, 2, 5), COAL),
+        ("head", "Head", (-2, 2, -6), (2, 5, -3), COAL),
+        ("horn", "Head", (-.66, 3.6, -7.8), (.66, 7.5, -5.8), COAL),
+        ("collar", "Torso", (-3.1, 3, -4), (3.1, 6, -2.9), critters.STRIPE),
+        *pair("eye", "Head", (1.2, 3, -6.2), (2.25, 4.3, -5), critters.GLOSS, shared=True),
+        *pair("leg_front", "Arm", (2.65, 0, -4), (5, 3, -3), COAL),
+        *pair("leg_mid", "LegMid", (2.65, 0, -0.5), (5, 3, 0.5), COAL),
+        *pair("leg_back", "Leg", (2.65, 0, 3), (5, 3, 4), COAL),
     ],
 }
 
@@ -257,7 +258,7 @@ FROG = {
         *pair("eye", "Head", (1, 5, -6), (3, 7, -4), over(mottle([FROG_EYE], 73), frog_eye_rule), shared=True),
         *pair("arm", "Arm", (2, 0, -4), (3, 2, -2), mottle(FROG_GREEN, 74)),
         *pair("thigh", "Leg", (2, 0, 1), (5, 3, 5), over(mottle(FROG_GREEN, 75), frog_body_rule)),
-        *pair("foot", "Leg", (3, 0, -1), (6, 0.5, 2), mottle(FROG_GREEN, 76)),
+        *pair("foot", "Leg", (2.65, 0, -1), (6, 0.5, 2), mottle(FROG_GREEN, 76)),
     ],
 }
 

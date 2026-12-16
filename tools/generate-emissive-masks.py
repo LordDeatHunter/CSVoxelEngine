@@ -153,6 +153,8 @@ def bluish(min_lead, min_luma):
 
 
 # (folder, texture, rule). Blocks name their atlas tile; items their sprite.
+RED_EYES = fiery(150, 80)
+
 MASKS = [
     ("blocks", "torch", warm(150)),
     ("blocks", "lantern_lit", bright(150)),
@@ -203,8 +205,8 @@ MASKS = [
     ("entities", "skeleton", fiery(210, 80)),
     ("entities", "skeleton_warrior", fiery(210, 80)),
     ("entities", "skeleton_king", fiery(150, 80)),
-    ("entities", "spider", fiery(150, 80)),
-    ("entities", "spider_broodmother", fiery(150, 80)),
+    ("entities", "spider", RED_EYES),
+    ("entities", "spider_broodmother", lambda r, g, b: RED_EYES(r, g, b) or g >= 180 and g > r),
 ]
 
 WHITE = (255, 255, 255, 255)

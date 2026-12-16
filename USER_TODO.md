@@ -157,8 +157,8 @@ body wears.
   `tools/generate-crawler-item-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
   re-run puts the placeholder back.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`,
-  `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`, `dragonfly_wing.png` (32x32, drawn at half
-  resolution, small palettes; the wing's film is half transparent). Made by
+  `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png` (32x32, drawn at half
+  resolution, small palettes). Made by
   `tools/generate-wildlife-item-sprites.py`: replace them by editing that generator (or remove it in the same
   change), or a re-run puts the placeholders back.
 - [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`,
@@ -481,13 +481,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
   face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
   sockets in its upper half. Delete the generator once the art is hand-made.
-- [ ] **Critters** — `firefly.bbmodel`/`.png` (a dark beetle with a glowing lantern; its mask
-  `textures/entities_emissive/firefly.png` is white on the lantern cube), `butterfly.bbmodel`/`.png` (orange wings veined
-  and edged black), `beetle.bbmodel`/`.png` (a green-bronze scarab) and `frog.bbmodel`/`.png`, all 64x64 skins. Made by
-  `tools/generate-small-critter-models.py`; authored four times too big and drawn at their entity files' `scale`. Keep the
-  six humanoid group names (wings and front legs are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`,
-  `fly` (firefly, butterfly) or `walk` (beetle, frog), `hurt`, `death` and `spawn`, and the firefly's mask matching its
-  skin's layout. Delete the generator once the art is hand-made.
+- [ ] **Frog** — `frog.bbmodel` and `frog.png`, a 64x64 skin from `tools/generate-small-critter-models.py`. Keep the
+  six humanoid groups and the `idle`, `walk`, `hurt`, `death` and `spawn` clips.
 - [ ] **Squirrel** — `squirrel.bbmodel` (the mouse's rig in red-brown with a pale belly, tufted ears and a bushy
   upright tail on the `Tail` group; clips `idle`, `walk`, `climb` (nose up, belly to the bark), `hurt`, `death`,
   `spawn`), an embedded 64x64 skin, built in Blockbench through its MCP plugin from a throwaway session script.
@@ -496,10 +491,8 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
   skins of 9 colors, built in Blockbench through its MCP plugin from a throwaway session script. Item sprite
   `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
-- [ ] **Duck and water strider** — `duck.bbmodel` (a mallard: green head, white ring, brown chest, blue wing patch;
-  the shy birds' rig and clips) and `water_strider.bbmodel` (a thin body on four long legs: `ArmR`/`ArmL` the mid
-  pair, `LegR`/`LegL` the hind pair; clips `idle`, `walk` (the stroke), `hurt`, `death`, `spawn`), embedded 64x64
-  skins, built in Blockbench through its MCP plugin from a throwaway session script. Item sprites `raw_duck.png` and
+- [ ] **Duck** — `duck.bbmodel` (a mallard: green head, white ring, brown chest, blue wing patch;
+  the shy birds' rig and clips), embedded 64x64 skin, built in Blockbench through its MCP plugin from a throwaway session script. Item sprites `raw_duck.png` and
   `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.
 - [ ] **Small flyers** — `bat.bbmodel` and `cave_bat.bbmodel` (one rig; brown, and slate gray; clips `idle`, `fly`,
   `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`), `hummingbird.bbmodel` (green, red throat, long
@@ -525,61 +518,23 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
   feather, now shared by every bird.
 - [ ] **Skittish critters and the dart frog** — `mouse.bbmodel`, `lizard.bbmodel`, `jerboa.bbmodel` (each with an
-  extra `Tail` group), `grasshopper.bbmodel` (`LegL`/`LegR` the big hind legs) and `dart_frog.bbmodel` (blue with
+  extra `Tail` group) and `dart_frog.bbmodel` (blue with
   black spots and yellow eyes), embedded 64x64 skins of 5-7 colors. Built in Blockbench through its MCP plugin from
   a throwaway session script. Keep the six humanoid group names under `Torso` and the clips `idle`, `walk` (a hop
-  cycle for the grasshopper, the jerboa and the frog), `hurt`, `death` and `spawn`.
+  cycle for the jerboa and the frog), `hurt`, `death` and `spawn`.
 - [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
-  stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), `hermit_crab.bbmodel` and `skull_crab.bbmodel`
-  (`Head` the eyes, `ArmL`/`ArmR` the claws, `LegL`/`LegR` two legs a side, `Shell`), embedded 64x64 skins of 6-7
+  stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), embedded 64x64 skins of 6-7
   colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
   MCP plugin from a throwaway session script. Keep the group names and the clips `idle`, `walk`, `hide` (a looping
   pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
-- [ ] **Beetle kin and the ember fly** — `scarab.bbmodel`, `cinder_beetle.bbmodel`, `dung_beetle.bbmodel`,
-  `ladybug.bbmodel` (the beetle's eight groups; the dung beetle's body faces +Z behind a `Ball` group that its `walk`
-  clip spins) and `ember_fly.bbmodel` (the firefly's rig with its `Lantern` group), embedded 64x64 skins of 4-7
-  colors, and the masks `textures/entities_emissive/scarab.png`, `cinder_beetle.png` and `ember_fly.png`. Built in
-  Blockbench through its MCP plugin from a throwaway session script. Keep the group names, the clips `idle`, `walk`
-  (`fly` for the ember fly), `hurt`, `death` and `spawn`, and each mask matching its skin's layout.
-- [ ] **Moths** — `moth.bbmodel`, `ember_moth.bbmodel`, `frost_moth.bbmodel`, `ash_moth.bbmodel` (one rig, four embedded
-  64x64 skins of 6-8 colors: brown with eye-spots, charcoal with ember marks, pale blue, ash gray) and the masks
-  `textures/entities_emissive/ember_moth.png` and `frost_moth.png` (the wing bands, spots and, on the ember moth, the
-  abdomen rings). Built in Blockbench through its MCP plugin from a throwaway session script (no generator in
-  `tools/`), authored four times too big and drawn at the entity files' `scale`. Keep the six humanoid group names
-  (the wings are `ArmL`/`ArmR`), everything nested under `Torso`, the clips `idle`, `fly`, `hurt`, `death` and `spawn`,
-  and each mask matching its skin's layout.
-- [ ] **Dragonfly, Crow and Deer** — `dragonfly.bbmodel`/`.png` (man-sized, 128x128 skin: green thorax, banded blue
-  abdomen, red eyes, cutout wing cells), `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
-  `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. All three are wired in, and
-  each class checks the clips it plays at startup (`Deer`, `Crow` and `Dragonfly.ValidateContent`). Keep the six humanoid group names each rig carries among its own
+- [ ] **Crow and Deer** — `crow.bbmodel`/`.png` (64x64, blue-black, cutout feather tips) and
+  `deer.bbmodel`/`.png` (a spotted stag, 128x128). Made by `tools/generate-critter-models.py`. Both are wired in, and
+  each class checks the clips it plays at startup (`Deer` and `Crow`). Keep the six humanoid group names each rig carries among its own
   bones (wings and forelegs are `ArmL`/`ArmR`), everything nested under `Torso`, the clip names listed in the
-  generator's header, the `impact` event on `bite`, `peck`, `swoop` and `butt`, a `hurt` clip that starts and ends at
+  generator's header, the `impact` event on `peck`, `swoop` and `butt`, a `hurt` clip that starts and ends at
   the identity (it is added on top of other clips), and the `.bbmodel`'s UV layout.
-- [ ] **Giant Spider and Broodmother** — `spider.bbmodel` (a brown cave spider, 64x64 skin, red eyes) and
-  `spider_broodmother.bbmodel` (the den's miniboss: near black with crimson markings, green eyes, bone spikes, 128x128
-  skin). Built and saved in Blockbench 5 through its MCP plugin, so there is **no generator and no PNG beside them**
-  (the skin is embedded): edit them in Blockbench. Both are the one `Spider` class (`Spider.ValidateContent` and
-  `CrawlerRig` check the contract). Keep `Body` with `Head` (and `FangL`/`FangR`) and `Abdomen` under it, and the eight
-  legs as **top-level** groups `LegR1..4` (+X) and `LegL1..4` (-X) with a child `...Lower` each: no rest rotations, the
-  leg's cubes running straight out along X from the hip origin and the lower group's origin (the knee) straight out
-  from it, since the game folds the legs itself (the legs lie flat in the editor; the `idle` clip poses them for
-  viewing). Keep the clips `idle`, `walk`, `bite` (with `impact`), `hurt` (starts and ends at the identity), `death`
-  (it curls every leg and must outlast the 0.8 s death) and `spawn`, and per-face UVs.
-- [ ] **Giant Scorpion** — `scorpion.bbmodel` (an amber desert scorpion, 64x64 skin, darker claws, a dark barb).
-  Built and saved in Blockbench 5 through its MCP plugin like the spiders (no generator, the skin embedded). It is the
-  `Scorpion` class (`Scorpion.ValidateContent`). Keep the spiders' leg contract (eight top-level `LegR1..4`/`LegL1..4`
-  with a `...Lower` child, lying flat along X, no rest rotations), `Body` > `Abdomen` > `Tail1` > `Tail2` > `Tail3` >
-  `Tail4` > `Stinger`, the claws `ArmL/R` > `ClawL/R` > `PincerL/R` under `Body`, the clips `idle`, `walk`, `pinch` and
-  `sting` (each with `impact`), `hurt` (starts and ends at the identity), `death` (must outlast the 0.8 s death) and
-  `spawn`, and per-face UVs.
-- [ ] **Crab, Corpse Bloom and Giant Centipede** — `crab.bbmodel` (an orange beach crab about a block across,
-  64x32 skin), `corpse_bloom.bbmodel` (a carrion flower: four two-part petals round a spadix, 128x32 skin) and
-  `centipede.bbmodel` (ten dark segments with yellow legs, a red head and tail, 128x80 skin). Built and saved in
-  Blockbench 5 through its MCP plugin (no generator, the skin embedded, flat speckled colors packed face by face):
-  edit them in Blockbench. All three are wired (`Crab`, `CorpseBloom`, `Centipede`, checked at startup); the group and
-  clip names they ask for are in `docs/agents/entities.md`.
-  No rest rotations anywhere (the loader has none): the legs, petals, antennae and tail prongs lie flat along an
-  axis and the `idle` clip poses them.
+- [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
+  The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
 - [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5
   blocks long, 128x64 skin), `cod.bbmodel` (olive-brown, speckled, a chin barbel, 32x16), `salmon.bbmodel` (silver with
   a pink flank band, 32x32), `tuna.bbmodel` (navy back, yellow finlets, a crescent tail, 64x32) and

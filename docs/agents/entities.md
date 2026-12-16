@@ -582,7 +582,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
 - **Dragonfly** (`Dragonfly`): the man-sized hunter of the waterside, immune to `poison` (its entity file's `immune`),
   so it flies through a corpse bloom's cloud unharmed. A player within `DragonflyNoticeRangeBlocks` is
   prey: it holds itself over their head and darts in its `bite` clip, biting whoever is within `DragonflyBiteReach`
-  at the impact. On the ground it plays `perch`. Riding one is a later task (`plans/TODO.md`).
+  at the impact. On the ground it plays `perch`. Its four swept wings have cutout cells on a 256×256 skin. Riding one is a later task (`plans/TODO.md`).
 - **Deer** (`Deer`): watches a player inside `DeerAlertRangeBlocks` (its `alert` clip once), bolts from one inside
   `DeerFleeRangeBlocks` or one that hurts it for `DeerFleeSeconds` at `DeerRunSpeed`, veering so a herd scatters;
   grazes when left alone. It never attacks.
@@ -656,7 +656,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
     friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
-  from the dire boar; feathers from the crow; a wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
+  from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food
   that heals (`heals`), a hide is scraped, salted and tanned into the leather that cuts the leather set (see
   "Leatherworking"),
   a feather fletches six arrows where a bone makes four, and a tusk splits into bone.
@@ -778,7 +778,7 @@ steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle;
 ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four
 times too big and drawn at the entity file's `scale`; the config sizes are the drawn body's and the bases divide the scale
 out (`DrawnHeight`), so the species table's size is the true one. The firefly's lantern glows (`emissive` and its mask).
-Placeholder art from `tools/generate-small-critter-models.py` (`USER_TODO.md`). `CritterTests`; `visual-examples/critters.json`
+The insect skins use three texels per model unit in `tools/generate-small-critter-models.py`. `CritterTests`; `visual-examples/critters.json`
 (`VOXEL_TIME=147`: a firefly swarm at midnight, then butterflies, a beetle and a frog at noon, the fireflies gone).
 
 **Their own spawner** (`Simulation/CritterSpawner`, built and ticked by `WildlifeManager`; `CritterSpawnRules`,
@@ -799,7 +799,7 @@ unless `LampMaxNearby` of it already fly within `LampCrowdRadiusBlocks`, so a li
 filling the cap with them.
 
 **Beetles and glowing flies** (`Beetle` and `Firefly`, each one class over its species like `Fish`; Blockbench
-models, `USER_TODO.md`). Beside the beetle: the **scarab** of the desert days and the DesertEcho caves (gold flecks
+models with separate glow masks). Beside the beetle: the **scarab** of the desert days and the DesertEcho caves (gold flecks
 that glint: `emissive` and its mask), the **cinder beetle** of the Charred land and the MagmaDeep caves at any hour
 (the big one, its cracks glowing), the **dung beetle** of the savanna days (it rolls its ball ahead of it walking
 backward, which is its model's doing alone: the body is authored facing the `Ball` group its `walk` clip spins) and
@@ -841,7 +841,7 @@ on a player whose body touches the animal unless `IMobTarget.FeetCovered` (boots
 (`GearSlot.Gloves`). Both run on the authoritative side.
 
 **Moths** (`Moth`, one class over four species on one rig, like `Fish`; `moth.json`, `ember_moth.json`,
-`frost_moth.json`, `ash_moth.json`; built in Blockbench by the session script recorded in `USER_TODO.md`). The
+`frost_moth.json`, `ash_moth.json`; swept forewings and hindwings, embedded 96×96 skins). The
 **moth** flies the surface nights everywhere but the tundra and the Charred land; the **ember moth** the Charred
 nights (its wing marks glow: `emissive` and its mask); the **frost moth** the FrozenEcho caves at any hour (glowing
 too); the **ash moth** hell's Ashlands at any hour, slower and in bigger groups. What draws them is the reusable

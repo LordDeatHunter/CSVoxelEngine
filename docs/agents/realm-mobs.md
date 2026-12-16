@@ -306,8 +306,8 @@ miniboss) are one class, `Spider` (numbers in `SpiderConfig`), told apart by its
 model at the entity file's `scale` 0.5 (so it is drawn and collides at half the size; `CrawlerMob` sizes its
 `CrawlDrive` by that scale, or the small body would never find the floor it stands on), quicker than a grown spider
 (`SpiderlingCrawlSpeed`), biting often for little with a weak venom, and too young to shoot a web (`Tuning.Webs`).
-It never spawns in the open. All crawler models were built in Blockbench through its
-MCP plugin (no generator, the skin embedded; `USER_TODO.md`).
+It never spawns in the open. Crawler models embed their skins. Keep the tapered leg segments on their existing
+animated pivots. The giant spider has red eyes and the broodmother has green eyes and red abdominal markings.
 - **Clinging** (`SurfaceCrawler`, GL-free): the body is a cube (`SpiderBodySize` 0.64, the broodmother 1.5), so it
   collides the same on a floor, a wall and a ceiling, and every move is a `BoxSweep`. It holds one face of the grid at a
   time (`Normal`) and follows the part of its goal direction that lies in that face; a goal straight through or away

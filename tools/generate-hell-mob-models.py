@@ -427,7 +427,7 @@ class Clip:
             if bone not in self.tracks:
                 continue
             kfs = []
-            for channel in ("rotation", "position"):
+            for channel in ("rotation", "position", "scale"):
                 for t, val in self.tracks[bone].get(channel, []):
                     kfs.append({
                         "channel": channel,

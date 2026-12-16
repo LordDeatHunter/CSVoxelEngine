@@ -8,8 +8,8 @@ Writes, under OpenGLTest/assets/textures/items:
   boar_tusk.png, dire_tusk.png             a boar's tusk and the dire boar's stained trophy
   dragonfly_wing.png                       a glassy, veined wing (its film is half transparent)
 
-Each sprite is drawn at half resolution, one string per row and one character per 2x2 texels of the 32x32
-image, with its own small palette: ' ' is transparent, '#' the outline, and a palette entry may carry an
+The wing has one character per texel. The other sprites use 2x2 cells on the same 32x32 canvas.
+Each sprite has its own small palette: ' ' is transparent, '#' the outline, and a palette entry may carry an
 alpha. The PNG encoder and the write/--check routine are the hell mobs' generator's
 (tools/generate-hell-mob-models.py), so re-running reproduces every file byte for byte. Run from the repo root:
     python -I tools/generate-wildlife-item-sprites.py           (writes the nine files)
@@ -140,22 +140,38 @@ DIRE_TUSK = [
 ]
 
 WING = [
-    "                ",
-    "             ## ",
-    "          ###ms#",
-    "        ##mvmms#",
-    "      ##mmvmmv# ",
-    "    ##mvmmvmm#  ",
-    "   #mmvmmvmm#   ",
-    "  #vvvvvvvv#    ",
-    "  #mmvmmvm#     ",
-    "   #mvmmv#      ",
-    "    #mvm#       ",
-    "     ###        ",
-    "                ",
-    "                ",
-    "                ",
-    "                ",
+    "                                ",
+    "                                ",
+    "                                ",
+    "                          ####  ",
+    "                        ##moob# ",
+    "                      ##mooaat# ",
+    "                    ##mooaattv# ",
+    "                  ##lbbvamttvt# ",
+    "                 #lbbmhmvtvvtv# ",
+    "               ##lbvhhmmvvdvvt# ",
+    "              #vbbhvmmmvddtvt#  ",
+    "            ##lbhhmvmvddttvhv#  ",
+    "           #lbbvmmmvvdtvttht#   ",
+    "          #vblvmmvvddttvtvt#    ",
+    "         #lbhlvvvddtttttvt#     ",
+    "        #lbhlvvddmtvttvvtv#     ",
+    "       #lbhlvvdmmttvtvttt#      ",
+    "      #lbhvvddvmtttvvttt#       ",
+    "     #vbhvvdmmvttvvtvtt#        ",
+    "     #bvvvdmmmtvvtttt##         ",
+    "    #lbvddmmmvvvtttt#           ",
+    "    #bvdmmvvvtttvtt#            ",
+    "   #lbdmmmvtttttv##             ",
+    "   #bdmdmvtvttt##               ",
+    "   #mddbvttv###                 ",
+    "  #mdmbmt###                    ",
+    "  #dmbm##                       ",
+    "  #dbm#                         ",
+    " #dbmt#                         ",
+    "  ####                          ",
+    "                                ",
+    "                                ",
 ]
 
 RAW_MEAT = {"#": (70, 20, 24), "r": (150, 40, 44), "R": (190, 56, 60), "w": (236, 190, 180), "f": (240, 214, 196)}
@@ -174,13 +190,18 @@ SPRITES = [
     ("dire_tusk", DIRE_TUSK,
      {"#": (70, 56, 40), "t": (214, 198, 152), "T": (236, 224, 186), "r": (150, 40, 34), "b": (140, 122, 92)}),
     ("dragonfly_wing", WING,
-     {"#": (40, 54, 64), "m": (200, 230, 240, 190), "v": (56, 72, 84), "s": (226, 150, 48)}),
+     {"#": (17, 33, 52), "d": (29, 66, 86), "v": (53, 104, 128), "b": (64, 156, 177),
+      "t": (93, 181, 208, 174), "m": (151, 219, 236, 186), "l": (197, 243, 246, 208),
+      "h": (239, 255, 255), "o": (226, 130, 39), "a": (255, 204, 87)}),
 ]
 
 
 def texel_of(rows, palette):
+    assert len(rows) in (SIZE, SIZE // 2) and all(len(row) == len(rows) for row in rows)
+    cell = SIZE // len(rows)
+
     def texel(x, y):
-        c = rows[y // 2][x // 2]
+        c = rows[y // cell][x // cell]
         if c == " ":
             return (0, 0, 0, 0)
         color = palette[c]

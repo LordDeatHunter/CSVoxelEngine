@@ -47,7 +47,7 @@ internal sealed class MobPasses : IDisposable
     private RigMeshes? _sandworm;
     private int _wormBody;
     private int _wormHead;
-    private int _wormJaw;
+    private int _wormMouth;
     private int _wormTail;
     private readonly List<(Matrix4x4 Model, int Mesh, Vector3 LightAt)> _wormParts = [];
     // The pass's mob draws, gathered and then drawn instanced, and the view-projection they are gathered through
@@ -96,9 +96,9 @@ internal sealed class MobPasses : IDisposable
             _sandworm = RigMeshes.Build(gl, wormType);
             _wormBody = Array.IndexOf(_sandworm.PartNames, "Body");
             _wormHead = Array.IndexOf(_sandworm.PartNames, "Head");
-            _wormJaw = Array.IndexOf(_sandworm.PartNames, "Jaw");
+            _wormMouth = Array.IndexOf(_sandworm.PartNames, "Jaw");
             _wormTail = Array.IndexOf(_sandworm.PartNames, "Tail");
-            if (_wormBody < 0 || _wormHead < 0 || _wormJaw < 0 || _wormTail < 0)
+            if (_wormBody < 0 || _wormHead < 0 || _wormMouth < 0 || _wormTail < 0)
                 throw new InvalidOperationException(
                     $"Entity model '{wormType.ModelPath}' needs the groups Body, Head, Jaw and Tail (tools/generate-sandworm-model.py).");
         }
@@ -225,7 +225,7 @@ internal sealed class MobPasses : IDisposable
         }
     }
 
-    // The sandworms: every visible chain segment with its part of the model (the head with its jaw, a body ring, the
+    // The sandworms: every visible chain segment with its part of the model (the head with its inner tooth ring, a body ring, the
     // tail), each lit where it stands
     private void GatherSandworms(IReadOnlyList<Sandworm> worms, in Frustum frustum)
     {
@@ -265,7 +265,7 @@ internal sealed class MobPasses : IDisposable
                 _ => _wormBody,
             };
             _wormParts.Add((model, mesh, lightAt));
-            if (i == 0) _wormParts.Add((SandwormPose.Jaw(model, worm.JawOpen), _wormJaw, lightAt));
+            if (i == 0) _wormParts.Add((SandwormPose.Mouth(model, worm.MouthScale), _wormMouth, lightAt));
         }
         return _wormParts;
     }

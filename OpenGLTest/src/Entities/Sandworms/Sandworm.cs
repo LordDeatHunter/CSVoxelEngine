@@ -143,8 +143,8 @@ public sealed class Sandworm : Mob
     /// (looser than <see cref="IsExposed"/>, which needs a quarter of it clear to be hit).</summary>
     public bool IsVisible(int index) => _visible[index];
 
-    /// <summary>How far the lower jaw hangs open, radians: wide while it breaches, flies and slides, nearly shut under the sand.</summary>
-    public float JawOpen { get; private set; } = SandwormConfig.JawClosedRadians;
+    /// <summary>Radial scale of the inner tooth ring, fully dilated while breaching, flying or sliding.</summary>
+    public float MouthScale { get; private set; } = SandwormConfig.MouthRestScale;
 
     /// <inheritdoc />
     public override bool ShowsHealthbar => IsVisible(0);
@@ -161,8 +161,8 @@ public sealed class Sandworm : Mob
     {
         base.AnimateMirror(deltaTime);
         var open = IsDying || Phase is SandwormPhase.Breach or SandwormPhase.Air or SandwormPhase.Dash;
-        JawOpen = MathUtils.Damp(JawOpen, open ? SandwormConfig.JawOpenRadians : SandwormConfig.JawClosedRadians,
-            SandwormConfig.JawEaseRate, deltaTime);
+        MouthScale = MathUtils.Damp(MouthScale, open ? 1f : SandwormConfig.MouthRestScale,
+            SandwormConfig.MouthEaseRate, deltaTime);
     }
 
     /// <summary>True when the contact cooldown has run out, so the next touch may land.</summary>
@@ -195,7 +195,7 @@ public sealed class Sandworm : Mob
     }
 
     /// <summary>
-    /// Advances a client mirror one frame: its life clocks and jaw, the head dead-reckoned along the server's
+    /// Advances a client mirror one frame: its life clocks and mouth, the head dead-reckoned along the server's
     /// velocity (a snapshot snaps it back), the chain dragged after it and the exposed segments refreshed
     /// over the sand <paramref name="groundAt"/> describes. A dying mirror only plays its death.
     /// </summary>

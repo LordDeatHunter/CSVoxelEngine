@@ -813,12 +813,12 @@ OpenGLTest/
         TowerFloorRef.cs       # the tower (by placement cell) and floor whose lock a bound skeleton counts toward
       Sandworms/               # the desert boss (see "Sandworm"): the mob, its chain, its brain and its pose
         Sandworm.cs            # the mob: the head is its position, the exposed segments by the sand surface, the segment hit tests and
-                               #   damage split, the jaw, the contact test; also the client mirror mode (phase, target and velocity from the server)
+                               #   damage split, mouth dilation, the contact test; also the client mirror mode (phase, target and velocity from the server)
         SandwormBrain.cs       # GL-free state machine: thump, dig, breach, air (dive or slide), dash, retreat; the head velocity and the signals
         SandRidge.cs           # GL-free sand ridge: a line from the head, each point marked by the front then erupting after a delay
         SandRing.cs            # GL-free encircle ring: rings closing on a center, one gap left open, each marked then erupting
         SandwormChain.cs       # GL-free follow-the-leader chain of segments: fixed link lengths, a bend limit, the taper
-        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the lower jaw's
+        SandwormPose.cs        # GL-free world matrices of the model parts: a segment's, the inner tooth ring's
       Crawlers/                # the mobs that walk every surface on solved legs (see "Spiders", "Scorpion")
         CrawlerMob.cs          # abstract crawler (a CaveMob) on a CrawlDrive: the ranged shot's aim and release,
                                #   the drawn orientation, its part matrices, wire stance and model contract

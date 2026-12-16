@@ -9,7 +9,7 @@ namespace VoxelEngine.Tests.Entities.Sandworms;
 /// <summary>
 /// How the sandworm model is placed on its chain (<see cref="SandwormPose"/>) and the numbers of its cosmetic
 /// effects (<see cref="SandwormEffectRules"/>): a part sits on its segment, faces along the chain with its top up
-/// and shrinks along the taper; the jaw swings about its hinge and opens downward; the sand and the quake grow
+/// and shrinks along the taper; the mouth dilates around the chain axis; the sand and the quake grow
 /// as the worm nears the surface or the camera, and the quake exists only while it digs.
 /// </summary>
 public sealed class SandwormPoseTests
@@ -83,24 +83,23 @@ public sealed class SandwormPoseTests
     }
 
     [Fact]
-    public void TheJawSwingsAboutItsHingeAndOpensDownward()
+    public void TheInnerTeethDilateAroundTheHeadAxisWithoutChangingDepth()
     {
-        var head = SandwormPose.Segment(StraightChain(Vector3.UnitX), 0);
-        var hingeWorld = Vector3.Transform(SandwormPose.JawHinge, head);
-        // The tip of the lower jaw at rest, relative to the head model origin
-        var tip = new Vector3(0f, -1.4f, -2.1f);
-
-        var shut = SandwormPose.Jaw(head, 0f);
-        var open = SandwormPose.Jaw(head, 0.8f);
-
-        // The jaw pivot is its hinge: a point there does not move however far it opens
-        Assert.True(Vector3.Distance(Vector3.Transform(Vector3.Zero, open), hingeWorld) < Eps);
-        Assert.True(Vector3.Distance(Vector3.Transform(Vector3.Zero, shut), hingeWorld) < Eps);
-        // Opening drops the jaw tip, and it stays the same distance from the hinge
-        var tipShut = Vector3.Transform(tip - SandwormPose.JawHinge, shut);
-        var tipOpen = Vector3.Transform(tip - SandwormPose.JawHinge, open);
-        Assert.True(tipOpen.Y < tipShut.Y);
-        Assert.Equal(Vector3.Distance(tipShut, hingeWorld), Vector3.Distance(tipOpen, hingeWorld), 3);
+        var forward = Vector3.Normalize(new Vector3(1, 2, -1));
+        var head = SandwormPose.Segment(StraightChain(forward), 0);
+        var rest = SandwormPose.Mouth(head, SandwormConfig.MouthRestScale);
+        var open = SandwormPose.Mouth(head, 1f);
+        var center = -Vector3.UnitZ;
+        var axisPoint = Vector3.Transform(center, head);
+        Assert.True(Vector3.Distance(Vector3.Transform(center, rest), axisPoint) < Eps);
+        foreach (var radial in new[] { Vector3.UnitX, Vector3.UnitY, -Vector3.UnitX, -Vector3.UnitY })
+        {
+            var inside = Vector3.Transform(center + radial, rest) - axisPoint;
+            var outside = Vector3.Transform(center + radial, open) - axisPoint;
+            Assert.True(inside.Length() < outside.Length());
+            Assert.True(MathF.Abs(Vector3.Dot(inside, forward)) < Eps);
+            Assert.True(Vector3.Distance(Vector3.Normalize(inside), Vector3.Normalize(outside)) < Eps);
+        }
     }
 
     [Fact]

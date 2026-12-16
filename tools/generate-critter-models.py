@@ -1,4 +1,4 @@
-"""Deterministic generator of three creature models: rig, clips and skin (placeholder art, no gameplay yet).
+"""Deterministic generator of three creature models: rig, clips and skin.
 
 Writes, under OpenGLTest/assets/models/entity:
   dragonfly.bbmodel + dragonfly.png    a man-sized dragonfly: a flying hunter whose flat thorax can seat a rider
@@ -27,7 +27,7 @@ nests under Torso, so pitching or lifting the body carries the whole animal:
              (ArmLowerR/L, LegLowerR/L); Neck carries Head, which carries EarR/EarL and the antlers; Tail.
 
 Clips. All three have idle, hurt, death and spawn. Attacks carry the "impact" timeline event.
-  dragonfly  idle (hover), fly, bite (impact), land, perch, takeoff
+  dragonfly  idle (hover), fly, bite (impact), land, perch, takeoff, sleep
   crow       idle, walk, fly, glide, peck (impact), swoop (impact), caw, takeoff, land
   deer       idle, walk, run, graze, alert, butt (impact)
 An action clip overrides only the bones it keys (EntityAnimator), so the dragonfly's wings keep beating
@@ -38,7 +38,7 @@ Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees 
 pivot (a tail tip, an abdomen); on a hanging limb a negative x swings it forward. A positive z lifts a
 part on the right (+X) side and a positive y sweeps it back; the left side mirrors both (see `both`).
 
-Skins use small hand-picked palettes, one texel per pixel. A material may answer RGBA: alpha 0 cuts the
+Skins use small hand-picked palettes, two texels per model unit on the dragonfly, one elsewhere. A material may answer RGBA: alpha 0 cuts the
 texel out (the dragonfly's wing cells, the crow's feather tips) and keeps a sensible color underneath.
 """
 import importlib.util
@@ -118,83 +118,62 @@ def both_parents(bone, parent, paired_parent=False):
 
 # ---- the dragonfly -------------------------------------------------------------------------------
 
-FLY_GREEN = [(70, 150, 58), (50, 118, 50), (98, 180, 70)]
-FLY_BELLY = (176, 198, 96)
-FLY_FACE = [(164, 192, 74), (138, 168, 62), (190, 212, 96)]
-FLY_BLUE = [(48, 122, 224), (36, 92, 190), (92, 164, 246)]
-FLY_BLACK = (24, 26, 30)
-FLY_EYE = [(170, 46, 30), (124, 28, 26), (214, 84, 40)]
-FLY_GLINT = (255, 206, 150)
-FLY_LEG = [(40, 34, 32), (26, 24, 26), (70, 58, 46)]
-FLY_JAW = [(168, 104, 42), (132, 78, 34)]
-FLY_VEIN = (44, 58, 66)
-FLY_MEMBRANE = (206, 232, 240)
-FLY_MEMBRANE_TINT = (170, 214, 232)
-FLY_STIGMA = (226, 150, 48)
+INK = hell.palette("121322 242335 38394c 515669 81889a")
+JADE = hell.palette("0b3237 146052 268562 5bbb64 b9ea74")
+WATER = hell.palette("112954 175593 208ccd 50d4df a5fcf1")
+GLASS = hell.palette("214059 40728b 76aec0 a4deeb edffff")
+COAL = hell.surface(INK)
+GLOSS = hell.surface(hell.palette("471639 952335 d9462a ff8c42 ffeab1"),
+                     hell.sides(("112331", "244332", "243322", "232222", "122110", "011000")))
+STRIPE = hell.surface(JADE, hell.sides(("1233321", "1..4..1", "21...12", "3211123", "2321232", "1233321")))
+BANDS = hell.surface(WATER, {"up": ("011110", "133331", "234432", "2.11.2", "1....1", "122221", "000000") * 2,
+                            **dict.fromkeys(("west", "east"), ("03333210", "0....210", "01111100", "00000000"))})
 
 
-def thorax_rule(face, x, y, w, h):
-    if face == "down":
-        return FLY_BELLY
-    if face == "up" and x in (w // 2 - 1, w // 2):
-        return FLY_BLACK
-    if face in ("east", "west") and (front_dist(face, x, y, w, h) + y) % 5 == 0:
-        return FLY_BLACK
-    return None
-
-
-def fly_head_rule(face, x, y, w, h):
-    return FLY_BLACK if face == "north" and y >= h - 2 else None
-
-
-def fly_eye_rule(face, x, y, w, h):
-    return FLY_GLINT if face in ("north", "up") and (x, y) == (1, 1) else None
-
-
-def abdomen_rule(face, x, y, w, h):
-    along = front_dist(face, x, y, w, h)
-    if along is None:
-        return None
-    if along % 4 == 3:
-        return FLY_BLACK
-    return FLY_BLACK if face == "up" and w % 2 == 1 and x == w // 2 else None
-
-
-def mandible_rule(face, x, y, w, h):
-    return FLY_BLACK if front_dist(face, x, y, w, h) == 0 or face == "north" else None
-
-
-def fly_wing(right, seed):
-    """A glassy wing: a dark leading edge and vein lattice, an amber stigma near the tip, open cells."""
+def glass_wing(right):
+    """Clear cells between a branching costa and a scalloped trailing edge."""
     def paint(face, x, y, w, h, ax, ay):
         if face not in ("up", "down"):
-            return FLY_VEIN
-        out = out_dist(face, x, w, right)
-        chord = front_dist(face, x, y, w, h)
-        if out == w - 1 and chord in (0, h - 1):
-            return cut(FLY_MEMBRANE)
-        if chord <= 1 and w - 6 <= out <= w - 4:
-            return FLY_STIGMA
-        if chord == 0 or out < 2 or out % 4 == 1 or (chord == h // 2 and out < w - 2):
-            return FLY_VEIN
-        # The cells: most are open, the rest a pale film, the same on both faces of the wing.
-        film = hash2(out, chord, seed) % 5
-        if film >= 2:
-            return cut(FLY_MEMBRANE)
-        return FLY_MEMBRANE if film else FLY_MEMBRANE_TINT
+            return GLASS[0] if face == "north" else cut(GLASS[1])
+        u, v = out_dist(face, x, w, right), front_dist(face, x, y, w, h)
+        border = max(0, 3 - (w - u)) + max(0, (w // 4 - u) // 3)
+        if v >= h - border:
+            return cut(GLASS[2])
+        if v < 2 and w * .73 < u < w * .88:
+            return JADE[4]
+        if v == 0 or v == h - border - 1 or u in (0, w - 1):
+            return GLASS[0]
+        if (u - v // 2) % max(5, w // 6) == 0 or v == h // 2:
+            return GLASS[1]
+        return GLASS[4 if u % 9 <= 1 else 3] if v < 3 or (u + v) % 7 < 3 else cut(GLASS[2])
     return paint
 
 
-def fly_leg(name, bone, z, shin_z, seed):
-    leg = mottle(FLY_LEG, seed)
-    return (pair(name + "_femur", bone, (3, 5.5, z - 0.5), (8, 6.5, z + 0.5), leg)
-            + pair(name + "_tibia", bone, (7, 0, shin_z - 0.5), (8, 5.5, shin_z + 0.5), leg))
+def sweep_wings(project):
+    """Narrow and sweep the outer edge of a wing while keeping its animated root fixed."""
+    for part in project["elements"]:
+        key = part["name"].removesuffix("_right").removesuffix("_left")
+        if "wing" not in key or part["type"] != "mesh":
+            continue
+        fore = "fore" in key
+        for point in part["vertices"].values():
+            if (point[0] > 0) != part["name"].endswith("_right"):
+                continue
+            point[2] = point[2] * (.82 if fore else .65) + abs(point[0]) * (-.24 if fore else .27)
+    return project
+
+
+def fly_leg(name, bone, z, shin_z):
+    return (pair(name + "_femur", bone, (3, 5.5, z - .5), (8, 6.5, z + .5), COAL)
+            + pair(name + "_tibia", bone, (7, 0, shin_z - .5), (8, 5.5, shin_z + .5), COAL))
 
 
 DRAGONFLY = {
     "name": "dragonfly",
     "uuid": 0x80,
-    "skin": 128,
+    "skin": 256, "texels_per_unit": 2,
+    "shapes": {"thorax": (.72, 1), "head": (.8, 1), "eye": (.82, 1), "mandible": (.54, 1, 22.5),
+               "fore_wing": (1, .99), "hind_wing": (1, .99), "clasper": (.7, 1, 22.5)},
     "bones": ("Torso", "Head", "MandibleR", "MandibleL", "ArmR", "ArmL", "WingBackR", "WingBackL",
               "LegFrontR", "LegFrontL", "LegR", "LegL", "LegBackR", "LegBackL",
               "Abdomen1", "Abdomen2", "Abdomen3"),
@@ -207,20 +186,21 @@ DRAGONFLY = {
                 **sides({"Mandible": (1.5, 6.5, -10), "Arm": (4, 12.25, -3.5), "WingBack": (4, 12.25, 3),
                          "LegFront": (3, 6, -4), "Leg": (3, 6, -1), "LegBack": (3, 6, 3)})},
     "cubes": [
-        ("thorax", "Torso", (-4, 5, -6), (4, 13, 5), over(mottle(FLY_GREEN, 1), thorax_rule)),
-        ("neck", "Head", (-1.5, 8, -7), (1.5, 11, -6), mottle([FLY_BLACK, (40, 44, 48)], 2)),
-        ("head", "Head", (-3, 6.5, -11), (3, 12.5, -7), over(mottle(FLY_FACE, 3), fly_head_rule)),
-        *pair("eye", "Head", (2, 9, -12), (5, 13, -8), over(mottle(FLY_EYE, 4), fly_eye_rule), shared=True),
-        *pair("mandible", "Mandible", (0.5, 5, -12), (2.5, 7, -10), over(mottle(FLY_JAW, 5), mandible_rule)),
-        *pair("fore_wing", "Arm", (4, 12, -6), (28, 12.5, -1), fly_wing(True, 6), fly_wing(False, 6)),
-        *pair("hind_wing", "WingBack", (4, 12, 0), (26, 12.5, 6), fly_wing(True, 7), fly_wing(False, 7)),
-        *fly_leg("fore_leg", "LegFront", -4, -4.5, 8),
-        *fly_leg("mid_leg", "Leg", -1, -1, 9),
-        *fly_leg("hind_leg", "LegBack", 3, 3.5, 10),
-        ("abdomen_base", "Abdomen1", (-2.5, 7.5, 5), (2.5, 12.5, 13), over(mottle(FLY_BLUE, 11), abdomen_rule)),
-        ("abdomen_middle", "Abdomen2", (-2, 8, 13), (2, 12, 21), over(mottle(FLY_BLUE, 12), abdomen_rule)),
-        ("abdomen_tip", "Abdomen3", (-1.5, 8.5, 21), (1.5, 11.5, 29), over(mottle(FLY_BLUE, 13), abdomen_rule)),
-        *pair("clasper", "Abdomen3", (0.5, 9.5, 29), (1.5, 10.5, 32), mottle([FLY_BLACK, (40, 44, 48)], 14), shared=True),
+        ("thorax", "Torso", (-4, 5, -6), (4, 13, 5), STRIPE),
+        ("keel", "Torso", (-2.5, 12, -4), (2.5, 14, 4), BANDS),
+        ("neck", "Head", (-1.5, 8, -7), (1.5, 11, -6), COAL),
+        ("head", "Head", (-3, 6.5, -11), (3, 12.5, -7), hell.surface(JADE)),
+        *pair("eye", "Head", (2, 9, -12), (5, 13, -8), GLOSS, shared=True),
+        *pair("mandible", "Mandible", (0.5, 5, -12), (2.5, 7, -10), COAL),
+        *pair("fore_wing", "Arm", (4, 12, -6), (28, 12.5, -1), glass_wing(True), glass_wing(False)),
+        *pair("hind_wing", "WingBack", (4, 12, 0), (26, 12.5, 6), glass_wing(True), glass_wing(False)),
+        *fly_leg("fore_leg", "LegFront", -4, -4.5),
+        *fly_leg("mid_leg", "Leg", -1, -1),
+        *fly_leg("hind_leg", "LegBack", 3, 3.5),
+        ("abdomen_base", "Abdomen1", (-2.5, 7.5, 5), (2.5, 12.5, 13), BANDS),
+        ("abdomen_middle", "Abdomen2", (-2, 8, 13), (2, 12, 21), BANDS),
+        ("abdomen_tip", "Abdomen3", (-1.5, 8.5, 21), (1.5, 11.5, 29), BANDS),
+        *pair("clasper", "Abdomen3", (0.5, 9.5, 29), (1.5, 10.5, 32), COAL, shared=True),
     ],
 }
 
@@ -551,7 +531,17 @@ def dragonfly_clips():
     spawn.pos("Torso", [(0, v(0, -2.0)), (0.18, v(0, 1.0)), (0.32, v(0, -0.3)), (0.45, v())])
     spawn.rot("Head", [(0, v(22)), (0.18, v(-8)), (0.45, v())])
     curl(spawn, [(0, -34), (0.18, 6), (0.32, -8), (0.45, -4)])
-    return [idle, fly, bite, land, perch, takeoff, hurt, death, spawn]
+    # Fold both wing pairs over the back while the abdomen slowly settles.
+    sleep = Clip("sleep", 4, "loop", 10)
+    sleep.pos("Torso", [(0, v(0, -2.2)), (2, v(0, -2)), (4, v(0, -2.2))])
+    sleep.rot("Head", hold(sleep, v(14, 0, 6)))
+    for wing, sweep, lift in (("Arm", -8, -20), ("WingBack", 10, -24)):
+        both(sleep, wing, [(0, v(0, sweep, lift)), (2, v(0, sweep, lift + 2)), (4, v(0, sweep, lift))])
+    for bone, pitch in zip(FLY_ABDOMEN, (6, 5, 4)):
+        sleep.rot(bone, [(0, v(pitch)), (2, v(pitch - 1)), (4, v(pitch))])
+    for leg in FLY_LEGS:
+        both(sleep, leg, hold(sleep, v(0, 0, 24)))
+    return [idle, fly, bite, land, perch, takeoff, hurt, death, spawn, sleep]
 
 
 # ---- crow clips ----------------------------------------------------------------------------------
@@ -805,7 +795,7 @@ def project_text(rig, clips):
     # brings its own.
     hell.BONES, hell.outliner = rig["bones"], outliner
     assert all(cube[1] in rig["bones"] for cube in rig["cubes"]), rig["name"] + " has a cube on an unknown bone"
-    return hell.inline_number_arrays(json.dumps(hell.project(rig, checked(rig, clips)), indent=4)) + "\n"
+    return hell.inline_number_arrays(json.dumps(sweep_wings(hell.project(rig, checked(rig, clips))), indent=4)) + "\n"
 
 
 def outputs():

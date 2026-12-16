@@ -137,16 +137,13 @@ public static class SandwormConfig
     /// <summary>Seconds between two contact hits on the same target.</summary>
     public const float ContactCooldownSeconds = 0.8f;
 
-    // --- Look: the jaw, the sand it throws and the quake it makes ---
+    // --- Look: the mouth, the sand it throws and the quake it makes ---
 
-    /// <summary>How far the lower jaw hangs open at rest (radians).</summary>
-    public const float JawClosedRadians = 0.12f;
+    /// <summary>Radius of the inner tooth ring at rest, relative to its fully dilated mesh.</summary>
+    public const float MouthRestScale = 0.68f;
 
-    /// <summary>How far the lower jaw hangs open while it breaches, flies and slides (radians).</summary>
-    public const float JawOpenRadians = 0.85f;
-
-    /// <summary>How fast the jaw eases to its target.</summary>
-    public const float JawEaseRate = 7f;
+    /// <summary>How fast the inner ring dilates as the worm changes phase.</summary>
+    public const float MouthEaseRate = 7f;
 
     /// <summary>Sand chips a second thrown around the surfacing point when the worm is far from it...</summary>
     public const float TelegraphChipsMin = 6f;
