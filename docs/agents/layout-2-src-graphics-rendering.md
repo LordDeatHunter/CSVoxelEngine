@@ -386,8 +386,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
       FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
-      FireParticleRenderer.cs  # draws every live FireParticle as a camera-facing billboard
-      FireParticleSystem.cs    # live fire particles: embers and smoke rising off every lit cell the caller feeds in
+      FireParticleRenderer.cs  # batches flame anchors and free particle billboards
+      FireParticleSystem.cs    # animated flame anchors and the ring of drifting particles
       FootstepDust.cs          # the sprint footstep dust rule, GL-free: when a footfall happens
                                #   (FootfallsBetween) and whether it kicks up a puff (Kicks)
       GoreAmount.cs            # how much a body of a given height bleeds and bursts, GL-free: a small one sheds its share

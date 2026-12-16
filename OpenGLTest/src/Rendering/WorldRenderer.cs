@@ -369,12 +369,12 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderFootprints(Camera, _world.Footprints.Prints);
         renderManager.Billboards.RenderLeafParticles(Camera, _leaves.Particles);
         SetGlow(renderManager, true);
-        renderManager.Billboards.RenderFireParticles(Camera, _fire.Particles);
+        renderManager.Billboards.RenderFireParticles(Camera, _fire);
         // Lava embers are a second batch; the renderer re-uploads with BufferSubData, so two
         // calls a frame are safe. The batches are not depth-sorted against each other, which
         // only matters where campfire and lava smoke overlap (cosmetic).
-        renderManager.Billboards.RenderFireParticles(Camera, _lavaFire.Particles);
-        renderManager.Billboards.RenderFireParticles(Camera, _torchFire.Particles);
+        renderManager.Billboards.RenderFireParticles(Camera, _lavaFire);
+        renderManager.Billboards.RenderFireParticles(Camera, _torchFire);
         SetGlow(renderManager, false);
         renderManager.Billboards.RenderBubbleParticles(Camera, _bubbles.Particles);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;

@@ -24,6 +24,16 @@ public class FireParticleDrawOrderTests
         return (kinds, dist);
     }
 
+    [Fact]
+    public void FlamesCompositeInDepthOrderWithSmoke()
+    {
+        FireParticleKind[] kinds = [FireParticleKind.Flame, FireParticleKind.Ember, FireParticleKind.Smoke, FireParticleKind.Flame];
+        var order = new int[kinds.Length];
+        var additive = FireParticleRenderer.OrderForDraw(kinds, [1f, 4f, 2f, 3f], order);
+        Assert.Equal(1, additive);
+        Assert.Equal([1, 3, 2, 0], order);
+    }
+
     [Theory]
     [InlineData(1, 37)]
     [InlineData(2, 200)]

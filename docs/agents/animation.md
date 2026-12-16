@@ -413,6 +413,12 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   shrinking a `FireParticle`'s size, life, speed and sway), drawn after the lava batch. No point lights:
   the torch's own block light lights it (`TorchFlameTests`; `visual-examples/torches.json` at
   `VOXEL_TIME=1494` ends on close shots of a floor and a wall torch).
+  Each lit station and torch has one anchored billboard, independent of the drifting particle ring.
+  Goblin torches join the small torch batch and keep their warm point lights. Lava only sheds loose particles.
+  `FireParticleRenderer` sends shape and loop phase through the normalized Sun and Block bytes.
+  The fire shader draws six stepped colors on a 32 by 40 grid, with wind bending the tips.
+  Anchors write cutout depth before additive embers. Loose flames and smoke then blend from far to near.
+  Burning mobs and firebolts shed free flames that shrink as they rise.
   `visual-examples/world-events.json` (`VOXEL_TIME=147`) films
   these effects; its blasts use the scenario op `prime` (`{ "op": "prime", "pos": [x, y, z] }`,
   `WorldItemUse.PrimeTnt`), a firestarter strike on the TNT block in that cell that never misses, since

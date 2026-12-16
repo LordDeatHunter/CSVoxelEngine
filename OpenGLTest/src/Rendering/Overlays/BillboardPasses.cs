@@ -96,9 +96,9 @@ internal sealed class BillboardPasses
         Units.InvalidateTextureUnits();
     }
 
-    internal void RenderFireParticles(Camera camera, IReadOnlyList<FireParticle> fire)
+    internal void RenderFireParticles(Camera camera, FireParticleSystem fire)
     {
-        if (camera == null || fire.Count == 0 || _owner.Fire == null) return;
+        if (camera == null || _owner.Fire == null) return;
 
         _owner.Fire.Render(fire, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);

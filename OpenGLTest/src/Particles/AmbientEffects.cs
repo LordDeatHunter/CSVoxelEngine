@@ -81,12 +81,10 @@ internal sealed class AmbientEffects
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles);
     }
 
-    /// <summary>Every burning cell this frame (campfires, lit kilns, lit bloomeries and
-    /// goblin torches), feeding both the fire particles and the warm point lights.</summary>
+    /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
     internal IReadOnlyList<Vector3> FireCells => _fireCells;
 
-    // Every cell whose flame the particle system and the point lights draw: campfires plus kilns
-    // (and goblin torches in the full update), rebuilt once per update so both consumers read one list
+    private readonly List<Vector3> _goblinTorches = [];
     private readonly List<Vector3> _fireCells = [];
     private readonly List<FireLight> _lightCells = [];
 
@@ -110,6 +108,7 @@ internal sealed class AmbientEffects
             }
             _world.Lanterns.AppendLights(_chunkManager, _lightCells);
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
+            foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
             return _lightCells;
         }
     }
@@ -144,16 +143,16 @@ internal sealed class AmbientEffects
         if (!_serverMode) _furnaces.Update(deltaTime, Camera.RenderEye);
     }
 
-    /// <summary>Adds every goblin's lit torch to <see cref="_fireCells"/>, right after
+    /// <summary>Gathers lit goblin torches for the torch batch and point lights, right after
     /// <see cref="GatherStationFires"/>, in both update paths (a client's mirrors light their torch from the lighting clock).</summary>
     internal void AddGoblinTorches()
     {
-        // A goblin's lit torch: its flame rides the offhand, a few blocks of radius like a campfire
+        _goblinTorches.Clear();
         if (_goblins != null)
         {
             foreach (var goblin in _goblins.Goblins)
                 if (goblin.TorchFlamePoint is { } flame)
-                    _fireCells.Add(flame - FireParticleSystem.SpawnOffset);
+                    _goblinTorches.Add(flame);
         }
     }
 
@@ -739,6 +738,7 @@ internal sealed class AmbientEffects
             if (_torchFlames.Count >= ParticleConfig.TorchFlameMaxEmitters) break;
         }
 
+        _torchFlames.AddRange(_goblinTorches);
         _torchFire.Update(deltaTime, _torchFlames, eye, wind: wind);
     }
 

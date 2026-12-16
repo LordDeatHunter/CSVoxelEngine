@@ -1,7 +1,9 @@
 #version 460 core
 in vec2 fUv;
 in vec4 fTint;
-in float fEmissive;
+flat in int fShape;
+flat in float fPhase;
+uniform float uLean;
 in float fDist;
 
 uniform vec3 uFogColor;
@@ -19,41 +21,77 @@ vec3 SrgbToLinear(vec3 c) {
     return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
+// A tongue is a tapered ribbon. Two traveling waves roll its edges at different
+// speeds, pinching off small curls near the crest. Positive values are inside.
+float tongue(vec2 p, float root, float width, float height, float t) {
+    float y = p.y / height;
+    float wave = 4.0 * t - 8.0 * y;
+    float center = root * (1.0 - 0.42 * y)
+                 + y * (0.085 * sin(wave) + 0.036 * sin(7.0*t - 13.0*y));
+    float radius = width * (1.0 - y) * (0.67 + 0.50 * smoothstep(0.0, 0.23, y))
+                 + 0.037 * sin(5.0*t - 15.0*y) * y;
+    return radius - abs(p.x - center);
+}
+
+vec3 flame(vec2 uv) {
+    vec2 p = (floor(uv * vec2(32, 40)) + 0.5) / 32.0 - vec2(0.5, 0.115);
+    float t = fPhase * 6.2831853;
+    p.x -= uLean * 0.14 * p.y * p.y;
+    float foot = p.y + 0.104 - 0.75 * p.x * p.x;
+    float body = tongue(p, 0.0, 0.275, 0.88 + 0.10*sin(3.0*t), t);
+    float left = tongue(p, -0.245, 0.155, 0.51 + 0.12*cos(5.0*t), t + 1.8);
+    float right = tongue(p, 0.238, 0.17, 0.57 + 0.15*sin(4.0*t), t - 1.3);
+    float edge = min(foot, max(body, max(left, right)));
+    // Small fragments lift free of alternate shoulders and cool on the way up.
+    for (int i = 0; i < 2; i++) {
+        float side = i == 0 ? -1.0 : 1.0;
+        float age = fract(fPhase * 4.0 + float(i) * 0.5);
+        vec2 q = p - vec2(side * (0.245 + 0.06*sin(6.0*t)), 0.27 + age * 0.68);
+        edge = max(edge, (1.0 - age) * 0.074 - abs(q.x) - abs(q.y)*0.52);
+    }
+    if (edge < 0.0) discard;
+    float heat = edge + 0.035 - 0.087*p.y + 0.018*sin(6.0*t - 15.0*p.y + 9.0*p.x);
+    vec3 rgb = heat < 0.005 ? vec3(220, 49, 25)
+             : heat < 0.045 ? vec3(255, 92, 19)
+             : heat < 0.087 ? vec3(255, 150, 24)
+             : heat < 0.128 ? vec3(255, 201, 46)
+             : heat < 0.174 ? vec3(255, 235, 108)
+                            : vec3(255, 251, 198);
+    return SrgbToLinear(rgb / 255.0);
+}
+
 void main() {
-    if (fEmissive > 1.5) {
-        // A flame tongue: u across, v up from the base; a teardrop that is widest low and tapers to a tip
-        float x = (fUv.x - 0.5) * 2.0;
-        float y = fUv.y;
-        float w = max(pow(1.0 - y, 0.75) * (0.35 + 0.65 * smoothstep(0.0, 0.25, y)), 0.02);
-        float side = abs(x) / w;
-        float shape = smoothstep(1.0, 0.2, side) * (1.0 - y * y);
-        float alpha = fTint.a * shape;
-        if (alpha < 0.01) discard;
-        float core = (1.0 - smoothstep(0.0, 0.8, side)) * (1.0 - y);
-        vec3 col = SrgbToLinear(fTint.rgb) * (0.8 + 0.5 * core);
-        float f = clamp((fDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
-        FragColor = vec4(col, alpha * (1.0 - f * f));
-        FragGlow = vec4(col, FragColor.a);
-        return;
-    }
-    float d = length(fUv - vec2(0.5)) * 2.0;
-    float shape = smoothstep(1.0, 0.35, d);
-    float alpha = fTint.a * shape;
-    if (alpha < 0.01) discard;
-
-    float core = 1.0 - smoothstep(0.0, 1.0, d);
-    // The ember and smoke colors are authored as sRGB bytes; decode them for the linear target
-    vec3 col = SrgbToLinear(fTint.rgb) * mix(0.6, 1.0 + 1.6 * core, fEmissive);
-
     float f = clamp((fDist - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
-    if (fEmissive > 0.5) {
-        // Embers are drawn additively: added light cannot blend toward the fog color, so
-        // fade the contribution out with distance instead.
-        alpha *= 1.0 - f * f;
+    float visibility = 1.0 - f*f;
+    float alpha = fTint.a;
+    vec3 col;
+    vec3 glow = vec3(0.0);
+    if (fShape == 2) {
+        col = flame(fUv);
+        glow = col * 0.48;
+        alpha *= visibility;
+    } else if (fShape == 1) {
+        // A chipped, incandescent fleck.
+        vec2 p = abs(fUv - 0.5);
+        if (p.x + 0.55*p.y > 0.47) discard;
+        col = SrgbToLinear(fTint.rgb) * 1.65;
+        glow = col;
+        alpha *= visibility;
     } else {
-        col = mix(col, uFogColor, f * f);
+        if (fShape == 3) {
+            // Three overlapping lobes on a coarse grid, with one darker underside.
+            vec2 p = floor(fUv * 12.0) - 5.5;
+            float d = min(length(p - vec2(-2, 0)), length(p - vec2(2, -1)));
+            d = min(d, length(p - vec2(0, 2)));
+            if (d > 3.5) discard;
+            alpha *= p.y < -1.0 ? 0.55 : 0.36;
+        } else {
+            // Steam, status effects and other motes keep their soft falloff.
+            alpha *= 1.0 - smoothstep(0.35, 1.0, length(fUv - 0.5) * 2.0);
+        }
+        col = mix(uFogColor, SrgbToLinear(fTint.rgb) * 0.6, visibility);
     }
-
+    if (alpha < 0.01) discard;
     FragColor = vec4(col, alpha);
-    FragGlow = vec4(fEmissive > 0.5 ? col * fEmissive : vec3(0.0), alpha);
+    FragGlow = vec4(glow, alpha);
 }

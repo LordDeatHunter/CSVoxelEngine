@@ -8,25 +8,25 @@ using Xunit;
 namespace VoxelEngine.Tests.Particles;
 
 /// <summary>
-/// Order facts for <see cref="FireParticleSystem"/>, added with PERF_TODO item C12(a) (the four
-/// particle systems moved off <see cref="List{T}"/> onto <see cref="ParticleRing{T}"/> so that
-/// evicting the oldest entry at the cap is O(1) instead of an O(n) shift). No fire-particle test
-/// file existed before this one.
-///
-/// <para><b>The finding that matters for the round's honesty.</b> Fire is the ONLY one of the four
-/// systems whose eviction path is realistically reachable in play: a single lit cell in range
-/// produces FireEmberPerSecond = 36 embers plus FireSmokePerSecond = 8 smoke puffs EVERY second,
-/// against a FireParticleMax of 512, so a few lit cells in view saturate the cap in seconds and it
-/// then evicts on every spawn. The other three sit far below their caps in normal play - ambient
-/// leaves settle near 270 of 512, exhaled bubbles near 4 of 128 (BubblePerSecond is 1 against a 4 s
-/// lifetime) and mining debris near 40 of 512. So C12(a)'s measured value is nil-to-negligible for
-/// three systems and small for this one; what the change actually buys is a clean, shared,
-/// order-preserving invariant in place of four hand-rolled O(n) evictions. It landed because the
-/// argument is clean and the behavior is pinned, not because it removes milliseconds.</para>
+/// Source anchoring, particle lifetimes and ring eviction.
 /// </summary>
 public sealed class FireParticleTests
 {
     public FireParticleTests() => TestContent.EnsureLoaded();
+
+    [Fact]
+    public void FlamesTrackActiveSourcesEvenBetweenParticleSpawns()
+    {
+        var system = new FireParticleSystem();
+        var a = Vector3.UnitX;
+        var b = Vector3.UnitZ;
+        system.Update(0.001f, [a, b], Vector3.Zero, wind: Vector2.UnitX);
+        Assert.Equal([a + FireParticleSystem.SpawnOffset, b + FireParticleSystem.SpawnOffset], system.Flames);
+        system.Update(0.001f, [b], Vector3.Zero);
+        Assert.Equal(b + FireParticleSystem.SpawnOffset, Assert.Single(system.Flames));
+        system.Update(0.001f, [], Vector3.Zero);
+        Assert.Empty(system.Flames);
+    }
 
     /// <summary>
     /// C12(a): eviction at the cap drops the OLDEST particle and leaves every survivor in spawn
@@ -37,10 +37,6 @@ public sealed class FireParticleTests
     /// Shape: fill to the cap with AddForTest (a bare append with no eviction, exactly as it was
     /// over the List this replaces), then drive ONE real Update so the eviction happens through
     /// the production Spawn path. Identity is by REFERENCE, because Update moves every position.
-    /// A 0.03 s step at FireEmberPerSecond = 36 is 1.08 embers of debt - exactly one spawn - and
-    /// 0.24 smoke puffs, which is none; and no pre-filled ember can die in that step, since the
-    /// shortest possible ember lifetime is FireEmberLifetime * 0.6 = 1.08 s. So the survivor set
-    /// is exactly the fill minus its head, with the newly spawned ember at the tail.
     /// </summary>
     [Fact]
     public void EvictionDropsTheOldestFireParticleAndKeepsTheRestInSpawnOrder()
@@ -61,7 +57,7 @@ public sealed class FireParticleTests
         // One lit cell, well inside FireParticleRadius of the camera; Update takes the list
         // directly, so no CampfireManager is needed.
         var litCells = new List<Vector3> { Vector3.Zero };
-        system.Update(0.03f, litCells, Vector3.Zero, rng);
+        system.Update(1.1f / ParticleConfig.FireEmberPerSecond, litCells, Vector3.Zero, rng);
 
         Assert.Equal(max, system.Particles.Count);
         // However many spawns the update made, the oldest fill went first and the rest keep their order

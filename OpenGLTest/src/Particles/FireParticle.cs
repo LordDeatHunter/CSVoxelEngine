@@ -17,8 +17,7 @@ public enum FireParticleKind : byte
     /// to rise, warm and brief.</summary>
     Spark,
 
-    /// <summary>A tongue of flame: drawn additively like an ember but as a tall soft teardrop, short lived,
-    /// rising while it shrinks and cools from white-yellow through orange to red.</summary>
+    /// <summary>A free flame that rises and shrinks along a projectile trail.</summary>
     Flame,
 
     /// <summary>A puff of a corpse bloom's poison cloud: drawn like smoke but purple, large, slow to swell and
@@ -58,7 +57,7 @@ public sealed class FireParticle
         FireParticleKind.Ember => 1f - MathUtils.Clamp01(_age / _lifetime),
         FireParticleKind.Steam => JuiceConfig.SteamAlpha * (1f - MathUtils.Clamp01(_age / _lifetime)),
         FireParticleKind.Spark => 0.9f * (1f - MathUtils.Clamp01(_age / _lifetime)),
-        FireParticleKind.Flame => 0.5f * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
+        FireParticleKind.Flame => 0.96f * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
         // Swells in over its first tenth, so a puff never pops into the cloud, then fades out
         FireParticleKind.Miasma => ParticleConfig.MiasmaAlpha * MathUtils.Clamp01(_age / (0.1f * _lifetime))
                                    * (1f - MathUtils.Clamp01(_age / _lifetime)),
@@ -76,7 +75,7 @@ public sealed class FireParticle
         FireParticleKind.Ember => EmberColor(_age / _lifetime),
         FireParticleKind.Steam => ((byte)236, (byte)238, (byte)242),
         FireParticleKind.Spark => ((byte)255, (byte)238, (byte)170),
-        FireParticleKind.Flame => FlameColor(_age / _lifetime),
+        FireParticleKind.Flame => ((byte)255, (byte)255, (byte)255),
         FireParticleKind.Miasma => ((byte)150, (byte)70, (byte)190),
         FireParticleKind.Pollen => ((byte)246, (byte)236, (byte)160),
         FireParticleKind.Dust => ((byte)200, (byte)172, (byte)124),
@@ -84,6 +83,8 @@ public sealed class FireParticle
         FireParticleKind.Cloud => ((byte)248, (byte)250, (byte)255),
         _ => ((byte)110, (byte)110, (byte)115),
     };
+
+    internal float FlamePhase => (_age + _swayPhase / MathF.Tau) % 1f;
 
     private Vector3 _velocity;
     private float _age;
@@ -251,13 +252,6 @@ public sealed class FireParticle
         Size = MathF.Max(0f, Size + _grow * deltaTime);
         return true;
     }
-
-    private static (byte R, byte G, byte B) FlameColor(float t) => t switch
-    {
-        < 0.25f => ((byte)255, (byte)222, (byte)110),
-        < 0.55f => ((byte)255, (byte)150, (byte)35),
-        _ => ((byte)222, (byte)78, (byte)18),
-    };
 
     private static (byte R, byte G, byte B) EmberColor(float t) => t switch
     {

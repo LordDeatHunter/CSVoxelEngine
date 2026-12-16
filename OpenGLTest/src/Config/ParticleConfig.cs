@@ -61,27 +61,28 @@ public static class ParticleConfig
     public const float FireSmokeLifetime = 5.0f;
     public const float FireEmberRise = 0.8f;
     public const float FireSmokeRise = 0.5f;
-    public const float FireEmberSize = 0.09f;
+    public const float FireEmberSize = 0.042f;
     public const float FireSmokeSize = 0.22f;
     public const float FireSmokeGrow = 0.12f;
     public const int FireParticleMax = 1536;
-    public const float FireEmberPerSecond = 36f;
-    public const float FireSmokePerSecond = 8f;
+    public const float FireEmberPerSecond = 13f;
+    public const float FireSmokePerSecond = 3f;
     public const float FireParticleRadius = 48f;
     /// <summary>Particles per second of each kind a trailing projectile sheds along its path (an item's <c>flightTrail</c>, <c>ProjectileTrails</c>).</summary>
     public const float ProjectileTrailPerSecond = 70f;
     /// <summary>Particles of each kind a trailing projectile bursts into where its flight ends, scattered across <see cref="ProjectileBurstSpread"/> blocks.</summary>
     public const int ProjectileBurstCount = 7;
     public const float ProjectileBurstSpread = 0.6f;
-    /// <summary>Flame tongues per second off each lit cell: soft additive teardrops that rise, shrink and cool from white-yellow to deep red.</summary>
-    public const float FireFlamePerSecond = 34f;
+    // A source holds one animated flame. Free flames still rise and shrink in projectile trails.
+    public const float HearthWidth = 1.05f;
+    public const float TorchWidth = 0.32f;
+    // Lift smoke clear of the bright core, in multiples of flame width.
+    public const float SmokeStartHeight = 0.48f;
+    public const int FlameFrames = 48;
+    public const float FlameFramesPerSecond = 16f;
     public const float FireFlameLifetime = 0.75f;
     public const float FireFlameRise = 1.05f;
     public const float FireFlameSize = 0.36f;
-    /// <summary>How much narrower than tall a flame tongue is drawn (its quad is this share as wide as it is high).</summary>
-    public const float FireFlameWidthShare = 0.7f;
-    /// <summary>Share of a cell's spawn scatter a flame's base spreads over; the flame hugs the middle of the fire.</summary>
-    public const float FireFlameSpreadShare = 0.8f;
 
     // --- Furnace flues (FurnaceEffects, puffed on the campfire particle instance) ---
     // A lit kiln, alloy furnace or bloomery smokes out of the top of its model, and a bloomery whose heat jumps
@@ -130,7 +131,7 @@ public static class ParticleConfig
     // Chunk.FlamePoints) gives off a small flicker of embers and a thin wisp of smoke from exactly
     // that point. Cosmetic: never on a headless server.
     /// <summary>Embers per second off each torch in range.</summary>
-    public const float TorchEmberPerSecond = 7f;
+    public const float TorchEmberPerSecond = 3f;
     /// <summary>Smoke puffs per second off each torch in range.</summary>
     public const float TorchSmokePerSecond = 1.2f;
     /// <summary>Ring capacity of the torch particle instance.</summary>

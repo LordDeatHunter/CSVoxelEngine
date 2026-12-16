@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Data;
@@ -8,13 +7,8 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// Draws every live <see cref="FireParticle"/> as a camera-facing billboard: plain
-/// vertex-colored quads (embers glow orange, smoke drifts gray), fogged like the world.
-/// One buffer upload feeds two draws. Embers go first and <b>additively</b>, so a cluster of
-/// them builds up light instead of stacking into an opaque orange blot, and additive light
-/// needs no sort. Smoke follows <b>alpha-blended</b> and back-to-front, drawn over the embers
-/// so it veils the ones inside or behind it (the common case). An ember in front of smoke is
-/// slightly veiled too, which is accepted to keep it at two draws. Main thread only.
+/// Draws opaque flame anchors, additive embers, then free flames and puffs in depth order.
+/// Anchors take priority over transient particles when the shared vertex buffer fills.
 /// </summary>
 public sealed class FireParticleRenderer : IDisposable
 {
@@ -77,46 +71,61 @@ public sealed class FireParticleRenderer : IDisposable
         gl.BindVertexArray(0);
     }
 
-    public void Render(IReadOnlyList<FireParticle> particles, Matrix4x4 viewProj, Vector3 cameraPos,
+    public void Render(FireParticleSystem system, Matrix4x4 viewProj, Vector3 cameraPos,
         Vector3 forward, Vector3 fogColor, float fogNear, float fogFar)
     {
-        var count = Math.Min(particles.Count, _max);
+        var flames = system.Flames;
+        var particles = system.Particles;
+        var anchors = Math.Min(flames.Count, _max);
+        var count = Math.Min(anchors + particles.Count, _max);
         if (count == 0) return;
 
         forward.BillboardBasis(out var right, out var up);
-
-        for (var i = 0; i < count; i++)
+        var loose = count - anchors;
+        for (var i = 0; i < loose; i++)
         {
             _depths[i] = Vector3.DistanceSquared(particles[i].Position, cameraPos);
             _kinds[i] = particles[i].Kind;
         }
-        var embers = OrderForDraw(new ReadOnlySpan<FireParticleKind>(_kinds, 0, count),
-            new ReadOnlySpan<float>(_depths, 0, count), new Span<int>(_order, 0, count));
+        var embers = OrderForDraw(_kinds.AsSpan(0, loose), _depths.AsSpan(0, loose), _order.AsSpan(0, loose));
 
         for (var slot = 0; slot < count; slot++)
         {
-            var p = particles[_order[slot]];
-            var half = p.Size * 0.5f;
-            var alpha = (byte)(MathUtils.Clamp01(p.Alpha) * 255f + 0.5f);
-            var (r, g, b) = p.Color;
-            var flame = p.Kind == FireParticleKind.Flame;
-            // 1 = a round glowing ember, 2 = a flame tongue: tall, narrow and standing on its spawn point
-            var emissive = flame ? 2f : p.Kind == FireParticleKind.Ember ? 1f : 0f;
-            var halfWidth = flame ? half * ParticleConfig.FireFlameWidthShare : half;
-
+            var p = slot < anchors ? null : particles[_order[slot - anchors]];
+            var position = p?.Position ?? flames[slot];
+            var half = (p?.Size ?? system.FlameWidth) * 0.5f;
+            var alpha = (byte)(MathUtils.Clamp01(p?.Alpha ?? 1f) * 255f + 0.5f);
+            var (r, g, b) = p?.Color ?? ((byte)255, (byte)255, (byte)255);
+            var kind = p?.Kind ?? FireParticleKind.Flame;
+            // Sun and Block are normalized bytes. Four shape codes and a loop phase fit without clipping.
+            var shape = kind switch
+            {
+                FireParticleKind.Ember => 1f / 3f,
+                FireParticleKind.Flame => 2f / 3f,
+                FireParticleKind.Smoke => 1f,
+                _ => 0f,
+            };
+            var phase = 0f;
+            if (kind == FireParticleKind.Flame)
+            {
+                // Stationary neighbors flicker out of step. Moving sources keep a continuous phase.
+                var seed = position.X * 0.13f + position.Z * 0.17f + position.Y * 0.07f;
+                phase = p?.FlamePhase ?? system.FlamePhase + seed;
+                phase -= MathF.Floor(phase);
+            }
             for (var c = 0; c < 4; c++)
             {
                 var (sx, sy) = CornerSigns[c];
-                var offset = flame
-                    ? right * (sx * halfWidth) + up * ((sy + 1f) * half * 1.5f)
-                    : right * (sx * half) + up * (sy * half);
-                _verts[slot * 4 + c] = new Vertex(p.Position + offset,
+                var height = kind == FireParticleKind.Flame ? (sy + 1f) * 1.25f - 0.32f : sy;
+                var offset = (right * sx + up * height) * half;
+                _verts[slot * 4 + c] = new Vertex(position + offset,
                     r, g, b, alpha, new Vector2(sx * 0.5f + 0.5f, sy * 0.5f + 0.5f),
-                    emissive, 0f, Vector3.UnitY);
+                    shape, phase, Vector3.UnitY);
             }
         }
 
         _shader.Use();
+        _shader.SetUniform("uLean", right.X * system.Wind.X + right.Z * system.Wind.Y);
         _shader.SetUniform("uVP", viewProj);
         _shader.SetUniform("uCameraPos", cameraPos);
         _shader.SetUniform("uFogColor", fogColor);
@@ -124,7 +133,6 @@ public sealed class FireParticleRenderer : IDisposable
         _shader.SetUniform("uFogFar", fogFar);
 
         _gl.Enable(EnableCap.Blend);
-        _gl.DepthMask(false);
 
         _gl.BindVertexArray(_vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
@@ -132,17 +140,27 @@ public sealed class FireParticleRenderer : IDisposable
             new ReadOnlySpan<Vertex>(_verts, 0, count * 4));
         unsafe
         {
+            // Discarded cutout pixels leave depth untouched. Solid cores need their own depth
+            // so screen-space shading never traces the terrain behind them across the flame.
+            if (anchors > 0)
+            {
+                _gl.DepthMask(true);
+                _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+                _gl.DrawElements(PrimitiveType.Triangles, (uint)(anchors * 6),
+                    DrawElementsType.UnsignedShort, null);
+            }
+            _gl.DepthMask(false);
             if (embers > 0)
             {
                 _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.One);
                 _gl.DrawElements(PrimitiveType.Triangles, (uint)(embers * 6),
-                    DrawElementsType.UnsignedShort, null);
+                    DrawElementsType.UnsignedShort, (void*)(anchors * 6 * sizeof(ushort)));
             }
-            if (count > embers)
+            if (loose > embers)
             {
                 _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-                _gl.DrawElements(PrimitiveType.Triangles, (uint)((count - embers) * 6),
-                    DrawElementsType.UnsignedShort, (void*)(embers * 6 * sizeof(ushort)));
+                _gl.DrawElements(PrimitiveType.Triangles, (uint)((loose - embers) * 6),
+                    DrawElementsType.UnsignedShort, (void*)((anchors + embers) * 6 * sizeof(ushort)));
             }
         }
         _gl.BindVertexArray(0);
@@ -154,8 +172,8 @@ public sealed class FireParticleRenderer : IDisposable
     /// <summary>
     /// Writes the draw order for one batch into <paramref name="order"/> (a permutation of
     /// 0..n-1): every ember first, in no particular order since additive light commutes, then
-    /// every smoke particle sorted far-to-near by <paramref name="distSq"/> so the alpha blend
-    /// composites correctly. Returns the number of embers, i.e. where the smoke run starts.
+    /// every other particle sorted far-to-near by <paramref name="distSq"/> so the alpha blend
+    /// composites correctly. Returns the number of embers, i.e. where the blended run starts.
     /// GL-free and allocation-free (an in-place heap sort over the index span).
     /// </summary>
     public static int OrderForDraw(ReadOnlySpan<FireParticleKind> kinds, ReadOnlySpan<float> distSq,
@@ -166,17 +184,17 @@ public sealed class FireParticleRenderer : IDisposable
         var tail = n;
         for (var i = 0; i < n; i++)
         {
-            if (kinds[i] is FireParticleKind.Ember or FireParticleKind.Flame) order[head++] = i;
+            if (kinds[i] == FireParticleKind.Ember) order[head++] = i;
             else order[--tail] = i;
         }
 
-        var smoke = order.Slice(head, n - head);
+        var blended = order.Slice(head, n - head);
         // Min-heap on distance, popping the nearest to the back, leaves the run far-to-near.
-        for (var i = smoke.Length / 2 - 1; i >= 0; i--) SiftDown(smoke, distSq, i, smoke.Length);
-        for (var end = smoke.Length - 1; end > 0; end--)
+        for (var i = blended.Length / 2 - 1; i >= 0; i--) SiftDown(blended, distSq, i, blended.Length);
+        for (var end = blended.Length - 1; end > 0; end--)
         {
-            (smoke[0], smoke[end]) = (smoke[end], smoke[0]);
-            SiftDown(smoke, distSq, 0, end);
+            (blended[0], blended[end]) = (blended[end], blended[0]);
+            SiftDown(blended, distSq, 0, end);
         }
         return head;
     }

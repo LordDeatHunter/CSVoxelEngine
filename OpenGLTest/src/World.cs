@@ -138,7 +138,7 @@ public class World
     // (Chunk.FlamePoints, already world-exact, so no spawn offset)
     private readonly FireParticleSystem _torchFire = new(ParticleConfig.TorchEmberPerSecond,
         ParticleConfig.TorchSmokePerSecond, ParticleConfig.TorchParticleMax, Vector3.Zero,
-        ParticleConfig.TorchFlameJitter, ParticleConfig.TorchFlameScale);
+        ParticleConfig.TorchFlameJitter, ParticleConfig.TorchFlameScale, ParticleConfig.TorchWidth);
 
     private readonly BubbleParticleSystem _bubbles = new();
 

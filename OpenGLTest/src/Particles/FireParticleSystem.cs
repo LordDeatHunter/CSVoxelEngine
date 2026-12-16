@@ -6,7 +6,7 @@ using VoxelEngine.Rendering;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// Live fire particles: embers and smoke rising off every lit cell the caller feeds in. The
+/// Anchored flame silhouettes and a separate ring of drifting particles. The
 /// default instance is the campfire/kiln tuning; exposed lava runs a second instance with its
 /// own, much sparser rates and cap so the two sources never compete for spawns or ring slots.
 /// Main thread only.
@@ -25,21 +25,25 @@ public sealed class FireParticleSystem
     private readonly ParticleRing<FireParticle> _particles;
     private readonly float _embersPerSecond;
     private readonly float _smokePerSecond;
-    private readonly float _flamesPerSecond;
+    private readonly List<Vector3> _flames = [];
+    internal IReadOnlyList<Vector3> Flames => _flames;
+    internal float FlameWidth { get; }
+    internal float FlamePhase => MathF.Floor(_frame) / ParticleConfig.FlameFrames;
+    internal Vector2 Wind { get; private set; }
+    private float _frame;
     private readonly int _maxParticles;
     private readonly Vector3 _spawnOffset;
     private readonly float _spawnJitter;
     private readonly float _particleScale;
     private float _emberDebt;
     private float _smokeDebt;
-    private float _flameDebt;
 
     /// <summary>The campfire tuning: <see cref="ParticleConfig.FireEmberPerSecond"/>,
     /// <see cref="ParticleConfig.FireSmokePerSecond"/>, <see cref="ParticleConfig.FireParticleMax"/>
     /// and <see cref="SpawnOffset"/>.</summary>
     public FireParticleSystem()
         : this(ParticleConfig.FireEmberPerSecond, ParticleConfig.FireSmokePerSecond,
-            ParticleConfig.FireParticleMax, SpawnOffset, flamesPerSecond: ParticleConfig.FireFlamePerSecond)
+            ParticleConfig.FireParticleMax, SpawnOffset, flameWidth: ParticleConfig.HearthWidth)
     {
     }
 
@@ -50,12 +54,12 @@ public sealed class FireParticleSystem
     /// where inside a cell the particles start. <paramref name="spawnJitter"/> is how wide the spawn
     /// scatter is across the origin (a firepit's half block by default; a torch's flame point is
     /// exact, so its scatter is a pixel or two) and <paramref name="particleScale"/> shrinks every
-    /// particle it spawns (<see cref="FireParticle"/>'s scale).
+    /// particle it spawns. A positive flameWidth adds a persistent flame at each source.
     /// </summary>
     public FireParticleSystem(float embersPerSecond, float smokePerSecond, int maxParticles, Vector3 spawnOffset,
-        float spawnJitter = 0.5f, float particleScale = 1f, float flamesPerSecond = 0f)
+        float spawnJitter = 0.5f, float particleScale = 1f, float flameWidth = 0f)
     {
-        _flamesPerSecond = flamesPerSecond;
+        FlameWidth = flameWidth;
         _embersPerSecond = embersPerSecond;
         _smokePerSecond = smokePerSecond;
         _maxParticles = maxParticles;
@@ -75,6 +79,9 @@ public sealed class FireParticleSystem
     {
         if (deltaTime <= 0f) return;
         var rng = random ?? Random.Shared;
+        _flames.Clear();
+        Wind = wind;
+        _frame = (_frame + deltaTime * ParticleConfig.FlameFramesPerSecond) % ParticleConfig.FlameFrames;
         foreach (var cell in litCells)
         {
             var dx = cell.X + 0.5f - cameraPos.X;
@@ -83,29 +90,23 @@ public sealed class FireParticleSystem
                 continue;
             _emberDebt += deltaTime * _embersPerSecond;
             _smokeDebt += deltaTime * _smokePerSecond;
-            _flameDebt += deltaTime * _flamesPerSecond;
             var origin = cell + _spawnOffset;
+            if (FlameWidth > 0f && _flames.Count < _maxParticles) _flames.Add(origin);
             while (_emberDebt >= 1f)
             {
                 _emberDebt -= 1f;
                 Spawn(origin, FireParticleKind.Ember, rng);
             }
-            while (_flameDebt >= 1f)
-            {
-                _flameDebt -= 1f;
-                SpawnFlame(origin, rng);
-            }
             while (_smokeDebt >= 1f)
             {
                 _smokeDebt -= 1f;
-                Spawn(origin, FireParticleKind.Smoke, rng);
+                Spawn(origin + Vector3.UnitY * (FlameWidth * ParticleConfig.SmokeStartHeight), FireParticleKind.Smoke, rng);
             }
         }
         if (litCells.Count == 0)
         {
             _emberDebt = 0f;
             _smokeDebt = 0f;
-            _flameDebt = 0f;
         }
         for (var i = _particles.Count - 1; i >= 0; i--)
         {
@@ -132,16 +133,6 @@ public sealed class FireParticleSystem
                 (rng.NextSingle() - 0.5f) * spread);
             _particles.Add(new FireParticle(origin + jitter, kind, rng));
         }
-    }
-
-    // A flame starts low and near the middle of the fire, so the tongues cluster into one body of flame
-    private void SpawnFlame(Vector3 origin, Random rng)
-    {
-        if (_particles.Count >= _maxParticles)
-            _particles.RemoveAt(0);
-        var spread = _spawnJitter * ParticleConfig.FireFlameSpreadShare;
-        var jitter = new Vector3((rng.NextSingle() - 0.5f) * spread, -0.05f, (rng.NextSingle() - 0.5f) * spread);
-        _particles.Add(new FireParticle(origin + jitter, FireParticleKind.Flame, rng, _particleScale));
     }
 
     private void Spawn(Vector3 origin, FireParticleKind kind, Random rng)
