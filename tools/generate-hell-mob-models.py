@@ -211,19 +211,20 @@ WITCH = {
 }
 
 
-def face_size(frm, to, face):
-    dx, dy, dz = (int(round(to[i] - frm[i])) for i in range(3))
+def face_size(frm, to, face, density):
+    dx, dy, dz = (int(round((to[i] - frm[i]) * density)) for i in range(3))
     return {"north": (dx, dy), "south": (dx, dy), "west": (dz, dy), "east": (dz, dy),
             "up": (dx, dz), "down": (dx, dz)}[face]
 
 
 def pack(rig):
     """Lays every cube face out in rows across the skin: {(cube index, face): (u, v, w, h)}."""
+    density = rig.get("texels_per_unit", 1)
     places = {}
     u = v = row = 0
     for i, (_, _, frm, to, _) in enumerate(rig["cubes"]):
         for face in FACES:
-            w, h = (max(1, s) for s in face_size(frm, to, face))
+            w, h = (max(1, s) for s in face_size(frm, to, face, density))
             if u + w > rig["skin"]:
                 u, v, row = 0, v + row, 0
             places[(i, face)] = (u, v, w, h)

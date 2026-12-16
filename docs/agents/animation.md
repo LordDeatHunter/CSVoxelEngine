@@ -70,7 +70,8 @@ The goblin's **content contract** is enforced at startup by `Goblin.ValidateCont
 - a `release` event on `throw` and an `impact` event on `melee`.
 A missing piece throws, naming the model file. The clips' keyframes may be retuned freely in
 Blockbench; the clip and event names may not change. The hurt clip overlays the current action.
-The generator writes each rig with its matching UV layout and skin.
+The generator writes each goblin rig with a 192x192 skin and two texels per model unit.
+The shared UV packer reads `texels_per_unit` before rounding each face size (default 1).
 
 ### Animation juice (springs, mob life-cycle, player secondary motion)
 

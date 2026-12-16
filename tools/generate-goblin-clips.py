@@ -14,24 +14,98 @@ _spec.loader.exec_module(hell)
 Clip, v, cycle, pair = hell.Clip, hell.v, hell.cycle, hell.pair
 TORSO, HEAD, ARM_R, ARM_L, LEG_R, LEG_L = hell.BONES
 
-MOSS = hell.palette("17372e 285339 47743a 71a340 a6cd54 d6e982")
-HIDE = hell.palette("241821 46252a 743c2d a85f37 d99655")
-LEATHER = hell.carved(HIDE[1:])
-DARK = hell.carved(HIDE[:4])
-BONE = hell.carved(hell.palette("81614a c79e6b e7ce98 fff2c8"))
-BRASS = hell.carved(hell.palette("8a4219 c77b1d f3b833 ffe375"))
-RED = hell.carved(hell.palette("571630 952039 ca3a32 f86a3e"))
-TEAL = hell.carved(hell.palette("113948 125967 198889 58cbb1"))
+MOSS = hell.palette("152f28 254931 396338 58863e 80ac4b a6cd62 d2e78b")
+HIDE = hell.palette("24171e 42252a 66332b 925232 bf7844 e1a660")
+IVORY = hell.palette("72513f ab8056 d3ab72 e9cf92 fff0c4")
+GOLD = hell.palette("8e421b c6761f eeaa2e ffda54 fff397")
+RED = hell.palette("551630 872034 b82c32 df4835 ff7846")
+TEAL = hell.palette("103547 154f5b 187577 2d9c94 6bd7bc")
 
 
-def eyes(face, x, y, w, h, ax, ay):
-    return (255, 213, 65) if face == "north" else HIDE[0]
+ACCENTS = {"*": GOLD[3], "+": IVORY[4], "#": HIDE[0]}
+
+
+def surface(ramp, panels=None, grain=1):
+    """Place pixel motifs in local UVs. Break up exposed planes with short, staggered color runs."""
+    def paint(face, x, y, w, h, ax, ay):
+        tile = panels and panels.get(face)
+        if tile:
+            row = tile[y * len(tile) // h]
+            ink = row[x * len(row) // w]
+            if ink != ".":
+                return ramp[int(ink)] if ink.isdigit() else ACCENTS[ink]
+
+        # Grain follows leather straps and cloth folds. Keep clusters stable when the atlas is repacked.
+        band = (y + x % 2) // (2 * grain)
+        u = (x + hell.hash2(band, w) % 3) // 3
+        fleck = hell.hash2(u, band, h) % 10
+        tone = 2 + (fleck >= 7) - (fleck <= 1)
+        if face == "down" or y == h - 1 and face != "up":
+            tone = max(0, tone - 2)
+        elif face == "up" or y == 0:
+            tone += 1
+        elif x in (0, w - 1) and w >= 5:
+            tone -= 1
+        return ramp[tone]
+    return paint
+
+
+def sides(tile):
+    return dict.fromkeys(("north", "south", "east", "west"), tile)
+
+
+# Front-facing pieces have their own drawings. A dot leaves the underlying material visible.
+TUNIC = surface(HIDE[:5], sides(["00111100", "12233221", "12....21", "12....21",
+                                "12....21", "11....21", "12211221", "01100110"]), grain=2)
+STRAP = surface(HIDE[1:], sides(["0220", "1320", "1220", "0110", "1*20", "0220",
+                                "1220", "1320", "1220", "0220", "1320", "0220",
+                                "0110", "1*20", "0220", "1320", "1220", "0110"]))
+BELT = surface(HIDE, sides(["3443332233443332", "2222233222222322", "2110211021102110", "0000000000000000"]))
+BUCKLE = surface(GOLD, {"north": ["3443", "3012", "3132", "1221"]})
+WRAP = surface(HIDE, sides(["3443334", "2112221", "1223332", "3344222", "2112333", "1001110"]))
+BOOT = surface(HIDE, sides(["4433343", "2211222", "1123211", "2332232", "1222221", "0000000"]))
+PACK = surface(HIDE, {"south": ["344333333443", "433322223334", "322222222223", "112222222211",
+                               "00111**11100", "12223**32221", "212221122212", "011111111110"]})
+FLAP = surface(HIDE, {"north": ["344333", "22**22", "110011"]})
+BONE = surface(IVORY, grain=2)
+PLATE = surface(IVORY, sides(["344443333", "433332233", "332332133", "332233233", "321233332", "222122221", "101111110"]))
+BRASS = surface(GOLD)
+BADGE = surface(GOLD, {"north": ["3443", "3##2", "3##2", "1221"]})
+BAND = surface(RED, sides(["12233332323333221", "33432333333234333", "2*21222...22212*2", "01011110001111010"]))
+CLOAK = surface(RED, {"south": [
+    "1222321221232221", "1233321221233321", "1223211221123221", "1222112222112221",
+    "1211+112211+1121", "1221++1111++1221", "12211++11++11221", "123211++++112321",
+    "12321++11++12321", "12211+1**1+11221", "12211+1**1+11221", "12221++11++12221",
+    "123211++++112321", "1232211++1122321", "1233211111123321", "1223321221233221",
+    "1112211221122111", "3**33**33**33**3", "1122212222122211", "0011100110011100",
+]}, grain=2)
+MOUTH = surface(HIDE, {"north": ["00000000000", "01111111110"]})
+SOCKET = surface(HIDE, {"north": ["000000", "100001", "100001", "211112"]})
+EYES = surface(GOLD, {**sides(["#"]), "up": ["#"], "down": ["#"], "north": ["223", "344"]})
 
 
 def rig(chief):
-    skin = hell.carved(MOSS[1:5] if chief else MOSS[2:])
-    shade = hell.carved(MOSS[:4] if chief else MOSS[1:5])
+    green = MOSS[:5] if chief else MOSS[2:]
+    arm = surface(green, sides([
+        "233332", "234332", "233223", "122223", "122332", "212322", "221122", "122211",
+        "111110", "111110", "111110", "111110", "111110", "111110", "232322", "222121", "010101",
+    ]))
+    shade = surface(MOSS[:5] if chief else MOSS[1:6])
+    fold = surface(green, {"north": ["1221", "1112", "1012", "1001", "1001", "1101", "1110"]})
+    head = surface(green, {"north": [
+        "2333322233332232", "3322223322223322", "2221122222211222", "2111111221111112",
+        "1100001111000011", "1100011111100011", "1222111111112221", "2333211111123332",
+        "2122321111232212", "1221211111121221", "1122111111112211", "0111111001111110", "0000000000000000",
+    ]})
+    nose = surface(green, {"north": ["1221", "1321", "1332", "2332", "#22#", "1111"]})
+    brow = surface(green, {"north": ["23333232", "12222222", "00111000"]})
+    ear = surface(green, {"north": ["3332333", "2322233", "2321123", "2211123", "2110122",
+                                   "2100012", "2100012", "1100011", "1110111", "0111110"]})
     cloth = RED if chief else TEAL
+    hem = surface(cloth, sides(["122221122212221", "112321122212321", "122321222212321",
+                                "123322322212321", "332233233322233", "110011011100111"]))
+    scarf = surface(cloth, sides(["11222233322221112", "22333322211122233", "33221111223333322",
+                                 "11122333222211111", "00011111100000110"]))
     shapes = {
         "tunic": (0.79, 1), "skirt": (1.18, 0.94), "chin": (0.82, 1),
         "ear": (1, 0.42, -67.5, 0, 0), "ear_fold": (1, 0.46, -67.5, 0, 0),
@@ -43,47 +117,47 @@ def rig(chief):
         "badge": (1, 1, 45), "pouch": (0.85, 1), "knot": (1, 1, 22.5),
     }
     parts = [
-        ("tunic", TORSO, (-4, 6, -2.2), (4, 14, 2.2), DARK),
-        ("skirt", TORSO, (-3.6, 5, -2.4), (3.6, 8, 2.4), cloth),
-        ("sash", TORSO, (-1, 6, -3), (1, 15, -2), LEATHER),
-        ("belt", TORSO, (-4, 7, -2.85), (4, 9, 2.85), DARK),
-        ("clasp", TORSO, (-1, 7, -3.4), (1, 9, -2.8), BRASS),
-        ("scarf", TORSO, (-4.25, 12, -3), (4.25, 14.3, 3), cloth),
-        ("skull", HEAD, (-4, 14.5, -4), (4, 21, 3), skin),
+        ("tunic", TORSO, (-4, 6, -2.2), (4, 14, 2.2), TUNIC),
+        ("skirt", TORSO, (-3.6, 5, -2.4), (3.6, 8, 2.4), hem),
+        ("sash", TORSO, (-1, 6, -3), (1, 15, -2), STRAP),
+        ("belt", TORSO, (-4, 7, -2.85), (4, 9, 2.85), BELT),
+        ("clasp", TORSO, (-1, 7, -3.4), (1, 9, -2.8), BUCKLE),
+        ("scarf", TORSO, (-4.25, 12, -3), (4.25, 14.3, 3), scarf),
+        ("skull", HEAD, (-4, 14.5, -4), (4, 21, 3), head),
         ("chin", HEAD, (-3.6, 13.6, -5), (3.6, 16.4, 0), shade),
-        ("grin", HEAD, (-2.7, 15, -5.1), (2.7, 15.8, -4), DARK),
+        ("grin", HEAD, (-2.7, 15, -5.1), (2.7, 15.8, -4), MOUTH),
         *pair("tusk", HEAD, (1.6, 14.7, -5.6), (2.6, 16.5 if chief else 16, -4.6), BONE),
-        *pair("eye", HEAD, (0.6, 16.6, -4.3), (3.45, 18.5, -4), DARK),
-        *pair("iris", HEAD, (1, 16.9, -4.45), (2.5, 18.1, -4.25), eyes),
-        *pair("brow", HEAD, (0.2, 18, -4.85), (4.1, 19.35, -3.4), shade),
-        ("nose", HEAD, (-1.1, 15.6, -6), (1.1, 18.5, -3.7), skin),
-        *pair("ear", HEAD, (1.75, 17, -1.6), (5.25, 22, 0.6), skin),
-        *pair("ear_fold", HEAD, (2.7, 17, -1.85), (4.7, 20.7, -1.35), shade),
-        *pair("arm", "Arm", (4.1, 5, -1.4), (6.9, 13.5, 1.4), skin),
-        *pair("bracer", "Arm", (3.85, 6.6, -1.65), (7.15, 9.6, 1.65), LEATHER),
+        *pair("eye", HEAD, (0.6, 16.6, -4.3), (3.45, 18.5, -4), SOCKET),
+        *pair("iris", HEAD, (1, 16.9, -4.45), (2.5, 18.1, -4.25), EYES),
+        *pair("brow", HEAD, (0.2, 18, -4.85), (4.1, 19.35, -3.4), brow),
+        ("nose", HEAD, (-1.1, 15.6, -6), (1.1, 18.5, -3.7), nose),
+        *pair("ear", HEAD, (1.75, 17, -1.6), (5.25, 22, 0.6), ear),
+        *pair("ear_fold", HEAD, (2.7, 17, -1.85), (4.7, 20.7, -1.35), fold),
+        *pair("arm", "Arm", (4.1, 5, -1.4), (6.9, 13.5, 1.4), arm),
+        *pair("bracer", "Arm", (3.85, 6.6, -1.65), (7.15, 9.6, 1.65), WRAP),
         *pair("leg", "Leg", (0.6, 1, -1.4), (3.4, 6, 1.4), shade),
-        *pair("boot", "Leg", (0.35, 0, -2.25), (3.65, 2.75, 1.6), DARK),
+        *pair("boot", "Leg", (0.35, 0, -2.25), (3.65, 2.75, 1.6), BOOT),
     ]
     if chief:
         parts += [
-            ("cape", TORSO, (-4, 4, 2.6), (4, 14, 4), RED),
-            *pair("pauldron", "Arm", (3.5, 11.5, -2.6), (8, 14.8, 2.6), BONE),
+            ("cape", TORSO, (-4, 4, 2.6), (4, 14, 4), CLOAK),
+            *pair("pauldron", "Arm", (3.5, 11.5, -2.6), (8, 14.8, 2.6), PLATE),
             *pair("rim", "Arm", (3.6, 11, -2.8), (8.5, 12, 2.8), BRASS),
             *pair("cuff", "Arm", (3.8, 7, -1.7), (7.2, 8, 1.7), BRASS),
-            ("headband", HEAD, (-4.3, 19.4, -4.3), (4.3, 21.4, 3.3), RED),
-            ("badge", HEAD, (-1, 19.4, -4.8), (1, 21.4, -4.2), BRASS),
-            ("crest", HEAD, (-1.35, 20, -2), (1.35, 24, 3), RED),
+            ("headband", HEAD, (-4.3, 19.4, -4.3), (4.3, 21.4, 3.3), BAND),
+            ("badge", HEAD, (-1, 19.4, -4.8), (1, 21.4, -4.2), BADGE),
+            ("crest", HEAD, (-1.35, 20, -2), (1.35, 24, 3), surface(RED, grain=2)),
             *pair("ring", HEAD, (5.3, 16.5, -1.8), (6.3, 18.5, -0.7), BRASS),
         ]
     else:
         parts += [
-            ("pouch", TORSO, (-4.4, 5.6, -3.7), (-1.5, 8.6, -1.6), LEATHER),
-            ("flap", TORSO, (-4.5, 7.2, -4), (-1.4, 8.6, -3.5), DARK),
-            ("knot", TORSO, (2, 11, -3.4), (4, 13, -2.5), TEAL),
-            ("satchel", TORSO, (-3, 8, 2), (3, 12, 4), LEATHER),
+            ("pouch", TORSO, (-4.4, 5.6, -3.7), (-1.5, 8.6, -1.6), surface(HIDE[1:])),
+            ("flap", TORSO, (-4.5, 7.2, -4), (-1.4, 8.6, -3.5), FLAP),
+            ("knot", TORSO, (2, 11, -3.4), (4, 13, -2.5), surface(TEAL)),
+            ("satchel", TORSO, (-3, 8, 2), (3, 12, 4), PACK),
         ]
     return {"name": "goblin_chieftain" if chief else "goblin", "uuid": 0xb1 if chief else 0xb0,
-            "skin": 96, "cubes": parts, "shapes": shapes,
+            "skin": 192, "texels_per_unit": 2, "cubes": parts, "shapes": shapes,
             "origins": {TORSO: (0, 6, 0), HEAD: (0, 14, 0), ARM_R: (5.5, 13, 0), ARM_L: (-5.5, 13, 0),
                         LEG_R: (2, 6, 0), LEG_L: (-2, 6, 0)}}
 
