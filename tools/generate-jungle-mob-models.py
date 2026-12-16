@@ -29,8 +29,8 @@ _spec.loader.exec_module(critters)
 hell = critters.hell
 
 Clip, v, hash2 = hell.Clip, hell.v, hell.hash2
-pair, sides, both_parents, mottle, over, both, hold = (critters.pair, critters.sides, critters.both_parents,
-                                                        critters.mottle, critters.over, critters.both, critters.hold)
+pair, sides, both_parents = critters.pair, critters.sides, critters.both_parents
+both, hold = critters.both, critters.hold
 front_dist = critters.front_dist
 
 
@@ -181,46 +181,57 @@ def stalker_clips():
 
 # ---- the venom spitter ---------------------------------------------------------------------------
 
-TOAD_SKIN = [(28, 90, 96), (22, 72, 80), (36, 110, 112)]
-TOAD_SPOT = (232, 196, 40)
-TOAD_BELLY = (214, 206, 160)
-TOAD_EYE = (20, 20, 22)
-TOAD_MOUTH = (150, 50, 60)
+TOAD_SKIN = hell.palette("081e2b 0d3744 105560 208384 5ab4a1")
+VENOM = hell.palette("80511a bd811c eab931 ffde55 fff3a0")
+TOAD_HIDE = hell.surface(TOAD_SKIN)
+TOAD_EYE = critters.amphibian_eye(TOAD_SKIN)
+TOAD_PAD = hell.surface(TOAD_SKIN, {"up": ("44144144", "33133133", "23233232", "22333322", "12222221"),
+                                    "north": ("33133133", "11011011")})
+TOAD_FACE = hell.surface(TOAD_SKIN, {"north": ("3322333333332233", "2343333443333432", "23..11....11..32",
+                                              "32..00....00..23", "3333223333223333", "2yy2333333332yy2",
+                                              "1111111111111111", "mmmmmmmmmmmmmmmm")},
+                         accents={"y": VENOM[3], "m": (100, 32, 52)})
 
 
-def toad_body_rule(face, x, y, w, h):
-    if face == "down":
-        return TOAD_BELLY
-    if face in ("up", "east", "west") and hash2(x // 2, y // 2, 71) % 6 == 0:
-        return TOAD_SPOT
-    return None
-
-
-def toad_eye_rule(face, x, y, w, h):
-    return TOAD_EYE if face in ("north", "east", "west") and y < h - 1 else None
-
-
-def toad_jaw_rule(face, x, y, w, h):
-    return TOAD_MOUTH if face == "up" else (TOAD_BELLY if face in ("down", "north") else None)
+def poison_marks(face, x, y, w, h, ax, ay):
+    """Yellow ocelli on the back and hindquarters, with a dark border and a bright center."""
+    if face in ("up", "east", "west"):
+        u = x if face == "up" else front_dist(face, x, y, w, h)
+        dx, dy = (u + 5 * (y // 9)) % 11 - 5, y % 9 - 4
+        radius = dx * dx + dy * dy
+        if radius <= 10:
+            return TOAD_SKIN[0] if radius > 5 else VENOM[3 if dy <= 0 else 2]
+    return TOAD_HIDE(face, x, y, w, h, ax, ay)
 
 
 SPITTER = {
     "name": "venom_spitter",
     "uuid": 0x90,
-    "skin": 64,
+    "skin": 192, "texels_per_unit": 2,
     "bones": ("Torso", "Head", "Jaw", "ArmR", "ArmL", "LegR", "LegL", "LegLowerR", "LegLowerL"),
     "parents": {"Head": "Torso", "Jaw": "Head", **both_parents("Arm", "Torso"), **both_parents("Leg", "Torso"),
                 **both_parents("LegLower", "Leg", paired_parent=True)},
     "origins": {"Torso": (0, 5, 0), "Head": (0, 8, -5), "Jaw": (0, 6, -6),
                 **sides({"Arm": (4, 4, -4), "Leg": (5, 4, 4), "LegLower": (6, 1.5, 7)})},
+    "shapes": {
+        "body": (1, .83), "head": (1, .88), "jaw": (.83, 1), "sac": (.66, 1),
+        "eye": (1, .82), "brow": (.97, .74, 0, 22.5), "gland": (1, .68),
+        "foreleg": (.69, 1, 22.5, 0, 1), "palm": (1, .74), "thigh": (.94, .79), "foot": (1, .75),
+    },
     "cubes": [
-        ("body", "Torso", (-6, 2, -5), (6, 10, 7), over(mottle(TOAD_SKIN, 72), toad_body_rule)),
-        ("head", "Head", (-5, 7, -12), (5, 11, -5), over(mottle(TOAD_SKIN, 73), toad_body_rule)),
-        *pair("eye", "Head", (2.5, 11, -10), (4.5, 13, -8), over(mottle(TOAD_SKIN, 74), toad_eye_rule), shared=True),
-        ("jaw", "Jaw", (-4.5, 4.5, -12), (4.5, 7, -6), over(mottle(TOAD_SKIN, 75), toad_jaw_rule)),
-        *pair("foreleg", "Arm", (3, 0, -6), (5, 5, -3), mottle(TOAD_SKIN, 76)),
-        *pair("thigh", "Leg", (4, 1, 2), (8, 6, 8), over(mottle(TOAD_SKIN, 77), toad_body_rule)),
-        *pair("foot", "LegLower", (4.5, 0, 6), (8.5, 1.5, 11), mottle([TOAD_SKIN[1], TOAD_BELLY], 78)),
+        ("body", "Torso", (-6.1, 2, -5.8), (6.1, 10.5, 7), poison_marks),
+        ("head", "Head", (-5.74, 6.86, -12.28), (5.74, 11.17, -4.48), TOAD_FACE),
+        *pair("eye", "Head", (2.1, 10.1, -11.58), (5.27, 13.22, -8.74), TOAD_EYE, shared=True),
+        *pair("brow", "Head", (2.22, 11.63, -10.14), (5.54, 13.51, -6.12), TOAD_HIDE, shared=True),
+        *pair("gland", "Head", (4.59, 7.44, -8.85), (6.33, 10.75, -5.1), hell.surface(VENOM), shared=True),
+        ("jaw", "Jaw", (-5.48, 4.8, -12.17), (5.48, 7, -5.53),
+         hell.surface(critters.CREAM, {"up": ("1111", "1221", "1221", "1111")})),
+        ("sac", "Jaw", (-3.81, 2.62, -11.23), (3.81, 5.71, -5.67),
+         hell.surface(VENOM, hell.sides(("22233222", "33344333", "23333332", "11222211")))),
+        *pair("foreleg", "Arm", (2.73, .52, -6.32), (5.47, 6.28, -2.39), TOAD_HIDE),
+        *pair("palm", "Arm", (4.15, 0, -8.32), (7.94, 1.24, -3.32), TOAD_PAD),
+        *pair("thigh", "Leg", (3.47, .9, .54), (8.64, 7.27, 8.24), poison_marks),
+        *pair("foot", "LegLower", (4.34, 0, 5.13), (8.58, 1.86, 11.2), TOAD_PAD),
     ],
 }
 
@@ -245,6 +256,8 @@ def spitter_clips():
     spit.rot("Torso", [(0, v()), (0.3, v(-18)), (0.45, v(10)), (0.8, v())])
     spit.rot("Head", [(0, v()), (0.3, v(-14)), (0.45, v(12)), (0.8, v())])
     spit.rot("Jaw", [(0, v()), (0.3, v(10)), (0.4, v(4)), (0.45, v(44)), (0.6, v(30)), (0.8, v())])
+    spit.tracks["Jaw"]["scale"] = [(0, v(1, 1, 1)), (.32, v(1.1, 1.28, 1.04)), (.45, v(1, .91, 1)),
+                                    (.61, v(1, 1, 1)), (.8, v(1, 1, 1))]
     spit.event(0.45, "release")
     hurt = Clip("hurt", 0.35, "once", 4)
     hurt.pos("Torso", [(0, v()), (0.06, v(0, 1)), (0.35, v())])

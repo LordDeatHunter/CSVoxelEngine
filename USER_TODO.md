@@ -473,14 +473,10 @@ Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench 
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
-- [ ] **Venom Spitter** — `venom_spitter.bbmodel` and its 64x64 skin from `tools/generate-jungle-mob-models.py`.
-  Keep the humanoid groups, Jaw and the spit clip with its release event.
 - [ ] **Bleached skull** — `blocks/bleached_bone.png` and `blocks/bleached_skull_face.png` (32x32, six colors, made by
   `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
   face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
   sockets in its upper half. Delete the generator once the art is hand-made.
-- [ ] **Frog** — `frog.bbmodel` and `frog.png`, a 64x64 skin from `tools/generate-small-critter-models.py`. Keep the
-  six humanoid groups and the `idle`, `walk`, `hurt`, `death` and `spawn` clips.
 - [ ] **Earthworm and tumbleweed** — `earthworm.bbmodel` (four pink segments: `Head` the front, `LegR`/`LegL` the
   back and the tail; clips `idle`, `walk` (the wriggle), `hurt`, `death`, `spawn`) and `tumbleweed.bbmodel` (three
   crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
@@ -496,11 +492,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`: the venison sprites palette-swapped by
   `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
   feather, now shared by every bird.
-- [ ] **Lizard and dart frog** — `lizard.bbmodel` (with an
-  extra `Tail` group) and `dart_frog.bbmodel` (blue with
-  black spots and yellow eyes), embedded 64x64 skins of 5-7 colors. Built in Blockbench through its MCP plugin from
-  a throwaway session script. Keep the six humanoid group names under `Torso` and the clips `idle`, `walk` (a hop
-  cycle for the frog), `hurt`, `death` and `spawn`.
 - [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
   stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), embedded 64x64 skins of 6-7
   colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
@@ -508,16 +499,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
 - [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
   The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
-- [ ] **Fire Salamander** — `fire_salamander.bbmodel` (a low sprawling lizard, black with molten blotches and three
-  glowing back plates, 128x128 skin at two texels to the model unit, twice the other mobs' density, in 10 flat colors:
-  a 4-step charcoal ramp, a 5-step molten ramp, a belly red). Built and saved in Blockbench 5 through its MCP plugin
-  (no generator for the model); its embedded skin is repainted in place by `tools/paint-fire-mob-skins.py`, so remove
-  the salamander from that script when a hand-painted skin replaces it. Wired as
-  `FireSalamander` (`FireSalamander.ValidateContent`). Keep `Torso` > (`Head` > `Jaw`; `ArmL`/`ArmR` and `LegL`/`LegR`
-  with their `...Lower` halves, the upper legs lying out sideways; `Tail` > `Tail2` > `Tail3`), the clips `idle`,
-  `walk`, `run`, `bite` (with `impact`), `threat`, `bask`, `sleep` (looping, belly on the ground), `hurt` (starts and
-  ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations. Repainted, rerun
-  `tools/generate-emissive-masks.py`.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
 - [ ] **Fire Wisp** — `fire_wisp.bbmodel` (a small flame spirit: a glowing core with two dark eyes, a three-step
   flame crown, ember motes circling it, three flame tails; 128x64 skin at two texels to the model unit, in 7 flat

@@ -13,7 +13,7 @@ no randomness and no image library, so re-running reproduces every file byte for
     python -I tools/generate-small-critter-models.py           (writes the nine files)
     python -I tools/generate-small-critter-models.py --check   (exit 1 if any file differs)
 
-Models face -Z and use the entity file's scale. Insects use three texels per model unit. Each keeps the six
+Models face -Z and use the entity file's scale. All four use three texels per model unit. Each keeps the six
 groups EntityContract.HumanoidParts asks for (Torso, Head, ArmR/L, LegR/L): on the flyers ArmR/L are the wings, on
 the walkers the front legs. Clips: idle, fly (the flyers) or walk (the walkers), hurt, death and spawn.
 """
@@ -33,9 +33,8 @@ def _load(name, file):
 hell = _load("hell_mobs", "generate-hell-mob-models.py")
 critters = _load("critter_models", "generate-critter-models.py")
 
-Clip, v, hash2 = hell.Clip, hell.v, hell.hash2
-mottle, over, cut, pair, sides, both_parents = (critters.mottle, critters.over, critters.cut, critters.pair,
-                                                 critters.sides, critters.both_parents)
+Clip, v = hell.Clip, hell.v
+cut, pair, sides, both_parents = critters.cut, critters.pair, critters.sides, critters.both_parents
 both, hold, front_dist, out_dist = critters.both, critters.hold, critters.front_dist, critters.out_dist
 
 EMISSIVE_DIR = os.path.join(hell.ROOT, "OpenGLTest", "assets", "textures", "entities_emissive")
@@ -226,39 +225,51 @@ def beetle_clips():
 
 # ---- the frog ------------------------------------------------------------------------------------
 
-FROG_GREEN = [(84, 150, 62), (66, 126, 52), (110, 170, 74)]
-FROG_SPOT = (48, 92, 40)
-FROG_BELLY = (218, 214, 150)
-FROG_EYE = (226, 190, 60)
-FROG_PUPIL = (20, 20, 18)
+REED = hell.palette("173d2e 336037 579137 8abb45 c4df67")
+BUTTER = hell.palette("846334 b3944c d9be6b f4df99 fff8c8")
+FROG_SKIN = hell.surface(REED)
+FROG_EYE = critters.amphibian_eye(REED)
+FROG_FACE = hell.surface(REED, {"north": ("333344443333", "322333333223", "23n333333n32",
+                                         "344444444443", "100000000001", "bbbbbbbbbbbb")},
+                         accents={"n": REED[0], "b": BUTTER[3]})
+FROG_TOES = hell.surface(REED, {"up": ("44144144", "33133133", "23322332", "22222222", "12233221"),
+                                "north": ("33133133", "22022022")})
 
 
-def frog_body_rule(face, x, y, w, h):
+def pond_skin(face, x, y, w, h, ax, ay):
+    """A pale dorsal line between staggered, dark-edged patches."""
     if face == "down":
-        return FROG_BELLY
-    return FROG_SPOT if face in ("up", "east", "west") and hash2(x, y, 70) % 6 == 0 else None
-
-
-def frog_eye_rule(face, x, y, w, h):
-    if face == "north" and y >= 1:
-        return FROG_PUPIL if x in (w // 2 - 1, w // 2) else FROG_EYE
-    return FROG_EYE if face in ("east", "west", "up") else None
+        return BUTTER[2]
+    if face == "up" and abs(2 * x + 1 - w) <= 2:
+        return REED[4]
+    if face in ("east", "west", "up"):
+        u = x if face == "up" else front_dist(face, x, y, w, h)
+        dx, dy = (u + 4 * (y // 7)) % 9, y % 7
+        if 2 <= dx <= 6 and 1 <= dy <= 4 and abs(dx - 4) + abs(dy - 2.5) < 3:
+            return REED[1 if dy < 4 else 3]
+    return FROG_SKIN(face, x, y, w, h, ax, ay)
 
 
 FROG = {
     "name": "frog",
     "uuid": 0xAC,
-    "skin": 64,
+    "skin": 128, "texels_per_unit": 3,
     "bones": ("Torso", "Head", "ArmR", "ArmL", "LegR", "LegL"),
     "parents": {"Head": "Torso", **both_parents("Arm", "Torso"), **both_parents("Leg", "Torso")},
     "origins": {"Torso": (0, 2, 0), "Head": (0, 3, -3), **sides({"Arm": (2.5, 2, -3), "Leg": (3, 2, 2)})},
+    "shapes": {
+        "body": (.86, 1), "head": (.96, 1), "throat": (.62, 1), "eye": (1, .84),
+        "arm": (.72, 1, 22.5, 0, 1), "hand": (1, .74), "thigh": (1, .72), "foot": (1, .77),
+    },
     "cubes": [
-        ("body", "Torso", (-3, 1, -3), (3, 5, 4), over(mottle(FROG_GREEN, 71), frog_body_rule)),
-        ("head", "Head", (-3, 2, -7), (3, 5, -3), over(mottle(FROG_GREEN, 72), frog_body_rule)),
-        *pair("eye", "Head", (1, 5, -6), (3, 7, -4), over(mottle([FROG_EYE], 73), frog_eye_rule), shared=True),
-        *pair("arm", "Arm", (2, 0, -4), (3, 2, -2), mottle(FROG_GREEN, 74)),
-        *pair("thigh", "Leg", (2, 0, 1), (5, 3, 5), over(mottle(FROG_GREEN, 75), frog_body_rule)),
-        *pair("foot", "Leg", (2.65, 0, -1), (6, 0.5, 2), mottle(FROG_GREEN, 76)),
+        ("body", "Torso", (-3.15, 1, -3.5), (3.15, 5.35, 4), pond_skin),
+        ("head", "Head", (-3.38, 2.45, -7.1), (3.38, 5.22, -2.42), FROG_FACE),
+        ("throat", "Head", (-2.84, 1.04, -6.86), (2.84, 2.95, -2.63), hell.surface(BUTTER)),
+        *pair("eye", "Head", (1.05, 4.81, -6.62), (3.31, 7.15, -4.29), FROG_EYE, shared=True),
+        *pair("arm", "Arm", (1.96, .4, -4.28), (3.28, 3.25, -2.24), FROG_SKIN),
+        *pair("hand", "Arm", (2.51, 0, -5.48), (4.51, .71, -2.92), FROG_TOES),
+        *pair("thigh", "Leg", (2, .43, .25), (5.47, 3.92, 5.16), pond_skin),
+        *pair("foot", "Leg", (3.04, 0, -1.22), (5.98, .84, 2.92), FROG_TOES),
     ],
 }
 
@@ -269,6 +280,8 @@ def frog_clips():
     idle.pos("Head", [(0, v()), (0.3, v(0, -0.3)), (0.6, v()), (0.9, v(0, -0.3)), (1.2, v()), (2.4, v())])
     idle.rot("Head", [(0, v()), (1.4, v()), (1.6, v(0, 14, 0)), (2.1, v(0, 14, 0)), (2.4, v())])
     walk = Clip("walk", 0.5, "loop", 2)
+    walk.tracks.setdefault("Torso", {})["scale"] = [(0, v(1, 1, 1)), (.12, v(.94, 1.08, 1)), (.34, v(1, 1, 1)),
+                                      (.42, v(1.08, .85, 1.05)), (.5, v(1, 1, 1))]
     # A run of hops: the hind legs kick out straight as the body leaps and fold again for the landing.
     walk.pos("Torso", [(0, v()), (0.12, v(0, 3)), (0.25, v(0, 4)), (0.38, v(0, 2)), (0.5, v())])
     walk.rot("Torso", [(0, v()), (0.12, v(-18)), (0.38, v(10)), (0.5, v())])

@@ -94,6 +94,15 @@ def cut(color):
 
 # ---- rig helpers ---------------------------------------------------------------------------------
 
+def amphibian_eye(ramp):
+    """Wrap the golden iris around the socket while keeping one pupil on the front."""
+    return hell.surface(ramp, {
+        "north": ("1222221", "yyyyyyy", "ygppppy", "ypppppy", "ooooooo", "1222221"),
+        "east": ("111222", "122yyy", "123yyy", "123yyy", "112ooo", "112222"),
+        "west": ("222111", "yyy221", "yyy321", "yyy321", "ooo211", "222211"),
+    }, accents={"p": (11, 10, 22), "y": (255, 200, 54), "o": (190, 109, 32), "g": (255, 251, 222)})
+
+
 def pair(name, bone, frm, to, right_material, left_material=None, shared=False):
     """A cube on the right (+X) side and its mirror on the left: `name`_right on `bone`R and `name`_left on
     `bone`L, or both on the one `bone` when it is `shared` (the eyes on a head)."""

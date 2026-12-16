@@ -496,7 +496,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
     puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
     and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
-  Both rigs and skins come from `tools/generate-jungle-mob-models.py` (on the critter generator), network
+  The spitter inflates its throat sac on the jaw track before release. Both rigs and skins come from `tools/generate-jungle-mob-models.py` (on the critter generator), network
   kinds 31 and 32 (protocol 81). `JunglePredatorTests`; `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
@@ -625,8 +625,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `lavaProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
   alone). A blow makes it angry for `SalamanderAngerSeconds` past its last sight of its target: it rears and hisses
   once (`threat`), then runs its attacker down in its `run` gait (`SalamanderRunSpeed`) and bites at the `bite`
-  clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). Built in Blockbench
-  through its MCP plugin (`USER_TODO.md`). `FireSalamanderTests`; `visual-examples/fire-mobs.json`
+  clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). The tapered tail and articulated legs use a custom
+  embedded skin with a mask from `tools/generate-emissive-masks.py`. `FireSalamanderTests`; `visual-examples/fire-mobs.json`
   (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
 - **Fire wisp** (`FireWisp`, `fire_wisp.json`, `WildlifeConfig.Wisp*`): a flame spirit that keeps to the lava it
   rose from, hostile on its own ground only, immune to `burning` and `lavaProof`, glowing whole (`emissive`). A
@@ -784,7 +784,7 @@ steppe, swamp and mangrove; butterflies over forest, steppe, savanna and jungle;
 ground; frogs at the waterside (anywhere in the jungle, the swamp and the mangrove). They drop nothing (no loot table) and squish when hit. Their models are authored four
 times too big and drawn at the entity file's `scale`; the config sizes are the drawn body's and the bases divide the scale
 out (`DrawnHeight`), so the species table's size is the true one. The firefly's lantern glows (`emissive` and its mask).
-The insect skins use three texels per model unit in `tools/generate-small-critter-models.py`. `CritterTests`; `visual-examples/critters.json`
+The insect and frog skins use three texels per model unit in `tools/generate-small-critter-models.py`. `CritterTests`; `visual-examples/critters.json`
 (`VOXEL_TIME=147`: a firefly swarm at midnight, then butterflies, a beetle and a frog at noon, the fireflies gone).
 
 **Their own spawner** (`Simulation/CritterSpawner`, built and ticked by `WildlifeManager`; `CritterSpawnRules`,
