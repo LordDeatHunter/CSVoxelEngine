@@ -594,16 +594,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   face): edit them in Blockbench. All five are wired (`plans/TODO.md` `F-19`); the group and clip names to keep are in
   `docs/agents/entities.md` "Sea life" (the three fish share one contract). No rest rotations anywhere:
   the pectoral fins lie flat along X and the clips pose them, swept fins are stepped cubes, and per-face UVs.
-- [ ] **Scorchback** — `scorchback.bbmodel` (a rhino-like beast of basalt plates over molten cracks, 128x128 skin in
-  11 flat colors: a 4-step basalt ramp, a 4-step molten ramp, 3 yellows for the eye and claws). Built and saved in
-  Blockbench 5 through its MCP plugin (no generator in the repo, the skin embedded): edit it in Blockbench. Wired as
-  `Scorchback` (`Scorchback.ValidateContent`). Keep the groups `Torso` > `Chest` > (`Head` > `Jaw`, `Horns`; `ArmL`/`ArmR`
-  with `ArmLower...`) and `Torso` > `Rump` > (`Tail`; `LegL`/`LegR` with `LegLower...`): the `ball` pose folds `Chest`,
-  `Head`, `Rump` and `Tail` about their top edges and slides the legs and `Horns` inside, so those pivots and the
-  legs fitting inside the chest and rump matter. Clips: `idle`, `walk`, `bask`, `curl` (ends in the ball pose), `ball`
-  (the held pose, looping), `uncurl`, `launch` (with `release`), `hurt` (starts and ends at the identity), `death`
-  and `spawn`; per-face UVs, no rest rotations. The molten cracks do not glow: the entity pass has no emissive
-  path yet.
 - [ ] **Fire Salamander** — `fire_salamander.bbmodel` (a low sprawling lizard, black with molten blotches and three
   glowing back plates, 128x128 skin at two texels to the model unit, twice the other mobs' density, in 10 flat colors:
   a 4-step charcoal ramp, a 5-step molten ramp, a belly red). Built and saved in Blockbench 5 through its MCP plugin
@@ -637,15 +627,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `ArmL`/`ArmR` forelegs and `LegL`/`LegR` hind legs with their `...Lower` halves, plus `Jaw`, `EarL`/`EarR`, `Tail`),
   everything nested under `Torso`, the clips `idle`, `walk`, `run`, `root`, `threat`, `gore` (with `impact`), `hurt`
   (starts and ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations.
-- [ ] **Sporeling** — `sporeling.bbmodel` and `sporeling.png` (64x64 skin, small palette: brown stem
-  body, a teal mushroom cap with pale spots, glowing teal eyes). Made by
-  `tools/generate-cave-mob-models.py`. Keep the humanoid groups (head and arms under the torso), the clip names (`idle`,
-  `walk`, `melee`, `hurt`, `death`, `spawn`) and the `impact` event on `melee` (its spore burst), which
-  `Sporeling.ValidateContent` checks at startup, and the `.bbmodel`'s UV layout.
-- [ ] **Ashcaller** — `ashcaller.bbmodel` and `ashcaller.png` (64x64 skin, small palette: an ember-red robe under an ash
-  hood with glowing eyes, ember hands). Made by `tools/generate-volcano-mob-models.py`. Keep the humanoid groups, the clip
-  names (`idle`, `walk`, `throw`, `hurt`, `death`, `spawn`) and the `release` event on `throw`
-  (`Ashcaller.ValidateContent`), and the `.bbmodel`'s UV layout.
 
 ## UI
 

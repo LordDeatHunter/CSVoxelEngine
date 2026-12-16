@@ -600,7 +600,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   (`tags/knife.json`) that slices harder than the flint knife and softer than the obsidian dagger. No sounds or sleep clip yet. `WildlifeTests`;
   `visual-examples/crab.json` (`VOXEL_TIME=147`).
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
-  `lavaProof`. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
+  `lavaProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
+  when the body curls. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
   (renewed while it sees its target) and it curls up, seen or not: the `curl` clip, then the `ball` clip as its
   locomotion pair (`EntityAnimator.SetGait`), spun about its center by the ground it covers (`BodyEffect`). Its
   `Stance` (standing, curled, winding, launched) rides `Animal.Posture`, so a mirror curls, spins and stands up

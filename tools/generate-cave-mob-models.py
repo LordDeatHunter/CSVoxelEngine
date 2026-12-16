@@ -42,34 +42,6 @@ Clip, v, cycle = hell.Clip, hell.v, hell.cycle
 
 # ---- painters: (face, x, y, w, h, ax, ay) -> rgb, every shade from a small palette ------------------
 
-def paletted(shades, seed):
-    """Picks one of a few hand-picked shades per texel by a hash; list a shade twice to weight it."""
-    def paint(face, x, y, w, h, ax, ay):
-        return shades[hell.hash2(ax, ay, seed) % len(shades)]
-    return paint
-
-
-def faced(base, eye, eye_row, eye_cols, mouth=None):
-    """A head: the base shades with eyes (and an optional mouth row) painted on its front."""
-    def paint(face, x, y, w, h, ax, ay):
-        if face == "north":
-            if y == eye_row and x in eye_cols:
-                return eye
-            if mouth is not None and y == eye_row + 2 and 1 <= x < w - 1:
-                return mouth
-        return base(face, x, y, w, h, ax, ay)
-    return paint
-
-
-def spotted(base, spot, seed):
-    """A mushroom cap: its shades with pale spots, each spot a 2x2 block picked by a hash."""
-    def paint(face, x, y, w, h, ax, ay):
-        if face != "down" and hell.hash2(ax // 2, ay // 2, seed) % 5 == 0:
-            return spot
-        return base(face, x, y, w, h, ax, ay)
-    return paint
-
-
 def cracked(rock, crack, glow, seed):
     """Cooled rock split by glowing cracks: dashed diagonal lines, the crack's hot core every few texels."""
     def paint(face, x, y, w, h, ax, ay):
@@ -78,13 +50,6 @@ def cracked(rock, crack, glow, seed):
         return rock(face, x, y, w, h, ax, ay)
     return paint
 
-
-# ---- the palettes ---------------------------------------------------------------------------------
-
-TEAL, TEAL_DARK, TEAL_DEEP = (64, 172, 150), (40, 128, 112), (26, 88, 78)
-SPOT = (214, 246, 226)
-STEM, STEM_DARK, STEM_DEEP = (150, 112, 78), (112, 80, 54), (76, 52, 36)
-SPORE_EYE = (120, 255, 200)
 
 # ---- the three rigs: cubes as (name, bone, from, to, painter) -------------------------------------
 
@@ -138,23 +103,77 @@ SHARDLING = {
     ],
 }
 
+JADE = hell.palette("102933 174649 1b6964 259678 56c998 90f8bd daffdc")
+BARK = hell.palette("2d1a28 513034 85503a af764d d79e6c edc998 ffe9c2")
+STEM = hell.surface(BARK[1:6], grain=2)
+ROOT = hell.surface(BARK[:5], grain=2)
+GILLS = hell.surface(BARK[2:], hell.sides(["2323323223233232", "1212312112122121", "0101201001011010"]))
+VEIL = hell.surface(JADE, hell.sides(["444343443434", "323232323232", "213122132212", "102011021101"]))
+FACE = hell.surface(BARK[:5] + JADE[3:], {"north": [
+    "00000000000000", "11111100111111", "21000111100012", "11077011077011",
+    "11086011086011", "21066011066012", "32100122100123", "32221111112223",
+    "23322100122332", "12222222222221", "01111111111110",
+]})
+
+
+BARK_GRAIN = hell.surface(BARK[1:6], hell.sides([
+    "1011120112111101", "1111121122111211", "1221222132122211", "1321222331223321",
+    "1321332331223321", "1221332322123321", "1212332322123221", "1312332322133211",
+    "1312322232132121", "2312312233122122", "2322312333221222", "2322212333321232",
+    "2322112333221232", "2322122332221232", "1221122322211121", "1110111211101011",
+]))
+FRECKLES = hell.surface(JADE, hell.sides([
+    "3333333433333333333333333334333", "3334433333333555333333333333333",
+    "3356653333335666533334433345533", "2356653322335666533256522356653",
+    "2235522355233555222256522355522", "1222222255222222222222222222221",
+    "1111111111111111111111111111111",
+]))
+
+
+def cap(face, x, y, w, h, ax, ay):
+    """Mint freckles on a dark lip, with larger, irregular rings of spots on the crown."""
+    if face == "down":
+        return GILLS(face, x, y, w, h, ax, ay)
+    if face != "up" and w > 20:
+        return FRECKLES(face, x, y, w, h, ax, ay)
+    band = y // 6
+    cell, u = divmod(x + 3 * (band % 2), 8)
+    seed = hell.hash2(cell, band, w)
+    dx, dy = abs(u - 3 - seed % 3), abs(y % 6 - 2 - seed // 3 % 2)
+    if dx + dy <= 1 + (seed // 5) % 2 and dx < 3 and dy < 2:
+        return JADE[6 if dx + dy <= 1 else 5]
+    if face != "up" and y >= h - 2:
+        return JADE[1 if y == h - 1 else 2]
+    return JADE[3 + (face == "up") - (hell.hash2(x // 3, y // 2) % 4 == 0)]
+
+
 SPORELING = {
-    "name": "sporeling",
-    "uuid": 0xa4,
-    "skin": 64,
+    "name": "sporeling", "uuid": 0xa4, "skin": 224, "texels_per_unit": 2,
     "origins": {"Torso": (0, 7, 0), "Head": (0, 15, 0), "ArmR": (5, 14, 0), "ArmL": (-5, 14, 0),
                 "LegR": (2, 7, 0), "LegL": (-2, 7, 0)},
+    "shapes": {
+        "stalk": (1.12, 0.76), "ruff": (1.17, 0.68), "head": (0.83, 1),
+        "gills": (0.62, 1), "cap": (1, 0.75), "crown": (1, 0.56),
+        "arm": (1.18, 0.7, 22.5, 0, 1), "hand": (0.76, 1.05),
+        "root": (1.1, 0.72), "toe": (1, 0.7), "bud": (1, 0.63, -22.5),
+        "sprout": (1, 0.65, -22.5), "button": (1, 0.56, 22.5), "frill": (0.52, 1, 22.5, 0, 1),
+    },
     "cubes": [
-        ("torso", "Torso", (-4, 7, -3), (4, 15, 3), paletted((STEM, STEM, STEM_DARK), 11)),
-        ("head", "Head", (-3.5, 15, -3.5), (3.5, 20, 3.5),
-         faced(paletted((STEM, STEM_DARK), 12), SPORE_EYE, 1, (1, 5), mouth=STEM_DEEP)),
-        ("cap", "Head", (-6, 20, -6), (6, 23, 6), spotted(paletted((TEAL, TEAL, TEAL_DARK), 13), SPOT, 14)),
-        ("cap_top", "Head", (-4, 23, -4), (4, 25, 4), spotted(paletted((TEAL, TEAL_DARK), 15), SPOT, 16)),
-        ("gills", "Head", (-5.5, 19.5, -5.5), (5.5, 20, 5.5), paletted((TEAL_DEEP, TEAL_DARK), 17)),
-        ("arm_right", "ArmR", (4, 7, -1.5), (6.5, 14, 1.5), paletted((STEM, STEM_DARK, STEM_DEEP), 18)),
-        ("arm_left", "ArmL", (-6.5, 7, -1.5), (-4, 14, 1.5), paletted((STEM, STEM_DARK, STEM_DEEP), 18)),
-        ("leg_right", "LegR", (0.5, 0, -2), (3.5, 7, 2), paletted((STEM_DARK, STEM_DEEP), 19)),
-        ("leg_left", "LegL", (-3.5, 0, -2), (-0.5, 7, 2), paletted((STEM_DARK, STEM_DEEP), 19)),
+        ("stalk", "Torso", (-4, 5.6, -3.2), (4, 15, 3.2), BARK_GRAIN),
+        ("ruff", "Torso", (-4.6, 12, -3.8), (4.6, 15.4, 3.8), VEIL),
+        *hell.pair("frill", "Torso", (1, 10, -4.1), (3, 13, -2.5), VEIL),
+        ("head", "Head", (-3.5, 14.5, -3.8), (3.5, 20, 3.2), FACE),
+        ("gills", "Head", (-7, 19, -6.7), (7, 20.6, 6.7), GILLS),
+        ("cap", "Head", (-7.75, 20.5, -7.25), (7.75, 23.6, 7.25), cap),
+        ("crown", "Head", (-5.85, 23.52, -5.5), (5.85, 26, 5.5), cap),
+        ("shoot", "Torso", (-5.4, 12.8, 0), (-3.9, 16.5, 1.4), STEM),
+        ("button", "Torso", (-6.75, 15.7, -1.4), (-2.7, 17.6, 2.6), cap),
+        ("sprout", "Head", (3.4, 23.4, 0), (4.8, 26.5, 1.4), STEM),
+        ("bud", "Head", (3, 25.6, -1), (6.5, 27.25, 2.5), cap),
+        *hell.pair("arm", "Arm", (3.65, 8, -1.5), (6.65, 14, 1.5), BARK_GRAIN),
+        *hell.pair("hand", "Arm", (5.5, 5, -2), (9, 9, 2), ROOT),
+        *hell.pair("root", "Leg", (0.35, 0, -2), (3.65, 7, 2), ROOT),
+        *hell.pair("toe", "Leg", (0.15, 0, -3), (3.9, 2.6, -0.5), STEM),
     ],
 }
 
@@ -218,7 +237,7 @@ MAGMABORN = {
 
 # ---- clips ---------------------------------------------------------------------------------------
 
-def shardling_clips():
+def shardling_clips(windup_roll=20):
     idle = Clip("idle", 2.2, "loop", 1)
     # A brittle hover of a stance: the body sways, the shard hands drift, the head tilts to listen.
     idle.pos("Torso", [(0, v()), (1.1, v(0, 0.4)), (2.2, v())])
@@ -240,7 +259,7 @@ def shardling_clips():
     # the release (0.4 s) with the body snapping into the throw, and settles.
     cast.rot("Torso", [(0, v()), (0.22, v(-12, 18, 0)), (0.34, v(-14, 16, 0)), (0.4, v(14, -12, 0)), (0.55, v(8, -6, 0)), (0.7, v())])
     cast.rot("Head", [(0, v()), (0.22, v(-6, -14, 0)), (0.4, v(6, 10, 0)), (0.7, v())])
-    cast.rot("ArmR", [(0, v(-20, 0, 8)), (0.22, v(-160, 0, 20)), (0.34, v(-172, 0, 24)), (0.4, v(-80, 0, 2)), (0.55, v(-60, 0, 4)), (0.7, v(-20, 0, 8))])
+    cast.rot("ArmR", [(0, v(-20, 0, 8)), (0.22, v(-160, 0, windup_roll)), (0.34, v(-172, 0, windup_roll + 4)), (0.4, v(-80, 0, 2)), (0.55, v(-60, 0, 4)), (0.7, v(-20, 0, 8))])
     cast.rot("ArmL", [(0, v(-20, 0, -8)), (0.22, v(-70, 0, -14)), (0.4, v(-40, 0, -18)), (0.7, v(-20, 0, -8))])
     cast.rot("LegR", [(0, v()), (0.22, v(8)), (0.4, v(-10)), (0.7, v())])
     cast.rot("LegL", [(0, v()), (0.22, v(-8)), (0.4, v(12)), (0.7, v())])

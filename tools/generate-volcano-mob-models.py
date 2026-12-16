@@ -4,7 +4,7 @@ Writes, under OpenGLTest/assets:
   models/entity/cinder_knight.bbmodel + cinder_knight.png    the shaft's armored brute (a burning haymaker)
   models/entity/ashcaller.bbmodel + ashcaller.png            the shaft's caster (lobs magma bolts)
 
-Only these four files: the cave mobs' generator (tools/generate-cave-mob-models.py) is loaded for its painters and
+Only these four files: the cave mobs' generator (tools/generate-cave-mob-models.py) is loaded for its
 clips and is never run here, since some of its committed skins were edited by hand. The rig, UV, PNG, JSON and clip
 machinery is the hell mobs' generator's underneath. No randomness and no image library: every shade comes from a
 small hand-picked palette by an integer hash of the texel, so re-running reproduces every file byte for byte.
@@ -27,14 +27,6 @@ _spec = importlib.util.spec_from_file_location("cave_mobs", os.path.join(HERE, "
 cave = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cave)
 hell = cave.hell
-
-paletted, faced = cave.paletted, cave.faced
-
-# ---- the palettes: obsidian plate and black ash, each lit by one ember ramp -----------------------
-
-ASH, ASH_DARK, ASH_DEEP = (70, 64, 62), (48, 44, 42), (30, 28, 26)
-EMBER, EMBER_HOT = (226, 92, 28), (255, 176, 70)
-ROBE, ROBE_DARK = (120, 34, 22), (82, 22, 16)
 
 ARMOR = hell.palette("161321 30273e 48405b 655b79 897f98 b3acbf")
 DARK = hell.carved(ARMOR[:4])
@@ -94,30 +86,65 @@ CINDER_KNIGHT = {
     ],
 }
 
+CINDER = hell.palette("110e19 26202c 423646 63535b 897477 b39a8d")
+SCARLET = hell.palette("360f20 621627 92252a bf3728 e46030")
+ASH = hell.surface(CINDER[1:], grain=2)
+SOOT = hell.surface(CINDER[:5], grain=2)
+ROBE = hell.surface(SCARLET, grain=2)
+MASK = hell.surface(CINDER + hell.FIRE[1:], {"north": [
+    "110000000011", "100000000001", "000001100000", "100001100001",
+    "176001100671", "078901109870", "007801108700", "006001100600",
+    "000011110000", "001011110100", "001001100100", "000000000000",
+]})
+HEM = hell.surface(SCARLET + hell.FIRE, hell.sides([
+    "1122211221122211", "1233221221223321", "1233221221223321", "1233221221223321",
+    "12.3221221223.21", "1233221221223321", "1233221221223321", "1233221221223321",
+    "1223221221223221", "1223221331223221", "1221223443221221", "1242124664212421",
+    "1464246776424641", "1676667887666761", "0111111001111110", "1001000110001001",
+]))
+STOLE = hell.surface(CINDER + hell.FIRE[1:], hell.sides([
+    "13221", "12321", "12321", "13221", "13621", "16761", "17271", "16761",
+    "13621", "12321", "12231", "13621", "16761", "17871", "16661", "01110",
+]))
 ASHCALLER = {
-    "name": "ashcaller",
-    "uuid": 0xb4,
-    "skin": 64,
+    "name": "ashcaller", "uuid": 0xb4, "skin": 224, "texels_per_unit": 2,
     "origins": {"Torso": (0, 12, 0), "Head": (0, 23, 0), "ArmR": (5, 22, 0), "ArmL": (-5, 22, 0),
                 "LegR": (1.75, 12, 0), "LegL": (-1.75, 12, 0)},
+    "shapes": {
+        "robe": (1.28, 0.85), "chest": (0.79, 1), "mantle": (1.12, 0.81),
+        "hood": (1, 0.85), "cowl": (1, 0.52, 0, 22.5, 0),
+        "jowl": (1.08, 0.76), "arch": (1, 1, -22.5),
+        "censer": (1, 1, 45), "heart": (1, 1, 45),
+        "stole": (0.86, 1, 0, 0, 1), "pauldron": (1.12, 0.65, -22.5),
+        "sleeve": (1.2, 0.78), "ember": (0.66, 1), "greave": (1, 0.82),
+    },
     "cubes": [
-        ("robe", "Torso", (-3.5, 6, -2.5), (3.5, 23, 2.5), paletted((ROBE, ROBE, ROBE_DARK), 51)),
-        ("mantle", "Torso", (-4.5, 19, -3), (4.5, 23, 3), paletted((ASH, ASH_DARK), 52)),
-        ("hood", "Head", (-3, 23, -3), (3, 29, 3), faced(paletted((ASH_DARK, ASH_DEEP), 53), EMBER_HOT, 2, (1, 4))),
-        ("hood_tip", "Head", (-1, 29, 0), (1, 31, 3), paletted((ASH_DARK, ASH_DEEP), 54)),
-        ("arm_right", "ArmR", (3.5, 13, -1.5), (6.5, 22, 1.5), paletted((ROBE, ROBE_DARK), 55)),
-        ("ember_right", "ArmR", (4, 10, -1.5), (6, 13, 1.5), paletted((EMBER, EMBER_HOT), 56)),
-        ("arm_left", "ArmL", (-6.5, 13, -1.5), (-3.5, 22, 1.5), paletted((ROBE, ROBE_DARK), 55)),
-        ("ember_left", "ArmL", (-6, 10, -1.5), (-4, 13, 1.5), paletted((EMBER, EMBER_HOT), 56)),
-        ("leg_right", "LegR", (0.5, 0, -1.5), (3, 12, 1.5), paletted((ASH_DARK, ASH_DEEP), 57)),
-        ("leg_left", "LegL", (-3, 0, -1.5), (-0.5, 12, 1.5), paletted((ASH_DARK, ASH_DEEP), 57)),
+        ("robe", "Torso", (-4, 4, -3), (4, 14, 3), HEM),
+        ("chest", "Torso", (-4, 12, -2.5), (4, 23, 2.5), ROBE),
+        ("belt", "Torso", (-3.7, 12.8, -2.85), (3.7, 14.8, 2.85), SOOT),
+        ("mantle", "Torso", (-5, 18, -3.6), (5, 23.5, 3.6), ASH),
+        *hell.pair("stole", "Torso", (0.45, 7, -3.75), (2.95, 19.5, -2.65), STOLE),
+        ("censer", "Torso", (-1.9, 17.5, -4.15), (1.9, 21.3, -3.3), SOOT),
+        ("heart", "Torso", (-1, 18.4, -4.6), (1, 20.4, -4), hell.GLOVE),
+        ("hood", "Head", (-4.3, 22.5, -3.45), (4.3, 29, 4), SOOT),
+        ("cowl", "Head", (-3.8, 28, -3.3), (3.8, 32, 4), ASH),
+        ("mask", "Head", (-3, 22.6, -3.8), (3, 28.6, -3), MASK),
+        *hell.pair("jowl", "Head", (2.8, 21.5, -4.3), (4.7, 28.3, 1.5), ASH),
+        *hell.pair("arch", "Head", (-0.35, 27.5, -4.8), (4.5, 29.1, -2.1), ASH),
+        *hell.pair("pauldron", "Arm", (3.3, 19.8, -2.8), (8.2, 24, 2.8), SOOT),
+        *hell.pair("sleeve", "Arm", (3.3, 13, -1.85), (6.7, 22, 1.85), ROBE),
+        *hell.pair("cuff", "Arm", (2.9, 12, -2.2), (7.1, 14.5, 2.2), STOLE),
+        *hell.pair("ember", "Arm", (3.5, 9.5, -1.8), (6.5, 12.4, 1.8), hell.GLOVE),
+        *hell.pair("greave", "Leg", (0.4, 0, -1.9), (3.1, 12, 1.5), SOOT),
     ],
 }
 
 
 def outputs():
     files = []
-    for rig, clips in ((CINDER_KNIGHT, cave.magmaborn_clips()), (ASHCALLER, cave.shardling_clips())):
+    # Keep the raised hand outside the hood without shifting the release key.
+    cast = cave.shardling_clips(windup_roll=-22)
+    for rig, clips in ((CINDER_KNIGHT, cave.magmaborn_clips()), (ASHCALLER, cast)):
         text = hell.inline_number_arrays(json.dumps(hell.project(rig, clips), indent=4)) + "\n"
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"), text.encode("utf-8"), True))
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))

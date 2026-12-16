@@ -20,7 +20,7 @@ torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateCon
   chest, `RealmMob.SeesTarget`, throttled) within `HellbruteChargeRangeBlocks`, and in reach plays its
   `melee` clip, whose `impact` event bills `MeleeDamage` with a heavy knockback to every non-immune target
   still in reach (`HellMobManager`). A player walking into it barely moves it (`HellbruteShoveSpeed`).
-- **The cinderwitch** (`cinderwitch.json`, hp 24, loot ember shards) keeps
+- **The cinderwitch** (`cinderwitch.json`, hp 24, loot ember shards) wears a bent hat and a flame-trimmed skirt. It keeps
   `HellCasterMinRange..HellCasterMaxRange` and, grounded off its cooldown with a clear line, plays its cast
   (the `throw` clip) **even inside the band**: a target that hugs it still gets burned instead of the caster
   only backing away; at its `release` event the manager launches a **fire bolt**: a `ThrownProjectile`
@@ -161,7 +161,8 @@ open sky never blocks its view); at the
 The overworld's cave sub-biomes (see "Cave biomes") each hold one kind (`CB-4`), all `CaveMob`s
 (`src/Entities/CaveMobs/`): `RealmMob`s like the hell and sky mobs, scaled by a **depth tier**. Their models and palette skins
 come from `tools/generate-cave-mob-models.py` (deterministic, `--check`; on the hell script's rig, UV, PNG and clip machinery,
-with its own small-palette painters). The shardling has a crystal crown and paired spires. The magmaborn has split basalt over a furnace core.
+with its own small-palette painters). The sporeling has a layered cap with mint spots and a fluted stem.
+The shardling has a crystal crown and paired spires. The magmaborn has split basalt over a furnace core.
 All three are humanoid rigs (head and arms
 under the torso) checked at startup (each kind's `ValidateContent` over `EntityContract.RequireHumanoid`).
 - **The shardling** (`shardling.json`, hp 24, loot amethyst ore and sometimes a crystal block; crystal caves) is a caster
@@ -222,7 +223,8 @@ blow at the melee clip's `impact` on a target still in reach, billed with the ki
 **`CaveCaster`** (the shardling and the ashcaller: keep the band, cast inside it too with a clear line, the missile at the
 `throw` clip's `release` on `GoblinAim`'s low arc), each kind a sealed subclass naming its `BruteTuning` or `CasterTuning`
 from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
-painters and clips: the knight wears the magmaborn's, the ashcaller the shardling's). The ashcaller is listed in `USER_TODO.md`.
+clip helpers). The knight uses the magmaborn's clips. The ashcaller wears a split, ember-lit stole and uses the
+shardling's cast with a wider wind-up to clear its hood.
 - **The cinder knight** (`cinder_knight.json`, hp 110, immune to `burning`): an obsidian-armored brute, tougher and harder
   hitting than the magmaborn, whose blow sets its target burning.
 - **The ashcaller** (`ashcaller.json`, hp 50, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`

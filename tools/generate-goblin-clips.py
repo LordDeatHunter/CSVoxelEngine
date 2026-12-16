@@ -25,33 +25,11 @@ TEAL = hell.palette("103547 154f5b 187577 2d9c94 6bd7bc")
 ACCENTS = {"*": GOLD[3], "+": IVORY[4], "#": HIDE[0]}
 
 
+sides = hell.sides
+
+
 def surface(ramp, panels=None, grain=1):
-    """Place pixel motifs in local UVs. Break up exposed planes with short, staggered color runs."""
-    def paint(face, x, y, w, h, ax, ay):
-        tile = panels and panels.get(face)
-        if tile:
-            row = tile[y * len(tile) // h]
-            ink = row[x * len(row) // w]
-            if ink != ".":
-                return ramp[int(ink)] if ink.isdigit() else ACCENTS[ink]
-
-        # Grain follows leather straps and cloth folds. Keep clusters stable when the atlas is repacked.
-        band = (y + x % 2) // (2 * grain)
-        u = (x + hell.hash2(band, w) % 3) // 3
-        fleck = hell.hash2(u, band, h) % 10
-        tone = 2 + (fleck >= 7) - (fleck <= 1)
-        if face == "down" or y == h - 1 and face != "up":
-            tone = max(0, tone - 2)
-        elif face == "up" or y == 0:
-            tone += 1
-        elif x in (0, w - 1) and w >= 5:
-            tone -= 1
-        return ramp[tone]
-    return paint
-
-
-def sides(tile):
-    return dict.fromkeys(("north", "south", "east", "west"), tile)
+    return hell.surface(ramp, panels, grain, ACCENTS)
 
 
 # Front-facing pieces have their own drawings. A dot leaves the underlying material visible.

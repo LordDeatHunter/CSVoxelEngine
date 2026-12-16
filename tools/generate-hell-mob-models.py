@@ -81,15 +81,33 @@ def face_with_eyes(base, seed, eye, eye_row, eye_cols, mouth=None):
     return paint
 
 
-def banded(base, band, seed, band_rows):
-    """A robe: the base cloth with a glowing trim along its hem (the bottom rows of every side)."""
-    cloth = material(base, seed)
-
+def surface(ramp, panels=None, grain=1, accents=None):
+    """Place pixel motifs in local UVs. Break up exposed planes with short, staggered color runs."""
     def paint(face, x, y, w, h, ax, ay):
-        if face not in ("up", "down") and y >= h - band_rows:
-            return shade(band, ax, ay, seed + 11, 22)
-        return cloth(face, x, y, w, h, ax, ay)
+        tile = panels and panels.get(face)
+        if tile:
+            row = tile[y * len(tile) // h]
+            ink = row[x * len(row) // w]
+            if ink != ".":
+                return ramp[int(ink)] if ink.isdigit() else accents[ink]
+
+        # Grain follows leather straps and cloth folds. Keep clusters stable when the atlas is repacked.
+        band = (y + x % 2) // (2 * grain)
+        u = (x + hash2(band, w) % 3) // 3
+        fleck = hash2(u, band, h) % 10
+        tone = 2 + (fleck >= 7) - (fleck <= 1)
+        if face == "down" or y == h - 1 and face != "up":
+            tone = max(0, tone - 2)
+        elif face == "up" or y == 0:
+            tone += 1
+        elif x in (0, w - 1) and w >= 5:
+            tone -= 1
+        return ramp[tone]
     return paint
+
+
+def sides(tile):
+    return dict.fromkeys(("north", "south", "east", "west"), tile)
 
 
 # ---- the two rigs: cubes as (name, bone, from, to, material) --------------------------------------
@@ -185,28 +203,65 @@ BRUTE = {
     ],
 }
 
-WITCH_ROBE = (64, 30, 52)
-WITCH_EMBER = (255, 148, 52)
+PLUM = palette("170f24 2e183a 482451 663266 914877 b96084")
+RUSSET = palette("39152a 712237 a73a37 d65d3c f39557")
+COPPER = palette("54232a 893831 b95630 e78037 ffb64b")
+FIRE = palette("a42620 e54b13 ff8a16 ffc835 fff5a3")
+NIGHT = surface(PLUM[:5], grain=2)
+MAGENTA = surface(PLUM[1:], grain=2)
+BRAID = surface(RUSSET, sides(["1223", "3211", "1322", "2113", "3221", "1123", "2121", "1011"]))
+BAND = surface(COPPER, sides(["344333334443", "222122222122", "100011100011"]))
+GLOVE = surface(FIRE, sides(["011110", "122321", "234432", "123332", "012210"]))
+LACING = surface(PLUM + FIRE[1:], {"north": [
+    "1100000000000011", "2210000000000122", "2221000110001222", "2222101111012222",
+    "2222160110612222", "2222116776112222", "2222160110612222", "2222116776112222",
+    "2222160110612222", "2222111111112222", "1222211111122221", "1122222222222211",
+]})
+VISAGE = surface(RUSSET + FIRE, {"north": [
+    "000000000000", "011111111110", "121111111121", "100111111001",
+    "100000000001", "108800008801", "108901109801", "211123321112",
+    "222223322222", "122100001221", "112222222211", "001111111100",
+]})
+SKIRT = surface(PLUM + FIRE[1:], sides([
+    "01121100112110011211", "12232211223221122321", "12332112233221123321",
+    "12332112233221123321", "12332112233221123321", "12.321122.322112.321",
+    "12332112233221123321", "12242112244221124221", "12424212422421242421",
+    "14262424266242426241", "32676262677626267623", "26787676788767678762",
+    "11100111100111100111", "00000000000000000000",
+]))
 WITCH = {
-    "name": "cinderwitch",
-    "uuid": 0xc0,
-    "skin": 64,
+    "name": "cinderwitch", "uuid": 0xc0, "skin": 224, "texels_per_unit": 2,
     "origins": {"Torso": (0, 9, 0), "Head": (0, 18, 0), "ArmR": (5.5, 17, 0), "ArmL": (-5.5, 17, 0),
                 "LegR": (1.75, 9, 0), "LegL": (-1.75, 9, 0)},
+    "shapes": {
+        "bodice": (0.76, 1), "skirt": (1.28, 0.72), "peplum": (1.28, 0.85),
+        "collar": (0.85, 1.1), "lock": (0.65, 1),
+        "cheek": (0.68, 1), "brim": (1, 0.92), "crown": (1, 0.56, 22.5, 0, 0),
+        "fold": (1, 0.55, 67.5, 0, 0), "sleeve": (1.22, 0.72),
+        "cuff": (1.1, 1), "boot": (1, 0.85), "buckle": (1, 1, 45),
+    },
     "cubes": [
-        ("torso", "Torso", (-4, 9, -2.5), (4, 18, 2.5), material(WITCH_ROBE, 21)),
-        ("skirt", "Torso", (-4.5, 3, -3), (4.5, 10, 3), banded(WITCH_ROBE, WITCH_EMBER, 22, 2)),
-        ("head", "Head", (-3, 18, -3), (3, 24, 3),
-         face_with_eyes((164, 108, 98), 23, (255, 176, 60), 2, (1, 4))),
-        ("hat_brim", "Head", (-4.5, 24, -4.5), (4.5, 25, 4.5), material((44, 20, 28), 24, 10)),
-        ("hat", "Head", (-2.5, 25, -2.5), (2.5, 28, 2.5), banded((44, 20, 28), WITCH_EMBER, 25, 1)),
-        ("hat_tip", "Head", (-1.5, 28, -0.5), (1.5, 30, 2.5), material((44, 20, 28), 24, 10)),
-        ("arm_right", "ArmR", (4, 10, -1.5), (7, 18, 1.5), material(WITCH_ROBE, 26)),
-        ("hand_right", "ArmR", (4.25, 8, -1.75), (6.75, 10, 1.75), material(WITCH_EMBER, 27, 26)),
-        ("arm_left", "ArmL", (-7, 10, -1.5), (-4, 18, 1.5), material(WITCH_ROBE, 26)),
-        ("hand_left", "ArmL", (-6.75, 8, -1.75), (-4.25, 10, 1.75), material(WITCH_EMBER, 27, 26)),
-        ("leg_right", "LegR", (0.5, 0, -1.5), (3, 9, 1.5), material((38, 24, 30), 28)),
-        ("leg_left", "LegL", (-3, 0, -1.5), (-0.5, 9, 1.5), material((38, 24, 30), 28)),
+        ("bodice", "Torso", (-3.8, 9, -2.4), (3.8, 18, 2.4), MAGENTA),
+        ("skirt", "Torso", (-4.8, 2.8, -3.4), (4.8, 10.5, 3.4), SKIRT),
+        ("peplum", "Torso", (-3.9, 8, -2.8), (3.9, 12, 2.8), NIGHT),
+        ("belt", "Torso", (-3.5, 11, -2.45), (3.5, 12.5, 2.45), BAND),
+        ("collar", "Torso", (-4.45, 15, -3), (4.45, 18.5, 3), NIGHT),
+        ("lacing", "Torso", (-3.1, 12, -3.1), (3.1, 17.8, -2), LACING),
+        ("face", "Head", (-3, 18, -3.4), (3, 24, 2), VISAGE),
+        ("hair", "Head", (-3.6, 17, 0), (3.6, 24, 3.6), BRAID),
+        *pair("cheek", "Head", (2.8, 17.8, -3.7), (4, 24, 1), BRAID),
+        *pair("lock", "Head", (2.35, 15.3, -3.8), (3.6, 19.3, -2.4), BRAID),
+        *pair("bead", "Head", (2.4, 16, -3.95), (3.55, 17, -2.25), BAND),
+        ("brim", "Head", (-8, 23.3, -6.5), (8, 24.5, 6.5), NIGHT),
+        ("hatband", "Head", (-4.2, 24.5, -4.1), (4.2, 26, 4.1), BAND),
+        ("buckle", "Head", (-1, 24, -4.6), (1, 26, -4), GLOVE),
+        ("crown", "Head", (-3.8, 25.6, -3.7), (3.8, 31, 3.7), NIGHT),
+        ("charm", "Head", (-7.75, 29, -0.5), (-6.75, 31.5, 0.5), GLOVE),
+        ("fold", "Head", (-4, 29.3, -2), (0, 35.4, 2), MAGENTA),
+        *pair("sleeve", "Arm", (3.55, 10, -2), (7.45, 18, 2), MAGENTA),
+        *pair("cuff", "Arm", (3.2, 9.6, -2.3), (7.8, 11.2, 2.3), BAND),
+        *pair("fire", "Arm", (4.15, 7.4, -1.6), (6.85, 10, 1.6), GLOVE),
+        *pair("boot", "Leg", (0.3, 0, -2), (3.2, 9, 1.5), NIGHT),
     ],
 }
 
