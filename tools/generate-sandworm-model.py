@@ -15,7 +15,7 @@ same three parts once per segment at that segment's position and orientation:
   Head   the skull, upper jaw, upper fangs, eyes and crest (drawn at the head segment), with the lower
          jaw nested under it as the group Jaw (hinge at the back of the mouth)
   Body   one ring of the body (drawn at every body segment, scaled down toward the tail)
-  Tail   the tapering last segment with its spike
+  Tail   the tapering last segment with its fluted tip
 Every part is authored centered on its own origin (0, 0, 0) in pixels (16 px = 1 block) and faces -Z, so the
 chain places a part by a matrix alone. The body ring is BODY_LINK_PX long plus an overlap on each end, so a
 bent chain shows no gap.
@@ -50,7 +50,19 @@ OCHRE = hell.palette("39202a 67302b 95442a c36b35 df9948 f5c76c ffe5a1")
 ENAMEL = hell.palette("916049 c99261 e8bf82 f6dfa8 fff5d9")
 AMBER = hell.palette("ca3217 ff701a ffac13 fff164")
 MAW = hell.carved(hell.palette("1c1021 521328 942038 d64848"))
-PLATE = hell.carved(OCHRE[:4])
+PLATE = hell.surface(OCHRE, hell.sides((
+    "334444333444433", "23..44...44..32", "1233..333..3321", "012233222332210",
+    "122112333211221", "211001111100112", "100110000011001", "001000111000100",
+)), grain=2)
+BASALT = hell.palette("211627 41202c 672738 993735 c65c34")
+RIDGE = hell.surface(BASALT, hell.sides((
+    "334444443333", "232333332232", "12..2222..21", "0112....2110",
+    "001122221100", "111000000111", "000011110000",
+)), grain=2)
+THROAT = hell.surface(BASALT, {"north": (
+    "011222222110", "123333333321", "232222222232", "321111111123",
+    "210000000012", "210000000012", "121000000121", "212233332212",
+)})
 
 
 def shell(face, x, y, w, h, ax, ay):
@@ -58,6 +70,10 @@ def shell(face, x, y, w, h, ax, ay):
     edge = min(x, w - x - 1)
     if face == "down":
         return OCHRE[2]
+    # Exposed leading edge, followed by a dark stepped band of chevrons.
+    step = y - edge // 3
+    if face == "up" and 1 <= step <= 7:
+        return OCHRE[(6, 5, 3, 1, 0, 2, 4)[step - 1]]
     if edge == 0 or y == h - 1:
         return OCHRE[1]
     if y == 0:
@@ -119,51 +135,58 @@ def eye(face, x, y, w, h, ax, ay):
         return ENAMEL[4]
     if dx <= 2 or (dx <= 4 and dy <= 3):
         return OCHRE[0]
-    return AMBER[min(3, (h - dy) // 3 - 1)]
+    return AMBER[min(3, (h - dy) // 3)]
 
 
 SANDWORM = {
     "name": "sandworm",
     "uuid": 0xf0,
-    "skin": 384,
+    "skin": 448,
     "origins": {"Head": (0, 0, 0), "Jaw": (0, -16, -18), "Body": (0, 0, 0), "Tail": (0, 0, 0)},
     "shapes": {
-        "skull": (0.82, 1), "snout": (1, 0.72),
-        "cheek": (0.7, 1), "visor": (1, 0.87, 0, 22.5),
+        "skull": (0.76, 1), "snout": (1, 0.63), "keel": (1, .55, 0, 22.5),
+        "hood": (1, .68, -22.5), "chin": (.62, 1), **{f"gill_{i}": (.72, 1, 0, 22.5) for i in range(3)},
+        "cheek": (0.58, 1, -22.5), "visor": (1, 0.87, 0, 22.5),
         "sabre": (0.8, 1), "hook": (0.22, 1),
         "fang": (0.52, 1), "incisor": (0.74, 1),
-        "jaw": (0.76, 1), "tusk": (1, 0.44), "tooth": (1, 0.65),
-        "ring": (0.83, 1), "shell": (1, 0.76), "flank": (0.4, 1, -22.5),
+        "jaw": (0.68, 1), "tusk": (1, 0.44), "tooth": (1, 0.65),
+        "ring": (0.83, 1), "shell": (1, 0.76), "flank": (.62, 1, -22.5), "scute": (.78, 1, 0, 22.5),
         "sail": (1, 0.74, 0, 22.5, 0), "crest": (1, 0.8, 0, 22.5, 0),
         "tail": (1, 0.5, 0, 90, 0), "sting": (1, 0.24, 0, 90, 0),
     },
     "cubes": [
         ("skull", "Head", (-23, -20, -19), (23, 21, 24), PLATE),
-        ("snout", "Head", (-20, -5, -37), (20, 17, -13), snout),
-        ("maw", "Head", (-15, -20, -24), (15, -4, -15), MAW),
-        *pair("jowl", "Head", (14, -21, -30), (20, -4, -14), PLATE),
+        ("snout", "Head", (-20, -5, -39), (20, 15, -13), snout),
+        ("maw", "Head", (-15, -20, -25), (15, -4, -15), THROAT),
+        *pair("jowl", "Head", (14, -21, -30), (20, -4, -14), RIDGE),
         ("gum", "Head", (-18, -7, -36), (18, -5, -22), MAW),
-        *pair("cheek", "Head", (16, -15, -29), (27, 4, 14), shell),
-        *pair("socket", "Head", (17, 1, -29), (25, 15, -8), PLATE),
-        *pair("eye", "Head", (24, 2, -27), (26, 14, -10), eye),
-        *pair("visor", "Head", (13, 12, -30), (28, 19, -4), shell),
-        ("crest", "Head", (-18, 15, -15), (18, 25, 15), shell),
+        *pair("cheek", "Head", (16, -15, -25), (28, 3, 11), shell),
+        *pair("socket", "Head", (17, 0, -31), (25, 16, -6), RIDGE),
+        *pair("eye", "Head", (24, 1, -29), (26, 15, -8), eye),
+        *pair("visor", "Head", (11, 14, -32), (29, 21, -2), shell),
+        ("crest", "Head", (-19, 15, -15), (19, 25, 18), shell),
+        ("keel", "Head", (-8, 12, -35), (8, 21, -10), RIDGE),
+        *pair("hood", "Head", (17, 1, -6), (30, 22, 20), shell),
+        *[piece for i in range(3) for piece in pair(f"gill_{i}", "Head",
+          (21, -13, -5 + i * 9), (28, 7, 3 + i * 9), RIDGE)],
         # The upper tusk sweeps forward, then bends back under the jaw.
         *pair("sabre", "Head", (14, -16, -41), (24, -3, -31), ivory),
         *pair("hook", "Head", (15, -29, -40), (23, -16, -32), tip),
         *pair("fang", "Head", (7, -16, -37), (14, -6, -30), ivory),
         *pair("incisor", "Head", (1, -12, -37), (7, -6, -31), ivory),
-        ("jaw", "Jaw", (-16, -26, -36), (16, -16, -15), shell),
+        ("jaw", "Jaw", (-17, -26, -37), (17, -16, -15), RIDGE),
+        ("chin", "Jaw", (-14, -30, -38), (14, -23, -19), shell),
         ("tongue", "Jaw", (-12, -16, -34), (12, -14, -18), MAW),
         *pair("tusk", "Jaw", (10, -18, -36), (16, -7, -30), ivory),
         *pair("tooth", "Jaw", (2, -17, -36), (8, -10, -30), ivory),
         ("ring", "Body", (-19, -19, -BODY_LINK_PX // 2 - 2), (19, 17, BODY_LINK_PX // 2 + 2), PLATE),
         ("shell", "Body", (-22, 8, -18), (22, 22, 18), shell),
         *pair("flank", "Body", (15, -16, -17), (24, 12, 17), shell),
-        ("sail", "Body", (-13, 19, -12), (13, 27, 9), PLATE),
+        ("sail", "Body", (-12, 19, -14), (12, 27, 11), RIDGE),
         # Pitch these pieces along the chain so each narrows toward the next.
+        *pair("scute", "Body", (14, -12, 4), (26, 12, 18), RIDGE),
         ("tail", "Tail", (-16, 0, -38), (16, 38, -6), shell),
-        ("sting", "Tail", (-9, 0, 5), (9, 30, 23), ivory),
+        ("sting", "Tail", (-9, 0, 5), (9, 30, 23), RIDGE),
     ],
 }
 
@@ -259,13 +282,23 @@ def model():
     project = hell.project(SANDWORM, clips())
     for piece in project["elements"]:
         section = piece["name"].split("_")[0]
+        if section in ("hood", "cheek", "scute"):
+            # Draw the outer edge back into the next plate.
+            for point in piece["vertices"].values():
+                if point[0] * piece["origin"][0] > 0:
+                    point[2] += 7
+        if section == "snout":
+            for point in piece["vertices"].values():
+                if point[2] < 0 and point[1] > 0:
+                    point[2] += 6
         if section not in ("sabre", "hook"):
             continue
         root = section == "sabre"
         del piece["faces"]["down" if root else "up"]
         for vertex in piece["vertices"].values():
             if (vertex[1] > 0) == root:
-                vertex[2] += 5 if root else 7
+                vertex[2] += 5 if root else 9
+                vertex[0] += (1 if root else -3) * (1 if piece["origin"][0] > 0 else -1)
     return project
 
 
