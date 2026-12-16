@@ -473,12 +473,6 @@ Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench 
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
-- [ ] **Skeleton Archer and Skeleton Warrior** — `skeleton.bbmodel`/`skeleton.png` (lanky and tall, 32 px, a bow
-  under `ArmL`) and `skeleton_warrior.bbmodel`/`skeleton_warrior.png` (shorter and bulkier, 28 px, a copper dagger
-  under `ArmR`), 64x64 skins in the bone palette. Made by `tools/generate-skeleton-model.py`. Keep the humanoid groups
-  (head and arms under the torso), the clips (`idle`, `walk`, `melee` with `impact`, `shoot` with `release`, `hurt`,
-  `death`, `spawn`) that `Skeleton.ValidateContent` checks, and whole `Head`/`Torso`/`LegL`/`LegR` parts: the armor
-  shells (`SkeletonOutfit`) cover them.
 - [ ] **Jungle Stalker and Venom Spitter** — `jungle_stalker.bbmodel`/`.png` (a black jungle cat with yellow eyes,
   128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
   `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the

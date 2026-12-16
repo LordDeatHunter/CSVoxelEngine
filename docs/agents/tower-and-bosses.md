@@ -14,16 +14,16 @@ shared `RealmMobManager<TMob>` frame, joined to the world's `MobCaps`, in two ki
 "Skeleton Archer", hp 40) and the **warrior** (`skeleton_warrior.json`, "Skeleton Warrior", hp 56), its `Role`
 (`SkeletonRole`) named by the kind (`Skeleton.RoleOf`). Their models, palette skins and the `bone` sprite come from
 `tools/generate-skeleton-model.py` (deterministic, `--check`; it loads the hell script's rig, UV, PNG and clip machinery
-like the sky script), both built from one set of proportions (`bones`): the archer lanky and tall (32 px, long thin
-limbs, a narrow ribcage) holding a bow modeled as cubes under `ArmL`, the warrior shorter and bulkier (28 px, a wide
-deep ribcage, thick limbs) empty handed in the model: its copper dagger is the real `copper_dagger` item, drawn from its
+like the sky script), both sharing ivory shading, open ribs, separate jaws and 224×224 skins. The lanky archer wears a teal
+scarf and quiver with a segmented bow on `ArmL`. The stockier warrior wears a red sash and one steel pauldron.
+Its copper dagger is the real `copper_dagger` item, drawn from its
 sprite at `ArmR` by the entity file's `held` (grip in the fist, the blade turned onto -Z pointing forward, its flat to
 the sides; see "Entities"), so it swings with the arm through every clip and casts a shadow; both humanoid
 (head and arms under the torso, checked by `Skeleton.ValidateContent` over `EntityContract.RequireHumanoid`) with the same
 clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `guard` and `guard_break` (both required by
 `ValidateContent`) and the common hurt, death and spawn. Both share `MobConfig.SkeletonHeight` as their body box.
 - **The warrior's shield** (CB-7): a wooden, iron-rimmed board strapped to the front of its left forearm
-  (cubes under `ArmL`, `shield` in the generator). Its guard is its entity file's `"guard": "shield"`: a `MobGuard`
+  (board and diamond boss under `ArmL`, `shield` in the generator). Its guard is its entity file's `"guard": "shield"`: a `MobGuard`
   (`Entities/Guarding/`, GL-free) on `MobConfig.SkeletonGuard`, which `RiggedMob` builds for any kind whose file names one
   and a realm mob runs every frame in `RealmMob.React` (the hook that runs even while an action clip plays; see "Mob guards" in
   realm-mobs.md): a target within `Reach` and facing it (`IMobTarget.Facing`, inside the guard cone)
@@ -297,8 +297,9 @@ cave mobs) came after it.
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, using the hell mob
-  generator for tapered meshes and skin layout): a 3-block crowned humanoid (`EntityContract.RequireHumanoid`) with a bone club under
-  `ArmR`, clips idle, walk, `slam` (`impact`), `volley` (`release`), `summon` (`summon`), `invoke` (`summon`), `rise`
+  generator for tapered meshes and skin layout, with the skeleton generator's shared bone and gem palettes).
+  The 3-block crowned humanoid wears a purple mantle and embroidered tabard
+  (`EntityContract.RequireHumanoid`) and carries a bone club under `ArmR`. Its clips include idle, walk, `slam` (`impact`), `volley` (`release`), `summon` (`summon`), `invoke` (`summon`), `rise`
   (`release`), `charge` (`release`), `whirl` (`impact`), hurt, death and a `spawn` that rises out of the altar
   (`SkeletonKing.EventOf` names each attack clip's event; see "Wind-up tells" below for the poses). Three attack variants ride one `AttackCount` (slam 0, volley 1, summon 2; a mirror plays the clip
   by remainder, see "A mirror's attack clip"). Its GL-free `SkeletonKingBrain` (an injected roll) observes the health share:

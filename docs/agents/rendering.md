@@ -556,8 +556,8 @@ The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The ma
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
 the fire charm, both staffs' heads and the lava bucket; the magma elemental, magmaborn,
-ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' and spiders'
-eyes (the broodmother's marks), the shardling's crystals, the sporeling's mint spots and eyes and the jellyfish's bands;
+ashcaller, cinder knight, cinderwitch, scorchback and hellbrute's molten veins, the skeletons' red eyes and the King's rubies,
+the spiders' eyes and the broodmother's marks, the shardling's crystals, the sporeling's mint spots and eyes and the jellyfish's bands;
 `bloom.json` frames them.
 
 **Wind (SH-27).** `Wind.cs` is the one wind: a GL-free pure function of the lighting clock whose

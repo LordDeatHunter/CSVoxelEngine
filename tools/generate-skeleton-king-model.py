@@ -42,63 +42,82 @@ def _load(name, file):
     return module
 
 
-hell = _load("hell_mobs", "generate-hell-mob-models.py")
+kin = _load("skeletons", "generate-skeleton-model.py")
+hell = kin.hell
 Clip, v, cycle = hell.Clip, hell.v, hell.cycle
-pair = hell.pair
-BONE = hell.carved(hell.palette("877362 bba889 e6d4ad fff4d6"))
-GOLD = hell.carved(hell.palette("813e20 c67b22 f5b938 ffe588"))
-VELVET = hell.carved(hell.palette("311738 58245f 873d94 c572c8"))
-RUBY = hell.carved(hell.palette("861333 d91b37 ff4835 ff9062"))
-VOID = hell.carved(hell.palette("130f20 241933 311738 58245f"))
+pair, surface, sides = hell.pair, hell.surface, hell.sides
+BONE = kin.BONE_SKIN
+BRASS = hell.palette("703522 a65820 db8d25 f5bc42 fff09a")
+PLUM = hell.palette("281731 482055 732e79 a74a9c d584bf")
+GOLD = surface(BRASS)
+VELVET = surface(PLUM)
+RUBY = hell.carved(kin.FIRE)
+VOID = surface([kin.STEEL[0]] + PLUM[:4])
+INLAY = {"g": BRASS[3], "b": BRASS[1], "r": kin.FIRE[1], "k": kin.STEEL[0]}
+FILIGREE = surface(BRASS, sides(("34434343", "21....12", "10122101", "21233212", "01011010")))
+HEM = surface(PLUM, sides(("122312231223", "1..31..21..3", "1..21..21..2", "1..21..21..2",
+                           "12.112.112.1", "1g.11g.11g.1", "g1gbg1gbg1gb", "000000000000")), accents=INLAY)
+BANNER = surface(PLUM, {"north": (
+    "bggggggggggb", "bg12....21gb", "bg.2....2.gb", "bg...gg...gb", "bg..gbbg..gb",
+    "bg.gbkkbg.gb", "bggbkrrkbggb", "bg.gbkkbg.gb", "bg..gbbg..gb",
+    "bg...gg...gb", "bg...bb...gb", "bg.2....2.gb", "1gg..22..gg1", "11gg....gg11", "001gg..gg100", "0001gggg1000",
+)}, accents=INLAY)
+CROWN = surface(BRASS, sides(("444334443344", "21..33..21..", "10b0rr0b10b0", "2100bb001200", "343333343333")), accents=INLAY)
+FUR = surface(kin.IVORY, sides(("333343333343", "223332332323", "2k3322k23332", "32322k32k232", "121212121212")),
+              accents=INLAY)
+GEM = surface(kin.FIRE + [BRASS[4]], {"north": ("01110", "13421", "12221", "01210", "00100")})
 
 KING = {
     "name": "skeleton_king",
     "uuid": 0x9a,
-    "skin": 160,
+    "skin": 384, "texels_per_unit": 2,
     "origins": {"Torso": (0, 17, 0), "Head": (0, 36, 0), "ArmR": (9.5, 34, 0), "ArmL": (-9.5, 34, 0),
                 "LegR": (3, 17, 0), "LegL": (-3, 17, 0)},
     "shapes": {
-        "mantle": (1.4, 1), "robe": (1.3, 1), "tabard": (0.15, 1),
-        "chest": (0.72, 1), "brooch": (1, 1, 45), "jaw": (0.78, 1),
-        "brow": (1, 1, 22.5), "crown": (1, 1.12), "spire": (1, 0),
-        "ray": (1, 0, -22.5, 0, 0), "rear_ray": (1, 0, -22.5, 0, 0), "ruby": (1, 1, 45),
+        "mantle": (1.4, 1), "robe": (1.3, 1), "tabard": (0.76, 1),
+        "lapel": (1, .7, -22.5), "heart": (1, 1, 45), "chest": (0.72, 1), "brooch": (1, 1, 45), "jaw": (0.78, 1),
+        "brow": (1, 1, 22.5), "crown": (1, 1.12), "crest": (.65, 1),
+        "ray": (.72, 1, -22.5, 0, 0), "rear_ray": (.72, 1, -22.5, 0, 0), "ruby": (1, 1, 45),
         "pauldron": (1.15, 0.67, -22.5), "rim": (1, 1, -22.5),
-        "cuff": (0.8, 1), "greave": (0.72, 1), "club_head": (1, 0.62),
+        "cuff": (0.8, 1), "greave": (0.72, 1), "seal": (1, 1, 45), "club_head": (1, 0.62),
     },
     "cubes": [
-        ("mantle", "Torso", (-7, 9, 5), (7, 35, 7), VELVET),
-        ("robe", "Torso", (-5.5, 12, -3), (5.5, 20, 3), VELVET),
+        ("mantle", "Torso", (-7, 6, 5), (7, 35, 7), HEM),
+        ("robe", "Torso", (-5.5, 12, -3), (5.5, 20, 3), HEM),
         ("belt", "Torso", (-6, 19, -3.5), (6, 21, 3.5), GOLD),
-        ("tabard", "Torso", (-3, 8, -5), (3, 20, -4), VELVET),
+        ("tabard", "Torso", (-3, 8, -5), (3, 20, -4), BANNER),
         ("spine", "Torso", (-1.5, 20, -1), (1.5, 28, 2), BONE),
         ("chest", "Torso", (-7, 25, -3), (7, 35, 5), VOID),
         *[(f"rib_{i}", "Torso", (-5 - i, 25 + 3 * i, -3.8), (5 + i, 26.5 + 3 * i, 2), BONE) for i in range(3)],
         ("sternum", "Torso", (-1, 24, -4), (1, 34, -3), BONE),
-        ("collar", "Torso", (-8, 33, -4), (8, 36, 6), VELVET),
+        ("collar", "Torso", (-8, 33, -4), (8, 36, 6), FUR),
         ("brooch", "Torso", (-2, 31, -5), (2, 35, -4), GOLD),
-        ("heart", "Torso", (-1, 32, -6), (1, 34, -5), RUBY),
+        ("heart", "Torso", (-1.25, 31.75, -6), (1.25, 34.25, -5), GEM),
+        *pair("lapel", "Torso", (3.3, 32, -4.6), (7, 38, 4), VELVET),
+        *pair("stole", "Torso", (4.3, 23, -4.3), (6.7, 33, -3.5), HEM),
         ("skull", "Head", (-5, 38, -4), (5, 45, 5), BONE),
-        ("jaw", "Head", (-4, 36, -5), (4, 39, 2), BONE),
+        ("jaw", "Head", (-4, 36, -5), (4, 39, 2), kin.JAW),
         ("grin", "Head", (-3.5, 37, -5.1), (3.5, 39, -4), VOID),
         *[(f"tooth_{i}", "Head", (i - 0.6, 37.6, -5.4), (i + 0.6, 39, -4), BONE) for i in (-2, 0, 2)],
         ("nose", "Head", (-0.6, 39, -4.5), (0.6, 40.5, -4), VOID),
         *pair("socket", "Head", (0.75, 39.5, -5), (4.6, 43, -4), VOID),
         *pair("eye", "Head", (1.3, 40.3, -5.3), (3.1, 41.6, -5), RUBY),
         *pair("brow", "Head", (0.3, 42, -5.7), (5.3, 43.5, -3), BONE),
-        ("crown", "Head", (-5.5, 44, -5.5), (5.5, 46, 5.5), GOLD),
-        ("spire", "Head", (-2, 45, -6), (2, 51, -4), GOLD),
-        *pair("ray", "Head", (3, 45, -6), (6, 50, -3), GOLD),
+        ("crown", "Head", (-5.5, 43.7, -5.5), (5.5, 46.5, 5.5), CROWN),
+        ("crest", "Head", (-2, 45, -6), (2, 51, -4), FILIGREE),
+        *pair("ray", "Head", (3, 45, -6), (6, 49.7, -3), FILIGREE),
         *pair("rear_ray", "Head", (3, 45, 3), (6, 49, 6), GOLD),
-        ("ruby", "Head", (-1.2, 44, -6.5), (1.2, 46.4, -5.5), RUBY),
-        *pair("pauldron", "Arm", (6, 32, -4), (14, 38, 4), GOLD),
-        *pair("rim", "Arm", (6, 31, -4.6), (15, 33, 4.6), VELVET),
-        *pair("arm", "Arm", (8, 18, -1.5), (11, 34, 1.5), BONE),
-        *pair("cuff", "Arm", (7, 20, -2.5), (12, 25, 2.5), GOLD),
+        ("ruby", "Head", (-1.55, 44.75, -6.5), (1.55, 47.85, -5.5), GEM),
+        *pair("pauldron", "Arm", (6, 32, -4), (14, 38, 4), FILIGREE),
+        *pair("rim", "Arm", (6, 31, -4.6), (15, 33, 4.6), HEM),
+        *pair("arm", "Arm", (8, 18, -1.5), (11, 34, 1.5), kin.SHAFT),
+        *pair("cuff", "Arm", (7, 20, -2.5), (12, 25, 2.5), FILIGREE),
         ("club_shaft", "ArmR", (8.5, 6, -1), (10.5, 19, 1), BONE),
         ("club_head", "ArmR", (6, 1, -3.5), (13, 8, 3.5), BONE),
-        ("club_band", "ArmR", (6, 3, -3.5), (13, 5, 3.5), GOLD),
+        ("club_band", "ArmR", (5.9, 3, -3.6), (13.1, 5, 3.6), FILIGREE),
+        ("seal", "ArmR", (8.2, 2.7, -4), (10.8, 5.3, -3.5), GEM),
         *pair("leg", "Leg", (1.5, 2, -1.5), (4.5, 17, 1.5), BONE),
-        *pair("greave", "Leg", (0.8, 2, -2.2), (5.2, 7, 2.2), GOLD),
+        *pair("greave", "Leg", (0.8, 2, -2.2), (5.2, 7, 2.2), FILIGREE),
         *pair("foot", "Leg", (1, 0, -4), (5, 2, 2), VOID),
     ],
 }
