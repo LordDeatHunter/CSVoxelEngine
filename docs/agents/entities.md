@@ -901,6 +901,10 @@ chain with a phase lag per joint.
   now and then a bone; the shark drops `shark_tooth`, the jellyfish `jellyfish_gel` (trophies for now). The sprites are placeholder
   art from `tools/generate-sea-item-sprites.py` (`USER_TODO.md`). `visual-examples/sea-life.json` films them.
 
+The sea models embed their skins. The shark and fish have tapered bodies, swept fins and separate
+tail groups. The two jellyfish share a segmented bell and banded tentacles, with a separate emissive
+mask for the sea species.
+
 The model contracts:
 - **Shark** (`shark.json`, hostile, hp 60), about 3.5 blocks long. `Body` > `Head` > `Jaw`; under `Body` also
   `DorsalFin`, `PectoralFinL/R` and `Tail1` > `Tail2` > `TailFin`, with `PelvicFinL/R` under `Tail1`. Clips: `idle`
@@ -960,8 +964,8 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   `MobSpawner.TryFindSkySpawn` finds an island top in a zone like a sky mob's, and one jellyfish appears
   `SkyJellySpawnLiftMin..MaxBlocks` over it, unless `SkyJellyMaxNearby` already drift within
   `SkyJellyCrowdRadiusBlocks` of that player. No regional danger is rolled for it.
-- **Model** (`sky_jellyfish.bbmodel`, 192x96 embedded skin): the jellyfish contract (`Bell` > `BellRim`, `Arm1..4`,
-  `Tentacle1..8`, each with a `...Lower`), plus cloud puffs (`puff_*`, `crown_*` cubes) on the bell. Clips: `idle`,
+- **Model** (`sky_jellyfish.bbmodel`, 192x192 embedded skin): the jellyfish contract (`Bell` > `BellRim`, `Arm1..4`,
+  `Tentacle1..8`, each with a `...Lower`), plus tapered cloud puffs and crown panels on the bell. Clips: `idle`,
   `swim`, `pulse` with `thrust`, `hurt`, `death`.
 - `SkyJellyfishTests`; `visual-examples/sky-jellyfish.json` (`VOXEL_TIME=147`) films the glide, a pulse and a
   survival drop onto the bell (`land_a..d` follow the landing and the bell's wobble). Known gaps: no sounds; landing

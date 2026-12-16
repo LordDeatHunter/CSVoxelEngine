@@ -508,14 +508,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
 - [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
   The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
-- [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5
-  blocks long, 128x64 skin), `cod.bbmodel` (olive-brown, speckled, a chin barbel, 32x16), `salmon.bbmodel` (silver with
-  a pink flank band, 32x32), `tuna.bbmodel` (navy back, yellow finlets, a crescent tail, 64x32) and
-  `jellyfish.bbmodel` (a violet bell, pink oral arms, banded tentacles, 64x32). Built and saved in Blockbench 5
-  through its MCP plugin (no generator, the skin embedded, a fixed palette of 7 to 9 colors per skin, packed face by
-  face): edit them in Blockbench. All five are wired (`plans/TODO.md` `F-19`); the group and clip names to keep are in
-  `docs/agents/entities.md` "Sea life" (the three fish share one contract). No rest rotations anywhere:
-  the pectoral fins lie flat along X and the clips pose them, swept fins are stepped cubes, and per-face UVs.
 - [ ] **Fire Salamander** — `fire_salamander.bbmodel` (a low sprawling lizard, black with molten blotches and three
   glowing back plates, 128x128 skin at two texels to the model unit, twice the other mobs' density, in 10 flat colors:
   a 4-step charcoal ramp, a 5-step molten ramp, a belly red). Built and saved in Blockbench 5 through its MCP plugin
@@ -526,12 +518,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `walk`, `run`, `bite` (with `impact`), `threat`, `bask`, `sleep` (looping, belly on the ground), `hurt` (starts and
   ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations. Repainted, rerun
   `tools/generate-emissive-masks.py`.
-- [ ] **Sky Jellyfish** — `sky_jellyfish.bbmodel` (the jellyfish model at three times the size, 3.75 blocks tall,
-  with eight cloud puff cubes added to the bell, `puff_*` and `crown_*`; a 192x96 embedded skin in 7 flat colors,
-  three whites and four blues: a cloud bell with pale arcs, a blue-shaded rim and underside, banded blue arms and
-  tentacles; the `sting` clip became `pulse` with a `thrust` event, `idle`, `swim` and `pulse` slowed for its
-  size). Derived from `jellyfish.bbmodel` by a one-off script (no generator in `tools/`): edit it in Blockbench.
-  The group and clip names to keep are in `docs/agents/entities.md` "Sky jellyfish". No sounds yet.
+- [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
 - [ ] **Fire Wisp** — `fire_wisp.bbmodel` (a small flame spirit: a glowing core with two dark eyes, a three-step
   flame crown, ember motes circling it, three flame tails; 128x64 skin at two texels to the model unit, in 7 flat
   colors: a 6-step fire ramp and the eye). Built and saved in Blockbench 5 through its MCP plugin (no generator for
