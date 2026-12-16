@@ -473,19 +473,14 @@ Paths are under `OpenGLTest/assets/models/entity/`. Every model is a Blockbench 
 skin PNG beside it; the `tools/` generator writes both, so replace them by editing that generator
 (or remove it in the same change), or a re-run puts the placeholder back (`--check` compares).
 
-- [ ] **Jungle Stalker and Venom Spitter** — `jungle_stalker.bbmodel`/`.png` (a black jungle cat with yellow eyes,
-  128x128) and `venom_spitter.bbmodel`/`.png` (a teal, yellow-spotted toad, 64x64), made by
-  `tools/generate-jungle-mob-models.py`. Keep the humanoid six (forelegs `ArmL`/`ArmR`), the clips `idle`, `walk`, the
-  stalker's `run`, `crouch` and `pounce` (event `impact`), the spitter's `spit` (event `release`), `hurt`, `death`, `spawn`.
+- [ ] **Venom Spitter** — `venom_spitter.bbmodel` and its 64x64 skin from `tools/generate-jungle-mob-models.py`.
+  Keep the humanoid groups, Jaw and the spit clip with its release event.
 - [ ] **Bleached skull** — `blocks/bleached_bone.png` and `blocks/bleached_skull_face.png` (32x32, six colors, made by
   `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
   face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
   sockets in its upper half. Delete the generator once the art is hand-made.
 - [ ] **Frog** — `frog.bbmodel` and `frog.png`, a 64x64 skin from `tools/generate-small-critter-models.py`. Keep the
   six humanoid groups and the `idle`, `walk`, `hurt`, `death` and `spawn` clips.
-- [ ] **Squirrel** — `squirrel.bbmodel` (the mouse's rig in red-brown with a pale belly, tufted ears and a bushy
-  upright tail on the `Tail` group; clips `idle`, `walk`, `climb` (nose up, belly to the bark), `hurt`, `death`,
-  `spawn`), an embedded 64x64 skin, built in Blockbench through its MCP plugin from a throwaway session script.
 - [ ] **Earthworm and tumbleweed** — `earthworm.bbmodel` (four pink segments: `Head` the front, `LegR`/`LegL` the
   back and the tail; clips `idle`, `walk` (the wriggle), `hurt`, `death`, `spawn`) and `tumbleweed.bbmodel` (three
   crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
@@ -493,33 +488,24 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Duck drops** — `raw_duck.png` and
   `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.
-- [ ] **Small flyers** — `bat.bbmodel` and `cave_bat.bbmodel` (one rig; brown, and slate gray; clips `idle`, `fly`,
-  `hang` (upside down, wings wrapped), `hurt`, `death`, `spawn`) and `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
-  tuft arms are `ArmR`/`ArmL`/`LegR`/`LegL`), embedded 64x64 skins of 12-14 colors, built in Blockbench through its
+- [ ] **Wind seed** — `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
+  tuft arms are `ArmR`/`ArmL`/`LegR`/`LegL`), embedded 64x64 skin, built in Blockbench through its
   MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso`.
-- [ ] **Rats** — `cave_rat.bbmodel` and `plague_rat.bbmodel` (the mouse's rig with a snout, teeth and a `Tail` group;
-  gray, and sickly green with yellow sores and red eyes), embedded 64x64 skins of 6-7 colors, built in Blockbench
-  through its MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso` and the
-  clips `idle`, `walk`, `bite` (with its `impact` event), `hurt`, `death` and `spawn`. The plague effect has no HUD
-  icon yet.
-- [ ] **The deer's kin** — `mountain_goat.bbmodel` (white, horned, bearded) and `snow_hare.bbmodel`,
-  embedded 64x64 skins of 5-6 colors, built in Blockbench through its MCP plugin from a throwaway session script.
-  Keep the six humanoid group names and `Tail` under `Torso` and the clips `idle`, `walk`, `run`, `graze`, `alert`, `sleep`, `hurt`, `death` and `spawn`. Item sprites
+- [ ] **Plague effect** — The plague effect has no HUD icon yet.
+- [ ] **Hare and goat drops** —
   `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`: the venison sprites palette-swapped by
   `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
   feather, now shared by every bird.
-- [ ] **Skittish critters and the dart frog** — `mouse.bbmodel`, `lizard.bbmodel`, `jerboa.bbmodel` (each with an
+- [ ] **Lizard and dart frog** — `lizard.bbmodel` (with an
   extra `Tail` group) and `dart_frog.bbmodel` (blue with
   black spots and yellow eyes), embedded 64x64 skins of 5-7 colors. Built in Blockbench through its MCP plugin from
   a throwaway session script. Keep the six humanoid group names under `Torso` and the clips `idle`, `walk` (a hop
-  cycle for the jerboa and the frog), `hurt`, `death` and `spawn`.
+  cycle for the frog), `hurt`, `death` and `spawn`.
 - [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
   stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), embedded 64x64 skins of 6-7
   colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
   MCP plugin from a throwaway session script. Keep the group names and the clips `idle`, `walk`, `hide` (a looping
   pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
-- [ ] **Deer** — `deer.bbmodel` and `deer.png` (a spotted stag, 128x128) from `tools/generate-critter-models.py`.
-  Keep the humanoid bones under `Torso`, the `butt` impact event and the additive `hurt` clip.
 - [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
   The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
 - [ ] **Shark, Cod, Salmon, Tuna and Jellyfish** — `shark.bbmodel` (a slate-backed, white-bellied shark about 3.5
@@ -556,13 +542,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   them, `LegL`/`LegR` with `LegTip...` and `Tail` > `TailTip` the flame tails), the clips `idle`, `fly`, `cast` (with
   `release`), `hurt`, `death` (shrinks to nothing) and `spawn` (grows from nothing), and no `sleep` clip: it never
   sleeps. Repainted, rerun `tools/generate-emissive-masks.py`.
-- [ ] **Boar and Dire Boar** — `boar.bbmodel` (a wild boar, 64x64 skin) and `dire_boar.bbmodel` (the oversized
-  miniboss: charcoal hide, scars, bone spikes, red eyes, 128x128 skin). Built and saved in Blockbench 5 through its
-  MCP plugin, so there is **no generator and no PNG beside them** (the skin is embedded): edit them in Blockbench.
-  Both are wired in as the one `Boar` class (`Boar.ValidateContent` checks the clips below). Keep the deer's group names (`Torso`, `Head`,
-  `ArmL`/`ArmR` forelegs and `LegL`/`LegR` hind legs with their `...Lower` halves, plus `Jaw`, `EarL`/`EarR`, `Tail`),
-  everything nested under `Torso`, the clips `idle`, `walk`, `run`, `root`, `threat`, `gore` (with `impact`), `hurt`
-  (starts and ends at the identity), `death` and `spawn`, per-face UVs and no rest rotations.
 
 ## UI
 

@@ -11,8 +11,8 @@ byte. Run from the repo root:
     python -I tools/generate-critter-models.py           (writes the six files)
     python -I tools/generate-critter-models.py --check   (exit 1 if any file differs)
 
-Rigs. Every model faces -Z, stands with its feet on y = 0 (16 px = 1 block) and carries no rest rotation
-(BbmodelLoader rejects one). Each keeps the six groups EntityContract.HumanoidParts asks for, so a later
+Rigs. Every model faces -Z, stands with its feet on y = 0 (16 px = 1 block) and uses 22.5-degree steps
+for rest rotations. Each keeps the six groups EntityContract.HumanoidParts asks for, so a later
 mob class can use RequireFlyer or RequireHumanoid as it is, and adds its own bones around them. Everything
 nests under Torso, so pitching or lifting the body carries the whole animal:
   dragonfly  ArmR/ArmL are the fore wings and WingBackR/L the hind wings; LegR/LegL are the middle legs,
@@ -29,7 +29,7 @@ nests under Torso, so pitching or lifting the body carries the whole animal:
 Clips. All three have idle, hurt, death and spawn. Attacks carry the "impact" timeline event.
   dragonfly  idle (hover), fly, bite (impact), land, perch, takeoff, sleep
   crow       idle, walk, fly, flap (beat), glide, peck (impact), swoop (impact), caw, takeoff, land, sleep
-  deer       idle, walk, run, graze, alert, butt (impact)
+  deer       idle, walk, run, graze, alert, butt (impact), sleep
 An action clip overrides only the bones it keys (EntityAnimator), so the dragonfly's wings keep beating
 through its bite and a crow's hurt leaves its wings wherever the locomotion clip has them.
 
@@ -38,7 +38,7 @@ Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees 
 pivot (a tail tip, an abdomen); on a hanging limb a negative x swings it forward. A positive z lifts a
 part on the right (+X) side and a positive y sweeps it back; the left side mirrors both (see `both`).
 
-Skins use small hand-picked palettes, three texels per unit on the crow, two on the dragonfly, one on the deer. A material may answer RGBA: alpha 0 cuts the
+Skins use small hand-picked palettes, three texels per unit on the crow, two on the dragonfly and deer. A material may answer RGBA: alpha 0 cuts the
 texel out (the dragonfly's wing cells, the crow's feather tips) and keeps a sensible color underneath.
 """
 import importlib.util
@@ -272,83 +272,33 @@ CROW = {
 
 # ---- the deer ------------------------------------------------------------------------------------
 
-DEER_COAT = [(156, 108, 64), (134, 90, 52), (176, 126, 78)]
-DEER_DARK = (108, 72, 44)
-DEER_CREAM = (232, 214, 182)
-DEER_WHITE = (246, 240, 228)
-DEER_SPOT = (226, 200, 160)
-DEER_EYE = (22, 18, 18)
-DEER_NOSE = (44, 34, 34)
-DEER_EAR = (214, 160, 150)
-DEER_HOOF = (48, 40, 38)
-DEER_ANTLER = [(214, 196, 160), (184, 164, 128), (236, 222, 192)]
+DEER_COAT = hell.palette("4a2720 834028 b66132 d98949 f7b965")
+CREAM = hell.palette("80543c b78659 dab482 f3d9a4 fff4d7")
+HOOF = hell.palette("15121c 2c2226 453435 6d5043 926751")
+HIDE = hell.surface(DEER_COAT)
+VELVET = hell.surface(CREAM, hell.sides(("3443", "2332", "1321", "1221", "0110")))
+SOCK = hell.surface(DEER_COAT, hell.sides(("2332", "2321", "1221", "1110", "0000")))
 
 
-def deer_body_rule(face, x, y, w, h):
+def deer_flank(face, x, y, w, h, ax, ay):
     if face == "down":
-        return DEER_CREAM
+        return CREAM[3]
+    if face == "up" and abs(2 * x + 1 - w) <= 2:
+        return DEER_COAT[1]
     if face in ("east", "west"):
-        if y >= h - 2:
-            return DEER_CREAM
-        # Fawn spots along the upper flank, the same on both sides.
-        return DEER_SPOT if 1 <= y <= 3 and hash2(front_dist(face, x, y, w, h), y, 31) % 6 == 0 else None
-    if face == "up":
-        if x == w // 2:
-            return DEER_DARK
-        return DEER_SPOT if hash2(y, min(x, w - 1 - x), 32) % 6 == 0 else None
-    if face == "south":
-        return DEER_WHITE if 1 <= x < w - 1 and 1 <= y < h - 2 else None
-    return DEER_CREAM if y >= h - 3 else None
-
-
-def deer_neck_rule(face, x, y, w, h):
-    return DEER_CREAM if face == "north" and 1 <= x < w - 1 and y >= 2 else None
-
-
-def deer_head_rule(face, x, y, w, h):
-    if face == "down":
-        return DEER_CREAM
-    if face == "up" and 1 <= x < w - 1:
-        return DEER_DARK
-    return DEER_EYE if face in ("east", "west") and (front_dist(face, x, y, w, h), y) == (3, 1) else None
-
-
-def deer_snout_rule(face, x, y, w, h):
-    if face == "down":
-        return DEER_CREAM
-    if face == "north":
-        return DEER_NOSE if y == 0 else DEER_CREAM
-    along = front_dist(face, x, y, w, h)
-    if along == 0 and (face == "up" or y == 0):
-        return DEER_NOSE
-    return DEER_CREAM if face in ("east", "west") and y == h - 1 else None
-
-
-def deer_ear_rule(face, x, y, w, h):
-    return DEER_EAR if face == "north" else None
-
-
-def deer_shin_rule(face, x, y, w, h):
-    return DEER_HOOF if face == "down" or (face != "up" and y >= h - 2) else None
-
-
-def deer_tail_rule(face, x, y, w, h):
-    return DEER_WHITE if face in ("south", "down") or (face in ("east", "west") and y == h - 1) else None
-
-
-def antlers():
-    """Both antlers on the Head: a beam, a branch out to the side with its upright tine, and a brow tine."""
-    bone = mottle(DEER_ANTLER, 33)
-    return (pair("antler_beam", "Head", (1, 26, -10), (2, 31, -9), bone, shared=True)
-            + pair("antler_branch", "Head", (2, 28, -10), (5, 29, -9), bone, shared=True)
-            + pair("antler_tine", "Head", (4, 29, -10), (5, 32, -9), bone, shared=True)
-            + pair("antler_brow", "Head", (1, 27, -12), (2, 28, -10), bone, shared=True))
+        along = front_dist(face, x, y, w, h)
+        if y >= h - 2 - (along // 5) % 2:
+            return CREAM[2 + (y < h - 1)]
+        for u, v in ((4, 4), (9, 2), (13, 5), (17, 2), (20, 7), (23, 4), (27, 2), (29, 6)):
+            if 0 <= along - u <= 1 and 0 <= y - v <= 1:
+                return CREAM[4 - (y > v)]
+    return HIDE(face, x, y, w, h, ax, ay)
 
 
 DEER = {
     "name": "deer",
     "uuid": 0x88,
-    "skin": 128,
+    "skin": 256, "texels_per_unit": 2,
     "bones": ("Torso", "Neck", "Head", "EarR", "EarL", "Tail", "ArmR", "ArmL", "ArmLowerR", "ArmLowerL",
               "LegR", "LegL", "LegLowerR", "LegLowerL"),
     "parents": {"Neck": "Torso", "Head": "Neck", "Tail": "Torso", **both_parents("Ear", "Head"),
@@ -357,20 +307,34 @@ DEER = {
     "origins": {"Torso": (0, 15, 0), "Neck": (0, 16, -7), "Head": (0, 23, -8), "Tail": (0, 18, 8),
                 **sides({"Ear": (2.5, 25.5, -9.5), "Arm": (2.5, 12, -6), "ArmLower": (2.5, 6, -6),
                          "Leg": (2.5, 12, 6), "LegLower": (2.5, 6, 6.25)})},
+    "shapes": {
+        "body": (.87, 1), "neck": (1.24, .87), "head": (.84, 1), "snout": (.84, 1),
+        "ear": (.85, .56, -45, 0, 0), "antler_beam": (1, .67, -22.5, 0, 0),
+        "antler_tine": (.96, .42, 22.5, 0, 0), "antler_brow": (1, .48, 0, -45, 0),
+        "foreleg": (.77, 1.18), "hind_leg": (.66, 1.32), "hoof": (1, .82), "tail": (.54, 1, 0, -22.5, 1),
+    },
     "cubes": [
-        ("body", "Torso", (-3.5, 11, -8), (3.5, 18, 8), over(mottle(DEER_COAT, 34), deer_body_rule)),
-        ("neck", "Neck", (-2, 15, -10), (2, 24, -6), over(mottle(DEER_COAT, 35), deer_neck_rule)),
-        ("head", "Head", (-2.5, 21, -14), (2.5, 26, -8), over(mottle(DEER_COAT, 36), deer_head_rule)),
-        ("snout", "Head", (-1.5, 21, -18), (1.5, 24, -14), over(mottle(DEER_COAT, 37), deer_snout_rule)),
-        *antlers(),
-        *pair("ear", "Ear", (2.5, 24.5, -10), (5.5, 26.5, -9), over(mottle([DEER_DARK, DEER_COAT[1]], 38), deer_ear_rule)),
-        ("tail", "Tail", (-1, 14, 8), (1, 18, 9), over(mottle([DEER_DARK, DEER_COAT[1]], 39), deer_tail_rule)),
-        *pair("foreleg", "Arm", (1.5, 6, -7), (3.5, 12, -5), mottle(DEER_COAT, 40)),
-        *pair("foreleg_lower", "ArmLower", (1.75, 0, -6.75), (3.25, 6, -5.25),
-              over(mottle([DEER_COAT[1], DEER_DARK], 41), deer_shin_rule)),
-        *pair("hind_leg", "Leg", (1.25, 6, 4.5), (3.75, 13, 7.5), mottle(DEER_COAT, 42)),
-        *pair("hind_leg_lower", "LegLower", (1.75, 0, 5.5), (3.25, 6, 7),
-              over(mottle([DEER_COAT[1], DEER_DARK], 43), deer_shin_rule)),
+        ("body", "Torso", (-3.5, 11, -8), (3.5, 18, 8), deer_flank),
+        ("neck", "Neck", (-2, 15, -10), (2, 24, -6),
+         hell.surface(DEER_COAT, {"north": ("2wwww2", "2wwww2", "23ww32", "223322", "122221")}, accents={"w": CREAM[3]})),
+        ("head", "Head", (-2.5, 21, -14), (2.5, 26, -8), HIDE),
+        ("snout", "Head", (-1.6, 21, -17.6), (1.6, 24, -13.6), hell.surface(CREAM)),
+        ("nose", "Head", (-1.45, 22.5, -18), (1.45, 24.1, -16.8), hell.surface(HOOF)),
+        *pair("eye", "Head", (2.14, 22.84, -13.7), (2.59, 24.74, -11.8),
+              hell.surface(HOOF, hell.sides(("1111", "1w00", "0000", "1001")), accents={"w": CREAM[4]}), shared=True),
+        *pair("antler_beam", "Head", (1, 25.6, -10), (2.2, 31, -8.8), VELVET, shared=True),
+        *pair("antler_branch", "Head", (2.4, 28.1, -10), (5.9, 29, -8.8), VELVET, shared=True),
+        *pair("antler_tine", "Head", (4.96, 28.6, -10), (6, 32, -8.8), VELVET, shared=True),
+        *pair("antler_brow", "Head", (1.48, 26.7, -10), (2.6, 29.9, -9), VELVET, shared=True),
+        *pair("ear", "Ear", (1.3, 24.6, -10.3), (3.6, 28.9, -9),
+              hell.surface(DEER_COAT, {"north": ("1221", "1441", "1331", "0110")})),
+        ("tail", "Tail", (-1, 14, 7.65), (1, 18, 9.3), hell.surface(CREAM)),
+        *pair("foreleg", "Arm", (1.5, 5.8, -7), (3.5, 13, -5), HIDE),
+        *pair("foreleg_lower", "ArmLower", (1.75, .6, -6.75), (3.25, 6.2, -5.25), SOCK),
+        *pair("hind_leg", "Leg", (1.25, 5.8, 4.5), (3.75, 14, 7.5), HIDE),
+        *pair("hind_leg_lower", "LegLower", (1.75, .6, 5.5), (3.25, 6.2, 7), SOCK),
+        *pair("hoof", "ArmLower", (1.6, 0, -7.3), (3.4, 1.6, -5.1), hell.surface(HOOF)),
+        *pair("rear_hoof", "LegLower", (1.6, 0, 4.95), (3.4, 1.6, 7.15), hell.surface(HOOF)),
     ],
 }
 
@@ -772,7 +736,18 @@ def deer_clips():
     spawn.pos("Torso", [(0, v(0, -2.0)), (0.18, v(0, 1.0)), (0.32, v(0, -0.3)), (0.45, v())])
     spawn.rot("Neck", [(0, v(30)), (0.18, v(-6)), (0.45, v())])
     both(spawn, "Ear", [(0, v(0, 40, 0)), (0.2, v(0, -10, 0)), (0.45, v())])
-    return [idle, walk, run, graze, alert, butt, hurt, death, spawn]
+    sleep = Clip("sleep", 4, "loop", 10)
+    sleep.pos("Torso", [(0, v(0, -9.5)), (2, v(0, -9.3)), (4, v(0, -9.5))])
+    sleep.rot("Torso", hold(sleep, v(0, 0, 4)))
+    sleep.tracks["Torso"]["scale"] = [(0, v(1, 1, 1)), (2, v(1.02, 1.03, 1)), (4, v(1, 1, 1))]
+    sleep.rot("Neck", [(0, v(85, -40)), (2, v(83, -40)), (4, v(85, -40))])
+    sleep.rot("Head", hold(sleep, v(-78)))
+    sleep.rot("EarR", [(t, v(0, 0, roll)) for t, roll in ((0, -25), (2.6, -25), (2.75, -5), (2.9, -25), (4, -25))])
+    sleep.rot("EarL", hold(sleep, v(0, 0, 25)))
+    sleep.rot("Tail", hold(sleep, v(-15)))
+    for limb, angle in (("Arm", -80), ("Leg", -80), ("ArmLower", 168), ("LegLower", 165)):
+        both(sleep, limb, hold(sleep, v(angle)))
+    return [idle, walk, run, graze, alert, butt, hurt, death, spawn, sleep]
 
 
 # ---- outputs -------------------------------------------------------------------------------------

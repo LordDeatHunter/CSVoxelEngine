@@ -496,10 +496,14 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
     puddle (`WildlifeManager.Puddles`, authoritative only) that envenoms whoever stands in it every pulse while it lasts,
     and breathes the bloom's miasma (`AmbientEffects.UpdateBloomClouds`).
-  Both rigs and skins are placeholders from `tools/generate-jungle-mob-models.py` (on the critter generator), network
+  Both rigs and skins come from `tools/generate-jungle-mob-models.py` (on the critter generator), network
   kinds 31 and 32 (protocol 81). `JunglePredatorTests`; `visual-examples/jungle-predators.json` (`VOXEL_TIME=147`).
 
 ### Wildlife
+
+The stag and jungle cat use 256×256 skins from `tools/generate-critter-models.py` and
+`tools/generate-jungle-mob-models.py` respectively. The other mammals embed their skins. Both boars
+carry their curved tusks on the animated jaw. The bats use cutout membranes on the arm bones.
 
 The animals of the wild are `Animal`s (`Entities/Wildlife/`): `RealmMob`s that are not hostile by nature, run by one
 `WildlifeManager` (a `RealmMobManager<Animal>`). `WildlifeSpecies` is the one table of them: a `WildlifeSpeciesInfo`

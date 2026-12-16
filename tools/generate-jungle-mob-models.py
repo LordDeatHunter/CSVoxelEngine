@@ -1,4 +1,4 @@
-"""Deterministic generator of the two new jungle mobs' models: rig, clips and skin (placeholder art, USER_TODO.md).
+"""Deterministic generator of the two jungle mobs' models: rig, clips and skin.
 
 Writes, under OpenGLTest/assets/models/entity:
   jungle_stalker.bbmodel + jungle_stalker.png    a big dark jungle cat that stalks, crouches and pounces
@@ -10,7 +10,7 @@ for byte. Run from the repo root:
     python -I tools/generate-jungle-mob-models.py           (writes the four files)
     python -I tools/generate-jungle-mob-models.py --check   (exit 1 if any file differs)
 
-Rigs. Both face -Z, stand with their feet on y = 0 (16 px = 1 block), carry no rest rotation and keep the six groups
+Rigs. Both face -Z, stand with their feet on y = 0 (16 px = 1 block), and keep the six groups
 EntityContract.HumanoidParts asks for (ArmR/ArmL the forelegs, LegR/LegL the hind legs), everything under Torso.
   jungle_stalker  Neck > Head with EarR/EarL; Tail > TailTip; ArmLowerR/L and LegLowerR/L under the legs.
   venom_spitter   Head with Jaw under it; LegLowerR/L (the long hind feet) under the hind legs.
@@ -36,44 +36,31 @@ front_dist = critters.front_dist
 
 # ---- the jungle stalker --------------------------------------------------------------------------
 
-CAT_COAT = [(30, 34, 32), (22, 26, 26), (40, 46, 42)]
-CAT_ROSETTE = (12, 14, 14)
-CAT_BELLY = (58, 62, 56)
-CAT_EYE = (226, 196, 60)
-CAT_NOSE = (70, 52, 52)
-CAT_CLAW = (190, 186, 170)
+CAT_COAT = hell.palette("090b18 141928 252c40 39415a 535f76")
+CAT_FUR = hell.surface(CAT_COAT)
+CAT_EYE = hell.surface(hell.palette("130e19 9b541d f09623 ffce39 fff7a8"),
+                       hell.sides(("00000", "43033", "32022", "11111")))
+CAT_PAW = hell.surface(CAT_COAT, {"north": ("232322", "332332", "110110", "440440")})
 
 
-def cat_body_rule(face, x, y, w, h):
-    if face == "down":
-        return CAT_BELLY
+def rosettes(face, x, y, w, h, ax, ay):
     if face in ("east", "west", "up"):
-        return CAT_ROSETTE if hash2(x // 2, y // 2, 51) % 5 == 0 else None
-    return None
-
-
-def cat_head_rule(face, x, y, w, h):
-    if face in ("east", "west") and (front_dist(face, x, y, w, h), y) in ((2, 1), (2, 2)):
-        return CAT_EYE
-    if face == "north" and y in (1, 2) and x in (1, w - 2):
-        return CAT_EYE
-    return None
-
-
-def cat_muzzle_rule(face, x, y, w, h):
-    if face == "north" and y == 0 and 1 <= x < w - 1:
-        return CAT_NOSE
-    return CAT_BELLY if face == "down" else None
-
-
-def cat_paw_rule(face, x, y, w, h):
-    return CAT_CLAW if face == "north" and y == h - 1 and x % 2 == 0 else None
+        u = front_dist(face, x, y, w, h) if face != "up" else x
+        row = y // 6
+        col, dx = divmod(u + 4 * row, 9)
+        mark = ("..00..", ".0..1.", "01..0.", ".000..")
+        dy = y % 6
+        if dy < len(mark) and dx < 6 and hash2(row, col, 41) % 5:
+            tone = mark[dy][dx]
+            if tone != ".":
+                return CAT_COAT[int(tone) + (face == "up")]
+    return CAT_FUR(face, x, y, w, h, ax, ay)
 
 
 STALKER = {
     "name": "jungle_stalker",
     "uuid": 0x8C,
-    "skin": 128,
+    "skin": 256, "texels_per_unit": 2,
     "bones": ("Torso", "Neck", "Head", "EarR", "EarL", "Tail", "TailTip", "ArmR", "ArmL", "ArmLowerR", "ArmLowerL",
               "LegR", "LegL", "LegLowerR", "LegLowerL"),
     "parents": {"Neck": "Torso", "Head": "Neck", "Tail": "Torso", "TailTip": "Tail", **both_parents("Ear", "Head"),
@@ -83,20 +70,31 @@ STALKER = {
                 "TailTip": (0, 14, 22),
                 **sides({"Ear": (2.5, 19, -16.5), "Arm": (3, 10, -9), "ArmLower": (3, 5, -9),
                          "Leg": (3, 10, 9), "LegLower": (3, 5, 9.25)})},
+    "shapes": {
+        "body": (.84, 1), "neck": (1.2, .98), "head": (.83, 1), "ear": (1, .65, -22.5, 0, 0),
+        "muzzle": (.87, 1), "foreleg": (.76, 1.26), "hind_leg": (.8, 1.42),
+        "forepaw": (1, .8), "hind_paw": (1, .8), "ruff": (.48, 1, -22.5, 0, 1),
+    },
     "cubes": [
-        ("body", "Torso", (-4, 9, -12), (4, 16, 12), over(mottle(CAT_COAT, 52), cat_body_rule)),
-        ("neck", "Neck", (-2.5, 12, -14), (2.5, 17, -10), mottle(CAT_COAT, 53)),
-        ("head", "Head", (-3.5, 13, -21), (3.5, 19, -14), over(mottle(CAT_COAT, 54), cat_head_rule)),
-        ("muzzle", "Head", (-2, 13, -23), (2, 16, -21), over(mottle(CAT_COAT, 55), cat_muzzle_rule)),
-        *pair("ear", "Ear", (1.5, 19, -17), (3.5, 21, -16), mottle(CAT_COAT, 56)),
-        ("tail", "Tail", (-1, 13, 12), (1, 15, 22), mottle(CAT_COAT, 57)),
-        ("tail_tip", "TailTip", (-1, 13, 22), (1, 15, 30), mottle([CAT_ROSETTE, CAT_COAT[0]], 58)),
-        *pair("foreleg", "Arm", (1.5, 5, -10.5), (4.5, 11, -7.5), mottle(CAT_COAT, 59)),
-        *pair("foreleg_lower", "ArmLower", (1.75, 0, -10.25), (4.25, 5, -7.75),
-              over(mottle(CAT_COAT, 60), cat_paw_rule)),
-        *pair("hind_leg", "Leg", (1.5, 5, 7.5), (4.5, 12, 10.5), mottle(CAT_COAT, 61)),
-        *pair("hind_leg_lower", "LegLower", (1.75, 0, 7.75), (4.25, 5, 10.25),
-              over(mottle(CAT_COAT, 62), cat_paw_rule)),
+        ("body", "Torso", (-4, 9, -12), (4, 16, 12), rosettes),
+        ("neck", "Neck", (-3.1, 11, -15), (3.1, 17, -9), CAT_FUR),
+        ("head", "Head", (-3.5, 13, -21), (3.5, 19, -14), CAT_FUR),
+        ("muzzle", "Head", (-2.6, 12.9, -23), (2.6, 15.8, -20),
+         hell.surface(CAT_COAT, {"north": ("33300333", "42400424", "34300343", "00011000", "12222221")})),
+        ("nose", "Head", (-1.35, 15, -23.55), (1.35, 16.1, -22.5), hell.surface(CAT_COAT[:2] + CAT_COAT[:3])),
+        *pair("eye", "Head", (.94, 15.8, -21.3), (3.13, 17.6, -20), CAT_EYE, shared=True),
+        *pair("ruff", "Head", (2.6, 12.8, -19), (4.1, 16.4, -15.4), CAT_FUR, shared=True),
+        *pair("ear", "Ear", (1.2, 18.6, -17.5), (3.5, 21.3, -16),
+              hell.surface(CAT_COAT, {"north": ("0110", "0440", "0330", "1221")})),
+        ("tail", "Tail", (-1, 13, 11.6), (1, 15, 22.3), CAT_FUR),
+        ("tail_tip", "TailTip", (-.85, 13.1, 21.6), (.85, 14.9, 30),
+         hell.surface(CAT_COAT, hell.sides(("221100221100", "332211332211", "110000110000")))),
+        *pair("foreleg", "Arm", (1.5, 4.6, -10.8), (4.5, 14, -7.4), rosettes),
+        *pair("hind_leg", "Leg", (1.5, 4.6, 7.1), (4.5, 14, 10.9), rosettes),
+        *pair("foreleg_lower", "ArmLower", (1.75, .7, -10.25), (4.25, 5.3, -7.75), CAT_FUR),
+        *pair("hind_leg_lower", "LegLower", (1.75, .7, 7.75), (4.25, 5.3, 10.25), CAT_FUR),
+        *pair("forepaw", "ArmLower", (1.35, 0, -11.9), (4.65, 1.9, -7.55), CAT_PAW),
+        *pair("hind_paw", "LegLower", (1.35, 0, 6.1), (4.65, 1.9, 10.45), CAT_PAW),
     ],
 }
 
