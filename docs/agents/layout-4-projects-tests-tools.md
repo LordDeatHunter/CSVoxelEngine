@@ -415,7 +415,6 @@ tools/                                # asset generators: models, animation clip
   generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
-  paint-fire-mob-skins.py             # repaints the skin embedded in fire_wisp.bbmodel in place (placeholder art, colored from each texel's place on the model); --check
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette

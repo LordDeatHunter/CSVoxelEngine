@@ -197,6 +197,7 @@ MASKS = [
     ("entities", "scorchback", lambda r, g, b: r == 255 and g >= 160),
     ("entities", "fire_salamander", warm(50)),
     ("entities", "fire_wisp", warm(50)),
+    ("entities", "crystal_snail", lambda r, g, b: g >= 155 and b > r + 80 and g > r + 50),
     ("entities", "cloudgolem", lambda r, g, b: g - r >= 80 and b > 200),
     ("entities", "hellbrute", lambda r, g, b: r == 255 and b < 120),
     ("entities", "shardling", bright(190)),

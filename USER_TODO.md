@@ -477,39 +477,15 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
   face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
   sockets in its upper half. Delete the generator once the art is hand-made.
-- [ ] **Earthworm and tumbleweed** — `earthworm.bbmodel` (four pink segments: `Head` the front, `LegR`/`LegL` the
-  back and the tail; clips `idle`, `walk` (the wriggle), `hurt`, `death`, `spawn`) and `tumbleweed.bbmodel` (three
-  crossed twig hoops round a core, every group under `Torso`, whose `walk` clip is one full roll), embedded 64x64
-  skins of 9 colors, built in Blockbench through its MCP plugin from a throwaway session script. Item sprite
-  `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
+- [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Duck drops** — `raw_duck.png` and
   `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.
-- [ ] **Wind seed** — `wind_seed.bbmodel` (a husk on a stalk under a white tuft; the
-  tuft arms are `ArmR`/`ArmL`/`LegR`/`LegL`), embedded 64x64 skin, built in Blockbench through its
-  MCP plugin from a throwaway session script. Keep the six humanoid group names under `Torso`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Hare and goat drops** —
   `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`: the venison sprites palette-swapped by
   `tools/generate-game-meat-sprites.py` (delete it once they are drawn). `feather.png` is still the crow's dark
   feather, now shared by every bird.
-- [ ] **Shell critters** — `snail.bbmodel`, `crystal_snail.bbmodel` (groups `Torso` > `Head` > `ArmL`/`ArmR` the eye
-  stalks, `LegL`/`LegR` the two halves of the foot, `Shell`), embedded 64x64 skins of 6-7
-  colors, and the mask `textures/entities_emissive/crystal_snail.png` (the shard). Built in Blockbench through its
-  MCP plugin from a throwaway session script. Keep the group names and the clips `idle`, `walk`, `hide` (a looping
-  pose: everything but the shell scaled and drawn in), `hurt`, `death` and `spawn`.
-- [ ] **Corpse Bloom** — `corpse_bloom.bbmodel`, a carrion flower with four two-part petals around a spadix.
-  The 128x32 skin is embedded. Keep the groups and clips checked by `CorpseBloom`.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
-- [ ] **Fire Wisp** — `fire_wisp.bbmodel` (a small flame spirit: a glowing core with two dark eyes, a three-step
-  flame crown, ember motes circling it, three flame tails; 128x64 skin at two texels to the model unit, in 7 flat
-  colors: a 6-step fire ramp and the eye). Built and saved in Blockbench 5 through its MCP plugin (no generator for
-  the model); its embedded skin is repainted in place by `tools/paint-fire-mob-skins.py`, so remove the wisp from
-  that script when a hand-painted skin replaces it. Wired as `FireWisp`
-  (`FireWisp.ValidateContent`, the flyer's contract). Keep the humanoid group names (`Head` is the crown with
-  `Crown2` > `Crown3`, `ArmL`/`ArmR` and `Orbit` the motes, all three pivoted at the core's center so a yaw circles
-  them, `LegL`/`LegR` with `LegTip...` and `Tail` > `TailTip` the flame tails), the clips `idle`, `fly`, `cast` (with
-  `release`), `hurt`, `death` (shrinks to nothing) and `spawn` (grows from nothing), and no `sleep` clip: it never
-  sleeps. Repainted, rerun `tools/generate-emissive-masks.py`.
 
 ## UI
 

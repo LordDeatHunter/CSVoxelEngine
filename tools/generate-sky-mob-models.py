@@ -31,39 +31,77 @@ _spec = importlib.util.spec_from_file_location("hell_mobs", os.path.join(HERE, "
 hell = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hell)
 
-Clip, v, cycle, material, face_with_eyes = hell.Clip, hell.v, hell.cycle, hell.material, hell.face_with_eyes
+Clip, v, cycle = hell.Clip, hell.v, hell.cycle
 
 
 # ---- the two rigs: cubes as (name, bone, from, to, material) --------------------------------------
 
-RAPTOR_FEATHER = (92, 132, 176)
-RAPTOR_BELLY = (208, 222, 236)
+SKY = hell.palette("243651 3c5678 587ca0 79a0c0 9fc3dc c2dded e0effa ffffff")
+BRASS = hell.palette("793721 b96924 e99a2a ffcd45 fff1a2")
+PLUME = hell.surface(SKY, hell.sides(("33444334", "23433323", "22322212", "11211101")))
+DOWN = hell.surface(SKY[3:])
+BEAK = hell.surface(BRASS, hell.sides(("344443", "233332", "122221", "011110")))
+MASK = hell.surface(SKY, {"north": ("2222332222", "3100110013", "0ygy00ygy0", "00oo00oo00", "5115555115",
+                                     "6555665556", "6666666666")},
+                    accents={"y": BRASS[3], "g": (9, 16, 32), "o": BRASS[1]})
+
+
+def primaries(right):
+    """Stagger the ends of the long flight feathers and carry the white bar across both wings."""
+    def paint(face, x, y, w, h, ax, ay):
+        if face not in ("up", "down"):
+            return SKY[1] if face == "north" and (x if (not right) else w - x - 1) < w - 1 else (0, 0, 0, 0)
+        u = x if right else w - x - 1
+        d = h - y - 1 if face == "up" else y
+        row = d // 4
+        if u >= w - (row - 1) ** 2 - (d % 4 == 3) or u > w * .64 and d % 4 == 3:
+            return (0, 0, 0, 0)
+        band = (u + abs(d % 4 - 2) + row) / w
+        base = 5 if .33 < band < .5 or band > .92 else 1 if band > .5 else 2
+        return SKY[base + (1, 2, 1, 0)[d % 4]]
+    return paint
+
+
 RAPTOR = {
-    "name": "galeraptor",
-    "uuid": 0xd0,
-    "skin": 128,
+    "name": "galeraptor", "uuid": 0xd0, "skin": 256, "texels_per_unit": 3,
     "origins": {"Torso": (0, 6, 0), "Head": (0, 9, -4), "ArmR": (3, 8, -1), "ArmL": (-3, 8, -1),
                 "LegR": (1.5, 4, 0), "LegL": (-1.5, 4, 0)},
+    "shapes": {
+        "body": (.74, 1), "belly": (.73, 1), "head": (.88, 1), "beak": (.82, 1),
+        "hook": (.45, 1, 0, -22.5, 1), "crest": (1, .56, 0, 45, 0),
+        "cheek": (.56, 1, 0, -45, 1), "wing": (.99, 1), "mantle": (.98, 1),
+        "leg": (.74, 1), "talon": (.64, 1, 0, 22.5, 1), "fan": (1, .83, 0, -22.5),
+    },
     "cubes": [
-        ("body", "Torso", (-3, 4, -5), (3, 9, 4), material(RAPTOR_FEATHER, 31)),
-        ("belly", "Torso", (-2.5, 3.5, -4), (2.5, 5, 3), material(RAPTOR_BELLY, 32, 10)),
-        ("tail", "Torso", (-2, 6, 4), (2, 8, 10), material((70, 104, 148), 33)),
-        ("head", "Head", (-2.5, 8, -9), (2.5, 12, -4),
-         face_with_eyes(RAPTOR_BELLY, 34, (255, 210, 64), 1, (0, 4))),
-        ("beak", "Head", (-1, 8.5, -12), (1, 10.5, -9), material((236, 184, 72), 35, 12)),
-        ("crest", "Head", (-0.5, 12, -8), (0.5, 15, -5), material((176, 216, 248), 36, 10)),
-        ("wing_right", "ArmR", (3, 7.5, -4), (15, 8.5, 2), material(RAPTOR_FEATHER, 37)),
-        ("tip_right", "ArmR", (15, 7.5, -3), (21, 8.5, 1), material((176, 216, 248), 38, 12)),
-        ("wing_left", "ArmL", (-15, 7.5, -4), (-3, 8.5, 2), material(RAPTOR_FEATHER, 37)),
-        ("tip_left", "ArmL", (-21, 7.5, -3), (-15, 8.5, 1), material((176, 216, 248), 38, 12)),
-        ("leg_right", "LegR", (1, 1, -1), (2, 4, 1), material((236, 184, 72), 39, 10)),
-        ("talon_right", "LegR", (0.5, 0, -2), (2.5, 1, 1), material((60, 52, 46), 40, 8)),
-        ("leg_left", "LegL", (-2, 1, -1), (-1, 4, 1), material((236, 184, 72), 39, 10)),
-        ("talon_left", "LegL", (-2.5, 0, -2), (-0.5, 1, 1), material((60, 52, 46), 40, 8)),
+        ("body", "Torso", (-3.1, 4, -5), (3.1, 9.5, 4.7), PLUME),
+        ("belly", "Torso", (-2.7, 3.3, -5.5), (2.7, 7.1, 3.2), DOWN),
+        ("fan", "Torso", (-2.3, 6.3, 3), (2.3, 7.5, 11), PLUME),
+        ("head", "Head", (-2.7, 7.72, -9.4), (2.7, 12.42, -3.85), MASK),
+        ("beak", "Head", (-1.49, 8.43, -12.4), (1.49, 10.16, -9), BEAK),
+        ("hook", "Head", (-.93, 7.03, -12.91), (.93, 9.32, -11.34), hell.surface(SKY)),
+        *hell.pair("cheek", "Head", (1.94, 6.22, -7.24), (3.18, 10.4, -4), DOWN),
+        *hell.pair("crest", "Head", (.42, 11.7, -8.39), (1.88, 16.71, -5.96), DOWN),
+        ("wing_right", "ArmR", (2.47, 7.47, -4.1), (21.3, 8.41, 3.38), primaries(True)),
+        ("wing_left", "ArmL", (-21.3, 7.47, -4.1), (-2.47, 8.41, 3.38), primaries(False)),
+        *hell.pair("mantle", "Arm", (2.45, 7.32, -4.46), (9, 9.05, 2.6), PLUME),
+        *hell.pair("leg", "Leg", (.75, .85, -1), (2.28, 4.87, 1), BEAK),
+        *hell.pair("foot", "Leg", (.47, .55, -2), (2.48, 1.55, 1), BEAK),
+        *hell.pair("talon", "Leg", (.73, 0, -2.69), (2.2, 1.2, -1.21), hell.surface(SKY)),
     ],
 }
 
-SKY = hell.palette("243651 3c5678 587ca0 79a0c0 9fc3dc c2dded e0effa ffffff")
+
+def sweep_raptor(project):
+    """Narrow the outboard ends and sweep each wing back from the shoulder."""
+    for part in project["elements"]:
+        if not part["name"].startswith(("wing_", "mantle_")):
+            continue
+        wing = part["name"].startswith("wing_")
+        for vertex in part["vertices"].values():
+            if vertex[0] * part["origin"][0] > 0:
+                vertex[2] = round(vertex[2] * (.62 if wing else .8) + (4.5 if wing else 1.6), 4)
+
+
 SLATE = hell.carved(SKY[:4])
 STONE = hell.carved(SKY[2:6])
 MIST = hell.carved(SKY[3:7])
@@ -136,14 +174,14 @@ def flap(clip, times, angles, droop=0):
 def raptor_clips():
     idle = Clip("idle", 0.8, "loop", 1)
     # Hovering in place: slow, deep beats, the body rising on each downstroke, the talons hanging.
-    flap(idle, [0, 0.4, 0.8], [34, -26, 34])
+    flap(idle, [0, .13, .35, .53, .8], [34, 21, -28, -12, 34])
     idle.pos("Torso", [(0, v(0, -0.4)), (0.4, v(0, 0.6)), (0.8, v(0, -0.4))])
     idle.rot("Head", [(0, v(-4, 0, 0)), (0.4, v(2, 0, 0)), (0.8, v(-4, 0, 0))])
     idle.rot("LegR", [(0, v(12)), (0.4, v(6)), (0.8, v(12))])
     idle.rot("LegL", [(0, v(12)), (0.4, v(6)), (0.8, v(12))])
     fly = Clip("fly", 0.45, "loop", 2)
     # Cruising: quick, shallower beats swept a little back, the talons tucked under the tail.
-    flap(fly, [0, 0.225, 0.45], [26, -20, 26], droop=8)
+    flap(fly, [0, .08, .19, .31, .45], [28, 14, -24, -7, 28], droop=8)
     fly.pos("Torso", [(0, v(0, -0.3)), (0.225, v(0, 0.3)), (0.45, v(0, -0.3))])
     fly.rot("Head", [(0, v(-10)), (0.45, v(-10))])
     fly.rot("LegR", [(0, v(70)), (0.45, v(70))])
@@ -257,7 +295,10 @@ def shard_texel(x, y):
 def outputs():
     files = []
     for rig, clips in ((RAPTOR, raptor_clips()), (GOLEM, golem_clips())):
-        text = hell.inline_number_arrays(json.dumps(hell.project(rig, clips), indent=4)) + "\n"
+        project = hell.project(rig, clips)
+        if rig is RAPTOR:
+            sweep_raptor(project)
+        text = hell.inline_number_arrays(json.dumps(project, indent=4)) + "\n"
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".bbmodel"), text.encode("utf-8"), True))
         files.append((os.path.join(hell.ENTITY_DIR, rig["name"] + ".png"), hell.skin(rig), False))
     files.append((os.path.join(hell.ITEM_DIR, "cloud_shard.png"), hell.png_bytes(SHARD_SIZE, shard_texel), False))

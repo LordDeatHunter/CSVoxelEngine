@@ -455,7 +455,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   times `CloudStrength` (1 at the burst, falling to 0), so it thins as it fades; the poison keeps its full reach until
   the cloud ends, and the cloud ends with a dying bloom. `Posture` carries the open bit and, above it, the strength
   in 7 steps, so a client's mirror sheds the same cloud. Framed in `visual-examples/corpse-bloom-cloud.json`. Model: `Base` > `Bulb` >
-  `Spadix` > `SpadixTip`, and under `Bulb` the petals `PetalN/S/E/W`, each with a `...Tip`, lying flat outward.
+  `Spadix` > `SpadixTip`, and under `Bulb` the petals `PetalN/S/E/W`, each with a `...Tip`, lying flat outward. Each petal has a green outer face and a spotted red inner face.
   Clips: `idle` (open), `closed` (a loop: the bud shut, the ambush pose), `spew` with `impact` (the petals gulp
   shut, the bulb swells, the burst is the `impact`), `hurt` and `death`. The bulb's swelling is a scale track.
 - **Giant Centipede** (`Centipede`, `centipede.json`, hp 70): a wildlife species that runs a player within
@@ -656,6 +656,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
     (`WispSpawnMin..MaxRadiusBlocks`) within `WispSpawnSearchHalfHeight` of the target's feet for a burning fluid
     cell with air over it (live cells only: a lake, a cave pool, poured lava; never in hell) and raises one
     `WispSpawnLiftBlocks` over it, unless `WispMaxPerPool` already keep homes within `WispCrowdRadiusBlocks`.
+  - The wisp has a custom embedded skin. Regenerate its glow mask with `tools/generate-emissive-masks.py`.
   - `FireWispTests` (leash, guard range, the bolt's burn, the truce and its end, the trail schema),
     `FireWispSpawnTests`; `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
     friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
@@ -726,7 +727,7 @@ posture, so a mirror hangs with it. The surface bat does not come out of cave mo
 **hummingbird** (`Hummingbird`, jungle days) has a ruby throat and forked tail. It flies the round of a `NectarVisit`: it holds a point for
 `NectarDwell*`, then darts over the next flower in bloom, a block whose file says `nectar` (`BlockType.Nectar`:
 flower, desert flower, cactus flower, ember bloom), never the one it just left when there is another, or with none
-about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts.
+about to some point near it. The **wind seed** (`WindSeed`, the sky's Meadow islands, groups) only drifts. Its four tuft groups carry radiating filaments and down.
 `SmallFlyerTests`; `visual-examples/small-flyers.json`.
 
 **The water strider** (`WaterStrider`, a critter of fresh water: forest, taiga, steppe, savanna and jungle ponds,
@@ -817,9 +818,9 @@ player moving at `CritterSquashMinSpeed` or faster, or coming down that fast, ov
 standing still spares it. It runs on the authoritative side, so a client sees the death like any other.
 `CritterTests`; `visual-examples/beetle-kin.json`.
 
-**Shell critters** (`ShellCritter`, one class over four species; Blockbench models, `USER_TODO.md`): the **snail**
+**Shell critters** (`ShellCritter`, one class over four species with embedded skins): the **snail**
 of the damp ground (the waterside of forest, taiga and steppe, the whole jungle), the **crystal snail** of the
-Crystal caves (its shell a glowing shard), the **hermit crab** of the beaches (a `Beach` rule like the crab's) and
+Crystal caves (its shell a cluster of glowing prisms), the **hermit crab** of the beaches (a `Beach` rule like the crab's) and
 the **skull crab** of hell's Ashlands. The first critters with a habit: one **heeds** whoever a hit could hurt
 within `ShellWithdrawRangeBlocks` (never a creative or flying player), stops and holds the looping `hide` pose (set
 as its gait, so no action clip is involved), and comes out `ShellHideSeconds` after the last frame anybody was that
