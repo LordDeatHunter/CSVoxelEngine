@@ -1,6 +1,6 @@
 {
   "name": "Stamp Mill",
-  "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
+  "model": { "parent": "block/cube_all", "textures": { "all": "stamp_mill_frame" } },
   "renderer": "multiblock_part",
   "hasItem": false,
   "hardness": 5,

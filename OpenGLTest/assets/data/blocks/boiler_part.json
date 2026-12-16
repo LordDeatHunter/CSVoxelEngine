@@ -1,6 +1,6 @@
 {
   "name": "Boiler",
-  "model": { "parent": "block/cube_all", "textures": { "all": "stone_bricks" } },
+  "model": { "parent": "block/cube_all", "textures": { "all": "boiler_plating" } },
   "renderer": "multiblock_part",
   "hasItem": false,
   "hardness": 6,

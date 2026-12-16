@@ -201,9 +201,9 @@ also why a multiblock face may carry no `cullface` and may not cover a whole cel
 per-corner AO path indexes neighbor deltas by `Chunk.CubeFaces` corner order, which rotation
 breaks, so a multiblock shades flat on every facing.
 
-**Shape.** The three shipped structures are not cubes (a beehive kiln, a stepped shaft, a furnace under a
-chimney), so their six blocks set `"occludes": false, "castsAO": false` (a neighbor's face must not be culled
-against a cell the model only partly fills) and the anchor declares `multiblock.boxes`: axis-aligned boxes in
+**Shape.** The beehive kiln, shaft bloomery, alloy furnace, riveted boiler and stamp mill all leave
+part of their volume open. Their anchors and parts set `"occludes": false, "castsAO": false` so
+neighbor faces stay visible. Each anchor declares `multiblock.boxes`, axis-aligned boxes in
 volume cell space tracing the model's tiers. `MultiblockBoxes.Build` (`Content/Shapes/`) turns them to each
 facing and cuts them up per cell at load into `BlockType.MultiblockCellBoxes` (facing, cell, boxes; a box
 outside the volume or a cell left without a piece throws naming the file, since such a cell could be neither

@@ -47,17 +47,12 @@
 - [ ] **Steel spring** — `items/steel_spring.png` and `hot_steel_spring.png` are generated 32x32 five-color stand-ins
   (`tools/generate-steel-part-sprites.py`; delete it once they are replaced). Keep the hot one in the glowing ramp the
   other hot steel parts use.
-- [ ] **Boiler and steam engine** — `models/block/boiler.json` is the mud brick kiln's model retiled (stone bricks, an
-  anvil-tiled dome; it must keep `KilnLayout.Kiln`'s mouth and bowl), `boiler_plating` wears `stone_bricks`, and
-  `models/block/steam_engine.json` is a rod and an iron flywheel. Draw a riveted iron boiler and a beam engine.
+- [ ] **Steam engine** — `models/block/steam_engine.json` is a rod and an iron flywheel. Draw a beam engine.
 - [ ] **Assembler** — `models/block/assembler.json` is a one-box placeholder (plank sides, anvil ends).
 - [ ] **Windmill icon** — the windmill's inventory icon and recipe-grid cell draw its whole 5-cell sail span, far past
   the slot; it wants an icon model of its own (the hub and stubs of the sails).
 - [ ] **Trip hammer** — `models/block/trip_hammer.json` is a one-box placeholder (log sides, anvil ends); it wants a frame
   with a cam-lifted hammer over the station below, the hitbox equal to its parts.
-- [ ] **Stamp mill** — `models/block/stamp_mill.json` (a plank floor, a cobble mortar, log posts and beams, three anvil-tiled
-  stamps) is a hand-written 2x2x2 placeholder, and `stamp_mill_frame` wears plain `oak_planks`. Keep the model inside
-  0..32 with no face covering a whole cell plane and its `multiblock.boxes` around it.
 - [ ] **Washed ores** — `items/washed_<copper|tin|lead|silver|gold>.png` (the crushed sprite with clean glints) and
   `items/<copper|tin|lead|silver>_flecks.png` (a pinch of grains in the crushed colors) are placeholders from
   `tools/generate-washed-ore-sprites.py`; `models/block/ore_washer.json` is a one-box placeholder (planks, cobblestone
@@ -317,14 +312,6 @@ fully opaque and tileable on both axes.
   horn, so every part must read on its own. Keep it symmetric.
 - [ ] **Bellows** — `bellows_side.png`, `bellows_top.png` on a plain cube (`blocks/bellows.json`); the block wants a
   real model (boards and a pleated bag) later. Made by `tools/generate-bellows-textures.py`.
-- [ ] **Bloomery tuyere** — `bloomery_tuyere.png`, the end of the clay nozzle standing out of each side wall of the
-  bloomery (`models/block/bloomery.json`), drawn as a full tile on an 8x8-unit quad. Made by
-  `tools/generate-bellows-textures.py`.
-- [ ] **Multiblock model tiles** — made by `tools/generate-furnace-textures.py` for the kiln, bloomery and alloy
-  furnace models: `kiln_soot.png` (the floor and inner walls of a flue, throat or chimney well), `kiln_daub.png` (the
-  mud brick kiln's dome plaster), `bloomery_band.png` (the iron hoops round the bloomery's stack) and
-  `alloy_band.png` (the copper course and the firemouth header of the alloy furnace): both straps repeat every 4
-  rows, because a 2-unit band samples whichever rows its height lands on.
 - [ ] **Cloud block** — `cloud_block.png`. A soft white mottle whose alpha is about 0.7; keep the
   alpha, since it is drawn in the translucent pass.
 - [ ] **Slime block** — `slime_block.png`. Opaque, green gel in 4x4-texel cells with rims and

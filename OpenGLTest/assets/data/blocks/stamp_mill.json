@@ -4,14 +4,20 @@
   // one a second at speed 1 for a draw of 8, and takes a shaft's end against any cell of it (PowerManager, the structure's
   // cells join its network through the anchor). Right-click any cell with ore puts it in; pipes and the wrench work it like a
   // sawmill.
-  // The model is a placeholder (USER_TODO.md).
   "name": "Stamp Mill",
   "model": "block/stamp_mill",
   "renderer": "multiblock",
   "multiblock": {
     "part": "block/stamp_mill_part", "source": "block/stamp_mill_frame", "size": 2,
-    // The frame's bounds: the floor, the posts and the beams
-    "boxes": [{ "min": [0.0625, 0, 0.0625], "max": [1.9375, 1.875, 1.9375] }]
+    // Three-head stamp mill with camshaft, iron shoes, stone mortar and a side drive wheel.
+    "boxes": [
+      { "min": [0.0625, 0, 0.0625], "max": [1.9375, 0.1875, 1.9375] },
+      { "min": [0.0625, 0.1875, 0.1875], "max": [1.9375, 0.375, 1.8125] },
+      { "min": [0.1875, 0.375, 0.375], "max": [1.8125, 1.625, 1.625] },
+      { "min": [0.15625, 1.625, 0.1875], "max": [1.84375, 1.875, 1.8125] },
+      { "min": [1.8125, 0.75, 0.4375], "max": [1.96875, 1.9375, 1.625] },
+      { "min": [0.0625, 1.25, 0.9375], "max": [0.1875, 1.4375, 1.125] }
+    ]
   },
   "power": { "kind": "machine", "machine": "crush", "seconds": 1, "draw": 8 },
   "hasItem": false,

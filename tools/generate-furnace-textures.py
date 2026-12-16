@@ -1,20 +1,4 @@
-"""Deterministic generator of the kiln, bloomery and alloy furnace model tiles (placeholder art, listed in USER_TODO.md).
-
-Writes, under OpenGLTest/assets/textures/blocks (32x32 each):
-  kiln_soot.png      sooty black, the floor of a flue, throat or chimney well
-  kiln_daub.png      smooth fired clay plaster for the mud brick kiln's dome (the fired mud tile, evened out and lightened)
-  bloomery_band.png  an iron strap with rivets, the hoops around the bloomery's stack
-  alloy_band.png     a copper strap with tin rivets, the course under the alloy furnace's roof
-  ember_bed.png      glowing coals, drawn self-lit on a lit hearth (StationPasses, SmithingPasses)
-
-Both straps repeat every 4 rows (2 model units), so a band face 2 units tall on an even height shows one whole strap
-whatever rows its default UV lands on. The fired mud, copper and tin are read from their committed tiles, so a
-retouched source carries over on a re-run; the rest are fixed ramps and an integer hash. No randomness and no image
-library: the stdlib PNG reader and writer the other generators use, so re-running reproduces every file byte for byte.
-Run from the repo root:
-    python -I tools/generate-furnace-textures.py           (writes the five tiles)
-    python -I tools/generate-furnace-textures.py --check   (exit 1 if any file differs)
-"""
+"""Native 32px station materials. Run with --check to verify the committed tiles."""
 import os
 import struct
 import sys
@@ -23,70 +7,6 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOCK_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "blocks")
 SIZE = 32
-
-SOOT = ((16, 12, 11), (24, 18, 16), (34, 26, 22), (46, 36, 30))
-IRON = ((46, 46, 52), (82, 82, 90), (118, 118, 128), (156, 156, 166))
-# Coals, coldest first: charcoal, dull red, orange, yellow, white-hot
-EMBER = ((30, 18, 14), (96, 26, 10), (196, 70, 14), (246, 150, 30), (255, 226, 130))
-
-
-def _paeth(a, b, c):
-    p = a + b - c
-    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-    if pa <= pb and pa <= pc:
-        return a
-    return b if pb <= pc else c
-
-
-def read_png(path):
-    """Returns (width, height, rows of RGBA tuples) for an 8-bit RGB or RGBA, non-interlaced PNG."""
-    with open(path, "rb") as f:
-        data = f.read()
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(path + ": not a PNG")
-    pos, idat, width, height, channels = 8, b"", 0, 0, 0
-    while pos < len(data):
-        length = struct.unpack(">I", data[pos:pos + 4])[0]
-        tag = data[pos + 4:pos + 8]
-        body = data[pos + 8:pos + 8 + length]
-        pos += 12 + length
-        if tag == b"IHDR":
-            width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", body)
-            if depth != 8 or color not in (2, 6) or interlace != 0:
-                raise ValueError(path + ": only 8-bit RGB/RGBA, non-interlaced PNGs are read")
-            channels = 3 if color == 2 else 4
-        elif tag == b"IDAT":
-            idat += body
-        elif tag == b"IEND":
-            break
-    raw = zlib.decompress(idat)
-    stride = width * channels
-    rows, prev, i = [], bytearray(stride), 0
-    for _ in range(height):
-        kind = raw[i]
-        line = bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - channels] if x >= channels else 0
-            b = prev[x]
-            c = prev[x - channels] if x >= channels else 0
-            if kind == 1:
-                line[x] = (line[x] + a) & 0xFF
-            elif kind == 2:
-                line[x] = (line[x] + b) & 0xFF
-            elif kind == 3:
-                line[x] = (line[x] + ((a + b) >> 1)) & 0xFF
-            elif kind == 4:
-                line[x] = (line[x] + _paeth(a, b, c)) & 0xFF
-            elif kind != 0:
-                raise ValueError(path + ": bad filter type")
-        prev = line
-        row = []
-        for x in range(width):
-            px = tuple(line[x * channels:(x + 1) * channels])
-            row.append(px if channels == 4 else px + (255,))
-        rows.append(row)
-    return width, height, rows
 
 
 def png_bytes(width, height, texel):
@@ -109,12 +29,6 @@ def png_bytes(width, height, texel):
     return png
 
 
-def tile(name):
-    """A committed 32x32 block tile's rows, sampled modulo its size so any square tile works."""
-    width, height, rows = read_png(os.path.join(BLOCK_DIR, name + ".png"))
-    return lambda x, y: rows[(y * height // SIZE) % height][(x * width // SIZE) % width]
-
-
 def noise(x, y, salt):
     """An integer hash of a texel, 0..255, the same on every run."""
     h = (x * 374761393 + y * 668265263 + salt * 1274126177) & 0xFFFFFFFF
@@ -122,85 +36,121 @@ def noise(x, y, salt):
     return (h ^ (h >> 16)) & 0xFF
 
 
-def average(sample):
-    total = [0, 0, 0]
-    for y in range(SIZE):
-        for x in range(SIZE):
-            px = sample(x, y)
-            for c in range(3):
-                total[c] += px[c]
-    return tuple(t // (SIZE * SIZE) for t in total)
+def ramp(colors):
+    return tuple(tuple(bytes.fromhex(color)) for color in colors.split())
 
 
-def soot():
-    def texel(x, y):
-        n = noise(x, y, 1)
-        # Mostly the two darkest shades, a few lighter flecks of ash
-        shade = 0 if n < 120 else (1 if n < 215 else (2 if n < 248 else 3))
-        return SOOT[shade] + (255,)
-
-    return texel
+IRON = ramp("151924 252b37 363e49 4b5661 66737b 899799 bbc5bd")
+COPPER = ramp("381f22 63312a 924632 bd6437 de8949 fab764 ffe69c")
+CLAY = ramp("492923 69392a 8a4d31 ab643c c77e4d df9d65 f3c188")
+SOOT = ramp("100f16 201b20 362a2a 4a3730 63483a")
+WOOD = ramp("341f1b 563024 79422a 9a5b32 bb7940 d79855 f1bf79")
 
 
-def daub():
-    mud = tile("fired_mud")
-    mean = average(mud)
-
-    def texel(x, y):
-        px = mud(x, y)
-        # Pull every texel most of the way to the tile's mean, lighten, and leave faint horizontal trowel marks
-        streak = -6 if (y + (noise(x // 6, y, 2) & 1)) % 7 == 0 else 0
-        grain = (noise(x, y, 3) % 9) - 4
-        return tuple(min(255, max(0, (px[c] + 3 * mean[c]) // 4 + 44 + streak + grain)) for c in range(3)) + (255,)
-
-    return texel
+def wear(x, y):
+    # Cluster chips along a surface, keeping broad areas of the base color.
+    mark = noise(x // 3, (y + x // 6) // 2, 6)
+    return (mark > 207) - (mark < 46) if noise(x, y, 2) > 32 else 0
 
 
-def strap(ramp, rivet):
-    """A strap repeating every 4 rows: lit edge, body, body with a rivet every 8 texels, shadow edge."""
-
-    def texel(x, y):
-        row = y % 4
-        if row == 0:
-            return ramp[2] + (255,)
-        if row == 3:
-            return ramp[0] + (255,)
-        if row == 2 and x % 8 == 3:
-            return rivet + (255,)
-        return ramp[1] + (255,)
-
-    return texel
-
-
-def bloomery_band():
-    return strap(IRON, IRON[3])
+def masonry(colors, height, width):
+    def sample(x, y):
+        row = y // height
+        u = (x + row * (width // 2)) % SIZE
+        a, b = u % width, y % height
+        shade = 3 + (noise(u // width, row, 7) % 3 - 1)
+        if b == height - 1 or a == width - 1:
+            return colors[0]
+        if b == 0 or a == 0:
+            shade += 1
+        elif b == height - 2 or a == width - 2:
+            shade -= 1
+        return colors[max(1, min(len(colors) - 1, shade + wear(x, y)))]
+    return sample
 
 
-def alloy_band():
-    copper = average(tile("copper_ingot_block"))
-    tin = average(tile("tin_ingot_block"))
-    ramp = (tuple(c * 6 // 10 for c in copper), copper, tuple(min(255, c * 13 // 10) for c in copper))
-    return strap(ramp, tin)
+def plaster(x, y):
+    # Sun-dried slip with branching shrinkage cracks and trowel marks.
+    u = (x - y // 4) % SIZE
+    if y < 13 and (u == 6 + (y // 5) or (6 <= y <= 10 and u == 13 - y)):
+        return CLAY[2]
+    if y > 24 and x == 24 - (y // 3) % 3:
+        return CLAY[3]
+    return CLAY[4 + wear(x, y) + (noise(u // 7, y // 4, 9) > 195)]
 
 
-def ember_bed():
-    def texel(x, y):
-        # Coals are 4x4 lumps on a staggered grid; each lump has its own heat, its rim is cooler and the gaps glow
-        row = y // 4
-        lx = (x + (2 if row % 2 else 0)) % SIZE
-        heat = 1 + noise(lx // 4, row, 4) % 3
-        edge = lx % 4 == 0 or y % 4 == 0
-        if edge:
-            heat = 4 if noise(x, y, 5) < 70 else 3
-        elif noise(x, y, 6) < 40:
-            heat = max(0, heat - 1)
-        return EMBER[heat] + (255,)
-
-    return texel
+def rivet(x, y):
+    return ((1, 2, 1, 0), (2, 6, 5, 0), (1, 4, 3, 0), (0, 0, 0, 0))[y][x]
 
 
-TILES = (("kiln_soot", soot), ("kiln_daub", daub), ("bloomery_band", bloomery_band), ("alloy_band", alloy_band),
-         ("ember_bed", ember_bed))
+def strap(colors):
+    def sample(x, y):
+        u, v = x % 16, y % 8
+        if 6 <= u < 10 and 2 <= v < 6:
+            return colors[rivet(u - 6, v - 2)]
+        return colors[max(0, (5, 4, 3, 3, 3, 2, 1, 0)[v] + wear(x, y))]
+    return sample
+
+
+def plate(x, y):
+    a, b = min(x, 31 - x), min(y, 31 - y)
+    if 2 <= a <= 5 and 2 <= b <= 5:
+        return IRON[rivet((x - 2) % 24, (y - 2) % 24)]
+    if min(a, b) == 0:
+        return IRON[0]
+    if min(a, b) == 1:
+        return IRON[5 if x == 1 or y == 1 else 2]
+    return IRON[3 + wear(x, y) + (x + y < 15) - (x + y > 46)]
+
+
+def beam(x, y):
+    grain = noise(x, (y + x // 3) // 8, 11)
+    return WOOD[3 + (grain > 170) - (grain < 80) + (noise(x // 3, y // 12, 5) % 3 - 1)]
+
+
+def frame(x, y):
+    if y < 8 or y >= 24:
+        return iron_band(x, y)
+    return WOOD[0] if x % 8 == 7 else beam(x, y)
+
+
+def fitting(x, y, gauge):
+    # Chamfered brass bezel, either over a black bore or an enamel dial.
+    a, b = abs(x - 15.5), abs(y - 15.5)
+    radius = max(a, b, (a + b) * 0.72)
+    if radius >= 15:
+        return IRON[1]
+    if radius >= 11:
+        return COPPER[(3, 5, 4, 2)[int(radius) - 11] + (x + y < 30)]
+    if radius >= 9 or not gauge:
+        return IRON[0 if radius < 7 else 2]
+    if (x - 16)**2 + (y - 16)**2 < 6 or (10 <= y <= 16 and abs(x + y - 32) <= 1):
+        return COPPER[2]
+    if radius > 6 and (a < 1 or b < 1 or a == b):
+        return IRON[1]
+    return COPPER[6]
+
+
+iron_band = strap(IRON)
+
+
+def opaque(sample):
+    return lambda: lambda x, y: sample(x, y) + (255,)
+
+
+TILES = (
+    ("kiln_soot", opaque(masonry(SOOT, 8, 16))),
+    ("kiln_daub", opaque(plaster)),
+    ("kiln_earth", opaque(masonry(CLAY[:5], 8, 16))),
+    ("kiln_firebrick", opaque(masonry(CLAY, 8, 16))),
+    ("bloomery_band", opaque(iron_band)),
+    ("alloy_band", opaque(strap(COPPER))),
+    ("boiler_plating", opaque(plate)),
+    ("mill_beam", opaque(beam)),
+    ("stamp_mill_frame", opaque(frame)),
+    ("boiler_gauge", opaque(lambda x, y: fitting(x, y, True))),
+    ("bloomery_tuyere", opaque(lambda x, y: fitting(x, y, False))),
+)
 
 
 def main():

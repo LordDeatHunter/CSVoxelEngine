@@ -1,258 +1,331 @@
 {
-  // Mud brick kiln, a beehive kiln: the anchor model of a 2x2x2 multiblock, so it is authored in 0..32 model
-  // units (two cells on every axis, the anchor cell's origin at 0) with the mouth on the NORTH (-Z) face.
-  // ContentRegistry pre-rotates the bake to the other three facings (MultiblockShape.Rotate), so this file is
-  // the only orientation ever written by hand.
-  //
-  // Two rules the bake validation enforces: no face may carry a "cullface" (a multiblock's cell neighbors are
-  // its own part cells, so a cullface would test the wrong thing), and no face may cover a whole cell face (a
-  // rotated quad's corners leave Chunk.CubeFaces order, so every multiblock quad has to shade flat).
-  //
-  // No face declares "uv": the baker's defaults follow the element's position, so the bricks run on across
-  // elements and the sampler's REPEAT tiles them once per cell.
-  //
-  // The shape, bottom to top: a brick plinth (y 0..3), the brick body (inset 2, y 3..24), two daub dome tiers
-  // (inset 5 to y 28, inset 9 to y 30) and a flue collar (x/z 11..21, y 30..32) around a sooty well. The block's
-  // multiblock.boxes (data/blocks/mud_brick_kiln.json) trace the same five tiers.
-  //
-  // The mouth is x 8..24, y 4..19, z 0..20 - cell space [0.5,1.5] x [0.25,1.1875] x [0,1.25], the numbers
-  // KilnLayout.Kiln mirrors - under a stepped vault (x 10..22 up to y 21) and behind a fired frame standing one
-  // unit proud of the body. Every face omitted below is buried inside another element.
+  // Earthen kiln with a fired arch and a slip-coated beehive dome. Front faces north (-Z).
   "textures": {
-    "brick": "mud_bricks",
-    "hearth": "fired_mud",
-    "daub": "kiln_daub",
-    "soot": "kiln_soot"
+    "mud": "mud_bricks",
+    "brick": "kiln_firebrick",
+    "fire": "fired_mud",
+    "earth": "kiln_earth",
+    "dark": "kiln_soot",
+    "clay": "kiln_daub"
   },
   "elements": [
-    // Plinth
     {
-      "from": [0, 0, 0],
-      "to": [32, 3, 32],
+      "from": [0, 0, 0], "to": [32, 3, 32],
       "faces": {
-        "north": { "texture": "#brick" },
-        "south": { "texture": "#brick" },
+        "west": { "texture": "#mud" },
+        "east": { "texture": "#mud" },
+        "down": { "texture": "#mud" },
+        "up": { "texture": "#mud" },
+        "north": { "texture": "#mud" },
+        "south": { "texture": "#mud" }
+      }
+    },
+    {
+      "from": [1, 3, 1], "to": [31, 4, 31],
+      "faces": {
         "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "up": { "texture": "#fire" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [2, 4, 3], "to": [8, 19, 30],
+      "faces": {
+        "west": { "texture": "#earth" },
+        "east": { "texture": "#dark" },
+        "north": { "texture": "#earth" },
+        "south": { "texture": "#earth" }
+      }
+    },
+    {
+      "from": [24, 4, 3], "to": [30, 19, 30],
+      "faces": {
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#earth" },
+        "north": { "texture": "#earth" },
+        "south": { "texture": "#earth" }
+      }
+    },
+    {
+      "from": [8, 4, 20], "to": [24, 19, 30],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#earth" }
+      }
+    },
+    {
+      "from": [5, 6, 1], "to": [8, 16, 3],
+      "faces": {
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "north": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [24, 6, 1], "to": [27, 16, 3],
+      "faces": {
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "north": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [5, 16, 1], "to": [27, 19, 3],
+      "faces": {
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
+        "up": { "texture": "#brick" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [8, 14, 1], "to": [10, 16, 3],
+      "faces": {
+        "east": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [4, 4, 1], "to": [8, 6, 3],
+      "faces": {
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "up": { "texture": "#fire" },
+        "north": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [22, 14, 1], "to": [24, 16, 3],
+      "faces": {
+        "west": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [24, 4, 1], "to": [28, 6, 3],
+      "faces": {
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "up": { "texture": "#fire" },
+        "north": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [14, 15, 0.5], "to": [18, 19.5, 3.25],
+      "faces": {
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "down": { "texture": "#fire" },
+        "up": { "texture": "#fire" },
+        "north": { "texture": "#fire" },
+        "south": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [1, 4, 10], "to": [3, 19, 13],
+      "faces": {
+        "west": { "texture": "#brick" },
+        "up": { "texture": "#brick" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [29, 4, 10], "to": [31, 19, 13],
+      "faces": {
         "east": { "texture": "#brick" },
         "up": { "texture": "#brick" },
-        "down": { "texture": "#brick" }
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
       }
     },
-    // Body, back: the solid rear behind the chamber
     {
-      "from": [2, 3, 20],
-      "to": [30, 24, 30],
+      "from": [2, 19, 2], "to": [30, 20, 30],
       "faces": {
-        "south": { "texture": "#brick" },
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "down": { "texture": "#dark" },
+        "up": { "texture": "#fire" },
+        "north": { "texture": "#fire" },
+        "south": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [5, 20, 2], "to": [27, 23, 30],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "east": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [2, 20, 5], "to": [5, 23, 27],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [27, 20, 5], "to": [30, 23, 27],
+      "faces": {
+        "east": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [8, 23, 4], "to": [24, 26, 28],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "east": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [4, 23, 8], "to": [8, 26, 24],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "down": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [24, 23, 8], "to": [28, 26, 24],
+      "faces": {
+        "east": { "texture": "#clay" },
+        "down": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [10, 26, 6], "to": [22, 28, 26],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "east": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [6, 26, 10], "to": [10, 28, 22],
+      "faces": {
+        "west": { "texture": "#clay" },
+        "down": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [22, 26, 10], "to": [26, 28, 22],
+      "faces": {
+        "east": { "texture": "#clay" },
+        "down": { "texture": "#clay" },
+        "up": { "texture": "#clay" },
+        "north": { "texture": "#clay" },
+        "south": { "texture": "#clay" }
+      }
+    },
+    {
+      "from": [10, 28, 10], "to": [22, 29, 22],
+      "faces": {
         "west": { "texture": "#brick" },
         "east": { "texture": "#brick" },
-        "up": { "texture": "#brick" }
+        "up": { "texture": "#dark" },
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" }
       }
     },
-    // Body, left pier, west of the mouth; its inner (east) side is fired
     {
-      "from": [2, 3, 2],
-      "to": [8, 24, 20],
+      "from": [11, 29, 11], "to": [21, 31, 13],
       "faces": {
-        "north": { "texture": "#brick" },
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "north": { "texture": "#fire" },
+        "south": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [11, 29, 19], "to": [21, 31, 21],
+      "faces": {
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#fire" },
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [11, 29, 13], "to": [13, 31, 19],
+      "faces": {
+        "west": { "texture": "#fire" },
+        "east": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [19, 29, 13], "to": [21, 31, 19],
+      "faces": {
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#fire" }
+      }
+    },
+    {
+      "from": [10, 31, 10], "to": [22, 32, 13],
+      "faces": {
         "west": { "texture": "#brick" },
-        "east": { "texture": "#hearth" },
-        "up": { "texture": "#brick" }
-      }
-    },
-    // Body, right pier, east of the mouth; its inner (west) side is fired
-    {
-      "from": [24, 3, 2],
-      "to": [30, 24, 20],
-      "faces": {
-        "north": { "texture": "#brick" },
         "east": { "texture": "#brick" },
-        "west": { "texture": "#hearth" },
-        "up": { "texture": "#brick" }
-      }
-    },
-    // Body, lintel over the vault; its underside is fired
-    {
-      "from": [8, 21, 2],
-      "to": [24, 24, 20],
-      "faces": {
-        "north": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
         "up": { "texture": "#brick" },
-        "down": { "texture": "#hearth" }
-      }
-    },
-    // Vault steps: the two fired corbels that narrow the mouth above y 19
-    {
-      "from": [8, 19, 2],
-      "to": [10, 21, 20],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" },
-        "down": { "texture": "#hearth" }
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#dark" }
       }
     },
     {
-      "from": [22, 19, 2],
-      "to": [24, 21, 20],
+      "from": [10, 31, 19], "to": [22, 32, 22],
       "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "down": { "texture": "#hearth" }
-      }
-    },
-    // Chamber back wall: the two north-facing quads seen through the mouth, below and inside the vault
-    {
-      "from": [8, 4, 20],
-      "to": [24, 19, 21],
-      "faces": {
-        "north": { "texture": "#hearth" }
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
+        "up": { "texture": "#brick" },
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#brick" }
       }
     },
     {
-      "from": [10, 19, 20],
-      "to": [22, 21, 21],
+      "from": [10, 31, 13], "to": [13, 32, 19],
       "faces": {
-        "north": { "texture": "#hearth" }
-      }
-    },
-    // Hearth floor: what the crucible, the fire and the fuel stand on
-    {
-      "from": [8, 3, 2],
-      "to": [24, 4, 20],
-      "faces": {
-        "up": { "texture": "#hearth" }
-      }
-    },
-    // Hearth lip: the floor carried out over the plinth to the front of the volume
-    {
-      "from": [8, 3, 0],
-      "to": [24, 4, 2],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" },
-        "up": { "texture": "#hearth" }
-      }
-    },
-    // Mouth frame: two jambs, the shoulders under the vault steps and the header, one unit proud of the body
-    {
-      "from": [6, 3, 1],
-      "to": [8, 21, 2],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" }
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#dark" },
+        "down": { "texture": "#brick" },
+        "up": { "texture": "#brick" }
       }
     },
     {
-      "from": [24, 3, 1],
-      "to": [26, 21, 2],
+      "from": [19, 31, 13], "to": [22, 32, 19],
       "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" }
-      }
-    },
-    {
-      "from": [8, 19, 1],
-      "to": [10, 21, 2],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" },
-        "down": { "texture": "#hearth" }
-      }
-    },
-    {
-      "from": [22, 19, 1],
-      "to": [24, 21, 2],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "down": { "texture": "#hearth" }
-      }
-    },
-    {
-      "from": [6, 21, 1],
-      "to": [26, 23, 2],
-      "faces": {
-        "north": { "texture": "#hearth" },
-        "west": { "texture": "#hearth" },
-        "east": { "texture": "#hearth" },
-        "up": { "texture": "#hearth" },
-        "down": { "texture": "#hearth" }
-      }
-    },
-    // Dome, lower tier
-    {
-      "from": [5, 24, 5],
-      "to": [27, 28, 27],
-      "faces": {
-        "north": { "texture": "#daub" },
-        "south": { "texture": "#daub" },
-        "west": { "texture": "#daub" },
-        "east": { "texture": "#daub" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    // Dome, upper tier
-    {
-      "from": [9, 28, 9],
-      "to": [23, 30, 23],
-      "faces": {
-        "north": { "texture": "#daub" },
-        "south": { "texture": "#daub" },
-        "west": { "texture": "#daub" },
-        "east": { "texture": "#daub" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    // Flue collar: four walls around the well, their inner sides sooty
-    {
-      "from": [11, 30, 11],
-      "to": [21, 32, 13],
-      "faces": {
-        "north": { "texture": "#daub" },
-        "south": { "texture": "#soot" },
-        "west": { "texture": "#daub" },
-        "east": { "texture": "#daub" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    {
-      "from": [11, 30, 19],
-      "to": [21, 32, 21],
-      "faces": {
-        "south": { "texture": "#daub" },
-        "north": { "texture": "#soot" },
-        "west": { "texture": "#daub" },
-        "east": { "texture": "#daub" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    {
-      "from": [11, 30, 13],
-      "to": [13, 32, 19],
-      "faces": {
-        "west": { "texture": "#daub" },
-        "east": { "texture": "#soot" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    {
-      "from": [19, 30, 13],
-      "to": [21, 32, 19],
-      "faces": {
-        "east": { "texture": "#daub" },
-        "west": { "texture": "#soot" },
-        "up": { "texture": "#daub" }
-      }
-    },
-    // Flue well floor, a hair over the dome's top so the two never share a plane
-    {
-      "from": [13, 30, 13],
-      "to": [19, 30.25, 19],
-      "faces": {
-        "up": { "texture": "#soot" }
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#brick" },
+        "down": { "texture": "#brick" },
+        "up": { "texture": "#brick" }
       }
     }
   ]

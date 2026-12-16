@@ -4,7 +4,7 @@
   // turns the rest back into frames.
   "name": "Stamp Mill Frame",
   "description": "Build a 2x2x2 cube of them and right-click it with a bare hand to form a stamp mill, a powered ore crusher.",
-  "model": { "parent": "block/cube_all", "textures": { "all": "oak_planks" } },
+  "model": { "parent": "block/cube_all", "textures": { "all": "stamp_mill_frame" } },
   "hardness": 5,
   "sfx": "hit_wood"
 }

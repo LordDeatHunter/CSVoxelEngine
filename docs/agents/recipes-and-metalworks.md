@@ -428,7 +428,7 @@ is no wrought iron: the bloom is the forge metal.
   `occludes: false`, since a squashed bag must not hide the face of the block beside it. Only player bodies sink, so a
   mob standing on it does not press it down (`BellowsSquashTests`, `visual-examples/bellows-squash.json`). It works only from a **tuyere**: the cells the profile names, turned with
   the structure's facing (`BloomeryProfile.IsTuyere`, through `MultiblockShape.RotatePoint`); the shipped bloomery's two
-  sit beside the back lower cell of each side wall, where `models/block/bloomery.json` stands a clay nozzle out of the
+  sit beside the back lower cell of each side wall, where `models/block/bloomery.json` stands a brass-rimmed nozzle out of the
   inset hearth tier to the face of the volume, its end the `bloomery_tuyere` tile (`BloomeryLayoutTests` holds a nozzle
   to every tuyere cell). Heat comes only from a body
   **landing** on it: `World.PressBellows(feet, halfWidth, fall)` finds the bellows a hair under the feet
@@ -813,10 +813,11 @@ pedestal), the pending lump and the fuel row, where the
 fire burns (`KilnManager.LitCells`, the flame and point light `AmbientEffects` gathers) and where
 the hearth's light is sampled are its `KilnLayout` (`KilnProfile.Layout`), which mirrors its model
 `assets/models/block/alloy_furnace.json` (a plinth, a body between four corner buttresses, a copper
-course, a stepped roof and a chimney; the firemouth x 10..38, y 5..24, z 0..36 in 0..48 model units
-under a stepped vault, the crucible on a pedestal in its middle, the eight fuel units in two rows of
-four, `KilnLayout.FuelSlotLocal`) the way `KilnLayout.Kiln` mirrors the mud brick kiln's (a beehive:
-plinth, body, two daub dome tiers and a flue; the mouth x 8..24, y 4..19, z 0..20); the crucible bowl's
+course, a stepped roof and a chimney). The deep chamber spans x 10..38, y 5..24, z 0..36 in 0..48
+model units. The raised gate leaves an opening at x 15..33, y 5..16. A pedestal supports the crucible
+between two rows of four fuel units (`KilnLayout.FuelSlotLocal`). The mud brick kiln's beehive dome
+and the boiler's riveted jacket share `KilnLayout.Kiln` (chamber x 8..24, y 4..19, z 0..20).
+The boiler's dial is decorative. For both layouts, the crucible bowl's
 own sizes stay on `KilnRenderer`. A lit kiln of either kind glows with an ember bed on its hearth floor
 (`KilnLayout.EmberLocal`/`EmberSize`, `StationPasses.DrawEmberBed`, tiled by `KilnRenderer.EmberGrid`)
 and smokes out of its flue (`KilnLayout.FlueLocal`, `KilnManager.FlueCells`, `Particles/FurnaceEffects`).

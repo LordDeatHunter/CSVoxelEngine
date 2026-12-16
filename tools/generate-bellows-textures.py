@@ -1,16 +1,14 @@
-"""Deterministic generator of the bellows and tuyere block tiles (placeholder art, listed in USER_TODO.md).
+"""Deterministic generator of the bellows block tiles (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/blocks (32x32 each):
-  bloomery_tuyere.png  the bloomery's brick tile with a sooty round hole in the middle, ringed in fired mud: the outer
-                       face of the clay collar on each side wall where a bellows goes (models/block/bloomery.json)
   bellows_side.png     two oak boards (top and bottom rows of the oak planks tile) with a pleated leather bag between
   bellows_top.png      the oak planks tile with a leather patch and a dark vent in the middle
 
-The bricks, the planks and the fired mud are read from their committed tiles, so a retouched source carries over on a
+The planks are read from their committed tile, so a retouched source carries over on a
 re-run; the leather is a fixed four-shade ramp. No randomness and no image library: the stdlib PNG reader and writer
 the other generators use, so re-running reproduces every file byte for byte.
 Run from the repo root:
-    python -I tools/generate-bellows-textures.py           (writes the three tiles)
+    python -I tools/generate-bellows-textures.py           (writes both tiles)
     python -I tools/generate-bellows-textures.py --check   (exit 1 if any file differs)
 """
 import os
@@ -112,23 +110,6 @@ def tile(name):
     return lambda x, y: rows[(y * height // SIZE) % height][(x * width // SIZE) % width]
 
 
-def tuyere():
-    brick, mud = tile("bloomery_bricks"), tile("fired_mud")
-    center = (SIZE - 1) / 2
-
-    def texel(x, y):
-        d2 = (x - center) ** 2 + (y - center) ** 2
-        if d2 <= 7.5 ** 2:
-            # Sooty throat, darker toward the middle and its lower lip lit a little
-            shade = 0 if d2 <= 4.5 ** 2 else (1 if y < center + 3 else 2)
-            return SOOT[shade] + (255,)
-        if d2 <= 11.5 ** 2:
-            return mud(x, y)
-        return brick(x, y)
-
-    return texel
-
-
 def bellows_side():
     planks = tile("oak_planks")
 
@@ -163,7 +144,7 @@ def bellows_top():
     return texel
 
 
-TILES = (("bloomery_tuyere", tuyere), ("bellows_side", bellows_side), ("bellows_top", bellows_top))
+TILES = (("bellows_side", bellows_side), ("bellows_top", bellows_top))
 
 
 def main():
