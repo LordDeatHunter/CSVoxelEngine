@@ -16,8 +16,6 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 /// </summary>
 internal sealed class SettingsPageRenderer(UIRenderer ui)
 {
-    private static readonly Rgba SliderFill = new(196, 150, 58);
-
     internal void Draw(SettingsMenuView view)
     {
         var screen = ui.ScreenSize;
@@ -94,17 +92,8 @@ internal sealed class SettingsPageRenderer(UIRenderer ui)
     // A slider: the sunken track, its amber fill up to the value and a knob there (white while dragged)
     private void DrawSlider(int row, Vector2 screen, SliderRow def, bool active)
     {
-        var track = SettingsLayout.TrackRect(row, screen);
         var fraction = MathUtils.Clamp01((def.Get() - def.Min) / (def.Max - def.Min));
-        ui.Bevel.Draw(track, Bevels.Inset with { Chamfer = 0 });
-        if (fraction > 0f)
-        {
-            var fill = UiRect.FromTopLeft(new Vector2(track.Left + 2f, track.Top + 2f),
-                new Vector2((track.Size.X - 4f) * fraction, track.Size.Y - 4f));
-            ui.DrawRect(fill.Center, fill.Size, SliderFill);
-        }
-        var knob = new UiRect(new Vector2(track.Left + track.Size.X * fraction, track.Center.Y), SettingsLayout.KnobSize);
-        ui.Bevel.Draw(knob, active ? Bevels.ButtonHover with { Chamfer = 1 } : Bevels.ScrollThumb);
+        ui.Bevel.Slider(SettingsLayout.TrackRect(row, screen), fraction, SettingsLayout.KnobSize, active);
     }
 
     // An options row: the previous and next arrows at the control's ends and the value between them

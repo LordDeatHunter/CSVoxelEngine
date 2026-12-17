@@ -32,7 +32,13 @@ The blade modes (SLICE, BACK, CUT, B-CUT, CHOP) with a slice or sword item selec
 trail**: `PlayerPreviewState.Trail` is fed once per fixed step on the preview's own clock through the
 `SliceTrailSampler` the program installs (posed with the display sliders' live values), so a scrub rebuilds
 exactly the trail playing would have, and a paused or finished clock holds it as it stands.
-Both animated tabs (ITEMS and ENTITIES) share a **timeline** along the bottom of the viewport
+The studio is drawn with the game's own UI kit (`StudioWidgets` over `BevelRenderer`: bevel panels, enamel buttons,
+amber lamp chips for whatever is on, sunken grid slots, titles in the display face and everything else in the body
+face, one-line text shrunk then cut and paragraphs wrapped), on a canvas scaled to fit a 1600x900 reference
+(`UiCanvas.ScaleFor`, the game's Auto GUI scale), so a larger window gets a larger UI; every layout and hit-test is
+in canvas units. The left panel is the tab chips over the scrolled grid, the right panel is sized to what its tab
+edits, and both animated tabs (ITEMS and ENTITIES) share a **dock** along the bottom of the viewport: one chip per
+animation mode (the player's, or the selected entity's clips) over the **timeline**
 (`AnimationClock`, GL-free and tested): a **Progress** slider (seconds into the current play; dragging it
 scrubs, and the clock stops while it is held), a **Speed** slider (x0 to x4 in steps of 0.1, 0 pauses) and a
 **LOOP** toggle (on: a one-shot starts over and a continuous pose wraps; off: the play runs once and holds its
@@ -130,7 +136,7 @@ Environment variables for scripted captures:
   display name (switching to ENTITIES), then a tree species by file name (switching to TREES). A
   `tree/` prefix (`TreePreviewState.NamePrefix`) skips the first two, which is how `tree/cactus`
   reaches the species past the `cactus` block. `quest/<id>` opens QUESTS with that quest selected and
-  framed. An unknown name logs a warning.
+  framed, and a bare `quest/` opens it with nothing selected. An unknown name logs a warning.
 - `DEV_STUDIO_TREE_STEP=<n|mature>` pins the TREES step (an integer, clamped to the slider range,
   or `mature`). Without it a selected species shows its mature tree.
 - `DEV_STUDIO_TREE_SEED=<n>` grows the TREES species from that world seed (as REGROW steps it), applied
