@@ -166,7 +166,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             for (var t = 0; t < targets.Count; t++)
             {
                 if (!MobTargets.StepsOn(targets[t], mob.Position, mob.BodyHalfHeight)) continue;
-                mob.TakeDamage(1);
+                mob.Slay();
                 break;
             }
         }
@@ -393,7 +393,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         for (var i = 0; i < bystanders.Count; i++)
         {
             var other = bystanders[i];
-            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.Type == ball.Type) continue;
+            if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.IsAmbient || other.Type == ball.Type) continue;
             if (!other.OverlapsBox(ball.Position, ball.BodyHalfExtent) || !ball.TryClaimRamHit(other)) continue;
             other.TakeDamage(other.ScaleDamage(ball.StrikeDamage, ball.Position));
             other.Shove(other.Position - ball.Position, ball.StrikeKnockbackSpeed);

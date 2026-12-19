@@ -7,6 +7,7 @@
   // too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.25,
   "blood": { "color": [120, 150, 90] },
   "model": "assets/models/entity/water_strider.bbmodel"

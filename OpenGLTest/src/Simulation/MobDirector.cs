@@ -619,6 +619,7 @@ internal sealed class MobDirector
         RefreshMobs();
         foreach (var mob in _mobs)
         {
+            if (mob.IsAmbient) continue;
             var hits = mob.HitsTaken;
             mob.TakeDamage(amount);
             Strikes.ShowLandedHit(mob, hits);

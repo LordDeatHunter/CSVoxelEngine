@@ -22,7 +22,7 @@ internal static class SpellTargeting
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
-            if (mob.IsDead || mob.IsDying || mob == ignore) continue;
+            if (mob.IsDead || mob.IsDying || mob.IsAmbient || mob == ignore) continue;
             if (Vector3.DistanceSquared(mob.Position, point) <= radiusSquared) found.Add(mob);
         }
         found.Sort((a, b) =>

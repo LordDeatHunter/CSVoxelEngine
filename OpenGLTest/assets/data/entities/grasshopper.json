@@ -7,6 +7,7 @@
   // times too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.25,
   "blood": { "color": [150, 190, 90] },
   "model": "assets/models/entity/grasshopper.bbmodel"

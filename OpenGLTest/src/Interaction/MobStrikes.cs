@@ -48,6 +48,7 @@ internal sealed class MobStrikes
         float shoveSpeed = MobConfig.SlimePunchShoveSpeed, in ShrapnelProfile shrapnel = default, Item? weapon = null,
         MobBlow blow = MobBlow.Ranged)
     {
+        if (mob.IsAmbient) return false;
         // A raised guard turns a frontal melee blow, and a heavy one smashes it (the staggered mob takes more)
         var guard = mob.Guard?.Receive(blow, mob.Position, mob.FacingDirection, from, Random.Shared.NextSingle)
                     ?? GuardOutcome.None;
