@@ -64,6 +64,24 @@ public static class RowEquip
     }
 
     /// <summary>
+    /// Takes whatever hotbar slot <paramref name="slot"/> shows off the hotbar (a shift-click or right-click on it): the
+    /// item stays in the inventory, only the binding clears. An empty slot changes nothing. Equipping what a slot
+    /// already shows clears it, so the intent is the equip the server replays. Returns the intent to mirror, or null.
+    /// </summary>
+    public static InventoryIntent? Unbind(Inventory inventory, int slot)
+    {
+        var held = inventory.SlotAt(slot);
+        if (held.IsTool)
+        {
+            inventory.EquipTool(slot, held.ToolInstance);
+            return InventoryIntent.EquipTool(slot, held.ToolInstance);
+        }
+        if (held.Id == 0) return null;
+        inventory.EquipStackable(slot, held.Id);
+        return InventoryIntent.EquipStackable(slot, held.Id);
+    }
+
+    /// <summary>
     /// Wears the row's piece of gear in equipment slot <paramref name="slot"/> (a drop), when it fits there and is not
     /// already on in it. Returns the intent to mirror, or null.
     /// </summary>

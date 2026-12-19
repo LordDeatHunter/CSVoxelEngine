@@ -50,6 +50,35 @@ public sealed class RowEquipTests
     }
 
     [Fact]
+    public void ShiftClickingABoundSlotTakesItOffTheHotbarAndKeepsTheItem()
+    {
+        var inventory = Inventory.Empty();
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        Assert.True(inventory.Add(stone, 3));
+        inventory.Select(4);
+        RowEquip.Apply(inventory, stone, 0);
+
+        var intent = RowEquip.Unbind(inventory, 4);
+
+        Assert.Equal(0, inventory.IdAt(4));
+        Assert.Equal(3, inventory.CountFor(stone));
+        Assert.Equal(4, intent?.Slot);
+    }
+
+    [Fact]
+    public void ShiftClickingAnEmptySlotChangesNothingAndSendsNothing()
+    {
+        var inventory = Inventory.Empty();
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        Assert.True(inventory.Add(stone, 3));
+        var emptySlot = Enumerable.Range(0, Inventory.SlotCount).First(i => inventory.IdAt(i) == 0);
+        var before = Enumerable.Range(0, Inventory.SlotCount).Select(inventory.IdAt).ToArray();
+
+        Assert.Null(RowEquip.Unbind(inventory, emptySlot));
+        Assert.Equal(before, Enumerable.Range(0, Inventory.SlotCount).Select(inventory.IdAt));
+    }
+
+    [Fact]
     public void ARowNamingAToolKindEquipsItsOwnedInstance()
     {
         var inventory = Inventory.Empty();
