@@ -3,7 +3,7 @@
   // wound and drags the legs as if webbed.
   "name": "Brood Dagger",
   "texture": "assets/textures/items/brood_dagger.png",
-  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "display": { "rotation": [0, 90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
   "attack": "slice",
   "reach": 5,
   "swingSeconds": 0.5,
