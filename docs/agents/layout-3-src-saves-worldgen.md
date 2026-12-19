@@ -1011,7 +1011,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
   assets/fonts/                       # TTF for the UI text
   assets/sfx/                         # mined-block hit groups (<group>.wav / <group>_N.wav, see `sfx`), item pickups and
                                       #   the spell sounds (spell_cast, spell_impact, spell_fizzle; played by code, never a block),
-                                      #   and the air jump's poof
+                                      #   the air jump's poof, and the place_/break_ material groups, mob, player, item-use,
+                                      #   station, door, explosion, splash and ui groups rendered from tools/sfx-patches
   assets/sfx/ambience/                # the day (birdsong) and night (cricket) ambience clips, in day/ and night/, and the rain loop
   assets/data/blocks/<name>.json      # one file per block; the file name is its string id
   assets/data/items/<name>.json       # vine, branch, flint, bucket, water_bucket, lava_bucket

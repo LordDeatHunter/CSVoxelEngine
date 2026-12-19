@@ -322,6 +322,9 @@ tools/                                # asset generators: models, animation clip
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
                                       #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares
+  sfx-patches/                        # the synthesized sound effects' sources: one sfxer patch JSON per clip in
+                                      #   assets/sfx, make_patches.py (authors the patches), render.py (renders them to
+                                      #   16-bit stereo 44100 Hz wavs; --check compares) and a README with the loudness targets
   profiling/                          # analyzers for VOXEL_TRACE timelines and dotnet-trace speedscope captures (dev-tools.md, "Deep profiling")
   generate-hell-mob-models.py         # deterministic hellbrute/cinderwitch .bbmodel (rig + clips) and skins, and the
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check

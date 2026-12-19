@@ -419,17 +419,32 @@ were not made for it (`SoundEventCodec.SelectFor`) as one `SoundEvents` frame, a
 happened. What the server sends: a slime's hop and landing (`SlimeManager.PlaySound`, set only where the slimes are
 simulated, so a client's mirrors never sound twice), a mob's hit and death (`MobStrikes.ShowLandedHit`; a client never
 strikes a mirror, so it hears only these), a spell bolt's impact (excepting the caster via `PlayerContext.PlayerId`,
-whose client heard its own preview bolt land) and another player's mining and hammer blows (`IntentReplay.SoundHit`:
+whose client heard its own preview bolt land), a block set down or broken (`BlockPlacer.PlaceAgainstFace` and
+`BlockEditor.RemoveBlock`, the block's `placeSfx`/`breakSfx`, excepting the player whose client predicted the edit; a
+break nobody predicted, a den dug out or a trampled egg sac, excepts no one), an applied item use (`WorldItemUse.DispatchUse`,
+the item's `use.sfx`, excepting the user) and a lit fire (`ignite`), a falling block's landing (its place group), a TNT's
+fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
+(`forge_done`), a quench, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
+right-clicking harvester), a first-time waystone activation, a waystone trip's departure (excepting the traveler,
+whose client plays its own on landing), another player's hurt and death (`PlayerSessions.TickPlayers` compares each
+player's health with `ServerPlayer.SoundedHealth` and plays `SfxLibrary.PlayerDamageGroup`, excepting that player,
+whose `LocalPlayer.NotifyPlayerHurt` plays its own) and another player's mining and hammer blows (`IntentReplay.SoundHit`:
 the first hit of a break, the break itself and each accepted hammer hit, excepting the miner, whose client plays every
 hit itself; the hits between the first and the last are not heard by others). What each side derives itself instead:
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
-queues them), the ambient skeleton rattle and crow caw (from the nearest mob in earshot, mirrors included), and another
-player's blade swoosh and cast sound (`RemotePlayer.SoundOf` the swing a `PlayerList` entry just started, played at their
+queues them), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
+the water splashes (`AmbientEffects.UpdateSplashes`: every body a side sees crossing a water surface hard enough to throw
+droplets splashes there, or plops below `AudioConfig.SplashMinScale`), the interface's own clicks, the panel's open and
+close, a craft, a dropped item and a broken tool (`Program.PlayUi`, `ClientSession.PlayInventorySound`, heard by
+nobody else), the ambient skeleton rattle and crow caw (from the nearest mob in earshot, mirrors included), and another
+player's blade swoosh, throw, bow shot and cast sound (`RemotePlayer.SoundOf` the swing a `PlayerList` entry just started, played at their
 eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump (protocol 118): a client sends a cosmetic
 `AirJump` intent whenever its body's `AirJumpCount` moves, the server notes `NetPlayerAction.AirJump` only for a player whose
 worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
 `AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
-the jumper holds goes on.
+the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
+subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops) are wired in one place,
+`Audio/WorldSoundHooks.Wire`.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server
 replays for the sending player through the singleplayer rules. Each `ServerPlayer` owns a

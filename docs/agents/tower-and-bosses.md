@@ -6,7 +6,7 @@ The skeleton, the battle tower with its king, and the sandworm boss.
 
 Ambiently, `SkeletonRattle` (`src/Entities/TowerMobs/`, ticked by `World`, its timer an `AmbientCallTimer`) plays a random `skeleton_rattle_N` clip every
 12-35 s (`AudioConfig`) from the nearest live skeleton within 24 blocks of the camera, positionally. A landed hit plays a `skeleton_hit` clip and a killing one a `skeleton_death` clip, via
-`Mob.HitSoundGroup`/`DeathSoundGroup` (null for silence on other mobs) read by `MobStrikes.ShowLandedHit`.
+`Mob.HitSoundGroup`/`DeathSoundGroup` (the entity file's `hitSfx`/`deathSfx`, see "Mob sounds" in `entities.md`) read by `MobStrikes.ShowLandedHit`.
 
 The battle tower's undead (`BT-3`): one `Skeleton` class (`src/Entities/TowerMobs/`), a
 `RealmMob` like the hell and sky mobs but with no realm base, run by `SkeletonManager` (`src/Simulation/Tower/`) on the
