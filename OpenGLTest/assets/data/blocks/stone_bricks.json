@@ -4,5 +4,7 @@
   "name": "Stone Bricks",
   "model": { "parent": "block/cube_all", "textures": { "all": "stone_bricks" } },
   "sfx": "hit_rock",
-  "hardness": 6
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
 }
