@@ -939,15 +939,20 @@ its reach, clear of a larger neighbor (`TerrainSites.YieldsToSizedNeighbor`, gap
 rim points all lie on dry grass land (ocean and desert weight 0, a `BiomeTraits.GrassFilled` biome: forest, taiga, steppe,
 savanna, jungle), and no rock tower outline runs within its reach plus the gap (`RockTowers.IsNear`). The verdict reads only the climate and the tower verdicts (climate only too). **Shape**: a `LobedOutline` (three hashed cosine lobes summing to
 `LiftedLandLobing` of the radius) pushed in or out per column by up to `LiftedLandRimJitter`, so the rim is broken rock;
-the lift is 4-15 blocks, tilted up to `LiftedLandMaxTilt` rim to rim (or, in `LiftedLandSlopeChance` of the blocks,
-leaning as a whole on a gentle `LiftedLandMinSlope..MaxSlope` grade, so its low side nears the ground), and a block of radius 15+ is stepped in 45% of
+the lift is 4-15 blocks, tilted up to `LiftedLandMaxTilt` rim to rim on a flat block; in `LiftedLandSlopeChance` (half)
+of the blocks the top instead tilts steeply as a whole, a sharp `LiftedLandMinSlope..MaxSlope` (0.35-0.75) grade in a hashed
+direction capped at `LiftedLandMaxSlopeTilt` center to rim on a wide block, with the rise raised so the low side (out to the
+farthest lobe) still stands `LiftedLandMinRise` over the land as a wall; a hill outcrop stays off such a top too, since its
+grade reads as a rim to `CrossesRim`. A block of radius 15+ is stepped in 45% of
 cases by an inner block (35-65% of the outline) 3-7 higher. **Height**: a `LandHeightCore` term after the desert lerp
 (`LiftedLand.Apply`), faded by the desert, wetland, range and coast weights, so every height reader (water, peaks, map,
 far LOD) agrees; it is never added to the forest profile, so a river crossing a block keeps its lowland and cuts a gorge.
 **Walls**: `Compute` thins the soil of a column within `LiftedLandWallBand` of a rim to `LiftedLandWallSoil`
 (`LiftedLand.WallSoil`), so a wall shows a grass lip over rock, which the cliff strata band. `LiftedLandTests` (the exact
-identity off every block and under every fade; a regular sight; sheer rims with a thin soil lip);
-`visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (leaning blocks side-on).
+identity off every block and under every fade; a regular sight; sheer rims with a thin soil lip; about half the blocks
+tilted with the grade in the band and the low side still walled, the rest nearly flat; the verdict a pure function of cell
+and seed); `visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (steeply tilted blocks
+side-on, and one up the slope from its low side).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by

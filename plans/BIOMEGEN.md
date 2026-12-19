@@ -336,8 +336,8 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    `desertWeight` (the lift too, so a highland desert does not sit in a basin; the hill gain and the
    ranges are forest-profile only and lerp out with the hills).
 2b. Lifted land (Dynamic, `Uplands/LiftedLand.Apply`, `UplandsConfig.LiftedLand*`, salt `LIFT`): after the desert
-   lerp, a hashed block (one candidate per 120-block cell, chance 0.6, radius 9-38 skewed small, a `Shapes/LobedOutline`
-   jittered per column) adds its lift (4-15, tilted up to 4 rim to rim, or in 40% of blocks leaning on a 0.08-0.16 grade; a wide one sometimes has an inner tier 3-7
+   lerp, a hashed block (one candidate per 120-block cell, chance 0.7, radius 9-38 skewed small, a `Shapes/LobedOutline`
+   jittered per column) adds its lift (4-15, tilted up to 4 rim to rim, or in half the blocks tilted steeply on a 0.35-0.75 grade capped at 11 center to rim, the low side still walled; a wide one sometimes has an inner tier 3-7
    higher) times `(1 - desert)(1 - wetland)(1 - range)(1 - smoothstep(0, 0.2, ocean))`. The verdict reads only the
    climate (center and rim on dry grass land), so every height reader sees it without recursion. It is added to
    `heightF`, never to `forestHeight`, so a river measures its lowland on the unlifted profile and cuts a gorge through

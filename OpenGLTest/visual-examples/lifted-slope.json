@@ -1,17 +1,27 @@
 {
-  // Leaning lifted land (seed 1337, Dynamic): blocks of land lifted whole on a gentle grade, filmed side-on
-  // across their lean. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-slope.json.
+  // Steeply tilted lifted land (seed 1337, Dynamic): blocks of land lifted whole on a sharp grade, one side well above
+  // the other, filmed side-on across their tilt and once up the slope from the low side. Run from OpenGLTest/ with
+  // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-slope.json.
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
-    { "op": "teleport", "pos": [-371.5, 44.5, 592.5], "yaw": 153, "pitch": -10 },
+    { "op": "teleport", "pos": [-218.5, 60.5, 571.5], "yaw": 143, "pitch": -10 },
     { "op": "wait", "seconds": 20 },
-    { "op": "screenshot", "name": "slope_steppe_side", "hideHud": true },
-    { "op": "teleport", "pos": [-380.5, 80.5, 570.5], "yaw": 140, "pitch": -35 },
-    { "op": "wait", "seconds": 5 },
-    { "op": "screenshot", "name": "slope_steppe_above", "hideHud": true },
-    { "op": "teleport", "pos": [-58.5, 52.5, -634.5], "yaw": 103, "pitch": -10 },
-    { "op": "wait", "seconds": 20 },
-    { "op": "screenshot", "name": "slope_forest_side", "hideHud": true }
+    { "op": "screenshot", "name": "tilt_a_side", "hideHud": true },
+    { "op": "teleport", "pos": [-300.5, 48.5, 554.5], "yaw": 53, "pitch": -8 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "tilt_a_upslope", "hideHud": true },
+    { "op": "teleport", "pos": [-93.5, 58.5, -483.5], "yaw": -77, "pitch": -10 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "tilt_b_side", "hideHud": true },
+    { "op": "teleport", "pos": [-366.5, 52.5, 590.5], "yaw": 153, "pitch": -8 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "tilt_c_side", "hideHud": true },
+    { "op": "teleport", "pos": [-179.5, 86.5, 777.5], "yaw": -124, "pitch": -10 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "tilt_d_side", "hideHud": true },
+    { "op": "teleport", "pos": [-365.5, 52.5, -113.5], "yaw": -156, "pitch": -15 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "tilt_e_side", "hideHud": true }
   ]
 }

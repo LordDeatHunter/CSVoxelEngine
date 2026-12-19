@@ -7,7 +7,8 @@ namespace VoxelEngine.WorldGen.Uplands;
 /// <summary>
 /// Lifted land (Dynamic only): irregular blocks of ordinary grass land pushed up whole, 4 to 15 blocks over the land
 /// round them, so their top keeps the land's own surface (grass, trees, the hills' shape) while their sides are sheer
-/// walls of bare rock banded by the cliff strata; a wide one is sometimes stepped by an inner block rising further.
+/// walls of bare rock banded by the cliff strata; about half tilt steeply as a whole, one side well above the other with
+/// a wall still standing on the low side, and a wide one is sometimes stepped by an inner block rising further.
 /// One candidate per <see cref="UplandsConfig.LiftedLandCellBlocks"/> cell, kept with
 /// <see cref="UplandsConfig.LiftedLandChance"/>, where its center and its rim all lie on dry grass land (no ocean, no
 /// desert, no wetland) out of the spawn clearing and clear of a larger neighbor. The outline is a
@@ -130,7 +131,8 @@ internal static class LiftedLand
         return false;
     }
 
-    // A lift difference at least this large between two samples is a rim between them, not the tilt
+    // A lift difference at least this large between two samples is a rim between them, or a sloped block's sharp grade
+    // (a slope-shaped feature stays off that too)
     private const float RimStep = 2.5f;
 
     private static float ReachOf(float radius) =>
@@ -163,12 +165,13 @@ internal static class LiftedLand
 
         var rise = MathUtils.Lerp(UplandsConfig.LiftedLandMinRise, UplandsConfig.LiftedLandMaxRise, SplitMix64.Unit(hash, 4));
         var tiltAngle = SplitMix64.Unit(hash, 5) * MathF.Tau;
-        // Tilt is blocks of lift per radius: most blocks keep a barely-there tilt, some lean as a whole on a gentle grade
+        // Tilt is blocks of lift per radius: the flat blocks keep a barely-there tilt, the sloped ones lean as a whole
+        // on a sharp grade (capped on a wide block, so its high side does not tower over the land)
         var tilt = 0.5f * UplandsConfig.LiftedLandMaxTilt * SplitMix64.Unit(hash, 6);
-        if (SplitMix64.Unit(hash, 22) < UplandsConfig.LiftedLandSlopeChance)
+        if (IsSloped(hash))
         {
-            tilt = radius * MathUtils.Lerp(UplandsConfig.LiftedLandMinSlope, UplandsConfig.LiftedLandMaxSlope,
-                SplitMix64.Unit(hash, 23));
+            tilt = MathF.Min(UplandsConfig.LiftedLandMaxSlopeTilt, radius * MathUtils.Lerp(
+                UplandsConfig.LiftedLandMinSlope, UplandsConfig.LiftedLandMaxSlope, SplitMix64.Unit(hash, 23)));
             // The low side (out to the farthest lobe) still stands MinRise over the land, so the rim stays a wall
             rise = MathF.Max(rise, tilt * (1f + UplandsConfig.LiftedLandLobing) + UplandsConfig.LiftedLandMinRise);
         }
@@ -186,6 +189,8 @@ internal static class LiftedLand
             new LobedOutline(hash, 10, UplandsConfig.LiftedLandLobing),
             new LobedOutline(hash, 16, UplandsConfig.LiftedLandLobing));
     }
+
+    private static bool IsSloped(ulong hash) => SplitMix64.Unit(hash, 22) < UplandsConfig.LiftedLandSlopeChance;
 
     private static bool OnGrassLand(float x, float z)
     {

@@ -183,11 +183,14 @@ public static class UplandsConfig
     public const float LiftedLandMinRise = 4f;
     public const float LiftedLandMaxRise = 15f;
     public const float LiftedLandMaxTilt = 4f;
-    // LiftedLandSlopeChance of the blocks instead lean as a whole: a visible, gentle grade of
-    // LiftedLandMinSlope..LiftedLandMaxSlope blocks of height per block across, in a hashed direction
-    public const float LiftedLandSlopeChance = 0.4f;
-    public const float LiftedLandMinSlope = 0.08f;
-    public const float LiftedLandMaxSlope = 0.16f;
+    // LiftedLandSlopeChance of the blocks instead tilt steeply as a whole: a sharp grade of
+    // LiftedLandMinSlope..LiftedLandMaxSlope blocks of height per block across, in a hashed direction, one side
+    // clearly higher than the other; a wide block leans at most LiftedLandMaxSlopeTilt blocks from its center
+    // to its rim, so its high side does not tower over the land
+    public const float LiftedLandSlopeChance = 0.5f;
+    public const float LiftedLandMinSlope = 0.35f;
+    public const float LiftedLandMaxSlope = 0.75f;
+    public const float LiftedLandMaxSlopeTilt = 11f;
     // A block of radius at least TierMinRadius is stepped in TierChance of cases: an inner block of
     // TierMinShare..TierMaxShare of its outline rises TierMinRise..TierMaxRise more
     public const float LiftedLandTierMinRadius = 15f;
