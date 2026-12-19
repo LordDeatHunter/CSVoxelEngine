@@ -153,8 +153,8 @@ public static class DungeonPlacement
     private static readonly (int X, int Z)[] Directions = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
     // The shortest tunnel from the middle of one of the room's walls straight out, from its floor (climbing when the access
-    // has a step), to the first column whose ground lies at or under the tunnel's floor there, crossing no other room with
-    // its passage or side walls and opening onto dry ground; ties go to the hashed first direction
+    // has a step), to the first column whose ground lies at or under the floor of the mouth cell before it (the door opens flush), crossing no other room
+    // with its passage or side walls and opening onto dry ground; ties go to the hashed first direction
     private static AditTunnel? TryTunnel(RoomLayout layout, PlacedRoom room, int x, int z, int floorY, AditAccess adit,
         ulong hash)
     {
@@ -175,7 +175,8 @@ public static class DungeonPlacement
                 var candidate = new AditTunnel(x + wallLx, z + wallLz, dx, dz, floorY, k - 1, adit.Climbs, adit.HalfWidth,
                     adit.Height);
                 var h = RuinPlacement.HeightAt(x + lx, z + lz);
-                if (h > candidate.FloorAt(k)) continue;
+                // The door sits one row over the mouth cell's floor, so the ground in front must not reach that row
+                if (h > candidate.FloorAt(candidate.Length)) continue;
                 if (k >= 2 && !TerrainGenerator.IsWaterColumn(x + lx, z + lz, h)) best = candidate;
                 break;
             }

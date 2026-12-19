@@ -168,8 +168,9 @@ public sealed class DungeonTests
             Assert.Equal(adit.Door, mouth);
             var outsideX = t.WallX + t.DirX * (t.Length + 1);
             var outsideZ = t.WallZ + t.DirZ * (t.Length + 1);
-            Assert.True(RuinPlacement.HeightAt(outsideX, outsideZ) <= t.FloorAt(t.Length + 1),
-                "the mouth opens onto ground at its floor");
+            // The door's own cell is open to the cell in front of it: the ground there tops out at the mouth's floor row
+            Assert.True(RuinPlacement.HeightAt(outsideX, outsideZ) <= t.FloorAt(t.Length),
+                "the cell in front of the door is open air above the ground");
         }
         Assert.True(tunnels > 0, "no adit dungeon found");
     }

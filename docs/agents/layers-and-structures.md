@@ -340,7 +340,7 @@ the top floor's room farthest from the heart (so it never opens into the heart w
 whose inside center must lie under an allowed biome. A shaft drops over that center, and the site stands only where the
 entrance finds a surface ruin's ground there (`RuinPlacement.TrySurfaceGround`). An adit needs dry ground there and a tunnel
 (`AditTunnel`): from the middle of one of the room's walls straight out at its floor, climbing with a step, to the first
-column whose ground lies at or under the tunnel's floor there, within `maxLength`, crossing no room with its passage or side
+column whose ground lies at or under the floor of the mouth cell before it (so the door opens flush onto the surface, never into a ground cell), within `maxLength`, crossing no room with its passage or side
 walls and opening onto dry ground, the shortest of the four directions (`DungeonSite.Tunnel`). So an adit dungeon stands only
 under a slope. Every sampled
 column over the rooms keeps
