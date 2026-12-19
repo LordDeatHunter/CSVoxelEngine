@@ -1,0 +1,17 @@
+{
+  // Leaning lifted land (seed 1337, Dynamic): blocks of land lifted whole on a gentle grade, filmed side-on
+  // across their lean. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-slope.json.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-371.5, 44.5, 592.5], "yaw": 153, "pitch": -10 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "slope_steppe_side", "hideHud": true },
+    { "op": "teleport", "pos": [-380.5, 80.5, 570.5], "yaw": 140, "pitch": -35 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "slope_steppe_above", "hideHud": true },
+    { "op": "teleport", "pos": [-58.5, 52.5, -634.5], "yaw": 103, "pitch": -10 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "slope_forest_side", "hideHud": true }
+  ]
+}

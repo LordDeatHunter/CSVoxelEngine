@@ -337,7 +337,7 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    ranges are forest-profile only and lerp out with the hills).
 2b. Lifted land (Dynamic, `Uplands/LiftedLand.Apply`, `UplandsConfig.LiftedLand*`, salt `LIFT`): after the desert
    lerp, a hashed block (one candidate per 120-block cell, chance 0.6, radius 9-38 skewed small, a `Shapes/LobedOutline`
-   jittered per column) adds its lift (4-15, tilted up to 4 rim to rim; a wide one sometimes has an inner tier 3-7
+   jittered per column) adds its lift (4-15, tilted up to 4 rim to rim, or in 40% of blocks leaning on a 0.08-0.16 grade; a wide one sometimes has an inner tier 3-7
    higher) times `(1 - desert)(1 - wetland)(1 - range)(1 - smoothstep(0, 0.2, ocean))`. The verdict reads only the
    climate (center and rim on dry grass land), so every height reader sees it without recursion. It is added to
    `heightF`, never to `forestHeight`, so a river measures its lowland on the unlifted profile and cuts a gorge through
@@ -1152,6 +1152,7 @@ Grep `Biome\.` to confirm; at time of writing:
    `NearFootprint` one way. `RiverShape` is the identity in a Legacy world.
 22. **Rock-sided land stays in its place.** `LiftedLand.Apply` returns its input bit for bit off every block, in a
    Legacy world and wherever the desert, ocean, wetland or range fade is 0, and its verdict reads only the climate
+   and the rock tower verdicts, which read only the climate (`RockTowers.IsNear`), so it stays off every tower
    (`LiftedLandTests`). A karst islet band is written only on a column whose water stands at the islet's level over its
    bed and that no other form has banded; its top is dry and its biome the coast's grass land, which
    `TerrainGenerator.FloraBiomeAt` also returns there; a Legacy world has none (`KarstIsletTests`).

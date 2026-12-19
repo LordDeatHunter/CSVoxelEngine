@@ -138,15 +138,37 @@ internal static class RockTowers
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            var site = window[(gx - _windowX) * WindowCells + gz - _windowZ];
-            if (site is null) continue;
-            var dx = x - site.CenterX;
-            var dz = z - site.CenterZ;
-            var cull = site.Reach + meadow;
-            if (dx * dx + dz * dz > cull * cull) continue;
-            foreach (var lobe in site.Lobes)
-                if ((lobe.Distance(x, z) - 1f) * lobe.Radius < meadow) return true;
+            if (Within(window[(gx - _windowX) * WindowCells + gz - _windowZ], x, z, meadow)) return true;
         }
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a tower's footprint outline runs within <paramref name="distance"/> of (x, z): the gate that keeps another
+    /// land form (a lifted block) from standing on or against a tower. Reads only the cell verdicts, which read the
+    /// climate and never a height, so a height term's verdict may ask it. False in a Legacy world and with the switch off.
+    /// </summary>
+    internal static bool IsNear(float x, float z, float distance)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic || RockTowerConfig.Enabled <= 0f) return false;
+        TerrainSites.CellRange(x, RockTowerConfig.CellBlocks, MaxReach + distance, out var minX, out var maxX);
+        TerrainSites.CellRange(z, RockTowerConfig.CellBlocks, MaxReach + distance, out var minZ, out var maxZ);
+        for (var gx = minX; gx <= maxX; gx++)
+        for (var gz = minZ; gz <= maxZ; gz++)
+            if (Within(SiteAt(gx, gz), x, z, distance)) return true;
+        return false;
+    }
+
+    // Whether the site's footprint outline (any of its lobes) runs within distance of (x, z)
+    private static bool Within(RockTowerSite? site, float x, float z, float distance)
+    {
+        if (site is null) return false;
+        var dx = x - site.CenterX;
+        var dz = z - site.CenterZ;
+        var cull = site.Reach + distance;
+        if (dx * dx + dz * dz > cull * cull) return false;
+        foreach (var lobe in site.Lobes)
+            if ((lobe.Distance(x, z) - 1f) * lobe.Radius < distance) return true;
         return false;
     }
 

@@ -171,7 +171,7 @@ public static class UplandsConfig
     public const float LiftedLandEnabled = 1f;
     // One candidate per LiftedLandCellBlocks cell, kept with LiftedLandChance
     public const int LiftedLandCellBlocks = 120;
-    public const float LiftedLandChance = 0.6f;
+    public const float LiftedLandChance = 0.7f;
     // Nominal radius MinRadius..MaxRadius, the roll raised to RadiusSkew (more small blocks than large ones)
     public const float LiftedLandMinRadius = 9f;
     public const float LiftedLandMaxRadius = 38f;
@@ -183,6 +183,11 @@ public static class UplandsConfig
     public const float LiftedLandMinRise = 4f;
     public const float LiftedLandMaxRise = 15f;
     public const float LiftedLandMaxTilt = 4f;
+    // LiftedLandSlopeChance of the blocks instead lean as a whole: a visible, gentle grade of
+    // LiftedLandMinSlope..LiftedLandMaxSlope blocks of height per block across, in a hashed direction
+    public const float LiftedLandSlopeChance = 0.4f;
+    public const float LiftedLandMinSlope = 0.08f;
+    public const float LiftedLandMaxSlope = 0.16f;
     // A block of radius at least TierMinRadius is stepped in TierChance of cases: an inner block of
     // TierMinShare..TierMaxShare of its outline rises TierMinRise..TierMaxRise more
     public const float LiftedLandTierMinRadius = 15f;

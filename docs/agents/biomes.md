@@ -934,19 +934,20 @@ rock in a stream and a vista over the open steppe near the spawn).
 **Lifted land** (`WorldGen/Uplands/LiftedLand.cs`, `LiftedLandSite.cs`, outline `Shapes/LobedOutline.cs`, tuning
 `UplandsConfig.LiftedLand*`, Dynamic only). Irregular blocks of ordinary grass land pushed up whole: the top keeps the
 land's own surface (grass, trees, the hills' shape), the sides are sheer walls of rock. **Where**: one candidate per
-120-block cell (chance 0.6, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
+120-block cell (chance 0.7, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
 its reach, clear of a larger neighbor (`TerrainSites.YieldsToSizedNeighbor`, gap 8), and only where its center and eight
 rim points all lie on dry grass land (ocean and desert weight 0, a `BiomeTraits.GrassFilled` biome: forest, taiga, steppe,
-savanna, jungle). The verdict reads only the climate. **Shape**: a `LobedOutline` (three hashed cosine lobes summing to
+savanna, jungle), and no rock tower outline runs within its reach plus the gap (`RockTowers.IsNear`). The verdict reads only the climate and the tower verdicts (climate only too). **Shape**: a `LobedOutline` (three hashed cosine lobes summing to
 `LiftedLandLobing` of the radius) pushed in or out per column by up to `LiftedLandRimJitter`, so the rim is broken rock;
-the lift is 4-15 blocks, tilted up to `LiftedLandMaxTilt` rim to rim, and a block of radius 15+ is stepped in 45% of
+the lift is 4-15 blocks, tilted up to `LiftedLandMaxTilt` rim to rim (or, in `LiftedLandSlopeChance` of the blocks,
+leaning as a whole on a gentle `LiftedLandMinSlope..MaxSlope` grade, so its low side nears the ground), and a block of radius 15+ is stepped in 45% of
 cases by an inner block (35-65% of the outline) 3-7 higher. **Height**: a `LandHeightCore` term after the desert lerp
 (`LiftedLand.Apply`), faded by the desert, wetland, range and coast weights, so every height reader (water, peaks, map,
 far LOD) agrees; it is never added to the forest profile, so a river crossing a block keeps its lowland and cuts a gorge.
 **Walls**: `Compute` thins the soil of a column within `LiftedLandWallBand` of a rim to `LiftedLandWallSoil`
 (`LiftedLand.WallSoil`), so a wall shows a grass lip over rock, which the cliff strata band. `LiftedLandTests` (the exact
 identity off every block and under every fade; a regular sight; sheer rims with a thin soil lip);
-`visual-examples/rock-islands.json` (`lifted_*`).
+`visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (leaning blocks side-on).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by

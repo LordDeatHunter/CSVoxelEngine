@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Uplands;
@@ -151,8 +152,9 @@ internal static class LiftedLand
                 MaxReach, UplandsConfig.LiftedLandGap, cell, Salt, chance, skew))
             return default;
 
-        // Dry grass land at the center and all round the rim
+        // Dry grass land at the center and all round the rim, clear of every rock tower and its open meadow
         if (!OnGrassLand(x, z)) return default;
+        if (RockTowers.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, reach, k, out var rx, out var rz);
@@ -161,7 +163,15 @@ internal static class LiftedLand
 
         var rise = MathUtils.Lerp(UplandsConfig.LiftedLandMinRise, UplandsConfig.LiftedLandMaxRise, SplitMix64.Unit(hash, 4));
         var tiltAngle = SplitMix64.Unit(hash, 5) * MathF.Tau;
+        // Tilt is blocks of lift per radius: most blocks keep a barely-there tilt, some lean as a whole on a gentle grade
         var tilt = 0.5f * UplandsConfig.LiftedLandMaxTilt * SplitMix64.Unit(hash, 6);
+        if (SplitMix64.Unit(hash, 22) < UplandsConfig.LiftedLandSlopeChance)
+        {
+            tilt = radius * MathUtils.Lerp(UplandsConfig.LiftedLandMinSlope, UplandsConfig.LiftedLandMaxSlope,
+                SplitMix64.Unit(hash, 23));
+            // The low side (out to the farthest lobe) still stands MinRise over the land, so the rim stays a wall
+            rise = MathF.Max(rise, tilt * (1f + UplandsConfig.LiftedLandLobing) + UplandsConfig.LiftedLandMinRise);
+        }
         var tierShare = 0f;
         var tierRise = 0f;
         if (radius >= UplandsConfig.LiftedLandTierMinRadius && SplitMix64.Unit(hash, 7) < UplandsConfig.LiftedLandTierChance)

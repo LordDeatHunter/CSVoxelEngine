@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Uplands;
 using Xunit;
 using Xunit.Abstractions;
@@ -8,7 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 
 /// <summary>
 /// Lifted land (<see cref="LiftedLand"/>): the term is the exact identity off every block and wherever its fade is 0,
-/// the blocks are a regular sight on grass land, their rims stand as sheer steps over the land round them, and a rim
+/// the blocks are a regular sight on grass land, some lean on a gentle grade, their rims stand as sheer steps over the land round them, and a rim
 /// column keeps only a thin lip of soil so its wall shows rock.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -96,6 +97,65 @@ public sealed class LiftedLandTests(ITestOutputHelper output)
             Assert.True(rims > 10);
             Assert.True(sheer * 10 >= rims * 7, "most rims step up sheer");
             Assert.Equal(rims, lip);
+        });
+    }
+
+    [Fact]
+    public void NoBlockStandsOnOrAgainstARockTower()
+    {
+        WithDynamicSeed(() =>
+        {
+            int blocks = 0, refused = 0;
+            for (var gx = -30; gx <= 30; gx++)
+            for (var gz = -30; gz <= 30; gz++)
+            {
+                var site = LiftedLand.SiteAt(gx, gz);
+                if (!site.Exists) continue;
+                blocks++;
+                // The whole footprint (its reach) plus the gap stays off every tower outline
+                Assert.False(RockTowers.IsNear(site.X, site.Z, site.Reach + UplandsConfig.LiftedLandGap),
+                    $"block ({site.X:F0}, {site.Z:F0}) stands by a rock tower");
+            }
+            // The gate bites: some cell centers inside the searched area do lie by a tower
+            for (var x = -3600; x <= 3600; x += 120)
+            for (var z = -3600; z <= 3600; z += 120)
+                if (RockTowers.IsNear(x, z, 40f)) refused++;
+            output.WriteLine($"blocks {blocks}, tower-near probes {refused}");
+            Assert.True(blocks > 0 && refused > 0);
+        });
+    }
+
+    [Fact]
+    public void SomeBlocksLeanOnAGentleGradeWhileOthersStayNearlyFlat()
+    {
+        WithDynamicSeed(() =>
+        {
+            int leaning = 0, flat = 0;
+            for (var gx = -12; gx <= 12; gx++)
+            for (var gz = -12; gz <= 12; gz++)
+            {
+                var site = LiftedLand.SiteAt(gx, gz);
+                if (!site.Exists || site.TierRise > 0f) continue;
+                // Two points inside the block, across its center along the tilt: the drop between them over their distance
+                var tilt = MathF.Sqrt(site.TiltX * site.TiltX + site.TiltZ * site.TiltZ);
+                if (tilt <= 0f) { flat++; continue; }
+                var ux = site.TiltX / tilt;
+                var uz = site.TiltZ / tilt;
+                var r = 0.5f * site.Radius;
+                var high = LiftedLand.LiftAt(site.X + ux * r, site.Z + uz * r, out _);
+                var low = LiftedLand.LiftAt(site.X - ux * r, site.Z - uz * r, out _);
+                Assert.True(high > 0f && low > 0f);
+                var grade = (high - low) / (2f * r);
+                // A slope, never a ramp: a lean stays a gentle grade, and its low side is still lifted
+                Assert.True(grade < 0.5f, $"block ({site.X:F0}, {site.Z:F0}) grade {grade:F2}");
+                Assert.True(low >= 1f);
+                if (high - low < 2f) { flat++; continue; }
+                if (leaning++ < 8)
+                    output.WriteLine($"leaning block ({site.X:F0}, {site.Z:F0}) r {site.Radius:F1} drop {high - low:F1} toward ({-ux:F2}, {-uz:F2})");
+            }
+            output.WriteLine($"leaning {leaning}, nearly flat {flat}");
+            Assert.True(leaning > 0, "some blocks lean visibly");
+            Assert.True(flat > 0, "some blocks stay nearly flat");
         });
     }
 }
