@@ -6,6 +6,7 @@
   // notices anybody. Its model is authored four times too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.4,
   "blood": { "color": [160, 30, 30] },
   "model": "assets/models/entity/frog.bbmodel"

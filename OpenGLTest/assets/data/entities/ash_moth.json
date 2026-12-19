@@ -6,6 +6,7 @@
   // one hit point, it never notices anybody. Its model is authored four times too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.25,
   "blood": { "color": [90, 86, 84] },
   "model": "assets/models/entity/ash_moth.bbmodel"

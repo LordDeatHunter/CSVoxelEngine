@@ -45,7 +45,7 @@ public sealed class CritterTests
             var critter = SpawnAt(manager, kind, new Vector3(8.5f, 1.5f, 8.5f));
             Assert.False(critter.TryTakeStrike(), $"{kind} strikes");
             critter.TakeDamage(1);
-            Assert.True(critter.IsDead, $"{kind} lived through one point of damage");
+            Assert.Equal(!critter.IsAmbient, critter.IsDead);
         }
 
         // A player stands right among a fresh lot for a while: whatever each makes of it, nobody is hurt
@@ -58,6 +58,39 @@ public sealed class CritterTests
 
         Assert.False(WildlifeSpecies.IsCritter(WildlifeKind.Deer));
         Assert.Contains(WildlifeKind.Firefly, Critters);
+    }
+
+    [Fact]
+    public void AnAmbientCritterTakesNoDamageAndNothingAimsAtIt()
+    {
+        var manager = NewManager();
+        var ambient = SpawnAt(manager, WildlifeKind.Firefly, new Vector3(4.5f, 8.5f, 8.5f));
+        Assert.True(ambient.IsAmbient);
+        var goblin = new VoxelEngine.Entities.Goblins.Goblin(EntityRegistry.Require("goblin"),
+            new Vector3(6.5f, 8.5f, 8.5f), ammo: 0, spawnIn: false);
+        Assert.False(goblin.IsAmbient);
+
+        var (chunks, center) = MeshTestWorld.WalledArea();
+        MeshTestWorld.FillAll(center, BlockType.Air);
+        var eye = new Vector3(1.5f, 8.5f, 8.5f);
+        List<Mob> mobs = [ambient, goblin];
+
+        // A swing along the line passes through the critter and lands on the goblin behind it
+        Assert.Same(goblin, VoxelEngine.Interaction.Combat.NearestPunchTarget(mobs, eye, Vector3.UnitX, chunks));
+        Assert.Null(VoxelEngine.UI.Hud.EntityLookLabel.Pick([ambient], eye, Vector3.UnitX, 10f, chunks));
+        Assert.Null(ThrownProjectile.FindMobHit(ambient.Position, 0.5f, [ambient]));
+        Assert.Same(goblin, ThrownProjectile.FindMobHit(goblin.Position, 0.5f, mobs));
+        Assert.Empty(VoxelEngine.Magic.SpellTargeting.Within(mobs, ambient.Position, 0.1f));
+
+        // No strike, fall or effect hurts it, while the goblin still takes the same blow
+        var strikes = new VoxelEngine.Interaction.MobStrikes(null!, null!,
+            new VoxelEngine.Audio.WorldSounds(null, serverMode: true), serverMode: true);
+        Assert.False(strikes.StrikeMob(ambient, 99, eye));
+        ambient.TakeDamage(99);
+        Assert.False(ambient.IsDead);
+        Assert.Equal(ambient.MaxHealth, ambient.Health);
+        Assert.Equal(0, ambient.HitsTaken);
+        Assert.True(strikes.StrikeMob(goblin, 1, eye));
     }
 
     [Fact]

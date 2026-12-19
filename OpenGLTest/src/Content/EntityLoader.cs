@@ -48,6 +48,8 @@ internal static class EntityLoader
             var bloodSize = ParseBloodSize(definition.Blood, path);
             var immune = (definition.Immune ?? []).Select(effect => effect.Trim()).ToHashSet(StringComparer.Ordinal);
             var attitude = ParseAttitude(definition.Attitude, path);
+            if (definition.Ambient && loot != null)
+                throw new InvalidOperationException($"Entity '{path}' is ambient but names loot table '{definition.Loot}'; an ambient kind drops nothing.");
 
             if (definition.Variants != null)
             {
@@ -78,6 +80,7 @@ internal static class EntityLoader
                 BloodSizeScale = bloodSize,
                 Immune = immune,
                 LavaProof = definition.LavaProof,
+                Ambient = definition.Ambient,
                 IsPlatform = definition.Platform,
                 IsMiniboss = definition.Miniboss,
                 HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
@@ -236,6 +239,7 @@ internal static class EntityLoader
             BloodSizeScale = bloodSize,
             Immune = immune,
             LavaProof = definition.LavaProof,
+            Ambient = definition.Ambient,
             IsPlatform = definition.Platform,
             IsMiniboss = definition.Miniboss,
             HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),

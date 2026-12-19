@@ -252,7 +252,7 @@ public sealed class ThrownProjectile
         for (var i = 0; i < mobs.Count; i++)
         {
             var mob = mobs[i];
-            if (mob.IsDead || mob == ignore) continue;
+            if (mob.IsDead || mob.IsAmbient || mob == ignore) continue;
             if (mob.OverlapsBox(position, halfExtent))
                 return mob;
         }

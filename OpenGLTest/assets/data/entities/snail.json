@@ -7,6 +7,7 @@
   // Its model is authored four times too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.25,
   "blood": { "color": [170, 190, 120] },
   "model": "assets/models/entity/snail.bbmodel"

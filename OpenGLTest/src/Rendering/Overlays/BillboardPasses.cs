@@ -42,7 +42,7 @@ internal sealed class BillboardPasses
         // A boss hidden under the ground shows no bar (its bar would hang in the sand)
         _healthbarMobs.Clear();
         for (var i = 0; i < mobs.Count; i++)
-            if (mobs[i].ShowsHealthbar) _healthbarMobs.Add(mobs[i]);
+            if (mobs[i].ShowsHealthbar && !mobs[i].IsAmbient) _healthbarMobs.Add(mobs[i]);
         if (_healthbarMobs.Count == 0) return;
 
         _owner.Healthbars.Render(_healthbarMobs, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,

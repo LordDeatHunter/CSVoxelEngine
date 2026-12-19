@@ -528,7 +528,12 @@ public abstract class Mob
     /// center by default; a multi-part body gives its nearest exposed part, or null while none can be hit (a worm
     /// fully under the sand), which keeps the mob out of every swing.
     /// </summary>
-    public virtual Vector3? AimPointFrom(Vector3 from) => Position;
+    public virtual Vector3? AimPointFrom(Vector3 from) => IsAmbient ? null : Position;
+
+    /// <summary>Whether this is an ambient critter (<see cref="EntityType.Ambient"/>): it takes no damage, no
+    /// swing, throw or spell finds it, and it shows no healthbar. Derived from the kind's data, so a client
+    /// mirror agrees with the server without anything on the wire.</summary>
+    public bool IsAmbient => Type.Ambient;
 
     /// <summary>The damage a blow of <paramref name="amount"/> from <paramref name="from"/> deals: unchanged by
     /// default; a multi-part body scales it by the part the blow lands on.</summary>
@@ -560,7 +565,7 @@ public abstract class Mob
     /// <summary>Applies a hit; the owner drops the loot and removes the mob once dead.</summary>
     public virtual void TakeDamage(int amount)
     {
-        if (amount <= 0 || IsDying) return;
+        if (amount <= 0 || IsDying || IsAmbient) return;
         Health = Math.Max(0, Health - amount);
         _hitFlash = 1f;
         KickBody(4f);

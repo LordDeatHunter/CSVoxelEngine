@@ -6,6 +6,7 @@
   // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times too big
   "attitude": "neutral",
   "hp": 1,
+  "ambient": true,
   "scale": 0.25,
   "emissive": 1.6,
   "blood": { "color": [170, 220, 240] },
