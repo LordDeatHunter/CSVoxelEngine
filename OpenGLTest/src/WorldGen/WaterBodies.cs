@@ -143,6 +143,18 @@ internal static class WaterBodies
         if (riverWeight > 0f) riverWeight *= VolcanoRiverGate(x, z);
         // A great lake's guard keeps its own levels (its ramp, or the sea level); elsewhere the river stands at its own
         if (riverWeight > 0f && ravineGuard <= 0f) riverLevel = HighRivers.LevelAt(x, z);
+        // A winding lake's water stands at the sea level and a river yields to it there; ponds and great lakes keep off
+        // its footprint (WindingLakes.NearFootprint), so it is the only lake wherever it has weight
+        var winding = WindingLakes.Sample(x, z, out var windingFloor, out var windingGuard);
+        if (windingGuard > ravineGuard) ravineGuard = windingGuard;
+        if (winding > 0f)
+        {
+            lakeWeight = winding;
+            lakeSurface = WorldGenerationConfig.SeaLevel;
+            lakeFloor = windingFloor;
+            riverWeight = 0f;
+            return;
+        }
         if (great <= 0f)
         {
             lavaLake = lakeWeight > 0f && IsCharredPool(pond.CenterX, pond.CenterZ);
@@ -386,7 +398,8 @@ internal static class WaterBodies
         }
         // A pond yields to a great lake, so no column belongs to both and no surface is split.
         // Tested first, which also skips the rim samples near a lake.
-        if (GreatLakes.NearAnyFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
+        if (GreatLakes.NearAnyFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
+            || WindingLakes.NearFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
         {
             surface = 0;
             floor = 0;
@@ -458,8 +471,9 @@ internal static class WaterBodies
             forestHeight - (riverLevel - WorldGenerationConfig.SeaLevel));
 
     /// <summary>0..1 river weight: a warped ridge band (|noise| near zero) gated by a rarity mask. The band is
-    /// <see cref="WorldGenerationConfig.RiverWidth"/> wide, widened along a big river's stretch
-    /// (<see cref="BigRivers.ChannelWidth"/>), whose broader parabola also slopes its banks more gently.</summary>
+    /// <see cref="WorldGenerationConfig.RiverWidth"/> wide, widened along a big river's stretch and narrowed or widened
+    /// along every river's course (<see cref="BigRivers.ChannelWidthAt"/>), whose broader parabola also slopes its banks
+    /// more gently.</summary>
     internal static float RiverWeight(float x, float z) => RiverWeight(x, z, out _);
 
     /// <summary><see cref="RiverWeight(float, float)"/>, plus <paramref name="reach"/>: the ridge over the channel's width
@@ -469,10 +483,11 @@ internal static class WaterBodies
     {
         reach = float.MaxValue;
         var ridge = RiverRidge(x, z, out var mask);
-        if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale * HighWaterConfig.RiverNearShare)
+        if (ridge >= WorldGenerationConfig.RiverWidth * BigRivers.MaxWidthScale * RiverShape.MaxWidthScale
+            * HighWaterConfig.RiverNearShare)
             return 0f;
 
-        var width = BigRivers.ChannelWidth(BigRivers.Grade(x, z));
+        var width = BigRivers.ChannelWidthAt(x, z, BigRivers.Grade(x, z));
         var t = ridge / width;
         reach = t;
         if (t >= 1f) return 0f;
@@ -493,6 +508,7 @@ internal static class WaterBodies
         var warpedX = x;
         var warpedZ = z;
         TerrainNoise.RiverWarp.DomainWarp(ref warpedX, ref warpedZ);
+        RiverShape.Meander(x, z, ref warpedX, ref warpedZ);
         return MathF.Abs(TerrainNoise.RiverRidge.GetNoise(warpedX, warpedZ));
     }
 
@@ -556,10 +572,11 @@ internal static class WaterBodies
         // A big river's stretch widens the band, the channel and the floodplain together (BigRivers); at grade 0
         // every width below is the ordinary one exactly
         var t = ridge / valleyWidth;
-        var floodplain = BigRivers.FloodplainShare(grade);
+        var widthScale = RiverShape.WidthScale(x, z);
+        var floodplain = BigRivers.FloodplainShare(grade, widthScale);
         var rise = MathUtils.SmoothStep(floodplain, 1f, t);
         var relief = WorldGenerationConfig.RiverFloodplainRelief * MathUtils.SmoothStep(
-            BigRivers.ChannelWidth(grade) / valleyWidth, floodplain, t);
+            BigRivers.ChannelWidth(grade) * widthScale / valleyWidth, floodplain, t);
         var shape = relief + (1f - relief) * rise;
         return MathUtils.Lerp(land, floor + (land - floor) * shape, strength);
     }

@@ -591,6 +591,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       Water/                   # Dynamic big water (see "Big water"); namespace VoxelEngine.WorldGen.Water
         BigRivers.cs           # the big-river grade (mask x climate) and the channel width, valley width, floodplain
                                #   share and bed depth it scales; grade 0 is the ordinary river
+        RiverShape.cs          # irregular rivers: width and pool depth along the course, the second meander warp,
+                               #   braid islands; the identity in a Legacy world
+        WindingLakes.cs        # winding lakes: the hashed, cached site verdict (laid several ways, the highest flanks
+                               #   win), Carve (the land height term), Sample (water, floor, ravine guard), NearFootprint
+        WindingLakeSite.cs     # an accepted winding lake: depth, islet threshold, reach, main reach and two arms
+        WindingLakeReach.cs    # one meandering reach of a winding lake: its bends, PointAt and the distance to its line
         PondCandidate.cs       # a pond candidate's hash, center, nominal radius, size and steep (tarn) flag, as LakeSample rolled it
         LakeIslands.cs         # a larger pond's island: TryGetIsland, the raised floor dome (Floor) and CarveTarget
         WaterfallSite.cs       # an accepted fall: springs, along/across frame, width, slot, level, spring height, Box

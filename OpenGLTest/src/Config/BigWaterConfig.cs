@@ -1,7 +1,8 @@
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// Tuning of the Dynamic world's larger water: the big river stretches (<c>WorldGen/Water/BigRivers</c>), the islands
+/// Tuning of the Dynamic world's larger water: the big river stretches (<c>WorldGen/Water/BigRivers</c>), the irregular
+/// width, depth, meanders and braids of every river (<c>RiverShape</c>), the winding lakes (<c>WindingLakes</c>), the islands
 /// of the larger ponds (<c>LakeIslands</c>) and the waterfalls that pour off a cliff into a lake, a river or the sea
 /// (<c>WaterfallSites</c>, <c>WaterfallStamp</c>). A Legacy world reads none of it.
 /// </summary>
@@ -13,12 +14,94 @@ public static class BigWaterConfig
     // channel still sits a block or two under open floodplain banks. The mask is full only past BigRiverMaskEnd, so a
     // river widens and narrows again gradually along its course. Dry climates get BigRiverDryShare of the swelling.
     public const float BigRiverMaskFrequency = 1f / 1100f;
-    public const float BigRiverMaskStart = 0.5f;
-    public const float BigRiverMaskEnd = 0.72f;
-    public const float BigRiverWidthScale = 2.6f;
-    public const float BigRiverValleyScale = 1.5f;
-    public const float BigRiverBedDepth = 7f;
-    public const float BigRiverDryShare = 0.4f;
+    public const float BigRiverMaskStart = 0.3f;
+    public const float BigRiverMaskEnd = 0.6f;
+    public const float BigRiverWidthScale = 3f;
+    public const float BigRiverValleyScale = 1.6f;
+    public const float BigRiverBedDepth = 9f;
+    public const float BigRiverDryShare = 0.45f;
+
+    // --- Irregular rivers (RiverShape) ---
+    // Along its course a river narrows and widens: a noise of RiverWidthFrequency scales the channel between
+    // RiverWidthMin and RiverWidthMax of its width (big-river grade included), and a pool noise of RiverPoolFrequency
+    // scales the bed depth between RiverDepthMin and RiverDepthMax, so shallow runs alternate with deep pools. A second
+    // meander warp (RiverMeanderFrequency, RiverMeanderAmplitude) bends the course tighter, its strength eased between
+    // RiverMeanderMin and 1 by a slow mask (RiverMeanderMaskFrequency), so straight reaches alternate with tight bends.
+    // Where the channel is at least BraidStartScale times the ordinary width, braid islands rise out of it wherever
+    // the braid noise (BraidFrequency) passes BraidThreshold, standing up to BraidCrest over the water.
+    public const float RiverWidthFrequency = 1f / 190f;
+    public const float RiverWidthMin = 0.6f;
+    public const float RiverWidthMax = 1.7f;
+    public const float RiverPoolFrequency = 1f / 85f;
+    public const float RiverDepthMin = 0.8f;
+    public const float RiverDepthMax = 2.1f;
+    public const float RiverMeanderFrequency = 1f / 95f;
+    public const float RiverMeanderAmplitude = 24f;
+    public const float RiverMeanderMaskFrequency = 1f / 900f;
+    public const float RiverMeanderMin = 0.15f;
+    public const float BraidStartScale = 2f;
+    public const float BraidFullScale = 3.2f;
+    public const float BraidFrequency = 1f / 34f;
+    public const float BraidThreshold = 0.38f;
+    public const float BraidFull = 0.58f;
+    public const float BraidCrest = 2f;
+
+    // --- Winding lakes (WindingLakes) ---
+    // One candidate per WindingLakeCellBlocks cell (WindingLakeChance), kept off the spawn (WindingLakeSpawnClear),
+    // relief landmarks, volcanoes, deserts and the Charred province. A lake is a main reach WindingLakeMinHalfLength..
+    // WindingLakeMaxHalfLength long either side of its center, meandering with two sine bends of rolled wavelength
+    // (WindingLakeWave1*, WindingLakeWave2*) and amplitude (a share of the wavelength, WindingLakeBend1*/2*), plus up to
+    // WindingLakeMaxArms side arms branching off it. Water stands at the sea level, WindingLakeMinHalfWidth..
+    // WindingLakeMaxHalfWidth either side of the line, scaled along it between WindingLakeWidthMin and WindingLakeWidthMax
+    // by a width noise and per column by up to WindingLakeBayAmplitude of itself (bays and headlands); its ends round off.
+    // The bowl is WindingLakeMinDepth..WindingLakeMaxDepth deep in the middle. Past the water the land is cut down to a
+    // flank rising WindingLakeFlankSlope + WindingLakeFlankCurve * d blocks per block, so in mountains the lake lies in a
+    // steep gorge and in lowland the cut ends within a few blocks; WindingLakeFlankReach bounds it. Islets rise out of the
+    // water where the islet noise passes the site's threshold, cresting up to WindingLakeIsletCrest over the water.
+    public const bool WindingLakesEnabled = true;
+    public const int WindingLakeCellBlocks = 1536;
+    public const float WindingLakeChance = 0.9f;
+    public const float WindingLakeSpawnClear = 1100f;
+    // A candidate is laid WindingLakeLays ways (an angle and a center shifted up to WindingLakeJitter each way); the lay
+    // whose flanks stand highest wins, so a lake prefers a valley between high ground.
+    public const int WindingLakeLays = 12;
+    public const float WindingLakeJitter = 400f;
+    public const float WindingLakeMinHalfLength = 280f;
+    public const float WindingLakeMaxHalfLength = 700f;
+    public const float WindingLakeWave1Min = 380f;
+    public const float WindingLakeWave1Max = 760f;
+    public const float WindingLakeBend1Min = 0.07f;
+    public const float WindingLakeBend1Max = 0.12f;
+    public const float WindingLakeWave2Min = 130f;
+    public const float WindingLakeWave2Max = 240f;
+    public const float WindingLakeBend2Min = 0.03f;
+    public const float WindingLakeBend2Max = 0.06f;
+    public const int WindingLakeMaxArms = 2;
+    public const float WindingLakeArmChance = 0.65f;
+    public const float WindingLakeArmMinHalfLength = 70f;
+    public const float WindingLakeArmMaxHalfLength = 180f;
+    public const float WindingLakeArmWidthShare = 0.6f;
+    public const float WindingLakeMinHalfWidth = 26f;
+    public const float WindingLakeMaxHalfWidth = 62f;
+    public const float WindingLakeWidthFrequency = 1f / 170f;
+    public const float WindingLakeWidthMin = 0.45f;
+    public const float WindingLakeWidthMax = 1.5f;
+    public const float WindingLakeBayFrequency = 1f / 70f;
+    public const float WindingLakeBayAmplitude = 0.35f;
+    public const float WindingLakeMinDepth = 14f;
+    public const float WindingLakeMaxDepth = 30f;
+    public const float WindingLakeFlankSlope = 0.6f;
+    public const float WindingLakeFlankCurve = 0.011f;
+    public const float WindingLakeFlankReach = 110f;
+    public const float WindingLakeIsletFrequency = 1f / 48f;
+    public const float WindingLakeIsletMinThreshold = 0.38f;
+    public const float WindingLakeIsletMaxThreshold = 0.62f;
+    public const float WindingLakeIsletCrest = 6f;
+    public const float WindingLakeGuardBlocks = 24f;
+    public const float WindingLakeSampleSpacing = 24f;
+    public const float WindingLakeMaxDesert = 0.15f;
+    public const int WindingLakeSiteCacheCapacity = 256;
+    public const int WindingLakeSiteCacheGenerations = 4;
 
     // --- Lake islands (LakeIslands) ---
     // A pond whose size roll reaches LakeIslandMinSize grows an island with LakeIslandChance: a dome off its center by up

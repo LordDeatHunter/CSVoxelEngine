@@ -514,6 +514,9 @@ public static class TerrainGenerator
         if (oceanWeight > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic)
             heightF = ArchipelagoShelf.Lift(worldX, worldZ, heightF);
 
+        // A winding lake (WindingLakes) presses its gorge in last; the relief site profiles never see it
+        if (lonePeaks && knolls) heightF = WindingLakes.Carve(worldX, worldZ, heightF);
+
         return WorldSeed.Profile == WorldGenProfile.Dynamic
             ? MathF.Min(heightF, WorldGenerationConfig.DynamicReliefCeilingHeight) : heightF;
     }

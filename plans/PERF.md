@@ -612,6 +612,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Irregular rivers and winding lakes (2026-12-19, branch rivers-lakes), cost check only**. `RiverShape` adds five
+  noise reads to each river ridge sample and `WindingLakes` a cached site lookup over the 3x3 candidate cells to each
+  land height and surface-water sample. `WorldgenCostProbe` Compute per column, interleaved base/new runs on the dev
+  desktop, the quieter second pair: all 0.321 -> 0.323 ms cold mean, lakeRiver 0.378 -> 0.362, highland 0.346 -> 0.406,
+  greatLake 0.805 -> 0.855 (the first base run was a noisy 0.56). Within the run-to-run noise; no in-game capture.
+
 - **Nearest-first dirty walk (2026-12-12, branch chunk-gaps)**. After a fast flight the dirty set held ~9,000
   entries and `ProcessDirtyChunks` read only `MaxDirtyScanPerFrame` (1,024) of them a frame, in hash order, so the
   chunks under the camera were picked at random among the backlog: holes onto the sky for seconds after stopping

@@ -16,14 +16,16 @@ dead shrubs; a ragged pack-ice edge; the terrain-shape phases A to D
 (relief highlands and ranges, massifs and lone peaks, islands and archipelagos, great lakes) and
 phase E's great-lake river ramps and outflows, and the Dynamic lowland tablelands (badlands in the
 desert). Each is documented where it lives: §4 (the island
-fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-18), §10 (tests), §11 (limits). Their
+fold), §6 (each mechanism), §7 (constants), §9 (invariants 11-18, 21 the winding lakes), §10 (tests), §11 (limits). Their
 perf numbers are in `PERF.md`, their shots in `visual-examples/terrain-shape.json`. Also done: the
 cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dynamic sea floor's
 habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
 "Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
 Also done: the temperate uplands (double hills and earth pillars, `WorldGen/Uplands/`, §6 step 1 and 5,
 invariant 20).
-Last updated 2026-12-12.
+Also done: irregular rivers (width, pools, meanders, braids) and the winding lakes (`WorldGen/Water/`,
+§6 Water, invariant 21).
+Last updated 2026-12-19.
 
 ## In progress
 
@@ -75,7 +77,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/ColumnData.cs` | Per-chunk-column arrays incl. `Biomes[]`, `CornerWarmth`, `CornerWetness`. |
 | `Chunks/ColumnCache.cs` | Column cache + `GenerateColumn` (surface/soil block per biome). |
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
-| `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
+| `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `RiverShape` (width, pools, second meander, braids along every river), `WindingLakes`/`WindingLakeSite`/`WindingLakeReach` (the winding lakes and their land-height carve, salt `WIND`), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
 | `WorldGen/GreatLakes.cs`, `GreatLakeSite.cs`, `GreatLakeLobe.cs` | The great-lake tier (§6): the cached verdict `SiteAt` (built by `BuildSite`), the per-column `Sample` (bowl weight, surface, floor, ravine guard, river level, river bank, outflow weight), `RiverLevelAt` (the river ramp), `RampRiverBeside` (the bank-raise support test), `RiverShare`, `NearAnyFootprint` (the pond yield), `ResetCaches` (from `WorldSeed.Apply`); `GreatLakeSite` is one cell's verdict (`default` = none) with its ramp length and outflow channel, `GreatLakeLobe` one disc of its outline or its island. |
 | `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule). |
 | `WorldGen/Features/*`, `WorldGen/Features/Underground/*` | Per-biome vegetation/scenery (see §8). |
@@ -116,6 +118,8 @@ down, which matters for ramp thresholds).
 | `GreatLakeShapeNoise` | 161 | 1/120 | 2 | pulls a great-lake lobe's outline inward into bays (`GreatLakes.Sample` only) |
 | `VolcanicProvinceNoise` | 199 | 1/9000 | 1 | Dynamic Charred province, distinct from warped temperature/humidity |
 | `BigRiverMask` | 311 | 1/1100 | 2 | Dynamic big-river grade of the river band (`BigRivers.Grade` only) |
+| `RiverWidthNoise`, `RiverPoolNoise`, `RiverMeanderWarp`, `RiverMeanderMask`, `RiverBraidNoise` | 571..575 | 1/190, 1/85, 1/95 (warp, amplitude 24), 1/900, 1/34 | 1 | Dynamic irregular rivers (`RiverShape` only) |
+| `WindingLakeWidthNoise`, `WindingLakeBayNoise`, `WindingLakeIsletNoise` | 576..578 | 1/170, 1/70, 1/48 | 1, 2, 1 | Dynamic winding lakes (`WindingLakes` only) |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
@@ -635,9 +639,15 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   (`RiverLowStart 14 .. RiverLowEnd 30`).
 * Island land (phase C) is land of its climate biome, so it holds lakes and rivers under the same
   rules; nothing gates them on islands (§11).
-* Big water (Dynamic, `BigWaterConfig`): `BigRivers.Grade` (mask `BigRiverMaskStart 0.5 .. End 0.72`, times
-  `Lerp(BigRiverDryShare 0.4, 1, wetness)`) widens the channel to x`BigRiverWidthScale 2.6`, the valley to
-  x`BigRiverValleyScale 1.5`, and deepens the bed toward `BigRiverBedDepth 7`; grade 0 is exactly the ordinary river.
+* Big water (Dynamic, `BigWaterConfig`): `BigRivers.Grade` (mask `BigRiverMaskStart 0.3 .. End 0.6`, times
+  `Lerp(BigRiverDryShare 0.45, 1, wetness)`) widens the channel to x`BigRiverWidthScale 3`, the valley to
+  x`BigRiverValleyScale 1.6`, and deepens the bed toward `BigRiverBedDepth 9`; grade 0 is exactly the ordinary river.
+  Every Dynamic river is irregular along its course (`RiverShape`): its width x`0.6..1.7`, its bed depth x`0.8..2.1`
+  (pools), a second meander warp eased between 0.15 and full strength, and braid islands (bed up to 2 over the level)
+  where the channel is at least 2x the ordinary width. Winding lakes (`WindingLakes`): one candidate per 1536-block cell
+  (chance 0.9) past 1100 blocks from the origin, half length 280..700, half width 26..62 (x0.45..1.5 along, bays
+  x(1 +- 0.35)), depth 14..30, up to two arms, laid 12 ways for the highest flanks; water at `SeaLevel`, a flank of
+  `0.6 + 0.011 d` per block out to 110 blocks. See `docs/agents/biomes.md` "Big water".
   Pond islands: ponds of size >= 0.35, chance 0.7, radius 0.18..0.3 of the pond's, cresting 2..5 over it. Waterfalls:
   one 64-block cell, 3 candidate points, reach 30, drop 8..48, width 2..3 (narrowed to fit), slot <= 14 + overshoot 2,
   no cold (> 0.3), desert, Charred or province >= `WaterfallMaxProvince 0.4`; about 16 per 7680^2 blocks at the default seed, most off coastal bluffs and river
@@ -1105,6 +1115,14 @@ Grep `Biome\.` to confirm; at time of writing:
    pillar (`DoubleHillTests`, `EarthPillarTests`). A hill outcrop (`HillOutcrops.SiteAt`) is `OutcropSite.None` and
    `IsNear` false in a Legacy world, and its verdict reads the column heights, never a tree, boulder or log, so the
    trunk/boulder/log gates that ask it cannot recurse (`HillOutcropTests`).
+21. **Winding lakes touch only their footprint and lower land outside their water.** `WindingLakes.Carve` returns its
+   input float itself in a Legacy world, inside `WindingLakeSpawnClear` and past every accepted footprint (a reach's widest
+   water plus `WindingLakeFlankReach`), and `Sample` returns weight and guard 0 there; on the flank the carve never raises
+   land and never cuts it under `min(land, SeaLevel + 1)`, and the flank clears the terrain ceiling within its reach, so the
+   cut never ends in a step (`WindingLakeTests`). The water stands at `SeaLevel` behind banks at or above it. The verdict
+   reads only the climate, `ReliefLandHeight` and the massif, lone-peak and volcano verdicts, none of which sees the carve
+   (it runs only in the profiles with lone peaks and knolls), so it cannot recurse; ponds and great lakes ask
+   `NearFootprint` one way. `RiverShape` is the identity in a Legacy world.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1277,6 +1295,14 @@ unchanged); 23 of 300 random chunk columns changed.
 ---------------------------------------------------------------------------------------------------
 
 ### 11. Known quirks / limits (things the next model may want to change)
+
+* **Irregular rivers and winding lakes re-lay every Dynamic river and many valleys** (`RiverShape`, `WindingLakes`): the
+  second meander warp moves every river's course and the new big-river mask range grades more of them big, so a Dynamic
+  save made before them regenerates its unmodified chunks with the rivers in new channels, and the winding lakes cut new
+  gorges; an edited chunk can show a seam. Legacy is untouched. A winding lake's flank is steepened by its bays (the
+  water's edge moves with the bay noise, so the distance past it can change faster than a block per block); mountain
+  walls that the range terrain makes bare rock stay bare, so a gorge through an extreme range has striped rock walls
+  rather than forest.
 
 * **Charred lava rivers re-lay the volcanic province** (`WaterBodies.IsLavaRiver`): rivers used to dry out before the
   Charred line (the retired `CharredRiverGate`), so a Dynamic save made before them regenerates its unmodified

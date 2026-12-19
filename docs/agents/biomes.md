@@ -1035,14 +1035,47 @@ whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great 
 pack ice like any water. `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
 `great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`).
-**Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Three rarer,
+**Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Rarer,
 larger shapes on top of the ordinary rivers and ponds:
 - **Big rivers** (`BigRivers`): a low-frequency mask (`TerrainNoise.BigRiverMask`, seed offset 311), scaled toward its dry
   share in dry climate (`BigRiverDryShare`, read through `SampleClimate`), grades each stretch of the ordinary river band
   0..1. At grade 0 every term is the ordinary river's; toward 1 the channel widens to `BigRiverWidthScale` times, the
   valley to `BigRiverValleyScale` times (with a floodplain share that grows so a wide channel keeps a bank), and the bed
   deepens from `RiverBedDepth` to `BigRiverBedDepth`. The river field and its level are unchanged, so a big river stays
-  continuous and meets the sea at sea level like any river; about a fifth of the river band is big.
+  continuous and meets the sea at sea level like any river; about a third of the river band is big.
+- **Irregular rivers** (`RiverShape`, noises at seed offsets 571-575): every Dynamic river narrows and widens along its
+  course (`RiverWidthMin..Max` of its width, `BigRivers.ChannelWidthAt`), alternates shallow runs with deep pools
+  (`RiverDepthMin..Max` of its bed depth, skewed shallow), and bends through a second, finer meander warp
+  (`RiverMeanderFrequency`, `RiverMeanderAmplitude`) whose strength a slow mask eases between `RiverMeanderMin` (straight
+  reaches) and full (tight bends), applied inside `WaterBodies.RiverRidge` after the old warp so the channel, the valley
+  and every river reader move together. Where the channel is at least `BraidStartScale` times the ordinary width, braid
+  islands rise out of it where the braid noise passes `BraidThreshold`: `BigRivers.BedDepth` turns negative there (up
+  to `BraidCrest` over the level), so the carve lifts the column dry while its level stays the river's. The level
+  itself is untouched (`HighRivers`), so seals, falls and the sea meeting are unchanged. Legacy: every scale 1, the
+  meander the identity, no braid (`WindingLakeTests.ALegacyWorldAndTheSpawnKeepTheirLand`).
+- **Winding lakes** (`WindingLakes`, `WindingLakeSite`, `WindingLakeReach`; noises 576-578, salt `WIND`): long, narrow,
+  meandering sea-level lakes in mountain valleys, after the Diablo Lake reference. One candidate per
+  `WindingLakeCellBlocks` cell (`WindingLakeChance`) past `WindingLakeSpawnClear`; a main reach
+  `WindingLakeMin..MaxHalfLength` either side of its center bending with two sine bends of rolled wavelength and
+  amplitude, plus up to `WindingLakeMaxArms` side arms branching off it. The water is `WindingLakeMin..MaxHalfWidth`
+  either side of the line, scaled along it by a width noise and per column by the bay noise (bays and headlands); its
+  ends round off; the bowl is `WindingLakeMin..MaxDepth` deep on the line, and islets rise where the islet noise passes
+  the site's rolled threshold away from the shore. The candidate is laid `WindingLakeLays` ways (an angle and a center
+  shifted up to `WindingLakeJitter`); a lay is kept when its line and both widest shores hold open water (no ocean
+  weight, desert under `WindingLakeMaxDesert`, no Charred land or province, no snow climate, no volcano cone, massif or
+  lone peak in reach), and the kept lay whose flanks stand highest on the relief profile wins, so a lake prefers a
+  valley between high ground. The lake cuts its own basin: `WindingLakes.Carve` is the last term of the full land
+  height (`LandHeight` and the valley-free profile, not the relief profiles the peak sites read), pressing the bowl
+  under the water and a flank past it rising `WindingLakeFlankSlope + WindingLakeFlankCurve * d` per block, which only
+  lowers land, never under a bank a block over the sea, and clears the terrain ceiling by `WindingLakeFlankReach`; so
+  in mountains the lake lies in a steep gorge and in lowland the cut ends within a few blocks of the shore. The water
+  stands at the sea level (`SampleSurfaceWater` reports the lake with weight 1 and a floor the carve leaves alone, and
+  scales a river away in it), so it meets the lowland rivers and wetlands at their level; a raised river reaching the
+  gorge steps down its flank (`HighRivers` reads the carved land) and its last step is sealed like any other. Where two
+  footprints meet each column takes the lake whose water is nearest, so they join into one system. Ponds and great
+  lakes keep off a footprint (`WindingLakes.NearFootprint`), and a ravine guard covers two guard bands past the water.
+  About one lake per 4-7 km square at the default seed. `WindingLakeTests`; filmed in
+  `visual-examples/winding-lakes.json` (`VOXEL_TIME=294`).
 - **Pond islands** (`LakeIslands`): a pond of size at least `LakeIslandMinSize` holds, at `LakeIslandChance`, a wobbled
   dome a share of its radius across, off center, cresting `LakeIslandMinCrest..MaxCrest` over the surface. It raises the
   pond floor in `SampleSurfaceWater` and the carve (`LakeIslands.CarveTarget`) lifts the column to that crest, so the
