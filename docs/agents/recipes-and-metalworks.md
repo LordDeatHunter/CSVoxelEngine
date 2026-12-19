@@ -445,7 +445,8 @@ is no wrought iron: the bloom is the forge metal.
   (see "Work stations" below) with `"workstation": {"tool": "hammer", "recipes": "forge", "surface": 0.9375}`: forge
   metal (any item a `recipes/forge/` recipe takes, `ContentRegistry.IsWorkInput("forge", id)`: blooms, vulcanite shards and
   refined vulcanite) stacks on it, a right-click with a member of the `hammer` tag (the `bronze_hammer`, bronze-headed,
-  `tool.hitDelayMs` 2500, so there is no spamming) opens its recipe list, and the hammer's hits forge the pick, dropping
+  `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, vulcanite and magmasteel hammers are the same tool with a
+  shorter delay, their heads forged from 4 blooms, steel blooms (hot, quenched), refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
   its result and `byproduct` (a bloom's slag, one per bloom) on top of the anvil. Recipes are data
   (`recipes/forge/<result>.json`, see the top of this file), so another solid metal plugs in with its own files.
 - **Persistence and the wire.** The bloomeries save into `stations.json` (`Bloomeries`) beside the work stations

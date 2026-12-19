@@ -1,0 +1,7 @@
+{
+  // A steel hammer head straight off the anvil, still glowing: right-click water with it to quench it into the
+  // finished part (recipes/quench/hot_steel_hammer_head.json). No crafting recipe takes it. Placeholder sprite
+  // (tools/generate-hammer-sprites.py, USER_TODO.md).
+  "name": "Hot Steel Hammer Head",
+  "texture": "assets/textures/items/hot_steel_hammer_head.png"
+}

@@ -29,6 +29,13 @@ public sealed class HammerMiningTests : IDisposable
         ContentRegistry.Tags["hammer"].Select(id => ItemRegistry.TryGet(id)!);
 
     [Fact]
+    public void EveryHammerCanBeCraftedAtAStation()
+    {
+        foreach (var hammer in Hammers)
+            Assert.Contains(ContentRegistry.Recipes, r => r.ResultId == hammer.Id);
+    }
+
+    [Fact]
     public void EveryHammerMinesWhatAPickaxeOfItsPowerMines()
     {
         var stone = ContentRegistry.RequireBlock("stone").Id;

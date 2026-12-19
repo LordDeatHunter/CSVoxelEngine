@@ -1,0 +1,11 @@
+{
+  // Magmasteel Hammer: the bronze hammer in a better metal (tags/hammer.json, tags/pickaxe.json): it works the anvil a
+  // little faster (hitDelayMs) and mines rock like a pickaxe of its power at its own mining pace. Placeholder sprite
+  // from tools/generate-hammer-sprites.py (USER_TODO.md).
+  "name": "Magmasteel Hammer",
+  "texture": "assets/textures/items/magmasteel_hammer.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "blockDamage": 4.0,
+  "entityDamage": 4.5,
+  "tool": { "power": 3.5, "hitDelayMs": 1600, "mineDelayMs": 240 }
+}

@@ -1,0 +1,8 @@
+{
+  // A hammer head, drawn out of 4 magmasteel ingots on the anvil; hafted in recipes/magmasteel_hammer.json.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 4,
+  "result": "item/magmasteel_hammer_head",
+  "count": 1,
+  "hits": 6
+}
