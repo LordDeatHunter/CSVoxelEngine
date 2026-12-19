@@ -22,8 +22,9 @@ cave biomes, a 3D cave biome field under the surface biomes (§12), and the Dyna
 habitats (coral reefs with coral mounds, sea moss meadows, glowing deep plains), documented under
 "Ocean habitats" in `docs/agents/biomes.md` with their constants in `WorldFeatureConfig`.
 Also done: the temperate uplands (double hills and earth pillars, `WorldGen/Uplands/`, §6 step 1 and 5,
-invariant 20).
-Last updated 2026-12-12.
+invariant 20), and the rock-sided land of branch rock-islands: lifted land (§6 step 2b) and the karst islets
+(§6 step 5, invariant 21).
+Last updated 2026-12-19.
 
 ## In progress
 
@@ -330,12 +331,24 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
 2. Desert: lerp toward `ForestBaseHeight + swell + lift + DuneNoise * DuneAmplitude(8)` by
    `desertWeight` (the lift too, so a highland desert does not sit in a basin; the hill gain and the
    ranges are forest-profile only and lerp out with the hills).
+2b. Lifted land (Dynamic, `Uplands/LiftedLand.Apply`, `UplandsConfig.LiftedLand*`, salt `LIFT`): after the desert
+   lerp, a hashed block (one candidate per 120-block cell, chance 0.6, radius 9-38 skewed small, a `Shapes/LobedOutline`
+   jittered per column) adds its lift (4-15, tilted up to 4 rim to rim; a wide one sometimes has an inner tier 3-7
+   higher) times `(1 - desert)(1 - wetland)(1 - range)(1 - smoothstep(0, 0.2, ocean))`. The verdict reads only the
+   climate (center and rim on dry grass land), so every height reader sees it without recursion. It is added to
+   `heightF`, never to `forestHeight`, so a river measures its lowland on the unlifted profile and cuts a gorge through
+   a block. `Compute` thins a rim column's soil to `LiftedLandWallSoil` (`LiftedLand.WallSoil`), so the sheer wall is
+   rock the cliff strata band. The exact identity off every block.
 3. Ocean: lerp toward `OceanShoreHeight 3 → OceanFloorHeight -44` by `ocean^1.35`, minus trenches
    (`TrenchDepth 34`), lerped in by `ocean`.
 4. Shore clamp: land held ≥ `SeaLevel+1` (SeaLevel = 0), clamp eased out across `[OceanShoreWeight 0.35, 0.5]`
    of ocean weight so the coast slopes.
 5. Lakes/rivers/ravines/oases/hot springs/sea stacks cut after this (`Compute`); the earth pillars
-   (`EarthPillars.Raise`, Dynamic, after the ravine cut) raise their columns last.
+   (`EarthPillars.Raise`, Dynamic, after the ravine cut) raise their columns last. The karst islets
+   (`Karst/KarstIsletColumns.Apply`, Dynamic, the full pass only, never the probe columns) fold in after the
+   anomalies as sealed funky bands, clear of every mega arch and spire: they read only
+   `ColumnData`'s water and bed, never change `LandHeight`, and their verdict (`KarstIslets`) reads `LandHeight`
+   (sea depth) and the lake sample, which never include them.
 
 Dynamic only, inside step 1 right after the cordillera: the **double hills** term
 (`DoubleHills.HeightDelta`, `UplandsConfig.DoubleHill*`, noise offsets 337-340), stacked hills: a broad
@@ -1105,6 +1118,11 @@ Grep `Biome\.` to confirm; at time of writing:
    pillar (`DoubleHillTests`, `EarthPillarTests`). A hill outcrop (`HillOutcrops.SiteAt`) is `OutcropSite.None` and
    `IsNear` false in a Legacy world, and its verdict reads the column heights, never a tree, boulder or log, so the
    trunk/boulder/log gates that ask it cannot recurse (`HillOutcropTests`).
+21. **Rock-sided land stays in its place.** `LiftedLand.Apply` returns its input bit for bit off every block, in a
+   Legacy world and wherever the desert, ocean, wetland or range fade is 0, and its verdict reads only the climate
+   (`LiftedLandTests`). A karst islet band is written only on a column whose water stands at the islet's level over its
+   bed and that no other form has banded; its top is dry and its biome the coast's grass land, which
+   `TerrainGenerator.FloraBiomeAt` also returns there; a Legacy world has none (`KarstIsletTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1332,6 +1350,10 @@ unchanged); 23 of 300 random chunk columns changed.
   pillars in their fields (trees thinned there), so seams appear at the edge of edited chunks. The 2026-12-12
   stacked-hills rework (tiers, offsets 339 and 340, a wider mask) re-laid most temperate land again. The hill outcrops
   (branch boulders) do the same in their fields: their rock, and the trees, boulders and fallen logs they clear.
+* **Rock-sided land re-lays its places.** Existing Dynamic seeds regenerate their unmodified chunks with the lifted
+  blocks on grass land (and everything a lifted rim's height moves: lake and peak verdicts whose rim samples land on
+  one) and with the karst islets in the shallow sea and the lakes, so seams appear at the edge of edited chunks there.
+  Lakes are small in this world, so lake islets are few (eleven lake islets against about 470 sea islets within 4.2 km of the default seed's origin).
 * **Sea cliffs re-lay their coasts.** Existing Dynamic seeds regenerate their unmodified chunks with the cliff
   coasts (`WorldGen/Coast/`, seed offsets 310-316, site salt 0x5C1F), so seams appear at the edge of edited chunks
   there; an arch headland also moves the ocean biome line (it folds into the ocean weight like an island). A worm or

@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
@@ -175,6 +176,8 @@ public static class WorldSeed
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();
         HillOutcrops.ResetCache();
+        LiftedLand.ResetCache();
+        KarstIslets.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();

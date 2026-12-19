@@ -750,7 +750,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
                                #   and ropes, the hut stamps; its band
-      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars" and "Hill outcrops")
+      Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops" and "Lifted land")
         DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
         DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
         DoubleHillTiers.cs     # one column's three tier shares (base, back hill, hump)
@@ -761,6 +761,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OutcropShape.cs        # one outcrop's rock voxelized whole: tilted rib or rounded stone, support, material, soil cap
         OutcropSite.cs         # one accepted outcrop: its center, ground, reach and every cell with its block
         HillOutcropStamp.cs    # a chunk's share of every outcrop reaching it (air above ground, soil under it); its band
+        LiftedLand.cs          # lifted blocks of grass land: cached verdicts, the LandHeight lift term, the rim soil
+        LiftedLandSite.cs      # one accepted lifted block: center, radius, reach, lift, tilt, tier, outlines
+      Karst/                   # the karst islets in the sea and the lakes (see Biomes, "Karst islets"; Dynamic only)
+        KarstIslets.cs         # the cached sea and lake cluster verdicts: water gates, scatter, islet shapes; Gather,
+                               #   IsletAt and the flora biome of a sea islet's top
+        KarstCluster.cs        # one cluster cell's islets
+        KarstIslet.cs          # one islet: outline, cap rise, dome, tilt, tier and waterline notch (TryColumn)
+        KarstIsletColumns.cs   # Compute's hook: the islets as sealed funky bands with the notch open, soil, land biome
       Funky/                   # the funky terrain (see Biomes, "Funky terrain")
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)
@@ -818,6 +826,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
+        LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
       Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

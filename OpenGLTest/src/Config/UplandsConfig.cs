@@ -166,4 +166,41 @@ public static class UplandsConfig
     // The site verdict cache
     public const int HillOutcropCacheCapacity = 2048;
     public const int HillOutcropCacheGenerations = 4;
+
+    // --- Lifted land (LiftedLand): blocks of ordinary land pushed up whole, with sheer rock sides ---
+    public const float LiftedLandEnabled = 1f;
+    // One candidate per LiftedLandCellBlocks cell, kept with LiftedLandChance
+    public const int LiftedLandCellBlocks = 120;
+    public const float LiftedLandChance = 0.6f;
+    // Nominal radius MinRadius..MaxRadius, the roll raised to RadiusSkew (more small blocks than large ones)
+    public const float LiftedLandMinRadius = 9f;
+    public const float LiftedLandMaxRadius = 38f;
+    public const float LiftedLandRadiusSkew = 1.3f;
+    // How far the lobes push the outline in and out (share of the radius) and the per-column rim jitter (blocks)
+    public const float LiftedLandLobing = 0.35f;
+    public const float LiftedLandRimJitter = 1.2f;
+    // The block rises MinRise..MaxRise blocks over the land round it, tilted up to MaxTilt blocks rim to rim
+    public const float LiftedLandMinRise = 4f;
+    public const float LiftedLandMaxRise = 15f;
+    public const float LiftedLandMaxTilt = 4f;
+    // A block of radius at least TierMinRadius is stepped in TierChance of cases: an inner block of
+    // TierMinShare..TierMaxShare of its outline rises TierMinRise..TierMaxRise more
+    public const float LiftedLandTierMinRadius = 15f;
+    public const float LiftedLandTierChance = 0.45f;
+    public const float LiftedLandTierMinShare = 0.35f;
+    public const float LiftedLandTierMaxShare = 0.65f;
+    public const float LiftedLandTierMinRise = 3f;
+    public const float LiftedLandTierMaxRise = 7f;
+    // Blocks of open land kept between two blocks' outlines
+    public const float LiftedLandGap = 8f;
+    // No block within this many blocks of the origin (plus its reach), so the spawn stays open
+    public const float LiftedLandSpawnClearRadius = 96f;
+    // The lift fades out over the coast (ocean weight 0..OceanFade), and with the desert, wetland and range weights
+    public const float LiftedLandOceanFade = 0.2f;
+    // Columns within WallBand blocks inside an outline keep only WallSoil blocks of soil, so the walls show rock
+    public const float LiftedLandWallBand = 3.5f;
+    public const int LiftedLandWallSoil = 1;
+    // The site verdict cache
+    public const int LiftedLandCacheCapacity = 1024;
+    public const int LiftedLandCacheGenerations = 4;
 }
