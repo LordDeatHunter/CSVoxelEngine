@@ -116,6 +116,10 @@ internal sealed class StubItemUseWorld : IItemUseWorld
 
     public bool IgniteCampfire(int x, int y, int z) => false;
 
+    public List<(int X, int Y, int Z)> Fizzles { get; } = [];
+
+    public void StrikeFizzled(int x, int y, int z) => Fizzles.Add((x, y, z));
+
     public bool CanIgniteKiln(int x, int y, int z) => CanIgniteKilnResult;
 
     public bool IgniteKiln(int x, int y, int z)

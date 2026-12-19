@@ -167,6 +167,12 @@ internal sealed class FishingInput(InputManager inputManager, RenderManager rend
         Menu.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
+    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on a bait card, TAKE OFF or CLOSE: what
+    /// the button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPos) =>
+        Menu.IsOpen && BaitMenuLayout.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize,
+            Menu.Baits.Count, out _) is BaitMenuHitKind.Bait or BaitMenuHitKind.TakeOff or BaitMenuHitKind.Close;
+
     /// <summary>Routes one left-click on the menu.</summary>
     internal void HandleClick(Vector2 windowPos)
     {

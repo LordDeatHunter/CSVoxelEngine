@@ -2,7 +2,6 @@ using System;
 using System.Numerics;
 using Silk.NET.Input;
 using Silk.NET.Maths;
-using VoxelEngine.Audio;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
@@ -147,10 +146,18 @@ internal sealed class MenuInput
         settingsMenuView.DragRow = null;
     }
 
+    /// <summary>Whether a left-click at <paramref name="position"/> would land on a control of the settings page (a tab,
+    /// a row's control, BACK): what the button click sounds answer to.</summary>
+    internal bool OverSettingsButton(Vector2 position) =>
+        renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab).Kind != SettingsHitKind.None;
+
+    /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the pause menu's buttons.</summary>
+    internal bool OverPauseButton(Vector2 position) =>
+        renderManager.Ui.Menu.PauseMenuHitAt(position, pauseMenuView) != PauseMenuHit.None;
+
     internal void HandleSettingsClick(Vector2 position)
     {
         var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab);
-        if (hit.Kind != SettingsHitKind.None) Program.PlayUi(SfxLibrary.UiClickGroup);
         switch (hit.Kind)
         {
             case SettingsHitKind.Tab:
@@ -184,7 +191,6 @@ internal sealed class MenuInput
     internal void HandleMenuClick(Vector2 position)
     {
         var hit = renderManager.Ui.Menu.PauseMenuHitAt(position, pauseMenuView);
-        if (hit != PauseMenuHit.None) Program.PlayUi(SfxLibrary.UiClickGroup);
         switch (hit)
         {
             case PauseMenuHit.Resume:

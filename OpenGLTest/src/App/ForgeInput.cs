@@ -117,6 +117,12 @@ internal sealed class ForgeInput
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
+    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on a recipe card or CLOSE: what the
+    /// button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPos) =>
+        View.IsOpen && ForgeLayout.HitAt(renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize, View.CardCount,
+            out _) is ForgeHitKind.Recipe or ForgeHitKind.Close;
+
     /// <summary>Routes one left-click on the list: a card picks its recipe, CLOSE closes.</summary>
     internal void HandleClick(Vector2 windowPos)
     {

@@ -93,6 +93,10 @@ public interface IItemUseWorld
     /// there is none to light or it is not ready.</summary>
     bool IgniteKiln(int x, int y, int z);
 
+    /// <summary>A fire starter's strike at this cell did not catch: the sparks fizzle out there, heard by everyone
+    /// near (<see cref="Audio.SfxLibrary.IgniteFailGroup"/>). Nothing on a client, whose server rolls the spark.</summary>
+    void StrikeFizzled(int x, int y, int z);
+
     /// <summary>Whether this block id primes into TNT instead of dropping.</summary>
     bool IsPrimedTntBlock(ushort id);
 

@@ -139,7 +139,7 @@ warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `sq
 the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
-corpse bloom, the sporeling); the goblin, slime, skeleton, boar, dire boar and crow keep their own clips. A new mob
+corpse bloom, the sporeling); the goblin, slime, skeleton, boar, dire boar, crow and duck (`duck_hit`/`duck_death`, quacks) keep their own clips. A new mob
 needs no C# for its sounds.
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
@@ -715,7 +715,7 @@ models with embedded skins). Their wings sweep back along the sides at rest. The
 ends landing. The owl mask covers just the amber irises. The **owl** (taiga, hp 8, glowing eyes), the **seagull** (beach columns, hp 8), the
 **parrot** (jungle, hp 6, in pairs: a wildlife turn that picks a species whose `WildlifeSpecies.GroupOf` is above 1
 places the rest of the group within `CompanySpreadBlocks`) and the **duck** (waterside, hp 6, rafts of 2-4, loot
-`duck`: raw duck, which a campfire roasts, and feathers). Proper animals of the wildlife budget, loot table `bird`
+`duck`: raw duck, which a campfire roasts, and feathers; `WildlifeCalls` quacks `duck_ambient` every `DuckQuackMinSeconds`..`Max` from the nearest one within `DuckQuackRangeBlocks`). Proper animals of the wildlife budget, loot table `bird`
 (1-2 feathers), that never fight. Each is a `FlyingAnimal` (airborne, then down to rest, in a crown when its tuning
 says `TreePerch`: `PerchSearch.Tree`, the crow's search, shared). The duck is a **floater** (a `PaddleSpeed` above
 0): its perch is open water (`PerchSearch.Water`, `FlyingAnimal.LandsOnWater`: never a burning fluid), where it

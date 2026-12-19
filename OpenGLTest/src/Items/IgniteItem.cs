@@ -4,7 +4,9 @@ namespace VoxelEngine.Items;
 
 /// <summary>
 /// Strikes a spark at the aimed block: a dry TNT block primes, a fully built firepit lights.
-/// Every attempt spends one durability and starts the item's use delay; aiming anywhere else
+/// Every attempt spends one durability and starts the item's use delay, and is heard: the strike itself from the
+/// striker (the item's use sound), then at the target either what caught or the sparks fizzling out
+/// (<see cref="IItemUseWorld.StrikeFizzled"/>). Aiming anywhere else
 /// does nothing (and its timed use never starts charging there, <see cref="HasUseTarget"/>).
 /// Never morphs — ignite items wear out instead of swapping.
 /// The targets are separate virtuals so a per-item class can narrow them (a spark that
@@ -70,22 +72,29 @@ public class IgniteItem : Item
                         primed = false;
                     }
                 }
-                world.DamageTool();
-                return new ItemUseResult(primed, null, primed);
+                return Struck(world, primed, hx, hy, hz);
             }
             case Target.Kiln:
             {
                 var kindled = world.NextUseRoll() < UseChance && world.IgniteKiln(hx, hy, hz);
-                world.DamageTool();
-                return new ItemUseResult(kindled, null, kindled);
+                return Struck(world, kindled, hx, hy, hz);
             }
             default:
             {
                 var lit = world.NextUseRoll() < UseChance && world.IgniteCampfire(hx, hy, hz);
-                world.DamageTool();
-                return new ItemUseResult(lit, null, lit);
+                return Struck(world, lit, hx, hy, hz);
             }
         }
+    }
+
+    // The end of every strike that had a target: the tool wears, and a spark that did not catch fizzles at the cell
+    // (what did catch makes its own sound there: the fire's whoomp, the fuse)
+    private static ItemUseResult Struck(IItemUseWorld world, bool caught, int x, int y, int z)
+    {
+        world.DamageTool();
+        if (caught) return ItemUseResult.Succeed(null);
+        world.StrikeFizzled(x, y, z);
+        return ItemUseResult.Failed;
     }
 
     // The aimed cell and what a strike there would act on: a dry TNT block, a fueled kiln (or a bloomery with ore and

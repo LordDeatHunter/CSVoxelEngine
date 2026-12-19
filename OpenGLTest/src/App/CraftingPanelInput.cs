@@ -75,6 +75,12 @@ internal sealed class CraftingPanelInput(RenderManager renderManager, InventoryV
         OpenRecipe(recipes[row]);
     }
 
+    /// <summary>Whether a left-click at <paramref name="window"/> would land on one of the side panel's buttons (a page
+    /// tab, or a stepper, a member chip or CRAFT on the craft card): what the button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 window) =>
+        SidePanelLayout.PageAt(Canvas(window), Screen) != null
+        || view.Page == SidePage.Crafting && renderManager.Ui.CraftCard.CraftHitAt(window, view).Kind != CraftHitKind.None;
+
     /// <summary>
     /// A left click on the side panel: a page button switches the page, the recipe field takes the keyboard, a recipe
     /// row opens its recipe, and the craft card's controls act. False when the click is not the side panel's.

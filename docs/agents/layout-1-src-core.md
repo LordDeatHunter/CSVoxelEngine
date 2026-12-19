@@ -42,7 +42,7 @@ OpenGLTest/
                                #   (CaptureScreenshotIfDue)
       HostSession.cs           # the world this game hosts: start from the HOST page (remembers the port and UPnP choice in
                                #   GameSettings), the per-frame Tick, the chat's join line once, the pause menu's HostLines, Stop
-      InputEvents.cs           # the window's mouse and keyboard events, routed to whatever owns them on the current screen (a click on a chat link
+      InputEvents.cs           # the window's mouse and keyboard events, routed to whatever owns them on the current screen, with the button press/release sounds (PointerOnButton); (a click on a chat link
                                #   suggests its command)
       FieldPointer.cs          # the mouse's side of text fields: a press places the caret, Shift extends, holding drags a selection (menu fields, the chat line,
                                #   [E] and chest search, the waystone screen's rename and search fields)
@@ -82,7 +82,7 @@ OpenGLTest/
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status
       AudioOutput.cs           # streams a 16-bit PCM IWaveProvider to a head-locked OpenAL source on its own refill thread
       SfxLibrary.cs            # maps the loose .wav files under a folder onto sound groups (and names the
-                               #   code-played ones: item_pickup, spell_cast, spell_impact, spell_fizzle, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
+                               #   code-played ones: item_pickup, spell_cast, spell_impact, spell_fizzle, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, duck_ambient, ui_press, ui_release, ignite_fail, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
       SfxManager.cs            # one-shot sound effects: Play mixes a clip centered through one AudioOutput, PlayAt
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
@@ -93,6 +93,7 @@ OpenGLTest/
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
       BlockSounds.cs           # GL-free: a block's material from its hit group, and that material's place_/break_ groups
+      ButtonClickSounds.cs     # GL-free: the two halves of a UI button click, ui_press on the mouse button going down on one and ui_release on it coming up
       ItemUseSounds.cs         # GL-free: the group an item use plays by its action when the item names no use.sfx
       WorldSoundHooks.cs       # subscribes the world's event sources to their sounds (chest lids, door swings, the
                                #   TNT fuse, slime hops), per side: seen locally or sent by the server
@@ -757,7 +758,7 @@ OpenGLTest/
                                #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
                                #   scuttler: neutral until hurt, then raises its claws and pinches), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
-                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw and the boar and dire boar grunts),
+                               #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
                                #   retreats), VenomSpitter (keeps its distance, spits venom globs),
                                #   Scorchback (Charred plated beast: hurt it curls into a ball that takes less, rolls, and lunges; only the lunge hurts),

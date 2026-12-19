@@ -87,6 +87,13 @@ public static class AudioConfig
     public const float CrowCawMinSeconds = 6f;
     public const float CrowCawMaxSeconds = 20f;
 
+    // --- Duck quack ---
+    // A duck within this many blocks of the camera can be heard quacking
+    public const float DuckQuackRangeBlocks = 24f;
+    // Seconds between ambient quacks are drawn uniformly from this range; a raft chatters about as often as crows caw
+    public const float DuckQuackMinSeconds = 7f;
+    public const float DuckQuackMaxSeconds = 22f;
+
     // --- Boar grunt ---
     // A boar or dire boar within this many blocks of the camera can be heard grunting
     public const float BoarGruntRangeBlocks = 24f;

@@ -93,15 +93,35 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
+    // What a left-click at a canvas point lands on, on whichever of the two pages is up
+    private SideConfigHitKind HitAt(Vector2 point, out int face, out SideRole role, out int pick)
+    {
+        face = 0;
+        role = default;
+        pick = 0;
+        if (View.RecipeMode)
+            return SideConfigLayout.RecipeHitAt(point, renderManager.Ui.ScreenSize, View.Recipes.Count, out pick);
+        var portable = View.PortNames.Select(p => p != null).ToArray();
+        return SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, View.IsPipe, View.Recipes.Count > 0,
+            out face, out role, portable);
+    }
+
+    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on one of the panel's buttons: what the
+    /// button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPos) =>
+        View.IsOpen && HitAt(renderManager.Ui.ToCanvas(windowPos), out _, out _, out _)
+            is not (SideConfigHitKind.None or SideConfigHitKind.Panel);
+
     /// <summary>Routes one left-click on the panel: a role button sets that role, a toggle switches the connection, CLOSE
     /// closes.</summary>
     internal void HandleClick(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !View.IsOpen) return;
         var point = renderManager.Ui.ToCanvas(windowPos);
+        var hit = HitAt(point, out var face, out var role, out var pick);
         if (View.RecipeMode)
         {
-            switch (SideConfigLayout.RecipeHitAt(point, renderManager.Ui.ScreenSize, View.Recipes.Count, out var pick))
+            switch (hit)
             {
                 case SideConfigHitKind.RecipeCell:
                     Pick(w, pick);
@@ -115,9 +135,7 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             }
             return;
         }
-        var portable = View.PortNames.Select(p => p != null).ToArray();
-        switch (SideConfigLayout.HitAt(point, renderManager.Ui.ScreenSize, View.IsPipe, View.Recipes.Count > 0,
-                    out var face, out var role, portable))
+        switch (hit)
         {
             case SideConfigHitKind.Port:
             {
