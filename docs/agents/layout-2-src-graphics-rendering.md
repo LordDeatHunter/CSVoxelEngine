@@ -13,7 +13,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ItemMeshCache.cs         # lazily built extruded-sprite meshes plus their GL textures, one per Item, and the held-model mesh of a 3D item (TryGetShape)
       GpuMemory.cs             # the GPU's dedicated memory from the NVX or ATI extension (null when neither), read once at startup
       HardwareProbe.cs         # the thin GL adapter: GL renderer and vendor, GpuMemory, cores and RAM -> HardwareInfo
-      Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout, with its vertex
+      Mesh.cs                  # an indexed triangle mesh in the shared Vertex layout (ushort or uint indices), with its vertex
                                #   bounds (BoundsMin/BoundsMax) for the entity draw culls
       Shader.cs                # a compiled GL program from vertex/fragment sources, with
                                #   an optional defines prefix (the CHUNK_DRAW variants); CreateCompute builds a

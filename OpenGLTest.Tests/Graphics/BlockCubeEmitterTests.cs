@@ -15,11 +15,11 @@ public sealed class BlockCubeEmitterTests
 {
     private static readonly ushort[] Tiles = [10, 11, 12, 13, 14, 15];
 
-    private static (List<Vertex> Verts, List<ushort> Indices) Emit(Vector3 origin)
+    private static (List<Vertex> Verts, List<uint> Indices) Emit(Vector3 origin)
     {
         var verts = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(verts, indices, ref offset, origin, Tiles);
         return (verts, indices);
     }
@@ -31,8 +31,8 @@ public sealed class BlockCubeEmitterTests
         Assert.Equal(6 * 4, verts.Count);
         for (var q = 0; q < 6; q++)
         {
-            var b = (ushort)(q * 4);
-            Assert.Equal(new ushort[] { b, (ushort)(b + 1), (ushort)(b + 2), b, (ushort)(b + 2), (ushort)(b + 3) },
+            var b = (uint)(q * 4);
+            Assert.Equal(new[] { b, b + 1, b + 2, b, b + 2, b + 3 },
                 indices.GetRange(q * 6, 6));
         }
     }
@@ -86,11 +86,11 @@ public sealed class BlockCubeEmitterTests
     public void ASecondCubeContinuesTheIndexRun()
     {
         var verts = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(verts, indices, ref offset, Vector3.Zero, Tiles);
         BlockCubeEmitter.EmitCube(verts, indices, ref offset, Vector3.One, Tiles);
-        Assert.Equal((ushort)24, indices[36]);
+        Assert.Equal(24u, indices[36]);
         Assert.Equal(verts[0].Position + Vector3.One, verts[24].Position);
     }
 
@@ -102,8 +102,8 @@ public sealed class BlockCubeEmitterTests
         TestContent.EnsureLoaded();
         var plant = ContentRegistry.RequireBlock("tall_grass").BakedModel!;
         var verts = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitModel(verts, indices, ref offset, plant, Vector3.Zero, tinted: false);
         Assert.Equal(plant.Quads.Length * 4, verts.Count);
         for (var q = 0; q < plant.Quads.Length; q++)

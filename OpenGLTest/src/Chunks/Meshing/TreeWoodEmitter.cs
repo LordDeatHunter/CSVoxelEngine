@@ -29,7 +29,7 @@ internal static class TreeWoodEmitter
     /// so the hitboxes cover what is drawn. UVs are cropped (<see cref="ChunkFaceTables.CropUv"/>), so bark
     /// keeps the atlas texel density at every thickness.
     /// </summary>
-    internal static void EmitTreeWood(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitTreeWood(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
@@ -125,10 +125,6 @@ internal static class TreeWoodEmitter
 
     private const int RimPx = WoodState.PixelsPerBlock;
 
-    // Upper bound on the quads one beveled shell emits: each cap is at most two segments per
-    // pixel row, each box at most two X walls, and each Z boundary at most four wall segments
-    private const int MaxRimQuads = 4 * RimPx + 6 * TreeWoodShape.MaxRimBoxes;
-
     /// <summary>
     /// <see cref="TreeWoodShape.RimCornerMask"/> of the cell at padded index
     /// <paramref name="idx"/>, read out of the snapshot. Only the four horizontal neighbors are
@@ -216,11 +212,10 @@ internal static class TreeWoodEmitter
     /// above or below does not cover, so a stack of equal bevels shows no buried caps and a
     /// shell under a narrower one keeps its exposed rim.
     /// </summary>
-    internal static void EmitRimWood(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitRimWood(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos, int mask)
     {
-        if (vertices.Count > ushort.MaxValue - 4 * MaxRimQuads) return;
         var id = type.Id;
         Span<FaceLight> lights = stackalloc FaceLight[6];
         var lightBase = LightIdx(x, y, z);
@@ -347,7 +342,6 @@ internal static class TreeWoodEmitter
     // the damage (WoodDamage.BiteDepthPx).
     private const int BiteBottomPx = 6;
     private const int BiteTopPx = 10;
-    private const int MaxBiteQuads = 40;
 
     /// <summary>
     /// Emits a full-cube wood cell whose side face <paramref name="biteFace"/> (0..3) has a slit cut into it,
@@ -358,11 +352,10 @@ internal static class TreeWoodEmitter
     /// own tile (the log's end grain), and a cap where the box meets a face a neighbor hides, so the bite is
     /// never see-through. The hitboxes stay the whole cube; the bite is cosmetic.
     /// </summary>
-    internal static void EmitEaten(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitEaten(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos, int biteFace, int depthPx)
     {
-        if (vertices.Count > ushort.MaxValue - 4 * MaxBiteQuads) return;
         var id = type.Id;
         Span<FaceLight> lights = stackalloc FaceLight[6];
         var lightBase = LightIdx(x, y, z);
@@ -428,7 +421,7 @@ internal static class TreeWoodEmitter
 
     // One wall of the box with its normal <paramref name="face"/>, sitting at the box side that faces the
     // other way (the side of the box on the solid material's edge)
-    private static void EmitWall(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void EmitWall(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 bmin, Vector3 bmax, int face, ushort tile, in FaceLight light)
     {
         // The normal +X (3) wall is the box's min-X side, -X (2) the max-X side, and so on
@@ -449,7 +442,7 @@ internal static class TreeWoodEmitter
     }
 
     // The bite's wall on the plane of a cell face its neighbor hides: its normal points back into the box
-    private static void EmitCap(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void EmitCap(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 bmin, Vector3 bmax, int cellFace, ushort tile, in FaceLight light)
     {
         var min = bmin;
@@ -470,7 +463,7 @@ internal static class TreeWoodEmitter
     }
 
     // A whole cell face minus the rectangle the box leaves on its plane: the (up to four) bars around the hole
-    private static void EmitFaceMinusRect(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void EmitFaceMinusRect(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, int face, ushort tile, byte shade, in FaceLight light, Vector3 hmin, Vector3 hmax)
     {
         // The face's in-plane axes (0 x, 1 y, 2 z) and the plane's own coordinate
@@ -488,7 +481,7 @@ internal static class TreeWoodEmitter
         Bar(vertices, indices, ref indexOffset, basePos, face, tile, shade, light, pa, qa, na, plane, p1, 1f, q0, q1);
     }
 
-    private static void Bar(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset, Vector3 basePos,
+    private static void Bar(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, Vector3 basePos,
         int face, ushort tile, byte shade, in FaceLight light, int pa, int qa, int na, float plane,
         float p0, float p1, float q0, float q1)
     {
@@ -510,7 +503,7 @@ internal static class TreeWoodEmitter
 
     // A Z wall at depth zb spanning [x0, x1) minus the span [c0, c1) the adjacent box covers:
     // 0, 1 or 2 full-height segments
-    internal static void EmitWallRemainder(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitWallRemainder(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, float x0, float x1, float c0, float c1, float zb, int face,
         ushort tile, byte shade, in FaceLight light)
     {

@@ -38,12 +38,10 @@ internal static class LeafFringe
     /// points at. A biome-tinted block tints its fringe from the same palette, sampled at the face's
     /// corners so the fringe matches the leaves behind it.
     /// </summary>
-    internal static void Emit(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void Emit(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         BlockType type, int f, int x, int y, int z, ReadOnlySpan<byte> shade, ReadOnlySpan<float> sun,
         ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, in BiomeTintFields fields)
     {
-        if (vertices.Count > ushort.MaxValue - 16) return;
-
         var hash = Hash(x, y, z, f);
         var height = SurfaceShadingConfig.LeafFringeHeightMin
                      + (SurfaceShadingConfig.LeafFringeHeightMax - SurfaceShadingConfig.LeafFringeHeightMin)
@@ -71,7 +69,7 @@ internal static class LeafFringe
     /// <summary>One fin through the face center along <c>cos(angle) e1 + sin(angle) e2</c>, its
     /// near end lit as corner <paramref name="from"/> and its far end as <paramref name="to"/>,
     /// emitted twice with opposite windings.</summary>
-    private static void EmitFin(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void EmitFin(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         BlockType type, int f, Vector3 cell, Vector3 center, Vector3 normal, Vector3 e1, Vector3 e2,
         float angle, int from, int to, float height, Vector2 uvShift, ReadOnlySpan<byte> shade,
         ReadOnlySpan<float> sun, ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, in BiomeTintFields fields)
@@ -110,12 +108,12 @@ internal static class LeafFringe
         {
             for (var j = 0; j < 4; j++)
                 vertices.Add(fin[side == 0 ? j : (4 - j) & 3]);
-            indices.Add((ushort)(indexOffset + 0));
-            indices.Add((ushort)(indexOffset + 1));
-            indices.Add((ushort)(indexOffset + 2));
-            indices.Add((ushort)(indexOffset + 0));
-            indices.Add((ushort)(indexOffset + 2));
-            indices.Add((ushort)(indexOffset + 3));
+            indices.Add(indexOffset + 0);
+            indices.Add(indexOffset + 1);
+            indices.Add(indexOffset + 2);
+            indices.Add(indexOffset + 0);
+            indices.Add(indexOffset + 2);
+            indices.Add(indexOffset + 3);
             indexOffset += 4;
         }
     }

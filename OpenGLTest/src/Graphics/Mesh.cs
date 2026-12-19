@@ -1,6 +1,7 @@
 using Silk.NET.OpenGL;
 using System;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using VoxelEngine.Data;
 using VoxelEngine.UI;
 
@@ -15,14 +16,28 @@ public class Mesh : IDisposable
     private readonly GL _gl;
     private readonly uint _vao, _vbo, _ebo;
     private readonly uint _indicesCount;
+    private readonly DrawElementsType _indexType;
 
     public Mesh(GL gl, Span<Vertex> vertices, Span<ushort> indices)
+        : this(gl, vertices, MemoryMarshal.AsBytes(indices), indices.Length, DrawElementsType.UnsignedShort)
+    {
+    }
+
+    /// <summary>A mesh with 32-bit indices: the chunk emitters' lists (<c>CellMesher</c>, the mining pop, a felled
+    /// tree), which share the chunk build's index type.</summary>
+    public Mesh(GL gl, Span<Vertex> vertices, Span<uint> indices)
+        : this(gl, vertices, MemoryMarshal.AsBytes(indices), indices.Length, DrawElementsType.UnsignedInt)
+    {
+    }
+
+    private Mesh(GL gl, Span<Vertex> vertices, ReadOnlySpan<byte> indexBytes, int indexCount, DrawElementsType indexType)
     {
         _gl = gl;
-        _indicesCount = (uint)indices.Length;
+        _indicesCount = (uint)indexCount;
+        _indexType = indexType;
         (BoundsMin, BoundsMax) = BoundsOf(vertices);
         var vertexDataSize = (nuint)(vertices.Length * Vertex.Size);
-        var indexDataSize = (nuint)(_indicesCount * sizeof(ushort));
+        var indexDataSize = (nuint)indexBytes.Length;
 
         _vao = _gl.GenVertexArray();
         _gl.BindVertexArray(_vao);
@@ -33,7 +48,7 @@ public class Mesh : IDisposable
 
         _ebo = _gl.GenBuffer();
         _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
-        _gl.BufferData<ushort>(BufferTargetARB.ElementArrayBuffer, indexDataSize, indices, BufferUsageARB.StaticDraw);
+        _gl.BufferData<byte>(BufferTargetARB.ElementArrayBuffer, indexDataSize, indexBytes, BufferUsageARB.StaticDraw);
 
         ConfigureVertexAttribs(_gl);
 
@@ -105,7 +120,7 @@ public class Mesh : IDisposable
     {
         // The VAO already captures the element buffer binding; no need to rebind the EBO
         _gl.BindVertexArray(_vao);
-        unsafe { _gl.DrawElements(PrimitiveType.Triangles, _indicesCount, DrawElementsType.UnsignedShort, null); }
+        unsafe { _gl.DrawElements(PrimitiveType.Triangles, _indicesCount, _indexType, null); }
     }
 
     /// <summary>Draws <paramref name="count"/> instances of the mesh whose records start at
@@ -115,7 +130,7 @@ public class Mesh : IDisposable
         _gl.BindVertexArray(_vao);
         unsafe
         {
-            _gl.DrawElementsInstancedBaseInstance(PrimitiveType.Triangles, _indicesCount, DrawElementsType.UnsignedShort,
+            _gl.DrawElementsInstancedBaseInstance(PrimitiveType.Triangles, _indicesCount, _indexType,
                 null, count, baseInstance);
         }
     }

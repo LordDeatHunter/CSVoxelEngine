@@ -14,5 +14,5 @@ namespace VoxelEngine.Lod;
 /// out of range. Nothing may read them after that return, and the worker must never return them
 /// itself — a completed build can sit in the upload queue for several frames.
 /// </summary>
-public record LodMeshData(int Level, int X, int Z, List<Vertex> Vertices, List<ushort> Indices,
-    List<Vertex> WaterVertices, List<ushort> WaterIndices, float YMin, float YMax, LodGroup[] Groups);
+public record LodMeshData(int Level, int X, int Z, List<Vertex> Vertices, List<uint> Indices,
+    List<Vertex> WaterVertices, List<uint> WaterIndices, float YMin, float YMax, LodGroup[] Groups);

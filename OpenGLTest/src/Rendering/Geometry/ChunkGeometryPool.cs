@@ -9,7 +9,7 @@ namespace VoxelEngine.Rendering.Geometry;
 /// <summary>
 /// A range handed out by a <see cref="ChunkGeometryPool"/>: a run of units that covers both the
 /// pool's vertex buffer and its index buffer at the same unit offset. The indices stored in the
-/// slice stay <c>ushort</c> and relative to the slice, so a draw addresses them with
+/// slice are <c>uint</c> (a dense chunk passes 65,536 vertices) and relative to the slice, so a draw addresses them with
 /// <c>firstIndex = IndexOffset</c> and <c>baseVertex = VertexOffset</c>.
 /// </summary>
 /// <param name="UnitOffset">Start of the allocation in the pool's unit space.</param>
@@ -247,7 +247,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// <c>ChunkMeshScheduler.ApplyMesh</c> does with the <see cref="MeshBufferPool"/> lists).
     /// </summary>
     /// <exception cref="ArgumentException">Both spans are empty; callers must skip empty meshes.</exception>
-    public GeometrySlice Upload(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<ushort> indices)
+    public GeometrySlice Upload(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices)
     {
         var units = UnitsFor(vertices.Length, indices.Length);
         if (units <= 0)
@@ -297,7 +297,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     // cannot silently overflow an int before it reaches the GL call.
     private static nuint VertexBytes(long units) => (nuint)(units * VerticesPerUnit * Vertex.Size);
 
-    private static nuint IndexBytes(long units) => (nuint)(units * IndicesPerUnit * sizeof(ushort));
+    private static nuint IndexBytes(long units) => (nuint)(units * IndicesPerUnit * sizeof(uint));
 
     /// <summary>
     /// Reserves the sparse pair at <see cref="SparseReserveFactor"/> times <paramref name="units"/> and commits the

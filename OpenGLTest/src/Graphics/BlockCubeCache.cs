@@ -137,10 +137,10 @@ public class BlockCubeCache : IDisposable
     /// by <see cref="StackEmitter.BranchStick"/> like the world's and centered on the origin (the pile's
     /// own height, so it spins in place). Faces are shaded as fully unoccluded. GL-free.
     /// </summary>
-    public static (Vertex[] Vertices, ushort[] Indices) BuildBranchPile(BlockType type, int count)
+    public static (Vertex[] Vertices, uint[] Indices) BuildBranchPile(BlockType type, int count)
     {
         var vertices = new List<Vertex>(count * 6 * 4);
-        var indices = new List<ushort>(count * 6 * 6);
+        var indices = new List<uint>(count * 6 * 6);
         var center = new Vector3(0.5f, BranchPileGenerator.PileTop(count) * 0.5f, 0.5f);
         var variant = BranchPileGenerator.VariantAt(0, 0);
         for (var b = 0; b < count; b++)
@@ -152,12 +152,12 @@ public class BlockCubeCache : IDisposable
                 ChunkFaceTables.BoxFaceCorners(min, max, face, out var p0, out var p1, out var p2, out var p3);
                 var normal = Chunk.CubeFaces[face].normal;
                 var shade = ChunkFaceTables.ShadeLut[(face << 2) | 3];
-                var offset = (ushort)vertices.Count;
+                var offset = (uint)vertices.Count;
                 Span<Vector3> corners = [p0, p1, p2, p3];
                 foreach (var corner in corners)
                     vertices.Add(new Vertex(StackEmitter.SpinY(corner, cx, cz, cos, sin) - center, shade, shade, shade, 255,
                         ChunkFaceTables.CropUv(face, corner), tile, 1f, 0f, StackEmitter.SpinY(normal, 0f, 0f, cos, sin)));
-                indices.AddRange([offset, (ushort)(offset + 1), (ushort)(offset + 2), offset, (ushort)(offset + 2), (ushort)(offset + 3)]);
+                indices.AddRange([offset, (offset + 1), (offset + 2), offset, (offset + 2), (offset + 3)]);
             }
         }
         return (vertices.ToArray(), indices.ToArray());
@@ -208,11 +208,11 @@ public class BlockCubeCache : IDisposable
     /// matrix is unchanged), wearing its <see cref="BiomeTintFaces"/> tiles (<see cref="BlockCubeEmitter"/>):
     /// a BiomeTint block bakes greedy, so it is always a full cube. GL-free.
     /// </summary>
-    public static (Vertex[] Vertices, ushort[] Indices) BuildTintedCube(BlockType type)
+    public static (Vertex[] Vertices, uint[] Indices) BuildTintedCube(BlockType type)
     {
         var vertices = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), type.FaceTiles, type.BiomeTint);
         return (vertices.ToArray(), indices.ToArray());
     }
@@ -221,12 +221,12 @@ public class BlockCubeCache : IDisposable
     /// A <c>modelTint</c> block's own model centered on the origin like <see cref="Get"/>'s, every
     /// quad flagged biome-tinted so the per-draw <c>uBiomeTint</c> colors its gray tile. GL-free.
     /// </summary>
-    public static (Vertex[] Vertices, ushort[] Indices) BuildTintedModel(BlockType type)
+    public static (Vertex[] Vertices, uint[] Indices) BuildTintedModel(BlockType type)
     {
         var model = type.BakedModel!;
         var vertices = new List<Vertex>(model.Quads.Length * 4);
-        var indices = new List<ushort>(model.Quads.Length * 6);
-        ushort offset = 0;
+        var indices = new List<uint>(model.Quads.Length * 6);
+        uint offset = 0;
         BlockCubeEmitter.EmitModel(vertices, indices, ref offset, model, new Vector3(-0.5f), tinted: true);
         return (vertices.ToArray(), indices.ToArray());
     }
@@ -256,7 +256,7 @@ public class BlockCubeCache : IDisposable
     /// top quad too when the block is biome-tinted, so a chip of grass is green all round instead of
     /// showing the dirt sides a broken-off cube wears. GL-free.
     /// </summary>
-    public static (Vertex[] Vertices, ushort[] Indices) BuildSurfaceCube(BlockType type)
+    public static (Vertex[] Vertices, uint[] Indices) BuildSurfaceCube(BlockType type)
     {
         const int top = 4; // +Y in Chunk.CubeFaces order
         var tiles = new ushort[6];
@@ -272,8 +272,8 @@ public class BlockCubeCache : IDisposable
         }
 
         var vertices = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), tiles, tint);
         return (vertices.ToArray(), indices.ToArray());
     }
@@ -296,7 +296,7 @@ public class BlockCubeCache : IDisposable
     /// flagged biome-tinted, so the plain path's <c>uBiomeTint</c> paints the whole cube one color.
     /// GL-free.
     /// </summary>
-    public static (Vertex[] Vertices, ushort[] Indices) BuildColorChip(ushort grayTile)
+    public static (Vertex[] Vertices, uint[] Indices) BuildColorChip(ushort grayTile)
     {
         var tiles = new ushort[6];
         Array.Fill(tiles, grayTile);
@@ -305,8 +305,8 @@ public class BlockCubeCache : IDisposable
         var tint = new BiomeTintFaces(BiomeTintPalette.Grass, baseTiles, tiles);
 
         var vertices = new List<Vertex>(6 * 4);
-        var indices = new List<ushort>(6 * 6);
-        ushort offset = 0;
+        var indices = new List<uint>(6 * 6);
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(vertices, indices, ref offset, new Vector3(-0.5f), tiles, tint);
         return (vertices.ToArray(), indices.ToArray());
     }

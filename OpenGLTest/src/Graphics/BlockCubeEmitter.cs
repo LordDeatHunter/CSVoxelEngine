@@ -23,7 +23,7 @@ public static class BlockCubeEmitter
     /// Appends a unit cube with its minimum corner at <paramref name="origin"/>, face <c>f</c> wearing
     /// <paramref name="faceTiles"/>[f], or the <paramref name="biomeTint"/> tiles when given.
     /// </summary>
-    public static void EmitCube(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset, Vector3 origin,
+    public static void EmitCube(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, Vector3 origin,
         ushort[] faceTiles, BiomeTintFaces? biomeTint = null)
     {
         for (var face = 0; face < 6; face++)
@@ -47,7 +47,7 @@ public static class BlockCubeEmitter
     /// A quad the model marks <c>shade: false</c> (a crossed plant) stays at full brightness, as the chunk mesh draws it;
     /// <paramref name="tinted"/> flags every quad biome-tinted (a <c>modelTint</c> plant's gray tile).
     /// </summary>
-    public static void EmitModel(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset, BakedModel model,
+    public static void EmitModel(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, BakedModel model,
         Vector3 origin, bool tinted)
     {
         foreach (var quad in model.Quads)
@@ -60,7 +60,7 @@ public static class BlockCubeEmitter
         }
     }
 
-    private static void EmitFace(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset, Vector3 origin,
+    private static void EmitFace(List<Vertex> vertices, List<uint> indices, ref uint indexOffset, Vector3 origin,
         int face, ushort tile, bool tinted)
     {
         ChunkFaceTables.BoxFaceCorners(Vector3.Zero, Vector3.One, face, out var a, out var b, out var c, out var d);
@@ -74,14 +74,14 @@ public static class BlockCubeEmitter
     }
 
     // The two triangles of the quad just appended (vertices indexOffset..indexOffset + 3), in chunk winding
-    private static void AddQuadIndices(List<ushort> indices, ref ushort indexOffset)
+    private static void AddQuadIndices(List<uint> indices, ref uint indexOffset)
     {
         indices.Add(indexOffset);
-        indices.Add((ushort)(indexOffset + 1));
-        indices.Add((ushort)(indexOffset + 2));
+        indices.Add(indexOffset + 1);
+        indices.Add(indexOffset + 2);
         indices.Add(indexOffset);
-        indices.Add((ushort)(indexOffset + 2));
-        indices.Add((ushort)(indexOffset + 3));
+        indices.Add(indexOffset + 2);
+        indices.Add(indexOffset + 3);
         indexOffset += 4;
     }
 }

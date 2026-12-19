@@ -26,7 +26,7 @@ internal sealed class BlockPopGeometry
     internal List<Vertex> Vertices { get; } = [];
 
     /// <summary>The last built pop's triangle indices into <see cref="Vertices"/>.</summary>
-    internal List<ushort> Indices { get; } = [];
+    internal List<uint> Indices { get; } = [];
 
     /// <summary>
     /// Whether a block of <paramref name="type"/> pops when mined, or when placed (<paramref name="placing"/>). A block
@@ -62,7 +62,7 @@ internal sealed class BlockPopGeometry
         if (BlockType.ById[blockId] is not { Renderer: BlockRenderer.Model } type
             || type.ModelForState(state) is not { Quads.Length: > 0 } model)
             return false;
-        ushort offset = 0;
+        uint offset = 0;
         BlockCubeEmitter.EmitModel(Vertices, Indices, ref offset, model, Vector3.Zero, tinted: false);
         return true;
     }

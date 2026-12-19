@@ -25,8 +25,8 @@ internal static class FluidEmitter
     /// no crack. No face is ever emitted between two fluid cells, so a body of water reads as
     /// a single skin instead of a stack of blended cubes.
     /// </summary>
-    internal static void EmitFluid(MeshBufferPool pool, ref List<Vertex>? vertices, ref List<ushort>? indices,
-        ref ushort indexOffset,
+    internal static void EmitFluid(MeshBufferPool pool, ref List<Vertex>? vertices, ref List<uint>? indices,
+        ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
@@ -80,10 +80,6 @@ internal static class FluidEmitter
             // A full column pressed against a ceiling has a coplanar top face - drop it
             // instead of z-fighting the block above
             if (face == 4 && BlockType.Occludes(neighbor) && minCorner >= 0.999f) continue;
-
-            // Meshes are indexed with ushort: stop emitting
-            // instead of wrapping the offset if a chunk somehow runs past the limit
-            if (vertices is { Count: > ushort.MaxValue - 3 }) return;
 
             vertices ??= pool.RentTranslucentVertices();
             indices ??= pool.RentTranslucentIndices();

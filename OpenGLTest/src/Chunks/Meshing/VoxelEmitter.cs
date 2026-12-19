@@ -53,13 +53,13 @@ internal ref struct VoxelEmitter
 
     /// <summary>The opaque output, always present.</summary>
     internal List<Vertex> Vertices;
-    internal List<ushort> Indices;
-    internal ushort IndexOffset;
+    internal List<uint> Indices;
+    internal uint IndexOffset;
 
     /// <summary>The blended output (water, glass), rented from <see cref="Pool"/> at its first emission.</summary>
     internal List<Vertex>? TVertices;
-    internal List<ushort>? TIndices;
-    internal ushort TIndexOffset;
+    internal List<uint>? TIndices;
+    internal uint TIndexOffset;
 
     /// <summary>Whether a fluid was emitted, and the cells and points the chunk records for its passes (hot fluid
     /// vents, hot-spring vents, flame points, chest cells), each allocated at its first entry.</summary>
@@ -70,7 +70,7 @@ internal ref struct VoxelEmitter
     /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
     internal VoxelEmitter(ushort[] paddedIds, byte[] paddedStates, byte[] sunLight, byte[] blockLight,
         ColumnTerrain[] columns, int worldX0, int worldY0, int worldZ0, MeshBufferPool pool, WoodDamage chopDamage,
-        SwingingCells swinging, List<Vertex> vertices, List<ushort> indices)
+        SwingingCells swinging, List<Vertex> vertices, List<uint> indices)
     {
         PaddedIds = paddedIds;
         PaddedStates = paddedStates;
@@ -138,7 +138,7 @@ internal ref struct VoxelEmitter
             {
                 // A chopped thin cell shows its slit like a full-cube trunk does
                 if (chopDamage.TryGet(worldX0 + x, worldY0 + y, worldZ0 + z, out var thinChop)
-                    && thinChop.Face != WoodDamage.NoFace && ThinWoodBite.HasRoom(Vertices))
+                    && thinChop.Face != WoodDamage.NoFace)
                 {
                     ThinWoodBite.Emit(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight,
                         blockLight, x, y, z, type, basePos, thinChop.Face,
@@ -367,11 +367,8 @@ internal ref struct VoxelEmitter
                 lightCell = lightBase;
             }
 
-            // Meshes are indexed with ushort (mirrors EmitFluid): stop emitting into a
-            // list that is full instead of wrapping the offset
             var dstVertices = type.Translucent ? TVertices ??= pool.RentTranslucentVertices() : Vertices;
             var dstIndices = type.Translucent ? TIndices ??= pool.RentTranslucentIndices() : Indices;
-            if (dstVertices.Count > ushort.MaxValue - 3) continue;
 
             var sun = sunLight[lightCell] / 15f;
             var cellBlock = blockLight[lightCell];
@@ -476,12 +473,12 @@ internal ref struct VoxelEmitter
                 }
             }
 
-            dstIndices.Add((ushort)(dstOffset + 0));
-            dstIndices.Add((ushort)(dstOffset + 1));
-            dstIndices.Add((ushort)(dstOffset + 2));
-            dstIndices.Add((ushort)(dstOffset + 0));
-            dstIndices.Add((ushort)(dstOffset + 2));
-            dstIndices.Add((ushort)(dstOffset + 3));
+            dstIndices.Add(dstOffset + 0);
+            dstIndices.Add(dstOffset + 1);
+            dstIndices.Add(dstOffset + 2);
+            dstIndices.Add(dstOffset + 0);
+            dstIndices.Add(dstOffset + 2);
+            dstIndices.Add(dstOffset + 3);
 
             dstOffset += 4;
 

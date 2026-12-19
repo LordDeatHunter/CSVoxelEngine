@@ -22,7 +22,7 @@ internal static class StackEmitter
     /// stays put while the geometry spins. The bottom face is skipped: it sits coplanar on
     /// the ground's top face, which still draws because pebbles never occlude.
     /// </summary>
-    internal static void EmitPebbles(int worldX0, int worldZ0, List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitPebbles(int worldX0, int worldZ0, List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
@@ -84,7 +84,7 @@ internal static class StackEmitter
     /// is skipped: the lowest stick sits coplanar on the ground's top face, which still draws
     /// because branch piles never occlude.
     /// </summary>
-    internal static void EmitBranchPile(int worldX0, int worldZ0, List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitBranchPile(int worldX0, int worldZ0, List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
@@ -145,7 +145,7 @@ internal static class StackEmitter
     /// A side is skipped against an opaque cube or a snow cell at least as deep (a drift's inner
     /// walls), and the top of a full stack under an opaque cube or more snow (<see cref="SnowFaceHidden"/>).
     /// </summary>
-    internal static void EmitSnowLayers(int worldX0, int worldY0, int worldZ0, List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitSnowLayers(int worldX0, int worldY0, int worldZ0, List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {

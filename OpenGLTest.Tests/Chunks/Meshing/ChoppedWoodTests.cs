@@ -85,9 +85,9 @@ public sealed class ChoppedWoodTests : IDisposable
         var sum = 0f;
         for (var i = 0; i + 2 < mesh.Indices.Count; i += 3)
         {
-            var a = mesh.Vertices[mesh.Indices[i]].Position - new Vector3(8.5f, 8.5f, 8.5f);
-            var b = mesh.Vertices[mesh.Indices[i + 1]].Position - new Vector3(8.5f, 8.5f, 8.5f);
-            var c = mesh.Vertices[mesh.Indices[i + 2]].Position - new Vector3(8.5f, 8.5f, 8.5f);
+            var a = mesh.Vertices[(int)mesh.Indices[i]].Position - new Vector3(8.5f, 8.5f, 8.5f);
+            var b = mesh.Vertices[(int)mesh.Indices[i + 1]].Position - new Vector3(8.5f, 8.5f, 8.5f);
+            var c = mesh.Vertices[(int)mesh.Indices[i + 2]].Position - new Vector3(8.5f, 8.5f, 8.5f);
             sum += Vector3.Dot(a, Vector3.Cross(b, c)) / 6f;
         }
         return sum;

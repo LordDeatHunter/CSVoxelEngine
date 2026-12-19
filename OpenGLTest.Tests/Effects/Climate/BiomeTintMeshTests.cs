@@ -46,11 +46,11 @@ public sealed class BiomeTintMeshTests
 
     private static int Face(Vertex v) => v.Normal & 7;
 
-    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<ushort> indices)
+    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<uint> indices)
     {
         for (var q = 0; q < indices.Count; q += 6)
         {
-            var o = indices[q];
+            var o = (int)indices[q];
             yield return [vertices[o], vertices[o + 1], vertices[o + 2], vertices[o + 3]];
         }
     }

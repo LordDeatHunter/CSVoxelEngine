@@ -65,9 +65,9 @@ public static class LodNetCodec
         for (var i = 0; i < h.Length; i++) PutInt(bytes, i * 4, h[i]);
         var at = HeaderBytes;
         Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.Vertices)));
-        Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.Indices)));
+        CopyIndices(data.Indices);
         Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.WaterVertices)));
-        Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.WaterIndices)));
+        CopyIndices(data.WaterIndices);
         foreach (var g in data.Groups)
         {
             bytes[at] = g.Ci;
@@ -87,6 +87,16 @@ public static class LodNetCodec
         {
             span.CopyTo(bytes.AsSpan(at));
             at += span.Length;
+        }
+
+        // The wire keeps a region's indices 16-bit: Encode refused anything past MaxVertices above
+        void CopyIndices(List<uint> indices)
+        {
+            foreach (var index in indices)
+            {
+                BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at), (ushort)index);
+                at += sizeof(ushort);
+            }
         }
     }
 
@@ -152,10 +162,10 @@ public static class LodNetCodec
             return list;
         }
 
-        List<ushort> ReadIndices(int count, int vertexCount)
+        List<uint> ReadIndices(int count, int vertexCount)
         {
             var data = MemoryMarshal.Cast<byte, ushort>(payload.AsSpan(at, count * 2));
-            var list = new List<ushort>(count);
+            var list = new List<uint>(count);
             foreach (var index in data)
             {
                 if (index >= vertexCount) throw new InvalidDataException("LOD index is outside its vertex section.");
