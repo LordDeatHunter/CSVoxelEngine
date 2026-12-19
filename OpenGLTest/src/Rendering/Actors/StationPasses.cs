@@ -41,6 +41,9 @@ internal sealed class StationPasses : IDisposable
     // (see QuernRenderer): the chunk only meshes the base, so this entity completes it.
     private Mesh? _quernTop;
 
+    // Where a quern's input lies on that top, read off the same quads (QuernRenderer.InputSeat)
+    private QuernRenderer.Seat _quernSeat;
+
     // The crucible bowl standing in a kiln's opening, built from the crucible item's baked model
     // (see CrucibleItem): it is an item, so nothing meshes it into a chunk.
     private Mesh? _crucibleMesh;
@@ -117,6 +120,7 @@ internal sealed class StationPasses : IDisposable
         if (top.Count == 0)
             throw new InvalidOperationException(
                 "Block 'quern' baked with no top quads above the spinning split; check its model's air gap.");
+        _quernSeat = QuernRenderer.InputSeat(top, StationDisplayConfig.QuernInputMinAcross);
         return Primitives.CreateBlockModel(_gl, top);
     }
 
@@ -157,8 +161,8 @@ internal sealed class StationPasses : IDisposable
 
     /// <summary>
     /// Draws every touched quern's spinning top yawed about its cell center, plus its waiting
-    /// input hovering over the plate. The chunk holds only the base (see
-    /// <see cref="QuernRenderer"/>), so this entity is what completes the quern — at rest
+    /// input lying flat on the grinding surface and turning with it (<see cref="QuernRenderer.InputSeat"/>).
+    /// The chunk holds only the base (see <see cref="QuernRenderer"/>), so this entity is what completes the quern — at rest
     /// angle it sits exactly where the static model would. Tops skip the shadow pass, like
     /// the campfire food below.
     /// </summary>
@@ -177,8 +181,10 @@ internal sealed class StationPasses : IDisposable
             // The top mesh is centered on its own origin, so it yaws in place
             var center = cell + new Vector3(0.5f, 0.5f, 0.5f);
             var model = Matrix4x4.CreateRotationY(angle) * Matrix4x4.CreateTranslation(center);
-            // One sample per quern, shared by the plate and the input hovering over it
+            // One sample per quern, shared by the plate and the input lying on it
             var light = _owner.LightAt(center);
+            // The input of the quern before may have left its item texture bound
+            BindAtlas(ref atlasBound);
             _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
             _quernTop.Render();
 
@@ -187,10 +193,15 @@ internal sealed class StationPasses : IDisposable
             var mesh = BindStationMesh(inputId, ref atlasBound);
             if (mesh == null) continue;
 
-            // Hovering over the plate, clear of the handle's orbit
-            var scale = ItemDrop.Size * (ItemRegistry.IsItem(inputId) ? 1.5f : 1f);
-            var placed = Matrix4x4.CreateScale(scale)
-                        * Matrix4x4.CreateTranslation(cell + new Vector3(0.35f, 0.82f, 0.35f));
+            // Lying on the grinding surface in the top's own frame, so it rides round with the stone and the handle; a
+            // sprite face-up, a block a cube standing on it
+            var isItem = ItemRegistry.IsItem(inputId);
+            var across = _quernSeat.Across * (isItem ? 1f : StationDisplayConfig.QuernBlockInputScale);
+            var lift = isItem ? SpritePose.RestingLift(across) : across * 0.5f;
+            var placed = Matrix4x4.CreateScale(across)
+                        * (isItem ? SpritePose.LyingFaceUp(_quernSeat.Yaw) : Matrix4x4.CreateRotationY(_quernSeat.Yaw))
+                        * Matrix4x4.CreateTranslation(_quernSeat.Surface - new Vector3(0.5f) + new Vector3(0f, lift, 0f))
+                        * model;
             _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
             mesh.Render();
         }

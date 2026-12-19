@@ -1,0 +1,42 @@
+{
+  // Clay shaping on the potter's table: run with VOXEL_SCRIPT=visual-examples/clay-shaping.json VOXEL_TIME=147 from
+  // OpenGLTest/. Shots land in visual/clay-shaping/. Two tables on kiln-bake.json's desert patch, each holding a pool of
+  // mudballs with a piece picked: the raw pickaxe mold (a block) on the near one, the raw crucible (an item) on the far
+  // one. "set_out": the picked piece's lump of clay waiting where it will be shaped, the rest of the pool aside. Then
+  // gap-free hits one at a time: "squash" and "stretch" catch the lump and the piece flattened by a hit and bouncing
+  // back with its bits of clay flying, "midway" and "late" the piece grown out of the shrinking lump in the same spot,
+  // "finished" the hit that completes it and "next" the following lump set out.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 14.6, 279.6], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "anvil", "block": "potters_table", "pos": [148, 13, 277], "metal": "mudball", "count": 12, "select": "block/mold_pickaxe" },
+    { "op": "anvil", "block": "potters_table", "pos": [148, 13, 275], "metal": "mudball", "count": 24, "select": "item/crucible_raw" },
+    { "op": "teleport", "pos": [148.5, 14.75, 278.35], "yaw": -90, "pitch": -38 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "set_out", "hideHud": true },
+    { "op": "hammer", "pos": [148, 13, 277] },
+    { "op": "hammer", "pos": [148, 13, 275] },
+    { "op": "wait", "seconds": 0.03 },
+    { "op": "screenshot", "name": "squash", "hideHud": true },
+    { "op": "wait", "seconds": 0.12 },
+    { "op": "screenshot", "name": "stretch", "hideHud": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "hammer", "pos": [148, 13, 277] },
+    { "op": "hammer", "pos": [148, 13, 275] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "hammer", "pos": [148, 13, 277] },
+    { "op": "hammer", "pos": [148, 13, 275] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "midway", "hideHud": true },
+    { "op": "hammer", "pos": [148, 13, 277] },
+    { "op": "hammer", "pos": [148, 13, 275] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "late", "hideHud": true },
+    { "op": "hammer", "pos": [148, 13, 277] },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "finished", "hideHud": true },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "next", "hideHud": true }
+  ]
+}

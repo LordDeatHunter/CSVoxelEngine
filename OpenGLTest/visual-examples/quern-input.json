@@ -1,0 +1,44 @@
+{
+  // The quern's waiting input: run with VOXEL_SCRIPT=visual-examples/quern-input.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/quern-input/. Two querns on kiln-bake.json's desert patch, one fed silver ore (an item sprite)
+  // and one cobblestone (a block), by real right-clicks: "fed_side", "fed_ore" and "fed_cobble" show each input lying flat and
+  // centered on the runner stone beside the handle; then each is turned with an empty hand and "turning_a"/"_b",
+  // 0.5 s apart, show the input riding round with the stone and handle.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 14.6, 279.6], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [148, 13, 277], "block": "quern" },
+    { "op": "setblock", "pos": [150, 13, 277], "block": "quern" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "give", "block": "item/argentite_ore", "count": 1 },
+    { "op": "teleport", "pos": [148.5, 14.6, 279.3], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "give", "block": "block/cobblestone", "count": 1 },
+    { "op": "teleport", "pos": [150.5, 14.6, 279.3], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "select", "slot": 8 },
+    { "op": "teleport", "pos": [149.5, 14.9, 279.4], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "fed_side", "hideHud": true },
+    { "op": "teleport", "pos": [148.5, 15.0, 278.6], "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "fed_ore", "hideHud": true },
+    { "op": "teleport", "pos": [150.5, 15.0, 278.6], "yaw": -90, "pitch": -50 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "fed_cobble", "hideHud": true },
+    { "op": "teleport", "pos": [148.5, 14.6, 279.3], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [150.5, 14.6, 279.3], "yaw": -90, "pitch": -25 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [149.5, 15.6, 279.0], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "screenshot", "name": "turning_a", "hideHud": true },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "turning_b", "hideHud": true }
+  ]
+}

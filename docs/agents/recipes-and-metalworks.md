@@ -721,8 +721,13 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   **potter's table** (`potters_table`, three logs and two mudballs; a plank top on log legs with a clay pad,
   `models/block/potters_table.json`) is both, with `stack` 32: mudballs fill it, its `shape` folder makes every raw mold,
   `casting_basin_raw` and `crucible_raw`, and the raw piece put back returns its mudballs, so it replaced the mold craft
-  and uncraft recipes. `SmithingPasses` draws a pool as a low heap (one piece per `PoolUnitsPerPiece`) with the picked
-  piece growing beside it hit by hit, and `SmithingReadout` names the pick, its hits and its cost against the pool.
+  and uncraft recipes. `SmithingPasses` draws a pool as a low heap (one piece per `PoolUnitsPerPiece`); once a piece is
+  picked, one lump of clay is set out where it will be shaped and the rest of the heap moves aside, and the lump shrinks
+  as the piece grows out of it in the same spot (`Juice/ClayShaping`, tuned in `StationDisplayConfig`): each hit eases
+  the progress on, squashes the lump and the piece flat and lets them stretch back (`MathUtils.SquashStretch`), and
+  throws off a few bits of clay; the finishing hit drops the piece and sets the next lump out. It reads only the mirrored
+  hits and the time since the last one (`WorkHitPulses`), so every player sees the same
+  (`visual-examples/clay-shaping.json`). `SmithingReadout` names the pick, its hits and its cost against the pool.
   Nothing new rides the wire or the save: the pool is the stack.
 - `WorkStationManagerTests` (stack, take-back, offer, pick, auto-pick, hits, every recipe finishing on its own hits on its
   own station, waiting results, their drop-back, save and wire), `PoolStationTests` (the pool's list, reclaim at cost and

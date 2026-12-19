@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Stations;
@@ -29,8 +31,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     // A pool station draws one piece of its material per this many units, so a deep pool stays a low heap
     private const int PoolUnitsPerPiece = 6;
 
-    // The share of its size a result being shaped on a pool station shows at its first hit; it grows to full by its last
-    private const float FormingStartScale = 0.35f;
+    // Where on a pool station's surface the picked piece is shaped, and where the rest of the pool waits meanwhile
+    private static readonly Vector3 ShapingSpot = new(-0.06f, 0f, 0.06f);
+    private static readonly Vector3 PoolAside = new(0.2f, 0f, -0.2f);
     // A tanning vat's inside: the liquid's width and the floor the finished leather lies on
     private const float VatInnerWidth = 12f / 16f;
     private const float VatFloorY = 2f / 16f;
@@ -39,6 +42,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
 
     // When each work station was last hit, for the jolt of its stack
     private readonly WorkHitPulses _hitPulses = new();
+
+    // How high each block shaped on a pool station reaches (ModelTopShare), read off its model once
+    private readonly Dictionary<ushort, float> _modelTops = new();
 
     /// <summary>
     /// Draws every bloomery's props and every work station's stack. Nothing is drawn for the station or the shaft
@@ -150,7 +156,7 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         var surface = cell + new Vector3(0.5f, profile.SurfaceY, 0.5f);
         if (profile.Pool)
         {
-            DrawPool(state, surface, light, viewProj, ref atlasBound, sinceHit);
+            DrawPool(state, surface, light, viewProj, ref atlasBound, sinceHit, (int)(cell.X * 31f + cell.Z * 17f));
             return;
         }
         if (state.InputCount > 0)
@@ -161,20 +167,96 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
                 light, viewProj, ref atlasBound);
     }
 
-    // A pool station's material as a low heap of pieces, and beside it the picked result taking shape: it grows with
-    // the hits, so the work shows on the table as well as on the bar
+    // A pool station's material as a low heap of pieces. Once a piece is picked, one lump of it is set out to be shaped
+    // and the rest of the heap moves aside; the lump shrinks as the piece grows out of it in its place, every hit
+    // squashing both and throwing off bits (ClayShaping)
     private void DrawPool(WorkStationManager.State state, Vector3 surface, EntityLightSample light, Matrix4x4 viewProj,
-        ref bool atlasBound, float sinceHit)
+        ref bool atlasBound, float sinceHit, int cellSeed)
     {
-        var forming = state.Selected is { } recipe && state.Hits > 0 ? recipe : null;
-        var spread = forming != null ? WorkPileSpread : 0f;
         var pieces = (state.InputCount + PoolUnitsPerPiece - 1) / PoolUnitsPerPiece;
-        DrawPile(state.InputId, pieces, 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light, viewProj,
+        if (state.Selected is not { } recipe)
+        {
+            DrawPile(state.InputId, pieces, 1f, surface, 0f, WorkPieceSize, light, viewProj, ref atlasBound, sinceHit);
+            return;
+        }
+
+        // The hit that finished a piece leaves the count at 0 and drops the piece: the next lump is set out whole and
+        // still, and only that hit's bits still fly
+        var finishing = state.Hits == 0 && sinceHit < Config.StationDisplayConfig.HitSeconds;
+        if (state.InputCount <= 0 && !finishing) return;
+        DrawPile(state.InputId, pieces - 1, 1f, surface + PoolAside, 0f, WorkPieceSize * 0.8f, light, viewProj,
             ref atlasBound, sinceHit);
-        if (forming == null) return;
-        var grown = FormingStartScale + (1f - FormingStartScale) * state.Hits / (float)forming.Hits;
-        DrawPile(forming.ResultId, 1, grown, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize * 1.4f, light,
-            viewProj, ref atlasBound, sinceHit);
+
+        var spot = surface + ShapingSpot;
+        var pose = finishing
+            ? ClayShaping.At(0f, float.PositiveInfinity)
+            : ClayShaping.At(ClayShaping.Progress(state.Hits, recipe.Hits, sinceHit), sinceHit);
+        // The lump rides on top of the piece growing under it, so it sinks into the piece as it gives itself up
+        var pieceTop = 0f;
+        if (pose.PieceSize > 0f)
+            pieceTop = DrawShape(recipe.ResultId, spot, pose.PieceSize, pose.Height, pose.Width, 0f, light, viewProj,
+                ref atlasBound);
+        if (state.InputCount > 0)
+            DrawShape(recipe.InputId, spot + new Vector3(0f, pieceTop, 0f), pose.LumpSize, pose.Height, pose.Width, 0f,
+                light, viewProj, ref atlasBound);
+        var seed = cellSeed + (finishing ? recipe.Hits : state.Hits);
+        for (var i = 0; i < Config.StationDisplayConfig.Bits; i++)
+        {
+            var bit = ClayShaping.BitAt(i, seed, sinceHit, pose.LumpSize * 0.5f);
+            if (bit.Size <= 0f) continue;
+            DrawShape(recipe.InputId, spot + bit.Offset, bit.Size, 1f, 1f, bit.Spin, light, viewProj, ref atlasBound);
+        }
+    }
+
+    // One shape standing on `foot` at `size`, its height and width scaled by `height` and `width` and turned by `yaw`:
+    // a block is its model, an item a face-up sprite, which a stretch lifts off the surface so the bounce reads from
+    // above as well. Returns how far its top stands over `foot`.
+    private float DrawShape(ushort id, Vector3 foot, float size, float height, float width, float yaw,
+        EntityLightSample light, Matrix4x4 viewProj, ref bool atlasBound)
+    {
+        if (stations.BindStationMesh(id, ref atlasBound) is not { } mesh) return 0f;
+        var across = size * width;
+        var tall = size * height;
+        Matrix4x4 placed;
+        float top;
+        if (ItemRegistry.IsItem(id))
+        {
+            var hop = MathF.Max(0f, height - 1f) * size;
+            var rest = SpritePose.RestingLift(size) * height;
+            placed = Matrix4x4.CreateScale(across, across, tall)
+                     * SpritePose.LyingFaceUp(yaw)
+                     * Matrix4x4.CreateTranslation(foot + new Vector3(0f, hop + rest, 0f));
+            top = rest * 2f;
+        }
+        else
+        {
+            placed = Matrix4x4.CreateScale(across, tall, across)
+                     * Matrix4x4.CreateRotationY(yaw)
+                     * Matrix4x4.CreateTranslation(foot + new Vector3(0f, tall * 0.5f, 0f));
+            top = tall * ModelTopShare(id);
+        }
+        owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
+        mesh.Render();
+        return top;
+    }
+
+    // How high a block's drawn model reaches, as a share of the size it is drawn at (1 for a full cube; a mold's tray
+    // far less), so what rests on it rests on its top
+    private float ModelTopShare(ushort id)
+    {
+        if (_modelTops.TryGetValue(id, out var share)) return share;
+        share = 1f;
+        if (BlockType.ById[id] is { BakedModel: not null } type)
+        {
+            var (quads, scale, center) = BlockCubeCache.WholeModel(type);
+            var maxY = float.MinValue;
+            foreach (var quad in quads)
+            foreach (var position in quad.Positions)
+                maxY = MathF.Max(maxY, position.Y);
+            if (quads.Count > 0) share = MathUtils.Clamp01(0.5f + (maxY - center.Y) * scale);
+        }
+        _modelTops[id] = share;
+        return share;
     }
 
     // A vat's liquid at its profile's height, the batch's hides floating in it, and the leather on its floor once done
