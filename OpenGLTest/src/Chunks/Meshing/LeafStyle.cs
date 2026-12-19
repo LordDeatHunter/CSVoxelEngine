@@ -42,9 +42,11 @@ public static class LeafStyle
         !Fancy && type.HasFringe && BlockType.ById[neighbor] is { HasFringe: true };
 
     /// <summary>The alpha byte of a cube-face vertex of <paramref name="type"/>: the opaque-foliage
-    /// flag on a fringe leaf in the fast style, otherwise the plain 255.</summary>
+    /// flag on a fringe leaf in the fast style, the one-sided flag on a one-sided translucent block
+    /// (<see cref="BlockType.OneSided"/>, ice), otherwise the plain 255.</summary>
     internal static byte FaceAlpha(BlockType type) =>
-        !Fancy && type.HasFringe ? Vertex.OpaqueFoliageAlpha : (byte)255;
+        type.OneSided ? Vertex.OneSidedAlpha
+        : !Fancy && type.HasFringe ? Vertex.OpaqueFoliageAlpha : (byte)255;
 
     /// <summary>Whether a chunk storage of these ids may hold a block the style changes
     /// (conservative: <see cref="ChunkBlocks.IdSpan"/> may list stale ids).</summary>

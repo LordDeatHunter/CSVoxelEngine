@@ -20,7 +20,8 @@ sampler's REPEAT tiles it, so UVs are never atlas-absolute), sun/block bytes at 
 `Vertex.SwayWeight`/`EncodeSwayWeight`: 255 on canopy leaves, eased from 0 at a rooted plant's base
 to 255 at its tip, never 253/254, and the vertex shader hands the fragment an alpha of 1, so
 the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; the one exception is a fast-style
-canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
+canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe";
+252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
 submerged face in quarter blocks (`Vertex.EncodeWaterSurface`, 0 on dry terrain). On non-chunk models, face code 6 repurposes
 that word for the two bytes of an octahedral normal. `Vertex.SetModelNormal` packs the direction and
@@ -88,7 +89,9 @@ switches it off, as in the DevStudio): a fresnel sheen of the sky the face mirro
 mixed over the lit ice by `IceSheenStrength * Schlick`, the way the ore mixes its sky, plus a
 Blinn sun highlight (`IceGlintShine`) of `IceGlintStrength` times the direct sun, added in linear
 light and gated by skylight, the shadow and cloud shadow and the sun on the face's side. Ice is
-translucent but its tile is opaque, so it needs no alpha handling in the translucent pass. Twin
+see-through (its tile alpha is partial, see "Translucent solids"), so like the glass sheen the sky
+is folded into the blend (`iceAlpha = a + F - aF`, the color as `GlassSheen.Color`) and the
+highlight is divided by that alpha, so both show at full strength over what the ice lets through. Twin
 `IceGlint` (`SheenWeight`, `Highlight`; `IceGlintTests`); `visual-examples/ice-glint.json` at
 `VOXEL_TIME=405` places a patch of ice on the frozen plain and frames the highlight, the grazing
 sheen and an overhead view.
@@ -186,7 +189,24 @@ for a thin cell, `TreeWoodEmitter.EmitRimWood`'s stair-stepped `TreeWoodShape.Ri
 pixel-rim trunk shell — pebbles, fluids, any model with cropped or rotated UVs); its full, shaded,
 culled cube faces use the same corner rule, and the procedural emitters (tree wood, pebbles, branch
 piles, snow layers) bilinearly interpolate the smooth corner light
-of the cell face they sample (`FaceLight`, flat where that face's front neighbor occludes). A snow layer drops a side facing an opaque cube or snow at least as deep, and a full stack's top under an opaque cube or more snow (`StackEmitter.SnowFaceHidden`, `SnowLayerCullingTests`).
+of the cell face they sample (`FaceLight`, flat where that face's front neighbor occludes). A snow layer drops a side facing an opaque cube or snow at least as deep, and a full stack's top under an opaque cube or more snow (`StackEmitter.SnowFaceHidden`, `SnowLayerCullingTests`); its bottom draws, at any depth, only over a cell that does not occlude (ice, glass, leaves), so the snow on a frozen lake still covers the ice seen from below.
+
+**Translucent solids.** A `translucent` block (glass, ice, the forcefield) meshes into the blended
+lists with the fluids and draws in the sorted translucent pass, which writes depth, keeps both faces
+and sorts only whole chunks back to front. Two rules keep a solid tinted volume such as ice right
+inside that pass. A `oneSided` block (`BlockType.OneSided`, ice) gives every cube-face vertex the
+alpha byte `Vertex.OneSidedAlpha` (252, through `LeafStyle.FaceAlpha`, so the greedy pass and the
+per-cell replay agree) and the world fragment discards such a fragment when `!gl_FrontFacing`, so only
+the faces toward the eye blend (without it the cube's far side blended in behind the near one only
+where it happened to draw first); glass keeps both sides. And `ChunkMeshBuilder.DrawGreedyBlendedLast`
+moves the greedy pass's blended quads behind the per-cell ones (a pure index rotation, vertices and
+winding untouched), so a frozen lake's water surface draws before its ice lid and the ice blends
+over it instead of hiding it by depth. `cullSelf` hides the faces between two cells of the same
+block; ice against water keeps both its face and the water's. Under water the surface's Snell window
+still samples the scene copy taken before this pass, so ice seen from below shows only what lies
+past it (the snow cover, the sky). `TranslucentSolidMeshTests`; `visual-examples/ice-translucent.json`
+(`VOXEL_TIME=147`) films a snow-capped frozen lake with a cleared patch, the frost ice spikes and a
+placed ice block beside stone.
 Fluids average each corner over the same own/dx/dz/diagonal cells `CornerHeight` reads, with a
 blocked cell replaced by the brightest open one, an order-independent rule so neighboring fluid
 cells agree at every shared corner. `GenerateMeshData(manager, greedy: false)` is the test seam;

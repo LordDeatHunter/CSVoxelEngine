@@ -116,6 +116,18 @@ internal static class BlockFieldRules
     }
 
     /// <summary>
+    /// <c>oneSided</c> only on a translucent block that is not a fluid: an opaque block's back faces are
+    /// culled anyway, and a fluid's surface must stay visible from below.
+    /// </summary>
+    internal static void ValidateOneSided(BlockDefinition definition, string path)
+    {
+        if (!(definition.OneSided ?? false)) return;
+        if (!(definition.Translucent ?? false) || (definition.Fluid ?? false))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets oneSided without translucent, or on a fluid; only a translucent solid draws front faces only.");
+    }
+
+    /// <summary>
     /// The status-effect block interaction flags (<c>flammable</c>, <c>freezesTo</c>,
     /// <c>meltsTo</c>): a fluid never burns and a multiblock cell never burns out of its structure,
     /// only a fluid freezes, and only a non-fluid melts. The freeze and melt targets themselves are

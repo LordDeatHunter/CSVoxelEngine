@@ -146,8 +146,9 @@ void main() {
     // while the canopy visibly sways; amplitude peaks under a tenth of a block.
     vec3 displaced = vPosition;
     // ponytail: water flag rides in vColor.a (254 = water, 255 = everything else); fColor.a is unused otherwise.
-    // A swaying vertex's alpha is its sway weight instead, and water never sways.
-    bool isWater = !swaying && vColor.a < 0.998;
+    // A swaying vertex's alpha is its sway weight instead, and water never sways. The other flags
+    // (253 opaque foliage, 252 one-sided ice) are not water.
+    bool isWater = !swaying && int(vColor.a * 255.0 + 0.5) == 254;
     bool isLava = isWater && abs(float(vLayer) - uLavaLayer) < 0.5;
     // Only true surface vertices move: skirt bottoms, the tops of stacked columns and the
     // integer-height tops of falling water all sit at whole numbers, and displacing those

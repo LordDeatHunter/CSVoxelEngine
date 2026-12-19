@@ -141,7 +141,9 @@ internal static class StackEmitter
     /// Emits a snow layer cell as one box from the floor up to its depth (see
     /// <see cref="SnowShape"/>): the state byte holds 1..StackMax layers and the box is that
     /// fraction of a block tall, so a full stack is a full cube. The bottom face is skipped unless
-    /// the cell below cannot occlude, since a layer normally rests on ground that draws its own top.
+    /// the cell below cannot occlude, since a layer normally rests on ground that draws its own top;
+    /// over see-through ground (the snow on a frozen lake's translucent ice, glass, leaves) even a thin
+    /// layer draws it, or the snow vanishes when seen from below.
     /// A side is skipped against an opaque cube or a snow cell at least as deep (a drift's inner
     /// walls), and the top of a full stack under an opaque cube or more snow (<see cref="SnowFaceHidden"/>).
     /// </summary>
@@ -160,7 +162,7 @@ internal static class StackEmitter
         for (var i = 0; i < 6; i++)
             lights[i] = EmitterFaceLight(i, padded, pIdx, sunLight, blockLight, lightBase, lightBase);
 
-        var drawBottom = count >= maxCount && !BlockType.Occludes(padded[pIdx + ChunkFaceTables.FaceNeighborDelta[5]]);
+        var drawBottom = !BlockType.Occludes(padded[pIdx + ChunkFaceTables.FaceNeighborDelta[5]]);
         var min = new Vector3(0f, 0f, 0f);
         var max = new Vector3(1f, height, 1f);
         for (var face = 0; face < 6; face++)
