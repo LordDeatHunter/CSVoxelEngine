@@ -121,6 +121,7 @@ down, which matters for ramp thresholds).
 | `BigRiverMask` | 311 | 1/1100 | 2 | Dynamic big-river grade of the river band (`BigRivers.Grade` only) |
 | `RiverWidthNoise`, `RiverPoolNoise`, `RiverMeanderWarp`, `RiverMeanderMask`, `RiverBraidNoise` | 571..575 | 1/190, 1/85, 1/95 (warp, amplitude 24), 1/900, 1/34 | 1 | Dynamic irregular rivers (`RiverShape` only) |
 | `WindingLakeWidthNoise`, `WindingLakeBayNoise`, `WindingLakeIsletNoise` | 576..578 | 1/170, 1/70, 1/48 | 1, 2, 1 | Dynamic winding lakes (`WindingLakes` only) |
+| `DesertLifeNoise` | 613 | 1/520 | 2 | Dynamic desert life zones (`Desert/DesertZones`): dead sand vs plain vs lively, red ground, ridge fade |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
@@ -334,7 +335,10 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    their association.
 2. Desert: lerp toward `ForestBaseHeight + swell + lift + DuneNoise * DuneAmplitude(8)` by
    `desertWeight` (the lift too, so a highland desert does not sit in a basin; the hill gain and the
-   ranges are forest-profile only and lerp out with the hills).
+   ranges are forest-profile only and lerp out with the hills). Dynamic: after the erg's dunes the
+   dead sand adds `DesertZones.RidgeDelta`, transverse ridges (`DesertConfig.Ridge*`). They are exactly
+   0 below `RidgeDesertStart`, at full life, inside a sand sea, on Legacy and in the spawn clearing. Both
+   the erg's dunes and these ridges rise on the eased `DesertZones.DuneProfile` to a sharp brink.
 2b. Lifted land (Dynamic, `Uplands/LiftedLand.Apply`, `UplandsConfig.LiftedLand*`, salt `LIFT`): after the desert
    lerp, a hashed block (one candidate per 120-block cell, chance 0.7, radius 9-38 skewed small, a `Shapes/LobedOutline`
    jittered per column) adds its lift (4-15, tilted up to 4 rim to rim, or in half the blocks tilted steeply on a 0.35-0.75 grade capped at 11 center to rim, the low side still walled; a wide one sometimes has an inner tier 3-7
@@ -1329,6 +1333,10 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **The desert life zones re-lay every Dynamic desert** (`Desert/DesertZones`, `DesertSkeletons`): the eased dune
+  profile reshapes every sand sea's dunes, the dead-sand ridges raise the open desert, the red ground recolors the
+  lively stretches, the flora and saguaros moved into the zones, and skeletons are new. A Dynamic save made before them
+  regenerates its unmodified desert chunks in the new shape, and an edited chunk can show a seam. Legacy is untouched.
 * **Irregular rivers and winding lakes re-lay every Dynamic river and many valleys** (`RiverShape`, `WindingLakes`): the
   second meander warp moves every river's course and the new big-river mask range grades more of them big, so a Dynamic
   save made before them regenerates its unmodified chunks with the rivers in new channels, and the winding lakes cut new

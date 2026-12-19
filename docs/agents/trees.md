@@ -71,9 +71,10 @@ islands (see "The magic stalk" below). Seventeen species ship in all. See
 | `worldgen.spacing` | required, >= 0 | minimum gap to another trunk in blocks (the lowest placement hash wins) |
 | `worldgen.maxSlope` | required, >= 0 | largest ground height step across the footprint |
 | `worldgen.minSoil` | 0 | soil depth the column needs, >= 0 (oak and spruce 2, so they never root on bare rock) |
-| `worldgen.ground` | none | blocks a sapling roots on (cactus: `block/sand`); any other ground refuses the planting. Omitted keeps the soil rule (grass/dirt when `minSoil` > 0). Worldgen keeps a species off bare rock through `minSoil` (cactus 1, so no cactus stands on a desert mesa's stone cap) |
+| `worldgen.ground` | none | blocks a sapling roots on (cactus: `block/sand`, `block/red_sand`); any other ground refuses the planting. Omitted keeps the soil rule (grass/dirt when `minSoil` > 0). Worldgen keeps a species off bare rock through `minSoil` (cactus 1, so no cactus stands on a desert mesa's stone cap) |
 | `worldgen.minGround` / `maxGround` | required | the ground height band the species grows in, `minGround <= maxGround` |
 | `worldgen.openness` | 1 | 0..1, the share of the forest-openness thinning (`TerrainGenerator.ForestOpenness`) applied to this species (spruce 0.5, cactus 0) |
+| `worldgen.desertLife` | 0 | 0..1, Dynamic only: the share of the desert life zones (`DesertZones`, see biomes.md) applied to this species. It never grows on dead sand; it keeps `DesertConfig.PlainTreeShare` of its density in the plain desert and all of it in a lively stretch (cactus 1) |
 | `worldgen.spawnClear` | true | whether the species keeps out of the spawn clearing (`TreeSpawnClearRadius`) |
 | `worldgen.fallenLog` | none | the block worldgen lays as this species' fallen hollow log on the floor of the biomes it is the tree of (`TreeWorldgenRules.FallenLogId`, read by `FallenLogGenerator.HollowLogFor`); it must be a `facing: "horizontal"` model block, not tree wood or a fluid, or the species is refused at load, since worldgen writes its facing into the state byte. Omitted means that biome gets no fallen logs (oak `hollow_oak_log`, spruce `hollow_spruce_log`, stone pine `hollow_stone_pine_log`) |
 

@@ -1,5 +1,6 @@
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Desert;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -83,17 +84,19 @@ public static class FoliageGenerator
         && TerrainGenerator.FloraBiomeAt(x, z) is Biome.Desert or Biome.Frozen && ShrubRoll(x, z);
 
     /// <summary>
-    /// Whether a dead shrub grows over <paramref name="ground"/> at (x, z): sand only in a desert
-    /// column and permafrost only in a frozen one, so neither ground grows one in the other biome.
+    /// Whether a dead shrub grows over <paramref name="ground"/> at (x, z): sand (or red sand) only in a desert
+    /// column off its dead sand and permafrost only in a frozen one, so neither ground grows one in the other biome.
     /// </summary>
     internal static bool TryGetDeadShrubOn(ushort ground, int x, int z)
     {
         Biome biome;
-        if (ground == SandGroundBlock) biome = Biome.Desert;
+        if (ground == SandGroundBlock || ground == TerrainGenerator.RedSandBlock) biome = Biome.Desert;
         else if (ground == PermafrostGroundBlock) biome = Biome.Frozen;
         else return false;
         return !FeatureExclusion.Intersects(x, z, x, z)
-            && TerrainGenerator.FloraBiomeAt(x, z) == biome && ShrubRoll(x, z);
+            && TerrainGenerator.FloraBiomeAt(x, z) == biome && ShrubRoll(x, z)
+            // Dead desert sand grows nothing, not even a dead shrub (DesertZones; Legacy has no zones)
+            && (biome != Biome.Desert || !DesertZones.IsDead(DesertZones.Life(x, z)));
     }
 
     /// <summary>The shrub scatter inside its biome: a low-frequency patch, then a density roll.</summary>

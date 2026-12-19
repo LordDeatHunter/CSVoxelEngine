@@ -1,0 +1,36 @@
+// The desert surface (default seed, Dynamic profile): the sand wind ripples (SandRipple, the windRipples tiles), the dune
+// ridges of the dead sand (DesertZones.RidgeDelta), a lively stretch (red sand, one-color wildflower patches, dry grass,
+// barrel cacti, agave, scattered saguaros) and a skeleton on dead sand (DesertSkeletons). Run from OpenGLTest/ with
+// VOXEL_TIME=720 VOXEL_SCRIPT=visual-examples/desert-dunes.json (the sun sinks while it runs, so the ripple shots come
+// last, under a low raking sun). Spots come from a headless probe over DesertZones.Life and DesertSkeletons.TryGetSite.
+// Shots: "lively" (the flowered red ground from above), "lively-close" (the cover kinds up close), "skeleton" (a ribcage
+// and skull lying on dead sand), "dead-sea" (the ridges and ripples of a dead sand sea from above), "ripples-far" (the
+// stripes fading with distance over a dune) and "ripples-close" (texel-stepped stripes at the feet).
+{
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-7660.5, 28.5, 2500.5], "yaw": 60, "pitch": -18 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "teleport", "pos": [-7660.5, 28.5, 2500.5], "yaw": 60, "pitch": -18 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "lively", "hideHud": true },
+    { "op": "teleport", "pos": [-7640.5, 18.5, 2520.5], "yaw": 60, "pitch": -30 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "lively-close", "hideHud": true },
+    { "op": "teleport", "pos": [-7914.5, 21.5, 3032.5], "yaw": 40, "pitch": -28 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "skeleton", "hideHud": true },
+    { "op": "teleport", "pos": [-8100.5, 60.5, 2300.5], "yaw": 40, "pitch": -22 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "dead-sea", "hideHud": true },
+    { "op": "teleport", "pos": [-8060.5, 30.5, 2330.5], "yaw": 220, "pitch": -10 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "ripples-far", "hideHud": true },
+    { "op": "teleport", "pos": [-8072.5, 25.5, 2318.5], "yaw": 220, "pitch": -40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "ripples-close", "hideHud": true }
+  ]
+}

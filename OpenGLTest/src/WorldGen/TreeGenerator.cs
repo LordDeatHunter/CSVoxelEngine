@@ -4,6 +4,7 @@ using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Structures;
@@ -281,6 +282,11 @@ public static class TreeGenerator
         // density, so the common case never pays for the noise.
         if (rules.Openness > 0f
             && own >= density * (1f - rules.Openness * TerrainGenerator.ForestOpenness(x, z)))
+            return false;
+
+        // The desert's life zones: none on dead sand, groves in the lively stretches (Legacy: no zones)
+        if (rules.DesertLife > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic
+            && own >= density * (1f - rules.DesertLife * (1f - DesertZones.TreeShare(DesertZones.Life(x, z)))))
             return false;
 
         // An earth-pillar field is an open meadow and keeps trunks off its spires (Uplands)

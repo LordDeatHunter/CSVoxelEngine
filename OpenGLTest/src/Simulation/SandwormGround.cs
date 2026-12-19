@@ -13,6 +13,7 @@ namespace VoxelEngine.Simulation;
 public static class SandwormGround
 {
     private static ushort _sandId;
+    private static ushort _redSandId;
     private static ushort _sandstoneId;
 
     /// <summary>The y of the top face of the column's surface (the ground cell's y plus one) and whether that cell
@@ -67,14 +68,15 @@ public static class SandwormGround
         }
     }
 
-    /// <summary>Whether the block id is sand or sandstone.</summary>
+    /// <summary>Whether the block id is sand (plain or the lively desert's red sand) or sandstone.</summary>
     public static bool IsSand(ushort id)
     {
         if (_sandId == 0)
         {
             _sandId = ContentRegistry.RequireBlock("sand").Id;
+            _redSandId = ContentRegistry.RequireBlock("red_sand").Id;
             _sandstoneId = ContentRegistry.RequireBlock("sandstone").Id;
         }
-        return id == _sandId || id == _sandstoneId;
+        return id == _sandId || id == _redSandId || id == _sandstoneId;
     }
 }

@@ -5,6 +5,7 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -294,6 +295,12 @@ internal static class ChunkTerrainFill
             && Admits(stampGates, DesertWellGenerator.WriteBand(neighborhoodMaxHeight), lowerBoundY))
             DesertWellGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.DesertWells);
+
+        // Bleached skeletons on the dead desert sand, clipped at chunk borders
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, DesertSkeletons.WriteBand(neighborhoodMaxHeight), lowerBoundY))
+            DesertSkeletons.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.DesertSkeletons);
 
         // Template ruins: after the wells so a ruin owns its footprint, before the deep features and the snow
         if (WorldFeatureConfig.RuinsEnabled
@@ -799,11 +806,12 @@ internal static class ChunkTerrainFill
     /// always with the gates off, else only when its <see cref="StampBand"/> reaches the chunk.</summary>
     private static bool Admits(bool stampGates, StampBand band, int worldY0) => !stampGates || band.Reaches(worldY0);
 
-    // How many chunk columns away the site of a boulder, a desert well or a fallen log can lie
+    // How many chunk columns away the site of a boulder, a desert well, a skeleton or a fallen log can lie
     // and still write into a chunk: its farthest horizontal reach in blocks, rounded up to chunks
     private static readonly int FeatureReachChunks =
         Math.Max(
-            (Math.Max(Math.Max(Math.Max(BoulderGenerator.HorizontalReach, DesertWellGenerator.FootprintRadius),
+            (Math.Max(Math.Max(Math.Max(Math.Max(BoulderGenerator.HorizontalReach, DesertWellGenerator.FootprintRadius),
+                 DesertSkeletons.Reach),
                  WorldFeatureConfig.FallenLogMaxLength), Math.Max(HillOutcrops.Reach, BigBoulders.Reach)) + Chunk.Size - 1)
             / Chunk.Size,
             // A tower's band reads NeighborhoodHeights' maximum as an upper bound on its ground, so the scan

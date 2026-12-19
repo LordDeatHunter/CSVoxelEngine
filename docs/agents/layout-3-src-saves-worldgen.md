@@ -673,6 +673,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveRichness.cs        # a Y-band ore's threshold shift per cave biome (negative richer)
         CaveOres.cs            # the exclusive ores (amethyst, jade, cinnabar; seeds 183-185): HasOre, the stamp (plain
                                #   stone of its own biome, one merged host scan) and its band
+      Desert/                  # the Dynamic desert's life zones, namespace VoxelEngine.WorldGen.Desert
+        DesertZones.cs         # the life field (dead, plain, lively shares), red ground, the dune profile and the dead-sand ridges
+        DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air
       Hell/                    # the realm under the barrier band, namespace VoxelEngine.WorldGen.Hell
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
@@ -931,7 +934,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         DesertWellGenerator.cs # the desert's ring-and-roof well, dug into sand over sandstone
         FallenLogGenerator.cs  # a rare 3-5 cell hollow log of the biome's tree species lying on the floor
         FlowerGenerator.cs     # meadow flowers on warm, open grass
-        DesertFloraGenerator.cs # Dynamic desert clumps: short cacti, cactus blossoms and dry flowers outside erg cores
+        DesertFloraGenerator.cs # Dynamic desert flora: the plain desert's cacti and flower clumps, the lively cover (dry grass,
+                               #   one-color wildflower patches, shrubs, barrel cacti, agave), bones, all off dead sand
         FoliageGenerator.cs    # Legacy tuft/shrub ground cover and Dynamic density entry
         DynamicGroundCover.cs  # Dynamic weighted grass, fern, tall-fern pair and bush on dry biome ground
         MeadowGrass.cs         # Dynamic extra tall grass on open grass from a meadow field (seed offset 261): thick meadows, thin patches

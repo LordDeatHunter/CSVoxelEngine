@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Desert;
 
 namespace VoxelEngine.WorldGen.Trees;
 
@@ -47,6 +48,12 @@ public sealed class TreeWorldgenRules
     /// 1 thins it like the broadleaf forest, 0 ignores open regions entirely.
     /// </summary>
     public float Openness { get; init; } = 1f;
+
+    /// <summary>
+    /// Share of the Dynamic desert's life zones the species takes, 0..1 (<see cref="DesertZones.TreeShare"/>):
+    /// 1 keeps it off dead sand and thickens it into groves in the lively stretches, 0 ignores the zones.
+    /// </summary>
+    public float DesertLife { get; init; }
 
     /// <summary>Whether the species keeps out of the spawn clearing (<see cref="WorldGenerationConfig.TreeSpawnClearRadius"/>).</summary>
     public bool SpawnClear { get; init; } = true;

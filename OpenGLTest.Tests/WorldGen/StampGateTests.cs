@@ -6,6 +6,7 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
@@ -97,6 +98,8 @@ public sealed class StampGateTests
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => RuinedPillarGenerator.Stamp(b, x, y, z), false),
         new("DesertWells", Stage.DesertWells, (_, nb) => DesertWellGenerator.WriteBand(nb.Max),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => DesertWellGenerator.Stamp(b, x, y, z), false),
+        new("DesertSkeletons", Stage.DesertSkeletons, (_, nb) => DesertSkeletons.WriteBand(nb.Max),
+            (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => DesertSkeletons.Stamp(b, x, y, z), false),
         new("RuinsSurface", Stage.RuinsSurface, (_, nb) => RuinPlacement.SurfaceBand(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => RuinPlacement.StampSurface(b, ref s, x, y, z), false),
         new("SpiderDens", Stage.SpiderDens, (_, nb) => SpiderDenStamp.WriteBand(nb.Max),

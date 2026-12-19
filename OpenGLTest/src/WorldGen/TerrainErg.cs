@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Desert;
 
 namespace VoxelEngine.WorldGen;
 
@@ -47,9 +48,7 @@ internal static class TerrainErg
         var warp = TerrainNoise.ErgRidgeNoise.GetNoise(x, z) * WorldGenerationConfig.ErgRidgeWarp;
         var phase = (wind + warp) / WorldGenerationConfig.ErgDuneWavelength;
         phase -= MathF.Floor(phase);
-        var crest = phase < WorldGenerationConfig.ErgStossShare
-            ? phase / WorldGenerationConfig.ErgStossShare
-            : (1f - phase) / (1f - WorldGenerationConfig.ErgStossShare);
+        var crest = DesertZones.DuneProfile(phase, WorldGenerationConfig.ErgStossShare);
         return weight * TerrainRelief.DynamicSpawnClear(x, z)
             * WorldGenerationConfig.ErgDuneAmplitude * (crest - 0.5f);
     }

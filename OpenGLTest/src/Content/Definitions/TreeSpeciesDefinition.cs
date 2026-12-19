@@ -255,6 +255,10 @@ public sealed class TreeSpeciesDefinition
         /// <summary>Share of the forest-openness thinning applied, 0..1; default 1.</summary>
         public float? Openness { get; set; }
 
+        /// <summary>Share of the Dynamic desert's life zones applied, 0..1; default 0. At 1 the species
+        /// grows nowhere on dead sand, thinly in the plain desert and fully in a lively stretch (DesertZones).</summary>
+        public float? DesertLife { get; set; }
+
         /// <summary>Whether the species keeps out of the spawn clearing; default true.</summary>
         public bool? SpawnClear { get; set; }
 
