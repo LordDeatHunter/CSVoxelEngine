@@ -29,6 +29,8 @@ internal static class TerrainNoise
     private const int OceanDetailSeedOffset = 210;
     private const int TablelandSeedOffset = 230;
     private const int BigRiverMaskSeedOffset = 311;
+    // The irregular rivers and winding lakes (Water/RiverShape, Water/WindingLakes) take 571-578
+    private const int RiverShapeSeedOffset = 571;
     private const int CoastWarpSeedOffset = 240;
     internal static FastNoiseLite ForestSwellNoise;
     internal static FastNoiseLite HillNoise;
@@ -59,6 +61,17 @@ internal static class TerrainNoise
     internal static FastNoiseLite RiverWarp;
     /// <summary>The big-river stretches' mask (<see cref="Water.BigRivers"/>), Dynamic only.</summary>
     internal static FastNoiseLite BigRiverMask;
+    /// <summary>A river's width and pool depth along its course, its second meander warp and that warp's strength mask,
+    /// and its braid islands (<see cref="Water.RiverShape"/>), Dynamic only.</summary>
+    internal static FastNoiseLite RiverWidthNoise;
+    internal static FastNoiseLite RiverPoolNoise;
+    internal static FastNoiseLite RiverMeanderWarp;
+    internal static FastNoiseLite RiverMeanderMask;
+    internal static FastNoiseLite RiverBraidNoise;
+    /// <summary>A winding lake's width along its reach, its bays and its islets (<see cref="Water.WindingLakes"/>).</summary>
+    internal static FastNoiseLite WindingLakeWidthNoise;
+    internal static FastNoiseLite WindingLakeBayNoise;
+    internal static FastNoiseLite WindingLakeIsletNoise;
     internal static FastNoiseLite MountainMask;
     internal static FastNoiseLite MountainNoise;
     internal static FastNoiseLite MountainWarp;
@@ -187,6 +200,15 @@ internal static class TerrainNoise
         // Like the trench, a river winds rather than tracking a straight noise contour
         RiverWarp = MakeWarp(83, WorldGenerationConfig.RiverWarpFrequency, WorldGenerationConfig.RiverWarpAmplitude);
         BigRiverMask = MakeNoise(BigRiverMaskSeedOffset, BigWaterConfig.BigRiverMaskFrequency);
+        RiverWidthNoise = MakeNoise(RiverShapeSeedOffset, BigWaterConfig.RiverWidthFrequency);
+        RiverPoolNoise = MakeNoise(RiverShapeSeedOffset + 1, BigWaterConfig.RiverPoolFrequency);
+        RiverMeanderWarp = MakeWarp(RiverShapeSeedOffset + 2, BigWaterConfig.RiverMeanderFrequency,
+            BigWaterConfig.RiverMeanderAmplitude);
+        RiverMeanderMask = MakeNoise(RiverShapeSeedOffset + 3, BigWaterConfig.RiverMeanderMaskFrequency);
+        RiverBraidNoise = MakeNoise(RiverShapeSeedOffset + 4, BigWaterConfig.BraidFrequency);
+        WindingLakeWidthNoise = MakeNoise(RiverShapeSeedOffset + 5, BigWaterConfig.WindingLakeWidthFrequency);
+        WindingLakeBayNoise = MakeNoise(RiverShapeSeedOffset + 6, BigWaterConfig.WindingLakeBayFrequency, octaves: 2);
+        WindingLakeIsletNoise = MakeNoise(RiverShapeSeedOffset + 7, BigWaterConfig.WindingLakeIsletFrequency);
 
         MountainMask = MakeNoise(84, WorldGenerationConfig.MountainMaskFrequency, octaves: 2);
         MountainNoise = MakeNoise(85, WorldGenerationConfig.MountainFrequency, octaves: 3);

@@ -181,6 +181,7 @@ public static class WorldSeed
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();
+        WindingLakes.ResetCaches();
         WaterBodies.ResetCaches();
         WaterfallSites.ResetCaches();
         SpireSites.ResetCache();

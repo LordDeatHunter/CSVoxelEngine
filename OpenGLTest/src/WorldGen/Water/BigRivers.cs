@@ -41,14 +41,30 @@ internal static class BigRivers
     internal static float ValleyWidth(float grade) =>
         WorldGenerationConfig.RiverValleyWidth * (1f + (MaxValleyScale - 1f) * grade);
 
-    /// <summary>The share of the valley that is flat floodplain at this grade: the ordinary share, grown with the
-    /// channel's share of the valley so a wide channel still has a floodplain beside it.</summary>
-    internal static float FloodplainShare(float grade) =>
+    /// <summary>The channel's width in ridge-noise units at (x, z) for this grade: <see cref="ChannelWidth"/> scaled
+    /// along the course (<see cref="RiverShape.WidthScale"/>, 1 in a Legacy world).</summary>
+    internal static float ChannelWidthAt(float x, float z, float grade) =>
+        ChannelWidth(grade) * RiverShape.WidthScale(x, z);
+
+    /// <summary>The share of the valley that is flat floodplain at this grade and along-course width scale: the
+    /// ordinary share, grown with the channel's share of the valley so a wide channel still has a floodplain beside
+    /// it.</summary>
+    internal static float FloodplainShare(float grade, float widthScale = 1f) =>
         MathF.Min(0.9f, WorldGenerationConfig.RiverFloodplainShare
-                        * (ChannelWidth(grade) / WorldGenerationConfig.RiverWidth)
+                        * (ChannelWidth(grade) * widthScale / WorldGenerationConfig.RiverWidth)
                         / (ValleyWidth(grade) / WorldGenerationConfig.RiverValleyWidth));
 
-    /// <summary>How deep under its level the river's bed is cut at (x, z).</summary>
-    internal static float BedDepth(float x, float z) =>
-        MathUtils.Lerp(WorldGenerationConfig.RiverBedDepth, BigWaterConfig.BigRiverBedDepth, Grade(x, z));
+    /// <summary>How deep under its level the river's bed is cut at (x, z): the grade's depth scaled by the pools along
+    /// the course (<see cref="RiverShape.DepthScale"/>), and lifted over the level where a braid island rises out of a
+    /// wide channel (<see cref="RiverShape.BraidRise"/>; negative there, so the island's top stands dry). Exactly
+    /// <see cref="WorldGenerationConfig.RiverBedDepth"/> in a Legacy world.</summary>
+    internal static float BedDepth(float x, float z)
+    {
+        var grade = Grade(x, z);
+        var depth = MathUtils.Lerp(WorldGenerationConfig.RiverBedDepth, BigWaterConfig.BigRiverBedDepth, grade)
+                    * RiverShape.DepthScale(x, z);
+        var share = ChannelWidthAt(x, z, grade) / WorldGenerationConfig.RiverWidth;
+        var braid = RiverShape.BraidRise(x, z, share);
+        return braid > 0f ? MathUtils.Lerp(depth, -BigWaterConfig.BraidCrest, braid) : depth;
+    }
 }

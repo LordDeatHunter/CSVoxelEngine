@@ -291,7 +291,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
                                #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),
                                #   WaterfallTests (sealed spring over a falling column, already settled under the fluid
-                               #   simulation, streamed cell for cell, no tree roots in a fall, Legacy none, determinism)
+                               #   simulation, streamed cell for cell, no tree roots in a fall, Legacy none, determinism),
+                               #   WindingLakeTests (sea-level water behind its banks, no pond or great lake inside, the
+                               #   flank only lowers and stays continuous, islets and braid islands dry, Legacy/spawn kept)
     Sky/                       # the solid cloud patches, the cloud sea, the sky islands, the sky biomes and their
                                #   flora (mirrors src/WorldGen/Sky)
     Outposts/                  # the abandoned outposts: a pure site under its cover, posts, ropes and lanterns held
