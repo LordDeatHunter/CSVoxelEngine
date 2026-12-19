@@ -141,6 +141,12 @@ public sealed class BlockDefinition
     public bool? FootstepDust { get; set; }
 
     /// <summary>
+    /// Whether the block's up face shows the sand wind ripples (the world shader's ripple term on
+    /// its top tile, <c>SandRipple</c>): loose sand the wind combs. Default false.
+    /// </summary>
+    public bool? WindRipples { get; set; }
+
+    /// <summary>
     /// Whether the block stops a line of sight (a punch, a slice, a goblin's throw check): a
     /// plant never does, so a mob behind tall grass can be struck while the grass itself still
     /// aims for mining. Default true; only the sight-only ray walk reads it.

@@ -322,6 +322,10 @@ public sealed record BlockType
     /// a puff of dust off at every footfall; see <see cref="GroundDust"/>.</summary>
     public bool FootstepDust { get; init; }
 
+    /// <summary>Whether the block's top tile shows the sand wind ripples (<c>windRipples</c>); the renderer
+    /// hands the shader those tiles (<see cref="Effects.Surfaces.SandRipple"/>).</summary>
+    public bool WindRipples { get; init; }
+
     /// <summary>Whether the block springs a landing body back up (a slime block); see
     /// <see cref="PlayerConfig.SlimeBlockBounceRestitution"/>. Read through
     /// <see cref="BouncesAt"/>.</summary>

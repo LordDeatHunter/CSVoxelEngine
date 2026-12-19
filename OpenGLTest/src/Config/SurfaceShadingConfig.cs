@@ -96,6 +96,27 @@ public static class SurfaceShadingConfig
     /// wide turns into shimmering pixels well inside the full-detail ring.</summary>
     public const float GrassShimmerFadeFarBlocks = 112f;
 
+    // --- Sand wind ripples (test-fragment.glsl, SandRipple): stripes on the up faces of "windRipples" blocks ---
+    /// <summary>
+    /// How strongly the ripples shade the sand (uSandRipple): the largest share of its own lit color a
+    /// ripple face gains or loses. 0 switches the term off.
+    /// </summary>
+    public const float SandRippleStrength = 0.62f;
+    /// <summary>Crest to crest distance of the ripples along the wind, in blocks.</summary>
+    public const float SandRippleWavelengthBlocks = 1.75f;
+    /// <summary>Share of a ripple's wavelength on its long, gentle windward side; the rest is the short lee.</summary>
+    public const float SandRippleStossShare = 0.7f;
+    /// <summary>How far, in blocks, the slow meander noise shifts a ripple along the wind, so the crests curve.</summary>
+    public const float SandRippleMeanderBlocks = 2.6f;
+    /// <summary>Share of the shading that is the sun-free crest-light, trough-dark term (the rest follows the sun).</summary>
+    public const float SandRippleAmbientShare = 0.4f;
+    /// <summary>The downwind direction the ripples lie across, in the xz plane (the sand sea's wind, TerrainErg).</summary>
+    public static readonly Vector2 SandRippleWind = new(0.8f, 0.6f);
+    /// <summary>Distance from the eye, in blocks, at which the ripples start to fade out.</summary>
+    public const float SandRippleFadeNearBlocks = 56f;
+    /// <summary>Distance from the eye, in blocks, past which there are no ripples (a stripe turns subpixel).</summary>
+    public const float SandRippleFadeFarBlocks = 150f;
+
     // --- Ice glint (test-fragment.glsl, IceGlint) ---
     /// <summary>
     /// Brightness of the sun highlight on ice, as a multiple of the direct sun (uIceGlint), added in

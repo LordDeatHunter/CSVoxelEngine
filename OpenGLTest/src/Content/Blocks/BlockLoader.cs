@@ -194,6 +194,7 @@ internal static class BlockLoader
             PebbleWeight = ground.PebbleWeight,
             FootstepDust = ground.FootstepDust,
             Bounces = definition.Bounce ?? false,
+            WindRipples = definition.WindRipples ?? false,
             SoftLanding = bodySurface.SoftLanding,
             Sink = bodySurface.Sink,
             BlocksSight = definition.BlocksSight ?? true,

@@ -677,6 +677,7 @@ OpenGLTest/
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate
+        SandRipple.cs          # GL-free twin of the sand wind ripples: texel-snapped asymmetric stripes, sun tilt, fade, the windRipples tile slots
         IceGlint.cs            # GL-free twin of the ice tile term: fresnel sky sheen weight, gated sun highlight
         LavaPulse.cs           # GL-free twin of the lava glow pulse: the slow noise field and the brightness factor
         LeafBacklight.cs       # GL-free twin of the leaf backlight: lobe around the sun, sun and light-through gates
