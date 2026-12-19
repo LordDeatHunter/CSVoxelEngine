@@ -649,19 +649,10 @@ internal sealed class InventoryPanelInput
             session.SendInventoryIntent(intent);
     }
 
-    // Equipping what a slot already shows clears it, so the unbind reuses the equip intent the server replays.
     private void UnbindHotbarSlot(Inventory inventory, int slot)
     {
-        var held = inventory.SlotAt(slot);
-        if (held.IsTool)
-        {
-            inventory.EquipTool(slot, held.ToolInstance);
-            session.SendInventoryIntent(InventoryIntent.EquipTool(slot, held.ToolInstance));
-            return;
-        }
-        if (held.Id == 0) return;
-        inventory.EquipStackable(slot, held.Id);
-        session.SendInventoryIntent(InventoryIntent.EquipStackable(slot, held.Id));
+        if (RowEquip.Unbind(inventory, slot) is { } intent)
+            session.SendInventoryIntent(intent);
     }
 
     /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (a
@@ -724,6 +715,12 @@ internal sealed class InventoryPanelInput
         // same equip to its copy (only for something this player owns), so the next sync keeps it.
         var hotbar = renderManager.Ui.Hud.HotbarSlotAt(position);
         if (!hotbar.HasValue) return;
+        // Shift-click takes the slot's item off the hotbar (it stays in the inventory), and never equips the pick
+        if (textKeys.ShiftHeld)
+        {
+            UnbindHotbarSlot(inventory, hotbar.Value);
+            return;
+        }
         var picked = inventoryView.SelectedToolInstance;
         if (picked != 0)
         {

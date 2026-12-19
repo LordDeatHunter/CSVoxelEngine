@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Entities;
+using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
@@ -38,6 +39,18 @@ public sealed class FirestarterTests
         Assert.True(upgrade.UseChance > firestarter.UseChance);
         Assert.True(upgrade.MaxDurability > firestarter.MaxDurability);
         Assert.NotNull(ContentRegistry.CraftingRecipes.FirstOrDefault(r => r.ResultId == upgrade.Id));
+    }
+
+    [Fact]
+    public void AMissedStrikeWaitsLessThanACaughtOneForEveryIgniteItem()
+    {
+        var igniters = ItemRegistry.All.OfType<IgniteItem>().ToList();
+        Assert.NotEmpty(igniters);
+        foreach (var item in igniters)
+        {
+            Assert.True(item.FailedStrikeDelaySeconds < item.UseDelaySeconds, item.Name);
+            Assert.True(item.FailedStrikeDelaySeconds > 0f, item.Name);
+        }
     }
 
     [Fact]

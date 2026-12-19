@@ -1,3 +1,3 @@
 {
-  "items": ["item/bronze_hammer"]
+  "items": ["item/bronze_hammer", "item/iron_hammer", "item/steel_hammer", "item/vulcanite_hammer", "item/magmasteel_hammer"]
 }

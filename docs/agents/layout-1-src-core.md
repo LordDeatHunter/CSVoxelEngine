@@ -321,6 +321,7 @@ OpenGLTest/
                                #   the tree cells and chances) and the cloud sea (CloudSea*: its band from
                                #   SkyConfig.SkyCloudSea*, cover and detail noises)
       DoorConfig.cs            # the side-hinged doors' swing: its length and the per-tick push cap
+      IgniteConfig.cs         # the spark-striking items' tuning: a missed strike's short wait as a fraction of the item's useDelay
       ScytheConfig.cs          # the scythe's swing: its length, targets, shove, hit-stop and where an unaimed harvest is centered
       SpiderConfig.cs          # the giant spider, the broodmother and the spiderling: body, bite, cave and surface spawn chances
       CaveLifeConfig.cs        # the scattered cave dressing: web clusters and cover, vine reach and rates, loam depth,

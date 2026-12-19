@@ -419,6 +419,7 @@ tools/                                # asset generators: models, animation clip
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
   generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
   generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
+  generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
   generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md

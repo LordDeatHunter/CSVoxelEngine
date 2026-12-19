@@ -70,6 +70,19 @@ public sealed class MiningTests
     }
 
     [Fact]
+    public void ABlockCraftedOnlyFromPickaxeRockNeedsAPickaxeItself()
+    {
+        static bool NeedsPickaxe(ushort id) =>
+            BlockType.ById[id] is { RequiresTool: true, Tools: { } tools } && tools.ContainsKey("pickaxe");
+
+        var crafted = ContentRegistry.Recipes.Where(r => BlockType.ById[r.ResultId] != null
+            && r.Ingredients.All(i => !i.IsTag && BlockType.ById[i.Id] != null && NeedsPickaxe(i.Id)));
+        foreach (var recipe in crafted)
+            Assert.True(NeedsPickaxe(recipe.ResultId), recipe.Name);
+        Assert.NotEmpty(crafted);
+    }
+
+    [Fact]
     public void TheRightToolMinesAndTheWrongToolIsRefused()
     {
         var stone = BlockOf("stone");
