@@ -227,6 +227,13 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float PackIceColdStart = 0.6f;
     public const float FreezeColdThreshold = 0.72f; // ColdWeight above which the sheet is solid (the band's end)
     public const float PackIceFrequency = 1f / 36f; // floe noise: a wavelength of tens of blocks
+    // Snow on sea ice (SnowGenerator.SnowsOnSeaIce) fades in later than the ice itself: from the solid sheet's
+    // start up to SeaIceSnowFullCold a finer cut of the floe noise decides snow or bare ice per column, so toward the
+    // frozen sea's edge the sheet is bare ice in ragged patches and deeper in the cold it all wears snow. Lake and
+    // river ice never takes snow. The start must stay at or above FreezeColdThreshold so snow only lies on the sheet.
+    public const float SeaIceSnowColdStart = FreezeColdThreshold;
+    public const float SeaIceSnowFullCold = 0.86f;
+    public const float SeaIceSnowNoiseScale = 2.5f; // the floe noise read this much finer: snow patches of ~15 blocks
     public const float SnowFrequency = 1f / 140f;   // drift noise: where snow piles deeper
     public const int SnowMaxDepth = 8;              // deepest natural drift, in layers (block holds 16)
 

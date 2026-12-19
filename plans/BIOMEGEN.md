@@ -80,7 +80,7 @@ climate borders bend and wander instead of tracing the smooth contours of the ra
 | `WorldGen/WaterBodies.cs` | Lakes/rivers/sea level; which biomes may hold surface water. Lake candidates roll, wobble and sample their rim through `TerrainSites`. `SampleSurfaceWater` is the one place ponds, rivers and great lakes compose (`WaterLevelAt`, `SurfaceWaterWeight`, `Compute`). |
 | `WorldGen/Water/` | Dynamic big water: `BigRivers` (the river grade and the widths and bed it scales), `RiverShape` (width, pools, second meander, braids along every river), `WindingLakes`/`WindingLakeSite`/`WindingLakeReach` (the winding lakes and their land-height carve, salt `WIND`), `LakeIslands` (pond islands), `WaterfallSites`/`WaterfallSite`/`WaterfallProbe` (the cached fall verdict over real columns and its `ShapeColumn` hook in `Compute`), `WaterfallStamp` (`Stage.Waterfalls`). Tuning in `Config/BigWaterConfig.cs`; salt `FALL` for the fall cells. |
 | `WorldGen/GreatLakes.cs`, `GreatLakeSite.cs`, `GreatLakeLobe.cs` | The great-lake tier (§6): the cached verdict `SiteAt` (built by `BuildSite`), the per-column `Sample` (bowl weight, surface, floor, ravine guard, river level, river bank, outflow weight), `RiverLevelAt` (the river ramp), `RampRiverBeside` (the bank-raise support test), `RiverShare`, `NearAnyFootprint` (the pond yield), `ResetCaches` (from `WorldSeed.Apply`); `GreatLakeSite` is one cell's verdict (`default` = none) with its ramp length and outflow channel, `GreatLakeLobe` one disc of its outline or its island. |
-| `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule). |
+| `WorldGen/Features/SnowGenerator.cs` | Snow, ice, `ColdWeightAt` (cold + altitude), `IsFrozenWater` (the pack-ice rule), `SurfaceFreezes` (which water freezes and whether its ice wears snow), `SnowsOnSeaIce`. |
 | `WorldGen/Features/*`, `WorldGen/Features/Underground/*` | Per-biome vegetation/scenery (see §8). |
 | `Simulation/MobSpawner.cs` | `SpawnsMobs(biome)`: which biomes ring-spawn mobs. |
 | `assets/data/trees/*.json` | `worldgen.biomes` per tree species. |
@@ -680,11 +680,19 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   steps down from the lake's surface (`GreatLakes.RiverLevelAt`); an outflow channel runs down the
   same ramp. A river-fed lake whose ramp cannot be kept rests at `SeaLevel`.
 
-#### Snow/ice (`SnowGenerator`, reads `ColdWeightAt`, **not** the biome)
+#### Snow/ice (`SnowGenerator`, reads `ColdWeightAt`; water freezing also reads the stored biome)
 * `SnowColdThreshold 0.55`: snow layer placed above this cold weight (depth grows with cold, noise drift,
   max 8 layers).
-* **Pack ice.** Surface water (the sea, lakes and rivers alike) freezes by one pure function of
-  (x, z, seed), `SnowGenerator.IsFrozenWater(x, z, cold)`, fed the column's `ColdWeightAt`:
+* **Which water freezes** (`SnowGenerator.SurfaceFreezes(x, z, height, biome, out snowed)`, the one verdict the near
+  stamp and the river cascades read): only the top water cell becomes ice, the water under the lid stays liquid. The
+  sea (stored biome Ocean, never dithered) freezes by the pack-ice rule below on its `ColdWeightAt` and wears snow only
+  where `SnowsOnSeaIce` says: never at or below `SeaIceSnowColdStart` (= `FreezeColdThreshold`, so snow lies only on
+  the solid sheet, inside the ice edge), always from `SeaIceSnowFullCold 0.86`, and between them a cut of
+  `PackIceNoise` read `SeaIceSnowNoiseScale 2.5` times finer (offset -8192/+8192) against a smoothstep of the cold, so
+  the frozen sea's fringe is bare ice with a ragged snow edge. Lakes and rivers never wear snow: Taiga water never
+  freezes, Frozen water freezes on `ColdWeightAt`, every other biome's only on the altitude ramp (a mountain tarn).
+* **Pack ice.** The freeze band is one pure function of
+  (x, z, seed), `SnowGenerator.IsFrozenWater(x, z, cold)`, fed the sea's `ColdWeightAt` (or a lake's cold above):
   open water at or below `PackIceColdStart 0.6`; a solid sheet past `FreezeColdThreshold 0.72`; in
   between, a column freezes where the coherent floe field `0.5 + 0.5 * PackIceNoise` lies under
   `smoothstep(PackIceColdStart, FreezeColdThreshold, cold)`, so the edge is floes and open leads whose
@@ -692,12 +700,12 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   `DitherBiome` raggeds the desert line). For a fixed column the result is monotone in the cold. Hot
   springs never freeze: `HotSpringGenerator.IsSite` is tested **last**, only for a column that would
   otherwise freeze, so it is never paid per cell. Snow follows the ice: `Stamp` skips
-  an open column's snow cell, and every ice cell lies above the snow line because
-  `PackIceColdStart >= SnowColdThreshold`.
+  an open column's snow cell, and every snowed sea-ice cell lies above the snow line because
+  `SeaIceSnowColdStart >= PackIceColdStart >= SnowColdThreshold`.
 * Because Taiga/Frozen need `cold >= 0.70`, snow starts (0.55) slightly **before** the biome line,
   floes appear in the band from 0.6, also before it, and the sheet is solid only past 0.72, just
-  **after** it: a taiga column at cold 0.70..0.72 has snow but may still hold open leads, and the cold
-  edge of a steppe wears snow, and its water the first floes, before the tundra starts.
+  **after** it: the cold edge of a steppe wears snow before the tundra starts; its lakes stay open (only the
+  tundra's and high tarns freeze), while the sea's floes start at 0.6.
 * Cold trees get a snow dusting (`SnowCanopyTests`).
 
 #### Vegetation and mobs
@@ -748,6 +756,7 @@ BiomeBorderDither 0.16        BiomeDitherFrequency 1/28
 WaterDesertFadeStart 0.3      WaterDesertFadeEnd 0.5        WaterBodyThreshold 0.05
 SnowColdThreshold 0.55        FreezeColdThreshold 0.72      SnowMaxDepth 8   SnowFrequency 1/140
 PackIceColdStart 0.6          PackIceFrequency 1/36         (rule: SnowColdThreshold <= PackIceColdStart < FreezeColdThreshold)
+SeaIceSnowColdStart 0.72      SeaIceSnowFullCold 0.86       SeaIceSnowNoiseScale 2.5 (rule: SeaIceSnowColdStart >= FreezeColdThreshold)
 OpennessFrequency 1/900       OpennessStart 0.0             OpennessEnd 0.45  OpennessHillReduction 0.5
 MountainRockHeight 56         MountainSnowFullHeight 96
 ForestBaseHeight 12           HillAmplitude 32              MountainAmplitude 60      MountainSharpness 3
@@ -1039,10 +1048,11 @@ Grep `Biome\.` to confirm; at time of writing:
    (a Lipschitz bound on `ClimateWarp.DomainWarp`, `BiomeClimateTests.TheWarpStretchesTheClimateBoundedly`),
    so it can at most halve a band, and its displacement at the origin is exactly zero. Invariant 4 is
    the tighter limit in practice: the squeezed temperate band must still hold the load radius.
-10. **Ice is `SnowGenerator.IsFrozenWater`** on the near stamp and the generated far path alike, never a
-   second freeze test; `PackIceColdStart >= SnowColdThreshold` (so every ice cell is snow-covered near
-   and far) and `PackIceColdStart < FreezeColdThreshold` (so the band exists), both asserted by
-   `PackIceTests.IceThickensMonotonicallyWithCold`. The hot-spring test stays last inside it.
+10. **Ice is `SnowGenerator.SurfaceFreezes`** (over `IsFrozenWater`) on the near stamp and the river cascades
+   alike, never a second freeze test; `PackIceColdStart >= SnowColdThreshold` and `PackIceColdStart <
+   FreezeColdThreshold` (so the band exists), both asserted by `PackIceTests.IceThickensMonotonicallyWithCold`;
+   sea snow implies sea ice and comes strictly later in the cold (`FrozenWaterTests.SeaSnowLiesInsideTheIceEdge`);
+   lake and river ice never wears snow and Taiga water never freezes. The hot-spring test stays last inside it.
 11. **Every relief term is neutral at highland weight 0:** `HighlandLift(0)` is exactly `0f`,
    `HillGain(0)` exactly `1f` and `MountainHeight(x, z, 0)` exactly 0, so land with zero weight keeps
    its old bits (`TerrainReliefTests.EveryReliefTermIsNeutralWhereTheHighlandWeightIsZero`). Insert
@@ -1210,6 +1220,11 @@ unchanged); 23 of 300 random chunk columns changed.
   `SnowSettlesOnColdDryGround` (skips shrub columns); `FoliageTests.TundraShrubsStandOnPermafrost` and
   the per-cell ground rules of `FoliageStampsOnlyOnItsOwnGround` (snow over permafrost may become a
   shrub, snow over any other ground never does).
+* Which water freezes: `OpenGLTest.Tests/WorldGen/Features/FrozenWaterTests.cs` (Dynamic):
+  `LakeAndRiverIceNeverWearsSnowAndTaigaWaterNeverFreezes`, `SeaSnowLiesInsideTheIceEdge` (snow implies ice, snow
+  strictly later in every column, a mixed cold bucket), `PermafrostLakesFreezeOneLayerOverLiquidWithoutSnow` (ice at
+  the level, water under it, no snow over it, in generated chunks), `TaigaLakesAndRiversStayLiquid`,
+  `TheFrozenSeaWearsSnowOnlyWhereTheRuleSays`; `visual-examples/frozen-water.json` (`VOXEL_TIME=294`).
 * The pack ice (phase 4): `OpenGLTest.Tests/WorldGen/Features/PackIceTests.cs`:
   `IceThickensMonotonicallyWithCold` (no ice at or below the band, solid past it, a column never thaws
   as the cold rises, the knob ordering of invariant 10), `HotSpringsNeverFreeze`,
@@ -1328,6 +1343,12 @@ unchanged); 23 of 300 random chunk columns changed.
 ---------------------------------------------------------------------------------------------------
 
 ### 11. Known quirks / limits (things the next model may want to change)
+
+* **Water freezing is keyed on the stored biome** (`SurfaceFreezes`): taiga and temperate lakes and rivers thawed, tundra
+  lake ice and the frozen sea's fringe lost their snow, so an old save regenerates its unmodified chunks that way and an
+  edited chunk can show a seam. Where the frozen/taiga ecotone dither splits a lake, the ice ends along the dither's
+  coherent patches; a step between a frozen and an open reach keeps the cascade rule (ice fall where the lower reach
+  freezes, a spill under the lid where only the upper one does).
 
 * **Irregular rivers and winding lakes re-lay every Dynamic river and many valleys** (`RiverShape`, `WindingLakes`): the
   second meander warp moves every river's course and the new big-river mask range grades more of them big, so a Dynamic
