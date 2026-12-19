@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Interaction;
 using Xunit;
 
@@ -8,7 +9,8 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>
 /// The right-click order: a block the crosshair is on (here a door) claims the click before a held item's timed use
-/// (a bandage) starts charging, and the timed use charges when no block claims the click.
+/// (a bandage) starts charging, and the timed use charges when no block claims the click. A held block never places
+/// against a block with a right-click activation unless the click is crouched, and still places against any other.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class RightClickPriorityTests : IDisposable
@@ -82,6 +84,68 @@ public sealed class RightClickPriorityTests : IDisposable
         Assert.Equal(sneaking ? RightClickOutcome.Place : RightClickOutcome.Container, outcome);
         Assert.Equal(sneaking, _world.IdAt(4, _world.Top + 2, 4) == _world.Stone);
         Assert.Equal(chest, _world.IdAt(4, _world.Top + 1, 4));
+    }
+
+    // An empty anvil (a work station, which takes nothing back when it holds nothing) on the plateau, stone in hand,
+    // the eye aimed at the anvil's body
+    private (int X, int Y, int Z) EmptyAnvilAndStone()
+    {
+        var anvil = ContentRegistry.RequireBlock("anvil");
+        Assert.True(BlockActivation.HasRightClickActivation(anvil.Id));
+        _world.Load(4, _world.Top, 4);
+        _world.Set(4, _world.Top + 1, 4, anvil.Id);
+        _world.Player.Inventory.Add(_world.Stone, 4);
+        Assert.True(_world.Player.Inventory.PickBlock(_world.Stone));
+        var eye = _world.Player.Context.Eye;
+        _world.Player.Aim(eye, Vector3.Normalize(new Vector3(4.5f, _world.Top + 1.25f, 4.5f) - eye));
+        return (4, _world.Top + 1, 4);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ABlockInHandIsSpentOnAStationThatRefusesItAndPlacesOnlyWhenCrouched(bool sneaking)
+    {
+        var (x, y, z) = EmptyAnvilAndStone();
+        var before = _world.Player.Inventory.CountFor(_world.Stone);
+        _world.Player.Context.RemoteSneaking = sneaking;
+
+        Assert.True(Click(out var outcome));
+        Assert.Equal(sneaking ? RightClickOutcome.Place : RightClickOutcome.Spent, outcome);
+        // A crouched click puts the stone against the anvil face it aimed at
+        var beside = new Vector3(x, y, z) + _world.World.Placer.LastPlaceNormal;
+        Assert.Equal(sneaking, _world.IdAt((int)beside.X, (int)beside.Y, (int)beside.Z) == _world.Stone);
+        Assert.Equal(sneaking ? before - 1 : before, _world.Player.Inventory.CountFor(_world.Stone));
+    }
+
+    [Fact]
+    public void ABlockInHandOpensADoorInsteadOfPlacingAgainstIt()
+    {
+        var (x, y, z) = DoorAndBandage();
+        _world.Player.Inventory.Add(_world.Stone, 4);
+        Assert.True(_world.Player.Inventory.PickBlock(_world.Stone));
+        var eye = _world.Player.Context.Eye;
+        _world.Player.Aim(eye, Vector3.Normalize(new Vector3(x, y, z) + new Vector3(0.5f, 0.5f, 0.5f) - eye));
+
+        Assert.True(Click(out var outcome));
+        Assert.Equal(RightClickOutcome.Station, outcome);
+        Assert.True(DoorState.IsOpen(_world.StateAt(x, y, z)));
+        Assert.Equal(4, _world.Player.Inventory.CountFor(_world.Stone));
+    }
+
+    [Fact]
+    public void ABlockInHandStillPlacesAgainstABlockWithNoActivation()
+    {
+        _world.Load(4, _world.Top, 4);
+        Assert.False(BlockActivation.HasRightClickActivation(_world.IdAt(4, _world.Top, 4)));
+        _world.Player.Inventory.Add(_world.Stone, 4);
+        Assert.True(_world.Player.Inventory.PickBlock(_world.Stone));
+        var eye = _world.Player.Context.Eye;
+        _world.Player.Aim(eye, Vector3.Normalize(new Vector3(4.5f, _world.Top + 0.99f, 4.5f) - eye));
+
+        Assert.True(Click(out var outcome));
+        Assert.Equal(RightClickOutcome.Place, outcome);
+        Assert.Equal(_world.Stone, _world.IdAt(4, _world.Top + 1, 4));
     }
 
     [Fact]

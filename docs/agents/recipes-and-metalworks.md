@@ -681,7 +681,8 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   the station's folder in hand stacks one more (`TryStack`, refused for another input or at `StackCap`, the largest recipe
   of that input), and anything else, an empty hand included, takes one back (the whole stack while sneaking, `TryTake`; a
   pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
-  bare station none at all, so a block still places against it.
+  bare station none at all, where a held block is spent rather than placed (see "use before place" under the right-click
+  chain) and only a crouched click places against it.
 - **The pick and the hits.** The tool's right-click on a station whose stack has more than one recipe offered
   (`BlockInteractions.TryOpenWorkList`, `RightClickOutcome.Forge`; a single-recipe stack, every fleshing beam input, needs
   no pick and opens nothing) opens the recipe list (`App/ForgeInput`, `UI/Forge/ForgeView` + `ForgeLayout`, drawn by
@@ -855,7 +856,15 @@ rather than being forgotten. Hovering a mold shows its progress as a bar per cel
 
 The right-click chain in `RightClickAction.TryUseSelected` runs `TryCookOrCollect` -> `TryQuernInteract` ->
 `TryKilnInteract` -> `TryCastInteract` -> `TryToggleOpenable` -> `TryOpenChest` -> `TryOpenSpellTable` -> `TryOpenWaystone` -> `TryUseAltar` (all on `BlockInteractions`) -> a held spell staff's cast (which never places) -> the item's own `use` action or block placement, and the
-first one that claims the click wins (`TryUseSelected(maxDistance, out RightClickOutcome)` hands back which). A crouched
+first one that claims the click wins (`TryUseSelected(maxDistance, out RightClickOutcome)` hands back which). **Use before
+place:** a block in hand never places against a block that does something on a right-click (`Content/Blocks/BlockActivation.HasRightClickActivation`,
+read from the block's data: a chest, waystone, spell table, door or trapdoor, work station, tanning vat, kiln, bloomery or
+machine structure, crank, clutch, machine, crucible stand, faucet, quern, ingot pile, cast mold or lantern; plus a lit
+campfire, `BlockInteractions.AimsAtActivatable`). Its interaction runs as for an empty hand (a waystone, spell table or
+altar opens, a smeltery opens its metal list, an ingot pile hands an ingot over, a faucet pours), and a click it refuses
+(an empty work station, a vat or a mold with nothing to give) is spent as `RightClickOutcome.Spent`: no swing, nothing
+placed, in either hand. A client predicts the same chain, so it raises a `Use` intent there and never a `Place`
+(`RightClickPriorityTests`, `SpellTableTests`, `TowerAltarWorldTests`, `WaystoneServerTests`). A crouched
 click with a block in hand (`PlayerContext.IsSneaking` and a `BlockItem`) skips every block interaction after the lantern's
 and places, so a chest goes on top of a machine, a chest or a door (aimed down at the edge underfoot it bridges into the cell
 beyond, see "Crouch edge" in `player-systems.md`); a client raises a `Place` intent for it, which the
@@ -863,16 +872,16 @@ server never routes through an interaction (`RightClickPriorityTests`, the crouc
 `visual-examples/crouch-place.json`, `VOXEL_TIME=147`). On a kiln: an empty hand lifts the crucible out into the hand, equipped exactly as a crucible lifted off the ground (and puts it
 straight back when the tools pool is full), a crucible stands one in, a melt input charges it, fuel
 goes into the hearth, a **firestarter falls through** to its own `Item.OnUse` so it can strike and
-spend durability, and a **block in hand falls through** to placement against the structure — any
-other click on a kiln is spent. On a mold: a crucible click is spent either way (a started pour as
-`RightClickOutcome.Pour`, its cell in `BlockInteractions.LastPourCell`), so a refused pour never places anything, while a block in hand still falls through and molds can be stacked against
-each other. After the mold step comes `TryToggleOpenable`: a click on an openable block (a
+spend durability, and a block in hand it does not take falls through unclaimed (to a smeltery's metal list, else
+spent by the use-before-place rule above) — any other click on a kiln is spent. On a mold: a crucible click is spent either way (a started pour as
+`RightClickOutcome.Pour`, its cell in `BlockInteractions.LastPourCell`), so a refused pour never places anything, and a block in hand is spent by the use-before-place rule, so molds stack
+against each other only from a crouched click. After the mold step comes `TryToggleOpenable`: a click on an openable block (a
 trapdoor, either half of a door, which swings both) flips its open bit whatever is in hand, so
 nothing places against it. Then `TryOpenSpellTable`: a click on a `spellBuilder` block with anything
-but a block in hand is claimed as `RightClickOutcome.SpellTable` with no side effect and no swing (the
+in hand is claimed as `RightClickOutcome.SpellTable` with no side effect and no swing (the
 local player's `GameplayInput` opens the builder from that outcome; a server's replay changes nothing),
-so a staff in hand never casts at the table. Then `TryOpenWaystone`: a click on either half of a whole waystone, unless sneaking or
-holding a block (which place against it), is claimed as `RightClickOutcome.Waystone` the same way, its cell kept in
+so a staff in hand never casts at the table. Then `TryOpenWaystone`: a click on either half of a whole waystone, whatever
+is in hand unless sneaking (`PlayerContext.IsSneaking`, so a server's replay agrees), is claimed as `RightClickOutcome.Waystone` the same way, its cell kept in
 `RightClickAction.LastWaystoneCell`; the local player's `GameplayInput` hands it to `WaystoneInput.OpenFromStation`,
 which discovers it and opens the waystone screen (see "Waystones"); a server replaying a client's `Use` discovers it for that
 player instead (`World.LastWaystoneCell`, see "Waystones on a server"). Then `TryUseAltar`: a click on a battle tower's

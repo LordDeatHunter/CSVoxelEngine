@@ -12,7 +12,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// <summary>
 /// A right-click on a tower's roof altar through the real chain (<see cref="RightClickAction.TryUseSelected(float, out RightClickOutcome)"/>,
 /// <see cref="World.UseAltar"/>): the altar claims the click, the authoritative world begins the ritual once and then only
-/// stirs, a held block falls through to placement, and a client only judges it while raising its plain Use intent for
+/// stirs, a held block works it too instead of placing against it, and a client only judges it while raising its plain Use intent for
 /// the server to replay (the replay itself is covered by the loopback <c>GameServerTests</c>).
 /// </summary>
 [Collection("Worldgen seed")]
@@ -93,17 +93,36 @@ public sealed class TowerAltarWorldTests : IDisposable
         Assert.Equal(TowerAltarState.Dormant, record.AltarState);
     }
 
-    [Fact]
-    public void ABlockInHandPlacesAgainstTheAltarInstead()
+    // Puts a stone block in the hand
+    private static void HoldStone(World world)
     {
-        var (world, record) = WorldWithAltar(clientMode: false);
         Assert.True(world.Inventory.Add(ContentRegistry.RequireBlock("stone").Id));
         for (var slot = 0; slot < 10 && world.Inventory.HeldItem is not BlockItem; slot++)
             world.Inventory.Select(slot);
         Assert.IsAssignableFrom<BlockItem>(world.Inventory.HeldItem);
+    }
 
-        Assert.NotEqual(RightClickOutcome.Altar, Click(world));
-        Assert.Equal(TowerAltarState.Dormant, record.AltarState);
+    [Fact]
+    public void ABlockInHandBeginsTheRitualInsteadOfPlacingAgainstTheAltar()
+    {
+        var (world, record) = WorldWithAltar(clientMode: false);
+        HoldStone(world);
+
+        Assert.Equal(RightClickOutcome.Altar, Click(world));
+        Assert.Equal(TowerAltarState.Ritual, record.AltarState);
+        Assert.Equal(BlockType.Air, world.GetChunkManager().GetBlockGlobal((int)AltarCell.X, (int)AltarCell.Y, (int)AltarCell.Z + 1));
+    }
+
+    [Fact]
+    public void AClientHoldingABlockPredictsTheAltarAndRaisesAUseNotAPlace()
+    {
+        var (world, _) = WorldWithAltar(clientMode: true);
+        HoldStone(world);
+        var intents = new System.Collections.Generic.List<WorldIntent>();
+        world.IntentRaised += intents.Add;
+
+        Assert.Equal(RightClickOutcome.Altar, Click(world));
+        Assert.Equal(NetIntentKind.Use, Assert.Single(intents).Kind);
     }
 
     [Fact]

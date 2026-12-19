@@ -239,6 +239,25 @@ public sealed class WaystoneServerTests : IDisposable
     }
 
     [Fact]
+    public void AClientHoldingABlockDiscoversTheWaystoneInsteadOfPlacingAgainstIt()
+    {
+        var alice = Connect("Alice");
+        BuildBeside(alice, Home);
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var inventory = PlayerOf(alice).Inventory;
+        Assert.True(inventory.Add(stone, 4));
+        Assert.True(inventory.PickBlock(stone));
+        var before = inventory.CountFor(stone);
+
+        Assert.True(Activate(alice, Home));
+        Assert.Equal(Home, Assert.Single(_inboxes[alice].Opened).Cell);
+        Assert.True(inventory.Waystones.Contains(Home.X, Home.Y, Home.Z));
+        Assert.Equal(before, inventory.CountFor(stone));
+        // The aimed face of the shaft looks toward the player: nothing went down in front of it
+        Assert.NotEqual(stone, _world.GetChunkManager().GetBlockGlobal(Home.X, Home.Y, Home.Z + 1));
+    }
+
+    [Fact]
     public void TheFirstPlayerToActivateAWaystoneDiscoversItAndIsItsOnlyRenamer()
     {
         var alice = Connect("Alice");
