@@ -1,0 +1,225 @@
+{
+  "name": "door_open_2",
+  "seed": 422,
+  "layers": [
+    {
+      "id": "latch",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.42,
+        "damping": 0.2,
+        "mode_count": 20,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -4,
+      "fx": []
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "hinge",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              12
+            ],
+            [
+              68,
+              12
+            ],
+            [
+              76,
+              42
+            ],
+            [
+              160,
+              44
+            ],
+            [
+              167,
+              30
+            ],
+            [
+              236,
+              32
+            ],
+            [
+              243,
+              54
+            ],
+            [
+              342,
+              56
+            ],
+            [
+              350,
+              14
+            ],
+            [
+              380,
+              15
+            ]
+          ],
+          "curve": "exp"
+        },
+        "regularity": 0.85,
+        "hz": [
+          2000,
+          6000
+        ],
+        "decay_ms": [
+          0.3,
+          1
+        ],
+        "gain_jitter_db": 4,
+        "spread": 0.1
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            68,
+            0.9
+          ],
+          [
+            72,
+            0.1
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            160,
+            0.8
+          ],
+          [
+            163,
+            0.15
+          ],
+          [
+            171,
+            1
+          ],
+          [
+            236,
+            0.9
+          ],
+          [
+            239,
+            0.1
+          ],
+          [
+            247,
+            1
+          ],
+          [
+            342,
+            0.7
+          ],
+          [
+            346,
+            0.1
+          ],
+          [
+            353,
+            0.6
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.05,
+          "damping": 0.3
+        },
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 2000
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 8,
+        "curve": "tanh"
+      },
+      {
+        "type": "transient",
+        "attack_db": 0
+      },
+      {
+        "type": "reverb",
+        "size": 0.35,
+        "decay_ms": 485,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.068
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,5 +1,7 @@
 {
   "name": "Boar",
+  "hitSfx": "boar_hit",
+  "deathSfx": "boar_death",
   // Neutral until hurt or crowded, then it paws the ground and charges (Boar, WildlifeConfig)
   "attitude": "neutral",
   "hp": 30,

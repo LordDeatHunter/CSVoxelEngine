@@ -1,0 +1,203 @@
+{
+  "name": "door_close_1",
+  "seed": 431,
+  "layers": [
+    {
+      "id": "slam",
+      "source": {
+        "type": "modal",
+        "material": "hollow",
+        "size": 0.8,
+        "damping": 0.2,
+        "strike": {
+          "hardness": 0.5
+        },
+        "mode_count": 36
+      }
+    },
+    {
+      "id": "boom",
+      "source": {
+        "type": "osc",
+        "hz": {
+          "env": [
+            [
+              0,
+              119
+            ],
+            [
+              50,
+              54
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            257,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": -14.4,
+      "fx": [
+        {
+          "type": "shaper",
+          "drive_db": 6
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            105,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                4500
+              ],
+              [
+                100,
+                500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8
+        }
+      ]
+    },
+    {
+      "id": "latch",
+      "start_ms": 35,
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "hz": 1900,
+        "size": 0.2,
+        "damping": 0.6,
+        "strike": {
+          "hardness": 0.85
+        }
+      },
+      "gain_db": -5
+    },
+    {
+      "id": "latch2",
+      "start_ms": 69,
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "hz": 1300,
+        "size": 0.2,
+        "damping": 0.6,
+        "strike": {
+          "hardness": 0.85
+        }
+      },
+      "gain_db": -8
+    },
+    {
+      "id": "rattle",
+      "start_ms": 40,
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              84
+            ],
+            [
+              300,
+              1
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          300,
+          3000
+        ],
+        "decay_ms": [
+          4,
+          30
+        ]
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            320,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "gain_db": -10
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "transient",
+        "attack_db": 3.8
+      },
+      {
+        "type": "reverb",
+        "size": 0.35,
+        "decay_ms": 485,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.068
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

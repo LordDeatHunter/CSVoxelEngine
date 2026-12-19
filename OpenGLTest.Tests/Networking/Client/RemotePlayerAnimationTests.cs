@@ -232,7 +232,7 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
-    public void BladeSwingsSoundForOthersWhilePunchesThrowsAndCastsAreSilent()
+    public void BladeSwingsThrowsAndBowShotsSoundForOthersWhilePunchesAndCastsAreSilent()
     {
         foreach (var blade in new[]
                  {
@@ -240,10 +240,12 @@ public sealed class RemotePlayerAnimationTests
                      NetPlayerAction.SwordBackCut, NetPlayerAction.SwordChop,
                  })
             Assert.Equal(SfxLibrary.SwooshGroup, RemotePlayer.SoundOf(blade));
+        foreach (var toss in new[] { NetPlayerAction.Throw, NetPlayerAction.ThrowOffhand })
+            Assert.Equal(SfxLibrary.ThrowGroup, RemotePlayer.SoundOf(toss));
+        Assert.Equal(SfxLibrary.BowShootGroup, RemotePlayer.SoundOf(NetPlayerAction.BowRelease));
         // A cast's sound (cast or fizzle) arrives with its SpellFx burst, so the gesture alone is silent
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Cast));
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Punch));
-        Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.Throw));
         Assert.Null(RemotePlayer.SoundOf(NetPlayerAction.None));
     }
 

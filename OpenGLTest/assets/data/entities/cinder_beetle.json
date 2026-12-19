@@ -1,5 +1,7 @@
 {
   "name": "Cinder Beetle",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The big black beetle of the Charred land and the magma caves, its shell cracked with glowing ember (Beetle,
   // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger
   "attitude": "neutral",

@@ -1,6 +1,7 @@
 {
   // The bold-foliage variant of the oak (trees/violet_oak.json): untinted violet leaves. Placeholder tile (oak_leaves recolored; USER_TODO.md).
   "name": "Violet Oak Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "violet_oak_leaves" } },
   "hardness": 1,
   "flammable": true,

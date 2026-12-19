@@ -1,5 +1,7 @@
 {
   "name": "Parrot",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The parrot of the jungle: it comes in pairs, perches in the crowns and flies off from whoever comes near (Bird,
   // WildlifeConfig.ParrotTuning)
   "attitude": "neutral",

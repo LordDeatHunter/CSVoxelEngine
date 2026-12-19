@@ -93,4 +93,8 @@ public static class AudioConfig
     // Seconds between ambient grunts are drawn uniformly from this range; a herd is quieter than a crow flock
     public const float BoarGruntMinSeconds = 8f;
     public const float BoarGruntMaxSeconds = 25f;
+
+    // --- Water splashes ---
+    // A body at least this many times a player's width splashes into water; anything smaller plops
+    public const float SplashMinScale = 0.6f;
 }

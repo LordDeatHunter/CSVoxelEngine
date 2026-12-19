@@ -1,0 +1,49 @@
+{
+  // Sound pass: places and breaks one block of each material (stone, wood, soft, glass, metal, plant), so every
+  // place_/break_ group is asked for once. Nothing to see beyond the blocks; the point is a log free of
+  // "names sfx group" warnings. Run with VOXEL_SCRIPT=visual-examples/sfx.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "wait", "seconds": 12 },
+    { "op": "look", "yaw": -90, "pitch": -55 },
+    { "op": "give", "block": "stone", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "oak_planks", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "dirt", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "glass", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "copper_ingot_block", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "fern", "count": 2 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "mine", "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "give", "block": "stone", "count": 1 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "placed" },
+    // Survival blows: the hit groups, then the break
+    { "op": "creative", "on": false },
+    { "op": "mine", "seconds": 6 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "mined" }
+  ]
+}

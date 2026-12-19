@@ -57,6 +57,7 @@ public static class ItemFactory
         float? ThrowSize = null,
         ushort IngotBlockId = 0,
         UsePose UsePose = UsePose.Raise,
+        string? UseSfx = null,
         int StaffSlots = 0,
         int StaffTier = 0,
         int StaffStages = 1,

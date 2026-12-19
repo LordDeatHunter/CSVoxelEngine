@@ -204,6 +204,9 @@ internal sealed class BlockPlacer
         player.Quests?.OnPlaced(blockId);
         LocalPlayer.PunchSwing();
         PuffPlaced(placePos, hitNormal, blockId);
+        // Heard by everyone near; the placing player's own client already played its prediction
+        if (BlockType.PlaceSfxOf(blockId) is { } placeSfx)
+            _world.Sounds.PlayAt(placeSfx, placePos + new Vector3(0.5f), player.PlayerId);
         // Sand placed into thin air falls at once instead of hovering (stackable piles never
         // fall - the registry forbids the combination - so only the block path topples). A
         // client never ticks falling blocks, so it leaves the fall to the server, which topples

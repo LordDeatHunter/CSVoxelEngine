@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 
 namespace VoxelEngine.Entities.Wildlife;
@@ -64,12 +63,6 @@ public sealed class Crow : FlyingAnimal, IItemThief
 
     /// <inheritdoc />
     public override WildlifeKind Kind => WildlifeKind.Crow;
-
-    /// <inheritdoc />
-    public override string? HitSoundGroup => SfxLibrary.CrowHitGroup;
-
-    /// <inheritdoc />
-    public override string? DeathSoundGroup => SfxLibrary.CrowDeathGroup;
 
     /// <inheritdoc />
     protected override float BaseBodyHeight => WildlifeConfig.CrowHeight;

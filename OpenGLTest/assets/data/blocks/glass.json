@@ -1,5 +1,6 @@
 {
   "name": "Glass",
+  "sfx": "hit_glass",
   "model": { "parent": "block/cube_all", "textures": { "all": "glass" } },
   "hardness": 2,
   "translucent": true,

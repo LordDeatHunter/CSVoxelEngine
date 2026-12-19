@@ -6,7 +6,7 @@
       "all": "copper_ingot_block"
     }
   },
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "hardness": 0,
   "renderer": "ingot_pile",
   "solid": false,

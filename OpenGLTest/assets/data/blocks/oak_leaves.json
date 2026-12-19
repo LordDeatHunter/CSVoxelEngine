@@ -1,5 +1,6 @@
 {
   "name": "Oak Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "oak_leaves" } },
   "hardness": 1,
   "flammable": true,

@@ -14,5 +14,5 @@
   "collidesByHitbox": true,
   "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
   "hardness": 6,
-  "sfx": "hit_rock"
+  "sfx": "hit_metal"
 }

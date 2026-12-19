@@ -92,6 +92,10 @@ OpenGLTest/
       FootstepSfx.cs           # GL-free footstep rules: when a footfall is audible, the mob stride accumulator
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
+      BlockSounds.cs           # GL-free: a block's material from its hit group, and that material's place_/break_ groups
+      ItemUseSounds.cs         # GL-free: the group an item use plays by its action when the item names no use.sfx
+      WorldSoundHooks.cs       # subscribes the world's event sources to their sounds (chest lids, door swings, the
+                               #   TNT fuse, slime hops), per side: seen locally or sent by the server
       WorldSounds.cs           # where a World's components send sounds (SoundEvent): played here, or on a server
                                #   queued for the players in earshot (see "World sounds")
     Chunks/                    # chunk storage and lifecycle, the column cache and column terrain, the light

@@ -2,6 +2,7 @@
   // A stone point rising from a cave floor (CaveFormationGenerator), standing on its floor like
   // any needsSupport block: mine the floor and it pops. Walked through; its hitbox is the model's three segments (outline and mining pop follow them).
   "name": "Sandstone Stalagmite",
+  "sfx": "hit_rock",
   "model": { "parent": "block/stalagmite", "textures": { "stone": "sandstone" } },
   "hardness": 4,
   "solid": false,

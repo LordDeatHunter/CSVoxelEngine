@@ -4,6 +4,7 @@
   // casts no AO and hides no neighbor face; it glows in the Fungal Grove's teal (the fungal glow's
   // palette slot). Tile is committed art.
   "name": "Fungal Cap",
+  "sfx": "hit_grass",
   "model": { "parent": "block/cube_all", "textures": { "all": "fungal_cap" } },
   "emissive": 1.5,
   "hardness": 1,

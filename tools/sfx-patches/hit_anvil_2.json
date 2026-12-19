@@ -1,0 +1,123 @@
+{
+  "name": "hit_anvil_2",
+  "seed": 152,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ring",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.32,
+        "damping": 0.72,
+        "mode_count": 28,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -3,
+      "fx": []
+    },
+    {
+      "id": "mass",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.62,
+        "damping": 0.85,
+        "mode_count": 32,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4800,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 160,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 5,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.18,
+        "decay_ms": 320,
+        "mix": 0.09,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

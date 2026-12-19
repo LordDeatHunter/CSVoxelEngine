@@ -1,5 +1,7 @@
 {
   "name": "Cod",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
   // A small speckled sea fish that schools in the shallows and darts away from a swimmer.
   "blood": { "color": [150, 40, 40] },
   "attitude": "neutral",

@@ -3,7 +3,7 @@
   // Its stage (the state byte) grows 0..3 when the wet farmland under it random-ticks (FarmlandTick); a right-click or a
   // scythe on a ripe plant (stage 3) yields its harvest and sets it back to stage 0 (Farming/CropHarvest). Breaking it
   // drops a seed, and a ripe plant its harvest too.
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Barley",
   "model": { "parent": "block/cross", "textures": { "cross": "barley_stage0" } },

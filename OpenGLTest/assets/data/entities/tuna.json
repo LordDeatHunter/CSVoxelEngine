@@ -1,5 +1,7 @@
 {
   "name": "Tuna",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
   // A fast, heavy open-water fish, nearly two blocks long; shares the cod's rig and clips.
   "blood": { "color": [150, 40, 40] },
   "attitude": "neutral",

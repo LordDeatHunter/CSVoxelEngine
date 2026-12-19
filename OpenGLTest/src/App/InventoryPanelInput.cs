@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
+using VoxelEngine.Audio;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -223,6 +224,7 @@ internal sealed class InventoryPanelInput
         // Only a playing world has a panel; while loading, SuppressLook belongs to the World
         if (ActiveWorld is not { IsPlaying: true }) return;
         var opening = open && !inventoryView.IsOpen;
+        if (open != inventoryView.IsOpen) Program.PlayUi(open ? SfxLibrary.UiOpenGroup : SfxLibrary.UiCloseGroup);
         inventoryView.IsOpen = open;
         if (!open)
         {

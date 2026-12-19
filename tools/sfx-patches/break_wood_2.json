@@ -1,0 +1,209 @@
+{
+  "name": "break_wood_2",
+  "seed": 82,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crack",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.6,
+        "damping": 0.1,
+        "mode_count": 36,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": [
+        {
+          "type": "eq",
+          "low_db": 1,
+          "high_db": 2
+        }
+      ]
+    },
+    {
+      "id": "splinter",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              2600
+            ],
+            [
+              160,
+              200
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "wood",
+          "size": 0.38999999999999996,
+          "damping": 0.5,
+          "mix": 0.8
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "snap",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3300,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            14,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 170,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "chips",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              10,
+              110
+            ],
+            [
+              260,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          900,
+          4200
+        ],
+        "decay_ms": [
+          1,
+          8
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -14,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "transient",
+        "attack_db": 4,
+        "sustain_db": 0
+      },
+      {
+        "type": "shaper",
+        "drive_db": 3,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 240,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

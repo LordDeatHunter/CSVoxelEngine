@@ -1,0 +1,144 @@
+{
+  "name": "pour",
+  "seed": 461,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "stream",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 250
+            },
+            "base": 750
+          },
+          "q": 1.2,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            520,
+            0.9
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "glug",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": 26,
+        "hz": [
+          160,
+          620
+        ],
+        "decay_ms": [
+          25,
+          70
+        ],
+        "q": 3,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -4,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            560,
+            1
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "sizzle",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 4200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            700,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

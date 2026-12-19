@@ -520,6 +520,7 @@ internal sealed class LocalPlayer
     /// </summary>
     internal void NotifyPlayerHurt(bool fromMob)
     {
+        _world.Sounds.Play(_health.IsDead ? SfxLibrary.PlayerDeathGroup : SfxLibrary.PlayerHurtGroup);
         if (!fromMob)
         {
             Player.Hurt(0f);

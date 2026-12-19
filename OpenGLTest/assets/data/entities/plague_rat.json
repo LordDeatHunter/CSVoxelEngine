@@ -1,5 +1,7 @@
 {
   "name": "Plague Rat",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The cave rat's rarer kin of the deeper caves: larger, twice its health and its bite, and that bite leaves the
   // plague (Rat, WildlifeConfig.PlagueRat*). Hostile. Its model is drawn at this scale
   "hp": 24,

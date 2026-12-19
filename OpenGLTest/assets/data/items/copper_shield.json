@@ -5,5 +5,5 @@
   "texture": "assets/textures/items/copper_shield.png",
   "display": { "rotation": [0, 90, 0], "translation": [-0.16, -0.2, 0.1], "scale": 1.5 },
   "durability": 120,
-  "guard": { "staminaPerBlock": 10, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "hit_rock", "raisedRotation": [0, -90, 0] }
+  "guard": { "staminaPerBlock": 10, "raiseSeconds": 0.12, "blocksHeavy": true, "blocksProjectiles": true, "sound": "hit_metal", "raisedRotation": [0, -90, 0] }
 }

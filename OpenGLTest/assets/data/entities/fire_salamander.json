@@ -1,5 +1,7 @@
 {
   "name": "Fire Salamander",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The Charred province's sprawling lizard, black with molten blotches: neutral until hurt, then it hisses, runs its
   // attacker down and bites, setting them burning (FireSalamander, WildlifeConfig). Neither fire nor lava burns it
   "attitude": "neutral",

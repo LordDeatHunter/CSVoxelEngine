@@ -3413,6 +3413,55 @@ public sealed class GameServerTests : IDisposable
         Assert.Empty(_world.Sounds.Pending);
     }
 
+    [Fact]
+    public void APlacedAndABrokenBlockSoundForTheWatcherButNotForTheBuilderWhoPredictedThem()
+    {
+        using var builder = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(builder.Server!.Value.Spawn);
+        GrantAsSurvival(builder, Dirt, 1);
+        var placed = arena.FloorAhead + Vector3.UnitY;
+        DrainAll();
+        bool Heard(NetworkClient client, string group) => InboxOf(client).Sounds.Any(s => s.Group == group);
+
+        var place = SendWorld(builder, WorldIntent.Place(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY));
+        Assert.True(AwaitResult(builder, place), "the placement was refused");
+        var placeGroup = BlockType.PlaceSfxOf(Dirt);
+        TickUntil(() => { DrainAll(); return Heard(watcher, placeGroup); }, "the watcher never heard the block set down");
+
+        var aim = Vector3.Normalize(placed + new Vector3(0.5f) - arena.Eye);
+        Assert.True(AwaitResult(builder, SendWorld(builder, WorldIntent.BreakStart(arena.Eye, aim, placed))));
+        for (var waited = 0.0; waited < BareHandSeconds(Dirt) + 0.05; waited += 0.25) Tick(0.25);
+        Assert.True(AwaitResult(builder, SendWorld(builder, WorldIntent.BreakComplete(arena.Eye, aim, placed))),
+            "the break was refused");
+        var breakGroup = BlockType.BreakSfxOf(Dirt);
+        TickUntil(() => { DrainAll(); return Heard(watcher, breakGroup); }, "the watcher never heard the block break");
+
+        Assert.NotEqual(placeGroup, breakGroup);
+        Assert.False(Heard(builder, placeGroup), "the builder was sent the place sound its own client already played");
+        Assert.False(Heard(builder, breakGroup), "the builder was sent the break sound its own client already played");
+    }
+
+    [Fact]
+    public void AHurtPlayersCryAndItsDeathReachTheWatcherButNotThePlayerItself()
+    {
+        using var victim = Connect("Victim");
+        using var watcher = Connect("Watcher");
+        var status = PlayerOf(victim).Status;
+        PumpFor(0.2);
+        DrainAll();
+        bool Heard(NetworkClient client, string group) => InboxOf(client).Sounds.Any(s => s.Group == group);
+
+        status.TakeDamage(1);
+        TickUntil(() => { DrainAll(); return Heard(watcher, SfxLibrary.PlayerHurtGroup); }, "the watcher never heard the blow");
+        Assert.False(Heard(watcher, SfxLibrary.PlayerDeathGroup), "a survived blow sounded like a death");
+
+        status.TakeDamage(status.Health);
+        TickUntil(() => { DrainAll(); return Heard(watcher, SfxLibrary.PlayerDeathGroup); }, "the watcher never heard the death");
+
+        Assert.DoesNotContain(InboxOf(victim).Sounds, s => s.Group is SfxLibrary.PlayerHurtGroup or SfxLibrary.PlayerDeathGroup);
+    }
+
     // Ticks the world until ready holds, failing with what after a while
     private void TickUntil(Func<bool> ready, string what, double seconds = 15)
     {

@@ -1,0 +1,102 @@
+{
+  "name": "hit_glass_1",
+  "seed": 141,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "body",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.34,
+        "damping": 0.36,
+        "mode_count": 32,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5600,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 230,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 240,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

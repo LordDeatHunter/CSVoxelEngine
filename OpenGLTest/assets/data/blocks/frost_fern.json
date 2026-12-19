@@ -2,6 +2,7 @@
   // A rimed fern on the frost highland's turf (SkyFlora): cutout, swaying, unsupported without its
   // ground and dropping nothing. Tile is committed art.
   "name": "Frost Fern",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "frost_fern" } },
   "hardness": 0,
   // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)

@@ -1,5 +1,7 @@
 {
   "name": "Magmaborn",
+  "hitSfx": "rock_mob_hit",
+  "deathSfx": "rock_mob_death",
   // The magma-touched deep's burning brute (CB-4). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier the mob spawned at
   "hp": 70,

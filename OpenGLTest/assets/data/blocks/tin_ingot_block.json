@@ -1,5 +1,6 @@
 {
   "name": "Tin Ingot Block",
+  "sfx": "hit_metal",
   "model": {
     "parent": "block/cube_all",
     "textures": {

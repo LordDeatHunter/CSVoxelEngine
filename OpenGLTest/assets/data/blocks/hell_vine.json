@@ -5,6 +5,7 @@
   // rooted sway would swing its lower end from the floor), dropping nothing. Tile from
   // committed art.
   "name": "Hell Vine",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hell_vine" } },
   "hardness": 0,
   "cutBySwings": true,

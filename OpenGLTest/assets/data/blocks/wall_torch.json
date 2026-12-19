@@ -3,6 +3,7 @@
   // from the wall it hangs on. Its state byte holds the facing (the direction it leans), so the
   // model and hitbox below are authored facing north and turned to the other three.
   "name": "Torch",
+  "sfx": "hit_wood",
   "model": "block/wall_torch",
   "emissive": 2.5,
   "hardness": 0,

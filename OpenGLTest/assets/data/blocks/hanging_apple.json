@@ -3,6 +3,7 @@
   // from the leaf over it (support "above"), so a crown that decays or is cut drops it. Picked by a hit, it gives one
   // apple. Placeholder tile (tools/generate-apple-tree-tiles.py, from the apple sprite; USER_TODO.md).
   "name": "Hanging Apple",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hanging_apple" } },
   "hardness": 0,
   "solid": false,

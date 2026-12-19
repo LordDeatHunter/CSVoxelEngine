@@ -117,7 +117,9 @@ internal sealed class BlockEditor
     /// hands anything back and nothing fells or topples, since the server runs the real break and
     /// broadcasts what it did.
     /// </summary>
-    internal void RemoveBlock(Vector3 blockPos, PlayerContext player, bool pickedUp = false)
+    /// <param name="predicted">Whether <paramref name="player"/>'s own client already showed (and sounded) this
+    /// break, as it does for its own mining; false for a break the world made on their behalf (a burst egg sac).</param>
+    internal void RemoveBlock(Vector3 blockPos, PlayerContext player, bool pickedUp = false, bool predicted = true)
     {
         var chunkPos = VoxelCoords.ChunkPosOf(blockPos);
 
@@ -138,6 +140,9 @@ internal sealed class BlockEditor
 
         _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
             columns: _chunkManager.ColumnSource);
+        // The break's own pop, on top of the last mining hit; the breaking player's client already played its prediction
+        if (!pickedUp && BlockType.BreakSfxOf(brokenId) is { } breakSfx)
+            _world.Sounds.PlayAt(breakSfx, blockPos + new Vector3(0.5f), predicted ? player.PlayerId : 0);
 
         // Creative breaks drop nothing, but trees still fall. A client rolls no loot at all: what
         // a break drops is the server's, and reaches the client as drops it can pick up.

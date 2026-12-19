@@ -3,6 +3,7 @@
   // (ReedGenerator). Cutout, swaying, unsupported without its ground like the other plants, and
   // dropping nothing; the tile is committed placeholder art.
   "name": "Reed",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "reed" } },
   "hardness": 0,
   "cutBySwings": true,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -294,6 +295,10 @@ internal sealed class PlayerSessions
             // A held break swings on for the others at its hit pace (its client sends only the start and the end)
             if (player.Breaking.TakeSwing(_state.Elapsed))
                 player.NoteAction(NetPlayerAction.Punch);
+            // The players near hear a blow land and a death; the hurt player's own client plays its own
+            if (SfxLibrary.PlayerDamageGroup(player.SoundedHealth, player.Status.Health) is { } damageSound)
+                _state.World.Sounds.PlayAt(damageSound, player.Position, player.Id);
+            player.SoundedHealth = player.Status.Health;
             // A death is announced in the chat once, and re-armed by the respawn
             if (player.Status.IsDead && !player.DeathAnnounced)
             {

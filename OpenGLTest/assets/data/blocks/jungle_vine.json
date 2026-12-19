@@ -4,6 +4,7 @@
   // leaf or the vine cell over it, so mining any cell, or a leaf decaying over it, drops the rest
   // of the vine below. Cutout, swaying, dropping the vine item. Placeholder art (USER_TODO.md).
   "name": "Jungle Vine",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "jungle_vine" } },
   "hardness": 0,
   "cutBySwings": true,

@@ -240,7 +240,7 @@ internal sealed class MobDirector
             _volcanoBoss?.Update();
             // The spider dens wake round whoever stands in one: sacs burst now and then, the broodmother rises
             _world.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
-                (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target)));
+                (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));
         }
 
         // The tower's skeletons rake up close and shoot arrows at range; they never spawn on their own

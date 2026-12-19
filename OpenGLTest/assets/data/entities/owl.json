@@ -1,5 +1,7 @@
 {
   "name": "Owl",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The owl of the taiga: it perches in the crowns and flies off from whoever comes near, never fighting (Bird,
   // WildlifeConfig.OwlTuning). Its eyes glow
   "attitude": "neutral",

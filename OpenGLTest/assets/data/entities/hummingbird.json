@@ -1,5 +1,7 @@
 {
   "name": "Hummingbird",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The hummingbird of the jungle days: it hovers at a flower, darts to the next and hovers again (Hummingbird,
   // NectarVisit, WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four
   // times too big

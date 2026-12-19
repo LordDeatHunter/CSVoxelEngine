@@ -1,0 +1,304 @@
+{
+  "name": "break_glass_1",
+  "seed": 111,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crash",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.42,
+        "damping": 0.3,
+        "mode_count": 48,
+        "strike": {
+          "hardness": 1.0,
+          "position": 0.28
+        }
+      },
+      "gain_db": -2,
+      "fx": []
+    },
+    {
+      "id": "burst",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4600.0,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1.5,
+            1
+          ],
+          [
+            30,
+            0.4
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "crunch",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              5000
+            ],
+            [
+              320,
+              400
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5200,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            340,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "shard120",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.26,
+        "damping": 0.45,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -6,
+      "fx": [],
+      "start_ms": 120
+    },
+    {
+      "id": "shard215",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.34,
+        "damping": 0.45,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": [],
+      "start_ms": 215
+    },
+    {
+      "id": "shard330",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.22,
+        "damping": 0.45,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -10,
+      "fx": [],
+      "start_ms": 330
+    },
+    {
+      "id": "shard430",
+      "source": {
+        "type": "modal",
+        "material": "glass",
+        "size": 0.3,
+        "damping": 0.45,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -13,
+      "fx": [],
+      "start_ms": 430
+    },
+    {
+      "id": "shards",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              1200
+            ],
+            [
+              90,
+              500
+            ],
+            [
+              480,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2200,
+          8000
+        ],
+        "decay_ms": [
+          3,
+          18
+        ],
+        "q": 7,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -4,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            300,
+            0.6
+          ],
+          [
+            540,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "tinkle",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              40,
+              140
+            ],
+            [
+              500,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2800,
+          7500
+        ],
+        "decay_ms": [
+          6,
+          40
+        ],
+        "q": 3,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -11,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            540,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 4,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.2,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

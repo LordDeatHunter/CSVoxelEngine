@@ -5,6 +5,7 @@
   // model): ObjectPasses.DrawTempWebs draws each as a cobweb a little off its cell's grid, spreading open as it appears
   // and fading as it goes.
   "name": "Temporary Web",
+  "sfx": "hit_plant",
   "model": { "parent": "block/empty" },
   "hardness": 0,
   "solid": false,

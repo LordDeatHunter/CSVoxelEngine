@@ -9,7 +9,7 @@
   "axisFromFace": true,
   "power": { "kind": "steam_engine", "output": 3, "capacity": 32 },
   "hardness": 6,
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

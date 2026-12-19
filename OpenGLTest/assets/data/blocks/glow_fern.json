@@ -3,6 +3,7 @@
   // swaying, unsupported without its floor and dropping nothing. Tile from
   // committed art.
   "name": "Glow Fern",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "glow_fern" } },
   "emissive": 0.8,
   "hardness": 0,

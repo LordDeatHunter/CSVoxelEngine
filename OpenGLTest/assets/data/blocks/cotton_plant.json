@@ -3,6 +3,7 @@
   // (harvest: 1-2 cotton, Farming/CropHarvest) and leaves it at stage 1, its burrs open and empty, which its random
   // tick (ripen) grows back to stage 0. Breaking a plant in boll drops the cotton, a picked one nothing.
   "name": "Cotton Plant",
+  "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "cotton_plant" }

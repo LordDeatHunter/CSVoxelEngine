@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Audio;
 using VoxelEngine.Simulation.Waystones;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -71,6 +72,8 @@ internal sealed class WaystoneSessions(ServerState state)
         if (verdict != WaystoneTeleportVerdict.Teleport)
             return false;
 
+        // The ones left behind hear the traveler go; its own client plays its own on landing
+        world.Sounds.PlayAt(SfxLibrary.WaystoneTravelGroup, player.Position, player.Id);
         var trip = new WaystoneArrivalHold(to);
         player.WaystoneTrip = trip;
         player.AtWaystone = null;

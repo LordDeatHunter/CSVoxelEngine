@@ -56,6 +56,15 @@ public sealed class EntityDefinition
     /// (<see cref="Entities.MobCaps.AllowsMiniboss"/>). Omitted is false.</summary>
     public bool Miniboss { get; set; }
 
+    /// <summary>Sound group played when a hit lands on this entity without killing it. Omitted:
+    /// <see cref="Audio.SfxLibrary.MobHitGroup"/>; <c>"none"</c> is silence; an unknown group warns and falls back
+    /// to the default.</summary>
+    public string? HitSfx { get; set; }
+
+    /// <summary>Sound group played when a hit kills this entity. Omitted: <see cref="Audio.SfxLibrary.MobDeathGroup"/>;
+    /// <c>"none"</c> is silence; an unknown group warns and falls back to the default.</summary>
+    public string? DeathSfx { get; set; }
+
     /// <summary>How strongly the entity's skin glows on its own where its mask says (eyes, cracks, crystals): a
     /// strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is required (a mob never glows
     /// whole): <c>assets/textures/entities_emissive/&lt;model file name&gt;.png</c>, the skin's size, red channel.</summary>

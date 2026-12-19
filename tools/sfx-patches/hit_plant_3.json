@@ -1,0 +1,136 @@
+{
+  "name": "hit_plant_3",
+  "seed": 128,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "rustle",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              420
+            ],
+            [
+              40,
+              180
+            ],
+            [
+              190,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1700,
+          7800
+        ],
+        "decay_ms": [
+          3,
+          17
+        ],
+        "q": 2,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            210,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "swish",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2700.0
+              ],
+              [
+                110,
+                2100
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.1,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "tap",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.12,
+        "damping": 0.6,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 150,
+        "mix": 0.05,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    }
+  }
+}

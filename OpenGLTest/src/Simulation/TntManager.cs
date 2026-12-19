@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
@@ -45,6 +46,10 @@ public class TntManager
     /// valid until the next one. The world shakes the local camera by them (<see cref="AmbientEffects.ShakeForBlast"/>).</summary>
     public IReadOnlyList<Vector3> Blasts => _blasts;
 
+    /// <summary>Raised with the cube's center whenever a fuse is lit here (<see cref="Spawn"/>): the world hisses
+    /// there. Never raised for a client's mirrored cubes.</summary>
+    public Action<Vector3>? Lit { get; set; }
+
     /// <summary>
     /// Primes a cube at the center of the cell the block occupied. The cube carries
     /// <paramref name="blockId"/> so it renders as the block that primed, and burns for
@@ -54,6 +59,7 @@ public class TntManager
     public void Spawn(Vector3 blockPosition, ushort blockId, float fuseSeconds)
     {
         _primed.Add(new PrimedTnt(blockPosition + new Vector3(0.5f), blockId, fuseSeconds));
+        Lit?.Invoke(blockPosition + new Vector3(0.5f));
     }
 
     /// <summary>

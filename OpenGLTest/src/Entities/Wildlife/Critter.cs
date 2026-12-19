@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 
 namespace VoxelEngine.Entities.Wildlife;
@@ -29,12 +28,6 @@ public abstract class Critter(EntityType type, Vector3 position, float walkSpeed
 
     /// <summary>When it is about.</summary>
     public CritterHours Hours => WildlifeSpecies.HoursOf(Kind);
-
-    /// <inheritdoc />
-    public override string? HitSoundGroup => SfxLibrary.BugSquishGroup;
-
-    /// <inheritdoc />
-    public override string? DeathSoundGroup => SfxLibrary.BugSquishGroup;
 
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.CritterShoveSpeed;

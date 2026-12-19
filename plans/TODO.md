@@ -237,7 +237,7 @@ single-arc player.
   The crab ships (`Entities/Wildlife/Crab.cs`): a neutral beach mob that spawns on shore sand beside water, raises its
   claws when hurt, scuttles after its attacker on its forward `walk` and pinches; it drops a claw a campfire cooks.
   Still open: the sideways `scuttle` (the body turned a quarter off its heading, the clip played backwards to go left),
-  hit, death and ambient sounds, a `sleep` clip, size variants (the model is the 1-block one), burrowing into sand, a
+  ambient sounds, a `sleep` clip, size variants (the model is the 1-block one), burrowing into sand, a
   hermit variant.
   *Hook:* `Crab`, `WildlifeConfig.Crab*`.
 - [ ] **`P-63` · Giant centipede, the physical body** — P3, L.
@@ -401,22 +401,25 @@ single-arc player.
   *Hook:* `ChunkSaveStore`'s shutdown retry path with whole-file archives.
 
 - [ ] **`M-2` · Gameplay SFX** — P1, M.
-  `SfxManager`/`SfxMixer` play per-block hit groups and pickup, with an SFX volume slider. Still
-  open: **place/step/splash/fire/UI** sounds, and the **scorchback** (hit, death, the roll's rumble, a lunge's
-  impact, a bask bellow through `WildlifeCallSet`), the **fire salamander** (hit, death, its hiss) and the **fire wisp** (hit, death, a crackle through `WildlifeCallSet`, the firebolt's cast and impact): they ship silent. The **clay pot and urn** (the cave breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through Silk.NET.OpenAL (`AudioOutput`).
+  Blocks (hit, place, break by material), mobs (hit and death by family, `hitSfx`/`deathSfx`), the player (hurt,
+  death), item uses, explosions, doors, stations, waystones, splashes and the interface all sound, synthesized from
+  `tools/sfx-patches/`. Still open: **ambient mob voices** beyond the crow, boar and skeleton (through
+  `WildlifeCallSet`: the scorchback's roll rumble, lunge impact and bask bellow, the fire salamander's hiss, the fire
+  wisp's crackle, the firebolt's cast and impact), **fishing** (cast, bite, reel), a **felled tree's** crash,
+  **status effects** (gained, ticking, worn off), the **sandworm**, the **power machines'** running loops (the engine
+  only plays one-shots), **lava** sizzle, a **respawn** cue, and **fire** crackle. The **clay pot and urn** (the cave
+  breakables) knock with `hit_rock` until a pottery shatter group exists (a clip set and `"sfx"` on
+  `blocks/clay_pot.json`/`clay_urn.json`). Note: audio decodes with NAudio.Core + NLayer and plays through
+  Silk.NET.OpenAL (`AudioOutput`).
 - [ ] **`M-25` · Mining sound pitch by hardness** — P3, S. *(reconsider before doing)*
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring
   distinct hit groups (`sfx` on the block JSON), and how it interacts with random variants.
 - [ ] **`M-31` · Guard block sounds** — P2, S.
-  A blocked blow plays `hit_wood` (the wooden shield) or `hit_rock` (metal shields and swords), stand-ins for a shield's
+  A blocked blow plays `hit_wood` (the wooden shield) or `hit_metal` (the metal shields), stand-ins for a shield's
   knock and a blade's ring. *Hook:* the item JSON `guard.sound` already names the group, and `LocalGuard.PlayBlock`
-  plays it. **Needed from you:** `shield_block` (wood), `shield_block_metal` and `blade_parry` clips in `assets/sfx/`.
-- [ ] **`M-30` · Door and trapdoor sounds** — P3, S.
-  A door or trapdoor opening and shutting is silent. *Hook:* `DoorSwings.Start` already knows the cell and the
-  direction (raise an event like `ChestLids.LidStarted`, played by each side that sees the swing, never sent); a
-  trapdoor toggles in `BlockInteractions.TryToggleOpenable`.
-  **Needed from you:** `door_open` / `door_close` clips in `assets/sfx/`, same format as `chest_open.wav`.
+  plays it. Still needed: `shield_block` (wood), `shield_block_metal` and `blade_parry` groups (patches in
+  `tools/sfx-patches/`).
 - [ ] **`M-26` · Footstep sounds by surface** — P2, S.
   Every footfall plays a step sound from the surface under the feet, quieter or silent while
   sneaking. *Hook:* `FootstepDust.FootfallsBetween` already finds the footfalls in

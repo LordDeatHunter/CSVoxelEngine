@@ -4,6 +4,7 @@
   // without its floor, and dropping itself; the tile is a placeholder from
   // committed art.
   "name": "Glow Mushroom",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "glow_mushroom" } },
   "emissive": 1.5,
   "hardness": 0,

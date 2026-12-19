@@ -1,0 +1,92 @@
+{
+  "name": "bellows_2",
+  "seed": 472,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                380
+              ],
+              [
+                120,
+                1400.0
+              ],
+              [
+                390,
+                320
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            70,
+            1
+          ],
+          [
+            260,
+            0.6
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "leather",
+      "source": {
+        "type": "modal",
+        "material": "membrane",
+        "size": 0.7,
+        "damping": 0.6,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.3,
+          "position": 0.28
+        }
+      },
+      "gain_db": -9,
+      "fx": []
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -23,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -287,6 +288,7 @@ internal sealed class ThrowAction
         }
         _world.RaiseIntent(WorldIntent.Throw(Camera.AimEye, aim, charge01));
         Camera.NotifyPlayerAction();
+        _world.Sounds.Play(SfxLibrary.ThrowGroup);
         Player.ReleaseThrow(charge01, _throwOffhand);
         return true;
     }
@@ -363,6 +365,7 @@ internal sealed class ThrowAction
             ShudderStruckTrunk(projectile);
             if (!_clientMode)
             {
+                SoundStruckCell(projectile);
                 Land(projectile);
                 if (projectile.Webs is { } webs) _world.TempWebs.String(projectile.Position, webs);
             }
@@ -380,6 +383,16 @@ internal sealed class ThrowAction
         if (!ThrownProjectile.TryStruckCell(projectile.Position, projectile.Heading, _chunkManager, out var struck)) return;
         if (!BlockType.IsTreeWood(_chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z))) return;
         TreeShudder.ShakeCanopy(struck, _chunkManager, _leaves, _shudderCells, _shudderLeaves);
+    }
+
+    // A throw that struck terrain sounds like a blow on the block it hit, for everyone near
+    private void SoundStruckCell(ThrownProjectile projectile)
+    {
+        if (!projectile.Landed
+            || !ThrownProjectile.TryStruckCell(projectile.Position, projectile.Heading, _chunkManager, out var struck))
+            return;
+        var id = _chunkManager.GetBlockGlobal((int)struck.X, (int)struck.Y, (int)struck.Z);
+        if (id != 0) _world.Sounds.PlayAt(SfxLibrary.HitGroupOf(id), projectile.Position);
     }
 
     // A throw that came to rest: one that sticks stays in the terrain it hit, tip first; anything else (and a

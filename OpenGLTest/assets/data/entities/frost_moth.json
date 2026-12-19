@@ -1,5 +1,7 @@
 {
   "name": "Frost Moth",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The pale moth of the frozen caves, glowing faintly and drawn to anything that glows (Moth, LightLure,
   // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times too big
   "attitude": "neutral",

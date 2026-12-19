@@ -18,7 +18,7 @@
   "cutBySwings": true,
   "blocksSight": false,
   "loot": "cobweb",
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "hitbox": { "min": [0.05, 0.05, 0.05], "max": [0.95, 0.95, 0.95] }
 }

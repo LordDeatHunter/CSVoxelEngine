@@ -156,14 +156,16 @@ public sealed class RemotePlayer
         return started;
     }
 
-    /// <summary>The sound a swing makes for those watching, as the swinger's own client plays it: a blade's swoosh
-    /// and a staff's cast; a punch or a throw makes none (a punch's hit is the struck block's or mob's own).</summary>
+    /// <summary>The sound a swing makes for those watching, as the swinger's own client plays it: a blade's swoosh,
+    /// a throw's whoosh and a bow's twang; a punch makes none (its hit is the struck block's or mob's own).</summary>
     public static string? SoundOf(NetPlayerAction action) => action switch
     {
         NetPlayerAction.Slice or NetPlayerAction.SliceReturn or NetPlayerAction.SwordCut or NetPlayerAction.SwordBackCut
             or NetPlayerAction.SwordChop or NetPlayerAction.SwordHeavy or NetPlayerAction.ScytheReap
             or NetPlayerAction.DodgeLeft or NetPlayerAction.DodgeRight or NetPlayerAction.DodgeBack
             or NetPlayerAction.DodgeBackLeft or NetPlayerAction.DodgeBackRight => SfxLibrary.SwooshGroup,
+        NetPlayerAction.Throw or NetPlayerAction.ThrowOffhand => SfxLibrary.ThrowGroup,
+        NetPlayerAction.BowRelease => SfxLibrary.BowShootGroup,
         _ => null,
     };
 

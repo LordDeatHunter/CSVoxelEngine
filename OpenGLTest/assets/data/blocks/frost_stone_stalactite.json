@@ -2,6 +2,7 @@
   // A stone point hanging from a cave ceiling (CaveFormationGenerator): needsSupport with
   // support "above", so it hangs from the block over it and pops when that is mined.
   "name": "Frost Stone Stalactite",
+  "sfx": "hit_rock",
   "model": { "parent": "block/stalactite", "textures": { "stone": "frost_stone" } },
   "hardness": 4,
   "solid": false,

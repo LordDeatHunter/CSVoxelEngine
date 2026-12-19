@@ -1,5 +1,6 @@
 {
   "name": "Small Cactus",
+  "sfx": "hit_wood",
   "model": { "parent": "block/cross", "textures": { "cross": "small_cactus" } },
   "hardness": 0,
   "solid": false,

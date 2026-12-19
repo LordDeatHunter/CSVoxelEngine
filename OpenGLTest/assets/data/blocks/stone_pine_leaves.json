@@ -1,5 +1,6 @@
 {
   "name": "Stone Pine Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "stone_pine_leaves" } },
   "hardness": 1,
   "flammable": true,

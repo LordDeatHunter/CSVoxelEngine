@@ -7,7 +7,7 @@
   "description": "Stack blooms on it, pick a recipe with a smithing hammer's right-click, then hammer them into parts and armor.",
   "model": "block/anvil",
   "hardness": 5,
-  "sfx": "hit_rock",
+  "sfx": "hit_anvil",
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
   // The hits each forge takes are the recipe's own, at the hammer's own pace.

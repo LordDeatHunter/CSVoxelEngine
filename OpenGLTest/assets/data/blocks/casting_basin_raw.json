@@ -7,7 +7,7 @@
   "description": "Bake it on a lit campfire to fire it into a casting basin.",
   "model": "block/casting_basin_raw",
   "hardness": 2,
-  "sfx": "hit_default",
+  "sfx": "hit_grass",
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [

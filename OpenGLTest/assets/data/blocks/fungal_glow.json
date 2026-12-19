@@ -2,6 +2,7 @@
   // A soft fungal light hanging in the Fungal Grove ceilings, in its own teal light color. Tile is
   // committed art.
   "name": "Fungal Glow",
+  "sfx": "hit_grass",
   "model": { "parent": "block/cube_all", "textures": { "all": "fungal_glow" } },
   "emissive": 0.6,
   "hardness": 2,

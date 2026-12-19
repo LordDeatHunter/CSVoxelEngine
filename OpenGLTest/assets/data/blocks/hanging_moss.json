@@ -3,6 +3,7 @@
   // from the cell above it (support "above"), so mining any cell, or a leaf decaying over it, drops the rest below.
   // Cutout, swaying, dropping the vine item like the jungle vine. Placeholder art (USER_TODO.md).
   "name": "Hanging Moss",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hanging_moss" } },
   "hardness": 0,
   "cutBySwings": true,

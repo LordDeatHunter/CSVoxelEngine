@@ -10,7 +10,7 @@
   "pipe": { "kind": "item" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "item_pipe" } },
   "hardness": 4,
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "occludes": false,
   "castsAO": false
 }

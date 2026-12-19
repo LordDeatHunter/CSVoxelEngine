@@ -28,7 +28,7 @@
   "hardness": 6,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "loot": "boiler",
   "occludes": false,
   "castsAO": false,

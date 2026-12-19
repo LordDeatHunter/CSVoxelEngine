@@ -16,7 +16,7 @@
   "needsSupport": true,
   "blocksSight": false,
   "loot": "tall_grass",
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "hitbox": { "min": [0.18, 0, 0.18], "max": [0.82, 1, 0.82] }
 }

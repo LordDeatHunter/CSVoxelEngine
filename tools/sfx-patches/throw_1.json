@@ -1,0 +1,220 @@
+{
+  "name": "throw_1",
+  "seed": 351,
+  "layers": [
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            76,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "pan": {
+        "env": [
+          [
+            0,
+            -0.2
+          ],
+          [
+            190,
+            0.2
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                366
+              ],
+              [
+                76,
+                3450
+              ],
+              [
+                190,
+                476
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 2.1,
+          "slope": 12
+        },
+        {
+          "type": "comb",
+          "hz": {
+            "env": [
+              [
+                0,
+                220
+              ],
+              [
+                76,
+                1207
+              ],
+              [
+                190,
+                183
+              ]
+            ],
+            "curve": "exp"
+          },
+          "feedback": 0.5,
+          "mix": 0.1
+        }
+      ]
+    },
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "amp": {
+        "env": [
+          [
+            29,
+            0
+          ],
+          [
+            76,
+            1
+          ],
+          [
+            133,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -19.4,
+      "pan": {
+        "env": [
+          [
+            0,
+            -0.2
+          ],
+          [
+            190,
+            0.2
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2500
+              ],
+              [
+                76,
+                7056
+              ],
+              [
+                190,
+                3000
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            76,
+            1
+          ],
+          [
+            190,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                150
+              ],
+              [
+                76,
+                678
+              ],
+              [
+                190,
+                120
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.1
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.4,
+        "decay_ms": 635,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.068
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -24,
+      "peak_db": -1
+    }
+  }
+}

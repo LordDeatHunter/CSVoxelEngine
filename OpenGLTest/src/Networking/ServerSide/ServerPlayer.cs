@@ -405,6 +405,10 @@ public sealed class ServerPlayer : IMobTarget
     /// once per death, and again after a respawn).</summary>
     public bool DeathAnnounced { get; set; }
 
+    /// <summary>The health the last tick sounded up to: a drop below it since is a blow (or a death) the players near
+    /// hear (<see cref="Audio.SfxLibrary.PlayerDamageGroup"/>).</summary>
+    public int SoundedHealth { get; set; }
+
     /// <summary>
     /// Hands over the knockback queued since the last call (a horizontal impulse in blocks/s and an
     /// upward lift) and clears it. Returns whether any was queued.

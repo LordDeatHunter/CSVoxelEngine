@@ -1,5 +1,7 @@
 {
   "name": "Hermit Crab",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The little crab of the beaches that lives in a whelk's shell (ShellCritter, WildlifeConfig).
   // A critter of one hit point that withdraws into its shell when somebody comes near.
   // Its model is authored four times too big

@@ -131,6 +131,17 @@ it records the killer's quest log, `Mob.KillerQuests`; no killer, or none of the
 each boss quest the killer completed its bonus table at its own chance. The tables are `loot/champion_t*.json` and
 `loot/champion_bonus_*.json` (`ChampionLootTests`).
 
+**Mob sounds** are data: an entity file's `hitSfx` and `deathSfx` name the groups a landed hit and a killing one
+play (`EntityType.HitSfx`/`DeathSfx`, read through `Mob.HitSoundGroup`/`DeathSoundGroup` by
+`MobStrikes.ShowLandedHit`, which sends them to the players near on a server). Unset they are `mob_hit` and
+`mob_death`, the fleshy default every beast uses; `none` is silence (the tumbleweed, the wind seed); an unknown group
+warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `squish` (bugs, crabs, snails, spiders,
+the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
+shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
+(the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
+corpse bloom, the sporeling); the goblin, slime, skeleton, boar, dire boar and crow keep their own clips. A new mob
+needs no C# for its sounds.
+
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a
 client's mirrors are advanced by `Mob.AnimateMirror` alone). **Fall damage**: every landing a mob's
@@ -581,7 +592,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   than `CrowFlapClimbBlocks` below its aim, never above it. Its rests prefer a tree top
   (`FlyingAnimal.ChoosePerchSpot`: leaf or wood within `FlyerPerchSearchRadiusBlocks`, given up after
   `FlyerPerchSeekSeconds`). It soars on its `glide` clip and pecks the dirt or caws while resting.
-  Its hits and kills play `crow_hit` and `crow_death` clips (`Mob.HitSoundGroup`/`DeathSoundGroup`). Separately, `WildlifeCalls`
+  Its hits and kills play `crow_hit` and `crow_death` clips (its file's `hitSfx`/`deathSfx`, see "Mob sounds"). Separately, `WildlifeCalls`
   (`src/Entities/Wildlife/`, built by `WildlifeCallSet`, ticked by `World`) plays a random `crow_caw` clip every `CrowCawMinSeconds`..`Max` (`AudioConfig`)
   from the nearest live crow within `CrowCawRangeBlocks` of the camera, positionally.
 - **Dragonfly** (`Dragonfly`): the man-sized hunter of the waterside, immune to `poison` (its entity file's `immune`),
@@ -619,7 +630,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   deals damage**: while `Animal.IsRamming`, `WildlifeManager.Ram` bills `StrikeDamage` and the knockback to every
   non-immune player its body touches and every other mob of the world it overlaps (the `bystanders` list the
   corpse bloom uses), each once per lunge (`TryClaimRamHit`) and never another scorchback. `ScorchbackTests`;
-  `visual-examples/scorchback.json` (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
+  `visual-examples/scorchback.json` (`VOXEL_TIME=147`). It sounds with the default `mob_hit`/`mob_death`; its roll, lunge and bask have no sound yet (`plans/TODO.md`).
 - **Fire salamander** (`FireSalamander`, `fire_salamander.json`, `WildlifeConfig.Salamander*`): the Charred
   province's low, sprawling lizard, black with molten blotches (`emissive`), neutral, immune to `burning` and
   `lavaProof`. Calm it strolls and basks (its `bask` clip) and heeds nobody, however close (`Heeds` is its anger
@@ -627,7 +638,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   once (`threat`), then runs its attacker down in its `run` gait (`SalamanderRunSpeed`) and bites at the `bite`
   clip's `impact` whoever is in `InBiteReach`, setting them `burning` (`Animal.StrikeEffect`). The tapered tail and articulated legs use a custom
   embedded skin with a mask from `tools/generate-emissive-masks.py`. `FireSalamanderTests`; `visual-examples/fire-mobs.json`
-  (`VOXEL_TIME=147`). No sounds yet (`plans/TODO.md`).
+  (`VOXEL_TIME=147`). Its hits and death are the small animals' groups; its hiss has no sound yet (`plans/TODO.md`).
 - **Fire wisp** (`FireWisp`, `fire_wisp.json`, `WildlifeConfig.Wisp*`): a flame spirit that keeps to the lava it
   rose from, hostile on its own ground only, immune to `burning` and `lavaProof`, glowing whole (`emissive`). A
   flyer that never perches (an `Animal` with a `FlightTuning`, not a `FlyingAnimal`).

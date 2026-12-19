@@ -1,5 +1,7 @@
 {
   "name": "Ash Moth",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The gray moth of hell's ashlands, drifting in slow clouds and heeding no light (Moth, WildlifeConfig). A critter:
   // one hit point, it never notices anybody. Its model is authored four times too big
   "attitude": "neutral",

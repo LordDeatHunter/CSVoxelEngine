@@ -1,0 +1,143 @@
+{
+  "name": "harvest_1",
+  "seed": 411,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "pluck",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.2,
+        "damping": 0.3,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "rustle",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              420
+            ],
+            [
+              140,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1800,
+          7500
+        ],
+        "decay_ms": [
+          3,
+          16
+        ],
+        "q": 2,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            160,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "pop",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.1,
+        "damping": 0.85,
+        "mode_count": 6,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
+        },
+        "hz": 1318.5
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 35
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 6,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

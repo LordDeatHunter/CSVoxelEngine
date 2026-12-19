@@ -60,6 +60,13 @@ public sealed class EntityType
     /// <see cref="MobCaps.AllowsMiniboss"/> gates; false by default.</summary>
     public bool IsMiniboss { get; init; }
 
+    /// <summary>Sound group of a hit that lands on this kind without killing it (the entity file's <c>hitSfx</c>),
+    /// null for silence.</summary>
+    public string? HitSfx { get; init; }
+
+    /// <summary>Sound group of the hit that kills this kind (the entity file's <c>deathSfx</c>), null for silence.</summary>
+    public string? DeathSfx { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

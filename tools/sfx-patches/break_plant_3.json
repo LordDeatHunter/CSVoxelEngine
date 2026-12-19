@@ -1,0 +1,136 @@
+{
+  "name": "break_plant_3",
+  "seed": 123,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "snap",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.13,
+        "damping": 0.55,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -3,
+      "fx": []
+    },
+    {
+      "id": "rustle",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              480
+            ],
+            [
+              60,
+              200
+            ],
+            [
+              240,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1600,
+          8000
+        ],
+        "decay_ms": [
+          3,
+          18
+        ],
+        "q": 2,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": 0,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            270,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "swish",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                3400
+              ],
+              [
+                140,
+                2000
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.1,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 150,
+        "mix": 0.05,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -22,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Tall Grass",
   "model": {

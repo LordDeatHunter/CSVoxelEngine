@@ -1,5 +1,7 @@
 {
   "name": "Fire Wisp",
+  "hitSfx": "fire_mob_hit",
+  "deathSfx": "fire_mob_death",
   // A flame spirit that keeps to the lava it rose from and casts firebolts at whoever steps onto its ground
   // (FireWisp, WildlifeConfig); the wisp charm makes it friendly. Fire itself: neither fire nor lava burns it
   "hp": 14,

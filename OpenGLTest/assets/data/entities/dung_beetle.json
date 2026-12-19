@@ -1,5 +1,7 @@
 {
   "name": "Dung Beetle",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The savanna's beetle, by day: it rolls its ball ahead of it, walking backward (the model faces its ball; Beetle,
   // WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored larger
   "attitude": "neutral",

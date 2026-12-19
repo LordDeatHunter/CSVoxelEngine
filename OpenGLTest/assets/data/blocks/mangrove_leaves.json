@@ -2,6 +2,7 @@
   // The mangrove's low, dense canopy: a foliage-tinted leaf block on placeholder art (USER_TODO.md). Its own block so
   // the leaf-decay rule resolves the mangrove's cluster; it drops the mangrove's propagule (loot/mangrove_leaves.json).
   "name": "Mangrove Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "mangrove_leaves" } },
   "hardness": 1,
   "flammable": true,

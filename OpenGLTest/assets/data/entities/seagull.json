@@ -1,5 +1,7 @@
 {
   "name": "Seagull",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The seagull of the beaches: it lands on the sand, flies off from whoever comes near and steals loose items like
   // the crow (Bird, WildlifeConfig.SeagullTuning)
   "attitude": "neutral",

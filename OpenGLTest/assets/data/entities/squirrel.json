@@ -1,5 +1,7 @@
 {
   "name": "Squirrel",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The squirrel of the forest and the taiga days: spooked it runs up the nearest trunk, and a fright now and then
   // shakes an acorn out of it (Squirrel, TrunkClimb, WildlifeConfig.Squirrel*). A critter of one hit point. Its
   // model is drawn at this scale
