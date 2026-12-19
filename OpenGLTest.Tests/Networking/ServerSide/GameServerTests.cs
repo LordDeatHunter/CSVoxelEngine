@@ -2414,6 +2414,51 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ACarryingRaptorNamesItsLoadAndTheCarriedClientsMirrorRidesOnItsHead()
+    {
+        using var client = Connect("Carried");
+        var player = PlayerOf(client);
+        var spawn = client.Server!.Value.Spawn;
+        Assert.True(_world.SpawnEntity(Galeraptor.EntityName, spawn + new Vector3(0f, 3f, 0f)));
+        var raptor = (Galeraptor)Assert.Single(_world.SkyMobs, m => m is Galeraptor);
+        raptor.Grab(player);
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed.TotalSeconds < 5
+               && inbox.Entities?.Exists(e => e.Kind == NetEntityKind.Galeraptor && e.ItemId == player.Id) != true)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            DrainAll();
+        }
+        var entry = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.Galeraptor);
+        Assert.Equal(player.Id, entry.ItemId);
+
+        // The carried client pins the bird over its own eye, which runs ahead of the server's copy, and a snapshot
+        // naming nobody lets it fly free again
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!, player.Id);
+            var bird = (Galeraptor)Assert.Single(mirror.SkyMobs, m => m is Galeraptor);
+            Assert.True(bird.IsCarrying);
+            mirror.Camera.TestTeleport(spawn + new Vector3(0f, 5f, 0f), 0f, 0f);
+            mirror.ClientMirror.AnimateMirrors(0.016f);
+            Assert.Equal(bird.CarryPositionFor(mirror.Camera.Position), bird.Position);
+            Assert.True(bird.Feet.Y > mirror.Camera.Position.Y, "the bird hangs below the carried player's eye");
+
+            mirror.ClientMirror.ApplyNetworkEntities([entry with { ItemId = 0 }], player.Id);
+            Assert.False(bird.IsCarrying);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void ASandwormReachesTheClientsEntityListWithItsPhaseAndItsMirrorFollowsIt()
     {
         using var client = Connect("Watcher");

@@ -454,6 +454,10 @@ public static class MobConfig
     public const float GaleraptorCarryLiftSpeed = 9f;
     /// <summary>The longest a raptor holds on before letting go regardless of height.</summary>
     public const float GaleraptorCarryMaxSeconds = 6f;
+    /// <summary>How far above a carried target's eye the raptor's feet (its model's base) ride: the carry clip reaches
+    /// the talons about a tenth of a block lower, onto the crown of the head, so the bird sits on the head with the
+    /// player hanging beneath it and its body stays clear of a first-person camera looking up.</summary>
+    public const float GaleraptorCarryFeetAboveEyeBlocks = 0.28f;
     // How hard a player shoves a galeraptor touching the ground (a dive that bottoms out); in the air never
     public const float GaleraptorShoveSpeed = 3.5f;
 

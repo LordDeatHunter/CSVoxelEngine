@@ -478,13 +478,13 @@ public sealed class NetworkEntitySyncTests : IDisposable
         Assert.Equal(stone, drop.BlockId);
 
         // The same drop id is the same drop: its spin clock carries on and it glides to the new position
-        _world.ClientMirror.AnimateDrops(0.5f);
+        _world.ClientMirror.AnimateMirrors(0.5f);
         var age = drop.Age;
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Drop, 9, moved, 0f, 0, 0, stone, Vector3.Zero)]);
         Assert.Same(drop, Assert.Single(_world.Drops));
         Assert.Equal(age, drop.Age);
         for (var i = 0; i < 60; i++)
-            _world.ClientMirror.AnimateDrops((float)Dt);
+            _world.ClientMirror.AnimateMirrors((float)Dt);
         Assert.True(Vector3.Distance(moved, drop.Position) < 0.01f);
 
         // A merged stack's size rides the health field, and a change of size updates the same mirror

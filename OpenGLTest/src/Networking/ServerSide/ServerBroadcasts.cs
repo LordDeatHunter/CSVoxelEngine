@@ -119,8 +119,9 @@ internal sealed class ServerBroadcasts
                 _ => 0,
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
-            // with the face it clings to above it), a wild animal's posture or the Skeleton King's phase (0 for the
-            // rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
+            // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase or the id of the
+            // player a galeraptor carries (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects),
+            // a mob's own
             ushort itemField = mob switch
             {
                 Goblin goblin => goblin.NetItemField,
@@ -129,6 +130,7 @@ internal sealed class ServerBroadcasts
                 CrawlerMob crawler => crawler.PackStance(),
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,
+                Galeraptor { Carried: ServerPlayer held } => (ushort)held.Id,
                 _ => 0,
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,

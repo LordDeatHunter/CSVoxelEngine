@@ -121,7 +121,7 @@ public enum NetEntityKind : byte
 /// depth tier (0..<c>MobConfig.CaveMaxTier</c>, clamped on read, fixed at its spawn; its <see cref="Ammo"/> is its attack
 /// count; a spider or scorpion packs the face it clings to above the tier, <c>CrawlerMob.PackStance</c>, and its <see cref="Yaw"/> is its
 /// heading's angle on that face) or a wild animal's posture (<c>Animal.Posture</c>: whether a flyer sits on the ground,
-/// which a mirror cannot tell from its velocity); a drop uses
+/// which a mirror cannot tell from its velocity) or the id of the player a galeraptor carries (0: none); a drop uses
 /// <see cref="ItemId"/> and puts its merged stack size (<c>ItemDrop.Count</c>) in <see cref="Health"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in
 /// <see cref="Ammo"/> and the heading of its tip in <see cref="Velocity"/>.
 /// A sandworm is a mob entry for its head (<see cref="Position"/>, <see cref="Yaw"/> its heading, <see cref="Velocity"/> the

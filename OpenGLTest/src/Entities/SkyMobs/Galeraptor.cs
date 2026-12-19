@@ -11,7 +11,10 @@ namespace VoxelEngine.Entities.SkyMobs;
 /// at the target's chest at <see cref="MobConfig.GaleraptorDiveSpeedFactor"/> of its flight. The strike lands
 /// at the clip's <see cref="ImpactEvent"/> (<see cref="TryTakeDiveImpact"/>), where the manager bills it,
 /// scaled by the zone, only to a target still in reach (<see cref="InDiveReach"/>); then it climbs back to its
-/// hover. Main thread only.
+/// hover. A struck target is grabbed (<see cref="Grab"/>): the raptor rides on its head, talons at the crown
+/// (<see cref="CarryPositionFor"/>), playing <see cref="CarryClip"/> while the manager hoists the target skyward, so the
+/// load hangs beneath the bird; a client mirror learns whom it holds from the snapshot (<see cref="MirrorCarry"/>)
+/// and pins itself over that player's drawn eye (<see cref="PinMirrorOver"/>). Main thread only.
 /// </summary>
 public sealed class Galeraptor : SkyMob
 {
@@ -25,6 +28,10 @@ public sealed class Galeraptor : SkyMob
 
     /// <summary>Timeline event on the dive clip at which the talons strike.</summary>
     public const string ImpactEvent = "impact";
+
+    /// <summary>The gait clip (idle and moving alike) while it hauls a target: wings beating over its back, talons
+    /// hanging to grip the head below.</summary>
+    public const string CarryClip = "carry";
 
     /// <summary>How the galeraptor flies.</summary>
     public static readonly FlightTuning Tuning = new(
@@ -66,10 +73,13 @@ public sealed class Galeraptor : SkyMob
     public static bool InDiveReach(Vector3 center, Vector3 eye) =>
         Vector3.DistanceSquared(center, ChestOf(eye)) <= MobConfig.GaleraptorDiveReach * MobConfig.GaleraptorDiveReach;
 
-    /// <summary>Throws, naming the model file, unless the model is a flyer's rig with idle, fly and a dive clip
-    /// carrying the impact event.</summary>
-    public static void ValidateContent(EntityType type) =>
+    /// <summary>Throws, naming the model file, unless the model is a flyer's rig with idle, fly, a dive clip
+    /// carrying the impact event, and the carry clip.</summary>
+    public static void ValidateContent(EntityType type)
+    {
         EntityContract.RequireFlyer(type, "Galeraptor", DiveClip, ImpactEvent);
+        EntityContract.RequireClip(type, "Galeraptor", CarryClip);
+    }
 
     /// <inheritdoc />
     protected override void TickCooldowns(float scaledDelta) =>
@@ -93,10 +103,9 @@ public sealed class Galeraptor : SkyMob
     {
         if (Carried != null)
         {
-            // Climb with the prize: the goal sits above the carried target, never into a new dive
-            var up = new Vector3(0f, MobConfig.GaleraptorCarryHeightBlocks, 0f);
-            Fly(Carried.Eye + up, chasing: true, MoveFactor, deltaTime, chunks);
-            return;
+            // Ride the prize's head as the talons hoist it; a crown jammed under a ceiling leaves no room, so it lets go
+            if (TryHoldAt(CarryPositionFor(Carried.Eye), Carried.Velocity, deltaTime, chunks)) return;
+            Release();
         }
 
         if (target != null)
@@ -120,8 +129,21 @@ public sealed class Galeraptor : SkyMob
     private float _carrySecondsLeft;
     private float _grabY;
 
-    /// <summary>Whether the raptor is carrying a target up.</summary>
-    public bool IsCarrying => Carried != null;
+    /// <summary>On a client mirror, the player id of the player the server's raptor carries (0: none); the
+    /// snapshot's item field (<see cref="MirrorCarry"/>).</summary>
+    public int CarriedNetId { get; private set; }
+
+    /// <summary>Whether the raptor is carrying a target up (on a client mirror: whether the server's is).</summary>
+    public bool IsCarrying => Carried != null || CarriedNetId != 0;
+
+    /// <summary>Where the raptor's center rides while it carries a target whose eye is at <paramref name="eye"/>: straight
+    /// above it, its feet <see cref="MobConfig.GaleraptorCarryFeetAboveEyeBlocks"/> over the eye, so the load hangs
+    /// below the bird.</summary>
+    public Vector3 CarryPositionFor(Vector3 eye) =>
+        eye + new Vector3(0f, MobConfig.GaleraptorCarryFeetAboveEyeBlocks + BodyHeight * 0.5f, 0f);
+
+    /// <inheritdoc />
+    protected override bool LeansIntoFlight => !IsCarrying;
 
     /// <summary>Takes hold of <paramref name="target"/>: the manager lifts it until it is
     /// <see cref="MobConfig.GaleraptorCarryHeightBlocks"/> above where it was grabbed, then lets go.</summary>
@@ -130,10 +152,36 @@ public sealed class Galeraptor : SkyMob
         Carried = target;
         _carrySecondsLeft = MobConfig.GaleraptorCarryMaxSeconds;
         _grabY = target.Eye.Y;
+        ShowCarry(true);
     }
 
     /// <summary>Lets go of whatever is held.</summary>
-    public void Release() => Carried = null;
+    public void Release()
+    {
+        Carried = null;
+        ShowCarry(false);
+    }
+
+    /// <summary>A client mirror's carry from a snapshot: <paramref name="playerId"/> is the carried player's id, 0 for
+    /// none. A change starts or ends the carry gait as <see cref="Grab"/> and <see cref="Release"/> do.</summary>
+    public void MirrorCarry(int playerId)
+    {
+        if (playerId == CarriedNetId) return;
+        CarriedNetId = playerId;
+        ShowCarry(playerId != 0);
+    }
+
+    /// <summary>Puts a carrying mirror on the head of the carried player whose drawn eye is at <paramref name="eye"/>,
+    /// over the glide toward the snapshot (the carried client's own eye runs ahead of the server's).</summary>
+    public void PinMirrorOver(Vector3 eye) => Position = CarryPositionFor(eye);
+
+    // The carry gait while holding (cutting the dive's rake short), the hover and flight pair after
+    private void ShowCarry(bool carrying)
+    {
+        if (carrying) Animation.CutAction();
+        Animation.SetGait(carrying ? CarryClip : EntityAnimator.IdleClip, carrying ? CarryClip : MoveClip,
+            Animation.WalkReferenceSpeed);
+    }
 
     /// <summary>Ages the hold and reports whether the carried target should now be dropped: it reached the
     /// carry height, the time ran out, it became immune or dead, or the raptor itself is going down.</summary>
