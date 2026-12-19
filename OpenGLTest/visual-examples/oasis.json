@@ -1,0 +1,18 @@
+{
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [262.5, 72.5, 440.5], "yaw": -78, "pitch": -38 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "oasis_from_above", "hideHud": true },
+    { "op": "teleport", "pos": [242.5, 34.5, 352.5], "yaw": 45, "pitch": -24 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "oasis_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [263.5, 15.1, 385.5], "yaw": 5, "pitch": 4 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "oasis_eye_level", "hideHud": true },
+    { "op": "teleport", "pos": [286.5, 15.1, 396.5], "yaw": -135, "pitch": 4 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "oasis_eye_level_2", "hideHud": true }
+  ]
+}

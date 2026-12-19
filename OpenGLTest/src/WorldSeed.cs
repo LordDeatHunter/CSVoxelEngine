@@ -170,6 +170,7 @@ public static class WorldSeed
         DungeonPlacement.ResetCache();
         OutpostShafts.ResetCache();
         CenoteGenerator.ResetCache();
+        OasisGenerator.ResetCache();
         SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();

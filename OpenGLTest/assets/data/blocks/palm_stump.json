@@ -4,7 +4,7 @@
   "stump": true,
   "model": {
     "parent": "block/stump",
-    "textures": { "end": "oak_log_top", "side": "oak_log_side" }
+    "textures": { "end": "palm_log_top", "side": "palm_log_side" }
   },
   "hardness": 12,
   "sfx": "hit_wood",

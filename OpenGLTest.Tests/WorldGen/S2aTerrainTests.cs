@@ -113,13 +113,16 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
             Assert.True(OasisGenerator.IsPond(oasisX, oasisZ));
             var oasis = Read(oasisX, oasisZ, ref probes);
             var oasisColumn = ColumnCache.Get(oasisX >> Chunk.SizeShift, oasisZ >> Chunk.SizeShift);
-            Assert.True(oasisColumn.Oasis[((oasisX & Chunk.SizeMask) << Chunk.SizeShift) | (oasisZ & Chunk.SizeMask)]);
+            // The pond's bed keeps the desert's sand: only the green ring's land is marked for grass
+            Assert.False(oasisColumn.Oasis[((oasisX & Chunk.SizeMask) << Chunk.SizeShift) | (oasisZ & Chunk.SizeMask)]);
             Assert.Equal(oasisSurface, oasis.Water);
             Assert.True(oasis.Height < oasis.Water);
 
-            var ring = Read(oasisX + WorldFeatureConfig.OasisPondRadius + 1, oasisZ, ref probes);
-            Assert.True(OasisGenerator.IsDisc(oasisX + WorldFeatureConfig.OasisPondRadius + 1, oasisZ));
-            Assert.False(OasisGenerator.IsPond(oasisX + WorldFeatureConfig.OasisPondRadius + 1, oasisZ));
+            // The first land column east of the center: inside the footprint, out of the pond, dry
+            var ringX = oasisX;
+            while (OasisGenerator.IsPond(ringX, oasisZ)) ringX++;
+            var ring = Read(ringX, oasisZ, ref probes);
+            Assert.True(OasisGenerator.IsDisc(ringX, oasisZ));
             Assert.Equal(TerrainGenerator.NoWater, ring.Water);
 
             const int springX = -1533;

@@ -443,6 +443,7 @@ tools/                                # asset generators: models, animation clip
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
+  generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, untinted cutout frond leaflets; USER_TODO.md
   generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted

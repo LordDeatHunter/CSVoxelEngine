@@ -542,11 +542,36 @@ public static class WorldFeatureConfig
     public const bool OasesEnabled = true;
     public const int OasisCellShift = 7;
     public const float OasisChance = 0.25f;
-    // The whole disc's radius, and the pond's inner one
-    public const int OasisRadius = 6;
-    public const int OasisPondRadius = 2;
-    // Blocks under the pond's surface its flat floor is carved to
-    public const int OasisDepth = 2;
-    // Height above the pond's surface a palm's base needs (its own ground, so it rings the pond)
-    public const int OasisPalmMinGround = 1;
+    // The pond: a lobed outline (Shapes/LobedOutline) of this nominal radius, its lobes reaching this share of it in
+    // or out, and each column's rim pushed up to this many blocks in or out by a hashed jitter
+    public const float OasisPondRadius = 9f;
+    public const float OasisPondLobing = 0.35f;
+    public const float OasisPondRimJitter = 0.6f;
+    // The pond's floor: one under the surface at the rim, a block deeper per this many blocks inward, at most the depth
+    public const float OasisPondDeepening = 2.5f;
+    public const int OasisMaxDepth = 4;
+    // The sandy bank between the water and the green: its width runs from the min to min + span round the pond
+    public const float OasisBankMin = 0.6f;
+    public const float OasisBankSpan = 3f;
+    // The green ring beyond the bank (its width lobed by this share), then the fade back into the desert
+    public const float OasisGreenWidth = 9f;
+    public const float OasisGreenLobing = 0.35f;
+    public const float OasisFadeWidth = 8f;
+    // The land the oasis levels round its pond: one over the water at the bank, rising this much a block outward,
+    // and blended back to the natural ground from this share of the green ring out to the footprint's end
+    public const float OasisBankRise = 0.12f;
+    public const float OasisFlatShare = 0.6f;
+    // The whole footprint's bounding radius round the center: the farthest pond rim, bank, green and fade
+    public const int OasisRadius = (int)(OasisPondRadius * (1f + OasisPondLobing) + OasisPondRimJitter
+                                         + OasisBankMin + OasisBankSpan + OasisGreenWidth * (1f + OasisGreenLobing)
+                                         + OasisFadeWidth) + 1;
+    // The flora (OasisFlora): the share of the full-lush columns that grow a plant, and of the bank's
+    public const float OasisFloraDensity = 0.8f;
+    public const float OasisBankFloraDensity = 0.15f;
+    // The bank rocks: the share of bank columns that seat a rock cluster
+    public const float OasisRockChance = 0.035f;
+    // The share of the pond's shallow edge columns that grow a reed
+    public const float OasisReedShare = 0.55f;
+    // The wetness the tint climate leans to over a lush oasis (0 dry, 1 wet), so its grass and fronds read green
+    public const float OasisTintWetness = 0.95f;
 }

@@ -218,6 +218,9 @@ public static class TerrainGenerator
     public static void TintClimate(float x, float z, out float warmth01, out float wetness01)
     {
         Climate(x, z, out warmth01, out wetness01);
+        // An oasis leans its ground wet by its lushness, so its grass and fronds read green in the desert
+        var lush = OasisGenerator.LushnessAt((int)MathF.Floor(x), (int)MathF.Floor(z));
+        if (lush > 0f) wetness01 = MathUtils.Lerp(wetness01, MathF.Max(wetness01, WorldFeatureConfig.OasisTintWetness), lush);
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return;
         var wetland = BiomeClassifier.WetlandWeight(x, z, BiomeClassifier.FoldedOceanWeight(x, z, out _, out _, out _));
         if (wetland > 0f) wetness01 += (2f - wetness01) * Wetland.ShapeShare(wetland);
@@ -644,19 +647,16 @@ public static class TerrainGenerator
                 if (riverBank > top && top >= waterLevel[i] && GreatLakes.RampRiverBeside(worldX, worldZ))
                     heightF = riverBank;
 
-                // An oasis: a hashed deep-desert site marks its disc (the fill and the far LOD
-                // wear grass there) and carves its flat pond into the heightmap
-                if (WorldFeatureConfig.OasesEnabled
-                    && OasisGenerator.TryGetDisc((int)worldX, (int)worldZ, out _, out _,
-                        out var oasisSurface))
+                // An oasis: a hashed deep-desert site levels its basin round its irregular pond and floods the
+                // pond at its one surface; its green ring's columns are marked (the fill and the far LOD wear grass)
+                var oasisLush = 0f;
+                if (OasisGenerator.TryGetSite((int)worldX, (int)worldZ, out var oasisSite))
                 {
-                    oasis[i] = true;
-                    if (OasisGenerator.IsPond((int)worldX, (int)worldZ) && oasisSurface < heightF)
-                    {
-                        heightF = MathF.Min(heightF, oasisSurface - WorldFeatureConfig.OasisDepth);
-                        waterLevel[i] = oasisSurface;
-                        lavaPool[i] = false;
-                    }
+                    oasisLush = OasisGenerator.Lushness(oasisSite, (int)worldX, (int)worldZ);
+                    heightF = OasisGenerator.ShapeColumn(oasisSite, (int)worldX, (int)worldZ, heightF, out var pond);
+                    oasis[i] = !pond && OasisGenerator.IsGrass(oasisSite, (int)worldX, (int)worldZ);
+                    waterLevel[i] = pond ? oasisSite.Surface : NoWater;
+                    lavaPool[i] = false;
                 }
 
                 // A hot spring: a cold, hashed site carves its small pond and holds its own warm
@@ -835,6 +835,8 @@ public static class TerrainGenerator
                     TerrainNoise.EntranceNoise.GetNoise(worldX, worldZ)) * entranceShore;
                 // No cave mouth opens under a scorched lava floor (it would drain it)
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
+                // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
+                entrance[i] *= 1f - oasisLush;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);

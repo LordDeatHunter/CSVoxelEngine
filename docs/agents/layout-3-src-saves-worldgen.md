@@ -944,7 +944,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava)
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
         CenoteGenerator.cs     # a jungle or savanna sinkhole: an overhanging lip, a sealed pool, vines, lily pads; IsNear
-        OasisGenerator.cs      # a desert oasis: a water disc, a grass ring and palms (worldgen.oasis)
+        OasisGenerator.cs      # a desert oasis site: a lobed pond, its bank, green and fade rings, the column shape, IsOasis (the camel tag)
+        OasisFlora.cs          # the oasis stamp: its sealed pond bed, rocks, reeds and undergrowth thinning out from the water
         PebbleGenerator.cs     # ankle-high stones: 1-3 small boxes sharing one air cell above the surface, the rare flint
                                #   piles and, where none lies, the commoner pile of the surface's own stone (Dynamic only)
         PlantClumps.cs         # GL-free clumped-plant rule over a PlantClumpSpec (cell, jitter, radius, core, falloff)
@@ -1011,9 +1012,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         Logics/                # growth.logic direction choosers and their registry
           OakGrowthLogic.cs, ConiferGrowthLogic.cs,
             CactusGrowthLogic.cs, BaobabGrowthLogic.cs,
-            UmbrellaGrowthLogic.cs,
+            UmbrellaGrowthLogic.cs, PalmGrowthLogic.cs,
             StalkGrowthLogic.cs, TieredGrowthLogic.cs  # oak, conifer, cactus (pitchfork arms), baobab,
-                                 #   umbrella (bare limbs), stalk (the magic stalk's trunk and spiral shoots),
+                                 #   umbrella (bare limbs), palm (one leaning trunk), stalk (the magic stalk's trunk and spiral shoots),
                                  #   tiered (the spruce's straight trunk with uneven tiers of short level arms) logics
           IGrowthLogic.cs, GrowthLogicRegistry.cs  # growth.logic: the direction chooser + its table
         Shape/                 # rasterizing a graph: cells, leaf clusters, trunk shapes and rims

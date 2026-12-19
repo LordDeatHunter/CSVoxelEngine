@@ -54,8 +54,6 @@ public static class FoliageGenerator
     public static bool TryGetGrassTuft(int x, int z)
     {
         if (FeatureExclusion.Intersects(x, z, x, z)) return false;
-        // An oasis disc is a dense meadow whatever the patch noise says
-        if (OasisGenerator.IsDisc(x, z)) return true;
         var biome = TerrainGenerator.FloraBiomeAt(x, z);
         if (biome is not (Biome.Forest or Biome.Steppe or Biome.Savanna or Biome.Jungle)
             && (WorldSeed.Profile != WorldGenProfile.Dynamic || biome != Biome.Taiga)) return false;

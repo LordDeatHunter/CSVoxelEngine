@@ -56,11 +56,10 @@ public static class FlowerGenerator
     public static bool TryGetFlower(int x, int z) =>
         !FeatureExclusion.Intersects(x, z, x, z)
         &&
-        // The spread hash runs first: it rejects most columns before any clump or oasis lookup
+        // The spread hash runs first: it rejects most columns before any clump lookup (an oasis grows its own
+        // flowers, OasisFlora)
         IsSpreadSpot(x, z)
-        // An oasis disc is a full meadow whatever the clump rule says
-        && (OasisGenerator.IsDisc(x, z)
-            || PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, OpennessGate, out _, out _));
+        && PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, OpennessGate, out _, out _);
 
     /// <summary>
     /// Whether (x, z) is the one spot of its <see cref="WorldFeatureConfig.MeadowFlowerSpacing"/>-square

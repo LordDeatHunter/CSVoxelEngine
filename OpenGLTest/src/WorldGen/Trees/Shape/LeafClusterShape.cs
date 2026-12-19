@@ -29,4 +29,13 @@ public enum LeafClusterShape : byte
     /// the trunk's top). One leaf thick, so the tiers of a tiered tree stay apart and the trunk shows between them.
     /// </summary>
     Spray = 4,
+
+    /// <summary>
+    /// A palm's crown of long drooping fronds round its one tip: a plus of leaves capping the tip, and eight one-leaf
+    /// arms (four along the axes, <c>radius</c> long, four along the diagonals, two thirds of that) that leave the tip
+    /// at its level, arch up a level and then droop, a five-long arm's end hanging three levels under the tip
+    /// (<see cref="LeafCluster.FrondProfile"/>). Its hydration falls by one per block out along a frond (the
+    /// horizontal Chebyshev distance), not per Manhattan step, so a long drooping frond keeps its leaves.
+    /// </summary>
+    Frond = 5,
 }

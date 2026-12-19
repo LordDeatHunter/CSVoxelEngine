@@ -1317,8 +1317,8 @@ to `MeadowGrassThick`, scaled down to `MeadowGrassDryScale` in a dry climate, so
 patches and the fern, tall-fern and bush counts stay the weighted roll's. Dynamic flowers come from `MeadowFlowers`
 instead of the Legacy spread rule: a clump field (262, `FlowerClumpFrequency`) admits a column only above
 `FlowerClumpThreshold`, its share rising from the rim's `FlowerClumpEdgeDensity` to the core's
-`FlowerClumpCoreDensity`, scaled by forest openness (`FlowerOpennessMin..Full`), in the forest and steppe or on an
-oasis disc; a coarser kind field (263) bands the clumps into one kind each (`MeadowFlowerKinds`: `poppy`,
+`FlowerClumpCoreDensity`, scaled by forest openness (`FlowerOpennessMin..Full`), in the forest and steppe (an oasis
+plants its own flowers, `OasisFlora`); a coarser kind field (263) bands the clumps into one kind each (`MeadowFlowerKinds`: `poppy`,
 `buttercup`, the two-tall `sunflower`, the rose `flower`, `cornflower`, each with its own density scale), so each
 clump is one color. A sunflower stand and a rose bed are sparser than the small flowers, and a sunflower needs its head's air cell in the same chunk, or it is left out (its
 `sunflower_top` holds only on its stem, `supportBlock`, and sways with it as one stem). `CliffVineGenerator`
@@ -1399,9 +1399,30 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   sandstone.
 - **Sea stacks** (`SeaStackGenerator`) and **hot springs** (`HotSpringGenerator`): stone stacks
   rising out of the sea near a shore, and steaming water bodies in caves.
-- **Oases** (`OasisGenerator`): a desert water disc with a grass ring and palms — the one place the
-  `palm` species (a worldgen species with `worldgen.oasis`) is planted, since the ordinary desert
-  placement never picks it.
+- **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
+  at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
+  site, clear of the `FeatureExclusion` footprints and the volcanoes. A site (`OasisGenerator.Site`, cached per cell,
+  reset in `WorldSeed.Apply`) is three nested rings measured from the pond's rim (`Edge`: below 0 is water): an
+  irregular pond (a `LobedOutline` of radius `OasisPondRadius`, lobing `OasisPondLobing`, plus a fine rim jitter),
+  its floor stepping down to `OasisMaxDepth` toward the middle and its water at the site's surface (the lowest
+  ground of the center and eight points on the pond's ring, less one), held by banks at least a block over it; a sand
+  bank `OasisBankMin..+OasisBankSpan` wide (it varies with the heading); then a green ring (its own `LobedOutline`
+  of width `OasisGreenWidth`) and a fade `OasisFadeWidth` wide back to the desert. `TerrainGenerator.Compute`
+  flattens the land toward a gentle rise over the surface (`ShapeColumn`, the weight fading out across the fade
+  ring, so the edge meets the dunes with no step), marks grass (`ColumnData.Oasis`, filled as Forest) where the
+  `Lushness` (1 across the pond, bank and green ring, falling smoothly to 0 across the fade) plus two jitter
+  noises passes one half, so the green frays into patches; suppresses the cave entrances by the lushness; and lerps
+  the tint climate's wetness toward `OasisTintWetness`, so the grass is lush, not the steppe's straw.
+  `OasisFlora.Stamp` (stage `Oasis`, after the foliage) fills any cave air under the pond and its banks with a
+  sandstone bed, clears the dead shrubs, sets rock clusters (`OasisRockChance`: sandstone, cobbled sandstone and
+  mossy cobble at the water's edge, rising out of the shallows), and plants the undergrowth: `OasisFloraDensity`
+  times the lushness, ferns, tall ferns and bushes near the water, grass and flower patches farther out, sparse
+  grass on the bank. Reeds stand in patches in the shallows (`OasisFlora.IsReedy`, read by `ReedGenerator`).
+  Palms (`palm.json`, `worldgen.oasis`) are planted by the tree pass on the green ring, thinning out across it
+  (`OasisGenerator.PalmShare`), never in the pond. **Camel hook:** `OasisGenerator.IsOasis(x, z)` (lushness at
+  least one half; `LushnessAt` gives the 0..1 value) is the tag a spawn rule targets; it is a pure function of
+  position and seed, so the server and every client agree. `OasisTests`, a `StampGateTests` row;
+  `visual-examples/oasis.json` (`VOXEL_TIME=200`) films the site at (275, 383), the nearest to spawn.
 - **Cenotes** (`CenoteGenerator`, Dynamic only, stage `Cenotes` after the meteors, tuning `WorldFeatureConfig.Cenote*`): a
   round sinkhole in the jungle or the savanna, one per 128-block cell at most (chance 0.8, salt 0x5E84), on dry ground whose
   rim ring stays within `CenoteMaxStep` of the center and clear of the `FeatureExclusion` footprints. It is cut from the

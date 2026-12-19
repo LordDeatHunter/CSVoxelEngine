@@ -44,8 +44,52 @@ public static class LeafCluster
     public static bool InCluster(TreeSpecies species, int radius, bool leader, int dx, int dy, int dz) =>
         InShape(species.LeafShape, radius, dx, dy, dz) || (leader && InSpire(species, dx, dy, dz));
 
-    /// <summary>The hydration metric: the Manhattan length of an offset.</summary>
+    /// <summary>
+    /// The hydration metric of a shape: the Manhattan length of an offset, or for a <see cref="LeafClusterShape.Frond"/>
+    /// the horizontal Chebyshev length (how far out along its frond the leaf lies, however low it droops).
+    /// </summary>
+    public static int Distance(LeafClusterShape shape, int dx, int dy, int dz) =>
+        shape == LeafClusterShape.Frond ? Math.Max(Math.Abs(dx), Math.Abs(dz)) : Distance(dx, dy, dz);
+
+    /// <summary>The Manhattan length of an offset: the hydration metric of every shape but the frond.</summary>
     public static int Distance(int dx, int dy, int dz) => Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
+
+    /// <summary>
+    /// The levels a frond holds at <paramref name="run"/> blocks out from the tip, relative to the tip: an arch that
+    /// leaves the tip's level and the cap over it, rises a level, runs out level, then droops a level a block to a tip
+    /// hanging two cells deep. One cell thick except at the hub and the hanging tip. Fixed per run, so a longer frond
+    /// only adds cells and the shape stays nested in its radius; never lower than <c>1 - run</c>, so it stays inside
+    /// the scan window of its radius.
+    /// </summary>
+    public static (int Low, int High) FrondProfile(int run) => run switch
+    {
+        <= 1 => (0, 1),
+        2 => (1, 1),
+        3 => (0, 0),
+        4 => (-1, -1),
+        5 => (-3, -2),
+        _ => (-4, -3),
+    };
+
+    /// <summary>The diagonal fronds' length, in blocks along each axis, at a cluster radius: two thirds of it.</summary>
+    public static int FrondDiagonalReach(int radius) => radius * 2 / 3;
+
+    private static bool InFrond(int radius, int dx, int dy, int dz)
+    {
+        int ax = Math.Abs(dx), az = Math.Abs(dz);
+        // The cap over the tip
+        if (dy == 1 && ax + az <= 1) return true;
+        int run;
+        if (az == 0 && ax >= 1) run = ax;
+        else if (ax == 0 && az >= 1) run = az;
+        else if (ax == az && ax >= 1 && ax <= FrondDiagonalReach(radius))
+            // A diagonal cell lies about one and a half blocks out per step: its droop follows that run
+            run = (ax * 3 + 1) / 2;
+        else return false;
+        if (run > Math.Max(radius, 1)) return false;
+        var (low, high) = FrondProfile(run);
+        return dy >= low && dy <= high;
+    }
 
     /// <summary>
     /// The tree's support in pixels: the root node's diameter quantized exactly as
@@ -91,6 +135,8 @@ public static class LeafCluster
     /// </summary>
     public static bool InShape(LeafClusterShape shape, int radius, int dx, int dy, int dz)
     {
+        if (shape == LeafClusterShape.Frond)
+            return InFrond(radius, dx, dy, dz);
         if (shape is LeafClusterShape.Pad or LeafClusterShape.Fan)
         {
             int horizontal = dx * dx + dz * dz;
@@ -130,7 +176,7 @@ public static class LeafCluster
     /// </summary>
     public static int HydrationFromTip(TreeSpecies species, int radius, bool leader, int dx, int dy, int dz)
         => InCluster(species, radius, leader, dx, dy, dz)
-            ? Math.Max(0, species.LeafHydration - Distance(dx, dy, dz))
+            ? Math.Max(0, species.LeafHydration - Distance(species.LeafShape, dx, dy, dz))
             : 0;
 
     /// <summary>

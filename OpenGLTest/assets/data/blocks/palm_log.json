@@ -1,11 +1,11 @@
 {
-  // The palm's trunk: the tree_wood renderer like every log, with the oak log's art as a
-  // placeholder (its own palm tiles are still open). Its own block, so the leaf-decay and crumble
-  // rules can never confuse it with an oak.
+  // The palm's trunk: the tree_wood renderer like every log, wearing placeholder palm tiles
+  // (diamond leaf-base scars, a fibrous ring end; tools/generate-palm-tiles.py, USER_TODO.md). Its own
+  // block, so the leaf-decay and crumble rules can never confuse it with an oak.
   "name": "Palm Log",
   "model": {
     "parent": "block/cube_column",
-    "textures": { "end": "oak_log_top", "side": "oak_log_side" }
+    "textures": { "end": "palm_log_top", "side": "palm_log_side" }
   },
   "hardness": 24,
   "renderer": "tree_wood",
