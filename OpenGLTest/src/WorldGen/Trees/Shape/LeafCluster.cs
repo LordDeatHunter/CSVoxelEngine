@@ -55,17 +55,18 @@ public static class LeafCluster
     public static int Distance(int dx, int dy, int dz) => Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
 
     /// <summary>
-    /// The levels a frond holds at <paramref name="run"/> blocks out from the tip, relative to the tip: rising from the
-    /// tip's level at the first block, level at the second, then drooping a level a block, the two cells of each step
-    /// stacked so the frond reads as one bending blade. Fixed per run, so a longer frond only adds cells and the shape
-    /// stays nested in its radius; never lower than <c>1 - run</c>, so it stays inside the scan window of its radius.
+    /// The levels a frond holds at <paramref name="run"/> blocks out from the tip, relative to the tip: an arch that
+    /// leaves the tip's level and the cap over it, rises a level, runs out level, then droops a level a block to a tip
+    /// hanging two cells deep. One cell thick except at the hub and the hanging tip. Fixed per run, so a longer frond
+    /// only adds cells and the shape stays nested in its radius; never lower than <c>1 - run</c>, so it stays inside
+    /// the scan window of its radius.
     /// </summary>
     public static (int Low, int High) FrondProfile(int run) => run switch
     {
         <= 1 => (0, 1),
-        2 => (0, 0),
-        3 => (-1, 0),
-        4 => (-2, -1),
+        2 => (1, 1),
+        3 => (0, 0),
+        4 => (-1, -1),
         5 => (-3, -2),
         _ => (-4, -3),
     };

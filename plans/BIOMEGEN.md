@@ -992,7 +992,8 @@ Grep `Biome\.` to confirm; at time of writing:
   frozen permafrost, `TryGetDeadShrub` gated on Desert or Frozen),
   `DesertWell`, `FallenLog` (the hollow log of the biome's species from its `worldgen.fallenLog`:
   Forest oak, Taiga spruce, Savanna stone pine; none where the species declares none),
-  `IceSpike` (frozen), `Oasis` (desert, deep), `SeaStack` (ocean), `HotSpring`
+  `IceSpike` (frozen), `Oasis` (desert, deep; a mini-biome that also reshapes its columns, marks grass, damps cave
+  entrances and wets the tint, and stamps `OasisFlora` at stage `Oasis`; see "Oases" in `docs/agents/biomes.md`), `SeaStack` (ocean), `HotSpring`
   (cold, hashed), `Reed`/`LilyPad`/`Pebble`/`Cairn`/`RuinedPillar`, underground generators.
 * **Mobs:** `Simulation/MobSpawner.cs` `SpawnsMobs` admits every non-Ocean biome, including Charred,
   subject to ordinary ground rules. A supplied column reads `Biomes[i]`, a generated one the
@@ -1328,6 +1329,16 @@ unchanged); 23 of 300 random chunk columns changed.
 ---------------------------------------------------------------------------------------------------
 
 ### 11. Known quirks / limits (things the next model may want to change)
+
+* **The oasis mini-biome re-lays every oasis site, in both profiles** (`OasisGenerator`, `OasisFlora`): the old disc
+  (a round 2-block pond in a 6-block grass ring) became a lobed pond in a ~34-block footprint with its own column shape,
+  grass mark, cave-entrance damping, tint wetness and flora stamp, and an earlier site within two footprints now
+  rejects a later one. A save made before it regenerates its unmodified chunks near an oasis with the new site (and the
+  odd site gone); an edited chunk can show a seam. Legacy changes only at oasis sites (`LegacyGenerationMatchesFrozenEaMaster`
+  already failed on this branch's base before the change, at chunk 28,51, so it says nothing about the oasis). The
+  palm's longer frond reach raised `LeafDecayManager.ScheduleReach` to 6. The desert flora (`DesertFloraGenerator`)
+  does not read `OasisGenerator.IsOasis` yet, so its small cacti and bones can still land on an oasis's sand bank (the
+  oasis stamp clears only the dead shrubs); gate it on `IsOasis` to keep the green ring free of desert scatter.
 
 * **Irregular rivers and winding lakes re-lay every Dynamic river and many valleys** (`RiverShape`, `WindingLakes`): the
   second meander warp moves every river's course and the new big-river mask range grades more of them big, so a Dynamic

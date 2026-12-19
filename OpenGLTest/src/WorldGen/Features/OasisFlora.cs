@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Features;
 /// The oasis's own ground cover (<see cref="OasisGenerator"/>): a dense undergrowth of tall grass, ferns, tall ferns,
 /// bushes and patches of flowers over its green ring, thinning with the <see cref="OasisGenerator.Lushness"/> through
 /// the fade into the open desert; a sparse tuft or fern on the sandy bank; and a few rock clusters of sandstone (mossy
-/// cobble at the water's edge) seated on the bank and in the shallows. Its reeds ride <see cref="ReedGenerator"/>
+/// cobble at the water's edge) seated on the bank and in the shallows, over a sandstone bed sealing any cave under the
+/// pond and its banks. Its reeds ride <see cref="ReedGenerator"/>
 /// through <see cref="IsReedy"/>. Runs after the plain ground cover, so over the lush ground it clears the desert's
 /// dead shrubs; a pure function of the column and the seed, so chunks agree without shared state.
 /// </summary>
@@ -24,6 +25,8 @@ public static class OasisFlora
     private const int RockTall = 2;
     // The most a shallows rock rises over that through the water: the whole shallows depth it may sit in
     private const int OasisDepthReach = 2;
+    // How far under the pond's deepest floor its sealed sandstone bed reaches
+    private const int BedDepth = 3;
     private const float RockShallows = -1.5f;
     // How far into the pond the reeds stand
     private const float ReedReach = -2.5f;
@@ -148,6 +151,7 @@ public static class OasisFlora
             if (!OasisGenerator.TryGetSite(wx, wz, out var site)) continue;
             var i2 = (x << Chunk.SizeShift) | z;
             var height = column.Heights[i2];
+            SealBed(blocks, site, wx, wz, x, z, height, worldY0);
 
             if (TryGetRock(site, wx, wz, out var tall))
             {
@@ -196,6 +200,20 @@ public static class OasisFlora
         }
     }
 
+    // The sandstone bed under the pond, its banks and a block past them: any cave air there is filled, so no cave opens
+    // under or beside the water and the raised-water seal has no gap to plug with stone
+    private static void SealBed(ushort[] blocks, OasisGenerator.Site site, int wx, int wz, int x, int z, int height,
+        int worldY0)
+    {
+        if (OasisGenerator.Edge(site, wx, wz) >= site.BankWidth(wx, wz) + 1f) return;
+        var bottom = site.Surface - WorldFeatureConfig.OasisMaxDepth - BedDepth;
+        for (var y = Math.Max(bottom, worldY0); y <= Math.Min(height, worldY0 + Chunk.Size - 1); y++)
+        {
+            var i = Chunk.Idx(x, y - worldY0, z);
+            if (blocks[i] == BlockType.Air) blocks[i] = Sandstone;
+        }
+    }
+
     private static void StampRock(ushort[] blocks, OasisGenerator.Site site, int wx, int wz, int x, int z, int height,
         int tall, int worldY0)
     {
@@ -216,11 +234,12 @@ public static class OasisFlora
 
     /// <summary>
     /// Every world y <see cref="Stamp"/> can write over the chunk column: a plant at height + 1 and a tall fern's top
-    /// at height + 2, and a rock from height + 1 up to <see cref="RockTall"/> + <see cref="OasisDepthReach"/> over its
-    /// ground.
+    /// at height + 2, a rock from height + 1 up to <see cref="RockTall"/> + <see cref="OasisDepthReach"/> over its
+    /// ground, and the sealed bed from <see cref="BedDepth"/> under the deepest floor (the pond's floor and its banks
+    /// stand at most <see cref="WorldFeatureConfig.OasisMaxDepth"/> + 1 off the surface) up to the ground.
     /// </summary>
     internal static StampBand WriteBand(ColumnData column) =>
-        new(column.MinHeight + 1, column.MaxHeight + RockTall + OasisDepthReach);
+        new(column.MinHeight - WorldFeatureConfig.OasisMaxDepth - 1 - BedDepth, column.MaxHeight + RockTall + OasisDepthReach);
 
     private static float Unit(int x, int z, int salt, int index) =>
         SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ salt), index);

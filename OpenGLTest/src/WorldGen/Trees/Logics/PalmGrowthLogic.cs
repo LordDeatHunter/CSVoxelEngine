@@ -74,25 +74,25 @@ internal sealed class PalmGrowthLogic : IGrowthLogic
     /// The direction the trunk of the palm rooted at (<paramref name="rootX"/>, <paramref name="rootY"/>,
     /// <paramref name="rootZ"/>) with energy <paramref name="energy"/> takes out of its node <paramref name="depth"/>
     /// steps from the root: a side at each of its lean steps, otherwise <see cref="TreeDirections.Up"/>. The first
-    /// step sits at <paramref name="lowest"/> or a cell above, each next one a cell further on than the gap before it,
+    /// step sits at <paramref name="lowest"/> or up to two cells above, the next three cells on, then four,
     /// and none within <see cref="StraightTop"/> of the top. A pure function of its arguments.
     /// </summary>
     internal static int LeanStepAt(int rootX, int rootY, int rootZ, int lowest, int energy, int depth)
     {
         var hash = SplitMix64.Mix(SplitMix64.Hash(rootX, rootZ, rootY) ^ LeanSalt);
         var amount = SplitMix64.Unit(hash, 0);
-        var steps = amount < 0.15f ? 0 : amount < 0.45f ? 1 : amount < 0.8f ? 2 : MaxLeanSteps;
+        var steps = amount < 0.2f ? 0 : amount < 0.55f ? 1 : amount < 0.9f ? 2 : MaxLeanSteps;
         var side = (int)(SplitMix64.Unit(hash, 1) * 4f);
         var diagonal = SplitMix64.Unit(hash, 2) < 0.5f;
         // The side square to the lean, for a diagonal lean: X for a Z lean and Z for an X lean
         var cross = (side < 2 ? 2 : 0) + (SplitMix64.Unit(hash, 3) < 0.5f ? 0 : 1);
 
-        var at = Math.Max(1, lowest) + (SplitMix64.Unit(hash, 4) < 0.5f ? 0 : 1);
+        var at = Math.Max(1, lowest) + (int)(SplitMix64.Unit(hash, 4) * 3f);
         for (var k = 0; k < steps; k++)
         {
             if (at > energy - StraightTop) break;
             if (at == depth) return diagonal && k % 2 == 1 ? cross : side;
-            at += 2 + k;
+            at += 3 + k;
         }
         return TreeDirections.Up;
     }

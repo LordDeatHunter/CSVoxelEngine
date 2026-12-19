@@ -649,8 +649,10 @@ public static class TerrainGenerator
 
                 // An oasis: a hashed deep-desert site levels its basin round its irregular pond and floods the
                 // pond at its one surface; its green ring's columns are marked (the fill and the far LOD wear grass)
+                var oasisLush = 0f;
                 if (OasisGenerator.TryGetSite((int)worldX, (int)worldZ, out var oasisSite))
                 {
+                    oasisLush = OasisGenerator.Lushness(oasisSite, (int)worldX, (int)worldZ);
                     heightF = OasisGenerator.ShapeColumn(oasisSite, (int)worldX, (int)worldZ, heightF, out var pond);
                     oasis[i] = !pond && OasisGenerator.IsGrass(oasisSite, (int)worldX, (int)worldZ);
                     waterLevel[i] = pond ? oasisSite.Surface : NoWater;
@@ -833,6 +835,8 @@ public static class TerrainGenerator
                     TerrainNoise.EntranceNoise.GetNoise(worldX, worldZ)) * entranceShore;
                 // No cave mouth opens under a scorched lava floor (it would drain it)
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
+                // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
+                entrance[i] *= 1f - oasisLush;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);

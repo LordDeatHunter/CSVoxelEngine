@@ -1,17 +1,16 @@
 {
-  // The palm's fronds: a foliage-tinted leaf block like the oak's, wearing the oak leaf tile as a
-  // placeholder. Its own block, so the leaf-decay rule resolves the palm (its own cluster shape
-  // and radius) and never the oak.
+  // The palm's fronds: an untinted cutout tile of leaflets on their rachises (placeholder art,
+  // tools/generate-palm-tiles.py; USER_TODO.md), no fringe, so each frond reads as a feathery blade
+  // rather than a leafy mass. Its own block, so the leaf-decay rule resolves the palm (its own
+  // cluster shape and radius) and never the oak.
   "name": "Palm Leaves",
   "sfx": "hit_plant",
-  "model": { "parent": "block/cube_all", "textures": { "all": "oak_leaves" } },
+  "model": { "parent": "block/cube_all", "textures": { "all": "palm_leaves" } },
   "hardness": 1,
   "flammable": true,
   "movementSpeed": 0.5,
   "cutout": true,
   "sway": true,
-  "fringe": "oak_leaves_fringe_textureless",
-  "biomeTint": { "palette": "foliage", "faces": { "all": { "tile": "oak_leaves_textureless" } } },
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },
