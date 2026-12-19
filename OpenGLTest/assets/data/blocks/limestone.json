@@ -1,0 +1,10 @@
+{
+  // Pale bedded limestone: the faces of the rock towers (WorldGen/Ranges/RockTowers), banded in by the cliff strata.
+  // Placeholder art (USER_TODO.md).
+  "name": "Limestone",
+  "model": { "parent": "block/cube_all", "textures": { "all": "limestone" } },
+  "sfx": "hit_rock",
+  "pebbleWeight": 0,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

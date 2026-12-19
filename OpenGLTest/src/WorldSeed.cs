@@ -118,6 +118,7 @@ public static class WorldSeed
         FunkyTerrain.Reseed();
         ScorchRelief.Reseed();
         ExtremeRanges.Reseed();
+        RockTowers.Reseed();
         SeaCliffs.Reseed();
         NoiseCaves.Reseed();
         OceanFormations.Reseed();
@@ -174,6 +175,7 @@ public static class WorldSeed
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();
+        RockTowers.ResetCache();
         HillOutcrops.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();

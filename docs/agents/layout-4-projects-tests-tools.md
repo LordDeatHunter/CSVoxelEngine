@@ -265,7 +265,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   water clear under an overhang, raised heights, determinism, Legacy none
     Ranges/                    # ExtremeRangesTests: absent on Legacy, at the spawn and past the coast; the climb stays
                                #   between land and summit and under the ceiling; rare but present; a steep rise out of
-                               #   low land; bare rock without funk; no hanging water; a pure function of position and seed
+                               #   low land; bare rock without funk; no hanging water; a pure function of position and seed.
+                               #   RockTowersTests: none on Legacy or at the spawn, the identity off a tower, firm land, both
+                               #   kinds, a sheer bare wall and a green karst top, order-independent samples
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
                                #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
                                #   pools without dry pits and mangrove roots that all end on the ground
@@ -434,6 +436,8 @@ tools/                                # asset generators: models, animation clip
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
+  generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
+                                      #   bedding seams; USER_TODO.md
   generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted

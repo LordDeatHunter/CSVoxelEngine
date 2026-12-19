@@ -131,6 +131,8 @@ public static class TerrainGenerator
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return false;
         var rock = WorldGenerationConfig.DynamicMountainRockHeight;
         var jitter = WorldGenerationConfig.ScreeEdgeJitter;
+        // A rock tower's apron is scree at any height
+        if (RockTowers.IsApronScree(x, z)) return true;
         // An extreme range's foot sheds scree below the rock line too
         if (height < rock) return IsGravel(x, z) && ExtremeRanges.IsFootBand(x, z);
         if (height > WorldGenerationConfig.DynamicScreeTopHeight + jitter) return false;
@@ -404,6 +406,7 @@ public static class TerrainGenerator
         // levels; outside its region the mask is exactly 0 and both heights pass through untouched
         var tableland = TerrainShelves.TablelandMask(worldX, worldZ, highland, oceanWeight, out var tablelandRise);
         var forestRiser = false;
+        var towerRock = false;
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
         {
             reliefForest += TerrainRelief.CordilleraHeight(worldX, worldZ);
@@ -413,6 +416,8 @@ public static class TerrainGenerator
             reliefForest += TerrainShelves.HeightDelta(worldX, worldZ, highland, lift);
             reliefForest = TerrainRelief.FlattenValley(worldX, worldZ, reliefForest);
             reliefForest = TerrainShelves.WithTablelands(reliefForest, tableland, tablelandRise, out forestRiser);
+            // Rock towers (Dolomite massifs, karst towers): the exact identity off every tower
+            reliefForest = RockTowers.Apply(worldX, worldZ, reliefForest, out towerRock);
             reliefForest = TerrainPeaks.DynamicSoftCeiling(reliefForest);
             // After the soft ceiling, which would round its horns; its summits stay under the ceiling themselves
             reliefForest = ExtremeRanges.Apply(worldX, worldZ, reliefForest, range, rangeSummit);
@@ -458,7 +463,7 @@ public static class TerrainGenerator
         }
         bareRock |= forestRiser;
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
-        bareRock |= ExtremeRanges.IsBare(range);
+        bareRock |= ExtremeRanges.IsBare(range) || towerRock;
 
         // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
         // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
@@ -797,7 +802,7 @@ public static class TerrainGenerator
                 // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
-                if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ);
+                if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ);
                 if (funk > 0f && !waterfall) (funkWeight ??= new float[count])[i] = funk;
 
                 // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the

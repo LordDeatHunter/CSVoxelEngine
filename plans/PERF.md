@@ -323,6 +323,13 @@ chunk column (0 to 15 %, within the noise of the shared machine). Funky terrain 
 before), each paying the patch's usual ~0.2-0.5 ms; the new `FunkyTerrain.Reshapes` sample in the spire, arch and anomaly
 verdicts runs once per cached cell.
 
+#### 2026-12-19 Rock tower column cost (dev desktop, branch blocky-mountains, shared with other sessions)
+
+Release, warm, default seed, 250k columns of `TerrainGenerator.LandHeight` over a dense Dolomite field (-1500..-1000,
+0..500): 1314 ms in all, of which `RockTowers.Sample` 345 ms (about 1.4 us per column, a quarter of `LandHeight` there).
+Before the per-thread verdict window and the lobe cull ahead of the noise reads it was about 7.5 us per column. Outside a
+field the only new work is one region noise read per column (and per tree candidate and per surface strata column).
+
 #### 2026-12-12 Extreme range column cost (dev desktop, branch mountains, shared with other sessions)
 
 Release, single thread, default seed, warm `TerrainGenerator.Compute` over 200 range chunk columns (profile over 0.3)

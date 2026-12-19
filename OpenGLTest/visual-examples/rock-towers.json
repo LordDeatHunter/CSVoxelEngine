@@ -1,0 +1,39 @@
+{
+  // Rock towers (RockTowers, Dynamic only): Dolomite massifs and karst towers rising abruptly out of gentle land.
+  // A snowy taiga Dolomite massif around (-1254, 284); a group of green-meadow Dolomites around (3250, 3700); a jungle
+  // karst cluster around (-134, -6919); a forest karst pair around (-1700, 4100).
+  // From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-towers.json (storeless seed 1337, Dynamic).
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1085.5, 48.5, 284.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [-1085.5, 48.5, 284.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "dolomite_taiga", "hideHud": true },
+
+    { "op": "teleport", "pos": [3453.5, 45.5, 3700.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [3453.5, 45.5, 3700.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "dolomite_meadow", "hideHud": true },
+
+    { "op": "teleport", "pos": [3400.5, 150.5, 3550.5], "yaw": 138, "pitch": -28 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [3400.5, 150.5, 3550.5], "yaw": 138, "pitch": -28 },
+    { "op": "screenshot", "name": "dolomite_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [13.5, 58.5, -6919.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [13.5, 58.5, -6919.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "karst_jungle", "hideHud": true },
+
+    { "op": "teleport", "pos": [60.5, 130.5, -6780.5], "yaw": -140, "pitch": -30 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [60.5, 130.5, -6780.5], "yaw": -140, "pitch": -30 },
+    { "op": "screenshot", "name": "karst_aerial", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1487.5, 55.5, 4154.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "teleport", "pos": [-1487.5, 55.5, 4154.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "karst_forest", "hideHud": true }
+  ]
+}

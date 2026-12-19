@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
 
@@ -22,12 +23,20 @@ internal static class CliffStrata
     private static readonly ushort OchreClay = ContentRegistry.RequireBlock("ochre_clay").Id;
     private static readonly ushort FrostStone = ContentRegistry.RequireBlock("frost_stone").Id;
     private static readonly ushort Permafrost = ContentRegistry.RequireBlock("permafrost").Id;
+    private static readonly ushort Limestone = ContentRegistry.RequireBlock("limestone").Id;
+    private static readonly ushort Overgrown = ContentRegistry.RequireBlock("overgrown_stone").Id;
 
     /// <summary>Temperate bands, one entry per band index modulo its length; stone dominates so a face still
     /// reads as rock, the dirt and clay stripes are the contrast.</summary>
     private static readonly ushort[] Temperate = [Stone, Dirt, Stone, Stone, OchreClay, Stone];
 
     private static readonly ushort[] Cold = [Stone, FrostStone, Stone, Permafrost, Stone, FrostStone];
+
+    /// <summary>A rock tower's faces (<see cref="RockTowers"/>): pale limestone with gray beds on a Dolomite, and
+    /// mossy, overgrown beds on a karst tower.</summary>
+    private static readonly ushort[] Dolomite = [Limestone, Limestone, Stone, Limestone, Limestone, Limestone, Stone];
+
+    private static readonly ushort[] Karst = [Limestone, Limestone, Overgrown, Limestone, Limestone, Stone, Limestone];
 
     /// <summary>Whether the biome's exposed rock wears these bands (the arid ones have their own, the sea floor
     /// and the Charred crust keep their rock).</summary>
@@ -42,11 +51,32 @@ internal static class CliffStrata
 
     /// <summary>The band material at world height <paramref name="y"/> for a column whose
     /// <see cref="OffsetAt"/> is <paramref name="offset"/>.</summary>
-    internal static ushort BlockAt(float offset, int y, Biome biome)
+    internal static ushort BlockAt(float offset, int y, Biome biome) => BandOf(PaletteOf(biome), offset, y);
+
+    private static ushort[] PaletteOf(Biome biome) => biome is Biome.Frozen or Biome.Taiga ? Cold : Temperate;
+
+    private static ushort BandOf(ushort[] palette, float offset, int y)
     {
-        var palette = biome is Biome.Frozen or Biome.Taiga ? Cold : Temperate;
         var band = (int)MathF.Floor((y + offset) / WorldGenerationConfig.CliffStrataBandBlocks);
         return palette[((band % palette.Length) + palette.Length) % palette.Length];
+    }
+
+    // The lowest ground of the four cardinal neighbor columns, reading a neighbor chunk column only when the
+    // column sits on this one's edge (each neighbor fetched once per chunk)
+    private static int LowestNeighbor(ColumnData column, int cx, int cz, int x, int z, ref ColumnData? west,
+        ref ColumnData? east, ref ColumnData? north, ref ColumnData? south)
+    {
+        var columnIndex = (x << Chunk.SizeShift) | z;
+        var lowest = column.Heights[columnIndex];
+        lowest = Math.Min(lowest, x > 0 ? column.Heights[columnIndex - Chunk.Size]
+            : (west ??= ColumnCache.Get(cx - 1, cz)).Heights[columnIndex + (Chunk.SizeMask << Chunk.SizeShift)]);
+        lowest = Math.Min(lowest, x < Chunk.SizeMask ? column.Heights[columnIndex + Chunk.Size]
+            : (east ??= ColumnCache.Get(cx + 1, cz)).Heights[columnIndex - (Chunk.SizeMask << Chunk.SizeShift)]);
+        lowest = Math.Min(lowest, z > 0 ? column.Heights[columnIndex - 1]
+            : (north ??= ColumnCache.Get(cx, cz - 1)).Heights[columnIndex + Chunk.SizeMask]);
+        lowest = Math.Min(lowest, z < Chunk.SizeMask ? column.Heights[columnIndex + 1]
+            : (south ??= ColumnCache.Get(cx, cz + 1)).Heights[columnIndex - Chunk.SizeMask]);
+        return lowest;
     }
 
     /// <summary>Bands the chunk at world origin (worldX0, lowerBoundY, worldZ0).</summary>
@@ -70,33 +100,35 @@ internal static class CliffStrata
             if (height <= lowerBoundY) continue;
 
             // Bare rock bands to the full depth; a soiled column only where a neighbor's ground is lower, which
-            // is where its rock shows as a cliff face
+            // is where its rock shows as a cliff face. A rock tower's face bands all the way down to its foot.
+            var worldX = worldX0 + x;
+            var worldZ = worldZ0 + z;
+            var tower = RockTowers.KindAt(worldX, worldZ);
             var floor = height - WorldGenerationConfig.StrataMaxDepth;
-            if (column.DirtDepth[columnIndex] != 0)
+            if (column.DirtDepth[columnIndex] != 0 || tower is not null)
             {
-                var lowest = height;
-                lowest = Math.Min(lowest, x > 0 ? column.Heights[columnIndex - Chunk.Size]
-                    : (west ??= ColumnCache.Get(cx - 1, cz)).Heights[columnIndex + (Chunk.SizeMask << Chunk.SizeShift)]);
-                lowest = Math.Min(lowest, x < Chunk.SizeMask ? column.Heights[columnIndex + Chunk.Size]
-                    : (east ??= ColumnCache.Get(cx + 1, cz)).Heights[columnIndex - (Chunk.SizeMask << Chunk.SizeShift)]);
-                lowest = Math.Min(lowest, z > 0 ? column.Heights[columnIndex - 1]
-                    : (north ??= ColumnCache.Get(cx, cz - 1)).Heights[columnIndex + Chunk.SizeMask]);
-                lowest = Math.Min(lowest, z < Chunk.SizeMask ? column.Heights[columnIndex + 1]
-                    : (south ??= ColumnCache.Get(cx, cz + 1)).Heights[columnIndex - Chunk.SizeMask]);
-                if (height - lowest < WorldGenerationConfig.CliffStrataMinDrop) continue;
-                floor = Math.Max(floor, lowest);
+                var lowest = LowestNeighbor(column, cx, cz, x, z, ref west, ref east, ref north, ref south);
+                if (tower is not null) floor = Math.Min(floor, lowest);
+                else if (height - lowest < WorldGenerationConfig.CliffStrataMinDrop) continue;
+                else floor = Math.Max(floor, lowest);
             }
 
             var firstY = Math.Max(lowerBoundY, floor);
             var lastY = Math.Min(chunkTop, height);
             if (firstY > lastY) continue;
-            var offset = OffsetAt(worldX0 + x, worldZ0 + z);
+            var offset = OffsetAt(worldX, worldZ);
+            var palette = tower switch
+            {
+                RockTowerKind.Dolomite => Dolomite,
+                RockTowerKind.Karst => Karst,
+                _ => PaletteOf(biome),
+            };
             for (var y = firstY; y <= lastY; y++)
             {
                 var index = Chunk.Idx(x, y & Chunk.SizeMask, z);
                 if (blocks[index] != Stone
                     || caves is not null && caves.Cells[index] != (byte)CaveBiome.Plain) continue;
-                blocks[index] = BlockAt(offset, y, biome);
+                blocks[index] = BandOf(palette, offset, y);
             }
         }
     }

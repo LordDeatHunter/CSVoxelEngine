@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Shape;
@@ -284,6 +285,9 @@ public static class TreeGenerator
 
         // An earth-pillar field is an open meadow and keeps trunks off its spires (Uplands)
         if (EarthPillars.ClearsTree(x, z, own / density))
+            return false;
+        // A rock tower stands in open ground (Ranges)
+        if (RockTowers.ClearsTree(x, z, own / density))
             return false;
         // No trunk stands on a hill outcrop's rock or close round it (Dynamic)
         if (HillOutcrops.IsNear(x, z))
