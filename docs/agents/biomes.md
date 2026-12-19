@@ -862,7 +862,7 @@ rounded stones poking out of grassy slopes in loose clusters, 1-6 blocks over th
 pillars': a field per 80-block cell (chance 0.85, salt `HOFI`; about 180 sites per km2 of the default seed's land round
 the origin, 77 before the 2026-12-13 raise, a disc of 14-32 blocks, the cluster) and inside a field one
 candidate per 11-block cell (salt `HOSI`), whose verdict (`HillOutcrops.SiteAt`, a `GenerationalCache`, reset by
-`WorldSeed.Apply`) needs its center in a field, the rock clear of `HillOutcropSpawnClearRadius` (96) round the origin, a Forest,
+`WorldSeed.Apply`) needs its center in a field, the rock clear of `HillOutcropSpawnClearRadius` (96) round the origin, off every lifted-land rim (`LiftedLand.CrossesRim`), a Forest,
 Taiga or Steppe biome (none in the desert, savanna, jungle, snow or wetlands), a dry center column, a rim (radius
 `HillOutcropSlopeRim`) whose ground spreads at most `HillOutcropMaxGroundSpread`, clear of every `FeatureExclusion`,
 `SurfaceStructureFootprints` and `WaterfallSites` footprint, and passes `HillOutcropChance` scaled from `HillOutcropFlatKeep` on flat
@@ -930,6 +930,46 @@ within burial, band and spawn clearing, no lava, no structure footprint, some gi
 borders; no trunk in the kept-clear mask; pure of cell and seed); `StampGateTests` (`BigBoulders`);
 `visual-examples/big-boulders.json` (`boulders_*`: a steppe cluster, the savanna and steppe giants, a desert sandstone rock, a
 rock in a stream and a vista over the open steppe near the spawn).
+
+**Lifted land** (`WorldGen/Uplands/LiftedLand.cs`, `LiftedLandSite.cs`, outline `Shapes/LobedOutline.cs`, tuning
+`UplandsConfig.LiftedLand*`, Dynamic only). Irregular blocks of ordinary grass land pushed up whole: the top keeps the
+land's own surface (grass, trees, the hills' shape), the sides are sheer walls of rock. **Where**: one candidate per
+120-block cell (chance 0.6, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
+its reach, clear of a larger neighbor (`TerrainSites.YieldsToSizedNeighbor`, gap 8), and only where its center and eight
+rim points all lie on dry grass land (ocean and desert weight 0, a `BiomeTraits.GrassFilled` biome: forest, taiga, steppe,
+savanna, jungle). The verdict reads only the climate. **Shape**: a `LobedOutline` (three hashed cosine lobes summing to
+`LiftedLandLobing` of the radius) pushed in or out per column by up to `LiftedLandRimJitter`, so the rim is broken rock;
+the lift is 4-15 blocks, tilted up to `LiftedLandMaxTilt` rim to rim, and a block of radius 15+ is stepped in 45% of
+cases by an inner block (35-65% of the outline) 3-7 higher. **Height**: a `LandHeightCore` term after the desert lerp
+(`LiftedLand.Apply`), faded by the desert, wetland, range and coast weights, so every height reader (water, peaks, map,
+far LOD) agrees; it is never added to the forest profile, so a river crossing a block keeps its lowland and cuts a gorge.
+**Walls**: `Compute` thins the soil of a column within `LiftedLandWallBand` of a rim to `LiftedLandWallSoil`
+(`LiftedLand.WallSoil`), so a wall shows a grass lip over rock, which the cliff strata band. `LiftedLandTests` (the exact
+identity off every block and under every fade; a regular sight; sheer rims with a thin soil lip);
+`visual-examples/rock-islands.json` (`lifted_*`).
+
+**Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
+with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
+`WorldSeed.Apply`): sea clusters roll one candidate per 144-block cell (chance 0.85, salt `KARS`) whose center lies in
+the ocean biome over land `MinSeaDepth..MaxSeaDepth` (3-40) under the sea with a grass coast behind it
+(`CoastShores.LandBiomeAt`); a cluster scatters 6-15 islets over a 28-90-block disc (up to `PlacementTries` candidates
+each), radius 2-17 skewed small, and keeps an islet only where its center and eight rim points past its farthest lobe
+(plus `WaterMargin`) lie in that depth band, clear of the cluster's other islets by `IsletGap` and of every mega arch and
+funky spire (whose verdicts measure the probe columns, which never fold the islets in). Lakes, small next to the
+sea, roll their own 40-block grid (salt `KLAK`) of 1-3 islets of radius 2-6, kept where every sample sees the same lake
+surface at a lake weight of at least `LakeMinWeight`. The verdict reads the climate, `LandHeight` and the lake sample,
+none of which include the islets. **Shape** (`KarstIslet.TryColumn`): a jittered `LobedOutline`; the cap stands
+`MinRise..MaxRise` (5-18) over the water at the rim (a narrow islet rolls toward the tall end, a lake islet keeps 60%),
+domed up to `DomeShare` of the radius, tilted up to `MaxTilt`, roughened a block per column, and a wide islet is stepped
+in half the cases by an inner tier; the rim within `NotchDepth` (1-2.6) is undercut at the waterline,
+`NotchHeight` (1-2) cells over the water. **Columns** (`KarstIsletColumns.Apply`, in the full `Compute` pass after the anomalies, never in the probe columns): every
+column an islet holds whose water stands at the islet's level over its bed, and that no other form has banded, gets a
+sealed funky band from its floor to the cap with the notch cells open (the fill floods the lower one), soil
+`CapSoil`, and the islet's land biome, so the fill wears grass straight on the rock, the cliff strata band the walls, and
+the ground cover and map treat the top as land; `TerrainGenerator.FloraBiomeAt` returns the land biome on a sea islet,
+so trees and plants grow there. `KarstIsletTests` (every islet center dry over its water with its land biome and
+flora; the notch open over the water under rock; the same verdict after a cache reset; none in Legacy);
+`visual-examples/rock-islands.json` (`islets_*`, `islet_lake`).
 
 **Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
 way to tall pale cliffs rising sheer out of deep water, with grottos, arches and passages cut into them (the Capri / blue

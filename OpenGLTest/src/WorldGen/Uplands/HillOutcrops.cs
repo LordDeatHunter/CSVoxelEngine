@@ -139,6 +139,8 @@ internal static class HillOutcrops
         if ((long)x * x + (long)z * z < (long)clear * clear) return OutcropSite.None;
         if (TerrainGenerator.BiomeAt(x, z) is not (Biome.Forest or Biome.Taiga or Biome.Steppe)) return OutcropSite.None;
         if (FeatureExclusion.IntersectsDisc(x, z, Reach)) return OutcropSite.None;
+        // A rock shaped for a slope would hang off a lifted block's sheer wall
+        if (LiftedLand.CrossesRim(x, z, Reach)) return OutcropSite.None;
 
         var groundY = HeightAt(x, z);
         if (TerrainGenerator.IsWaterColumn(x, z, groundY)) return OutcropSite.None;

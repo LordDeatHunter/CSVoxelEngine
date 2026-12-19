@@ -1,0 +1,101 @@
+using System;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Uplands;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace VoxelEngine.Tests.WorldGen.Uplands;
+
+/// <summary>
+/// Lifted land (<see cref="LiftedLand"/>): the term is the exact identity off every block and wherever its fade is 0,
+/// the blocks are a regular sight on grass land, their rims stand as sheer steps over the land round them, and a rim
+/// column keeps only a thin lip of soil so its wall shows rock.
+/// </summary>
+[Collection("Worldgen seed")]
+public sealed class LiftedLandTests(ITestOutputHelper output)
+{
+    private const int Extent = 3000;
+
+    private static void WithDynamicSeed(Action body)
+    {
+        TestContent.EnsureLoaded();
+        var previousSeed = WorldSeed.Value;
+        var previousProfile = WorldSeed.Profile;
+        try
+        {
+            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            body();
+        }
+        finally { WorldSeed.Apply(previousSeed, previousProfile); }
+    }
+
+    private static (int Height, int Bed, int Water, int Dirt) Column(int x, int z)
+    {
+        var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
+        var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
+        return (column.Heights[i], column.Bed[i], column.WaterLevel[i], column.DirtDepth[i]);
+    }
+
+    [Fact]
+    public void TheTermIsTheIdentityOffEveryBlockAndWhereItsFadeIsZero()
+    {
+        WithDynamicSeed(() =>
+        {
+            int off = 0, on = 0;
+            for (var x = -Extent; x <= Extent; x += 7)
+            for (var z = -Extent; z <= Extent; z += 11)
+            {
+                var height = 17.37f + (x & 15);
+                // Full desert, ocean, wetland or range weight: no lift anywhere
+                Assert.Equal(height, LiftedLand.Apply(x, z, height, 0f, 1f, 0f, 0f));
+                Assert.Equal(height, LiftedLand.Apply(x, z, height, 1f, 0f, 0f, 0f));
+                Assert.Equal(height, LiftedLand.Apply(x, z, height, 0f, 0f, 1f, 0f));
+                Assert.Equal(height, LiftedLand.Apply(x, z, height, 0f, 0f, 0f, 1f));
+                var lift = LiftedLand.LiftAt(x, z, out _);
+                if (lift > 0f)
+                {
+                    on++;
+                    Assert.True(LiftedLand.Apply(x, z, height, 0f, 0f, 0f, 0f) >= height + 1f);
+                    continue;
+                }
+                off++;
+                Assert.Equal(height, LiftedLand.Apply(x, z, height, 0f, 0f, 0f, 0f));
+            }
+            Assert.True(off > 0 && on > 0);
+            // A regular sight, not a rarity: a fair share of the sampled land is lifted
+            output.WriteLine($"lifted samples {on} of {on + off}");
+            Assert.True(on * 100 > (on + off), "more than one sample in a hundred lies on a lifted block");
+        });
+    }
+
+    [Fact]
+    public void ABlockRimIsASheerStepWithAThinSoilLip()
+    {
+        WithDynamicSeed(() =>
+        {
+            int rims = 0, sheer = 0, lip = 0, printed = 0;
+            for (var gx = -12; gx <= 12; gx++)
+            for (var gz = -12; gz <= 12; gz++)
+            {
+                var site = LiftedLand.SiteAt(gx, gz);
+                if (!site.Exists) continue;
+                if (printed++ < 10)
+                    output.WriteLine($"block ({site.X:F0}, {site.Z:F0}) r {site.Radius:F1} rise {site.Rise:F1} tier {site.TierRise:F1}");
+                // Walk out from the center along +x to the first column off the block
+                var z = (int)MathF.Floor(site.Z);
+                var x = (int)MathF.Floor(site.X);
+                while (LiftedLand.LiftAt(x + 1, z, out _) > 0f) x++;
+                var inside = Column(x, z);
+                var outside = Column(x + 1, z);
+                if (inside.Water >= inside.Height || outside.Water >= outside.Height) continue; // a river or lake cut it
+                rims++;
+                if (inside.Height - outside.Height >= 3) sheer++;
+                if (inside.Dirt <= UplandsConfig.LiftedLandWallSoil) lip++;
+            }
+            output.WriteLine($"rims {rims}, sheer {sheer}, thin lip {lip}");
+            Assert.True(rims > 10);
+            Assert.True(sheer * 10 >= rims * 7, "most rims step up sheer");
+            Assert.Equal(rims, lip);
+        });
+    }
+}

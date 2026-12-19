@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Spires;
+using VoxelEngine.WorldGen.Karst;
 using VoxelEngine.WorldGen.Uplands;
 using VoxelEngine.WorldGen.Water;
 using VoxelEngine.WorldGen.Wetlands;
@@ -174,9 +175,10 @@ public static class TerrainGenerator
     internal static Biome FloraBiomeAt(float x, float z)
     {
         var biome = BiomeWeights(x, z, out var oceanWeight, out var desertWeight);
-        return WorldSeed.Profile == WorldGenProfile.Dynamic
-            ? BiomeClassifier.DitherBiome(x, z, biome, oceanWeight, desertWeight)
-            : biome;
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return biome;
+        var flora = BiomeClassifier.DitherBiome(x, z, biome, oceanWeight, desertWeight);
+        // A sea karst islet's top grows its coast's flora
+        return flora == Biome.Ocean ? KarstIslets.FloraBiome(x, z) : flora;
     }
 
     /// <summary>The ocean and desert weights and the biome they classify to (<see cref="BiomeClassifier.BiomeWeights(float, float, out float, out float)"/>).</summary>
@@ -464,6 +466,8 @@ public static class TerrainGenerator
         bareRock |= forestRiser;
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
         bareRock |= ExtremeRanges.IsBare(range) || towerRock;
+        // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block
+        heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
 
         // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
         // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
@@ -760,6 +764,8 @@ public static class TerrainGenerator
                 var dirt = WorldGenerationConfig.DirtDepthBase
                            + WorldGenerationConfig.DirtDepthVariation * TerrainNoise.DirtNoise.GetNoise(worldX, worldZ);
                 var soil = Math.Clamp((int)MathF.Round(dirt), 1, 8);
+                // A lifted block's rim keeps a thin lip of soil so its wall shows rock (Uplands)
+                soil = LiftedLand.WallSoil(worldX, worldZ, soil);
 
                 // Ravine walls are exposed rock, not stacked grass/dirt terraces: strip the soil
                 // entirely once the column is cut deep enough, and thin it toward the rim so the
@@ -857,6 +863,10 @@ public static class TerrainGenerator
         funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the worldgen anomalies' islands, ledges, pillars, needles, bridges, mushroom rocks and hollow hills
         funky = AnomalyColumns.Apply(chunkX, chunkZ, anomalies, heights, funky);
+        // And the karst islets standing in the sea and the wide lakes; their verdicts keep clear of the spires and arches,
+        // whose verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
+        if (waterfalls)
+            funky = KarstIsletColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, dirtDepth, biomes, funky);
         // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
         // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);

@@ -1,0 +1,43 @@
+{
+  // Rock-sided land (seed 1337, Dynamic): karst islet clusters standing in the sea off a forest and a jungle coast and
+  // in a lake (KarstIslets), and blocks of grass land lifted whole with sheer rock walls (LiftedLand), each from eye
+  // height and from above. Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-islands.json.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [55.5, 58.5, -180.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "lifted_tiered", "hideHud": true },
+    { "op": "teleport", "pos": [60.5, 105.5, -250.5], "yaw": 45, "pitch": -35 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "lifted_tiered_above", "hideHud": true },
+    { "op": "teleport", "pos": [53.5, 40.5, -245.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "lifted_small", "hideHud": true },
+    { "op": "teleport", "pos": [318.5, 6.5, -1721.5], "yaw": 0, "pitch": -2 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islets_forest", "hideHud": true },
+    { "op": "teleport", "pos": [330.5, 45.5, -1680.5], "yaw": -40, "pitch": -35 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "islets_forest_above", "hideHud": true },
+    { "op": "teleport", "pos": [1226.5, 6.5, -1640.5], "yaw": 90, "pitch": -2 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islets_jungle", "hideHud": true },
+    { "op": "teleport", "pos": [-2885.5, 6.5, 1105.5], "yaw": 90, "pitch": 2 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islets_taiga_bay", "hideHud": true },
+    { "op": "teleport", "pos": [-2885.5, 75.5, 1095.5], "yaw": 90, "pitch": -32 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "islets_taiga_bay_above", "hideHud": true },
+    { "op": "teleport", "pos": [-1460.5, 6.5, -3690.5], "yaw": -90, "pitch": 2 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islets_forest_bay", "hideHud": true },
+    { "op": "teleport", "pos": [3990.5, 6.5, -310.5], "yaw": 0, "pitch": 2 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islets_savanna_bay", "hideHud": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [178.5, 30.5, -1765.5], "yaw": 50, "pitch": -32 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "islet_lake", "hideHud": true }
+  ]
+}
