@@ -26,7 +26,9 @@ invariant 20).
 Also done: irregular rivers (width, pools, meanders, braids) and the winding lakes (`WorldGen/Water/`,
 §6 Water, invariant 21).
 Also done: the rock-sided land: lifted land (§6 step 2b) and the karst islets (§6 step 5, invariant 22).
-Last updated 2026-12-19.
+Also done: the desert rock formations (buttes, slender and great arches, wave rock, cave rocks; `WorldGen/DesertRocks/`,
+documented under "Desert rock formations" in `docs/agents/biomes.md`, §11).
+Last updated 2026-12-20.
 
 ## In progress
 
@@ -1385,6 +1387,11 @@ unchanged); 23 of 300 random chunk columns changed.
   (`AnomalySites`, hashed sites with salt 0x414E4F4D, no new noise): islands, ledges, pillars, needles, sinkholes, slot
   canyons, mushroom rocks and hollow hills appear in old land, so seams appear at the edge of edited chunks there, and
   ruins and towers whose box meets a site move away.
+* **Desert rock formations re-lay their sites (2026-12-20).** Existing Dynamic seeds regenerate their unmodified desert
+  chunks with the formations (`DesertRockSites`, hashed sites with salt 0x44524F4B, no new noise; the paint reads
+  `ValueLattice` fields only): buttes, arches, wave rock and cave rocks appear in old desert, so seams appear at the edge of
+  edited chunks there, and ruins and towers whose box meets a site move away. The formations keep clear of the anomalies
+  (never the reverse), the oases and the desert sinkholes.
 * **The funky features were made common (2026-12-13).** Lower funky-terrain thresholds (same mask frequency, so old
   patches only spread), smaller spire and arch cells with higher chances, wider stacked-hill tiers and denser outcrop
   fields re-lay those features in existing Dynamic seeds: new spires, arches and outcrops appear in old land (and some old

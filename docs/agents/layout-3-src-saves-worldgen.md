@@ -824,6 +824,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   pinholes, cleanup, seal, cover, raised heights)
         SinkholeCut.cs         # a sinkhole's shaft, spiral ledge and slumped mouth in the heightmap
         SlotCut.cs             # a slot canyon's winding cut, floor ramp from end to end
+      DesertRocks/             # the desert rock formations (see Biomes, "Desert rock formations"; Dynamic only)
+        DesertRockKind.cs      # the five kinds: butte, slender arch, great arch, wave rock, cave rock
+        DesertRockSites.cs     # the cached verdict per cell: roll, kind, spot tries, Deserted, Clear (spawn, erg,
+                               #   volcanoes, anomalies, falls, hot springs, oases, sinkholes); Meets
+        DesertRockSite.cs      # one accepted site: its bodies, ribs, spires, swell and hollows, box, cover, Bits
+        DesertRockForms.cs     # each kind's builder on the land height (dry desert ground, spread, opening clear)
+        DesertRockColumns.cs   # Compute's hook: forms into the funky bands, tidy, cleanup, seal, cover, heights
+        DesertRockStrata.cs    # the sandstone paint: warm and pale bed palettes, the wave rock's swept laminae,
+                               #   the sand drift at the foot
       Shapes/                  # shared shape code for sculpted worldgen forms
         ISolidShape.cs         # a voxel solid: Bounds and Contains
         BandShapes.cs          # any ISolidShape's cells in one column as a funky band mask
@@ -832,6 +841,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
+        LayeredRock.cs         # a stepped, squarish rock of beds: per-bed set-back and lobes, rounded cap (buttes)
+        ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
+        RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
+        WaveSwell.cs           # summed rounded domes less a winding trough: the wave rock's surface
       Ranges/                  # the extreme ranges and the rock towers (see Biomes, "Extreme ranges", "Rock towers")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules

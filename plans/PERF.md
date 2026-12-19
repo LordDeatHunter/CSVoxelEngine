@@ -375,6 +375,14 @@ cost 115 ms in all, about 38 us per chunk column; `HillOutcropStamp.Stamp` with 
 (5796 chunks, most leave at the field test); `HillOutcrops.IsNear` (the tree, boulder and log gate) about 0.75 us per call
 warm. Next to a chunk's fill (milliseconds) this is noise.
 
+#### 2026-12-20 Desert rock formations column cost (headless, branch desert-rocks)
+
+Release, single thread, default seed, Dynamic, `DesertRockTests.ReportCostAndPlaces`: the chunk column at the center of
+each formation site against a plain one off it, `TerrainGenerator.Compute` warm: formation 2.6 ms, plain 1.1 ms a chunk
+column (the forms' band bits over their boxes, the per-column tidy and the `FunkyCleanup` flood of a tall butte's layers).
+Every other column pays one cached site lookup per chunk column. The cell verdict (the kind's builder over up to
+`SpotTries` spots, the other features' `Meets`) averages about 0.4 ms per 160-block cell, once.
+
 #### 2026-12-13 Worldgen anomalies column cost (headless, branch anomalies)
 
 Release, single thread, default seed, Dynamic, `AnomalyTests.ReportCostAndPlaces`: the chunk column at the center of 60

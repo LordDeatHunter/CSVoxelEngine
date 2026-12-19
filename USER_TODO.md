@@ -10,6 +10,8 @@
 
 - [ ] **Arid strata** — `blocks/red_sandstone.png` and `blocks/ochre_clay.png` are generated 32x32 opaque stand-ins. Replace with hand-drawn rust and warm ochre stone tiles; keep seamless cube faces, opaque pixels and distinct band colors.
 
+- [ ] **Desert strata** — `blocks/orange_sandstone.png`, `blocks/cream_sandstone.png` and `blocks/dark_red_sandstone.png` (the desert rock formations' extra beds, `tools/generate-desert-strata-tiles.py`: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon), then delete the generator.
+
 - [ ] **Raw crucible** — `items/crucible_raw.png` is `items/crucible.png` lifted and grayed toward wet clay (generated
   once in Python; no generator to remove). Draw the unfired bowl as its own 32x32 sprite that reads apart from the fired
   crucible (paler, softer, no fired sheen).
