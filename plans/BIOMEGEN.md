@@ -683,6 +683,9 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
   of the savanna/sand dither).
 * Boulders: Forest, Taiga, Steppe, Savanna floor.
 * Hill outcrops (Dynamic): Forest, Taiga, Steppe slopes (`HillOutcrops`, biome read at the site center).
+* Big boulders (Dynamic): every land biome by a share (`BigBoulders.BiomeShare`, read at the cluster center: forest and taiga
+  most, the desert least, none on the ocean, mangrove or erg), material by the same biome (`BoulderShape`), and the lake and
+  river shallows; see biomes.md "Big boulders".
 * Mobs: every land biome, including Charred, subject to ordinary ground rules (`MobSpawner.SpawnsMobs`).
 * Charred rivers and heat: the river network runs on through Charred land (only a volcano cone fades it,
   `WaterBodies.VolcanoRiverGate`); past the undithered Charred line (`WaterBodies.IsLavaRiver`) a river floods with
@@ -1104,7 +1107,9 @@ Grep `Biome\.` to confirm; at time of writing:
    identity) off every pillar and in a Legacy world, and a pillar verdict reads `LandHeight`, never a
    pillar (`DoubleHillTests`, `EarthPillarTests`). A hill outcrop (`HillOutcrops.SiteAt`) is `OutcropSite.None` and
    `IsNear` false in a Legacy world, and its verdict reads the column heights, never a tree, boulder or log, so the
-   trunk/boulder/log gates that ask it cannot recurse (`HillOutcropTests`).
+   trunk/boulder/log gates that ask it cannot recurse (`HillOutcropTests`). A big boulder cluster (`BigBoulders.SiteAt`)
+   is `BoulderSite.None` and `IsNear` false in a Legacy world, and its verdict reads the column heights, the biome, the water
+   and the structure, outcrop and pit footprints, never a tree, log or small boulder (`BigBoulderTests`).
 
 ---------------------------------------------------------------------------------------------------
 

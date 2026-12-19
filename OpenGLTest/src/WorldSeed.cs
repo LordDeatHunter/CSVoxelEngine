@@ -175,6 +175,7 @@ public static class WorldSeed
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();
         HillOutcrops.ResetCache();
+        BigBoulders.ResetCache();
         VolcanoSites.ResetCache();
         CaveLavaLakes.ResetCache();
         GreatLakes.ResetCaches();

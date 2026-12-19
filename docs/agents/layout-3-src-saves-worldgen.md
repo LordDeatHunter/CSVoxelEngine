@@ -896,7 +896,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TowerRuin.cs           # GL-free, pure: what BT-8's collapse leaves of a tower cell (RuinAt: hashed wall stumps, brick
                                #   rubble, floor 0's dressing kept, gravel and cobblestone piles on the ground slab; salt 0x5E80)
       Features/                # every surface feature generator (see "Biomes"); the underground ones below
+        BigBoulders.cs         # Dynamic big lone boulders: hashed cluster sites (cached verdicts), biome share, the trunk/log/
+                               #   small-boulder clearance gate (IsNear)
+        BigBoulderStamp.cs     # a chunk's share of every boulder cluster reaching it (air, leaves or water above ground, soil
+                               #   under it); its band
         BoulderGenerator.cs    # a rare 2-4 cell stone or cobblestone blob on the forest/taiga floor
+        BoulderShape.cs        # one cluster's voxelized rock: leaned superellipsoid cut by a flat top, steep facets and chips,
+                               #   sunk, propped over small gaps, biome material with cobble and moss patches, snow cap
+        BoulderSite.cs         # one accepted cluster: its cells, blocks, above-ground flags and kept-clear column mask
         BranchPileGenerator.cs # crossed-stick branch piles: up to 4 long thin logs sharing one air cell above the ground
         CairnGenerator.cs      # a 3-cell cobblestone stack with a pebble hat on a local summit
         TerrainCanyons.cs      # Dynamic warped dry open-canyon cut after water planning, with shore and elevated-water guards

@@ -288,6 +288,9 @@ public static class TreeGenerator
         // No trunk stands on a hill outcrop's rock or close round it (Dynamic)
         if (HillOutcrops.IsNear(x, z))
             return false;
+        // ... nor in or close round a big boulder (Dynamic)
+        if (BigBoulders.IsNear(x, z))
+            return false;
 
         var s = rules.Spacing;
         for (var dx = -s; dx <= s; dx++)

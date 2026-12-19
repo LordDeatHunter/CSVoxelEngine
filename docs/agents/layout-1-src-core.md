@@ -251,6 +251,8 @@ OpenGLTest/
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
       CoastConfig.cs           # the Dynamic coasts: shore band and noise, low cliffs, offshore feature sites and shapes
+      BoulderConfig.cs         # the big lone boulders (Dynamic): cell and chance, sizes and giants, sink, facets, clusters,
+                               #   prop gap, water depth, clearance, material patches and the verdict cache
       BigWaterConfig.cs        # big water (Dynamic): big-river mask, width, valley and bed; pond islands; waterfall
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
