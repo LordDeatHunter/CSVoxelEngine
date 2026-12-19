@@ -903,24 +903,44 @@ def _(i, k):
 
 
 # ---------------------------------------------------------------- quern
+# A quern's stones as a body, after CC0 millstones and stone rubbed on stone (freesound 868058-868060, 846425, 844329):
+# a crowd of short resonances at 240 Hz-3.4 kHz that the grinding keeps exciting, none of them long enough to be a note
+QUERN_STONE = [(238, -9, 60), (366, -9, 55), (468, -7, 50), (572, -5, 46), (676, -3, 42), (808, -1, 38), (944, 0, 34),
+               (1056, 0, 30), (1420, 1, 26), (1930, 0, 20), (2650, -2, 14), (3400, -5, 10)]
+
+
+def stone_body(tune=1.0, mix=0.9):
+    return {"type": "resonator", "mix": mix,
+            "modes": [{"hz": round(hz * tune, 1), "gain_db": db, "decay_ms": ms} for hz, db, ms in QUERN_STONE]}
+
+
 @group("quern_grind", 2, -22)
 def _(i, k):
     # One turn of the top stone, two seconds like the rotation itself (QuernManager.FullRotationSeconds), so a driven
-    # quern's turns run on from one into the next. After CC0 stone drags and scrapes (freesound 347149, 667283,
-    # 667284, 449932): a steady rasp at 400 Hz-2 kHz (centroid 1.2-1.8 kHz) that swells and eases twice a turn as the
-    # stone rides its high spots, a rumble under it at 100-300 Hz, and grit cracking between the faces
-    turn = env([(0, 0), (160, 0.85), (520, 1), (950, 0.7), (1380, 1), (1560, 0.8), (1940, 0)], "linear")
+    # quern's turns run on from one into the next. After CC0 millstones, mortars and stone rubbed on stone (freesound
+    # 868058-868060, 846425, 846434, 844329, 578490): the grind is not noise but grains, twenty and more onsets a
+    # second of stone catching and letting go (sfxer's `friction`), ringing the stones at 300 Hz-2 kHz (centroid
+    # 500-800 Hz) with next to nothing above 2 kHz; it judders six times a second as the runner rides its high spots
+    # (twelve rasps a turn, so the turns join in step), grain cracks between the faces, and the weight sits at
+    # 60-250 Hz. A steady band of hiss, as the first one had (3.5 onsets a second, a tenth of it above 2 kHz), is
+    # what a cloth rustle measures like (freesound 493457), so there is no noise layer above 250 Hz here
+    turn = env([(0, 0), (50, 0.9), (420, 1), (980, 0.8), (1400, 1), (1820, 0.85), (1990, 0)], "linear")
+    judder = lambda depth, phase=0.0: {"type": "gain", "db": {"lfo": {"hz": 6, "depth": -depth, "shape": "saw", "phase": phase}, "base": 0}}
+    tune = 1 + 0.05 * k
     return patch("", [
-        L("rasp", noise("crackle", {"random": {"rate_hz": 6, "depth": 900}, "base": 2600 + 300 * k}), turn, 0,
-          [{"type": "resonator", "material": "stone", "size": 0.7 + 0.04 * k, "damping": 0.6, "mix": 0.65},
-           bp({"random": {"rate_hz": 5, "depth": 280}, "base": 1050}, 0.45), flutter(22, 5)]),
-        L("scour", noise(), turn, -19, [bp({"random": {"rate_hz": 7, "depth": 900}, "base": 3200}, 0.5), flutter(35, 7)]),
-        L("drag", noise("pink"), turn, -4, [bp({"random": {"rate_hz": 4, "depth": 180}, "base": 520}, 0.5), flutter(14, 4)]),
-        L("rumble", noise("brown"), turn, -11, [hp(90), lp(300, slope=24), flutter(9, 4)]),
-        L("grit", parts("burst", {"random": {"rate_hz": 5, "depth": 70}, "base": 130}, (1400, 6500), (2, 14), q=2.5, jitter=16),
-          turn, -13),
-        L("crack", parts("click", 9, (900, 3200), (2, 8), jitter=10), turn, -12),
-    ], seed=561 + i, master=[shaper(4), rev(0.12, 0.06, 180)], duration=2000)
+        L("grind", {"type": "friction", "rate_hz": {"random": {"rate_hz": 9, "depth": 260}, "base": 300 + 30 * k},
+                    "roughness": 1, "grain_ms": [0.08, 0.4], "cascade": 0.55, "gain_jitter_db": 12},
+          turn, 0, [hp(260), stone_body(tune), lp(3600), judder(9), flutter(17, 4)]),
+        L("rasp", {"type": "friction", "rate_hz": {"random": {"rate_hz": 6, "depth": 50}, "base": 150},
+                   "roughness": 1, "grain_ms": [0.15, 0.9], "cascade": 0.75, "gain_jitter_db": 12},
+          turn, -5, [hp(200), stone_body(tune * 0.82, 0.8), lp(1800, slope=24), judder(10, 0.08)]),
+        L("crunch", parts("burst", {"random": {"rate_hz": 5, "depth": 9}, "base": 22}, (800, 3800), (3, 13), q=2, jitter=18),
+          turn, -5, [lp(4500)]),
+        L("crack", parts("click", 7, (600, 1900), (2, 8), jitter=10), turn, -11),
+        L("knock", {"type": "friction", "rate_hz": 70, "roughness": 1, "grain_ms": [2.5, 7], "cascade": 0.3, "gain_jitter_db": 10},
+          turn, -10, [hp(45), lp(200, slope=24), judder(6, 0.04)]),
+        L("rumble", noise("brown"), turn, -19, [hp(60), lp(220, slope=24), flutter(9, 4)]),
+    ], seed=561 + i, master=[shaper(3), rev(0.1, 0.05, 150)], duration=2000)
 
 
 @group("quern_done", 2, -20)

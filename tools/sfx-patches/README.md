@@ -65,11 +65,17 @@ noise puffs (leather under strain, a board taking weight); it has no resonator b
 made it a drum. `feet(...)` and `settle()` build a landing: two feet a few hundredths apart and the clothes and the
 weight catching up after them, which is what keeps a landing from being one dry hit.
 
+`friction` (sfxer's stick-slip source) is anything rubbed or ground: slips of one surface catching on another and
+letting go, in clusters, with no hiss between them. The quern's grind is that through `stone_body(...)`, the stones'
+own resonances as a `resonator` with explicit `modes`, and its only noise is the rumble under 250 Hz. A scrape made of
+band-passed noise with a wobbling level is what cloth measures like (a flat band up to 10 kHz, a few onsets a second;
+real stone on stone has twenty and more and next to nothing above 2 kHz), and it is what the first grind was.
+
 ## Timed clips
 
 `quern_grind` is exactly one turn of the top stone long (`QuernManager.FullRotationSeconds`, 2 s, set by the patch's
 `duration`), since a driven quern plays it once per turn and the turns must run on from one into the next. Change
-the two together.
+the two together. Its judder is a whole number of beats a turn (6 Hz, twelve rasps), so chained turns stay in step.
 
 ## References
 
