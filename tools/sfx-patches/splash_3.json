@@ -1,51 +1,22 @@
 {
   "name": "splash_3",
-  "seed": 343,
+  "seed": 21,
   "duration": "auto",
   "layers": [
     {
-      "id": "wash0",
+      "id": "slap",
       "source": {
         "type": "noise",
-        "color": "white"
+        "color": "pink"
       },
-      "gain_db": 0,
+      "gain_db": 4,
       "fx": [
         {
           "type": "filter",
-          "mode": "highpass",
-          "hz": 1600,
-          "q": 0.707,
+          "mode": "bandpass",
+          "hz": 800.0,
+          "q": 0.45,
           "slope": 12
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                13000
-              ],
-              [
-                260,
-                2900.0
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 0.8,
-          "slope": 12
-        },
-        {
-          "type": "gain",
-          "db": {
-            "random": {
-              "rate_hz": 25,
-              "depth": 3
-            },
-            "base": 0
-          }
         }
       ],
       "amp": {
@@ -55,11 +26,15 @@
             0
           ],
           [
-            57.2,
+            3,
             1
           ],
           [
-            260,
+            60,
+            0.3
+          ],
+          [
+            130,
             0
           ]
         ],
@@ -67,17 +42,17 @@
       }
     },
     {
-      "id": "wash210",
+      "id": "crack0",
       "source": {
         "type": "noise",
         "color": "white"
       },
-      "gain_db": -5,
+      "gain_db": -3,
       "fx": [
         {
           "type": "filter",
           "mode": "highpass",
-          "hz": 1600,
+          "hz": 300,
           "q": 0.707,
           "slope": 12
         },
@@ -88,24 +63,160 @@
             "env": [
               [
                 0,
-                9000
+                11000
               ],
               [
-                200,
-                2900.0
+                80,
+                2000
               ]
             ],
             "curve": "exp"
           },
-          "q": 0.8,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            16,
+            0.3
+          ],
+          [
+            80,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "crack330",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 300,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                8000
+              ],
+              [
+                80,
+                2000
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            16,
+            0.3
+          ],
+          [
+            80,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 330
+    },
+    {
+      "id": "plunge",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": 4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "wash",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 14,
+              "depth": 700
+            },
+            "base": 1650.0
+          },
+          "q": 0.4,
           "slope": 12
         },
         {
           "type": "gain",
           "db": {
             "random": {
-              "rate_hz": 25,
-              "depth": 3
+              "rate_hz": 38,
+              "depth": 6
             },
             "base": 0
           }
@@ -118,137 +229,81 @@
             0
           ],
           [
-            44.0,
+            15,
             1
           ],
           [
-            200,
+            100,
+            0.15
+          ],
+          [
+            350,
+            0.75
+          ],
+          [
+            550,
+            0.15
+          ],
+          [
+            950,
             0
           ]
         ],
-        "curve": "exp"
-      },
-      "start_ms": 210
+        "curve": "linear"
+      }
     },
     {
-      "id": "wash380",
-      "source": {
-        "type": "noise",
-        "color": "white"
-      },
-      "gain_db": -9,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "highpass",
-          "hz": 1600,
-          "q": 0.707,
-          "slope": 12
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                7000
-              ],
-              [
-                180,
-                2900.0
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 0.8,
-          "slope": 12
-        },
-        {
-          "type": "gain",
-          "db": {
-            "random": {
-              "rate_hz": 25,
-              "depth": 3
-            },
-            "base": 0
-          }
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            39.6,
-            1
-          ],
-          [
-            180,
-            0
-          ]
-        ],
-        "curve": "exp"
-      },
-      "start_ms": 380
-    },
-    {
-      "id": "drops",
+      "id": "gulp",
       "source": {
         "type": "particles",
-        "kind": "burst",
+        "kind": "bubble",
         "rate_hz": {
           "env": [
             [
               0,
-              500
+              60
             ],
             [
-              200,
-              900
+              260,
+              25
             ],
             [
-              560,
+              420,
               0.5
             ]
           ],
           "curve": "exp"
         },
         "hz": [
-          3000,
-          12000
+          260,
+          900
         ],
         "decay_ms": [
-          4,
-          22
+          35,
+          110
         ],
-        "q": 1.2,
-        "gain_jitter_db": 12,
-        "chirp_semitones": 0,
+        "q": 3,
+        "gain_jitter_db": 8,
+        "chirp_semitones": 7,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -9,
+      "gain_db": -3,
       "fx": [],
       "amp": {
         "env": [
           [
             0,
-            0
-          ],
-          [
-            40,
             1
           ],
           [
-            600,
+            460,
             0
           ]
         ],
         "curve": "linear"
-      }
+      },
+      "start_ms": 35
     },
     {
       "id": "bubbles",
@@ -258,31 +313,183 @@
         "rate_hz": {
           "env": [
             [
-              60,
-              90
+              0,
+              650
             ],
             [
-              600,
+              90,
+              130
+            ],
+            [
+              350,
+              560
+            ],
+            [
+              550,
+              110
+            ],
+            [
+              950,
               0.5
             ]
           ],
           "curve": "exp"
         },
         "hz": [
-          500,
-          2600
+          700,
+          3600
         ],
         "decay_ms": [
-          10,
-          40
+          5,
+          26
         ],
         "q": 3,
-        "gain_jitter_db": 12,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 6,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -3,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            100,
+            0.25
+          ],
+          [
+            350,
+            0.75
+          ],
+          [
+            550,
+            0.25
+          ],
+          [
+            950,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "spray",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              800
+            ],
+            [
+              100,
+              200
+            ],
+            [
+              350,
+              650
+            ],
+            [
+              800,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2200,
+          8500
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -7,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            100,
+            0.2
+          ],
+          [
+            350,
+            0.75
+          ],
+          [
+            550,
+            0.2
+          ],
+          [
+            950,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "drips",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              8
+            ],
+            [
+              300,
+              22
+            ],
+            [
+              1100,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1200,
+          4200
+        ],
+        "decay_ms": [
+          6,
+          22
+        ],
+        "q": 3,
+        "gain_jitter_db": 10,
         "chirp_semitones": 8,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -6,
+      "gain_db": -11,
       "fx": [],
       "amp": {
         "env": [
@@ -291,56 +498,22 @@
             1
           ],
           [
-            650,
+            1150,
             0
           ]
         ],
         "curve": "linear"
       },
-      "start_ms": 60
-    },
-    {
-      "id": "plunge",
-      "source": {
-        "type": "noise",
-        "color": "pink"
-      },
-      "gain_db": -12,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": 600,
-          "q": 0.707,
-          "slope": 12
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            30,
-            1
-          ],
-          [
-            160,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
+      "start_ms": 250
     }
   ],
   "master": {
     "fx": [
       {
         "type": "reverb",
-        "size": 0.2,
-        "decay_ms": 380,
-        "mix": 0.1,
+        "size": 0.25,
+        "decay_ms": 420,
+        "mix": 0.12,
         "damping": 0.5
       }
     ],

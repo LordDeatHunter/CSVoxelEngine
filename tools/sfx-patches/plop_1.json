@@ -4,77 +4,18 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "blip",
-      "source": {
-        "type": "particles",
-        "kind": "bubble",
-        "rate_hz": 14,
-        "hz": [
-          420.0,
-          900
-        ],
-        "decay_ms": [
-          30,
-          70
-        ],
-        "q": 3,
-        "gain_jitter_db": 3,
-        "chirp_semitones": 9,
-        "regularity": 0.9,
-        "spread": 0.2
-      },
-      "gain_db": 0,
-      "fx": [],
-      "amp": {
-        "env": [
-          [
-            0,
-            1
-          ],
-          [
-            110,
-            1
-          ],
-          [
-            150,
-            0
-          ]
-        ],
-        "curve": "linear"
-      }
-    },
-    {
-      "id": "drops",
+      "id": "slap",
       "source": {
         "type": "noise",
-        "color": "white"
+        "color": "pink"
       },
-      "gain_db": -9,
+      "gain_db": 2,
       "fx": [
         {
           "type": "filter",
-          "mode": "highpass",
-          "hz": 1800,
-          "q": 0.707,
-          "slope": 12
-        },
-        {
-          "type": "filter",
-          "mode": "lowpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                9000
-              ],
-              [
-                110,
-                3500
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 0.707,
+          "mode": "bandpass",
+          "hz": 1400.0,
+          "q": 0.5,
           "slope": 12
         }
       ],
@@ -85,11 +26,11 @@
             0
           ],
           [
-            10,
+            2,
             1
           ],
           [
-            120,
+            50,
             0
           ]
         ],
@@ -97,15 +38,60 @@
       }
     },
     {
-      "id": "tail",
+      "id": "bloop",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": 16,
+        "hz": [
+          380.0,
+          620
+        ],
+        "decay_ms": [
+          40,
+          80
+        ],
+        "q": 3,
+        "gain_jitter_db": 3,
+        "chirp_semitones": 8,
+        "regularity": 0.9,
+        "spread": 0.2
+      },
+      "gain_db": -11,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            90,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 12
+    },
+    {
+      "id": "bubbles",
       "source": {
         "type": "particles",
         "kind": "bubble",
         "rate_hz": {
           "env": [
             [
-              40,
-              40
+              0,
+              260
+            ],
+            [
+              90,
+              80
             ],
             [
               300,
@@ -115,20 +101,20 @@
           "curve": "exp"
         },
         "hz": [
-          700,
-          2400
+          800,
+          3200
         ],
         "decay_ms": [
-          10,
-          30
+          5,
+          22
         ],
         "q": 3,
         "gain_jitter_db": 12,
-        "chirp_semitones": 7,
+        "chirp_semitones": 6,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -9,
+      "gain_db": -2,
       "fx": [],
       "amp": {
         "env": [
@@ -137,12 +123,109 @@
             1
           ],
           [
-            320,
+            330,
             0
           ]
         ],
         "curve": "linear"
       }
+    },
+    {
+      "id": "spray",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              400
+            ],
+            [
+              120,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2200,
+          7500
+        ],
+        "decay_ms": [
+          2,
+          12
+        ],
+        "q": 1.5,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            140,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "drips",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              18
+            ],
+            [
+              360,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1400,
+          3800
+        ],
+        "decay_ms": [
+          6,
+          20
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 8,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -10,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 110
     }
   ],
   "master": {

@@ -1,0 +1,659 @@
+{
+  "name": "duck_ambient_3",
+  "seed": 623,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "quack0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 12.5
+          },
+          "base": 250.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -3
+            ],
+            [
+              37.5,
+              1
+            ],
+            [
+              90.0,
+              0
+            ],
+            [
+              150,
+              -4
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -0.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 9,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            90.0,
+            0.8
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "quack0_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -14.0,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            90.0,
+            0.8
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "quack229",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 12.125
+          },
+          "base": 242.5
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -3
+            ],
+            [
+              35.5,
+              1
+            ],
+            [
+              85.2,
+              0
+            ],
+            [
+              142,
+              -4
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -2.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 9,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            28.400000000000002,
+            1
+          ],
+          [
+            85.2,
+            0.8
+          ],
+          [
+            142,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 229
+    },
+    {
+      "id": "quack229_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -16.5,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            28.400000000000002,
+            1
+          ],
+          [
+            85.2,
+            0.8
+          ],
+          [
+            142,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 229
+    },
+    {
+      "id": "quack458",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 11.76125
+          },
+          "base": 235.225
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -3
+            ],
+            [
+              33.5,
+              1
+            ],
+            [
+              80.39999999999999,
+              0
+            ],
+            [
+              134,
+              -4
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -5.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 9,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            26.8,
+            1
+          ],
+          [
+            80.39999999999999,
+            0.8
+          ],
+          [
+            134,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 458
+    },
+    {
+      "id": "quack458_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -19.0,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            26.8,
+            1
+          ],
+          [
+            80.39999999999999,
+            0.8
+          ],
+          [
+            134,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 458
+    },
+    {
+      "id": "quack687",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 11.4084125
+          },
+          "base": 228.16825
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -3
+            ],
+            [
+              31.5,
+              1
+            ],
+            [
+              75.6,
+              0
+            ],
+            [
+              126,
+              -4
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -7.5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 6000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        },
+        {
+          "type": "shaper",
+          "drive_db": 9,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25.200000000000003,
+            1
+          ],
+          [
+            75.6,
+            0.8
+          ],
+          [
+            126,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 687
+    },
+    {
+      "id": "quack687_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -21.5,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": 0,
+          "mix": 0.9,
+          "bands": [
+            {
+              "hz": 2050,
+              "q": 5,
+              "gain_db": 0
+            },
+            {
+              "hz": 1350,
+              "q": 6,
+              "gain_db": -5
+            },
+            {
+              "hz": 3000,
+              "q": 8,
+              "gain_db": -10
+            }
+          ]
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25.200000000000003,
+            1
+          ],
+          [
+            75.6,
+            0.8
+          ],
+          [
+            126,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 687
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 320,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 200,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -21,
+      "peak_db": -1
+    }
+  }
+}

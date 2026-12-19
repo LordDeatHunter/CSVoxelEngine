@@ -4,19 +4,19 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": 0,
+      "gain_db": -1,
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 250.0,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 240.0,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -26,11 +26,11 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            140,
+            100,
             0
           ]
         ],
@@ -73,13 +73,13 @@
         "type": "noise",
         "color": "white"
       },
-      "gain_db": -12,
+      "gain_db": -9,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 4200,
-          "q": 0.8,
+          "hz": 3600,
+          "q": 0.6,
           "slope": 12
         }
       ],
@@ -129,7 +129,7 @@
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -8,
+      "gain_db": -3,
       "fx": [],
       "amp": {
         "env": [

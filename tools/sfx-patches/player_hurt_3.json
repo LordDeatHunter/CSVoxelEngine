@@ -4,7 +4,7 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
@@ -13,10 +13,10 @@
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 210,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 300.0,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -26,11 +26,11 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            110,
+            50,
             0
           ]
         ],
@@ -43,42 +43,12 @@
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": 0,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": 1100.0,
-          "q": 0.9,
-          "slope": 12
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            1
-          ],
-          [
-            36,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
-    },
-    {
-      "id": "smack",
-      "source": {
-        "type": "noise",
-        "color": "white"
-      },
       "gain_db": -6,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 4000,
+          "hz": 1350.0,
           "q": 0.8,
           "slope": 12
         }
@@ -98,30 +68,18 @@
       }
     },
     {
-      "id": "breath",
+      "id": "exhale",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -7,
+      "gain_db": -11,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                580.0
-              ],
-              [
-                140,
-                380
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 2.6,
+          "hz": 1900,
+          "q": 0.6,
           "slope": 12
         }
       ],
@@ -132,28 +90,32 @@
             0
           ],
           [
-            14,
+            40,
             1
           ],
           [
             150,
+            0.6
+          ],
+          [
+            240,
             0
           ]
         ],
-        "curve": "exp"
+        "curve": "linear"
       },
-      "start_ms": 12
+      "start_ms": 18
     },
     {
-      "id": "crunch",
+      "id": "cloth",
       "source": {
         "type": "particles",
-        "kind": "click",
+        "kind": "burst",
         "rate_hz": {
           "env": [
             [
               0,
-              220
+              300
             ],
             [
               60,
@@ -163,20 +125,20 @@
           "curve": "exp"
         },
         "hz": [
-          900,
-          3500
+          700,
+          3000
         ],
         "decay_ms": [
-          1,
-          6
+          3,
+          14
         ],
-        "q": 3,
+        "q": 2,
         "gain_jitter_db": 12,
         "chirp_semitones": 0,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -12,
+      "gain_db": -11,
       "fx": [],
       "amp": {
         "env": [
@@ -191,19 +153,142 @@
         ],
         "curve": "exp"
       }
+    },
+    {
+      "id": "grunt",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 2.8080000000000003
+          },
+          "base": 234.0
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              1
+            ],
+            [
+              40,
+              3
+            ],
+            [
+              120,
+              -1
+            ],
+            [
+              245,
+              -9
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 4500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": -3,
+          "mix": 0.9,
+          "vowel": "e"
+        },
+        {
+          "type": "shaper",
+          "drive_db": 3,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            156.0,
+            0.8
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 18
+    },
+    {
+      "id": "grunt_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": -3,
+          "mix": 0.9,
+          "vowel": "e"
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            156.0,
+            0.8
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 18
     }
   ],
   "master": {
     "fx": [
       {
-        "type": "transient",
-        "attack_db": 4,
-        "sustain_db": 0
-      },
-      {
-        "type": "shaper",
-        "drive_db": 4,
-        "curve": "tanh"
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 110,
+        "q": 0.707,
+        "slope": 12
       },
       {
         "type": "reverb",

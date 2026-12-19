@@ -7,7 +7,7 @@
       "start_ms": 0,
       "source": {
         "type": "fm",
-        "hz": 505.4,
+        "hz": 601.1,
         "ratio": 2,
         "index": {
           "lfo": {
@@ -48,7 +48,7 @@
       "start_ms": 0,
       "source": {
         "type": "fm",
-        "hz": 757.3,
+        "hz": 900.6,
         "ratio": 2,
         "index": {
           "lfo": {
@@ -89,7 +89,7 @@
       "start_ms": 0,
       "source": {
         "type": "fm",
-        "hz": 1134.6,
+        "hz": 1349.3,
         "ratio": 2,
         "index": {
           "lfo": {
@@ -130,7 +130,7 @@
       "start_ms": 0,
       "source": {
         "type": "fm",
-        "hz": 1514.6,
+        "hz": 1801.1,
         "ratio": 2,
         "index": {
           "lfo": {
@@ -189,7 +189,7 @@
           "curve": "exp"
         },
         "hz": [
-          2415,
+          2872,
           10575
         ],
         "decay_ms": [
@@ -278,7 +278,7 @@
           "hardness": 0.7,
           "position": 0.28
         },
-        "hz": 523.25
+        "hz": 622.25
       },
       "gain_db": -2,
       "fx": [],

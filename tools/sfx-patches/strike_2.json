@@ -4,23 +4,161 @@
   "duration": "auto",
   "layers": [
     {
+      "id": "scrape",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                2600
+              ],
+              [
+                95,
+                6900.0
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.0,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 120,
+              "depth": 9
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0.4
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            105,
+            0.2
+          ],
+          [
+            135,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "grit",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              1200
+            ],
+            [
+              95,
+              4500
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -1,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 2000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0.4
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            105,
+            0.2
+          ],
+          [
+            135,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
       "id": "flint",
       "source": {
         "type": "modal",
         "material": "stone",
         "size": 0.16,
-        "damping": 0.6,
+        "damping": 0.88,
         "mode_count": 20,
         "strike": {
           "hardness": 1.0,
           "position": 0.28
         }
       },
-      "gain_db": -2,
-      "fx": []
+      "gain_db": -5,
+      "fx": [],
+      "start_ms": 95
     },
     {
-      "id": "contact",
+      "id": "steel",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.12,
+        "damping": 0.93,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        },
+        "hz": 2450.0
+      },
+      "gain_db": -15,
+      "fx": [],
+      "start_ms": 95
+    },
+    {
+      "id": "snap",
       "source": {
         "type": "noise",
         "color": "white"
@@ -47,53 +185,8 @@
           ]
         ],
         "curve": "exp"
-      }
-    },
-    {
-      "id": "scrape",
-      "source": {
-        "type": "noise",
-        "color": "white"
       },
-      "gain_db": -8,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                3000
-              ],
-              [
-                50,
-                6500
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 1.2,
-          "slope": 12
-        }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            4,
-            1
-          ],
-          [
-            55,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
+      "start_ms": 95
     },
     {
       "id": "sparks",
@@ -107,7 +200,7 @@
               320
             ],
             [
-              110,
+              120,
               0.5
             ]
           ],
@@ -136,12 +229,13 @@
             1
           ],
           [
-            130,
+            140,
             0
           ]
         ],
         "curve": "exp"
-      }
+      },
+      "start_ms": 95
     }
   ],
   "master": {

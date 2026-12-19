@@ -50,19 +50,19 @@
       }
     },
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
-        "color": "brown"
+        "color": "pink"
       },
-      "gain_db": 2,
+      "gain_db": -2,
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 170,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 210,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -72,11 +72,11 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            140,
+            110,
             0
           ]
         ],

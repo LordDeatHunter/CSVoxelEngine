@@ -34,13 +34,32 @@ new sound sits in the mix without a per-group volume:
 | block break, mob hit and death | -17 |
 | pickups, chimes, station and waystone cues | -18 to -20 |
 | block place, landings | -19 to -20 |
-| item uses, plops, plants and other soft sounds | -21 to -24 |
-| interface clicks, panel open and close | -26 |
+| duck hit and death, duck quacks | -18, -21 |
+| item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds | -21 to -24 |
+| panel open and close | -24 |
+| interface clicks, button press and release | -26, -28 |
 
 Frequent groups have 2-4 variants; rare one-off cues have one.
 
+## Reversed pairs
+
+A sound that is another one backwards is not authored: `reversed_group("ui_close", "ui_open", lufs)` in
+`make_patches.py` writes the source group's patches again with `"master": { "reverse": true }`, and sfxer renders
+the same samples mirrored (its quiet tail cut short, so the reversed clip speaks at once). The panel's close is its
+open reversed and a button's release (`ui_release`) is its press (`ui_press`) reversed. Change the source group and
+run both through `make_patches.py` and `render.py`.
+
+## Voices and bodies
+
+`voice(...)` in `make_patches.py` is a throat: a saw buzz with a little breath noise through a formant, either a
+vowel (the player's grunt and groan, the small animals' squeak) or the script's own resonances (`BILL`, the duck's
+quack). `thud(...)` is a body blow made of band-passed noise with nothing under 100 Hz. Use it instead of a swept
+sine wherever something lands, hits or breaks: the sine under a hit is what makes a clip read as a drum.
+
 ## References
 
-The glass break, the splash and the eating crunch were shaped against measurements of CC0 recordings (their
-spectrum and envelope, through sfxer's `analyze`). No recording is used as patch material and none is in this
+The glass break, the splash and plop, the eating crunch, the duck, the panel's bag rustle, the fire starter's
+scrape and fizzle, the player's grunt, the body hits, the waystone whoosh and the button click were shaped against
+measurements of CC0 recordings (their spectrum and envelope, through sfxer's `analyze`, and what its `judge` hears
+in them). No recording is used as patch material and none is in this
 repository: every clip here is synthesized from its patch.

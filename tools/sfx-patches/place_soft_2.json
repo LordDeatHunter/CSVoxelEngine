@@ -13,6 +13,13 @@
       "fx": [
         {
           "type": "filter",
+          "mode": "highpass",
+          "hz": 110,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
           "mode": "lowpass",
           "hz": {
             "env": [
@@ -22,7 +29,7 @@
               ],
               [
                 100,
-                180
+                260
               ]
             ],
             "curve": "exp"
@@ -50,7 +57,7 @@
       }
     },
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
@@ -59,10 +66,10 @@
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 260,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 280,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -72,11 +79,11 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            100,
+            80,
             0
           ]
         ],

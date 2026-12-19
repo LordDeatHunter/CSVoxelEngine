@@ -90,6 +90,30 @@ def with_lufs(p, lufs, name=None):
 K = [0.0, 1.0, -1.0, 0.5]  # per-variant nudge
 click = lambda hz, ms, gain: L("contact", noise(), env([(0, 1), (ms, 0)]), gain, [bp(hz, 0.8)])
 thump = lambda hz, ms, gain, color="brown": L("thump", noise(color), env([(0, 0), (1, 1), (ms, 0)]), gain, [lp(hz, slope=24)])
+# A thud with its weight at `hz` and nothing under it: the thump above puts most of its energy below 100 Hz, which under a
+# short hit is a drum (or, on small speakers, nothing at all). Bodies, soil and footfalls use this one
+thud = lambda hz, ms, gain, id="thud", start=0: L(id, noise("pink"), env([(0, 0), (2, 1), (ms, 0)]), gain, [bp(hz, 0.6)], start=start)
+
+flutter = lambda rate, depth: {"type": "gain", "db": {"random": {"rate_hz": rate, "depth": depth}, "base": 0}}
+
+
+def voice(id, hz, ms, glide, vowel, shift, gain=0.0, start=0, rough=0.03, breath=-12, tilt=2600, drive=5):
+    """A voiced call (a quack, a grunt): a jittering buzz that glides in pitch (`glide`: [(ms, semitones)]) through a
+    mouth, plus breath noise through the same mouth. `vowel` is a human vowel letter or, for a voice that is not
+    human, its own resonances as [(hz, q, gain_db)]. Returns its two layers."""
+    amp = env([(0, 0), (min(30, ms * 0.2), 1), (ms * 0.6, 0.8), (ms, 0)], "linear")
+    mouth = {"type": "formant", "shift_semitones": shift, "mix": 0.9}
+    if isinstance(vowel, str):
+        mouth["vowel"] = vowel
+    else:
+        mouth["bands"] = [{"hz": hz_, "q": q, "gain_db": db} for hz_, q, db in vowel]
+    return [
+        L(id, {"type": "osc", "shape": "saw", "hz": {"random": {"rate_hz": 70, "depth": hz * rough}, "base": hz},
+               "pitch_semitones": env(glide, "linear")},
+          amp, gain, [lp(tilt), mouth, shaper(drive), flutter(55, 3)], start=start),
+        L(id + "_air", noise("pink"), amp, gain + breath, [mouth], start=start),
+    ]
+
 
 G = {}  # group -> list of patch builders (one per variant)
 
@@ -101,13 +125,23 @@ def group(name, count, lufs):
     return deco
 
 
+def reversed_group(name, source, lufs):
+    """Group `name` is group `source` played backwards (sfxer's master.reverse), clip for clip: a close from its open,
+    a release from its press. Never authored by itself, so the pair cannot drift apart."""
+    def build(make, n):
+        p = make()
+        p["master"]["reverse"] = True
+        return with_lufs(p, lufs, name + p["name"][len(source):])
+    G[name] = [(lambda make=make, n=n: build(make, n)) for n, make in enumerate(G[source])]
+
+
 # ---------------------------------------------------------------- blocks: place
 @group("place_stone", 3, -19)
 def _(i, k):
     return patch("", [
         L("body", modal("stone", 0.5 + 0.05 * k, 0.7, 0.12, modes=32), fx=[{"type": "eq", "low_db": 3, "high_db": 1}]),
         click(3000 + 400 * k, 10, -8),
-        thump(190, 110, 2),
+        thud(230, 80, -3),
         L("knock", noise("pink"), env([(0, 1), (38, 0)]), -1, [bp(620 + 60 * k, 1.4)]),
         L("grit", parts("burst", env([(0, 260), (70, 0)]), (1400, 5200), (2, 14)), env([(0, 1), (90, 0)]), -17),
     ], seed=11 + i, master=[shaper(8), rev(0.12, 0.06, 180)])
@@ -126,8 +160,8 @@ def _(i, k):
 def _(i, k):
     return patch("", [
         L("pat", noise("pink"), env([(0, 0), (2, 1), (110 + 10 * k, 0)]), 0,
-          [lp(env([(0, 1100 + 150 * k), (100, 180)]), 0.8)]),
-        thump(260, 100, -6, "pink"),
+          [hp(110), lp(env([(0, 1100 + 150 * k), (100, 260)]), 0.8)]),
+        thud(280, 80, -6),
         L("scuff", noise(), env([(0, 1), (45, 0)]), -10, [bp(4500, 0.8)]),
         L("grit", parts("burst", env([(0, 420), (90, 0)]), (900, 6500), (3, 22), q=2), env([(0, 1), (130, 0)]), -2),
     ], seed=31 + i, master=[rev(0.1, 0.05, 150)])
@@ -166,7 +200,7 @@ def _(i, k):
     return patch("", [
         L("crack", modal("stone", 0.52 + 0.05 * k, 0.92, 0.12, modes=40), fx=[{"type": "eq", "low_db": 2, "high_db": 2}]),
         L("snap", noise(), env([(0, 1), (26, 0)]), -4, [bp(2600 + 300 * k, 0.7)]),
-        thump(170, 160, 2),
+        thud(200, 130, -1),
         L("knock", noise("pink"), env([(0, 1), (55, 0)]), 0, [bp(560 + 50 * k, 1.2)]),
         L("debris", parts("burst", env([(0, 520), (110, 150), (380, 0)]), (700, 4600), (4, 30), q=3),
           env([(0, 1), (260, 0.5), (420, 0)], "linear"), -8),
@@ -189,8 +223,8 @@ def _(i, k):
 @group("break_soft", 3, -19)
 def _(i, k):
     return patch("", [
-        L("puff", noise("pink"), env([(0, 0), (3, 1), (170, 0)]), 0, [lp(env([(0, 1800 + 200 * k), (150, 220)]), 0.8)]),
-        thump(120, 150, -1),
+        L("puff", noise("pink"), env([(0, 0), (3, 1), (170, 0)]), 0, [hp(100), lp(env([(0, 1800 + 200 * k), (150, 260)]), 0.8)]),
+        thud(170, 130, -4),
         L("crumble", parts("burst", env([(0, 600), (100, 220), (330, 0)]), (400, 2800), (4, 34), q=2),
           env([(0, 1), (240, 0.5), (380, 0)], "linear"), -5),
         L("grains", parts("click", env([(10, 160), (300, 0)]), (1200, 5000), (1, 5)), env([(0, 1), (320, 0)], "linear"), -17),
@@ -291,10 +325,10 @@ def _(i, k):
 @group("land", 2, -20)
 def _(i, k):
     return patch("", [
-        thump(230 + 20 * k, 140, 0, "pink"),
+        thud(220 + 20 * k, 100, -1),
         L("slap", noise("pink"), env([(0, 1), (40, 0)]), -2, [bp(600, 0.8)]),
-        L("scuff", noise(), env([(0, 1), (60, 0)]), -12, [bp(4200, 0.8)]),
-        L("grit", parts("burst", env([(0, 300), (110, 0)]), (800, 5500), (3, 20), q=2), env([(0, 1), (140, 0)]), -8),
+        L("scuff", noise(), env([(0, 1), (60, 0)]), -9, [bp(3600, 0.6)]),
+        L("grit", parts("burst", env([(0, 300), (110, 0)]), (800, 5500), (3, 20), q=2), env([(0, 1), (140, 0)]), -3),
     ], seed=181 + i, master=[shaper(3), rev(0.12, 0.06, 170)])
 
 
@@ -303,21 +337,22 @@ def _(i, k):
 def _(i, k):
     return patch("", [
         L("slap", noise("pink"), env([(0, 1), (46, 0)]), 0, [bp(950 + 120 * k, 0.8)]),
-        thump(230, 100, 0, "pink"),
-        L("cloth", parts("burst", env([(0, 300), (60, 0)]), (700, 3000), (3, 14), q=2), env([(0, 1), (70, 0)]), -9),
-        L("smack", noise(), env([(0, 1), (22, 0)]), -9, [bp(3800, 0.8)]),
+        thud(300, 60, -1),
+        L("flesh", noise("pink"), env([(0, 0), (5, 1), (120, 0)]), -6, [bp(520, 0.5)]),
+        L("cloth", parts("burst", env([(0, 300), (60, 0)]), (700, 3000), (3, 14), q=2), env([(0, 1), (70, 0)]), -5),
+        L("smack", noise(), env([(0, 1), (30, 0)]), -6, [hp(1400), lp(9000)]),
     ], seed=191 + i, master=[trans(4), shaper(4), rev(0.1, 0.05, 150)])
 
 
 @group("mob_death", 2, -16)
 def _(i, k):
     return patch("", [
-        thump(160, 220, 0),
+        thud(260, 140, 0),
         L("slap", noise("pink"), env([(0, 1), (50, 0)]), -4, [bp(800, 0.9)]),
         L("smack", noise(), env([(0, 1), (24, 0)]), -9, [bp(3600, 0.8)]),
         L("breath", noise("pink"), env([(0, 0), (60, 1), (420, 0)]), -7,
           [bp(env([(0, 900 + 80 * k), (400, 260)]), 1.6)], start=40),
-        L("fall", noise("brown"), env([(0, 0), (3, 1), (130, 0)]), -3, [lp(240, slope=24)], start=260 + 30 * i),
+        thud(240, 120, -3, "fall", start=260 + 30 * i),
         L("fallslap", noise("pink"), env([(0, 1), (30, 0)]), -9, [bp(700, 0.9)], start=260 + 30 * i),
     ], seed=201 + i, master=[shaper(4), rev(0.16, 0.09, 300)])
 
@@ -327,7 +362,7 @@ def _(i, k):
     return patch("", [
         L("body", modal("stone", 0.62 + 0.05 * k, 0.85, 0.2, modes=36)),
         click(2600, 12, -8),
-        thump(170, 140, 2),
+        thud(210, 110, -2),
         L("knock", noise("pink"), env([(0, 1), (50, 0)]), 0, [bp(480, 1.2)]),
         L("grit", parts("burst", env([(0, 320), (140, 0)]), (900, 4500), (3, 22)), env([(0, 1), (170, 0)]), -11),
     ], seed=211 + i, master=[shaper(8), rev(0.16, 0.08, 240)])
@@ -336,7 +371,7 @@ def _(i, k):
 @group("rock_mob_death", 1, -16)
 def _(i, k):
     p = recipe("crumble", seed=221, length_ms=800, size=0.55, density=0.6, brightness=0.5)
-    p["layers"].append(thump(170, 260, 4))
+    p["layers"].append(thud(190, 220, 0))
     p["master"]["fx"] = [shaper(8)] + list(p["master"].get("fx", []))
     p["layers"].append(L("crack", modal("stone", 0.7, 0.95, 0.1, modes=40), gain=-2))
     return p
@@ -362,16 +397,15 @@ def _(i, k):
 
 
 def squeak(hz, ms, up, down, gain):
-    return L("squeak", {"type": "osc", "shape": "triangle", "hz": hz, "unison": 3, "detune_cents": 18,
-                        "pitch_semitones": env([(0, 0), (ms * 0.3, up), (ms, down)], "linear")},
-             env([(0, 0), (6, 1), (ms * 0.6, 0.7), (ms, 0)], "linear"), gain,
-             [bp(hz * 1.4, 2.5), {"type": "gain", "db": {"random": {"rate_hz": 60, "depth": 3}, "base": 0}}])
+    # A small animal's cry: a thin voice through a small mouth (resonances at 2.6 and 4.2 kHz). A bare triangle wave
+    # gliding up and down, which this used to be, is a chiptune blip
+    return voice("squeak", hz * 0.55, ms, [(0, 0), (ms * 0.3, up), (ms, down)], [(2600, 4, 0), (4200, 6, -6), (1500, 5, -8)], 0,
+                 gain, rough=0.02, breath=-9, tilt=9000, drive=4)
 
 
 @group("small_hit", 2, -19)
 def _(i, k):
-    return patch("", [
-        squeak(1500 + 250 * k, 110, 5, -4, -6),
+    return patch("", squeak(1500 + 250 * k, 110, 5, -4, -1) + [
         L("pat", noise(), env([(0, 1), (28, 0)]), 0, [bp(2600, 0.7)]),
         thump(280, 70, -3),
     ], seed=251 + i, master=[rev(0.1, 0.05, 150)])
@@ -379,8 +413,7 @@ def _(i, k):
 
 @group("small_death", 1, -19)
 def _(i, k):
-    return patch("", [
-        squeak(1700, 260, 3, -12, -5),
+    return patch("", squeak(1700, 260, 3, -12, -1) + [
         L("pat", noise(), env([(0, 1), (28, 0)]), 0, [bp(2400, 0.7)]),
         thump(260, 90, -3),
     ], seed=261, master=[rev(0.12, 0.06, 200)])
@@ -394,29 +427,36 @@ def _(i, k):
 # ---------------------------------------------------------------- player
 @group("player_hurt", 3, -16)
 def _(i, k):
+    # After CC0 pain grunts and body hits (freesound 547197-547205, 719053, 685204): a fleshy thud at 200-800 Hz with
+    # no ring under 100 Hz (that is the drum), then a quarter second of voice: a buzz that starts high and falls
+    # about an octave, mouthed "ah" or "oh", swelling over 50 ms. Half of it is breath: a bare low buzz is a rude noise, not a voice
+    vowel, shift = [("a", -2), ("o", 3), ("e", -3)][i]
     return patch("", [
-        thump(210, 110, 0, "pink"),
-        L("slap", noise("pink"), env([(0, 1), (36, 0)]), 0, [bp(1250 + 150 * k, 0.9)]),
-        L("smack", noise(), env([(0, 1), (22, 0)]), -6, [bp(4000, 0.8)]),
-        L("breath", noise("pink"), env([(0, 0), (14, 1), (150, 0)]), -7, [bp(env([(0, 620 + 40 * k), (140, 380)]), 2.6)],
-          start=12),
-        L("crunch", parts("click", env([(0, 220), (60, 0)]), (900, 3500), (1, 6)), env([(0, 1), (70, 0)]), -12),
-    ], seed=281 + i, master=[trans(4), shaper(4), rev(0.1, 0.05, 150)])
+        thud(330 + 30 * k, 50, 0),
+        L("slap", noise("pink"), env([(0, 1), (22, 0)]), -6, [bp(1500 + 150 * k, 0.8)]),
+        L("exhale", noise("pink"), env([(0, 0), (40, 1), (150, 0.6), (240, 0)], "linear"), -11, [bp(1900, 0.6)], start=18),
+        L("cloth", parts("burst", env([(0, 300), (60, 0)]), (700, 3000), (3, 14), q=2), env([(0, 1), (70, 0)]), -11),
+    ] + voice("grunt", 250 + 16 * k, 230 + 15 * i, [(0, 1), (40, 3), (120, -1), (245, -9)], vowel, shift, -1, start=18,
+              rough=0.012, breath=-2, tilt=4500, drive=3),
+        seed=281 + i, master=[hp(110), rev(0.1, 0.05, 150)])
 
 
 @group("player_death", 1, -15)
 def _(i, k):
+    # The hurt drawn out: the same thud, then a groan that falls for two thirds of a second and runs out of breath,
+    # and the body dropping (a soft double thump, not a drum)
+    drop = lambda at, gain: [
+        thud(260, 110, gain, f"drop{at}", start=at),
+        L(f"dropslap{at}", noise("pink"), env([(0, 1), (30, 0)]), gain - 7, [bp(800, 0.8)], start=at),
+    ]
     return patch("", [
-        thump(190, 320, 0, "pink"),
-        L("slap", noise("pink"), env([(0, 1), (45, 0)]), -2, [bp(900, 0.9)]),
-        L("smack", noise(), env([(0, 1), (26, 0)]), -8, [bp(3800, 0.8)]),
-        L("fall", {"type": "osc", "shape": "saw", "hz": 165, "unison": 7, "detune_cents": 35,
-                   "pitch_semitones": env([(0, 0), (700, -14)], "linear")},
-          env([(0, 0), (20, 1), (400, 0.5), (750, 0)], "linear"), -13, [lp(env([(0, 1400), (700, 260)]), 1.4), shaper(6)]),
-        L("air", noise("pink"), env([(0, 0), (120, 1), (800, 0)]), -12, [bp(env([(0, 1200), (780, 300)]), 1.5)]),
-        L("drop", noise("brown"), env([(0, 0), (3, 1), (160, 0)]), -2, [lp(230, slope=24)], start=520),
-        L("dropslap", noise("pink"), env([(0, 1), (34, 0)]), -8, [bp(650, 0.9)], start=520),
-    ], seed=291, master=[shaper(4), rev(0.3, 0.16, 700)])
+        thud(320, 55, 0),
+        L("slap", noise("pink"), env([(0, 1), (24, 0)]), -6, [bp(1400, 0.8)]),
+        L("breath", noise("pink"), env([(0, 0), (200, 0.5), (500, 1), (900, 0)], "linear"), -9,
+          [bp(env([(0, 1900), (880, 700)]), 0.7)], start=60),
+    ] + voice("groan", 215, 620, [(0, 2), (50, 3), (200, -1), (620, -12)], "a", -2, -1, start=18, rough=0.012, breath=-2,
+              tilt=4500, drive=3) + drop(640, -3) + drop(790, -9),
+        seed=291, master=[hp(100), rev(0.3, 0.14, 600)])
 
 
 @group("eat", 3, -20)
@@ -441,9 +481,9 @@ def _(i, k):
     return patch("", [
         L("gulp", parts("bubble", 8.5 + 1.5 * k, (230, 520), (45, 90), chirp=7, reg=0.85, jitter=4, spread=0.2),
           env([(0, 1), (360, 1), (430, 0)], "linear"), 0),
-        L("wet", noise("pink"), env([(0, 0), (30, 0.7), (420, 0)]), -9,
+        L("wet", noise("pink"), env([(0, 0), (30, 0.7), (420, 0)]), -3,
           [bp({"random": {"rate_hz": 9, "depth": 900}, "base": 2600}, 1.2)]),
-        L("lips", parts("bubble", 30, (1800, 5200), (4, 14), chirp=5), env([(0, 1), (400, 0)], "linear"), -12),
+        L("lips", parts("bubble", 30, (1800, 5200), (4, 14), chirp=5), env([(0, 1), (400, 0)], "linear"), -6),
     ], seed=311 + i, master=[rev(0.08, 0.04, 120)])
 
 
@@ -465,22 +505,30 @@ def _(i, k):
 
 @group("splash", 3, -19)
 def _(i, k):
-    # After CC0 references (freesound 737233, 829677): a splash swells over ~50 ms, is bright (centroid near 10 kHz
-    # falling to ~4 kHz), comes as two or three irregular bursts and has almost no low end
-    def burst(at, ms, gain, top):
-        return L(f"wash{at}", noise(), env([(0, 0), (ms * 0.22, 1), (ms, 0)]), gain,
-                 [hp(1600), lp(env([(0, top), (ms, 3200 + 300 * k)]), 0.8),
-                  {"type": "gain", "db": {"random": {"rate_hz": 25, "depth": 3}, "base": 0}}], start=at)
+    # After CC0 references (freesound 398039, 404829, 444017, 444019, 829676) and their spectrograms: a body entering
+    # water is a full-band slap and a low plunge, a dip, then a second surge as the cavity closes and the crown falls
+    # back, and drips for most of a second. The energy sits at 400 Hz-6 kHz (centroid 2-3 kHz, not hiss): a wash of
+    # noise over bubbles that ring at 300-3600 Hz. The two surges with the dip between them, each opened by its own
+    # slap, are what keeps the bubbles from reading as a steady magic shimmer
+    back = 270 + 40 * i
+    surge = lambda top, low: env([(0, 0), (15, top), (100, low), (back, 0.75 * top), (back + 200, low), (950, 0)], "linear")
+    crack = lambda at, gain, top: L(f"crack{at}", noise(), env([(0, 0), (2, 1), (16, 0.3), (80, 0)]), gain,
+                                    [hp(300), lp(env([(0, top), (80, 2000)]), 0.7)], start=at)
     return patch("", [
-        burst(0, 260, 0, 13000),
-        burst(170 + 20 * i, 200, -5, 9000),
-        burst(330 + 25 * i, 180, -9, 7000),
-        L("drops", parts("burst", env([(0, 500), (200, 900), (560, 0)]), (3000, 12000), (4, 22), q=1.2, jitter=12),
-          env([(0, 0), (40, 1), (600, 0)], "linear"), -9),
-        L("bubbles", parts("bubble", env([(60, 90), (600, 0)]), (500, 2600), (10, 40), chirp=8),
-          env([(0, 1), (650, 0)], "linear"), -6, start=60),
-        L("plunge", noise("pink"), env([(0, 0), (30, 1), (160, 0)]), -12, [lp(600)]),
-    ], seed=341 + i, master=[rev(0.2, 0.1, 380)])
+        L("slap", noise("pink"), env([(0, 0), (3, 1), (60, 0.3), (130, 0)]), 4, [bp(900 + 100 * k, 0.45)]),
+        crack(0, -3, 11000), crack(back - 20, -8, 8000),
+        L("plunge", noise("brown"), env([(0, 0), (8, 1), (170, 0)]), 4, [lp(220, slope=24)]),
+        L("wash", noise("pink"), surge(1, 0.15), 1,
+          [bp({"random": {"rate_hz": 14, "depth": 700}, "base": 1800 + 150 * k}, 0.4), flutter(38, 6)]),
+        L("gulp", parts("bubble", env([(0, 60), (260, 25), (420, 0)]), (260, 900), (35, 110), chirp=7, jitter=8),
+          env([(0, 1), (460, 0)], "linear"), -3, start=35),
+        L("bubbles", parts("bubble", env([(0, 650), (90, 130), (back, 560), (back + 200, 110), (950, 0)]), (700, 3600),
+                           (5, 26), chirp=6, jitter=14), surge(1, 0.25), -3),
+        L("spray", parts("burst", env([(0, 800), (100, 200), (back, 650), (800, 0)]), (2200, 8500), (2, 14), q=1.5,
+                         jitter=14), surge(1, 0.2), -7),
+        L("drips", parts("bubble", env([(0, 8), (300, 22), (1100, 0)]), (1200, 4200), (6, 22), chirp=8, jitter=10),
+          env([(0, 1), (1150, 0)], "linear"), -11, start=250),
+    ], seed=21, master=[rev(0.25, 0.12, 420)])
 
 
 @group("throw", 2, -24)
@@ -519,35 +567,46 @@ def _(i, k):
 
 @group("ignite", 2, -19)
 def _(i, k):
+    # The fire catching: no flint of its own (the strike group is the attempt), a whoomp a tenth of a second in
+    at = 100
     return patch("", [
-        L("flint", modal("stone", 0.14, 1.0, 0.6, modes=20), gain=-4),
-        click(5200, 5, -6),
-        L("sparks", parts("click", env([(0, 300), (90, 0)]), (3000, 9000), (1, 4)), env([(0, 1), (110, 0)]), -9),
         L("whoomp", noise("pink"), env([(0, 0), (60, 1), (380, 0)]), 0,
-          [lp(env([(0, 300), (70, 1700 + 200 * k), (360, 380)]), 0.9)], start=55),
+          [lp(env([(0, 300), (70, 1700 + 200 * k), (360, 380)]), 0.9)], start=at),
         L("crackle", parts("click", env([(0, 60), (200, 140), (420, 0)]), (1200, 6000), (1, 8)),
-          env([(0, 1), (440, 0)], "linear"), -6, start=80),
-        L("flare", noise(), env([(0, 0), (50, 1), (300, 0)]), -12, [hp(4500)], start=55),
+          env([(0, 1), (440, 0)], "linear"), -6, start=at + 25),
+        L("flare", noise(), env([(0, 0), (50, 1), (300, 0)]), -12, [hp(4500)], start=at),
     ], seed=391 + i, master=[shaper(3), rev(0.14, 0.07, 240)])
 
 
 @group("strike", 2, -21)
 def _(i, k):
+    # After CC0 flint and lighter strikes (freesound 539973, 786127, 175524): a gritty scrape that builds for
+    # 80 ms at 3-8 kHz and ends in the snap of stone on steel, which barely rings (a clear ring reads as a little bell) while sparks tick
+    snap = 85 + 10 * i
+    grit = env([(0, 0), (8, 0.4), (snap - 15, 1), (snap + 10, 0.2), (snap + 40, 0)], "linear")
     return patch("", [
-        L("flint", modal("stone", 0.14 + 0.02 * k, 1.0, 0.6, modes=20), gain=-2),
-        click(5200 + 400 * k, 5, -4),
-        L("scrape", noise(), env([(0, 0), (4, 1), (55, 0)]), -8, [bp(env([(0, 3000), (50, 6500)]), 1.2)]),
-        L("sparks", parts("click", env([(0, 320), (110, 0)]), (3000, 9500), (1, 4)), env([(0, 1), (130, 0)]), -8),
+        L("scrape", noise(), grit, 3, [bp(env([(0, 2600), (snap, 6500 + 400 * k)]), 1.0), flutter(120, 9)]),
+        L("grit", noise("crackle", env([(0, 1200), (snap, 4500)])), grit, -1, [hp(2000)]),
+        L("flint", modal("stone", 0.14 + 0.02 * k, 1.0, 0.88, modes=20), gain=-5, start=snap),
+        L("steel", modal("metal", 0.12, 0.9, 0.93, hz=2300 + 150 * k, modes=10), gain=-15, start=snap),
+        L("snap", noise(), env([(0, 1), (5, 0)]), -4, [bp(5200 + 400 * k, 0.8)], start=snap),
+        L("sparks", parts("click", env([(0, 320), (120, 0)]), (3000, 9500), (1, 4)), env([(0, 1), (140, 0)]), -8, start=snap),
     ], seed=396 + i, master=[rev(0.1, 0.05, 150)])
 
 
 @group("plop", 2, -22)
 def _(i, k):
+    # After a CC0 puddle splash (freesound 841834): something small crossing the surface is a short wet slap at
+    # 800 Hz-3 kHz, one hollow bloop and a few late drips, not a single pure blip
     return patch("", [
-        L("blip", parts("bubble", 14, (420 + 60 * k, 900), (30, 70), chirp=9, reg=0.9, jitter=3, spread=0.2),
-          env([(0, 1), (110, 1), (150, 0)], "linear"), 0),
-        L("drops", noise(), env([(0, 0), (10, 1), (120, 0)]), -9, [hp(1800), lp(env([(0, 9000), (110, 3500)]))]),
-        L("tail", parts("bubble", env([(40, 40), (300, 0)]), (700, 2400), (10, 30), chirp=7), env([(0, 1), (320, 0)], "linear"), -9),
+        L("slap", noise("pink"), env([(0, 0), (2, 1), (50, 0)]), 2, [bp(1400 + 150 * k, 0.5)]),
+        L("bloop", parts("bubble", 16, (380 + 50 * k, 620), (40, 80), chirp=8, reg=0.9, jitter=3, spread=0.2),
+          env([(0, 1), (90, 1), (130, 0)], "linear"), -11, start=12),
+        L("bubbles", parts("bubble", env([(0, 260), (90, 80), (300, 0)]), (800, 3200), (5, 22), chirp=6, jitter=12),
+          env([(0, 1), (330, 0)], "linear"), -2),
+        L("spray", parts("burst", env([(0, 400), (120, 0)]), (2200, 7500), (2, 12), q=1.5), env([(0, 1), (140, 0)]), -12),
+        L("drips", parts("bubble", env([(0, 18), (360, 0)]), (1400, 3800), (6, 20), chirp=8),
+          env([(0, 1), (380, 0)], "linear"), -10, start=110),
     ], seed=346 + i, master=[rev(0.16, 0.08, 260)])
 
 
@@ -629,19 +688,41 @@ def _(i, k):
 
 
 # ---------------------------------------------------------------- UI and rewards
+def button_click(size, seed):
+    # After CC0 button clicks (freesound 671105, 670266, 773604): 15-50 ms, a hard tick at 2-5 kHz on a small
+    # plastic body, with a little knuckle of low-mid under it and no pitch to speak of (a tone is the retro beep)
+    return patch("", [
+        L("body", modal("plastic", size, 0.8, 0.8, modes=20), fx=[{"type": "eq", "low_db": -2, "high_db": 3}]),
+        L("tick", noise(), env([(0, 1), (4, 0)]), 0, [bp(4000, 0.6)]),
+        L("knuckle", noise("pink"), env([(0, 0), (1, 1), (22, 0)]), -9, [bp(480, 0.7)]),
+    ], seed=seed, master=[rev(0.06, 0.03, 60)])
+
+
 @group("ui_click", 2, -26)
 def _(i, k):
-    return recipe("ui", seed=481 + i, kind="click", pitch_semitones=2 * i, brightness=0.5, wetness=0.08)
+    # A slot move in the panel: the buttons' click, a size smaller
+    return button_click(0.16 + 0.03 * i, 481 + i)
 
 
-@group("ui_open", 1, -26)
+@group("ui_open", 1, -24)
 def _(i, k):
-    return recipe("ui", seed=491, kind="toggle", pitch_semitones=3, brightness=0.5, wetness=0.1)
+    # After CC0 bag and cloth recordings (freesound 568992, 530484, 494789): opening a pack is a third of a second
+    # of cloth friction, low and soft (most of it at 200-800 Hz, centroid under 1 kHz), that swells to a peak at
+    # 150 ms and flaps once more, with a small clasp let go at the start. ui_close is this clip reversed (below), so
+    # the reverb is kept very short: its tail is what the close starts with
+    swell = env([(0, 0), (50, 0.6), (150, 1), (225, 0.3), (290, 0.6), (370, 0)], "linear")
+    return patch("", [
+        L("rustle", noise("pink"), swell, -4,
+          [bp({"random": {"rate_hz": 18, "depth": 380}, "base": 900}, 0.5), lp(3800), flutter(90, 14)]),
+        L("body", noise("pink"), swell, -8, [bp(340, 0.7), flutter(35, 6)]),
+        L("fibers", parts("burst", env([(0, 300), (150, 900), (370, 0)]), (400, 3200), (2, 10), q=1.5, jitter=18), swell, 0),
+        L("scrape", noise("crackle", env([(0, 600), (150, 1800), (370, 300)])), swell, -6, [bp(1200, 0.6)]),
+        L("clasp", modal("wood", 0.2, 0.45, 0.7, modes=12), gain=-9, start=25),
+        L("flap", modal("membrane", 0.5, 0.2, 0.85, modes=8), gain=-10, start=140),
+    ], seed=491, master=[rev(0.06, 0.03, 70)])
 
 
-@group("ui_close", 1, -26)
-def _(i, k):
-    return recipe("ui", seed=501, kind="back", pitch_semitones=0, brightness=0.45, wetness=0.1)
+reversed_group("ui_close", "ui_open", -24)
 
 
 @group("craft", 2, -19)
@@ -658,8 +739,10 @@ def _(i, k):
 
 @group("waystone_discover", 1, -18)
 def _(i, k):
-    p = recipe("magic", seed=521, kind="shimmer", length_ms=1100, pitch_semitones=0, darkness=0.05, brightness=0.65, wetness=0.4)
-    p["layers"].append({"id": "chime", "source": modal("bell", 0.2, 0.7, 0.1, hz=523.25, modes=8), "gain_db": -2, "fx": [],
+    up = 3  # semitones above the first take, which sat too low
+    p = recipe("magic", seed=521, kind="shimmer", length_ms=1100, pitch_semitones=up, darkness=0.05, brightness=0.65, wetness=0.4)
+    p["layers"].append({"id": "chime", "source": modal("bell", 0.2, 0.7, 0.1, hz=round(523.25 * 2 ** (up / 12), 2), modes=8),
+                        "gain_db": -2, "fx": [],
                         "notes": [{"at_ms": 0, "semitones": 0}, {"at_ms": 90, "semitones": 7}, {"at_ms": 180, "semitones": 12},
                                   {"at_ms": 270, "semitones": 19, "gain_db": 1}]})
     return p
@@ -667,13 +750,104 @@ def _(i, k):
 
 @group("waystone_travel", 1, -17)
 def _(i, k):
-    p = recipe("magic", seed=531, kind="cast", length_ms=750, pitch_semitones=-2, darkness=0.15, brightness=0.6, wetness=0.4)
-    w = recipe("whoosh", seed=532, length_ms=600, peak=0.6, speed=0.6, tonal=0.2, pan_sweep=0.3, brightness=0.5)
-    for layer in w["layers"]:
-        layer["id"] = "whoosh_" + str(layer.get("id", "x"))
-        layer["gain_db"] = layer.get("gain_db", 0) - 4
-        p["layers"].append(layer)
-    return p
+    # After CC0 warp and spell whooshes (freesound 735062, 876167, 683178): air that swells for half a second while
+    # it brightens (500 Hz up to 4 kHz), breaks into sparkle at the peak and falls away softly. No struck body and no
+    # low end: a bell or a low-passed thump under it is the pot hit under water
+    peak = 480
+    rise = env([(0, 0), (150, 0.12), (360, 0.55), (peak, 1), (peak + 90, 0.45), (1150, 0)], "linear")
+    tone = lambda hz, gain: L(f"tone{hz}", {"type": "osc", "shape": "triangle", "hz": hz, "unison": 7, "detune_cents": 30,
+                                            "pitch_semitones": env([(0, -5), (peak, 2), (1150, 3)], "linear")},
+                              rise, gain, [{"type": "chorus", "rate_hz": 0.7, "depth_ms": 3, "delay_ms": 14, "mix": 0.5}])
+    return patch("", [
+        L("swell", noise("pink"), rise, 0,
+          [bp(env([(0, 500), (300, 1300), (peak, 4200), (1150, 2200)]), 1.2), flutter(9, 3)]),
+        L("air", noise(), rise, -14, [hp(4500), lp(env([(0, 6000), (peak, 14000), (1150, 6000)]))]),
+        tone(660, -11), tone(990, -14),
+        L("sparkle", parts("ping", env([(0, 3), (300, 35), (peak, 130), (peak + 200, 45), (1100, 0)]), (2600, 9500), (15, 70),
+                           chirp=2, jitter=12), env([(0, 0.3), (peak, 1), (1200, 0)], "linear"), -10),
+        L("glint", parts("ping", env([(0, 60), (260, 0)]), (5000, 12000), (8, 30), chirp=3, jitter=10),
+          env([(0, 1), (300, 0)], "linear"), -13, start=peak - 20),
+    ], seed=531, master=[hp(170), {"type": "reverb", "size": 0.6, "decay_ms": 1100, "mix": 0.26, "damping": 0.35}])
+
+
+# ---------------------------------------------------------------- duck
+# A duck's bill, not a mouth: the nasal band near 2 kHz, a weaker one below it and a little edge above
+BILL = [(2050, 5, 0), (1350, 6, -5), (3000, 8, -10)]
+
+
+def quack(at, hz, ms, gain, id="quack"):
+    # After CC0 duck recordings (freesound 719110, 791152, 418509, 517792): a quack is 150-200 ms of harsh buzz at
+    # 250-430 Hz whose energy sits far above the fundamental, in a nasal band at 1.2-2.6 kHz; it swells over 50 ms,
+    # its pitch arcs up and sags, and it stops short
+    return voice(f"{id}{at}", hz, ms, [(0, -3), (ms * 0.25, 1), (ms * 0.6, 0), (ms, -4)], BILL, 0, gain, start=at,
+                 rough=0.05, breath=-14, tilt=6000, drive=9)
+
+
+# ---------------------------------------------------------------- duck
+# A duck's bill, not a mouth: the nasal band near 2 kHz, a weaker one below it and a little edge above
+BILL = [(2050, 5, 0), (1350, 6, -5), (3000, 8, -10)]
+
+
+def quack(at, hz, ms, gain, id="quack"):
+    # After CC0 duck recordings (freesound 719110, 791152, 418509, 517792): a quack is 150-200 ms of harsh buzz at
+    # 250-430 Hz whose energy sits far above the fundamental, in a nasal band at 1.2-2.6 kHz; it swells over 50 ms,
+    # its pitch arcs up and sags, and it stops short
+    return voice(f"{id}{at}", hz, ms, [(0, -3), (ms * 0.25, 1), (ms * 0.6, 0), (ms, -4)], BILL, 0, gain, start=at,
+                 rough=0.05, breath=-14, tilt=6000, drive=9)
+
+
+@group("duck_hit", 3, -18)
+def _(i, k):
+    # A struck duck: one loud, high, alarmed quack and a shorter one on its heels
+    return patch("", quack(0, 292 + 14 * k, 190, 0) + quack(215 + 10 * i, 272 + 14 * k, 130, -5) + [
+        L("pat", noise("pink"), env([(0, 1), (30, 0)]), -8, [bp(1100, 0.7)]),
+    ], seed=601 + i, master=[hp(350), rev(0.1, 0.06, 160)])
+
+
+@group("duck_death", 2, -18)
+def _(i, k):
+    # Three quacks running down: each lower, weaker and longer than the last, the final one sagging away
+    last = 420 + 20 * i
+    return patch("", quack(0, 300 + 12 * k, 170, 0) + quack(205, 275 + 12 * k, 170, -3)
+                 + voice(f"sag{last}", 250 + 10 * k, 240, [(0, -2), (50, 0), (140, -2), (240, -7)], BILL, -1, -6, start=last,
+                         rough=0.06, breath=-11, tilt=6000, drive=9)
+                 + [L("pat", noise("pink"), env([(0, 1), (30, 0)]), -8, [bp(1000, 0.7)])],
+                 seed=611 + i, master=[hp(320), rev(0.12, 0.07, 200)])
+
+
+@group("duck_ambient", 3, -21)
+def _(i, k):
+    # A duck talking to its raft: two to four even quacks, the first the loudest, each a touch lower
+    count = [3, 2, 4][i]
+    layers = []
+    for n in range(count):
+        layers += quack(n * (205 + 12 * i), (270 + 20 * k) * 0.97 ** n, 150 - 8 * n, -2.5 * n)
+    return patch("", layers, seed=621 + i, master=[hp(320), rev(0.12, 0.07, 200)])
+
+
+@group("ui_press", 2, -26)
+def _(i, k):
+    # A button going down under the mouse. ui_release, its coming back up, is this clip reversed (below)
+    return button_click(0.22 + 0.03 * i, 486 + i)
+
+
+reversed_group("ui_release", "ui_press", -28)
+
+
+@group("ignite_fail", 2, -22)
+def _(i, k):
+    # After a CC0 ember going out (freesound 155660): the sparks that did not catch. A dull crackling hiss at 1.5-5 kHz
+    # that sputters (the level drops out and comes back two or three times) and dies in a third of a second, a puff
+    # of smoke under it and a few damp ticks; no falling sweep, which reads as a laser. It starts a tenth of a second in, on the strike's snap
+    at = 100
+    sputter = env([(0, 0), (10, 1), (60, 0.3), (110, 0.65), (170, 0.12), (230, 0.35), (340 + 30 * i, 0)], "linear")
+    return patch("", [
+        L("fizz", noise(), sputter, -3, [hp(1500), lp(4800 + 300 * k), flutter(28, 12)], start=at),
+        L("crackle", noise("crackle", env([(0, 900), (340, 80)])), sputter, 0, [hp(1200), lp(7000)], start=at),
+        L("puff", noise("pink"), env([(0, 0), (40, 1), (220, 0)]), -5, [bp(env([(0, 520), (200, 260)]), 0.8)], start=at),
+        L("ticks", parts("click", env([(0, 70), (300, 0)]), (1500, 5000), (1, 5)), env([(0, 1), (320, 0)], "linear"), -5,
+          start=at),
+    ], seed=398 + i, master=[rev(0.1, 0.05, 150)])
 
 
 only = set(sys.argv[1:])
