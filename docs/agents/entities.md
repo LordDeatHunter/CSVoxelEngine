@@ -900,7 +900,8 @@ chain with a phase lag per joint.
   within `FlopWaterSearchBlocks` at `FlopTowardWaterSpeed`, `SwimDepth.NearestWater`, at random with none near; `Flop*`
   in `WildlifeConfig`) and loses `BeachedDamage` every `BeachedDamageIntervalSeconds`; a dying swimmer is a walker too,
   so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`, `FishShallowsTests`).
-  All of this runs in the authoritative tick; a client mirrors the position and the posture bits.
+  All of this runs in the authoritative tick; a client mirrors the position and the posture bits. `visual-examples/fish-shallows.json`
+  (`VOXEL_TIME=147`) films cod on a lake's one-deep shelf and one on its shore swimming out to the deeper water.
 - **Spawning.** `WildlifeManager.UpdateSpawning` rolls `SeaSpawnChance` of its turns for the sea first when surface water
   lies within `SeaSpawnNearBlocks` of the target: `MobSpawner.TryFindWaterSpawn` takes a ring column (never one whose top fluid burns: a Charred lake's lava is no sea) whose terrain lies under
   its water level, `WildlifeSpawnRules.PickSea` picks by the column's water depth and biome (`SeaSpawnRule.LivesIn`:
