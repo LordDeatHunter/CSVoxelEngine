@@ -139,7 +139,8 @@ warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `sq
 the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
-corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow and duck (`duck_hit`/`duck_death`, quacks) keep their own clips. A new mob
+corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow, duck (`duck_hit`/`duck_death`, quacks) and camel
+(`camel_hit`/`camel_death`, gurgling groans) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -538,7 +539,9 @@ take a new species from it instead of naming it; adding one means a class (or a 
   on the surface (`MobSpawner.TryFindSurfaceSpawn`, leaning toward its heading like every ring), picks the species
   for the column's biome and whether surface water is near (`WildlifeSpawnRules.Pick` over
   `MobSpawner.SurfaceBiomeAt` and `IsNearSurfaceWater`: deer in forest, taiga and steppe; boars in forest, taiga and
-  savanna; the rare dire boar in forest and taiga; the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
+  savanna; the rare dire boar in forest and taiga; camels in the desert, sparsely on dry sand and far more often by its
+  water, two rules of one species whose weights add up beside water (there is no oasis tag: an oasis is a desert column with
+  surface water near); the scorchback and the fire salamander on Charred land only; crows on any land; dragonflies only at the waterside; crabs only on a beach, a rule's `Beach` flag: `MobSpawner.IsBeach`, sand or gravel in the `TerrainGenerator.IsBeachHeight` band with surface water near). A **mountain column** (`WildlifeSpawnRules.IsHighland`: ground at
   or above `TerrainGenerator.MountainRockHeight`, where the biome's cover gives way to bare rock and snow) hosts only
   the rules marked `Highland` (deer, crows), so a peak whose dithered biome still reads jungle never spawns a centipede;
   the surface scorpion keeps off mountain columns the same way. It then places
@@ -570,7 +573,11 @@ take a new species from it instead of naming it; adding one means a class (or a 
   no call (`WildlifeCalls`). It wakes with the day, to any blow (and then reacts as its species does), when its
   ease ends (a flock call angers a crow), or when a target a hit could hurt comes within `SleepWakeRangeBlocks`
   of it (a sneaking one only within `SleepSneakWakeFactor` of that); startled awake it stays up
-  `SleepRestlessSeconds`. `AnimalSleepTests`; `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
+  `SleepRestlessSeconds`. A **nap** (`Animal.Nap`, `AnimalSleep.Nap`) is the same rest by day: for its seconds the
+  animal wants to lie down as if drowsy, on the same rules (at ease, undisturbed, roused by a blow or a step near,
+  which also ends the nap), and gets up when it is over; a grazer whose `GrazerTuning.RestShare` is above 0 (the camel)
+  naps for `GrazerRestMin..MaxSeconds` in that share of its idle habits instead of grazing. A mirror needs nothing new:
+  a nap rides the same asleep bit. `AnimalSleepTests`; `visual-examples/wildlife-sleep.json` (`VOXEL_TIME=840`, dusk).
 - **Strikes.** Every attack lands through one shape: `Animal.TryTakeStrike` (the clip's `impact` event) and
   `StrikeReaches`, which the manager bills to each non-immune target with the species' `StrikeDamage` and
   knockback.
@@ -684,7 +691,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
 - **Health bars.** An animal shows its bar only once hurt (`Animal.ShowsHealthbar`); a provoked boar and the dire
   boar always do.
 - **Network and saves.** One `NetEntityKind` per species from `Deer` on (`NetEntity.KindOf` / `TryGetWildlife`,
-  protocol 36, the flyers and the posture byte 37, the scorchback and its stance byte 70, the fire salamander and the fire wisp 83); a mirror is spawned by its species name and removed like any
+  protocol 36; since protocol 142 the run starts at 128, clear of every other kind, after it had grown over the
+  crawlers', the volcano mobs' and the projectile's numbers; `WildlifeSpeciesTests` refuses a shared number; the flyers and the posture byte 37, the scorchback and its stance byte 70, the fire salamander and the fire wisp 83); a mirror is spawned by its species name and removed like any
   realm mob. The byte on the wire is `Animal.NetPosture`: the species' `Posture`, and for a species that sleeps its
   top bit (`Animal.AsleepBit`, protocol 75) says it is asleep, which `MirrorNetPosture` takes back apart. Saves
   capture them like the
@@ -692,13 +700,20 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `visual-examples/wildlife.json` (`VOXEL_TIME=147`) films a herd calm, then reacting to a player on foot, and
   `visual-examples/wildlife-flyers.json` the crows aloft and resting and a dragonfly coming in.
 
-**The deer's kin** (`Deer` runs four species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
+**The deer's kin** (`Deer` runs five species, each with a `GrazerTuning` in `WildlifeConfig`: size, walk, run, jump,
 shove, alert and flee ranges; Blockbench models on the deer's clip contract `idle`/`walk`/`run`/`graze`/`alert`,
 with `sleep`). All keep the deer's habits: watch from the alert range, bolt inside the flee range, graze between.
 The **mountain goat** (hp 16, `raw_goat` and a hide) lives on mountain columns only, in every land (a
 `HighlandOnly` spawn rule) and jumps like a climber; the **snow hare** (hp 8, `raw_hare`, drawn at scale 0.6) in the
 taiga and the tundra; the **penguin** (hp 10, feathers, scale 0.85) on the tundra's shores (`NearWater`), its `run`
-clip a belly slide with both tapered flippers extended. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
+clip a belly slide with both tapered flippers extended. The **camel** (hp 30, `camel.json`, `WildlifeConfig.CamelTuning`)
+is the desert's: a dromedary 2.1 blocks to the hump, calm (it watches only from 7 blocks and bolts from 3.5, or when hurt),
+hard to shove, spawned in strings of `CamelGroupMin..Max` (see "Spawning"), and the one kin that rests by day (its
+`RestShare`, see the nap under "Sleep"): its `sleep` clip kneels on legs folded at both joints (each leg group has a
+`...Low` shin child), head up. It drops `raw_camel` (a campfire roasts it into `cooked_camel`) and one or two hides.
+Its hits and death play `camel_hit`/`camel_death` and `WildlifeCalls` groans `camel_ambient` every
+`CamelGroanMinSeconds`..`Max` from the nearest one within `CamelGroanRangeBlocks` (`AudioConfig`);
+`visual-examples/camel.json` (`VOXEL_TIME=840`) films a string standing in the low sun and lying down at dusk. `raw_hare` and `raw_goat` cook on a campfire like venison. The **feather** is one shared item
 (`feather`, the former `crow_feather`: `SaveNames` resolves the old name in older saves). `WildlifeTests`,
 `WildlifeDropTests`; `visual-examples/deer-kin.json`.
 

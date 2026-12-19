@@ -1,0 +1,7 @@
+{
+  // Raw Camel Meat roasted on a lit campfire.
+  "input": "item/raw_camel",
+  "result": "item/cooked_camel",
+  "count": 1,
+  "cookSeconds": 12
+}

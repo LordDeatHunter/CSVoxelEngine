@@ -508,8 +508,11 @@ public static class NetFraming
     /// 140: a <see cref="NetEntityKind.Galeraptor"/> entry's item field is the id of the player it carries (0: none),
     /// which a client pins the bird's mirror over; an older peer would draw the bird below its load.
     /// 141: each sound of a <see cref="NetMessage.SoundEvents"/> message ends with its volume byte
-    /// (<c>SoundEventCodec</c>: a landing is as loud as its fall); an older peer would misread the batch.</summary>
-    public const int ProtocolVersion = 141;
+    /// (<c>SoundEventCodec</c>: a landing is as loud as its fall); an older peer would misread the batch.
+    /// 142: the animals' entry kinds move to 128 and up, clear of the crawlers, the volcano mobs and the projectile
+    /// they had grown into, and the camel (<see cref="NetEntityKind.Camel"/>) joins them; an older peer would build
+    /// the wrong entity from every animal.</summary>
+    public const int ProtocolVersion = 142;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

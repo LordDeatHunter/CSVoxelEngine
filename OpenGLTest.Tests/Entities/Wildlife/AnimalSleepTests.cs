@@ -102,6 +102,7 @@ public sealed class AnimalSleepTests
     [InlineData(Boar.EntityName)]
     [InlineData(Boar.DireEntityName)]
     [InlineData(Scorchback.EntityName)]
+    [InlineData(Deer.CamelName)]
     public void AWalkerLiesStillThroughTheNightAndRisesWithTheDay(string name)
     {
         var chunks = WideFloor();
@@ -224,6 +225,69 @@ public sealed class AnimalSleepTests
         mirror.MirrorNetPosture(server.NetPosture);
         Assert.False(mirror.IsAsleep);
         Assert.Equal(server.Posture, mirror.Posture);
+    }
+
+    [Fact]
+    public void ANapLiesAnAnimalDownByDayUntilItIsOverAndAStartleEndsIt()
+    {
+        var sleep = new AnimalSleep(0.8f);
+        sleep.Nap(2f);
+        Assert.True(sleep.IsNapping);
+        Assert.False(sleep.Tick(Day, atEase: false, disturbed: false, Dt));
+        Assert.True(sleep.Tick(Day, atEase: true, disturbed: false, Dt));
+        Assert.True(sleep.IsAsleep);
+        Assert.False(sleep.IsDrowsy);
+
+        // It rests out its nap, then gets up although nothing disturbed it
+        Assert.False(sleep.Tick(Day, atEase: true, disturbed: false, 1f));
+        Assert.True(sleep.IsAsleep);
+        Assert.True(sleep.Tick(Day, atEase: true, disturbed: false, 1.5f));
+        Assert.False(sleep.IsAsleep);
+        Assert.False(sleep.IsNapping);
+
+        // Startled out of a nap it does not lie straight back down
+        sleep.Nap(30f);
+        Assert.True(sleep.Tick(Day, atEase: true, disturbed: false, Dt));
+        Assert.True(sleep.Rouse());
+        Assert.False(sleep.IsNapping);
+        Assert.False(sleep.Tick(Day, atEase: true, disturbed: false, Dt));
+    }
+
+    [Fact]
+    public void AGrazerThatRestsByDayLiesDownLeftAloneAndOneThatDoesNotNeverDoes()
+    {
+        var chunks = WideFloor();
+        var manager = NewManager();
+        var camel = Assert.IsType<Deer>(Standing(manager, Deer.CamelName, 8f, 8f));
+        var deer = Assert.IsType<Deer>(Standing(manager, Deer.EntityName, 40f, 40f));
+        Assert.True(Deer.TuningOf(camel.Kind).RestShare > 0f);
+        Assert.Equal(0f, Deer.TuningOf(deer.Kind).RestShare);
+
+        // Its habits roll a rest often enough that a few minutes alone always hold one; the deer only grazes
+        var deerLay = false;
+        Assert.True(RunUntil(manager, chunks, [FarPlayer()], Day, 600f, () =>
+        {
+            deerLay |= deer.IsAsleep;
+            return camel.IsAsleep;
+        }), "the camel never rested by day");
+        Assert.False(deerLay, "the deer lay down in broad daylight");
+        Assert.True(camel.IsNapping);
+
+        // A blow gets it up and running like any of the deer's kin
+        camel.TakeDamage(1);
+        Assert.False(camel.IsAsleep);
+        Assert.True(camel.IsFleeing);
+    }
+
+    [Fact]
+    public void AnAnimalNappingByDayGetsUpWhenItsRestIsOver()
+    {
+        var chunks = WideFloor();
+        var manager = NewManager();
+        var camel = Standing(manager, Deer.CamelName);
+        camel.Nap(3f);
+        Assert.True(RunUntil(manager, chunks, [FarPlayer()], Day, 2f, () => camel.IsAsleep), "the camel did not lie down");
+        Assert.True(RunUntil(manager, chunks, [FarPlayer()], Day, 4f, () => !camel.IsAsleep), "the camel slept on");
     }
 
     [Fact]

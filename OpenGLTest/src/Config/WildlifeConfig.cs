@@ -143,6 +143,19 @@ public static class WildlifeConfig
     public const float HareSpawnWeight = 3f;
     public const float PenguinSpawnWeight = 4f;
 
+    // The camel: the desert's calm, heavy grazer. It lets a player walk much nearer than a deer before it watches
+    // or bolts, is hard to shove, and RestShare of its idle habits are a rest instead of a graze: it folds its legs
+    // and lies down by day for GrazerRestMin..MaxSeconds (Animal.Nap). It roams the desert sparsely
+    // (CamelSpawnWeight) and far more often by its water (CamelOasisSpawnWeight on a column with surface water near),
+    // in small strings of CamelGroupMin..Max.
+    public static readonly GrazerTuning CamelTuning = new(2.1f, 0.6f, 1.8f, 9f, 8f, 1.2f, 7f, 3.5f, RestShare: 0.45f);
+    public const float CamelSpawnWeight = 1.5f;
+    public const float CamelOasisSpawnWeight = 10f;
+    public const int CamelGroupMin = 1;
+    public const int CamelGroupMax = 3;
+    public const float GrazerRestMinSeconds = 20f;
+    public const float GrazerRestMaxSeconds = 50f;
+
     // --- Scorchback (Scorchback) ---
     // The Charred province's plated beast minds its own business (basking every ScorchbackBaskMin..MaxSeconds)
     // until it is hurt. Then it curls into a ball for ScorchbackAngerSeconds past its last sight of its attacker:

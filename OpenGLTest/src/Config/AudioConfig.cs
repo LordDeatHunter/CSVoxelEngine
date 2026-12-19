@@ -94,6 +94,13 @@ public static class AudioConfig
     public const float DuckQuackMinSeconds = 7f;
     public const float DuckQuackMaxSeconds = 22f;
 
+    // --- Camel groan ---
+    // A camel within this many blocks of the camera can be heard groaning
+    public const float CamelGroanRangeBlocks = 26f;
+    // Seconds between ambient groans are drawn uniformly from this range; a resting string is a quiet one
+    public const float CamelGroanMinSeconds = 12f;
+    public const float CamelGroanMaxSeconds = 34f;
+
     // --- Boar grunt ---
     // A boar or dire boar within this many blocks of the camera can be heard grunting
     public const float BoarGruntRangeBlocks = 24f;

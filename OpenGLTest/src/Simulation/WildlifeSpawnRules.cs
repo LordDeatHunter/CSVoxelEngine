@@ -65,6 +65,10 @@ public static class WildlifeSpawnRules
             Highland: true, HighlandOnly: true),
         new(WildlifeKind.SnowHare, WildlifeConfig.HareSpawnWeight, [Biome.Taiga, Biome.Frozen], Highland: true),
         new(WildlifeKind.Penguin, WildlifeConfig.PenguinSpawnWeight, [Biome.Frozen], NearWater: true),
+        // The camel roams the whole desert sparsely and gathers by its water (an oasis): two rules of one species,
+        // whose weights add up on a column with surface water near
+        new(WildlifeKind.Camel, WildlifeConfig.CamelSpawnWeight, [Biome.Desert]),
+        new(WildlifeKind.Camel, WildlifeConfig.CamelOasisSpawnWeight, [Biome.Desert], NearWater: true),
         new(WildlifeKind.Boar, WildlifeConfig.BoarSpawnWeight,
             [Biome.Forest, Biome.Taiga, Biome.Savanna]),
         new(WildlifeKind.DireBoar, WildlifeConfig.DireBoarSpawnWeight, [Biome.Forest, Biome.Taiga]),
