@@ -69,7 +69,9 @@ internal sealed class RightClickAction
     /// block. A successful tool use morphs the instance in place, so every hotbar slot holding
     /// that bucket flips with it and scooping and pouring alternate on one button. Returns
     /// whether the click was claimed, so a plain throwable only starts charging when nothing
-    /// here owned it - a mudball aimed at a lit campfire cooks instead of being thrown. A crouched
+    /// here owned it - a mudball aimed at a lit campfire cooks instead of being thrown. A block in hand
+    /// never places against a block with a right-click activation (<see cref="BlockActivation"/>): that
+    /// block's interaction runs as it would for an empty hand, and a click it refuses is spent. A crouched
     /// click with a block in hand skips every block interaction and places it.
     /// False unless the world is playing: nothing may edit an unloaded world.
     /// </summary>
@@ -324,6 +326,13 @@ internal sealed class RightClickAction
         if (beginTimedUse && TryBeginUseCharge(player))
         {
             outcome = RightClickOutcome.UseCharge;
+            return true;
+        }
+        // A held block never places against a block that does something on a right-click: that block's interaction
+        // above took the click or refused it, and a refused click is spent (only a crouched click places against it)
+        if (item is BlockItem && Interactions.AimsAtActivatable(maxDistance, player))
+        {
+            outcome = RightClickOutcome.Spent;
             return true;
         }
         if (item == null || item is BlockItem || item.UseAction == ItemUseAction.None)

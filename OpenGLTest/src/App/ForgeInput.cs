@@ -99,12 +99,12 @@ internal sealed class ForgeInput
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 
-    // The metal list closes once the smeltery is gone, a thing is taken in hand or the player left its reach. The
+    // The metal list closes once the smeltery is gone, an item other than a block is taken in hand or the player left its reach. The
     // smeltery is looked up by the clicked cell itself: its center truncated back to ints lands one cell off at a
     // negative coordinate, outside an edge cell, which closed the list the frame it opened and snapped the look
     private void UpdateMetals(World w, Vector3 cell, Vector3 center)
     {
-        if (!w.IsPlaying || w.Inventory.HeldItem != null
+        if (!w.IsPlaying || !SmelteryInteractions.HandOpensMetalList(w.Inventory)
             || !w.Interactions.Smeltery.SmelteryAt(cell, out var anchor)
             || w.Kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is not { } furnace
             || Vector3.Distance(w.Camera.Position, center) > World.InteractionReach + 1f)

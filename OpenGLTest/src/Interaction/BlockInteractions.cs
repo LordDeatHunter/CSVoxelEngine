@@ -125,8 +125,8 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// Right-click on an ingot pile: takes the ingot laid last into the hand (see <see cref="Inventory.AddToHand"/>), one per click, and clears the block
-    /// with the last one. Only with an empty hand (a held ingot adds to the pile instead) unless the player sneaks,
-    /// which takes it whatever is held. A full inventory leaves the pile alone. A client claims the click and leaves
+    /// with the last one. Only with an empty hand or a block in hand (a held ingot adds to the pile instead) unless the
+    /// player sneaks, which takes it whatever is held. A full inventory leaves the pile alone. A client claims the click and leaves
     /// the take to the server.
     /// </summary>
     internal bool TryTakeIngot(float maxDistance, PlayerContext player)
@@ -136,7 +136,7 @@ internal sealed class BlockInteractions
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)
             || BlockType.ById[id]?.Renderer != BlockRenderer.IngotPile)
             return false;
-        if (!player.IsSneaking && player.Inventory.HeldItem != null) return false;
+        if (!player.IsSneaking && player.Inventory.HeldItem is not (null or BlockItem)) return false;
         if (_world.IsClientMode) return true;
         if (!_world.IngotPiles.TryTakeLast(cell.X, cell.Y, cell.Z, out var ingot)) return true;
         if (!player.Inventory.AddToHand(ingot))
@@ -295,8 +295,9 @@ internal sealed class BlockInteractions
     /// chamber (a burnable one such as coal only while sneaking), anything with a melt recipe is charged into the
     /// crucible already standing there, fuel goes into the hearth (up to
     /// <see cref="KilnProfile.FuelCap"/> units of one kind), a firestarter is passed through to
-    /// its own <see cref="Item.OnUse"/> so it can strike, and a block in hand falls through to
-    /// placement against the structure. Any other click on a kiln is spent. Returns whether the
+    /// its own <see cref="Item.OnUse"/> so it can strike, and a block in hand it does not take falls through
+    /// unclaimed (to a smeltery's metal list; the chain spends it there, never placing it against the structure). Any
+    /// other click on a kiln is spent. Returns whether the
     /// click belonged to the kiln.
     /// </summary>
     internal bool TryKilnInteract(float maxDistance, PlayerContext player)
@@ -409,8 +410,9 @@ internal sealed class BlockInteractions
     /// <summary>
     /// Right-click on a bloomery: an empty hand collects what a finished run left (blooms, then slag; whatever does
     /// not fit the inventory drops), the profile's ore and any fuel are loaded one unit at a time, a firestarter is
-    /// passed through to its own <see cref="Item.OnUse"/> so it can strike, and a block in hand falls through to
-    /// placement against the structure. Any other click on a bloomery is spent. Returns whether the click belonged
+    /// passed through to its own <see cref="Item.OnUse"/> so it can strike, and a block in hand it does not take falls
+    /// through unclaimed (the chain spends it, never placing it against the structure). Any other click on a bloomery
+    /// is spent. Returns whether the click belonged
     /// to the bloomery.
     /// </summary>
     /// <summary>
@@ -483,8 +485,8 @@ internal sealed class BlockInteractions
     /// (<see cref="WorkStationProfile.BareHanded"/>) only a crouched empty hand takes the stack back, all of it, and any
     /// other item falls through. The station's tool never claims the click here (it opens the recipe list,
     /// <see cref="TryOpenWorkList"/>, and works the recipe with the left button, <see cref="WorkStationHit"/>), and on an
-    /// empty station the click falls through, so a block still places against it. Returns whether the click belonged to
-    /// the station.
+    /// empty station the click falls through unclaimed (a held block is spent there by the chain, never placed against
+    /// the station; <see cref="BlockActivation"/>). Returns whether the click belonged to the station.
     /// </summary>
     internal bool TryWorkStationInteract(float maxDistance, PlayerContext player)
     {
@@ -526,7 +528,8 @@ internal sealed class BlockInteractions
     /// <summary>
     /// Right-click on a tanning vat (<see cref="TanningVatManager.TryUse"/>): water, tannin or an input in hand goes in
     /// (a water bucket hands back its emptied bucket), anything else collects the tanned result or takes back a batch
-    /// that has not started. On a click the vat refuses the click falls through, so a block still places against it.
+    /// that has not started. On a click the vat refuses the click falls through unclaimed (a held block is spent there by
+    /// the chain, never placed against the vat).
     /// Returns whether the click belonged to the vat.
     /// </summary>
     internal bool TryVatInteract(float maxDistance, PlayerContext player)
@@ -648,8 +651,8 @@ internal sealed class BlockInteractions
     /// Right-click on a cast mold: a cooled cast is collected into the inventory (or thrown out
     /// when there is no room), otherwise a crucible in hand starts or resumes pouring its molten
     /// metal into the pocket. A crucible click is spent either way, so a refused pour never falls
-    /// through to placing anything; a block in hand does fall through, so molds can still be
-    /// stacked against each other. A pour it binds records the mold in <see cref="LastPourCell"/>. Returns whether
+    /// through to placing anything; a block in hand falls through unclaimed and the chain spends it, so molds stack
+    /// against each other only from a crouched click. A pour it binds records the mold in <see cref="LastPourCell"/>. Returns whether
     /// the click belonged to the mold.
     /// </summary>
     internal bool TryCastInteract(float maxDistance, PlayerContext player)
@@ -726,14 +729,14 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// A right-click on a chest: claims the click (no side effect, no swing) unless the player is sneaking, which
-    /// places a block against it instead. The local player opens the chest panel from the
+    /// leaves the click to the held item (a crouched click with a block in hand places it before this is asked). The local player opens the chest panel from the
     /// <see cref="RightClickOutcome.Container"/> outcome and asks the server (or the chest manager) for the contents; a
     /// server replaying the click claims it and does nothing. <paramref name="cell"/> is the chest's cell.
     /// </summary>
     internal bool TryOpenChest(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         cell = default;
-        if (player.Camera is { IsSneaking: true }) return false;
+        if (player.IsSneaking) return false;
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         if (!_chunkManager.TryGetCell((int)hit.X, (int)hit.Y, (int)hit.Z, out var id, out _)) return false;
         if (BlockType.ById[id]?.Chest == null) return false;
@@ -743,7 +746,7 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// Right-click on a spell table (a block with <see cref="BlockType.SpellBuilder"/>): claims the
-    /// click unless a block is in hand, which places against the table like it does against a kiln.
+    /// click whatever is in hand (a crouched click with a block in hand places it before this is asked).
     /// No side effect and no block entity: the caller decides what to open, so a local player opens
     /// the spell builder client-side from the <see cref="RightClickOutcome.SpellTable"/> outcome,
     /// while a server replaying the click claims it and does nothing.
@@ -752,14 +755,13 @@ internal sealed class BlockInteractions
     {
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         if (!_chunkManager.TryGetCell((int)hit.X, (int)hit.Y, (int)hit.Z, out var id, out _)) return false;
-        if (BlockType.ById[id] is not { SpellBuilder: true }) return false;
-        return player.Inventory.HeldItem is not BlockItem;
+        return BlockType.ById[id] is { SpellBuilder: true };
     }
 
     /// <summary>
     /// A right-click on a waystone (a block with <see cref="BlockType.Waystone"/>): claims the click (no side effect, no
-    /// swing) unless the player is sneaking or holds a block, which places against it instead. The local player
-    /// discovers it and opens the waystone screen from the <see cref="RightClickOutcome.Waystone"/> outcome; a server
+    /// swing) whatever is in hand, unless the player is sneaking, which leaves the click to the held item (a crouched
+    /// click with a block in hand places it before this is asked). The local player discovers it and opens the waystone screen from the <see cref="RightClickOutcome.Waystone"/> outcome; a server
     /// replaying the click claims it and does nothing. A click on either half of a waystone counts, and only while the
     /// whole waystone stands (<see cref="WaystoneManager.IsWaystoneAt"/>). <paramref name="cell"/> is the waystone's
     /// cell, its lower half's, which the registry keys it by.
@@ -767,7 +769,7 @@ internal sealed class BlockInteractions
     internal bool TryOpenWaystone(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         cell = default;
-        if (player.Camera is { IsSneaking: true } || player.Inventory.HeldItem is BlockItem) return false;
+        if (player.IsSneaking) return false;
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         if (!_chunkManager.TryGetCell((int)hit.X, (int)hit.Y, (int)hit.Z, out var id, out _)) return false;
         if (!WaystoneManager.TryGetWaystoneCell(id, (int)hit.X, (int)hit.Y, (int)hit.Z, out var waystone)
@@ -779,18 +781,33 @@ internal sealed class BlockInteractions
     /// <summary>
     /// A right-click on a battle tower's roof altar (the <see cref="TowerPalette.AltarBlock"/> palette block, recognized
     /// by id like the tower's piles and doors): claims the click (no side effect, no swing) unless the player is
-    /// sneaking or holds a block, which places against it instead. The caller judges the altar or begins its ritual
+    /// sneaking, which leaves the click to the held item (a crouched click with a block in hand places it before this
+    /// is asked). The caller judges the altar or begins its ritual
     /// from the <see cref="RightClickOutcome.Altar"/> outcome. <paramref name="cell"/> is the altar's cell.
     /// </summary>
     internal bool TryUseAltar(float maxDistance, PlayerContext player, out Vector3 cell)
     {
         cell = default;
-        if (player.Camera is { IsSneaking: true } || player.Inventory.HeldItem is BlockItem) return false;
+        if (player.IsSneaking) return false;
         if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
         if (!_chunkManager.TryGetCell((int)hit.X, (int)hit.Y, (int)hit.Z, out var id, out _)) return false;
         if (id != TowerPalette.AltarBlock) return false;
         cell = new Vector3((int)hit.X, (int)hit.Y, (int)hit.Z);
         return true;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="player"/> aims at a block with a right-click activation
+    /// (<see cref="BlockActivation.HasRightClickActivation"/>) or at a lit campfire, which collects its cooking: the
+    /// right-click chain spends a held block's click there instead of placing it against that block.
+    /// </summary>
+    internal bool AimsAtActivatable(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _)) return false;
+        var (x, y, z) = hit.BlockCell();
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out _)) return false;
+        return BlockActivation.HasRightClickActivation(id)
+               || (BlockType.ById[id]?.Renderer == BlockRenderer.BranchPile && _campfires.IsLit(x, y, z));
     }
 
     // Station acceptance transfers one input; stack-only consumption cannot remove an instance.

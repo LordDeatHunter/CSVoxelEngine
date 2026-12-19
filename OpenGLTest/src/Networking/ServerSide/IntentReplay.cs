@@ -223,7 +223,7 @@ internal sealed class IntentReplay
             case NetIntentKind.Forge:
                 return ForgeFor(player, intent);
             case NetIntentKind.SelectMetal:
-                return player.Inventory.HeldItem == null && AimsAt(player, intent, out _)
+                return SmelteryInteractions.HandOpensMetalList(player.Inventory) && AimsAt(player, intent, out _)
                     && _state.World.Interactions.Smeltery.Select(intent.Cell, intent.Material);
             case NetIntentKind.SideConfig:
                 return SideConfigFor(player, intent);

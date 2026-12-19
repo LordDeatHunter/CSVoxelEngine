@@ -239,7 +239,7 @@ public sealed class IronWorksWorldTests : IDisposable
         Assert.True(state.IsEmpty);
         Assert.Equal(3, inventory.CountFor(metal));
 
-        // An empty anvil does not claim the click, so a block still places against it, and a hammer opens nothing
+        // An empty anvil does not claim the click (a held block is spent there, never placed), and a hammer opens nothing
         Assert.False(Click());
         Assert.True(Hold(hammer));
         Assert.False(_world.World.Interactions.TryOpenWorkList(World.InteractionReach, player.Context, out _));

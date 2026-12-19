@@ -50,4 +50,8 @@ public enum RightClickOutcome
     /// (<see cref="BlockInteractions.LastPourCell"/>): it runs for as long as the button stays held on that mold, so the
     /// local player holds the click there instead of repeating it, and nobody sees a punch.</summary>
     Pour,
+    /// <summary>A block in hand aimed at a block with a right-click activation (<see cref="Content.Blocks.BlockActivation"/>)
+    /// whose interaction refused the click: the click is spent (nothing happens, no swing) instead of placing the block
+    /// against it.</summary>
+    Spent,
 }

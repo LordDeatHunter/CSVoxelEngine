@@ -382,6 +382,8 @@ OpenGLTest/
       Blocks/                  # block-side enums and resolved tables (renderer, break, attack, use, biome tint faces)
         BlockRenderer.cs, BlockBreakAction.cs,
           AttackPattern.cs, ItemUseAction.cs  # geometry/break/attack/use enums
+        BlockActivation.cs     # whether a block does something on a right-click, from its data; a held block never places
+                               #   against one unless crouched (RightClickAction's use-before-place rule)
         BiomeTintFaces.cs      # a block's resolved biomeTint: palette + per-face base/tinted tiles
         BlockFieldRules.cs     # a block JSON's plain per-field rules: renderer, flow, stacking, support, ground traits, tools,
                                #   the status flags (ValidateStatusFlags), the random tick behavior (ParseRandomTick)
