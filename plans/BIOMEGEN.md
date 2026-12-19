@@ -613,6 +613,14 @@ never lowers land or passes the summit, and is the exact identity where the prof
 `BareProfile`, scree at the foot, no funky terrain on the body. Full description: `docs/agents/biomes.md`
 "Extreme ranges".
 
+**Rock towers (`WorldGen/Ranges/RockTowers.cs`, `RockTowerConfig`, Dynamic only).** Dolomite massifs (tiered squarish
+lobes, crenellated crown, scree apron) and karst clusters (round domed towers, green ledge and top), one hashed candidate
+per 192-block cell inside a region-noise field, refused off firm lowland (spawn clearing, highland, cordillera, range,
+ocean, desert, wetland, Charred). Each tier climbs across a wall a couple of blocks thick, so the sides are near-vertical.
+`Apply` runs on the forest profile after the tablelands and before `DynamicSoftCeiling`, the exact identity off every
+tower; steep columns, Dolomite crowns and the inner apron are bare, faces band in limestone, trees thin round the foot.
+Full description: `docs/agents/biomes.md` "Rock towers".
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -784,7 +792,8 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   (an island's outline lobes), HellHalls.HallNoise 224 (3D, the hell halls); 190 to 210 belong to
   TerrainNoise's Dynamic profile noises (its SeedOffset constants), TerrainNoise.TablelandNoise 230 (the
   tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
-  crag, summit; ExtremeRangeConfig), and the next free noise offset is 225 (225-229 stay free)
+  crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
+  and the next free noise offset is 225 (225-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
@@ -1301,6 +1310,10 @@ unchanged); 23 of 300 random chunk columns changed.
 * **Extreme ranges re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks inside a range
   (about 6 % of land) with the range, so a saved world shows a cliff at the edge of its edited chunks there. Any change
   to an `ExtremeRangeConfig` frequency, threshold or offset re-lays every range again.
+* **Rock towers re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks under a tower (about 2 %
+  of land) with the tower, so a saved world shows a cliff at the edge of its edited chunks there; the tree thinning round
+  a tower changes the trees there too. Any change to a `RockTowerConfig` frequency, threshold, cell size, salt or offset
+  re-lays every tower. A lake bowl or river valley may still cut into a tower's foot (both read the raised land).
 * **Big water re-lays Dynamic water.** Existing Dynamic seeds regenerate their unmodified chunks with wider, deeper big
   rivers, pond islands and waterfalls (a new noise, offset 311), so seams appear at the edge of edited chunks there.
   Falls are mostly coastal and riverside: a pond sits on a flat rim by construction, so a cliff over a pond is rare. A

@@ -818,9 +818,12 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TiltedSlab.cs          # a thick plate tipped by yaw and pitch, with jagged ends and sides
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
-      Ranges/                  # the extreme ranges (see Biomes, "Extreme ranges")
+      Ranges/                  # the extreme ranges and the rock towers (see Biomes, "Extreme ranges", "Rock towers")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
+        RockTowers.cs          # the tower sites (cached verdicts, per-thread window), Apply, the bare/scree/kind sample,
+                               #   the tree, funk and apron-scree hooks
+        RockTowerSite.cs       # RockTowerKind, a site, and TowerLobe: the superellipse distance and the tiered rise
       Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
         SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
         SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across

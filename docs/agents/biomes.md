@@ -1018,6 +1018,32 @@ seed about 6 % of land within ±9000 carries a bare range body. `ExtremeRangesTe
 (`VOXEL_TIME=147`) films a snowy gray range from the plains and from its cliff foot, along its crest and down a flank, and
 an arid banded range from its foot and its crest.
 
+**Rock towers** (`WorldGen/Ranges/RockTowers.cs`, `RockTowerSite.cs`, tuning `RockTowerConfig`, Dynamic only). Blocky
+rock that rises abruptly out of gentle land, a common sight in every non-desert climate. **Where**: a region noise (offset
+541) marks tower fields; inside one, one candidate per `CellBlocks` cell (salt "RTWR", center anywhere in the cell) rolls a
+tower with `DolomiteChance`/`KarstChance` times the field's strength. A cell's verdict (`BuildSite`, cached in a
+`GenerationalCache` and read through a per-thread 4x4 window stamped with the cache epoch) refuses the spawn clearing
+(`DynamicReliefSpawnClearEnd` plus the reach), a highland past `MaxHighland` (karst: `KarstMaxHighland`), a cordillera past
+`MaxCordillera`, an extreme range, and any ocean, desert, wetland or Charred weight at the center or its 8 rim points; it
+reads climate and noise only, never a height, so nothing recurses through it. The center's climate picks the kind: a
+jungle weight from `KarstMinJungle`, or warm and wet air, makes a **karst** cluster (2-4 round, domed limestone towers
+standing apart, a green ledge partway up, `KarstMinHeight..Max` tall), anything else a **Dolomite** massif (1-3 squarish
+superellipse lobes overlapping, each a base tier, an upper tier and by chance a narrow summit tower, a crenellated crown
+from the quantized crown noise 543, and a scree apron). **Shape**: every tier adds its height across a wall
+`WallBlocks` thick, so a tier is a near-vertical wall of many blocks; the outline wobbles with a 2-octave noise (542).
+`Apply` runs on the forest profile after the tablelands and before `DynamicSoftCeiling`, adds the tallest lobe's rise and
+is the exact identity (same float) off every tower. **Surface**: a column is bare rock (`LandHeightCore`'s `bareRock`)
+where its radial slope passes `GreenMaxSlope`, on a Dolomite crown, or on the inner apron (`ApronScreeShare`), whose
+gravel-noise (544) patches are scree (`IsApronScree`, read by `TerrainGenerator.IsScreeCandidate`); ledges and karst tops
+keep grass and grow trees. The cliff strata band a tower's faces all the way to its foot with pale `limestone`
+(Dolomite: gray stone beds; karst: overgrown-stone beds) instead of the biome's bands (`CliffStrata`, `RockTowers.KindAt`).
+No funky terrain on a tower (`FunkShare`), and within `MeadowBlocks` of an outline only `MeadowTreeKeep` of the tree
+candidates stand (`ClearsTree`, the tree gate), so a tower rises from open ground. On the default seed: 186 towers within
+±7680 (145 Dolomite, 41 karst), and 2.2 % of land within ±5000 under one. Cost: one region noise read per column outside a field;
+about 1.4 us per column inside a dense field (a quarter of `LandHeight` there). `RockTowersTests`;
+`visual-examples/rock-towers.json` (`VOXEL_TIME=147`) films a snowy taiga massif, a green-meadow Dolomite group from the
+ground and the air, a jungle karst cluster and a forest karst pair.
+
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;
 outside support the earlier dune calculation is unchanged. A hard sand-sea core is an entire
