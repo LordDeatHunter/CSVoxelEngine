@@ -27,6 +27,9 @@ public class IgniteItem : Item
     /// <summary>Whether this item may light a fueled kiln or a loaded bloomery.</summary>
     protected virtual bool CanLightKiln => true;
 
+    /// <summary>The wait before another strike after a spark that did not catch: a fraction of the full use delay.</summary>
+    public float FailedStrikeDelaySeconds => UseDelaySeconds * IgniteConfig.FailedStrikeDelayFraction;
+
     // What a strike at the aimed cell would act on
     private enum Target
     {
@@ -49,7 +52,6 @@ public class IgniteItem : Item
         if (target == Target.None)
             return ItemUseResult.Ignored;
 
-        world.MarkToolUsed(UseDelaySeconds);
         if (world.DefersChance)
             return DeferredStrike(world);
 
@@ -89,9 +91,10 @@ public class IgniteItem : Item
 
     // The end of every strike that had a target: the tool wears, and a spark that did not catch fizzles at the cell
     // (what did catch makes its own sound there: the fire's whoomp, the fuse)
-    private static ItemUseResult Struck(IItemUseWorld world, bool caught, int x, int y, int z)
+    private ItemUseResult Struck(IItemUseWorld world, bool caught, int x, int y, int z)
     {
         world.DamageTool();
+        world.MarkToolUsed(caught ? UseDelaySeconds : FailedStrikeDelaySeconds);
         if (caught) return ItemUseResult.Succeed(null);
         world.StrikeFizzled(x, y, z);
         return ItemUseResult.Failed;
@@ -132,8 +135,11 @@ public class IgniteItem : Item
     // A connected client's strike: the server rolls the spark, so this side lights and primes nothing itself (the
     // server's station snapshot or primed TNT shows what caught) and only claims the attempt, which wears the tool
     // and sends the Use the server replays
-    private static ItemUseResult DeferredStrike(IItemUseWorld world)
+    private ItemUseResult DeferredStrike(IItemUseWorld world)
     {
+        // The server rolls the spark and this side cannot tell a miss from a catch, so it waits the miss's short delay
+        // (a catch leaves no target to strike again anyway)
+        world.MarkToolUsed(FailedStrikeDelaySeconds);
         world.DamageTool();
         return ItemUseResult.Succeed(null);
     }
