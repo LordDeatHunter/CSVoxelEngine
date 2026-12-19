@@ -154,6 +154,7 @@ public sealed class PlantSwayTests
             var a = Vertex.EncodeSwayWeight(i / 10000f);
             Assert.NotEqual(254, a);
             Assert.NotEqual(253, a);
+            Assert.NotEqual(Vertex.OneSidedAlpha, a);
             Assert.True(a >= previous, $"encoding drops at weight {i / 10000f}");
             previous = a;
         }

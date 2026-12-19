@@ -198,6 +198,13 @@ public sealed class BlockDefinition
     public bool? CastsAO { get; set; }
     public bool? Cutout { get; set; }
     public bool? Translucent { get; set; }
+
+    /// <summary>
+    /// A translucent block drawn as a tinted solid volume (ice): only the faces turned toward the eye
+    /// draw, so the far side of the cube never blends in a second time behind the near one. Only on a
+    /// translucent, non-fluid block (<see cref="VoxelEngine.Content.Blocks.BlockFieldRules.ValidateOneSided"/>).
+    /// </summary>
+    public bool? OneSided { get; set; }
     public bool? Sway { get; set; }
 
     /// <summary>

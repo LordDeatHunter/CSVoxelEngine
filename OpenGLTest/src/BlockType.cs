@@ -372,6 +372,11 @@ public sealed record BlockType
     /// forces <see cref="OccludesNeighbors"/> off.</summary>
     public bool Translucent { get; init; }
 
+    /// <summary>A translucent block that draws its front faces only, a tinted solid volume (ice):
+    /// its quads carry <see cref="Vertex.OneSidedAlpha"/> and the world fragment discards their back
+    /// faces, which the translucent pass otherwise keeps (glass, a water surface seen from below).</summary>
+    public bool OneSided { get; init; }
+
     /// <summary>Whether the vertex shader gives this block the leaf-wind sway.</summary>
     public bool Sway { get; init; }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Geometry;
 using static VoxelEngine.Chunks.Chunk;
@@ -267,6 +268,22 @@ internal static class ChunkMeshBuilder
     }
 
     /// <summary>
+    /// Moves the greedy pass's blended quads (the first <paramref name="greedyCount"/> indices: ice, glass,
+    /// the forcefield) behind the per-cell ones (the fluids, panes), a pure permutation of whole quads that
+    /// leaves the vertices alone. The translucent pass writes depth and sorts only whole chunks, so inside a
+    /// chunk the draw order decides what blends over what: a frozen lake's water surface lies under its ice
+    /// lid and must draw first, or the ice wins the depth test and the water behind it is never drawn.
+    /// </summary>
+    internal static void DrawGreedyBlendedLast(List<uint> indices, int greedyCount)
+    {
+        if (greedyCount == 0 || greedyCount == indices.Count) return;
+        var span = CollectionsMarshal.AsSpan(indices);
+        span[..greedyCount].Reverse();
+        span[greedyCount..].Reverse();
+        span.Reverse();
+    }
+
+    /// <summary>
     /// Turns the padded block snapshot into vertices. Plain full cubes (<see cref="BlockType.IsGreedy"/>)
     /// go through the binary greedy pass first (<see cref="ChunkMesher.EmitGreedyFaces"/>), which merges
     /// identical neighboring faces into one quad; <see cref="VoxelEmitter"/> then emits every other cell. With
@@ -291,6 +308,7 @@ internal static class ChunkMeshBuilder
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
                 sunLight, blockLight, emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
                 ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters);
+        var greedyBlendedIndices = emitter.TIndices?.Count ?? 0;
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)
@@ -300,6 +318,8 @@ internal static class ChunkMeshBuilder
             if (greedy && BlockType.IsGreedy(padded[VoxelEmitter.PaddedIndex(x, y, z)])) continue;
             emitter.Emit(x, y, z);
         }
+
+        if (emitter.TIndices != null) DrawGreedyBlendedLast(emitter.TIndices, greedyBlendedIndices);
 
         int casterIndexStart = 0, casterIndexCount = 0, finIndexStart = 0, finIndexCount = 0;
         var (vertices, indices) = casters != null

@@ -6,6 +6,7 @@
   "friction": 0.95,
   "sfx": "hit_glass",
   "translucent": true,
+  "oneSided": true,
   "cullSelf": true,
   "occludes": false,
   "castsAO": false,

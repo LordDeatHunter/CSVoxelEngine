@@ -817,6 +817,10 @@ void main() {
     const bool isWater = false;
 #else
     bool isWater = (alphaByte == 254);
+    // A one-sided translucent block (252, ice: BlockType.OneSided) is a tinted solid volume: the
+    // translucent pass keeps back faces (glass, a water surface seen from below), so drop its far side
+    // here, or it blends in behind the near one only where it happened to draw first.
+    if (alphaByte == 252 && !gl_FrontFacing) discard;
 #endif
     bool lodLeaves = (alphaByte == 253);
     // What the fragment emits on its own (lava, emissive tiles), added to the glow buffer below
@@ -1056,13 +1060,20 @@ void main() {
     // sun highlight added in linear light. The sky is dimmed by skylight (nothing to mirror
     // underground) and the highlight is gated by the direct sun the face really gets: skylight, the
     // shadow and cloud shadow, the sun on the face's own side. GL-free twin: IceGlint.
+    // Ice is see-through, so like the glass sheen below the sky is folded into the blend (alpha
+    // a + F - aF) and the highlight is divided by that alpha, so both show at full strength over
+    // whatever the ice lets through.
+    float iceAlpha = -1.0;
     if (uIceGlint > 0.0 && !isWater && abs(float(fLayer) - uIceLayer) < 0.5) {
         vec3 Vi = normalize(uCameraPos - fWorldPos);
         vec3 skyR = mix(SkySample(reflect(-Vi, N)), uFogColor, uFogWet) * fSun;
-        col = mix(col, skyR, Schlick(max(dot(Vi, N), 0.0)) * uIceSheen);
+        float F = Schlick(max(dot(Vi, N), 0.0)) * uIceSheen;
+        float a = texColor.a;
+        iceAlpha = a + F - a * F;
+        col = (col * (a * (1.0 - F)) + skyR * F) / max(iceAlpha, 1e-4);
         float spec = pow(max(dot(N, normalize(Vi + uSunDir)), 0.0), uIceShine)
                    * fSun * shadow * smoothstep(0.0, 0.15, ndl) * smoothstep(0.0, 0.2, uSunIntensity);
-        col += uSunColor * (uSunIntensity * uIceGlint * spec);
+        col += uSunColor * (uSunIntensity * uIceGlint * spec) / max(iceAlpha, 1e-4);
     }
 
     // Glass sheen, on the glass tile only (glass blocks and panes), which draws blended in the
@@ -1457,6 +1468,8 @@ void main() {
     float texAlpha = texColor.a;
     // The glass sheen folded the mirrored sky into the blend (see above)
     if (glassAlpha >= 0.0) texAlpha = glassAlpha;
+    // So did the ice sheen
+    if (iceAlpha >= 0.0) texAlpha = iceAlpha;
     // The forcefield's film is all the alpha it has (see above)
     if (fieldAlpha >= 0.0) texAlpha = fieldAlpha;
 #ifdef CHUNK_DRAW

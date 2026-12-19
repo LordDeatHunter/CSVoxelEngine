@@ -358,6 +358,8 @@ tools/                                # asset generators: models, animation clip
                                       #   critter script's machinery; USER_TODO.md; --check
   generate-map-icons.py               # deterministic placeholder map icons (the pin arrow, the waystone, the battle tower) and the tower map item
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
+  generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
+                                      #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
                                       #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
   generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore, jade_ore and cinnabar_ore tiles: palette swaps

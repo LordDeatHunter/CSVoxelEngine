@@ -104,6 +104,7 @@ internal static class BlockLoader
         BlockFieldRules.ValidateStatusFlags(definition, path);
         BlockFieldRules.ValidateUnbreakable(definition, renderer, path);
         BlockFieldRules.ValidateCoversSky(definition, renderer, path);
+        BlockFieldRules.ValidateOneSided(definition, path);
         var onBreak = BlockFieldRules.ParseOnBreak(definition, path);
         var (tipHardness, woodLootBands, handMaxThickness) = BlockFieldRules.ParseWood(definition, renderer, path);
 
@@ -207,6 +208,7 @@ internal static class BlockLoader
             CastsAmbientOcclusion = !fluid && (definition.CastsAO ?? solid) && renderer != BlockRenderer.TreeWood,
             Cutout = definition.Cutout ?? false,
             Translucent = definition.Translucent ?? false,
+            OneSided = definition.OneSided ?? false,
             Sway = definition.Sway ?? false,
             Material = material,
             Emissive = emissive,

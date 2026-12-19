@@ -227,16 +227,21 @@ public struct Vertex
     /// setting is off (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
     public const byte OpaqueFoliageAlpha = 253;
 
+    /// <summary>The alpha byte that flags a one-sided translucent face (<see cref="BlockType.OneSided"/>,
+    /// ice): the world fragment discards it when seen from behind (<c>oneSided</c> in test-fragment.glsl).
+    /// Such a block never sways, so the byte never meets a sway weight.</summary>
+    public const byte OneSidedAlpha = 252;
+
     /// <summary>
     /// The alpha byte that carries a sway weight of <paramref name="weight"/> (clamped to 0..1).
-    /// A weight that would round to 253 or 254 snaps to a full 255 (a hair at the very tip), so a
-    /// swaying vertex never carries the fluid (254) or opaque-foliage (<see cref="OpaqueFoliageAlpha"/>)
-    /// alpha that CPU-side readers check without looking at the sway bit.
+    /// A weight that would round to 252..254 snaps to a full 255 (a hair at the very tip), so a
+    /// swaying vertex never carries the fluid (254), opaque-foliage (<see cref="OpaqueFoliageAlpha"/>)
+    /// or one-sided (<see cref="OneSidedAlpha"/>) alpha that readers check without looking at the sway bit.
     /// </summary>
     public static byte EncodeSwayWeight(float weight)
     {
         var a = (int)MathF.Round(MathUtils.Clamp01(weight) * 255f);
-        return a >= 253 ? (byte)255 : (byte)a;
+        return a >= OneSidedAlpha ? (byte)255 : (byte)a;
     }
 
     /// <summary>The 10-bit block-light tint code (<see cref="VoxelEngine.Effects.Lighting.LightTint"/>), split
