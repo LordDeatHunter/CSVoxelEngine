@@ -504,8 +504,10 @@ public static class NetFraming
     /// entry ends with the held crucible's molten metal and fill and the mold cell the player is pouring into; an
     /// older peer would misread both.
     /// 139: <see cref="NetMessage.TimeSync"/> ends with the mist weather (a float, <c>WeatherState.Mist</c>) after the
-    /// storm; an older peer would misread it.</summary>
-    public const int ProtocolVersion = 139;
+    /// storm; an older peer would misread it.
+    /// 140: a <see cref="NetEntityKind.Galeraptor"/> entry's item field is the id of the player it carries (0: none),
+    /// which a client pins the bird's mirror over; an older peer would draw the bird below its load.</summary>
+    public const int ProtocolVersion = 140;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -119,6 +119,23 @@ open sky never blocks its view); at the
   clip's `impact` the manager bills `DiveDamage` to every non-immune target whose chest is within
   `GaleraptorDiveReach` (`Galeraptor.InDiveReach`), then it climbs back to its hover. Idle it holds its hover
   band over the island; wandering it flies its 3D wander goal.
+  The first target struck is **grabbed** (`Galeraptor.Grab`): each frame the manager hoists it with
+  `GaleraptorCarryLiftSpeed` of lift (a hit of 0 damage, so a server player's own client flies it up), and the bird
+  rides **on its head**: `Locomote` pins it (`RiggedMob.TryHoldAt`, no steering or sweep, level, no lean) at
+  `Galeraptor.CarryPositionFor(eye)`, straight over the eye with its feet `GaleraptorCarryFeetAboveEyeBlocks` up, so the
+  load hangs beneath it and a first-person camera looking up sees the talons and belly clear of its near plane. While
+  it holds, its gait is the `carry` clip (`Galeraptor.CarryClip`, required by `ValidateContent`: hard beats over the
+  back, the head bent at the load, the talons reaching down and splayed onto the crown); the grab cuts the dive's rake
+  short. It lets go (`CarryDone`) once the load is `GaleraptorCarryHeightBlocks` above where it was grabbed, after
+  `GaleraptorCarryMaxSeconds`, when the load turns immune or dies or the bird is dying, or when a ceiling leaves no room
+  for its body over the head; then it flies on as before and the player falls. On a server the entry's item field is
+  the carried player's id (0: none); the client mirror takes it (`Galeraptor.MirrorCarry`, the same gait switch) and
+  `ClientMirror.AnimateMirrors` pins the bird over the carried player's drawn eye each frame (`PinMirrorOver`): the
+  client's own camera eye, which runs ahead of the server's copy, or a remote player's. Tests:
+  `SkyMobTests.ACarriedTargetHangsBelowTheRaptorWhichLetsGoUnderACeiling` and the loopback
+  `GameServerTests.ACarryingRaptorNamesItsLoadAndTheCarriedClientsMirrorRidesOnItsHead`;
+  `visual-examples/raptor-carry.json` (`VOXEL_TIME=147`) films a grab and carry in first person looking up and from
+  two orbit heights.
 - **The cloud golem** (`cloudgolem.json`, hp 150, loot cloud shards and cobblestone) is a slow ground bruiser,
   tougher and harder-hitting than a first-layer hellbrute. In `CloudgolemSlamTriggerReach` and off its
   cooldown it plays `slam`; at its `impact` the **shockwave** bills `SlamDamage` with a big shove and lift to
@@ -149,7 +166,7 @@ open sky never blocks its view); at the
   `NetworkEntitySyncTests.SkyMobsMirrorByKindAndAFlyerKeepsItsHeight` and the loopback
   `GameServerTests.SkyMobsReachTheClientsEntityListByKindAndAFlyerAtItsHeight`.
   `visual-examples/sky-mobs.json` (`VOXEL_TIME=147`) films the ring's own spawns, then both kinds on a
-  frost highland island in a zone core.
+  frost highland island in a zone core (that island no longer stands under its spot: the camera drops to the cloud sea).
 - A client's mirror plays the dive and the slam with the server (see "A mirror's attack clip" under "Hell
   mobs").
 - Known gaps: the slam's shockwave hits players only (no mobs, no blocks); `cloud_shard` has no use yet; the overworld's hostile ring spawners still spawn on the ground far below a

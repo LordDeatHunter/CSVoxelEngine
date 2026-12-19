@@ -201,6 +201,33 @@ public sealed class SkyMobTests
     }
 
     [Fact]
+    public void ACarriedTargetHangsBelowTheRaptorWhichLetsGoUnderACeiling()
+    {
+        var chunks = StoneFloor();
+        var raptor = new Galeraptor(Raptor, new Vector3(8.5f, FloorTop + 6f, 8.5f), spawnIn: false);
+        var target = PlayerAt(10.5f, 9.5f);
+        raptor.Grab(target);
+
+        // However the load is hoisted, the bird rides on top of it: over the same column, its feet above the eye
+        for (var i = 0; i < (int)(1f / Dt); i++)
+        {
+            target.Eye += new Vector3(0.02f, MobConfig.GaleraptorCarryLiftSpeed * Dt, 0f);
+            raptor.Update(Dt, chunks, target);
+            Assert.True(raptor.IsCarrying);
+            Assert.True(raptor.Feet.Y > target.Eye.Y, $"the raptor's feet {raptor.Feet} sank below the eye {target.Eye}");
+            Assert.True(new Vector2(raptor.Position.X - target.Eye.X, raptor.Position.Z - target.Eye.Z).Length() < 1e-3f,
+                "the raptor drifted off the carried target's head");
+        }
+
+        // A ceiling over the head leaves the bird no room there, so the talons open
+        var cell = raptor.CarryPositionFor(target.Eye);
+        chunks.Chunks[Vector3.Zero].SetBlockRaw((int)MathF.Floor(cell.X), (int)MathF.Floor(cell.Y), (int)MathF.Floor(cell.Z),
+            ContentRegistry.RequireBlock("stone").Id, 0);
+        raptor.Update(Dt, chunks, target);
+        Assert.False(raptor.IsCarrying);
+    }
+
+    [Fact]
     public void TheGolemsShockwaveLandsAtItsImpactOnEveryTargetInsideItAndNoneBeyond()
     {
         var chunks = StoneFloor();

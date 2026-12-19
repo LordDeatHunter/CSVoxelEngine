@@ -542,6 +542,20 @@ public abstract class RiggedMob : Mob
         LeanIntoFlight(deltaTime);
     }
 
+    /// <summary>A flyer's frame held at <paramref name="center"/>, moving with <paramref name="velocity"/>: a load's
+    /// carrier pinned to what it hauls, so no steering and no sweep, only its clips and its lean. False, and nothing
+    /// moves, when the body would overlap a solid there.</summary>
+    protected bool TryHoldAt(Vector3 center, Vector3 velocity, float deltaTime, ChunkManager chunks)
+    {
+        if (BoxSweep.IsColliding(center, HalfExtents, chunks)) return false;
+        Position = center;
+        _velocity = velocity;
+        _flightClock += deltaTime;
+        Animation.Update(deltaTime, LocomotionSpeed);
+        LeanIntoFlight(deltaTime);
+        return true;
+    }
+
     /// <summary>Whether a flyer of this kind pitches into its climb and banks into its turn
     /// (<see cref="BodyEffect"/>). True by default; a body that stays level (a sky jellyfish, whose bell is stood
     /// on) answers false.</summary>

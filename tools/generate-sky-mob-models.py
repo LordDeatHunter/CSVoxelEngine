@@ -14,8 +14,8 @@ byte. Run from the repo root:
 
 Rig contract (EntityContract): both models carry the humanoid groups Torso, Head, ArmL, ArmR, LegL and LegR
 (Head and the arms nested under Torso). The galeraptor's arms are its wings and its legs its talons; it is a
-flyer, so its moving clip is "fly" (EntityAnimator.FlyClip) and its attack "dive" carries the "impact" event
-(Galeraptor.ValidateContent). The golem walks ("walk") and its "slam" carries "impact"
+flyer, so its moving clip is "fly" (EntityAnimator.FlyClip), its attack "dive" carries the "impact" event and
+"carry" is its gait while it hauls a player (Galeraptor.ValidateContent). The golem walks ("walk") and its "slam" carries "impact"
 (Cloudgolem.ValidateContent). Both have idle, hurt, death and spawn.
 
 Sign convention (BbmodelLoader.ReadAnimations): a rotation (x, y, z) in degrees maps to engine Euler
@@ -186,6 +186,17 @@ def raptor_clips():
     fly.rot("Head", [(0, v(-10)), (0.45, v(-10))])
     fly.rot("LegR", [(0, v(70)), (0.45, v(70))])
     fly.rot("LegL", [(0, v(70)), (0.45, v(70))])
+    carry = Clip("carry", 0.36, "loop", 8)
+    # Hauling a player skyward: hard, quick beats held high over the back, the head bent down at the load and
+    # the talons hanging straight down, splayed to clamp either side of the head it grips (Galeraptor.CarryClip).
+    flap(carry, [0, .07, .16, .25, .36], [46, 30, -18, -2, 46], droop=-6)
+    carry.pos("Torso", [(0, v(0, 0.3)), (0.16, v(0, -0.3)), (0.36, v(0, 0.3))])
+    carry.rot("Head", [(0, v(16)), (0.36, v(16))])
+    carry.rot("LegR", [(0, v(-6, 0, 24)), (0.16, v(-6, 0, 20)), (0.36, v(-6, 0, 24))])
+    carry.rot("LegL", [(0, v(-6, 0, -24)), (0.16, v(-6, 0, -20)), (0.36, v(-6, 0, -24))])
+    # Reaching down out of the hips so the talons hang below the body's usual feet (MobConfig's carry height counts it)
+    carry.pos("LegR", [(0, v(0, -1.5)), (0.36, v(0, -1.5))])
+    carry.pos("LegL", [(0, v(0, -1.5)), (0.36, v(0, -1.5))])
     dive = Clip("dive", 1.0, "once", 3)
     # A stoop: the wings fold back along the body as it tips nose down, then flare wide while the talons
     # swing forward to rake at the impact (0.55 s), then a hard beat back up.
@@ -213,7 +224,7 @@ def raptor_clips():
     spawn.pos("Torso", [(0, v(0, -1.5)), (0.18, v(0, 1.0)), (0.45, v())])
     flap(spawn, [0, 0.18, 0.32, 0.45], [-70, 60, -10, 0])
     spawn.rot("Head", [(0, v(20)), (0.18, v(-10)), (0.45, v())])
-    return [idle, fly, dive, hurt, death, spawn]
+    return [idle, fly, dive, hurt, death, spawn, carry]
 
 
 def golem_clips():

@@ -264,6 +264,7 @@ internal sealed class ClientMirror
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
                 if (existing is SkeletonKing king) king.MirrorNet(entry.ItemId);
+                if (existing is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
                 if (!_serverMode && existing.Health < before)
                     Strikes.ShowDamageNumber(existing, before - existing.Health);
                 continue;
@@ -308,7 +309,7 @@ internal sealed class ClientMirror
     /// <summary>
     /// The snapshot's drops, reconciled by network id: a loose drop already mirrored under the same id and item takes
     /// the new position and velocity (<see cref="ItemDrop.MirrorSetState"/>, so its spin carries on and it glides,
-    /// <see cref="AnimateDrops"/>); a new, changed or stuck one is mirrored afresh, an unlisted one goes.
+    /// <see cref="AnimateMirrors"/>); a new, changed or stuck one is mirrored afresh, an unlisted one goes.
     /// </summary>
     private void ApplyNetworkDrops(IReadOnlyList<NetEntity> entities)
     {
@@ -356,11 +357,31 @@ internal sealed class ClientMirror
         }
     }
 
-    /// <summary>Advances the mirrored drops between snapshots (spin clock and glide); a client frame's tick.</summary>
-    internal void AnimateDrops(float deltaTime)
+    /// <summary>Advances the mirrored drops between snapshots (spin clock and glide) and pins each carrying galeraptor
+    /// on its load's head; a client frame's tick, after the mobs' and remote players' own.</summary>
+    internal void AnimateMirrors(float deltaTime)
     {
         foreach (var drop in _netDrops.Values)
             drop.AnimateMirror(deltaTime);
+        PinCarriers();
+    }
+
+    // A raptor rides on the head of the player it carries: this client's own eye (which runs ahead of the server's
+    // copy, so the snapshot alone would leave the bird trailing below) or a remote player's drawn eye
+    private void PinCarriers()
+    {
+        foreach (var mob in _netMobs.Values)
+        {
+            if (mob is not Galeraptor { CarriedNetId: not 0 } raptor) continue;
+            var id = raptor.CarriedNetId;
+            if (id == SelfId)
+            {
+                raptor.PinMirrorOver(Camera.Position);
+                continue;
+            }
+            var index = IndexOfRemote(id);
+            if (index >= 0) raptor.PinMirrorOver(_remotePlayers[index].Eye);
+        }
     }
 
     /// <summary>
@@ -667,6 +688,7 @@ internal sealed class ClientMirror
         if (mob is CrawlerMob crawler) crawler.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
         if (mob is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
         if (mob is SkeletonKing king) king.MirrorNet(entry.ItemId);
+        if (mob is Galeraptor raptor) raptor.MirrorCarry(entry.ItemId);
         return mob;
     }
 
