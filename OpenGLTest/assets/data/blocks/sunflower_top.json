@@ -18,7 +18,7 @@
   "breaksHolder": true,
   "blocksSight": false,
   "loot": "none",
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   // A flower in bloom: nectar feeders (the hummingbird) hover at it
   "nectar": true,

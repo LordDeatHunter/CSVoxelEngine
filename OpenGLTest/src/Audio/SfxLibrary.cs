@@ -23,6 +23,87 @@ public static class SfxLibrary
     /// <summary>Wood-family hit group (log, branch, limb, ...).</summary>
     public const string WoodGroup = "hit_wood";
 
+    /// <summary>Metal-family hit group (ingot blocks, pipes, machines, metal chests).</summary>
+    public const string MetalGroup = "hit_metal";
+
+    /// <summary>The anvil's own hit group: a hammer blow on it rings.</summary>
+    public const string AnvilGroup = "hit_anvil";
+
+    /// <summary>Glass-family hit group (glass, ice, crystal, lamps).</summary>
+    public const string GlassGroup = "hit_glass";
+
+    /// <summary>Plant-family hit group (leaves, flowers, crops, vines): a rustle.</summary>
+    public const string PlantGroup = "hit_plant";
+
+    /// <summary>Group played when a hit lands on a mob whose entity file names no <c>hitSfx</c>: a body blow.</summary>
+    public const string MobHitGroup = "mob_hit";
+
+    /// <summary>Group played when a hit kills a mob whose entity file names no <c>deathSfx</c>.</summary>
+    public const string MobDeathGroup = "mob_death";
+
+    /// <summary>Group played where a fire catches: a campfire, a kiln, a bloomery.</summary>
+    public const string IgniteGroup = "ignite";
+
+    /// <summary>Group played where a TNT fuse is lit.</summary>
+    public const string FuseGroup = "fuse";
+
+    /// <summary>Group played where TNT blasts.</summary>
+    public const string ExplosionGroup = "explosion";
+
+    /// <summary>Group played when a door starts to swing open.</summary>
+    public const string DoorOpenGroup = "door_open";
+
+    /// <summary>Group played when a door starts to swing shut.</summary>
+    public const string DoorCloseGroup = "door_close";
+
+    /// <summary>Group played on a work station when the last tool hit finishes the work on it.</summary>
+    public const string ForgeDoneGroup = "forge_done";
+
+    /// <summary>Group played where a hot forged part is quenched in water.</summary>
+    public const string QuenchGroup = "quench";
+
+    /// <summary>Group played at a mold a crucible starts to pour into.</summary>
+    public const string PourGroup = "pour";
+
+    /// <summary>Group played by a bellows pressed by a landing body or a mechanical stroke.</summary>
+    public const string BellowsGroup = "bellows";
+
+    /// <summary>Group played where a ripe crop is picked.</summary>
+    public const string HarvestGroup = "harvest";
+
+    /// <summary>Group played at a waystone a player activates for the first time.</summary>
+    public const string WaystoneDiscoverGroup = "waystone_discover";
+
+    /// <summary>Group played where a waystone trip leaves from and where it lands.</summary>
+    public const string WaystoneTravelGroup = "waystone_travel";
+
+    /// <summary>Group played when a player takes damage and lives.</summary>
+    public const string PlayerHurtGroup = "player_hurt";
+
+    /// <summary>Group played when a player takes the damage that kills them.</summary>
+    public const string PlayerDeathGroup = "player_death";
+
+    /// <summary>Group played when an item leaves a throwing hand.</summary>
+    public const string ThrowGroup = "throw";
+
+    /// <summary>Group played when a bow looses its arrow.</summary>
+    public const string BowShootGroup = "bow_shoot";
+
+    /// <summary>Group played where a body crosses a water surface hard enough to throw droplets.</summary>
+    public const string SplashGroup = "splash";
+
+    /// <summary>Group played where something small (a drop, an arrow, a frog) crosses a water surface.</summary>
+    public const string PlopGroup = "plop";
+
+    /// <summary>The group of a splash thrown by a body <paramref name="scale"/> times a player's width: a plop below
+    /// <see cref="AudioConfig.SplashMinScale"/>, a splash from there up.</summary>
+    public static string SplashGroupFor(float scale) => scale < AudioConfig.SplashMinScale ? PlopGroup : SplashGroup;
+
+    /// <summary>The group a player's health moving from <paramref name="before"/> to <paramref name="after"/> plays:
+    /// the death for a drop to nothing, the hurt for any other drop, null when it did not drop.</summary>
+    public static string? PlayerDamageGroup(int before, int after) =>
+        after >= before ? null : after <= 0 ? PlayerDeathGroup : PlayerHurtGroup;
+
     /// <summary>Group played when the player collects an item drop.</summary>
     public const string PickupGroup = "item_pickup";
 
@@ -31,6 +112,21 @@ public static class SfxLibrary
 
     /// <summary>Group played when the player takes worn gear off.</summary>
     public const string UnequipGroup = "unequip";
+
+    /// <summary>Group played when the player presses a menu button, a tab, a toggle or a list row.</summary>
+    public const string UiClickGroup = "ui_click";
+
+    /// <summary>Group played when the inventory panel opens.</summary>
+    public const string UiOpenGroup = "ui_open";
+
+    /// <summary>Group played when the inventory panel closes.</summary>
+    public const string UiCloseGroup = "ui_close";
+
+    /// <summary>Group played when the player crafts a recipe.</summary>
+    public const string CraftGroup = "craft";
+
+    /// <summary>Group played when a tool or a shield runs out of durability and shatters.</summary>
+    public const string ToolBreakGroup = "tool_break";
 
     /// <summary>Group played when a chest lid starts to swing open.</summary>
     public const string ChestOpenGroup = "chest_open";
@@ -53,26 +149,8 @@ public static class SfxLibrary
     /// <summary>Group played when the caster's own spell fizzles.</summary>
     public const string SpellFizzleGroup = "spell_fizzle";
 
-    /// <summary>Group played when a hit lands on a skeleton.</summary>
-    public const string SkeletonHitGroup = "skeleton_hit";
-
-    /// <summary>Group played when a hit kills a skeleton.</summary>
-    public const string SkeletonDeathGroup = "skeleton_death";
-
     /// <summary>Group played ambiently from time to time by a skeleton near the camera.</summary>
     public const string SkeletonRattleGroup = "skeleton_rattle";
-
-    /// <summary>Group played when a hit lands on a goblin.</summary>
-    public const string GoblinHitGroup = "goblin_hit";
-
-    /// <summary>Group played when a hit kills a goblin.</summary>
-    public const string GoblinDeathGroup = "goblin_death";
-
-    /// <summary>Group played when a hit lands on a slime.</summary>
-    public const string SlimeHitGroup = "slime_hit";
-
-    /// <summary>Group played when a hit kills a slime.</summary>
-    public const string SlimeDeathGroup = "slime_death";
 
     /// <summary>Group played when a slime launches a hop (a random clip: slime_jump_1 or _2).</summary>
     public const string SlimeJumpGroup = "slime_jump";
@@ -80,32 +158,11 @@ public static class SfxLibrary
     /// <summary>Group played when a slime lands on the ground after a hop or a fall.</summary>
     public const string SlimeLandGroup = "slime_land";
 
-    /// <summary>Group played when a hit lands on a bug (spider, scorpion, dragonfly), and when it dies: a squish.</summary>
-    public const string BugSquishGroup = "squish";
-
-    /// <summary>Group played when a hit lands on a crow.</summary>
-    public const string CrowHitGroup = "crow_hit";
-
-    /// <summary>Group played when a hit kills a crow.</summary>
-    public const string CrowDeathGroup = "crow_death";
-
     /// <summary>Group played ambiently from time to time by a crow near the camera.</summary>
     public const string CrowCawGroup = "crow_caw";
 
-    /// <summary>Group played when a hit lands on a boar.</summary>
-    public const string BoarHitGroup = "boar_hit";
-
-    /// <summary>Group played when a hit kills a boar.</summary>
-    public const string BoarDeathGroup = "boar_death";
-
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";
-
-    /// <summary>Group played when a hit lands on a dire boar.</summary>
-    public const string DireBoarHitGroup = "dire_boar_hit";
-
-    /// <summary>Group played when a hit kills a dire boar.</summary>
-    public const string DireBoarDeathGroup = "dire_boar_death";
 
     /// <summary>Group played ambiently from time to time by a dire boar near the camera.</summary>
     public const string DireBoarAmbientGroup = "dire_boar_ambient";

@@ -22,6 +22,10 @@ public sealed class DoorSwings(ChunkManager chunks)
     // Scratch: the doors to end, then the doors to advance, so no pass edits the table it walks
     private readonly List<(int X, int Y, int Z)> _keys = [];
 
+    /// <summary>Raised when a door really starts to swing (<see cref="Start"/>), with the middle of the door and
+    /// whether it opens: each side sounds the doors it sees.</summary>
+    public event Action<Vector3, bool>? SwingStarted;
+
     /// <summary>The doors swinging this tick, as of the last <see cref="Update"/>.</summary>
     public IReadOnlyList<DoorSwing> Active => _active;
 
@@ -49,6 +53,7 @@ public sealed class DoorSwings(ChunkManager chunks)
         }
 
         _swings[(x, y, z)] = (id, targetState, progress);
+        SwingStarted?.Invoke(new Vector3(x + 0.5f, y + 1f, z + 0.5f), DoorState.IsOpen(targetState));
         chunks.SwingingCells.Add(x, y, z);
         chunks.SwingingCells.Add(x, y + 1, z);
     }

@@ -1,5 +1,7 @@
 {
   "name": "Crystal Snail",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The snail of the crystal caves, its shell a glowing shard (ShellCritter, WildlifeConfig).
   // A critter of one hit point that withdraws into its shell when somebody comes near.
   // Its model is authored four times too big

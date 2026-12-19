@@ -7,7 +7,7 @@
   "model": "block/fluid_outlet",
   "fluidOutlet": true,
   "hardness": 4,
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

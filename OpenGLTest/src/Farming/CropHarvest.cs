@@ -16,15 +16,18 @@ namespace VoxelEngine.Farming;
 /// simulated, so a client predicts the stage and the server's drops reach it. Owned by
 /// <see cref="Interaction.BlockInteractions"/>; main thread only.
 /// </summary>
-internal sealed class CropHarvest(ChunkManager chunks, DropManager drops, Action<Vector3, byte> writeState, bool clientMode)
+internal sealed class CropHarvest(ChunkManager chunks, DropManager drops, Action<Vector3, byte> writeState, bool clientMode,
+    Action<Vector3, int> picked)
 {
     /// <summary>Harvests the ripe cell <paramref name="player"/> aims at; false (nothing done) when the aim rests on
     /// anything else, so the click falls through to the held item.</summary>
     internal bool TryHarvest(float maxDistance, PlayerContext player) =>
-        player.Raycast(maxDistance, chunks, out var hit, out _) && TryHarvestCell(hit);
+        player.Raycast(maxDistance, chunks, out var hit, out _) && TryHarvestCell(hit, player.PlayerId);
 
-    /// <summary>Harvests cell <paramref name="cell"/> when it holds a ripe harvestable plant; false otherwise.</summary>
-    internal bool TryHarvestCell(Vector3 cell)
+    /// <summary>Harvests cell <paramref name="cell"/> when it holds a ripe harvestable plant; false otherwise.
+    /// <paramref name="predictedBy"/> is the server id of the player whose own client already showed and sounded the
+    /// pick (its right-click), 0 for a harvest nobody predicted (a scythe's sweep).</summary>
+    internal bool TryHarvestCell(Vector3 cell, int predictedBy = 0)
     {
         var (x, y, z) = cell.BlockCell();
         if (!chunks.TryGetCell(x, y, z, out var id, out var state)
@@ -33,6 +36,7 @@ internal sealed class CropHarvest(ChunkManager chunks, DropManager drops, Action
         var at = new Vector3(x, y, z);
         if (!clientMode) drops.SpawnTable(harvest.Loot, at, state);
         writeState(at, harvest.Reset);
+        picked(at, predictedBy);
         return true;
     }
 }

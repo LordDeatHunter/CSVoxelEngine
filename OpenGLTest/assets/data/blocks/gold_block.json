@@ -3,7 +3,7 @@
   // back to the same metal. Placeholder tile: the gold ingot pile face (tools/generate-progression-sprites.py).
   "name": "Gold Block",
   "model": { "parent": "block/cube_all", "textures": { "all": "gold_ingot_block" } },
-  "sfx": "hit_rock",
+  "sfx": "hit_metal",
   "hardness": 6,
   "requiresTool": true,
   "tools": { "pickaxe": 1 }

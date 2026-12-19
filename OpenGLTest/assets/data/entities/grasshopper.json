@@ -1,5 +1,7 @@
 {
   "name": "Grasshopper",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The grasshopper of the steppe, savanna and forest days: it moves only in leaps (its walk clip is one leap), away from
   // whoever comes near (SkittishCritter, WildlifeConfig). A critter of one hit point. Its model is authored four
   // times too big

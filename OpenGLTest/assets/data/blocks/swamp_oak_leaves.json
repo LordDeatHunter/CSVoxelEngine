@@ -2,6 +2,7 @@
   // The swamp oak's crown: the oak's leaf tiles on the foliage palette, so the swamp's marsh tint turns it a dark
   // olive. Its own block so the leaf-decay rule resolves the swamp oak's cluster.
   "name": "Swamp Oak Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "oak_leaves" } },
   "hardness": 1,
   "flammable": true,

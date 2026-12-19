@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
@@ -466,6 +467,8 @@ internal sealed class RightClickAction
         context.ViewDirection = AimSpread.Stray(Camera.LastAimDirection, Camera.Velocity, Random.Shared);
         var shot = _world.Throws.ShootFor(context, charge01, _useOffhand);
         _world.RaiseIntent(WorldIntent.Shoot(Camera.AimEye, context.ViewDirection, shot ? charge01 : 0f, _useOffhand));
-        if (shot) Camera.NotifyPlayerAction();
+        if (!shot) return;
+        Camera.NotifyPlayerAction();
+        _world.Sounds.Play(SfxLibrary.BowShootGroup);
     }
 }

@@ -1,6 +1,7 @@
 {
   // A red-orange meadow flower; Dynamic worlds grow it in one-kind clumps (MeadowFlowers). Placeholder art (USER_TODO.md).
   "name": "Poppy",
+  "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "poppy" }

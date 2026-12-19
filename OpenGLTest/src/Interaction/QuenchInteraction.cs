@@ -1,3 +1,5 @@
+using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Player;
@@ -25,6 +27,7 @@ internal sealed class QuenchInteraction(World world, ChunkManager chunks)
         if (world.IsClientMode) return true;
 
         inventory.ConsumeSelected();
+        world.Sounds.PlayAt(SfxLibrary.QuenchGroup, hit + new Vector3(0.5f));
         // A quenched part is the end of its work, so it counts as a craft, like the forge's hot part before it
         player.Quests?.OnCrafted(recipe.ResultId, recipe.ResultCount);
         for (var i = 0; i < recipe.ResultCount; i++)

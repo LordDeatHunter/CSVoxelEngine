@@ -1,5 +1,6 @@
 {
   "name": "Flower",
+  "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "flower" }

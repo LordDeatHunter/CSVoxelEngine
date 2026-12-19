@@ -3,6 +3,7 @@
   // decays, and a wider trunk grows over it as the spiral moves out. Firm to stand on; drops itself. Wears the stalk's
   // leaf tile (USER_TODO.md, "Magic stalk").
   "name": "Magic Stalk Pad",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "magic_stalk_leaves" } },
   "hardness": 1,
   "flammable": true,

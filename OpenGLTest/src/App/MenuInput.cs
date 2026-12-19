@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using Silk.NET.Input;
 using Silk.NET.Maths;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
@@ -149,6 +150,7 @@ internal sealed class MenuInput
     internal void HandleSettingsClick(Vector2 position)
     {
         var hit = renderManager.Ui.Menu.SettingsHitAt(position, settingsMenuView.Tab);
+        if (hit.Kind != SettingsHitKind.None) Program.PlayUi(SfxLibrary.UiClickGroup);
         switch (hit.Kind)
         {
             case SettingsHitKind.Tab:
@@ -181,7 +183,9 @@ internal sealed class MenuInput
 
     internal void HandleMenuClick(Vector2 position)
     {
-        switch (renderManager.Ui.Menu.PauseMenuHitAt(position, pauseMenuView))
+        var hit = renderManager.Ui.Menu.PauseMenuHitAt(position, pauseMenuView);
+        if (hit != PauseMenuHit.None) Program.PlayUi(SfxLibrary.UiClickGroup);
+        switch (hit)
         {
             case PauseMenuHit.Resume:
                 SetPauseMenu(PauseMenuPage.Closed);

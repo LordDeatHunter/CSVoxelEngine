@@ -1,5 +1,7 @@
 {
   "name": "Cave Bat",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The bat of the caves: it comes in clusters, hangs under dark ceilings and bursts into flight when somebody or a
   // light comes near (Bat, WildlifeConfig.Bat*). A critter: one hit point, harmless. Its model is authored twice too
   // big

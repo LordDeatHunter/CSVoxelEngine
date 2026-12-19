@@ -31,13 +31,6 @@ public sealed class WindSeed(EntityType type, Vector3 position, bool spawnIn = t
     /// <inheritdoc />
     protected override bool Perches => false;
 
-    // No squish for a seed
-    /// <inheritdoc />
-    public override string? HitSoundGroup => null;
-
-    /// <inheritdoc />
-    public override string? DeathSoundGroup => null;
-
     /// <summary>Throws, naming the model file, unless the model is a flyer's rig with idle and fly clips.</summary>
     public static void ValidateContent(EntityType type) => ValidateFlyer(type, "WindSeed");
 }

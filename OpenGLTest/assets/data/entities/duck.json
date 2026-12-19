@@ -1,5 +1,7 @@
 {
   "name": "Duck",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The duck of the waterside: it comes in a small raft, lands on the water and paddles about, and flies off from
   // whoever comes near (Bird, WildlifeConfig.DuckTuning)
   "attitude": "neutral",

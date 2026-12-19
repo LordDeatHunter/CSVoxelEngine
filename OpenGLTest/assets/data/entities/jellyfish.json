@@ -1,5 +1,7 @@
 {
   "name": "Jellyfish",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
   // A drifting bell with stinging tentacles: harmless until touched.
   "blood": { "color": [200, 170, 240] },
   "attitude": "neutral",

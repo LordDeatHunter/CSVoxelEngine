@@ -4,7 +4,7 @@
   "hardness": 3,
   "meltsTo": "water",
   "friction": 0.95,
-  "sfx": "hit_rock",
+  "sfx": "hit_glass",
   "translucent": true,
   "cullSelf": true,
   "occludes": false,

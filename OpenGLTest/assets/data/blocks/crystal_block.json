@@ -4,7 +4,7 @@
   "name": "Crystal Block",
   "model": { "parent": "block/cube_all", "textures": { "all": "crystal_block" } },
   "emissive": 1.2,
-  "sfx": "hit_rock",
+  "sfx": "hit_glass",
   "hardness": 4,
   "material": { "metallic": 0.6, "roughness": 0.25, "normalStrength": 1 }
 }

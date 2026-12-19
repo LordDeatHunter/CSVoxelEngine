@@ -15,6 +15,6 @@
   "hasItem": false,
   "needsSupport": true,
   "loot": "dead_shrub",
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass"
 }

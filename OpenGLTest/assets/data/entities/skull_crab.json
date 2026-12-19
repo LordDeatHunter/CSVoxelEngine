@@ -1,5 +1,7 @@
 {
   "name": "Skull Crab",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The hermit crab of hell's ashlands, which wears a skull (ShellCritter, WildlifeConfig).
   // A critter of one hit point that withdraws into its shell when somebody comes near.
   // Its model is authored four times too big

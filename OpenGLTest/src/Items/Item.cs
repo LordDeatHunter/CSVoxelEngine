@@ -256,6 +256,10 @@ public abstract class Item
     /// <summary>The pose held while the timed use charges (<see cref="UseSeconds"/>).</summary>
     public UsePose UsePose { get; internal init; }
 
+    /// <summary>Sound group played at the player when the right-click use takes effect (the item's <c>use.sfx</c>, else
+    /// its action's default, <see cref="Audio.ItemUseSounds.DefaultFor"/>); null for silence.</summary>
+    public string? UseSfx { get; internal init; }
+
     /// <summary>The tree species an <c>plant_tree</c> use plants (an acorn plants an oak), or null.</summary>
     public string? UseTreeName { get; internal init; }
 
@@ -383,6 +387,7 @@ public abstract class Item
         UseDelaySeconds = spec.UseDelay;
         UseSeconds = spec.UseSeconds;
         UsePose = spec.UsePose;
+        UseSfx = spec.UseSfx;
         UseTreeName = spec.TreeName;
         UseEntityName = spec.EntityName;
         SpriteCols = spec.SpriteCols;

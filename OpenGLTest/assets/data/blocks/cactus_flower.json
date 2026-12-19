@@ -1,5 +1,6 @@
 {
   "name": "Cactus Flower",
+  "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "cactus_flower" },

@@ -1,5 +1,7 @@
 {
   "name": "Moth",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The butterfly's night twin: it gathers at torches, lamps and burning stations (Moth, LightLure, WildlifeConfig).
   // A critter: one hit point, it never notices anybody. Its model is authored four times too big
   "attitude": "neutral",

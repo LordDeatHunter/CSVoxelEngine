@@ -1,5 +1,7 @@
 {
   "name": "Water Strider",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The skater of the ponds and rivers: it stands on the water and crosses it in jerks (WaterStrider,
   // WildlifeConfig.Strider*). A critter: one hit point, it never notices anybody. Its model is authored four times
   // too big

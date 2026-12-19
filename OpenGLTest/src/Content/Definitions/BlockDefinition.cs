@@ -723,6 +723,19 @@ public sealed class BlockDefinition
     public string? Sfx { get; set; }
 
     /// <summary>
+    /// Sound group played where this block is placed or lands after a fall. Omitted: the place group of the
+    /// <see cref="Sfx"/> material (<see cref="BlockSounds.PlaceGroupFor"/>, e.g. <c>place_stone</c> for
+    /// <c>hit_rock</c>). An unknown group warns and falls back to that default.
+    /// </summary>
+    public string? PlaceSfx { get; set; }
+
+    /// <summary>
+    /// Sound group played where this block breaks. Omitted: the break group of the <see cref="Sfx"/> material
+    /// (<see cref="BlockSounds.BreakGroupFor"/>). An unknown group warns and falls back to that default.
+    /// </summary>
+    public string? BreakSfx { get; set; }
+
+    /// <summary>
     /// Sound group of the subtle footstep an entity walking on top of this block makes (see
     /// <see cref="Footsteps"/>), e.g. <c>step_grass</c>. Null or unset is silent; an unknown group
     /// warns and is silent.

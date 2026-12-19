@@ -1,6 +1,5 @@
 using System;
 using System.Numerics;
-using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 
 namespace VoxelEngine.Entities.Slimes;
@@ -85,12 +84,6 @@ public sealed class Slime : Mob
 
     /// <summary>Raised when the slime comes down onto the ground; the manager plays its land sound.</summary>
     public event Action? Landed;
-
-    /// <inheritdoc />
-    public override string? HitSoundGroup => SfxLibrary.SlimeHitGroup;
-
-    /// <inheritdoc />
-    public override string? DeathSoundGroup => SfxLibrary.SlimeDeathGroup;
 
     /// <summary>How much larger than a size-1 slime the body is drawn and collides.</summary>
     public float SizeScale { get; }

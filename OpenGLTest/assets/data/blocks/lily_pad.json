@@ -5,6 +5,7 @@
   // through it and breaks it, unless it surfaces gently (swimBreaks, see LilyPads). The tile is committed
   // placeholder art.
   "name": "Lily Pad",
+  "sfx": "hit_plant",
   "model": { "parent": "block/lily_pad", "textures": { "pad": "lily_pad" } },
   "hardness": 0,
   "solid": true,

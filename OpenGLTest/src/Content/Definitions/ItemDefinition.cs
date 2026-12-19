@@ -540,6 +540,11 @@ public sealed class ItemDefinition
         /// <see cref="Content.Blocks.UsePose"/>; only meaningful with <see cref="Seconds"/>.</summary>
         public string? Pose { get; set; }
 
+        /// <summary>Sound group played at the player when the use takes effect. Omitted: the action's own default
+        /// (<see cref="Audio.ItemUseSounds.DefaultFor"/>: a heal eats, a bucket scoops or pours, a hoe tills);
+        /// <c>"none"</c> is silence; an unknown group warns and falls back to the default.</summary>
+        public string? Sfx { get; set; }
+
         /// <summary>
         /// Tree species an <c>plant_tree</c> use plants (an acorn plants an oak): the file name
         /// under <c>assets/data/trees/</c>, checked when the use runs.

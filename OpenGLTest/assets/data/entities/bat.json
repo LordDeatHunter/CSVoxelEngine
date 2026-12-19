@@ -1,5 +1,7 @@
 {
   "name": "Bat",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The bat of the surface nights: an erratic flyer, gone by day (Bat, WildlifeConfig.Bat*). A critter: one hit
   // point, it never notices anybody. Its model is authored twice too big
   "attitude": "neutral",

@@ -1,7 +1,7 @@
 {
   // Wild wheat: scenery in clumps (WorldGen/Features/WildCropGenerator). Breaking it drops wheat, which crafts into
   // wheat seeds; a scythe reaps it (tags/scythe_harvest).
-  "sfx": "hit_grass",
+  "sfx": "hit_plant",
   "stepSfx": "step_grass",
   "name": "Wild Wheat",
   "model": { "parent": "block/cross", "textures": { "cross": "wild_wheat" } },

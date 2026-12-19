@@ -1,5 +1,6 @@
 {
   "name": "Lamp",
+  "sfx": "hit_glass",
   "model": { "parent": "block/cube_all", "textures": { "all": "lantern_lit" } },
   "emissive": 0.9,
   "light": { "emission": 15 }

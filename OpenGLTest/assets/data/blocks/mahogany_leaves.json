@@ -2,6 +2,7 @@
   // The mahogany canopy: a foliage-tinted leaf block on placeholder art (USER_TODO.md). Its own
   // block so the leaf-decay rule resolves the mahogany's cluster.
   "name": "Mahogany Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "mahogany_leaves" } },
   "hardness": 1,
   "flammable": true,

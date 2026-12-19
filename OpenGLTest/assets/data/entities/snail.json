@@ -1,5 +1,7 @@
 {
   "name": "Snail",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The slow snail of the damp ground: the waterside and the whole jungle (ShellCritter, WildlifeConfig).
   // A critter of one hit point that withdraws into its shell when somebody comes near.
   // Its model is authored four times too big

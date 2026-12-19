@@ -2,6 +2,7 @@
   // The rainforest canopy: a foliage-tinted leaf block wearing the oak leaf tile as a placeholder
   // (USER_TODO.md). Its own block so the leaf-decay rule resolves the jungle tree's cluster.
   "name": "Jungle Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "oak_leaves" } },
   "hardness": 1,
   "flammable": true,

@@ -1,5 +1,6 @@
 using System;
 using Silk.NET.Input;
+using VoxelEngine.Audio;
 using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
@@ -66,7 +67,7 @@ internal sealed class InputEvents
                 if (menu.View.Page == MainMenuPage.Settings)
                     menuInput.HandleSettingsClick(pos);
                 else
-                    Program.HandleMenuAction(menu.Click(renderManager.Ui.Menu.MainMenuHitAt(pos, menu.View)));
+                    ClickMainMenu(renderManager.Ui.Menu.MainMenuHitAt(pos, menu.View));
             }
             if (settingsMenuView.DragRow.HasValue)
                 GameSettings.Save();
@@ -153,6 +154,13 @@ internal sealed class InputEvents
                 break;
             }
         }
+    }
+
+    // A press on anything the main menu answers to clicks, then does what the menu makes of it
+    private void ClickMainMenu(MainMenuHit hit)
+    {
+        if (hit.Kind != MainMenuHitKind.None) Program.PlayUi(SfxLibrary.UiClickGroup);
+        Program.HandleMenuAction(menu.Click(hit));
     }
 
     /// <summary>A pressed button: the settings sliders start a drag, the [E] panel scrollbar a thumb drag and a listed

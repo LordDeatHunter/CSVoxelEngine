@@ -1,5 +1,7 @@
 {
   "name": "Penguin",
+  "hitSfx": "small_hit",
+  "deathSfx": "small_death",
   // The bird of the tundra's shores: it waddles, preens, and flees on its belly from anyone who comes close (Deer,
   // WildlifeConfig.PenguinTuning; its run clip is the slide). Its model is drawn at this scale
   "attitude": "neutral",

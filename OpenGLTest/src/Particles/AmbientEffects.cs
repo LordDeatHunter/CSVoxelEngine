@@ -538,34 +538,48 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         Ripples.Update(deltaTime);
-        WaterSplash.Track(_playerSplash, Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f), deltaTime, 1f,
-            _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples);
+        var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
+        SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
+            _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f);
         foreach (var mob in _mobs)
         {
-            WaterSplash.Track(mob.Splash, mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), deltaTime,
-                mob.BodyHalfExtent / PlayerPhysics.PlayerRadius, _chunkManager, _debris, ripples: Ripples);
+            var scale = mob.BodyHalfExtent / PlayerPhysics.PlayerRadius;
+            SoundSplash(WaterSplash.Track(mob.Splash, mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), deltaTime,
+                scale, _chunkManager, _debris, ripples: Ripples), mob.Position, scale);
             mob.AnimateCosmetics(deltaTime, _chunkManager);
         }
         // Index loops over the read-only lists, so a frame allocates no enumerator
         var drops = _dropManager.Drops;
         foreach (var itemDrop in drops)
             if (!itemDrop.IsAttracted)
-                WaterSplash.Track(itemDrop.Splash, itemDrop.Position - new Vector3(0f, ItemDrop.Size * 0.5f, 0f),
-                    deltaTime, JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples);
+                SoundSplash(WaterSplash.Track(itemDrop.Splash, itemDrop.Position - new Vector3(0f, ItemDrop.Size * 0.5f, 0f),
+                        deltaTime, JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples),
+                    itemDrop.Position, JuiceConfig.WaterSplashSmallScale);
 
         foreach (var t in _projectiles)
-            WaterSplash.Track(t.Splash, t.Position, deltaTime,
-                JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples);
+            SoundSplash(WaterSplash.Track(t.Splash, t.Position, deltaTime,
+                JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples), t.Position,
+                JuiceConfig.WaterSplashSmallScale);
 
         var falling = _falling.Falling;
         foreach (var fallingBlock in falling)
-            WaterSplash.Track(fallingBlock.Splash, fallingBlock.Position - new Vector3(0f, FallingBlock.HalfExtent, 0f),
-                deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples);
+            SoundSplash(WaterSplash.Track(fallingBlock.Splash, fallingBlock.Position - new Vector3(0f, FallingBlock.HalfExtent, 0f),
+                    deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
+                fallingBlock.Position, JuiceConfig.WaterSplashCubeScale);
 
         var primed = _tntManager.Primed;
         foreach (var primedTnt in primed)
-            WaterSplash.Track(primedTnt.Splash, primedTnt.Position - new Vector3(0f, VoxelEngine.Entities.PrimedTnt.HalfExtent, 0f),
-                deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples);
+            SoundSplash(WaterSplash.Track(primedTnt.Splash, primedTnt.Position - new Vector3(0f, VoxelEngine.Entities.PrimedTnt.HalfExtent, 0f),
+                    deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
+                primedTnt.Position, JuiceConfig.WaterSplashCubeScale);
+    }
+
+    // A crossing hard enough to throw droplets is heard: a splash for a body, a plop for something small. Like the
+    // droplets, each side makes its own from the bodies it sees
+    private void SoundSplash(int droplets, Vector3 at, float scale)
+    {
+        if (droplets > 0)
+            _world.Sounds.PlayAt(SfxLibrary.SplashGroupFor(scale), at);
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire

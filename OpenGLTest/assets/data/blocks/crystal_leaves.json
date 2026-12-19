@@ -3,6 +3,7 @@
   // so a crown cut off its trunk decays. It glows a pale cyan of its own palette slot. Cutout, no sway
   // (crystal does not bend), dropping nothing. Tile is committed art.
   "name": "Crystal Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "crystal_leaves" } },
   "emissive": 0.5,
   "hardness": 1,

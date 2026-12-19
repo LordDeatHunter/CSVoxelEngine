@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Particles;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -64,6 +65,7 @@ internal sealed class LocalGuard(World world, PlayerHealth health, BlockDebrisSy
         Camera.AddShake(CombatConfig.GuardBlockShake);
         if (!authoritative) return;
         var instance = Guard.Offhand ? Inventory.OffhandToolInstance : Inventory.ToolInstanceAt(Inventory.SelectedIndex);
-        if (instance > 0) Inventory.DamageTool(instance, CombatConfig.GuardWearPerBlock);
+        if (instance > 0 && Inventory.DamageTool(instance, CombatConfig.GuardWearPerBlock))
+            world.Sounds.Play(SfxLibrary.ToolBreakGroup);
     }
 }

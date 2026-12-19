@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
@@ -158,6 +159,9 @@ internal sealed class WorldItemUse : IItemUseWorld
                 inventory.MorphTool(instance, result.MorphToId.Value);
             if (result.Punch)
                 LocalPlayer.PunchSwing();
+            // Heard by everyone near; the using player's own client already played its prediction
+            if (result.Applied && item.UseSfx is { } sfx)
+                _world.Sounds.PlayAt(sfx, player.Eye, player.PlayerId);
             return result.Applied;
         }
         finally
@@ -229,6 +233,8 @@ internal sealed class WorldItemUse : IItemUseWorld
     {
         if (!Placer.PlaceBlockAtFace(hit, normal, blockId, state, ActiveContext.ViewDirection, out placedCell)) return false;
         ActiveContext.Quests?.OnPlaced(blockId);
+        if (BlockType.PlaceSfxOf(blockId) is { } placeSfx)
+            _world.Sounds.PlayAt(placeSfx, placedCell + new Vector3(0.5f), ActiveContext.PlayerId);
         return true;
     }
 
@@ -295,15 +301,24 @@ internal sealed class WorldItemUse : IItemUseWorld
 
     bool IItemUseWorld.IsCampfireLit(int x, int y, int z) => _campfires.IsLit(x, y, z);
 
-    bool IItemUseWorld.IgniteCampfire(int x, int y, int z) => _campfires.Ignite(x, y, z);
+    bool IItemUseWorld.IgniteCampfire(int x, int y, int z) => Kindled(_campfires.Ignite(x, y, z), x, y, z);
+
+    // A fire that caught whooshes for everyone near, the striker included: whether it caught is the authoritative
+    // side's roll, so a client never plays it for itself
+    private bool Kindled(bool lit, int x, int y, int z)
+    {
+        if (lit && !_clientMode) _world.Sounds.PlayAt(SfxLibrary.IgniteGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
+        return lit;
+    }
 
     bool IItemUseWorld.CanIgniteKiln(int x, int y, int z) =>
         Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.CanIgnite(anchor)
         || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.CanIgnite(bloomery);
 
     bool IItemUseWorld.IgniteKiln(int x, int y, int z) =>
-        Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.Ignite(anchor)
-        || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery);
+        Kindled(Interactions.TryTrackKilnAt(x, y, z, out var anchor) && _kilns.Ignite(anchor)
+            || Interactions.TryTrackBloomeryAt(x, y, z, out var bloomery) && _world.Smithing.Bloomeries.Ignite(bloomery),
+            x, y, z);
 
     bool IItemUseWorld.IsPrimedTntBlock(ushort id) =>
         BlockType.ById[id]?.OnBreak == BlockBreakAction.PrimeTnt;
@@ -502,6 +517,7 @@ internal sealed class WorldItemUse : IItemUseWorld
     private void ToolBroke(ushort itemId, int slot)
     {
         if (_serverMode) return;
+        _world.Sounds.Play(SfxLibrary.ToolBreakGroup);
         if (slot >= 0) _hotbarPops.Flash(slot);
         if (itemId == 0 || ItemRegistry.TryGet(itemId) is not { } item) return;
         var hand = Player.GetHandAnchorMatrix(Camera.Position, Camera.PlayerYaw,

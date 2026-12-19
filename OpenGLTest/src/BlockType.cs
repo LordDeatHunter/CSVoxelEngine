@@ -214,6 +214,20 @@ public sealed record BlockType
     /// <see cref="SfxLibrary.DefaultGroup"/>.</summary>
     public string Sfx { get; init; } = SfxLibrary.DefaultGroup;
 
+    /// <summary>Sound group played where this block is set down or lands after a fall: its <c>placeSfx</c> JSON, else
+    /// the place group of its hit material (<see cref="BlockSounds.PlaceGroupFor"/>).</summary>
+    public string PlaceSfx { get; init; } = BlockSounds.PlaceGroupFor(SfxLibrary.DefaultGroup);
+
+    /// <summary>Sound group played where this block breaks: its <c>breakSfx</c> JSON, else the break group of its hit
+    /// material (<see cref="BlockSounds.BreakGroupFor"/>).</summary>
+    public string BreakSfx { get; init; } = BlockSounds.BreakGroupFor(SfxLibrary.DefaultGroup);
+
+    /// <summary>The place group of a block id, null for air or an unknown id.</summary>
+    public static string? PlaceSfxOf(ushort blockId) => ById[blockId]?.PlaceSfx;
+
+    /// <summary>The break group of a block id, null for air or an unknown id.</summary>
+    public static string? BreakSfxOf(ushort blockId) => ById[blockId]?.BreakSfx;
+
     /// <summary>Sound group of the footstep an entity walking over this block makes, null for silence
     /// (see <see cref="Footsteps"/>).</summary>
     public string? StepSfx { get; init; }

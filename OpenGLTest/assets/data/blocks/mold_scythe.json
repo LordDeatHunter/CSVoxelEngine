@@ -10,7 +10,7 @@
   "description": "Bake it on a lit campfire to fire it into a mold.",
   "model": "block/mold_scythe",
   "hardness": 2,
-  "sfx": "hit_default",
+  "sfx": "hit_grass",
   // A quarter-height slab must not darken the floor around it the way a full cube would.
   "castsAO": false,
   "collidesByHitbox": true,

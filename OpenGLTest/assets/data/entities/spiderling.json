@@ -1,5 +1,7 @@
 {
   "name": "Spiderling",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // What a spider egg sac hatches (its block's hatch, SpiderDenManager.Hatch): the giant spider's own model at a
   // fraction of its size, the same Spider class as a spiderling (SpiderConfig): frail and weak, but quick, and they
   // come several at once. Too young to shoot a web. Never spawns in the open

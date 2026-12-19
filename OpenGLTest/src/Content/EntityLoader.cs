@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
+using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
@@ -79,6 +80,8 @@ internal static class EntityLoader
                 LavaProof = definition.LavaProof,
                 IsPlatform = definition.Platform,
                 IsMiniboss = definition.Miniboss,
+                HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
+                DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
                 ModelPath = model,
                 Model = parsed,
                 Emissive = emissive,
@@ -235,6 +238,8 @@ internal static class EntityLoader
             LavaProof = definition.LavaProof,
             IsPlatform = definition.Platform,
             IsMiniboss = definition.Miniboss,
+            HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
+            DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
             ModelPath = variants[0],
             Model = parsed[0],
             VariantPaths = variants,
@@ -284,5 +289,16 @@ internal static class EntityLoader
                     $"Entity '{path}' holds an item in part '{held.Part}', which its model does not have.");
 
         return new EntityHeldItem(id, held.Part, ItemLoader.ParseDisplay(held.Display, path).Matrix);
+    }
+
+    // An entity's hit or death group: unset is the shared default, "none" silence, unknown a warning and the default
+    private static string? ResolveSfx(string path, string field, string? name, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return fallback;
+        if (name == "none") return null;
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"Entity '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; using '{fallback}'.");
+        return fallback;
     }
 }

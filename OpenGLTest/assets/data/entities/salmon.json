@@ -1,5 +1,7 @@
 {
   "name": "Salmon",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
   // A slim silver fish with a pink flank; shares the cod's rig and clips.
   "blood": { "color": [150, 40, 40] },
   "attitude": "neutral",

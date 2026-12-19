@@ -41,13 +41,6 @@ public sealed class Tumbleweed(EntityType type, Vector3 position, bool spawnIn =
     /// <inheritdoc />
     public override float ShoveSpeed => WildlifeConfig.TumbleweedShoveSpeed;
 
-    // Dry twigs do not squish
-    /// <inheritdoc />
-    public override string? HitSoundGroup => null;
-
-    /// <inheritdoc />
-    public override string? DeathSoundGroup => null;
-
     /// <summary>Throws, naming the model file, unless the model has the humanoid groups and idle and walk clips.</summary>
     public static void ValidateContent(EntityType type) => ValidateWalker(type, "Tumbleweed");
 

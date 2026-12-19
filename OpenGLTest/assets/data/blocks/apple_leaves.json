@@ -3,6 +3,7 @@
   // off its trunk decays. Drops what any leaves do, and now and then an apple (loot/apple_leaves.json). Placeholder tile
   // (tools/generate-apple-tree-tiles.py, over the sky oak's leaves; USER_TODO.md).
   "name": "Apple Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "apple_leaves" } },
   "hardness": 1,
   "flammable": true,

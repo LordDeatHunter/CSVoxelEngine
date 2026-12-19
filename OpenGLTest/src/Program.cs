@@ -40,6 +40,9 @@ public static class Program
     private static RenderManager renderManager;
     private static WorldAmbience? ambience;
     private static SfxManager? sfx;
+
+    /// <summary>Plays an interface sound (a button click, the panel opening) centered; silent without an audio device.</summary>
+    internal static void PlayUi(string group) => sfx?.Play(group);
     private static AppScreen screen;
     private static World? world;
     private static WorldStore worldStore = null!;

@@ -1,5 +1,7 @@
 {
   "name": "Butterfly",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // A fluttering flyer of the flowering lands by day (Butterfly, WildlifeConfig). A critter: one hit point, it never
   // notices anybody. Its model is authored four times too big
   "attitude": "neutral",

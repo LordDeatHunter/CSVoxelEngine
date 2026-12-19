@@ -1,5 +1,7 @@
 {
   "name": "Slime",
+  "hitSfx": "slime_hit",
+  "deathSfx": "slime_death",
   "hp": 8,
   "loot": "slime",
   "blood": { "color": [115, 199, 89], "size": 2.5 },

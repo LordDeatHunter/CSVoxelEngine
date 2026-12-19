@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
@@ -240,6 +241,7 @@ internal static class ItemLoader
                 ThrowSize: definition.ThrowSize,
                 IngotBlockId: ResolveUseTarget(use?.Ingot, "use.ingot", path),
                 UsePose: usePose,
+                UseSfx: ResolveUseSfx(path, use?.Sfx, action),
                 StaffSlots: staff?.Slots ?? 0,
                 StaffTier: staff?.Tier ?? 0,
                 StaffStages: staff?.Stages ?? 1,
@@ -741,6 +743,18 @@ internal static class ItemLoader
 
     // Items are parsed before blocks, so only the id maps exist here; what those ids turn out
     // to be is checked in ValidateItemUses once the runtime tables are filled.
+    // An item's use sound: unset is its action's default, "none" silence, unknown a warning and the default
+    private static string? ResolveUseSfx(string path, string? name, ItemUseAction action)
+    {
+        var fallback = ItemUseSounds.DefaultFor(action);
+        if (string.IsNullOrWhiteSpace(name)) return fallback;
+        if (name == "none") return null;
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"Item '{path}' names use.sfx group '{name}', which has no .wav files under assets/sfx; using '{fallback ?? "none"}'.");
+        return fallback;
+    }
+
     private static ushort ResolveUseTarget(string? name, string field, string path)
     {
         if (name == null) return 0;

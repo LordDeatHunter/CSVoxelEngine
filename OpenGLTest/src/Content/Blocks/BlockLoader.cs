@@ -171,6 +171,10 @@ internal static class BlockLoader
             Description = definition.Description,
             Id = id,
             Sfx = ResolveSfx(path, definition.Sfx),
+            PlaceSfx = ResolveEditSfx(path, "placeSfx", definition.PlaceSfx,
+                BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
+            BreakSfx = ResolveEditSfx(path, "breakSfx", definition.BreakSfx,
+                BlockSounds.BreakGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             StepSfx = ResolveStepSfx(path, definition.StepSfx),
             FootprintVisibility = Math.Clamp(definition.FootprintVisibility ?? FootprintConfig.DefaultVisibility, 0f, 1f),
             FootprintPersistence = Math.Max(definition.FootprintPersistence ?? FootprintConfig.DefaultPersistenceSeconds, 0f),
@@ -357,13 +361,25 @@ internal static class BlockLoader
 
     // A block's sfx is non-fatal: an unknown group is a warning and the default, not a crash,
     // so a block still plays *something* while the audio asset is being authored.
-    internal static string ResolveSfx(string path, string? name)
+    internal static string ResolveSfx(string path, string? name, bool warn = true)
     {
         if (string.IsNullOrWhiteSpace(name)) return SfxLibrary.DefaultGroup;
         if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
 
-        Log.Warn($"Block '{path}' names sfx group '{name}', which has no .wav files under assets/sfx; using '{SfxLibrary.DefaultGroup}'.");
+        if (warn)
+            Log.Warn($"Block '{path}' names sfx group '{name}', which has no .wav files under assets/sfx; using '{SfxLibrary.DefaultGroup}'.");
         return SfxLibrary.DefaultGroup;
+    }
+
+    // A block's own place or break group (its placeSfx/breakSfx): unset is the material's default, unknown a warning
+    // and that default
+    internal static string ResolveEditSfx(string path, string field, string? name, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return fallback;
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"Block '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; using '{fallback}'.");
+        return fallback;
     }
 
     // A step sound is optional and non-fatal like the hit one: unset or unknown is silence

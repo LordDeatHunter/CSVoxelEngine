@@ -1,5 +1,7 @@
 {
   "name": "Ember Moth",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The moth of the Charred province, by night: its wing veins glow and any glow draws it, lava and fire too (Moth,
   // LightLure, WildlifeConfig). A critter: one hit point, it never notices anybody. Its model is authored four times
   // too big

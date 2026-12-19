@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
@@ -58,7 +59,8 @@ internal sealed class BlockInteractions
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
         Quench = new QuenchInteraction(world, chunkManager);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
-        Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode);
+        Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
+            (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
     }
 
     /// <summary>Picking ripe crops and cotton by hand or with a scythe.</summary>
@@ -633,6 +635,8 @@ internal sealed class BlockInteractions
         quests?.OnCrafted(hit.ResultId, hit.ResultCount);
 
         var top = cell + new Vector3(0f, 1f, 0f);
+        // The finishing blow rings for everyone near, the striker included: only this side knows it finished
+        _world.Sounds.PlayAt(SfxLibrary.ForgeDoneGroup, top + new Vector3(0.5f, 0f, 0.5f));
         for (var i = 0; i < hit.ResultCount; i++)
             _dropManager.Spawn(hit.ResultId, top);
         for (var i = 0; i < hit.ByproductCount; i++)
@@ -673,7 +677,10 @@ internal sealed class BlockInteractions
         var stack = instance > 0 ? inventory.GetToolStack(instance) : null;
         // A connected player's pour drains that player's crucible and follows its eye
         if (stack != null && _casting.TryStartPour(cell, hitId, stack, player.Camera == null ? player : null))
+        {
             LastPourCell = cell;
+            _world.Sounds.PlayAt(SfxLibrary.PourGroup, cell + new Vector3(0.5f), player.PlayerId);
+        }
 
         return true;
     }

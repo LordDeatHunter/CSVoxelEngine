@@ -1,5 +1,7 @@
 {
   "name": "Earthworm",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // Mined dirt or grass now and then turns one up; it is gone once it strays from its patch, and killed it drops
   // itself (Earthworm, WildlifeConfig.Earthworm*). A critter of one hit point. Its model is authored four times too
   // big

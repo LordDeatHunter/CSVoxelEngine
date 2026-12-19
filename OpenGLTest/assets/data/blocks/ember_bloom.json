@@ -3,6 +3,7 @@
   // crystal's palette slot), cutout, swaying, unsupported without its floor and dropping nothing.
   // Tile is committed art.
   "name": "Ember Bloom",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "ember_bloom" } },
   "emissive": 2.0,
   "hardness": 0,

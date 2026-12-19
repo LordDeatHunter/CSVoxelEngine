@@ -1,5 +1,6 @@
 {
   "name": "TNT",
+  "sfx": "hit_grass",
   "description": "Breaking it lights the fuse: it explodes a moment later.",
   "model": {
     "parent": "block/cube_column",

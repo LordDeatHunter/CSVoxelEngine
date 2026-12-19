@@ -432,7 +432,10 @@ internal sealed class ClientSession
                 netStateTimer = NetworkConfig.NetPlayerStateSeconds;
                 // A waystone trip's landing: held there, facing away from the waystone, until this side's chunks are in
                 if (Waystones.TryTakeLanding(out var destination))
+                {
+                    w.Sounds.Play(SfxLibrary.WaystoneTravelGroup);
                     w.WaystoneTravel.BeginLanding(eye, destination);
+                }
                 break;
             }
             case NetMessage.ChunkData:
@@ -609,7 +612,7 @@ internal sealed class ClientSession
     /// </summary>
     internal bool SendInventoryIntent(InventoryIntent intent)
     {
-        PlayEquipSound(intent);
+        PlayInventorySound(intent);
         if (netClient is not { Status: NetworkStatus.Handshaken } client)
             return false;
         using var writer = new PacketWriter(NetMessage.InventoryRequest, netClient?.Wire);
@@ -622,10 +625,11 @@ internal sealed class ClientSession
     }
 
     /// <summary>
-    /// The equip and unequip cues, for every way a player puts an item on the hotbar or off it, or wears or takes
-    /// off gear. Called with the local change already applied.
+    /// The inventory's own cues: equip and unequip, for every way a player puts an item on the hotbar or off it, or
+    /// wears or takes off gear, the craft, a dropped item's toss and the click of a slot moved by hand. Called with the
+    /// local change already applied.
     /// </summary>
-    private void PlayEquipSound(InventoryIntent intent)
+    private void PlayInventorySound(InventoryIntent intent)
     {
         switch (intent.Action)
         {
@@ -640,6 +644,16 @@ internal sealed class ClientSession
                 break;
             case NetInventoryAction.UnequipGear:
                 sfx?.Play(SfxLibrary.UnequipGroup);
+                break;
+            case NetInventoryAction.Craft:
+                sfx?.Play(SfxLibrary.CraftGroup);
+                break;
+            case NetInventoryAction.DropSelected or NetInventoryAction.DropAllSelected:
+                sfx?.Play(SfxLibrary.ThrowGroup);
+                break;
+            case NetInventoryAction.MoveSlot or NetInventoryAction.ClearSlot or NetInventoryAction.SwapHands
+                or NetInventoryAction.BindStaffSlot or NetInventoryAction.ClearStaffSlot:
+                sfx?.Play(SfxLibrary.UiClickGroup);
                 break;
         }
     }

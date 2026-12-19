@@ -1,5 +1,7 @@
 {
   "name": "Ladybug",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The tiny red beetle of the woods and the jungle, by day (Beetle, WildlifeConfig). A critter: one hit point, it
   // never notices anybody. Its model is authored larger
   "attitude": "neutral",

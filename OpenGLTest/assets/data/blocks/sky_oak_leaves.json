@@ -3,6 +3,7 @@
   // leaves, so a crown cut off its trunk decays. Untinted (the sky has no climate of its own). Tile from
   // committed art.
   "name": "Sky Oak Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "sky_oak_leaves" } },
   "hardness": 1,
   "flammable": true,

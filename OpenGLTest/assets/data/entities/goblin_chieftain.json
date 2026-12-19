@@ -1,5 +1,7 @@
 {
   "name": "Goblin Chieftain",
+  "hitSfx": "goblin_hit",
+  "deathSfx": "goblin_death",
   // A goblin camp's leader (CB-12, Goblin.IsChieftain): a red mantle and bone armor, about
   // four goblins' pool and harder blows, an obsidian dagger in the right fist and a wooden shield it raises against
   // frontal blows on the left arm. It throws no stones and never flees

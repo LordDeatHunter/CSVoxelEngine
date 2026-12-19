@@ -1,5 +1,6 @@
 {
   "name": "Baobab Leaves",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "baobab_leaves" } },
   "hardness": 1,
   "flammable": true,

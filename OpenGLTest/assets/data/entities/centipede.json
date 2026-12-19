@@ -1,5 +1,7 @@
 {
   "name": "Giant Centipede",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
   // The jungle's many-legged hunter: runs a player down on its clip-driven walk and bites with venom (Centipede,
   // WildlifeConfig). Its head crawls floors, walls and ceilings like a spider; the body is a chain that trails the
   // head's path segment by segment (CentipedeSpine). Solved legs are plans/TODO.md P-63.

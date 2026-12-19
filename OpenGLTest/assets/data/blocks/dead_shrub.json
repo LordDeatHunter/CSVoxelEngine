@@ -1,5 +1,6 @@
 {
   "name": "Dead Shrub",
+  "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
     "textures": { "cross": "dead_shrub_textureless" }

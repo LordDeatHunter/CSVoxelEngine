@@ -287,7 +287,7 @@ public class World
     /// <summary>A body of <paramref name="player"/> landed with its feet at <paramref name="feet"/> after a drop of
     /// <paramref name="drop"/> blocks: the egg sacs it came down on burst (<see cref="SpiderDenManager.NoteLanding"/>).</summary>
     internal void TrampleEggSacs(PlayerContext player, Vector3 feet, float drop) =>
-        Dens?.NoteLanding(_chunkManager, feet, drop, cell => Edits.RemoveBlock(cell, player));
+        Dens?.NoteLanding(_chunkManager, feet, drop, cell => Edits.RemoveBlock(cell, player, predicted: false));
 
     private readonly List<(int X, int Y, int Z)> _padCells = [];
 
@@ -299,7 +299,7 @@ public class World
         _padCells.Clear();
         LilyPads.CellsToBreak(_chunkManager, previousEye, eye, swimming, sprinting, _padCells);
         foreach (var (x, y, z) in _padCells)
-            Edits.RemoveBlock(new Vector3(x, y, z), player);
+            Edits.RemoveBlock(new Vector3(x, y, z), player, predicted: false);
     }
 
     /// <summary>The world's draw: the frame's render passes in order and the HUD.</summary>
@@ -647,9 +647,6 @@ public class World
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));
-            // Each side sounds the lids it sees swing (they follow the viewers everywhere), so a server never sends them
-            if (!serverMode) ChestLids.LidStarted += (c, open) => Sounds.PlayAt(open ? SfxLibrary.ChestOpenGroup
-                : SfxLibrary.ChestCloseGroup, new Vector3(c.X + 0.5f, c.Y + 0.5f, c.Z + 0.5f));
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
@@ -714,7 +711,7 @@ public class World
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            if (_slimes != null && !clientMode) _slimes.PlaySound = (group, at) => Sounds.PlayAt(group, at);
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
                 _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, _hotbarName, _hotbarPops);
@@ -1146,7 +1143,9 @@ public class World
     {
         if (_clientMode) return null;
         var found = _waystones.DiscoverFor(_chunkManager, player, (int)cell.X, (int)cell.Y, (int)cell.Z);
-        if (found is { NewToPlayer: true }) FlagInventoryChanged(player);
+        if (found is not { NewToPlayer: true }) return found;
+        FlagInventoryChanged(player);
+        Sounds.PlayAt(SfxLibrary.WaystoneDiscoverGroup, cell + new Vector3(0.5f, 1f, 0.5f));
         return found;
     }
 
@@ -1183,8 +1182,9 @@ public class World
             return WaystoneTeleportVerdict.NotAtWaystone;
         var verdict = WaystoneTeleport.TryPay(Inventory.Waystones, _waystones.Peek(toCell.Item1, toCell.Item2, toCell.Item3),
             fromCell, toCell, WaystoneTeleport.IsFree(Camera.IsCreative, Camera.IsFlying), _health.Mana);
-        if (verdict == WaystoneTeleportVerdict.Teleport)
-            WaystoneTravel.Begin(toCell);
+        if (verdict != WaystoneTeleportVerdict.Teleport) return verdict;
+        Sounds.Play(SfxLibrary.WaystoneTravelGroup);
+        WaystoneTravel.Begin(toCell);
         return verdict;
     }
 
@@ -1227,8 +1227,11 @@ public class World
 
     // A press on the bellows at the cell, by a landing body or a mechanical bellows' stroke: every lit bloomery and
     // carburizing smeltery with a tuyere against it heats up
-    private bool PumpBellowsAt((int X, int Y, int Z) cell, float fallBlocks) =>
-        _smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks);
+    private bool PumpBellowsAt((int X, int Y, int Z) cell, float fallBlocks)
+    {
+        Sounds.PlayAt(SfxLibrary.BellowsGroup, new Vector3(cell.X + 0.5f, cell.Y + 0.5f, cell.Z + 0.5f));
+        return _smithing.Bloomeries.PressBellows(cell, fallBlocks) | _kilns.PressBellows(cell, fallBlocks);
+    }
 
     /// <summary>One tool hit on the work station at <paramref name="cell"/> (singleplayer's stroke, or the server
     /// replaying a <see cref="NetIntentKind.Hammer"/> intent): the hit counts when there is a recipe to work on it and
@@ -1494,16 +1497,21 @@ public class World
         // distance; a server's camera is nobody
         foreach (var blast in _tntManager.Blasts)
         {
+            Sounds.PlayAt(SfxLibrary.ExplosionGroup, blast);
             Director.PushFromBlast(blast);
             if (!_serverMode)
                 Ambient.ShakeForBlast(blast);
         }
         _falling.Update((float)deltaTime, _chunkManager, _dropManager, _fluidManager);
-        // A cube that settled throws a skirt of its own chips; cosmetic, so never on a server
-        if (!_serverMode)
-            foreach (var landing in _falling.Landings)
+        // A cube that settled thuds like the block set down, and throws a skirt of its own chips (cosmetic, so never
+        // on a server)
+        foreach (var landing in _falling.Landings)
+        {
+            if (BlockType.PlaceSfxOf(landing.BlockId) is { } thud) Sounds.PlayAt(thud, landing.Cell + new Vector3(0.5f));
+            if (!_serverMode)
                 GroundDust.LandBlock(landing.Cell, landing.BlockId, landing.FallBlocks, landing.Submerged, _debris,
                     _chunkManager.ColumnSource);
+        }
         _leaves.Update((float)deltaTime, Camera.RenderEye, _chunkManager, windTime: LightingTime);
         _debris.Update((float)deltaTime, _chunkManager);
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);

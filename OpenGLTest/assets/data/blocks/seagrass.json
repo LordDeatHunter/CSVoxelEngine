@@ -3,6 +3,7 @@
   // (submergedIn): the cell stays a water source and breaking it leaves the water. Drops nothing; the
   // tile is placeholder art (tools/generate-sea-plant-textures.py, USER_TODO.md).
   "name": "Seagrass",
+  "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "seagrass" } },
   "hardness": 0,
   "solid": false,
