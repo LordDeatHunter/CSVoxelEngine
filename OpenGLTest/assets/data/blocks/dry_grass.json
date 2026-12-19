@@ -1,0 +1,21 @@
+{
+  // Golden bunch grass of the lively desert (DesertFloraGenerator); worldgen only, it drops like tall grass
+  "name": "Dry Grass",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "dry_grass" } },
+  "hardness": 0,
+  "cutBySwings": true,
+  "flammable": true,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "blocksSight": false,
+  "replaceableByPlacement": true,
+  "hasItem": false,
+  "loot": "tall_grass",
+  "hitbox": { "min": [0.2, 0, 0.2], "max": [0.8, 0.8, 0.8] }
+}

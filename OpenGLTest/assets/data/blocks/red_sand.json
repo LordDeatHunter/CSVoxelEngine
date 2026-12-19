@@ -1,0 +1,15 @@
+{
+  // The lively desert's reddish ground (DesertZones.RedGroundAt): loose sand like sand, with the same ripples
+  "sfx": "hit_sand",
+  "stepSfx": "step_sand",
+  "footprintVisibility": 0.6,
+  "footprintPersistence": 60,
+  "name": "Red Sand",
+  "model": { "parent": "block/cube_all", "textures": { "all": "red_sand" } },
+  "pebbleWeight": 0,
+  "hardness": 3,
+  "falls": true,
+  "footstepDust": true,
+  // Its top shows the wind ripples (SandRipple in the world shader)
+  "windRipples": true
+}

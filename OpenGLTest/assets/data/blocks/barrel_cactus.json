@@ -1,0 +1,17 @@
+{
+  // A squat ribbed barrel cactus with a crown of yellow flowers, in the lively desert (DesertFloraGenerator). The hitbox
+  // is the model's one body box (models/block/barrel_cactus.json) over 16.
+  "name": "Barrel Cactus",
+  "sfx": "hit_wood",
+  "model": { "parent": "block/barrel_cactus" },
+  "hardness": 0.5,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "flowResistant": true,
+  "contactDamage": 1,
+  "blocksSight": false,
+  "hitbox": { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.5625, 0.8125] }
+}
