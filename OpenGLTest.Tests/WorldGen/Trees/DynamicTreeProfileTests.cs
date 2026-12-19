@@ -41,7 +41,9 @@ public sealed class DynamicTreeProfileTests
         }
         Assert.Equal(3, new[] { legacy.WoodId, canopy.WoodId, giant.WoodId }.Distinct().Count());
         Assert.Equal(3, new[] { legacy.LeavesId, canopy.LeavesId, giant.LeavesId }.Distinct().Count());
-        Assert.Equal(4, new LeafDecayManager().ScheduleReach);
+        // The decay schedule reaches one past the widest crown any species wears
+        Assert.Equal(TreeSpeciesRegistry.All.Where(s => s.HasLeaves).Max(s => s.LeafReach) + 1,
+            new LeafDecayManager().ScheduleReach);
 
         try
         {

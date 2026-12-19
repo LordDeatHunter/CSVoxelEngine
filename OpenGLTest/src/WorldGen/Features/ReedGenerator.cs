@@ -33,8 +33,8 @@ public static class ReedGenerator
     /// <summary>Whether the surface column (x, z) is a reed clump member, before the terrain checks.</summary>
     public static bool TryGetReed(int x, int z) =>
         !FeatureExclusion.Intersects(x, z, x, z) &&
-        // An oasis pond edge is reedy whatever the clump rule says
-        (OasisGenerator.IsDisc(x, z)
+        // An oasis pond's shallow edge is reedy in patches whatever the clump rule says
+        (OasisFlora.IsReedy(x, z)
         || PlantClumps.TryGetMember(Clumps, WorldGenerationConfig.Seed, x, z, null, out _, out _));
 
     /// <summary>

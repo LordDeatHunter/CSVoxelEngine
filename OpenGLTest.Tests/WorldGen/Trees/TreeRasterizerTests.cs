@@ -114,7 +114,7 @@ public sealed class TreeRasterizerTests
                         continue;
                     var tip = graph[t];
                     int dx = c.X - tip.X, dy = c.Y - tip.Y, dz = c.Z - tip.Z;
-                    nearest = Math.Min(nearest, LeafCluster.Distance(dx, dy, dz));
+                    nearest = Math.Min(nearest, LeafCluster.Distance(species.LeafShape, dx, dy, dz));
                     expected = Math.Max(expected, LeafCluster.HydrationFromTip(species, radius, LeafCluster.IsLeader(graph, t), dx, dy, dz));
                 }
 

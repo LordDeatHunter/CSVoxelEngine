@@ -568,6 +568,11 @@ internal static class ChunkTerrainFill
             FoliageGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.Foliage);
 
+        // The oasis's own undergrowth, flowers and bank rocks, after the plain cover so it clears the desert scrub
+        if (WorldFeatureConfig.OasesEnabled && Admits(stampGates, OasisFlora.WriteBand(column), lowerBoundY))
+            OasisFlora.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.Oasis);
+
         // Vines on the cliff faces, after the ground cover so a strand's foot never takes a tuft's cell
         if (WorldFeatureConfig.FoliageEnabled && WorldSeed.Profile == WorldGenProfile.Dynamic
             && Admits(stampGates, CliffVineGenerator.WriteBand(column, neighborhoodMaxHeight), lowerBoundY))

@@ -1,40 +1,38 @@
 {
-  // The oasis palm: a tall trunk with a fan crown at the top, planted only inside an oasis disc
-  // (worldgen.oasis), never by the ordinary desert placement. It reuses the umbrella growth logic
-  // (bare limbs under their leaf pads read as fronds); a dedicated palm logic is still open. Its
-  // own wood and leaf blocks (palm_log, palm_leaves) so the decay and crumble rules resolve the
-  // palm, never an oak sharing the same ids.
-  // Shape tuned against the 8 flat-ground test samples: an 11-cell trunk, 4 fronds of 7-10 bare
-  // cells each (one per side, off the top two trunk nodes), then a radius-3 fan at every tip. The
-  // 2.6 base girth with pipeExponent 1.5 grows the root to the 12 px cap on every mature tree
-  // (6-7 px at 15 %, 6-8 at 25 %), so the full crown waits for a mature trunk, and the 90-115
-  // pulse budget is what keeps every frond long enough to leave its own first cell bare.
+  // The oasis palm: a tall, unbranched trunk that leans and bows (the palm logic: a few hashed sideways steps low on
+  // the trunk, straight up near the top) under one crown of long drooping fronds (the frond leaf shape: eight one-leaf
+  // arms, the axis ones five long, drooping three levels at their ends). Planted only inside an oasis (worldgen.oasis),
+  // thinning out from the water's edge (OasisGenerator.PalmShare), never by the ordinary desert placement. Its own
+  // wood, leaf and stump blocks (palm_log, palm_leaves, palm_stump), so the decay and crumble rules resolve the palm.
+  // The 7 px tip and the girth profile give a slim trunk swelling to 12-13 px at the foot; the 0.35 energy roll
+  // varies the trunk from about 10 to 16 cells.
   "wood": "block/palm_log",
   "leaves": "block/palm_leaves",
   "growth": {
-    "logic": "umbrella",
-    // 22 keeps the tree's schedule box (a whole felled crown) under the leaf-decay backlog cap
-    "signalEnergy": 22,
+    "logic": "palm",
+    "signalEnergy": 16,
     "upProbability": 4,
-    "lowestBranchHeight": 8,
-    "maturitySteps": [90, 115]
+    "lowestBranchHeight": 2,
+    "maturitySteps": [18, 18]
   },
   "thickness": {
-    "tipPx": 1,
-    "pipeExponent": 1.5,
-    "maxPx": 12,
-    "girthProfile": [[0, 2.6], [0.5, 1.6], [1, 1.0]],
+    "tipPx": 7,
+    "pipeExponent": 2,
+    "maxPx": 13,
+    "girthProfile": [[0, 1.8], [0.2, 1.3], [1, 1.0]],
     "trunkShape": "circle",
     "rim": "block"
   },
-  "leafCluster": { "shape": "fan", "radius": 3, "hydration": 5, "tipMaxPx": 3, "minRadius": 1, "fullRadiusPx": 12 },
-  "features": [ { "type": "roots", "depth": 3 } ],
+  // No crown scaling: the trunk never thickens with age (it never forks), and a young palm is a full crown of
+  // fronds low over the ground anyway
+  "leafCluster": { "shape": "frond", "radius": 5, "hydration": 6, "tipMaxPx": 8, "fullRadiusPx": 12 },
+  "features": [ { "type": "roots", "depth": 2 } ],
   "worldgen": {
     "biomes": ["desert"],
     "oasis": true,
-    "density": 0.5,
-    "spacing": 1,
-    "maxSlope": 1,
+    "density": 0.9,
+    "spacing": 3,
+    "maxSlope": 2,
     "minSoil": 0,
     "minGround": 1,
     "maxGround": 120

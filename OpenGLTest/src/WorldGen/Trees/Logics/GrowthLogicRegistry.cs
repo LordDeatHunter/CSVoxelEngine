@@ -20,6 +20,7 @@ public static class GrowthLogicRegistry
         ["baobab"] = new BaobabGrowthLogic(),
         ["stalk"] = new StalkGrowthLogic(),
         ["tiered"] = new TieredGrowthLogic(),
+        ["palm"] = new PalmGrowthLogic(),
     };
 
     /// <summary>Every registered growth logic by name.</summary>

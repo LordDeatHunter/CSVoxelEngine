@@ -74,15 +74,12 @@ internal static class MeadowFlowers
     /// </summary>
     internal static ushort FlowerAt(int x, int z, Biome biome)
     {
-        // An oasis disc is a meadow whatever the biome; elsewhere open forest and steppe only
-        // (the disc lookup is paid only off the meadow biomes)
-        var oasis = biome is not (Biome.Forest or Biome.Steppe);
-        if (oasis && !OasisGenerator.IsDisc(x, z)) return BlockType.Air;
+        // Open forest and steppe only (an oasis grows its own flowers, OasisFlora)
+        if (biome is not (Biome.Forest or Biome.Steppe)) return BlockType.Air;
         var share = ClumpShare(_clumpField.GetNoise(x, z));
         if (share <= 0f || FeatureExclusion.Intersects(x, z, x, z)) return BlockType.Air;
-        if (!oasis)
-            share *= MathUtils.SmoothStep(GroundCoverConfig.FlowerOpennessMin, GroundCoverConfig.FlowerOpennessFull,
-                TerrainGenerator.ForestOpenness(x, z));
+        share *= MathUtils.SmoothStep(GroundCoverConfig.FlowerOpennessMin, GroundCoverConfig.FlowerOpennessFull,
+            TerrainGenerator.ForestOpenness(x, z));
         var k = KindIndex(_kindField.GetNoise(x, z), Kinds.Length);
         share *= KindScales[k];
         var kind = Kinds[k];
