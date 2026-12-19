@@ -273,6 +273,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   tableland stair, mask zeros, real treads and the desert risers' strata
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
+                               #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
                                #   finder behind cave-biomes.json, the eye probe (EyeCaveBiomeProbeTests), the cave
                                #   dressing's rules and its spot finder (CaveDressingTests, CaveDressingSpotTests), the

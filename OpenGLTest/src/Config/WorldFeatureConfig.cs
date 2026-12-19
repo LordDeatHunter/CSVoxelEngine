@@ -323,6 +323,45 @@ public static class WorldFeatureConfig
     public const int CenoteVineStrands = 5;
     public const float CenoteLilyPadShare = 0.12f;
 
+    // --- Desert sinkholes (DesertSinkholes): a deep banded shaft in flat desert down into a cavern (Dynamic only) ---
+    // At most one per 2^DesertSinkholeCellShift-block cell, kept with DesertSinkholeChance where the site and its rim
+    // ring are dry desert within DesertSinkholeMaxStep of the center's ground.
+    public const bool DesertSinkholesEnabled = true;
+    public const int DesertSinkholeCellShift = 8;
+    public const float DesertSinkholeChance = 0.7f;
+    public const int DesertSinkholeMaxStep = 2;
+    // The shaft's radius under its flared rim and how much it narrows toward its foot (a share of the radius)
+    public const float DesertSinkholeMinRadius = 3f;
+    public const float DesertSinkholeMaxRadius = 7f;
+    public const float DesertSinkholeNarrowing = 0.12f;
+    // The shaft's fall from the ground to the cavern's roof
+    public const int DesertSinkholeMinDepth = 32;
+    public const int DesertSinkholeMaxDepth = 56;
+    // The flared, crumbly rim: how much wider the mouth is than the shaft, over how many rows it slopes in
+    public const float DesertSinkholeFlare = 2f;
+    public const int DesertSinkholeFlareRows = 3;
+    // Strata: rows per band, how far a band's ledge steps in or out, and the wall shell the bands are laid in
+    public const int DesertSinkholeBandRows = 2;
+    public const float DesertSinkholeLedge = 1.1f;
+    public const float DesertSinkholeShell = 2f;
+    // The cavern at the foot: its height and how much wider than the shaft it opens
+    public const int DesertSinkholeCavernRows = 9;
+    public const float DesertSinkholeCavernWiden = 4f;
+    // The tunnels leaving the cavern: how many, how long, how wide and how steeply they fall
+    public const int DesertSinkholeMinTunnels = 2;
+    public const int DesertSinkholeMaxTunnels = 3;
+    public const int DesertSinkholeMinTunnelLength = 14;
+    public const int DesertSinkholeMaxTunnelLength = 26;
+    public const float DesertSinkholeTunnelRadius = 1.8f;
+    public const float DesertSinkholeTunnelFall = 0.3f;
+    // The green mineral stain low on one side (its half-width in radians, from what share of the fall down) and the
+    // share of the cavern floor strewn with rubble
+    public const float DesertSinkholeStainSpread = 0.7f;
+    public const float DesertSinkholeStainFrom = 0.45f;
+    public const float DesertSinkholeRubbleShare = 0.3f;
+    // How far round the mouth no tree or cactus is planted
+    public const int DesertSinkholeTreeMargin = 3;
+
     // --- Meteor craters (MeteorGenerator): a rare obsidian-lined bowl in the land ---
     public const bool MeteorsEnabled = true;
     public const int MeteorCellShift = 8;
