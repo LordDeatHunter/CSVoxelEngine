@@ -120,4 +120,30 @@ public sealed class EarthAndWindTests
         Assert.NotEmpty(drops.Drops);
         Assert.All(drops.Drops, drop => Assert.Equal(ContentRegistry.RequireItem("branch").Id, drop.BlockId));
     }
+
+    [Fact]
+    public void ATumbleweedBreakingOnWhoeverItRamsSoundsItsBreakOnceFromWhereItIs()
+    {
+        List<(string Group, Vector3 At)> Heard(bool stormy, out Tumbleweed weed)
+        {
+            var (manager, rolled, chunks, drops) = Rolling(Vector2.UnitX, stormy);
+            weed = rolled;
+            var played = new List<(string, Vector3)>();
+            var heardWeed = rolled;
+            manager.PlaySound = (group, at) => played.Add((group, at - heardWeed.Position));
+            var player = new StubTarget(StubTarget.EyeAt(new Vector3(9.5f, 1f, 8.5f)));
+            for (var t = 0f; t < 10f && manager.Mobs.Contains(rolled); t += Dt) manager.Update(Dt, chunks, drops, [player]);
+            return played;
+        }
+
+        // A breeze only bumps it into the player: nothing breaks, so nothing sounds
+        Assert.Empty(Heard(stormy: false, out _));
+
+        // A storm breaks it on them: its own death sound, once, from the weed itself (no strike sounds it)
+        var played = Heard(stormy: true, out var weed);
+        var (group, offset) = Assert.Single(played);
+        Assert.NotNull(weed.DeathSoundGroup);
+        Assert.Equal(weed.DeathSoundGroup, group);
+        Assert.True(offset.Length() < 0.01f);
+    }
 }

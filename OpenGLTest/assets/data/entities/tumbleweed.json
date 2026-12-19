@@ -1,7 +1,7 @@
 {
   "name": "Tumbleweed",
-  "hitSfx": "none",
-  "deathSfx": "none",
+  "hitSfx": "brush_hit",
+  "deathSfx": "brush_death",
   // No animal: a dry ball the wind rolls over the steppe and the desert; in a storm it hits whoever it meets and
   // breaks on them, and broken it leaves its sticks (Tumbleweed, WildlifeConfig.Tumbleweed*). One hit point
   "attitude": "neutral",

@@ -1,0 +1,301 @@
+{
+  "name": "brush_hit_2",
+  "seed": 632,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crack0",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3600,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            0.5
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "twig0",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.075,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 1.0,
+          "position": 0.28
+        }
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "crack38",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3600,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            0.5
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 38
+    },
+    {
+      "id": "twig38",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.06,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 1.0,
+          "position": 0.28
+        }
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 38
+    },
+    {
+      "id": "crack68",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3600,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            0.5
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 68
+    },
+    {
+      "id": "twig68",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.08,
+        "damping": 0.7,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 1.0,
+          "position": 0.28
+        }
+      },
+      "gain_db": -13,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1200,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 68
+    },
+    {
+      "id": "crackle",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              220
+            ],
+            [
+              120,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2500,
+          8000
+        ],
+        "decay_ms": [
+          1,
+          3
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            150,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "rustle",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -14,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                5300.0
+              ],
+              [
+                110,
+                3200
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            120,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 900,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.08,
+        "decay_ms": 120,
+        "mix": 0.04,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

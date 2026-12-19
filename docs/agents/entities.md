@@ -134,12 +134,12 @@ each boss quest the killer completed its bonus table at its own chance. The tabl
 **Mob sounds** are data: an entity file's `hitSfx` and `deathSfx` name the groups a landed hit and a killing one
 play (`EntityType.HitSfx`/`DeathSfx`, read through `Mob.HitSoundGroup`/`DeathSoundGroup` by
 `MobStrikes.ShowLandedHit`, which sends them to the players near on a server). Unset they are `mob_hit` and
-`mob_death`, the fleshy default every beast uses; `none` is silence (the tumbleweed, the wind seed); an unknown group
+`mob_death`, the fleshy default every beast uses; `none` is silence (the wind seed); an unknown group
 warns and uses the default (`EntityLoader.ResolveSfx`). The shared families: `squish` (bugs, crabs, snails, spiders,
 the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards), `fish_hit` (fish, jellyfish, the
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
-corpse bloom, the sporeling); the goblin, slime, skeleton, boar, dire boar, crow and duck (`duck_hit`/`duck_death`, quacks) keep their own clips. A new mob
+corpse bloom, the sporeling); the tumbleweed snaps like dry sticks (`brush_hit`/`brush_death`); the goblin, slime, skeleton, boar, dire boar, crow and duck (`duck_hit`/`duck_death`, quacks) keep their own clips. A new mob
 needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
 landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
 `AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
@@ -767,7 +767,9 @@ by `MobDirector` from `Wind.Direction(LightingTime)` and whether the weather's `
 `WindyStormLevel`), and the weed tumbles downwind (`RiggedMob.Tumble`: bounces, hops a step) at
 `TumbleweedRollSpeed`, or `TumbleweedStormSpeed` in a storm. Only then, rolling at `TumbleweedRamMinSpeed` or
 faster, it is a blow (`IsRamming`, the scorchback's rule): the first player or mob it touches takes
-`TumbleweedDamageMin..Max` and the weed breaks on it. Broken, by that or by a hand, it drops 1-2 `branch` items.
+`TumbleweedDamageMin..Max` and the weed breaks on it. Broken, by that or by a hand, it drops 1-2 `branch` items; a
+hand's blow plays its `brush_death` snap (see "Mob sounds"), and so does breaking on a body it rams (`Animal.BreaksOnRam`:
+the ram is not a strike, so `WildlifeManager` plays it through its `PlaySound` hook, which a server sends on).
 `EarthAndWindTests`; `visual-examples/earth-and-wind.json`.
 
 **The squirrel** (`Squirrel`, forest and taiga days, a critter drawn at scale 0.8) is the **trunk climber**

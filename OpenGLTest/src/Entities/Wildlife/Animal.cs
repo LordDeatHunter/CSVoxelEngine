@@ -149,6 +149,10 @@ public abstract class Animal : RealmMob
     /// hits a body once however long they overlap. Never for a species that does not ram.</summary>
     public virtual bool TryClaimRamHit(object victim) => false;
 
+    /// <summary>Whether its first claimed ram also breaks it (a tumbleweed): the manager then plays its death sound
+    /// there, since no strike does. False by default (a scorchback rams and lives).</summary>
+    public virtual bool BreaksOnRam => false;
+
     /// <summary>The status effect its skin puts on whoever touches it unprotected (a dart frog's venom: on a player
     /// who walks into it barefoot, <c>WildlifeManager</c>, or strikes it bare-handed, <c>MobStrikes</c>), or null.</summary>
     public virtual string? TouchEffect => null;

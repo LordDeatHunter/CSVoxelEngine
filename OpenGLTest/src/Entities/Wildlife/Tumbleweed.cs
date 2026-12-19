@@ -68,6 +68,9 @@ public sealed class Tumbleweed(EntityType type, Vector3 position, bool spawnIn =
     }
 
     /// <inheritdoc />
+    public override bool BreaksOnRam => true;
+
+    /// <inheritdoc />
     public override int StrikeDamage =>
         Random.Shared.Next(WildlifeConfig.TumbleweedDamageMin, WildlifeConfig.TumbleweedDamageMax + 1);
 
