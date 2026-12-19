@@ -1,0 +1,306 @@
+{
+  "name": "eat_2",
+  "seed": 302,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "crackle0",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              900
+            ],
+            [
+              94.5,
+              6500
+            ],
+            [
+              270.0,
+              600
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1400,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5700.0,
+          "q": 0.4,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 80,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.25
+          ],
+          [
+            108.0,
+            1
+          ],
+          [
+            270.0,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "bits0",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              250
+            ],
+            [
+              108.0,
+              800
+            ],
+            [
+              270.0,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2500,
+          11000
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -2,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            108.0,
+            1
+          ],
+          [
+            270.0,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "crackle325.0",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "env": [
+            [
+              0,
+              900
+            ],
+            [
+              59.49999999999999,
+              6500
+            ],
+            [
+              170,
+              600
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1400,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4200,
+          "q": 0.4,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 80,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.25
+          ],
+          [
+            68.0,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 325.0
+    },
+    {
+      "id": "bits325.0",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              250
+            ],
+            [
+              68.0,
+              800
+            ],
+            [
+              170,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2500,
+          11000
+        ],
+        "decay_ms": [
+          1,
+          9
+        ],
+        "q": 2,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            68.0,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 325.0
+    },
+    {
+      "id": "snap",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3400,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.08,
+        "decay_ms": 120,
+        "mix": 0.04,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

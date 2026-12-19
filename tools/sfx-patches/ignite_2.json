@@ -1,0 +1,260 @@
+{
+  "name": "ignite_2",
+  "seed": 392,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "flint",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.14,
+        "damping": 0.6,
+        "mode_count": 20,
+        "strike": {
+          "hardness": 1.0,
+          "position": 0.28
+        }
+      },
+      "gain_db": -4,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5200,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "sparks",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              300
+            ],
+            [
+              90,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3000,
+          9000
+        ],
+        "decay_ms": [
+          1,
+          4
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -9,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "whoomp",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                300
+              ],
+              [
+                70,
+                1900.0
+              ],
+              [
+                360,
+                380
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 0.9,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 55
+    },
+    {
+      "id": "crackle",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              200,
+              140
+            ],
+            [
+              420,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1200,
+          6000
+        ],
+        "decay_ms": [
+          1,
+          8
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -6,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            440,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 80
+    },
+    {
+      "id": "flare",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 4500,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            50,
+            1
+          ],
+          [
+            300,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 55
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 3,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 240,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

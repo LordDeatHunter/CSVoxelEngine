@@ -1,0 +1,150 @@
+{
+  "name": "bow_shoot_1",
+  "seed": 361,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "string",
+      "source": {
+        "type": "pluck",
+        "hz": 175.0,
+        "decay_ms": 190,
+        "brightness": 0.75,
+        "position": 0.12
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3200,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                1400
+              ],
+              [
+                160,
+                3800
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.3,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 8
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 240,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "transient",
+        "attack_db": 3,
+        "sustain_db": 0
+      },
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 150,
+        "mix": 0.05,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

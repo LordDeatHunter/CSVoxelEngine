@@ -1,0 +1,107 @@
+{
+  "name": "hit_metal_2",
+  "seed": 132,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "body",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.45,
+        "damping": 0.8,
+        "mode_count": 36,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4700.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 200,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 6,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 220,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

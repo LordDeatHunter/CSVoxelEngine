@@ -1,0 +1,118 @@
+{
+  "name": "fuse",
+  "seed": 171,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 3200,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 45,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            650,
+            0.8
+          ],
+          [
+            880,
+            0.05
+          ],
+          [
+            920,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "spit",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": 70,
+        "hz": [
+          2500,
+          9000
+        ],
+        "decay_ms": [
+          1,
+          5
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -8,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            650,
+            0.8
+          ],
+          [
+            880,
+            0.05
+          ],
+          [
+            920,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.1,
+        "decay_ms": 150,
+        "mix": 0.05,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -25,
+      "peak_db": -1
+    }
+  }
+}

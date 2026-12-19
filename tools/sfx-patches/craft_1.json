@@ -1,0 +1,161 @@
+{
+  "name": "craft_1",
+  "seed": 511,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.42,
+        "damping": 0.3,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 200,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            80,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "tink",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.62,
+        "mode_count": 8,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        },
+        "hz": 1046.5
+      },
+      "gain_db": -5,
+      "fx": [],
+      "start_ms": 25
+    },
+    {
+      "id": "tink2",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.15,
+        "damping": 0.55,
+        "mode_count": 8,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        },
+        "hz": 1567.97095
+      },
+      "gain_db": -4,
+      "fx": [],
+      "start_ms": 105
+    },
+    {
+      "id": "sparkle",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              90,
+              70
+            ],
+            [
+              330,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          4000,
+          9500
+        ],
+        "decay_ms": [
+          12,
+          50
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -18,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "transient",
+        "attack_db": 3,
+        "sustain_db": 0
+      },
+      {
+        "type": "reverb",
+        "size": 0.18,
+        "decay_ms": 380,
+        "mix": 0.1,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "name": "forge_done",
+  "seed": 441,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ding",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.2,
+        "damping": 0.42,
+        "mode_count": 12,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        },
+        "hz": 1318.5
+      },
+      "gain_db": 0.0,
+      "fx": []
+    },
+    {
+      "id": "fifth",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.2,
+        "damping": 0.45,
+        "mode_count": 8,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 1975.5
+      },
+      "gain_db": -6,
+      "fx": [],
+      "start_ms": 70
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -8,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5200,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "sparkle",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              350,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          3500,
+          9000
+        ],
+        "decay_ms": [
+          15,
+          70
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -16,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "thump",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 220,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            70,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.22,
+        "decay_ms": 520,
+        "mix": 0.12,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

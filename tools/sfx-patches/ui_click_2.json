@@ -1,0 +1,109 @@
+{
+  "name": "ui_click_2",
+  "seed": 482,
+  "layers": [
+    {
+      "id": "body",
+      "source": {
+        "type": "modal",
+        "material": "plastic",
+        "hz": 1066,
+        "damping": 0.45,
+        "strike": {
+          "hardness": 0.7
+        }
+      }
+    },
+    {
+      "id": "tick",
+      "start_ms": 0,
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4714,
+          "q": 1.2
+        }
+      ]
+    },
+    {
+      "id": "low",
+      "source": {
+        "type": "osc",
+        "hz": {
+          "env": [
+            [
+              0,
+              359
+            ],
+            [
+              18,
+              191
+            ]
+          ],
+          "curve": "exp"
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            30,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": -10
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "eq",
+        "high_db": 0,
+        "low_db": -2
+      },
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 356,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.036
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "name": "waystone_discover",
+  "seed": 521,
+  "layers": [
+    {
+      "id": "tone1",
+      "start_ms": 0,
+      "source": {
+        "type": "fm",
+        "hz": 505.4,
+        "ratio": 2,
+        "index": {
+          "lfo": {
+            "hz": 0.7,
+            "depth": 0.5
+          },
+          "base": 0.8
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            330,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -6,
+      "pan": -0.4,
+      "fx": [
+        {
+          "type": "chorus",
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tone2",
+      "start_ms": 0,
+      "source": {
+        "type": "fm",
+        "hz": 757.3,
+        "ratio": 2,
+        "index": {
+          "lfo": {
+            "hz": 1,
+            "depth": 0.5
+          },
+          "base": 0.8
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            330,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -8,
+      "pan": 0.4,
+      "fx": [
+        {
+          "type": "chorus",
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tone3",
+      "start_ms": 0,
+      "source": {
+        "type": "fm",
+        "hz": 1134.6,
+        "ratio": 2,
+        "index": {
+          "lfo": {
+            "hz": 1.2999999999999998,
+            "depth": 0.5
+          },
+          "base": 0.8
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            330,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -10,
+      "pan": -0.4,
+      "fx": [
+        {
+          "type": "chorus",
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "tone4",
+      "start_ms": 0,
+      "source": {
+        "type": "fm",
+        "hz": 1514.6,
+        "ratio": 2,
+        "index": {
+          "lfo": {
+            "hz": 1.5999999999999999,
+            "depth": 0.5
+          },
+          "base": 0.8
+        }
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            330,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -12,
+      "pan": 0.4,
+      "fx": [
+        {
+          "type": "chorus",
+          "mix": 0.5
+        }
+      ]
+    },
+    {
+      "id": "glitter",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              60
+            ],
+            [
+              440,
+              90
+            ],
+            [
+              1100,
+              4
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          2415,
+          10575
+        ],
+        "decay_ms": [
+          60,
+          500
+        ],
+        "spread": 1
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            220,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -10
+    },
+    {
+      "id": "breath",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            440,
+            1
+          ],
+          [
+            1100,
+            0
+          ]
+        ],
+        "curve": "smooth"
+      },
+      "gain_db": -18,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                1500
+              ],
+              [
+                550,
+                5000
+              ],
+              [
+                1100,
+                2500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.5
+        }
+      ]
+    },
+    {
+      "id": "chime",
+      "source": {
+        "type": "modal",
+        "material": "bell",
+        "size": 0.2,
+        "damping": 0.1,
+        "mode_count": 8,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        },
+        "hz": 523.25
+      },
+      "gain_db": -2,
+      "fx": [],
+      "notes": [
+        {
+          "at_ms": 0,
+          "semitones": 0
+        },
+        {
+          "at_ms": 90,
+          "semitones": 7
+        },
+        {
+          "at_ms": 180,
+          "semitones": 12
+        },
+        {
+          "at_ms": 270,
+          "semitones": 19,
+          "gain_db": 1
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "eq",
+        "high_db": 1,
+        "low_db": 0.2
+      },
+      {
+        "type": "reverb",
+        "size": 0.75,
+        "decay_ms": 1940,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.18
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "name": "ui_close",
+  "seed": 501,
+  "layers": [
+    {
+      "id": "first",
+      "start_ms": 0,
+      "source": {
+        "type": "fm",
+        "hz": 620,
+        "ratio": 2.005,
+        "index": {
+          "env": [
+            [
+              0,
+              2.8
+            ],
+            [
+              78,
+              0.35
+            ]
+          ],
+          "curve": "exp"
+        },
+        "feedback": 0.2
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            130,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": 0
+    },
+    {
+      "id": "second",
+      "start_ms": 70,
+      "source": {
+        "type": "fm",
+        "hz": 415,
+        "ratio": 2.005,
+        "index": {
+          "env": [
+            [
+              0,
+              2.8
+            ],
+            [
+              132,
+              0.35
+            ]
+          ],
+          "curve": "exp"
+        },
+        "feedback": 0.2
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            220,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": 0
+    },
+    {
+      "id": "tick",
+      "start_ms": 0,
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4000,
+          "q": 1.2
+        }
+      ]
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "eq",
+        "high_db": -0.3,
+        "low_db": -2
+      },
+      {
+        "type": "reverb",
+        "size": 0.3,
+        "decay_ms": 370,
+        "damping": 0.45,
+        "predelay_ms": 6,
+        "mix": 0.045
+      },
+      {
+        "type": "limiter"
+      }
+    ],
+    "normalize": {
+      "lufs": -26,
+      "peak_db": -1
+    }
+  }
+}
