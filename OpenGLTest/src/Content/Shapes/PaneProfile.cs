@@ -43,7 +43,6 @@ public sealed class PaneProfile
         for (var i = 0; i < railsPx.Length; i++)
             Rails[i] = (railsPx[i].Bottom / (float)PixelsPerBlock, railsPx[i].Top / (float)PixelsPerBlock);
         FullArms = armPx == postPx && railsPx.Length == 1 && railsPx[0] == (0, PixelsPerBlock);
-        MaxQuads = 6 + PaneShape.Directions * Rails.Length * 4;
         _boxesByMask = BuildAllBoxes();
     }
 
@@ -74,10 +73,6 @@ public sealed class PaneProfile
     /// <summary>Whether an arm covers the post's whole side (as wide as the post and full
     /// height), so the post drops that side and its boxes merge with the post's.</summary>
     public bool FullArms { get; }
-
-    /// <summary>Most quads one pane of this shape emits: the post's six faces plus two walls, a top
-    /// and a bottom per rail of each of the four arms.</summary>
-    public int MaxQuads { get; }
 
     /// <summary>
     /// The profile with these dimensions (pixels): <paramref name="postPx"/> 1..16,

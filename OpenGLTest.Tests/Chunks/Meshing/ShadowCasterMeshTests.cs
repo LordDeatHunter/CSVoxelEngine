@@ -55,11 +55,11 @@ public sealed class ShadowCasterMeshTests
     {
         for (var i = from; i < to; i += 6)
         {
-            var ids = new List<ushort>(4);
+            var ids = new List<uint>(4);
             for (var k = 0; k < 6; k++)
                 if (!ids.Contains(mesh.Indices[i + k])) ids.Add(mesh.Indices[i + k]);
             Assert.Equal(4, ids.Count);
-            yield return ids.Select(id => mesh.Vertices[id]).ToArray();
+            yield return ids.Select(id => mesh.Vertices[(int)id]).ToArray();
         }
     }
 

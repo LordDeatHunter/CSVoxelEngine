@@ -29,11 +29,11 @@ public sealed class BiomeTintDebrisTests
     private static BiomeTintFaces TintOf(BlockType type) =>
         type.BiomeTint ?? throw new InvalidOperationException($"{type.Name} declares no biomeTint");
 
-    private static (List<Vertex> Verts, List<ushort> Indices) Emit(BlockType type, BiomeTintFaces? tint)
+    private static (List<Vertex> Verts, List<uint> Indices) Emit(BlockType type, BiomeTintFaces? tint)
     {
         var verts = new List<Vertex>();
-        var indices = new List<ushort>();
-        ushort offset = 0;
+        var indices = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(verts, indices, ref offset, Vector3.Zero, type.FaceTiles, tint);
         return (verts, indices);
     }
@@ -42,12 +42,12 @@ public sealed class BiomeTintDebrisTests
         ((byte)(v.PackedColor & 0xFF), (byte)((v.PackedColor >> 8) & 0xFF), (byte)((v.PackedColor >> 16) & 0xFF));
 
     /// <summary>The quads in index order, each as its first index's vertex quad (4k..4k+3).</summary>
-    private static List<Vertex[]> Quads(IReadOnlyList<Vertex> verts, IReadOnlyList<ushort> indices)
+    private static List<Vertex[]> Quads(IReadOnlyList<Vertex> verts, IReadOnlyList<uint> indices)
     {
         var quads = new List<Vertex[]>();
         for (var i = 0; i < indices.Count; i += 6)
         {
-            var first = indices[i];
+            var first = (int)indices[i];
             quads.Add([verts[first], verts[first + 1], verts[first + 2], verts[first + 3]]);
         }
         return quads;
@@ -62,7 +62,7 @@ public sealed class BiomeTintDebrisTests
     /// when it wears a tinted tile, the rgb is gray (shade only), and every overlay face draws
     /// its base quad before a coplanar tinted quad.
     /// </summary>
-    private static void AssertTintedLayout(BiomeTintFaces bt, IReadOnlyList<Vertex> verts, IReadOnlyList<ushort> indices)
+    private static void AssertTintedLayout(BiomeTintFaces bt, IReadOnlyList<Vertex> verts, IReadOnlyList<uint> indices)
     {
         Assert.NotEmpty(verts);
         foreach (var v in verts)
@@ -102,8 +102,8 @@ public sealed class BiomeTintDebrisTests
         var (withParam, withParamIdx) = Emit(Stone, Stone.BiomeTint);
 
         var plain = new List<Vertex>();
-        var plainIdx = new List<ushort>();
-        ushort offset = 0;
+        var plainIdx = new List<uint>();
+        uint offset = 0;
         BlockCubeEmitter.EmitCube(plain, plainIdx, ref offset, Vector3.Zero, Stone.FaceTiles);
 
         Assert.Equal(plain, withParam);

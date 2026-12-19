@@ -48,9 +48,9 @@ internal static class ChunkMesher
     /// </summary>
     internal static void EmitGreedyFaces(MeshScratch scratch, ushort[] padded, byte[] paddedState,
         int chunkBaseY, byte[] sunLight, byte[] blockLight,
-        List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
-        MeshBufferPool pool, ref List<Vertex>? tVertices, ref List<ushort>? tIndices,
-        ref ushort tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null)
+        List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
+        MeshBufferPool pool, ref List<Vertex>? tVertices, ref List<uint>? tIndices,
+        ref uint tIndexOffset, in BiomeTintFields fields, ShadowCasterMesh? casters = null)
     {
         var greedyCols = scratch.GreedyColumns;
         var occCols = scratch.OccluderColumns;
@@ -284,7 +284,7 @@ internal static class ChunkMesher
     /// </summary>
     internal static void EmitGreedyRun(int f, int axis, int depth, int chunkBaseY, int key, ulong light, ulong tint,
         BlockType type,
-        Span<ushort> rows, List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset, in BiomeTintFields fields)
+        Span<ushort> rows, List<Vertex> vertices, List<uint> indices, ref uint indexOffset, in BiomeTintFields fields)
     {
         var ao = GreedyKey.AoOf(key);
         // Per-corner code: AO in bits 0-1, the 12-bit smooth light code in 2-13, the 10-bit
@@ -348,10 +348,6 @@ internal static class ChunkMesher
                 }
                 bits &= ~mask;
 
-                // Meshes are indexed with ushort (mirrors EmitFluid): stop emitting into a full
-                // list instead of wrapping the offset
-                if (vertices.Count > ushort.MaxValue - 3) return;
-
                 Vector3 origin, extent;
                 switch (axis)
                 {
@@ -392,12 +388,12 @@ internal static class ChunkMesher
                         (ushort)((tint >> (10 * j)) & 0x3FF)));
                 }
 
-                indices.Add((ushort)(indexOffset + 0));
-                indices.Add((ushort)(indexOffset + 1));
-                indices.Add((ushort)(indexOffset + 2));
-                indices.Add((ushort)(indexOffset + 0));
-                indices.Add((ushort)(indexOffset + 2));
-                indices.Add((ushort)(indexOffset + 3));
+                indices.Add(indexOffset + 0);
+                indices.Add(indexOffset + 1);
+                indices.Add(indexOffset + 2);
+                indices.Add(indexOffset + 0);
+                indices.Add(indexOffset + 2);
+                indices.Add(indexOffset + 3);
                 indexOffset += 4;
             }
         }
@@ -414,7 +410,7 @@ internal static class ChunkMesher
     /// the field is sampled at the chunk-local vertex position, so neighboring chunks agree.
     /// <paramref name="alpha"/> is every vertex's alpha byte (<see cref="LeafStyle.FaceAlpha"/>).
     /// </summary>
-    internal static void EmitTintedCubeFace(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitTintedCubeFace(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         int f, Vector3 origin, Vector3 extent, ReadOnlySpan<byte> shade, ReadOnlySpan<float> sun,
         ReadOnlySpan<float> block, ReadOnlySpan<ushort> lightTint, BiomeTintFaces bt, in BiomeTintField field,
         bool submerged, ushort waterSurface, float sway, byte alpha)
@@ -424,7 +420,6 @@ internal static class ChunkMesher
 
         if (bt.Base[f] != BiomeTintFaces.NoTile)
         {
-            if (vertices.Count > ushort.MaxValue - 3) return;
             var layer = bt.Base[f];
             for (var j = 0; j < 4; j++)
             {
@@ -438,7 +433,6 @@ internal static class ChunkMesher
 
         if (bt.Tinted[f] != BiomeTintFaces.NoTile)
         {
-            if (vertices.Count > ushort.MaxValue - 3) return;
             var layer = bt.Tinted[f];
             for (var j = 0; j < 4; j++)
             {
@@ -452,14 +446,14 @@ internal static class ChunkMesher
             AddQuadIndices(indices, ref indexOffset);
         }
 
-        static void AddQuadIndices(List<ushort> indices, ref ushort indexOffset)
+        static void AddQuadIndices(List<uint> indices, ref uint indexOffset)
         {
-            indices.Add((ushort)(indexOffset + 0));
-            indices.Add((ushort)(indexOffset + 1));
-            indices.Add((ushort)(indexOffset + 2));
-            indices.Add((ushort)(indexOffset + 0));
-            indices.Add((ushort)(indexOffset + 2));
-            indices.Add((ushort)(indexOffset + 3));
+            indices.Add(indexOffset + 0);
+            indices.Add(indexOffset + 1);
+            indices.Add(indexOffset + 2);
+            indices.Add(indexOffset + 0);
+            indices.Add(indexOffset + 2);
+            indices.Add(indexOffset + 3);
             indexOffset += 4;
         }
     }
@@ -489,7 +483,7 @@ internal static class ChunkMesher
 
     /// <summary>One axis-aligned face of the [min, max] box (cell-local), with flat shading
     /// and cropped UVs (see <see cref="ChunkFaceTables.CropUv"/>).</summary>
-    internal static void EmitBoxFace(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitBoxFace(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 min, Vector3 max, int face,
         ushort tile, byte shade, in FaceLight light)
     {
@@ -501,15 +495,13 @@ internal static class ChunkMesher
 
     /// <summary>One arbitrary quad: four cell-local corners, one normal, one tile-local UV per
     /// corner, all on atlas slice <paramref name="tile"/>; each corner's light is sampled from
-    /// <paramref name="light"/> at its cell-local position. Dropped once the list is full: the
-    /// indices are ushort, and the box and stack emitters (tree wood, pebbles, branch piles, snow)
-    /// that build on this would otherwise wrap them past 65,535.</summary>
-    internal static void EmitQuad(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    /// <paramref name="light"/> at its cell-local position. Under it build the box and stack emitters (tree
+    /// wood, pebbles, branch piles, snow).</summary>
+    internal static void EmitQuad(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal,
         Vector2 uva, Vector2 uvb, Vector2 uvc, Vector2 uvd, ushort tile,
         byte shade, in FaceLight light, byte alpha = 255)
     {
-        if (vertices.Count > ushort.MaxValue - 3) return;
         light.Sample(a, out var sa, out var ba, out var ta);
         light.Sample(b, out var sb, out var bb, out var tb);
         light.Sample(c, out var sc, out var bc, out var tc);
@@ -519,12 +511,12 @@ internal static class ChunkMesher
         vertices.Add(new Vertex(basePos + c, shade, shade, shade, alpha, uvc, tile, sc, bc, normal, tint: tc));
         vertices.Add(new Vertex(basePos + d, shade, shade, shade, alpha, uvd, tile, sd, bd, normal, tint: td));
 
-        indices.Add((ushort)(indexOffset + 0));
-        indices.Add((ushort)(indexOffset + 1));
-        indices.Add((ushort)(indexOffset + 2));
-        indices.Add((ushort)(indexOffset + 0));
-        indices.Add((ushort)(indexOffset + 2));
-        indices.Add((ushort)(indexOffset + 3));
+        indices.Add(indexOffset + 0);
+        indices.Add(indexOffset + 1);
+        indices.Add(indexOffset + 2);
+        indices.Add(indexOffset + 0);
+        indices.Add(indexOffset + 2);
+        indices.Add(indexOffset + 3);
         indexOffset += 4;
     }
 }

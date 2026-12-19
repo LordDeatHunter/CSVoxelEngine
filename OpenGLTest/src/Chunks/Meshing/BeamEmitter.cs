@@ -20,13 +20,10 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal static class BeamEmitter
 {
-    internal static void EmitBeam(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitBeam(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
-        // Meshes are indexed with ushort: stop emitting into a full list instead of wrapping
-        if (vertices.Count > ushort.MaxValue - 4 * 6 * (1 + BeamShape.Directions)) return;
-
         Span<ushort> ids = stackalloc ushort[BeamShape.Directions];
         Span<byte> states = stackalloc byte[BeamShape.Directions];
         for (var dir = 0; dir < BeamShape.Directions; dir++)
@@ -79,7 +76,7 @@ internal static class BeamEmitter
         return (end, bark);
     }
 
-    private static void Face(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void Face(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 min, Vector3 max, int face, ushort tile, ReadOnlySpan<FaceLight> lights) =>
         ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face, tile,
             ShadeLut[(face << 2) | 3], lights[face]);

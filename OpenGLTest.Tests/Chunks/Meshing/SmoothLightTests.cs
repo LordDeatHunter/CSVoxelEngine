@@ -21,11 +21,11 @@ public sealed class SmoothLightTests
 
     private static ushort Block(string name) => ContentRegistry.RequireBlock(name).Id;
 
-    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<ushort> indices)
+    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<uint> indices)
     {
         for (var q = 0; q < indices.Count; q += 6)
         {
-            var o = indices[q];
+            var o = (int)indices[q];
             yield return [vertices[o], vertices[o + 1], vertices[o + 2], vertices[o + 3]];
         }
     }
@@ -111,7 +111,7 @@ public sealed class SmoothLightTests
 
     /// <summary>The single +Y quad whose centroid sits over cell column (x, z) inside the
     /// slab y0 &lt; centroid.Y &lt;= y1, from either vertex list.</summary>
-    private static Vertex[] TopOver(List<Vertex> vertices, List<ushort> indices, int x, int z, float y0, float y1) =>
+    private static Vertex[] TopOver(List<Vertex> vertices, List<uint> indices, int x, int z, float y0, float y1) =>
         Quads(vertices, indices).Single(q =>
         {
             if ((q[0].Normal & 7) != 4) return false;

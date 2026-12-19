@@ -307,7 +307,7 @@ internal static class ChunkMeshBuilder
                 out finIndexStart, out finIndexCount)
             : pool.TakeBuilt(emitter.Vertices, emitter.Indices);
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
-            emitter.TIndices ?? new List<ushort>(), emitter.HasWater)
+            emitter.TIndices ?? new List<uint>(), emitter.HasWater)
         {
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,

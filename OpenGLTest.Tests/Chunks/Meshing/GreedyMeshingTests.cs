@@ -85,11 +85,11 @@ public sealed class GreedyMeshingTests
 
     // ---------------------------------------------------------------- tiled UVs
 
-    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<ushort> indices)
+    private static IEnumerable<Vertex[]> Quads(List<Vertex> vertices, List<uint> indices)
     {
         for (var q = 0; q < indices.Count; q += 6)
         {
-            var o = indices[q];
+            var o = (int)indices[q];
             yield return [vertices[o], vertices[o + 1], vertices[o + 2], vertices[o + 3]];
         }
     }
@@ -242,21 +242,21 @@ public sealed class GreedyMeshingTests
         Assert.Equal(16f, open.Max(v => v.Position.X));
     }
 
-    // ---------------------------------------------------------------- ushort guard
+    // ---------------------------------------------------------------- dense chunks
 
     [Fact]
-    public void FullLeafChunkStaysWithinUshortIndices()
+    public void AFullLeafChunkDrawsEveryFaceOnBothPaths()
     {
-        // Leaves never occlude each other, so every one of the 24576 faces is visible: the
-        // per-quad path would overrun a ushort index space and must stop instead
+        // Leaves never occlude each other, so every one of the 24576 faces is visible: the per-quad path takes far
+        // more vertices than a 16-bit index reaches, and must still draw them all
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
         MeshTestWorld.FillAll(center, Block("oak_leaves"));
 
         var scalar = center.GenerateMeshData(manager, greedy: false);
         Assert.NotNull(scalar);
-        Assert.True(scalar.Vertices.Count <= ushort.MaxValue + 1);
         Assert.Equal(scalar.Vertices.Count / 4 * 6, scalar.Indices.Count);
         Assert.All(scalar.Indices, i => Assert.True(i < scalar.Vertices.Count));
+        Assert.Equal(6 * Chunk.BlockCount, Quads(scalar.Vertices, scalar.Indices).Sum(GridFaceCells));
 
         // Merged, the canopy's interior collapses to a few planes per slice: every cell face is still drawn, by quads
         // that each cover many of them. The fringe fins on the faces that look out of the chunk are drawn per face by
@@ -272,23 +272,30 @@ public sealed class GreedyMeshingTests
     [Theory]
     [InlineData("branch_pile")]
     [InlineData("pebble")]
-    [InlineData("oak_log")]
-    public void AChunkOfManyQuadShapesStopsAtTheIndexCap(string name)
+    public void AChunkOfManyQuadShapesDrawsEveryCell(string name)
     {
-        // Stacks and tree wood build their boxes from the shared quad primitive: a chunk full of them asks for more
-        // vertices than a ushort index reaches, and every path must stop at the cap instead of wrapping
+        // Stacks build their boxes from the shared quad primitive, one small shape per cell: a chunk full of them asks
+        // for more vertices than a 16-bit index reaches. No cell may lose its shape, the last ones built included
+        // (a dense snowy spruce forest once lost its last cells' logs and snow this way)
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
-        var id = Block(name);
-        var rng = new Random(5);
-        for (var i = 0; i < Chunk.BlockCount; i++)
-            center.SetBlockRaw(i >> 8, (i >> 4) & 15, i & 15, id, BlockType.IsTreeWood(id) ? (byte)rng.Next(256) : (byte)0);
+        MeshTestWorld.FillAll(center, Block(name));
 
         foreach (var greedy in new[] { false, true })
         {
             var mesh = center.GenerateMeshData(manager, greedy);
             Assert.NotNull(mesh);
-            Assert.True(mesh.Vertices.Count <= ushort.MaxValue + 1, $"{mesh.Vertices.Count} vertices");
             Assert.All(mesh.Indices, i => Assert.True(i < mesh.Vertices.Count));
+            var drawn = new bool[Chunk.BlockCount];
+            foreach (var v in mesh.Vertices)
+            {
+                // A shape's own vertices sit inside its cell (or on its walls); the cell under the point's center owns it
+                var x = (int)MathF.Floor(v.Position.X);
+                var y = (int)MathF.Floor(v.Position.Y);
+                var z = (int)MathF.Floor(v.Position.Z);
+                if (x is >= 0 and < Chunk.Size && y is >= 0 and < Chunk.Size && z is >= 0 and < Chunk.Size)
+                    drawn[(x << 8) | (y << 4) | z] = true;
+            }
+            Assert.True(drawn.All(d => d), $"{drawn.Count(d => !d)} cells drawn nothing (greedy {greedy})");
         }
     }
 
@@ -336,7 +343,7 @@ public sealed class GreedyMeshingTests
     /// boxes, sloped fluid tops) is kept verbatim in <paramref name="raw"/>: the two paths emit
     /// those with the same code, so they must match byte for byte.
     /// </summary>
-    private static void Rasterize(List<Vertex> vertices, List<ushort> indices, int list,
+    private static void Rasterize(List<Vertex> vertices, List<uint> indices, int list,
         Dictionary<(int X, int Y, int Z, int Face, int Layer), CellFace> cells, List<string> raw)
     {
         Assert.Equal(0, indices.Count % 6);
@@ -344,7 +351,7 @@ public sealed class GreedyMeshingTests
 
         for (var q = 0; q < indices.Count; q += 6)
         {
-            var o = indices[q];
+            var o = (int)indices[q];
             Assert.Equal(new[] { o, o + 1, o + 2, o, o + 2, o + 3 }, indices.Skip(q).Take(6).Select(i => (int)i));
             var quad = new[] { vertices[o], vertices[o + 1], vertices[o + 2], vertices[o + 3] };
             var v0 = quad[0];
@@ -486,8 +493,7 @@ public sealed class GreedyMeshingTests
         var centerPosition = new Vector3(0, chunkY, 0);
         var (manager, center) = MeshTestWorld.WalledArea(centerPosition);
         var water = Block("water");
-        // Half air: a denser soup's per-quad build passes the ushort index cap (the content's per-cell output keeps
-        // growing), and a capped build legitimately differs from the greedy one
+        // Half air, so a mismatch names few cells
         ushort[] palette =
         [
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -511,9 +517,6 @@ public sealed class GreedyMeshingTests
         var scalar = center.GenerateMeshData(manager, greedy: false);
         Assert.NotNull(greedy);
         Assert.NotNull(scalar);
-        // Neither list may have hit the ushort guard, or the two outputs legitimately differ
-        Assert.True(scalar.Vertices.Count < 60000, $"{scalar.Vertices.Count} opaque vertices");
-        Assert.True(scalar.TranslucentVertices.Count < 60000, $"{scalar.TranslucentVertices.Count} translucent vertices");
         Assert.Equal(scalar.HasWater, greedy.HasWater);
 
         var (gCells, gRaw) = Rasterize(greedy);

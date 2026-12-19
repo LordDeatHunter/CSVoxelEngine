@@ -42,8 +42,8 @@ internal sealed class ShadowCasterMesh
 
     /// <summary>The visible quads of the solid caster faces, indexed from 0; the greedy pass emits them here.</summary>
     internal readonly List<Vertex> SolidVertices = new();
-    internal readonly List<ushort> SolidIndices = new();
-    internal ushort SolidIndexOffset;
+    internal readonly List<uint> SolidIndices = new();
+    internal uint SolidIndexOffset;
 
     /// <summary>Where each face direction's bucket of <see cref="SolidIndices"/> ends (<see cref="EndSolidFace"/>).</summary>
     internal FaceBucketEnds SolidFaceEnds;
@@ -54,7 +54,7 @@ internal sealed class ShadowCasterMesh
 
     // The merged depth-only quads, indexed from 0
     private readonly List<Vertex> _casterVertices = new();
-    private readonly List<ushort> _casterIndices = new();
+    private readonly List<uint> _casterIndices = new();
 
     /// <summary>The current face slice's solid caster faces: bit <c>col</c> of row <c>row</c>, in the greedy pass's
     /// row/col convention for the face's axis. <see cref="EmitSlice"/> consumes and clears it.</summary>
@@ -111,16 +111,16 @@ internal sealed class ShadowCasterMesh
     private void AddCasterQuad(int f, Vector3 origin, Vector3 extent)
     {
         var (normal, corners) = CubeFaces[f];
-        var offset = (ushort)_casterVertices.Count;
+        var offset = (uint)_casterVertices.Count;
         for (var j = 0; j < 4; j++)
             _casterVertices.Add(new Vertex(origin + corners[j] * extent, 255, 255, 255, 255, Vector2.Zero,
                 BlockType.SolidCasterTile, normal: normal));
         _casterIndices.Add(offset);
-        _casterIndices.Add((ushort)(offset + 1));
-        _casterIndices.Add((ushort)(offset + 2));
+        _casterIndices.Add(offset + 1);
+        _casterIndices.Add(offset + 2);
         _casterIndices.Add(offset);
-        _casterIndices.Add((ushort)(offset + 2));
-        _casterIndices.Add((ushort)(offset + 3));
+        _casterIndices.Add(offset + 2);
+        _casterIndices.Add(offset + 3);
     }
 
     /// <summary>
@@ -136,21 +136,18 @@ internal sealed class ShadowCasterMesh
     /// fringe slice, <see cref="BlockType.IsFringeLayer"/>) leave the rest for the fins part, every pair's first quads
     /// then every pair's second, starting at <paramref name="finIndexStart"/> and <paramref name="finIndexCount"/> long,
     /// so the fins are one tail of the camera range a far chunk leaves off, the mirror (which draws both windings) can
-    /// stop after the first halves, and the shadow range takes the second halves just before the casters. A chunk whose
-    /// parts would pass the ushort index range keeps no caster quads and moves nothing (the shadow range is then the
-    /// whole mesh, and it has no fins part), and one whose visible parts alone pass it loses the overflowing quads at the
-    /// tail, as the single-list build stops emitting into a full list.
+    /// stop after the first halves, and the shadow range takes the second halves just before the casters. The indices
+    /// are 32-bit, so every part fits however dense the chunk.
     /// </summary>
-    internal (List<Vertex> Vertices, List<ushort> Indices) Compose(MeshBufferPool pool,
-        List<Vertex> restVertices, List<ushort> restIndices, out int casterIndexStart, out int casterIndexCount,
+    internal (List<Vertex> Vertices, List<uint> Indices) Compose(MeshBufferPool pool,
+        List<Vertex> restVertices, List<uint> restIndices, out int casterIndexStart, out int casterIndexCount,
         out int finIndexStart, out int finIndexCount)
     {
-        const int maxVertices = ushort.MaxValue + 1;
         var solidCount = SolidVertices.Count;
-        var restCount = Math.Min(restVertices.Count, (maxVertices - solidCount) & ~3);
-        var restIndexCount = restCount == restVertices.Count ? restIndices.Count : restCount / 4 * 6;
-        var rest = CollectionsMarshal.AsSpan(restVertices)[..restCount];
-        var restIdx = CollectionsMarshal.AsSpan(restIndices)[..restIndexCount];
+        var restCount = restVertices.Count;
+        var restIndexCount = restIndices.Count;
+        var rest = CollectionsMarshal.AsSpan(restVertices);
+        var restIdx = CollectionsMarshal.AsSpan(restIndices);
 
         // Only quads of four own vertices and six own indices can move; any other layout keeps the rest as it is
         var quads = restCount / 4;
@@ -181,14 +178,8 @@ internal sealed class ShadowCasterMesh
             }
         }
 
-        var withCasters = solidCount + restCount + _casterVertices.Count <= maxVertices;
-        if (!withCasters)
-        {
-            moved.Clear();
-            fins.Clear();
-        }
-        var casterCount = withCasters ? _casterVertices.Count : 0;
-        var casterIndices = withCasters ? _casterIndices.Count : 0;
+        var casterCount = _casterVertices.Count;
+        var casterIndices = _casterIndices.Count;
 
         var (vertices, indices) = pool.RentBuilt(solidCount + restCount + casterCount,
             SolidIndices.Count + restIndexCount + casterIndices);
@@ -232,10 +223,10 @@ internal sealed class ShadowCasterMesh
         finIndexStart = indices.Count - finIndexCount;
         pool.ReturnBuildScratch(restVertices, restIndices);
 
-        vertices.AddRange(CollectionsMarshal.AsSpan(_casterVertices)[..casterCount]);
-        AddRebased(indices, CollectionsMarshal.AsSpan(_casterIndices)[..casterIndices], solidCount + restCount);
+        vertices.AddRange(CollectionsMarshal.AsSpan(_casterVertices));
+        AddRebased(indices, CollectionsMarshal.AsSpan(_casterIndices), solidCount + restCount);
 
-        casterIndexStart = withCasters ? shadowStart : 0;
+        casterIndexStart = shadowStart;
         casterIndexCount = casterIndices;
         return (vertices, indices);
     }
@@ -265,7 +256,7 @@ internal sealed class ShadowCasterMesh
     /// more as one caster quad and flags its quads moved. The union of two rectangles that share a whole edge is the
     /// rectangle the merge emits, so the depth map covers the same points at the same depth.
     /// </summary>
-    private void CoalesceRectangles(ReadOnlySpan<Vertex> rest, ReadOnlySpan<ushort> restIdx, Span<bool> flags)
+    private void CoalesceRectangles(ReadOnlySpan<Vertex> rest, ReadOnlySpan<uint> restIdx, Span<bool> flags)
     {
         var rectangles = _rectangles;
         rectangles.Clear();
@@ -347,7 +338,7 @@ internal sealed class ShadowCasterMesh
     /// slice is fully opaque (<see cref="TextureAtlas.TileOpaque"/>), so the shadow pass's alpha test passes on all of
     /// it and only its position matters.
     /// </summary>
-    private static bool SolidRectangle(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<ushort> indices, int q,
+    private static bool SolidRectangle(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices, int q,
         IReadOnlyList<bool> opaque, out Rectangle rectangle)
     {
         rectangle = default;
@@ -415,7 +406,7 @@ internal sealed class ShadowCasterMesh
     }
 
     // Whether every quad q of the rest indexes only its own four vertices 4q..4q+3
-    private static bool OwnQuads(ReadOnlySpan<ushort> indices)
+    private static bool OwnQuads(ReadOnlySpan<uint> indices)
     {
         for (var i = 0; i < indices.Length; i++)
         {
@@ -430,7 +421,7 @@ internal sealed class ShadowCasterMesh
     /// and sway (the sway weight too when it sways), and both split along the 0-2 diagonal, so the two cover the
     /// same two triangles with the same depth and the same alpha-tested texels.
     /// </summary>
-    internal static bool ShadowTwins(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<ushort> indices, int q)
+    internal static bool ShadowTwins(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices, int q)
     {
         if (!StandardQuad(indices, q) || !StandardQuad(indices, q + 1)) return false;
         var a = vertices.Slice(q * 4, 4);
@@ -443,7 +434,7 @@ internal sealed class ShadowCasterMesh
     }
 
     // Quad q indexed 0-1-2, 0-2-3 from its first vertex
-    private static bool StandardQuad(ReadOnlySpan<ushort> indices, int q)
+    private static bool StandardQuad(ReadOnlySpan<uint> indices, int q)
     {
         var i = indices.Slice(q * 6, 6);
         var v = q * 4;
@@ -457,18 +448,18 @@ internal sealed class ShadowCasterMesh
         && (!a.IsSwaying || a.PackedColor >> 24 == b.PackedColor >> 24);
 
     // Appends quad q of the rest (four own vertices, six own indices) at the end of the output
-    private static void AddQuad(List<Vertex> vertices, List<ushort> indices, ReadOnlySpan<Vertex> rest,
-        ReadOnlySpan<ushort> restIndices, int q)
+    private static void AddQuad(List<Vertex> vertices, List<uint> indices, ReadOnlySpan<Vertex> rest,
+        ReadOnlySpan<uint> restIndices, int q)
     {
         var shift = vertices.Count - q * 4;
         vertices.AddRange(rest.Slice(q * 4, 4));
         foreach (var index in restIndices.Slice(q * 6, 6))
-            indices.Add((ushort)(index + shift));
+            indices.Add((uint)(index + shift));
     }
 
-    private static void AddRebased(List<ushort> indices, ReadOnlySpan<ushort> source, int baseVertex)
+    private static void AddRebased(List<uint> indices, ReadOnlySpan<uint> source, int baseVertex)
     {
         foreach (var index in source)
-            indices.Add((ushort)(index + baseVertex));
+            indices.Add((uint)(index + baseVertex));
     }
 }

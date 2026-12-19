@@ -234,7 +234,7 @@ public sealed class LodPagedEditLoopbackTests
             Vector2.Zero, 1);
         var vertices = new List<Vertex>(20_000);
         for (var i = 0; i < 20_000; i++) vertices.Add(vertex);
-        var indices = new List<ushort>(30_000);
+        var indices = new List<uint>(30_000);
         for (var i = 0; i < 30_000; i++) indices.Add(0);
         return new LodMeshData(level, x, z, vertices, indices, [], [], 0, 64,
             [new LodGroup(0, 0, 0, 0, 12_000, 0, 0), new LodGroup(1, 0, 0, 12_000, 18_000, 0, 0)]);

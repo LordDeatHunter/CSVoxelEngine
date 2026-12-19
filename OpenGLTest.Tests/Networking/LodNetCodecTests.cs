@@ -24,9 +24,9 @@ public sealed class LodNetCodecTests
         new(new Vector3(0f, y, 2f), 10, 20, 30, alpha, new Vector2(0f, 1f), 7),
     ];
 
-    private static List<ushort> QuadIndices(int quads)
+    private static List<uint> QuadIndices(int quads)
     {
-        var indices = new List<ushort>();
+        var indices = new List<uint>();
         for (var q = 0; q < quads; q++)
             indices.AddRange([0, 1, 2, 0, 2, 3]);
         return indices;

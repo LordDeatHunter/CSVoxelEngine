@@ -59,14 +59,11 @@ internal static class PaneEmitter
         return 0;
     }
 
-    internal static void EmitPane(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitPane(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
         var profile = type.Pane ?? PaneProfile.Default;
-
-        // Meshes are indexed with ushort: stop emitting into a full list instead of wrapping
-        if (vertices.Count > ushort.MaxValue - 4 * profile.MaxQuads) return;
 
         var mask = MaskInSnapshot(padded, paddedState, pIdx);
         var hiddenTop = HiddenCaps(padded, paddedState, pIdx, type, 4);
@@ -108,7 +105,7 @@ internal static class PaneEmitter
         }
     }
 
-    private static void Face(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void Face(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 min, Vector3 max, int face, ushort tile, ReadOnlySpan<FaceLight> lights) =>
         ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face, tile,
             ShadeLut[(face << 2) | 3], lights[face]);

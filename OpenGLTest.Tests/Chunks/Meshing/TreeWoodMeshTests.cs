@@ -128,11 +128,11 @@ public sealed class TreeWoodMeshTests
             var max = new Vector3(float.MinValue);
             foreach (var k in new[] { 0, 1, 2, 5 })
             {
-                var p = mesh.Vertices[mesh.Indices[i + k]].Position;
+                var p = mesh.Vertices[(int)mesh.Indices[i + k]].Position;
                 min = Vector3.Min(min, p);
                 max = Vector3.Max(max, p);
             }
-            var face = mesh.Vertices[mesh.Indices[i]].Normal & 7;
+            var face = mesh.Vertices[(int)mesh.Indices[i]].Normal & 7;
             if (face > 3) continue;
             // Inside the middle cell's box
             if (min.X < 8f || max.X > 9f || min.Y < 8f || max.Y > 9f || min.Z < 8f || max.Z > 9f) continue;

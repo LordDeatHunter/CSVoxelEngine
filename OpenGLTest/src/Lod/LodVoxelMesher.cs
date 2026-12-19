@@ -106,7 +106,7 @@ internal static class LodVoxelMesher
     {
         private readonly int _level, _rx, _rz, _span, _side, _cell;
         private readonly List<Vertex> _vertices, _waterVertices;
-        private readonly List<ushort> _indices, _waterIndices;
+        private readonly List<uint> _indices, _waterIndices;
         private readonly List<LodGroup> _groups = [];
         private int _n, _ny, _cyLo;
         private ushort[] _grid = [];
@@ -126,9 +126,9 @@ internal static class LodVoxelMesher
             _side = LodChunkCells.Side(level);
             _cell = LodChunkCells.CellBlocks(level);
             _vertices = buffers?.RentVertices() ?? new List<Vertex>(LodRegion.MeshVertexCapacity);
-            _indices = buffers?.RentIndices() ?? new List<ushort>(LodRegion.MeshIndexCapacity);
+            _indices = buffers?.RentIndices() ?? new List<uint>(LodRegion.MeshIndexCapacity);
             _waterVertices = buffers?.RentTranslucentVertices() ?? new List<Vertex>(LodRegion.WaterVertexCapacity);
-            _waterIndices = buffers?.RentTranslucentIndices() ?? new List<ushort>(LodRegion.WaterIndexCapacity);
+            _waterIndices = buffers?.RentTranslucentIndices() ?? new List<uint>(LodRegion.WaterIndexCapacity);
         }
 
         internal LodMeshData Finish() => new(_level, _rx, _rz, _vertices, _indices, _waterVertices, _waterIndices,
@@ -416,12 +416,12 @@ internal static class LodVoxelMesher
 
         // face: the quad's geometry; normalFace: the face whose normal it is lit by (a skirt's is the top's);
         // waterSurface: the baked Vertex.WaterSurface of a submerged face, 0 on any other
-        private void AddQuad(List<Vertex> vertices, List<ushort> indices, int face, int normalFace, Vector3 min,
+        private void AddQuad(List<Vertex> vertices, List<uint> indices, int face, int normalFace, Vector3 min,
             Vector3 max, Vector3 extent, ushort tile, ReadOnlySpan<byte> shades, float sun, byte alpha,
             BiomeTintPalette? palette, ushort waterSurface)
         {
             var submerged = waterSurface != 0;
-            // Indices are ushort per slice; a region this dense is far beyond any real one, so stop rather than wrap
+            // A region's indices travel 16-bit (LodNetCodec); a region this dense is far beyond any real one, so stop
             if (vertices.Count > ushort.MaxValue - 3)
             {
                 if (!_full) Log.WriteLine($"[lod] region L{_level} ({_rx}, {_rz}) passed {ushort.MaxValue} vertices");
@@ -432,7 +432,7 @@ internal static class LodVoxelMesher
             ChunkFaceTables.BoxFaceCorners(min, max, face, out var a, out var b, out var c, out var d);
             Span<Vector3> corners = [a, b, c, d];
             var normal = Chunk.CubeFaces[normalFace].normal;
-            var start = (ushort)vertices.Count;
+            var start = (uint)vertices.Count;
             for (var k = 0; k < 4; k++)
             {
                 var pos = corners[k];
@@ -453,11 +453,11 @@ internal static class LodVoxelMesher
             }
 
             indices.Add(start);
-            indices.Add((ushort)(start + 1));
-            indices.Add((ushort)(start + 2));
+            indices.Add(start + 1);
+            indices.Add(start + 2);
             indices.Add(start);
-            indices.Add((ushort)(start + 2));
-            indices.Add((ushort)(start + 3));
+            indices.Add(start + 2);
+            indices.Add(start + 3);
         }
 
         // The tint at a region-local position, bilinear over its chunk column's lattice corners like the chunk mesher

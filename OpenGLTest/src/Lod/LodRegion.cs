@@ -52,7 +52,7 @@ public class LodRegion : IDisposable
     }
 
     // Rent sizes for a region build's output lists; a list grows past them when a region needs it and the mesher
-    // stops at the ushort index limit, so these only decide how often the pooled lists grow.
+    // stops at the 16-bit index limit of the wire (LodNetCodec), so these only decide how often the pooled lists grow.
     public const int MeshVertexCapacity = 24576;
     public const int MeshIndexCapacity = 36864;
     public const int WaterVertexCapacity = 4096;

@@ -203,13 +203,16 @@ uniformly zero. Merely placing test blocks high above generated terrain is insuf
 because opaque blocks still shade the faces beneath them. Light-gradient and roof tests keep
 the normal `WalledArea` fixture.
 
-**The ushort index cap.** A chunk's lists are indexed with `ushort`, so every emitter stops adding
-quads once a list holds 65,533 vertices: the shared `ChunkMesher.EmitQuad` (under `EmitBoxFace`,
-so tree wood, pebbles, branch piles and snow) drops the quad itself, and the multi-quad shapes
-(fringe, panes, pipes, beams, rims, bites, fluids) check room for the whole shape up front so
-none is half drawn. A chunk full of small shapes asks for over twice that (`GreedyMeshingTests`);
-a capped build loses its last cells' quads instead of wrapping indices into garbage triangles.
-The greedy-vs-per-quad differential soup is half air so its per-quad build stays under the cap.
+**32-bit chunk indices.** A chunk's index lists are `uint` (`ChunkMeshData`, `MeshBufferPool`, every emitter's
+`List<uint>`/`ref uint indexOffset`), uploaded into `ChunkGeometryPool`'s `uint` EBO and drawn with
+`DrawElementsType.UnsignedInt` (`ChunkDrawBatch`), so no build has a vertex limit. A dense chunk needs it: a snowy
+spruce forest with Fancy Leaves (open leaf faces, fringe fins, snow on the leaves) passes 65,536 vertices, and the
+old `ushort` lists stopped emitting there, which dropped the chunk's last-built quads (the per-cell logs and snow
+layers, built after the greedy faces) while the cells stayed solid. The meshes that reuse the emitters (the mining pop's
+`BlockPopGeometry`, `CellMesher`, `BlockCubeCache`'s debris and drop cubes, a felled tree) go through `Mesh`'s `uint`
+constructor. The far LOD shares the pool's lists but keeps a per-region 65,536-vertex stop, because `LodNetCodec`
+sends a region's indices 16-bit. `GreedyMeshingTests` (`AFullLeafChunkDrawsEveryFaceOnBothPaths`,
+`AChunkOfManyQuadShapesDrawsEveryCell`).
 
 **Chests are not meshed.** A chest block (`BlockType.Chest`) emits no quads: `GenerateMeshDataFromSnapshot` records its
 cell in `ChunkMeshData.ChestCells` (local `Chunk.Idx` indices, published as `Chunk.ChestCells` like the flame points) and
@@ -439,8 +442,7 @@ lies farther than the reach from the camera's eye draws its camera, mirror and s
 mirror culls no faces, so it draws only the first windings (the second would redraw the same fragments). Moving the
 fins to the tail changes the camera's draw order only among a chunk's own quads, which matters only for exactly
 equal-depth fragments. A grazing view over a forest stacks fins many layers deep at mid distance: at 128 blocks the
-camera pass at such a pose fell 23.7 -> 12.0 GPU ms (PERF.md F36). A chunk whose parts pass the ushort range keeps no
-caster quads, moves nothing and has no fins part (its shadow range is then the whole mesh). `ShadowCasterMeshTests` locks that the camera
+camera pass at such a pose fell 23.7 -> 12.0 GPU ms (PERF.md F36). `ShadowCasterMeshTests` locks that the camera
 range is the plain build, that the shadow range covers the same solid area per plane and the same other quads, and
 that a far chunk's ranges leave out exactly the fins (`FringeDistanceTests` the reach rule);
 `MeshBuildCostProbe` prints the range's index share. Measured on the T1000 (PERF.md F34): near-cascade indices a frame

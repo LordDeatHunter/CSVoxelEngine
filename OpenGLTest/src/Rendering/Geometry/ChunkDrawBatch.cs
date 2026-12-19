@@ -214,7 +214,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
         _gl.BindVertexArray(vao);
         _gl.BindBuffer(BufferTargetARB.DrawIndirectBuffer, _indirect);
         // Coherent mapping: the writes above are visible to the GPU without a flush of our own.
-        _gl.MultiDrawElementsIndirect(PrimitiveType.Triangles, DrawElementsType.UnsignedShort,
+        _gl.MultiDrawElementsIndirect(PrimitiveType.Triangles, DrawElementsType.UnsignedInt,
             (void*)(nint)((long)first * CommandBytes), (uint)count, 0);
     }
 

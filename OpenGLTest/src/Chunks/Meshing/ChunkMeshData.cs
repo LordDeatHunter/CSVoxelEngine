@@ -10,8 +10,8 @@ namespace VoxelEngine.Chunks.Meshing;
 /// opaque so the sea floor shows through the water. <paramref name="HasWater"/> says whether
 /// any of those translucent quads are fluid — glass lands in the same lists.
 /// </summary>
-public record ChunkMeshData(List<Vertex> Vertices, List<ushort> Indices,
-    List<Vertex> TranslucentVertices, List<ushort> TranslucentIndices, bool HasWater)
+public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
+    List<Vertex> TranslucentVertices, List<uint> TranslucentIndices, bool HasWater)
 {
     /// <summary>
     /// The chunk's own 16^3 cells of the light flood this mesh was built with, packed

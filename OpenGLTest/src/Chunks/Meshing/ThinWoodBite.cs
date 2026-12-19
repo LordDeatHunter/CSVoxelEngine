@@ -24,11 +24,6 @@ internal static class ThinWoodBite
     // The slit's height against the node's width, and at least a pixel
     private const float BandShare = 0.4f;
     private const float MinBand = 1f / WoodState.PixelsPerBlock;
-    // A thin cell is a node plus up to six tubes, each cut into at most six boxes of six faces
-    private const int MaxQuads = 7 * 6 * 6;
-
-    /// <summary>Whether the mesh has room for the bite of one cell (its vertex budget is a ushort).</summary>
-    internal static bool HasRoom(List<Vertex> vertices) => vertices.Count <= ushort.MaxValue - 4 * MaxQuads;
 
     /// <summary>
     /// The axis (0 = X, 1 = Y, 2 = Z) the wood of a thin cell runs along: that of its parent direction,
@@ -96,7 +91,7 @@ internal static class ThinWoodBite
     /// shape minus <see cref="BiteBox"/>, every face of every piece (the pieces meet inside the wood
     /// where nothing sees them), the faces that look into the cut in the end-grain tile.
     /// </summary>
-    internal static void Emit(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void Emit(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos, int biteFace, int depthPx)
     {

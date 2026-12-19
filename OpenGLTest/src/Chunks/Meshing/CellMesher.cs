@@ -23,7 +23,7 @@ internal sealed class CellMesher
     private readonly byte[] _sunLight = new byte[LightCount];
     private readonly byte[] _blockLight = new byte[LightCount];
     private readonly List<Vertex> _blended = [];
-    private readonly List<ushort> _blendedIndices = [];
+    private readonly List<uint> _blendedIndices = [];
 
     /// <summary>
     /// Replaces <paramref name="vertices"/> and <paramref name="indices"/> with world cell (x, y, z)'s geometry.
@@ -31,7 +31,7 @@ internal sealed class CellMesher
     /// neighbor chunk or a terrain column has not arrived. A cell the chunk mesh leaves empty (air, a chest, an ingot
     /// pile, a multiblock part) meshes to empty lists and returns true.
     /// </summary>
-    internal bool TryMesh(ChunkManager chunks, int x, int y, int z, List<Vertex> vertices, List<ushort> indices)
+    internal bool TryMesh(ChunkManager chunks, int x, int y, int z, List<Vertex> vertices, List<uint> indices)
     {
         vertices.Clear();
         indices.Clear();
@@ -58,10 +58,10 @@ internal sealed class CellMesher
             int lx = x & SizeMask, ly = y & SizeMask, lz = z & SizeMask;
             emitter.Emit(lx, ly, lz);
 
-            var blendedBase = (ushort)vertices.Count;
+            var blendedBase = (uint)vertices.Count;
             vertices.AddRange(_blended);
             foreach (var index in _blendedIndices)
-                indices.Add((ushort)(index + blendedBase));
+                indices.Add((index + blendedBase));
 
             var origin = new Vector3(lx, ly, lz);
             for (var i = 0; i < vertices.Count; i++)

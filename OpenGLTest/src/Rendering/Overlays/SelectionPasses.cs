@@ -71,7 +71,7 @@ internal sealed class SelectionPasses : IDisposable
     /// light at <paramref name="cell"/>. Its biome tint is baked into the vertex colors like the chunk mesh's, so the
     /// per-draw tint stays white.
     /// </summary>
-    internal void RenderBlockPop(Camera camera, List<Vertex> vertices, List<ushort> indices, Vector3 cell)
+    internal void RenderBlockPop(Camera camera, List<Vertex> vertices, List<uint> indices, Vector3 cell)
     {
         _owner.WorldShader.Use();
         _owner.BindWorldTextures();
@@ -80,12 +80,12 @@ internal sealed class SelectionPasses : IDisposable
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _popVbo);
         _gl.BufferData<Vertex>(BufferTargetARB.ArrayBuffer, CollectionsMarshal.AsSpan(vertices), BufferUsageARB.StreamDraw);
         _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _popEbo);
-        _gl.BufferData<ushort>(BufferTargetARB.ElementArrayBuffer, CollectionsMarshal.AsSpan(indices), BufferUsageARB.StreamDraw);
+        _gl.BufferData<uint>(BufferTargetARB.ElementArrayBuffer, CollectionsMarshal.AsSpan(indices), BufferUsageARB.StreamDraw);
         var matrix = Matrix4x4.Identity;
         _owner.SetDrawUniforms(matrix, matrix * camera.GetViewProjection(), 1f, _owner.LightAt(cell + new Vector3(0.5f)));
         unsafe
         {
-            _gl.DrawElements(PrimitiveType.Triangles, (uint)indices.Count, DrawElementsType.UnsignedShort, null);
+            _gl.DrawElements(PrimitiveType.Triangles, (uint)indices.Count, DrawElementsType.UnsignedInt, null);
         }
         _gl.BindVertexArray(0);
     }

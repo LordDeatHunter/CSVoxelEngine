@@ -19,16 +19,10 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal static class PipeEmitter
 {
-    // Core faces plus four walls on each of six arms
-    private const int MaxQuads = PipeShape.Directions + 4 * PipeShape.Directions;
-
-    internal static void EmitPipe(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    internal static void EmitPipe(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
         int x, int y, int z, BlockType type, Vector3 basePos)
     {
-        // Meshes are indexed with ushort: stop emitting into a full list instead of wrapping
-        if (vertices.Count > ushort.MaxValue - 4 * MaxQuads) return;
-
         Span<ushort> ids = stackalloc ushort[PipeShape.Directions];
         Span<byte> states = stackalloc byte[PipeShape.Directions];
         for (var dir = 0; dir < PipeShape.Directions; dir++)
@@ -59,7 +53,7 @@ internal static class PipeEmitter
         }
     }
 
-    private static void Face(List<Vertex> vertices, List<ushort> indices, ref ushort indexOffset,
+    private static void Face(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 min, Vector3 max, int face, BlockType type, ReadOnlySpan<FaceLight> lights) =>
         ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face,
             face == 4 ? type.Top : face == 5 ? type.Bottom : type.Side, ShadeLut[(face << 2) | 3], lights[face]);

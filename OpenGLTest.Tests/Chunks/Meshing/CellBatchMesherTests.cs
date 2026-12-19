@@ -46,8 +46,8 @@ public sealed class CellBatchMesherTests
             for (var q = 0; q + 5 < indices.Count; q += 6)
                 yield return
                 [
-                    vertices[indices[q]].Position, vertices[indices[q + 1]].Position,
-                    vertices[indices[q + 2]].Position, vertices[indices[q + 3]].Position,
+                    vertices[(int)indices[q]].Position, vertices[(int)indices[q + 1]].Position,
+                    vertices[(int)indices[q + 2]].Position, vertices[(int)indices[q + 3]].Position,
                 ];
     }
 

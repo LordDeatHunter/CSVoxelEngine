@@ -81,13 +81,13 @@ public sealed class MeshBufferPool
     // pooled 4096 list to 32768 and more and allocated 93% of all mesh bytes, every array on the large object heap
     // (PERF.md "Mesh lists by size class").
     private readonly Stack<List<Vertex>>[] _vertices;
-    private readonly Stack<List<ushort>>[] _indices;
+    private readonly Stack<List<uint>>[] _indices;
     private readonly int[] _classCaps;
     private readonly Stack<List<Vertex>> _translucentVertices = new();
-    private readonly Stack<List<ushort>> _translucentIndices = new();
+    private readonly Stack<List<uint>> _translucentIndices = new();
 
     // Build scratch pairs, one per concurrent chunk builder: each grows once to the largest mesh it has served
-    private readonly Stack<(List<Vertex> Vertices, List<ushort> Indices)> _scratch = new();
+    private readonly Stack<(List<Vertex> Vertices, List<uint> Indices)> _scratch = new();
     private readonly object _lock = new();
 
     /// <summary>
@@ -114,12 +114,12 @@ public sealed class MeshBufferPool
         _maxRetainedTranslucentVertexCapacity = translucentVertexCapacity * 4;
         _maxRetainedTranslucentIndexCapacity = translucentIndexCapacity * 4;
         _vertices = new Stack<List<Vertex>>[sizeClasses];
-        _indices = new Stack<List<ushort>>[sizeClasses];
+        _indices = new Stack<List<uint>>[sizeClasses];
         _classCaps = new int[sizeClasses];
         for (var k = 0; k < sizeClasses; k++)
         {
             _vertices[k] = new Stack<List<Vertex>>();
-            _indices[k] = new Stack<List<ushort>>();
+            _indices[k] = new Stack<List<uint>>();
             _classCaps[k] = Math.Max(1, maxPooled >> k);
         }
     }
@@ -128,20 +128,20 @@ public sealed class MeshBufferPool
     public List<Vertex> RentVertices() => RentFrom(_vertices, _vertexCapacity, 0);
 
     /// <summary>An index list at the rent capacity or above: the smallest one idle, else a new one.</summary>
-    public List<ushort> RentIndices() => RentFrom(_indices, _indexCapacity, 0);
+    public List<uint> RentIndices() => RentFrom(_indices, _indexCapacity, 0);
 
     /// <summary>
     /// A scratch pair for one chunk build to fill, empty; hand it to <see cref="TakeBuilt"/> when the build is done.
     /// A build that throws simply loses its pair to the GC. Any thread.
     /// </summary>
-    public (List<Vertex> Vertices, List<ushort> Indices) RentBuildScratch()
+    public (List<Vertex> Vertices, List<uint> Indices) RentBuildScratch()
     {
         lock (_lock)
         {
             if (_scratch.Count > 0) return _scratch.Pop();
         }
 
-        return (new List<Vertex>(_vertexCapacity), new List<ushort>(_indexCapacity));
+        return (new List<Vertex>(_vertexCapacity), new List<uint>(_indexCapacity));
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public sealed class MeshBufferPool
     /// that holds it, takes the pair back for the next build and returns the copies, which are the build's output.
     /// Any thread.
     /// </summary>
-    public (List<Vertex> Vertices, List<ushort> Indices) TakeBuilt(List<Vertex> vertices, List<ushort> indices)
+    public (List<Vertex> Vertices, List<uint> Indices) TakeBuilt(List<Vertex> vertices, List<uint> indices)
     {
         var (outVertices, outIndices) = RentBuilt(vertices.Count, indices.Count);
         outVertices.AddRange(CollectionsMarshal.AsSpan(vertices));
@@ -163,12 +163,12 @@ public sealed class MeshBufferPool
     /// <paramref name="indexCount"/> indices, for a build that lays its output out itself (the shadow caster
     /// layout, <c>ShadowCasterMesh.Compose</c>). Any thread.
     /// </summary>
-    public (List<Vertex> Vertices, List<ushort> Indices) RentBuilt(int vertexCount, int indexCount) =>
+    public (List<Vertex> Vertices, List<uint> Indices) RentBuilt(int vertexCount, int indexCount) =>
         (RentFrom(_vertices, _vertexCapacity, ClassFor(vertexCount, _vertexCapacity)),
             RentFrom(_indices, _indexCapacity, ClassFor(indexCount, _indexCapacity)));
 
     /// <summary>Takes back a build scratch pair (<see cref="RentBuildScratch"/>) once its contents are copied out. Any thread.</summary>
-    public void ReturnBuildScratch(List<Vertex> vertices, List<ushort> indices)
+    public void ReturnBuildScratch(List<Vertex> vertices, List<uint> indices)
     {
         vertices.Clear();
         indices.Clear();
@@ -216,13 +216,13 @@ public sealed class MeshBufferPool
         return new List<Vertex>(_translucentVertexCapacity);
     }
 
-    public List<ushort> RentTranslucentIndices()
+    public List<uint> RentTranslucentIndices()
     {
         lock (_lock)
         {
             if (_translucentIndices.Count > 0) return _translucentIndices.Pop();
         }
-        return new List<ushort>(_translucentIndexCapacity);
+        return new List<uint>(_translucentIndexCapacity);
     }
 
     /// <summary>
@@ -238,8 +238,8 @@ public sealed class MeshBufferPool
     /// something, unless the pool was built with <c>retainEmptyTranslucent</c>: most chunks
     /// have no fluid or glass, but a region build rents its water lists every time.
     /// </summary>
-    public void Return(List<Vertex> vertices, List<ushort> indices,
-                       List<Vertex> translucentVertices, List<ushort> translucentIndices)
+    public void Return(List<Vertex> vertices, List<uint> indices,
+                       List<Vertex> translucentVertices, List<uint> translucentIndices)
     {
         lock (_lock)
         {
