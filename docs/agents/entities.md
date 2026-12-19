@@ -884,17 +884,29 @@ chain with a phase lag per joint.
 
 - **Swimming.** A swimmer is a flyer whose medium is water (`Mob.Swims`; `RiggedMob.Fly` is the one steering): the
   seabed is its floor (`FlightSteering.GroundBelow` with `fluidIsFloor` off, so the kind's hover band is the height it
-  keeps over the bed), the goal height is held under the surface (`FlightSteering.KeepUnderSurface`, `MobSwimSurfaceMarginBlocks`),
-  a horizontal step into a cell with no fluid is dropped (`FlightSteering.AvoidDry`, so it presses along the shore), and
-  its wander goals lie in fluid cells (`Mob.FlyingWanderGoal`). Its locomotion clip is `swim` (`RiggedMob.MoveClip`). With no
-  fluid in the cell of its body it is **beached**: a walker under gravity that plays its `flop` (a fish hops about,
-  `Flop*` in `WildlifeConfig`) and loses `BeachedDamage` every `BeachedDamageIntervalSeconds`; a dying swimmer is a
-  walker too, so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`).
+  keeps over the bed), the goal height and the velocity both stay under the surface (`FlightSteering.SwimCeiling`,
+  `MobSwimSurfaceMarginBlocks`; `HoldUnderCeiling` caps the wall probe's climb, which once lifted a fish over a shore
+  step into the air), a horizontal step into a cell with no fluid, or into water shallower than the body needs and
+  shallower than where it is, is dropped (`FlightSteering.AvoidDry` with `RiggedMob.MinSwimDepth`, so it presses along
+  the shore and the edge of the shallows), and its wander goals lie in fluid cells (`Mob.FlyingWanderGoal`). Its
+  locomotion clip is `swim` (`RiggedMob.MoveClip`).
+- **Shallows** (`Entities/SwimDepth`, `WildlifeConfig.SwimDepthMarginBlocks`, `ShallowsEscape*`): a column's depth runs
+  from its bed to its surface (`WaterDepth`); a body needs its height plus the margin (`Needed`, so a cod or salmon
+  shuns one-deep water and a tuna two-deep). A swimmer whose own column is too shallow swims first to the nearest column
+  deep enough (`NearestDeep`, re-searched every `ShallowsEscapeRepathSeconds`), before its threat, lure or wander.
+- **Beached.** Only when neither the cell of its center nor that of its belly holds fluid (`SwimDepth.InWater`; one
+  bobbing at the surface with its back out still swims, where a center-cell rule once left a fish floating beached
+  until it died). Beached it is a walker under gravity that plays its `flop` (a fish hops toward the nearest water
+  within `FlopWaterSearchBlocks` at `FlopTowardWaterSpeed`, `SwimDepth.NearestWater`, at random with none near; `Flop*`
+  in `WildlifeConfig`) and loses `BeachedDamage` every `BeachedDamageIntervalSeconds`; a dying swimmer is a walker too,
+  so it floats belly-up. `Animal.Posture` carries a darting bit and a beached bit (`SeaLifeTests`, `FishShallowsTests`).
+  All of this runs in the authoritative tick; a client mirrors the position and the posture bits.
 - **Spawning.** `WildlifeManager.UpdateSpawning` rolls `SeaSpawnChance` of its turns for the sea first when surface water
   lies within `SeaSpawnNearBlocks` of the target: `MobSpawner.TryFindWaterSpawn` takes a ring column (never one whose top fluid burns: a Charred lake's lava is no sea) whose terrain lies under
   its water level, `WildlifeSpawnRules.PickSea` picks by the column's water depth and biome (`SeaSpawnRule.LivesIn`:
   cod and tuna, the shark and the jellyfish only in the ocean, each from its `...MinWaterDepthBlocks`, the salmon in any
-  water), and `PlaceInWater` puts the body at a random height between the bed and the surface. A fish arrives with a school of
+  water), and `PlaceInWater` puts the body at a random height between the bed and the surface, never in water shallower than
+  it needs (`SwimDepth.Needed`: a school mate's column on a shelf is skipped). A fish arrives with a school of
   `SchoolMinSize..MaxSize`, the rest following the first (`Fish.Follow`). Sea animals count in the wildlife budget.
 - **Fish** (`Fish`, one class over `Cod`/`Salmon`/`Tuna`, per-kind numbers in `WildlifeConfig`): neutral. A threat within
   `FishDartRangeBlocks` (`FishAlarmFactor` times that for `FishAlarmSeconds` after a blow) sends it fleeing straight away on its

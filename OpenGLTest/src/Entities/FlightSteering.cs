@@ -56,37 +56,53 @@ public static class FlightSteering
     }
 
     /// <summary>
-    /// A swimmer's goal height <paramref name="goalY"/> held under the water surface of the column it is in: no
-    /// higher than <see cref="MobConfig.MobSwimSurfaceMarginBlocks"/> below it for the body's
-    /// <paramref name="halfHeight"/>, so it cruises just under the waves and never breaks out. Unchanged when the
-    /// body's center is not in loaded fluid (the caller then does not steer it at all).
+    /// The highest body-center height a swimmer <paramref name="halfHeight"/> half tall keeps in the water column it
+    /// is in: <see cref="MobConfig.MobSwimSurfaceMarginBlocks"/> below the surface for its half height, so it cruises
+    /// just under the waves and never breaks out. The column is its center's cell's, or its belly's when its back is
+    /// already out (<see cref="SwimDepth.InWater"/>); positive infinity, no ceiling, when neither is in loaded fluid.
     /// </summary>
-    public static float KeepUnderSurface(float goalY, Vector3 center, float halfHeight, ChunkManager chunks)
+    public static float SwimCeiling(Vector3 center, float halfHeight, ChunkManager chunks)
     {
         var (x, y, z) = center.BlockCell();
         var top = chunks.GetFluidColumnTopGlobal(x, y, z);
-        return float.IsNegativeInfinity(top) ? goalY : MathF.Min(goalY, top - halfHeight - MobConfig.MobSwimSurfaceMarginBlocks);
+        if (float.IsNegativeInfinity(top))
+            top = chunks.GetFluidColumnTopGlobal(x, MathUtils.FloorToInt(center.Y - halfHeight * 0.5f), z);
+        return float.IsNegativeInfinity(top) ? float.PositiveInfinity : top - halfHeight - MobConfig.MobSwimSurfaceMarginBlocks;
     }
+
+    /// <summary>A swimmer's vertical speed <paramref name="desiredY"/> held so its center at
+    /// <paramref name="centerY"/> rises no higher than <paramref name="ceiling"/> (<see cref="SwimCeiling"/>): the wall
+    /// probe's climb over a step never lifts it out of the water, it eases up to the ceiling instead.</summary>
+    public static float HoldUnderCeiling(float desiredY, float centerY, float ceiling) =>
+        MathF.Min(desiredY, MathF.Max(0f, ceiling - centerY) * MobConfig.MobFlightAltitudeGain);
 
     /// <summary>
     /// A swimmer's horizontal move with every component that would carry the body's center into a cell that
-    /// holds no fluid (the shore, a ledge above the waterline) dropped, <see cref="MobConfig.MobFlightProbeBlocks"/>
-    /// ahead along that axis, so it presses along the shore instead of leaving the water. The vertical component
-    /// is left to <see cref="KeepUnderSurface"/>.
+    /// holds no fluid (the shore, a ledge above the waterline), or into water shallower than
+    /// <paramref name="minDepth"/> (<see cref="SwimDepth"/>) and shallower than where it is now, dropped,
+    /// <see cref="MobConfig.MobFlightProbeBlocks"/> ahead along that axis, so it presses along the shore and the edge of
+    /// the shallows instead of stranding itself, while one already in the shallows can still swim out. The vertical
+    /// component is left to <see cref="SwimCeiling"/>.
     /// </summary>
-    public static Vector3 AvoidDry(Vector3 position, Vector3 desired, ChunkManager chunks)
+    public static Vector3 AvoidDry(Vector3 position, Vector3 desired, float minDepth, ChunkManager chunks)
     {
-        if (Dry(position, 0, desired.X, chunks)) desired.X = 0f;
-        if (Dry(position, 2, desired.Z, chunks)) desired.Z = 0f;
+        if (minDepth > 0f)
+        {
+            var (x, y, z) = position.BlockCell();
+            minDepth = MathF.Min(minDepth, SwimDepth.WaterDepth(chunks, x, y, z) - 1e-3f);
+        }
+        if (Dry(position, 0, desired.X, minDepth, chunks)) desired.X = 0f;
+        if (Dry(position, 2, desired.Z, minDepth, chunks)) desired.Z = 0f;
         return desired;
     }
 
-    private static bool Dry(Vector3 position, int axis, float component, ChunkManager chunks)
+    private static bool Dry(Vector3 position, int axis, float component, float minDepth, ChunkManager chunks)
     {
         if (MathF.Abs(component) <= 1e-4f) return false;
         var (x, y, z) = BoxSweep.OffsetAxis(position, axis, MathF.Sign(component) * MobConfig.MobFlightProbeBlocks)
             .BlockCell();
-        return !BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z));
+        if (!BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z))) return true;
+        return minDepth > 0f && SwimDepth.WaterDepth(chunks, x, y, z) < minDepth;
     }
 
     /// <summary>The gentle hover bob added to the goal height at <paramref name="time"/> seconds, offset by

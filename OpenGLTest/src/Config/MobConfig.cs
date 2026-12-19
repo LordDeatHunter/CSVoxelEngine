@@ -152,7 +152,7 @@ public static class MobConfig
     public const int MobFlightWanderTries = 6;
 
     // A swimmer (Mob.Swims) flies the same rules through water: its goal height stays MobSwimSurfaceMarginBlocks
-    // below the surface for its body's half height (FlightSteering.KeepUnderSurface), and out of water it falls.
+    // below the surface for its body's half height (FlightSteering.SwimCeiling), and out of water it falls.
     public const float MobSwimSurfaceMarginBlocks = 0.15f;
 
     // --- Slimes (SlimeManager) ---
