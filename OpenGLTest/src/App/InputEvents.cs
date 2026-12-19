@@ -16,6 +16,7 @@ internal sealed class InputEvents
 {
     // Whether the latest right press began with the [E] panel already up (see OnMouseUp)
     private bool _rightPressedOnPanel;
+    private readonly ButtonClickSounds _clicks = new();
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
     private readonly MainMenuController menu;
@@ -59,6 +60,8 @@ internal sealed class InputEvents
     /// <summary>A released button: menu and pause clicks, slider-drag saves, the right-click repeat reset and [E] panel row equip, a click on a link in the open chat's log (it suggests the link's command), spell builder clicks and [E] panel clicks.</summary>
     internal void OnMouseUp(MouseButton button)
     {
+        // Asked before the click acts, which may close the very screen the button was on
+        if (button == MouseButton.Left) Program.PlayUi(_clicks.Release(PointerOnButton()));
         if (Screen == AppScreen.Menu)
         {
             if (button == MouseButton.Left && inputManager.Mouse != null)
@@ -67,7 +70,7 @@ internal sealed class InputEvents
                 if (menu.View.Page == MainMenuPage.Settings)
                     menuInput.HandleSettingsClick(pos);
                 else
-                    ClickMainMenu(renderManager.Ui.Menu.MainMenuHitAt(pos, menu.View));
+                    Program.HandleMenuAction(menu.Click(renderManager.Ui.Menu.MainMenuHitAt(pos, menu.View)));
             }
             if (settingsMenuView.DragRow.HasValue)
                 GameSettings.Save();
@@ -156,11 +159,29 @@ internal sealed class InputEvents
         }
     }
 
-    // A press on anything the main menu answers to clicks, then does what the menu makes of it
-    private void ClickMainMenu(MainMenuHit hit)
+    // Whether the pointer is on something a left-click would press, on whichever screen owns the mouse now: the same
+    // routing as OnMouseUp, asked on both ends of a click for its two sounds (ButtonClickSounds)
+    private bool PointerOnButton()
     {
-        if (hit.Kind != MainMenuHitKind.None) Program.PlayUi(SfxLibrary.UiClickGroup);
-        Program.HandleMenuAction(menu.Click(hit));
+        if (inputManager.Mouse is not { } mouse) return false;
+        var at = mouse.Position;
+        if (Screen == AppScreen.Menu)
+            return menu.View.Page == MainMenuPage.Settings
+                ? menuInput.OverSettingsButton(at)
+                : renderManager.Ui.Menu.MainMenuHitAt(at, menu.View).Kind != MainMenuHitKind.None;
+        if (Screen != AppScreen.Playing) return false;
+        if (gameplay.DeathScreenUp(ActiveWorld!)) return renderManager.Ui.Menu.DeathScreenHitsRespawn(at);
+        if (pauseMenuView.IsOpen)
+            return pauseMenuView.Page == PauseMenuPage.Settings
+                ? menuInput.OverSettingsButton(at)
+                : menuInput.OverPauseButton(at);
+        if (chatView.IsOpen) return false;
+        if (waystoneInput.IsOpen) return waystoneInput.OverButton(at);
+        if (gameplay.Forge.IsOpen) return gameplay.Forge.OverButton(at);
+        if (gameplay.SideConfig.IsOpen) return gameplay.SideConfig.OverButton(at);
+        if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
+        if (gameplay.QuestBook.IsOpen || gameplay.Map.IsOpen || arcanaInput.IsOpen) return false;
+        return inventoryView.IsOpen && panelInput.OverButton(at);
     }
 
     /// <summary>A pressed button: the settings sliders start a drag, the [E] panel scrollbar a thumb drag and a listed
@@ -172,6 +193,7 @@ internal sealed class InputEvents
             case AppScreen.Loading or AppScreen.Saving:
                 return;
         }
+        if (button == MouseButton.Left) Program.PlayUi(_clicks.Press(PointerOnButton()));
         if (button is MouseButton.Left or MouseButton.Right) fieldPointer.Press(clear: button == MouseButton.Right);
         if (button == MouseButton.Right) _rightPressedOnPanel = inventoryView.IsOpen;
         switch (Screen)

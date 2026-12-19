@@ -44,6 +44,9 @@ public static class SfxLibrary
     /// <summary>Group played where a fire catches: a campfire, a kiln, a bloomery.</summary>
     public const string IgniteGroup = "ignite";
 
+    /// <summary>Group played where a fire starter's strike did not catch: the sparks fizzle out.</summary>
+    public const string IgniteFailGroup = "ignite_fail";
+
     /// <summary>Group played where a TNT fuse is lit.</summary>
     public const string FuseGroup = "fuse";
 
@@ -113,13 +116,20 @@ public static class SfxLibrary
     /// <summary>Group played when the player takes worn gear off.</summary>
     public const string UnequipGroup = "unequip";
 
-    /// <summary>Group played when the player presses a menu button, a tab, a toggle or a list row.</summary>
+    /// <summary>Group played when an item moves between slots of the open panel.</summary>
     public const string UiClickGroup = "ui_click";
+
+    /// <summary>Group played when the mouse button goes down on a button, a tab, a toggle or a list row.</summary>
+    public const string UiPressGroup = "ui_press";
+
+    /// <summary>Group played when the mouse button comes back up from one: <see cref="UiPressGroup"/>'s clips
+    /// reversed.</summary>
+    public const string UiReleaseGroup = "ui_release";
 
     /// <summary>Group played when the inventory panel opens.</summary>
     public const string UiOpenGroup = "ui_open";
 
-    /// <summary>Group played when the inventory panel closes.</summary>
+    /// <summary>Group played when the inventory panel closes: <see cref="UiOpenGroup"/>'s clip reversed.</summary>
     public const string UiCloseGroup = "ui_close";
 
     /// <summary>Group played when the player crafts a recipe.</summary>
@@ -160,6 +170,9 @@ public static class SfxLibrary
 
     /// <summary>Group played ambiently from time to time by a crow near the camera.</summary>
     public const string CrowCawGroup = "crow_caw";
+
+    /// <summary>Group played ambiently from time to time by a duck near the camera: a few quacks.</summary>
+    public const string DuckAmbientGroup = "duck_ambient";
 
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";

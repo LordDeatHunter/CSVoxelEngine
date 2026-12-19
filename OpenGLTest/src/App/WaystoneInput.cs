@@ -117,8 +117,7 @@ internal sealed class WaystoneInput
     internal void HandleClick(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w || !view.IsOpen) return;
-        var hit = WaystoneLayout.HitAt(view.Page, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize,
-            view.CanRename, view.LastRows.Count, view.ScrollOffset);
+        var hit = HitAt(windowPos);
         switch (hit.Kind)
         {
             case WaystoneHitKind.Confirm:
@@ -145,6 +144,16 @@ internal sealed class WaystoneInput
                 break;
         }
     }
+
+    private WaystoneHit HitAt(Vector2 windowPos) =>
+        WaystoneLayout.HitAt(view.Page, renderManager.Ui.ToCanvas(windowPos), renderManager.Ui.ScreenSize,
+            view.CanRename, view.LastRows.Count, view.ScrollOffset);
+
+    /// <summary>Whether a left-click at <paramref name="windowPos"/> would land on one of the screen's buttons or rows:
+    /// what the button click sounds answer to.</summary>
+    internal bool OverButton(Vector2 windowPos) =>
+        view.IsOpen && HitAt(windowPos).Kind is WaystoneHitKind.Confirm or WaystoneHitKind.Rename
+            or WaystoneHitKind.RenameOk or WaystoneHitKind.RenameCancel or WaystoneHitKind.Row;
 
     /// <summary>The wheel while the screen is up: scrolls the list over its panel. True when the screen took it (always
     /// while open, so nothing behind it scrolls).</summary>

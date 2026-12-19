@@ -36,6 +36,17 @@ with a line whose coordinates are a link (`ChatLink`), whose click puts a `/tp` 
 chat input without sending it (`ChatView.Suggest`; the `/tp` itself still needs rights); the death line is
 `DeathMessages.For` over the blow `PlayerHealth` recorded, drained into the chat (`LocalPlayer.TakeDeathMessage`).
 
+**Interface sounds.** Every button sounds on both edges of the click: `ui_press` when the left mouse button goes down on one
+and `ui_release` when it comes up (`Audio/ButtonClickSounds`, driven by `InputEvents.OnMouseDown`/`OnMouseUp` through
+`PointerOnButton`, which asks whichever screen owns the mouse: the main menu, the settings page, the pause menu, the
+death screen's RESPAWN, the waystone, forge, side-config and bait screens, and in the [E] panel its filter tabs, side
+page tabs and craft card controls; each screen answers through an `OverButton` built on its own hit test, so a new
+button sounds as soon as its hit test knows it). A button that went down comes up wherever the pointer went, and a
+release on a button sounds even when the press began beside it, since buttons act on the release. `ui_release` is
+`ui_press` rendered backwards and the panel's `ui_close` is `ui_open` backwards (sfxer's `master.reverse`, see
+`tools/sfx-patches/README.md`), so neither is authored. `ui_click` is left for an item moving between slots. A screen
+with no hit test of its own yet (the quest book, the map, the spell builder, the codex) is silent.
+
 **Map and minimap (U-10).** A minimap sits under the top-right corner whenever the HUD draws (F1 hides it), north-up
 around the player with the player's arrow turning, square or round (`GameSettings.MinimapRound`, saved with the settings,
 toggled on the map screen); M opens the **map screen** over the whole canvas (`App/MapInput`, owned by `GameplayInput`

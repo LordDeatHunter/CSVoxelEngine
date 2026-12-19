@@ -2245,6 +2245,35 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AStrikeThatDoesNotCatchIsHeardByEveryoneAndTheStrikerHearsOnlyTheFizzle()
+    {
+        using var igniter = Connect("Igniter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(igniter.Server!.Value.Spawn);
+        var tnt = ContentRegistry.RequireBlock("tnt").Id;
+        SetCell(arena.Front, tnt);
+        GrantAsSurvival(igniter, ContentRegistry.RequireItem("firestarter").Id, 1);
+        var strike = ContentRegistry.RequireItem("firestarter").UseSfx!;
+        DrainAll();
+        InboxOf(igniter).Sounds.Clear();
+        InboxOf(watcher).Sounds.Clear();
+
+        // The spark never catches: the block stays, and the server tells both what the striker's client cannot know
+        _world.UseRoll = static () => 1f;
+        var seq = SendWorld(igniter, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
+        Assert.False(AwaitResult(igniter, seq));
+        PumpFor(0.2);
+        DrainAll();
+
+        Assert.Equal(tnt, CellAt(arena.Front).Id);
+        Assert.Empty(_world.PrimedTnt);
+        // The striker's own client already played the strike it predicted; the fizzle is news to it too
+        Assert.Equal([SfxLibrary.IgniteFailGroup], InboxOf(igniter).Sounds.Select(s => s.Group));
+        Assert.Equal(new[] { strike, SfxLibrary.IgniteFailGroup }.Order(),
+            InboxOf(watcher).Sounds.Select(s => s.Group).Order());
+    }
+
+    [Fact]
     public void APrimedTntReachesTheClientsEntityList()
     {
         using var igniter = Connect("Igniter");

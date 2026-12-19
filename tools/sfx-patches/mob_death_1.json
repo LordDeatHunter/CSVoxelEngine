@@ -4,19 +4,19 @@
   "duration": "auto",
   "layers": [
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
-        "color": "brown"
+        "color": "pink"
       },
       "gain_db": 0,
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 160,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 260,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -26,11 +26,11 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            220,
+            140,
             0
           ]
         ],
@@ -148,16 +148,16 @@
       "id": "fall",
       "source": {
         "type": "noise",
-        "color": "brown"
+        "color": "pink"
       },
       "gain_db": -3,
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
+          "mode": "bandpass",
           "hz": 240,
-          "q": 0.707,
-          "slope": 24
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -167,11 +167,11 @@
             0
           ],
           [
-            3,
+            2,
             1
           ],
           [
-            130,
+            120,
             0
           ]
         ],

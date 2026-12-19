@@ -664,6 +664,12 @@ internal sealed class InventoryPanelInput
         session.SendInventoryIntent(InventoryIntent.EquipStackable(slot, held.Id));
     }
 
+    /// <summary>Whether a left-click at <paramref name="position"/> would land on one of the open panel's buttons (a
+    /// filter tab, a side page tab or a craft card control): what the button click sounds answer to. Rows and slots are
+    /// not buttons; picking and equipping have their own sounds.</summary>
+    internal bool OverButton(Vector2 position) =>
+        renderManager.Ui.Panel.FilterAt(position) != null || !Chest.IsOpen && Crafting.OverButton(position);
+
     /// <summary>
     /// Routes one left-click inside the open panel: the field boxes focus, filter chips toggle, rows pick for preview
     /// (or act on a search result), the side panel takes its own (<see cref="CraftingPanelInput"/>), and hotbar slots

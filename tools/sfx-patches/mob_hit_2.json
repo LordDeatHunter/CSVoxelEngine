@@ -34,19 +34,19 @@
       }
     },
     {
-      "id": "thump",
+      "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": 0,
+      "gain_db": -1,
       "fx": [
         {
           "type": "filter",
-          "mode": "lowpass",
-          "hz": 230,
-          "q": 0.707,
-          "slope": 24
+          "mode": "bandpass",
+          "hz": 300,
+          "q": 0.6,
+          "slope": 12
         }
       ],
       "amp": {
@@ -56,11 +56,45 @@
             0
           ],
           [
-            1,
+            2,
             1
           ],
           [
-            100,
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "flesh",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 520,
+          "q": 0.5,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            120,
             0
           ]
         ],
@@ -99,7 +133,7 @@
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -9,
+      "gain_db": -5,
       "fx": [],
       "amp": {
         "env": [
@@ -121,13 +155,20 @@
         "type": "noise",
         "color": "white"
       },
-      "gain_db": -9,
+      "gain_db": -6,
       "fx": [
         {
           "type": "filter",
-          "mode": "bandpass",
-          "hz": 3800,
-          "q": 0.8,
+          "mode": "highpass",
+          "hz": 1400,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 9000,
+          "q": 0.707,
           "slope": 12
         }
       ],
@@ -138,7 +179,7 @@
             1
           ],
           [
-            22,
+            30,
             0
           ]
         ],

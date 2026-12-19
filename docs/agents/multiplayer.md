@@ -422,8 +422,10 @@ simulated, so a client's mirrors never sound twice), a mob's hit and death (`Mob
 strikes a mirror, so it hears only these), a spell bolt's impact (excepting the caster via `PlayerContext.PlayerId`,
 whose client heard its own preview bolt land), a block set down or broken (`BlockPlacer.PlaceAgainstFace` and
 `BlockEditor.RemoveBlock`, the block's `placeSfx`/`breakSfx`, excepting the player whose client predicted the edit; a
-break nobody predicted, a den dug out or a trampled egg sac, excepts no one), an applied item use (`WorldItemUse.DispatchUse`,
-the item's `use.sfx`, excepting the user) and a lit fire (`ignite`), a falling block's landing (its place group), a TNT's
+break nobody predicted, a den dug out or a trampled egg sac, excepts no one), an item use that sounds (`WorldItemUse.DispatchUse`,
+the item's `use.sfx`, excepting the user: an applied use, or a fire starter's strike that did not catch,
+`ItemUseResult.Sounds`), what that strike left at its target (a lit fire's `ignite`, or `ignite_fail` from
+`IItemUseWorld.StrikeFizzled`, excepting no one: only the server's roll knows which), a falling block's landing (its place group), a TNT's
 fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
 (`forge_done`), a quench, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
 right-clicking harvester), a first-time waystone activation, a waystone trip's departure (excepting the traveler,
@@ -435,9 +437,10 @@ hit itself; the hits between the first and the last are not heard by others). Wh
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
 queues them), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
 the water splashes (`AmbientEffects.UpdateSplashes`: every body a side sees crossing a water surface hard enough to throw
-droplets splashes there, or plops below `AudioConfig.SplashMinScale`), the interface's own clicks, the panel's open and
+droplets splashes there, or plops below `AudioConfig.SplashMinScale`), the interface's button press and release
+(`ButtonClickSounds`, see "Interface sounds" in `player-systems.md`), the panel's open and
 close, a craft, a dropped item and a broken tool (`Program.PlayUi`, `ClientSession.PlayInventorySound`, heard by
-nobody else), the ambient skeleton rattle and crow caw (from the nearest mob in earshot, mirrors included), and another
+nobody else), the ambient skeleton rattle, crow caw, duck quack and boar grunt (from the nearest mob in earshot, mirrors included), and another
 player's blade swoosh, throw, bow shot and cast sound (`RemotePlayer.SoundOf` the swing a `PlayerList` entry just started, played at their
 eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump (protocol 118): a client sends a cosmetic
 `AirJump` intent whenever its body's `AirJumpCount` moves, the server notes `NetPlayerAction.AirJump` only for a player whose

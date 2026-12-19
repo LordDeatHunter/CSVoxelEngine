@@ -159,8 +159,8 @@ internal sealed class WorldItemUse : IItemUseWorld
                 inventory.MorphTool(instance, result.MorphToId.Value);
             if (result.Punch)
                 LocalPlayer.PunchSwing();
-            // Heard by everyone near; the using player's own client already played its prediction
-            if (result.Applied && item.UseSfx is { } sfx)
+            // Heard by everyone near (a failed attempt too); the using player's own client already played its prediction
+            if (result.Sounds && item.UseSfx is { } sfx)
                 _world.Sounds.PlayAt(sfx, player.Eye, player.PlayerId);
             return result.Applied;
         }
@@ -309,6 +309,12 @@ internal sealed class WorldItemUse : IItemUseWorld
     {
         if (lit && !_clientMode) _world.Sounds.PlayAt(SfxLibrary.IgniteGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
         return lit;
+    }
+
+    // The other end of Kindled: the same authoritative roll, so a client never plays it for itself either
+    void IItemUseWorld.StrikeFizzled(int x, int y, int z)
+    {
+        if (!_clientMode) _world.Sounds.PlayAt(SfxLibrary.IgniteFailGroup, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f));
     }
 
     bool IItemUseWorld.CanIgniteKiln(int x, int y, int z) =>

@@ -50,6 +50,31 @@ public sealed class FirestarterKilnTests
     }
 
     [Fact]
+    public void AStrikeThatDoesNotCatchStillSwingsAndSoundsAndFizzlesAtItsTarget()
+    {
+        var item = Firestarter();
+        var cell = new Vector3(4, 5, 6);
+        var world = WorldAiming(cell, ContentRegistry.RequireBlock("mud_brick_kiln").Id);
+        world.CanIgniteKilnResult = true;
+
+        // The roll misses: nothing lights, but the attempt was made, so it wears the tool, swings and is heard
+        world.FixedRoll = 1f;
+        var missed = item.OnUse(new ItemUseContext(world, 5f, 1), null);
+        Assert.False(missed.Applied);
+        Assert.True(missed.Sounds);
+        Assert.True(missed.Punch);
+        Assert.Empty(world.IgnitedKilns);
+        Assert.Equal(((int)cell.X, (int)cell.Y, (int)cell.Z), Assert.Single(world.Fizzles));
+
+        // The roll hits: the fire's own sound takes over, and nothing fizzles
+        world.FixedRoll = 0f;
+        var lit = item.OnUse(new ItemUseContext(world, 5f, 1), null);
+        Assert.True(lit.Applied);
+        Assert.True(lit.Sounds);
+        Assert.Single(world.Fizzles);
+    }
+
+    [Fact]
     public void AConnectedClientsStrikeClaimsTheAttemptButLeavesTheSparkToTheServer()
     {
         var item = Firestarter();

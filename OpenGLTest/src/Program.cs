@@ -42,7 +42,10 @@ public static class Program
     private static SfxManager? sfx;
 
     /// <summary>Plays an interface sound (a button click, the panel opening) centered; silent without an audio device.</summary>
-    internal static void PlayUi(string group) => sfx?.Play(group);
+    internal static void PlayUi(string? group)
+    {
+        if (group != null) sfx?.Play(group);
+    }
     private static AppScreen screen;
     private static World? world;
     private static WorldStore worldStore = null!;

@@ -1,26 +1,46 @@
 {
   "name": "ui_click_1",
   "seed": 481,
+  "duration": "auto",
   "layers": [
     {
       "id": "body",
       "source": {
         "type": "modal",
         "material": "plastic",
-        "hz": 950,
-        "damping": 0.45,
+        "size": 0.16,
+        "damping": 0.8,
+        "mode_count": 20,
         "strike": {
-          "hardness": 0.7
+          "hardness": 0.8,
+          "position": 0.28
         }
-      }
+      },
+      "gain_db": 0.0,
+      "fx": [
+        {
+          "type": "eq",
+          "low_db": -2,
+          "high_db": 3
+        }
+      ]
     },
     {
       "id": "tick",
-      "start_ms": 0,
       "source": {
         "type": "noise",
         "color": "white"
       },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 4000,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
       "amp": {
         "env": [
           [
@@ -28,40 +48,29 @@
             1
           ],
           [
-            5,
+            4,
             0
           ]
         ],
         "curve": "exp"
+      }
+    },
+    {
+      "id": "knuckle",
+      "source": {
+        "type": "noise",
+        "color": "pink"
       },
-      "gain_db": -12,
+      "gain_db": -9,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 4200,
-          "q": 1.2
+          "hz": 480,
+          "q": 0.7,
+          "slope": 12
         }
-      ]
-    },
-    {
-      "id": "low",
-      "source": {
-        "type": "osc",
-        "hz": {
-          "env": [
-            [
-              0,
-              320
-            ],
-            [
-              18,
-              170
-            ]
-          ],
-          "curve": "exp"
-        }
-      },
+      ],
       "amp": {
         "env": [
           [
@@ -73,32 +82,22 @@
             1
           ],
           [
-            30,
+            22,
             0
           ]
         ],
         "curve": "exp"
-      },
-      "gain_db": -10
+      }
     }
   ],
   "master": {
     "fx": [
       {
-        "type": "eq",
-        "high_db": 0,
-        "low_db": -2
-      },
-      {
         "type": "reverb",
-        "size": 0.3,
-        "decay_ms": 356,
-        "damping": 0.45,
-        "predelay_ms": 6,
-        "mix": 0.036
-      },
-      {
-        "type": "limiter"
+        "size": 0.06,
+        "decay_ms": 60,
+        "mix": 0.03,
+        "damping": 0.5
       }
     ],
     "normalize": {
