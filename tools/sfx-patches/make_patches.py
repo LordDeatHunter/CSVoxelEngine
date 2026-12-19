@@ -623,7 +623,23 @@ def _(i, k):
 
 @group("door_close", 2, -19)
 def _(i, k):
-    return recipe("door", seed=431 + i, kind="close", material="wood", size=0.5 + 0.05 * k, force=0.45, wetness=0.15)
+    # A board door shutting on its frame, after a CC0 wooden door clattering shut (freesound 349266, which AudioSet
+    # hears as "Door", "Slam", "Thunk"): a bright crack as the panel meets the stop that drops at once to a woody body
+    # at 180-350 Hz (centroid ~700 Hz, two thirds of the energy under 500 Hz, tonal), a second knock ~55 ms later as
+    # the panel bounces back onto the frame and the latch catches, and the room after it, ~350 ms in all. The wood
+    # bodies are heavily damped with few modes and nothing is kept under 100 Hz: sfxer's `door` recipe with
+    # kind=close rang a hollow body for half a second at 1.3-4.2 kHz over a 76 Hz sine boom, a metal clang
+    second = 52 + 8 * i
+    return patch("", [
+        L("crack", noise(), env([(0, 1), (12, 0)], "linear"), -2, [bp(2600 + 200 * k, 0.7)]),
+        L("panel", modal("wood", 0.75 + 0.05 * k, 0.75, 0.35, modes=16), gain=0, fx=[lp(1600)]),
+        L("board", modal("wood", 0.5 + 0.04 * k, 0.8, 0.4, modes=14), gain=-2, fx=[lp(2200)]),
+        L("knock", noise("pink"), env([(0, 1), (40, 0)]), -3, [bp(330 + 30 * k, 1.2)]),
+        thud(190, 110, -2),
+        L("latch", modal("wood", 0.6 + 0.04 * k, 0.7, 0.4, modes=14), gain=-3, start=second, fx=[lp(1800)]),
+        L("latch_crack", noise(), env([(0, 1), (8, 0)], "linear"), -10, [bp(3200, 0.8)], start=second),
+        thud(220, 80, -5, "latch_thud", start=second),
+    ], seed=431 + i, master=[hp(100), shaper(6), rev(0.3, 0.14, 340)])
 
 
 @group("quench", 2, -20)
@@ -779,6 +795,47 @@ def _(i, k):
     for n in range(count):
         layers += quack(n * (205 + 12 * i), (270 + 20 * k) * 0.97 ** n, 150 - 8 * n, -2.5 * n)
     return patch("", layers, seed=621 + i, master=[hp(320), rev(0.12, 0.07, 200)])
+
+
+# ---------------------------------------------------------------- dry brush (a tumbleweed)
+def twig(at, size, gain, tone=3600):
+    # One dry stick snapping: a sharp, broad crack (the fibers letting go) over a tiny, hard-struck wood body that dies
+    # in a few hundredths and keeps nothing under 1.2 kHz, where a twig's body read as a drum
+    return [L(f"crack{at}", noise(), env([(0, 1), (3, 0.5), (16, 0)], "linear"), gain, [bp(tone, 0.5)], start=at),
+            L(f"twig{at}", modal("wood", size, 1.0, 0.7, modes=10), gain=gain - 5, start=at, fx=[hp(1200)])]
+
+
+def snap_cluster(at, size, gain, tone):
+    # A thicker stick breaking: the fibers go in a quick run of three cracks, the first the loudest, with a crunch
+    # of splinters through them; it is what tells a snapping branch from a log fire's even crackle
+    return (twig(at, size, gain, tone) + twig(at + 7, size * 0.9, gain - 4, tone * 1.15)
+            + twig(at + 16, size * 1.1, gain - 7, tone * 0.9)
+            + [L(f"crunch{at}", noise(), env([(0, 1), (40, 0)], "linear"), gain - 6, [bp(tone * 0.8, 0.7)], start=at)])
+
+
+@group("brush_hit", 2, -19)
+def _(i, k):
+    # A struck ball of dry sticks, after a CC0 recording of sticks snapping (freesound 403646, which CLAP hears as dry
+    # twigs snapping): a few distinct snaps rather than a continuous crackle (that read as a fire), centroid ~3.5 kHz
+    # with most of it at 2-8 kHz and almost no tone, and a short dry rustle. No thump and no body under it: the ball
+    # is light and hollow
+    return patch("", twig(0, 0.07 + 0.005 * k, 0) + twig(31 + 7 * i, 0.06, -4) + twig(74 - 6 * i, 0.08, -8) + [
+        L("crackle", parts("click", env([(0, 220), (120, 0)]), (2500, 8000), (1, 3), q=3, jitter=14),
+          env([(0, 1), (150, 0)], "linear"), -12),
+        L("rustle", noise(), env([(0, 0), (5, 1), (120, 0)]), -14, [bp(env([(0, 5000 + 300 * k), (110, 3200)]), 0.8)]),
+    ], seed=631 + i, master=[hp(900), rev(0.08, 0.04, 120)])
+
+
+@group("brush_death", 2, -18)
+def _(i, k):
+    # The ball comes apart: two thicker sticks break (a run of cracks each, with their crunch) a tenth of a second
+    # apart, a few loose twigs snap after them and the bits patter down, thinning out over a third of a second
+    return patch("", snap_cluster(0, 0.09 + 0.005 * k, 0, 2800) + snap_cluster(105 + 15 * i, 0.1, -2, 2500)
+                 + twig(58 - 6 * i, 0.07, -8) + twig(200 + 10 * i, 0.08, -10) + twig(270, 0.07, -14) + [
+        L("crackle", parts("click", env([(0, 160), (200, 60), (380, 0)]), (2000, 7000), (1, 3), q=3, jitter=14),
+          env([(0, 1), (400, 0)], "linear"), -14),
+        L("rustle", noise(), env([(0, 0), (6, 1), (240, 0)]), -12, [bp(env([(0, 4000 + 300 * k), (230, 2600)]), 0.8)]),
+    ], seed=641 + i, master=[hp(600), rev(0.1, 0.05, 160)])
 
 
 @group("ui_press", 2, -26)

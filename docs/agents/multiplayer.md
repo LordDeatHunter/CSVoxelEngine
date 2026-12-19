@@ -464,7 +464,7 @@ eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump 
 worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
 `AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
 the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
-subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops, the quern, the bellows' return) are wired in one place,
+subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops, a tumbleweed breaking on what it rams, the quern, the bellows' return) are wired in one place,
 `Audio/WorldSoundHooks.Wire`.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server

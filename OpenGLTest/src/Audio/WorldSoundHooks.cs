@@ -10,13 +10,13 @@ namespace VoxelEngine.Audio;
 /// Wires the simulation's events to the world's sounds, once, when a <see cref="World"/> is built. Two kinds of event:
 /// the ones each side sees for itself (a chest lid or a door starting to swing follows the cells and viewers every
 /// side has, a bellows swelling back follows the bodies every side sees), which a server never sends, and the ones
-/// only the authoritative side raises (a lit fuse, a slime's hop, a quern's grind), which a server queues for the
+/// only the authoritative side raises (a lit fuse, a slime's hop, a tumbleweed breaking on a body, a quern's grind), which a server queues for the
 /// players in earshot and a client never raises.
 /// </summary>
 internal static class WorldSoundHooks
 {
     internal static void Wire(WorldSounds sounds, bool serverMode, bool clientMode, ChestLids lids, DoorSwings doors,
-        TntManager tnt, SlimeManager? slimes, QuernManager querns, BellowsSquash bellows)
+        TntManager tnt, SlimeManager? slimes, WildlifeManager? wildlife, QuernManager querns, BellowsSquash bellows)
     {
         if (!serverMode)
         {
@@ -32,5 +32,6 @@ internal static class WorldSoundHooks
         tnt.Lit = at => sounds.PlayAt(SfxLibrary.FuseGroup, at);
         querns.PlaySound = (group, at) => sounds.PlayAt(group, at);
         if (slimes != null) slimes.PlaySound = (group, at) => sounds.PlayAt(group, at);
+        if (wildlife != null) wildlife.PlaySound = (group, at) => sounds.PlayAt(group, at);
     }
 }

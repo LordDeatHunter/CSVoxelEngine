@@ -711,7 +711,7 @@ public class World
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes, _querns,
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes, _wildlife, _querns,
                 _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,

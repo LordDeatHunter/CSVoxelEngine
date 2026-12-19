@@ -1,166 +1,102 @@
 {
   "name": "door_close_1",
   "seed": 431,
+  "duration": "auto",
   "layers": [
     {
-      "id": "slam",
+      "id": "crack",
       "source": {
-        "type": "modal",
-        "material": "hollow",
-        "size": 0.8,
-        "damping": 0.2,
-        "strike": {
-          "hardness": 0.5
-        },
-        "mode_count": 36
-      }
-    },
-    {
-      "id": "boom",
-      "source": {
-        "type": "osc",
-        "hz": {
-          "env": [
-            [
-              0,
-              119
-            ],
-            [
-              50,
-              54
-            ]
-          ],
-          "curve": "exp"
-        }
+        "type": "noise",
+        "color": "white"
       },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2600.0,
+          "q": 0.7,
+          "slope": 12
+        }
+      ],
       "amp": {
         "env": [
           [
             0,
-            0
-          ],
-          [
-            3,
             1
           ],
           [
-            257,
+            12,
             0
           ]
         ],
-        "curve": "exp"
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "panel",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.75,
+        "damping": 0.35,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.75,
+          "position": 0.28
+        }
       },
-      "gain_db": -14.4,
+      "gain_db": 0,
       "fx": [
         {
-          "type": "shaper",
-          "drive_db": 6
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1600,
+          "q": 0.707,
+          "slope": 12
         }
       ]
     },
     {
-      "id": "air",
+      "id": "board",
       "source": {
-        "type": "noise",
-        "color": "pink"
-      },
-      "amp": {
-        "env": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            105,
-            0
-          ]
-        ],
-        "curve": "exp"
+        "type": "modal",
+        "material": "wood",
+        "size": 0.5,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.8,
+          "position": 0.28
+        }
       },
       "gain_db": -2,
       "fx": [
         {
           "type": "filter",
           "mode": "lowpass",
-          "hz": {
-            "env": [
-              [
-                0,
-                4500
-              ],
-              [
-                100,
-                500
-              ]
-            ],
-            "curve": "exp"
-          },
-          "q": 0.8
+          "hz": 2200,
+          "q": 0.707,
+          "slope": 12
         }
       ]
     },
     {
-      "id": "latch",
-      "start_ms": 35,
+      "id": "knock",
       "source": {
-        "type": "modal",
-        "material": "metal",
-        "hz": 1900,
-        "size": 0.2,
-        "damping": 0.6,
-        "strike": {
-          "hardness": 0.85
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 330.0,
+          "q": 1.2,
+          "slope": 12
         }
-      },
-      "gain_db": -5
-    },
-    {
-      "id": "latch2",
-      "start_ms": 69,
-      "source": {
-        "type": "modal",
-        "material": "metal",
-        "hz": 1300,
-        "size": 0.2,
-        "damping": 0.6,
-        "strike": {
-          "hardness": 0.85
-        }
-      },
-      "gain_db": -8
-    },
-    {
-      "id": "rattle",
-      "start_ms": 40,
-      "source": {
-        "type": "particles",
-        "kind": "burst",
-        "rate_hz": {
-          "env": [
-            [
-              0,
-              84
-            ],
-            [
-              300,
-              1
-            ]
-          ],
-          "curve": "exp"
-        },
-        "hz": [
-          300,
-          3000
-        ],
-        "decay_ms": [
-          4,
-          30
-        ]
-      },
+      ],
       "amp": {
         "env": [
           [
@@ -168,31 +104,159 @@
             1
           ],
           [
-            320,
+            40,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 190,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "latch",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.6,
+        "damping": 0.4,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
+        }
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 1800,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "start_ms": 52
+    },
+    {
+      "id": "latch_crack",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3200,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            8,
             0
           ]
         ],
         "curve": "linear"
       },
-      "gain_db": -10
+      "start_ms": 52
+    },
+    {
+      "id": "latch_thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 220,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            80,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 52
     }
   ],
   "master": {
     "fx": [
       {
-        "type": "transient",
-        "attack_db": 3.8
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 100,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 6,
+        "curve": "tanh"
       },
       {
         "type": "reverb",
-        "size": 0.35,
-        "decay_ms": 485,
-        "damping": 0.45,
-        "predelay_ms": 6,
-        "mix": 0.068
-      },
-      {
-        "type": "limiter"
+        "size": 0.3,
+        "decay_ms": 340,
+        "mix": 0.14,
+        "damping": 0.5
       }
     ],
     "normalize": {

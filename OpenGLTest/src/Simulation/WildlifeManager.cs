@@ -47,6 +47,11 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The critters among the species spawn on a clock and under a budget of their own
     private readonly CritterSpawner _critters;
 
+    /// <summary>Plays a sound group at a position (set by <c>World</c> where the animals are simulated: singleplayer,
+    /// and a server, which sends it to the players near it); a body that breaks on what it rams (a tumbleweed) calls
+    /// it with its death sound. Null on a client, whose mirrors hear the server's.</summary>
+    public Action<string, Vector3>? PlaySound { get; set; }
+
     /// <summary>
     /// Takes every wild animal among <paramref name="types"/>, validating its content first so a model missing a
     /// part, clip or event fails at startup naming its file; any other entity is ignored. Joins
@@ -385,6 +390,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var target = targets[t];
             if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
             if (!ball.TryClaimRamHit(target)) continue;
+            SoundRamBreak(ball);
             Hit(target, ball.StrikeDamage, HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
                 ball.Type.DisplayName);
         }
@@ -395,9 +401,17 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             var other = bystanders[i];
             if (ReferenceEquals(other, ball) || other.IsDying || other.IsDead || other.IsAmbient || other.Type == ball.Type) continue;
             if (!other.OverlapsBox(ball.Position, ball.BodyHalfExtent) || !ball.TryClaimRamHit(other)) continue;
+            SoundRamBreak(ball);
             other.TakeDamage(other.ScaleDamage(ball.StrikeDamage, ball.Position));
             other.Shove(other.Position - ball.Position, ball.StrikeKnockbackSpeed);
         }
+    }
+
+    // A body that breaks on the one it rams (a tumbleweed) is not struck, so MobStrikes never sounds its death: the
+    // ram that spends it does, once, as its claim is the only one it gets
+    private void SoundRamBreak(Animal ball)
+    {
+        if (ball.BreaksOnRam && ball.DeathSoundGroup is { } group) PlaySound?.Invoke(group, ball.Position);
     }
 
     /// <inheritdoc />
