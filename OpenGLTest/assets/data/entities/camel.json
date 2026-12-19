@@ -1,0 +1,11 @@
+{
+  "name": "Camel",
+  "hitSfx": "camel_hit",
+  "deathSfx": "camel_death",
+  // The desert's one-humped grazer, deer kin: calm, it lets a player come near before it watches or bolts, flees when
+  // hurt, and now and then folds its legs and rests by day (Deer, WildlifeConfig.CamelTuning)
+  "attitude": "neutral",
+  "hp": 30,
+  "loot": "camel",
+  "model": "assets/models/entity/camel.bbmodel"
+}

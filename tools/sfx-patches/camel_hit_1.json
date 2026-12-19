@@ -1,0 +1,319 @@
+{
+  "name": "camel_hit_1",
+  "seed": 641,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "groan0",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 17.680000000000003
+          },
+          "base": 176.8
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -1
+            ],
+            [
+              110,
+              1
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              400,
+              -5
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": -6,
+          "mix": 0.9,
+          "vowel": "a"
+        },
+        {
+          "type": "shaper",
+          "drive_db": 8,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 5.6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            240.0,
+            0.8
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "groan0_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": -6,
+          "mix": 0.9,
+          "vowel": "a"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 5.6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            240.0,
+            0.8
+          ],
+          [
+            400,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "again450",
+      "source": {
+        "type": "osc",
+        "shape": "saw",
+        "hz": {
+          "random": {
+            "rate_hz": 70,
+            "depth": 16.12
+          },
+          "base": 161.20000000000002
+        },
+        "pitch_semitones": {
+          "env": [
+            [
+              0,
+              -1
+            ],
+            [
+              110,
+              1
+            ],
+            [
+              280,
+              0
+            ],
+            [
+              380,
+              -5
+            ]
+          ],
+          "curve": "linear"
+        }
+      },
+      "gain_db": -2,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 3000,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "formant",
+          "shift_semitones": -6,
+          "mix": 0.9,
+          "vowel": "a"
+        },
+        {
+          "type": "shaper",
+          "drive_db": 8,
+          "curve": "tanh"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 55,
+              "depth": 3
+            },
+            "base": 0
+          }
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 5.6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            228.0,
+            0.8
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 450
+    },
+    {
+      "id": "again450_air",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "formant",
+          "shift_semitones": -6,
+          "mix": 0.9,
+          "vowel": "a"
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 5.6
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            228.0,
+            0.8
+          ],
+          [
+            380,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 450
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 80,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 220,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -17,
+      "peak_db": -1
+    }
+  }
+}

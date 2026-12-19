@@ -473,6 +473,13 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `tools/generate-bleached-skull-art.py`) dress `models/block/bleached_skull.json`, a six-box ox skull. Repaint both; the
   face tile is mapped whole onto the cranium's front (its bottom three sevenths hide behind the snout), so keep the
   sockets in its upper half. Delete the generator once the art is hand-made.
+- [ ] **Camel** — `camel.bbmodel` (built in Blockbench over MCP, no generator: 25 tapered 8-vertex meshes, a 10-color
+  128x128 skin painted and embedded in the file, clips `idle walk run graze alert sleep hurt death spawn`). Reshape and
+  repaint freely; keep the groups `Torso` (root) > `Neck` > `Head`, `Tail`, `ArmR/ArmL/LegR/LegL` (+X is right, the head
+  faces -Z) each with its `...Low` shin child (the `sleep` clip folds the legs at both joints), the deer kin clip names
+  (`Deer.ValidateContent`), and the hump top near 2.1 blocks (`WildlifeConfig.CamelTuning` height).
+- [ ] **Camel drops** — `raw_camel.png`, `cooked_camel.png`: the venison sprites palette-swapped by
+  `tools/generate-game-meat-sprites.py camel`.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Duck drops** — `raw_duck.png` and
   `cooked_duck.png`: the venison sprites palette-swapped by `tools/generate-game-meat-sprites.py duck`.

@@ -1223,6 +1223,52 @@ def _(i, k):
     ], seed=201 + 5 + i, master=[shaper(5), rev(0.16, 0.08, 240)])
 
 
+# ---------------------------------------------------------------- camel
+# A camel's voice is a deep, wet groan: a rough buzz at 100-170 Hz through an open "o" mouth, its level bubbling
+# 15-25 times a second (the gurgle of the soft palate it blows out) and sliding down at the end. Its throat is a set of
+# broad bands rather than a vowel: a vowel's narrow first formant rang as one pure tone
+THROAT = [(380, 1.2, 0), (850, 1.6, -3), (2300, 2.5, -9)]
+
+
+def groan(at, hz, ms, glide, gain, id="groan", gurgle=8):
+    layers = voice(f"{id}{at}", hz * 1.3, ms, glide, "a", -6, gain, start=at, rough=0.1, breath=-7, tilt=3000, drive=8)
+    for layer in layers:
+        layer["fx"].append({"type": "gain", "db": {"random": {"rate_hz": 22, "depth": gurgle * 0.7}, "base": 0}})
+    return layers
+
+
+@group("camel_hit", 3, -17)
+def _(i, k):
+    # A struck camel: a startled double bellow, the second lower, each sagging away at its end (a short groan alone,
+    # or one with a slap of the blow under it, read as a buzzer)
+    return patch("", groan(0, 136 + 8 * k, 400, [(0, -1), (110, 1), (300, 0), (400, -5)], 0)
+                 + groan(450 + 20 * i, 124 + 8 * k, 380, [(0, -1), (110, 1), (280, 0), (380, -5)], -2, id="again"),
+                 seed=641 + i, master=[hp(80), rev(0.14, 0.07, 220)])
+
+
+@group("camel_death", 2, -16)
+def _(i, k):
+    # Three groans, each lower and weaker and the last giving out, then the heavy body going down
+    fall = 1700 + 40 * i
+    return patch("", groan(0, 136 + 8 * k, 420, [(0, -1), (130, 1), (420, -2)], 0)
+                 + groan(500, 126 + 8 * k, 460, [(0, 0), (150, 1), (460, -2)], -2, id="more")
+                 + groan(1040, 116 + 8 * k, 600, [(0, 0), (200, 1), (600, -5)], -4, id="sink", gurgle=10) + [
+        thud(200, 160, -4, "fall", start=fall),
+        L("fallslap", noise("pink"), env([(0, 1), (40, 0)]), -10, [bp(650, 0.9)], start=fall),
+    ], seed=651 + i, master=[hp(70), rev(0.18, 0.1, 320)])
+
+
+@group("camel_ambient", 3, -21)
+def _(i, k):
+    # A camel muttering: one to two slow, gurgling groans, the second lower
+    count = [1, 2, 2][i]
+    layers = []
+    for n in range(count):
+        layers += groan(n * (620 + 40 * i), (128 + 8 * k) * 0.9 ** n, 560 - 60 * n,
+                        [(0, -1), (150, 1), (400, 0), (560 - 60 * n, -5)], -3 * n)
+    return patch("", layers, seed=661 + i, master=[hp(70), rev(0.16, 0.08, 260)])
+
+
 only = set(sys.argv[1:])
 for name, builders in G.items():
     if only and name not in only:

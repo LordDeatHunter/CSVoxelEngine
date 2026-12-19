@@ -42,6 +42,14 @@ public abstract class Animal : RealmMob
     /// <summary>Whether the night is deep enough that the animal wants to sleep (a flyer then comes down).</summary>
     public bool IsDrowsy => _sleep is { IsDrowsy: true };
 
+    /// <summary>Whether the animal wants to rest by day right now (<see cref="Nap"/>).</summary>
+    public bool IsNapping => _sleep is { IsNapping: true };
+
+    /// <summary>Lies the animal down to rest for <paramref name="seconds"/> by day, in its <see cref="SleepClip"/> and
+    /// on the rules of its sleep (<see cref="AnimalSleep.Nap"/>): it stops, settles and gets up when the time is out,
+    /// to a blow or to somebody too close. Nothing for a species that does not sleep.</summary>
+    public void Nap(float seconds) => _sleep?.Nap(seconds);
+
     /// <summary>Whether the animal could sleep as it is: standing still on the ground with no clip to finish, and
     /// whatever calm its species adds (not fleeing, not angry, sitting on its perch).</summary>
     protected virtual bool RestsEasy =>
@@ -235,9 +243,9 @@ public abstract class Animal : RealmMob
     protected override void Locomote(Vector3 move, IMobTarget? target, Vector3? wander, float deltaTime,
         ChunkManager chunks)
     {
-        // Asleep it lies where it is; drowsy with nobody to mind it stops its stroll and its habits, so it comes
-        // to rest and can lie down
-        if (IsAsleep || (IsDrowsy && target == null && !IsDying))
+        // Asleep it lies where it is; drowsy (or wanting a nap) with nobody to mind it stops its stroll and its
+        // habits, so it comes to rest and can lie down
+        if (IsAsleep || ((IsDrowsy || IsNapping) && target == null && !IsDying))
         {
             base.Locomote(Vector3.Zero, null, null, deltaTime, chunks);
             return;

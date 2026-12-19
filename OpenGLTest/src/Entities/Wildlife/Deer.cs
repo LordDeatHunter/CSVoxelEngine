@@ -10,7 +10,8 @@ namespace VoxelEngine.Entities.Wildlife;
 /// <see cref="WildlifeConfig.DeerAlertRangeBlocks"/> (raising its head once, its <c>alert</c> clip), bolts
 /// when one comes within <see cref="WildlifeConfig.DeerFleeRangeBlocks"/> or hurts it, and runs for
 /// <see cref="WildlifeConfig.DeerFleeSeconds"/> at <see cref="WildlifeConfig.DeerRunSpeed"/>, veering off
-/// the straight line away so a herd scatters. Left alone it wanders and grazes. Main thread only.
+/// the straight line away so a herd scatters. Left alone it wanders and grazes, and a kin whose tuning has a
+/// <see cref="GrazerTuning.RestShare"/> (the camel) sometimes lies down to rest instead. Main thread only.
 /// </summary>
 public sealed class Deer : Animal
 {
@@ -39,6 +40,9 @@ public sealed class Deer : Animal
     /// <inheritdoc cref="EntityName" />
     public const string PenguinName = "penguin";
 
+    /// <inheritdoc cref="EntityName" />
+    public const string CamelName = "camel";
+
     private readonly WildlifeKind _kind;
     private readonly GrazerTuning _tuning;
 
@@ -49,7 +53,7 @@ public sealed class Deer : Animal
     }
 
     /// <summary>One of the deer's kin (<paramref name="kind"/>: the deer, the mountain goat, the snow hare, the
-    /// penguin) with its body center at <paramref name="position"/>.</summary>
+    /// penguin, the camel) with its body center at <paramref name="position"/>.</summary>
     public Deer(EntityType type, Vector3 position, WildlifeKind kind, bool spawnIn = true)
         : base(type, position, TuningOf(kind).WalkSpeed, spawnIn)
     {
@@ -64,6 +68,7 @@ public sealed class Deer : Animal
         WildlifeKind.MountainGoat => WildlifeConfig.GoatTuning,
         WildlifeKind.SnowHare => WildlifeConfig.HareTuning,
         WildlifeKind.Penguin => WildlifeConfig.PenguinTuning,
+        WildlifeKind.Camel => WildlifeConfig.CamelTuning,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not one of the deer's kin"),
     };
 
@@ -172,7 +177,11 @@ public sealed class Deer : Animal
         _grazeIn -= deltaTime;
         if (_grazeIn > 0f || !IsGrounded || Animation.IsActionPlaying) return;
         _grazeIn = Roll(WildlifeConfig.DeerGrazeMinSeconds, WildlifeConfig.DeerGrazeMaxSeconds);
-        StartAttack(GrazeAction);
+        // A species that rests by day (the camel) lies down for a while instead of grazing now and then
+        if (Random.Shared.NextSingle() < _tuning.RestShare)
+            Nap(Roll(WildlifeConfig.GrazerRestMinSeconds, WildlifeConfig.GrazerRestMaxSeconds));
+        else
+            StartAttack(GrazeAction);
     }
 
     // Starts (or keeps up) a flight; a new one picks its own veer and drops whatever clip was playing

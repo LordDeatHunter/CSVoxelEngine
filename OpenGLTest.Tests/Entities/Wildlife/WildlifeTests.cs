@@ -507,7 +507,8 @@ public sealed class WildlifeTests
             Assert.NotEqual(WildlifeKind.Deer, WildlifeSpawnRules.Pick(Biome.Forest, false, i / 50f, kind => kind != WildlifeKind.Deer)!.Value.Kind);
         Assert.Null(WildlifeSpawnRules.Pick(Biome.Forest, false, 0.5f, _ => false));
 
-        // A waterside species spawns beside water and never away from it
+        // A waterside species spawns beside water and never away from it, unless a rule of its own also keeps it on the
+        // dry ground of that biome (the camel, which only gathers by water)
         var waterside = WildlifeSpawnRules.All.Where(r => r.NearWater).ToArray();
         Assert.NotEmpty(waterside);
         foreach (var rule in waterside)
@@ -515,8 +516,9 @@ public sealed class WildlifeTests
         {
             Assert.True(rule.LivesIn(biome, nearWater: true, beach: rule.Beach));
             Assert.Equal(rule.AnywhereBiomes?.Contains(biome) == true, rule.LivesIn(biome, nearWater: false, beach: rule.Beach));
+            var dryToo = WildlifeSpawnRules.All.Any(other => other.Kind == rule.Kind && other.LivesIn(biome, nearWater: false));
             for (var i = 0; i < 100; i++)
-                if (rule.AnywhereBiomes?.Contains(biome) != true)
+                if (rule.AnywhereBiomes?.Contains(biome) != true && !dryToo)
                     Assert.NotEqual(rule.Kind, WildlifeSpawnRules.Pick(biome, false, i / 100f, _ => true, beach: rule.Beach)?.Kind);
             Assert.Contains(Enumerable.Range(0, 400),
                 i => WildlifeSpawnRules.Pick(biome, true, i / 400f, _ => true, beach: rule.Beach)?.Kind == rule.Kind);
@@ -547,6 +549,32 @@ public sealed class WildlifeTests
         }
         for (var i = 1; i < forest.Length; i++)
             Assert.True(counts.GetValueOrDefault(forest[i].Kind) >= counts.GetValueOrDefault(forest[i - 1].Kind));
+    }
+
+    [Fact]
+    public void CamelsRoamTheDesertAndGatherByItsWater()
+    {
+        // Sparse on dry sand, a far larger share of the rolls on a column with surface water near (an oasis)
+        static float Share(bool nearWater)
+        {
+            const int rolls = 2000;
+            var camels = 0;
+            for (var i = 0; i < rolls; i++)
+                if (WildlifeSpawnRules.Pick(Biome.Desert, nearWater, (i + 0.5f) / rolls, _ => true)?.Kind == WildlifeKind.Camel)
+                    camels++;
+            return camels / (float)rolls;
+        }
+
+        var dry = Share(nearWater: false);
+        Assert.True(dry > 0f, "no camel on the dry desert");
+        Assert.True(Share(nearWater: true) > dry * 2f, "camels do not gather by the water");
+        foreach (var biome in System.Enum.GetValues<Biome>().Where(b => b != Biome.Desert))
+        foreach (var nearWater in new[] { false, true })
+            Assert.DoesNotContain(WildlifeSpawnRules.All, r => r.Kind == WildlifeKind.Camel && r.LivesIn(biome, nearWater));
+
+        // A spawn turn places a small string of them, never a lone herd of one only
+        var (min, max) = WildlifeSpecies.GroupOf(WildlifeKind.Camel);
+        Assert.True(max > 1 && min >= 1);
     }
 
     [Fact]

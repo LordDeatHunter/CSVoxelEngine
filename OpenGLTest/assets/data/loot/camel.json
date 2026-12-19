@@ -1,0 +1,18 @@
+{
+  // Meat always, a hide most of the time and sometimes a second: a camel is a big animal.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/raw_camel", "weight": 1, "count": { "min": 2, "max": 3 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.85,
+      "entries": [
+        { "item": "item/hide", "weight": 1, "count": { "min": 1, "max": 2 } }
+      ]
+    }
+  ]
+}

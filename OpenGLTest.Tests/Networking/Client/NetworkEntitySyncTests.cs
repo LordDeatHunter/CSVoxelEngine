@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -531,6 +532,39 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Goblin, 21, pos, 0f, 10, 0, 1, Vector3.Zero)]);
         Assert.Same(goblin, Assert.Single(_world.Goblins));
         Assert.False(goblin.IsDormant);
+    }
+
+    [Fact]
+    public void ACamelMirrorsByKindLiesDownWhenTheServersRestsAndRunsWhenItRuns()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+
+        // The item field is the animal's posture with the asleep bit over it (Animal.NetPosture): the server's camel
+        // resting by day reads exactly like one sleeping at night
+        var pos = new Vector3(4f, 60f, 4f);
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.Camel, 31, pos, 0f, 30, 0, Animal.AsleepBit, Vector3.Zero),
+        ]);
+        var camel = Assert.IsType<Deer>(Assert.Single(_world.Wildlife));
+        Assert.Equal(WildlifeKind.Camel, camel.Kind);
+        Assert.True(camel.IsAsleep);
+        for (var i = 0; i < 90; i++) camel.AnimateMirror((float)Dt);
+        Assert.True(camel.Animation.LocalTransform("Torso").Translation.Y < -0.05f, "the mirrored camel did not lie down");
+
+        // Up again, then a flight: the mirror's gait follows the velocity alone, into the run and back
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.Camel, 31, pos, 0f, 29, 0, 0, Vector3.Zero),
+        ]);
+        Assert.Same(camel, Assert.Single(_world.Wildlife));
+        Assert.False(camel.IsAsleep);
+        var fleeing = new Vector3(Deer.TuningOf(WildlifeKind.Camel).RunSpeed, 0f, 0f);
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.Camel, 31, pos + Vector3.UnitX, 0f, 29, 0, 0, fleeing),
+        ]);
+        camel.AnimateMirror((float)Dt);
+        Assert.True(camel.IsRunning, "the mirrored camel walked while the server's ran");
+        Assert.Equal(29, camel.Health);
     }
 
     [Fact]

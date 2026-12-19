@@ -37,6 +37,11 @@ public sealed class WildlifeSpeciesTests
             Assert.True(NetEntity.TryGetWildlife(NetEntity.KindOf(kind), out var back), $"{kind} has no wire kind");
             Assert.Equal(kind, back);
             Assert.True(Enum.IsDefined(NetEntity.KindOf(kind)), $"{kind} is not named in NetEntityKind");
+
+            // No other entry kind shares the number, or a client would build the wrong thing from it
+            var sharing = Enum.GetNames<NetEntityKind>().Where(n => Enum.Parse<NetEntityKind>(n) == NetEntity.KindOf(kind)).ToArray();
+            Assert.True(sharing.SequenceEqual([kind.ToString()]),
+                $"{kind}'s wire kind {(int)NetEntity.KindOf(kind)} is named {string.Join(", ", sharing)}");
         }
     }
 

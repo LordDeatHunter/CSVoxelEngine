@@ -66,6 +66,7 @@ public enum WildlifeKind : byte
     Earthworm = 55,
     Tumbleweed = 56,
     Squirrel = 57,
+    Camel = 58,
 }
 
 /// <summary>
@@ -170,6 +171,7 @@ public static class WildlifeSpecies
         new(Squirrel.EntityName, (t, p, s) => new Squirrel(t, p, s), Squirrel.ValidateContent,
             WildlifeConfig.SquirrelHeight, WildlifeConfig.SquirrelHalfExtent, Critter: true, Hours: CritterHours.Day,
             GroupMin: WildlifeConfig.SquirrelGroupMin, GroupMax: WildlifeConfig.SquirrelGroupMax),
+        Grazer(Deer.CamelName, WildlifeKind.Camel, WildlifeConfig.CamelGroupMin, WildlifeConfig.CamelGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,
@@ -185,9 +187,9 @@ public static class WildlifeSpecies
     private static WildlifeSpeciesInfo RatKin(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Rat(t, p, kind, s), Rat.ValidateContent, Rat.HeightOf(kind), Rat.HalfExtentOf(kind));
 
-    private static WildlifeSpeciesInfo Grazer(string name, WildlifeKind kind) =>
+    private static WildlifeSpeciesInfo Grazer(string name, WildlifeKind kind, int groupMin = 1, int groupMax = 1) =>
         new(name, (t, p, s) => new Deer(t, p, kind, s), Deer.ValidateContent,
-            Deer.TuningOf(kind).Height, Deer.TuningOf(kind).HalfExtent);
+            Deer.TuningOf(kind).Height, Deer.TuningOf(kind).HalfExtent, GroupMin: groupMin, GroupMax: groupMax);
 
     private static WildlifeSpeciesInfo FrogKin(string name, WildlifeKind kind) =>
         new(name, (t, p, s) => new Frog(t, p, kind, s), Frog.ValidateContent,

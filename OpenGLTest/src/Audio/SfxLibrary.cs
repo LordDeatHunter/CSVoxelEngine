@@ -189,6 +189,9 @@ public static class SfxLibrary
     /// <summary>Group played ambiently from time to time by a duck near the camera: a few quacks.</summary>
     public const string DuckAmbientGroup = "duck_ambient";
 
+    /// <summary>Group played ambiently from time to time by a camel near the camera: a low, gurgling groan.</summary>
+    public const string CamelAmbientGroup = "camel_ambient";
+
     /// <summary>Group played ambiently from time to time by a boar near the camera.</summary>
     public const string BoarAmbientGroup = "boar_ambient";
 

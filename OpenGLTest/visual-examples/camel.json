@@ -1,0 +1,32 @@
+// Camels in the desert: run with VOXEL_SCRIPT=visual-examples/camel.json VOXEL_TIME=147 from OpenGLTest/.
+// Shots land in visual/camel/. The camera flies (an immune player: nobody flees it nor wakes) low over the open
+// desert at (384, 0), ground 9-10 (a headless probe of TerrainGenerator.BiomeAt and the column heights under the
+// scripted runs' WorldGenProfile.Dynamic), facing -Z, with a string of five camels spawned in front of it at
+// noon. "string" films them standing and strolling, "side" from the east; left alone, each rolls a daytime rest in a share of its idle
+// habits (GrazerTuning.RestShare, Animal.Nap), so by "resting" and "resting2" most of them kneel on folded legs.
+{
+  "steps": [
+    { "op": "teleport", "pos": [386.5, 13.5, 1.5], "yaw": -90, "pitch": -12 },
+    { "op": "fly" },
+    // Chunks must be loaded before anything can stand on them
+    { "op": "wait", "seconds": 8 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [386.5, 13.5, 1.5], "yaw": -90, "pitch": -12 },
+    { "op": "spawn", "entity": "camel", "pos": [382.5, -6.5] },
+    { "op": "spawn", "entity": "camel", "pos": [386.5, -8.5] },
+    { "op": "spawn", "entity": "camel", "pos": [390.0, -5.0] },
+    { "op": "spawn", "entity": "camel", "pos": [384.0, -12.0] },
+    { "op": "spawn", "entity": "camel", "pos": [389.5, -13.0] },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "string", "hideHud": true },
+    { "op": "teleport", "pos": [397.5, 12.5, -8.0], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "side", "hideHud": true },
+    { "op": "teleport", "pos": [386.5, 13.5, 1.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "resting", "hideHud": true },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "resting2", "hideHud": true }
+  ]
+}
