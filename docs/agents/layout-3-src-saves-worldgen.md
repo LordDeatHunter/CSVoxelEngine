@@ -605,9 +605,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   WriteBand, Meets (trees)
         WaterfallStamp.cs      # the chunk stamp: sealed springs, lips, falling cells and the plugged basin (Stage.Waterfalls)
         HighRivers.cs          # the raised river level: a cached node grid of valley-free land, monotone stepped LevelFor
-        WaterSeal.cs           # the Compute hook that banks dry columns up to a raised neighbor and makes stone weirs
-        RiverFalls.cs          # river steps turned into falls: the third WaterfallSite producer (verdict, slot, band)
-        ElevatedWaterSeal.cs   # Stage.WaterSeal: stone (or obsidian) under and beside raised water, across chunk borders
+        WaterSeal.cs           # the Compute hook that banks dry columns up to a raised neighbor
+        ElevatedWaterSeal.cs   # Stage.WaterSeal: stone (or obsidian) under and beside raised water and the cascades at its steps, across chunk borders
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites

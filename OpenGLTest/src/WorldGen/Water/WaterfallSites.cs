@@ -139,9 +139,9 @@ internal static class WaterfallSites
     internal static bool ShapeColumn(int x, int z, ref int bed, ref int height, ref int waterLevel) =>
         TryGetAt(x, z, out var site) && ShapeSite(site, x, z, ref bed, ref height, ref waterLevel);
 
-    /// <summary>The shape of <paramref name="site"/> on the column (x, z) of its box (see <see cref="ShapeColumn"/>):
-    /// shared by the cliff falls and the river steps' falls (<see cref="RiverFalls"/>). Always true.</summary>
-    internal static bool ShapeSite(in WaterfallSite site, int x, int z, ref int bed, ref int height, ref int waterLevel)
+    /// <summary>The shape of <paramref name="site"/> on the column (x, z) of its box (see <see cref="ShapeColumn"/>).
+    /// Always true.</summary>
+    private static bool ShapeSite(in WaterfallSite site, int x, int z, ref int bed, ref int height, ref int waterLevel)
     {
         var along = site.Along(x, z);
         var across = site.Across(x, z);
@@ -358,8 +358,8 @@ internal static class WaterfallSites
     /// <paramref name="firstAlong"/> to the slot's end the slot and its walls hold no water but the fall's own while the
     /// overshoot really is open water, which the snow pass never freezes (a fall onto ice would spread over it): no slot
     /// lane's cold at the water's level (<see cref="SnowGenerator.ColdWeightAt"/>, an upper bound over any bed under it)
-    /// reaches <see cref="WorldGenerationConfig.PackIceColdStart"/>. Shared by the cliff falls, the spire falls
-    /// (<see cref="SpireFalls"/>) and the river steps' falls (<see cref="RiverFalls"/>).
+    /// reaches <see cref="WorldGenerationConfig.PackIceColdStart"/>. Shared by the cliff falls and the spire falls
+    /// (<see cref="SpireFalls"/>).
     /// </summary>
     internal static bool TrySlot(WaterfallProbe probe, WaterfallSite frame, int width, int level, int firstAlong,
         out int slot)

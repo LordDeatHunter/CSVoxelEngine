@@ -763,7 +763,7 @@ needles, sinkholes, all bare rock: `BandCover.Bare`, so no sand hangs). None sta
 scorchlands have their own), in a wetland, by a lava river, in the `SpawnClearRadius` or the deep sea. The kind's
 builder (`AnomalyForms`) is tried at the center and then at up to `SpotTries` spots of the cell on the same land, the
 first whose ground holds it kept, and the whole box must miss the volcano guards and the erg (`FeatureExclusion`),
-every spire cluster and spire fall, mega arch, sea cliff, waterfall and raised river's fall (`RiverFalls`), every hot
+every spire cluster and spire fall, mega arch, sea cliff and waterfall, every hot
 spring and oasis pond (each digs and floods its own pool, which a cut or form would split), and the funky terrain (sampled every
 every spire fall, sea cliff and waterfall, every spire cluster's and mega arch's box by `LandmarkGap` more (so two
 kinds of landmark never crowd one spot), and the funky terrain (`FunkyTerrain.Reshapes`, sampled every
@@ -1210,10 +1210,10 @@ larger shapes on top of the ordinary rivers and ponds:
   (`SpireFalls`, see "Funky spires") share the slot rule (`WaterfallSites.TrySlot`) and the stamp, whose band
   (`WaterfallStamp.WriteBand`) covers both.
 `BigWaterShapeTests`, `WaterfallTests`; `visual-examples/big-water.json` (`VOXEL_TIME=294`).
-**High water** (`WorldGen/Water/HighRivers`, `WaterSeal`, `RiverFalls`, `ElevatedWaterSeal`, tuning `HighWaterConfig`,
+**High water** (`WorldGen/Water/HighRivers`, `WaterSeal`, `ElevatedWaterSeal`, tuning `HighWaterConfig`,
 Dynamic only with lakes and rivers on; a Legacy world keeps every river at `SeaLevel`). Inland water stands at its own
-elevation instead of the sea level, and every raised surface is flat and sealed, so it stays static when the fluid
-simulation wakes it:
+elevation instead of the sea level, every raised surface is flat and banked, and every step pours down as an open
+cascade, all in the state the fluid simulation settles into, so it stays static when the simulation wakes it:
 - **River levels** (`HighRivers.LevelAt`): a coarse grid (`RiverGridBlocks`) of nodes, each the lowest valley-free land
   (`TerrainGenerator.ValleyFreeLandHeight`, which reads no river, so no recursion) over a 3x3 sample patch, is
   interpolated bilinearly into a reference height; the level is that height less `RiverLevelMargin`, floored to a
@@ -1225,24 +1225,24 @@ simulation wakes it:
 - **Tarns**: a pond whose lowest rim stands at least `TarnMinRim` over the sea may sit on a rim up to `TarnFlatness`
   uneven (the ordinary `LakeSiteFlatness` elsewhere): a mountain lake fills the low side of its bowl. Such a steep pond
   holds no island (`PondCandidate.Steep`) and never lava (a Charred pond keeps the flat rule).
-- **Seal** (`WaterSeal.Shape`, in `TerrainGenerator.Compute` after the ravine cut): a dry column beside a raised
-  surface is lifted to at least that level (a bank), and a wet column whose neighbor's potential level
-  (`WaterBodies.PotentialLevel`, the river and pond levels without the biome gate) is lower becomes a stone weir at its
-  own level, which holds the step. The fill (`ChunkTerrainFill.FillWater`) floods raised water only over its column's
-  top (`ColumnData.UndergroundTop`), so the caves under it stay dry, and `ElevatedWaterSeal.Stamp` (`Stage.WaterSeal`,
-  after the waterfalls) turns every open cell under a raised surface (the bed cell, and any cell beside a raised
-  column between its top and its level, across chunk borders through `ColumnCache`) into stone, or obsidian at a lava
-  pond: a carved cave or entrance can no longer drain it.
-- **River falls** (`RiverFalls`, the third `WaterfallSite` producer after the cliff and spire falls): one hashed cell
-  per `FallCellBlocks` scans its channel columns (`RiverWeight` near the center line, share `FallCenterShare`) for a step
-  of at least `FallMinDrop` to a lower channel neighbor, and turns up to a few of them into a fall
-  `FallMinWidth..FallMaxWidth` wide that pours from the upper level into the lower pool through the shared slot
-  (`WaterfallSites.TrySlot`, `ShapeSite`) and stamp; other steps stay stone weirs. A fall needs springs-holding land,
-  no nearby lava river, and a pool the snow pass never freezes (the slot rule rejects lanes whose cold at the level
-  reaches `PackIceColdStart`, for every producer).
+- **Banks** (`WaterSeal.Shape`, in `TerrainGenerator.Compute` after the ravine cut): a dry column beside a raised
+  surface is lifted to at least that level (`WaterBodies.PotentialLevel`, the river and pond levels without the biome
+  gate). A wet column is never raised: a step is not walled off. The fill (`ChunkTerrainFill.FillWater`) floods raised
+  water only over its column's top (`ColumnData.UndergroundTop`), so the caves under it stay dry, and
+  `ElevatedWaterSeal.Stamp` (`Stage.WaterSeal`, after the waterfalls) turns every open cell under a raised surface (the
+  bed cell, and any cell beside a raised column between its top and its level, across chunk borders through
+  `ColumnCache`) into stone, or obsidian at a lava pond: a carved cave or entrance can no longer drain it.
+- **Cascades** (`ElevatedWaterSeal`, same stage): where a raised column's 4-neighbor holds lower water (a river's step
+  down, or raised water meeting the sea or a lower lake), the lower column's open cells from its own level up to the
+  higher one (`CascadeTop`, the highest non-lava neighbor) become the spill: a level-1 lip at the top and falling cells
+  under it, across the whole width of the step. That is what the simulation settles a source spilling over the edge
+  into (a falling cell standing on water never spreads), so the step is an open fall onto the channel and its banks
+  continue, never a weir. Where the snow pass freezes the lower surface the cascade is ice (a frozen fall); where only
+  the upper surface freezes the spill starts a cell under its ice. The cells stand above their column's height, so the
+  wake never schedules them. Steps are `RiverStepBlocks` high.
 The far LOD and the [M] map read the real blocks and heights, so they show the raised water unchanged; the spawn stays
 dry (the clearing keeps the sea-level rule). A seed re-lays its rivers, their valleys and the steep ponds; an old save
-shows seams at its edited chunks. `HighWaterTests`; `visual-examples/high-water.json` (`VOXEL_TIME=294`).
+shows seams at its edited chunks. `HighWaterTests`; `visual-examples/high-water.json`, `visual-examples/river-cascade.json` (`VOXEL_TIME=294`).
 A desert column is sand over `SandstoneDepth` sandstone blocks, then stone; a frozen column is a
 `permafrost` top and two cells of permafrost soil over stone, under the snow layer the snow pass
 lays (a ravine strips it down to bare stone, like a stripped desert column); forest, taiga, steppe and savanna share the grass-over-dirt fill

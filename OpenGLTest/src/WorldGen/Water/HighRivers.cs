@@ -11,8 +11,8 @@ namespace VoxelEngine.WorldGen.Water;
 /// <see cref="HighWaterConfig.RiverStepBlocks"/> steps over the sea level (<see cref="LevelFor"/>), so a river keeps one
 /// flat level for a stretch and drops a whole step where its land falls away, and is the sea level near any coast (whose
 /// low samples pull the reference down) and on every lowland. The level never rises as the reference falls, so walking
-/// downhill a river only ever steps down. The steps are sealed by <see cref="WaterSeal"/> and pour as falls
-/// (<see cref="RiverFalls"/>). A Legacy world, the spawn clearing and a world without rivers keep the sea level.
+/// downhill a river only ever steps down. The steps are banked by <see cref="WaterSeal"/> and pour as open
+/// cascades (<see cref="ElevatedWaterSeal"/>). A Legacy world, the spawn clearing and a world without rivers keep the sea level.
 /// </summary>
 internal static class HighRivers
 {

@@ -1,10 +1,10 @@
 {
-  // Inland water above the sea level (Dynamic, default seed; WorldGen/Water/HighRivers, WaterSeal, RiverFalls).
+  // Inland water above the sea level (Dynamic, default seed; WorldGen/Water/HighRivers, WaterSeal, ElevatedWaterSeal).
   // Run from OpenGLTest/ with
   //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/high-water.json
-  // Shots land in visual/high-water/. Vantage points from a headless probe over RiverFalls.SiteAt and
+  // Shots land in visual/high-water/. Vantage points from a headless probe over the river steps and
   // WaterBodies.PondSiteAt:
-  //   steps_eye / steps_above - a mountain river stepping down toward -Z through falls at (-368, 1029) 88->84,
+  //   steps_eye / steps_above - a mountain river stepping down toward -Z through cascades at (-368, 1029) 88->84,
   //                             (-392, 1011) 80->76, (-399, 1003) 76->72 and (-426, 953) 56->52
   //   lake_eye / lake_above   - a mountain lake (a tarn on rough ground), surface 130, radius 32, with an island,
   //                             at (-429, 1228)
