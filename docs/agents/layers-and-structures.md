@@ -178,7 +178,7 @@ world-y window, so every chunk a footprint crosses agrees with no cross-chunk wr
 For Dynamic surface sites, `SurfaceClearance` admits only a top cell at or below Y 195, leaving two
 air cells before the cloud slab at Y 198. Surface ruin and waystone templates use their actual
 `Height - GroundLayer` above the anchor; towers use `MaxHeightAboveGround`. Trees use each
-species' raster reach, ice spikes their rolled 4..9 height, and pillars their rolled 1..4
+species' raster reach, ice spikes their rolled main-spike height (`IceSpikeMaxHeight`, its satellites are shorter), and pillars their rolled 1..4
 height. Cairns need four cells, while wells, boulders and fallen logs need one. Snow and
 small flora reach only one cell above the terrain ceiling of 186. The gate is applied at
 the placement decision shared by each chunk crossing a footprint; Legacy admits sites by

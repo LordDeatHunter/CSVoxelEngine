@@ -232,10 +232,24 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
 
     // Ice spikes: rare tall ice columns standing on the barren frozen plains.
     public const float IceSpikeChance = 0.0005f;    // per candidate column
-    public const int IceSpikeSpacingRadius = 3;     // lowest-hash spacing, like trees
-    public const int IceSpikeMinHeight = 4;
-    public const int IceSpikeMaxHeight = 9;
-    public const int IceSpikeReachBlocks = 6;       // chunk border margin, like the other generators
+    public const int IceSpikeSpacingRadius = 6;     // lowest-hash spacing between spike clusters, like trees
+    public const int IceSpikeMinHeight = 6;         // the main spike's rolled height
+    public const int IceSpikeMaxHeight = 14;
+    public const float IceSpikeMinRadius = 1.3f;    // its foot's radius
+    public const float IceSpikeMaxRadius = 2f;
+    public const float IceSpikeTipRadius = 0.3f;
+    public const float IceSpikeTaper = 1.35f;       // radius narrows as (1 - t)^Taper: over 1 the upper half thins to a needle
+    public const float IceSpikeCurve = 1.4f;        // the lean grows as t^Curve, so the top sweeps over
+    public const float IceSpikeMaxLeanShare = 0.18f; // lean as a share of height
+    public const float IceSpikeSkirt = 0.25f;
+    public const int IceSpikeMaxSatellites = 3;     // small spikes crowded round the main one (0..this)
+    public const float IceSpikeSatelliteMinHeightShare = 0.35f;
+    public const float IceSpikeSatelliteMaxHeightShare = 0.7f;
+    public const float IceSpikeSatelliteMinRadius = 0.8f;
+    public const float IceSpikeSatelliteMaxRadius = 1.2f;
+    public const float IceSpikeSatelliteMinOffset = 1.5f; // from the main spike's foot
+    public const float IceSpikeSatelliteMaxOffset = 3.5f;
+    public const int IceSpikeReachBlocks = 10;      // how far any cell of a cluster lies from its root column (tested)
 
     // --- Biomes ---
     // Biome is a pure function of (x, z): continentalness (low = ocean) splits ocean from land; on

@@ -1266,7 +1266,7 @@ snow. Because `PackIceColdStart >= SnowColdThreshold`, every frozen sheet cell i
 snow-covered exactly as the near stamp covers every ice cell it writes (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
 byte is 0 and from the state byte when a player stacks it (`SnowShape`); each layer is 1/16 of a
 block, so a full stack is solid and partial layers are walked through (`BlockType.IsSolidCell`).
-`WorldGen/Features/IceSpikeGenerator.cs` grows occasional single-column ice spikes on the frozen plains.
+`WorldGen/Features/IceSpikeGenerator.cs` grows occasional ice spikes on the frozen plains: a leaning cone of ice, wide at the foot and tapering to a point, with 0-3 shorter spikes crowded round it, each a `SweptForm` (the shape the scorchlands' obsidian shards use, only thinner and smaller). The cluster is rooted at one column (density roll + lowest-hash spacing) and reaches up to `IceSpikeReachBlocks` from it; a form writes only air above the writing chunk's own ground, so it never replaces terrain.
 
 `ColumnData.Biomes` carries the per-column classification for the chunk mesher (`ColumnCache.GetBiomes`). The far
 LOD needs no biome rule: it shows the real blocks (snow, ice, sand, rock, permafrost) at cell resolution.

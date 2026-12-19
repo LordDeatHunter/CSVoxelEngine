@@ -516,8 +516,8 @@ internal static class ChunkTerrainFill
 
         // Frozen-only ice spikes go down before the snow, so a spike keeps its base cell
         if (WorldGenerationConfig.SnowAndIceEnabled
-            && Admits(stampGates, IceSpikeGenerator.WriteBand(column), lowerBoundY))
-            IceSpikeGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0);
+            && Admits(stampGates, IceSpikeGenerator.WriteBand(column, neighborhoodMaxHeight), lowerBoundY))
+            IceSpikeGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.IceSpikes);
 
         // Last of the cold features: freezes cold surface water to ice, then lays snow on the dry
