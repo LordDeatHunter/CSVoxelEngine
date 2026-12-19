@@ -693,8 +693,10 @@ OpenGLTest/
       EntityType.cs            # one entity kind loaded from assets/data/entities/<name>.json: its display name, health pool
       FallingBlock.cs          # a gravity-affected block (sand, gravel) in flight
       FallingBlockLanding.cs   # a falling cube written back as a block: cell, block, fall, submerged (its dust)
-      FlightSteering.cs        # GL-free flight rules (a swimmer too: under-surface goal, dry-cell probe): chase goal, floor probe, hover/clearance height, bob, steered
+      FlightSteering.cs        # GL-free flight rules (a swimmer too: surface ceiling, dry and shallow-cell probe): chase goal, floor probe, hover/clearance height, bob, steered
                                #   velocity, the wall probe that slides or lifts a flyer (RiggedMob.Fly)
+      SwimDepth.cs             # GL-free swimmer depth rules: column water depth, depth a body needs, in-water test,
+                               #   nearest deep column (out of the shallows), nearest water (a beached flop)
       FlightTuning.cs          # one flying kind's speeds, acceleration, hover band, clearance and bob (Validate)
       MobCaps.cs, IMobPopulation.cs  # the natural and hard mob caps every kind shares, over the
                                      #   living count each registered manager reports

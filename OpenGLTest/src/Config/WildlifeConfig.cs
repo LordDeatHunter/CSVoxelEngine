@@ -472,7 +472,12 @@ public static class WildlifeConfig
     // the height it keeps over the seabed, capped under the surface. They spawn in water only
     // (MobSpawner.TryFindWaterSpawn): a ring turn near the sea (SeaSpawnChance of the turns, when a player is
     // within SeaSpawnNearBlocks of surface water) picks the kind whose rule fits the column's water depth.
-    // Out of water a swimmer falls, flops (fish) and loses BeachedDamage every BeachedDamageIntervalSeconds.
+    // Out of water a swimmer falls, flops (fish) and loses BeachedDamage every BeachedDamageIntervalSeconds; a flop
+    // hops toward the nearest water within FlopWaterSearchBlocks at FlopTowardWaterSpeed. A body only counts as out
+    // of water when neither its center's cell nor its belly's holds fluid, so one floating at the surface swims on.
+    // Shallows (SwimDepth): water shallower than a kind's body height plus SwimDepthMarginBlocks is a wall to a
+    // swimmer, and one that finds itself in such water swims to the nearest column deep enough within
+    // ShallowsEscapeRadiusBlocks (searched again every ShallowsEscapeRepathSeconds). A spawn needs that depth too.
     public const float SeaSpawnChance = 0.5f;
     public const float SeaSpawnNearBlocks = 40f;
     public const int SeaSpawnTries = 24;
@@ -487,6 +492,11 @@ public static class WildlifeConfig
     public const float FlopMaxSeconds = 1.6f;
     public const float FlopHopSpeed = 3.2f;
     public const float FlopSideSpeed = 1.2f;
+    public const float FlopTowardWaterSpeed = 2.6f;
+    public const int FlopWaterSearchBlocks = 4;
+    public const float SwimDepthMarginBlocks = 0.6f;
+    public const int ShallowsEscapeRadiusBlocks = 8;
+    public const float ShallowsEscapeRepathSeconds = 1f;
 
     // Fish (Cod, Salmon, Tuna): neutral. A threat within FishDartRangeBlocks (FishAlarmFactor times that for
     // FishAlarmSeconds after a blow) sends it fleeing on its dart clip at FishDartSpeedFactor of its cruise; a player

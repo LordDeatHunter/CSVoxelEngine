@@ -593,8 +593,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     }
 
     // One sea animal at a random height in the water of column (x, z) between its bed and its top water cell, kept
-    // off the bed and under the surface; null when that cell is not water, its body overlaps a block or the hard cap
-    // is full
+    // off the bed and under the surface; null when that cell is not water, the water there is shallower than its body
+    // needs (a school mate's column on a shelf), its body overlaps a block or the hard cap is full
     private Animal? PlaceInWater(ChunkManager chunks, WildlifeKind kind, float x, int bedY, int waterTopY, float z)
     {
         var name = WildlifeSpecies.NameOf(kind);
@@ -607,6 +607,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         var center = new Vector3(x, MathUtils.Lerp(lowest, highest, Random.Shared.NextSingle()), z);
         var (cx, cy, cz) = center.BlockCell();
         if (!chunks.TryGetCell(cx, cy, cz, out var id, out _) || !BlockType.IsFluid(id)) return null;
+        if (SwimDepth.WaterDepth(chunks, cx, cy, cz) < SwimDepth.Needed(height)) return null;
         if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return null;
         return Spawn(name, center);
     }

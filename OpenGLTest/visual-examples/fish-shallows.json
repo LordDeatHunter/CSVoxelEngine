@@ -1,0 +1,31 @@
+{
+  // Fish at a lake shore: run with VOXEL_SCRIPT=visual-examples/fish-shallows.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/fish-shallows/. The lake at x~214, z~-283 on the default seed (water top cell y = 13) runs
+  // from its sand shore (z >= -282) over a one-deep shelf (z -283..-284) to water two and three deep (z <= -285).
+  // The camera hovers creative over the shore facing -Z; cod and a salmon are dropped on the shelf, a cod in the
+  // deeper water and one on the sand. Over half a minute the ones on the shelf swim out to the deeper water, the one
+  // on the sand flops back in, and none of them loses health.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "creative" },
+    { "op": "teleport", "pos": [214.5, 22.5, -277.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [214.5, 19.5, -278.5], "yaw": -90, "pitch": -45 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "spawn", "entity": "cod", "pos": [213.5, 13.1, -283.5] },
+    { "op": "spawn", "entity": "cod", "pos": [215.5, 13.1, -284.5] },
+    { "op": "spawn", "entity": "salmon", "pos": [214.5, 13.1, -283.5] },
+    { "op": "spawn", "entity": "cod", "pos": [214.5, 11.5, -288.5] },
+    { "op": "spawn", "entity": "cod", "pos": [216.5, 14.2, -281.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "t00-dropped" },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "t03" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "t08" },
+    { "op": "wait", "seconds": 10 },
+    { "op": "screenshot", "name": "t18" },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "t33" }
+  ]
+}

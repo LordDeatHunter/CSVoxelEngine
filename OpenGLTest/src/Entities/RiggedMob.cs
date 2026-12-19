@@ -494,9 +494,9 @@ public abstract class RiggedMob : Mob
     /// <see cref="FlightAimHeight"/>, so a flap's lift is a hop that arcs over rather than a nudge the steering
     /// swallows); the wall probe's climb, the floor and the body sweep still apply. A swimmer
     /// (<see cref="Mob.Swims"/>) flies the same way through water: the seabed is its floor
-    /// (<see cref="FlightSteering.GroundBelow"/>), its goal height stays under the surface
-    /// (<see cref="FlightSteering.KeepUnderSurface"/>) and it never steers into a dry cell
-    /// (<see cref="FlightSteering.AvoidDry"/>).
+    /// (<see cref="FlightSteering.GroundBelow"/>), its goal height and its climb stay under the surface
+    /// (<see cref="FlightSteering.SwimCeiling"/>) and it never steers into a dry cell or into water shallower than
+    /// its <see cref="MinSwimDepth"/> (<see cref="FlightSteering.AvoidDry"/>).
     /// </summary>
     protected void Fly(Vector3? goal, bool chasing, float speedFactor, float deltaTime, ChunkManager chunks,
         (float Sink, float Gravity)? glide = null)
@@ -519,13 +519,18 @@ public abstract class RiggedMob : Mob
             var aim = goal ?? Position with { Y = groundTop is { } floor ? floor + half.Y + HoverHeight : Position.Y };
             aim.Y = FlightSteering.GoalHeight(aim.Y + FlightSteering.BobOffset(_flightClock, _bobPhase, flight),
                 groundTop, half.Y, flight, overGround: !chasing);
-            if (Swims) aim.Y = FlightSteering.KeepUnderSurface(aim.Y, Position, half.Y, chunks);
+            var ceiling = Swims ? FlightSteering.SwimCeiling(Position, half.Y, chunks) : float.PositiveInfinity;
+            aim.Y = MathF.Min(aim.Y, ceiling);
             FlightAimHeight = aim.Y;
 
             var desired = FlightSteering.DesiredVelocity(Position, aim, flight, speedFactor);
             if (glide is { } g) desired.Y = -g.Sink;
             desired = FlightSteering.AvoidSolids(Position, half, desired, flight.VerticalSpeed * speedFactor, chunks);
-            if (Swims) desired = FlightSteering.AvoidDry(Position, desired, chunks);
+            if (Swims)
+            {
+                desired.Y = FlightSteering.HoldUnderCeiling(desired.Y, Position.Y, ceiling);
+                desired = FlightSteering.AvoidDry(Position, desired, MinSwimDepth, chunks);
+            }
             var steered = BodyMotion.Steer(_velocity, desired, flight.Acceleration, deltaTime);
             // Gliding with no wall to climb, it falls under its own weight until it sinks at the glide speed
             if (glide is { } fall && desired.Y <= -fall.Sink && _velocity.Y > -fall.Sink)
@@ -555,6 +560,10 @@ public abstract class RiggedMob : Mob
         LeanIntoFlight(deltaTime);
         return true;
     }
+
+    /// <summary>The water depth a swimmer (<see cref="Mob.Swims"/>) needs: <see cref="Fly"/> treats shallower water as
+    /// a wall. 0, none, by default.</summary>
+    protected virtual float MinSwimDepth => 0f;
 
     /// <summary>Whether a flyer of this kind pitches into its climb and banks into its turn
     /// (<see cref="BodyEffect"/>). True by default; a body that stays level (a sky jellyfish, whose bell is stood

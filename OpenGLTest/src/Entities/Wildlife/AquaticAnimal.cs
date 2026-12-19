@@ -7,10 +7,12 @@ namespace VoxelEngine.Entities.Wildlife;
 /// <summary>
 /// An animal of the sea (<see cref="Fish"/>, <see cref="Shark"/>, <see cref="Jellyfish"/>): a flyer whose medium is
 /// water (<see cref="Mob.Swims"/>). In water it steers like any flyer (<see cref="SwimToward"/>, through
-/// <see cref="RiggedMob.Fly"/>), kept under the surface and off the shore; with no fluid in the cell of its body it
-/// is beached: a walker falling under gravity that plays its <see cref="BeachedClip"/> (a fish flops, hopping about)
-/// and loses <see cref="WildlifeConfig.BeachedDamage"/> every <see cref="WildlifeConfig.BeachedDamageIntervalSeconds"/>
-/// until it is in water again. A dying swimmer is a walker too, so it floats belly-up where it died. Since a client
+/// <see cref="RiggedMob.Fly"/>), kept under the surface, off the shore and out of water shallower than its body
+/// needs (<see cref="SwimDepth"/>); one that finds itself in such shallows swims to the nearest water deep enough
+/// first. With no fluid in the cells of its center and belly (<see cref="SwimDepth.InWater"/>) it is beached: a
+/// walker falling under gravity that plays its <see cref="BeachedClip"/> (a fish flops, hopping toward the nearest
+/// water) and loses <see cref="WildlifeConfig.BeachedDamage"/> every
+/// <see cref="WildlifeConfig.BeachedDamageIntervalSeconds"/> until it is in water again. A dying swimmer is a walker too, so it floats belly-up where it died. Since a client
 /// cannot tell a darting body from a cruising one, nor a beached one from a hovering one, both ride the animal's
 /// <see cref="Posture"/> to its mirror. Main thread only.
 /// </summary>
@@ -23,6 +25,8 @@ public abstract class AquaticAnimal : Animal
     private bool _beached;
     private float _flopTimer;
     private float _beachedTimer;
+    private Vector3? _deepWater;
+    private float _deepWaterTimer;
 
     protected AquaticAnimal(EntityType type, Vector3 position, FlightTuning swim, bool spawnIn)
         : base(type, position, swim.CruiseSpeed, spawnIn, swim)
@@ -72,6 +76,9 @@ public abstract class AquaticAnimal : Animal
     /// <paramref name="wander"/> (null: it holds where it is): the kind calls <see cref="Swim"/> with its goal.</summary>
     protected abstract void SwimToward(IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks);
 
+    /// <inheritdoc />
+    protected override float MinSwimDepth => SwimDepth.Needed(BodyHeight);
+
     /// <summary>Flies one frame through water toward <paramref name="goal"/> at <paramref name="speedFactor"/> of
     /// its cruise (a status effect's slowing applied).</summary>
     protected void Swim(Vector3? goal, bool chasing, float speedFactor, float deltaTime, ChunkManager chunks) =>
@@ -102,16 +109,40 @@ public abstract class AquaticAnimal : Animal
             return;
         }
 
-        var (x, y, z) = Position.BlockCell();
-        SetBeached(!BlockType.HoldsFluid(chunks.GetBlockGlobal(x, y, z)));
+        SetBeached(!SwimDepth.InWater(chunks, Position, BodyHalfHeight));
         if (_beached)
         {
-            TickBeached(deltaTime);
+            TickBeached(deltaTime, chunks);
             Walk(Vector3.Zero, null, 0f, 0f, 0f, deltaTime, chunks);
             return;
         }
 
+        if (DeepWaterGoal(deltaTime, chunks) is { } deep)
+        {
+            Swim(deep, chasing: true, 1f, deltaTime, chunks);
+            return;
+        }
+
         SwimToward(target, wander, deltaTime, chunks);
+    }
+
+    // In water shallower than it needs, the nearest column deep enough (searched again now and then); null in deep
+    // water, or when there is none near to swim to
+    private Vector3? DeepWaterGoal(float deltaTime, ChunkManager chunks)
+    {
+        var (x, y, z) = Position.BlockCell();
+        if (SwimDepth.WaterDepth(chunks, x, y, z) >= MinSwimDepth)
+        {
+            _deepWater = null;
+            _deepWaterTimer = 0f;
+            return null;
+        }
+
+        _deepWaterTimer -= deltaTime;
+        if (_deepWaterTimer > 0f) return _deepWater;
+        _deepWaterTimer = WildlifeConfig.ShallowsEscapeRepathSeconds;
+        _deepWater = SwimDepth.NearestDeep(chunks, Position, MinSwimDepth, WildlifeConfig.ShallowsEscapeRadiusBlocks);
+        return _deepWater;
     }
 
     private void SetBeached(bool beached)
@@ -123,8 +154,9 @@ public abstract class AquaticAnimal : Animal
         ApplyGait();
     }
 
-    // Out of water: a hop now and then (a fish flopping about), and a little damage as it suffocates
-    private void TickBeached(float deltaTime)
+    // Out of water: a hop now and then toward the nearest water (a fish flopping about, at random with none near), and
+    // a little damage as it suffocates
+    private void TickBeached(float deltaTime, ChunkManager chunks)
     {
         _beachedTimer += deltaTime;
         while (_beachedTimer >= WildlifeConfig.BeachedDamageIntervalSeconds && !IsDead)
@@ -138,7 +170,13 @@ public abstract class AquaticAnimal : Animal
         if (_flopTimer > 0f || !IsGrounded) return;
         _flopTimer = Roll(WildlifeConfig.FlopMinSeconds, WildlifeConfig.FlopMaxSeconds);
         var side = WildlifeConfig.FlopSideSpeed;
-        SetVelocity(new Vector3(Roll(-side, side), WildlifeConfig.FlopHopSpeed, Roll(-side, side)));
+        var hop = new Vector3(Roll(-side, side), 0f, Roll(-side, side));
+        if (SwimDepth.NearestWater(chunks, Position, WildlifeConfig.FlopWaterSearchBlocks) is { } water)
+        {
+            var toward = DirectionTo(Position with { Y = 0f }, water with { Y = 0f });
+            hop = toward * WildlifeConfig.FlopTowardWaterSpeed + hop * 0.25f;
+        }
+        SetVelocity(hop with { Y = WildlifeConfig.FlopHopSpeed });
         IsGrounded = false;
     }
 
