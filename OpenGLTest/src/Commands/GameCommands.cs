@@ -21,6 +21,7 @@ public static class GameCommands
         KillCommand.Register(dispatcher);
         KillMobsCommand.Register(dispatcher);
         LocateCommand.Register(dispatcher);
+        SeedCommand.Register(dispatcher);
         OperatorCommands.Register(dispatcher);
         return dispatcher;
     }

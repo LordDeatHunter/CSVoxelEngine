@@ -939,7 +939,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CliffVineGenerator.cs  # Dynamic wall-attached cliff_vine strands hanging from the top of forest/jungle/taiga cliff faces
         JungleBushGenerator.cs # Dynamic whole-footprint horizontal bushes on flat Jungle/Forest ground
         JungleMud.cs           # the jungle floor's mud: noise patches (seed offset 188) read by the column fill for jungle columns only
-        IceSpikeGenerator.cs   # rare single-column ice spikes on the frozen plains
+        IceSpikeGenerator.cs   # rare ice spike clusters (leaning tapering SweptForm cones) on the frozen plains
         LilyPadGenerator.cs    # lily pads floating on ponds (PlantClumps)
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava)
         MeteorGenerator.cs     # a blast crater with scattered meteor rock

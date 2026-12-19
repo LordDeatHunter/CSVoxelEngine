@@ -158,7 +158,7 @@ public sealed class SnowIceTests
             var wx = cx * Chunk.Size + x;
             var wz = cz * Chunk.Size + z;
             if (TerrainGenerator.BiomeAt(wx, wz) != Biome.Frozen) continue;
-            if (IceSpikeGenerator.TryGetSpike(wx, wz, out _, out _)) continue;
+            if (IceSpikeGenerator.Covers(wx, wz)) continue;
             if (SnowGenerator.DepthAt(wx, wz, 0) <= 0) continue;
             // A tundra shrub legitimately takes the snow cell over permafrost
             if (FoliageGenerator.TryGetDeadShrub(wx, wz)) continue;
@@ -217,7 +217,7 @@ public sealed class SnowIceTests
                 var wx = cx * Chunk.Size + x;
                 var wz = cz * Chunk.Size + z;
                 if (column.Biomes[i] != Biome.Frozen || column.Oasis[i]) continue;
-                if (IceSpikeGenerator.TryGetSpike(wx, wz, out _, out _)) continue;
+                if (IceSpikeGenerator.Covers(wx, wz)) continue;
                 var height = column.Heights[i];
                 if (TerrainGenerator.IsWaterColumn(wx, wz, column.Bed[i])) continue;
 

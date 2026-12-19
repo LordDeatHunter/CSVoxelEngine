@@ -9,6 +9,7 @@ using System.Numerics;
 using System.Threading;
 using VoxelEngine.Audio;
 using VoxelEngine.Commands;
+using VoxelEngine.Commands.Definitions;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Content.StatusEffects;
@@ -881,6 +882,15 @@ public sealed class GameServerTests : IDisposable
         Assert.True(StructureLocator.TryFindTower((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Z),
             WorldGenerationConfig.TowerLocateRings, out var location));
         Assert.Equal((location.LandX, location.LandZ), (landX, landZ));
+    }
+
+    [Fact]
+    public void ASeedCommandAnswersAClientWithTheServersSeed()
+    {
+        using var client = Connect("Curious");
+        SendLine(client, "/seed");
+
+        AwaitSystemLine(client, m => m.Text == SeedCommand.Line(WorldGenerationConfig.Seed));
     }
 
     [Fact]

@@ -160,8 +160,8 @@ public sealed class StampGateTests
                 var map = new CaveBiomeMap();
                 if (CaveBiomes.Fill(map, c, x, y, z)) CaveOres.Stamp(b, map, x, y, z);
             }, true),
-        new("IceSpikes", Stage.IceSpikes, (c, _) => IceSpikeGenerator.WriteBand(c),
-            (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => IceSpikeGenerator.Stamp(b, x, y, z), false),
+        new("IceSpikes", Stage.IceSpikes, (c, nb) => IceSpikeGenerator.WriteBand(c, nb.Max),
+            (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => IceSpikeGenerator.Stamp(b, c, x, y, z), false),
         new("SnowGround", Stage.Snow, (c, _) => SnowGenerator.GroundWriteBand(c),
             (ushort[] b, ref byte[]? _, ColumnData c, int x, int y, int z) => SnowGenerator.StampGround(b, c, x, y, z), true),
         new("Pebbles", Stage.Pebbles, (c, _) => PebbleGenerator.WriteBand(c),

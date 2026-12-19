@@ -1,0 +1,18 @@
+{
+  // Ice spikes: run with VOXEL_SCRIPT=visual-examples/ice-spikes.json VOXEL_TIME=147 from OpenGLTest/ (default seed, Dynamic).
+  // Films three clusters in the frozen biome far west: a tall one with satellites (-1500, 800), a short crowded one
+  // (-1499, 308) and the tallest (-1497, -833), each from the east looking west. Shots land in visual/ice-spikes/.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-1490.5, 22, 800.5], "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "tall-cluster", "hideHud": true },
+    { "op": "teleport", "pos": [-1491.5, 25, 308.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "screenshot", "name": "short-cluster", "hideHud": true },
+    { "op": "teleport", "pos": [-1487.5, 38, -833.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 18 },
+    { "op": "screenshot", "name": "tallest", "hideHud": true }
+  ]
+}

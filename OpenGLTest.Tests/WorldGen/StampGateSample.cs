@@ -438,8 +438,9 @@ internal static class StampGateSample
             for (var x = x0; x < x0 + Chunk.Size && found < want; x++)
             for (var z = z0; z < z0 + Chunk.Size && found < want; z++)
             {
-                if (!IceSpikeGenerator.TryGetSpike(x, z, out _, out _)) continue;
-                addFootprint(x, z, x, z);
+                if (!IceSpikeGenerator.TryGetSpike(x, z, out _)) continue;
+                const int reach = WorldGenerationConfig.IceSpikeReachBlocks;
+                addFootprint(x - reach, z - reach, x + reach, z + reach);
                 found++;
             }
         }
