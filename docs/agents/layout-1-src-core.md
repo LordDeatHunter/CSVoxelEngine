@@ -250,6 +250,8 @@ OpenGLTest/
                                #   cells, candidates, reach, drop, width, slot and the verdict cache
       FarmingConfig.cs         # farming: farmland's water reach
       FishingConfig.cs         # fishing: the line's dangle and sag, the cast, the lure, attraction and the bite, the reel minigame
+      StationDisplayConfig.cs  # how stations show what they hold: the quern input's seat floor, the clay shaping's
+                               #   lump and piece sizes, squash, hit settle time and bits
       SpireConfig.cs           # the funky spires: cluster cells and gates, form spread and footprint, horn, column and
                                #   crest shapes, ledges and lobes, water headroom, the fall's water search, chance and drop
       MegaArchConfig.cs        # the mega arches: cells, chance and size skew, pillar radius, span and lean, crown, roof

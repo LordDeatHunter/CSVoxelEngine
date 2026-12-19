@@ -187,6 +187,18 @@ public static class MathUtils
         return MathF.Sin(MathF.Tau * cycles * t) * (1f - t);
     }
 
+    /// <summary>
+    /// The squash and stretch of a soft thing struck from above, as <paramref name="t"/> runs 0 to 1: -1 at the blow
+    /// (flattest), then <paramref name="cycles"/> swings between stretched (positive) and squashed that ring down to 0 by
+    /// the end. Scale a height by <c>1 + amount * value</c>.
+    /// </summary>
+    public static float SquashStretch(float t, float cycles)
+    {
+        t = Clamp01(t);
+        var fade = 1f - t;
+        return -MathF.Cos(MathF.Tau * cycles * t) * fade * fade;
+    }
+
     /// <summary>Ball-drop bounces settling at 1; 0 at 0 and exactly 1 at 1.</summary>
     public static float EaseOutBounce(float t)
     {

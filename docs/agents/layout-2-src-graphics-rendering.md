@@ -153,6 +153,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ThrowZoom.cs             # GL-free throw charge zoom: the FOV target from the charge and its spring step
       ToolShatter.cs           # GL-free rules of a tool that ran out of durability
       WorkHitJolt.cs           # GL-free twin of the jolt a tool's hit gives the pile on a work station (SmithingPasses.DrawPile)
+      ClayShaping.cs           # GL-free twin of a pool station's shaping: the lump shrinking as the piece grows in its
+                               #   place, the eased progress, the hit's squash and stretch and its bits of clay
     Lod/                       # the far LOD from real blocks (plans/LOD.md): scanned cells, region meshes, exclusive visibility
       Cells/                   # the recorded world the region builds read
         LodCellRules.cs        # the one rule turning a 2x2x2 group of blocks or cells into a cell (solid/fluid/air, the
@@ -650,10 +652,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and the assumed blade (SliceTrailSystem.AssumedBlade) while a remote player swings
         SmithingPasses.cs      # the works' draws: a bloomery's charge in the throat, fuel bed, blooms and
                                #   heat glow (BloomeryLayout), the stack and waiting results on a work station (anvil,
-                               #   fleshing beam, leather table), and a tanning vat's liquid, hides and leather; uses
+                               #   fleshing beam, leather table), a pool station's lump becoming its piece (ClayShaping), and a tanning vat's liquid, hides and leather; uses
                                #   StationPasses' meshes, ember quad and vat liquids
         StationPasses.cs       # the station passes ride inside entityPass: RenderCampfireCooking,
-                               #   RenderQuerns, RenderKilns (crucible mesh, molten pool, the last charged
+                               #   RenderQuerns (the input lying on the runner stone and turning with
+                               #   it, QuernRenderer.InputSeat), RenderKilns (crucible mesh, molten pool, the last charged
                                #   input hovering over the rim and shrinking into it, stored
                                #   fuel lying flat) and RenderCastings (the pouring liquid
                                #   dissolving into the cast, drawn at CastingRenderer.ResultSize
