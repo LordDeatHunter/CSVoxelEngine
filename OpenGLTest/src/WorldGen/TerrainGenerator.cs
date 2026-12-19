@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
@@ -848,6 +849,9 @@ public static class TerrainGenerator
         funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the worldgen anomalies' islands, ledges, pillars, needles, bridges, mushroom rocks and hollow hills
         funky = AnomalyColumns.Apply(chunkX, chunkZ, anomalies, heights, funky);
+        // Last, the desert sinkholes drop the columns they open to the sky, so the sun lights their shafts; their
+        // verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
+        if (waterfalls) DesertSinkholes.LowerColumns(chunkX, chunkZ, heights);
 
         var seaCliffs = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;

@@ -1346,6 +1346,27 @@ surface into a wider bell at its foot; its mouth (each column's own top cell) is
 stamp follows; the site cache is keyed by cell, seed and profile. Trees keep their trunks off a mouth
 (`TreeGenerator.TryGetTree` asks `JungleShafts.IntersectsDisc`); the cave palette dresses the shaft walls below the echo
 cover. `JungleShaftTests`; `visual-examples/jungle-caves.json` (mouth, down the shaft, its bell, a tube; `VOXEL_TIME=147`).
+
+**Desert sinkholes** (`WorldGen/Caves/DesertSinkholes.cs`, tuning `WorldFeatureConfig.DesertSinkhole*`, Dynamic only, its own
+`Stage.DesertSinkholes` right after the cave dressing, so the cave palette, the strata and the dressing never repaint its walls
+or hang webs in its shaft). At most one per 256-block cell (`DesertSinkholeCellShift`, chance `DesertSinkholeChance`, salt
+0x5E85), kept where the center and a ring round its mouth are dry desert within `DesertSinkholeMaxStep` of the center's ground,
+clear of the `FeatureExclusion` footprints and any oasis disc. A near-round shaft (radius `DesertSinkholeMin/MaxRadius`, its
+outline wobbling round the circle, narrowing by `DesertSinkholeNarrowing` as it falls) drops `DesertSinkholeMin/MaxDepth` rows
+from a mouth that flares out by `DesertSinkholeFlare` over its top `DesertSinkholeFlareRows` rows, every column crumbling its
+own way, into a domed cavern (`DesertSinkholeCavernRows` high, `DesertSinkholeCavernWiden` wider) with a sealed floor strewn
+with sandstone pebbles, from which 2-3 tunnels lead off down into the rock. The walls are a `DesertSinkholeShell`-thick shell
+of strata bands `DesertSinkholeBandRows` rows high (sandstone, ochre clay, red sandstone, cobbled sandstone, stonier with
+depth), each band's face stepping in or out by up to `DesertSinkholeLedge`; a malachite stain runs down one side of its lower
+half. `CellAt` is the one per-cell rule (Air, Wall, Firm, Solid): a wall band replaces only the desert's own rock and sand
+(`IsHost`), so ores and the caves crossing it keep their cells, and the rim's `Firm` cells firm only loose ground overhanging
+the cut, so the rim keeps its sand and no falling block hangs over the hole. The heightmap follows the hole:
+`DesertSinkholes.LowerColumns`, the last step of `TerrainGenerator.Compute`, drops every column the hole opens to the sky to its
+first closed row, so the sun lights the shaft to its floor; the verdict measures its ground on `WaterfallProbe` columns
+(built without that step) and so never recurses. No tree or cactus is planted within `DesertSinkholeTreeMargin` of the mouth
+(`DesertSinkholes.IsNear`, read by `TreeGenerator.SpeciesAt`). The far LOD and the map read the real blocks. Seed 1337's
+nearest lie far from spawn ((1752, 2417) on bare desert rock, (2877, -2387) in sand). `DesertSinkholeTests`;
+`visual-examples/desert-sinkholes.json` (`VOXEL_TIME=294`: the rims, down the shaft, its banded wall, the cavern, up the shaft).
 The jungle echo has its own fog and ambient (`SkyConfig.CaveFogJungleEcho`/`CaveAmbientJungleEcho`), mist motes and Miner's
 Chest table (`ruin_underground_jungle`). The four Y-band ores shift
 their thresholds per cell by biome (`CaveRichness`: malachite richer in crystal, coal in fungal and desert echo caves but leaner

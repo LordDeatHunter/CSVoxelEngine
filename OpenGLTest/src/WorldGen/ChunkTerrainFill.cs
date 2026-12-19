@@ -429,6 +429,17 @@ internal static class ChunkTerrainFill
             CaveDressing.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveDressing);
 
+        // The desert sinkholes, after the cave palette, the strata and the cave dressing, so their banded walls keep
+        // their blocks and no web hangs in a sunlit shaft
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic
+            && Admits(stampGates, DesertSinkholes.WriteBand(worldX0, worldZ0), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            DesertSinkholes.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.DesertSinkholes);
+
         // The jungle groves: forested caverns deep under the jungle, dug and dressed whole after every natural stamp,
         // so nothing grows over their floor or fills their pond. Dynamic only
         if (JungleGroveConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic

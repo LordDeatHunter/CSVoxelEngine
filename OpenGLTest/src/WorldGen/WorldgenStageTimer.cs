@@ -107,6 +107,8 @@ internal sealed class WorldgenStageTimer
         CoastFeatures,
         /// <summary>CaveDressing.Stamp: scattered webs, vines, loam and ice.</summary>
         CaveDressing,
+        /// <summary>DesertSinkholes.Stamp: the banded shafts, their caverns and tunnels.</summary>
+        DesertSinkholes,
         /// <summary>JungleGroves.Stamp: the forested caverns deep under the jungle.</summary>
         JungleGroves,
         /// <summary>SpiderDenStamp.Stamp: the dens' cavern, cracks and dressing.</summary>
