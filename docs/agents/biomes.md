@@ -894,6 +894,43 @@ chunk column's band; the same cells from every chunk across borders; no floating
 cell and seed); `visual-examples/hill-outcrops.json` (`outcrops_*`, low shots beside single ribs on the steppe, in the forest and
 the taiga, and one from above).
 
+**Big boulders** (`WorldGen/Features/BigBoulders.cs`, `BoulderShape.cs`, `BoulderSite.cs`, `BigBoulderStamp.cs`, tuning
+`BoulderConfig`, Dynamic only). Lone angular rocks from knee-high stones to rare giants 6-10 blocks over the ground, sunk into
+it, about a third of them a cluster of a big one and 1-3 smaller ones fanned out on one side, now and then standing in a lake's or
+river's shallows. **Sites**: one candidate per `BigBoulderCellBlocks` (36) cell (`TerrainSites.TryRoll`, salt `BBLD`), kept with
+`BigBoulderChance` times its center biome's share (`BigBoulders.BiomeShare`: the forest and taiga all of it, the steppe,
+savanna, jungle, frozen, Charred, swamp and desert less, the ocean and mangrove none; the erg's dunes keep none through
+`FeatureExclusion`), off `BigBoulderSpawnClearRadius` round the origin and every `FeatureExclusion`,
+`SurfaceStructureFootprints`, `WaterfallSites`, cenote, desert sinkhole and jungle shaft footprint within `BigBoulders.Reach`,
+and off a hill outcrop (`HillOutcrops.IsNear`). The verdict (`BigBoulders.SiteAt`, a `GenerationalCache`, reset by
+`WorldSeed.Apply`) is the whole cluster voxelized (`BoulderShape.Build`) as a `BoulderSite`, so every chunk stamps the same
+cells. **Shape**: each rock is a superellipsoid (`BigBoulderSquareness`) in its own frame, turned by a hashed yaw and leaned by
+up to `BigBoulderMaxLean`, its half height hashed (skewed small; `BigBoulderGiantChance` of the main rocks are giants), its two
+horizontal half extents a hashed aspect of it; cut by a near-flat top, `BigBoulderMinFacets`..`MaxFacets` steep facets (normals
+within `BigBoulderFacetTilt` of horizontal, so they stand as flat walls rather than terraced slopes) and up to
+`BigBoulderMaxChips` chips on the upper edges, each at a hashed share of the body's support in its direction; the inside test
+is roughened per cell and every column filled as one span (the body is convex). It sinks `BigBoulderMinSink`..`MaxSink` of its
+height under its center column's ground; cells deeper than `BigBoulderBurial` under their own column's ground are dropped. A
+column hanging over its ground by at most `BigBoulderMaxGap` (or `BigBoulderMaxGapPerHalfHeight` of a big rock's half height)
+is propped with stone down to it, a larger gap (a cliff edge) drops the rock, as do lava, the ocean biome, water deeper than
+`BigBoulderMaxWaterDepth` at its center, a top past `SurfaceClearance` and fewer than three blocks shown. The main rock decides
+the cluster; a failing satellite is left out. **Material** by the center's biome: sandstone or red sandstone in the desert,
+basalt in the Charred land, stone elsewhere, with cobble where a hashed sinusoid field passes `BigBoulderCobbleThreshold` plus a
+`BigBoulderCobbleSpeckle`, and on the upper side of the wet and wooded biomes' rocks moss (mossy cobblestone; overgrown stone
+in the jungle) where a second field plus the biome's moss bias passes `BigBoulderMossThreshold`. A cluster whose center wears
+snow (`SnowGenerator.HasSnow`) caps every column top with snow, since the snow pass only covers the column heights.
+**Blocks** (`BigBoulderStamp`, stage `BigBoulders` right after `HillOutcrops`, same reasons): a cell above its column's ground
+goes into air, a tree's leaves or water (a crown over the rock is pushed aside, a rock in the shallows breaks the surface),
+never into wood or another stamp's block; a cell at or under it replaces the soil but never a cave's air or a fluid; every
+write zeroes the state byte. Its band reads the neighborhood maximum (`FeatureReachChunks` includes `BigBoulders.Reach`).
+**Clearance** (`BigBoulders.IsNear`, within `BigBoulderClearance` of any column a rock covers): no tree trunk
+(`TreeGenerator.TryGetSite`), fallen log (both ends) or small boulder stands there, so no tree grows through a boulder. The far
+LOD shows the real blocks. `BigBoulderTests` (no Legacy boulders; every cell above the ground resting on the ground or the rock,
+within burial, band and spawn clearing, no lava, no structure footprint, some giants; the same cells from every chunk across
+borders; no trunk in the kept-clear mask; pure of cell and seed); `StampGateTests` (`BigBoulders`);
+`visual-examples/big-boulders.json` (`boulders_*`: a steppe cluster, the savanna and steppe giants, a desert sandstone rock, a
+rock in a stream and a vista over the open steppe near the spawn).
+
 **Sea cliffs** (`WorldGen/Coast/`, tuning `SeaCliffConfig`, Dynamic only). Rare stretches of coast where the beach gives
 way to tall pale cliffs rising sheer out of deep water, with grottos, arches and passages cut into them (the Capri / blue
 grotto look). **Where**: `SeaCliffs.Region` is a low-frequency mask noise (seed offset 310) past `RegionThreshold`,
@@ -1248,7 +1285,8 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   axis); `visual-examples/hollow-logs.json` (`VOXEL_TIME=147`) frames one in each biome.
 - **Boulders** (`BoulderGenerator`): a rare 2-4 cell blob of stone or cobblestone on the forest,
   taiga, steppe and savanna floor, never beside a Dynamic hill outcrop (`HillOutcrops.IsNear`, see
-  "Hill outcrops", which are the tilted, half-buried bigger rocks of the same biomes).
+  "Hill outcrops", which are the tilted, half-buried bigger rocks of the same biomes) or a big boulder
+  (`BigBoulders.IsNear`, see "Big boulders").
 - **Cairns** (`CairnGenerator`): a three-cell cobblestone stack with a one-stone pebble hat on a
   local summit.
 - **Ruined pillars** (`RuinedPillarGenerator`) and the **desert well** (`DesertWellGenerator`):

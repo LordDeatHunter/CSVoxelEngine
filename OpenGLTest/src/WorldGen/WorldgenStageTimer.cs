@@ -123,6 +123,8 @@ internal sealed class WorldgenStageTimer
         Dungeons,
         /// <summary>HillOutcropStamp.Stamp: the tilted stone ribs and rounded stones on grassy slopes.</summary>
         HillOutcrops,
+        /// <summary>BigBoulderStamp.Stamp: the big lone boulders and their clusters.</summary>
+        BigBoulders,
         /// <summary>IceSpikeGenerator.Stamp.</summary>
         IceSpikes,
         /// <summary>SnowGenerator.StampGround and StampCanopy.</summary>

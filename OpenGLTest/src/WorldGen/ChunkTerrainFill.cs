@@ -508,6 +508,12 @@ internal static class ChunkTerrainFill
             HillOutcropStamp.Stamp(blocks, chunk.StateArray, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.HillOutcrops);
 
+        // The big lone boulders, with the outcrops and for the same reasons; the trees, logs and small boulders before
+        // them already kept their trunks off the rock (BigBoulders.IsNear)
+        if (Admits(stampGates, BigBoulderStamp.WriteBand(column, neighborhoodMaxHeight), lowerBoundY))
+            BigBoulderStamp.Stamp(blocks, chunk.StateArray, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.BigBoulders);
+
         // Frozen-only ice spikes go down before the snow, so a spike keeps its base cell
         if (WorldGenerationConfig.SnowAndIceEnabled
             && Admits(stampGates, IceSpikeGenerator.WriteBand(column), lowerBoundY))
@@ -798,7 +804,8 @@ internal static class ChunkTerrainFill
     private static readonly int FeatureReachChunks =
         Math.Max(
             (Math.Max(Math.Max(Math.Max(BoulderGenerator.HorizontalReach, DesertWellGenerator.FootprintRadius),
-                 WorldFeatureConfig.FallenLogMaxLength), HillOutcrops.Reach) + Chunk.Size - 1) / Chunk.Size,
+                 WorldFeatureConfig.FallenLogMaxLength), Math.Max(HillOutcrops.Reach, BigBoulders.Reach)) + Chunk.Size - 1)
+            / Chunk.Size,
             // A tower's band reads NeighborhoodHeights' maximum as an upper bound on its ground, so the scan
             // must reach the tower's center column from every chunk its footprint covers. Free while
             // TreeGenerator.ReachChunkRadius >= 2 (it is 2 today); kept so the band never under-covers.

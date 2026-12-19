@@ -1,0 +1,40 @@
+{
+  // Big lone boulders (WorldGen/Features/BigBoulders, Dynamic, default seed): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/big-boulders.json
+  // Low hovering shots looking north at the steppe cluster at (95, 122), the savanna giant at (489, -204), the steppe
+  // giants at (158, 518), the desert sandstone rock at (261, 405) and the rock standing in a stream at (-53, 450), then
+  // a vista over the open steppe near the spawn
+  "steps": [
+    {"op": "fly", "on": true},
+    {"op": "teleport", "pos": [95.5, 15, 140.5], "yaw": -90, "pitch": -10},
+    {"op": "wait", "seconds": 20},
+    {"op": "teleport", "pos": [95.5, 15, 140.5], "yaw": -90, "pitch": -10},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_steppe_cluster", "hideHud": true},
+    {"op": "teleport", "pos": [489.5, 23, -177.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 12},
+    {"op": "teleport", "pos": [489.5, 23, -177.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_savanna_giant", "hideHud": true},
+    {"op": "teleport", "pos": [158.5, 28, 548.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 12},
+    {"op": "teleport", "pos": [158.5, 28, 548.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_steppe_giants", "hideHud": true},
+    {"op": "teleport", "pos": [261.5, 18, 423.5], "yaw": -90, "pitch": -10},
+    {"op": "wait", "seconds": 12},
+    {"op": "teleport", "pos": [261.5, 18, 423.5], "yaw": -90, "pitch": -10},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_desert", "hideHud": true},
+    {"op": "teleport", "pos": [-52.5, 18, 464.5], "yaw": -90, "pitch": -35},
+    {"op": "wait", "seconds": 12},
+    {"op": "teleport", "pos": [-52.5, 18, 464.5], "yaw": -90, "pitch": -35},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_in_water", "hideHud": true},
+    {"op": "teleport", "pos": [-19.5, 40, 140.5], "yaw": -90, "pitch": -22},
+    {"op": "wait", "seconds": 12},
+    {"op": "teleport", "pos": [-19.5, 40, 140.5], "yaw": -90, "pitch": -22},
+    {"op": "wait", "seconds": 2},
+    {"op": "screenshot", "name": "boulders_steppe_vista", "hideHud": true}
+  ]
+}

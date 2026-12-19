@@ -270,7 +270,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
                                #   pools without dry pits and mangrove roots that all end on the ground
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
-                               #   tableland stair, mask zeros, real treads and the desert risers' strata
+                               #   tableland stair, mask zeros, real treads and the desert risers' strata; BigBoulderTests
+                               #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity
       Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
