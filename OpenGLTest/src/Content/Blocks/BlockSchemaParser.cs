@@ -537,7 +537,7 @@ internal static class BlockSchemaParser
     /// <summary>Reads a block's <c>workstation</c> object, or null without one. A work station is a plain model block
     /// naming a tool tag and a recipe folder (a plain name, no path); the tag is checked once tags load.</summary>
     internal static WorkStationProfile? ParseWorkStation(BlockDefinition.WorkStationDefinition? definition,
-        BlockRenderer renderer, string path)
+        BlockRenderer renderer, string path, string placeSfx)
     {
         if (definition == null) return null;
         if (renderer is not BlockRenderer.Model)
@@ -556,7 +556,8 @@ internal static class BlockSchemaParser
         var stack = definition.Stack ?? 0;
         if (definition.Stack != null && stack is < 1 or > 64)
             throw new InvalidOperationException($"Block '{path}' has workstation stack {stack}; expected 1..64.");
-        return new WorkStationProfile(definition.Tool, definition.Recipes, surface, stack, definition.Pool ?? false);
+        return new WorkStationProfile(definition.Tool, definition.Recipes, surface, stack, definition.Pool ?? false,
+            BlockLoader.ResolveEditSfx(path, "workstation.doneSfx", definition.DoneSfx, placeSfx));
     }
 
     /// <summary>

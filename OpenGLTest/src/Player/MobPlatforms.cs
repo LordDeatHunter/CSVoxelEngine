@@ -69,7 +69,11 @@ public static class MobPlatforms
     /// with <see cref="NetworkConfig.NetPlatformSlackBlocks"/> to spare. Wide on purpose: the server compares a
     /// client's reported eye with its own mob, which the client saw a moment earlier and elsewhere.
     /// </summary>
-    public static bool Supports(IReadOnlyList<Mob> mobs, Vector3 eye)
+    public static bool Supports(IReadOnlyList<Mob> mobs, Vector3 eye) => Under(mobs, eye) != null;
+
+    /// <summary>The platform of <paramref name="mobs"/> that may be holding a body whose eye is at
+    /// <paramref name="eye"/> (as <see cref="Supports"/> judges it), or null.</summary>
+    public static Mob? Under(IReadOnlyList<Mob> mobs, Vector3 eye)
     {
         var feet = eye.Y - Camera.EyeHeight;
         for (var i = 0; i < mobs.Count; i++)
@@ -77,8 +81,8 @@ public static class MobPlatforms
             var mob = mobs[i];
             if (mob.IsPlatform && Over(eye, mob, NetworkConfig.NetPlatformSlackBlocks)
                                && MathF.Abs(feet - TopOf(mob)) <= NetworkConfig.NetPlatformReachBlocks)
-                return true;
+                return mob;
         }
-        return false;
+        return null;
     }
 }

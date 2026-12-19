@@ -423,7 +423,7 @@ is no wrought iron: the bloom is the forge metal.
   player's body settles slowly into its top half (`SinkLayer`, the same rule on a client and a server), and
   `BellowsSquash` (`SmithingStations.Bellows`, display only, fed every player's feet by `LocalPlayer.UpdatePlayerModel`)
   holds the bag down to the lowest feet standing in it and swells it back at `BloomeryConfig.BellowsExpandSpeed` once
-  they leave. While it is not a full block its cell sits in `ChunkManager.SwingingCells`, so the mesher leaves it out
+  they leave (raising `Released`, the `bellows_return` intake, the step a bag pressed far enough is let go). While it is not a full block its cell sits in `ChunkManager.SwingingCells`, so the mesher leaves it out
   (the bellows never joins the greedy pass for that) and `SmithingPasses` draws its cube squashed; it sets
   `occludes: false`, since a squashed bag must not hide the face of the block beside it. Only player bodies sink, so a
   mob standing on it does not press it down (`BellowsSquashTests`, `visual-examples/bellows-squash.json`). It works only from a **tuyere**: the cells the profile names, turned with
@@ -439,7 +439,7 @@ is no wrought iron: the bloom is the forge metal.
   a client: the local player's `FallTracker` landing (`LocalPlayer`, beside the fall damage; not in water), a server
   player's accepted state (`ServerPlayer.ObserveAcceptedState` returns the landing's drop, `PlayerSessions.PressOnLanding`;
   `ServerPlayerLandingTests`), and every non-flying mob's dry landing (`Mob.NoteLanding` keeps the fall for
-  `Mob.TryTakeBellowsLanding`, taken in `World.Update` apart from the cosmetic landing dust). Item drops never press. A later
+  `Mob.TryTakeDryLanding`, taken in `World.Update` apart from the cosmetic landing dust; the same landing sounds, see `landSfx`). Item drops never press. A later
   automation (a mechanical bellows, automated feeding) is `P-59` in plans/TODO.md; `PressBellows` takes any source.
 - **The anvil** (`anvil`, a plain model block made of cobblestone so the chain can bootstrap) is a **work station**
   (see "Work stations" below) with `"workstation": {"tool": "hammer", "recipes": "forge", "surface": 0.9375}`: forge
@@ -670,7 +670,7 @@ pace, drawn with no stream, the mold's pool rising as it fills), which rides the
 
 **Work stations** (`Simulation/WorkStations/WorkStationManager`, namespace `VoxelEngine.Simulation.WorkStations`) are
 one mechanic behind the anvil, the fleshing beam, the leather table and the potter's table: any plain model block with a
-`workstation` object `{"tool", "recipes", "surface", "stack", "pool"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by
+`workstation` object `{"tool", "recipes", "surface", "stack", "pool", "doneSfx"}` (`WorkStationProfile`, `BlockType.WorkStation`, parsed by
 `BlockSchemaParser.ParseWorkStation`; `tool` is an item tag, checked once tags load, or left out for an empty hand
 (`WorkStationProfile.BareHanded`, `Mining.IsStationTool`), `recipes` a folder under `recipes/`
 whose files `RecipeLoader.LoadWorkRecipes` loads for every folder some block names, `surface` the height its stack is

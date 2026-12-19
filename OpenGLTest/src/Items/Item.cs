@@ -83,6 +83,11 @@ public abstract class Item
     /// <summary>Seconds one unit of this item keeps a kiln lit (coal 60); 0 = not a fuel.</summary>
     public float FuelSeconds { get; internal init; }
 
+    /// <summary>Sound group played at a station this item is put into (a hearth, a quern, an anvil, a vat): the
+    /// item's <c>insertSfx</c>, else a block's by its material and any other item's by whether it burns
+    /// (<see cref="Audio.BlockSounds.InsertGroupFor"/>, <see cref="Audio.BlockSounds.InsertGroupForItem"/>).</summary>
+    public string InsertSfx { get; internal init; } = Audio.BlockSounds.InsertStoneGroup;
+
     /// <summary>Milliliters of molten metal one vessel holds, melted and pending together;
     /// 0 = not a crucible. See <see cref="CrucibleItem"/>.</summary>
     public int CrucibleCapacityMl { get; internal init; }
@@ -383,6 +388,7 @@ public abstract class Item
         UseChance = spec.Chance;
         MaxDurability = spec.Durability;
         FuelSeconds = spec.FuelSeconds;
+        InsertSfx = spec.InsertSfx ?? Audio.BlockSounds.InsertGroupForItem(spec.FuelSeconds);
         CrucibleCapacityMl = spec.CrucibleCapacityMl;
         UseDelaySeconds = spec.UseDelay;
         UseSeconds = spec.UseSeconds;

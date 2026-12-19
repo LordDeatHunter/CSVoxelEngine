@@ -1,0 +1,334 @@
+{
+  "name": "land_metal_2",
+  "seed": 207,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "plate0",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.74,
+        "damping": 0.9,
+        "mode_count": 30,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -7.0,
+      "fx": []
+    },
+    {
+      "id": "thud0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": 2.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 190,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "slap0",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -7.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "plate42",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.74,
+        "damping": 0.9,
+        "mode_count": 30,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -11.0,
+      "fx": [],
+      "start_ms": 42
+    },
+    {
+      "id": "thud42",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -2.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 190,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            110,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 42
+    },
+    {
+      "id": "slap42",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -11.0,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 1500,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 42
+    },
+    {
+      "id": "clothes",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -9,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 18,
+              "depth": 600
+            },
+            "base": 2200
+          },
+          "q": 0.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 60,
+              "depth": 9
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            120,
+            0.5
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 20
+    },
+    {
+      "id": "weight",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -5,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 70,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 260,
+          "q": 0.707,
+          "slope": 24
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            180,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "rattle",
+      "source": {
+        "type": "particles",
+        "kind": "ping",
+        "rate_hz": {
+          "env": [
+            [
+              20,
+              60
+            ],
+            [
+              220,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1500,
+          5200
+        ],
+        "decay_ms": [
+          6,
+          30
+        ],
+        "q": 3,
+        "gain_jitter_db": 12,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -18,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 5,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.16,
+        "decay_ms": 240,
+        "mix": 0.08,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

@@ -8,7 +8,7 @@
   "model": "block/fleshing_beam",
   "hardness": 3,
   "sfx": "hit_wood",
-  "workstation": { "tool": "knife", "recipes": "scrape", "surface": 0.6875, "stack": 4 },
+  "workstation": { "tool": "knife", "recipes": "scrape", "surface": 0.6875, "stack": 4, "doneSfx": "leather_done" },
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [

@@ -1,20 +1,72 @@
 {
-  "name": "land_1",
-  "seed": 181,
+  "name": "insert_wood_2",
+  "seed": 592,
   "duration": "auto",
   "layers": [
+    {
+      "id": "knock",
+      "source": {
+        "type": "modal",
+        "material": "wood",
+        "size": 0.42,
+        "damping": 0.3,
+        "mode_count": 26,
+        "strike": {
+          "hardness": 0.85,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0.0,
+      "fx": [
+        {
+          "type": "eq",
+          "low_db": -1,
+          "high_db": 3
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 2450.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
     {
       "id": "thud",
       "source": {
         "type": "noise",
         "color": "pink"
       },
-      "gain_db": -1,
+      "gain_db": -9,
       "fx": [
         {
           "type": "filter",
           "mode": "bandpass",
-          "hz": 220.0,
+          "hz": 300,
           "q": 0.6,
           "slope": 12
         }
@@ -30,7 +82,7 @@
             1
           ],
           [
-            100,
+            50,
             0
           ]
         ],
@@ -38,98 +90,72 @@
       }
     },
     {
-      "id": "slap",
+      "id": "roll",
       "source": {
-        "type": "noise",
-        "color": "pink"
-      },
-      "gain_db": -2,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": 600,
-          "q": 0.8,
-          "slope": 12
+        "type": "modal",
+        "material": "wood",
+        "size": 0.27,
+        "damping": 0.4,
+        "mode_count": 20,
+        "strike": {
+          "hardness": 0.7,
+          "position": 0.28
         }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            1
-          ],
-          [
-            40,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
+      },
+      "gain_db": -7,
+      "fx": [],
+      "start_ms": 95
     },
     {
-      "id": "scuff",
+      "id": "rest",
       "source": {
-        "type": "noise",
-        "color": "white"
-      },
-      "gain_db": -9,
-      "fx": [
-        {
-          "type": "filter",
-          "mode": "bandpass",
-          "hz": 3600,
-          "q": 0.6,
-          "slope": 12
+        "type": "modal",
+        "material": "wood",
+        "size": 0.34,
+        "damping": 0.5,
+        "mode_count": 16,
+        "strike": {
+          "hardness": 0.5,
+          "position": 0.28
         }
-      ],
-      "amp": {
-        "env": [
-          [
-            0,
-            1
-          ],
-          [
-            60,
-            0
-          ]
-        ],
-        "curve": "exp"
-      }
+      },
+      "gain_db": -13,
+      "fx": [],
+      "start_ms": 175
     },
     {
-      "id": "grit",
+      "id": "crumbs",
       "source": {
         "type": "particles",
-        "kind": "burst",
+        "kind": "click",
         "rate_hz": {
           "env": [
             [
               0,
-              300
+              160
             ],
             [
-              110,
+              200,
               0.5
             ]
           ],
           "curve": "exp"
         },
         "hz": [
-          800,
-          5500
+          1200,
+          5200
         ],
         "decay_ms": [
-          3,
-          20
+          1,
+          6
         ],
-        "q": 2,
+        "q": 3,
         "gain_jitter_db": 12,
         "chirp_semitones": 0,
         "regularity": 0,
         "spread": 0.6
       },
-      "gain_db": -3,
+      "gain_db": -14,
       "fx": [],
       "amp": {
         "env": [
@@ -138,31 +164,32 @@
             1
           ],
           [
-            140,
+            230,
             0
           ]
         ],
-        "curve": "exp"
-      }
+        "curve": "linear"
+      },
+      "start_ms": 20
     }
   ],
   "master": {
     "fx": [
       {
         "type": "shaper",
-        "drive_db": 3,
+        "drive_db": 9,
         "curve": "tanh"
       },
       {
         "type": "reverb",
-        "size": 0.12,
-        "decay_ms": 170,
-        "mix": 0.06,
+        "size": 0.14,
+        "decay_ms": 190,
+        "mix": 0.07,
         "damping": 0.5
       }
     ],
     "normalize": {
-      "lufs": -20,
+      "lufs": -22,
       "peak_db": -1
     }
   }

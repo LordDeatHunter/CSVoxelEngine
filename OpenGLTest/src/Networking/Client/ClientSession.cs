@@ -497,7 +497,7 @@ internal sealed class ClientSession
                 // The world sounds the server's simulation made near this player, heard from where they happened
                 SoundEventCodec.Read(reader, soundsScratch);
                 foreach (var sound in soundsScratch)
-                    w.Sounds.PlayAt(sound.Group, sound.Position);
+                    w.Sounds.PlayAt(sound.Group, sound.Position, volume: sound.Volume);
                 break;
             case NetMessage.SpellFx:
                 // What the spells cast near this player showed on the server, drawn with this client's own sparks
@@ -637,23 +637,23 @@ internal sealed class ClientSession
                 // Equipping what the slot already shows clears it, so the (already applied) slot says which happened
                 var shown = ActiveWorld?.Inventory.SlotAt(intent.Slot);
                 var equipped = shown is { } slot && (intent.IsTool ? slot.IsTool && slot.ToolInstance == intent.Id : !slot.IsTool && slot.Id == intent.Id);
-                sfx?.Play(equipped ? SfxLibrary.EquipGroup : SfxLibrary.UnequipGroup);
+                sfx?.PlayUi(equipped ? SfxLibrary.EquipGroup : SfxLibrary.UnequipGroup);
                 break;
             case NetInventoryAction.EquipGear:
-                sfx?.Play(SfxLibrary.EquipGroup);
+                sfx?.PlayUi(SfxLibrary.EquipGroup);
                 break;
             case NetInventoryAction.UnequipGear:
-                sfx?.Play(SfxLibrary.UnequipGroup);
+                sfx?.PlayUi(SfxLibrary.UnequipGroup);
                 break;
             case NetInventoryAction.Craft:
-                sfx?.Play(SfxLibrary.CraftGroup);
+                sfx?.PlayUi(SfxLibrary.CraftGroup);
                 break;
             case NetInventoryAction.DropSelected or NetInventoryAction.DropAllSelected:
-                sfx?.Play(SfxLibrary.ThrowGroup);
+                sfx?.PlayUi(SfxLibrary.ThrowGroup);
                 break;
             case NetInventoryAction.MoveSlot or NetInventoryAction.ClearSlot or NetInventoryAction.SwapHands
                 or NetInventoryAction.BindStaffSlot or NetInventoryAction.ClearStaffSlot:
-                sfx?.Play(SfxLibrary.UiClickGroup);
+                sfx?.PlayUi(SfxLibrary.UiClickGroup);
                 break;
         }
     }

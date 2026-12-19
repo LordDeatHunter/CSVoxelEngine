@@ -140,7 +140,11 @@ the scorpion), `small_hit`/`small_death` (small animals, birds, frogs, lizards),
 shark), `rock_mob_hit`/`rock_mob_death` (the shardling, magmaborn and cloud golem), `fire_mob_hit`/`fire_mob_death`
 (the fire wisp, the magma elemental), `hit_metal`/`break_metal` (the cinder knight) and `hit_plant`/`break_plant` (the
 corpse bloom, the sporeling); the goblin, slime, skeleton, boar, dire boar, crow and duck (`duck_hit`/`duck_death`, quacks) keep their own clips. A new mob
-needs no C# for its sounds.
+needs no C# for its sounds. A platform mob's optional `landedOnSfx` (`EntityType.LandedOnSfx`) is the group a body
+landing on it plays in place of a block's landing sound, already under a hop (`LandingSfx.PlatformVolume`,
+`AudioConfig.LandPlatformMinDropBlocks`): the sky jellyfish's `jelly_bounce`. A mob's own landing from a height plays
+the landed-on block's `landSfx` (`Mob.TryTakeDryLanding`, `Mob.LandsAudibly`; see `landSfx` in
+`content-blocks-items.md`).
 
 **Shared mob rules** live once in `Mob` (or a GL-free helper beside it), so each manager applies them
 with one call, and they run only in the authoritative simulation (singleplayer and the server; a

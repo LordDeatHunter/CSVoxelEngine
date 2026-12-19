@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
@@ -46,6 +47,11 @@ public sealed class QuernManager
         /// <summary>Whether a crushable is waiting for the next rotation.</summary>
         public bool HasInput => InputId != 0;
     }
+
+    /// <summary>Where the simulation plays a quern's sounds (a group at a position): the grind of each rotation as
+    /// it starts and the crumble of a crush that came out. Set only where the querns are simulated, so a client's
+    /// mirrors, which turn by <see cref="Animate"/>, never sound twice.</summary>
+    public Action<string, Vector3>? PlaySound { get; set; }
 
     private readonly Dictionary<(int X, int Y, int Z), QuernState> _querns = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
@@ -101,9 +107,13 @@ public sealed class QuernManager
             state = new QuernState();
             _querns[key] = state;
         }
-        if (!state.Spinning)
-            state.Spinning = true;
+        if (state.Spinning) return;
+        state.Spinning = true;
+        SoundAt(SfxLibrary.QuernGrindGroup, key);
     }
+
+    private void SoundAt(string group, (int X, int Y, int Z) key) =>
+        PlaySound?.Invoke(group, new Vector3(key.X + 0.5f, key.Y + 0.5f, key.Z + 0.5f));
 
     /// <summary>
     /// Drops a broken quern's waiting input where the block was and forgets the cell.
@@ -148,7 +158,10 @@ public sealed class QuernManager
                 continue;
             }
             if (!state.Spinning && power.TurnsQuern(key))
+            {
                 state.Spinning = true;
+                SoundAt(SfxLibrary.QuernGrindGroup, key);
+            }
             if (!state.Spinning) continue;
             state.Angle += TwoPi * deltaTime / FullRotationSeconds;
             if (state.Angle < TwoPi) continue;
@@ -287,7 +300,7 @@ public sealed class QuernManager
         _stale.Clear();
     }
 
-    private static void TryCrush((int X, int Y, int Z) key, QuernState state, DropManager drops)
+    private void TryCrush((int X, int Y, int Z) key, QuernState state, DropManager drops)
     {
         var recipe = ContentRegistry.CrushRecipeForInput(state.InputId);
         if (recipe == null)
@@ -298,5 +311,6 @@ public sealed class QuernManager
         if (Random.Shared.NextSingle() >= SuccessChance) return;
         drops.SpawnCrushed(recipe, new Vector3(key.X, key.Y, key.Z));
         state.InputId = 0;
+        SoundAt(SfxLibrary.QuernDoneGroup, key);
     }
 }

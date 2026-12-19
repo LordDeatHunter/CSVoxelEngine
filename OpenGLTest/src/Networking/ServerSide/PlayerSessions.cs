@@ -162,13 +162,15 @@ internal sealed class PlayerSessions
 
     /// <summary>A landing of <paramref name="player"/> after a drop of <paramref name="landedDrop"/> blocks (see
     /// <see cref="ServerPlayer.ObserveAcceptedState"/>; 0 when the state landed nothing) works a bellows it came down
-    /// on.</summary>
+    /// on and is heard by the players near (<see cref="LandingSfx"/>; the lander's own client plays its own).</summary>
     private void PressOnLanding(ServerPlayer player, float landedDrop)
     {
         if (landedDrop <= 0f) return;
         var feet = player.Position with { Y = player.Position.Y - Camera.EyeHeight };
         _state.World.PressBellows(feet, PlayerPhysics.PlayerRadius, landedDrop);
         _state.World.TrampleEggSacs(player.Context, feet, landedDrop);
+        LandingSfx.Sound(_state.World.Sounds, _state.World.GetChunkManager(), _state.World.Mobs, feet,
+            PlayerPhysics.PlayerRadius, landedDrop, exceptPlayerId: player.Id);
     }
 
     /// <summary>

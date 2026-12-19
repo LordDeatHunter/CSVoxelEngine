@@ -242,6 +242,7 @@ internal static class ItemLoader
                 IngotBlockId: ResolveUseTarget(use?.Ingot, "use.ingot", path),
                 UsePose: usePose,
                 UseSfx: ResolveUseSfx(path, use?.Sfx, action),
+                InsertSfx: ResolveInsertSfx(path, definition.InsertSfx),
                 StaffSlots: staff?.Slots ?? 0,
                 StaffTier: staff?.Tier ?? 0,
                 StaffStages: staff?.Stages ?? 1,
@@ -753,6 +754,16 @@ internal static class ItemLoader
 
         Log.Warn($"Item '{path}' names use.sfx group '{name}', which has no .wav files under assets/sfx; using '{fallback ?? "none"}'.");
         return fallback;
+    }
+
+    // An item's own insert sound: unset leaves the default to the item (by whether it burns), unknown is a warning
+    // and that default
+    private static string? ResolveInsertSfx(string path, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"Item '{path}' names insertSfx group '{name}', which has no .wav files under assets/sfx; using its default.");
+        return null;
     }
 
     private static ushort ResolveUseTarget(string? name, string field, string path)

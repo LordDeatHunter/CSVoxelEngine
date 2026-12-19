@@ -638,6 +638,10 @@ internal sealed class LocalPlayer
         {
             _world.PressBellows(Camera.Position with { Y = feet }, PlayerPhysics.PlayerRadius, _fall.LandedDrop);
             _world.TrampleEggSacs(LocalContext(), Camera.Position with { Y = feet }, _fall.LandedDrop);
+            // The landing is heard by what it came down on, louder the farther the fall (a server's players hear
+            // each other's from their accepted states)
+            LandingSfx.Sound(_world.Sounds, chunkManager, _world.Mobs, Camera.Position with { Y = feet },
+                PlayerPhysics.PlayerRadius, _fall.LandedDrop, own: true);
         }
 
         _health.UpdateLava(deltaTime, Camera.IsInLava, Camera.IsCreative || Camera.IsFlying);

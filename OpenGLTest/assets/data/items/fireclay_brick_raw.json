@@ -2,5 +2,6 @@
   // A fireclay brick shaped but not yet fired: a kiln's bake chamber turns it into a fire brick (recipes/bake).
   // Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Raw Fire Brick",
+  "insertSfx": "insert_soft",
   "texture": "assets/textures/items/fireclay_brick_raw.png"
 }

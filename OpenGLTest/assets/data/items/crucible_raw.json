@@ -4,6 +4,7 @@
   //
   // TODO: placeholder art - crucible_raw.png is crucible.png tinted to wet clay until the real sprite lands.
   "name": "Raw Crucible",
+  "insertSfx": "insert_soft",
   "description": "Bake it on a lit campfire to fire it into a crucible.",
   "texture": "assets/textures/items/crucible_raw.png"
 }

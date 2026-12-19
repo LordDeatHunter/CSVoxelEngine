@@ -175,6 +175,10 @@ internal static class BlockLoader
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             BreakSfx = ResolveEditSfx(path, "breakSfx", definition.BreakSfx,
                 BlockSounds.BreakGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
+            LandSfx = ResolveEditSfx(path, "landSfx", definition.LandSfx,
+                BlockSounds.LandGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
+            InsertSfx = ResolveEditSfx(path, "insertSfx", definition.InsertSfx,
+                BlockSounds.InsertGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             StepSfx = ResolveStepSfx(path, definition.StepSfx),
             FootprintVisibility = Math.Clamp(definition.FootprintVisibility ?? FootprintConfig.DefaultVisibility, 0f, 1f),
             FootprintPersistence = Math.Max(definition.FootprintPersistence ?? FootprintConfig.DefaultPersistenceSeconds, 0f),
@@ -219,7 +223,8 @@ internal static class BlockLoader
             // A multiblock anchor turns about the axis across its opening, which its facing already names
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),
             Bloomery = BlockSchemaParser.ParseBloomery(definition.Bloomery, multiblockSize, path),
-            WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path),
+            WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
+                BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
             IsBellows = definition.Bellows ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,
@@ -371,8 +376,8 @@ internal static class BlockLoader
         return SfxLibrary.DefaultGroup;
     }
 
-    // A block's own place or break group (its placeSfx/breakSfx): unset is the material's default, unknown a warning
-    // and that default
+    // A block's own place, break, land or insert group (its placeSfx/breakSfx/landSfx/insertSfx) or its work station's
+    // finish: unset is the material's default, unknown a warning and that default
     internal static string ResolveEditSfx(string path, string field, string? name, string fallback)
     {
         if (string.IsNullOrWhiteSpace(name)) return fallback;

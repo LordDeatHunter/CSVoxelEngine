@@ -1,5 +1,6 @@
 {
   "name": "Sky Jellyfish",
+  "landedOnSfx": "jelly_bounce",
   "hitSfx": "fish_hit",
   "deathSfx": "fish_hit",
   // A cloud-white giant that drifts among the sky islands on the pulses of its tentacles and harms nobody; a player

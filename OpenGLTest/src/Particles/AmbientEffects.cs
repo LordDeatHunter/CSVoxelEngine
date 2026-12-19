@@ -540,12 +540,12 @@ internal sealed class AmbientEffects
         Ripples.Update(deltaTime);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         SoundSplash(WaterSplash.Track(_playerSplash, feet, deltaTime, 1f,
-            _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f);
+            _chunkManager, _debris, inWater: Camera.IsInWater, ripples: Ripples), feet, 1f, _playerSplash.InWater);
         foreach (var mob in _mobs)
         {
             var scale = mob.BodyHalfExtent / PlayerPhysics.PlayerRadius;
             SoundSplash(WaterSplash.Track(mob.Splash, mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), deltaTime,
-                scale, _chunkManager, _debris, ripples: Ripples), mob.Position, scale);
+                scale, _chunkManager, _debris, ripples: Ripples), mob.Position, scale, mob.Splash.InWater);
             mob.AnimateCosmetics(deltaTime, _chunkManager);
         }
         // Index loops over the read-only lists, so a frame allocates no enumerator
@@ -554,32 +554,32 @@ internal sealed class AmbientEffects
             if (!itemDrop.IsAttracted)
                 SoundSplash(WaterSplash.Track(itemDrop.Splash, itemDrop.Position - new Vector3(0f, ItemDrop.Size * 0.5f, 0f),
                         deltaTime, JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples),
-                    itemDrop.Position, JuiceConfig.WaterSplashSmallScale);
+                    itemDrop.Position, JuiceConfig.WaterSplashSmallScale, itemDrop.Splash.InWater);
 
         foreach (var t in _projectiles)
             SoundSplash(WaterSplash.Track(t.Splash, t.Position, deltaTime,
                 JuiceConfig.WaterSplashSmallScale, _chunkManager, _debris, ripples: Ripples), t.Position,
-                JuiceConfig.WaterSplashSmallScale);
+                JuiceConfig.WaterSplashSmallScale, t.Splash.InWater);
 
         var falling = _falling.Falling;
         foreach (var fallingBlock in falling)
             SoundSplash(WaterSplash.Track(fallingBlock.Splash, fallingBlock.Position - new Vector3(0f, FallingBlock.HalfExtent, 0f),
                     deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
-                fallingBlock.Position, JuiceConfig.WaterSplashCubeScale);
+                fallingBlock.Position, JuiceConfig.WaterSplashCubeScale, fallingBlock.Splash.InWater);
 
         var primed = _tntManager.Primed;
         foreach (var primedTnt in primed)
             SoundSplash(WaterSplash.Track(primedTnt.Splash, primedTnt.Position - new Vector3(0f, VoxelEngine.Entities.PrimedTnt.HalfExtent, 0f),
                     deltaTime, JuiceConfig.WaterSplashCubeScale, _chunkManager, _debris, ripples: Ripples),
-                primedTnt.Position, JuiceConfig.WaterSplashCubeScale);
+                primedTnt.Position, JuiceConfig.WaterSplashCubeScale, primedTnt.Splash.InWater);
     }
 
-    // A crossing hard enough to throw droplets is heard: a splash for a body, a plop for something small. Like the
-    // droplets, each side makes its own from the bodies it sees
-    private void SoundSplash(int droplets, Vector3 at, float scale)
+    // A crossing hard enough to throw droplets is heard: a splash for a body going in, water streaming off one coming
+    // out, a plop for something small either way. Like the droplets, each side makes its own from the bodies it sees
+    private void SoundSplash(int droplets, Vector3 at, float scale, bool entered)
     {
         if (droplets > 0)
-            _world.Sounds.PlayAt(SfxLibrary.SplashGroupFor(scale), at);
+            _world.Sounds.PlayAt(SfxLibrary.SplashGroupFor(scale, entered), at);
     }
 
     /// <summary>The trails and end bursts of the projectiles that leave any (<see cref="ProjectileTrails"/>: a fire

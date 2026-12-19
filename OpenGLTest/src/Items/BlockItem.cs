@@ -19,6 +19,7 @@ public sealed class BlockItem : Item
     {
         Block = block;
         Description = block.Description;
+        InsertSfx = block.InsertSfx;
     }
 
     public override InventoryCategory StorageCategory => Block.Lantern ? InventoryCategory.Tools : InventoryCategory.Blocks;

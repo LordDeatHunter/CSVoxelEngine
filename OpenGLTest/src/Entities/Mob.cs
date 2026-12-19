@@ -240,7 +240,7 @@ public abstract class Mob
     /// unless the feet were <paramref name="inWater"/>; only a mob's own physics lands, which runs in
     /// the authoritative simulation alone, so a client's mirror never takes fall damage. A flyer
     /// (<see cref="Flies"/>) never falls, so it never bills one either. A dry walker's landing is also kept for a
-    /// bellows it may have landed on (<see cref="TryTakeBellowsLanding"/>).
+    /// bellows it may have landed on and for its sound (<see cref="TryTakeDryLanding"/>).
     /// </summary>
     protected void NoteLanding(float impactSpeed, float gravity, bool inWater = false)
     {
@@ -270,15 +270,20 @@ public abstract class Mob
         return impactSpeed > 0f;
     }
 
-    // The fall of the hardest dry landing since the last bellows take; kept apart from the dust's, which a headless
+    // The fall of the hardest dry landing since the last take; kept apart from the dust's, which a headless
     // server never takes
     private float _bellowsFall;
 
+    /// <summary>Whether a landing after a fall is heard as the block it came down on (<see cref="Audio.LandingSfx"/>);
+    /// a kind with a landing sound of its own (a slime's splat) is not.</summary>
+    public virtual bool LandsAudibly => true;
+
     /// <summary>
     /// True once per dry, non-flying landing noted since the last take, with the height the body fell: what the
-    /// authoritative world reads to work a bellows the mob landed on (<see cref="World.PressBellows"/>).
+    /// authoritative world reads to work a bellows the mob landed on (<see cref="World.PressBellows"/>) and to sound
+    /// the landing.
     /// </summary>
-    public bool TryTakeBellowsLanding(out float fallBlocks)
+    public bool TryTakeDryLanding(out float fallBlocks)
     {
         fallBlocks = _bellowsFall;
         _bellowsFall = 0f;

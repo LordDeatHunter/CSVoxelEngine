@@ -104,4 +104,29 @@ public static class AudioConfig
     // --- Water splashes ---
     // A body at least this many times a player's width splashes into water; anything smaller plops
     public const float SplashMinScale = 0.6f;
+    // --- Under water (UnderwaterMuffle, SfxMixer, SpatialVoices) ---
+    // While the listener's head is under water every world sound (not the interface's) goes through a low-pass at
+    // this cutoff and drops to this share of its level; a 3D voice keeps this share of its highs (OpenAL's low-pass
+    // shelves them at 5 kHz)
+    public const float UnderwaterCutoffHz = 650f;
+    public const float UnderwaterGain = 0.7f;
+    public const float UnderwaterHighGain = 0.06f;
+    // Per-second ease into and out of the muffle, so surfacing clears the sound over a moment
+    public const float UnderwaterEaseRate = 7f;
+    // The centered mix follows the eased amount over this long, sample by sample, so a frame's step is never a click
+    public const float UnderwaterSmoothingSeconds = 0.02f;
+
+    // --- Landings (LandingSfx) ---
+    // A body that fell less than the first lands silently (a jump on the spot falls about 1.25 blocks); from there
+    // the landing grows from the quiet volume to full at the second
+    public const float LandMinDropBlocks = 1.6f;
+    public const float LandFullDropBlocks = 7f;
+    public const float LandMinVolume = 0.3f;
+    // A landing on a platform mob (a sky jellyfish's bell) is heard from this drop up, never quieter than this
+    public const float LandPlatformMinDropBlocks = 0.3f;
+    public const float LandPlatformMinVolume = 0.55f;
+
+    // --- Bellows ---
+    // A bellows pressed at least this far down (blocks) wheezes back in when the weight comes off it
+    public const float BellowsReturnMinPress = 0.12f;
 }

@@ -126,6 +126,10 @@ public sealed class Slime : Mob
     /// <inheritdoc />
     public override float DeathSeconds => 0.45f;
 
+    /// <inheritdoc />
+    /// <remarks>A slime's landing is its own splat (<see cref="Landed"/>).</remarks>
+    public override bool LandsAudibly => false;
+
     /// <summary>The shared safe fall plus the apex of this slime's own land hop (v² / 2g), so a hop on
     /// flat ground, however big the slime, never hurts it; a fall off a cliff past that still does.</summary>
     public override float SafeFallBlocks

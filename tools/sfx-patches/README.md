@@ -32,10 +32,12 @@ new sound sits in the mix without a per-group volume:
 | explosion | -14 |
 | player death, player hurt | -15, -16 |
 | block break, mob hit and death | -17 |
-| pickups, chimes, station and waystone cues | -18 to -20 |
-| block place, landings | -19 to -20 |
+| a multiblock forming, an anvil hit and its finishing blow | -17, -17, -18 |
+| pickups, chimes, station and waystone cues, a finished hide, a jellyfish's bounce | -18 to -20 |
+| block place, landings (`land_*`, played at 0.3 to 1 of this by the fall), a quern's product | -19 to -20 |
+| a body leaving the water, an item put into a station (`insert_*`), a quern's turn | -21 to -23 |
 | duck hit and death, duck quacks | -18, -21 |
-| item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds | -21 to -24 |
+| item uses, a fire starter's strike and fizzle, plops, plants and other soft sounds, salt, a bellows' return | -21 to -25 |
 | panel open and close | -24 |
 | interface clicks, button press and release | -26, -28 |
 
@@ -56,10 +58,29 @@ vowel (the player's grunt and groan, the small animals' squeak) or the script's 
 quack). `thud(...)` is a body blow made of band-passed noise with nothing under 100 Hz. Use it instead of a swept
 sine wherever something lands, hits or breaks: the sine under a hit is what makes a clip read as a drum.
 
+`modes(...)` is a struck body given as its own partials (the anvil's `IRON` and `ANVIL` tables, measured off
+recordings) where a material preset rings too long or too sweetly: a `bell` or `metal` preset under a hammer is a
+chime, hot iron is a clank that dies in a tenth of a second. `creak(...)` is stick-slip, an uneven train of low
+noise puffs (leather under strain, a board taking weight); it has no resonator behind it on purpose, a ringing body
+made it a drum. `feet(...)` and `settle()` build a landing: two feet a few hundredths apart and the clothes and the
+weight catching up after them, which is what keeps a landing from being one dry hit.
+
+## Timed clips
+
+`quern_grind` is exactly one turn of the top stone long (`QuernManager.FullRotationSeconds`, 2 s, set by the patch's
+`duration`), since a driven quern plays it once per turn and the turns must run on from one into the next. Change
+the two together.
+
 ## References
 
 The glass break, the splash and plop, the eating crunch, the duck, the panel's bag rustle, the fire starter's
 scrape and fizzle, the player's grunt, the body hits, the waystone whoosh and the button click were shaped against
 measurements of CC0 recordings (their spectrum and envelope, through sfxer's `analyze`, and what its `judge` hears
-in them). No recording is used as patch material and none is in this
+in them). So were the station sounds: the anvil hit and the finishing blow with its quench, the multiblock locking
+into place, the three insert groups, the bellows' return, the water run-off of a body leaving the water, the
+jellyfish's bounce, the four landings, the leather finish, the salt and the quern's grind and product; each group's
+comment in `make_patches.py` names the freesound ids it was measured against and the numbers it took from them.
+`judge` is a poor witness for short dry impacts and for synthesized water (it calls the recordings of a landing
+"footstep" and both this splash and its run-off "magic spell"), so those were matched on spectrum, envelope and
+tonality, with `judge` only as a check against the tones to avoid ("drum hit", "bell chime", "video game beep"). No recording is used as patch material and none is in this
 repository: every clip here is synthesized from its patch.

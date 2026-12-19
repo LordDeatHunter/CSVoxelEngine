@@ -279,6 +279,13 @@ public sealed class ItemDefinition
     /// </summary>
     public FuelDefinition? Fuel { get; set; }
 
+    /// <summary>
+    /// Sound group played at a station the item is put into (a hearth, a quern, an anvil, a vat). Omitted:
+    /// <c>insert_wood</c> for a fuel, <c>insert_stone</c> for anything else (ore, metal); a soft item (a hide, clay,
+    /// meat) names <c>insert_soft</c>, and salt its own scatter. An unknown group warns and uses the default.
+    /// </summary>
+    public string? InsertSfx { get; set; }
+
     /// <summary>How long one unit of this fuel burns.</summary>
     public sealed class FuelDefinition
     {

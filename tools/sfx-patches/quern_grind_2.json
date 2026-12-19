@@ -1,0 +1,424 @@
+{
+  "name": "quern_grind_2",
+  "seed": 562,
+  "duration": 2000,
+  "layers": [
+    {
+      "id": "rasp",
+      "source": {
+        "type": "noise",
+        "color": "crackle",
+        "density_hz": {
+          "random": {
+            "rate_hz": 6,
+            "depth": 900
+          },
+          "base": 2900.0
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "stone",
+          "size": 0.74,
+          "damping": 0.6,
+          "mix": 0.65
+        },
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 5,
+              "depth": 280
+            },
+            "base": 1050
+          },
+          "q": 0.45,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 22,
+              "depth": 5
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "scour",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -19,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 7,
+              "depth": 900
+            },
+            "base": 3200
+          },
+          "q": 0.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 35,
+              "depth": 7
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "drag",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 4,
+              "depth": 180
+            },
+            "base": 520
+          },
+          "q": 0.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 14,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "rumble",
+      "source": {
+        "type": "noise",
+        "color": "brown"
+      },
+      "gain_db": -11,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 90,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 300,
+          "q": 0.707,
+          "slope": 24
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 9,
+              "depth": 4
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "grit",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "random": {
+            "rate_hz": 5,
+            "depth": 70
+          },
+          "base": 130
+        },
+        "hz": [
+          1400,
+          6500
+        ],
+        "decay_ms": [
+          2,
+          14
+        ],
+        "q": 2.5,
+        "gain_jitter_db": 16,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -13,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "crack",
+      "source": {
+        "type": "particles",
+        "kind": "click",
+        "rate_hz": 9,
+        "hz": [
+          900,
+          3200
+        ],
+        "decay_ms": [
+          2,
+          8
+        ],
+        "q": 3,
+        "gain_jitter_db": 10,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            160,
+            0.85
+          ],
+          [
+            520,
+            1
+          ],
+          [
+            950,
+            0.7
+          ],
+          [
+            1380,
+            1
+          ],
+          [
+            1560,
+            0.8
+          ],
+          [
+            1940,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "shaper",
+        "drive_db": 4,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 180,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -22,
+      "peak_db": -1
+    }
+  }
+}

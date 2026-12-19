@@ -45,7 +45,9 @@ button sounds as soon as its hit test knows it). A button that went down comes u
 release on a button sounds even when the press began beside it, since buttons act on the release. `ui_release` is
 `ui_press` rendered backwards and the panel's `ui_close` is `ui_open` backwards (sfxer's `master.reverse`, see
 `tools/sfx-patches/README.md`), so neither is authored. `ui_click` is left for an item moving between slots. A screen
-with no hit test of its own yet (the quest book, the map, the spell builder, the codex) is silent.
+with no hit test of its own yet (the quest book, the map, the spell builder, the codex) is silent. Interface sounds
+(the buttons, the panel, a craft, a slot move; `SfxManager.PlayUi`) play on the mixer's dry bus, so they stay clear
+while the head is under water and every world sound is muffled (see "World sounds" in `multiplayer.md`).
 
 **Map and minimap (U-10).** A minimap sits under the top-right corner whenever the HUD draws (F1 hides it), north-up
 around the player with the player's arrow turning, square or round (`GameSettings.MinimapRound`, saved with the settings,

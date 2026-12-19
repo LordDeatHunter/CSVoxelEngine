@@ -44,7 +44,7 @@ def noise(color="white", density=None):
 
 
 def parts(kind, rate, hz, decay, q=3, jitter=12, chirp=0, reg=0, spread=0.6):
-    if isinstance(rate, dict):
+    if isinstance(rate, dict) and "env" in rate:
         rate = {**rate, "env": [[t, max(v, 0.5)] for t, v in rate["env"]]}
     return {"type": "particles", "kind": kind, "rate_hz": rate, "hz": list(hz), "decay_ms": list(decay), "q": q,
             "gain_jitter_db": jitter, "chirp_semitones": chirp, "regularity": reg, "spread": spread}
@@ -297,17 +297,7 @@ def _(i, k):
     ], seed=141 + i, master=[rev(0.16, 0.08, 240)])
 
 
-@group("hit_anvil", 3, -17)
-def _(i, k):
-    return patch("", [
-        L("ring", modal("bell", 0.3 + 0.02 * k, 0.9, 0.72, modes=28), gain=-3),
-        L("mass", modal("metal", 0.62, 0.85, 0.85, modes=32)),
-        click(4800, 6, -6),
-        thump(160, 110, -5),
-    ], seed=151 + i, master=[shaper(5), rev(0.18, 0.09, 320)])
-
-
-# ---------------------------------------------------------------- explosions, fuse, landing
+# ---------------------------------------------------------------- explosions, fuse
 @group("explosion", 3, -14)
 def _(i, k):
     return recipe("explosion", seed=161 + i, size=0.55 + 0.06 * k, debris=0.5, crack=0.7, brightness=0.55, wetness=0.3)
@@ -320,16 +310,6 @@ def _(i, k):
           [hp(3200), {"type": "gain", "db": {"random": {"rate_hz": 45, "depth": 5}, "base": 0}}]),
         L("spit", parts("click", 70, (2500, 9000), (1, 5)), env([(0, 1), (650, 0.8), (880, 0.05), (920, 0)], "linear"), -8),
     ], seed=171, master=[rev(0.1, 0.05, 150)])
-
-
-@group("land", 2, -20)
-def _(i, k):
-    return patch("", [
-        thud(220 + 20 * k, 100, -1),
-        L("slap", noise("pink"), env([(0, 1), (40, 0)]), -2, [bp(600, 0.8)]),
-        L("scuff", noise(), env([(0, 1), (60, 0)]), -9, [bp(3600, 0.6)]),
-        L("grit", parts("burst", env([(0, 300), (110, 0)]), (800, 5500), (3, 20), q=2), env([(0, 1), (140, 0)]), -3),
-    ], seed=181 + i, master=[shaper(3), rev(0.12, 0.06, 170)])
 
 
 # ---------------------------------------------------------------- mobs
@@ -646,17 +626,6 @@ def _(i, k):
     return recipe("door", seed=431 + i, kind="close", material="wood", size=0.5 + 0.05 * k, force=0.45, wetness=0.15)
 
 
-@group("forge_done", 1, -18)
-def _(i, k):
-    return patch("", [
-        L("ding", modal("bell", 0.2, 0.85, 0.42, hz=1318.5, modes=12)),
-        L("fifth", modal("bell", 0.2, 0.7, 0.45, hz=1975.5, modes=8), gain=-6, start=70),
-        click(5200, 5, -8),
-        L("sparkle", parts("ping", env([(0, 60), (350, 0)]), (3500, 9000), (15, 70)), env([(0, 1), (420, 0)], "linear"), -16),
-        thump(220, 70, -10),
-    ], seed=441, master=[rev(0.22, 0.12, 520)])
-
-
 @group("quench", 2, -20)
 def _(i, k):
     return patch("", [
@@ -783,19 +752,6 @@ def quack(at, hz, ms, gain, id="quack"):
                  rough=0.05, breath=-14, tilt=6000, drive=9)
 
 
-# ---------------------------------------------------------------- duck
-# A duck's bill, not a mouth: the nasal band near 2 kHz, a weaker one below it and a little edge above
-BILL = [(2050, 5, 0), (1350, 6, -5), (3000, 8, -10)]
-
-
-def quack(at, hz, ms, gain, id="quack"):
-    # After CC0 duck recordings (freesound 719110, 791152, 418509, 517792): a quack is 150-200 ms of harsh buzz at
-    # 250-430 Hz whose energy sits far above the fundamental, in a nasal band at 1.2-2.6 kHz; it swells over 50 ms,
-    # its pitch arcs up and sags, and it stops short
-    return voice(f"{id}{at}", hz, ms, [(0, -3), (ms * 0.25, 1), (ms * 0.6, 0), (ms, -4)], BILL, 0, gain, start=at,
-                 rough=0.05, breath=-14, tilt=6000, drive=9)
-
-
 @group("duck_hit", 3, -18)
 def _(i, k):
     # A struck duck: one loud, high, alarmed quack and a shorter one on its heels
@@ -848,6 +804,346 @@ def _(i, k):
         L("ticks", parts("click", env([(0, 70), (300, 0)]), (1500, 5000), (1, 5)), env([(0, 1), (320, 0)], "linear"), -5,
           start=at),
     ], seed=398 + i, master=[rev(0.1, 0.05, 150)])
+
+
+# ---------------------------------------------------------------- smithing
+def modes(id, partials, gain=0.0, start=0, tune=1.0, fx=None):
+    """A struck body given as its own partials, [(hz, gain_db, decay_ms)], where the material presets ring too long or
+    too sweetly: an anvil's face, hot iron under the hammer."""
+    return L(id, {"type": "modal", "modes": [{"hz": round(hz * tune, 1), "gain_db": db, "decay_ms": ms} for hz, db, ms in partials]},
+             gain=gain, start=start, fx=fx)
+
+
+# After CC0 smithing recordings (freesound 521972, 386099, 784155, 386219): a hammer on hot iron is a dull clank at
+# 750-1350 Hz that dies in a tenth of a second (soft iron does not ring), the anvil under it answers with a few bright
+# partials at 3-6.5 kHz that fall 18 dB in a third of a second, and the stump takes the weight at 100-250 Hz. A bell
+# preset's sweet, slow, harmonic ring is what made the old one a chime
+IRON = [(764, -3, 70), (925, 0, 95), (1025, -2, 80), (1324, -3, 110), (1790, -7, 60), (2466, -9, 75)]
+ANVIL = [(1519, -8, 150), (3350, -3, 230), (4532, -5, 200), (5348, -2, 300), (6541, -8, 170)]
+
+
+@group("hit_anvil", 3, -17)
+def _(i, k):
+    tune = 1.0 + 0.035 * k
+    return patch("", [
+        modes("iron", IRON, 0, tune=tune),
+        modes("ring", ANVIL, -7 + 1.5 * k, tune=1.0 + 0.012 * k),
+        click(5200 + 500 * k, 5, -5),
+        thud(190 + 15 * k, 75, -5),
+        L("scale", parts("click", env([(0, 220), (90, 0)]), (3500, 9000), (1, 4)), env([(0, 1), (110, 0)]), -17),
+    ], seed=151 + i, master=[trans(4), shaper(5), rev(0.14, 0.07, 200)])
+
+
+@group("forge_done", 2, -18)
+def _(i, k):
+    # The last blow, heavier and lower than the ones before it, a short rebound of the hammer, and the piece going
+    # into the slack tub: a hiss that starts bright and sinks over half a second while the water boils off it
+    # (CC0 steam, freesound 234782: 5-9 kHz, a swell of a quarter second, no tone). No chime
+    quench = 170 + 20 * i
+    return patch("", [
+        modes("iron", IRON, 0, tune=0.84 + 0.03 * k),
+        modes("ring", ANVIL, -9, tune=0.93),
+        click(4600, 6, -5),
+        thud(165, 120, -2),
+        L("weight", noise("brown"), env([(0, 0), (3, 1), (90, 0)]), -6, [hp(70), lp(210, slope=24)]),
+        modes("rebound", IRON, -11, start=95, tune=1.08),
+        L("hiss", noise(), env([(0, 0), (35, 1), (180, 0.6), (620, 0)]), -10,
+          [bp(env([(0, 7600), (600, 3000 + 300 * k)]), 0.7), flutter(45, 5)], start=quench),
+        L("boil", parts("bubble", env([(0, 220), (420, 0)]), (600, 2800), (6, 26), chirp=6, jitter=12),
+          env([(0, 1), (480, 0)], "linear"), -14, start=quench + 20),
+        L("spit", parts("click", env([(0, 160), (380, 0)]), (3000, 9000), (1, 5)), env([(0, 1), (420, 0)], "linear"), -19,
+          start=quench),
+    ], seed=441 + i, master=[shaper(5), rev(0.16, 0.08, 280)])
+
+
+# ---------------------------------------------------------------- leatherwork
+def creak(id, at, ms, gain, low, high, hz=(180, 750)):
+    """Stick-slip: an uneven train of short low puffs that speeds up and slows down, each one a grain of the surface
+    letting go. Slow and low it is leather under strain or a plank giving; after CC0 leather stress recordings
+    (freesound 501012, 501013): nearly all of it under 800 Hz and none of it a note, so the puffs are plain filtered
+    noise with no ringing body behind them (a resonator made it a drum)."""
+    return L(id, parts("burst", env([(0, low), (ms * 0.5, high), (ms, low * 0.8)], "linear"), hz, (3, 12), q=1.6, reg=0.7,
+                       jitter=8, spread=0.2),
+             env([(0, 0), (ms * 0.15, 1), (ms * 0.7, 0.8), (ms, 0)], "linear"), gain, start=at)
+
+
+@group("leather_done", 2, -19)
+def _(i, k):
+    # After CC0 leather and wet slap recordings (freesound 501012, 501013, 676988, 495117): the worked hide is
+    # slapped flat, a broad soft smack at 1-1.4 kHz that takes a few milliseconds to land and has no thump under it,
+    # and pulled taut, which creaks: low (under 800 Hz), uneven, a third of a second, with the rasp of the grain
+    pull = 80 + 15 * i
+    return patch("", [
+        L("slap", noise("pink"), env([(0, 0), (4, 1), (30, 0.4), (70, 0)]), 0, [bp(1150 + 120 * k, 0.5)]),
+        L("smack", noise(), env([(0, 0), (3, 1), (22, 0)]), -8, [hp(1500), lp(6000)]),
+        creak("creak", pull, 420 + 40 * k, 2, 20, 52),
+        creak("strain", pull + 70, 320, -3, 34, 85, (300, 1100)),
+        L("rasp", noise("pink"), env([(0, 0), (90, 1), (300, 0.5), (400, 0)], "linear"), -8,
+          [bp({"random": {"rate_hz": 16, "depth": 500}, "base": 1900}, 0.6), flutter(60, 9)], start=pull),
+    ], seed=541 + i, master=[rev(0.1, 0.05, 150)])
+
+
+@group("salt", 2, -24)
+def _(i, k):
+    # After CC0 salt and dusting recordings (freesound 668739, 868463, 448137): two shakes of grains, all of it
+    # above 5 kHz (centroid near 8.5 kHz) and pure noise, then the grains ticking down onto the hide and a short
+    # dull rub as the hand works them in
+    shake = lambda at, ms, gain: [
+        L(f"grains{at}", parts("click", env([(0, 1400), (ms * 0.4, 2600), (ms, 0)]), (4200, 10500), (0.5, 3), jitter=14),
+          env([(0, 0.3), (ms * 0.4, 1), (ms, 0)], "linear"), gain, start=at),
+        L(f"hiss{at}", noise(), env([(0, 0), (ms * 0.4, 1), (ms, 0)], "linear"), gain - 7, [hp(5000), lp(11000), flutter(110, 8)], start=at),
+    ]
+    second = 170 + 20 * i
+    return patch("", shake(0, 150, 0) + shake(second, 190, -1) + [
+        L("fall", parts("click", env([(0, 260), (260, 0)]), (2600, 7500), (0.6, 4), jitter=16), env([(0, 1), (300, 0)], "linear"),
+          -9, start=90),
+        L("rub", noise("pink"), env([(0, 0), (70, 1), (190, 0.5), (260, 0)], "linear"), -8,
+          [bp({"random": {"rate_hz": 20, "depth": 450}, "base": 1700 + 150 * k}, 0.6), flutter(75, 10)], start=second + 150),
+    ], seed=551 + i, master=[rev(0.08, 0.04, 110)])
+
+
+# ---------------------------------------------------------------- quern
+@group("quern_grind", 2, -22)
+def _(i, k):
+    # One turn of the top stone, two seconds like the rotation itself (QuernManager.FullRotationSeconds), so a driven
+    # quern's turns run on from one into the next. After CC0 stone drags and scrapes (freesound 347149, 667283,
+    # 667284, 449932): a steady rasp at 400 Hz-2 kHz (centroid 1.2-1.8 kHz) that swells and eases twice a turn as the
+    # stone rides its high spots, a rumble under it at 100-300 Hz, and grit cracking between the faces
+    turn = env([(0, 0), (160, 0.85), (520, 1), (950, 0.7), (1380, 1), (1560, 0.8), (1940, 0)], "linear")
+    return patch("", [
+        L("rasp", noise("crackle", {"random": {"rate_hz": 6, "depth": 900}, "base": 2600 + 300 * k}), turn, 0,
+          [{"type": "resonator", "material": "stone", "size": 0.7 + 0.04 * k, "damping": 0.6, "mix": 0.65},
+           bp({"random": {"rate_hz": 5, "depth": 280}, "base": 1050}, 0.45), flutter(22, 5)]),
+        L("scour", noise(), turn, -19, [bp({"random": {"rate_hz": 7, "depth": 900}, "base": 3200}, 0.5), flutter(35, 7)]),
+        L("drag", noise("pink"), turn, -4, [bp({"random": {"rate_hz": 4, "depth": 180}, "base": 520}, 0.5), flutter(14, 4)]),
+        L("rumble", noise("brown"), turn, -11, [hp(90), lp(300, slope=24), flutter(9, 4)]),
+        L("grit", parts("burst", {"random": {"rate_hz": 5, "depth": 70}, "base": 130}, (1400, 6500), (2, 14), q=2.5, jitter=16),
+          turn, -13),
+        L("crack", parts("click", 9, (900, 3200), (2, 8), jitter=10), turn, -12),
+    ], seed=561 + i, master=[shaper(4), rev(0.12, 0.06, 180)], duration=2000)
+
+
+@group("quern_done", 2, -20)
+def _(i, k):
+    # The crushed stone coming out from under the rim: the top stone settles with a knock, and a short pour of grit
+    # and a few pebbles runs off (CC0 stone crumble and gravel pour, freesound 521955, 588467: 2-8 kHz, all noise,
+    # half a second)
+    pebble = lambda at, size, gain: L(f"pebble{at}", modal("stone", size, 0.9, 0.5, modes=14), gain=gain, start=at)
+    return patch("", [
+        L("settle", modal("stone", 0.62 + 0.04 * k, 0.6, 0.45, modes=24), gain=-2),
+        thud(240, 60, -6),
+        L("pour", parts("burst", env([(0, 700), (160, 420), (480, 0)]), (1100, 6000), (3, 18), q=2, jitter=14),
+          env([(0, 0.5), (90, 1), (520, 0)], "linear"), -1, start=30),
+        L("sift", noise(), env([(0, 0), (80, 1), (420, 0)], "linear"), -15, [bp(3600, 0.5), flutter(70, 8)], start=30),
+        pebble(120 + 20 * i, 0.2, -8), pebble(235, 0.15, -11), pebble(330 - 25 * i, 0.24, -12), pebble(430, 0.17, -16),
+    ], seed=571 + i, master=[rev(0.12, 0.06, 180)])
+
+
+# ---------------------------------------------------------------- bellows return, multiblock
+@group("bellows_return", 2, -25)
+def _(i, k):
+    # The bag drawing its breath back in as the weight comes off: softer than the press and turned around, air that
+    # swells for a third of a second while its tone rises (an intake) and stops, with the boards and the leather
+    # creaking open under it (CC0 air and accordion bellows, freesound 446482, 537679, 504111)
+    ms = 520 + 40 * i
+    intake = env([(0, 0), (120, 0.35), (ms * 0.68, 1), (ms * 0.86, 0.45), (ms, 0)], "linear")
+    return patch("", [
+        L("air", noise("pink"), intake, 0, [bp(env([(0, 420), (ms * 0.7, 1500 + 150 * k), (ms, 1100)], "linear"), 0.9), flutter(30, 3)]),
+        L("wheeze", noise(), intake, -13, [bp(env([(0, 1900), (ms, 3400)], "linear"), 3.0)]),
+        creak("boards", 40, 300, -7, 18, 46, (250, 900)),
+        creak("leather", 150, 280, -11, 35, 80),
+    ], seed=476 + i, master=[rev(0.12, 0.06, 200)])
+
+
+@group("multiblock_form", 2, -17)
+def _(i, k):
+    # Bricks pulling together into one structure: a short drag of stone on stone, then the whole mass seating with a
+    # deep knock and a latch-like clack, and dust settling. After CC0 stone doors, slabs and bolts (freesound 465807,
+    # 466272, 448395, 105281): the weight sits at 60-250 Hz and lasts a quarter second, the clack at 1-1.8 kHz
+    seat = 190 + 20 * i
+    return patch("", [
+        L("drag", noise("crackle", env([(0, 900), (seat, 3600)])), env([(0, 0), (40, 0.5), (seat - 10, 1), (seat + 30, 0)], "linear"), -5,
+          [{"type": "resonator", "material": "stone", "size": 0.8, "damping": 0.55, "mix": 0.7}, bp(env([(0, 500), (seat, 1100)]), 0.5)]),
+        L("mass", modal("stone", 0.86 + 0.04 * k, 0.75, 0.12, modes=40), gain=0, start=seat, fx=[{"type": "eq", "low_db": 4, "high_db": 0}]),
+        thud(170, 240, 0, "seat", start=seat),
+        L("weight", noise("brown"), env([(0, 0), (4, 1), (260, 0)]), -1, [hp(55), lp(200, slope=24)], start=seat),
+        L("knock", noise("pink"), env([(0, 1), (60, 0)]), -3, [bp(520, 1.0)], start=seat),
+        L("clack", modal("stone", 0.3, 0.95, 0.4, modes=20), gain=-7, start=seat + 85 + 10 * i),
+        L("bolt", modal("metal", 0.3, 0.8, 0.9, hz=1620 + 120 * k, modes=10), gain=-14, start=seat + 85 + 10 * i),
+        L("dust", parts("burst", env([(0, 380), (200, 140), (520, 0)]), (900, 5200), (3, 26), q=2, jitter=14),
+          env([(0, 1), (560, 0)], "linear"), -13, start=seat + 20),
+        L("crumbs", parts("click", env([(40, 60), (420, 0)]), (1400, 5000), (1, 6)), env([(0, 1), (460, 0)], "linear"), -18,
+          start=seat + 40),
+    ], seed=581 + i, master=[shaper(7), rev(0.3, 0.13, 520)])
+
+
+# ---------------------------------------------------------------- inserts
+@group("insert_wood", 2, -22)
+def _(i, k):
+    # Fuel into a hearth, after CC0 logs and sticks thrown on a pile (freesound 801816, 521468, 349266): a dry knock at
+    # 300 Hz-1.4 kHz that is over in a tenth of a second, a lighter second knock as the piece rolls to rest, and
+    # crumbs of charcoal
+    roll = 75 + 20 * i
+    return patch("", [
+        L("knock", modal("wood", 0.38 + 0.04 * k, 0.85, 0.3, modes=26), fx=[{"type": "eq", "low_db": -1, "high_db": 3}]),
+        click(2200 + 250 * k, 6, -6),
+        thud(300, 50, -9),
+        L("roll", modal("wood", 0.3 - 0.03 * k, 0.7, 0.4, modes=20), gain=-7, start=roll),
+        L("rest", modal("wood", 0.34, 0.5, 0.5, modes=16), gain=-13, start=roll + 80),
+        L("crumbs", parts("click", env([(0, 160), (200, 0)]), (1200, 5200), (1, 6), jitter=12), env([(0, 1), (230, 0)], "linear"), -14,
+          start=20),
+    ], seed=591 + i, master=[shaper(9), rev(0.14, 0.07, 190)])
+
+
+@group("insert_stone", 2, -22)
+def _(i, k):
+    # Ore, stone or metal into a hearth, a quern or a crucible, after CC0 rocks and bricks dropped on stone
+    # (freesound 504389, 385938, 655350, 398698): a hard clack at 1.4-2.4 kHz with no ring to it, a knock at 500 Hz
+    # under it, two smaller clacks as it tumbles to rest, and grit
+    return patch("", [
+        L("clack", modal("stone", 0.3 + 0.03 * k, 0.92, 0.3, modes=26), fx=[{"type": "eq", "low_db": 2, "high_db": 1}]),
+        click(3400 + 300 * k, 6, -8),
+        L("knock", noise("pink"), env([(0, 1), (34, 0)]), -3, [bp(540 + 50 * k, 1.2)]),
+        thud(280, 55, -7),
+        L("tumble", modal("stone", 0.24, 0.85, 0.4, modes=18), gain=-7, start=85 + 15 * i),
+        L("rest", modal("stone", 0.27, 0.7, 0.5, modes=14), gain=-13, start=165 + 15 * i),
+        L("grit", parts("burst", env([(0, 300), (150, 0)]), (1500, 6000), (2, 12), q=2.5, jitter=12), env([(0, 1), (180, 0)], "linear"), -10),
+    ], seed=596 + i, master=[trans(-4), shaper(11), rev(0.12, 0.06, 170)])
+
+
+@group("insert_soft", 2, -23)
+def _(i, k):
+    # A hide, a lump of clay or a handful of plants laid into a station, after CC0 cloth and bag drops (freesound
+    # 584439, 493457, 495117): no knock at all, a soft flop at 300 Hz-1.2 kHz that takes 15 ms to land, and the rustle
+    # of the thing settling
+    return patch("", [
+        L("flop", noise("pink"), env([(0, 0), (30, 1), (90, 0.4), (190, 0)]), -3, [bp(650 + 90 * k, 0.4)]),
+        L("rustle", parts("burst", env([(0, 520), (70, 240), (220, 0)]), (1500, 7000), (2, 11), q=2, jitter=14),
+          env([(0, 0.6), (30, 1), (240, 0)], "linear"), 0),
+        L("settle", noise("pink"), env([(0, 0), (50, 1), (170, 0)], "linear"), -5,
+          [bp({"random": {"rate_hz": 18, "depth": 700}, "base": 3200}, 0.6), flutter(70, 9)], start=40),
+    ], seed=601 + i + 10, master=[rev(0.1, 0.05, 150)])
+
+
+# ---------------------------------------------------------------- water exit, jelly
+@group("splash_exit", 3, -21)
+def _(i, k):
+    # Coming up out of the water: not the entry's slap and plunge but what the body lifts with it running back off.
+    # After CC0 recordings of water emptied and poured off (freesound 844507, 419407, 335757, 237260): the surface
+    # heaves open (a soft swell at 400-1100 Hz, no crack), then two gushes of run-off at 1-4 kHz (centroid 2-3.3 kHz),
+    # the second weaker, each a wash of noise with the bubbles of the run-off in it, and a handful of separate drips.
+    # Lighter than the splash and with nothing under 250 Hz
+    second = 300 + 40 * i
+    gush = lambda at, ms, gain, base: [
+        L(f"gush{at}", noise("pink"), env([(0, 0), (30, 1), (ms * 0.4, 0.5), (ms, 0)], "linear"), gain,
+          [hp(350), bp({"random": {"rate_hz": 13, "depth": 600}, "base": base}, 0.4), flutter(34, 7)], start=at),
+        L(f"patter{at}", parts("burst", env([(0, 500), (ms * 0.5, 240), (ms, 0)]), (700, 3200), (4, 18), q=1.0, jitter=12),
+          env([(0, 1), (ms, 0)], "linear"), gain - 6, start=at),
+        L(f"run{at}", parts("bubble", env([(0, 420), (ms * 0.5, 200), (ms, 0)]), (600, 3000), (6, 24), chirp=5, jitter=14),
+          env([(0, 1), (ms, 0)], "linear"), gain - 3, start=at),
+    ]
+    return patch("", [
+        L("heave", noise("pink"), env([(0, 0), (60, 1), (170, 0.3), (280, 0)], "linear"), 1, [hp(250), bp(700 + 80 * k, 0.45)]),
+        L("slosh", noise("brown"), env([(0, 0), (70, 1), (240, 0)], "linear"), -5, [hp(250), lp(600, slope=24)]),
+    ] + gush(50, 330, 0, 1900 + 150 * k) + gush(second, 420, -4, 2400 + 150 * k) + [
+        L("drips", parts("bubble", env([(0, 9), (400, 6), (900, 0)]), (900, 3200), (8, 26), chirp=7, jitter=8),
+          env([(0, 1), (1000, 0)], "linear"), -9, start=second + 150),
+    ], seed=366 + i, master=[rev(0.2, 0.1, 340)], duration=1500 + 60 * i)
+
+
+@group("jelly_bounce", 3, -19)
+def _(i, k):
+    # A body landing on a sky jellyfish's bell: a rubbery skin taking the weight and springing back. After CC0 jelly
+    # recordings (freesound 463590, 882278, 542195): the note is low (110-130 Hz with its overtones, almost nothing
+    # above 500 Hz), it dips and comes back as the bell does, and it is over in half a second. A wet squish over it,
+    # under a swell and not a hit, keeps it from being the cartoon spring
+    wobble = env([(0, 2.5), (55, -3), (140, 1.5), (240, -1.2), (350, 0.6), (480, 0)], "linear")
+    return patch("", [
+        L("skin", modal("membrane", 0.74 + 0.03 * k, 0.25, 0.12, modes=14), gain=0,
+          fx=[{"type": "pitch", "semitones": wobble}, lp(900)]),
+        L("belly", modal("hollow", 0.8, 0.2, 0.3, modes=10), gain=-6, fx=[{"type": "pitch", "semitones": wobble}, lp(600)]),
+        thud(210, 90, -4),
+        L("squish", noise("pink"), env([(0, 0), (35, 1), (120, 0.5), (260, 0)], "linear"), -3,
+          [bp({"random": {"rate_hz": 30, "depth": 420}, "base": 950 + 100 * k}, 0.7), flutter(70, 12)]),
+        L("film", parts("bubble", env([(0, 700), (120, 300), (280, 0)]), (1600, 5200), (2, 9), chirp=5, jitter=14),
+          env([(0, 0.4), (40, 1), (300, 0)], "linear"), -12),
+        L("jiggle", parts("bubble", env([(0, 26), (300, 10), (480, 0)]), (260, 620), (25, 60), chirp=-4, jitter=6, spread=0.3),
+          env([(0, 1), (500, 0)], "linear"), -13, start=60),
+    ], seed=611 + 20 + i, master=[rev(0.12, 0.06, 180)])
+
+
+# ---------------------------------------------------------------- landings
+def settle():
+    """What follows the feet: the clothes and the body catching up, a soft rustle for a fifth of a second. Without
+    it a landing is one dry hit, which reads as a punch or a drum (the CC0 landings, freesound 540272, 572459,
+    536766, all trail off over 300 ms)."""
+    return [
+        L("clothes", noise("pink"), env([(0, 0), (40, 1), (120, 0.5), (260, 0)], "linear"), -9,
+          [bp({"random": {"rate_hz": 18, "depth": 600}, "base": 2200}, 0.5), flutter(60, 9)], start=20),
+        L("weight", noise("brown"), env([(0, 0), (12, 1), (180, 0)]), -5, [hp(70), lp(260, slope=24)]),
+    ]
+
+
+def feet(layers_at, gap):
+    """A landing is two feet a few hundredths apart: the second a little softer."""
+    return layers_at(0, 0.0) + layers_at(gap, -4.0)
+
+
+@group("land_soft", 2, -20)
+def _(i, k):
+    # After CC0 landings on earth (freesound 646661, 540272, 572459, 819656): a thud at 250-450 Hz, the slap of the
+    # soles, and the ground's grit kicked out; nothing rings
+    foot = lambda at, g: [
+        thud(200 + 20 * k, 130, -3 + g, f"thud{at}", start=at),
+        L(f"slap{at}", noise("pink"), env([(0, 0), (5, 1), (60, 0)]), 0 + g, [bp(420, 0.6)], start=at),
+    ]
+    return patch("", feet(foot, 34 + 8 * i) + settle() + [
+        L("grit", parts("burst", env([(0, 320), (180, 0)]), (800, 5500), (3, 20), q=2), env([(0, 1), (220, 0)]), -4),
+    ], seed=181 + i, master=[rev(0.12, 0.06, 170)])
+
+
+@group("land_stone", 2, -20)
+def _(i, k):
+    # Hard ground gives nothing back: the same body thud, a sharper slap of the soles at 1-2 kHz, a dry knock of the
+    # stone and a little grit (CC0 rock impacts, freesound 385938)
+    foot = lambda at, g: [
+        thud(220 + 20 * k, 110, -3 + g, f"thud{at}", start=at),
+        L(f"slap{at}", noise("pink"), env([(0, 0), (3, 1), (34, 0)]), -1 + g, [bp(1100 + 100 * k, 0.6)], start=at),
+        L(f"knock{at}", modal("stone", 0.55, 0.6, 0.5, modes=18), gain=-3 + g, start=at),
+    ]
+    return patch("", feet(foot, 34 + 8 * i) + settle() + [
+        L("scuff", noise(), env([(0, 1), (40, 0)]), -11, [bp(4200, 0.6)]),
+        L("grit", parts("click", env([(0, 110), (120, 0)]), (1500, 5500), (1, 5)), env([(0, 1), (140, 0)]), -15),
+    ], seed=186 + i, master=[rev(0.14, 0.07, 200)])
+
+
+@group("land_wood", 2, -20)
+def _(i, k):
+    # Boards boom: after CC0 landings on a wooden floor (freesound 795898, 447922, 449949) most of it is the floor's
+    # own low knock at 90-200 Hz with wood at 350-1000 Hz over it, and a board creaks as it takes the weight
+    foot = lambda at, g: [
+        L(f"board{at}", modal("wood", 0.74 + 0.04 * k, 0.6, 0.45, modes=26), gain=-3 + g, start=at,
+          fx=[{"type": "eq", "low_db": 3, "high_db": -1}]),
+        L(f"knock{at}", noise("pink"), env([(0, 0), (3, 1), (45, 0)]), -3 + g, [bp(330, 0.9)], start=at),
+        L(f"slap{at}", noise("pink"), env([(0, 1), (24, 0)]), -3 + g, [bp(1100, 0.8)], start=at),
+    ]
+    return patch("", feet(foot, 34 + 8 * i) + settle() + [creak("creak", 50, 170, -8, 30, 70, (300, 1100)),
+                                               L("scuff", noise(), env([(0, 1), (30, 0)]), -12, [bp(4200, 0.6)])],
+                 seed=191 + 5 + i, master=[trans(3), rev(0.16, 0.08, 220)])
+
+
+@group("land_metal", 2, -20)
+def _(i, k):
+    # A plate takes the weight: after CC0 jumps on metal (freesound 421139) a dull clank at 500-600 Hz and 1.8 kHz,
+    # held short by the feet standing on it, over the body's thud, and something loose rattling after
+    foot = lambda at, g: [
+        L(f"plate{at}", modal("metal", 0.7 + 0.04 * k, 0.6, 0.9, modes=30), gain=-7 + g, start=at),
+        thud(190, 110, 2 + g, f"thud{at}", start=at),
+        L(f"slap{at}", noise("pink"), env([(0, 1), (22, 0)]), -7 + g, [bp(1500, 0.8)], start=at),
+    ]
+    return patch("", feet(foot, 34 + 8 * i) + settle() + [
+        L("rattle", parts("ping", env([(20, 60), (220, 0)]), (1500, 5200), (6, 30), jitter=12), env([(0, 1), (260, 0)], "linear"), -18),
+    ], seed=201 + 5 + i, master=[shaper(5), rev(0.16, 0.08, 240)])
 
 
 only = set(sys.argv[1:])

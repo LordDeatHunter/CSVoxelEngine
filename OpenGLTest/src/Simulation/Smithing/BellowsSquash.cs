@@ -12,7 +12,9 @@ namespace VoxelEngine.Simulation.Smithing;
 /// in it, then swells back to a full block at <see cref="BloomeryConfig.BellowsExpandSpeed"/> once nothing stands
 /// there. While a bellows is not full height its cell is in <see cref="ChunkManager.SwingingCells"/>, so the chunk
 /// mesh leaves it out and the smithing pass draws it squashed (<see cref="Active"/>); at full height the cell goes
-/// back to the chunk mesh.
+/// back to the chunk mesh. The moment the weight comes off a bellows pressed at least
+/// <see cref="AudioConfig.BellowsReturnMinPress"/> deep, <see cref="Released"/> is raised: the bag draws its breath
+/// back in.
 ///
 /// Display only: it reads positions and never changes the simulation, so singleplayer, a client and its remote
 /// players all run it and nothing rides the wire. Only player bodies sink (mobs stand on the whole cell), so only
@@ -23,13 +25,22 @@ public sealed class BellowsSquash
     // A press shallower than this is not worth pulling the cell out of the chunk mesh for
     private const float MinPress = 0.01f;
 
-    private readonly Dictionary<(int X, int Y, int Z), (ushort Id, float Height)> _heights = [];
+    private readonly Dictionary<(int X, int Y, int Z), (ushort Id, float Height, bool Pressed)> _heights = [];
     private readonly Dictionary<(int X, int Y, int Z), float> _pressed = [];
     private readonly List<(int X, int Y, int Z)> _keys = [];
     private readonly List<(Vector3 Cell, ushort Id, float Height)> _active = [];
 
     /// <summary>Every bellows that is not at full height: its cell, its block id and its height in blocks.</summary>
     public IReadOnlyList<(Vector3 Cell, ushort Id, float Height)> Active => _active;
+
+    /// <summary>Raised with the cell of a pressed-down bellows the frame the last body steps or jumps off it and it
+    /// starts to swell back. Each side raises its own from the bodies it sees.</summary>
+    public event Action<(int X, int Y, int Z)>? Released;
+
+    /// <summary>Whether a bellows at <paramref name="height"/> that was <paramref name="wasPressed"/> last step and
+    /// is <paramref name="pressed"/> now was just let go far enough down to be heard swelling back.</summary>
+    public static bool LetGo(bool wasPressed, bool pressed, float height) =>
+        wasPressed && !pressed && height <= 1f - AudioConfig.BellowsReturnMinPress;
 
     /// <summary>
     /// The height of a bellows one step later: held down to <paramref name="pressedTo"/> (the height of the lowest
@@ -69,7 +80,7 @@ public sealed class BellowsSquash
         foreach (var (cell, to) in _pressed)
         {
             if (_heights.ContainsKey(cell) || to > 1f - MinPress) continue;
-            _heights[cell] = (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z), 1f);
+            _heights[cell] = (chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z), 1f, false);
             chunks.SwingingCells.Add(cell.X, cell.Y, cell.Z);
             Remesh(chunks, cell);
         }
@@ -79,8 +90,10 @@ public sealed class BellowsSquash
         _active.Clear();
         foreach (var cell in _keys)
         {
-            var (id, height) = _heights[cell];
-            height = Step(height, _pressed.TryGetValue(cell, out var to) ? to : null, deltaTime);
+            var (id, height, wasPressed) = _heights[cell];
+            var pressed = _pressed.TryGetValue(cell, out var to);
+            if (LetGo(wasPressed, pressed, height)) Released?.Invoke(cell);
+            height = Step(height, pressed ? to : null, deltaTime);
             // Back at full height, or no longer that bellows (mined, unloaded): the chunk mesh takes the cell back
             if (height >= 1f || !chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var held, out _) || held != id)
             {
@@ -90,7 +103,7 @@ public sealed class BellowsSquash
                 continue;
             }
 
-            _heights[cell] = (id, height);
+            _heights[cell] = (id, height, pressed);
             _active.Add((new Vector3(cell.X, cell.Y, cell.Z), id, height));
         }
     }

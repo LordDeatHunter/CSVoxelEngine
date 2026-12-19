@@ -228,6 +228,18 @@ public sealed record BlockType
     /// <summary>The break group of a block id, null for air or an unknown id.</summary>
     public static string? BreakSfxOf(ushort blockId) => ById[blockId]?.BreakSfx;
 
+    /// <summary>Sound group played where a body lands on this block after a fall: its <c>landSfx</c> JSON, else the
+    /// land group of its hit sound's material (<see cref="BlockSounds.LandGroupFor"/>).</summary>
+    public string LandSfx { get; init; } = BlockSounds.LandGroupFor(SfxLibrary.DefaultGroup);
+
+    /// <summary>The landing group of a block id, null for air or an unknown id.</summary>
+    public static string? LandSfxOf(ushort blockId) => ById[blockId]?.LandSfx;
+
+    /// <summary>Sound group played where this block is put into a station (a log into a hearth, stone into a quern):
+    /// its <c>insertSfx</c> JSON, else the insert group of its hit sound's material
+    /// (<see cref="BlockSounds.InsertGroupFor"/>).</summary>
+    public string InsertSfx { get; init; } = BlockSounds.InsertGroupFor(SfxLibrary.DefaultGroup);
+
     /// <summary>Sound group of the footstep an entity walking over this block makes, null for silence
     /// (see <see cref="Footsteps"/>).</summary>
     public string? StepSfx { get; init; }

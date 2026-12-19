@@ -1,5 +1,6 @@
 {
   // Wheat: the harvest of a ripe wheat plant (loot/wheat_harvest.json) and the drop of wild wheat
   "name": "Wheat",
+  "insertSfx": "insert_soft",
   "texture": "assets/textures/items/wheat.png"
 }
