@@ -8,8 +8,8 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.WorldGen.Water;
 
 /// <summary>
-/// Writes a chunk's share of the waterfalls of <see cref="WaterfallSites"/> (and of the spire falls, <see cref="SpireFalls"/>,
-/// and the river steps' falls, <see cref="RiverFalls"/>), late in the fill so no surface feature
+/// Writes a chunk's share of the waterfalls of <see cref="WaterfallSites"/> (and of the spire falls, <see cref="SpireFalls"/>),
+/// late in the fill so no surface feature
 /// writes over them: each lane's spring (a source one block under the cliff top, on a stone sill), the lip in front of
 /// it (flowing level 1) and the column falling from the lip to the water at the cliff foot (falling cells). That is
 /// exactly the state the fluid simulation settles a source in that spot into (<see cref="FluidState"/>: the lip is one
@@ -31,9 +31,7 @@ internal static class WaterfallStamp
     {
         var cliffs = WaterfallSites.WriteBand(worldX0, worldZ0);
         var spires = SpireFalls.WriteBand(worldX0, worldZ0);
-        var rivers = RiverFalls.WriteBand(worldX0, worldZ0);
-        return new StampBand(Math.Min(cliffs.Min, Math.Min(spires.Min, rivers.Min)),
-            Math.Max(cliffs.Max, Math.Max(spires.Max, rivers.Max)));
+        return new StampBand(Math.Min(cliffs.Min, spires.Min), Math.Max(cliffs.Max, spires.Max));
     }
 
     /// <summary>Writes the cells of every waterfall reaching this chunk (pure per chunk: each chunk writes only its own
@@ -45,9 +43,7 @@ internal static class WaterfallStamp
         {
             var wx = worldX0 + x;
             var wz = worldZ0 + z;
-            if (!WaterfallSites.TryGetAt(wx, wz, out var site) && !SpireFalls.TryGetAt(wx, wz, out site)
-                && !RiverFalls.TryGetAt(wx, wz, out site))
-                continue;
+            if (!WaterfallSites.TryGetAt(wx, wz, out var site) && !SpireFalls.TryGetAt(wx, wz, out site)) continue;
             var (minX, minZ, maxX, maxZ) = site.Box;
             if (SurfaceStructureFootprints.Meets(minX, minZ, maxX, maxZ)) continue;
 
@@ -76,8 +72,6 @@ internal static class WaterfallStamp
         foreach (var site in WaterfallSites.SitesMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
             PlugBasin(blocks, ref state, site, worldX0, worldY0, worldZ0);
         foreach (var site in SpireFalls.FallsMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
-            PlugBasin(blocks, ref state, site, worldX0, worldY0, worldZ0);
-        foreach (var site in RiverFalls.SitesMeeting(worldX0 - 1, worldZ0 - 1, worldX0 + last + 1, worldZ0 + last + 1))
             PlugBasin(blocks, ref state, site, worldX0, worldY0, worldZ0);
     }
 

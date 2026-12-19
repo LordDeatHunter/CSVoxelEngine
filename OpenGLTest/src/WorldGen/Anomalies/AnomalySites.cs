@@ -217,7 +217,6 @@ internal static class AnomalySites
                && !MegaArchSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SeaCliffSites.Meets(minX, minZ, maxX, maxZ)
                && !WaterfallSites.Meets(minX, minZ, maxX, maxZ)
-               && !RiverFalls.Meets(minX, minZ, maxX, maxZ)
                && !SmallWaterMeets(minX, minZ, maxX, maxZ)
                && !FunkyTerrain.Reshapes(minX, minZ, maxX, maxZ, AnomalyConfig.FunkySampleBlocks);
     }

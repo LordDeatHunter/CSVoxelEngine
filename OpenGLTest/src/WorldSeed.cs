@@ -190,7 +190,6 @@ public static class WorldSeed
         SpireSites.ResetCache();
         SpireFalls.ResetCache();
         HighRivers.ResetCache();
-        RiverFalls.ResetCaches();
         MegaArchSites.ResetCache();
         ScorchSinkholes.ResetCache();
         ScorchForms.ResetCache();

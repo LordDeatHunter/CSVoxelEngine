@@ -2,8 +2,8 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Tuning of the Dynamic world's inland water above the sea level: the stepped river levels (<c>WorldGen/Water/HighRivers</c>),
-/// the sills and banks that keep every raised surface sealed (<c>WaterSeal</c>, <c>ElevatedWaterSeal</c>), the falls at
-/// the steps (<c>RiverFalls</c>) and the mountain tarns (<c>WaterBodies</c>). A Legacy world reads none of it.
+/// the banks and plugs that keep every raised surface sealed and the cascades at its steps (<c>WaterSeal</c>,
+/// <c>ElevatedWaterSeal</c>) and the mountain tarns (<c>WaterBodies</c>). A Legacy world reads none of it.
 /// </summary>
 public static class HighWaterConfig
 {
@@ -25,18 +25,6 @@ public static class HighWaterConfig
     // A column whose channel distance (ridge over width) is under RiverNearShare counts as beside a river for the seal,
     // so the banks just past the channel's last wet column are checked too.
     public const float RiverNearShare = 1.6f;
-
-    // --- Falls at the steps (RiverFalls) ---
-    // One candidate per FallCellBlocks cell: the step column nearest a river's center line (its channel distance under
-    // FallCenterShare) whose drop is at least FallMinDrop opens a fall of FallMinWidth..FallMaxWidth lanes into the pool
-    // below, through the waterfalls' own slot and stamp, wherever that pool never freezes.
-    public const int FallCellBlocks = 48;
-    public const float FallCenterShare = 0.45f;
-    public const int FallMinDrop = 3;
-    public const int FallMinWidth = 1;
-    public const int FallMaxWidth = 3;
-    public const int FallCacheCapacity = 1024;
-    public const int FallCacheGenerations = 4;
 
     // --- Tarns (WaterBodies) ---
     // A pond whose lowest rim stands at least TarnMinRim over the sea level is a mountain tarn: its rim may climb up to

@@ -33,7 +33,6 @@ internal static class TreeFooting
         !SurfaceStructureFootprints.Meets(x - reach, z - reach, x + reach, z + reach)
         && !WaterfallSites.Meets(x - reach, z - reach, x + reach, z + reach)
         && !SpireFalls.Meets(x - reach, z - reach, x + reach, z + reach)
-        && !RiverFalls.Meets(x - reach, z - reach, x + reach, z + reach)
         && !MegaArchSites.Meets(x - reach, z - reach, x + reach, z + reach)
         && GroundHolds(species, x, baseY, z);
 
