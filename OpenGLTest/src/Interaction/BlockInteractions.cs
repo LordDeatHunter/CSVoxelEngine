@@ -91,6 +91,7 @@ internal sealed class BlockInteractions
             && ContentRegistry.CookRecipeForInput(selected) != null
             && _campfires.TryPlaceFood(hx, hy, hz, selected))
         {
+            SoundInsert(inventory.HeldItem, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
@@ -216,6 +217,7 @@ internal sealed class BlockInteractions
         if (selected != 0 && inventory.SelectedCount > 0 && _world.Machines.RecipeFor(cell, kind, selected) != null)
         {
             var taken = _world.Machines.TryInsert(cell, kind, selected, inventory.SelectedCount);
+            if (taken > 0) SoundInsert(inventory.HeldItem, new Vector3(cell.Item1, cell.Item2, cell.Item3), null);
             if (!player.IsCreative)
                 for (var i = 0; i < taken; i++) inventory.ConsumeSelected();
             return true;
@@ -249,6 +251,7 @@ internal sealed class BlockInteractions
             && ContentRegistry.CrushRecipeForInput(selected) != null
             && _querns.TryInsert(hx, hy, hz, selected))
         {
+            SoundInsert(inventory.HeldItem, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
@@ -352,7 +355,10 @@ internal sealed class BlockInteractions
                 var instance = inventory.SelectedToolInstance;
                 var stack = instance > 0 ? inventory.GetToolStack(instance) : null;
                 if (stack != null && _kilns.TryPlaceCrucible(anchor, crucible.Id, stack.Get<CrucibleComponent>()))
+                {
+                    SoundInsert(crucible, new Vector3(hx, hy, hz), player);
                     inventory.RemoveTool(instance);
+                }
                 return true;
             }
         }
@@ -360,6 +366,7 @@ internal sealed class BlockInteractions
         // A smeltery's carburizer takes iron blooms and coke
         if (_kilns.TryLoadCarburize(anchor, held.Id))
         {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
@@ -369,6 +376,7 @@ internal sealed class BlockInteractions
         // for casting wherever a crucible stands
         if (ContentRegistry.MeltRecipeForInput(held.Id) != null && _kilns.TryInsertMelt(anchor, held.Id))
         {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
@@ -379,12 +387,14 @@ internal sealed class BlockInteractions
         if (ContentRegistry.BakeRecipeForInput(held.Id) != null && (player.IsSneaking || held.FuelSeconds <= 0f)
             && _kilns.TryLoadBake(anchor, held.Id))
         {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
         }
 
         if (held is not { FuelSeconds: > 0f } || !_kilns.TryAddFuel(anchor, held)) return held is not BlockItem;
+        SoundInsert(held, new Vector3(hx, hy, hz), player);
         if (!player.IsCreative)
             SpendStationInput(inventory);
 
@@ -430,6 +440,8 @@ internal sealed class BlockInteractions
         {
             if (type is not { Renderer: BlockRenderer.Multiblock }) continue;
             if (!Edits.TryConvertMultiblock(cell, normal, type.MultiblockSourceId, type.Id, player.ViewDirection)) continue;
+            // The bricks lock into one structure: heard by everyone near, the builder's own client having played it
+            _world.Sounds.PlayAt(SfxLibrary.MultiblockFormGroup, cell + new Vector3(0.5f), player.PlayerId);
             player.Quests?.OnBuilt(type.Id);
             return true;
         }
@@ -468,6 +480,7 @@ internal sealed class BlockInteractions
 
         if (bloomeries.TryAddOre(anchor, held.Id) || (held.FuelSeconds > 0f && bloomeries.TryAddFuel(anchor, held)))
         {
+            SoundInsert(held, new Vector3(hx, hy, hz), player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
@@ -499,6 +512,8 @@ internal sealed class BlockInteractions
         var stations = _world.Smithing.WorkStations;
         if (held != null && stations.TryCollect(cell, held.Id, out var result))
         {
+            // What the result waited for goes onto it (salt rubbed into a scraped hide)
+            SoundInsert(held, cell, player);
             if (!player.IsCreative)
                 inventory.ConsumeSelected();
             Give(inventory, result, 1, cell);
@@ -507,13 +522,16 @@ internal sealed class BlockInteractions
         var input = held != null && ContentRegistry.IsWorkInput(profile.Recipes, held.Id);
         if (input && stations.TryStack(cell, held!.Id))
         {
+            SoundInsert(held, cell, player);
             if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
         }
         if (held != null && profile.Pool && ContentRegistry.WorkRecipeForResult(held.Id)?.Station == profile.Recipes)
         {
-            if (stations.TryReclaim(cell, held.Id) && !player.IsCreative)
+            if (!stations.TryReclaim(cell, held.Id)) return true;
+            SoundInsert(held, cell, player);
+            if (!player.IsCreative)
                 SpendStationInput(inventory);
             return true;
         }
@@ -545,6 +563,7 @@ internal sealed class BlockInteractions
         var inventory = player.Inventory;
         var held = inventory.HeldItem;
         if (!vats.TryUse(cell, held?.Id ?? 0, held?.UseResultId ?? 0, out var use)) return false;
+        if (use.Consume) SoundInsert(held, cell, player);
         // A held tool (the water bucket) turns into what it hands back, as pouring it out anywhere does
         var tool = inventory.SelectedToolInstance;
         if (use.Consume && tool > 0 && use.GiveId != 0)
@@ -557,6 +576,13 @@ internal sealed class BlockInteractions
             inventory.ConsumeSelected();
         Give(inventory, use.GiveId, use.GiveCount, cell);
         return true;
+    }
+
+    // What went into the station at the cell sounds by what it is (Item.InsertSfx: fuel knocks, ore clatters, a hide
+    // flops), for everyone near but the player whose own client already played it (null: nobody predicted it)
+    private void SoundInsert(Item? item, Vector3 cell, PlayerContext? player)
+    {
+        if (item != null) _world.Sounds.PlayAt(item.InsertSfx, cell + new Vector3(0.5f), player?.PlayerId ?? 0);
     }
 
     // Puts count of an item into the inventory, dropping what does not fit at the cell (an authoritative world only)
@@ -631,15 +657,15 @@ internal sealed class BlockInteractions
     /// </summary>
     internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests)
     {
-        if (!TryTrackWorkStationAt(cell, out _)) return default;
+        if (!TryTrackWorkStationAt(cell, out var profile)) return default;
         var hit = _world.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds);
         if (hit.Kind != WorkHitKind.Finished || _world.IsClientMode) return hit;
 
         quests?.OnCrafted(hit.ResultId, hit.ResultCount);
 
         var top = cell + new Vector3(0f, 1f, 0f);
-        // The finishing blow rings for everyone near, the striker included: only this side knows it finished
-        _world.Sounds.PlayAt(SfxLibrary.ForgeDoneGroup, top + new Vector3(0.5f, 0f, 0.5f));
+        // The finishing blow sounds for everyone near, the striker included: only this side knows it finished
+        _world.Sounds.PlayAt(profile.DoneSfx, top + new Vector3(0.5f, 0f, 0.5f));
         for (var i = 0; i < hit.ResultCount; i++)
             _dropManager.Spawn(hit.ResultId, top);
         for (var i = 0; i < hit.ByproductCount; i++)

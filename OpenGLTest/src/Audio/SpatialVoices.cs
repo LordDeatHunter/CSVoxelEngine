@@ -11,8 +11,9 @@ namespace VoxelEngine.Audio;
 /// (<see cref="SetListener"/>): with HRTF on (<see cref="AudioDevice.SetHrtf"/>) a sound is placed in front, behind,
 /// above or below the head over headphones, without it only panned between the speakers. The distance falloff is the
 /// game's own (<see cref="SoundFalloff"/>, applied as each play's gain), so the context runs with no distance model.
-/// A play with every source busy takes the one started longest ago. Main thread only; throws from the constructor when
-/// no device opens.
+/// A play with every source busy takes the one started longest ago. While the listener's head is under water every
+/// voice plays through one EFX low-pass filter (<see cref="SetMuffle"/>, <see cref="UnderwaterMuffle"/>); an OpenAL
+/// without EFX plays them clear. Main thread only; throws from the constructor when no device opens.
 /// </summary>
 internal sealed unsafe class SpatialVoices : IDisposable
 {
@@ -25,6 +26,19 @@ internal sealed unsafe class SpatialVoices : IDisposable
     private bool _warned;
     private bool _disposed;
 
+    // EFX (ALC_EXT_EFX): one low-pass filter object shared by every voice as its direct filter
+    private const int AlFilterType = 0x8001;
+    private const int AlFilterLowpass = 0x0001;
+    private const int AlLowpassGain = 0x0001;
+    private const int AlLowpassGainHf = 0x0002;
+    private const int AlDirectFilter = 0x20005;
+    private const float MuffleEpsilon = 0.004f;
+    private readonly delegate* unmanaged[Cdecl]<uint, int, float, void> _filterf;
+    private readonly delegate* unmanaged[Cdecl]<int, uint*, void> _deleteFilters;
+    private readonly uint _filter;
+    // The muffle the filter was last set to; negative before the first set
+    private float _muffle = -1f;
+
     public SpatialVoices(int count)
     {
         _al = AudioDevice.Acquire();
@@ -36,6 +50,20 @@ internal sealed unsafe class SpatialVoices : IDisposable
             var error = _al.GetError();
             if (error != AudioError.NoError)
                 throw new InvalidOperationException($"OpenAL refused the 3D voices ({error})");
+
+            var genFilters = (delegate* unmanaged[Cdecl]<int, uint*, void>)_al.GetProcAddress("alGenFilters");
+            var filteri = (delegate* unmanaged[Cdecl]<uint, int, int, void>)_al.GetProcAddress("alFilteri");
+            _filterf = (delegate* unmanaged[Cdecl]<uint, int, float, void>)_al.GetProcAddress("alFilterf");
+            _deleteFilters = (delegate* unmanaged[Cdecl]<int, uint*, void>)_al.GetProcAddress("alDeleteFilters");
+            if (genFilters != null && filteri != null && _filterf != null && _deleteFilters != null)
+            {
+                uint filter;
+                genFilters(1, &filter);
+                filteri(filter, AlFilterType, AlFilterLowpass);
+                if (_al.GetError() == AudioError.NoError) _filter = filter;
+            }
+            if (_filter == 0)
+                Log.WriteLine("Audio: this OpenAL has no EFX filters; 3D sounds are not muffled under water");
         }
         catch
         {
@@ -61,6 +89,20 @@ internal sealed unsafe class SpatialVoices : IDisposable
         _al.SetListenerProperty(ListenerVector3.Position, eye.X, eye.Y, eye.Z);
         var orientation = stackalloc float[] { forward.X, forward.Y, forward.Z, up.X, up.Y, up.Z };
         _al.SetListenerProperty(ListenerFloatArray.Orientation, orientation);
+    }
+
+    /// <summary>How muffled every voice is, 0 (in the air) to 1 (the listener's head under water): the shared
+    /// low-pass filter's level and highs (<see cref="UnderwaterMuffle.Gain"/>, <see cref="UnderwaterMuffle.GainHf"/>),
+    /// set again on each voice, which is how a playing source takes a filter's change.</summary>
+    public void SetMuffle(float amount)
+    {
+        if (_disposed || _filter == 0 || MathF.Abs(amount - _muffle) < MuffleEpsilon) return;
+        _muffle = amount;
+        _filterf(_filter, AlLowpassGain, UnderwaterMuffle.Gain(amount));
+        _filterf(_filter, AlLowpassGainHf, UnderwaterMuffle.GainHf(amount));
+        foreach (var source in _sources)
+            _al.SetSourceProperty(source, (SourceInteger)AlDirectFilter, (int)_filter);
+        _al.GetError();
     }
 
     /// <summary>Plays <paramref name="buffer"/> once at <paramref name="position"/> with <paramref name="gain"/>.</summary>
@@ -104,8 +146,14 @@ internal sealed unsafe class SpatialVoices : IDisposable
         {
             _al.SourceStop(source);
             _al.SetSourceProperty(source, SourceInteger.Buffer, 0u);
+            if (_filter != 0) _al.SetSourceProperty(source, (SourceInteger)AlDirectFilter, 0);
         }
         _al.DeleteSources(_sources);
+        if (_filter != 0)
+        {
+            var filter = _filter;
+            _deleteFilters(1, &filter);
+        }
         if (_buffers.Count > 0) _al.DeleteBuffers(_buffers.ToArray());
         AudioDevice.Release();
     }

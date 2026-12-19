@@ -69,6 +69,10 @@ public sealed class EntityDefinition
     /// <c>"none"</c> is silence; an unknown group warns and falls back to the default.</summary>
     public string? DeathSfx { get; set; }
 
+    /// <summary>Sound group played where a body lands on top of this entity, for a <see cref="Platform"/> one (a sky
+    /// jellyfish's bell). Omitted is silence; an unknown group warns and is silent.</summary>
+    public string? LandedOnSfx { get; set; }
+
     /// <summary>How strongly the entity's skin glows on its own where its mask says (eyes, cracks, crystals): a
     /// strength above 0, at most <c>BlockEmissive.MaxStrength</c>. The mask is required (a mob never glows
     /// whole): <c>assets/textures/entities_emissive/&lt;model file name&gt;.png</c>, the skin's size, red channel.</summary>

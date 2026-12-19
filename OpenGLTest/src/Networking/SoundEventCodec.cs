@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
@@ -7,7 +8,8 @@ namespace VoxelEngine.Networking;
 
 /// <summary>
 /// One <see cref="NetMessage.SoundEvents"/> frame, the only writer and reader of its fields:
-/// <c>(int count)</c>, then per sound <c>(string group, Vector3 position)</c>. The excepted player never travels:
+/// <c>(int count)</c>, then per sound <c>(string group, Vector3 position, byte volume)</c>, the volume as 0..255 of
+/// the clip's own level. The excepted player never travels:
 /// the server leaves that player out when it picks who gets the frame. The reader refuses a count past
 /// <see cref="NetworkConfig.NetSoundEventsPerBroadcast"/>, a group name longer than <see cref="MaxGroupLength"/> and
 /// a position that is not finite as <see cref="InvalidDataException"/>; a group the client lacks just plays nothing.
@@ -24,6 +26,7 @@ public static class SoundEventCodec
         {
             writer.Write(sound.Group);
             writer.Write(sound.Position);
+            writer.Write((byte)MathF.Round(MathUtils.Clamp01(sound.Volume) * byte.MaxValue));
         }
     }
 
@@ -42,7 +45,7 @@ public static class SoundEventCodec
             var position = reader.ReadVector3();
             if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
                 throw new InvalidDataException("sound at a non-finite position");
-            into.Add(new SoundEvent(group, position));
+            into.Add(new SoundEvent(group, position, Volume: reader.ReadByte() / (float)byte.MaxValue));
         }
     }
 

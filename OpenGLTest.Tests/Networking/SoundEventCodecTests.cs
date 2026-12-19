@@ -8,8 +8,9 @@ using Xunit;
 namespace VoxelEngine.Tests.Networking;
 
 /// <summary>
-/// The world sounds on the wire (<see cref="SoundEventCodec"/>): a frame round-trips each group and position (never the
-/// excepted player, which only picks who gets it), a player is sent only the sounds in earshot that were not its own,
+/// The world sounds on the wire (<see cref="SoundEventCodec"/>): a frame round-trips each group, position and volume
+/// (never the excepted player, which only picks who gets it), a quieter sound arrives quieter and none arrives louder
+/// than its clip, a player is sent only the sounds in earshot that were not its own,
 /// and a frame with too many sounds, an overlong group or a non-finite position is malformed.
 /// </summary>
 public sealed class SoundEventCodecTests
@@ -31,6 +32,7 @@ public sealed class SoundEventCodecTests
         writer.Write(count);
         writer.Write(group);
         writer.Write(position);
+        writer.Write(byte.MaxValue);
         var reader = new PacketReader(writer.ToArray());
         Assert.Equal(NetMessage.SoundEvents, reader.Message);
         return reader;
@@ -46,6 +48,24 @@ public sealed class SoundEventCodecTests
         };
 
         Assert.Equal([sounds[0], sounds[1] with { ExceptPlayerId = 0 }], RoundTrip(sounds));
+    }
+
+    [Fact]
+    public void AQuieterSoundArrivesQuieterAndNoneLouderThanItsClip()
+    {
+        var at = new Vector3(2f, 70f, 2f);
+        var back = RoundTrip(
+        [
+            new SoundEvent(SfxLibrary.StoneGroup, at, Volume: 0.3f),
+            new SoundEvent(SfxLibrary.StoneGroup, at, Volume: 0.8f),
+            new SoundEvent(SfxLibrary.StoneGroup, at),
+            new SoundEvent(SfxLibrary.StoneGroup, at, Volume: 4f),
+        ]);
+
+        Assert.InRange(back[0].Volume, 0.29f, 0.31f);
+        Assert.True(back[0].Volume < back[1].Volume && back[1].Volume < back[2].Volume);
+        Assert.Equal(1f, back[2].Volume);
+        Assert.Equal(1f, back[3].Volume);
     }
 
     [Fact]

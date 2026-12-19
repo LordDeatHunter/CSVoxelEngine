@@ -402,8 +402,9 @@ stack collects as that many items, one `Collected` entry each, and draws as two 
 server camera and `World.Inventory` never collect.
 
 **World sounds.** Every sound a `World` component makes goes through `World.Sounds` (`Audio/WorldSounds.cs`):
-`PlayAt(group, position, exceptPlayerId)` for a sound in the world and `Play(group)` for the local player's own (a
-swing's swoosh, a pickup, the cast burst, equip clicks, the floor-clear jingle), which plays centered. Singleplayer and a
+`PlayAt(group, position, exceptPlayerId, volume)` for a sound in the world and `Play(group, volume)` for the local
+player's own (a swing's swoosh, a pickup, the cast burst, equip clicks, the floor-clear jingle, its own landing), which
+plays centered. The volume, 0..1 of the clip's own level (default 1), travels as one byte per sound (protocol 141). Singleplayer and a
 client play a positional sound through `SfxManager.PlayAt` in true 3D: the clip's mono downmix goes to one of
 `AudioConfig.SfxVoices` OpenAL sources (`SpatialVoices`, the oldest taken over when all play) at the sound's position,
 and OpenAL Soft places it against the listener, the local eye with its full look direction and up vector (pitch
@@ -413,7 +414,14 @@ or below over headphones; off, OpenAL only pans it between the speakers. The lou
 (`SoundFalloff.Gain`: full inside `AudioConfig.SfxFullVolumeBlocks`, falling off quadratically to silence at
 `SfxRangeBlocks`, times the SFX volume), so the context has no distance model; there is no occlusion or doppler. The
 ambience and the centered sfx mix stream through head-locked sources (`AudioOutput`), which never move with the
-listener. A server-mode `World` plays nothing and
+listener. **Under water** every world sound is muffled, per listener and so on each client by itself: `Program.OnUpdate`
+hands `SfxManager.SetUnderwater` the camera's `IsEyeInWater`, which eases one amount (`UnderwaterMuffle.Step`,
+`AudioConfig.UnderwaterEaseRate`) and gives it to both paths: the centered mix crossfades its world bus to a two-pole
+low-pass at `UnderwaterCutoffHz` and `UnderwaterGain` (`SfxMixer.Muffle`, eased per sample over
+`UnderwaterSmoothingSeconds` so a change never clicks), and the 3D voices get OpenAL's EFX low-pass as their direct
+filter (`SpatialVoices.SetMuffle`: `UnderwaterMuffle.Gain`/`GainHf`; a device without EFX logs once and stays dry).
+The interface's sounds play on the mixer's own dry bus (`SfxManager.PlayUi`) and are never muffled; a menu clears the
+muffle (`ClearUnderwater`). `UnderwaterMuffleTests` holds the rule. A server-mode `World` plays nothing and
 queues each `PlayAt` as a `SoundEvent` (at most `NetworkConfig.NetSoundEventsPerBroadcast` between broadcasts);
 `ServerBroadcasts.BroadcastSounds`, every `Pump`, sends each player the queued sounds within `SfxRangeBlocks` of it that
 were not made for it (`SoundEventCodec.SelectFor`) as one `SoundEvents` frame, and the client plays them where they
@@ -427,7 +435,13 @@ the item's `use.sfx`, excepting the user: an applied use, or a fire starter's st
 `ItemUseResult.Sounds`), what that strike left at its target (a lit fire's `ignite`, or `ignite_fail` from
 `IItemUseWorld.StrikeFizzled`, excepting no one: only the server's roll knows which), a falling block's landing (its place group), a TNT's
 fuse and blast, a thrown item or arrow striking a block (that block's hit group), a work station's finishing blow
-(`forge_done`), a quench, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
+(its `workstation.doneSfx`), a multiblock formed by hand (`multiblock_form`, excepting the builder), an item or fuel put
+into a station (`BlockInteractions.SoundInsert`, the item's `insertSfx`, excepting the player whose client predicted it:
+a campfire, a quern, a kiln, a bloomery, a machine, a work station's stack, a salted hide, a tanning vat), a quern's
+turn and its product (`QuernManager.PlaySound`, `quern_grind` per turn and `quern_done`, set only where the querns are
+simulated, excepting no one), a landing from a height (`LandingSfx.Sound`: a mob's in `World.Update`, excepting no one,
+and a player's in `PlayerSessions.PressOnLanding`, excepting that player, whose `LocalPlayer` plays its own centered;
+its volume is the fall's), a quench, a crucible's pour (excepting the pourer), a pressed bellows, a harvested crop (excepting a
 right-clicking harvester), a first-time waystone activation, a waystone trip's departure (excepting the traveler,
 whose client plays its own on landing), another player's hurt and death (`PlayerSessions.TickPlayers` compares each
 player's health with `ServerPlayer.SoundedHealth` and plays `SfxLibrary.PlayerDamageGroup`, excepting that player,
@@ -437,7 +451,10 @@ hit itself; the hits between the first and the last are not heard by others). Wh
 the chest lids (`ChestLids.LidStarted`, which follows the viewers the station broadcast carries, so a server never
 queues them), the door and trapdoor swings (`DoorSwings.SwingStarted`, which follows the cell's state on every side),
 the water splashes (`AmbientEffects.UpdateSplashes`: every body a side sees crossing a water surface hard enough to throw
-droplets splashes there, or plops below `AudioConfig.SplashMinScale`), the interface's button press and release
+droplets splashes there, or plops below `AudioConfig.SplashMinScale`; a body coming up out of the water plays the
+lighter `splash_exit` run-off instead, `SfxLibrary.SplashGroupFor`), a bellows swelling back once the last body is off
+it (`BellowsSquash.Released`, `bellows_return`, raised on every side that sees the feet and only for a bag pressed at
+least `AudioConfig.BellowsReturnMinPress` down), the interface's button press and release
 (`ButtonClickSounds`, see "Interface sounds" in `player-systems.md`), the panel's open and
 close, a craft, a dropped item and a broken tool (`Program.PlayUi`, `ClientSession.PlayInventorySound`, heard by
 nobody else), the ambient skeleton rattle, crow caw, duck quack and boar grunt (from the nearest mob in earshot, mirrors included), and another
@@ -447,7 +464,7 @@ eye by `ClientMirror.SyncRemotePlayers`). Another player's cloud boots air jump 
 worn gear grants one (`ServerPlayer.AirJumps`) and not flying, and `ClientMirror.SyncRemotePlayers` hands the started action to
 `AmbientEffects.AirJumpPoof` at their feet (the poof sound and cloud ring); `RemotePlayer.PlayAction` ignores it, so the pose
 the jumper holds goes on. Groups travel by name (`SoundEventCodec`), so a new group needs no protocol bump. The hooks that only
-subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops) are wired in one place,
+subscribe an event to a sound (chest lids, door swings, the TNT fuse, the slime hops, the quern, the bellows' return) are wired in one place,
 `Audio/WorldSoundHooks.Wire`.
 
 **World intents.** A client never writes a cell: every world action is a `WorldIntent` the server

@@ -58,6 +58,7 @@ public static class ItemFactory
         ushort IngotBlockId = 0,
         UsePose UsePose = UsePose.Raise,
         string? UseSfx = null,
+        string? InsertSfx = null,
         int StaffSlots = 0,
         int StaffTier = 0,
         int StaffStages = 1,

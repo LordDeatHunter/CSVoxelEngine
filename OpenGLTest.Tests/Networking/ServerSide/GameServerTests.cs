@@ -3517,6 +3517,38 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AnItemPutIntoAQuernAndItsTurnAndProductSoundForEveryoneNearButTheInsertNotForWhoMadeIt()
+    {
+        using var miller = Connect("Miller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miller.Server!.Value.Spawn);
+        SetCell(arena.Front, ContentRegistry.RequireBlock("quern").Id);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        _world.Querns.Ensure(key.Item1, key.Item2, key.Item3);
+        var ore = ContentRegistry.RequireItem("malachite_ore");
+        GrantAsSurvival(miller, ore.Id, 1);
+        DrainAll();
+        bool Heard(NetworkClient client, string group) => InboxOf(client).Sounds.Any(s => s.Group == group);
+
+        // The ore goes in: the watcher hears it, the miller's own client already played it
+        Assert.True(AwaitResult(miller, SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front))));
+        TickUntil(() => { DrainAll(); return Heard(watcher, ore.InsertSfx); }, "the watcher never heard the ore go in");
+        Assert.False(Heard(miller, ore.InsertSfx), "the miller was sent the insert sound its own client already played");
+
+        // Turning it and the product coming out are the simulation's own sounds: both players are sent them
+        TickUntil(() =>
+        {
+            if (!_world.Querns.IsSpinning(key.Item1, key.Item2, key.Item3))
+                SendWorld(miller, WorldIntent.Use(arena.Eye, arena.AimAtFront, arena.Front));
+            DrainAll();
+            return Heard(watcher, SfxLibrary.QuernDoneGroup) && Heard(miller, SfxLibrary.QuernDoneGroup);
+        }, "the quern's product never sounded for both players", seconds: 30);
+        Assert.True(Heard(watcher, SfxLibrary.QuernGrindGroup) && Heard(miller, SfxLibrary.QuernGrindGroup),
+            "the quern's turn never sounded for both players");
+        Assert.NotEqual(SfxLibrary.QuernGrindGroup, ore.InsertSfx);
+    }
+
+    [Fact]
     public void AHurtPlayersCryAndItsDeathReachTheWatcherButNotThePlayerItself()
     {
         using var victim = Connect("Victim");

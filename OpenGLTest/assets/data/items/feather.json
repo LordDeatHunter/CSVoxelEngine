@@ -3,5 +3,6 @@
   // than a bone does
   // (recipes/flint_arrow_from_feather.json). The sprite is placeholder art.
   "name": "Feather",
+  "insertSfx": "insert_soft",
   "texture": "assets/textures/items/feather.png"
 }

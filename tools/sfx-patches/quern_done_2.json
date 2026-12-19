@@ -1,0 +1,242 @@
+{
+  "name": "quern_done_2",
+  "seed": 572,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "settle",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.66,
+        "damping": 0.45,
+        "mode_count": 24,
+        "strike": {
+          "hardness": 0.6,
+          "position": 0.28
+        }
+      },
+      "gain_db": -2,
+      "fx": []
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 240,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "pour",
+      "source": {
+        "type": "particles",
+        "kind": "burst",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              700
+            ],
+            [
+              160,
+              420
+            ],
+            [
+              480,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1100,
+          6000
+        ],
+        "decay_ms": [
+          3,
+          18
+        ],
+        "q": 2,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 0,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -1,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.5
+          ],
+          [
+            90,
+            1
+          ],
+          [
+            520,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 30
+    },
+    {
+      "id": "sift",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -15,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 3600,
+          "q": 0.5,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 70,
+              "depth": 8
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 30
+    },
+    {
+      "id": "pebble140",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.2,
+        "damping": 0.5,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -8,
+      "fx": [],
+      "start_ms": 140
+    },
+    {
+      "id": "pebble235",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.15,
+        "damping": 0.5,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -11,
+      "fx": [],
+      "start_ms": 235
+    },
+    {
+      "id": "pebble305",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.24,
+        "damping": 0.5,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -12,
+      "fx": [],
+      "start_ms": 305
+    },
+    {
+      "id": "pebble430",
+      "source": {
+        "type": "modal",
+        "material": "stone",
+        "size": 0.17,
+        "damping": 0.5,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.9,
+          "position": 0.28
+        }
+      },
+      "gain_db": -16,
+      "fx": [],
+      "start_ms": 430
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 180,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -20,
+      "peak_db": -1
+    }
+  }
+}

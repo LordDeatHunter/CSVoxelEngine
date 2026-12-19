@@ -1,10 +1,12 @@
 namespace VoxelEngine.Audio;
 
 /// <summary>
-/// The sound groups a block makes when it is set down and when it breaks, derived from the group it makes when hit:
-/// every hit group belongs to one material, and each material has a <c>place_</c> and a <c>break_</c> group. A block
-/// overrides either with its <c>placeSfx</c>/<c>breakSfx</c> JSON; this is the default for all the others, so a new
-/// block only has to name its <c>sfx</c>. GL-free and device-free.
+/// The sound groups a block makes when it is set down, when it breaks, when a body lands on it and when it is put
+/// into a station, derived from the group it makes when hit: every hit group belongs to one material, and each
+/// material has a <c>place_</c> and a <c>break_</c> group and shares a <c>land_</c> and an <c>insert_</c> group with
+/// the materials that sound like it there. A block overrides each with its <c>placeSfx</c>/<c>breakSfx</c>/
+/// <c>landSfx</c>/<c>insertSfx</c> JSON; this is the default for all the others, so a new block only has to name its
+/// <c>sfx</c>. GL-free and device-free.
 /// </summary>
 public static class BlockSounds
 {
@@ -25,4 +27,48 @@ public static class BlockSounds
 
     /// <summary>The group a block with <paramref name="hitGroup"/> plays when it breaks.</summary>
     public static string BreakGroupFor(string hitGroup) => "break_" + MaterialOf(hitGroup);
+
+    /// <summary>Group of a body landing on stone, brick or glass.</summary>
+    public const string LandStoneGroup = "land_stone";
+
+    /// <summary>Group of a body landing on wood: a hollow knock.</summary>
+    public const string LandWoodGroup = "land_wood";
+
+    /// <summary>Group of a body landing on metal: a dull clank.</summary>
+    public const string LandMetalGroup = "land_metal";
+
+    /// <summary>Group of a body landing on earth, sand, snow or plants: a soft thud.</summary>
+    public const string LandSoftGroup = "land_soft";
+
+    /// <summary>The group a body landing from a height on a block with <paramref name="hitGroup"/> plays.</summary>
+    public static string LandGroupFor(string hitGroup) => MaterialOf(hitGroup) switch
+    {
+        "stone" or "glass" => LandStoneGroup,
+        "wood" => LandWoodGroup,
+        "metal" => LandMetalGroup,
+        _ => LandSoftGroup,
+    };
+
+    /// <summary>Group of fuel going into a station: wood, charcoal, anything that burns.</summary>
+    public const string InsertWoodGroup = "insert_wood";
+
+    /// <summary>Group of something hard going into a station: ore, stone, metal.</summary>
+    public const string InsertStoneGroup = "insert_stone";
+
+    /// <summary>Group of something soft going into a station: a hide, a plant, clay.</summary>
+    public const string InsertSoftGroup = "insert_soft";
+
+    /// <summary>The group a block with <paramref name="hitGroup"/> plays when it is put into a station (a log into a
+    /// hearth, stone into a quern).</summary>
+    public static string InsertGroupFor(string hitGroup) => MaterialOf(hitGroup) switch
+    {
+        "wood" => InsertWoodGroup,
+        "stone" or "metal" or "glass" => InsertStoneGroup,
+        _ => InsertSoftGroup,
+    };
+
+    /// <summary>The group an item that is no block plays when it is put into a station and names no
+    /// <c>insertSfx</c>: a fuel (<paramref name="fuelSeconds"/> above 0: charcoal, bark) knocks like wood, anything
+    /// else (ore, an ingot, a bloom) like stone.</summary>
+    public static string InsertGroupForItem(float fuelSeconds) => fuelSeconds > 0f ? InsertWoodGroup : InsertStoneGroup;
 }

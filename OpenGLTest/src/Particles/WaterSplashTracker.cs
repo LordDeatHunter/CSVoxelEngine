@@ -21,6 +21,10 @@ public sealed class WaterSplashTracker
     private float _sinceMove;
     private float _speed;
 
+    /// <summary>Whether the body was in water at the last <see cref="Step"/>: after a step that reported a crossing,
+    /// true for an entry and false for an exit.</summary>
+    public bool InWater => _wasInWater;
+
     /// <summary>
     /// One frame of the body: <paramref name="inWater"/> now, its reference height
     /// <paramref name="y"/> (its lowest point, or wherever the caller tests the water) and the time

@@ -4,10 +4,11 @@ using System.Numerics;
 namespace VoxelEngine.Audio;
 
 /// <summary>
-/// A sound a world event made: its group, where it happened, and the player (a server's player id) who already
-/// heard it through their own prediction and is left out, 0 for nobody.
+/// A sound a world event made: its group, where it happened, the player (a server's player id) who already
+/// heard it through their own prediction and is left out, 0 for nobody, and how loud it is against the clip's own
+/// level (0..1: a landing after a short fall is quieter than one after a long one).
 /// </summary>
-public readonly record struct SoundEvent(string Group, Vector3 Position, int ExceptPlayerId = 0);
+public readonly record struct SoundEvent(string Group, Vector3 Position, int ExceptPlayerId = 0, float Volume = 1f);
 
 /// <summary>
 /// Where every <see cref="World"/> component sends its sounds. Singleplayer and a client play them
@@ -35,23 +36,24 @@ public sealed class WorldSounds
     /// <summary>
     /// A sound at <paramref name="position"/> in the world: heard there by the local listener, or queued for
     /// the players near it on a server, leaving out the player <paramref name="exceptPlayerId"/> whose own
-    /// client already played it. A server holds at most <see cref="NetworkConfig.NetSoundEventsPerBroadcast"/>
-    /// between broadcasts and drops the rest.
+    /// client already played it, at <paramref name="volume"/> (0..1) of the clip's level. A server holds at most
+    /// <see cref="NetworkConfig.NetSoundEventsPerBroadcast"/> between broadcasts and drops the rest.
     /// </summary>
-    public void PlayAt(string group, Vector3 position, int exceptPlayerId = 0)
+    public void PlayAt(string group, Vector3 position, int exceptPlayerId = 0, float volume = 1f)
     {
+        if (volume <= 0f) return;
         if (_pending != null)
         {
             if (_pending.Count < NetworkConfig.NetSoundEventsPerBroadcast)
-                _pending.Add(new SoundEvent(group, position, exceptPlayerId));
+                _pending.Add(new SoundEvent(group, position, exceptPlayerId, MathUtils.Clamp01(volume)));
             return;
         }
-        _sfx?.PlayAt(group, position);
+        _sfx?.PlayAt(group, position, volume);
     }
 
-    /// <summary>The local player's own sound (a swing, a pickup), centered at full volume; nothing on a server,
-    /// whose players play their own.</summary>
-    public void Play(string group) => _sfx?.Play(group);
+    /// <summary>The local player's own sound (a swing, a pickup), centered at <paramref name="volume"/>; nothing on
+    /// a server, whose players play their own.</summary>
+    public void Play(string group, float volume = 1f) => _sfx?.Play(group, volume);
 
     /// <summary>Forgets the queued sounds once the server has sent them.</summary>
     public void ClearPending() => _pending?.Clear();

@@ -16,7 +16,10 @@ namespace VoxelEngine.Content.Stations;
 /// <param name="Pool">Whether its stack is a pool of material (<c>pool</c>: a potter's table's clay): its list offers
 /// every recipe of its folder whatever the pool holds (working one the pool cannot pay for is refused), a pick stays
 /// picked after it is made, and a result of its recipes put on it goes back into the pool at its recipe's cost.</param>
-public sealed record WorkStationProfile(string? ToolTag, string Recipes, float SurfaceY, int Stack, bool Pool)
+/// <param name="DoneSfx">The sound group played on it when the last hit finishes a work (<c>doneSfx</c>: the anvil's
+/// final blow and quench, the beam's slap of wet hide); unset, its block's place group.</param>
+public sealed record WorkStationProfile(string? ToolTag, string Recipes, float SurfaceY, int Stack, bool Pool,
+    string DoneSfx)
 {
     /// <summary>Whether an empty hand is its tool: it picks with an empty hand's right-click and works with an empty
     /// hand's left button, and a crouched empty hand takes its stack back.</summary>

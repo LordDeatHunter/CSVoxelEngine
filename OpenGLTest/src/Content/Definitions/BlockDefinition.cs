@@ -577,6 +577,11 @@ public sealed class BlockDefinition
         /// <summary>Whether its input is a pool of material (a potter's table's clay): its list offers every recipe of
         /// its folder, and a result of them put on it goes back into the pool at its recipe's cost. Default false.</summary>
         public bool? Pool { get; set; }
+
+        /// <summary>Sound group played on it when the last hit finishes a work (<c>forge_done</c> on an anvil,
+        /// <c>leather_done</c> on a fleshing beam). Omitted: its block's place group; an unknown group warns and uses
+        /// that.</summary>
+        public string? DoneSfx { get; set; }
     }
 
     /// <summary>Marks the block as a bloomery's bellows: a body landing on it beside one of a lit bloomery's
@@ -734,6 +739,19 @@ public sealed class BlockDefinition
     /// (<see cref="BlockSounds.BreakGroupFor"/>). An unknown group warns and falls back to that default.
     /// </summary>
     public string? BreakSfx { get; set; }
+
+    /// <summary>
+    /// Sound group played where a body lands on this block after a fall. Omitted: the land group of the
+    /// <see cref="Sfx"/> material (<see cref="BlockSounds.LandGroupFor"/>, e.g. <c>land_wood</c> for <c>hit_wood</c>).
+    /// An unknown group warns and uses that default.
+    /// </summary>
+    public string? LandSfx { get; set; }
+
+    /// <summary>
+    /// Sound group played where this block is put into a station. Omitted: the insert group of the <see cref="Sfx"/>
+    /// material (<see cref="BlockSounds.InsertGroupFor"/>). An unknown group warns and uses that default.
+    /// </summary>
+    public string? InsertSfx { get; set; }
 
     /// <summary>
     /// Sound group of the subtle footstep an entity walking on top of this block makes (see

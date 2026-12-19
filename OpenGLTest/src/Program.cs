@@ -44,7 +44,7 @@ public static class Program
     /// <summary>Plays an interface sound (a button click, the panel opening) centered; silent without an audio device.</summary>
     internal static void PlayUi(string? group)
     {
-        if (group != null) sfx?.Play(group);
+        if (group != null) sfx?.PlayUi(group);
     }
     private static AppScreen screen;
     private static World? world;
@@ -580,6 +580,7 @@ public static class Program
             if (scenarioScreen != null)
                 gameplay.CaptureScreenshotIfDue(visualDirector, windowManager.Window.FramebufferSize);
             ambience?.Silence(deltaTime);
+            sfx?.ClearUnderwater();
             sfx?.Update();
             if (pending != PendingWork.None)
                 pendingFramePresented = true;
@@ -608,6 +609,7 @@ public static class Program
         {
             ambience?.Update(renderManager.Lighting, deltaTime, world.Camera.Position.Y);
             sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
+            sfx?.SetUnderwater(world.Camera.IsEyeInWater, (float)deltaTime);
             sfx?.Update();
         }
 

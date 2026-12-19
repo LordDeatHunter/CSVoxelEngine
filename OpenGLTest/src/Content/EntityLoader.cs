@@ -85,6 +85,7 @@ internal static class EntityLoader
                 IsMiniboss = definition.Miniboss,
                 HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
                 DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
+                LandedOnSfx = ResolveOptionalSfx(path, "landedOnSfx", definition.LandedOnSfx),
                 ModelPath = model,
                 Model = parsed,
                 Emissive = emissive,
@@ -244,6 +245,7 @@ internal static class EntityLoader
             IsMiniboss = definition.Miniboss,
             HitSfx = ResolveSfx(path, "hitSfx", definition.HitSfx, SfxLibrary.MobHitGroup),
             DeathSfx = ResolveSfx(path, "deathSfx", definition.DeathSfx, SfxLibrary.MobDeathGroup),
+            LandedOnSfx = ResolveOptionalSfx(path, "landedOnSfx", definition.LandedOnSfx),
             ModelPath = variants[0],
             Model = parsed[0],
             VariantPaths = variants,
@@ -293,6 +295,16 @@ internal static class EntityLoader
                     $"Entity '{path}' holds an item in part '{held.Part}', which its model does not have.");
 
         return new EntityHeldItem(id, held.Part, ItemLoader.ParseDisplay(held.Display, path).Matrix);
+    }
+
+    // An optional group of an entity (its landedOnSfx): unset is silence, unknown a warning and silence
+    private static string? ResolveOptionalSfx(string path, string field, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"Entity '{path}' names {field} group '{name}', which has no .wav files under assets/sfx; it stays silent.");
+        return null;
     }
 
     // An entity's hit or death group: unset is the shared default, "none" silence, unknown a warning and the default

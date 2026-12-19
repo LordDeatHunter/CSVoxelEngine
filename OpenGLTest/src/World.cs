@@ -711,7 +711,8 @@ public class World
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
-            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes);
+            WorldSoundHooks.Wire(Sounds, serverMode, clientMode, ChestLids, DoorSwings, _tntManager, _slimes, _querns,
+                _smithing.Bellows);
             Renderer = new WorldRenderer(this, _window, _chunkManager, _lodManager, _dropManager, _tntManager, _falling,
                 _goblins, _campfires, _querns, _kilns, _casting, _toppling, _projectiles, _remotePlayers, _debris,
                 _leaves, _fire, _lavaFire, _torchFire, _bubbles, _sliceTrails, _health, _hotbarName, _hotbarPops);
@@ -1538,10 +1539,14 @@ public class World
         _waystones.Update(_chunkManager);
         _kilns.Update((float)deltaTime, _chunkManager, _dropManager);
         _smithing.Update((float)deltaTime, _chunkManager, _dropManager);
-        // A mob landing on a bellows works it like a player does (see PressBellows)
+        // A mob landing on a bellows works it like a player does (see PressBellows), and one that fell far is heard
         foreach (var mob in _mobs)
-            if (mob.TryTakeBellowsLanding(out var fall))
-                PressBellows(mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f), mob.BodyHalfExtent, fall);
+        {
+            if (!mob.TryTakeDryLanding(out var fall)) continue;
+            var mobFeet = mob.Position - new Vector3(0f, mob.BodyHalfHeight, 0f);
+            PressBellows(mobFeet, mob.BodyHalfExtent, fall);
+            if (mob.LandsAudibly) LandingSfx.Sound(Sounds, _chunkManager, _mobs, mobFeet, mob.BodyHalfExtent, fall);
+        }
         // A pour bound to a connected player (its PlayerContext) drains that player's crucible; the
         // local player's context stands for the rest
         _casting.Update((float)deltaTime, _chunkManager, _dropManager, LocalPlayer.LocalContext(), InteractionReach, _kilns);

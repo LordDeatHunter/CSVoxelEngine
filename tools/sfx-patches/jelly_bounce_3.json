@@ -1,0 +1,331 @@
+{
+  "name": "jelly_bounce_3",
+  "seed": 633,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "skin",
+      "source": {
+        "type": "modal",
+        "material": "membrane",
+        "size": 0.71,
+        "damping": 0.12,
+        "mode_count": 14,
+        "strike": {
+          "hardness": 0.25,
+          "position": 0.28
+        }
+      },
+      "gain_db": 0,
+      "fx": [
+        {
+          "type": "pitch",
+          "semitones": {
+            "env": [
+              [
+                0,
+                2.5
+              ],
+              [
+                55,
+                -3
+              ],
+              [
+                140,
+                1.5
+              ],
+              [
+                240,
+                -1.2
+              ],
+              [
+                350,
+                0.6
+              ],
+              [
+                480,
+                0
+              ]
+            ],
+            "curve": "linear"
+          }
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 900,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "belly",
+      "source": {
+        "type": "modal",
+        "material": "hollow",
+        "size": 0.8,
+        "damping": 0.3,
+        "mode_count": 10,
+        "strike": {
+          "hardness": 0.2,
+          "position": 0.28
+        }
+      },
+      "gain_db": -6,
+      "fx": [
+        {
+          "type": "pitch",
+          "semitones": {
+            "env": [
+              [
+                0,
+                2.5
+              ],
+              [
+                55,
+                -3
+              ],
+              [
+                140,
+                1.5
+              ],
+              [
+                240,
+                -1.2
+              ],
+              [
+                350,
+                0.6
+              ],
+              [
+                480,
+                0
+              ]
+            ],
+            "curve": "linear"
+          }
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 600,
+          "q": 0.707,
+          "slope": 12
+        }
+      ]
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 210,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            90,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "squish",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -3,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "random": {
+              "rate_hz": 30,
+              "depth": 420
+            },
+            "base": 850.0
+          },
+          "q": 0.7,
+          "slope": 12
+        },
+        {
+          "type": "gain",
+          "db": {
+            "random": {
+              "rate_hz": 70,
+              "depth": 12
+            },
+            "base": 0
+          }
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            35,
+            1
+          ],
+          [
+            120,
+            0.5
+          ],
+          [
+            260,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "film",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              700
+            ],
+            [
+              120,
+              300
+            ],
+            [
+              280,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          1600,
+          5200
+        ],
+        "decay_ms": [
+          2,
+          9
+        ],
+        "q": 3,
+        "gain_jitter_db": 14,
+        "chirp_semitones": 5,
+        "regularity": 0,
+        "spread": 0.6
+      },
+      "gain_db": -12,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            0.4
+          ],
+          [
+            40,
+            1
+          ],
+          [
+            300,
+            0
+          ]
+        ],
+        "curve": "linear"
+      }
+    },
+    {
+      "id": "jiggle",
+      "source": {
+        "type": "particles",
+        "kind": "bubble",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              26
+            ],
+            [
+              300,
+              10
+            ],
+            [
+              480,
+              0.5
+            ]
+          ],
+          "curve": "exp"
+        },
+        "hz": [
+          260,
+          620
+        ],
+        "decay_ms": [
+          25,
+          60
+        ],
+        "q": 3,
+        "gain_jitter_db": 6,
+        "chirp_semitones": -4,
+        "regularity": 0,
+        "spread": 0.3
+      },
+      "gain_db": -13,
+      "fx": [],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            500,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 60
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "reverb",
+        "size": 0.12,
+        "decay_ms": 180,
+        "mix": 0.06,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -19,
+      "peak_db": -1
+    }
+  }
+}

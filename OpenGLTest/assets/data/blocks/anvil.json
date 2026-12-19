@@ -11,7 +11,7 @@
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
   // The hits each forge takes are the recipe's own, at the hammer's own pace.
-  "workstation": { "tool": "hammer", "recipes": "forge", "surface": 0.9375 },
+  "workstation": { "tool": "hammer", "recipes": "forge", "surface": 0.9375, "doneSfx": "forge_done" },
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [

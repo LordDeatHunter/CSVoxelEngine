@@ -121,6 +121,34 @@ public sealed class BellowsSquashTests
     }
 
     [Fact]
+    public void ABellowsLetGoIsHeardOnceAndOnlyWhenItWasPressedFarEnoughDown()
+    {
+        // Still under the weight, never under one, or let go while barely dented: nothing to hear
+        Assert.False(BellowsSquash.LetGo(wasPressed: true, pressed: true, height: 0.6f));
+        Assert.False(BellowsSquash.LetGo(wasPressed: false, pressed: false, height: 0.6f));
+        Assert.False(BellowsSquash.LetGo(wasPressed: true, pressed: false, height: 1f - AudioConfig.BellowsReturnMinPress / 2f));
+        Assert.True(BellowsSquash.LetGo(wasPressed: true, pressed: false, height: 0.6f));
+
+        var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);
+        center.SetBlockRaw(8, 8, 8, Bellows.Id, 0);
+        var cell = center.Position * Chunk.Size + new Vector3(8, 8, 8);
+        var squash = new BellowsSquash();
+        var released = new List<(int X, int Y, int Z)>();
+        squash.Released += released.Add;
+
+        var sunk = new List<Vector3> { cell + new Vector3(0.5f, 0.67f, 0.5f) };
+        squash.Update(0.05f, manager, sunk, PlayerPhysics.PlayerRadius);
+        squash.Update(0.05f, manager, sunk, PlayerPhysics.PlayerRadius);
+        Assert.Empty(released);
+
+        // The body steps off: one release at the bellows' cell, and none while it goes on swelling
+        squash.Update(0.05f, manager, [], PlayerPhysics.PlayerRadius);
+        Assert.Equal(((int)cell.X, (int)cell.Y, (int)cell.Z), Assert.Single(released));
+        squash.Update(0.05f, manager, [], PlayerPhysics.PlayerRadius);
+        Assert.Single(released);
+    }
+
+    [Fact]
     public void ABellowsMinedWhileSquashedIsForgotten()
     {
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);

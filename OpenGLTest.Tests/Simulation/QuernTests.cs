@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Power;
@@ -118,6 +121,33 @@ public sealed class QuernTests
         Assert.NotNull(querns.StateAt(0, 0, 0));
         Assert.False(querns.StateAt(0, 0, 0)!.HasInput);
         Assert.Single(querns.QuernView());
+    }
+
+    [Fact]
+    public void ATurnGrindsOnceAtTheQuernAndTheProductComingOutSoundsOnce()
+    {
+        var (manager, querns, drops) = QuernSetup();
+        var heard = new List<(string Group, Vector3 At)>();
+        querns.PlaySound = (group, at) => heard.Add((group, at));
+        var middle = new Vector3(0.5f);
+
+        // One grind per turn, however often the turning quern is clicked, and no finish from an empty one
+        querns.StartSpin(0, 0, 0);
+        querns.StartSpin(0, 0, 0);
+        querns.Update(QuernManager.FullRotationSeconds, manager, drops, NoPower);
+        Assert.Equal((SfxLibrary.QuernGrindGroup, middle), Assert.Single(heard));
+
+        heard.Clear();
+        Assert.True(querns.TryInsert(0, 0, 0, MalachiteChunk));
+        var turns = 0;
+        for (; turns < 40 && querns.StateAt(0, 0, 0)?.HasInput == true; turns++)
+        {
+            querns.StartSpin(0, 0, 0);
+            querns.Update(QuernManager.FullRotationSeconds, manager, drops, NoPower);
+        }
+        Assert.Equal(turns, heard.Count(sound => sound.Group == SfxLibrary.QuernGrindGroup));
+        Assert.Equal((SfxLibrary.QuernDoneGroup, middle), Assert.Single(heard, sound => sound.Group == SfxLibrary.QuernDoneGroup));
+        Assert.Equal(SfxLibrary.QuernDoneGroup, heard[^1].Group);
     }
 
     [Fact]

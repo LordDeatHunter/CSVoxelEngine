@@ -71,6 +71,10 @@ public sealed class EntityType
     /// <summary>Sound group of the hit that kills this kind (the entity file's <c>deathSfx</c>), null for silence.</summary>
     public string? DeathSfx { get; init; }
 
+    /// <summary>Sound group of a body landing on top of this platform kind (the entity file's <c>landedOnSfx</c>: a
+    /// sky jellyfish's bell squishes), null for silence.</summary>
+    public string? LandedOnSfx { get; init; }
+
     /// <summary>Blockbench project that supplies the entity's mesh and skin.</summary>
     public required string ModelPath { get; init; }
 

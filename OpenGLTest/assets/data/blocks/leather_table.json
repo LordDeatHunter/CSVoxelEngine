@@ -7,7 +7,7 @@
   "model": "block/leather_table",
   "hardness": 3,
   "sfx": "hit_wood",
-  "workstation": { "tool": "knife", "recipes": "cut", "surface": 0.875 },
+  "workstation": { "tool": "knife", "recipes": "cut", "surface": 0.875, "doneSfx": "leather_done" },
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [

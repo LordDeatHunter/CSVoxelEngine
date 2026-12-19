@@ -59,8 +59,15 @@ public static class SfxLibrary
     /// <summary>Group played when a door starts to swing shut.</summary>
     public const string DoorCloseGroup = "door_close";
 
-    /// <summary>Group played on a work station when the last tool hit finishes the work on it.</summary>
-    public const string ForgeDoneGroup = "forge_done";
+    /// <summary>Group played where a hand-built cube of bricks locks into a structure (a kiln, a bloomery, an alloy
+    /// furnace).</summary>
+    public const string MultiblockFormGroup = "multiblock_form";
+
+    /// <summary>Group played by a quern's stone as one rotation starts: two seconds of stone on stone.</summary>
+    public const string QuernGrindGroup = "quern_grind";
+
+    /// <summary>Group played where a quern's rotation crushed its input and threw the result out.</summary>
+    public const string QuernDoneGroup = "quern_done";
 
     /// <summary>Group played where a hot forged part is quenched in water.</summary>
     public const string QuenchGroup = "quench";
@@ -70,6 +77,9 @@ public static class SfxLibrary
 
     /// <summary>Group played by a bellows pressed by a landing body or a mechanical stroke.</summary>
     public const string BellowsGroup = "bellows";
+
+    /// <summary>Group played by a pressed bellows as the weight comes off it and it draws air back in.</summary>
+    public const string BellowsReturnGroup = "bellows_return";
 
     /// <summary>Group played where a ripe crop is picked.</summary>
     public const string HarvestGroup = "harvest";
@@ -98,9 +108,14 @@ public static class SfxLibrary
     /// <summary>Group played where something small (a drop, an arrow, a frog) crosses a water surface.</summary>
     public const string PlopGroup = "plop";
 
+    /// <summary>Group played where a body comes up out of the water: what it carried streams and drips off it.</summary>
+    public const string SplashExitGroup = "splash_exit";
+
     /// <summary>The group of a splash thrown by a body <paramref name="scale"/> times a player's width: a plop below
-    /// <see cref="AudioConfig.SplashMinScale"/>, a splash from there up.</summary>
-    public static string SplashGroupFor(float scale) => scale < AudioConfig.SplashMinScale ? PlopGroup : SplashGroup;
+    /// <see cref="AudioConfig.SplashMinScale"/>; from there up a splash when it <paramref name="entered"/> the water
+    /// and the lighter run-off when it left it.</summary>
+    public static string SplashGroupFor(float scale, bool entered = true) =>
+        scale < AudioConfig.SplashMinScale ? PlopGroup : entered ? SplashGroup : SplashExitGroup;
 
     /// <summary>The group a player's health moving from <paramref name="before"/> to <paramref name="after"/> plays:
     /// the death for a drop to nothing, the hurt for any other drop, null when it did not drop.</summary>

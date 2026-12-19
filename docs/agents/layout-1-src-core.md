@@ -86,17 +86,22 @@ OpenGLTest/
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
       SfxManager.cs            # one-shot sound effects: Play mixes a clip centered through one AudioOutput, PlayAt
                                #   plays its mono downmix in 3D (SpatialVoices) against the listener SetListener sets
-      SfxMixer.cs              # mixes any number of overlapping 16-bit stereo 44100 Hz clips over a silent baseline
+      SfxMixer.cs              # mixes any number of overlapping 16-bit stereo 44100 Hz clips over a silent baseline, on a
+                               #   world bus (muffled under water) and a dry interface bus
+      UnderwaterMuffle.cs      # GL-free: the under-water muffle amount's easing, its gains and the low-pass coefficient
+      LandingSfx.cs            # GL-free: a landing's volume from its fall and its group from the block or platform mob
+                               #   under the feet; Sound plays it centered (own) or at the feet (server: queued)
       SoundFalloff.cs          # GL-free: a positional sound's distance gain and the earshot a server sends within
       SpatialVoices.cs         # the pool of OpenAL 3D sources positional one-shots play on (oldest taken when full)
       FootstepSfx.cs           # GL-free footstep rules: when a footfall is audible, the mob stride accumulator
       Footsteps.cs             # plays the block-underfoot step group at the player's gait footfalls and each walking
                                #   mob's (Mob.TryTakeFootfall); raises FootfallTaken for anything following the steps
-      BlockSounds.cs           # GL-free: a block's material from its hit group, and that material's place_/break_ groups
+      BlockSounds.cs           # GL-free: a block's material from its hit group, and that material's place_/break_/land_/
+                               #   insert_ groups
       ButtonClickSounds.cs     # GL-free: the two halves of a UI button click, ui_press on the mouse button going down on one and ui_release on it coming up
       ItemUseSounds.cs         # GL-free: the group an item use plays by its action when the item names no use.sfx
       WorldSoundHooks.cs       # subscribes the world's event sources to their sounds (chest lids, door swings, the
-                               #   TNT fuse, slime hops), per side: seen locally or sent by the server
+                               #   TNT fuse, slime hops, quern turns, a bellows' return), per side: seen locally or sent by the server
       WorldSounds.cs           # where a World's components send sounds (SoundEvent): played here, or on a server
                                #   queued for the players in earshot (see "World sounds")
     Chunks/                    # chunk storage and lifecycle, the column cache and column terrain, the light

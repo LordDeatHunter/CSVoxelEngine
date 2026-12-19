@@ -506,8 +506,10 @@ public static class NetFraming
     /// 139: <see cref="NetMessage.TimeSync"/> ends with the mist weather (a float, <c>WeatherState.Mist</c>) after the
     /// storm; an older peer would misread it.
     /// 140: a <see cref="NetEntityKind.Galeraptor"/> entry's item field is the id of the player it carries (0: none),
-    /// which a client pins the bird's mirror over; an older peer would draw the bird below its load.</summary>
-    public const int ProtocolVersion = 140;
+    /// which a client pins the bird's mirror over; an older peer would draw the bird below its load.
+    /// 141: each sound of a <see cref="NetMessage.SoundEvents"/> message ends with its volume byte
+    /// (<c>SoundEventCodec</c>: a landing is as loud as its fall); an older peer would misread the batch.</summary>
+    public const int ProtocolVersion = 141;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

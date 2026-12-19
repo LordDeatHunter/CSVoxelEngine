@@ -6,6 +6,7 @@
   "name": "Slime Block",
   "sfx": "slime_hit",
   "placeSfx": "slime_land",
+  "landSfx": "slime_land",
   "breakSfx": "slime_death",
   "description": "Bounces whatever lands on it back up, and the landing does no fall damage.",
   "model": { "parent": "block/cube_all", "textures": { "all": "slime_block" } },
