@@ -252,6 +252,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   away from spawn, the roof joined to the floor through its pillars, the arches open
                                #   (water at the waterline), every hollow near the sky, no carver or pocket in a pillar,
                                #   chunk sides keep every arch cell (no seam), determinism, Legacy none
+    DesertRocks/               # DesertRockTests: every kind turns up, only in the desert; spawn, oases, anomalies and
+                               #   towers clear; nothing floats; arches open under the crown; hollows roofed and open
+                               #   to the sky; several sandstone strata and no stone; determinism; prints cost and poses
     Anomalies/                 # AnomalyTests: every kind turns up on its own land (desert bare, none on Charred,
                                #   wetland or Legacy), spawn and towers clear, each kind's shape on the real columns,
                                #   chunk sides keep every form cell, no small floater or sealed hollow, determinism;
@@ -389,6 +392,8 @@ tools/                                # asset generators: models, animation clip
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # deterministic placeholder bleached_bone and bleached_skull_face tiles (6 colors);
                                       #   listed in USER_TODO.md; --check
+  generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
+                                      #   wavy laminae); listed in USER_TODO.md
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors

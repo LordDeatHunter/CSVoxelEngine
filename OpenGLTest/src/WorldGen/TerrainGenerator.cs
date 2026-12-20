@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
+using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
@@ -859,6 +860,9 @@ public static class TerrainGenerator
         funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the worldgen anomalies' islands, ledges, pillars, needles, bridges, mushroom rocks and hollow hills
         funky = AnomalyColumns.Apply(chunkX, chunkZ, anomalies, heights, funky);
+        // And the desert rock formations' buttes, arches, wave rock and cave rocks; their verdicts keep clear of the
+        // waterfalls, whose verdicts measure the probe columns (waterfalls false), which skip this step
+        if (waterfalls) funky = DesertRockColumns.Apply(chunkX, chunkZ, heights, funky);
         // And the karst islets standing in the sea and the wide lakes; their verdicts keep clear of the spires and arches,
         // whose verdicts measure the probe columns (waterfalls false), which skip this step and so cannot recurse
         if (waterfalls)

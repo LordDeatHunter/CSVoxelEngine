@@ -801,6 +801,49 @@ and 27 slot canyons. **Cost**: an anomaly's chunk column pays about 1.8-2.0 ms i
 columns one cached lookup per chunk column (`PERF.md`). `visual-examples/anomalies.json` (`VOXEL_TIME=147`) films every
 kind. Tests: `AnomalyTests`.
 
+**Desert rock formations** (`WorldGen/DesertRocks/`, shapes in `WorldGen/Shapes/`, tuning `DesertRockConfig`, Dynamic
+only). Classic desert rock scattered over the open desert: **buttes** (a wide, low `LayeredRock` base of stepped 2-block
+beds, each rolling a set-back of up to 12 %, under a sheer, squarish tower that barely tapers and rounds only at its
+shoulder, two in five crowned by a narrower summit block, with up to two smaller buttes or hoodoo `SweptForm` spires
+standing apart beside it and, a third of the time, an alcove eroded into the base), **slender arches** and **great
+arches** (one `ArchRib`: a rib swept along the upper half of a vertical ellipse from foot to foot, its section thick at
+the feet and thinner over the crown, one leg up to 18 % thicker, roughened per 3-block stratum and by a lattice noise;
+each foot on a low plinth pushed outward, and a great arch, thick on broad buttresses, now and then running on into a
+long rock fin past one foot), **wave rock** (`WaveSwell`: three to five rounded elliptical domes summed into smooth
+swells, a winding sine trough scoured through them) and **cave rocks** (a domed `LayeredRock` with a walk-through
+tunnel the short way and one or two alcoves from its long ends, or one deep grotto you can stand in and look out of;
+every hollow a `RockBore`: flat floor, rounded roof, flared mouths, roughened walls, height cut to leave
+`HollowMinRoof` of rock over it). **Where** (`DesertRockSites`): one candidate per `CellBlocks` cell (chance `Chance`,
+kept `CellMargin` off the edges, salt `DROK`), the hash picking the kind by weight (`KindFor`); the builder
+(`DesertRockForms`) is tried at up to `SpotTries` spots of the cell whose center is desert by at least `MinDesertWeight`,
+off the spawn clearing, the volcanic province and the lava rivers, and needs every form's ground dry, uncut desert
+(`Fits` at the center and eight rim points), spreading at most `MaxGroundSpread` under it, and its top under the ceiling;
+an arch also needs its opening clear (`OpeningClear`: `ArchMinOpening` cells of air under the crown over the middle of the
+span). The whole box must miss the erg and the volcano guards (`FeatureExclusion`), every anomaly by `AnomalyGap`,
+every waterfall and hot spring, every oasis by `OasisGap` and every desert sinkhole. The verdict reads the column
+functions and those features' verdicts only (they measure `WaterfallProbe` columns, which carry no formation), so it is
+cached per cell and ruins and towers keep clear of it (`DesertRockSites.Meets`). **Columns**
+(`DesertRockColumns.Apply`, after the anomalies, only with `waterfalls`): each column's formation cells (the forms less
+the hollows) go into the funky bands over its ground, tidied (`FunkyTerrain.Tidy`: a one- or two-cell fleck over air
+drops, a pinhole fills); the columns are sealed (no cave, lava or ore pocket in the rock), `FunkyCleanup` runs with
+`OpenAirDepth` (a pocket sealed between a leg and its plinth fills, every hollow stays open), heights rise to the band
+tops, and the band's cover is `BandCover.Layered` (wave rock: `Swirled`). **Paint** (`DesertRockStrata`, from
+`ColumnCache.GenerateColumn` after the fill laid the band as bare rock): layered rock wears 2-block beds warped by
+`LayerWarpBlocks`, drawn from a warm palette (mostly red sandstone with orange, dark red and a rare cream bed) or a pale
+one (mostly plain sandstone with cream, a little orange and red) by a region field over `RegionSpacing`, so one
+formation reads canyon red and another Saharan pale; wave rock wears a repeating run of 1-block orange, red and cream
+laminae (the red deepened to dark red in some runs) swept by a strong two-octave warp (`WaveWarpBlocks`), so the
+stripes curve round the swells; an exposed top `SandDrift` over the ground, on the ground, drifts to sand. Three tiles
+were added for the beds (`orange_sandstone`, `cream_sandstone`, `dark_red_sandstone`, placeholders in `USER_TODO.md`).
+No flora of its own: the desert flora's own rules decide what grows near the rock. The fill, skylight, the map and the
+far LOD read the real blocks; the server generates the cells and a client receives them like any chunk (nothing new
+on the wire). **Frequency** (default seed, a 13,000-block square round the origin): 87 formations (21 buttes, 23
+slender and 18 great arches, 16 wave rocks, 10 cave rocks). **Cost**: a chunk column a formation touches pays about 2.6
+ms in `Compute` against 1.1 ms plain; the verdict about 0.4 ms per cell, once. `DesertRockTests` (every kind turns up,
+only in the desert; spawn, erg, volcano, anomaly, oasis and tower clearance; nothing floats; an arch's span is open under
+its crown; every hollow is roofed and reaches the sky from its mouths; the rock shows several sandstone strata and no
+plain stone; pure of the seed); `visual-examples/desert-rocks.json` (`VOXEL_TIME=147`, or 760 for golden hour).
+
 **Double hills** (`WorldGen/Uplands/DoubleHills.cs`, `DoubleHillClimate.cs`, `DoubleHillTiers.cs`, tuning
 `UplandsConfig.DoubleHill*`, Dynamic only). Hills on hills: most temperate hill country (forest, taiga, steppe, savanna) carries
 stacked hills, so from a distance a big hill reads as carrying further hills on its shoulders. `DoubleHills.HeightDelta` is one term

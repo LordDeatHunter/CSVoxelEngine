@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Scorch;
@@ -233,8 +234,9 @@ public static class ColumnCache
                     (dryTop, drySoil) = (TerrainGenerator.SurfaceBlock, TerrainGenerator.SoilBlock);
                     soilDepth = Math.Max(soilDepth, FunkyTerrainConfig.MaxSoilDepth);
                     break;
-                // And a desert or stone one is rock through, its ground cell included
-                case BandCover.Bare:
+                // And a desert or stone one is rock through, its ground cell included, as is a desert formation's
+                // (painted below)
+                case BandCover.Bare or BandCover.Layered or BandCover.Swirled:
                     soilDepth = 0;
                     break;
                 default:
@@ -243,6 +245,9 @@ public static class ColumnCache
             }
             FunkyTerrain.FillColumn(blocks, x, z, lowerBoundY, funky!.Base[funkyIndex], funky.Solid[funkyIndex],
                 topBlock, soilBlock, soilDepth, wetTop, dryTop, drySoil);
+            if (funky.Cover?[funkyIndex] is { } paint && DesertRockStrata.Paints(paint))
+                DesertRockStrata.Paint(blocks, x, z, worldX, worldZ, lowerBoundY, funky.Base[funkyIndex],
+                    funky.Solid[funkyIndex], paint);
             return;
         }
 

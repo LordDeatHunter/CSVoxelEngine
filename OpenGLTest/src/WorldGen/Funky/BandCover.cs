@@ -15,4 +15,12 @@ internal enum BandCover : byte
 
     /// <summary>Bare rock all through, ground cell included (a desert form, whose sand would hang in the air).</summary>
     Bare,
+
+    /// <summary>A desert rock formation's bedded sandstone (<see cref="DesertRocks.DesertRockStrata"/>): bare through, then
+    /// painted in warped red, orange and cream beds.</summary>
+    Layered,
+
+    /// <summary>A wave rock's sandstone (<see cref="DesertRocks.DesertRockStrata"/>): bare through, then painted in thin,
+    /// strongly swept stripes.</summary>
+    Swirled,
 }
