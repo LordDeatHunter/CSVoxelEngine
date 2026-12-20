@@ -1,0 +1,35 @@
+{
+  // The frozen wasteland's own land shape (WorldGen/Frost/, Dynamic, seed 1337): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/frost-terrain.json
+  // Shots land in visual/frost-terrain/. Vantage points from a headless probe of the frost zones:
+  //   cracked plains   - the rough plains round (-1600, 660); a crevasse about 15 deep runs north-south near
+  //                      x -1630, z 600..632, branching east of it; filmed from above and down into it
+  //   spiky range      - knife ridges and horns: from the low ground at (-1475, 808) east-north-east at the
+  //                      peaks round (-1340, 870), up to ~130 high
+  //   blocky massif    - stepped terraces with sheer 8-block risers round (-1750, 520), treads 30..68
+  // Flight on, so every camera hovers where it is put.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-1628.5, 48.5, 578.5], "yaw": 90, "pitch": -48 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-1628.5, 48.5, 578.5], "yaw": 90, "pitch": -48 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "cracks_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [-1629.5, 24.5, 592.5], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "cracks_low", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1475.5, 55.5, 808.5], "yaw": 20, "pitch": 6 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-1475.5, 55.5, 808.5], "yaw": 20, "pitch": 6 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "spiky_range", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1630.5, 58.5, 520.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-1630.5, 58.5, 520.5], "yaw": 180, "pitch": -14 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "blocky_massif", "hideHud": true }
+  ]
+}

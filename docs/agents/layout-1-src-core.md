@@ -270,6 +270,8 @@ OpenGLTest/
                                #   bridges, mushroom rocks, hollow hills)
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
                                #   steepness, lattice, shape noise, cleanup sizes, drips, the soil cap and stone underside
+      FrostTerrainConfig.cs    # the frozen wasteland's shape: frost weight ramps, zones, plains, spiky ranges, blocky
+                               #   massifs, the cracks (cells, warp, mask, width, depth) and their water clearance
       ExtremeRangeConfig.cs    # the extreme ranges: seed offsets, region, warped spine, wall and dome, crest and crag
                                #   fields, wet and arid summits, face steps, bare and scree profiles
       RockTowerConfig.cs       # the rock towers: seed offsets and salt, region, cell and chances, karst climate gate,

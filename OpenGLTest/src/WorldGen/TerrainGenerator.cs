@@ -9,6 +9,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
+using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
@@ -292,7 +293,7 @@ public static class TerrainGenerator
     internal static float LandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="LandHeight"/> without the river valleys (<see cref="WaterBodies.WithRiverValley"/>): what a
@@ -303,7 +304,7 @@ public static class TerrainGenerator
     internal static float ValleyFreeLandHeight(float worldX, float worldZ, out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight) =>
         LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
 
     /// <summary>
     /// The land height without any hashed peak: the relief land a massif's acceptance and rise are
@@ -311,14 +312,14 @@ public static class TerrainGenerator
     /// never recurses into itself.
     /// </summary>
     internal static float ReliefLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="ReliefLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float ReliefLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="ReliefLandHeight(float, float)"/> as a (x, z) height function, for the massif rim samples
@@ -333,14 +334,14 @@ public static class TerrainGenerator
     /// cannot recurse into itself.
     /// </summary>
     internal static float PreFeatureLandHeight(float x, float z) =>
-        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _);
+        LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _, out _, out _, out _, out _);
 
     /// <summary><see cref="PreFeatureLandHeight(float, float)"/> with the outs of <see cref="LandHeight"/>,
     /// so a caller can compare the two profiles out for out.</summary>
     internal static float PreFeatureLandHeight(float x, float z, out Biome biome, out float oceanWeight,
         out float desertWeight, out float forestHeight) =>
         LandHeightCore(x, z, massifs: true, lonePeaks: false, knolls: false, valley: false,
-            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _);
+            out biome, out oceanWeight, out desertWeight, out forestHeight, out _, out _, out _, out _);
 
     /// <summary>
     /// <see cref="PreFeatureLandHeight(float, float)"/> as a (x, z) height function, for the lone-peak
@@ -355,7 +356,7 @@ public static class TerrainGenerator
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb,
-        out float wetland)
+        out float wetland, out float crackShare)
     {
         bareRock = false;
         riverClimb = 1f;
@@ -386,7 +387,7 @@ public static class TerrainGenerator
         oceanWeight = BiomeClassifier.FoldedOceanWeight(worldX, worldZ, out var preOceanWeight, out var island,
             out var islandRise);
         biome = BiomeClassifier.WeightsForOcean(worldX, worldZ, oceanWeight, out desertWeight, out var aridWeight,
-            out var jungleWeight, out var swampWeight, out var mangroveWeight);
+            out var jungleWeight, out var swampWeight, out var mangroveWeight, out var frost);
         wetland = MathF.Max(swampWeight, mangroveWeight);
         var hillScale = 1f - WorldGenerationConfig.OpennessHillReduction * openness;
         hillScale *= 1f - WorldGenerationConfig.DryHillReduction * aridWeight;
@@ -441,6 +442,9 @@ public static class TerrainGenerator
         if (lonePeaks) forestHeight = TerrainPeaks.WithLonePeak(worldX, worldZ, forestHeight);
         if (knolls && WorldSeed.Profile == WorldGenProfile.Dynamic)
             forestHeight = TerrainPeaks.WithKnoll(worldX, worldZ, forestHeight);
+        // The frozen wasteland's own shape (FrostTerrain): rough plains, spiky ranges and blocky massifs; the exact
+        // identity where the frost weight is 0. Before the valley, so a river dries out as it climbs into a range
+        forestHeight = FrostTerrain.Apply(worldX, worldZ, forestHeight, frost, out crackShare, out var frostBare);
         // A river's valley is pressed in last, over every peak: the peak sites measure land without it
         // (their factories never reach a great lake through it), and so do the great lakes, which it yields to
         if (valley)
@@ -468,7 +472,7 @@ public static class TerrainGenerator
         }
         bareRock |= forestRiser;
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
-        bareRock |= ExtremeRanges.IsBare(range) || towerRock;
+        bareRock |= ExtremeRanges.IsBare(range) || towerRock || frostBare;
         // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block
         heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
 
@@ -568,6 +572,7 @@ public static class TerrainGenerator
         float[]? cliffStrength = null;
         float[]? cliffOcean = null;
         ScorchSurface[]? scorchCover = null;
+        CrackWaterMemo? crackWater = null;
 
         var baseX = (float)chunkX * Chunk.Size;
         var baseZ = (float)chunkZ * Chunk.Size;
@@ -585,7 +590,7 @@ public static class TerrainGenerator
 
                 var heightF = LandHeightCore(worldX, worldZ, massifs: true, lonePeaks: true, knolls: true, valley: true,
                     out var biome, out var oceanWeight, out var desertWeight, out var forestHeight, out var bareRock,
-                    out var riverClimb, out var wetland);
+                    out var riverClimb, out var wetland, out var crackShare);
                 land[i] = heightF;
                 var volcano = WorldSeed.Profile == WorldGenProfile.Dynamic
                     ? VolcanoSites.At(worldX, worldZ) : default;
@@ -739,7 +744,11 @@ public static class TerrainGenerator
                     ? TerrainCanyons.CutDepth((int)worldX, (int)worldZ, height - ravineDepth, waterLevel[i],
                         oceanWeight, RavineCutFade(oceanWeight, surfaceWater))
                     : 0;
-                var totalCut = ravineDepth + canyonDepth;
+                var crackDepth = 0;
+                if (crackShare > 0f)
+                    crackDepth = FrostCrackDepth(worldX, worldZ, crackShare, RavineCutFade(oceanWeight, surfaceWater),
+                        waterLevel[i], crackWater ??= CrackWaterMemo.ForChunk((int)baseX, (int)baseZ));
+                var totalCut = ravineDepth + canyonDepth + crackDepth;
 
                 bed[i] = height;
                 heights[i] = height - totalCut;
@@ -916,15 +925,30 @@ public static class TerrainGenerator
     /// from the column's land height (<see cref="LandHeightAt"/>): 0 off every cut. What a feature measured on the land
     /// height (an anomaly's form) reads to keep its foot off a gorge it would otherwise hang over.
     /// </summary>
-    internal static int CutDepthAt(float x, float z)
+    internal static int CutDepthAt(float x, float z) => CutDepthAt(x, z, out _);
+
+    /// <summary><see cref="CutDepthAt(float, float)"/>, with the frozen plains' cracks' share of the cut on its own.</summary>
+    internal static int CutDepthAt(float x, float z, out int crack)
     {
-        BiomeWeights(x, z, out var oceanWeight, out _);
+        var land = LandHeightCore(x, z, massifs: true, lonePeaks: true, knolls: true, valley: true,
+            out _, out var oceanWeight, out _, out _, out _, out _, out _, out var crackShare);
         var fade = RavineCutFade(oceanWeight, SurfaceWaterWeight(x, z));
         var ravine = WorldGenerationConfig.RavinesEnabled ? (int)(RavineDepthAt(x, z) * fade) : 0;
         var canyon = WorldSeed.Profile == WorldGenProfile.Dynamic
-            ? TerrainCanyons.CutDepth((int)x, (int)z, (int)LandHeightAt(x, z) - ravine, NoWater, oceanWeight, fade)
+            ? TerrainCanyons.CutDepth((int)x, (int)z, (int)land - ravine, NoWater, oceanWeight, fade)
             : 0;
-        return ravine + canyon;
+        crack = FrostCrackDepth(x, z, crackShare, fade, WaterBodies.WaterLevelAt(x, z), null);
+        return ravine + canyon + crack;
+    }
+
+    /// <summary>How deep the frozen plains' cracks (<see cref="FrostCracks"/>) cut the column: 0 on a column that holds
+    /// water or stands within the cracks' water clearance of any (<see cref="FrostCracks.ClearOfWater"/>, sampled through
+    /// <paramref name="memo"/> when the caller has one).</summary>
+    private static int FrostCrackDepth(float x, float z, float crackShare, float fade, int waterLevel, CrackWaterMemo? memo)
+    {
+        if (crackShare <= 0f || waterLevel != NoWater) return 0;
+        var depth = FrostCracks.CutDepth(x, z, crackShare, fade);
+        return depth > 0 && FrostCracks.ClearOfWater((int)MathF.Floor(x), (int)MathF.Floor(z), memo) ? depth : 0;
     }
 
     private static float RavineCutFade(float oceanWeight, float surfaceWaterWeight) =>

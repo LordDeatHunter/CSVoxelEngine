@@ -323,6 +323,13 @@ chunk column (0 to 15 %, within the noise of the shared machine). Funky terrain 
 before), each paying the patch's usual ~0.2-0.5 ms; the new `FunkyTerrain.Reshapes` sample in the spire, arch and anomaly
 verdicts runs once per cached cell.
 
+#### 2026-12-20 Frozen wasteland column cost (headless, branch frost-terrain, shared with other sessions)
+
+Release, warm, default seed, `TerrainGenerator.Compute(waterfalls: false)` over 24x24 chunk columns: frozen strip
+(chunks -118..-95, -20..3) 1014 ms after against 930 ms before (+9%), forest (10..33, 10..33) unchanged (~470-500 ms).
+The crack water guard (`FrostCracks.ClearOfWater`, a 9x9 square of `WaterLevelAt` per crack column) cost +60% sampled
+per column; the per-chunk `CrackWaterMemo` brought it down to the +9%.
+
 #### 2026-12-19 Rock tower column cost (dev desktop, branch blocky-mountains, shared with other sessions)
 
 Release, warm, default seed, 250k columns of `TerrainGenerator.LandHeight` over a dense Dolomite field (-1500..-1000,

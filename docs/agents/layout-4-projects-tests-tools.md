@@ -256,6 +256,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   wetland or Legacy), spawn and towers clear, each kind's shape on the real columns,
                                #   chunk sides keep every form cell, no small floater or sealed hollow, determinism;
                                #   prints frequencies, cost and scenario poses
+    Frost/                     # FrostTerrainTests: the frost shape only on Frozen land (never Legacy), mountain zones
+                               #   rougher than the plains and the massifs stepped, cracks in the heightmap and never
+                               #   beside water, determinism
     Scorch/                    # ScorchTests: every anomaly kind appears in the Charred province and none outside it
                                #   (nor in Legacy), almost no plain stretch, determinism, forms keep every cell across
                                #   chunk sides, no small floating mass, generated lava walled in; prints cost and spots
