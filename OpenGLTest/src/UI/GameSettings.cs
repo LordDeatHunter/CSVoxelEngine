@@ -24,6 +24,8 @@ public static class GameSettings
     /// <summary>The GUI Scale row's pick: 0 = Auto, 1.. index <see cref="GuiScales"/> (1-based).</summary>
     public static int GuiScaleIndex { get; set; }
     public static int MaxFpsIndex { get; set; }
+    /// <summary>Whether the HUD's top-left FPS counter shows (the [X] profiler overlay shows it regardless).</summary>
+    public static bool ShowFps { get; set; } = true;
 
     // Graphics
     public static bool Shadows { get; set; }
@@ -187,6 +189,7 @@ public static class GameSettings
         SprintToggle = false;
         PauseInPanels = false;
         MinimapRound = false;
+        ShowFps = true;
     }
 
     /// <summary>Where the JSON lives (outside the repo, so it never dirties the checkout).</summary>
@@ -243,6 +246,7 @@ public static class GameSettings
         if (dto.SprintToggle is { } sprintToggle) SprintToggle = sprintToggle;
         if (dto.PauseInPanels is { } pauseInPanels) PauseInPanels = pauseInPanels;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
+        if (dto.ShowFps is { } showFps) ShowFps = showFps;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
         if (dto.HostUpnp is { } hostUpnp) HostUpnp = hostUpnp;
         // The picked preset, or for a file from before the selector the one its options match
@@ -296,6 +300,7 @@ public static class GameSettings
             SprintToggle = SprintToggle,
             PauseInPanels = PauseInPanels,
             MinimapRound = MinimapRound,
+            ShowFps = ShowFps,
             HostPort = HostPort,
             HostUpnp = HostUpnp,
             PlayerName = PlayerName,
@@ -349,6 +354,7 @@ public static class GameSettings
         public bool? SprintToggle { get; set; }
         public bool? PauseInPanels { get; set; }
         public bool? MinimapRound { get; set; }
+        public bool? ShowFps { get; set; }
         public int? HostPort { get; set; }
         public bool? HostUpnp { get; set; }
         public string? PlayerName { get; set; }

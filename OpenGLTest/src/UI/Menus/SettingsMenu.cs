@@ -104,6 +104,8 @@ public static class SettingsRows
         new OptionsRow("Display", "Max FPS",
             ["Unlimited", "30", "60", "120", "144", "240"],
             () => GameSettings.MaxFpsIndex, v => GameSettings.MaxFpsIndex = v),
+        new ToggleRow("Display", "Show FPS",
+            () => GameSettings.ShowFps, v => GameSettings.ShowFps = v),
 
         PresetRow,
         new ButtonRow("Quality", "Recommended", "RESET", () => RecommendedGraphics.Preset.ToString(),

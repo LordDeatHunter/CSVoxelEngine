@@ -126,7 +126,9 @@ internal sealed class UiPasses
                 _owner.Ui.Map.DrawMinimap(minimap.Tracker, minimap.Pins, minimap.Focus, GameSettings.MinimapRound);
         }
         _owner.Ui.Hud.BeginBars(time);
-        _owner.Ui.Hud.DrawFps(fps);
+        // The profiler's table sits under the FPS line, so it keeps the line even with the setting off
+        if (GameSettings.ShowFps || showProfiler)
+            _owner.Ui.Hud.DrawFps(fps);
         if (showProfiler)
             _owner.Ui.Hud.DrawProfiler(FrameProfiler.Lines);
         var heading = camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f;
