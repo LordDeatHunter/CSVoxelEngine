@@ -693,12 +693,33 @@ cliffs, every spire cluster's box by `SpireGap` and the funky terrain (`FunkyTer
 or falls): a wet arch needs every pillar and arch middle on water of the center's level, each pillar `MinDepth..MaxDepth`
 deep; a land arch needs its whole footprint dry, its ground spread under `LandMinSpread..LandMaxSpread` (by size) and
 `LandMinAboveSea` over the sea, and its crown stands over its highest ground. The verdict is cached per cell.
-**Shape** (`MegaArch`): each pillar is a `SweptForm` (the spires' shape: a skirted foot, ledges and lobes, leaning a
-little toward the middle) rising from its own floor into the roof; one end pillar may be a spire leg (`SpikeChance`) that
-rises `SpikeMinRise..SpikeMaxRise` past the roof to a point. The roof is a superellipse slab along the axis: its
-underside sits on each pillar's seat (`PillarSeatShare` of its radius) and vaults up as `sin^0.6` between the pillar
-faces, with value-noise jitter and a lifted rim; its top is domed, drops at the rim and carries two bump noises, so it
-reads as rugged rock with grass where flat. A column holds one roof run, so no fleck floats and no pocket hides inside.
+**Shape** (`MegaArch`, rolled by `MegaArchLayout` from the cell hash, so no two sites look alike): the heading is any
+angle of the full turn (an arch is not symmetric along its axis). Each leg is a `SweptForm` (the spires' shape: a
+skirted foot, ledges and lobes, leaning a little toward the middle and to one side) rising from its own floor into the
+roof, its radius the site's times 1 +- `RadiusJitter`, each span's clear gap the site's times 1 +- `SpanJitter`. The row
+wanders: each leg stands up to `RowWander` roof half-widths off the straight axis and the roof's center line follows
+the legs in smoothstep S-bends (`MegaArchRow`), each leg a further `CrossJitter` off that line. The deck lifts or drops
+over each leg by up to `MaxPillarLift` (less on small arches) and slopes along the axis by up to `MaxTilt`, eased between
+the legs, so it steps and slopes; each span rises its own share (`SpanRiseMin..SpanRiseMax`, more over a wider gap)
+with its own soffit `sin^p` (`SoffitPowerMin` a flat, squarish vault .. `SoffitPowerMax` a round, pointed one), and the
+whole deck is raised where needed so every span's crown clears the floor by `MinOpening` and every seat by
+`SeatClearance`. One end leg (either end) may be a spire leg (`SpikeChance`, from `SpikeMinSize`) that rises
+`SpikeMinRise..SpikeMaxRise` past the roof to a point or a stub (`SpikeMinTip..SpikeMaxTip`). The roof is a superellipse
+slab along the wandering line: its underside sits on each leg's seat (`PillarSeatShare` of its radius) and vaults
+between the leg faces, with value-noise jitter and a lifted rim; its top carries two bump noises over one of five
+profiles (`MegaArchTop`, shares `RuggedShare`..`OverhangShare`, the rest tapered; `MegaArchRoof`): rugged (a gentle
+dome), flat (a level, stepped deck), domed (a high dome falling to the rim), overhang (a roof `MaxRoofWidthScale`
+wider over slimmer legs, `OverhangPillarStretch`, its underside lifting toward a thin lip) or tapered (sides leaning in
+toward a narrower ridge). A column holds one roof run, and where a leg reaches near its full height in a column
+(`JoinDepth`) but stops up to `JoinGap` cells under the underside, the cells between are rock (`JoinFrom`), so no fleck
+floats and no pocket hides inside.
+**Vines** (`MegaArchVines`, in the cliff vines' stage of the fill): a site whose climate is neither cold (`ColdOf` under
+`VineMaxCold`) nor dry (`DryOf` under `VineMaxDry`) carries vines with `VineSiteChance`, at a rolled density: strands of
+hanging moss (jungle vine where `JungleOf` reaches `JungleVineMin`) hang `HangMinLength..HangMaxLength` from the roof's
+underside, and `cliff_vine` runs `SideMinLength..SideMaxLength` down its outer walls (facing away from the rock). Each
+strand is a function of the arch and its column alone: it starts on the arch's rock with air under or beside it, runs
+only through cells off the rock and stops `VineClearance` over the water or the column's ground, and is written only
+into air. Its band (`WriteBand`) runs from the lowest floor of the arches meeting the chunk column to their top.
 **Columns** (`MegaArchColumns.Apply`, the last step of `TerrainGenerator.Compute`, after the spires): the arch's cells are
 OR-ed into the funky bands (a new band starts at the column's ground or sea floor) and the height is raised to the band
 top; each touched column is sealed, so the carvers and underground stamps measure from its ground (`CarveTop`) and no
@@ -711,7 +732,9 @@ offshore features stay out of an arch's box. The server generates the cells and 
 chunk (nothing new on the wire). **Cost**: a chunk column an arch crosses pays about 0.3 ms more in `Compute` (about
 1.5 ms against 1.2 ms warm); every other column pays one cached cell lookup (well under 0.01 ms) (`PERF.md`).
 `visual-examples/mega-arches.json` (`VOXEL_TIME=147`) films a small, a medium and a huge arch on the sea and on land
-from the water or the ground, and through each one's first arch. Tests: `MegaArchTests`.
+from the water or the ground, and through each one's first arch; `visual-examples/mega-arch-variety.json` films twelve
+sites side on and from above (every top profile, wandering rows, spire legs at either end, mossy and jungle vines).
+Tests: `MegaArchTests`.
 
 **Shattered scorchlands** (`WorldGen/Scorch/`, shared shapes in `WorldGen/Shapes/`, tuning `ScorchConfig`, Dynamic only).
 The Charred province's interior is wrecked land: almost no stretch is plain. **Strength** (`ScorchStrength.Of`) rises

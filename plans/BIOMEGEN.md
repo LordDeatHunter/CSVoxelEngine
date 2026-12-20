@@ -32,6 +32,9 @@ Also done: the frozen wasteland's own land shape, rough cracked plains, spiky ra
 (`WorldGen/Frost/`, §6 step 1c, invariant 23).
 Also done: the wild massifs, biome-independent horn massifs with saddle tarns (§6 "Wild massifs", invariant 24).
 Also done: the lifted land's battered walls, a 0-4 block sloped rock face varying along each wall (§6 step 2b).
+Also done: the mega arches' per-site variety (any heading, wandering legs of uneven thickness and spacing, a stepped
+and sloping deck, per-span rise and soffit, five top profiles, a spire leg at either end) and their vines on mild, moist
+sites (documented under "Mega arches" in `docs/agents/biomes.md`, §11).
 Last updated 2026-12-20.
 
 ## In progress
@@ -1475,7 +1478,10 @@ unchanged); 23 of 300 random chunk columns changed.
   an arch; trees, ruins, towers, cliff falls and offshore features near an arch move out of its box. Every column an
   arch touches is sealed from the carvers, so a cave that used to run under it ends at its box. The vault centers of the
   largest arches keep skylight 8, and the vault top under the crown can dip toward 4, since the light comes only from
-  the open sides.
+  the open sides. The 2026-12-20 variety pass re-rolled every arch's heading, legs, deck and top (same centers, a few
+  sites now fail their gates), so an existing Dynamic world shows seams at edited chunks under an arch again. The
+  arch vines grow down like any hanging vine (random ticks) and can reach the water after a while; a flat top reads as
+  a level wall from the side.
 * **The frozen wasteland re-lays the Frozen land (2026-12-20).** Existing Dynamic seeds regenerate their unmodified
   Frozen chunks with the new shape (noise offsets 881-893, salts `FROB`, `FRCR`, `FRBR`, `FRJT`), so seams appear at the
   edge of edited chunks there; hashed sites whose rims read frozen land (massifs, lakes) can move within a few blocks
