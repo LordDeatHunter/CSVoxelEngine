@@ -800,10 +800,18 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   cleanup, the raised heights
         SpireFalls.cs          # the fall off a horn's tip as a WaterfallSite: its cached verdict, slot shape and band
       Arches/                  # the mega arches (see Biomes, "Mega arches"; Dynamic only)
-        MegaArch.cs            # one accepted arch: its pillars (SweptForms), the roof slab over them (underside vaults,
-                               #   rugged domed top), Contains, Bits, RoofSpan, the arch midpoints and box
-        MegaArchSites.cs       # the cached arch verdicts: cell roll, size skew, wet or land gates, the layout and the
-                               #   floors read on the real columns (WaterfallProbe)
+        MegaArch.cs            # one accepted arch: its legs (SweptForms), the roof slab over them along its row
+                               #   (vaults, top profile, leg joints), Contains, Bits, RoofSpan, span crowns, midpoints, box
+        MegaArchLayout.cs      # a candidate's rolled layout: size, heading, legs (radius, gaps, wander, lift, slope),
+                               #   spans (rise, soffit), top profile, spire leg, vines by climate; Build on the floors
+        MegaArchRow.cs         # the row along the axis: leg positions, the roof's wandering center line, the deck's
+                               #   lift and slope eased between legs, each span's vault
+        MegaArchRoof.cs        # the roof proportions a top profile brings (width, thickness, dome, bumps, rim, taper)
+        MegaArchTop.cs         # the five top profiles (rugged, flat, domed, overhang, tapered)
+        MegaArchVineKind.cs    # none, moss or jungle vines
+        MegaArchVines.cs       # the arch vines stamp: hanging strands under the roof, cliff vines down its walls
+        MegaArchSites.cs       # the cached arch verdicts: cell roll, wet or land gates, the floors read on the real
+                               #   columns (WaterfallProbe)
         MegaArchColumns.cs     # Compute's hook: the arch cells OR-ed into the funky bands, sealed columns, the raised
                                #   heights
       Scorch/                  # the shattered scorchlands (see Biomes, "Shattered scorchlands"; Dynamic only)

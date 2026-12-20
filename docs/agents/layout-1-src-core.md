@@ -262,7 +262,9 @@ OpenGLTest/
       SpireConfig.cs           # the funky spires: cluster cells and gates, form spread and footprint, horn, column and
                                #   crest shapes, ledges and lobes, water headroom, the fall's water search, chance and drop
       MegaArchConfig.cs        # the mega arches: cells, chance and size skew, pillar radius, span and lean, crown, roof
-                               #   thickness, dome, width and rugged top, the spire leg, water depth and land spread
+                               #   thickness, dome, width and rugged top, per-site variety (jitters, wander, lift, slope,
+                               #   span rise and soffit, top profiles, leg joints), the spire leg, vines, water depth and
+                               #   land spread
       ScorchConfig.cs          # the shattered scorchlands: strength ramp and fades, districts, fissures, plateaus,
                                #   craters, ridges, sinkholes, dunes, scars, the forms (shards, slabs, rocks), open air
       AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,

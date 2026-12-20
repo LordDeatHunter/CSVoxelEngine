@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Arches;
+using VoxelEngine.WorldGen.Spires;
 using Xunit;
 
 namespace VoxelEngine.Tests.WorldGen.Arches;
@@ -110,7 +111,7 @@ public sealed class MegaArchTests : IDisposable
                 int x = (int)MathF.Floor(mx), z = (int)MathF.Floor(mz);
                 var where = $"arch at ({arch.CenterX:F0}, {arch.CenterZ:F0}) span {k}";
                 // The clearance under the crown, from the water's surface or the highest ground, is open
-                for (var y = arch.FloorY + 1; y <= arch.CrownY - 2; y++)
+                for (var y = arch.FloorY + 1; y <= arch.SpanCrownY(k) - 2; y++)
                     Assert.False(columns.Solid(x, y, z), $"{where}: ({x},{y},{z}) is solid");
                 if (arch.Wet)
                     Assert.True(world.IsWater(x, arch.FloorY, z, out _), $"{where}: no water at the waterline");
@@ -240,6 +241,161 @@ public sealed class MegaArchTests : IDisposable
     }
 
     [Fact]
+    public void SitesTurnAnyWayAndTheirLegsWanderThickenAndSpaceApartUnevenly()
+    {
+        var arches = Arches();
+        // Any heading over the full turn (an arch is not symmetric along its axis)
+        var quadrants = arches.Select(a => (int)MathF.Floor((MathF.Atan2(a.AxisZ, a.AxisX) + MathF.PI) / (MathF.PI / 2f)) & 3)
+            .Distinct().Count();
+        Assert.Equal(4, quadrants);
+
+        var rows = arches.Where(a => a.Pillars.Length >= 3).ToList();
+        Assert.NotEmpty(rows);
+        // Legs off one straight line: the spines' offsets across the axis differ within a row, and from site to site
+        var offsets = rows.Select(a => a.Pillars.Select(p => Across(a, p)).ToArray()).ToList();
+        Assert.Contains(offsets, v => v.Max() - v.Min() > 1.5f);
+        Assert.True(offsets.Select(v => string.Join(",", v.Select(o => MathF.Round(o)))).Distinct().Count() > rows.Count / 2,
+            "the legs' offsets repeat from site to site");
+        // Legs of their own thickness, and wide and narrow spans in one row
+        Assert.Contains(arches, a => a.Pillars.Max(p => p.BaseRadius) > 1.15f * a.Pillars.Min(p => p.BaseRadius));
+        Assert.Contains(rows, a =>
+        {
+            var gaps = Enumerable.Range(0, a.Arches).Select(k => Along(a, a.Pillars[k + 1]) - Along(a, a.Pillars[k])
+                - a.Pillars[k].BaseRadius - a.Pillars[k + 1].BaseRadius).ToArray();
+            return gaps.Max() > 1.3f * gaps.Min();
+        });
+    }
+
+    [Fact]
+    public void HeightsTopsAndSpireLegsVaryFromSiteToSite()
+    {
+        var arches = Arches();
+        // Spans of one row vault to different heights, so the deck steps or slopes over them
+        Assert.Contains(arches, a => a.Arches >= 2
+            && Enumerable.Range(0, a.Arches).Max(a.SpanCrownY) - Enumerable.Range(0, a.Arches).Min(a.SpanCrownY) >= 2);
+        // Several top profiles appear
+        Assert.True(arches.Select(a => a.Roof.Style).Distinct().Count() >= 4, "too few top profiles");
+        // A spire leg rises past the deck at either end on some sites and on none on others
+        var spikeEnds = arches.Select(a => Array.FindIndex(a.Pillars, p => p.Top > a.CrownY + a.Roof.Thickness + a.Roof.Dome))
+            .ToList();
+        Assert.Contains(-1, spikeEnds);
+        Assert.Contains(0, spikeEnds);
+        Assert.Contains(arches, a => Array.FindIndex(a.Pillars, p => p.Top > a.CrownY + a.Roof.Thickness + a.Roof.Dome)
+            == a.Pillars.Length - 1);
+    }
+
+    [Fact]
+    public void EverySpanStaysOpenUnderItsOwnCrown()
+    {
+        // The shape alone, on every site: the column under each span's middle is open from the water or the highest
+        // ground up to just under that span's crown, which clears the floor by the configured opening
+        foreach (var arch in Arches())
+        for (var k = 0; k < arch.Arches; k++)
+        {
+            var crown = arch.SpanCrownY(k);
+            Assert.True(crown - arch.FloorY >= MegaArchConfig.MinOpening - 1,
+                $"arch at ({arch.CenterX:F0}, {arch.CenterZ:F0}) span {k}: crown {crown} over floor {arch.FloorY}");
+            var (mx, mz) = arch.ArchMid(k);
+            int x = (int)MathF.Floor(mx), z = (int)MathF.Floor(mz);
+            for (var y = arch.FloorY + 1; y <= crown - 2; y++)
+                Assert.False(arch.Contains(x, y, z), $"arch at ({arch.CenterX:F0}, {arch.CenterZ:F0}) span {k}: ({x},{y},{z}) is rock");
+        }
+    }
+
+    [Fact]
+    public void EveryLegStandsOnTheSeabedOrTheGround()
+    {
+        // Under each leg's spine the rock runs unbroken from the bed or the ground up through the waterline
+        foreach (var arch in Sample())
+        {
+            var columns = new Columns();
+            foreach (var pillar in arch.Pillars)
+            {
+                int x = (int)MathF.Floor(pillar.BaseX), z = (int)MathF.Floor(pillar.BaseZ);
+                var ground = columns.Ground(x, z);
+                Assert.True(ground <= pillar.BaseY + 1, $"leg at ({x},{z}) stands {pillar.BaseY - ground} over its ground");
+                for (var y = ground; y <= Math.Max(arch.FloorY, pillar.BaseY) + 2; y++)
+                    Assert.True(columns.Solid(x, y, z), $"leg of the arch at ({arch.CenterX:F0}, {arch.CenterZ:F0}): ({x},{y},{z}) is open");
+            }
+        }
+    }
+
+    [Fact]
+    public void VinesGrowOnlyOnMildMoistSitesAndHangFromRockIntoAir()
+    {
+        var arches = Arches();
+        foreach (var arch in arches.Where(a => a.Vines != MegaArchVineKind.None))
+        {
+            BiomeClassifier.SampleClimate(arch.CenterX, arch.CenterZ, out var temperature, out var humidity);
+            Assert.True(MegaArchLayout.VineClimate(temperature, humidity), $"vines on a cold or dry site ({arch.CenterX:F0}, {arch.CenterZ:F0})");
+        }
+        // The climate gate really bites: some cold or dry sites are bare
+        Assert.Contains(arches, a =>
+        {
+            BiomeClassifier.SampleClimate(a.CenterX, a.CenterZ, out var t, out var h);
+            return !MegaArchLayout.VineClimate(t, h);
+        });
+
+        var vined = arches.Where(a => a.Vines != MegaArchVineKind.None).GroupBy(a => a.Wet).Select(g => g.MinBy(a => a.Size)!)
+            .ToList();
+        Assert.NotEmpty(vined);
+        var cliff = ContentRegistry.RequireBlock("cliff_vine").Id;
+        foreach (var arch in vined)
+        {
+            var world = new GeneratedCells();
+            var hanging = MegaArchVines.HangingBlock(arch.Vines);
+            var cells = VineCells(world, arch, hanging, cliff);
+            Assert.True(cells.Count > 0, $"no vine on the arch at ({arch.CenterX:F0}, {arch.CenterZ:F0})");
+            foreach (var (x, y, z, id, state) in cells)
+            {
+                var where = $"vine ({x},{y},{z}) of the arch at ({arch.CenterX:F0}, {arch.CenterZ:F0})";
+                // Clear of the water and the ground under it
+                Assert.True(y > arch.FloorY + 1 || !arch.Wet, $"{where} touches the water");
+                if (id == hanging)
+                {
+                    // Hangs from the strand above it or, at its top, from the arch's rock; never onto the ground
+                    var above = world.Cell(x, y + 1, z).Id;
+                    Assert.True(above == hanging || IsRock(world, arch, x, y + 1, z), $"{where} hangs from nothing");
+                    var below = world.Cell(x, y - 1, z).Id;
+                    Assert.True(below == hanging || !world.IsSolid(x, y - 1, z), $"{where} hangs onto solid ground");
+                }
+                else
+                {
+                    // Flat against the arch's rock behind it
+                    var (dx, dz) = state switch { 0 => (0, 1), 1 => (0, -1), 2 => (1, 0), _ => (-1, 0) };
+                    Assert.True(IsRock(world, arch, x + dx, y, z + dz), $"{where} is not against the rock");
+                }
+            }
+            // The same cells on a second generation: a function of the seed
+            Assert.Equal(cells, VineCells(new GeneratedCells(), arch, hanging, cliff));
+        }
+    }
+
+    private static bool IsRock(GeneratedCells world, MegaArch arch, int x, int y, int z) =>
+        arch.Contains(x, y, z) && world.IsSolid(x, y, z);
+
+    private static List<(int X, int Y, int Z, ushort Id, byte State)> VineCells(GeneratedCells world, MegaArch arch,
+        ushort hanging, ushort cliff)
+    {
+        var cells = new List<(int, int, int, ushort, byte)>();
+        for (var x = arch.MinX - 1; x <= arch.MaxX + 1; x++)
+        for (var z = arch.MinZ - 1; z <= arch.MaxZ + 1; z++)
+        for (var y = arch.FloorY + 1; y <= arch.Top; y++)
+        {
+            var (id, state) = world.Cell(x, y, z);
+            if (id == hanging || id == cliff) cells.Add((x, y, z, id, state));
+        }
+        return cells;
+    }
+
+    // A leg spine's offset across and along the arch's axis
+    private static float Across(MegaArch a, SweptForm p) =>
+        (p.BaseZ - a.CenterZ) * a.AxisX - (p.BaseX - a.CenterX) * a.AxisZ;
+
+    private static float Along(MegaArch a, SweptForm p) =>
+        (p.BaseX - a.CenterX) * a.AxisX + (p.BaseZ - a.CenterZ) * a.AxisZ;
+
+    [Fact]
     public void ALegacyWorldHasNoArches()
     {
         TestContent.EnsureLoaded();
@@ -254,7 +410,8 @@ public sealed class MegaArchTests : IDisposable
     private static float Length(MegaArch a) => MathF.Max(a.MaxX - a.MinX, a.MaxZ - a.MinZ);
 
     private static string Signature(MegaArch a) =>
-        $"{a.CenterX},{a.CenterZ},{a.Size},{a.FloorY},{a.CrownY},{a.Top},{string.Join(";", a.Pillars)}";
+        $"{a.CenterX},{a.CenterZ},{a.Size},{a.FloorY},{a.CrownY},{a.Top},{a.Roof},{a.Vines},{a.VineDensity},"
+        + $"{string.Join(";", Enumerable.Range(0, a.Arches).Select(a.SpanCrownY))},{string.Join(";", a.Pillars)}";
 
     /// <summary>The accepted arches of the default Dynamic world near the origin (asserts there is at least one).</summary>
     private static List<MegaArch> Arches()

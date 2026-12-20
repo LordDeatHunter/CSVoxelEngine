@@ -147,7 +147,7 @@ internal sealed class WorldgenStageTimer
         Foliage,
         /// <summary>OasisFlora.Stamp: the oasis's undergrowth, flowers and bank rocks.</summary>
         Oasis,
-        /// <summary>CliffVineGenerator.Stamp (Dynamic only).</summary>
+        /// <summary>CliffVineGenerator.Stamp and MegaArchVines.Stamp (Dynamic only).</summary>
         CliffVines,
         /// <summary>EarthPillarStamp: the earth pillars' stone strata and cobwebbed alcoves (Uplands).</summary>
         EarthPillars,

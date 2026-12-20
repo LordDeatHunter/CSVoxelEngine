@@ -251,7 +251,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Arches/                    # MegaArchTests: sizes span small to huge with the large ones rarer, water or grassland
                                #   away from spawn, the roof joined to the floor through its pillars, the arches open
                                #   (water at the waterline), every hollow near the sky, no carver or pocket in a pillar,
-                               #   chunk sides keep every arch cell (no seam), determinism, Legacy none
+                               #   chunk sides keep every arch cell (no seam), determinism, Legacy none; per-site
+                               #   variety (full-turn headings, wandering legs, uneven radii and gaps, span crowns, top
+                               #   profiles, spire legs at either end), every span open, legs on the bed, vines only on
+                               #   mild moist sites hanging from rock into air
     DesertRocks/               # DesertRockTests: every kind turns up, only in the desert; spawn, oases, anomalies and
                                #   towers clear; nothing floats; arches open under the crown; hollows roofed and open
                                #   to the sky; several sandstone strata and no stone; determinism; prints cost and poses

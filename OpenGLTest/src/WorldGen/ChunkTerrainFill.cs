@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
@@ -586,6 +587,15 @@ internal static class ChunkTerrainFill
         {
             var state = chunk.StateArray;
             CliffVineGenerator.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+
+        // The mega arches' vines (only on mild, moist sites), with the cliff vines
+        if (WorldFeatureConfig.FoliageEnabled && MegaArchSites.Active
+            && Admits(stampGates, MegaArchVines.WriteBand(worldX0, worldZ0), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            MegaArchVines.Stamp(blocks, ref state, column, worldX0, lowerBoundY, worldZ0);
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.CliffVines);
