@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.Water;
 
@@ -160,6 +161,7 @@ internal static class WindingLakes
             reach = MathF.Max(reach, MathF.Sqrt(dx * dx + dz * dz) + r.LineReach + MarginOf(r));
         }
         if (MeetsReliefSite(site, centerX, centerZ, reach)) return default;
+        if (WildMassifs.IsNear(centerX, centerZ, reach)) return default;
 
         return site with { Reach = reach };
     }

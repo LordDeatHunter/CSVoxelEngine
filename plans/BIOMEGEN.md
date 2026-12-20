@@ -26,7 +26,8 @@ invariant 20).
 Also done: irregular rivers (width, pools, meanders, braids) and the winding lakes (`WorldGen/Water/`,
 §6 Water, invariant 21).
 Also done: the rock-sided land: lifted land (§6 step 2b) and the karst islets (§6 step 5, invariant 22).
-Last updated 2026-12-19.
+Also done: the wild massifs, biome-independent horn massifs with saddle tarns (§6 "Wild massifs", invariant 23).
+Last updated 2026-12-20.
 
 ## In progress
 
@@ -638,6 +639,15 @@ ocean, desert, wetland, Charred). Each tier climbs across a wall a couple of blo
 tower; steep columns, Dolomite crowns and the inner apron are bare, faces band in limestone, trees thin round the foot.
 Full description: `docs/agents/biomes.md` "Rock towers".
 
+**Wild massifs (`WorldGen/Ranges/WildMassifs.cs`, `WildMassifConfig`, Dynamic only).** Rare landmark massifs of one to
+three concave horn peaks (`H (1 - r)^p`, lobed and warped footprints), a notched saddle that often holds a moraine-dammed
+tarn at its spill height, terraced foothills and bare steep faces, in any land biome. One hashed candidate per 640-block
+cell; the verdict refuses the spawn, neighbors, sea, wetland, Charred land, ranges and rock towers and measures its base
+with `TerrainGenerator.WildFreeLandHeight` (no massif, no lifted land). `LandHeightCore` lifts the forest profile after the
+river valley and the dune profile after its range toward one absolute surface, the exact identity off every massif; the
+tarn's water is set in `Compute`. Other landforms and lakes keep off through `WildMassifs.IsNear`. Full description:
+`docs/agents/biomes.md` "Wild massifs".
+
 #### Surface/soil blocks (`ColumnCache.GenerateColumn`)
 | Biome | Top | Soil | Notes |
 |---|---|---|---|
@@ -816,6 +826,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   TerrainNoise's Dynamic profile noises (its SeedOffset constants), TerrainNoise.TablelandNoise 230 (the
   tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
   crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
+  WildMassifs 621-622 (footprint warp, crag roughness; WildMassifConfig, salt "WMAS"),
   and the next free noise offset is 225 (225-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
@@ -1157,6 +1168,11 @@ Grep `Biome\.` to confirm; at time of writing:
    (`LiftedLandTests`). A karst islet band is written only on a column whose water stands at the islet's level over its
    bed and that no other form has banded; its top is dry and its biome the coast's grass land, which
    `TerrainGenerator.FloraBiomeAt` also returns there; a Legacy world has none (`KarstIsletTests`).
+23. **Wild massifs stay landmarks and hold their water.** `WildColumn.Apply` returns its input bit for bit off every
+   massif and in a Legacy world, and never lowers land except into a tarn's bowl. The verdict reads only the climate,
+   the range profile, the rock tower verdicts and `WildFreeLandHeight` (which leaves out this term and the lifted land),
+   so it never recurses; every feature that must keep off a massif asks `IsNear`, one way. No massif column has ocean
+   weight; every tarn water column is below its surface and each dry 4-neighbor stands at or above it (`WildMassifsTests`).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -1366,6 +1382,12 @@ unchanged); 23 of 300 random chunk columns changed.
 * **Extreme ranges re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks inside a range
   (about 6 % of land) with the range, so a saved world shows a cliff at the edge of its edited chunks there. Any change
   to an `ExtremeRangeConfig` frequency, threshold or offset re-lays every range again.
+* **Wild massifs re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks inside a massif's reach
+  with the massif, and the features it excludes (lifted land, lone peaks, knolls, massifs, ponds, lakes, arches, spires,
+  volcanoes) vanish from around it, so a saved world shows seams at the edge of its edited chunks there. Any change to a
+  `WildMassifConfig` cell size, chance, salt, offset or shape number re-lays every massif. A cold tarn freezes like any
+  water; the steep faces show the cliff strata bands, and a cold massif's faces are mostly stone with snow on each step
+  rather than solid snow (the snow layer sits on top of every column).
 * **Rock towers re-lay their footprints.** Existing Dynamic seeds regenerate unmodified chunks under a tower (about 2 %
   of land) with the tower, so a saved world shows a cliff at the edge of its edited chunks there; the tree thinning round
   a tower changes the trees there too. Any change to a `RockTowerConfig` frequency, threshold, cell size, salt or offset

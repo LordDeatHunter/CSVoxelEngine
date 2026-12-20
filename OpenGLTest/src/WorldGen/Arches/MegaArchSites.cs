@@ -107,6 +107,7 @@ internal static class MegaArchSites
         var (minX, minZ, maxX, maxZ) = layout.Box();
         if (FeatureExclusion.Intersects(minX, minZ, maxX, maxZ)) return null;
         if (VolcanoSites.IntersectsConeDisc(cx, cz, Reach)) return null;
+        if (WildMassifs.IsNear(cx, cz, Reach)) return null;
         if (SeaCliffSites.Meets(minX, minZ, maxX, maxZ)) return null;
         const int gap = MegaArchConfig.SpireGap;
         if (SpireSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)) return null;

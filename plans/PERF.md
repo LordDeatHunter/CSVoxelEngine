@@ -323,6 +323,13 @@ chunk column (0 to 15 %, within the noise of the shared machine). Funky terrain 
 before), each paying the patch's usual ~0.2-0.5 ms; the new `FunkyTerrain.Reshapes` sample in the spire, arch and anomaly
 verdicts runs once per cached cell.
 
+#### 2026-12-20 Wild massif column cost (headless, branch wild-mountains, shared desktop)
+
+`TerrainGenerator.LandHeight` over a 128x128 block patch, 3 warm passes, seed 1337 Dynamic: 3.74 us per column on the
+frozen twin massif at (-8330, 6469), 3.05 us on plain land 1200 blocks east of it, so about 0.7 us (+23 %) per column
+inside a massif (one warp pair, one crag read and a pow per horn), and off every massif only the cell range and the
+per-thread verdict window. Massifs cover well under 1 % of land, so the world-wide cost is noise.
+
 #### 2026-12-19 Rock tower column cost (dev desktop, branch blocky-mountains, shared with other sessions)
 
 Release, warm, default seed, 250k columns of `TerrainGenerator.LandHeight` over a dense Dolomite field (-1500..-1000,

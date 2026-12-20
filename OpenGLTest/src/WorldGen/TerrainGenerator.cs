@@ -355,7 +355,7 @@ public static class TerrainGenerator
     private static float LandHeightCore(float worldX, float worldZ, bool massifs, bool lonePeaks, bool knolls, bool valley,
         out Biome biome,
         out float oceanWeight, out float desertWeight, out float forestHeight, out bool bareRock, out float riverClimb,
-        out float wetland)
+        out float wetland, bool wild = true)
     {
         bareRock = false;
         riverClimb = 1f;
@@ -446,6 +446,11 @@ public static class TerrainGenerator
         if (valley)
             forestHeight = WaterBodies.WithRiverValley(worldX, worldZ, forestHeight, desertWeight,
                 out riverClimb);
+        // Wild massifs (Ranges) lift both profiles toward one surface after the valley, so a river reaching one dries
+        // into a wash (its lowland reads this forest height) and no valley presses into a tarn's lip; the identity off
+        // every massif. Their verdicts measure the land without them (wild: false)
+        var wildColumn = wild ? WildMassifs.Sample(worldX, worldZ) : default;
+        forestHeight = wildColumn.Apply(forestHeight);
         var heightF = forestHeight;
 
         if (desertWeight > 0f)
@@ -463,14 +468,16 @@ public static class TerrainGenerator
             if (biome == Biome.Desert)
                 dune = TerrainMesas.WithMesa(worldX, worldZ, dune, desertWeight, out mesaRock);
             dune = ExtremeRanges.Apply(worldX, worldZ, dune, range, rangeSummit);
+            dune = wildColumn.Apply(dune);
             bareRock = mesaRock;
             heightF = MathUtils.Lerp(heightF, dune, desertWeight);
         }
         bareRock |= forestRiser;
         // A range's flanks and crests are bare rock: the strata band them and the snow rules cap them by altitude
-        bareRock |= ExtremeRanges.IsBare(range) || towerRock;
-        // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block
-        heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
+        bareRock |= ExtremeRanges.IsBare(range) || towerRock || (wildColumn.Bare && wildColumn.Fade >= 0.5f);
+        // Lifted land (Uplands): blocks of grass land pushed up whole; the exact identity off every block. Its verdict
+        // keeps off the wild massifs (WildMassifs.IsNear), whose own verdicts measure the land without it
+        if (wild) heightF = LiftedLand.Apply(worldX, worldZ, heightF, oceanWeight, desertWeight, wetland, range);
 
         // A Dynamic island's share of the land takes its own capped profile, not the inland relief that runs
         // on under the sea; before the ocean lerp, which a saturated island core (folded weight 0) skips
@@ -532,6 +539,14 @@ public static class TerrainGenerator
         return WorldSeed.Profile == WorldGenProfile.Dynamic
             ? MathF.Min(heightF, WorldGenerationConfig.DynamicReliefCeilingHeight) : heightF;
     }
+
+    /// <summary>
+    /// <see cref="ReliefLandHeight(float, float)"/> without the wild massifs and the lifted land (which keeps off them):
+    /// the land a wild massif's verdict measures its base on, so the verdict never reads the term it feeds.
+    /// </summary>
+    internal static float WildFreeLandHeight(float x, float z) =>
+        LandHeightCore(x, z, massifs: false, lonePeaks: false, knolls: false, valley: false, out _, out _, out _, out _,
+            out _, out _, out _, wild: false);
 
     /// <summary>
     /// <see cref="LandHeight"/> as a (x, z) height function, for the hashed-site rim samples
@@ -670,6 +685,19 @@ public static class TerrainGenerator
                     lavaPool[i] = false;
                 }
 
+                // A wild massif's tarn (WildMassifs): the height term already dug its bowl and raised its moraine lip, so
+                // its water columns flood to its one surface; ravines and canyons keep out of the whole guard
+                var tarnGuard = false;
+                if (WildMassifs.TarnAt(worldX, worldZ, out var tarnSurface, out var tarnWater))
+                {
+                    tarnGuard = true;
+                    if (tarnWater)
+                    {
+                        waterLevel[i] = tarnSurface;
+                        lavaPool[i] = false;
+                    }
+                }
+
                 // Exact integer-column admission makes every owned caldera column non-ocean,
                 // non-desert and Charred. Pin its *final* surface after ordinary lake, bank,
                 // oasis and spring composition; the stamp uses this stored height, not a
@@ -726,7 +754,7 @@ public static class TerrainGenerator
                 var surfaceWater = MathF.Max(lakeWeight, riverWeight) * gate;
                 var guarded = ravineGuard * WorldGenerationConfig.WaterBodyThreshold;
                 if (guarded > surfaceWater) surfaceWater = guarded;
-                if (calderaGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
+                if (calderaGuard || tarnGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
                 // A ravine or canyon never cuts a wetland's marsh (it would drain its pools into a gorge)
                 if (wetland > 0f) surfaceWater = MathF.Max(surfaceWater, WorldGenerationConfig.WaterBodyThreshold);
 
@@ -805,7 +833,8 @@ public static class TerrainGenerator
                 // The funky terrain's strength here, folded into the column after the loop (FunkyTerrain.Build)
                 var funk = FunkyTerrain.Weight(worldX, worldZ, heights[i], biome, oceanWeight, desertWeight,
                     surfaceWater, waterLevel[i]);
-                if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ);
+                if (funk > 0f) funk *= ExtremeRanges.FunkShare(worldX, worldZ) * RockTowers.FunkShare(worldX, worldZ)
+                                         * WildMassifs.FunkShare(worldX, worldZ);
                 if (funk > 0f && !waterfall) (funkWeight ??= new float[count])[i] = funk;
 
                 // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the

@@ -157,6 +157,7 @@ internal static class LiftedLand
         // Dry grass land at the center and all round the rim, clear of every rock tower and its open meadow
         if (!OnGrassLand(x, z)) return default;
         if (RockTowers.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
+        if (WildMassifs.IsNear(x, z, reach + UplandsConfig.LiftedLandGap)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
         {
             TerrainSites.RimPoint(x, z, reach, k, out var rx, out var rz);

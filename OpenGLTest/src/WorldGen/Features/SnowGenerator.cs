@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -192,6 +193,8 @@ public static class SnowGenerator
                 if ((uint)groundSnowLy >= Chunk.Size) continue;
                 if (blocks[Chunk.Idx(x, groundSnowLy, z)] != BlockType.Air) continue;
                 if (!HasSnow(worldX, worldZ, ColdWeightAt(worldX, worldZ, height))) continue;
+                // A wild massif's steepest faces shed their snow in patches, so the rock shows through
+                if (WildMassifs.ShedsSnow(worldX, worldZ)) continue;
                 // No snow settles on a lava lake's warm obsidian shore
                 if (LavaPoolCrust.IsShore(column, x, z, worldX0, worldZ0)) continue;
             }

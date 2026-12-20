@@ -832,12 +832,16 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
-      Ranges/                  # the extreme ranges and the rock towers (see Biomes, "Extreme ranges", "Rock towers")
+      Ranges/                  # the extreme ranges, the rock towers and the wild massifs (see Biomes, "Extreme ranges",
+                               #   "Rock towers", "Wild massifs")
         ExtremeRanges.cs       # the 0..1 range profile (region, warped spine, wall, dome, crests), the summit, Apply
                                #   (the stepped climb), the bare-rock, scree-foot and funky-share rules
         RockTowers.cs          # the tower sites (cached verdicts, per-thread window), Apply, the bare/scree/kind sample,
                                #   the tree, funk and apron-scree hooks
         RockTowerSite.cs       # RockTowerKind, a site, and TowerLobe: the superellipse distance and the tiered rise
+        WildMassifs.cs         # WildColumn (target, fade, bare) and the massif sites (cached verdicts, per-thread window):
+                               #   the horns' concave rise, crags and terraces, the tarn, Sample, TarnAt, IsNear, snow/tree/funk hooks
+        WildMassifSite.cs      # a massif site, MassifHorn (lobed distance, concave rise and slope) and MassifTarn
       Coast/                   # the sea cliffs (see Biomes, "Sea cliffs"; Dynamic only)
         SeaCliffs.cs           # the region mask, the cliff height profile (Shape), the headland hook, face distance
         SeaCliffSite.cs        # one site: kind, coast point, inland direction, sizes, side, skylight; Along, Across

@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.WorldGen.Volcanoes;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
 
@@ -115,6 +116,8 @@ internal static class TerrainPeaks
             return default;
 
         var nominal = MathUtils.Lerp(WorldGenerationConfig.MassifMinRadius, WorldGenerationConfig.MassifMaxRadius, size);
+        // A wild massif is a landmark of its own: no massif rises on or against it
+        if (WildMassifs.IsNear(centerX, centerZ, nominal)) return default;
         var continental = BiomeClassifier.PreIslandOceanWeight(centerX, centerZ) == 0f;
         if (!IsForestProfile(centerX, centerZ, continental)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
@@ -260,6 +263,7 @@ internal static class TerrainPeaks
 
         var nominal = MathUtils.Lerp(WorldGenerationConfig.PeakMinRadius, WorldGenerationConfig.PeakMaxRadius, size);
         if (VolcanoSites.IntersectsConeDisc(centerX, centerZ, nominal)) return default;
+        if (WildMassifs.IsNear(centerX, centerZ, nominal)) return default;
         var continental = BiomeClassifier.PreIslandOceanWeight(centerX, centerZ) == 0f;
         if (!IsForestProfile(centerX, centerZ, continental)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)
@@ -366,6 +370,7 @@ internal static class TerrainPeaks
             || LonePeakHeight(x, z) > 0f) return default;
         var radius = MathUtils.Lerp(WorldGenerationConfig.KnollMinRadius, WorldGenerationConfig.KnollMaxRadius, size);
         if (VolcanoSites.IntersectsConeDisc(x, z, radius)) return default;
+        if (WildMassifs.IsNear(x, z, radius)) return default;
         var continental = BiomeClassifier.PreIslandOceanWeight(x, z) == 0f;
         if (!IsForestProfile(x, z, continental)) return default;
         for (var k = 0; k < TerrainSites.RimPoints; k++)

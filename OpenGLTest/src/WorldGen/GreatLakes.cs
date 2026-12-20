@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
 
@@ -173,6 +174,8 @@ internal static class GreatLakes
         var probe = new GreatLakeSite(true, 0, 0, 0f, false, 0f, 0f, 0f, 0f, 0f, 0f, 0f,
             lobeCount, reach, lobe0, lobe1, lobe2, default);
         if (MeetsReliefSite(probe)) return default;
+        // Nor on or against a wild massif, whose flanks would stand inside the bowl
+        if (WildMassifs.IsNear(centerX, centerZ, reach + Guard)) return default;
         // A winding lake cuts its own basin; a great lake keeps off it and its flanks, ramp included
         for (var lobe = 0; lobe < probe.LobeCount; lobe++)
         {

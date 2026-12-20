@@ -267,7 +267,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   between land and summit and under the ceiling; rare but present; a steep rise out of
                                #   low land; bare rock without funk; no hanging water; a pure function of position and seed.
                                #   RockTowersTests: none on Legacy or at the spawn, the identity off a tower, firm land, both
-                               #   kinds, a sheer bare wall and a green karst top, order-independent samples
+                               #   kinds, a sheer bare wall and a green karst top, order-independent samples.
+                               #   WildMassifsTests: none on Legacy or at the spawn, the identity off a massif, no sea, several
+                               #   biomes, horns far over their foothills within a short run, concave profiles, a walled-in tarn,
+                               #   order-independent samples
                                #   bounds, water and Legacy gates, rarity, the speckle tidy and the cover-based fill;
                                #   WetlandTests cover the Legacy gate, the mangrove's coast, the shape identity, shallow
                                #   pools without dry pits and mangrove roots that all end on the ground

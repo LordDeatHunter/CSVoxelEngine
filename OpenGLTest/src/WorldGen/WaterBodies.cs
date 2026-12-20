@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.WorldGen.Volcanoes;
 using VoxelEngine.WorldGen.Water;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen;
 
@@ -399,7 +400,8 @@ internal static class WaterBodies
         // A pond yields to a great lake, so no column belongs to both and no surface is split.
         // Tested first, which also skips the rim samples near a lake.
         if (GreatLakes.NearAnyFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
-            || WindingLakes.NearFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
+            || WindingLakes.NearFootprint(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance)
+            || WildMassifs.IsNear(centerX, centerZ, radius + WorldGenerationConfig.GreatLakePondClearance))
         {
             surface = 0;
             floor = 0;

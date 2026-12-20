@@ -1090,6 +1090,45 @@ about 1.4 us per column inside a dense field (a quarter of `LandHeight` there). 
 `visual-examples/rock-towers.json` (`VOXEL_TIME=147`) films a snowy taiga massif, a green-meadow Dolomite group from the
 ground and the air, a jungle karst cluster and a forest karst pair.
 
+**Wild massifs** (`WorldGen/Ranges/WildMassifs.cs`, `WildMassifSite.cs`, tuning `WildMassifConfig`, Dynamic only). Rare
+landmark mountains between a gradual rise and a sheer wall: one to three horn peaks with concave flanks, a notched saddle
+that may hold a tarn, and terraced foothills, in **any** land biome (desert, savanna, jungle, forest, steppe, taiga,
+frozen). **Where**: one candidate per `CellBlocks` (640) cell (salt "WMAS", `Chance`); the cached verdict (`BuildSite`,
+read through a per-thread 3x3 window like the rock towers) refuses the spawn clearing, a neighbor candidate within two
+reaches (`TerrainSites.YieldsToNeighbor`, so massifs never overlap), any ocean, wetland, Charred or extreme-range weight at
+the center and two rings of rim points, and a rock tower within `TowerGap` (`RockTowers.IsNear`). It measures its base
+(the mean land at the center and an inner ring) with `TerrainGenerator.WildFreeLandHeight`, the relief land without this
+term and without the lifted land, so the verdict never reads what it feeds; the horns are shrunk to keep every tip
+`CeilingMargin` under the Dynamic ceiling, and a massif squashed below `MinClampedHeight` (a high plateau) is refused.
+**Shape**: each horn rises `H (1 - r)^p` over the base (`p` 2.1-2.6: a sharp, steep tip sweeping out to a shallow foot),
+`r` its distance over a radius of 0.62-0.8 times its height, lobed by a `LobedOutline` (`Lobing`, the aretes and gullies)
+and domain-warped (`WarpBlocks`, offset 621); the second horn stands a spacing (0.72-0.95 of the mean radius) along a
+hashed heading, the third off the far side, and the highest horn wins, so they meet in a notched saddle. A ridged noise
+(offset 622, `RoughBlocks`) crags the faces, faded in from the foot; below `TerraceTopShare` of the main height the
+rise is cut into `TerraceStep` stairs (`MathUtils.Terrace`), eased out over the top third. **Height**: `Sample` gives a
+`WildColumn` (absolute target, fade, bare); `LandHeightCore` lifts the forest profile toward it after the river valley
+(so a river's lowland reads the lifted land and dries into a wash, and no valley presses into a tarn's lip) and the dune
+profile after its range, so the desert blend lerps between two lifted profiles; it never lowers land except into a tarn's
+bowl, fades out from `FadeStart` to the outline, and returns its input float itself off every massif. **Tarn**: on most
+multi-horn massifs (`TarnChance`) a tarn sits at the lowest point of the crest between the first two horns, where the
+water and its lip lie inside the massif's full body on water-holding, non-desert land with no river channel near, shrunk until its lip keeps `TarnTipClearance` of each horn's radius clear
+of the tip; its
+surface is the spill height (the lowest massif ground just past its lip, 16 samples) less `TarnSink`, the bowl is dug
+`TarnDepth` under it, and a moraine lip `RimHeight` over the water all round (`RimWidth` wide) falls away as a dam at
+`DamSlope`, so the water is walled in on every side. `TerrainGenerator.Compute` floods the water columns to that surface
+(`WildMassifs.TarnAt`, after the oasis and hot spring, the oasis pattern) and keeps ravines and canyons out of the
+tarn's guard. **Surface**: a column whose horn slope passes `BareSlope`, or a terrace riser, is bare rock
+(`LandHeightCore`'s `bareRock`), which the cliff strata band; gentler columns keep the biome's ground (grass, sand,
+permafrost), above the rock line grass biomes go bare as everywhere, and the snow rules cap the massif by altitude and
+cold; the steepest faces past `SnowShedSlope` shed their snow where the crag noise passes `SnowShedThreshold`
+(`ShedsSnow`, read by `SnowGenerator.StampGround`), so rock shows through. No trees on bare columns (`ClearsTree`), no
+funky terrain on a massif (`FunkShare`). **Exclusion**: lifted land, massifs, lone peaks, knolls, volcanoes, ponds, great
+lakes, winding lakes, mega arches and funky spires refuse a site within their reach of a massif (`WildMassifs.IsNear`,
+which reads only the verdicts). On the default seed about 39 massifs within ±10000 (5 with a tarn), in every land biome
+but the wetlands and Charred. `WildMassifsTests`; `visual-examples/wild-massifs.json` (`VOXEL_TIME=147`) films a snowy
+frozen twin and its frozen tarn, a taiga twin, a forest twin and its tarn, a desert and a savanna massif, with
+before/after pairs taken from the parent commit's build at the same spots.
+
 Dynamic deserts add a low-frequency erg field only where desert weight is positive. In its
 support, wind-aligned dunes have a long gentle stoss rise and a shorter steep slip face;
 outside support the earlier dune calculation is unchanged. A hard sand-sea core is an entire
