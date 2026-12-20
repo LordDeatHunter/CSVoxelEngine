@@ -6,9 +6,10 @@ namespace VoxelEngine.WorldGen.Uplands;
 
 /// <summary>
 /// Lifted land (Dynamic only): irregular blocks of ordinary grass land pushed up whole, 4 to 15 blocks over the land
-/// round them, so their top keeps the land's own surface (grass, trees, the hills' shape) while their sides are sheer
-/// walls of bare rock banded by the cliff strata; about half tilt steeply as a whole, one side well above the other with
-/// a wall still standing on the low side, and a wide one is sometimes stepped by an inner block rising further.
+/// round them, so their top keeps the land's own surface (grass, trees, the hills' shape) while their sides are steep
+/// faces of bare rock banded by the cliff strata, leaning out below the rim over a run of 0 to
+/// <see cref="UplandsConfig.LiftedLandWallMaxRun"/> blocks that changes smoothly along the wall (<see cref="WallRun"/>);
+/// about half tilt steeply as a whole, one side well above the other with a wall still standing on the low side, and a wide one is sometimes stepped by an inner block rising further.
 /// One candidate per <see cref="UplandsConfig.LiftedLandCellBlocks"/> cell, kept with
 /// <see cref="UplandsConfig.LiftedLandChance"/>, where its center and its rim all lie on dry grass land (no ocean, no
 /// desert, no wetland) out of the spawn clearing and clear of a larger neighbor. The outline is a
@@ -23,14 +24,15 @@ internal static class LiftedLand
     private const int Salt = 0x4C494654;     // "LIFT"
     private const int RimSalt = 0x4C465231;  // "LFR1"
     private const int TierSalt = 0x4C465232; // "LFR2"
+    private const int RunSalt = 0x4C465233;  // "LFR3"
 
     private static readonly GenerationalCache<(int X, int Z), LiftedLandSite> Cache =
         new(UplandsConfig.LiftedLandCacheCapacity, UplandsConfig.LiftedLandCacheGenerations);
 
     private static readonly Func<(int X, int Z), LiftedLandSite> BuildFor = static cell => Build(cell.X, cell.Z);
 
-    /// <summary>The farthest a lifted column can lie from its site's center.</summary>
-    internal static readonly float MaxReach = ReachOf(UplandsConfig.LiftedLandMaxRadius);
+    /// <summary>The farthest a lifted column (its sloped wall foot included) can lie from its site's center.</summary>
+    internal static readonly float MaxReach = ReachOf(UplandsConfig.LiftedLandMaxRadius) + UplandsConfig.LiftedLandWallMaxRun;
 
     private static bool Enabled => UplandsConfig.LiftedLandEnabled > 0f && WorldSeed.Profile == WorldGenProfile.Dynamic;
 
@@ -59,18 +61,26 @@ internal static class LiftedLand
     /// <summary>
     /// The soil depth of column (<paramref name="x"/>, <paramref name="z"/>): <paramref name="soil"/>, cut to
     /// <see cref="UplandsConfig.LiftedLandWallSoil"/> on a block's rim (within <see cref="UplandsConfig.LiftedLandWallBand"/>
-    /// of its outline or its tier's), so a wall shows rock under a thin grass lip.
+    /// of its outline or its tier's), so a wall shows rock under a thin grass lip, and to 0 (bare rock) on the sloped
+    /// face below a rim.
     /// </summary>
     internal static int WallSoil(float x, float z, int soil)
     {
-        if (!Enabled || soil <= UplandsConfig.LiftedLandWallSoil) return soil;
-        return LiftAt(x, z, out var wall) > 0f && wall < UplandsConfig.LiftedLandWallBand
-            ? UplandsConfig.LiftedLandWallSoil : soil;
+        if (!Enabled || LiftAt(x, z, out var wall) <= 0f) return soil;
+        if (wall < 0f) return 0;
+        return wall < UplandsConfig.LiftedLandWallBand ? Math.Min(soil, UplandsConfig.LiftedLandWallSoil) : soil;
     }
 
     /// <summary>
+    /// Whether column (<paramref name="x"/>, <paramref name="z"/>) lies on the sloped rock face below a block's rim:
+    /// bare rock that wears the wall's own plain stone (the arid strata leave it alone).
+    /// </summary>
+    internal static bool OnFace(float x, float z) => LiftAt(x, z, out var wall) > 0f && wall < 0f;
+
+    /// <summary>
     /// The lift of the block holding (<paramref name="x"/>, <paramref name="z"/>), 0 off every block, and how far the
-    /// column lies inside the nearest rim it stands on top of (<paramref name="wall"/>).
+    /// column lies inside the nearest rim it stands on top of (<paramref name="wall"/>), or, negative, how far it lies
+    /// out on the sloped face below a rim (the outer rim's or the tier's).
     /// </summary>
     internal static float LiftAt(float x, float z, out float wall)
     {
@@ -89,19 +99,37 @@ internal static class LiftedLand
             var dx = x - site.X;
             var dz = z - site.Z;
             var distance2 = dx * dx + dz * dz;
-            if (distance2 >= site.Reach * site.Reach) continue;
+            var reach = site.Reach + UplandsConfig.LiftedLandWallMaxRun;
+            if (distance2 >= reach * reach) continue;
 
             var distance = MathF.Sqrt(distance2);
-            var rim = site.Radius * site.Outline.Factor(dx, dz)
-                      + 2f * UplandsConfig.LiftedLandRimJitter * LobedOutline.Jitter(ix, iz, RimSalt);
-            if (distance >= rim) continue;
+            var outline = site.Radius * site.Outline.Factor(dx, dz);
+            var rim = outline + 2f * UplandsConfig.LiftedLandRimJitter * LobedOutline.Jitter(ix, iz, RimSalt);
+            var lift = MathF.Max(1f, site.Rise + (site.TiltX * dx + site.TiltZ * dz) / site.Radius);
+            if (distance >= rim)
+            {
+                // The sloped face below the rim, measured from the smooth outline (so it falls off monotonically along
+                // a heading whatever the per-column jitter does to the rim) with its run read at the outline point
+                var outside = distance - outline;
+                if (outside >= UplandsConfig.LiftedLandWallMaxRun) continue;
+                var face = lift * Batter(outside, RunAt(site, dx, dz, distance, outline));
+                if (face < 1f) continue;
+                wall = MathF.Min(rim - distance, -FaceEpsilon);
+                return face;
+            }
 
             wall = rim - distance;
-            var lift = MathF.Max(1f, site.Rise + (site.TiltX * dx + site.TiltZ * dz) / site.Radius);
             if (site.TierRise <= 0f) return lift;
-            var tierRim = site.Radius * site.TierShare * site.TierOutline.Factor(dx, dz)
-                          + 2f * UplandsConfig.LiftedLandRimJitter * LobedOutline.Jitter(ix, iz, TierSalt);
-            if (distance >= tierRim) return lift;
+            var tierOutline = site.Radius * site.TierShare * site.TierOutline.Factor(dx, dz);
+            var tierRim = tierOutline + 2f * UplandsConfig.LiftedLandRimJitter * LobedOutline.Jitter(ix, iz, TierSalt);
+            if (distance >= tierRim)
+            {
+                var outside = distance - tierOutline;
+                if (outside >= UplandsConfig.LiftedLandWallMaxRun) return lift;
+                var step = site.TierRise * Batter(outside, RunAt(site, dx, dz, distance, tierOutline));
+                if (step >= 1f) wall = MathF.Min(tierRim - distance, -FaceEpsilon);
+                return lift + step;
+            }
             wall = MathF.Min(wall, tierRim - distance);
             return lift + site.TierRise;
         }
@@ -109,9 +137,54 @@ internal static class LiftedLand
     }
 
     /// <summary>
+    /// The share of a rim's lift a column <paramref name="outside"/> blocks out from it keeps on a wall whose face runs
+    /// out <paramref name="run"/> blocks: 1 at the rim, falling off as (1 - t)^<see cref="UplandsConfig.LiftedLandWallRunCurve"/>
+    /// (steepest just under the rim) to 0 at the foot; 0 everywhere outside a sheer wall (run 0).
+    /// </summary>
+    internal static float Batter(float outside, float run)
+    {
+        if (outside <= 0f) return 1f;
+        if (outside >= run) return 0f;
+        return MathF.Pow(1f - outside / run, UplandsConfig.LiftedLandWallRunCurve);
+    }
+
+    /// <summary>
+    /// The horizontal run (0..<see cref="UplandsConfig.LiftedLandWallMaxRun"/>) of a wall's sloped face at rim point
+    /// (<paramref name="x"/>, <paramref name="z"/>): two octaves of hashed value noise, smooth along the wall, so some
+    /// stretches stand sheer and others spread wide. A pure function of the point and the seed.
+    /// </summary>
+    internal static float WallRun(float x, float z)
+    {
+        var n = MathUtils.Lerp(ValueNoise(x, z, UplandsConfig.LiftedLandWallRunPeriod, RunSalt),
+            ValueNoise(x, z, UplandsConfig.LiftedLandWallRunDetailPeriod, RunSalt + 1), UplandsConfig.LiftedLandWallRunDetail);
+        return UplandsConfig.LiftedLandWallMaxRun
+               * MathUtils.SmoothStep(UplandsConfig.LiftedLandWallRunLow, UplandsConfig.LiftedLandWallRunHigh, n);
+    }
+
+    // The run at the outline point on the column's heading, so it holds along the whole face below one rim point
+    private static float RunAt(LiftedLandSite site, float dx, float dz, float distance, float outline) =>
+        WallRun(site.X + dx / distance * outline, site.Z + dz / distance * outline);
+
+    private static float ValueNoise(float x, float z, float period, int salt)
+    {
+        var px = x / period;
+        var pz = z / period;
+        var cx = (int)MathF.Floor(px);
+        var cz = (int)MathF.Floor(pz);
+        var fx = MathUtils.SmoothStep(px - cx);
+        var fz = MathUtils.SmoothStep(pz - cz);
+        var near = MathUtils.LerpUnclamped(Lattice(cx, cz, salt), Lattice(cx + 1, cz, salt), fx);
+        var far = MathUtils.LerpUnclamped(Lattice(cx, cz + 1, salt), Lattice(cx + 1, cz + 1, salt), fx);
+        return MathUtils.LerpUnclamped(near, far, fz);
+    }
+
+    private static float Lattice(int x, int z, int salt) =>
+        SplitMix64.Unit(SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ salt), 0);
+
+    /// <summary>
     /// Whether a block's rim (or its tier's) runs within <paramref name="radius"/> of (<paramref name="x"/>,
     /// <paramref name="z"/>): the lift at the center and on two rings round it is not all one step. The gate that keeps a
-    /// feature shaped for a slope (a hill outcrop) off a sheer wall.
+    /// feature shaped for a gentle slope (a hill outcrop) off a steep wall.
     /// </summary>
     internal static bool CrossesRim(float x, float z, float radius)
     {
@@ -130,6 +203,9 @@ internal static class LiftedLand
         }
         return false;
     }
+
+    // A face column's wall depth is at most this far below 0, so it reads as off the top even right on the rim
+    private const float FaceEpsilon = 1e-3f;
 
     // A lift difference at least this large between two samples is a rim between them, or a sloped block's sharp grade
     // (a slope-shaped feature stays off that too)

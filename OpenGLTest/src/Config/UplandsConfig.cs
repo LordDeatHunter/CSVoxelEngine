@@ -167,7 +167,7 @@ public static class UplandsConfig
     public const int HillOutcropCacheCapacity = 2048;
     public const int HillOutcropCacheGenerations = 4;
 
-    // --- Lifted land (LiftedLand): blocks of ordinary land pushed up whole, with sheer rock sides ---
+    // --- Lifted land (LiftedLand): blocks of ordinary land pushed up whole, with steep, battered rock sides ---
     public const float LiftedLandEnabled = 1f;
     // One candidate per LiftedLandCellBlocks cell, kept with LiftedLandChance
     public const int LiftedLandCellBlocks = 120;
@@ -205,9 +205,21 @@ public static class UplandsConfig
     public const float LiftedLandSpawnClearRadius = 96f;
     // The lift fades out over the coast (ocean weight 0..OceanFade), and with the desert, wetland and range weights
     public const float LiftedLandOceanFade = 0.2f;
-    // Columns within WallBand blocks inside an outline keep only WallSoil blocks of soil, so the walls show rock
+    // Columns within WallBand blocks inside an outline keep only WallSoil blocks of soil, so the walls show rock (and
+    // the sloped face outside it is bare rock)
     public const float LiftedLandWallBand = 3.5f;
     public const int LiftedLandWallSoil = 1;
+    // A wall leans out below its rim over a horizontal run of 0..WallMaxRun blocks: a smooth value noise of the rim
+    // point (two octaves, WallRunPeriod and WallRunDetailPeriod blocks, the detail weighted WallRunDetail) mapped
+    // through WallRunLow..WallRunHigh, so some stretches stand sheer and others spread wide; across the run the face
+    // falls off as (1 - t)^WallRunCurve, steepest under the rim and easing out at its foot
+    public const float LiftedLandWallMaxRun = 4f;
+    public const float LiftedLandWallRunPeriod = 12f;
+    public const float LiftedLandWallRunDetailPeriod = 5f;
+    public const float LiftedLandWallRunDetail = 0.25f;
+    public const float LiftedLandWallRunLow = 0.27f;
+    public const float LiftedLandWallRunHigh = 0.73f;
+    public const float LiftedLandWallRunCurve = 1.4f;
     // The site verdict cache
     public const int LiftedLandCacheCapacity = 1024;
     public const int LiftedLandCacheGenerations = 4;

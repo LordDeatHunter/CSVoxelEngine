@@ -1008,7 +1008,7 @@ rock in a stream and a vista over the open steppe near the spawn).
 
 **Lifted land** (`WorldGen/Uplands/LiftedLand.cs`, `LiftedLandSite.cs`, outline `Shapes/LobedOutline.cs`, tuning
 `UplandsConfig.LiftedLand*`, Dynamic only). Irregular blocks of ordinary grass land pushed up whole: the top keeps the
-land's own surface (grass, trees, the hills' shape), the sides are sheer walls of rock. **Where**: one candidate per
+land's own surface (grass, trees, the hills' shape), the sides are steep, battered walls of rock. **Where**: one candidate per
 120-block cell (chance 0.7, salt `LIFT`), radius 9-38 (skewed small), kept outside `LiftedLandSpawnClearRadius` (96) plus
 its reach, clear of a larger neighbor (`TerrainSites.YieldsToSizedNeighbor`, gap 8), and only where its center and eight
 rim points all lie on dry grass land (ocean and desert weight 0, a `BiomeTraits.GrassFilled` biome: forest, taiga, steppe,
@@ -1022,12 +1022,27 @@ grade reads as a rim to `CrossesRim`. A block of radius 15+ is stepped in 45% of
 cases by an inner block (35-65% of the outline) 3-7 higher. **Height**: a `LandHeightCore` term after the desert lerp
 (`LiftedLand.Apply`), faded by the desert, wetland, range and coast weights, so every height reader (water, peaks, map,
 far LOD) agrees; it is never added to the forest profile, so a river crossing a block keeps its lowland and cuts a gorge.
-**Walls**: `Compute` thins the soil of a column within `LiftedLandWallBand` of a rim to `LiftedLandWallSoil`
-(`LiftedLand.WallSoil`), so a wall shows a grass lip over rock, which the cliff strata band. `LiftedLandTests` (the exact
-identity off every block and under every fade; a regular sight; sheer rims with a thin soil lip; about half the blocks
-tilted with the grade in the band and the low side still walled, the rest nearly flat; the verdict a pure function of cell
-and seed); `visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (steeply tilted blocks
-side-on, and one up the slope from its low side).
+**Walls**: a wall leans out below its rim instead of standing straight up. Past the smooth outline (not the jittered
+rim, so the face falls off monotonically along a heading) a column keeps `LiftedLand.Batter` of the rim's lift:
+`(1 - t)^LiftedLandWallRunCurve` (1.4, steepest under the rim) over a horizontal run of 0..`LiftedLandWallMaxRun` (4)
+blocks, dropped once it is under a block. The run is `LiftedLand.WallRun` of the outline point on the column's heading
+(so it holds down the whole face): two octaves of hashed value noise (`LiftedLandWallRunPeriod` 12 and
+`LiftedLandWallRunDetailPeriod` 5 blocks, the detail weighted 0.25, salt `LFR3`) through a smoothstep over
+`LiftedLandWallRunLow..High` (0.27-0.73), so some stretches stand sheer, others spread over 2-4 blocks, changing smoothly
+along the wall. The inner tier's wall leans out the same way over the block's top. `LiftAt`'s `wall` is negative on a
+face column, so `Compute` (`LiftedLand.WallSoil`) bares the face (soil 0: stone on top, no grass) and thins a column
+within `LiftedLandWallBand` inside a rim to `LiftedLandWallSoil`, a grass lip over rock, which the cliff strata band; the
+arid strata (`TerrainStrata.OwnsColumn`) skip a face column (`LiftedLand.OnFace`), so in the steppe and savanna it keeps
+the plain stone of the wall above it. Bare stone, the face takes the rock salt patches like any other bare column
+(`RockSaltGenerator`). `MaxReach` and the per-site reach grow by the run; the verdict's own reach (spacing, grass-land
+rim test) does not. `LiftedLandTests` (the exact identity off every block and under every fade; a regular sight; steep
+rims with a thin soil lip over a bare face at most a run wide; the batter monotone and inside its run; along a heading
+the face never rises and ends within the run; the run in its band, smooth along the outline, mixing sheer and wide
+stretches on most walls, a pure function of the point; about half the blocks tilted with the grade in the band and the
+low side still walled, the rest nearly flat; the verdict a pure function of cell and seed);
+`visual-examples/rock-islands.json` (`lifted_*`); `visual-examples/lifted-slope.json` (steeply tilted blocks side-on,
+and one up the slope from its low side); `visual-examples/lifted-walls.json` (`wall_*`: six walls side-on at eye level
+from the ground, `VOXEL_TIME=147`).
 
 **Karst islets** (`WorldGen/Karst/`, tuning `KarstConfig`, Dynamic only), after Ha Long Bay: clusters of sheer rock islets
 with green tops standing apart from the shore. **Where** (`KarstIslets`, verdicts cached per cell, reset by
