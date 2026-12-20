@@ -83,6 +83,15 @@ uniform float uGrassShimmer;
 uniform float uGrassShimmerWavelength;
 uniform float uGrassShimmerFadeNear;
 uniform float uGrassShimmerFadeFar;
+// Sand wind ripples (SandRipple is the twin): the strength (0, the default and the DevStudio's,
+// switches it off), the atlas slices of the "windRipples" tiles (-1 for an unused slot), the shape
+// (x wavelength in blocks, y windward share, z meander in blocks, w ambient share), the downwind
+// direction and the distance fade window.
+uniform float uSandRipple;
+uniform vec4 uSandRippleLayers;
+uniform vec4 uSandRippleShape;
+uniform vec2 uSandRippleWind;
+uniform vec2 uSandRippleFade;
 // Ice glint (IceGlint is the twin): the ice tile's atlas slice, the sun highlight's strength (0, the
 // default and the DevStudio's, switches the whole term off), its Blinn exponent and the share of
 // the mirrored sky a face takes at a full graze.
@@ -1051,6 +1060,34 @@ void main() {
             float wave = sin(along * k + 1.5 * sin(across * k * 0.31 + along * k * 0.17));
             float gust = 0.6 + 0.4 * sin(uTime * 0.5 + g.x * 0.08 + g.y * 0.06);
             col += albedo * light * (uGrassShimmer * fade * gust * smoothstep(0.35, 1.0, wave));
+        }
+    }
+
+    // Sand wind ripples, on the up faces of the "windRipples" tiles (sand): stripes across the
+    // wind, each a long windward rise and a short lee drop, meandering on a slow noise and snapped
+    // to the tile's texel grid. A sun-free share lights the crests and darkens the troughs; the
+    // rest is the sun on the ripple's tilted sides, so a low sun along the wind draws them
+    // strongest and the night and shadows leave only the faint crest term. Static. GL-free twin:
+    // SandRipple.
+    if (uSandRipple > 0.0 && !isWater && fSwayFlag < 0.5 && N.y > 0.5
+        && any(lessThan(abs(vec4(float(fLayer)) - uSandRippleLayers), vec4(0.5)))) {
+        float fade = 1.0 - smoothstep(uSandRippleFade.x, uSandRippleFade.y, dist);
+        if (fade > 0.0) {
+            vec2 p = (floor(fWorldPos.xz * SnowTexels) + 0.5) / SnowTexels;
+            vec2 wd = normalize(uSandRippleWind);
+            float along = dot(p, wd);
+            float across = dot(p, vec2(-wd.y, wd.x));
+            float meander = uSandRippleShape.z * (ValueNoise(p * 0.09) - 0.5) + 0.35 * sin(across * 0.41);
+            float phase = fract((along + meander) / uSandRippleShape.x);
+            float stoss = uSandRippleShape.y;
+            float h = phase < stoss ? phase / stoss : (1.0 - phase) / (1.0 - stoss);
+            float tilt = phase < stoss ? 0.45 : -1.0;
+            float toward = -dot(wd, uSunDir.xz);
+            float sunGate = fSun * shadow * smoothstep(0.0, 0.2, uSunIntensity);
+            float amp = 0.45 + 0.55 * ValueNoise(p * 0.05 + vec2(17.3, 4.1));
+            float ripple = clamp(uSandRippleShape.w * (2.0 * h - 1.0)
+                                 + (1.0 - uSandRippleShape.w) * tilt * toward * sunGate, -1.0, 1.0);
+            col *= 1.0 + uSandRipple * fade * amp * ripple;
         }
     }
 

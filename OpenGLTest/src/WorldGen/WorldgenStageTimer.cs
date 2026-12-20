@@ -71,6 +71,8 @@ internal sealed class WorldgenStageTimer
         RuinedPillars,
         /// <summary>DesertWellGenerator.Stamp.</summary>
         DesertWells,
+        /// <summary>DesertSkeletons.Stamp.</summary>
+        DesertSkeletons,
         /// <summary>RuinPlacement.StampSurface.</summary>
         RuinsSurface,
         /// <summary>WaystonePlacement.StampSurface.</summary>

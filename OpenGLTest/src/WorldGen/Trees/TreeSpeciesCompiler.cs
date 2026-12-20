@@ -322,6 +322,9 @@ internal static class TreeSpeciesCompiler
         float openness = w.Openness ?? 1f;
         if (!float.IsFinite(openness) || openness < 0f || openness > 1f)
             throw Fail(path, $"worldgen.openness must be 0..1, got {openness}.");
+        float desertLife = w.DesertLife ?? 0f;
+        if (!float.IsFinite(desertLife) || desertLife < 0f || desertLife > 1f)
+            throw Fail(path, $"worldgen.desertLife must be 0..1, got {desertLife}.");
         ushort fallenLogId = 0;
         if (w.FallenLog != null)
         {
@@ -354,6 +357,7 @@ internal static class TreeSpeciesCompiler
             MinGround = minGround,
             MaxGround = maxGround,
             Openness = openness,
+            DesertLife = desertLife,
             SpawnClear = w.SpawnClear ?? true,
             FallenLogId = fallenLogId,
             GroundIds = groundIds,

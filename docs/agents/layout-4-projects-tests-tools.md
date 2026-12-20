@@ -290,6 +290,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
                                #   sites, every kind's opening and still water against the point twin, the grotto glow,
                                #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
+    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons (mirrors src/WorldGen/Desert)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
                                #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),
@@ -365,6 +366,8 @@ tools/                                # asset generators: models, animation clip
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
                                       #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
+  generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave, desert_shrub,
+                                      #   globemallow, lupine, desert_marigold and dry_grass tiles; listed in USER_TODO.md
   generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore, jade_ore and cinnabar_ore tiles: palette swaps
                                       #   of malachite_ore's green shades, stdlib PNG reader and writer; listed in USER_TODO.md;
                                       #   --check

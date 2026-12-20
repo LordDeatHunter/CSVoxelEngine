@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.WorldGen.Coast;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Anomalies;
@@ -58,6 +59,8 @@ public static class TerrainGenerator
 
     /// <summary>Block beach columns (see <see cref="IsBeachHeight"/>) are built from.</summary>
     public static readonly ushort SandBlock;
+    /// <summary>The lively desert's reddish surface sand (<see cref="DesertZones.RedGroundAt"/>).</summary>
+    public static readonly ushort RedSandBlock;
 
     /// <summary>Block capping beach columns where <see cref="IsGravelPatch"/> holds.</summary>
     public static readonly ushort GravelBlock;
@@ -85,6 +88,7 @@ public static class TerrainGenerator
         SeaBlock = ContentRegistry.RequireBlock("water").Id;
         MudBlock = ContentRegistry.RequireBlock("mud").Id;
         SandBlock = ContentRegistry.RequireBlock("sand").Id;
+        RedSandBlock = ContentRegistry.RequireBlock("red_sand").Id;
         GravelBlock = ContentRegistry.RequireBlock("gravel").Id;
         SandstoneBlock = ContentRegistry.RequireBlock("sandstone").Id;
         IceBlock = ContentRegistry.RequireBlock("ice").Id;
@@ -457,6 +461,8 @@ public static class TerrainGenerator
                 + TerrainNoise.DuneNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.DuneAmplitude;
             var erg = TerrainErg.Weight(worldX, worldZ, desertWeight);
             if (erg > 0f) dune += TerrainErg.DuneDelta(worldX, worldZ, erg);
+            // Sharp-crested ridges over the dead plain desert, flattening into the lively stretches
+            dune += DesertZones.RidgeDelta(worldX, worldZ, desertWeight, erg);
             // A sand sea keeps its dunes: the treads fade out across the erg
             dune = TerrainShelves.WithTablelands(dune, tableland * (1f - erg), tablelandRise, out var duneRiser);
             if (desertWeight >= 0.5f) forestRiser = duneRiser;

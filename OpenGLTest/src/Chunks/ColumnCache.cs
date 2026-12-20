@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.DesertRocks;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Scorch;
@@ -99,6 +100,11 @@ public static class ColumnCache
                 {
                     soilBlock = TerrainGenerator.SandBlock;
                     soilDepth = WorldGenerationConfig.SandstoneDepth + 6;
+                }
+                // A lively stretch wears red sand on top (DesertZones); a bare-rock column keeps its rock
+                else if (soilDepth > 0 && DesertZones.RedGroundAt(worldX, worldZ))
+                {
+                    topBlock = TerrainGenerator.RedSandBlock;
                 }
                 break;
 

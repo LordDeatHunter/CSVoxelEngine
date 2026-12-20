@@ -767,6 +767,22 @@ are `GrassShimmerWavelengthBlocks` apart and fade out between `GrassShimmerFadeN
 `uGrassShimmer` 0 switches it off. `visual-examples/grass-shimmer.json` (`VOXEL_TIME=147`, three
 shots of one meadow 0.7 s apart).
 
+**Sand wind ripples.** The up faces of a block flagged `windRipples` (sand, red sand) wear fine stripes
+across the wind, like the ripples on a dune: the world fragment snaps its position to the tile's texel grid
+(`SnowTexels`, so a stripe steps in whole texels like the art), reads a ripple phase along
+`SandRippleWind` (the sand sea's wind, so the ripples parallel the dune crests) shifted by a slow
+`ValueNoise` meander and a sine across the wind, and shapes each ripple as a long windward rise
+(`SandRippleStossShare`) and a short lee. The face's lit color is scaled by
+`1 + SandRippleStrength * fade * amplitude * shade`, where the shade is an ambient share
+(`SandRippleAmbientShare`: crests lighter, troughs darker, left at night and in shadow) plus the sun on the
+ripple's tilted sides (how far the sun lies upwind, gated by `fSun`, the shadow and the sun's intensity), so a
+low sun along the wind draws them strongest, as at dusk on a real dune field; a second `ValueNoise` sets calm
+and strong patches. Static (no wind animation). The shader takes up to four tiles as `uSandRippleLayers`
+(`SandRipple.Layers`, -1 for an empty slot). Fades out between `SandRippleFadeNearBlocks` and
+`SandRippleFadeFarBlocks`. `SandRipple` is the GL-free twin (`SandRippleTests`: across the wind, asymmetric,
+texel-stepped, sun-lit windward sides and shaded lees, fade, the tile slots); `uSandRipple` 0 (the DevStudio)
+switches it off. `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`, a low sun).
+
 **Lava glow pulse.** Lava is the fluid path's `isLava` (a water-flagged quad on the lava tile,
 `uLavaLayer`), whose glow is worked out in display space and clipped there. After that clip the
 glow is multiplied by `1 + LavaPulseStrength * (2 * field - 1)`, where the field (`LavaPulseField`)

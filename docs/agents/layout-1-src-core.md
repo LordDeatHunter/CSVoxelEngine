@@ -361,8 +361,9 @@ OpenGLTest/
       StumpConfig.cs           # the log standing on a tree stump: size, reach on the stump's top, wobble length, tilt and blow gap
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
-      SurfaceShadingConfig.cs  # per-tile shader terms (ore, snow, leaf backlight, grass shimmer, ice, glass, wet
-                               #   albedo, lava), biome tint palette, LOD sky exposure, leaf sway
+      SurfaceShadingConfig.cs  # per-tile shader terms (ore, snow, leaf backlight, grass shimmer, sand ripples, ice,
+                               #   glass, wet albedo, lava), biome tint palette, LOD sky exposure, leaf sway
+      DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet
@@ -679,6 +680,7 @@ OpenGLTest/
         ForcefieldShimmer.cs   # GL-free twin of the tower dome's forcefield film: rim, honeycomb patches and rising band
         GlassSheen.cs          # GL-free twin of the glass sheen: fresnel weight and the sky folded into the blend
         GrassShimmer.cs        # GL-free twin of the grass wind shimmer: gust-carried bands, distance fade, the face gate
+        SandRipple.cs          # GL-free twin of the sand wind ripples: texel-snapped asymmetric stripes, sun tilt, fade, the windRipples tile slots
         IceGlint.cs            # GL-free twin of the ice tile term: fresnel sky sheen weight, gated sun highlight
         LavaPulse.cs           # GL-free twin of the lava glow pulse: the slow noise field and the brightness factor
         LeafBacklight.cs       # GL-free twin of the leaf backlight: lobe around the sun, sun and light-through gates

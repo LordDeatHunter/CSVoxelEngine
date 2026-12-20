@@ -1352,6 +1352,41 @@ under the same biome, sand, air and water checks; both are worldgen-only props m
 bones (`loot/bleached_skull.json`, `loot/bone_pile.json`). The skull is a six-element model
 (`models/block/bleached_skull.json`, one hitbox per element) facing north. `DesertFloraTests`;
 `visual-examples/desert-bones.json` (`VOXEL_TIME=147`).
+
+**Desert life zones** (Dynamic, `WorldGen/Desert/DesertZones`, `DesertConfig`): one pure field splits
+the desert into **dead** sand and **lively** stretches. `LifeField` is a smoothstep of
+`TerrainNoise.DesertLifeNoise` (offset 613, wavelength 520, 2 octaves). `Life` multiplies it by the
+erg's survival, which is 1 at the sand sea's edge and exactly 0 from `ErgDeadWeight 0.6` (inside every
+hard core), so a sand sea is dead throughout. Legacy's life is 1 everywhere and nothing below changes
+there. Below `DeadBelow` nothing grows: `DesertFloraGenerator.CandidateAt` returns air, a dead shrub
+is refused, a `desertLife` tree species (the saguaro, see trees.md) is refused, and bones are
+`DeadBonesBoost` times as likely. The plain desert keeps the sparse clumps above. Past `LivelyStart`
+the lively share fades in:
+- **Ground cover** (`LivelyCoverChance`, weighted by `LivelyCoverWeights`): dry grass, wildflowers,
+  `desert_shrub`, small cactus, `barrel_cactus` and `agave`. The wildflowers come in patches of one color
+  (`WildflowerAt`, the nearest jittered center of a `FlowerPatchCellShift` grid): the red `desert_flower`,
+  the orange `globemallow`, the blue `lupine` and the yellow `desert_marigold`.
+- **Red sand** (`RedGroundAt`): the surface past `RedGroundLife` is `red_sand`, with a ragged noise edge.
+  It is one cell deep over the sandstone, carries the wind ripples, and the sandworm swims through it.
+- **Saguaros**: the cactus species's `desertLife 1` keeps `PlainTreeShare` of its density in the
+  plain desert and all of it in a lively stretch.
+
+Every plant stands on sand or red sand (`DesertFloraGenerator.IsGround`).
+
+**Dune ridges** (`DesertZones.RidgeDelta`): the dead sand outside a sand sea gets transverse ridges.
+They are `RidgeWavelength 62` apart, `RidgeAmplitude 9` high, and their crests are bent by the erg ridge
+noise. They fade in from the desert edge (`RidgeDesertStart/Full`), fade out toward life
+(`RidgeLifeStart/End`) and into a sand sea, which keeps its own dunes. The erg's dunes and these ridges
+share `DesertZones.DuneProfile`: an eased windward rise to a sharp brink, then a steeper slip face.
+
+**Skeletons** (`DesertSkeletons`, the `DesertSkeletons` stage after the wells): a large bleached skeleton
+lying on dead sand. There is one candidate per `SkeletonCellShift` cell at `SkeletonChance`, axis-aligned,
+`SkeletonMinLength..MaxLength` vertebrae long. A site is kept only if all of these hold: it is not
+excluded, it is Desert, it is dead, it is dry, it is clear, every spine column is stored desert sand,
+and the spine's ground varies by at most `SkeletonMaxStep`. Each vertebra is a `bone_block` on its own
+ground. Every other vertebra carries face-joined rib arcs, tallest at the chest; the hash weathers a few
+rib cells away; a `bleached_skull` lies past the head. It stamps into air only, inside
+`WriteBand(nbMax)`. `DesertZonesTests`; `visual-examples/desert-dunes.json` (`VOXEL_TIME=780`).
 Dynamic forest, jungle, savanna, steppe and dry Taiga also use a denser wetness-driven ground-cover
 roll (`DynamicGroundCover`): it chooses weighted grass, fern, tall fern or bush only on actual dry
 grass, with Jungle mud admitted in Jungle only. Snow-covered Taiga remains bare. A tall fern's

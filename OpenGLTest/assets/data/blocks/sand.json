@@ -9,5 +9,7 @@
   "hardness": 3,
   "falls": true,
   "footstepDust": true,
+  // Its top shows the wind ripples (SandRipple in the world shader)
+  "windRipples": true,
   "pebbles": { "pile": "block/sandstone_pebble_pile", "weight": 0.3 }
 }

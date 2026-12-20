@@ -5,6 +5,7 @@ using System.Threading;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Saves;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Desert;
 using VoxelEngine.WorldGen.Features;
 using Xunit;
 using Xunit.Abstractions;
@@ -18,10 +19,10 @@ public sealed class DesertFloraTests : IDisposable
     private readonly ITestOutputHelper _output;
     private readonly (long Builds, long Biomes) _coreStart;
     private static int _siteWindowReads;
-    // A S3a photographed desert fringe, used as a bounded candidate window rather than a
-    // claim that any particular final S3b flower already exists at the camera coordinate.
-    private const int WindowX = -7789;
-    private const int WindowZ = -7815;
+    // A lively desert stretch (DesertZones) on the default seed, used as a bounded candidate window rather
+    // than a claim that any particular plant exists at a given coordinate.
+    private const int WindowX = -7668;
+    private const int WindowZ = 2480;
     // One shared pass bounds the candidate window to 2048 entries across all tests.
     private static readonly Lazy<((int X, int Z) Small, (int X, int Z) Bloom, (int X, int Z) Flower)> Sites = new(FindSites);
 
@@ -181,103 +182,23 @@ public sealed class DesertFloraTests : IDisposable
     }
 
     [Fact]
-    public void HardCoreRejectsAnOtherwiseRetainedPlantOnActualGeneratedSand()
+    public void AHardCoreIsDeadSoNoColumnOfItRetainsAPlant()
     {
-        // The endpoints are independently observed core and flowering-fringe columns.
-        // Keep each midpoint's actual verdict as an endpoint; no monotone-core assumption.
-        var trueCx = -8184 >> Chunk.SizeShift;
-        var trueCz = 2312 >> Chunk.SizeShift;
-        var falseCx = -7754 >> Chunk.SizeShift;
-        var falseCz = -7791 >> Chunk.SizeShift;
-        var coreKeys = 0;
-        var centerQueries = 0;
-        var inspected = 0;
-        (int X, int Z, int Height, ushort Plant)? chosen = null;
-        coreKeys++;
-        var actualTrue = TerrainErg.IsCore(trueCx, trueCz);
-        coreKeys++;
-        var actualFalse = TerrainErg.IsCore(falseCx, falseCz);
-        _output.WriteLine($"S3b core bracket start true=({trueCx},{trueCz}) verdict={actualTrue} false=({falseCx},{falseCz}) verdict={actualFalse}");
-        Assert.True(actualTrue && !actualFalse, "The observed core/fringe endpoint verdict changed; this is a selection precondition miss.");
-
-        var steps = 0;
-        while (Math.Max(Math.Abs(falseCx - trueCx), Math.Abs(falseCz - trueCz)) > 1 && steps < 12)
+        // The sand sea's core is the deadest desert there is: its life is 0, so not even the retained roll
+        // (the clumps and the lively cover, before the separate hard-core gate) admits a plant anywhere in it
+        const int coreX = -8184;
+        const int coreZ = 2312;
+        var cx = coreX >> Chunk.SizeShift;
+        var cz = coreZ >> Chunk.SizeShift;
+        Assert.True(TerrainErg.IsCore(cx, cz));
+        for (var lx = 0; lx < Chunk.Size; lx++)
+        for (var lz = 0; lz < Chunk.Size; lz++)
         {
-            var middleCx = trueCx + (falseCx - trueCx) / 2;
-            var middleCz = trueCz + (falseCz - trueCz) / 2;
-            coreKeys++;
-            if (TerrainErg.IsCore(middleCx, middleCz))
-                (trueCx, trueCz) = (middleCx, middleCz);
-            else
-                (falseCx, falseCz) = (middleCx, middleCz);
-            steps++;
+            var x = (cx << Chunk.SizeShift) + lx;
+            var z = (cz << Chunk.SizeShift) + lz;
+            Assert.True(DesertZones.IsDead(DesertZones.Life(x, z)));
+            Assert.Equal(BlockType.Air, DesertFloraGenerator.RetainedCandidateAt(x, z));
         }
-        _output.WriteLine($"S3b core bracket end true=({trueCx},{trueCz}) false=({falseCx},{falseCz}) steps={steps}");
-        Assert.True(Math.Max(Math.Abs(falseCx - trueCx), Math.Abs(falseCz - trueCz)) <= 1,
-            "The 12-step actual-verdict bracket did not reach adjacent columns; this is a selection miss.");
-
-        var keys = new List<(int Cx, int Cz, float Retention)>(25);
-        for (var dx = -2; dx <= 2; dx++)
-        for (var dz = -2; dz <= 2; dz++)
-        {
-            var cx = trueCx + dx;
-            var cz = trueCz + dz;
-            coreKeys++;
-            if (!TerrainErg.IsCore(cx, cz)) continue;
-            centerQueries++;
-            keys.Add((cx, cz, TerrainErg.Retention(cx * Chunk.Size + Chunk.Size / 2,
-                cz * Chunk.Size + Chunk.Size / 2)));
-        }
-        keys.Sort(static (a, b) =>
-        {
-            var byRetention = b.Retention.CompareTo(a.Retention);
-            if (byRetention != 0) return byRetention;
-            var byX = a.Cx.CompareTo(b.Cx);
-            return byX != 0 ? byX : a.Cz.CompareTo(b.Cz);
-        });
-        _output.WriteLine($"S3b edge true_core_columns={keys.Count} center_retention_min={(keys.Count == 0 ? 0f : keys[^1].Retention):F4} max={(keys.Count == 0 ? 0f : keys[0].Retention):F4}");
-
-        foreach (var (cx, cz, _) in keys)
-        {
-            if (chosen.HasValue || inspected == 2048) break;
-            var column = ColumnCache.Get(cx, cz);
-            for (var lx = 0; lx < Chunk.Size && !chosen.HasValue && inspected < 2048; lx++)
-            for (var lz = 0; lz < Chunk.Size && !chosen.HasValue && inspected < 2048; lz++)
-            {
-                inspected++;
-                var local = (lx << Chunk.SizeShift) | lz;
-                if (column.Biomes[local] != Biome.Desert) continue;
-                var height = column.Heights[local];
-                if ((height & Chunk.SizeMask) == Chunk.Size - 1
-                    || TerrainGenerator.IsBeachHeight(height)
-                    || !SurfaceClearance.Allows(height, 1)) continue;
-                var x = cx * Chunk.Size + lx;
-                var z = cz * Chunk.Size + lz;
-                if (TerrainGenerator.IsWaterColumn(x, z, height)) continue;
-                var plant = DesertFloraGenerator.RetainedCandidateAt(x, z);
-                if (plant != BlockType.Air)
-                    chosen = (x, z, height, plant);
-            }
-        }
-
-        _output.WriteLine($"S3b core selection keys={coreKeys} center_retention_queries={centerQueries} point_entries={inspected}");
-        Assert.True(chosen.HasValue, "No otherwise retained core plant in the bounded 81-key/2048-point selection; this is a site miss.");
-        var (siteX, siteZ, siteHeight, retainedPlant) = chosen.Value;
-        Assert.True(TerrainErg.IsCore(siteX >> Chunk.SizeShift, siteZ >> Chunk.SizeShift));
-        Assert.NotEqual(BlockType.Air, retainedPlant);
-
-        var cy = (siteHeight + 1) >> Chunk.SizeShift;
-        var chunk = new Chunk(null!, new Vector3(siteX >> Chunk.SizeShift, cy, siteZ >> Chunk.SizeShift),
-            generateBlockData: true);
-        var localX = siteX & Chunk.SizeMask;
-        var localZ = siteZ & Chunk.SizeMask;
-        var baseY = (siteHeight + 1) & Chunk.SizeMask;
-        var ground = chunk.GetLocalBlock(localX, baseY - 1, localZ);
-        var baseBlock = chunk.GetLocalBlock(localX, baseY, localZ);
-        _output.WriteLine($"S3b core site x={siteX} z={siteZ} cx={siteX >> Chunk.SizeShift} cy={cy} cz={siteZ >> Chunk.SizeShift} height={siteHeight} retained={SaveNames.NameOf(retainedPlant)}({retainedPlant}) ground={SaveNames.NameOf(ground)}({ground}) base={SaveNames.NameOf(baseBlock)}({baseBlock})");
-        Assert.Equal(ContentRegistry.RequireBlock("sand").Id, ground);
-        Assert.Equal(BlockType.Air, baseBlock);
-        Assert.Equal(BlockType.Air, DesertFloraGenerator.CandidateAt(siteX, siteZ));
     }
 
     [Fact]
@@ -305,7 +226,7 @@ public sealed class DesertFloraTests : IDisposable
             var actualPlant = chunk.GetLocalBlock(lx, ly, lz);
             var actualUpper = ly + 1 < Chunk.Size ? chunk.GetLocalBlock(lx, ly + 1, lz) : BlockType.Air;
             _output.WriteLine($"S3b selected seed={WorldGenerationConfig.Seed} profile={WorldSeed.Profile} x={x} z={z} cx={cx} cy={cy} cz={cz} height={height} ground={SaveNames.NameOf(actualGround)} plant={SaveNames.NameOf(actualPlant)} upper={SaveNames.NameOf(actualUpper)}");
-            Assert.Equal(ContentRegistry.RequireBlock("sand").Id, chunk.GetLocalBlock(lx, ly - 1, lz));
+            Assert.True(DesertFloraGenerator.IsGround(chunk.GetLocalBlock(lx, ly - 1, lz)));
             Assert.Equal(plant, chunk.GetLocalBlock(lx, ly, lz));
             if (blossom != BlockType.Air)
                 Assert.Equal(blossom, chunk.GetLocalBlock(lx, ly + 1, lz));

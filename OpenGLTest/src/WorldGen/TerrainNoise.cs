@@ -96,6 +96,8 @@ internal static class TerrainNoise
     internal static FastNoiseLite StrataNoise;
     internal static FastNoiseLite ErgNoise;
     internal static FastNoiseLite ErgRidgeNoise;
+    /// <summary>The Dynamic desert's life field (DesertZones): dead sand seas against lively stretches.</summary>
+    internal static FastNoiseLite DesertLifeNoise;
     internal static FastNoiseLite VolcanicProvinceNoise;
     internal static FastNoiseLite LakeShapeNoise;
 
@@ -239,6 +241,7 @@ internal static class TerrainNoise
         StrataNoise = MakeNoise(StrataSeedOffset, WorldGenerationConfig.StrataFrequency);
         ErgNoise = MakeNoise(ErgSeedOffset, WorldGenerationConfig.ErgFrequency);
         ErgRidgeNoise = MakeNoise(ErgRidgeSeedOffset, WorldGenerationConfig.ErgRidgeFrequency);
+        DesertLifeNoise = MakeNoise(DesertConfig.LifeSeedOffset, DesertConfig.LifeFrequency, DesertConfig.LifeOctaves);
         VolcanicProvinceNoise = MakeNoise(VolcanicProvinceSeedOffset,
             WorldGenerationConfig.VolcanicProvinceFrequency);
         LakeShapeNoise = MakeNoise(90, WorldGenerationConfig.LakeShapeFrequency);

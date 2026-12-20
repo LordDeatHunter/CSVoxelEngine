@@ -7,6 +7,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Graphics;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
@@ -734,6 +735,15 @@ public class RenderManager : IDisposable
         program.SetUniform("uGrassShimmerWavelength", SurfaceShadingConfig.GrassShimmerWavelengthBlocks);
         program.SetUniform("uGrassShimmerFadeNear", SurfaceShadingConfig.GrassShimmerFadeNearBlocks);
         program.SetUniform("uGrassShimmerFadeFar", SurfaceShadingConfig.GrassShimmerFadeFarBlocks);
+        // Wind ripples on the "windRipples" tiles' up faces (SandRipple); 0 strength leaves them off
+        program.SetUniform("uSandRipple", SurfaceShadingConfig.SandRippleStrength);
+        program.SetUniform("uSandRippleLayers", SandRipple.Layers(BlockType.Types.Values));
+        program.SetUniform("uSandRippleShape", new Vector4(SurfaceShadingConfig.SandRippleWavelengthBlocks,
+            SurfaceShadingConfig.SandRippleStossShare, SurfaceShadingConfig.SandRippleMeanderBlocks,
+            SurfaceShadingConfig.SandRippleAmbientShare));
+        program.SetUniform("uSandRippleWind", SurfaceShadingConfig.SandRippleWind);
+        program.SetUniform("uSandRippleFade",
+            new Vector2(SurfaceShadingConfig.SandRippleFadeNearBlocks, SurfaceShadingConfig.SandRippleFadeFarBlocks));
         // The ice tile's sky sheen and sun highlight (IceGlint); 0 strength leaves both off
         program.SetUniform("uIceLayer", (float)ContentRegistry.RequireBlock("ice").Top);
         program.SetUniform("uIceGlint", SurfaceShadingConfig.IceGlintStrength);

@@ -1,0 +1,16 @@
+{
+  // A squat barrel cactus: one ribbed body box whose top crops the middle of the crowned top tile. barrel_cactus.json's
+  // hitbox is this box over 16.
+  "textures": { "side": "barrel_cactus_side", "top": "barrel_cactus_top", "particle": "barrel_cactus_side" },
+  "elements": [
+    {
+      "from": [3, 0, 3],
+      "to": [13, 9, 13],
+      "faces": {
+        "north": { "texture": "#side" }, "south": { "texture": "#side" },
+        "west": { "texture": "#side" }, "east": { "texture": "#side" },
+        "up": { "texture": "#top" }, "down": { "texture": "#side" }
+      }
+    }
+  ]
+}

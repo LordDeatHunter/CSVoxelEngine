@@ -74,6 +74,7 @@ trailing commas.
 | `softLanding` | false | a body landing on the block takes no fall damage (no spring back, unlike `bounce`); read over the footprint under a landing player's feet (`PlayerBodyProbe.LandingCushioned`), in singleplayer and on the server. Illegal on a fluid |
 | `sink` | 0 | the top share of the cell, 0..0.5, a player body sinks into slowly (`PlayerConfig.SinkBlockSpeed`) until it stands on the solid part below (`SinkLayer`); the body counts as grounded in the layer. Only on a plain solid full-cell collider: refused on a fluid, a non-solid or pass-through (`movementSpeed`) block, a stack, tree wood, a `collidesByHitbox` block and a `bounce` block. Player body only |
 | `footstepDust` | false | loose ground: a player sprinting on foot over it kicks up a tiny puff of its chips at every footfall (`FootstepDust`, `GroundDust`; sand, snow, dirt and gravel set it, grass does not). Illegal on a fluid |
+| `windRipples` | false | its top tile shows the sand wind ripples (the world shader's `SandRipple` term; at most `SandRipple.MaxLayers` distinct tiles carry it): sand and red sand |
 | `occludes` | full cube && !cutout | hides a neighboring full cube's face (`OccludesNeighbors`) |
 | `cullSelf` | false | also cull faces against a neighbor of the same block (glass) |
 | `castsAO` | `solid` | darkens neighboring faces (`CastsAmbientOcclusion`) |
