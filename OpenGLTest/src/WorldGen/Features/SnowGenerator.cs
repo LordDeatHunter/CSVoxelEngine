@@ -6,8 +6,8 @@ using VoxelEngine.WorldGen.Features.Underground;
 namespace VoxelEngine.WorldGen.Features;
 
 /// <summary>
-/// Cold weather: freezes a cold column's surface water into a walkable ice sheet and lays layered
-/// snow on top of whatever solid surface is left. Both read <see cref="TerrainGenerator.ColdWeight"/>,
+/// Cold weather: freezes a cold column's surface water into a walkable ice lid (<see cref="SurfaceFreezes"/>)
+/// and lays layered snow on dry ground and on the sea's ice deeper in the cold. Both read <see cref="TerrainGenerator.ColdWeight"/>,
 /// a biome-generation input, so the snow line fades in as a column cools instead of snapping at a
 /// biome border, and freezing runs over a pack-ice band (<see cref="IsFrozenWater"/>): ragged floes
 /// and open leads from <see cref="WorldGenerationConfig.PackIceColdStart"/> that thicken into a
@@ -93,15 +93,67 @@ public static class SnowGenerator
     }
 
     // The climate's cold raised by altitude, before the Charred heat
-    private static float AltitudeCold(float x, float z, int height)
+    private static float AltitudeCold(float x, float z, int height) =>
+        MathF.Max(TerrainGenerator.ColdWeight(x, z), AltitudeRamp(height));
+
+    // 0 at or under the rock line, rising to 1 at the full-snow height: the cold altitude alone brings
+    private static float AltitudeRamp(int height)
     {
-        var cold = TerrainGenerator.ColdWeight(x, z);
         var rock = TerrainGenerator.MountainRockHeight;
+        if (height <= rock) return 0f;
         var fullSnow = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? WorldGenerationConfig.DynamicMountainSnowFullHeight : WorldGenerationConfig.MountainSnowFullHeight;
-        if (height <= rock) return cold;
-        var altitude = (height - rock) / (fullSnow - rock);
-        return MathF.Max(cold, MathUtils.Clamp01(altitude));
+        return MathUtils.Clamp01((height - rock) / (fullSnow - rock));
+    }
+
+    /// <summary>
+    /// The one verdict on a water column's surface cell, which the near stamp writes and the river cascades read
+    /// (<see cref="Water.ElevatedWaterSeal"/>): whether it freezes to ice (only that one top cell; the water under the lid
+    /// stays liquid) and, through <paramref name="snowed"/>, whether snow lies on the ice. <paramref name="biome"/> is
+    /// the column's stored biome (<see cref="ColumnData.Biomes"/>; the sea is never dithered). The sea freezes by its
+    /// cold over the pack-ice band (<see cref="IsFrozenWater"/>) and wears snow only deeper in the cold
+    /// (<see cref="SnowsOnSeaIce"/>), so its edge is bare ice. Lakes and rivers never wear snow: a taiga's stay open, a
+    /// frozen tundra's freeze by the climate's cold, and any other biome's only by altitude (a mountain tarn), so a
+    /// temperate lake does not ice over where the colder taiga beside it stays open. Pure, safe on any thread.
+    /// </summary>
+    public static bool SurfaceFreezes(int x, int z, int height, Biome biome, out bool snowed)
+    {
+        snowed = false;
+        if (biome == Biome.Ocean)
+        {
+            var seaCold = ColdWeightAt(x, z, height);
+            if (!IsFrozenWater(x, z, seaCold)) return false;
+            snowed = SnowsOnSeaIce(x, z, seaCold);
+            return true;
+        }
+        if (biome == Biome.Taiga) return false;
+        var cold = biome == Biome.Frozen ? ColdWeightAt(x, z, height) : AltitudeOnlyCold(x, z, height);
+        return IsFrozenWater(x, z, cold);
+    }
+
+    // The cold altitude alone brings an inland water column, with the Charred heat like ColdWeightAt
+    private static float AltitudeOnlyCold(float x, float z, int height)
+    {
+        var cold = AltitudeRamp(height);
+        return cold <= WorldGenerationConfig.PackIceColdStart ? cold : cold * (1f - CharredHeat(x, z));
+    }
+
+    /// <summary>
+    /// Whether snow lies on frozen sea at coldness <paramref name="cold"/>: never at or below
+    /// <see cref="WorldGenerationConfig.SeaIceSnowColdStart"/> (the solid sheet's start, so snow only ever lies inside
+    /// the ice edge), always from <see cref="WorldGenerationConfig.SeaIceSnowFullCold"/>, and in between a finer cut of
+    /// the floe noise against a smoothstep of the cold, so the bare-ice fringe breaks up into ragged snow patches.
+    /// Monotone in the cold, pure, safe on any thread.
+    /// </summary>
+    public static bool SnowsOnSeaIce(float x, float z, float cold)
+    {
+        if (cold <= WorldGenerationConfig.SeaIceSnowColdStart) return false;
+        if (cold >= WorldGenerationConfig.SeaIceSnowFullCold) return true;
+        // Read finer than the floes and far from both other samples, so no pattern lines up with another
+        var scale = WorldGenerationConfig.SeaIceSnowNoiseScale;
+        var noise = 0.5f + 0.5f * TerrainNoise.PackIceNoise.GetNoise(x * scale - 8192f, z * scale + 8192f);
+        return noise < MathUtils.SmoothStep(WorldGenerationConfig.SeaIceSnowColdStart,
+            WorldGenerationConfig.SeaIceSnowFullCold, cold);
     }
 
     /// <summary>
@@ -176,10 +228,12 @@ public static class SnowGenerator
                 if ((uint)seaLy >= Chunk.Size) continue;
                 var wi = Chunk.Idx(x, seaLy, z);
                 if (blocks[wi] != seaBlock) continue;
-                var cold = ColdWeightAt(worldX, worldZ, height);
-                // Open water (a lead in the pack ice, or a hot spring) keeps its surface and no snow
-                if (!IsFrozenWater(worldX, worldZ, cold)) continue;
+                // Open water (a lead in the pack ice, a taiga lake, a hot spring) keeps its surface and no snow;
+                // only the top cell freezes, so the water under the lid stays liquid
+                if (!SurfaceFreezes(worldX, worldZ, height, column.Biomes[local], out var snowed)) continue;
                 blocks[wi] = iceBlock;
+                // Bare ice: lake and river ice, and the sea's ice toward the frozen zone's edge
+                if (!snowed) continue;
                 surfaceLy = seaLy;
             }
             else

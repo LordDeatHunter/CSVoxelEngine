@@ -142,13 +142,13 @@ internal static class ElevatedWaterSeal
 
     /// <summary>Whether the snow pass freezes the surface of water column <paramref name="i"/> of
     /// <paramref name="column"/> at world (x, z) to ice: the same tests <see cref="SnowGenerator.StampGround"/> makes
-    /// (<see cref="SnowGenerator.IsFrozenWater"/> holds the snow toggle).</summary>
+    /// (<see cref="SnowGenerator.SurfaceFreezes"/>, whose pack-ice rule holds the snow toggle).</summary>
     private static bool SurfaceFreezes(ColumnData column, int i, int x, int z)
     {
         var height = column.Heights[i];
         if (height >= column.WaterLevel[i]) return false;
         if (FeatureExclusion.Intersects(x, z, x, z)) return false;
-        return SnowGenerator.IsFrozenWater(x, z, SnowGenerator.ColdWeightAt(x, z, height));
+        return SnowGenerator.SurfaceFreezes(x, z, height, column.Biomes[i], out _);
     }
 
     // A cascade cell: the lip (level 1) at its top and falling water under it, or ice down a frozen fall

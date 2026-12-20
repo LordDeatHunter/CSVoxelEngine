@@ -1140,8 +1140,8 @@ interior rise over the rim, ponds give way to them and a ravine guard keeps ravi
 A river reaching one never refuses it (phase E): past an elevated lake's shore the river level steps
 down a block at a time over a ramp from the lake's own surface to `SeaLevel`, so the river meets the
 lake at its surface, and an outflow channel may leave the lake's low side down the same ramp; a lake
-whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great lake freezes into the
-pack ice like any water. `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
+whose rivers cannot step down from it rests at `SeaLevel` instead. A cold great lake freezes like any
+lake (one bare ice lid in a frozen tundra, open in a taiga; see "Cold weather"). `visual-examples/terrain-shape.json` shoots them (`great_lake_shore`,
 `great_lake_height`, `great_lake_bay`, `great_lake_island`, `great_lake_river`, `great_lake_elevated`,
 `great_lake_outflow`, `great_lake_inflow`, `great_lake_lod_vista`).
 **Big water** (`WorldGen/Water/`, tuning `BigWaterConfig`, Dynamic only; a Legacy world is unchanged). Rarer,
@@ -1237,8 +1237,10 @@ cascade, all in the state the fluid simulation settles into, so it stays static 
   higher one (`CascadeTop`, the highest non-lava neighbor) become the spill: a level-1 lip at the top and falling cells
   under it, across the whole width of the step. That is what the simulation settles a source spilling over the edge
   into (a falling cell standing on water never spreads), so the step is an open fall onto the channel and its banks
-  continue, never a weir. Where the snow pass freezes the lower surface the cascade is ice (a frozen fall); where only
-  the upper surface freezes the spill starts a cell under its ice. The cells stand above their column's height, so the
+  continue, never a weir. Where the snow pass freezes the lower surface (`SnowGenerator.SurfaceFreezes`, a frozen
+  tundra's river) the cascade is ice (a frozen fall, which also walls in the liquid under the upper reach's lid, so
+  nothing spills when the simulation wakes it); where only the upper surface freezes the spill starts a cell under its
+  ice. A taiga river never freezes, so its steps pour as liquid falls. The cells stand above their column's height, so the
   wake never schedules them. Steps are `RiverStepBlocks` high.
 The far LOD and the [M] map read the real blocks and heights, so they show the raised water unchanged; the spawn stays
 dry (the clearing keeps the sea-level rule). A seed re-lays its rivers, their valleys and the steep ponds; an old save
@@ -1256,19 +1258,26 @@ so the snow line and the pack-ice band fade in as a column cools rather than sna
 **raised by altitude** above `MountainRockHeight` and full at `MountainSnowFullHeight`, so a warm
 biome's peak wears a snow cap and the near stamp and the drawn depth read the one
 function. It freezes a cold column's surface water into a
-walkable ice sheet (the top water cell becomes `ice`), lays one **layered snow** cell above the
-solid ground (or the ice) and dusts the canopy tops of a cold column's trees, so a taiga or frozen
-forest reads white from above (`SnowCanopyTests`). Freezing is not one line but a **pack-ice band**:
+walkable ice lid (only the top water cell becomes `ice`; the water under it stays liquid and, under the
+semi-transparent ice, visible), lays one **layered snow** cell above the solid ground (and on the sea's
+ice deeper in the cold) and dusts the canopy tops of a cold column's trees, so a taiga or frozen
+forest reads white from above (`SnowCanopyTests`). **Which water freezes** is one verdict,
+`SnowGenerator.SurfaceFreezes(x, z, height, biome, out snowed)`, keyed on the column's stored biome
+(the sea is never dithered): the **sea** freezes by its cold over the pack-ice band below and wears
+snow only past `SeaIceSnowColdStart` (the solid sheet's start), fading in to `SeaIceSnowFullCold` through a
+finer cut of the floe noise (`SnowsOnSeaIce`), so the frozen sea's fringe is bare ice and the snow's
+ragged edge lies inside the ice edge; **lakes and rivers** never wear snow: a taiga's never freeze, a
+frozen tundra's freeze by the climate's cold, and any other biome's only by the altitude ramp (a mountain
+tarn), so a temperate lake never ices over where the colder taiga beside it stays open
+(`FrozenWaterTests`, `visual-examples/frozen-water.json`). Freezing is not one line but a **pack-ice band**:
 at or below `PackIceColdStart` water stays open, past `FreezeColdThreshold` it is a solid sheet, and
 in between a coherent floe noise (`TerrainNoise.PackIceNoise`, seed offset 152, `PackIceFrequency`,
 a wavelength of tens of blocks) decides ice or open water per column against a smoothstep of the
 cold, so the edge breaks into floes and open leads whose ice share rises with the cold until they
-close into the sheet. `SnowGenerator.IsFrozenWater(x, z, cold)` is that one rule, a pure function of
-(x, z, seed) that the near stamp calls, for the sea, lakes
-and rivers alike; hot springs never freeze (tested last, so
+close into the sheet. `SnowGenerator.IsFrozenWater(x, z, cold)` is that band rule, a pure function of
+(x, z, seed) that `SurfaceFreezes` feeds the sea's or the lake's cold; hot springs never freeze (tested last, so
 `HotSpringGenerator.IsSite` is paid only for water that would otherwise freeze), and open water gets no
-snow. Because `PackIceColdStart >= SnowColdThreshold`, every frozen sheet cell is
-snow-covered exactly as the near stamp covers every ice cell it writes (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
+snow (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
 byte is 0 and from the state byte when a player stacks it (`SnowShape`); each layer is 1/16 of a
 block, so a full stack is solid and partial layers are walked through (`BlockType.IsSolidCell`).
 `WorldGen/Features/IceSpikeGenerator.cs` grows occasional ice spikes on the frozen plains: a leaning cone of ice, wide at the foot and tapering to a point, with 0-3 shorter spikes crowded round it, each a `SweptForm` (the shape the scorchlands' obsidian shards use, only thinner and smaller). The cluster is rooted at one column (density roll + lowest-hash spacing) and reaches up to `IceSpikeReachBlocks` from it; a form writes only air above the writing chunk's own ground, so it never replaces terrain.

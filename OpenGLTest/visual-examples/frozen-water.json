@@ -1,0 +1,30 @@
+{
+  // Which water freezes where and the snow on its ice (Dynamic, default seed; SnowGenerator.SurfaceFreezes).
+  // Run from OpenGLTest/ with
+  //   VOXEL_TIME=294 VOXEL_SCRIPT=visual-examples/frozen-water.json
+  // Shots land in visual/frozen-water/. Spots from a headless probe:
+  //   sea_edge      - the frozen sea's edge toward +Z near (-4704, -1130): open water, floes, bare ice, then snow on ice
+  //   tundra_lake   - a frozen tundra lake (level 12) near (-1848, 400): one bare ice lid, no snow
+  //   tundra_lid    - the same lid from just above: liquid water under the translucent ice
+  //   tundra_steps  - a frozen tundra river stepping down toward +X near (-1470, 1000): ice falls between bare-ice reaches
+  //   taiga_river   - a taiga river stepping 32 -> 28 -> ... near (-1280, -560): liquid water and open cascades
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-4704.5, 45.5, -1215.5], "yaw": 90, "pitch": -30 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "sea_edge", "hideHud": true },
+    { "op": "teleport", "pos": [-1848.5, 32.5, 350.5], "yaw": 90, "pitch": -35 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "tundra_lake", "hideHud": true },
+    { "op": "teleport", "pos": [-1848.5, 17.5, 395.5], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "tundra_lid", "hideHud": true },
+    { "op": "teleport", "pos": [-1505.5, 82.5, 1005.5], "yaw": 0, "pitch": -35 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "tundra_steps", "hideHud": true },
+    { "op": "teleport", "pos": [-1310.5, 48.5, -530.5], "yaw": 20, "pitch": -30 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "taiga_river", "hideHud": true }
+  ]
+}
