@@ -1212,6 +1212,8 @@ internal sealed class LeftClickAction
     private void CutSwingBlocks(PlayerContext player, bool cone)
     {
         if (_clientMode) return;
+        // Every cell the blade cuts meshes its chunk once at the end, like a scythe's harvest
+        using var remeshBatch = _chunkManager.BatchRemesh();
         foreach (var cell in Combat.SwingCells(player.Eye, player.ViewDirection, cone, Combat.ReachOf(HeldItem(player.Inventory))))
         {
             if (BlockType.ById[Edits.BlockIdAt(cell)] is not { CutBySwings: true }) continue;

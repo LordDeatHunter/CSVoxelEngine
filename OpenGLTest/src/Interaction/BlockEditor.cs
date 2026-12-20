@@ -121,6 +121,8 @@ internal sealed class BlockEditor
     /// break, as it does for its own mining; false for a break the world made on their behalf (a burst egg sac).</param>
     internal void RemoveBlock(Vector3 blockPos, PlayerContext player, bool pickedUp = false, bool predicted = true)
     {
+        // One mesh per touched chunk for the break and everything it pops (a hanging vine's whole strand), not one per cell
+        using var remeshBatch = _chunkManager.BatchRemesh();
         var chunkPos = VoxelCoords.ChunkPosOf(blockPos);
 
         if (!_chunkManager.Chunks.TryGetValue(chunkPos, out var chunk)) return;
