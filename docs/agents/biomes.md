@@ -19,7 +19,8 @@ climate grid** of temperature (cold / temperate / warm) and humidity (dry / semi
 
 **forest** (smooth rolling grass hills with flat valleys), **desert** (dunes of sand over
 sandstone), **taiga** (a snowy spruce wood), **frozen** (a tundra: permafrost under the snow, over
-stone, with sparse dead shrubs, leafless snags and occasional ice), **steppe** (an open, dry-tinted grass plain with scattered dead trees) and
+stone, with sparse dead shrubs, leafless snags and occasional ice; in a Dynamic world rough cracked plains, spiky ranges
+and blocky massifs, see "Frozen wasteland shape"), **steppe** (an open, dry-tinted grass plain with scattered dead trees) and
 **savanna** (a dry grassland of umbrella-crowned stone pines and cotton). Forest needs wet air, so
 the dry axis reads desert -> steppe -> tundra and the warm row forest -> savanna -> desert: no strip
 of forest ever stands between sand and snow. Selection is a pure function of (x, z) from
@@ -750,6 +751,37 @@ temperate one (`PERF.md`); every column outside the province pays one province r
 wide aerials, one shot per district kind, the floating rocks, a fissure, the lava pits and eye-level views. Tests:
 `ScorchTests` (every kind appears inside and none outside, almost nothing plain, determinism, seams, no small floaters,
 lava walled in).
+
+**Frozen wasteland shape** (`WorldGen/Frost/`, tuning `FrostTerrainConfig`, Dynamic only). The Frozen tundra is no
+longer an arid flat: its land is rough plains split by cracks, spiky ranges and blocky massifs. **Weight**
+(`BiomeClassifier.FrostOf`, out of the nine-out `WeightsForOcean`): `smooth(ColdBiomeMinCold, ColdFull, cold) *
+smooth(0.5, DryFull, dry) * (1 - ocean)`, faded out across the ecotone band below a Charred province (which outranks the
+frozen line in `Classify`), so it is above 0 only on the frozen side of the Frozen line and exactly 0 in a Legacy world.
+**Shape** (`FrostTerrain.Apply`, in `LandHeight` on `forestHeight` after the knolls and before the river valley, so a
+river dries out as it climbs into a range): a zone noise (`ZoneFrequency`, offset 881) gives the plains where |n| is
+small, **spiky ranges** where it is high and **blocky massifs** where it is low, each faded in across
+`ZoneStart..ZoneEnd`, so a range and a massif always meet through plains. The plains take broad frost-heave swells and
+low pressure ridges (`Plain*`, `Heave*`); a range takes a warped ridged octave squared into knife ridges with a finer
+one riding on it (horns where they cross) and a faint third for teeth, raised to `SpikePower` under a broad height
+envelope (`Spike*`, `Envelope*`; crests past `SpikeBareShare` of the height are bare rock the strata band); a massif
+is a broad lump terraced into `BlockyStep` treads with sheer risers (`MathUtils.Terrace`), broken into
+`BlockCellBlocks` Voronoi blocks each 0..`BlockMaxExtraSteps` steps higher (salt `FROB`). The sum is scaled by the
+weight and passed through `TerrainPeaks.DynamicSoftCeiling`; off the weight `Apply` returns its input itself.
+**Cracks** (`FrostCracks`, cut into the heightmap in `Compute` with the ravines and canyons, so the far LOD shows them
+and a deep one strips its column to rock the cold strata band): the edges of a jittered Voronoi (`Shapes/JitteredCells`,
+`CrackCellBlocks`, salt `FRCR`) looked up at a warped position (`CrackWarp*`), so a crack runs in kinked straight
+segments and meets others at three-way junctions; a mask noise keeps only some edges (finite cracks, tapered ends)
+and a sparser finer partition (`BranchCellBlocks`, salt `FRBR`) adds side branches. Width (`CrackMinWidth..Max`, an
+edge gap of about twice the half-width) and depth (`CrackMinDepth..Max`, skewed shallow) vary along a crack, each block
+jitters the width (salt `FRJT`). Cracks key on the plains' share (`FrostTerrain.Apply`'s `crackShare`: the weight times
+the share no mountain zone takes) and the ravines' shore and surface-water fade. **Water**: a crack never opens on a
+column that holds water, nor within `CrackWaterClearance` blocks of any (`FrostCracks.ClearOfWater`: every column of
+the square round it has no `WaterBodies.WaterLevelAt` level and no hot spring meets it, `HotSpringGenerator.Meets`), so
+no sea, lake, river, wetland or spring can drain into one; a chunk's columns share those samples through
+`CrackWaterMemo`. `TerrainGenerator.CutDepthAt` includes the cracks (its `out crack` overload reports them alone), so a
+worldgen anomaly keeps its foot off them. Shots: `visual-examples/frost-terrain.json` (`VOXEL_TIME=147`). Tests:
+`FrostTerrainTests` (only on Frozen land and never in Legacy, mountain zones rougher than the plains and the massifs
+stepped, cracks in the heightmap and never beside water, determinism).
 
 **Worldgen anomalies** (`WorldGen/Anomalies/`, shared shapes in `WorldGen/Shapes/`, tuning `AnomalyConfig`, Dynamic only).
 Old-alpha oddities over the rest of the world, each one big coherent form. **Where** (`AnomalySites`): one candidate per

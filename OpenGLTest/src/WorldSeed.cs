@@ -8,6 +8,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
+using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Hell;
@@ -119,6 +120,7 @@ public static class WorldSeed
         TerrainNoise.Reseed();
         FunkyTerrain.Reseed();
         ScorchRelief.Reseed();
+        FrostTerrain.Reseed();
         ExtremeRanges.Reseed();
         RockTowers.Reseed();
         SeaCliffs.Reseed();

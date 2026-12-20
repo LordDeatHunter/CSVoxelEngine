@@ -28,6 +28,8 @@ Also done: irregular rivers (width, pools, meanders, braids) and the winding lak
 Also done: the rock-sided land: lifted land (§6 step 2b) and the karst islets (§6 step 5, invariant 22).
 Also done: the desert rock formations (buttes, slender and great arches, wave rock, cave rocks; `WorldGen/DesertRocks/`,
 documented under "Desert rock formations" in `docs/agents/biomes.md`, §11).
+Also done: the frozen wasteland's own land shape, rough cracked plains, spiky ranges and blocky massifs
+(`WorldGen/Frost/`, §6 step 1c, invariant 23).
 Last updated 2026-12-20.
 
 ## In progress
@@ -124,6 +126,8 @@ down, which matters for ramp thresholds).
 | `RiverWidthNoise`, `RiverPoolNoise`, `RiverMeanderWarp`, `RiverMeanderMask`, `RiverBraidNoise` | 571..575 | 1/190, 1/85, 1/95 (warp, amplitude 24), 1/900, 1/34 | 1 | Dynamic irregular rivers (`RiverShape` only) |
 | `WindingLakeWidthNoise`, `WindingLakeBayNoise`, `WindingLakeIsletNoise` | 576..578 | 1/170, 1/70, 1/48 | 1, 2, 1 | Dynamic winding lakes (`WindingLakes` only) |
 | `DesertLifeNoise` | 613 | 1/520 | 2 | Dynamic desert life zones (`Desert/DesertZones`): dead sand vs plain vs lively, red ground, ridge fade |
+| `FrostTerrain` noises | 881..889 | 1/670 (zones), 1/56, 1/29, 1/161..1/32 (spikes), 1/83, 1/222, 1/133 | 1..2 | Dynamic frozen wasteland only (zones, plains swell, heave ridges, three spike octaves, spike warp, envelope, massif lump); block salt `FROB` |
+| `FrostCracks` noises | 890..893 | 1/17 (warp), 1/56 (mask), 1/33 (depth, width) | 1 | Dynamic frozen plains' cracks only; cell salts `FRCR`, `FRBR`, width jitter `FRJT` |
 | `ScorchRelief` noises | 401..410 | 1/52..1/400 | 1..2 | Dynamic shattered scorchlands only (fissures coarse and fine, their warp, plateau tilt, ridges, dunes, scars and their mask, fissure lava); district salt `SCHD`, crater, sinkhole and form salts in `ScorchCraters`/`ScorchSinkholes`/`ScorchForms` |
 
 The range ridge itself is the older `MountainNoise` (3 octaves at `MountainFrequency`) under
@@ -349,6 +353,15 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    `heightF`, never to `forestHeight`, so a river measures its lowland on the unlifted profile and cuts a gorge through
    a block. `Compute` thins a rim column's soil to `LiftedLandWallSoil` (`LiftedLand.WallSoil`), so the sheer wall is
    rock the cliff strata band. The exact identity off every block.
+1c. Frozen wasteland (Dynamic, `Frost/FrostTerrain.Apply`, `FrostTerrainConfig`): after the knolls and before the river
+   valley, the Frozen share of `forestHeight` takes its own shape, scaled by the frost weight (`BiomeClassifier.FrostOf`,
+   out of the nine-out `WeightsForOcean`, faded under a Charred province): rough plains (swells and heave ridges, ±~5),
+   spiky ranges (squared ridged octaves to `SpikePower`, up to `SpikeHeight 96` under an envelope) and blocky massifs
+   (`BlockyStep 8` terraces with sheer risers on a lump up to `BlockyHeight 46`, Voronoi blocks 0-2 steps up), as zones
+   of one noise that always meet through plains; then `DynamicSoftCeiling`. Its plains share (`crackShare`) keys the
+   cracks `Compute` cuts with the ravines (`FrostCracks.CutDepth`, 1-3 blocks wide, 4-24 deep, never within
+   `CrackWaterClearance 4` of water). The exact identity where the weight is 0. See "Frozen wasteland shape" in
+   `docs/agents/biomes.md`.
 3. Ocean: lerp toward `OceanShoreHeight 3 → OceanFloorHeight -44` by `ocean^1.35`, minus trenches
    (`TrenchDepth 34`), lerped in by `ocean`.
 4. Shore clamp: land held ≥ `SeaLevel+1` (SeaLevel = 0), clamp eased out across `[OceanShoreWeight 0.35, 0.5]`
@@ -907,6 +920,13 @@ If the default seed's ±16000 scan ever lacks a river-fed lake with a ramp or a 
 (not below 1), then the outflow's minimum length (not below the taper); widen the tests' scan box
 rather than weaken a rule, and never loosen a test. The shipped values needed no tuning.
 
+Frozen wasteland (`Config/FrostTerrainConfig.cs`): frost weight `ColdFull 0.95`, `DryFull 0.85`; zones
+`ZoneFrequency 0.0015`, `ZoneStart 0.16`..`ZoneEnd 0.42`; plains `PlainAmplitude 4.5` at 0.018, `HeaveAmplitude 1.8` at
+0.035; spiky `SpikeHeight 96`, `SpikePower 1.5`, `SpikeFrequency 0.0062`, warp 9 blocks at 0.012, `EnvelopeMin 0.45`,
+bare past `SpikeBareShare 0.32`; blocky `BlockyHeight 46`, `BlockyStep 8`, riser from 0.8, blocks of 30 up to 2 steps;
+cracks in cells of 38 (branches 15), warp 3.2 blocks at 0.06, mask over -0.05 (branches 0.3), width 1.5..3.4 (branches
+1.3) ±0.3, depth 4..24 skewed by 1.6 (branches 0.55 of it), from plains share 0.45 to full at 0.85, clearance 4.
+
 ---------------------------------------------------------------------------------------------------
 
 ### 8. Everything that branches on biome (the blast radius of adding/changing one)
@@ -1174,9 +1194,20 @@ Grep `Biome\.` to confirm; at time of writing:
    bed and that no other form has banded; its top is dry and its biome the coast's grass land, which
    `TerrainGenerator.FloraBiomeAt` also returns there; a Legacy world has none (`KarstIsletTests`).
 
+23. **The frost shape stays on frozen land and its cracks stay dry.** `FrostTerrain.Apply` returns its input itself
+   wherever the frost weight is 0, which holds off the frozen side of the Frozen line, under a Charred province and in a
+   Legacy world, so only Frozen land (and its ocean fade) changes; a crack opens only on a column with no water level
+   whose `CrackWaterClearance` square holds no water level and meets no hot spring (`FrostTerrainTests`).
+
 ---------------------------------------------------------------------------------------------------
 
 ### 10. Tests and verification
+
+`OpenGLTest.Tests/WorldGen/Frost/FrostTerrainTests.cs`: the frost shape only on Frozen (or its ocean fade) land and
+never in Legacy, the spiky ranges and blocky massifs with more than twice the plains' local relief (the ranges the
+most), the massifs flatter-stepped than the ranges and sheerer than the plains, every open crack in the generated
+heightmap with no water within its clearance (and the network held shut beside water), and determinism by seed. Shots
+in `visual-examples/frost-terrain.json`.
 
 `DesertMesaTests` follows a natural seed 1337 mesa across a chunk seam, checks that the
 generated cap is bare rock of any kind on both sides with nothing solid on it, and checks that Legacy, the outer apron boundary and a same-seed reset
@@ -1418,6 +1449,12 @@ unchanged); 23 of 300 random chunk columns changed.
   arch touches is sealed from the carvers, so a cave that used to run under it ends at its box. The vault centers of the
   largest arches keep skylight 8, and the vault top under the crown can dip toward 4, since the light comes only from
   the open sides.
+* **The frozen wasteland re-lays the Frozen land (2026-12-20).** Existing Dynamic seeds regenerate their unmodified
+  Frozen chunks with the new shape (noise offsets 881-893, salts `FROB`, `FRCR`, `FRBR`, `FRJT`), so seams appear at the
+  edge of edited chunks there; hashed sites whose rims read frozen land (massifs, lakes) can move within a few blocks
+  of it. No snow bridges span the cracks (a bridge would stand above the column's height, which the heightmap rule
+  forbids outside the funky bands). The crack guard samples the water fields over a 9x9 square per crack column (a
+  chunk shares them), about +9% on a frozen chunk's `Compute`.
 * **The shattered scorchlands re-lay the Charred interior.** Existing Dynamic seeds regenerate their unmodified chunks
   past `ScorchConfig.StrengthStartProvince` with the wreck (noise offsets 401-410, hashed craters, sinkholes and forms),
   so seams appear at the edge of edited chunks there. Every generated lava cell is now walled in (`LavaPoolCrust.HoldsLava`),

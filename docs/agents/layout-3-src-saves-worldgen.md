@@ -777,6 +777,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         KarstCluster.cs        # one cluster cell's islets
         KarstIslet.cs          # one islet: outline, cap rise, dome, tilt, tier and waterline notch (TryColumn)
         KarstIsletColumns.cs   # Compute's hook: the islets as sealed funky bands with the notch open, soil, land biome
+      Frost/                   # the frozen wasteland's land shape (see Biomes, "Frozen wasteland shape"; Dynamic only)
+        FrostTerrain.cs        # the zones (rough plains, spiky ranges, blocky massifs) and Apply on the forest profile
+        FrostCracks.cs         # the crack network's cut (warped Voronoi edges, branches) and its water clearance
+        CrackWaterMemo.cs      # one Compute call's memo of the water samples the crack clearance reads
       Funky/                   # the funky terrain (see Biomes, "Funky terrain")
         FunkyTerrain.cs        # the regional weight, the 3D density build on a coarse lattice (Build, Tidy) and the
                                #   cover-based fill of a funky column (FillColumn)

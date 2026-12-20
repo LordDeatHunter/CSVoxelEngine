@@ -158,7 +158,15 @@ internal static class BiomeClassifier
     /// <summary>The climate half with the jungle and the wetland weights (<see cref="Wetland.Weights"/>):
     /// the swamp and mangrove weights the land profile is pulled onto the sea-level marsh by.</summary>
     internal static Biome WeightsForOcean(float x, float z, float oceanWeight, out float desertWeight,
-        out float aridWeight, out float jungleWeight, out float swampWeight, out float mangroveWeight)
+        out float aridWeight, out float jungleWeight, out float swampWeight, out float mangroveWeight) =>
+        WeightsForOcean(x, z, oceanWeight, out desertWeight, out aridWeight, out jungleWeight, out swampWeight,
+            out mangroveWeight, out _);
+
+    /// <summary>The climate half with the frost weight too (<see cref="FrostOf"/>, the frozen wasteland's own land
+    /// shape, <see cref="Frost.FrostTerrain"/>), scaled by the land share like the others.</summary>
+    internal static Biome WeightsForOcean(float x, float z, float oceanWeight, out float desertWeight,
+        out float aridWeight, out float jungleWeight, out float swampWeight, out float mangroveWeight,
+        out float frostWeight)
     {
         var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
 
@@ -176,9 +184,15 @@ internal static class BiomeClassifier
         Wetland.Weights(x, z, temperature, humidity, oceanWeight, out swampWeight, out mangroveWeight);
         swampWeight *= gate;
         mangroveWeight *= gate;
+        var province = VolcanicProvince(x, z, oceanWeight);
+        // A Charred province outranks the frozen line (Classify), so the frost shape fades out across the band below it
+        frostWeight = FrostOf(cold, dry) * (1f - oceanWeight) * gate
+                      * (1f - MathUtils.SmoothStep(WorldGenerationConfig.VolcanicClassifyThreshold
+                          - WorldGenerationConfig.DynamicEcotoneBand, WorldGenerationConfig.VolcanicClassifyThreshold,
+                          province));
 
         return gate < 0.5f ? Biome.Forest : Classify(oceanWeight, cold, warm, dry, semiDry, jungle,
-            VolcanicProvince(x, z, oceanWeight), swampWeight, mangroveWeight);
+            province, swampWeight, mangroveWeight);
     }
 
     /// <summary>The wetland weight of (x, z), the larger of the swamp and the mangrove weight: above 0 wherever the
@@ -233,6 +247,18 @@ internal static class BiomeClassifier
                 : jungle >= 0.5f ? Biome.Jungle : Biome.Forest
             : semiDry >= 0.5f || dry >= 0.5f ? Biome.Steppe
             : Biome.Forest;
+    }
+
+    /// <summary>The frost weight of the frozen wasteland's own land shape: 0 on the Frozen line of both ramps
+    /// (<see cref="WorldGenerationConfig.ColdBiomeMinCold"/> on the cold one, 0.5 on the dry one) and on every
+    /// warmer or wetter climate, 1 from <see cref="FrostTerrainConfig.ColdFull"/> and <see cref="FrostTerrainConfig.DryFull"/>
+    /// in, so it is above 0 only inside the Frozen climate and fades in across its border. Exactly 0 in a Legacy world.
+    /// Scaled by the land share by its callers.</summary>
+    internal static float FrostOf(float cold, float dry)
+    {
+        if (WorldSeed.Profile != WorldGenProfile.Dynamic) return 0f;
+        return MathUtils.SmoothStep(WorldGenerationConfig.ColdBiomeMinCold, FrostTerrainConfig.ColdFull, cold)
+               * MathUtils.SmoothStep(0.5f, FrostTerrainConfig.DryFull, dry) * FrostTerrainConfig.Enabled;
     }
 
     /// <summary>The jungle weight: min(hot, soak), the same min-of-two-ramps shape as the desert weight,
