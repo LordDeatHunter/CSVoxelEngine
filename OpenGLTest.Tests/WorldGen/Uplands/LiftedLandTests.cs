@@ -9,8 +9,10 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 
 /// <summary>
 /// Lifted land (<see cref="LiftedLand"/>): the term is the exact identity off every block and wherever its fade is 0,
-/// the blocks are a regular sight on grass land, about half tilt steeply within the configured band, their rims stand as sheer steps over the land round them, and a rim
-/// column keeps only a thin lip of soil so its wall shows rock.
+/// the blocks are a regular sight on grass land, about half tilt steeply within the configured band, their rims stand
+/// as steep steps over the land round them whose rock face leans out over a run that stays within its band, varies
+/// smoothly along the wall and falls off monotonically from the rim, and a rim column keeps only a thin lip of soil
+/// while the face below it is bare rock.
 /// </summary>
 [Collection("Worldgen seed")]
 public sealed class LiftedLandTests(ITestOutputHelper output)
@@ -70,11 +72,11 @@ public sealed class LiftedLandTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void ABlockRimIsASheerStepWithAThinSoilLip()
+    public void ABlockRimIsASteepStepWithAThinSoilLipOverABareRockFace()
     {
         WithDynamicSeed(() =>
         {
-            int rims = 0, sheer = 0, lip = 0, printed = 0;
+            int rims = 0, steep = 0, lip = 0, faces = 0, bare = 0, printed = 0;
             for (var gx = -12; gx <= 12; gx++)
             for (var gz = -12; gz <= 12; gz++)
             {
@@ -82,21 +84,145 @@ public sealed class LiftedLandTests(ITestOutputHelper output)
                 if (!site.Exists) continue;
                 if (printed++ < 10)
                     output.WriteLine($"block ({site.X:F0}, {site.Z:F0}) r {site.Radius:F1} rise {site.Rise:F1} tier {site.TierRise:F1}");
-                // Walk out from the center along +x to the first column off the block
+                // Walk out from the center along +x past the rim (the last column on the top) and down the face to
+                // the first column off the block
                 var z = (int)MathF.Floor(site.Z);
                 var x = (int)MathF.Floor(site.X);
-                while (LiftedLand.LiftAt(x + 1, z, out _) > 0f) x++;
-                var inside = Column(x, z);
-                var outside = Column(x + 1, z);
-                if (inside.Water >= inside.Height || outside.Water >= outside.Height) continue; // a river or lake cut it
+                while (LiftedLand.LiftAt(x + 1, z, out var w) > 0f && w >= 0f) x++;
+                var rimX = x;
+                while (LiftedLand.LiftAt(x + 1, z, out var w) > 0f && w < 0f) x++;
+                if (LiftedLand.LiftAt(x + 1, z, out _) > 0f) continue; // a notch in a jittered rim, not the foot
+                var inside = Column(rimX, z);
+                var foot = Column(x + 1, z);
+                if (inside.Water >= inside.Height || foot.Water >= foot.Height) continue; // a river or lake cut it
                 rims++;
-                if (inside.Height - outside.Height >= 3) sheer++;
+                // The face runs out at most the band's width past the rim (plus the rim jitter) and drops at least a
+                // block a block
+                Assert.InRange(x - rimX, 0,
+                    (int)MathF.Ceiling(UplandsConfig.LiftedLandWallMaxRun + UplandsConfig.LiftedLandRimJitter));
+                if (inside.Height - foot.Height >= Math.Max(3, x - rimX)) steep++;
                 if (inside.Dirt <= UplandsConfig.LiftedLandWallSoil) lip++;
+                for (var fx = rimX + 1; fx <= x; fx++)
+                {
+                    var face = Column(fx, z);
+                    if (face.Water >= face.Height) continue;
+                    faces++;
+                    if (face.Dirt == 0) bare++;
+                }
             }
-            output.WriteLine($"rims {rims}, sheer {sheer}, thin lip {lip}");
+            output.WriteLine($"rims {rims}, steep {steep}, thin lip {lip}, face columns {faces}, bare {bare}");
             Assert.True(rims > 10);
-            Assert.True(sheer * 10 >= rims * 7, "most rims step up sheer");
+            Assert.True(steep * 10 >= rims * 7, "most rims step up steeply");
             Assert.Equal(rims, lip);
+            Assert.True(faces > 0, "some walls lean out over a face");
+            Assert.Equal(faces, bare);
+        });
+    }
+
+    [Fact]
+    public void TheFaceFallsOffMonotonicallyFromTheRimToTheFootWithinItsRun()
+    {
+        for (var run = 0f; run <= UplandsConfig.LiftedLandWallMaxRun; run += 0.25f)
+        {
+            Assert.Equal(1f, LiftedLand.Batter(0f, run));
+            var previous = 1f;
+            for (var outside = 0.05f; outside <= UplandsConfig.LiftedLandWallMaxRun + 1f; outside += 0.05f)
+            {
+                var share = LiftedLand.Batter(outside, run);
+                Assert.InRange(share, 0f, previous);
+                if (outside >= run) Assert.Equal(0f, share);
+                previous = share;
+            }
+        }
+    }
+
+    [Fact]
+    public void AlongAHeadingTheFaceNeverRisesAndEndsWithinItsRun()
+    {
+        WithDynamicSeed(() =>
+        {
+            int headings = 0, sloped = 0;
+            for (var gx = -8; gx <= 8; gx++)
+            for (var gz = -8; gz <= 8; gz++)
+            {
+                var site = LiftedLand.SiteAt(gx, gz);
+                if (!site.Exists || site.TierRise > 0f) continue;
+                for (var k = 0; k < 24; k++)
+                {
+                    var angle = k * MathF.Tau / 24f;
+                    var dx = MathF.Cos(angle);
+                    var dz = MathF.Sin(angle);
+                    var outline = site.Radius * site.Outline.Factor(dx, dz);
+                    // From past every jittered rim column out beyond the widest run, a sample every quarter block
+                    var previous = float.MaxValue;
+                    var start = outline + UplandsConfig.LiftedLandRimJitter;
+                    for (var d = start; d <= outline + UplandsConfig.LiftedLandWallMaxRun + 1f; d += 0.25f)
+                    {
+                        var lift = LiftedLand.LiftAt(site.X + dx * d, site.Z + dz * d, out var wall);
+                        Assert.True(lift <= previous + 1e-4f, $"the face rises out from ({site.X:F0}, {site.Z:F0})");
+                        if (lift > 0f) Assert.True(wall < 0f, "a column past the rim is on the face");
+                        if (d >= outline + UplandsConfig.LiftedLandWallMaxRun) Assert.Equal(0f, lift);
+                        if (d == start && lift > 0f) sloped++;
+                        previous = lift;
+                    }
+                    headings++;
+                }
+            }
+            output.WriteLine($"headings {headings}, still on the face past the rim jitter {sloped}");
+            Assert.True(headings > 100);
+            Assert.True(sloped * 5 >= headings, "a good share of the walls lean out past the rim");
+        });
+    }
+
+    [Fact]
+    public void TheWallRunStaysInItsBandAndVariesSmoothlyAlongTheRim()
+    {
+        WithDynamicSeed(() =>
+        {
+            int sites = 0, mixed = 0;
+            float lowest = float.MaxValue, highest = 0f;
+            for (var gx = -10; gx <= 10; gx++)
+            for (var gz = -10; gz <= 10; gz++)
+            {
+                var site = LiftedLand.SiteAt(gx, gz);
+                if (!site.Exists) continue;
+                sites++;
+                // Walk the outline a block at a time
+                var circumference = MathF.Tau * site.Radius;
+                var steps = (int)MathF.Ceiling(circumference);
+                float siteLow = float.MaxValue, siteHigh = 0f, previous = -1f, px = 0f, pz = 0f;
+                for (var k = 0; k <= steps; k++)
+                {
+                    var angle = k * MathF.Tau / steps;
+                    var dx = MathF.Cos(angle);
+                    var dz = MathF.Sin(angle);
+                    var r = site.Radius * site.Outline.Factor(dx, dz);
+                    var rx = site.X + dx * r;
+                    var rz = site.Z + dz * r;
+                    var run = LiftedLand.WallRun(rx, rz);
+                    Assert.InRange(run, 0f, UplandsConfig.LiftedLandWallMaxRun);
+                    // Smooth along the wall: per block walked it never jumps across most of the band
+                    var step = MathF.Max(1f, MathF.Sqrt((rx - px) * (rx - px) + (rz - pz) * (rz - pz)));
+                    if (previous >= 0f)
+                        Assert.True(MathF.Abs(run - previous) <= 0.6f * UplandsConfig.LiftedLandWallMaxRun * step,
+                            $"run jumps {previous:F2} -> {run:F2} along ({site.X:F0}, {site.Z:F0})");
+                    px = rx;
+                    pz = rz;
+                    // A pure function of the point
+                    Assert.Equal(run, LiftedLand.WallRun(site.X + dx * r, site.Z + dz * r));
+                    previous = run;
+                    siteLow = MathF.Min(siteLow, run);
+                    siteHigh = MathF.Max(siteHigh, run);
+                }
+                lowest = MathF.Min(lowest, siteLow);
+                highest = MathF.Max(highest, siteHigh);
+                // Both a near-sheer stretch and a wide-spreading one on the same wall
+                if (siteLow < 0.5f && siteHigh > 0.5f * UplandsConfig.LiftedLandWallMaxRun) mixed++;
+            }
+            output.WriteLine($"sites {sites}, mixed walls {mixed}, run {lowest:F2}..{highest:F2}");
+            Assert.True(sites > 20);
+            Assert.True(mixed * 2 >= sites, "most walls mix sheer and spreading stretches");
+            Assert.True(lowest < 0.1f && highest > 0.9f * UplandsConfig.LiftedLandWallMaxRun, "the run spans its band");
         });
     }
 

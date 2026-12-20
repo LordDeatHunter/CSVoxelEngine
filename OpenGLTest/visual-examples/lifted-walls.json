@@ -1,0 +1,27 @@
+{
+  // Lifted land walls at eye level (seed 1337, Dynamic): each wall leans out below its rim over a run of 0-4 blocks
+  // that changes along the wall, filmed side-on from the ground beside six blocks. Run from OpenGLTest/ with
+  // VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/lifted-walls.json.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-382.3, 13.6, -135.0], "yaw": 215, "pitch": 3 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "wall_a", "hideHud": true },
+    { "op": "teleport", "pos": [-396.2, 16.6, 362.5], "yaw": -55, "pitch": 3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "wall_b", "hideHud": true },
+    { "op": "teleport", "pos": [160.6, 18.6, -374.3], "yaw": 215, "pitch": 3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "wall_c", "hideHud": true },
+    { "op": "teleport", "pos": [-74.6, 22.6, -512.2], "yaw": -55, "pitch": 3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "wall_d", "hideHud": true },
+    { "op": "teleport", "pos": [-102.4, 25.6, 486.4], "yaw": 35, "pitch": 3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "wall_e", "hideHud": true },
+    { "op": "teleport", "pos": [-278.0, 9.6, 276.3], "yaw": 125, "pitch": 3 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "wall_f", "hideHud": true }
+  ]
+}

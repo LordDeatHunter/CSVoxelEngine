@@ -31,6 +31,7 @@ documented under "Desert rock formations" in `docs/agents/biomes.md`, §11).
 Also done: the frozen wasteland's own land shape, rough cracked plains, spiky ranges and blocky massifs
 (`WorldGen/Frost/`, §6 step 1c, invariant 23).
 Also done: the wild massifs, biome-independent horn massifs with saddle tarns (§6 "Wild massifs", invariant 24).
+Also done: the lifted land's battered walls, a 0-4 block sloped rock face varying along each wall (§6 step 2b).
 Last updated 2026-12-20.
 
 ## In progress
@@ -352,8 +353,12 @@ wetness01 = WetnessOf(h) = 0.5 * (1 - DryOf(h)) + 0.5 * (1 - SemiDryOf(h))
    higher) times `(1 - desert)(1 - wetland)(1 - range)(1 - smoothstep(0, 0.2, ocean))`. The verdict reads only the
    climate (center and rim on dry grass land), so every height reader sees it without recursion. It is added to
    `heightF`, never to `forestHeight`, so a river measures its lowland on the unlifted profile and cuts a gorge through
-   a block. `Compute` thins a rim column's soil to `LiftedLandWallSoil` (`LiftedLand.WallSoil`), so the sheer wall is
-   rock the cliff strata band. The exact identity off every block.
+   a block. A wall leans out below the rim: past the smooth outline the lift falls off as `(1 - t)^1.4` over a run of
+   0-4 blocks (`LiftedLand.Batter`) read from a two-octave value noise of the outline point (`LiftedLand.WallRun`), so
+   stretches stand sheer and others spread wide, smoothly along the wall; the inner tier's wall leans the same way.
+   `Compute` thins a rim column's soil to `LiftedLandWallSoil` and bares the sloped face (`LiftedLand.WallSoil`), so
+   the wall is rock the cliff strata band (the arid strata leave the face to the plain rock of the wall above it,
+   `LiftedLand.OnFace`). The exact identity off every block.
 1c. Frozen wasteland (Dynamic, `Frost/FrostTerrain.Apply`, `FrostTerrainConfig`): after the knolls and before the river
    valley, the Frozen share of `forestHeight` takes its own shape, scaled by the frost weight (`BiomeClassifier.FrostOf`,
    out of the nine-out `WeightsForOcean`, faded under a Charred province): rough plains (swells and heave ridges, ±~5),

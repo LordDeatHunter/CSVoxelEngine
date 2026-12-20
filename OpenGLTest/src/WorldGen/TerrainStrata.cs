@@ -2,6 +2,7 @@ using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Uplands;
 
 namespace VoxelEngine.WorldGen;
 
@@ -31,19 +32,16 @@ internal static class TerrainStrata
         };
     }
 
-    /// <summary>Whether the strata own the bare rock of a column: a Dynamic bare (soil 0) arid column, a
-    /// mesa wall, a tableland riser or a canyon or ravine wall. <see cref="Caves.BiomeStone"/> leaves such a
-    /// column's rock to <see cref="Stamp"/>, so a desert wall shows the bands instead of the desert echo.</summary>
-    internal static bool OwnsColumn(ColumnData column, int index) =>
+    /// <summary>Whether the strata own the bare rock of column (<paramref name="worldX"/>, <paramref name="worldZ"/>):
+    /// a Dynamic bare (soil 0) arid column, a mesa wall, a tableland riser or a canyon or ravine wall, but not a
+    /// lifted block's sloped face (<see cref="LiftedLand.OnFace"/>), which keeps the plain rock of the wall above it.
+    /// <see cref="Caves.BiomeStone"/> leaves such a column's rock to <see cref="Stamp"/>, so a desert wall shows the
+    /// bands instead of the desert echo.</summary>
+    internal static bool OwnsColumn(ColumnData column, int index, int worldX, int worldZ) =>
         WorldSeed.Profile == WorldGenProfile.Dynamic
         && column.DirtDepth[index] == 0
-        && IsArid(column.Biomes[index]);
-
-    internal static bool Admits(ColumnData column, int index, int y) =>
-        column.DirtDepth[index] == 0
         && IsArid(column.Biomes[index])
-        && y < column.Heights[index]
-        && column.Heights[index] - y <= WorldGenerationConfig.StrataMaxDepth;
+        && !LiftedLand.OnFace(worldX, worldZ);
 
     internal static void Stamp(ushort[] blocks, ColumnData column, CaveBiomeMap? caves,
         int worldX0, int lowerBoundY, int worldZ0)
@@ -52,7 +50,7 @@ internal static class TerrainStrata
         for (var z = 0; z < Chunk.Size; z++)
         {
             var columnIndex = (x << Chunk.SizeShift) | z;
-            if (!OwnsColumn(column, columnIndex)) continue;
+            if (!OwnsColumn(column, columnIndex, worldX0 + x, worldZ0 + z)) continue;
             var firstY = Math.Max(lowerBoundY, column.Heights[columnIndex] - WorldGenerationConfig.StrataMaxDepth);
             var lastY = Math.Min(lowerBoundY + Chunk.Size - 1, column.Heights[columnIndex] - 1);
             for (var y = firstY; y <= lastY; y++)
