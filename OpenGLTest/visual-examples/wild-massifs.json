@@ -1,0 +1,46 @@
+{
+  // Wild massifs (WildMassifs, Dynamic only): landmark horn massifs in several biomes on seed 1337: a snowy frozen
+  // twin with a frozen saddle tarn (-8330, 6469), a taiga twin (-4525, 2844), a forest twin with a tarn (-2119, 8158), a
+  // three-horn desert massif (-5182, -2609) and a savanna one
+  // (-9171, -4894). From OpenGLTest/: VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/wild-massifs.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-8140.5, 60.5, 6640.5], "yaw": 215, "pitch": 12 },
+    { "op": "wait", "seconds": 45 },
+    { "op": "teleport", "pos": [-8140.5, 60.5, 6640.5], "yaw": 215, "pitch": 12 },
+    { "op": "screenshot", "name": "frozen_twin", "hideHud": true },
+    { "op": "teleport", "pos": [-8230.5, 70.5, 6560.5], "yaw": 215, "pitch": 25 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "frozen_twin_near", "hideHud": true },
+    { "op": "teleport", "pos": [-8316.5, 74.5, 6527.5], "yaw": 215, "pitch": -8 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "frozen_tarn", "hideHud": true },
+
+    { "op": "teleport", "pos": [-4300.5, 150.5, 2815.5], "yaw": 180, "pitch": -4 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-4300.5, 150.5, 2815.5], "yaw": 180, "pitch": -4 },
+    { "op": "screenshot", "name": "taiga_twin", "hideHud": true },
+    { "op": "teleport", "pos": [-4505.5, 112.5, 2808.5], "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "taiga_saddle", "hideHud": true },
+
+    { "op": "teleport", "pos": [-2040.5, 95.5, 8020.5], "yaw": 130, "pitch": 10 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-2040.5, 95.5, 8020.5], "yaw": 130, "pitch": 10 },
+    { "op": "screenshot", "name": "forest_twin", "hideHud": true },
+    { "op": "teleport", "pos": [-2186.5, 96.5, 8162.5], "yaw": -37, "pitch": -14 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "forest_tarn", "hideHud": true },
+
+    { "op": "teleport", "pos": [-4890.5, 80.5, -2609.5], "yaw": 180, "pitch": 4 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-4890.5, 80.5, -2609.5], "yaw": 180, "pitch": 4 },
+    { "op": "screenshot", "name": "desert_three_horns", "hideHud": true },
+
+    { "op": "teleport", "pos": [-8930.5, 70.5, -4894.5], "yaw": 180, "pitch": 10 },
+    { "op": "wait", "seconds": 30 },
+    { "op": "teleport", "pos": [-8930.5, 70.5, -4894.5], "yaw": 180, "pitch": 10 },
+    { "op": "screenshot", "name": "savanna_three_horns", "hideHud": true }
+  ]
+}

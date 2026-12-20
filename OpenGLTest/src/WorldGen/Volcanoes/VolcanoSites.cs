@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.WorldGen.Ranges;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
@@ -28,6 +29,7 @@ internal static class VolcanoSites
             WorldGenerationConfig.VolcanoMaxRadius, size);
         if (MathF.Sqrt(x * x + z * z) < WorldGenerationConfig.DynamicReliefSpawnClearEnd + radius)
             return default;
+        if (WildMassifs.IsNear(x, z, radius)) return default;
         if (TerrainSites.YieldsToNeighbor(cell.X, cell.Z, hash, x, z,
                 WorldGenerationConfig.VolcanoMinSpacing, WorldGenerationConfig.VolcanoCellBlocks,
                 Salt, WorldGenerationConfig.VolcanoChance, WorldGenerationConfig.VolcanoSizeSkew))

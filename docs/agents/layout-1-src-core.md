@@ -278,6 +278,8 @@ OpenGLTest/
                                #   fields, wet and arid summits, face steps, bare and scree profiles
       RockTowerConfig.cs       # the rock towers: seed offsets and salt, region, cell and chances, karst climate gate,
                                #   highland and cordillera gates, wall, wobble, Dolomite and karst tiers, crown, apron, meadow
+      WildMassifConfig.cs      # the wild massifs: seed offsets and salt, cell and chance, horn heights, radii, profile
+                               #   exponent and spacing, lobing, warp, crags, terraces, fade, bare and snow-shed slopes, tarn
       SeaCliffConfig.cs        # the sea cliffs: region, plateau and foot, lean, notch and roughness, rubble, rock bands,
                                #   site cells, kind shares and each kind's sizes, the grotto glow
       FootprintConfig.cs       # footprints: default visibility and persistence, fade share, cap, print size and tint
