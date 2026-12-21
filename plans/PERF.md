@@ -237,10 +237,6 @@ justify one.
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
 
-- [ ] **`G12` Mesher lock contention** - P2, S. `Monitor.Enter_Slowpath` is 6-8% of mesh CPU (2026-12-01, sampled):
-  the single `MeshBufferPool._lock` (rents on 4 workers, returns on the main thread) and `WoodDamage.TryGet`. Ideas:
-  per-thread free lists with a shared overflow, a lock-free read path for `WoodDamage`.
-
 - [ ] **`G13` Shared worldgen cache lock contention** - P2, S.
   - **Measured** (2026-12-01, sampled): on the LodGen thread `Monitor.Enter_Slowpath` is 14-17% of its CPU and
     `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
@@ -641,6 +637,18 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Mesher lock contention (G12, 2026-12-21, branch perf-g12)**. `WoodDamage.TryGet` asked `ConcurrentDictionary.IsEmpty`
+  for every wood cell, and on an empty dictionary (the usual case) that takes every bucket lock; it now reads an
+  interlocked entry count, as `SwingingCells` does, and `TryGetValue` stays lock-free. `MeshBufferPool` keeps its lists
+  in `ListShelf`s: per-thread stacks over locked shared ones, moved half a stack at a time, with each class's idle
+  lists capped on all threads together (the same bound as before); each thread keeps its own build scratch pair.
+  - **Measured** (Release, a shared desktop with other sessions running): a `// TEMP-DIAG` headless probe, 4 builder
+    threads over 16 generated chunks with one returning thread, 2400 builds a case, 3 interleaved pairs: warm wall
+    time surface 136.0/121.4/119.4 -> 134.8/131.5/131.6 us a build, caves 174.8/169.6/170.4 -> 169.4/186.9/172.3
+    (within noise); `Monitor.LockContentionCount` 1-6 -> 0 a case. Four `perf-explore-surface` `VOXEL_TRACE` runs
+    (ABBA) were unusable: the untouched `chunkGen` mean swung 480-1675 us between runs, `meshBuild` 497-1039 us.
+    The sampled 6-8% did not show as wall time here; the contention is gone either way.
+
 - **Irregular rivers and winding lakes (2026-12-19, branch rivers-lakes), cost check only**. `RiverShape` adds five
   noise reads to each river ridge sample and `WindingLakes` a cached site lookup over the 3x3 candidate cells to each
   land height and surface-water sample. `WorldgenCostProbe` Compute per column, interleaved base/new runs on the dev
@@ -980,7 +988,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     build, one run after against two before): mesh builds 2488 MB over 18.5k builds (134 KB each; builds of 256 KB or
     more were 93% of it) -> 198 MB over 17.1k (11.6 KB each); gen2 collections 34-38 -> 15 a run; the whole process
     5.4 -> 3.5 GB allocated. The extra copy is one memcpy of the finished mesh.
-  - **Trap**: the scratch and class rents take `MeshBufferPool._lock` a few more times a build (G12).
+  - **Trap**: the scratch and class rents took the pool lock a few more times a build (fixed by G12's per-thread shelves).
 
 - **The far scanner's sky band (2026-12-04)**. `SkyIslands.CollectIslands` remembers its last 8 boxes per thread (the 13
   sky-band chunks of a column asked for the same boxes; `VisitIslands` was 43% of the scanner), and `LodCellRules.Halve`

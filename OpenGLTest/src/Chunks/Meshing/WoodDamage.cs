@@ -30,11 +30,17 @@ public sealed class WoodDamage
     private readonly ConcurrentDictionary<long, Entry> _cells = new();
     private int _version;
 
+    // The entry count, kept beside the dictionary because the mesher asks "any damage at all?" for every wood cell:
+    // ConcurrentDictionary.IsEmpty (and Count) take every bucket lock when the dictionary is empty, which is most of
+    // the time, so the mesh workers queued on those locks (PERF.md G12). TryAdd and TryRemove are the only ways in
+    // and out, so the count matches the dictionary once the writes settle.
+    private int _count;
+
     /// <summary>Moves on every change, so an autosave can skip rewriting the file while it stands still.</summary>
     public int Version => Volatile.Read(ref _version);
 
     /// <summary>Whether any cell holds damage.</summary>
-    public bool IsEmpty => _cells.IsEmpty;
+    public bool IsEmpty => Volatile.Read(ref _count) == 0;
 
     /// <summary>
     /// How deep, in pixels, the slit of a block that has taken <paramref name="damage"/> of
@@ -60,16 +66,17 @@ public sealed class WoodDamage
         var keep = _cells.TryGetValue(key, out var old) && old.Face != NoFace ? old.Face : face is >= 0 and < NoFace ? face : NoFace;
         var next = new Entry(damage, keep);
         if (_cells.TryGetValue(key, out old) && old == next) return false;
-        _cells[key] = next;
+        if (_cells.TryAdd(key, next)) Interlocked.Increment(ref _count);
+        else _cells[key] = next;
         Interlocked.Increment(ref _version);
         return true;
     }
 
-    /// <summary>The cell's entry, false when it holds no damage.</summary>
+    /// <summary>The cell's entry, false when it holds no damage. Lock-free: the mesh workers ask it for every wood cell.</summary>
     public bool TryGet(int x, int y, int z, out Entry entry)
     {
         entry = default;
-        return !_cells.IsEmpty && _cells.TryGetValue(CellKey.Pack(x, y, z), out entry);
+        return Volatile.Read(ref _count) != 0 && _cells.TryGetValue(CellKey.Pack(x, y, z), out entry);
     }
 
     /// <summary>Forgets the cell's damage (the block is gone). Returns whether it held any.</summary>
@@ -78,6 +85,7 @@ public sealed class WoodDamage
     private bool Remove(long key)
     {
         if (!_cells.TryRemove(key, out _)) return false;
+        Interlocked.Decrement(ref _count);
         Interlocked.Increment(ref _version);
         return true;
     }
@@ -96,6 +104,7 @@ public sealed class WoodDamage
         foreach (var (key, entry) in entries)
         {
             if (entry.Damage <= 0f || !_cells.TryAdd(key, entry)) continue;
+            Interlocked.Increment(ref _count);
             Interlocked.Increment(ref _version);
         }
     }

@@ -79,6 +79,25 @@ public sealed class ChoppedWoodTests : IDisposable
         Assert.True(damage.IsEmpty);
     }
 
+    [Fact]
+    public void TheStoreReadsAsEmptyOnlyOnceEveryCellIsGoneHoweverTheyCameIn()
+    {
+        var damage = new WoodDamage();
+        Assert.True(damage.IsEmpty);
+        damage.Import([(CellKey.Pack(4, 5, 6), new WoodDamage.Entry(1f, 0)), (CellKey.Pack(7, 8, 9), new WoodDamage.Entry(0f, 0))]);
+        damage.Set(1, 2, 3, 2f, 1);
+        damage.Set(1, 2, 3, 3f, 1);
+
+        Assert.True(damage.Clear(4, 5, 6));
+        Assert.False(damage.IsEmpty);
+        Assert.True(damage.TryGet(1, 2, 3, out _));
+        Assert.False(damage.TryGet(7, 8, 9, out _));
+
+        Assert.True(damage.Clear(1, 2, 3));
+        Assert.True(damage.IsEmpty);
+        Assert.False(damage.TryGet(1, 2, 3, out _));
+    }
+
     // Signed volume of the closed surface the mesh draws for the cell at (8, 8, 8), by the divergence theorem
     private static float Volume(ChunkMeshData mesh)
     {

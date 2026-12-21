@@ -88,7 +88,7 @@ public class LodManager
     /// 16 retained ~= 15.7 MB, never trimmed once the burst has filled the pool. If that idle
     /// retention ever matters the lever is MaxLodBuildsInFlight, not the ceiling.
     /// The return end is still MAIN THREAD ONLY and unchanged by C5 — only the rent end became
-    /// MaxConcurrentLodGenerations-wide, and every Rent/Return is locked, so the contract holds at
+    /// MaxConcurrentLodGenerations-wide, and the pool is safe for any mix of threads (ListShelf), so the contract holds at
     /// any N even though the shipped N is 1.
     /// </para>
     /// </summary>
