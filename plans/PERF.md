@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21 (pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-21 (F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -126,16 +126,6 @@ bold title, then **Files**, **Win** (measured or estimated), **Verify** and **In
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
-
-- [ ] **`F35` A client relights the whole light reach of every chunk a cell batch touches** - P2, S. Found
-  2026-12-05 (perf-scans-tests, by reading, not measured). `ClientMirror.ApplyNetworkBlockChanges` ends with
-  `Chunk.RemeshAfterBatchEdit` on each touched chunk, which marks every chunk whose light volume overlaps it (up to 27)
-  whatever changed, so a server's settling water or a farm's crops rebuild ~27 chunks per touched chunk per batch on
-  every client, where singleplayer rebuilds only the touched chunks (`ChunkCellCache.Write`). Apply the same rule
-  there: the touched chunks always, the light reach (`MarkLightDirty`, per-chunk box) only for a swap
-  `ChunkCellCache.ChangesLightOrShadow` flags. **Verify**: a loopback `GameServerTests` case counting dirty chunks on
-  the client for a water flow (deterministic) and a lava flow (must still relight). **Invariant**: identical meshes
-  once settled.
 
 - [ ] **`F42` The greedy merge rate** - P2, L. A headless composition probe over three generated sites
   (perf-mesh-weight, 2026-12-05) found the greedy pass merging almost nothing: unit-size quads were 34-71% of the
@@ -640,6 +630,18 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **A client relights only for swaps that change light: F35 (2026-12-21, branch perf-f35)**.
+  `ClientMirror.ApplyNetworkBlockChanges` ran the light-radius `Chunk.RemeshAfterBatchEdit` on every chunk a server
+  cell batch touched, so settling water or a crop farm rebuilt up to 27 chunks per touched chunk on every client. It
+  now writes through its own `ChunkCellCache` (the singleplayer rule): the touched chunks always, the light reach only
+  for a swap `ChangesLightOrShadow` flags. Measured with the loopback
+  `ClientIntentFlowTests.AClientRelightsOnlyForASwapThatChangesLight` (a dam broken in the spawn pocket, chunks a
+  batch turned from clean to dirty, dev desktop shared with other sessions): water flow 146 batches dirtied 849
+  chunks (797 outside the touched ones) -> 169 and 156 batches dirtied 59 and 51 (0 outside); lava is unchanged at
+  11 batches dirtying 297 chunks, ~284 outside the touched ones. Once settled every mesh round the pocket equals a
+  fresh build. No frame-time A/B: the `perf-explore-*` scenarios are singleplayer and never reach `ClientMirror`,
+  and there is no multiplayer scenario.
 
 - **Irregular rivers and winding lakes (2026-12-19, branch rivers-lakes), cost check only**. `RiverShape` adds five
   noise reads to each river ridge sample and `WindingLakes` a cached site lookup over the 3x3 candidate cells to each
