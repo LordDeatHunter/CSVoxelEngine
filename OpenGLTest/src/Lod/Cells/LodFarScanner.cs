@@ -88,8 +88,13 @@ internal sealed class LodFarScanner
         {
             try
             {
-                var worked = RefreshStale();
-                worked |= ScanNext();
+                bool worked;
+                using (TraceRecorder.Zone("lodScan"))
+                {
+                    worked = RefreshStale();
+                    worked |= ScanNext();
+                }
+
                 if (sinceSave.Elapsed.TotalSeconds >= LodConfig.ScannerSaveIntervalSeconds)
                 {
                     _store.SaveDirty();

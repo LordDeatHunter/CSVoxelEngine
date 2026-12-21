@@ -200,6 +200,7 @@ internal sealed class ShadowPass
         }
 
         // The mobs are gathered into one batch and drawn instanced, one draw per part mesh and texture
+        var mobZone = TraceRecorder.Zone("shadow.mobs");
         if (slimes != null && Mobs.SlimeMesh is { } slimeMesh)
         {
             // Through the atlas, which the slime casters have always been alpha-tested against
@@ -233,6 +234,7 @@ internal sealed class ShadowPass
         AddRealmCasters(wildlife, frustum);
         AddSandwormCasters(sandworms, frustum);
         DrawMobCasters();
+        mobZone.Dispose();
 
         // The chests are no part of the chunk casters above: they are drawn from the chest model, lids as they stand
         if (chestChunks != null && chestLids != null && chestChunks.Count > 0)
@@ -416,6 +418,7 @@ internal sealed class ShadowPass
     private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye,
         in Matrix4x4 viewProj)
     {
+        var zone = TraceRecorder.Zone("shadow.walk");
         _casterChunks.Clear();
         for (var i = 0; i < chunks.Count; i++)
         {
@@ -444,8 +447,11 @@ internal sealed class ShadowPass
             _casterChunks.Add(chunk);
         }
 
-        SortTowardLight(viewProj);
+        zone.Dispose();
+        using (TraceRecorder.Zone("shadow.sort"))
+            SortTowardLight(viewProj);
 
+        zone = TraceRecorder.Zone("shadow.fill");
         // Up to two ranges a chunk (ChunkIndexRanges.ShadowRanges)
         _owner.ChunkDraws.BeginPass(_casterChunks.Count * 2);
         var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
@@ -461,6 +467,7 @@ internal sealed class ShadowPass
                 _owner.ChunkDraws.AddRange(slice, firstB, countB, chunk.WorldMin, 1f);
         }
 
+        zone.Dispose();
         // The atlas is on unit 0 for these draws only (the entity casters bind their own skins there)
         var cheap = !ShadowQualities.AnisotropicCasters(GameSettings.ShadowQuality);
         if (cheap) _gl.BindSampler(0, _casterSampler);

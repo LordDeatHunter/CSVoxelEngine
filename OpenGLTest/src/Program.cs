@@ -476,6 +476,7 @@ public static class Program
             return;
         }
 
+        diagnostics.ApplyGraphicsArm();
         if (visualDirector != null)
         {
             // Drive's world calls time themselves; wrapping it in the input shell would
@@ -600,6 +601,8 @@ public static class Program
         FrameProfiler.End(ProfileSection.RenderShell);
 
         FrameProfiler.Begin(ProfileSection.Lighting);
+        using (TraceRecorder.Zone("light.fence"))
+            renderManager.WaitForFrameSlot();
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
         using (TraceRecorder.Zone("light.set"))
             renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
@@ -712,6 +715,7 @@ public static class Program
         renderManager?.Dispose();
         inputManager?.Dispose();
         TraceRecorder.Flush();
+        FrameLog.Flush();
         Log.Shutdown();
     }
 }

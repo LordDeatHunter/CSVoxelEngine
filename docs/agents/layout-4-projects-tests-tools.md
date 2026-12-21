@@ -462,6 +462,8 @@ tools/                                # asset generators: models, animation clip
   generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted
                                       #   hide, leather, bark) and the rock salt tile; --check
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
+  perf-bench.py                       # frame-time benchmark: percentiles, 1% lows, CPU/GPU bound, two builds interleaved or
+                                      #   VOXEL_ARMS in one process, each difference with a confidence interval and a verdict
   perf-lab.ps1                        # runs visual-examples/perf-lab/*.json (one feature per test world) and tabulates
                                       #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv;
                                       #   -Graphics runs each scenario once per VOXEL_GRAPHICS variant, -Repeat interleaves rounds

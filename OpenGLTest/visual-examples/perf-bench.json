@@ -1,0 +1,21 @@
+{
+  // tools/perf-bench.py's default run, about a minute: the generated world settled at spawn, a sprint flight that
+  // streams new chunks the whole way, then the settled cave biomes. Every phase is a mark, so the frame log splits
+  // into "settled" (steady cost), "stream" (hitches, 1% lows) and "cave" (the frame with no sun or far terrain).
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 110, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 24 },
+    { "op": "mark", "name": "settled" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "mark", "name": "stream" },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 8 },
+    { "op": "mark", "name": "travel" },
+    { "op": "teleport", "pos": [3.5, -219.38, 3.5], "yaw": -90, "pitch": -20 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "mark", "name": "cave" },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "bench" }
+  ]
+}

@@ -56,7 +56,7 @@ internal sealed class DevDiagnostics
         const string configuration = "Release";
 #endif
         Log.WriteLine(
-            $"Build: {configuration} | debugger {Debugger.IsAttached} | serverGC {GCSettings.IsServerGC}"
+            $"Build: {configuration} | .NET {Environment.Version} | debugger {Debugger.IsAttached} | serverGC {GCSettings.IsServerGC}"
             + $" | latency {GCSettings.LatencyMode} | cpus {Environment.ProcessorCount}");
     }
 
@@ -85,6 +85,28 @@ internal sealed class DevDiagnostics
         if (rejected.Count > 0)
             Log.WriteLine($"Ignoring {GraphicsOverride.Variable} tokens: {string.Join(", ", rejected)}");
         Log.WriteLine($"Graphics: {GraphicsOverride.Variable}=\"{spec}\" -> {GameSettings.Graphics}");
+    }
+
+    // The graphics options the arms build on, and the arm whose options are in
+    private GraphicsOptions? armBase;
+    private int appliedArm = -1;
+
+    /// <summary>
+    /// Dev override: puts in the graphics options of the frame's VOXEL_ARMS arm (<see cref="FrameArms"/>) when it
+    /// changed since the last frame. An option that rebuilds something (leaf style, render scale) costs that rebuild on
+    /// every switch, so arms are for options read per frame.
+    /// </summary>
+    internal void ApplyGraphicsArm()
+    {
+        if (!FrameArms.Enabled || FrameArms.Current == appliedArm) return;
+        appliedArm = FrameArms.Current;
+        var spec = FrameArms.Specs[appliedArm];
+        if (spec.Length == 0) return;
+
+        var from = armBase ??= GameSettings.Graphics;
+        var rejected = new List<string>();
+        GameSettings.Graphics = GraphicsOverride.Apply(from, spec, RecommendedGraphics.Preset, rejected);
+        if (rejected.Count > 0) throw new InvalidOperationException($"VOXEL_ARMS has unknown tokens: {string.Join(", ", rejected)}");
     }
 
     internal static double ParseTimeOffset(string? timeOverride)

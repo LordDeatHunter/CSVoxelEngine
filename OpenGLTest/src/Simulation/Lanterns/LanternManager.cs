@@ -45,6 +45,7 @@ public sealed class LanternManager
     /// </summary>
     internal void StockUnclaimed(ChunkManager chunks)
     {
+        using var _ = TraceRecorder.Zone("lanterns.sweep");
         _sweepScratch.Clear();
         // The live table, not Values: that one locks every bucket and copies the whole ring into a fresh list each sweep
         foreach (var (_, chunk) in chunks.Chunks.Packed)

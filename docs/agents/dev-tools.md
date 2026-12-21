@@ -218,8 +218,25 @@ busy time, children of each focus method) and `speedscope-callers.py <file> <thr
 (which engine callers a runtime frame such as `ZeroMemoryInternal` or `Monitor.Enter_Slowpath` comes from).
 `visual-examples/perf-explore-surface.json` and `perf-explore-underground.json` are the matching fly-around
 scenarios (settle, cruise, 10x sprint, on foot; cave biomes, shallow caves, hell). The `lighting` row is
-mostly `light.beginFrame`, and that is mostly `ChunkDrawBatch.BeginFrame`'s fence wait: CPU time spent waiting
+mostly `light.fence`, `ChunkDrawBatch.BeginFrame`'s fence wait: CPU time spent waiting
 for the GPU to catch up, so a large `lighting` with an idle CPU means a GPU-bound frame, not slow lighting.
+
+**Benchmarking.** `python tools/perf-bench.py run` is the measuring tool for a performance claim; the `X` overlay is for
+looking around. It plays `visual-examples/perf-bench.json` (about a minute: settled at spawn, a sprint flight that streams,
+the settled cave biomes) and prints per phase the fps, the 1% low, p50/p99/worst frame, CPU work without the fence wait, GPU
+time, GC, whether the CPU or the GPU held the frame (the share of frames that waited on the GPU fence), the costliest CPU and GPU rows, and what the slowest frames spent their
+time in. `--exe before=<root> --exe after=<root> --rounds 4` runs two Release checkouts interleaved (every other round
+backward) and gives each row's difference with a 99% interval and a verdict (FASTER, SLOWER or noise). `--arms` compares inside
+one process, which is far more sensitive than two runs: `--arms "high;high,shadows=off"` prices graphics options that are read
+per frame (not the leaf style, which remeshes, and render scale only alone: it rebuilds its targets on every switch and disturbs the arm after it), and `--arms 2` alternates prototype code that
+branches on `FrameArms.Current` (tag it `// TEMP-DIAG` and strip it). `--env [NAME:]KEY=VALUE` sets a variable for every build or for
+one, to compare a runtime knob on the same checkout (the tool clears every other `VOXEL_*` variable first). `report <folder>` prints a finished run again. Under it
+sit `VOXEL_FRAMELOG=<file.csv>` (`Core/FrameLog`: one row per frame, every section's CPU and every pass's GPU time booked to
+the frame that issued it, the fence wait and the GC pause apart; it times the GPU every frame without the overlay, whose own
+glyphs cost `uiPass`) and `VOXEL_ARMS` (`Core/FrameArms`: blocks of frames per arm; the report drops the frames after a
+switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.walk/sort/fill/draw`, `shadow.mobs/walk/sort/fill`,
+`mobs.gather/draw/update/separate`, `lod.cover`, `map.scan`, `caves.walk`, `lanterns.sweep`, `fires.stations/lavaVents/torches`,
+`light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. Keep other GPU work off the machine during a run.
 
 **Test worlds and the perf lab.** A scenario with a top-level `testWorld` object plays in a
 `Chunks/Sources/TestWorldSource` instead of worldgen, so a capture measures one feature alone instead of

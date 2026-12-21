@@ -170,6 +170,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
             case "mark":
                 // The perf-lab runner (tools/perf-lab.ps1) groups the profiler lines that follow under this name
                 Log.WriteLine($"perf-mark {step.ShotName}");
+                FrameLog.SetMark(step.ShotName!);
                 Advance();
                 break;
 

@@ -97,6 +97,7 @@ internal sealed class TerrainPasses : IDisposable
         var camChunkPos = (camera.RenderEye / Chunk.Size).Floor();
 
         // Sort chunks by distance for better cache coherency and early z-rejection
+        var zone = TraceRecorder.Zone("world.walk");
         _visibleChunks.Clear();
 
         for (var i = 0; i < chunks.Count; i++)
@@ -125,11 +126,14 @@ internal sealed class TerrainPasses : IDisposable
             _visibleChunks.Add((chunk, distSq));
         }
 
+        zone.Dispose();
         // Sort by distance (front to back for better z-buffer performance)
-        _visibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));
+        using (TraceRecorder.Zone("world.sort"))
+            _visibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));
 
         LastVisibleChunkCount = _visibleChunks.Count;
 
+        zone = TraceRecorder.Zone("world.fill");
         _owner.ChunkDraws.BeginPass(_visibleChunks.Count * ChunkIndexRanges.MaxFacingRuns);
 
         var fringeReach = FringeDistance.BlocksOf(GameSettings.FringeDistance);
@@ -149,7 +153,9 @@ internal sealed class TerrainPasses : IDisposable
                 _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha);
         }
 
-        DrawOpaqueRun(viewProj);
+        zone.Dispose();
+        using (TraceRecorder.Zone("world.draw"))
+            DrawOpaqueRun(viewProj);
     }
 
     // The segment starts of the current opaque run (HizOcclusion.SegmentStarts), reused every frame.

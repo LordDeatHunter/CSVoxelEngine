@@ -921,6 +921,19 @@ public class RenderManager : IDisposable
     }
 
     /// <summary>
+    /// Exactly once a frame, before any pass appends to it: the chunk draw ring rolls onto its next slot and waits on
+    /// the fence that says the GPU is done reading it. Call it outside every <see cref="GpuPassTimer"/> range: the wait
+    /// flushes, so a range already open would start on the GPU and then count its idle time until the next commands
+    /// arrive, which reads as GPU work exactly when the CPU is the limit (and feeds the Auto render scale).
+    /// </summary>
+    internal void WaitForFrameSlot()
+    {
+        _chunkDraws.BeginFrame();
+        // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
+        EntityInstances.BeginFrame();
+    }
+
+    /// <summary>
     /// Binds and clears the HDR scene target (color to the flat sky fallback, and depth), paints the sky dome and the sun over
     /// it (<see cref="SkyPasses.RenderSky"/>), and leaves the GL state the world passes expect.
     /// <paramref name="camera"/> only orients the dome and the sun quad; a null camera skips
@@ -949,12 +962,6 @@ public class RenderManager : IDisposable
             rot.M41 = rot.M42 = rot.M43 = 0f;
             Sky.RenderSky(rot, camera.GetProjectionMatrix(), Lighting.SkyFrame);
         }
-
-        // Exactly once a frame, before any pass appends to it: the ring rolls onto its next
-        // slot and waits on the fence that says the GPU is done reading it.
-        _chunkDraws.BeginFrame();
-        // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
-        EntityInstances.BeginFrame();
 
         worldShader.Use();
         worldShader.SetUniform(_locAlphaCutoff, LightingConfig.AlphaCutoff);

@@ -25,6 +25,7 @@ internal static class MobSeparation
     /// property; a resolved pair writes its two moved centers back, so every test sees the live positions.</remarks>
     public static void Separate(IReadOnlyList<Mob> mobs, ChunkManager chunks)
     {
+        using var _ = TraceRecorder.Zone("mobs.separate");
         var count = mobs.Count;
         if (count < 2) return;
         var bodies = Bodies(count);

@@ -96,6 +96,9 @@ public static class FrameProfiler
 
     internal static readonly int SectionCount = Labels.Length;
 
+    /// <summary>The row label of the section at <paramref name="index"/>, <see cref="FrameLog"/>'s column name.</summary>
+    internal static string LabelOf(int index) => Labels[index];
+
     // Per-frame scratch, cleared by EndFrame
     private static readonly long[] _startTicks = new long[Labels.Length];
     private static readonly long[] _frameTicks = new long[Labels.Length];
@@ -275,6 +278,8 @@ public static class FrameProfiler
         var wall = _lastFrameEnd == 0 ? 0 : now - _lastFrameEnd;
         if (TraceRecorder.Enabled && _lastFrameEnd != 0) TraceRecorder.Record("frame", _lastFrameEnd, now);
         _lastFrameEnd = now;
+        FrameLog.EndFrame(now, wall, _frameTicks, _chunkCount, _visibleChunkCount);
+        FrameArms.Advance();
 
         long sum = 0;
         for (var i = 0; i < SectionCount; i++)

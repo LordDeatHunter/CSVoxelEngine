@@ -164,6 +164,7 @@ internal sealed class MobDirector
     /// then converts the cells the bodies' status effects pulsed (<see cref="ApplyStatusBlockActions"/>).</summary>
     internal void Update(double deltaTime)
     {
+        using var _ = TraceRecorder.Zone("mobs.update");
         RefreshTargets();
         // The natural cap grows with the players in play, and a server's players report only positions,
         // so their headings (which the ring spawners lead) are estimated here

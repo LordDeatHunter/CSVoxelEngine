@@ -152,7 +152,8 @@ internal sealed class WorldRenderer
     internal void Render(RenderManager renderManager)
     {
         // The cave cull first: the passes below read what it reached
-        _chunkManager.UpdateCaveCull(Camera.RenderEye);
+        using (TraceRecorder.Zone("caves.walk"))
+            _chunkManager.UpdateCaveCull(Camera.RenderEye);
 
         // Depth-only sun pass first: every world draw below samples the shadow map it fills. It
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
@@ -496,7 +497,8 @@ internal sealed class WorldRenderer
         var deltaTime = double.IsNaN(_mapTime) ? 0f : (float)(Now - _mapTime);
         _mapTime = Now;
         var eye = Camera.Position;
-        tracker.Update(eye, deltaTime);
+        using (TraceRecorder.Zone("map.scan"))
+            tracker.Update(eye, deltaTime);
         _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, Inventory.TowerMarks,
             Inventory.DungeonMarks);
         var focus = new Vector2(eye.X, eye.Z);

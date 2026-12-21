@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Numerics;
 using Silk.NET.OpenGL;
 
@@ -101,7 +102,9 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
         {
             // SyncObjectMask.Bit is Silk's current name for GL_SYNC_FLUSH_COMMANDS_BIT (0x1); the
             // spelled-out alias is deprecated. It flushes, so a wait cannot deadlock on unsubmitted work.
+            var waitStart = Stopwatch.GetTimestamp();
             var result = _gl.ClientWaitSync(_fences[_slot], SyncObjectMask.Bit, FenceTimeoutNs);
+            FrameLog.AddWait(Stopwatch.GetTimestamp() - waitStart);
             if (result is GLEnum.TimeoutExpired or GLEnum.WaitFailed && !_fenceWarned)
             {
                 _fenceWarned = true;

@@ -119,12 +119,17 @@ internal sealed class MobPasses : IDisposable
         if (camera == null) return;
         _viewProj = camera.GetViewProjection();
         var frustum = new Frustum(_viewProj);
-        GatherSlimes(slimes, frustum);
-        GatherGoblins(goblins, frustum);
-        foreach (var mobs in realmKinds)
-            GatherRealmMobs(mobs, frustum);
-        GatherSandworms(worms, frustum);
-        DrawBatch(mirror: false);
+        using (TraceRecorder.Zone("mobs.gather"))
+        {
+            GatherSlimes(slimes, frustum);
+            GatherGoblins(goblins, frustum);
+            foreach (var mobs in realmKinds)
+                GatherRealmMobs(mobs, frustum);
+            GatherSandworms(worms, frustum);
+        }
+
+        using (TraceRecorder.Zone("mobs.draw"))
+            DrawBatch(mirror: false);
     }
 
     /// <summary>The water mirror's mobs through <paramref name="viewProj"/>: the slimes, goblins and realm mobs it

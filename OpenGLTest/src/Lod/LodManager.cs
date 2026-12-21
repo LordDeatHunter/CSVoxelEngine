@@ -266,7 +266,8 @@ public class LodManager
 
         // A region added above draws nothing until this pass gives it its runs; the add bumps the region-set
         // version, so the pass runs in the very frame it appears
-        UpdateCoverFlags(chunkManager, camChunk, deltaTime);
+        using (TraceRecorder.Zone("lod.cover"))
+            UpdateCoverFlags(chunkManager, camChunk, deltaTime);
     }
 
     /// <summary>

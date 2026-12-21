@@ -598,6 +598,8 @@ OpenGLTest/
       ColorSpace.cs            # exact sRGB transfer functions
       FastNoiseLite.cs         # vendored, don't reformat
       FileUtils.cs             # ReadFile: reads a file by path (assets are opened relative to the working directory)
+      FrameArms.cs             # opt-in VOXEL_ARMS in-process A/B: rotates blocks of frames through prototype arms or graphics options
+      FrameLog.cs              # opt-in VOXEL_FRAMELOG: one CSV row per frame (section CPU, pass GPU, fence wait, GC) for tools/perf-bench.py
       FrameProfiler.cs         # per-frame CPU timing, collected on every frame, plus
                                #   per-pass GPU timing, which is gated by GpuTimingGate, call counts and GC pauses
       LaunchMode.cs            # GL-free rule: VOXEL_SCRIPT/SPAWN/LOOK bypass the menu (storeless world)

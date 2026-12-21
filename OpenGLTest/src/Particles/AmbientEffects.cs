@@ -136,6 +136,7 @@ internal sealed class AmbientEffects
     /// after the stations ticked and before the fire particles run.</summary>
     internal void GatherStationFires(float deltaTime)
     {
+        using var _ = TraceRecorder.Zone("fires.stations");
         _fireCells.Clear();
         _fireCells.AddRange(_campfires.LitCells);
         _fireCells.AddRange(_kilns.LitCells);
@@ -617,6 +618,7 @@ internal sealed class AmbientEffects
     /// </summary>
     internal void GatherLavaVents(Vector3 eye)
     {
+        using var _ = TraceRecorder.Zone("fires.lavaVents");
         _lavaVents.Clear();
         _lavaVentChunks.Clear();
         const float radius = ParticleConfig.LavaVentRadius;
@@ -720,6 +722,7 @@ internal sealed class AmbientEffects
     /// </summary>
     internal void UpdateTorchFlames(float deltaTime, Vector2 wind)
     {
+        using var _ = TraceRecorder.Zone("fires.torches");
         if (_serverMode)
             return;
         var eye = Camera.RenderEye;

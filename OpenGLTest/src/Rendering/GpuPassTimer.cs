@@ -83,7 +83,7 @@ internal sealed class GpuPassTimer : IDisposable
         // Latched once, here, and never re-read mid-frame: EndGpuPass advances _gpuPassSegUsed, so a
         // flip landing between a BeginGpuPass and its EndGpuPass would open a TIME_ELAPSED range that
         // is never closed and desync every later pass's segment index for the rest of the frame.
-        _gpuTimingOn = GpuTimingGate.ShouldTime(overlayOn, _gpuFrameIndex);
+        _gpuTimingOn = FrameLog.Enabled || GpuTimingGate.ShouldTime(overlayOn, _gpuFrameIndex);
         _gpuFrameIndex++;
         if (_gpuTimingOn) _gpuTimedFrames++;
 
@@ -111,12 +111,16 @@ internal sealed class GpuPassTimer : IDisposable
                 QueryObjectParameterName.Result, out long nanoseconds);
             _gpuQueryCalls++;
             FrameProfiler.ReportGpuPass((ProfileSection)s, nanoseconds);
+            FrameLog.ReportGpu(GpuRingSize, (ProfileSection)s, nanoseconds);
             frameNs += nanoseconds;
             read++;
         }
         // A whole timed frame, only when none of its ranges was dropped
         if (pending > 0 && read == pending)
+        {
             _onFrameGpuMs?.Invoke(frameNs / 1e6);
+            FrameLog.ReportGpuFrameComplete(GpuRingSize);
+        }
 
         Array.Clear(_gpuPassSegUsed);
     }

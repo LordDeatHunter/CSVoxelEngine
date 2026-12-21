@@ -13,13 +13,20 @@ Tracking lives in `plans/PERF.md` (ranked items with their measurements) and `pl
 - Wrap new work in `FrameProfiler.Begin/End` (main thread only) rather than a private stopwatch.
 - Run-to-run swing at rest is ~0.4 ms and every CPU section moves together, so **compare interleaved pairs, never single runs**.
 
+## Start here
+`python tools/perf-bench.py run` (about a minute) is the measuring tool: fps, 1% low, percentiles, CPU and GPU rows, whether the CPU or the GPU held the frame, and what the slowest frames did, for a settled, a streaming and a cave phase. See "Benchmarking" in `docs/agents/dev-tools.md`.
+- **Prefer arms to builds.** The same build can read 208 and 302 fps in two runs, so branch the prototype on `FrameArms.Current` (`// TEMP-DIAG`) and run `--arms 2`; it resolves about 0.1 ms. Two builds need `--exe before=<root> --exe after=<root> --rounds 4` or more.
+- **Price before building.** An arm that skips the work entirely gives the ceiling in one run. Stop if the ceiling is small.
+- **Check that the arm did what you think**: a pass it cannot touch must not move, `visible` must match when the picture should, and the log must show the option applied (`renderscale` takes a level, not a percentage).
+- **Say which regime an entry pays in.** A CPU win gives no fps while the GPU holds the frame, and the other way round.
+
 ## What to read
 `X` (or `VOXEL_DEBUG=1`, which also works in scripted runs, where pressing X never does) prints the profiler snapshot once a second: frame ms, FPS, CPU sum vs GPU `TIME_ELAPSED`, GC collections/s, loaded/visible chunks, one row per section (`chunk*`, `lod`, `entities`, `fluidTick`, `lighting`, `shadowNear`, `shadowFar`, `reflect`, `worldPass`, `aoPass`, `waterPass`, `postPass`, `uiPass`, ...) as avg/worst ms. Notes: `other` is unclaimed wall time; `shadowNear` + `shadowFar` is the whole shadow pass, and either one's GPU suffix can be dropped on a line independently (`shadowFar` more often), so sum them only over lines where both report; GPU passes that do not run every frame (`selectPass`) can read `--`; the overlay's own glyphs land in `uiPass`.
 Worker-thread costs (meshing, worldgen) never show in the per-frame profiler.
 
 ## Isolating a feature
 `pwsh tools/perf-lab.ps1 [-Scenario void,flat,water]` runs the perf-lab scenarios (`OpenGLTest/visual-examples/perf-lab/`): each plays in a `testWorld` (void, flat floor, pool, grove, mob crowd, big shapes; see "Test worlds and the perf lab" in `docs/agents/dev-tools.md`) and prints one row per `mark`ed phase. Start there to find *which* feature costs, then add a scenario for a new suspect (a shape list, a `grow`/`spawn` grid) instead of guessing from the full world. `worldgen.json` is the reference row: when it is far heavier than the isolated rows added up, the cost is in what worldgen adds (terrain detail, LOD, sea reflections), not in any one lab feature.
-A large `lighting` row is the GPU fence wait in `light.beginFrame`, i.e. a GPU-bound frame; read the GPU column instead.
+A large `lighting` row is the GPU fence wait in `light.fence`, i.e. a GPU-bound frame; read the GPU column instead.
 
 ## Before/after recipe
 1. `git worktree add --detach <scratchpad>/before HEAD`, build it Release.
