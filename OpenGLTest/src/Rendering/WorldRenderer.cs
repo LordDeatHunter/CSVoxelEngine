@@ -461,9 +461,10 @@ internal sealed class WorldRenderer
     private string[] DebugInfo()
     {
         var eye = Camera.Position;
+        // The sample is normalized (0..1); the overlay shows the stored 0..15 levels.
         var light = EntityLight.Sample(_chunkManager, eye);
         return DebugInfoLines.Build(Camera.Position, Camera.Yaw, Camera.Pitch, LocalPlayer.EyeSurfaceBiome.ToString(),
-            (light.Sun, light.Block));
+            (light.Sun * 15f, light.Block * 15f));
     }
 
     /// <summary>
