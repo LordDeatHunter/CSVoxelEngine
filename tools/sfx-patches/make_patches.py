@@ -526,6 +526,60 @@ def _(i, k):
     ], seed=361 + i, master=[trans(3), rev(0.1, 0.05, 150)])
 
 
+# ---------------------------------------------------------------- guard blocks
+# A blow turned by a raised guard (an item's `guard.sound`). It is heard while a fight is on, over the mob's hit, so it is
+# leveled with the body hits and starts on the contact like them; the body behind it says what took the blow
+
+
+@group("shield_block", 3, -17)
+def _(i, k):
+    # A wooden shield: a broad board struck flat, held in the arm so it barely rings. A dry knock at 500-1000 Hz
+    # (planks, not a drum skin: little under 200 Hz and no ringing low mode), a short slap of the face, a crack of the
+    # edge of the blow and a split-second rattle of the rim. A board with its low end boosted read as a drum hit
+    return patch("", [
+        L("board", modal("wood", 0.44 + 0.03 * k, 0.9, 0.85, modes=30), fx=[{"type": "eq", "low_db": -4, "high_db": 2}]),
+        L("knock", noise("pink"), env([(0, 0), (1, 1), (45, 0)]), 0, [bp(640 - 40 * k, 1.0)]),
+        L("splinter", noise("crackle", env([(0, 2400), (60, 600)])), env([(0, 1), (70, 0)]), -8,
+          [{"type": "resonator", "material": "wood", "size": 0.3 + 0.03 * k, "damping": 0.6, "mix": 0.8}]),
+        thud(240, 70, -9),
+        L("slap", noise("pink"), env([(0, 1), (16, 0)]), -4, [bp(1800 + 150 * k, 0.8)]),
+        click(3400 + 200 * k, 5, -9),
+        L("rim", parts("click", env([(4, 120), (90, 0)]), (900, 3200), (2, 9)), env([(0, 1), (110, 0)], "linear"), -14),
+    ], seed=901 + i, master=[hp(140), shaper(9), rev(0.12, 0.06, 180)])
+
+
+@group("shield_block_metal", 3, -17)
+def _(i, k):
+    # A metal shield: a dished plate struck hard, a bright clang held short by the arm behind it (shorter and lower
+    # than a mining hit on metal, wider than a blade), the blow's thud under it and the boss rattling
+    return patch("", [
+        L("plate", modal("metal", 0.62 + 0.05 * k, 0.85, 0.85, modes=40)),
+        click(3600 + 300 * k, 6, -6),
+        thud(200, 110, -1),
+        L("boss", noise("pink"), env([(0, 0), (2, 1), (50, 0)]), -5, [bp(620 + 40 * k, 1.4)]),
+        L("rattle", parts("ping", env([(10, 70), (180, 0)]), (1600, 5200), (6, 30), jitter=12), env([(0, 1), (220, 0)], "linear"), -17),
+    ], seed=911 + i, master=[shaper(6), rev(0.14, 0.07, 220)])
+
+
+@group("blade_parry", 3, -18)
+def _(i, k):
+    # A blade turning a blow: steel on steel, the edge catching the other with a sharp hit and grinding along it for a
+    # tenth of a second or two (stick-slip through a metal resonator, high and bright, its slips speeding up as the edges
+    # part) while the blade rings out under it, almost nothing under 300 Hz. A long, lightly damped ring alone read as a
+    # bell: the scrape has to carry it
+    return patch("", [
+        L("ring", modal("metal", 0.26 + 0.03 * k, 0.95, 0.6, modes=36), gain=-4),
+        click(5200 + 300 * k, 5, -4),
+        L("scrape", {"type": "friction", "rate_hz": env([(0, 700 + 80 * k), (220, 2400)], "linear"), "roughness": 0.8,
+                     "grain_ms": [0.05, 0.4], "cascade": 0.6, "gain_jitter_db": 10},
+          env([(0, 0), (6, 1), (130 + 20 * i, 0.7), (260 + 20 * i, 0)], "linear"), 2,
+          [{"type": "resonator", "material": "metal", "size": 0.18 + 0.02 * k, "damping": 0.7, "mix": 0.6}, hp(1500), lp(10000)],
+          start=4),
+        L("hiss", noise(), env([(0, 0), (8, 1), (200 + 20 * i, 0)]), -12, [bp(env([(0, 3500), (220, 6500)]), 1.2)], start=4),
+        thud(320, 60, -10),
+    ], seed=921 + i, master=[hp(250), shaper(4), rev(0.14, 0.07, 220)])
+
+
 # ---------------------------------------------------------------- item uses
 @group("bucket_fill", 2, -21)
 def _(i, k):

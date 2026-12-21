@@ -755,7 +755,9 @@ own stamina could pay a block (`PlayerGuard.RaisedAndAffordable`), `ServerPlayer
 copy from that flag (after the item's raise time) and lowers it when the flag drops, and `ServerPlayer.TakeHit` blocks
 through it, wears the guarding item and counts the block into the next `PlayerStatus` (`GuardBlocks`, protocol 87),
 which the client mirrors (`PlayerGuard.MirrorBlock`: its guard spent, its stamina paid, the block played). Remote
-players pose the guard from the same flag. `MobDirector.Update`
+players pose the guard from the same flag, and hear its blocks: `TakeHit` marks `ServerPlayer.GuardBlockUnheard`, and
+`PlayerSessions.TickPlayers` queues the guarding item's `guard.sound` as a world sound at the player, excepting that
+player (`GameServerTests`). `MobDirector.Update`
 (World's mob component) rebuilds the target list each frame right before it runs the slime and goblin managers: singleplayer's is the
 `Camera` (immune while creative or flying; its `TakeHit` applies only the knockback, since World
 still bills the managers' `DamageDealtThisFrame` to its own pool, so singleplayer is unchanged),

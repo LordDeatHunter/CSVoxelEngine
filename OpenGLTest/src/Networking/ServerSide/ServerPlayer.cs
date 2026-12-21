@@ -327,6 +327,7 @@ public sealed class ServerPlayer : IMobTarget
         {
             WearGuard();
             _pendingGuardBlocks = (byte)Math.Min(byte.MaxValue, _pendingGuardBlocks + 1);
+            GuardBlockUnheard = true;
             QueueKnockback(awayHorizontal, knockbackSpeed * CombatConfig.GuardBlockedKnockbackShare,
                 lift * CombatConfig.GuardBlockedKnockbackShare);
             StatusDirty = true;
@@ -357,6 +358,10 @@ public sealed class ServerPlayer : IMobTarget
     public PlayerDodge Dodge { get; } = new();
 
     private byte _pendingGuardBlocks;
+
+    /// <summary>Whether the guard turned a blow the players near have not heard yet: set by <see cref="TakeHit"/>, cleared
+    /// by the tick that queues the guarding item's sound for them (the guarding player's own client plays its own).</summary>
+    public bool GuardBlockUnheard { get; set; }
 
     /// <summary>Hands over the number of blows the guard blocked since the last status (for it to tell the client) and
     /// clears it.</summary>

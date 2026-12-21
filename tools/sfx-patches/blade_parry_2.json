@@ -1,0 +1,233 @@
+{
+  "name": "blade_parry_2",
+  "seed": 922,
+  "duration": "auto",
+  "layers": [
+    {
+      "id": "ring",
+      "source": {
+        "type": "modal",
+        "material": "metal",
+        "size": 0.29,
+        "damping": 0.6,
+        "mode_count": 36,
+        "strike": {
+          "hardness": 0.95,
+          "position": 0.28
+        }
+      },
+      "gain_db": -4,
+      "fx": []
+    },
+    {
+      "id": "contact",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -4,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 5500.0,
+          "q": 0.8,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    },
+    {
+      "id": "scrape",
+      "source": {
+        "type": "friction",
+        "rate_hz": {
+          "env": [
+            [
+              0,
+              780.0
+            ],
+            [
+              220,
+              2400
+            ]
+          ],
+          "curve": "linear"
+        },
+        "roughness": 0.8,
+        "grain_ms": [
+          0.05,
+          0.4
+        ],
+        "cascade": 0.6,
+        "gain_jitter_db": 10
+      },
+      "gain_db": 2,
+      "fx": [
+        {
+          "type": "resonator",
+          "material": "metal",
+          "size": 0.19999999999999998,
+          "damping": 0.7,
+          "mix": 0.6
+        },
+        {
+          "type": "filter",
+          "mode": "highpass",
+          "hz": 1500,
+          "q": 0.707,
+          "slope": 12
+        },
+        {
+          "type": "filter",
+          "mode": "lowpass",
+          "hz": 10000,
+          "q": 0.707,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            150,
+            0.7
+          ],
+          [
+            280,
+            0
+          ]
+        ],
+        "curve": "linear"
+      },
+      "start_ms": 4
+    },
+    {
+      "id": "hiss",
+      "source": {
+        "type": "noise",
+        "color": "white"
+      },
+      "gain_db": -12,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": {
+            "env": [
+              [
+                0,
+                3500
+              ],
+              [
+                220,
+                6500
+              ]
+            ],
+            "curve": "exp"
+          },
+          "q": 1.2,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            220,
+            0
+          ]
+        ],
+        "curve": "exp"
+      },
+      "start_ms": 4
+    },
+    {
+      "id": "thud",
+      "source": {
+        "type": "noise",
+        "color": "pink"
+      },
+      "gain_db": -10,
+      "fx": [
+        {
+          "type": "filter",
+          "mode": "bandpass",
+          "hz": 320,
+          "q": 0.6,
+          "slope": 12
+        }
+      ],
+      "amp": {
+        "env": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            60,
+            0
+          ]
+        ],
+        "curve": "exp"
+      }
+    }
+  ],
+  "master": {
+    "fx": [
+      {
+        "type": "filter",
+        "mode": "highpass",
+        "hz": 250,
+        "q": 0.707,
+        "slope": 12
+      },
+      {
+        "type": "shaper",
+        "drive_db": 4,
+        "curve": "tanh"
+      },
+      {
+        "type": "reverb",
+        "size": 0.14,
+        "decay_ms": 220,
+        "mix": 0.07,
+        "damping": 0.5
+      }
+    ],
+    "normalize": {
+      "lufs": -18,
+      "peak_db": -1
+    }
+  }
+}

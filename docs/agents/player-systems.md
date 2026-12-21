@@ -249,7 +249,8 @@ again; an empty pool blocks nothing, and swapping the guarding item away spends 
 with any swing buffered behind it (`LeftClickAction` resets its combos and calls `PlayerModel.CancelBladeSwing`), so a
 guard raised right after an attack is a guard, never a second swing. `LocalGuard.Update` plays each
 block once (the item's sound, sparks, a jolt of the view) and, where authoritative, wears the guarding item
-(`GuardWearPerBlock`). The pose is `ArmOverlays`' guard frame over `PlayerModel.GuardBlend` (`SetGuard`): a shield arm
+(`GuardWearPerBlock`). The sounds are `shield_block` (the wooden shield's dull knock), `shield_block_metal` (the metal
+shields' clang) and `blade_parry` (a sword's ringing scrape), synthesized in `tools/sfx-patches/`. The pose is `ArmOverlays`' guard frame over `PlayerModel.GuardBlend` (`SetGuard`): a shield arm
 swung up before the chest, or a sword arm brought forward before the right of the chest. The item itself is turned by its
 own `guard.raisedRotation` (degrees added to `display.rotation`, eased in with the blend: `PlayerModel.GuardRotationOffset`)
 about the palm (`HeldItemPose.Turned`, so the grip stays in the hand; a sword's sinks from its resting spot just clear
