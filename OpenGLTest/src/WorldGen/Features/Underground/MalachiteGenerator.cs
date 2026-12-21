@@ -68,6 +68,13 @@ public static class MalachiteGenerator
             worldX0, worldY0, worldZ0, new VeinRule(caves?.Cells));
     }
 
+    /// <summary><see cref="Stamp(ushort[], int, int, int, CaveBiomeMap)"/> over the shared host scan
+    /// (<see cref="OreVeins"/>): identical output, no host scan of its own.</summary>
+    internal static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves,
+        OreHostScan hosts) =>
+        hosts.Stamp(blocks, VeinNoise, WorldGenerationConfig.MalachiteThreshold, worldX0, worldY0, worldZ0,
+            new VeinRule(caves?.Cells), false, 0, Chunk.Size - 1);
+
     /// <summary>Malachite replaces stone only, its threshold shifted by each cell's cave biome (null: all plain).</summary>
     private readonly struct VeinRule(byte[]? biomes) : IOreLatticeRule
     {

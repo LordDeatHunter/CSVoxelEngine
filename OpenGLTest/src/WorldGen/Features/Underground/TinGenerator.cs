@@ -37,4 +37,10 @@ public static class TinGenerator
     /// <summary>Replaces stone cells inside the band and a vein blob with ore.</summary>
     public static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves) =>
         Ore.Stamp(blocks, worldX0, worldY0, worldZ0, caves);
+
+    /// <summary><see cref="Stamp(ushort[], int, int, int, CaveBiomeMap)"/> over the shared host scan
+    /// (<see cref="OreVeins"/>): identical output, no host scan of its own.</summary>
+    internal static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves,
+        OreHostScan hosts) =>
+        Ore.Stamp(blocks, worldX0, worldY0, worldZ0, caves, hosts);
 }

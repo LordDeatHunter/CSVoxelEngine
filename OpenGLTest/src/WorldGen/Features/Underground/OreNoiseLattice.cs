@@ -110,6 +110,16 @@ internal static class OreNoiseLattice
     /// </summary>
     public static void StampHostCells<TRule>(ushort[] blocks, OpenSimplex2Batch noise, float threshold,
         int worldX0, int worldY0, int worldZ0, TRule rule, ReadOnlySpan<bool> hostCells)
+        where TRule : struct, IOreLatticeRule =>
+        StampHostCells(blocks, noise, threshold, worldX0, worldY0, worldZ0, rule, hostCells, default);
+
+    /// <summary>
+    /// <see cref="StampHostCells{TRule}(ushort[], OpenSimplex2Batch, float, int, int, int, TRule, ReadOnlySpan{bool})"/>
+    /// that also marks in <paramref name="written"/> (by <see cref="CellOf"/>, when not empty) every lattice cell in
+    /// which it replaced a block, so a shared host scan (<see cref="OreHostScan"/>) can rescan just those.
+    /// </summary>
+    public static void StampHostCells<TRule>(ushort[] blocks, OpenSimplex2Batch noise, float threshold,
+        int worldX0, int worldY0, int worldZ0, TRule rule, ReadOnlySpan<bool> hostCells, Span<bool> written)
         where TRule : struct, IOreLatticeRule
     {
         // The lattice points some host cell's corners need: exactly the ones a lazy sampling would read
@@ -138,9 +148,11 @@ internal static class OreNoiseLattice
         for (var cy = 0; cy < Cells; cy++)
         for (var cz = 0; cz < Cells; cz++)
         {
-            if (!hostCells[cx * Cells * Cells + cy * Cells + cz]) continue;
+            var cell = cx * Cells * Cells + cy * Cells + cz;
+            if (!hostCells[cell]) continue;
 
-            StampCell(blocks, threshold, worldX0, worldY0, worldZ0, rule, samples, cx, cy, cz);
+            if (StampCell(blocks, threshold, worldX0, worldY0, worldZ0, rule, samples, cx, cy, cz) && !written.IsEmpty)
+                written[cell] = true;
         }
     }
 
@@ -188,8 +200,9 @@ internal static class OreNoiseLattice
             samples[points[i]] = values[i];
     }
 
-    /// <summary>Stamps the host cells of one lattice cell (cx, cy, cz) of a chunk from its sampled corners.</summary>
-    private static void StampCell<TRule>(ushort[] blocks, float threshold,
+    /// <summary>Stamps the host cells of one lattice cell (cx, cy, cz) of a chunk from its sampled corners; whether it
+    /// replaced any.</summary>
+    private static bool StampCell<TRule>(ushort[] blocks, float threshold,
         int worldX0, int worldY0, int worldZ0, TRule rule, ReadOnlySpan<float> samples, int cx, int cy, int cz)
         where TRule : struct, IOreLatticeRule
     {
@@ -204,8 +217,9 @@ internal static class OreNoiseLattice
         var c111 = samples[corner + GridSq + Grid + 1];
         var max = Max(c000, c001, c010, c011, c100, c101, c110, c111);
         // No cell's threshold is below threshold + MinThresholdShift (float addition is monotone)
-        if (max <= threshold + rule.MinThresholdShift) return;
+        if (max <= threshold + rule.MinThresholdShift) return false;
 
+        var replaced = false;
         var x0 = cx * Stride;
         var y0 = cy * Stride;
         var z0 = cz * Stride;
@@ -227,7 +241,10 @@ internal static class OreNoiseLattice
             if (Trilinear(c000, c001, c010, c011, c100, c101, c110, c111, fx, fy, fz) <= t) continue;
 
             blocks[i] = rule.Replacement(worldX0 + x, worldY0 + y, worldZ0 + z);
+            replaced = true;
         }
+
+        return replaced;
     }
 
     /// <summary>Whether the largest of the 8 corners is above the threshold.</summary>

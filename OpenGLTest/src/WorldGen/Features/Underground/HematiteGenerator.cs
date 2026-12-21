@@ -71,6 +71,16 @@ public static class HematiteGenerator
             worldX0, worldY0, worldZ0, new VeinRule(WorldGenerationConfig.HematiteMaxY - worldY0, caves?.Cells));
     }
 
+    /// <summary><see cref="Stamp(ushort[], int, int, int, CaveBiomeMap)"/> over the shared host scan
+    /// (<see cref="OreVeins"/>): identical output, no host scan of its own.</summary>
+    internal static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves,
+        OreHostScan hosts)
+    {
+        var maxLocalY = WorldGenerationConfig.HematiteMaxY - worldY0;
+        hosts.Stamp(blocks, VeinNoise, WorldGenerationConfig.HematiteThreshold, worldX0, worldY0, worldZ0,
+            new VeinRule(maxLocalY, caves?.Cells), false, 0, maxLocalY);
+    }
+
     /// <summary>
     /// Hematite replaces stone only, and only at or below the ceiling. <see cref="IsHost"/> sees
     /// chunk-local coordinates, so the ceiling is captured as a local Y (the world ceiling less
