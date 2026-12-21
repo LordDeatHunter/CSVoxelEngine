@@ -93,7 +93,8 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `MobDirector` on authoritative worlds: the local inventory, or each `ServerPlayer`'s, flagging `InventoryChanged`), at
   the column of its way in (`DungeonSite.WayIn`: the shaft, or the entry tunnel's mouth). The marks are the player's
   `DungeonMarks` (kind name and column, discovery order), saved in `player.json` (`InventoryData.DungeonMarks`) and carried
-  in the inventory snapshot (protocol 135). They are never shared with a party nor forgotten. `DungeonDiscoveryTests`;
+  in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
+  see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
   `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
 - **Tower maps.** `tower_map` (`use.action: "mark_tower"`, `TowerMapItem`, found in surface ruin chests:
   `loot/ruin_surface.json`) is used like a scroll: a right-click marks the nearest battle tower the player has neither

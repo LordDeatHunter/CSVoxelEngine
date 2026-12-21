@@ -44,8 +44,6 @@ Nothing.
 - [ ] **`PL-10` Rope bridges and ladders** - P3, M. The citadel's bridges are plank decks with fence rails and the mineshaft
   climbs a rope, because no rope-bridge or ladder block exists. **Hook:** new blocks, then `SkyCitadels.BridgeCell` and
   `mineshaft_headframe`.
-- [ ] **`PL-11` Share dungeon marks with a party** - P3, S. Tower marks are shared through `PlayerGroups.SyncTowers`; dungeon
-  marks are not. **Hook:** a `SyncDungeons` beside it.
 - [ ] **`PL-12` Forget a cleared hideout's mark** - P3, S. A hideout whose sleepers are all gone stays pinned. **Hook:**
   `DungeonDiscovery`, reading the beds' `SleeperBed.VacatedBit`.
 - [ ] **`PL-13` Sky trees inside a citadel footprint** - P3, S. A tree's crown above a keep's template height can float after
