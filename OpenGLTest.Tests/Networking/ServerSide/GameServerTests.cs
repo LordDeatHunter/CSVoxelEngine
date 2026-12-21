@@ -3499,6 +3499,40 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ABlowAPlayersGuardTurnsIsHeardByThePlayersNearInTheGuardingItemsSound()
+    {
+        var guarder = Connect("Guarder");
+        var listener = Connect("Listener");
+        var player = PlayerOf(guarder);
+        var shield = ContentRegistry.RequireItem("wooden_shield").Id;
+        Assert.True(player.Inventory.Add(shield, 1, autoEquip: false));
+        var instance = player.Inventory.ToolEntries().Single(t => t.ItemId == shield).InstanceId;
+        Assert.True(player.Inventory.EquipTool(Inventory.OffhandIndex, instance));
+        player.Yaw = -90f; // facing -Z: a blow from the front pushes toward +Z
+        player.Flags = (byte)NetPlayerFlags.Guarding;
+        player.UpdateGuard(1f);
+        var sound = player.Status.Guard.Profile!.Sound;
+        DrainAll();
+
+        Assert.False(player.TakeHit(10, HitKind.Melee, Vector3.UnitZ, 4f, 0f));
+        PumpFor(0.2);
+        DrainAll();
+
+        // The listener hears the block once; the guarder's own client plays it from its status instead
+        Assert.Single(InboxOf(listener).Sounds, s => s.Group == sound);
+        Assert.DoesNotContain(InboxOf(guarder).Sounds, s => s.Group == sound);
+
+        // A blow that lands is no block
+        player.Flags = 0;
+        player.UpdateGuard(0.01f);
+        InboxOf(listener).Sounds.Clear();
+        Assert.True(player.TakeHit(10, HitKind.Melee, Vector3.UnitZ, 4f, 0f));
+        PumpFor(0.2);
+        DrainAll();
+        Assert.DoesNotContain(InboxOf(listener).Sounds, s => s.Group == sound);
+    }
+
+    [Fact]
     public void APlacedAndABrokenBlockSoundForTheWatcherButNotForTheBuilderWhoPredictedThem()
     {
         using var builder = Connect("Builder");

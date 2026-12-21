@@ -301,6 +301,10 @@ internal sealed class PlayerSessions
             if (SfxLibrary.PlayerDamageGroup(player.SoundedHealth, player.Status.Health) is { } damageSound)
                 _state.World.Sounds.PlayAt(damageSound, player.Position, player.Id);
             player.SoundedHealth = player.Status.Health;
+            // ...and a blow the guard turned, in the guarding item's sound (its own client plays its own from the status)
+            if (player.GuardBlockUnheard && player.Status.Guard.Profile is { } guard)
+                _state.World.Sounds.PlayAt(guard.Sound, player.Position, player.Id);
+            player.GuardBlockUnheard = false;
             // A death is announced in the chat once, and re-armed by the respawn
             if (player.Status.IsDead && !player.DeathAnnounced)
             {

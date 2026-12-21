@@ -415,11 +415,6 @@ single-arc player.
   Pitch the block-hit sound a little lower on harder blocks so stone sounds heavier than dirt;
   one multiplier in `SfxManager`. Open question: whether per-hardness pitch beats authoring
   distinct hit groups (`sfx` on the block JSON), and how it interacts with random variants.
-- [ ] **`M-31` · Guard block sounds** — P2, S.
-  A blocked blow plays `hit_wood` (the wooden shield) or `hit_metal` (the metal shields), stand-ins for a shield's
-  knock and a blade's ring. *Hook:* the item JSON `guard.sound` already names the group, and `LocalGuard.PlayBlock`
-  plays it. Still needed: `shield_block` (wood), `shield_block_metal` and `blade_parry` groups (patches in
-  `tools/sfx-patches/`).
 - [ ] **`M-26` · Footstep sounds by surface** — P2, S.
   Every footfall plays a step sound from the surface under the feet, quieter or silent while
   sneaking. *Hook:* `FootstepDust.FootfallsBetween` already finds the footfalls in

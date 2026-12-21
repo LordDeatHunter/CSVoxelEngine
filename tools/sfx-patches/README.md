@@ -31,7 +31,7 @@ new sound sits in the mix without a per-group volume:
 |---|---|
 | explosion | -14 |
 | player death, player hurt | -15, -16 |
-| block break, mob hit and death | -17 |
+| block break, mob hit and death, a shield's block, a blade's parry | -17, -17, -17, -18 |
 | a multiblock forming, an anvil hit and its finishing blow | -17, -17, -18 |
 | pickups, chimes, station and waystone cues, a finished hide, a jellyfish's bounce | -18 to -20 |
 | block place, landings (`land_*`, played at 0.3 to 1 of this by the fall), a quern's product | -19 to -20 |

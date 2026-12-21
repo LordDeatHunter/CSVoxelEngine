@@ -3,8 +3,8 @@
 > Every stand-in asset an agent adds goes here: the file, what made it, and what a replacement has
 > to keep. Tick an entry and delete it once the real art is in. If a `tools/` generator wrote the
 > file, remove or repoint that generator in the same change, or a re-run puts the placeholder back.
-> Current list as of 2026-11-14. Sound is not tracked here: features that need it wait in
-> `plans/TODO.md` (`M-26`).
+> Current list as of 2026-11-14. Sound features still missing wait in `plans/TODO.md` (`M-26`); synthesized
+> stand-in clips are listed under "Sounds".
 
 ## Items
 
@@ -531,6 +531,16 @@ placeholders back (`--check` compares).
 - [ ] **Featherfall effect icon** — `effect_featherfall.png`, 32x32, a white feather on a diagonal (5 colors), the HUD
   icon of the fall immunity a collapsing battle tower grants. Drawn by a one-off script (not kept); match the other
   `effect_*.png` icons' framing.
+
+## Sounds
+
+Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, rendered by `render.py`). Replace a
+group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
+Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
+
+- [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
+  `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
+  scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.
 
 ## Particles
 
