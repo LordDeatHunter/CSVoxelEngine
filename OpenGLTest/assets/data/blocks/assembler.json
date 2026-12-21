@@ -2,7 +2,7 @@
   // An assembler (plans/TODO.md P-21): crafts the workbench recipe its wrench picked out of the chests on its pulling
   // sides (the top by default), one craft every "seconds" at speed 1 while its power network turns, and pushes the result
   // into the chests and pipes on its pushing sides, or out on top (MachineManager). It holds nothing of its own: pipes
-  // feed the chests. Placed like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
+  // feed the chests. Placed like a shaft.
   "name": "Assembler",
   "description": "While powered, crafts the workbench recipe picked with a wrench out of the chests on its input sides.",
   "model": "block/assembler",
@@ -12,7 +12,15 @@
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,
-  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hitbox": [
+    { "min": [0.03125, 0, 0.03125], "max": [0.96875, 0.328125, 0.96875] },
+    { "min": [0.03125, 0.71875, 0.125], "max": [0.96875, 0.875, 0.875] },
+    { "min": [0.1875, 0.875, 0.1875], "max": [0.8125, 1, 0.8125] },
+    { "min": [0.3125, 0.5, 0.25], "max": [0.6875, 0.71875, 0.75] },
+    { "min": [0.3125, 0.625, 0.0625], "max": [0.6875, 0.9375, 0.125] },
+    { "min": [0.0625, 0.28125, 0.21875], "max": [0.25, 0.75, 0.78125] },
+    { "min": [0.75, 0.28125, 0.21875], "max": [0.9375, 0.75, 0.78125] }
+  ],
   "hardness": 6,
   "sfx": "hit_metal"
 }

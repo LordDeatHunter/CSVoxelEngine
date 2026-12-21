@@ -35,6 +35,7 @@ public class BlockCubeCache : IDisposable
     private readonly Dictionary<ushort, Mesh> _surfaceMeshes = new();
     private readonly Dictionary<ushort, Mesh> _lookMeshes = new();
     private readonly Dictionary<(ushort, int), Mesh> _pileMeshes = new();
+    private readonly Dictionary<ushort, (Mesh Rotor, Mesh? Housing)> _powerMeshes = new();
     private Mesh? _colorChip;
 
     public BlockCubeCache(GL gl) => _gl = gl;
@@ -58,10 +59,40 @@ public class BlockCubeCache : IDisposable
         else
         {
             var whole = WholeModel(type);
-            mesh = Primitives.CreateBlockModel(_gl, whole.Quads, whole.Size, whole.Center);
+            var size = type.Power is { Spins: true } ? PowerDisplayScale(whole.Quads) : whole.Size;
+            mesh = Primitives.CreateBlockModel(_gl, whole.Quads, size, whole.Center);
         }
         _meshes[blockId] = mesh;
         return mesh;
+    }
+
+    /// <summary>Fit oversized sails to an inventory slot without moving their axle.</summary>
+    internal static float PowerDisplayScale(IReadOnlyList<BakedQuad> quads)
+    {
+        var radius = 0.5f;
+        foreach (var quad in quads)
+        foreach (var position in quad.Positions)
+        {
+            var delta = Vector3.Abs(position - new Vector3(0.5f));
+            radius = Math.Max(radius, Math.Max(delta.X, Math.Max(delta.Y, delta.Z)));
+        }
+        return 0.5f / radius;
+    }
+
+    /// <summary>Full-size placed geometry. Plain rotors reuse the inventory mesh when it fits.</summary>
+    internal (Mesh Rotor, Mesh? Housing) GetPower(ushort id)
+    {
+        if (_powerMeshes.TryGetValue(id, out var meshes)) return meshes;
+
+        var quads = BlockType.ById[id]!.BakedModel!.Quads;
+        var housing = quads.Where(q => q.Stationary).ToArray();
+        if (housing.Length == 0 && PowerDisplayScale(quads) == 1f)
+            meshes = (Get(id)!, null);
+        else
+            meshes = (Primitives.CreateBlockModel(_gl, quads.Where(q => !q.Stationary).ToArray()),
+                housing.Length == 0 ? null : Primitives.CreateBlockModel(_gl, housing));
+        _powerMeshes.Add(id, meshes);
+        return meshes;
     }
 
     /// <summary>
@@ -327,6 +358,12 @@ public class BlockCubeCache : IDisposable
 
     public void Dispose()
     {
+        foreach (var (id, parts) in _powerMeshes)
+        {
+            if (_meshes.GetValueOrDefault(id) != parts.Rotor) parts.Rotor.Dispose();
+            parts.Housing?.Dispose();
+        }
+        _powerMeshes.Clear();
         foreach (var mesh in _meshes.Values)
             mesh.Dispose();
         _meshes.Clear();

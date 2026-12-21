@@ -2,7 +2,7 @@
   // A windmill (plans/TODO.md P-19): turns its network at its output while the disc its sails sweep, two cells round the
   // hub across its axis, is open air, faster the higher above sea level it stands (PowerManager.WindStrength). Placed like
   // a shaft against the end of one. Made at a workbench from a bronze gear, a shaft and eight oak planks. Drawn spinning
-  // by the power pass; the model is a placeholder (USER_TODO.md).
+  // by the power pass.
   "name": "Windmill",
   "description": "A power source while the disc its sails sweep is open air. The higher it stands, the faster it turns.",
   "model": "block/windmill",

@@ -418,13 +418,13 @@ is no wrought iron: the bloom is the forge metal.
   under it the unit's progress **runs back**, linearly faster the colder the fire, up to `ColdReverseRate` for a dead one,
   never under 0 and never losing the ore. A jump on the spot onto the bellows once per `PumpCooldownSeconds` (or a
   second) beats the decay (`BloomeryRulesTests` asserts the relation).
-- **The bellows** (`bellows`, a plain cube for now with placeholder tiles, crafted from oak planks and hide) carries the
+- **The bellows** (`bellows`, a pleated leather bag between boards, crafted from oak planks and hide) carries the
   `"bellows": true` flag (`BlockType.IsBellows`). It **gives under a weight**: `"sink": 0.5` makes it a sink block, so a
   player's body settles slowly into its top half (`SinkLayer`, the same rule on a client and a server), and
   `BellowsSquash` (`SmithingStations.Bellows`, display only, fed every player's feet by `LocalPlayer.UpdatePlayerModel`)
   holds the bag down to the lowest feet standing in it and swells it back at `BloomeryConfig.BellowsExpandSpeed` once
   they leave (raising `Released`, the `bellows_return` intake, the step a bag pressed far enough is let go). While it is not a full block its cell sits in `ChunkManager.SwingingCells`, so the mesher leaves it out
-  (the bellows never joins the greedy pass for that) and `SmithingPasses` draws its cube squashed; it sets
+  (the bellows never joins the greedy pass for that) and `SmithingPasses` draws its model squashed; it sets
   `occludes: false`, since a squashed bag must not hide the face of the block beside it. Only player bodies sink, so a
   mob standing on it does not press it down (`BellowsSquashTests`, `visual-examples/bellows-squash.json`). It works only from a **tuyere**: the cells the profile names, turned with
   the structure's facing (`BloomeryProfile.IsTuyere`, through `MultiblockShape.RotatePoint`); the shipped bloomery's two
@@ -482,9 +482,12 @@ is no wrought iron: the bloom is the forge metal.
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
 machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
 `axisFromFace` (upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about,
-`PowerNetworks.AxisOf`), and all but a machine, a gearbox and a hub spin as a whole (`PowerProfile.Spins`), so the chunk draws
-none of it (`VoxelEmitter`) and `StationPasses.RenderPower` draws its block model, authored along Z, turned about Z by its
-angle and laid along the cell's axis. `PowerNetworks.Build` (GL-free, deterministic) joins a
+`PowerNetworks.AxisOf`), and all but machines, gearboxes and hubs have rotating parts (`PowerProfile.Spins`).
+The chunk skips these blocks. `StationPasses.RenderPower` draws the rotor around local Z at the network angle
+and lays it along the cell axis. Elements marked `stationary` follow only the axis, so the steam engine's
+bed and cylinder stand still while its flywheel turns. `BlockCubeCache.GetPower` keeps the full-size world
+meshes separate from scaled inventory copies for oversized rotors such as windmill sails.
+`PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
 the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
 along the axis toward it, whatever the machine's own axis (`PowerNetworks.Joins`: a shaft's end drives a sawmill placed on a

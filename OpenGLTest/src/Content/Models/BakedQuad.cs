@@ -27,4 +27,8 @@ public sealed record BakedQuad(
     int CullFace,
     bool IsFullFace,
     bool Shade,
-    ushort Tile);
+    ushort Tile)
+{
+    /// <summary>Whether this face stays fixed when a power block spins.</summary>
+    public bool Stationary { get; init; }
+}

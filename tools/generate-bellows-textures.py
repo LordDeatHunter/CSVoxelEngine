@@ -1,16 +1,5 @@
-"""Deterministic generator of the bellows block tiles (placeholder art, listed in USER_TODO.md).
-
-Writes, under OpenGLTest/assets/textures/blocks (32x32 each):
-  bellows_side.png     two oak boards (top and bottom rows of the oak planks tile) with a pleated leather bag between
-  bellows_top.png      the oak planks tile with a leather patch and a dark vent in the middle
-
-The planks are read from their committed tile, so a retouched source carries over on a
-re-run; the leather is a fixed four-shade ramp. No randomness and no image library: the stdlib PNG reader and writer
-the other generators use, so re-running reproduces every file byte for byte.
-Run from the repo root:
-    python -I tools/generate-bellows-textures.py           (writes both tiles)
-    python -I tools/generate-bellows-textures.py --check   (exit 1 if any file differs)
-"""
+"""Generate the 32px bellows and machine materials. Run with --check to verify the committed tiles."""
+import math
 import os
 import struct
 import sys
@@ -19,69 +8,6 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOCK_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "blocks")
 SIZE = 32
-
-# Leather, darkest first: fold shadow, body, lit fold, highlight
-LEATHER = ((70, 44, 28), (104, 68, 42), (132, 90, 56), (154, 110, 70))
-SOOT = ((22, 16, 14), (34, 24, 20), (48, 34, 28))
-
-
-def _paeth(a, b, c):
-    p = a + b - c
-    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-    if pa <= pb and pa <= pc:
-        return a
-    return b if pb <= pc else c
-
-
-def read_png(path):
-    """Returns (width, height, rows of RGBA tuples) for an 8-bit RGB or RGBA, non-interlaced PNG."""
-    with open(path, "rb") as f:
-        data = f.read()
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(path + ": not a PNG")
-    pos, idat, width, height, channels = 8, b"", 0, 0, 0
-    while pos < len(data):
-        length = struct.unpack(">I", data[pos:pos + 4])[0]
-        tag = data[pos + 4:pos + 8]
-        body = data[pos + 8:pos + 8 + length]
-        pos += 12 + length
-        if tag == b"IHDR":
-            width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", body)
-            if depth != 8 or color not in (2, 6) or interlace != 0:
-                raise ValueError(path + ": only 8-bit RGB/RGBA, non-interlaced PNGs are read")
-            channels = 3 if color == 2 else 4
-        elif tag == b"IDAT":
-            idat += body
-        elif tag == b"IEND":
-            break
-    raw = zlib.decompress(idat)
-    stride = width * channels
-    rows, prev, i = [], bytearray(stride), 0
-    for _ in range(height):
-        kind = raw[i]
-        line = bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - channels] if x >= channels else 0
-            b = prev[x]
-            c = prev[x - channels] if x >= channels else 0
-            if kind == 1:
-                line[x] = (line[x] + a) & 0xFF
-            elif kind == 2:
-                line[x] = (line[x] + b) & 0xFF
-            elif kind == 3:
-                line[x] = (line[x] + ((a + b) >> 1)) & 0xFF
-            elif kind == 4:
-                line[x] = (line[x] + _paeth(a, b, c)) & 0xFF
-            elif kind != 0:
-                raise ValueError(path + ": bad filter type")
-        prev = line
-        row = []
-        for x in range(width):
-            px = tuple(line[x * channels:(x + 1) * channels])
-            row.append(px if channels == 4 else px + (255,))
-        rows.append(row)
-    return width, height, rows
 
 
 def png_bytes(width, height, texel):
@@ -104,54 +30,85 @@ def png_bytes(width, height, texel):
     return png
 
 
-def tile(name):
-    """A committed 32x32 block tile's rows, sampled modulo its size so any square tile works."""
-    width, height, rows = read_png(os.path.join(BLOCK_DIR, name + ".png"))
-    return lambda x, y: rows[(y * height // SIZE) % height][(x * width // SIZE) % width]
+def noise(x, y, salt):
+    """An integer hash of a texel, 0..255, the same on every run."""
+    h = (x * 374761393 + y * 668265263 + salt * 1274126177) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1103515245) & 0xFFFFFFFF
+    return (h ^ (h >> 16)) & 0xFF
 
 
-def bellows_side():
-    planks = tile("oak_planks")
-
-    def texel(x, y):
-        if y < 6:
-            return planks(x, y)
-        if y >= SIZE - 6:
-            return planks(x, y - SIZE + 12)
-        # The bag: a pleat every 5 rows, its crease dark and the row above it lit; the edges pinch in shadow
-        pleat = (y - 6) % 5
-        shade = 0 if pleat == 4 else (3 if pleat == 0 else (2 if pleat == 1 else 1))
-        if x in (0, SIZE - 1):
-            shade = 0
-        return LEATHER[shade] + (255,)
-
-    return texel
+def ramp(colors):
+    return tuple(bytes.fromhex(c) + b"\xff" for c in colors.split())
 
 
-def bellows_top():
-    planks = tile("oak_planks")
-    center = (SIZE - 1) / 2
-
-    def texel(x, y):
-        dx, dy = abs(x - center), abs(y - center)
-        if dx <= 2 and dy <= 2:
-            return SOOT[1] + (255,)
-        if dx <= 8 and dy <= 8:
-            edge = dx > 7 or dy > 7
-            return LEATHER[0 if edge else (2 if (x + y) % 7 == 0 else 1)] + (255,)
-        return planks(x, y)
-
-    return texel
+iron = ramp("151924 252b37 363e49 4b5661 66737b 899799 bbc5bd e1e3d6")
+brass = ramp("381f22 63312a 924632 bd6437 de8949 fab764 ffe69c")
+hide = ramp("271721 48212a 6b302d 944336 bb623b e18b51 f6bd75")
+cloth = ramp("5f4031 896446 a9835a caa676 e4c896 f5e5bb fff9dc")
+water = ramp("193746 245467 357789 50a7ab 85d5ca c4f1d8")
 
 
-TILES = (("bellows_side", bellows_side), ("bellows_top", bellows_top))
+def leather(x, y):
+    fold = (5, 4, 3, 3, 2, 2, 1, 0)[y % 8]
+    fleck = noise(x // 2, y // 3, 1)
+    return hide[max(0, fold + (fleck < 30) - (fleck > 215))]
+
+
+def valve(x, y):
+    u, v = abs(x - 15.5), abs(y - 15.5)
+    r = max(u, v, (u + v) * 0.72)
+    if r < 6:
+        return iron[0 if x % 4 < 3 else 3]
+    if r < 9:
+        return brass[2 + (x + y < 31) * 2 + (r < 8)]
+    if r < 11:
+        return hide[0]
+    if r < 12 and (x + y) % 4 < 2:
+        return cloth[4]
+    return leather(x, y // 8 + 2)
+
+
+def gear(x, y):
+    u, v = x - 15.5, y - 15.5
+    r = math.hypot(u, v)
+    a = math.atan2(v, u)
+    if r < 3:
+        return iron[1 if r < 2 else 4]
+    if r < 5 or 9 <= r < 12 or (r < 15 and math.cos(12 * a) > 0) or (r < 9 and abs(math.sin(3 * a)) < 0.35):
+        return brass[3 + (x + y < 31) + (int(r) in (4, 10, 12)) - (int(r) in (9, 14))]
+    return iron[0 if r < 14 else 2]
+
+
+def sail(x, y):
+    if x in (0, 31) or y in (0, 31):
+        return cloth[2]
+    if x in (2, 29) and y % 4 < 2:
+        return cloth[1]
+    if y in (5, 6, 9):
+        return hide[3 if y == 6 else 4]
+    shade = 4 + (noise(x // 3, y // 9, 3) > 128)
+    return cloth[shade + (noise(x, y, 7) > 233) - (x % 8 == 0)]
+
+
+def steel(x, y):
+    a = (x - y // 2) % 32
+    return iron[4 + (a < 12) + (a < 5) + (noise(x // 2, y // 3, 5) > 205)]
+
+
+def wash(x, y):
+    ripple = noise((x + y // 3) // 6, y // 2, 7)
+    return water[1 + (ripple > 55) + (ripple > 144) + (ripple > 220) + (ripple > 242 and y % 2 == 0)]
+
+
+TILES = (("bellows_side", leather), ("bellows_top", valve), ("machine_gear", gear),
+         ("windmill_canvas", sail), ("mill_steel", steel), ("washer_bath", wash))
 
 
 def main():
     check = "--check" in sys.argv[1:]
     differs = False
     for name, make in TILES:
-        data = png_bytes(SIZE, SIZE, make())
+        data = png_bytes(SIZE, SIZE, make)
         path = os.path.join(BLOCK_DIR, name + ".png")
         if check:
             with open(path, "rb") as f:

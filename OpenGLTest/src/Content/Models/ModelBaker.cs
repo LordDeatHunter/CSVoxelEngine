@@ -175,7 +175,7 @@ public static class ModelBaker
         }
 
         return new BakedQuad(positions, uvs, normal, dominantFace, cullFace,
-            IsFullFace(positions, dominantFace), shade, tile);
+            IsFullFace(positions, dominantFace), shade, tile) { Stationary = element.Stationary };
     }
 
     // Whether the element has no thickness along the axis face faceIndex looks down
@@ -193,7 +193,8 @@ public static class ModelBaker
         var uvs = new[] { quad.Uvs[0], quad.Uvs[3], quad.Uvs[2], quad.Uvs[1] };
         var normal = -quad.Normal;
         var face = DominantFace(normal);
-        return new BakedQuad(positions, uvs, normal, face, -1, IsFullFace(positions, face), quad.Shade, quad.Tile);
+        return quad with { Positions = positions, Uvs = uvs, Normal = normal, Face = face, CullFace = -1,
+            IsFullFace = IsFullFace(positions, face) };
     }
 
     /// <summary>Minecraft's per-face default uv, derived from the box extents in 0..16.</summary>

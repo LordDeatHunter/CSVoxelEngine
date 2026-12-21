@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
@@ -17,6 +18,30 @@ namespace VoxelEngine.Tests.Graphics;
 public sealed class WholeModelTests
 {
     public WholeModelTests() => TestContent.EnsureLoaded();
+
+    [Fact]
+    public void FixedFacesStayOnTheHousingAndOversizedRotorsFitTheirIcons()
+    {
+        var model = ModelBaker.Bake(new BlockModel("test rotor", new Dictionary<string, string>(),
+        [
+            new ModelDefinition.ElementDefinition
+            {
+                From = [0, 0, 0], To = [16, 16, 0], Stationary = true,
+                Faces = new() { ["north"] = new() { Texture = "oak_planks" } },
+            },
+            new ModelDefinition.ElementDefinition
+            {
+                From = [6, -24, 8], To = [10, 40, 9],
+                Faces = new() { ["south"] = new() { Texture = "oak_planks" } },
+            },
+        ]));
+        // Both windings of the flat housing stay fixed. The rotor keeps its full span in world space.
+        Assert.All(model.Quads.Where(q => q.Positions[0].Z == 0), q => Assert.True(q.Stationary));
+        var rotor = Assert.Single(model.Quads, q => !q.Stationary);
+        var span = rotor.Positions.Max(p => p.Y) - rotor.Positions.Min(p => p.Y);
+        Assert.True(span > 1f);
+        Assert.Equal(1f, span * BlockCubeCache.PowerDisplayScale(model.Quads), 5);
+    }
 
     private static (Vector3 Min, Vector3 Max) Bounds(IReadOnlyList<BakedQuad> quads) =>
         (quads.SelectMany(q => q.Positions).Aggregate(Vector3.Min), quads.SelectMany(q => q.Positions).Aggregate(Vector3.Max));

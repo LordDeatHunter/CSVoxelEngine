@@ -208,7 +208,7 @@ internal sealed class StationPasses : IDisposable
     }
 
     /// <summary>
-    /// Draws every power block (plans/TODO.md P-19) as its whole block model turned about its axis by its network's angle:
+    /// Draws each rotor at its network angle and its optional housing at rest:
     /// the model is authored along Z, spun about Z, then laid along the cell's axis (west-east for a facing of west or east,
     /// upright for an upright one) at the cell's center. The chunk draws none of it (see <c>VoxelEmitter</c>).
     /// </summary>
@@ -217,17 +217,22 @@ internal sealed class StationPasses : IDisposable
         if (camera == null || power == null || !power.HasAny) return;
         _owner.WorldShader.Use();
         _owner.BindWorldTextures();
-        var atlasBound = true;
         var viewProj = camera.GetViewProjection();
         foreach (var (cell, id, state, angle) in power.PowerView(chunks))
         {
-            var mesh = BindStationMesh(id, ref atlasBound);
-            if (mesh == null) continue;
+            var (mesh, housing) = _owner.BlockCubes.GetPower(id);
             var center = cell + new Vector3(0.5f);
             var lay = (state & 4) != 0 ? Matrix4x4.CreateRotationX(-MathF.PI / 2f)
                 : (state & 3) >= 2 ? Matrix4x4.CreateRotationY(MathF.PI / 2f) : Matrix4x4.Identity;
-            var model = Matrix4x4.CreateRotationZ(angle) * lay * Matrix4x4.CreateTranslation(center);
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(center));
+            var mount = lay * Matrix4x4.CreateTranslation(center);
+            var light = _owner.LightAt(center);
+            if (housing != null)
+            {
+                _owner.SetDrawUniforms(mount, mount * viewProj, 1f, light);
+                housing.Render();
+            }
+            var model = Matrix4x4.CreateRotationZ(angle) * mount;
+            _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
             mesh.Render();
         }
     }

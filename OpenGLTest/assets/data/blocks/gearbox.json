@@ -2,7 +2,7 @@
   // A gearbox (plans/TODO.md P-19): carries the turn along its axis like a shaft, but its fast end (its model's north
   // face, the side it faces; the bottom when upright) turns twice as fast as its slow end, and every machine past the fast
   // end draws twice the load (PowerNetworks.ShiftAcross). Stands still in the chunk. Made at a workbench from two wooden
-  // gears, a shaft and four oak planks. A plain box for now: the model is a placeholder (USER_TODO.md).
+  // gears, a shaft and four oak planks.
   "name": "Gearbox",
   "description": "Carries power like a shaft, but its fast end turns twice as fast, and machines past it draw twice the load.",
   "model": "block/gearbox",
@@ -13,7 +13,16 @@
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,
-  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hitbox": [
+    { "min": [0.109375, 0.109375, 0.109375], "max": [0.890625, 0.890625, 0.890625] },
+    { "min": [0.078125, 0.125, 0.078125], "max": [0.921875, 0.25, 0.921875] },
+    { "min": [0.078125, 0.75, 0.078125], "max": [0.921875, 0.875, 0.921875] },
+    { "min": [0.25, 0.25, 0.046875], "max": [0.75, 0.75, 0.109375] },
+    { "min": [0.28125, 0.28125, 0.890625], "max": [0.71875, 0.71875, 0.953125] },
+    { "min": [0.25, 0.890625, 0.25], "max": [0.75, 0.9375, 0.75] },
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 0.109375] },
+    { "min": [0.375, 0.375, 0.890625], "max": [0.625, 0.625, 1] }
+  ],
   "hardness": 5,
   "sfx": "hit_wood"
 }

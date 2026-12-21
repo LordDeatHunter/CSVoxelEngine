@@ -1,7 +1,7 @@
 {
   // A steam engine (plans/TODO.md P-19): set against a boiler, it turns its network at its output, carrying the largest
   // load of any source, while the boiler is lit and has water at it (SteamSupply). Placed like a shaft. Drawn spinning by
-  // the power pass; the model is a placeholder (USER_TODO.md).
+  // the power pass.
   "name": "Steam Engine",
   "description": "The strongest power source. Set it against a lit boiler that has water.",
   "model": "block/steam_engine",
@@ -14,7 +14,14 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [
-    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] },
-    { "min": [0.0625, 0.0625, 0.375], "max": [0.9375, 0.9375, 0.625] }
+    { "min": [0.03125, 0, 0.25], "max": [0.96875, 0.1875, 0.96875] },
+    { "min": [0.03125, 0.1875, 0.34375], "max": [0.34375, 0.625, 0.84375] },
+    { "min": [0.0625, 0.78125, 0.421875], "max": [0.953125, 0.96875, 0.703125] },
+    { "min": [0.34375, 0.1875, 0.40625], "max": [0.65625, 0.875, 0.6875] },
+    { "min": [0.125, 0.625, 0.5], "max": [0.25, 0.875, 0.625] },
+    { "min": [0.6875, 0.1875, 0.375], "max": [0.96875, 0.4375, 0.8125] },
+    { "min": [0.8125, 0.375, 0.5], "max": [0.90625, 0.78125, 0.625] },
+    { "min": [0.078125, 0.078125, 0.03125], "max": [0.921875, 0.921875, 0.21875] },
+    { "min": [0.375, 0.375, 0], "max": [0.625, 0.625, 1] }
   ]
 }

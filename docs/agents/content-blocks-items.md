@@ -757,7 +757,8 @@ yield never depends on how it came down.
 Minecraft Java block-model format, i.e. what BlockBench exports: `parent` (chained, cycles
 rejected), `textures` (`#var` refs, child entries overriding the parent's) and `elements[]` with
 `from`/`to` in 0..16, optional `rotation {origin, axis, angle, rescale}`, `shade`, and `faces`
-carrying `uv`, `texture`, `cullface` and `rotation`. `tintindex`, `display`, `ambientocclusion`
+carrying `uv`, `texture`, `cullface` and `rotation`. On a spinning power block, an element may set
+`"stationary": true` to follow the shaft axis without rotating with it. This flag has no effect on other blocks. `tintindex`, `display`, `ambientocclusion`
 and `gui_light` are ignored. Texture refs are normalized by stripping `minecraft:` and any
 leading `block/` or `blocks/`, then looked up as an atlas tile.
 

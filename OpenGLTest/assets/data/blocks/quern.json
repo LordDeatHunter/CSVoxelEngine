@@ -1,52 +1,8 @@
 {
-  // Quern: a hand mill in three Blockbench parts — a broad cobblestone base, a stone
-  // grinding plate with a 1-texel air gap above the base, and a wooden handle sunk into
-  // the plate. The chunk meshes only the base (see QuernRenderer.SplitY); the plate and
-  // handle spin as a dynamic entity, so keep every top quad at y >= 7 and every base
-  // quad at y <= 6 or the split misfires.
+  // QuernRenderer draws the runner stone and its handle above the fixed base.
   "name": "Quern",
   "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it. A spinning shaft against it turns it for you.",
-  "model": {
-    "textures": { "base": "cobblestone", "plate": "stone", "rod_side": "oak_log_side", "rod_top": "oak_log_top" },
-    "elements": [
-      {
-        "from": [1, 0, 1],
-        "to": [15, 6, 15],
-        "faces": {
-          "down": { "texture": "#base", "cullface": "down" },
-          "up": { "texture": "#base" },
-          "north": { "texture": "#base" },
-          "south": { "texture": "#base" },
-          "west": { "texture": "#base" },
-          "east": { "texture": "#base" }
-        }
-      },
-      {
-        "from": [3, 7, 3],
-        "to": [13, 10, 13],
-        "faces": {
-          "down": { "texture": "#plate" },
-          "up": { "texture": "#plate" },
-          "north": { "texture": "#plate" },
-          "south": { "texture": "#plate" },
-          "west": { "texture": "#plate" },
-          "east": { "texture": "#plate" }
-        }
-      },
-      {
-        "from": [10, 9, 10],
-        "to": [12, 15, 12],
-        "faces": {
-          "down": { "texture": "#rod_top" },
-          "up": { "texture": "#rod_top" },
-          "north": { "texture": "#rod_side" },
-          "south": { "texture": "#rod_side" },
-          "west": { "texture": "#rod_side" },
-          "east": { "texture": "#rod_side" }
-        }
-      }
-    ]
-  },
+  "model": "block/quern",
   "hardness": 5,
   "sfx": "hit_rock",
   "requiresTool": true,
@@ -56,6 +12,6 @@
   // follows the spin — hitboxes are static per-type data. The handle has no box.
   "hitbox": [
     { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.375, 0.9375] },
-    { "min": [0.1875, 0.4375, 0.1875], "max": [0.8125, 0.625, 0.8125] }
+    { "min": [0.140625, 0.4375, 0.140625], "max": [0.859375, 0.625, 0.859375] }
   ]
 }

@@ -72,7 +72,7 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         foreach (var (cell, state) in smithing.Vats.View())
             DrawVat(cell, state, viewProj, ref atlasBound);
 
-        // A pressed bellows: its block's cube squashed to its height, standing on the cell's floor (the chunk
+        // A pressed bellows: its block model squashed to its height, standing on the cell's floor (the chunk
         // mesh leaves the cell out while it is not a full block, see BellowsSquash)
         foreach (var (cell, id, height) in smithing.Bellows.Active)
         {

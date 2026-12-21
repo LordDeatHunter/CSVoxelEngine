@@ -359,7 +359,7 @@ tools/                                # asset generators: models, animation clip
   generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout), skeleton_pile and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
   generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
-  generate-bellows-textures.py        # placeholder bellows_side/bellows_top from oak planks and leather, --check
+  generate-bellows-textures.py        # 32px machine fittings, bellows, steel, sailcloth and washer bath, --check
   generate-game-meat-sprites.py       # raw/cooked hare and goat item sprites: the venison sprites palette-swapped
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and

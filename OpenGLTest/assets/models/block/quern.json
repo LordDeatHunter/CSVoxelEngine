@@ -1,0 +1,192 @@
+{
+  // The base ends at y=6. The moving stone begins at y=7.
+  "textures": {
+    "stone": "stone",
+    "base": "cobblestone",
+    "rim": "mill_beam",
+    "rod": "mill_beam",
+    "iron": "bloomery_band",
+    "bearing": "bloomery_tuyere"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1], "to": [15, 1.5, 15],
+      "faces": {
+        "north": { "texture": "#rim" },
+        "south": { "texture": "#rim" },
+        "west": { "texture": "#rim" },
+        "east": { "texture": "#rim" },
+        "up": { "texture": "#rim" },
+        "down": { "texture": "#rim" }
+      }
+    },
+    {
+      "from": [3, 1.5, 1], "to": [13, 5, 15],
+      "faces": {
+        "north": { "texture": "#base" },
+        "south": { "texture": "#base" },
+        "west": { "texture": "#base" },
+        "east": { "texture": "#base" },
+        "up": { "texture": "#base" },
+        "down": { "texture": "#base" }
+      }
+    },
+    {
+      "from": [1, 1.5, 3], "to": [3, 5, 13],
+      "faces": {
+        "north": { "texture": "#base" },
+        "south": { "texture": "#base" },
+        "west": { "texture": "#base" },
+        "up": { "texture": "#base" },
+        "down": { "texture": "#base" }
+      }
+    },
+    {
+      "from": [13, 1.5, 3], "to": [15, 5, 13],
+      "faces": {
+        "north": { "texture": "#base" },
+        "south": { "texture": "#base" },
+        "east": { "texture": "#base" },
+        "up": { "texture": "#base" },
+        "down": { "texture": "#base" }
+      }
+    },
+    {
+      "from": [3, 5, 1], "to": [13, 6, 15],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [1, 5, 3], "to": [3, 6, 13],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [13, 5, 3], "to": [15, 6, 13],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [4.5, 7, 2.5], "to": [11.5, 10, 13.5],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [2.5, 7, 4.5], "to": [4.5, 10, 11.5],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [11.5, 7, 4.5], "to": [13.5, 10, 11.5],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [4.5, 7.75, 2.25], "to": [11.5, 8.75, 2.5],
+      "faces": {
+        "north": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "south": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "west": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "east": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "up": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "down": { "texture": "#iron", "uv": [0, 0, 12, 4] }
+      }
+    },
+    {
+      "from": [4.5, 7.75, 13.5], "to": [11.5, 8.75, 13.75],
+      "faces": {
+        "north": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "south": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "west": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "east": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "up": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "down": { "texture": "#iron", "uv": [0, 0, 12, 4] }
+      }
+    },
+    {
+      "from": [2.25, 7.75, 4.5], "to": [4.5, 8.75, 11.5],
+      "faces": {
+        "north": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "south": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "west": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "up": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "down": { "texture": "#iron", "uv": [0, 0, 12, 4] }
+      }
+    },
+    {
+      "from": [11.5, 7.75, 4.5], "to": [13.75, 8.75, 11.5],
+      "faces": {
+        "north": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "south": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "east": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "up": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "down": { "texture": "#iron", "uv": [0, 0, 12, 4] }
+      }
+    },
+    {
+      "from": [10, 10, 9.5], "to": [12.75, 11.25, 12.25],
+      "faces": {
+        "north": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "south": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "west": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "east": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "up": { "texture": "#iron", "uv": [0, 0, 12, 4] },
+        "down": { "texture": "#iron", "uv": [0, 0, 12, 4] }
+      }
+    },
+    {
+      "from": [10.375, 11.25, 9.875], "to": [12.375, 14.5, 11.875],
+      "faces": {
+        "north": { "texture": "#rod" },
+        "south": { "texture": "#rod" },
+        "west": { "texture": "#rod" },
+        "east": { "texture": "#rod" },
+        "up": { "texture": "#rod" },
+        "down": { "texture": "#rod" }
+      }
+    },
+    {
+      "from": [10, 14.5, 9.5], "to": [12.75, 15.5, 12.25],
+      "faces": {
+        "north": { "texture": "#rim" },
+        "south": { "texture": "#rim" },
+        "west": { "texture": "#rim" },
+        "east": { "texture": "#rim" },
+        "up": { "texture": "#bearing", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#rim" }
+      }
+    }
+  ]
+}

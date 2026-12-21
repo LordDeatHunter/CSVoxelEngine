@@ -29,6 +29,9 @@ public sealed class ModelDefinition
         /// <summary>Whether the box takes directional shading; default true.</summary>
         public bool? Shade { get; set; }
 
+        /// <summary>A casing that follows the power block axis without spinning around it.</summary>
+        public bool Stationary { get; set; }
+
         public Dictionary<string, FaceDefinition>? Faces { get; set; }
     }
 

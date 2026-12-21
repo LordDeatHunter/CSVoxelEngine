@@ -1,75 +1,83 @@
 {
-    // A placeholder clutch (plans/TODO.md P-19, USER_TODO.md), authored along Z about the cell's center axis like the shaft, which the power pass spins: the shaft's 4 x 4 px rod end to end and a plank collar round its middle.
-
-    "textures": {
-        "particle": "#axle",
-        "axle": "oak_log_side",
-        "collar": "oak_planks"
+  // Dog clutch with paired coupling plates and interleaved copper lugs. Front faces north (-Z).
+  "textures": {
+    "wood": "mill_beam",
+    "port": "bloomery_tuyere",
+    "iron": "boiler_plating",
+    "brass": "alloy_band",
+    "band": "bloomery_band"
+  },
+  "elements": [
+    {
+      "from": [6, 6, 0], "to": [10, 10, 16],
+      "faces": {
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "down": { "texture": "#wood" },
+        "up": { "texture": "#wood" },
+        "north": { "texture": "#port", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#port", "uv": [0, 0, 16, 16] }
+      }
     },
-    "elements": [
-        {
-            "from": [
-                6,
-                6,
-                0
-            ],
-            "to": [
-                10,
-                10,
-                16
-            ],
-            "faces": {
-                "north": {
-                    "texture": "#axle"
-                },
-                "south": {
-                    "texture": "#axle"
-                },
-                "west": {
-                    "texture": "#axle"
-                },
-                "east": {
-                    "texture": "#axle"
-                },
-                "up": {
-                    "texture": "#axle"
-                },
-                "down": {
-                    "texture": "#axle"
-                }
-            }
-        },
-        {
-            "from": [
-                3,
-                3,
-                6
-            ],
-            "to": [
-                13,
-                13,
-                10
-            ],
-            "faces": {
-                "north": {
-                    "texture": "#collar"
-                },
-                "south": {
-                    "texture": "#collar"
-                },
-                "west": {
-                    "texture": "#collar"
-                },
-                "east": {
-                    "texture": "#collar"
-                },
-                "up": {
-                    "texture": "#collar"
-                },
-                "down": {
-                    "texture": "#collar"
-                }
-            }
-        }
-    ]
+    {
+      "from": [3.5, 3.5, 4], "to": [12.5, 12.5, 6.5],
+      "faces": {
+        "west": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "east": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "up": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#iron", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "from": [3.5, 3.5, 9.5], "to": [12.5, 12.5, 12],
+      "faces": {
+        "west": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "east": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "down": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "up": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#iron", "uv": [0, 0, 16, 16] },
+        "south": { "texture": "#iron", "uv": [0, 0, 16, 16] }
+      }
+    },
+    {
+      "from": [4, 5, 6.5], "to": [6, 11, 8.5],
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [10, 5, 6.5], "to": [12, 11, 8.5],
+      "faces": {
+        "west": { "texture": "#brass" },
+        "east": { "texture": "#brass" },
+        "down": { "texture": "#brass" },
+        "up": { "texture": "#brass" },
+        "south": { "texture": "#brass" }
+      }
+    },
+    {
+      "from": [6.25, 4, 7.5], "to": [9.75, 6, 9.5],
+      "faces": {
+        "west": { "texture": "#band", "uv": [0, 0, 8, 4] },
+        "east": { "texture": "#band", "uv": [0, 0, 8, 4] },
+        "down": { "texture": "#band" },
+        "north": { "texture": "#band", "uv": [0, 0, 8, 4] }
+      }
+    },
+    {
+      "from": [6.25, 10, 7.5], "to": [9.75, 12, 9.5],
+      "faces": {
+        "west": { "texture": "#band", "uv": [0, 0, 8, 4] },
+        "east": { "texture": "#band", "uv": [0, 0, 8, 4] },
+        "up": { "texture": "#band" },
+        "north": { "texture": "#band", "uv": [0, 0, 8, 4] }
+      }
+    }
+  ]
 }

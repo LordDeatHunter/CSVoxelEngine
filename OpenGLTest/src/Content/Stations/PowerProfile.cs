@@ -42,7 +42,7 @@ public enum PowerKind : byte
 /// <c>PowerConfig.RevolutionsPerSecond</c>) and the load it carries while it runs (<see cref="Capacity"/>); for a machine,
 /// what it does (<see cref="Machine"/>), the seconds one unit takes at speed 1 (<see cref="Seconds"/>, a stamp mill's or a
 /// sawmill's) and the load it puts on its network (<see cref="Draw"/>). Every power block lies along the axis its state
-/// byte names (it is placed with <c>axisFromFace</c>); all but a machine, a gearbox and a hub spin about it as a whole,
+/// byte names (it is placed with <c>axisFromFace</c>); all but a machine, a gearbox and a hub have a rotor spinning about it,
 /// drawn by the power pass rather than the chunk (<see cref="Spins"/>), and those three stand still in the chunk.
 /// </summary>
 public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Machine = MachineKind.None, float Seconds = 0f,

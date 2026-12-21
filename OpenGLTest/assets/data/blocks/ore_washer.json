@@ -3,7 +3,7 @@
   // water touches it (a water cell beside or below it, or a fluid pipe that pulls from water against it; the water is never
   // used up), one unit every "seconds" at speed 1 (MachineManager): washed ore, which melts into more metal, and the trace
   // metal its ore carries as flecks. Right-click with crushed ore puts the stack in; anything else takes it back. Placed
-  // like a shaft. A plain box for now: the model is a placeholder (USER_TODO.md).
+  // like a shaft.
   "name": "Ore Washer",
   "description": "While powered and touching water, washes crushed ore into washed ore, which melts into more metal, plus flecks of the trace metal it carries.",
   "model": "block/ore_washer",
@@ -13,7 +13,11 @@
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,
-  "hitbox": { "min": [0.0625, 0.0625, 0.0625], "max": [0.9375, 0.9375, 0.9375] },
+  "hitbox": [
+    { "min": [0.03125, 0, 0.03125], "max": [0.96875, 0.625, 0.96875] },
+    { "min": [0.3125, 0.3125, 0], "max": [0.6875, 0.6875, 1] },
+    { "min": [0.40625, 0.546875, 0.25], "max": [0.59375, 0.84375, 0.75] }
+  ],
   "hardness": 5,
   "sfx": "hit_wood"
 }
