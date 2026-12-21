@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21 (F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-21 (G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -240,15 +240,6 @@ justify one.
     `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
   - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
     no-more-LodGen-threads rule; caches stay pure.
-
-- [ ] **`G14` Ore lattice stamps: one host scan per deposit** - P2, S. The sampled profile put ~20% of chunkGen CPU in
-  `ZeroMemoryInternal` under `OreNoiseLattice.StampHostCells` (2026-12-01), but `[SkipLocalsInit]` on it measured
-  within noise in `WorldgenCostProbe` (`DOTNET_TieredCompilation=0`, warm mix median 0.49 ms/chunk both ways, every
-  stamp unchanged): like the mesher's, that attribution is wrong. The stamps are still GravelPockets 9-14%, Coal, Tin
-  and Malachite 5-9% each of a warm fill; each `Stamp` scans all 4,096 cells for hosts. Idea: one host scan per chunk
-  shared by the deposits whose hosts agree (`StampHostCells` already takes a precomputed mask). Since G18 (landed)
-  their noise is batched and each stamp costs about half (deepStone warm ~0.04-0.10 ms), so the scan is a larger share
-  of a smaller stage.
 
 - [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
   (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
@@ -901,6 +892,22 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     ends shadows at the near box's edge (`ShadowCascade.NeverSampled` makes the far lookup's fade 0, no shader change).
   - **Tried and dropped**: an exact far caster watch (a signature over the far box's caster chunks instead of the global
     pool version) saved only ~5% of far renders at 0.36 ms CPU a check; random ticks really do change far casters.
+
+- **One host scan for the vein ores (G14, 2026-12-21, branch perf-g14)**. Malachite, coal, hematite, tin and the
+  four `LayeredOres` each scanned all 4,096 cells for hosts. `OreVeins` now runs them over one `OreHostScan`: per
+  lattice cell, which rows hold stone and which sandstone (one 16-wide `Vector256` compare per z row), each deposit
+  building its mask from that and its Y band, and the cells a deposit wrote in rescanned, so every mask equals the
+  one its own scan built and the same lattice points are sampled. `OreVeinsTests` checks the pass against each
+  deposit's own `Stamp` in order on real chunks of three seeds (it catches a mask two rows short); `RingFillProbe`
+  hashes unchanged (surface B019A9110C2BE3FA, depth 5 AF4635A9CE1E8A1D). A first scalar scan cost 10-18 us, more
+  than the ~8 us of one old scan, and saved little; the vector scan costs 1-6 us (`Stage.OreHosts`).
+  - **Measured** (dev desktop shared with other perf sessions, Release, `WorldgenCostProbe` `ChunkFillCostPerStage`,
+    `DOTNET_TieredCompilation=0`, 4 interleaved pairs against d7d23117): the ore stages (OreHosts through
+    LayeredOres) warm mean of means surface 0.082 -> 0.073 ms, deepStone 0.151 -> 0.144, caveHeavy 0.119 -> 0.104,
+    seaFloor 0.080 -> 0.058, above 0.016 -> 0.004; cold 0.095 -> 0.085, 0.176 -> 0.147, 0.133 -> 0.118,
+    0.092 -> 0.070, 0.017 -> 0.008. Single pairs overlap on surface and deepStone, where the noise sampling, not the
+    scan, dominates. The whole-chunk medians moved within noise (~0.01-0.02 ms of 0.3-0.8 ms); the ring probe's
+    single-rep wall/CPU swung by seconds either way on the shared machine and is not claimed.
 
 - **Batched AVX2 noise for the ore lattice stamps (G18, 2026-12-04, branch perf-worldgen)**. Every ore and pocket
   stamp (`OreNoiseLattice`) sampled up to 17^3 lattice points one scalar `FastNoiseLite.GetNoise` at a time (~90 ns

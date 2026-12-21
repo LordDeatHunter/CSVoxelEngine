@@ -1023,6 +1023,10 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           OreNoiseLattice.cs   # the shared world-aligned ore and pocket noise lattice (OreNoiseStride): trilinear,
                                #   a cell whose corners are all under the threshold holds none, Stamp equals the
                                #   Exceeds point query bit for bit
+          OreHostScan.cs       # one host scan of a chunk's stone and sandstone rows per lattice cell, shared by the
+                               #   vein ores (PERF G14): each builds its mask from it, the cells it wrote are rescanned
+          OreVeins.cs          # the overworld vein pass: malachite, coal, hematite, tin, LayeredOres over one
+                               #   OreHostScan, output equal to each deposit's own Stamp in order
           UndergroundPoolGenerator.cs # still cave pools on carved floors
       Trees/                   # the tree growth engine (see "Trees")
         GrowthSignal.cs, TreeDirections.cs  # a pulse step, the six face dirs

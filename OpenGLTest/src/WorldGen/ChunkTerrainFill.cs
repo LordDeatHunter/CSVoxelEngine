@@ -187,32 +187,9 @@ internal static class ChunkTerrainFill
             SeaCliffCarver.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.SeaCliffs);
 
-        // After the carvers, so veins rim cave walls instead of being eaten by them. Each ore's richness follows
-        // the cave biome map (a per-cell threshold shift; null keeps the plain field).
-        if (WorldGenerationConfig.MalachiteEnabled)
-            MalachiteGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
-        timer?.Mark(Stage.Malachite);
-
-        // Same pass, same reason; coal's two host rocks let it also fill desert sandstone.
-        if (WorldGenerationConfig.CoalEnabled)
-            CoalGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
-        timer?.Mark(Stage.Coal);
-
-        // Same pass again, deep stone only: a chunk whose floor is above the ceiling holds no host,
-        // so skipping the call is bit-identical and saves its host scan on every shallower chunk.
-        if (WorldGenerationConfig.HematiteEnabled && lowerBoundY <= WorldGenerationConfig.HematiteMaxY)
-            HematiteGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
-        timer?.Mark(Stage.Hematite);
-
-        if (WorldGenerationConfig.TinEnabled && lowerBoundY <= WorldGenerationConfig.TinMaxY)
-            TinGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
-        timer?.Mark(Stage.Tin);
-
-        // The progression deposits (fireclay, lead, silver, gold), each in its own Y band over the stone the ores above left. Dynamic worlds
-        // only: a Legacy world keeps generating exactly what it did when it was saved
-        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
-            LayeredOres.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves);
-        timer?.Mark(Stage.LayeredOres);
+        // After the carvers, so veins rim cave walls instead of being eaten by them: malachite, coal, hematite, tin and
+        // the layered ores over one shared host scan, each ore's richness following the cave biome map
+        OreVeins.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves, timer);
 
         // The cave biome exclusive ores host plain stone of their own biome, so they sit before the palette pass
         // (Stage.CaveBiomes), which rewrites only exact stone: an ore stamped here survives even in the

@@ -42,11 +42,13 @@ public static class LayeredOres
             ore.Reseed();
     }
 
-    /// <summary>Stamps every deposit whose band the chunk reaches, in order.</summary>
-    public static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves)
+    /// <summary>Stamps every deposit whose band the chunk reaches, in order, over the shared host scan
+    /// (<see cref="OreVeins"/>).</summary>
+    internal static void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves,
+        OreHostScan hosts)
     {
         foreach (var ore in All)
             if (ore.Overlaps(worldY0))
-                ore.Stamp(blocks, worldX0, worldY0, worldZ0, caves);
+                ore.Stamp(blocks, worldX0, worldY0, worldZ0, caves, hosts);
     }
 }

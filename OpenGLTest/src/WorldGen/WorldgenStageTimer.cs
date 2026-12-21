@@ -39,6 +39,8 @@ internal sealed class WorldgenStageTimer
         JungleShafts,
         /// <summary>SeaCliffCarver.Stamp.</summary>
         SeaCliffs,
+        /// <summary>The <see cref="Features.Underground.OreHostScan"/> the vein ores share (<see cref="Features.Underground.OreVeins"/>).</summary>
+        OreHosts,
         /// <summary>MalachiteGenerator.Stamp.</summary>
         Malachite,
         /// <summary>CoalGenerator.Stamp.</summary>

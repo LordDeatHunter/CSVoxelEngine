@@ -68,6 +68,13 @@ internal sealed class BandedOre
         OreNoiseLattice.Stamp(blocks, _veinNoise, Threshold, worldX0, worldY0, worldZ0,
             new VeinRule(MinY - worldY0, MaxY - worldY0, _hostBlock, OreBlock, Richness, caves?.Cells));
 
+    /// <summary><see cref="Stamp(ushort[], int, int, int, CaveBiomeMap)"/> over the shared host scan
+    /// (<see cref="OreVeins"/>): identical output, no host scan of its own.</summary>
+    public void Stamp(ushort[] blocks, int worldX0, int worldY0, int worldZ0, CaveBiomeMap? caves, OreHostScan hosts) =>
+        hosts.Stamp(blocks, _veinNoise, Threshold, worldX0, worldY0, worldZ0,
+            new VeinRule(MinY - worldY0, MaxY - worldY0, _hostBlock, OreBlock, Richness, caves?.Cells),
+            false, MinY - worldY0, MaxY - worldY0);
+
     /// <summary>The ore replaces stone only, inside the band (bounds as chunk-local Y), its threshold shifted by each
     /// cell's cave biome (null: all plain).</summary>
     private readonly struct VeinRule(int minLocalY, int maxLocalY, ushort host, ushort ore, CaveRichness richness,
