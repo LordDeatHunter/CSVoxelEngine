@@ -18,7 +18,7 @@ void main() {
     gl_Position = uVP * vec4(vPosition, 1.0);
     fUv = vTexCoord;
     fTint = vColor;
-    fShape = int(round(vSun * 3.0));
+    fShape = int(round(vSun * 4.0));
     fPhase = vBlock;
     fDist = distance(vPosition, uCameraPos);
 }

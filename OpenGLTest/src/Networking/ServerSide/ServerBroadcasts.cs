@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
+using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 
 namespace VoxelEngine.Networking.ServerSide;
@@ -37,6 +38,7 @@ internal sealed class ServerBroadcasts
     // One player's share of the queued world sounds, rebuilt per player
     private readonly List<SoundEvent> _soundsFor = [];
     private readonly List<SpellFx> _spellFxFor = [];
+    private readonly List<PickupFx> _pickupFxFor = [];
 
     internal ServerBroadcasts(ServerState state)
     {
@@ -253,6 +255,26 @@ internal sealed class ServerBroadcasts
             client.Send(writer.ToArray());
         }
         effects.ClearPending();
+    }
+
+    /// <summary>
+    /// Sends each player the drops collected near it since the last pump (<see cref="Simulation.DropPickup.PendingFx"/>),
+    /// its own pickups included, since a client never predicts one, then forgets them.
+    /// </summary>
+    internal void BroadcastPickups()
+    {
+        var pickup = _state.World.Pickup;
+        if (pickup.PendingFx.Count == 0) return;
+        foreach (var (id, client) in _state.Clients)
+        {
+            if (!_state.Players.TryGetValue(id, out var player)) continue;
+            PickupFxCodec.SelectFor(pickup.PendingFx, player.Position, _pickupFxFor);
+            if (_pickupFxFor.Count == 0) continue;
+            using var writer = new PacketWriter(NetMessage.PickupFx);
+            PickupFxCodec.Write(writer, _pickupFxFor);
+            client.Send(writer.ToArray());
+        }
+        pickup.ClearPendingFx();
     }
 
     /// <summary>

@@ -26,6 +26,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
@@ -156,6 +157,7 @@ public sealed class GameServerTests : IDisposable
         /// <summary>Every world sound received, decoded by the client's own reader.</summary>
         public readonly List<SoundEvent> Sounds = [];
         public readonly List<SpellFx> SpellFx = [];
+        public readonly List<PickupFx> Pickups = [];
         public readonly List<TreeFell> Fells = [];
         public readonly List<ChopDamageCodec.Cell> Chops = [];
 
@@ -274,6 +276,13 @@ public sealed class GameServerTests : IDisposable
                         var effects = new List<SpellFx>();
                         SpellFxCodec.Read(reader, effects);
                         SpellFx.AddRange(effects);
+                        break;
+                    }
+                    case NetMessage.PickupFx:
+                    {
+                        var pickups = new List<PickupFx>();
+                        PickupFxCodec.Read(reader, pickups);
+                        Pickups.AddRange(pickups);
                         break;
                     }
                     case NetMessage.TreeFelled:
@@ -1762,6 +1771,30 @@ public sealed class GameServerTests : IDisposable
                && sw.Elapsed.TotalSeconds < 15)
             Tick(0.05);
         Assert.Equal(PlayerOf(breaker).Inventory.CountFor(Dirt), InboxOf(breaker).Mirror().CountFor(Dirt));
+    }
+
+    [Fact]
+    public void ACollectedDropSparklesOnEveryNearbyClientTheCollectorsIncluded()
+    {
+        using var picker = Connect("Picker");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(picker.Server!.Value.Spawn);
+        var at = arena.Eye - new Vector3(0f, 1f, 0f);
+        _world.DropSpawner.SpawnAt(Dirt, at, Vector3.Zero, pickupDelaySeconds: 0f);
+
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(picker).Pickups.Count == 0 || InboxOf(watcher).Pickups.Count == 0) && sw.Elapsed.TotalSeconds < 15)
+            Tick(1.0 / 30);
+
+        // Whoever took it, both clients sparkle the one drop, near where it lay
+        var collected = PlayerOf(picker).Inventory.CountFor(Dirt) + PlayerOf(watcher).Inventory.CountFor(Dirt);
+        Assert.Equal(1, collected);
+        foreach (var client in new[] { picker, watcher })
+        {
+            var fx = Assert.Single(InboxOf(client).Pickups);
+            Assert.Equal(Dirt, fx.ItemId);
+            Assert.True(Vector3.Distance(fx.Position, at) <= DropManager.PickupRange + 1f);
+        }
     }
 
     [Fact]

@@ -73,7 +73,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       DropCollector.cs         # one player a drop may fly to on a multiplayer server
       DropManager.cs           # owns the live item drops: spawns them where blocks break, pulls nearby ones toward the player
       DropPickup.cs            # World component: the per-frame drop collection (the local player, or every
-                               #   connected player on a server, plus goblin scavenging)
+                               #   connected player on a server, plus goblin scavenging), its sound and sparkle, and a
+                               #   server's queued PickupFx for the broadcast
       FallingBlockManager.cs   # owns gravity-affected blocks: topples a falls block
                                #   into a FallingBlock entity when its support goes away
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids

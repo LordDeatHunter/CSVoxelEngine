@@ -301,7 +301,6 @@ single-arc player.
 
 ### 4. Visual & particles
 
-- [ ] **`V-5` · Item pickup sparkle & interaction feedback** — P2, S.
 - [ ] **`V-7` · Sunrise/sunset color grading** — P2, M.
 - [ ] **`V-8` · Post-processing: heal flash** — P2, S.
   Bloom (`rendering.md` "Bloom and the glow buffer"), the path-aware underwater fog and the damage flash with its

@@ -6,6 +6,7 @@ using System.Threading;
 using VoxelEngine.App;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
@@ -56,6 +57,7 @@ internal sealed class ClientSession
     private readonly List<WaystoneNetRow> waystoneRowsScratch = new();
     private readonly List<SoundEvent> soundsScratch = new();
     private readonly List<SpellFx> spellFxScratch = new();
+    private readonly List<PickupFx> pickupFxScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
     private ClientPrediction prediction = new();
     private double netStateTimer;
@@ -504,6 +506,12 @@ internal sealed class ClientSession
                 SpellFxCodec.Read(reader, spellFxScratch);
                 foreach (var fx in spellFxScratch)
                     w.Feedback?.Play(fx);
+                break;
+            case NetMessage.PickupFx:
+                // The drops collected near this player, its own included, each sparkling and heard where it was
+                PickupFxCodec.Read(reader, pickupFxScratch);
+                foreach (var fx in pickupFxScratch)
+                    w.Pickup.Play(fx);
                 break;
             case NetMessage.ChopDamage:
                 ChopDamageCodec.Read(reader, chopScratch);

@@ -152,6 +152,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SwingHitStop.cs          # GL-free hit-stop of one swing clock (PlayerModel's punch or slice)
       ThrowZoom.cs             # GL-free throw charge zoom: the FOV target from the charge and its spring step
       ToolShatter.cs           # GL-free rules of a tool that ran out of durability
+      PickupSparkle.cs         # GL-free pickup sparkle: the item's glint color and tint, and the burst of Glint stars
+      PickupFx.cs              # one collected drop (item, rarity, position), as the server tells nearby players
       WorkHitJolt.cs           # GL-free twin of the jolt a tool's hit gives the pile on a work station (SmithingPasses.DrawPile)
       ClayShaping.cs           # GL-free twin of a pool station's shaping: the lump shrinking as the piece grows in its
                                #   place, the eased progress, the hit's squash and stretch and its bits of clay
@@ -275,6 +277,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   queued sounds one player is sent (in earshot, not its own)
       SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color per effect), bounds-checked,
                                #   and which queued effects one player is sent (near, not its own prediction)
+      PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
+                               #   queued pickups one player is sent (near)
       ChopDamageCodec.cs       # the ChopDamage frame (chopped trunk cells: damage and bite face), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
@@ -385,7 +389,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
-      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff
+      FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus)
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
       FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
       FireParticleRenderer.cs  # batches flame anchors and free particle billboards

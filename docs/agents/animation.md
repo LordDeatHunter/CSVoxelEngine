@@ -328,8 +328,21 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   so a pickup reads as physical.
 - **Tool break shatter.** A tool whose durability runs out shatters into chips of its own sprite
   colors instead of just vanishing.
-- **Pickup sparkle.** A few bright `FireParticleKind.Spark` motes pop at the chest where a drop is
-  collected.
+- **Pickup sparkle** (`Juice/PickupSparkle`, tuning in `JuiceConfig.PickupGlint*`). A few faint pixel stars
+  (`FireParticleKind.Glint`, drawn additively with the embers by `FireParticleRenderer`, shape code 4 in
+  `fire-particle-fragment.glsl`) wink one after another where a drop was collected, each growing dot -> plus ->
+  plus without its center (`FireParticle.GlintFrameAt`, the frame passed to the shader in the phase channel) and
+  going out. Their tint is the rarity's color above Common, else the item sprite's mean (`ToolShatter.ColorOf`),
+  else the block's top tile (`MapColors.ColorOf`), chroma-stretched and lifted (`PickupSparkle.Tint`) so dark items
+  still show and grays stay dim, never white. A merged stack sparkles once. A drop the viewing player took itself
+  is collected at its own chest, so in first person its stars sit `PickupGlintOwnLead` ahead along the level
+  facing (`DropPickup.Seen`). Multiplayer: the server queues every pickup as a `PickupFx` (item, rarity, position;
+  `DropPickup.PendingFx`) and `ServerBroadcasts.BroadcastPickups` sends each player the ones within
+  `NetPickupFxRangeBlocks` (`PickupFx` message 97, protocol 143, `PickupFxCodec`), the collector's own included
+  since a client never predicts a pickup; the client plays the sparkle and the positional `item_pickup` sound
+  (`DropPickup.Play`). `visual-examples/pickup-sparkle.json` (`VOXEL_TIME=147`) films gold, copper, coal and
+  cobblestone pickups. `PickupSparkleTests`, `PickupFxCodecTests`,
+  `GameServerTests.ACollectedDropSparklesOnEveryNearbyClientTheCollectorsIncluded`.
 - **Ground dust** (`GroundDust`, owned by `World`; cosmetic, so never on a server): a landing kicks
   up chips of the block under the feet (`GroundDust.TryFindSurface`: the feet's own cell if it holds
   a stack cover like a snow drift, else the cell below), sized by `LandingDust` (nothing under

@@ -133,6 +133,10 @@ public enum NetMessage : byte
     /// <summary>Server to a client: its reel minigame's bar (<see cref="Simulation.Fishing.FishingBarState.WriteNet"/>),
     /// every pump while one is up and once with none when it goes.</summary>
     FishingState = 96,
+    /// <summary>Server to one client: the drops collected near that player since the last pump, by anyone, each an
+    /// item, its rarity and where it was (<see cref="PickupFxCodec"/>), which the client plays as the pickup's sparkle
+    /// and sound. Sent only when there is one.</summary>
+    PickupFx = 97,
 }
 
 /// <summary>
@@ -511,8 +515,10 @@ public static class NetFraming
     /// (<c>SoundEventCodec</c>: a landing is as loud as its fall); an older peer would misread the batch.
     /// 142: the animals' entry kinds move to 128 and up, clear of the crawlers, the volcano mobs and the projectile
     /// they had grown into, and the camel (<see cref="NetEntityKind.Camel"/>) joins them; an older peer would build
-    /// the wrong entity from every animal.</summary>
-    public const int ProtocolVersion = 142;
+    /// the wrong entity from every animal.
+    /// 143: the <see cref="NetMessage.PickupFx"/> message, every drop collected near a player (its sparkle and sound);
+    /// an older client would not know the message.</summary>
+    public const int ProtocolVersion = 143;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
