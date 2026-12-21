@@ -326,8 +326,6 @@ single-arc player.
   Shift-click, stack move/split, drag, and a bound drop key (`ThrowAction.ThrowSelected` exists but
   appears unbound).
 - [ ] **`U-8` · Key rebinding + controller** — P2, M.
-- [ ] **`U-9` · F3 / debug expansion** — P2, S.
-  Biome, light level, chunk coords, facing, targeted block. Coordinates already exist.
 - [ ] **`U-26` · Keep a client's map per server** — P3, S–M. A singleplayer world saves its explored map in `map.bin`
   (`MapSaveCodec`); a multiplayer client's map lasts only the session. Keep it in a local cache keyed by the server
   (address, plus something that changes when the server's world is replaced, such as a world id the hello carries).

@@ -642,9 +642,9 @@ internal sealed class HudRenderer : IDisposable
     /// are already formatted by <see cref="FrameProfiler"/> (rebuilt once a second), so this
     /// allocates nothing per frame.
     /// </summary>
-    internal void DrawProfiler(IReadOnlyList<string> lines)
+    internal float DrawProfiler(IReadOnlyList<string> lines)
     {
-        if (_ui.Font == null || lines.Count == 0) return;
+        if (_ui.Font == null || lines.Count == 0) return FpsTop + 40f;
 
         // Cap height of a glyph, so the spacing follows the font rather than a magic number
         var lineStep = _ui.Font.MeasureSize("X".AsSpan(), _ui.CountScale).Y * 1.5f;
@@ -666,6 +666,27 @@ internal sealed class HudRenderer : IDisposable
 
         for (var i = 0; i < lines.Count; i++)
             _ui.DrawText(lines[i], new Vector2(ProfilerLeft, top + i * lineStep), _ui.CountScale, Rgba.White);
+        return top + size.Y;
+    }
+
+    /// <summary>The info block (<see cref="DebugInfoLines"/>) on its own translucent panel with its top at <paramref name="top"/>.</summary>
+    internal void DrawDebugInfo(IReadOnlyList<string> lines, float top)
+    {
+        if (_ui.Font == null || lines.Count == 0) return;
+
+        var lineStep = _ui.Font.MeasureSize("X".AsSpan(), _ui.CountScale).Y * 1.5f;
+        var longest = 0;
+        for (var i = 1; i < lines.Count; i++)
+            if (lines[i].Length > lines[longest].Length)
+                longest = i;
+
+        var size = new Vector2(
+            _ui.Font.MeasureSize(lines[longest].AsSpan(), _ui.CountScale).X + ProfilerPadding * 2f,
+            lines.Count * lineStep + ProfilerPadding * 2f);
+        _ui.DrawRect(new Vector2(ProfilerLeft - ProfilerPadding + size.X * 0.5f,
+            top + size.Y * 0.5f), size, ProfilerBackground);
+        for (var i = 0; i < lines.Count; i++)
+            _ui.DrawText(lines[i], new Vector2(ProfilerLeft, top + ProfilerPadding + i * lineStep), _ui.CountScale, Rgba.White);
     }
 
     /// <summary>Draws the hotbar centered along the bottom edge, highlighting the selected slot.</summary>

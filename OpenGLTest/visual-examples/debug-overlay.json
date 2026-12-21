@@ -1,0 +1,10 @@
+{
+  // The X overlay's info block (biome, light, chunk/local, facing) with a targeted block's lines.
+  // Run with VOXEL_DEBUG=1 and VOXEL_SCRIPT=visual-examples/debug-overlay.json; shots land in visual/debug-overlay/.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [0.5, 90.5, 0.5], "yaw": -45, "pitch": -20 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "overlay" }
+  ]
+}

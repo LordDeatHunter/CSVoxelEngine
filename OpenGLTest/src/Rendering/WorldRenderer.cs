@@ -452,7 +452,18 @@ internal sealed class WorldRenderer
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, builder, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
-            UpdateMap(mapScreen), codex, sideConfig, baitMenu, _world.LocalFishingBar);
+            UpdateMap(mapScreen), codex, sideConfig, baitMenu, _world.LocalFishingBar,
+            showProfiler ? DebugInfo() : null);
+    }
+
+    // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye
+    // cell and the player's chunk, local cell and facing. Built only while the overlay is up.
+    private string[] DebugInfo()
+    {
+        var eye = Camera.Position;
+        var light = EntityLight.Sample(_chunkManager, eye);
+        return DebugInfoLines.Build(Camera.Position, Camera.Yaw, Camera.Pitch, LocalPlayer.EyeSurfaceBiome.ToString(),
+            (light.Sun, light.Block));
     }
 
     /// <summary>
