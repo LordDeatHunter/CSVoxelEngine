@@ -1,4 +1,4 @@
-"""Deterministic generator of the chest art (placeholder art, listed in USER_TODO.md).
+"""Deterministic generator of the chest art.
 
 Every chest block shares one Blockbench model (OpenGLTest/assets/models/block/chest.bbmodel: a hollow base, a
 hinged lid and a latch) and differs only in its skin. For each variant this writes:
@@ -11,16 +11,20 @@ hinged lid and a latch) and differs only in its skin. For each variant this writ
                                                                      cut from the very faces the skin is built of
 
 The skin layout (REGIONS, in model pixels) is the one the model's faces were mapped to in Blockbench; moving a
-region means remapping those faces. No randomness and no image library: every texel comes from a fixed rule and a
+region means remapping those faces. Pillow reads the original oak planks. Every texel comes from a fixed rule and a
 small hand-picked palette, and the PNG writer (stdlib zlib and struct, filter 0, level 9) is the one the other
 generators use, so re-running reproduces every file byte for byte. Run from the repo root:
     python -I tools/generate-chest-textures.py           (writes every file)
     python -I tools/generate-chest-textures.py --check   (exit 1 if any file differs)
 """
+import base64
+import json
 import os
 import struct
 import sys
 import zlib
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIN_DIR = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "chests")
@@ -55,170 +59,158 @@ REGIONS = {
     "latch_back": (19, 40, 2, 4),
 }
 
-# ---- palettes: body (groove, dark, mid, light), trim (dark, mid, light), latch (dark, mid, light), inside (dark, mid)
+def ramp(hexes):
+    return tuple(tuple(bytes.fromhex(value)) for value in hexes.split())
 
 
-def rgb(value):
-    return ((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF)
+# Keep oak at its original scale. The other materials use the same grain values or a hammered plate.
+with Image.open(os.path.join(BLOCK_DIR, "oak_planks.png")) as source:
+    PLANKS = source.convert("RGB")
+OAK = tuple(sorted((color for _, color in PLANKS.getcolors()), key=sum))
+GRAIN = [[OAK.index(PLANKS.getpixel((x, y))) for x in range(32)] for y in range(32)]
+
+# The pickaxe's blue-gray iron with midtones for the broad faces. Leave the darkest
+# swatch to the keyhole and the brightest to the edge of a catch.
+IRON = ramp("393e48 454b56 555b67 6b737f 848c9a a9b1bd")
+BRASS = ramp("64462e 795637 906b43 a87f4d bf995e d8b77e")
+HIDE = ramp("503827 61432d 755339 886442 9b7754 b8915e")
+MOSS = ramp("3b473b 505b42 66704e 7d845a 92986b aab080")
+ASH = ramp("403339 503f41 634d48 765e54 896f60 a08672")
+SLATE = ramp("33313c 423f4b 524e5b 665f69 79717a 908993")
+COPPER = ramp("613d34 754a3c 8e5d47 a57355 ba8d69 d4a982")
+FROST = ramp("495867 586d7d 718696 8ca1ad a5b9c0 c3d1d2")
+TEAL = ramp("33484d 435d60 527572 678e87 82a79b a6c8b5")
 
 
-def palette(body, trim, latch, inside, style, groove_rows, fleck=None):
-    return {
-        "body": [rgb(c) for c in body], "trim": [rgb(c) for c in trim], "latch": [rgb(c) for c in latch],
-        "inside": [rgb(c) for c in inside], "style": style, "groove": groove_rows,
-        "fleck": rgb(fleck) if fleck is not None else None,
-    }
+def finish(boards, band, clasp, motif, metal=False):
+    return dict(body=boards, trim=band, latch=clasp, motif=motif, metal=metal)
 
 
 VARIANTS = {
-    # Oak planks under dark oak corner posts, a brass latch
-    "wooden": palette((0x6E4A26, 0x8C6231, 0xA87B40, 0xC0924F), (0x3A2614, 0x5A3C1E, 0x7A5630),
-                      (0x5C4410, 0xD9A92E, 0xF6DC7A), (0x2A1B0E, 0x3E2A16), "wood", 6),
-    # Riveted iron plates, a pale steel latch
-    "iron": palette((0x55595E, 0x7C8188, 0x9BA1A8, 0xBCC2C8), (0x2C2F33, 0x484C52, 0x6A6F76),
-                    (0x3A3D42, 0xC9CED4, 0xF2F5F7), (0x1C1E21, 0x2E3135), "metal", 10),
-    # Bronze plates under darker bronze bands, a pale gold latch
-    "bronze": palette((0x7A4A1E, 0xA8682A, 0xC98A3C, 0xE6B05E), (0x4A2C12, 0x6E431C, 0x93602A),
-                      (0x5A4212, 0xE2C25A, 0xFBEFA6), (0x2A190B, 0x402812), "metal", 10),
-    # Weathered gray boards with moss in the grain, rusted iron bands
-    "ruin_surface": palette((0x4E4A3C, 0x6F6A56, 0x8A856C, 0xA39E84), (0x3A2A1E, 0x5E4230, 0x7E5C42),
-                            (0x3E2E1E, 0x9A7A4A, 0xC8A870), (0x22201A, 0x34312A), "wood", 6, fleck=0x5E7A3A),
-    # A miner's crate: dark timber under iron bands, a rusty latch
-    "ruin_underground": palette((0x3E2C1C, 0x58402A, 0x705438, 0x886A48), (0x26282C, 0x3E4248, 0x5C6168),
-                                (0x3A2416, 0xA0603A, 0xD08A5A), (0x1A130C, 0x2A1F14), "wood", 6),
-    # Pale cloud-wood under gold bands, a sky-blue latch
-    "ruin_sky": palette((0xA8B4C4, 0xCAD4E0, 0xE2E9F1, 0xF6F9FC), (0x8A6A1E, 0xC49A30, 0xEAC860),
-                        (0x2E5A8A, 0x6CB4EA, 0xC4E6FA), (0x4A5666, 0x66748A), "wood", 7),
-    # Basalt slabs under charred bands, an ember latch
-    "ruin_hell": palette((0x1E1A1C, 0x322C30, 0x463E44, 0x5C535A), (0x120E10, 0x26191A, 0x4A2420),
-                         (0x5A1A08, 0xF0661A, 0xFFC860), (0x0C0A0B, 0x181415), "metal", 9, fleck=0xB03A12),
-    # The volcano dungeon's locked chest: obsidian plates under glowing magma bands, a heavy gold lock
-    "volcanic": palette((0x1A1424, 0x2A2038, 0x3C2E4E, 0x52406A), (0x5A1606, 0xA83A10, 0xE8701E),
-                        (0x6A4A10, 0xE8B830, 0xFFE890), (0x0E0A12, 0x1A1420), "metal", 9, fleck=0xFF8A2A),
+    "wooden": finish(OAK, OAK, IRON, None),
+    "iron": finish(IRON, IRON, BRASS, "iron", True),
+    "bronze": finish(BRASS, COPPER, TEAL, "bronze", True),
+    "ruin_surface": finish(HIDE, MOSS, BRASS, "ruin_surface"),
+    "ruin_underground": finish(ASH, IRON, COPPER, "ruin_underground"),
+    "ruin_sky": finish(FROST, BRASS, FROST, "ruin_sky"),
+    "ruin_hell": finish(ASH, SLATE, COPPER, "ruin_hell"),
+    "volcanic": finish(SLATE, COPPER, BRASS, "volcanic", True),
 }
-
-
-# ---- painting ------------------------------------------------------------------------------------
-
-def noise(x, y, seed):
-    """A fixed 0..1 hash of a texel."""
-    h = (x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)
-    h = (h ^ (h >> 13)) * 1274126177 & 0xFFFFFFFF
-    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
-
-
-def body_texel(pal, x, y, seed, vertical=False):
-    """One texel of the body material: boards with grooves and grain, or plates with seams and scratches."""
-    groove, dark, mid, light = pal["body"]
-    along, across = (y, x) if vertical else (x, y)
-    rows = pal["groove"]
-    if across % rows == rows - 1:
-        return groove
-    board = across // rows
-    n = noise(x, y, seed)
-    if pal["style"] == "wood":
-        # A butt joint once along each board, at a spot fixed by the board
-        if along == 5 + int(noise(board, 7, seed) * 17):
-            return groove
-        if pal["fleck"] is not None and n > 0.93:
-            return pal["fleck"]
-        streak = noise(along // 3, across, seed + 1)
-        if streak > 0.72:
-            return light
-        return dark if streak < 0.2 else mid
-    # Metal: flat plates, a lit upper edge, sparse scratches and (hell) glowing cracks
-    if pal["fleck"] is not None and n > 0.955:
-        return pal["fleck"]
-    if across % rows == 0:
-        return light
-    if n > 0.95:
-        return light
-    return dark if n < 0.06 else mid
 
 
 def paint(width, height, texel):
     return [[texel(x, y) for x in range(width)] for y in range(height)]
 
 
+def panel(pal, x, y, seed, top=False):
+    # All plank faces use a crop, including the staggered joints and one-texel seams.
+    grain = GRAIN[y % 32][(x + 7 * seed) % 32]
+    if pal["metal"]:
+        # Broad broken reflections catch the bevel on the top and left.
+        diagonal = (x + y // 2 + seed * 3) % 28
+        grain = 2 + (diagonal < 9) + (diagonal in (1, 2, 6)) + (grain == 5)
+        if y % 12 == 11:
+            grain = 1
+        elif y % 12 == 0:
+            grain = 4
+    if top:
+        return pal["body"][grain]
+    return pal["body"][max(0, grain - (x in (0, 27)))]
+
+
+SIGILS = {
+    "iron": ("######", ".####.", "..##..", "..##..", ".####.", "######"),
+    "bronze": ("..##..", "#.##.#", ".####.", ".####.", "#.##.#", "..##.."),
+    "ruin_surface": ("....##", "...###", "##.##.", ".###..", "..#...", "..#..."),
+    "ruin_underground": (".####.", "##.###", "...##.", "..##..", ".##...", "##...."),
+    "ruin_sky": ("#....#", "##..##", ".####.", "..##..", ".####.", "..##.."),
+    "ruin_hell": ("...#..", ".#.##.", ".####.", "##.###", "##..##", ".####."),
+    "volcanic": ("..##..", "#....#", "..##..", ".####.", ".#..#.", "##..##"),
+}
+
+
+def binding(pal, edge, along):
+    # Slim leather or metal bindings, with a rolled edge and a pair of sunk pins.
+    band = pal["trim"]
+    if edge == 5 and along in (3, 15, 24):
+        return band[5]
+    if edge == 5 and along in (4, 16, 25):
+        return band[1]
+    return band[(3, 4, 2, 1)[edge - 3] - (along % 13 in (7, 8))]
+
+
 def side_face(pal, width, height, seed, lid):
-    """An outer side of the base or the lid: body material between two corner posts, banded at its outer edge
-    (the lid's top, the base's bottom) and shadowed along the seam where lid and base meet."""
-    t_dark, t_mid, t_light = pal["trim"]
+    body, trim = pal["body"], pal["trim"]
+    face = seed % 10
 
     def texel(x, y):
-        edge = min(x, width - 1 - x)
-        outer = y if lid else height - 1 - y      # distance from the banded edge
-        seam = height - 1 - y if lid else y        # distance from the lid/base seam
-        if edge < 2 or outer < 2:
-            # A rivet where a post meets the band, and one mid-post on the taller base
-            if edge == 1 and (outer == 1 or (not lid and seam == 4)):
-                return t_light
-            return t_mid
-        if edge == 2 or outer == 2:
-            return t_dark
-        if seam == 0:
-            return t_dark if lid else t_mid
-        return body_texel(pal, x, y, seed)
+        e = min(x, width - 1 - x)
+        row = y if lid else y + 8
+        if row == 8:
+            return body[0]
+        if face == 1 and 4 <= row <= 14 and e >= 10 + max(0, row - 12, 6 - row):
+            # Cast shadow, inset stepped lock plate and two screws.
+            if e == 10 and row in (7, 11):
+                return trim[4]
+            return trim[1 if row >= 12 or e == 10 else 2]
+        if face == 2 and 3 <= e <= 7 and 5 <= row <= 11:
+            return trim[4 if row in (5, 9) else 2]
+        if face <= 2 and 3 <= e <= 6:
+            return binding(pal, e, row)
+        if face >= 3 and 7 <= e <= 10 and 13 <= row <= 18:
+            return trim[1 if row == 18 else 3]
+        if 2 <= row <= 5 and e < 3 or row >= 22 and e < 5:
+            return trim[4 if row in (2, 22) else 2]
+        if row == 27:
+            return body[1]
+        return panel(pal, x, row, face)
     return paint(width, height, texel)
 
 
 def top_face(pal, size, seed):
-    """The lid's top: boards inside a banded frame with a rivet in each corner."""
-    t_dark, t_mid, t_light = pal["trim"]
+    motif = SIGILS.get(pal["motif"])
 
     def texel(x, y):
-        edge = min(x, y, size - 1 - x, size - 1 - y)
-        if edge < 2:
-            corner = min(x, size - 1 - x) == 1 and min(y, size - 1 - y) == 1
-            return t_light if corner else t_mid
-        if edge == 2:
-            return t_dark
-        return body_texel(pal, x, y, seed)
+        u, v = min(x, 27 - x), min(y, 27 - y)
+        if 3 <= u <= 6:
+            return binding(pal, u, y)
+        if motif:
+            if 11 <= x <= 16 and 11 <= y <= 16 and motif[y - 11][x - 11] == "#":
+                return pal["latch"][5 if y < 14 else 4]
+            # Inlaid diamond with chamfered corners.
+            d = max(14-u, 14-v, 25-u-v)
+            if d <= 6:
+                return pal["trim"][3 if d == 6 else 1]
+        return panel(pal, x, y + 2, seed, top=True)
     return paint(size, size, texel)
 
 
 def bottom_face(pal, size, seed):
-    groove, dark, _, _ = pal["body"]
-    return paint(size, size, lambda x, y: groove if y % pal["groove"] == pal["groove"] - 1
-                 else (groove if noise(x, y, seed) < 0.2 else dark))
+    return paint(size, size, lambda x, y: panel(pal, x, y, seed))
 
 
-def rim_face(pal, size, seed):
-    """The cut edge of the walls (the top of the base, the underside of the lid): the plain body shade."""
-    _, dark, mid, _ = pal["body"]
-    return paint(size, size, lambda x, y: dark if noise(x, y, seed) < 0.25 else mid)
+def rim_face(pal, size):
+    return paint(size, size, lambda x, y: pal["body"][2 + (GRAIN[y][x] >= 3)])
 
 
 def inside_face(pal, width, height, seed, lit_rows):
-    """An inside wall or floor: the dark inside shade, a little lighter in the rows nearest the opening."""
-    in_dark, in_mid = pal["inside"]
-
     def texel(x, y):
-        if y < lit_rows:
-            return in_mid
-        return in_mid if noise(x, y, seed) > 0.86 else in_dark
+        grain = GRAIN[y][(x + seed) % 32]
+        return pal["body"][max(0, grain - 2 + (y < lit_rows))]
     return paint(width, height, texel)
 
 
+def stamp(ramp, rows):
+    return [[ramp[int(i)] for i in row] for row in rows]
+
+
 def latch_front(pal):
-    l_dark, l_mid, l_light = pal["latch"]
-    rows = (
-        "dddd",
-        "dlmd",
-        "dlmd",
-        "dmmd",
-        "dkkd",
-        "dkkd",
-        "dmmd",
-        "dddd",
-    )
-    key = {"d": l_dark, "m": l_mid, "l": l_light, "k": l_dark}
-    return [[key[c] for c in row] for row in rows]
+    return stamp(pal["latch"], ("1441", "2531", "2431", "2321", "1231", "2321", "2321", "1111"))
 
 
 def faces(pal):
     """Every face of the skin, by region name, as rows of RGB texels."""
-    l_dark, l_mid, _ = pal["latch"]
+    l_dark, l_mid = pal["latch"][1], pal["latch"][3]
     t = TEXELS
     out = {}
     for i, name in enumerate(("base_front", "base_back", "base_left", "base_right")):
@@ -227,8 +219,8 @@ def faces(pal):
         out[name] = side_face(pal, 14 * t, 4 * t, 21 + i, lid=True)
     out["lid_top"] = top_face(pal, 14 * t, 31)
     out["base_bottom"] = bottom_face(pal, 14 * t, 32)
-    out["base_rim"] = rim_face(pal, 14 * t, 33)
-    out["lid_rim"] = rim_face(pal, 14 * t, 34)
+    out["base_rim"] = rim_face(pal, 14 * t)
+    out["lid_rim"] = rim_face(pal, 14 * t)
     out["base_floor"] = inside_face(pal, 14 * t, 14 * t, 35, lit_rows=0)
     out["lid_ceiling"] = inside_face(pal, 14 * t, 14 * t, 36, lit_rows=0)
     out["base_inner"] = inside_face(pal, 14 * t, 10 * t, 37, lit_rows=3)
@@ -252,6 +244,11 @@ def skin(pal):
     painted = faces(pal)
     for name, (x, y, _, _) in REGIONS.items():
         blit(canvas, painted[name], x * TEXELS, y * TEXELS)
+    # The first five columns wrap the corner shoes and the raised lid tabs.
+    strip = stamp(pal["trim"], ("34432", "23221", "24221", "21221", "22331", "11111", "32321", "21111"))
+    blit(canvas, [row * 2 for row in strip + strip[:2]], 0, 94)
+    plate = stamp(pal["latch"], ("145441", "432233", "320023", "330032", "432232", "122221"))
+    blit(canvas, plate, 34, 94)
     return canvas
 
 
@@ -314,6 +311,13 @@ def outputs():
         files[os.path.join(SKIN_DIR, f"chest_{name}.png")] = png_bytes(skin(pal))
         for part, canvas in tiles(pal).items():
             files[os.path.join(BLOCK_DIR, f"chest_{name}_{part}.png")] = png_bytes(canvas)
+    # Blockbench previews the embedded skin. Keep the model formatting and animation data intact.
+    model = os.path.join(ROOT, "OpenGLTest", "assets", "models", "block", "chest.bbmodel")
+    with open(model, "rb") as f:
+        raw = f.read()
+    source = json.loads(raw)["textures"][0]["source"].encode()
+    png = files[os.path.join(SKIN_DIR, "chest_wooden.png")]
+    files[model] = raw.replace(source, b"data:image/png;base64," + base64.b64encode(png), 1)
     return files
 
 

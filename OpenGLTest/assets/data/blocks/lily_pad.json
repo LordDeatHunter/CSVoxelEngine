@@ -2,8 +2,7 @@
   // A lily pad: a flat pad floating on a still lake's surface, stamped by LilyPadGenerator on the
   // cell above the lake's top water cell. No needsSupport (water cannot hold a block up). A thin floor:
   // bodies stand on it by its hitbox (collidesByHitbox); a swimmer whose feet are well under it swims
-  // through it and breaks it, unless it surfaces gently (swimBreaks, see LilyPads). The tile is committed
-  // placeholder art.
+  // through it and breaks it, unless it surfaces gently (swimBreaks, see LilyPads).
   "name": "Lily Pad",
   "sfx": "hit_plant",
   "model": { "parent": "block/lily_pad", "textures": { "pad": "lily_pad" } },

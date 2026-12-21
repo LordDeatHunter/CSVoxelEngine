@@ -31,7 +31,6 @@ public static class CenoteGenerator
     private static readonly ushort Stone = ContentRegistry.RequireBlock("stone").Id;
     private static readonly ushort Sand = ContentRegistry.RequireBlock("sand").Id;
     private static readonly ushort Vine = ContentRegistry.RequireBlock("jungle_vine").Id;
-    private static readonly ushort LilyPad = ContentRegistry.RequireBlock("lily_pad").Id;
 
     /// <summary>One cenote: its center column and ground, its radius at the rim, the water's top row and the pool's floor row.</summary>
     public readonly record struct Site(int X, int Z, int Ground, int Radius, int WaterTop, int PoolFloor, ulong Hash);
@@ -107,7 +106,12 @@ public static class CenoteGenerator
         if (y > site.WaterTop)
         {
             if (d > open + 0.5f) return null;
-            if (y == site.WaterTop + 1 && IsPad(site, x, z, d, open)) return LilyPad;
+            if (y == site.WaterTop + 1 && d < open - 1f)
+            {
+                var hash = SplitMix64.Hash(x, z, (int)site.Hash);
+                if (SplitMix64.Unit(hash, 0) < WorldFeatureConfig.CenoteLilyPadShare)
+                    return LilyPadGenerator.PadFor(hash);
+            }
             return IsVine(site, x, y, z, d) ? Vine : BlockType.Air;
         }
 
@@ -141,9 +145,6 @@ public static class CenoteGenerator
         }
         return false;
     }
-
-    private static bool IsPad(Site site, int x, int z, float d, float open) =>
-        d < open - 1f && SplitMix64.Unit(SplitMix64.Hash(x, z, (int)site.Hash), 0) < WorldFeatureConfig.CenoteLilyPadShare;
 
     private static Site? Build(int cellX, int cellZ)
     {

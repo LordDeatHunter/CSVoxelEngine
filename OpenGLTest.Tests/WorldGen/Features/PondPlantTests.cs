@@ -98,7 +98,7 @@ public sealed class PondPlantTests
         for (var i = 0; i < water.Length; i++)
         {
             var (x, z) = Cell(i);
-            var isPad = blocks[Chunk.Idx(x, Ground + 2, z)] == LilyPadGenerator.PadBlock;
+            var isPad = BlockType.ById[blocks[Chunk.Idx(x, Ground + 2, z)]]?.SwimBreaks == true;
             // A pad column takes one on its lake surface, and the sea column never does
             Assert.Equal(memberSet.Contains(i) && water[i] != WorldGenerationConfig.SeaLevel, isPad);
             if (isPad) floating++;

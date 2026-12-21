@@ -1,0 +1,75 @@
+{
+  // Straw bolster, fur backing and turned blanket edge.
+  "textures": {"particle": "#texture"},
+  "elements": [
+    {
+      "from": [1, 0, 0.5], "to": [15, 1.5, 15.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"},
+        "down": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [2, 1.5, 0], "to": [14, 2.5, 4.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [3, 2.5, 0.5], "to": [13, 3.5, 4],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [2, 1.5, 5], "to": [14, 3, 14.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [1.5, 1.5, 5], "to": [2, 2.5, 14.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [14, 1.5, 5], "to": [14.5, 2.5, 14.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [2, 3, 5], "to": [14, 3.5, 6.5],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture"},
+        "up": {"texture": "#texture"}
+      }
+    }
+  ]
+}

@@ -144,6 +144,9 @@ public static class WorldFeatureConfig
     public const bool LilyPadsEnabled = true;
     public const float LilyPadChance = 0.35f;
 
+    /// <summary>Share of existing pad sites that carry a water lily.</summary>
+    public const float LilyBloomShare = 0.28f;
+
     // --- Glow mushrooms (GlowMushroomGenerator): a dim cyan light on deep cave floors ---
     public const bool GlowMushroomsEnabled = true;
     public const float GlowMushroomChance = 0.04f;

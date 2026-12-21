@@ -1,55 +1,93 @@
-"""Placeholder 32x32 tiles for the item and fluid pipes (plans/TODO.md P-20).
-
-Writes OpenGLTest/assets/textures/blocks/{item_pipe,fluid_pipe}.png. The pipe renderer crops a pipe's faces from the
-middle of the tile (PipeShape.CoreSize of 16 pixels: tile rows and columns 10..21), so each tile is a cross of two casing
-bands with a window strip running along each band and the core square where they meet. The colors are EnderIO's item and
-fluid conduit palettes (CC0, see CREDITS.md): dark casing with a teal window for items, steel with a pale window for
-fluids. Logged in USER_TODO.md; once hand-drawn art replaces them, delete this script.
-"""
+"""Native 32x32 pipe tiles. PipeShape samples the central twelve rows and columns as a cross."""
 import os
 
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures", "blocks")
 
-ITEM = {"edge": (30, 30, 30), "casing": (43, 43, 43), "rim": (55, 55, 55), "window": (4, 63, 67), "glint": (4, 77, 66)}
-FLUID = {"edge": (64, 68, 69), "casing": (100, 114, 118), "rim": (155, 159, 160), "window": (174, 182, 185),
-         "glint": (180, 188, 191)}
-
-LO, HI = 10, 21  # the band the pipe shows, inclusive
+def ramp(values):
+    return [tuple(bytes.fromhex(value)) + (255,) for value in values.split()]
 
 
-def tile(colors):
-    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = im.load()
+# Blue-gray iron, worn brass and dark glass. The two pipes share the same iron ferrules.
+IRON = ramp("343a45 414956 505a67 606b78 737e8b 8994a1 a4adb6")
+BRASS = ramp("604531 745539 866445 997650 ac8a5f bf9f73 d4b989")
+GLASS = ramp("28454c 345963 406d77 50828b 659b9e 82b4b0 a7ccc1")
 
-    def band(across):
-        # Color of a band pixel by its distance across the band (0 at an edge)
-        if across in (LO, HI):
-            return colors["edge"]
-        if across in (LO + 1, HI - 1):
-            return colors["rim"]
-        if LO + 4 <= across <= HI - 4:
-            return colors["glint"] if across == LO + 4 else colors["window"]
-        return colors["casing"]
+# Each row is a slice of the round tube from its joint to its socket. The broken
+# reflection crosses the bright shoulder and dies in the shadow under the collar.
+BARREL = (
+    "1121111100",
+    "3333233221",
+    "4444344332",
+    "4555445543",
+    "5544544443",
+    "4443443332",
+    "3333332321",
+    "3323222221",
+    "2222221110",
+    "2111211110",
+    "1111111100",
+    "0000100000",
+)
+SLEEVE = (
+    "111233332111",
+    "234455554322",
+    "123344443221",
+    "011122221110",
+)
 
+# The dots in the octagonal iron socket expose the brass cap or sight glass.
+SOCKET = (
+    "112344443211",
+    "134555544321",
+    "246432222431",
+    "3541....1232",
+    "342......132",
+    "342......132",
+    "342......132",
+    "342......132",
+    "2431....1221",
+    "124333333421",
+    "112222222211",
+    "001111111100",
+)
+CAP = ("..3432..", ".345432.", ".453322.", ".332221.", ".322121.", "..2111..")
+PORT = ("..2221..", ".354221.", ".432111.", ".222221.", ".344332.", "..4432..")
+
+
+def tile(fluid):
+    pipe = IRON if fluid else BRASS
+    center = GLASS if fluid else BRASS
+    face = PORT if fluid else CAP
+
+    def joint(x, y):
+        mark = SOCKET[y][x]
+        if mark == ".":
+            return center[int(face[y - 3][x - 2])]
+        return IRON[int(mark)]
+
+    def tube(u, v):
+        if 5 <= v <= 8:
+            return IRON[int(SLEEVE[v - 5][u])]
+        return pipe[int(BARREL[u][v])]
+
+    im = Image.new("RGBA", (32, 32))
     for y in range(32):
         for x in range(32):
-            in_row = LO <= y <= HI
-            in_col = LO <= x <= HI
-            if in_row and in_col:
-                # The core: a framed square, window in the middle
-                ring = min(x - LO, HI - x, y - LO, HI - y)
-                px[x, y] = (colors["edge"] if ring == 0 else colors["rim"] if ring == 1
-                            else colors["casing"] if ring == 2 else colors["window"]) + (255,)
-            elif in_row:
-                px[x, y] = band(y) + (255,)
-            elif in_col:
-                px[x, y] = band(x) + (255,)
+            row, col = 10 <= y <= 21, 10 <= x <= 21
+            if row and col:
+                pixel = joint(x - 10, y - 10)
+            elif row:
+                pixel = tube(y - 10, min(x, 31 - x))
+            elif col:
+                pixel = tube(x - 10, min(y, 31 - y))
+            else:
+                continue
+            im.putpixel((x, y), pixel)
     return im
 
 
 if __name__ == "__main__":
-    tile(ITEM).save(os.path.join(OUT, "item_pipe.png"))
-    tile(FLUID).save(os.path.join(OUT, "fluid_pipe.png"))
-    print("wrote item_pipe.png, fluid_pipe.png (5 colors each)")
+    tile(False).save(os.path.join(OUT, "item_pipe.png"))
+    tile(True).save(os.path.join(OUT, "fluid_pipe.png"))

@@ -1898,14 +1898,16 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Seen(), "the watcher never saw the bridge block");
     }
 
-    [Fact]
-    public void ASwimmerBreaksALilyPadItSwimsIntoOnTheServerAndEveryClientSeesIt()
+    [Theory]
+    [InlineData("lily_pad")]
+    [InlineData("flowering_lily_pad")]
+    public void ASwimmerBreaksALilyPadItSwimsIntoOnTheServerAndEveryClientSeesIt(string pad)
     {
         using var client = Connect("Swimmer");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(client.Server!.Value.Spawn);
         var water = ContentRegistry.RequireBlock("water").Id;
-        var padId = ContentRegistry.RequireBlock("lily_pad").Id;
+        var padId = ContentRegistry.RequireBlock(pad).Id;
         // A pond three cells deep over the arena's floor with a pad on its surface above the swimmer's column
         for (var x = arena.X - 2; x <= arena.X + 2; x++)
         for (var z = arena.Z - 2; z <= arena.Z + 2; z++)

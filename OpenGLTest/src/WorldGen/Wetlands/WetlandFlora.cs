@@ -18,7 +18,6 @@ internal static class WetlandFlora
 {
     private const int Salt = 0x5741_4D50; // WAMP
 
-    private static readonly ushort LilyPad = ContentRegistry.RequireBlock("lily_pad").Id;
     private static readonly ushort Reed = ContentRegistry.RequireBlock("reed").Id;
     private static readonly ushort Fern = ContentRegistry.RequireBlock("fern").Id;
     private static readonly ushort TallFern = ContentRegistry.RequireBlock("tall_fern").Id;
@@ -78,7 +77,7 @@ internal static class WetlandFlora
             && blocks[Chunk.Idx(x, surface, z)] == TerrainGenerator.SeaBlock
             && blocks[Chunk.Idx(x, pad, z)] == BlockType.Air
             && SplitMix64.Unit(h, 2) < WetlandConfig.LilyPadChance)
-            blocks[Chunk.Idx(x, pad, z)] = LilyPad;
+            blocks[Chunk.Idx(x, pad, z)] = LilyPadGenerator.PadFor(h);
     }
 
     // Whether a face neighbor of the cell in this chunk holds the mangrove's wood

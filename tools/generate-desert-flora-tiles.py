@@ -39,7 +39,7 @@ def red_sand():
     save(im, "red_sand")
 
 # ---------------- barrel cactus: ribbed side, flower-ringed top ----------------
-GREEN = [hexc(c) for c in ("1f3d1c", "2b5226", "3a6a2f", "4c8239", "62994a", "7fb35e")]
+GREEN = [hexc(c) for c in ("293e30", "395539", "517045", "68824d", "819b59", "a1b570")]
 SPINE = [hexc(c) for c in ("8a6a3a", "c9a865", "e8d39a")]
 def barrel_side():
     im = Image.new('RGBA', (N, N))
@@ -102,7 +102,7 @@ def leaf(im, x0, y0, ang, length, width, pal, tip):
 
 def agave():
     im = canvas()
-    BLUE = [hexc(c) for c in ("2e5a52", "4f8577", "7fb0a0", "a8cdbd")]
+    BLUE = [hexc(c) for c in ("34514b", "517769", "719b86", "9bb6a1")]
     tip = hexc("5a3a20")
     leaves = [(90, 26, 3.6), (66, 24, 3.4), (114, 24, 3.4), (40, 19, 3.2), (140, 19, 3.2),
               (18, 13, 2.8), (162, 13, 2.8), (80, 15, 3.0), (101, 14, 3.0)]
@@ -116,9 +116,9 @@ def agave():
 # ---------------- desert shrub: rounded olive bush on twigs ----------------
 def shrub():
     im = canvas()
-    OL = [hexc(c) for c in ("2c3a1a", "3f5224", "566c30", "6f873d", "8ea252")]
+    OL = [hexc(c) for c in ("343c24", "485535", "626e40", "7d884f", "96a261")]
     TW = [hexc(c) for c in ("4a3524", "6b4e33")]
-    YEL = hexc("e8c440")
+    YEL = hexc("d6ac62")
     rnd = random.Random(11)
     # twigs
     for x0, x1 in [(15, 9), (16, 22), (15, 15), (16, 12), (15, 19)]:

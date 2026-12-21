@@ -343,7 +343,9 @@ rules; `visual-examples/doors.json` (`VOXEL_TIME=147`) shoots trapdoors shut and
 
 The **door** (`oak_door`, three from six planks) is two blocks, `oak_door` (the lower half, the
 item and the drop) naming `oak_door_upper` as its `upperHalf` (schema table, `TallBlock`), both
-openable facing blocks on the `block/door_closed` / `block/door_open` parents: shut, a 3 px panel
+openable facing blocks. The lower half uses `block/door_closed` and `block/door_open`. The upper half uses
+`block/door_window_closed` and `block/door_window_open` with a sill and jambs around the tile's transparent
+16 by 18 texel opening. Shut, the door is a 3 px panel
 across the side of the cell nearest the placer; open, swung a quarter turn about its left-hand
 hinge into the cell. `BlockPlacer.PlaceBlockAtFace` checks the upper cell (`CanPlaceUpperHalf`: loaded,
 free for a placement, no falling cube or player body) before writing the lower half, then writes

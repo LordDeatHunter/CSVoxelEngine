@@ -1,94 +1,68 @@
-"""Deterministic generator of the volcanic waystone's tiles (placeholder art, listed in USER_TODO.md).
-
-Writes OpenGLTest/assets/textures/blocks/waystone_volcano_stone.png, waystone_volcano_runes.png and
-waystone_volcano_runes_upper.png by recoloring the committed underground waystone tiles (read, never written): every
-texel keeps its alpha, a saturated (glowing rune) texel takes the ember ramp by its brightness and every other texel
-the charred stone ramp, each ramp four fixed colors. The PNG encoder and the write/--check routine are the hell mobs'
-generator's (tools/generate-hell-mob-models.py). Run from the repo root:
-    python -I tools/generate-volcano-waystone-textures.py           (writes the files)
-    python -I tools/generate-volcano-waystone-textures.py --check   (exit 1 if a file differs)
-"""
+"""Paint the five waystone palettes, carved panels and crystals at two texels per model unit."""
 import importlib.util
 import os
-import struct
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("hell_mobs", os.path.join(HERE, "generate-hell-mob-models.py"))
 hell = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(hell)
 
-BLOCK_DIR = os.path.join(hell.ROOT, "OpenGLTest", "assets", "textures", "blocks")
+BLOCK_DIR = os.path.join(HERE, "..", "OpenGLTest", "assets", "textures", "blocks")
 
-STONE = [(28, 24, 26), (46, 40, 42), (66, 58, 58), (92, 82, 80)]
-EMBER = [(140, 36, 12), (206, 78, 20), (246, 140, 40), (255, 214, 120)]
-
-# A texel whose channels spread by at least this much counts as rune glow, not stone
-SATURATION = 48
-
-
-def read_png(path):
-    """The texels of an 8-bit RGBA, non-interlaced PNG (the committed tiles' format), as rows of RGBA tuples."""
-    with open(path, "rb") as f:
-        data = f.read()
-    pos = 8
-    width = height = 0
-    idat = b""
-    while pos < len(data):
-        length, tag = struct.unpack(">I4s", data[pos:pos + 8])
-        body = data[pos + 8:pos + 8 + length]
-        if tag == b"IHDR":
-            width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", body)
-            assert depth == 8 and color == 6 and interlace == 0, path
-        elif tag == b"IDAT":
-            idat += body
-        pos += 12 + length
-    raw = zlib.decompress(idat)
-    stride = width * 4
-    rows = []
-    prev = bytearray(stride)
-    for y in range(height):
-        kind = raw[y * (stride + 1)]
-        line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
-        for i in range(stride):
-            left = line[i - 4] if i >= 4 else 0
-            up = prev[i]
-            corner = prev[i - 4] if i >= 4 else 0
-            if kind == 1:
-                line[i] = (line[i] + left) & 255
-            elif kind == 2:
-                line[i] = (line[i] + up) & 255
-            elif kind == 3:
-                line[i] = (line[i] + (left + up) // 2) & 255
-            elif kind == 4:
-                p = left + up - corner
-                pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
-                pred = left if pa <= pb and pa <= pc else up if pb <= pc else corner
-                line[i] = (line[i] + pred) & 255
-        rows.append([tuple(line[x * 4:x * 4 + 4]) for x in range(width)])
-        prev = line
-    return rows
+# The five glyphs are a sprout, a pick, wings, a split flame and a caldera.
+REALMS = {
+    "surface": ("333931 474d40 5d6552 747c61 909475 aaa88a", "224c49 318478 56c6a5 91efcd",
+                ("..#..", "#.#.#", ".###.", "..#..", ".###.", "#.#.#", "..#..")),
+    "underground": ("272535 383449 4b435a 60566c 776a7c 928492", "6f4730 bc8244 ecc16e ffe4a0",
+                    (".###.", "#..##", "...#.", "..#..", ".#...", "#....", ".#...")),
+    "sky": ("4a5b73 62758b 8093a4 9cabb5 bbc7c9 d6dbd6", "264361 36678b 5ca6c4 afddec",
+            ("..#..", "#...#", "##.##", ".###.", "..#..", ".#.#.", "..#..")),
+    "hell": ("301f26 48282a 5c3432 75413a 93584a ac7258", "732f24 b74e2d e77d44 ffc17b",
+             ("..#..", ".##..", ".#..#", "#.#.#", "#...#", ".#.#.", "..#..")),
+    "volcano": ("201e25 302b33 403741 514551 655665 81727a", "804121 c16932 ed9e47 ffda87",
+                ("#.#.#", ".#.#.", ".....", ".###.", ".#.#.", "#...#", "#####"))
+}
 
 
-def recolor(rgba):
-    r, g, b, a = rgba
-    if a == 0:
-        return (0, 0, 0, 0)
-    light = (r * 3 + g * 6 + b) / 2550
-    ramp = EMBER if max(r, g, b) - min(r, g, b) >= SATURATION else STONE
-    return ramp[min(len(ramp) - 1, int(light * len(ramp)))] + (a,)
+def ramp(colors):
+    return [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
+
+
+def paint(realm, part):
+    base, light, glyph = REALMS[realm]
+    stone, glow = ramp(base), ramp(light)
+
+    def texel(x, y):
+        # The crystal's 10 by 10 sides and the 12 by 20 shaft are centered horizontally.
+        if part == "runes_upper":
+            u, v = x - 11, y - 16
+            edge = min(u, 9 - u, v, 9 - v)
+            if edge < 1:
+                return glow[0]
+            if edge == 1:
+                return glow[2 if u + v < 10 else 1]
+            return glow[3 if abs(2*u-9) + abs(2*v-9) <= 6 else 1]
+        mark = (17 * (x // 4) + 7 * (y // 3) + x // 7 * (y // 2)) % 11
+        shade = 3 + (mark < 3) - (mark > 7)
+        if part == "runes":
+            u, v = x - 11, y - 5
+            if 0 <= u < 10 and 0 <= v < 14 and glyph[v // 2][u // 2] == "#":
+                return glow[2 + ((u + v) % 3 == 0)]
+            return stone[0 if x in (11, 20) or y in (3, 20) else 1]
+        if y % 8 == 7:
+            return stone[1]
+        if y % 8 == 0:
+            shade += 1
+        if x in (7, 24) and y % 8 in (2, 3, 4):
+            shade -= 1
+        return stone[shade]
+    return texel
 
 
 def outputs():
-    files = []
-    for part in ("stone", "runes", "runes_upper"):
-        rows = read_png(os.path.join(BLOCK_DIR, f"waystone_underground_{part}.png"))
-        size = len(rows)
-        files.append((os.path.join(BLOCK_DIR, f"waystone_volcano_{part}.png"),
-                      hell.png_bytes(size, lambda x, y, rows=rows: recolor(rows[y][x])), False))
-    return files
+    return [(os.path.join(BLOCK_DIR, f"waystone_{realm}_{part}.png"), hell.png_bytes(32, paint(realm, part)), False)
+            for realm in REALMS for part in ("stone", "runes", "runes_upper")]
 
 
 if __name__ == "__main__":
-    print("colors:", len(STONE) + len(EMBER))
     hell.main(outputs)

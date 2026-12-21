@@ -44,6 +44,8 @@ per color family**. Combine colors freely. Reuse a swatch when two shades look n
 game size. Keep pixel edges crisp and choose highlights and shadows from the palette. Avoid smoothing
 and continuous brightness noise. Draw sprites at their native resolution. For a 32x32 item, author
 all 32 rows and columns so the contour can use single-pixel steps.
+Keep outlines exactly one texel thick, including inner cuts and notches. Trace the final
+silhouette after painting details and check for gaps and doubled corners at native scale.
 
 For all sprites and model textures, keep saturation and contrast moderate for the material.
 Use clearly separated midtones. Reserve strong value jumps and saturated accents for details
@@ -58,6 +60,21 @@ and mixed pixel sizes in front and rear views.
 Compare against the sprites in `OpenGLTest/assets/textures/items/`. The plank (`plank.png`) uses seven
 browns. For multiple materials, see `iron_pickaxe.png` and `primitive_pickaxe.png`. Check the opaque
 pixels in the exported PNG for stray shades before judging the lit result in-game.
+
+### Metal, glass and cylindrical parts
+Use the approved item and fluid pipes in `OpenGLTest/assets/textures/blocks/` as the reference
+for machine fittings. See `item_pipe.png`, `fluid_pipe.png` and `tools/generate-pipe-sprites.py`.
+
+- Shade across the tube to suggest curvature. Give the lit shoulder a broad midtone, break the
+  reflection into short stepped clusters along its length, and darken the underside and the
+  contact shadow beneath each collar. Keep the brightest pixels sparse.
+- Reuse the same blue-gray iron on matching sleeves and sockets. Worn brass identifies the
+  item pipe. The fluid pipe uses an iron barrel and a small teal glass inset with an offset
+  glint. Each material uses seven distinct shades here. Let the shading carry the shape
+  without heavy outlines, continuous bright stripes or scattered noise.
+- Paint for the visible UV area. These 32x32 tiles expose a 12-texel-wide cross. Check straight
+  runs, ends and junctions in-game from above and the side. The highlights should follow the
+  tube through each fitting, and both pipe types should be easy to distinguish at play distance.
 
 ## Placeholder art
 If the tile, sprite, model or skin you add is a stand-in, record it in `USER_TODO.md` at the repo root

@@ -1630,7 +1630,9 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   `StampGateTests` row; `visual-examples/cenotes.json` (`VOXEL_TIME=147`) films the savanna one at (423, -272), the nearest
   of eight within 3,000 blocks of spawn (most lie in the jungle far to the east).
 - **Reeds** (`ReedGenerator`) and **lily pads** (`LilyPadGenerator`): shore reeds on the shallow
-  water edge and pads floating on ponds, both over `PlantClumps`.
+  water edge and pads floating on ponds. Lakes, wetland pools and cenotes use a separate hash draw
+  (`LilyPadGenerator.PadFor`, `WorldFeatureConfig.LilyBloomShare`) to select flowering pads without moving
+  pad sites. Both variants use the same thin walkable surface and swimmer break rule.
 - **Glow mushrooms** (`GlowMushroomGenerator`) on dry, dark cave floors, and **cave formations**
   (`CaveFormationGenerator`): stalactites hanging from ceilings and stalagmites standing on floors,
   both `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Each takes the variant of its host rock (`sandstone_*`, `frost_stone_*`, else the stone pair), with its own texture and loot.

@@ -1,4 +1,4 @@
-"""Placeholder tiles for the places of interest: blocks/bone_block.png, tattered_canvas.png, goblin_bedroll.png and
+"""Tiles for the places of interest: blocks/bone_block.png, tattered_canvas.png, goblin_bedroll.png and
 chieftain_bedroll.png (32x32, opaque).
 
 Single-texel detail, a few well-separated shades per hue (the oak planks / tower altar top style). Deterministic.
@@ -103,39 +103,46 @@ def canvas():
 bone()
 canvas()
 
-# Bedrolls: a straw-stuffed hide mat with a rolled head end; the chieftain's a dark fur with a red-dyed trim
-HIDE = [(70, 46, 28), (106, 72, 44), (140, 100, 62), (172, 130, 84)]
-STRAW = [(150, 118, 52), (196, 160, 74), (228, 196, 110)]
-FUR = [(36, 30, 32), (62, 52, 52), (92, 80, 76), (124, 110, 102)]
-TRIM = [(110, 30, 26), (168, 50, 38)]
-
-
-def bedroll(name, body, edge, seed):
+# The two mats share a pelt border, a stuffed bolster and a woven blanket.
+def bedroll(name, ground, wool, seed):
     rng = random.Random(seed)
     img = Image.new("RGB", (SIZE, SIZE))
+    ivory = ["#85634a", "#b29168", "#d1b381", "#ead4a4"]
     for y in range(SIZE):
         for x in range(SIZE):
-            # Hair or hide grain: short vertical strokes stepped between the middle shades
-            shade = 2 if (x * 3 + (y // 3) * 5) % 7 < 3 else 1
-            img.putpixel((x, y), body[shade])
-    for _ in range(60):
-        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
-        for dy in range(rng.randint(2, 4)):
-            img.putpixel((x, (y + dy) % SIZE), body[3] if rng.random() < 0.5 else body[0])
-    # The rolled head end: the top quarter, a ridge of edge color shaded round
-    for y in range(0, 8):
-        for x in range(SIZE):
-            ramp = [0, 1, 1, 2, 2, 1, 1, 0][y] if len(edge) >= 3 else [0, 1, 1, 1, 1, 1, 0, 0][y]
-            img.putpixel((x, y), edge[min(ramp, len(edge) - 1)])
-    for x in range(0, SIZE, 5):
-        img.putpixel((x, 3), edge[0])
-        img.putpixel((x, 4), edge[0])
-    # A dark border so the mat reads as a separate piece on the floor
-    for i in range(SIZE):
-        for x, y in ((i, SIZE - 1), (0, i), (SIZE - 1, i)):
-            img.putpixel((x, y), body[0])
+            u = min(x, 31 - x)
+            v = abs(y - 19)
+            color = ground[2 + (rng.randrange(6) == 0)]
+            if y < 10:
+                # A stitched pillow with pinched ends.
+                color = ivory[1 + (2 <= y <= 6) + (y == 3 and u > 8)]
+                if u in (5, 6, 7) or y in (0, 8, 9):
+                    color = ground[1 if u == 6 else 0]
+                if u == 8 or u == 4:
+                    color = wool[3]
+            elif u < 5 or y >= 29:
+                color = ground[1 if (x + y // 3) % 4 else 3]
+                if y == 30 and x % 3:
+                    color = ivory[1]
+            elif y <= 12 or y >= 26:
+                color = wool[1 if y in (10, 28) else 3]
+                if y in (11, 27) and x % 4 < 2:
+                    color = ivory[2]
+            elif u in (5, 6):
+                color = wool[1 if u == 5 else 3]
+            else:
+                radius = 15 - u + v
+                if radius <= 6:
+                    color = ivory[2] if radius == 6 else wool[2 if radius > 2 else 0]
+                    if radius <= 1:
+                        color = ivory[3]
+                elif abs(u - 8) + v == 2:
+                    color = wool[3]
+            img.putpixel((x, y), tuple(bytes.fromhex(color[1:])))
     save(img, name)
 
 
-bedroll("goblin_bedroll.png", HIDE, STRAW, 0xBED1)
-bedroll("chieftain_bedroll.png", FUR, TRIM, 0xBED2)
+bedroll("goblin_bedroll.png", ["#493329", "#664633", "#895e3e", "#a2764a"],
+        ["#263c3a", "#355651", "#4d7970", "#79a190"], 0xBED1)
+bedroll("chieftain_bedroll.png", ["#26222a", "#3b3032", "#514244", "#695956"],
+        ["#542736", "#79333a", "#a34a43", "#c66a50"], 0xBED2)

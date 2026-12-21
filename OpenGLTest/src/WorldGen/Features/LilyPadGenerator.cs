@@ -14,17 +14,22 @@ namespace VoxelEngine.WorldGen.Features;
 /// </summary>
 public static class LilyPadGenerator
 {
-    /// <summary>Block this generator stamps; resolved once in the static constructor.</summary>
-    public static readonly ushort PadBlock;
+    private static readonly ushort Plain = ContentRegistry.RequireBlock("lily_pad").Id;
+    private static readonly ushort Flowering = ContentRegistry.RequireBlock("flowering_lily_pad").Id;
 
-    static LilyPadGenerator() => PadBlock = ContentRegistry.RequireBlock("lily_pad").Id;
+    /// <summary>Choose the bloom independently of the placement roll so pad coverage stays unchanged.</summary>
+    internal static ushort PadFor(ulong hash) =>
+        SplitMix64.Unit(hash, 4) < WorldFeatureConfig.LilyBloomShare ? Flowering : Plain;
 
     /// <summary>Whether the lake column (x, z) carries a pad, before the terrain checks.</summary>
-    public static bool TryGetPad(int x, int z)
+    public static bool TryGetPad(int x, int z) => TryGetPad(x, z, out _);
+
+    private static bool TryGetPad(int x, int z, out ulong hash)
     {
+        hash = 0;
         if (FeatureExclusion.Intersects(x, z, x, z)) return false;
-        var h = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ 0x71D5);
-        return (SplitMix64.Mix(h) >> 40) * (1f / (1 << 24)) < WorldFeatureConfig.LilyPadChance;
+        hash = SplitMix64.Hash(x, z, WorldGenerationConfig.Seed ^ 0x71D5);
+        return SplitMix64.Unit(hash, 0) < WorldFeatureConfig.LilyPadChance;
     }
 
     /// <summary>
@@ -44,11 +49,11 @@ public static class LilyPadGenerator
 
             var ly = waterLevel - worldY0;
             if ((uint)ly >= Chunk.Size) continue;
-            if (!TryGetPad(worldX0 + x, worldZ0 + z)) continue;
+            if (!TryGetPad(worldX0 + x, worldZ0 + z, out var hash)) continue;
 
             var i = Chunk.Idx(x, ly, z);
             if (blocks[i] != BlockType.Air) continue;
-            blocks[i] = PadBlock;
+            blocks[i] = PadFor(hash);
         }
     }
 

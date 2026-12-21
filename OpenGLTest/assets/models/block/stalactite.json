@@ -1,33 +1,71 @@
 {
-  // A stone point hanging from the cell ceiling: the stalagmite's taper mirrored, the wide box
-  // against the ceiling and the tip at the floor.
-  "textures": { "stone": "stone" },
+  // Offset mineral growth with a secondary spur.
+  "textures": {"particle": "#stone", "stone": "stone"},
   "elements": [
     {
-      "from": [5, 10, 5],
-      "to": [11, 16, 11],
+      "from": [4, 13, 5], "to": [12, 16, 12],
       "faces": {
-        "up": { "texture": "#stone" }, "down": { "texture": "#stone" },
-        "north": { "texture": "#stone" }, "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" }, "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     },
     {
-      "from": [6, 5, 6],
-      "to": [10, 10, 10],
+      "from": [5, 9, 5], "to": [11, 13, 11],
       "faces": {
-        "up": { "texture": "#stone" }, "down": { "texture": "#stone" },
-        "north": { "texture": "#stone" }, "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" }, "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     },
     {
-      "from": [7, 0, 7],
-      "to": [9, 5, 9],
+      "from": [6, 5, 6], "to": [10, 9, 10],
       "faces": {
-        "up": { "texture": "#stone" }, "down": { "texture": "#stone" },
-        "north": { "texture": "#stone" }, "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" }, "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [6.5, 0, 6], "to": [9, 5, 8.5],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [10, 10, 9], "to": [12, 13, 11],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [10.25, 7, 9.5], "to": [11.75, 10, 11],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     }
   ]

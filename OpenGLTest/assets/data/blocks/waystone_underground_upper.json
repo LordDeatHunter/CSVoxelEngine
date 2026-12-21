@@ -1,6 +1,6 @@
 {
-  // The upper half of the Deep Waystone (waystone_underground.json names it as its upperHalf): the top of the rune-carved shaft,
-  // its cap and point. Never held and dropping nothing of its own: breaking either half takes the other down and rolls
+  // The upper half of the Deep Waystone (waystone_underground.json names it as its upperHalf): the crystal chamber
+  // and stepped crown. Never held and dropping nothing of its own: breaking either half takes the other down and rolls
   // the lower half's loot once. Not a waystone itself: a right-click on it opens the waystone below it, and the
   // registry keys the waystone by the lower half's cell. Its runes glow like the lower half's.
   "name": "Deep Waystone",
@@ -15,11 +15,17 @@
   "hasItem": false,
   "loot": "none",
   "collidesByHitbox": true,
-  // The model's own boxes (block/waystone_upper): the shaft, the cap, the tip and its point
   "hitbox": [
-    { "min": [0.3125, 0, 0.3125], "max": [0.6875, 0.625, 0.6875] },
-    { "min": [0.25, 0.625, 0.25], "max": [0.75, 0.75, 0.75] },
-    { "min": [0.375, 0.75, 0.375], "max": [0.625, 0.875, 0.625] },
-    { "min": [0.4375, 0.875, 0.4375], "max": [0.5625, 1, 0.5625] }
+    { "min": [0.25, 0.0, 0.25], "max": [0.75, 0.0625, 0.75] },
+    { "min": [0.21875, 0.0625, 0.21875], "max": [0.3125, 0.625, 0.3125] },
+    { "min": [0.21875, 0.0625, 0.6875], "max": [0.3125, 0.625, 0.78125] },
+    { "min": [0.6875, 0.0625, 0.21875], "max": [0.78125, 0.625, 0.3125] },
+    { "min": [0.6875, 0.0625, 0.6875], "max": [0.78125, 0.625, 0.78125] },
+    { "min": [0.375, 0.125, 0.375], "max": [0.625, 0.1875, 0.625] },
+    { "min": [0.34375, 0.1875, 0.34375], "max": [0.65625, 0.5, 0.65625] },
+    { "min": [0.375, 0.5, 0.375], "max": [0.625, 0.5625, 0.625] },
+    { "min": [0.1875, 0.625, 0.1875], "max": [0.8125, 0.75, 0.8125] },
+    { "min": [0.28125, 0.75, 0.28125], "max": [0.71875, 0.875, 0.71875] },
+    { "min": [0.375, 0.875, 0.375], "max": [0.625, 1.0, 0.625] }
   ]
 }

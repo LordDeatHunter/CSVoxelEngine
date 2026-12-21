@@ -353,9 +353,7 @@ tools/                                # asset generators: models, animation clip
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins, and the bone sprite, on the hell script's machinery;
                                       #   --check
-  generate-chest-textures.py          # deterministic placeholder chest art: one 128 x 128 skin per chest variant for the
-                                      #   shared chest.bbmodel (textures/chests/) and the static twin's six face tiles (front, back, left, right, top, bottom)
-                                      #   cut from the same faces; stdlib PNG writer; listed in USER_TODO.md; --check
+  generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
   generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout), skeleton_pile and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
   generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
@@ -402,8 +400,7 @@ tools/                                # asset generators: models, animation clip
   generate-sandworm-model.py          # deterministic sandworm .bbmodel, skin and fang sprite (placeholder art); --check
   generate-spell-sfx.py               # deterministic placeholder spell sounds (spell_cast/impact/fizzle.wav), --check
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
-  generate-bleached-skull-art.py      # deterministic placeholder bleached_bone and bleached_skull_face tiles (6 colors);
-                                      #   listed in USER_TODO.md; --check
+  generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check
   generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
                                       #   wavy laminae); listed in USER_TODO.md
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
@@ -436,8 +433,7 @@ tools/                                # asset generators: models, animation clip
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-ember-heart-sprite.py      # deterministic placeholder sprite of the ember heart, the volcano boss's summoning item;
                                       #   USER_TODO.md; --check
-  generate-volcano-waystone-textures.py # the volcanic waystone's tiles, recolored from the committed deep waystone's (read
-                                      #   only) onto two four-color ramps; USER_TODO.md; --check
+  generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
   generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
   generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check

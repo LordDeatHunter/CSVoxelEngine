@@ -471,9 +471,9 @@ shadow cascade; it is not drawn in the water mirror. Chests differ only in their
 load) names a PNG under `assets/textures/chests/` laid out like the model's own texture (128 x 128 over 64 x 64 UV units,
 two texels per model pixel like a block tile). The model embeds the wooden skin, which is what Blockbench and DevStudio
 show. The JSON `models/block/chest.json` stays the block's static twin (the inventory icon, the held block, drops
-and break particles): two boxes that fill the hitbox exactly, the latch only painted on. `tools/generate-chest-textures.py`
-writes every skin and cuts the twin's three tiles from the same faces; the skin layout in it is the one the model's faces
-were mapped to in Blockbench.
+and break particles). The static model simplifies the animated chest's raised feet, lock and side pulls.
+`tools/generate-chest-textures.py` writes the skins, updates the embedded wooden skin and cuts the six static face tiles
+from each skin at two texels per model unit.
 **A chest is open while it has at least one viewer** (`ChestLids`, GL-free, owned by `World`): its lid plays `open` the
 moment its viewers go above zero and holds the last frame, and plays `close` the moment they drop back to zero; a lid
 turned around mid-swing picks the other clip up at the matching point instead of its first frame. Each swing that starts raises `ChestLids.LidStarted` (true for open), which `World` wires to `World.Sounds` as the `chest_open` / `chest_close` sfx groups (`SfxLibrary`) played at the chest; the wobble and the server world stay silent (each client sounds the lids it sees swing). The viewers are the

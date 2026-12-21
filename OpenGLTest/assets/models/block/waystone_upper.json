@@ -1,51 +1,118 @@
 {
-  // A waystone's upper half, over block/waystone: the rest of the rune-carved shaft (#runes: the top of the panel,
-  // tile rows 12..31), a cap and a stepped point. Like the lower half, every box is narrower than the cell and none
-  // culls, and the realm upper-half blocks' hitboxes are these boxes.
-  "textures": { "particle": "#stone" },
+  // Open stone lantern around a suspended crystal.
+  "textures": {"particle": "#stone"},
   "elements": [
     {
-      "from": [5, 0, 5],
-      "to": [11, 10, 11],
+      "from": [4, 0, 4], "to": [12, 1, 12],
       "faces": {
-        "north": { "texture": "#runes" },
-        "south": { "texture": "#runes" },
-        "west": { "texture": "#runes" },
-        "east": { "texture": "#runes" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     },
     {
-      "from": [4, 10, 4],
-      "to": [12, 12, 12],
+      "from": [3.5, 1, 3.5], "to": [5.0, 10, 5.0],
       "faces": {
-        "down": { "texture": "#stone" },
-        "up": { "texture": "#stone" },
-        "north": { "texture": "#stone" },
-        "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" },
-        "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     },
     {
-      "from": [6, 12, 6],
-      "to": [10, 14, 10],
+      "from": [3.5, 1, 11], "to": [5.0, 10, 12.5],
       "faces": {
-        "up": { "texture": "#stone" },
-        "north": { "texture": "#stone" },
-        "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" },
-        "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
       }
     },
     {
-      "from": [7, 14, 7],
-      "to": [9, 16, 9],
+      "from": [11, 1, 3.5], "to": [12.5, 10, 5.0],
       "faces": {
-        "up": { "texture": "#stone" },
-        "north": { "texture": "#stone" },
-        "south": { "texture": "#stone" },
-        "west": { "texture": "#stone" },
-        "east": { "texture": "#stone" }
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [11, 1, 11], "to": [12.5, 10, 12.5],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [6, 2, 6], "to": [10, 3, 10],
+      "faces": {
+        "north": {"texture": "#runes"},
+        "south": {"texture": "#runes"},
+        "west": {"texture": "#runes"},
+        "east": {"texture": "#runes"},
+        "down": {"texture": "#runes"}
+      }
+    },
+    {
+      "from": [5.5, 3, 5.5], "to": [10.5, 8, 10.5],
+      "faces": {
+        "north": {"texture": "#runes"},
+        "south": {"texture": "#runes"},
+        "west": {"texture": "#runes"},
+        "east": {"texture": "#runes"},
+        "up": {"texture": "#runes"},
+        "down": {"texture": "#runes"}
+      }
+    },
+    {
+      "from": [6, 8, 6], "to": [10, 9, 10],
+      "faces": {
+        "north": {"texture": "#runes"},
+        "south": {"texture": "#runes"},
+        "west": {"texture": "#runes"},
+        "east": {"texture": "#runes"},
+        "up": {"texture": "#runes"}
+      }
+    },
+    {
+      "from": [3, 10, 3], "to": [13, 12, 13],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [4.5, 12, 4.5], "to": [11.5, 14, 11.5],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [6, 14, 6], "to": [10, 16, 10],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"}
       }
     }
   ]

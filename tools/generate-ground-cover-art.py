@@ -133,7 +133,7 @@ def sunflower_bottom():
 
 
 def cliff_vine():
-    """A curtain of hanging strands, each a dark stem with 2x2 leaf pairs, in four grays (mean near 98,
+    """A curtain of hanging strands, each a dark stem with offset leaf clusters, in four grays (mean near 98,
     the tint tiles' convention)."""
     rng = random.Random(7)
     grays = [(56, 56, 56), (88, 88, 88), (124, 124, 124), (164, 164, 164)]
@@ -145,13 +145,17 @@ def cliff_vine():
             if rng.random() < 0.2:
                 x += rng.choice([-1, 1])
             put(im, x, y, grays[0])
-            if (y + sx) % 2 == 0:
+            if (y + sx) % 4 == 0:
                 side = 1 if (y // 3 + sx) % 2 == 0 else -1
                 lx = x + side
                 put(im, lx, y, grays[2])
                 put(im, lx + side, y, grays[1])
                 put(im, lx, y + 1, grays[1])
                 put(im, lx + side, y - 1, grays[3])
+                put(im, lx + side, y + 1, grays[2])
+                put(im, lx + 2 * side, y, grays[1])
+                put(im, lx + 2 * side, y + 1, grays[0])
+                put(im, lx + 2 * side, y + 2, grays[1])
     return im
 
 

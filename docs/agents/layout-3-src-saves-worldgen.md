@@ -975,7 +975,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         JungleBushGenerator.cs # Dynamic whole-footprint horizontal bushes on flat Jungle/Forest ground
         JungleMud.cs           # the jungle floor's mud: noise patches (seed offset 188) read by the column fill for jungle columns only
         IceSpikeGenerator.cs   # rare ice spike clusters (leaning tapering SweptForm cones) on the frozen plains
-        LilyPadGenerator.cs    # lily pads floating on ponds (PlantClumps)
+        LilyPadGenerator.cs    # pond pads and shared flower selection for ponds, cenotes and wetlands
         LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava)
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
         CenoteGenerator.cs     # a jungle or savanna sinkhole: an overhanging lip, a sealed pool, vines, lily pads; IsNear

@@ -1,15 +1,68 @@
 {
-  // A squat barrel cactus: one ribbed body box whose top crops the middle of the crowned top tile. barrel_cactus.json's
-  // hitbox is this box over 16.
-  "textures": { "side": "barrel_cactus_side", "top": "barrel_cactus_top", "particle": "barrel_cactus_side" },
+  // Ribbed cactus with a low flowering crown.
+  "textures": {"particle": "#side", "side": "barrel_cactus_side", "top": "barrel_cactus_top"},
   "elements": [
     {
-      "from": [3, 0, 3],
-      "to": [13, 9, 13],
+      "from": [4, 0, 4], "to": [12, 1, 12],
       "faces": {
-        "north": { "texture": "#side" }, "south": { "texture": "#side" },
-        "west": { "texture": "#side" }, "east": { "texture": "#side" },
-        "up": { "texture": "#top" }, "down": { "texture": "#side" }
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "from": [5, 1, 3], "to": [11, 8, 13],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "from": [3, 1, 5], "to": [5, 8, 11],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "from": [11, 1, 5], "to": [13, 8, 11],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "from": [4.5, 8, 4.5], "to": [11.5, 9, 11.5],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "up": {"texture": "#top"}
+      }
+    },
+    {
+      "from": [6, 9, 6], "to": [10, 10, 10],
+      "faces": {
+        "north": {"texture": "#top"},
+        "south": {"texture": "#top"},
+        "west": {"texture": "#top"},
+        "east": {"texture": "#top"},
+        "up": {"texture": "#top"}
       }
     }
   ]

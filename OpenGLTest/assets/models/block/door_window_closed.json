@@ -1,0 +1,56 @@
+{
+  // The sill and jambs follow the 16 by 18 texel opening in oak_door_top.
+  "textures": {"particle": "#texture"},
+  "elements": [
+    {
+      "from": [0, 0, 13], "to": [16, 3.5, 16],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture", "cullface": "south"},
+        "west": {"texture": "#texture", "cullface": "west"},
+        "east": {"texture": "#texture", "cullface": "east"},
+        "down": {"texture": "#texture", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 12.5, 13], "to": [16, 16, 16],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture", "cullface": "south"},
+        "west": {"texture": "#texture", "cullface": "west"},
+        "east": {"texture": "#texture", "cullface": "east"},
+        "up": {"texture": "#texture", "cullface": "up"}
+      }
+    },
+    {
+      "from": [0, 3.5, 13], "to": [4, 12.5, 16],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture", "cullface": "south"},
+        "west": {"texture": "#texture", "cullface": "west"},
+        "east": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [12, 3.5, 13], "to": [16, 12.5, 16],
+      "faces": {
+        "north": {"texture": "#texture"},
+        "south": {"texture": "#texture", "cullface": "south"},
+        "west": {"texture": "#texture"},
+        "east": {"texture": "#texture", "cullface": "east"}
+      }
+    },
+    {
+      "from": [4, 3.5, 13], "to": [12, 3.5, 16],
+      "faces": {
+        "up": {"texture": "#texture"}
+      }
+    },
+    {
+      "from": [4, 12.5, 13], "to": [12, 12.5, 16],
+      "faces": {
+        "down": {"texture": "#texture"}
+      }
+    }
+  ]
+}
