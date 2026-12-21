@@ -70,6 +70,17 @@ void main() {
         col = flame(fUv);
         glow = col * 0.48;
         alpha *= visibility;
+    } else if (fShape == 4) {
+        // A pickup glint: a pixel star on a 7x7 grid whose frame (FireParticle.GlintFrameAt) rides the phase:
+        // 0 a dot, 1 a plus with dim tips, 2 the plus without its center, grown a texel, dim at the tips.
+        ivec2 q = abs(ivec2(floor(fUv * 7.0)) - 3);
+        int frame = int(round(fPhase * 3.0));
+        int r = q.x + q.y;
+        if (min(q.x, q.y) != 0 || r > frame + 1 || (frame == 0 && r > 0) || (frame == 2 && r == 0)) discard;
+        float tip = frame > 0 && r == frame + 1 ? 0.5 : 1.0;
+        col = SrgbToLinear(fTint.rgb);
+        glow = col * 0.5;
+        alpha *= visibility * tip;
     } else if (fShape == 1) {
         // A chipped, incandescent fleck.
         vec2 p = abs(fUv - 0.5);

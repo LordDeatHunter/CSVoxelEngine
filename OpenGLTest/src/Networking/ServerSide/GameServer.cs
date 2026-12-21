@@ -197,6 +197,7 @@ public sealed class GameServer : IDisposable
         _broadcasts.BroadcastFells();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
+        _broadcasts.BroadcastPickups();
         // The groups share their members' quests and towers first, so what they caught up on goes out below
         _groups.Tick();
         _sessions.SendChangedInventories();

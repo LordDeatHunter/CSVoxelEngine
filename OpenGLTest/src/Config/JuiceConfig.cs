@@ -321,12 +321,41 @@ public static class JuiceConfig
     // sRGB color of the chips when the item's sprite cannot be read
     public static readonly Vector3 ToolShatterFallbackColor = new(0.75f, 0.7f, 0.6f);
 
-    // --- Pickup sparkle (FireParticleKind.Spark): a few bright motes pop where a drop is collected,
-    // at the collector's chest. Cosmetic: singleplayer only (a client's pickups are server-side). ---
-    public const int PickupSparkleCount = 5;
-    public const float PickupSparkleSpread = 0.5f;
-    // Blocks below the eye the motes start at (the chest, where a collected drop arrives)
-    public const float PickupSparkleDrop = 0.35f;
+    // --- Pickup sparkle (PickupSparkle, FireParticleKind.Glint): a few faint pixel stars in the item's
+    // own color wink where a drop was collected, each growing dot -> plus -> hollow plus and going out.
+    // Cosmetic: the server sends every pickup (PickupFxCodec), so other players' sparkle too. ---
+    public const int PickupGlintCount = 4;
+    // Width in blocks of the cube around the drop's last position the stars are scattered over
+    public const float PickupGlintSpread = 0.45f;
+    // Seconds each star waits after the one before it, plus up to half that again at random
+    public const float PickupGlintStagger = 0.06f;
+    public const float PickupGlintLifetime = 0.42f;
+    // Side of one star's square, in blocks: its 7x7 texel grid, so a texel is about one 32-px block pixel
+    public const float PickupGlintSize = 0.18f;
+    // Blocks per second a star drifts up at
+    public const float PickupGlintRise = 0.25f;
+    // Peak opacity: faint, so the stars tint what is behind them rather than glitter
+    public const float PickupGlintAlpha = 0.6f;
+    // Share of its life a star spends as a dot, and (up to the second value) as a full plus; the rest is the
+    // hollow plus, which fades out over the last PickupGlintFadeShare
+    public const float PickupGlintDotUntil = 0.22f;
+    public const float PickupGlintPlusUntil = 0.55f;
+    public const float PickupGlintFadeShare = 0.35f;
+    // The tint (PickupSparkle.Tint): a color's chroma is stretched by the boost, so coal's faint blue shows; its
+    // brightest channel is then lifted toward the brightness, a fully gray color only to the gray share of it (the
+    // stars are added light, so a bright gray would glint white), by at most the lift; then it is mixed the whiten
+    // share toward white
+    public const float PickupGlintSaturationBoost = 2f;
+    public const float PickupGlintBrightness = 0.9f;
+    public const float PickupGlintGrayBrightness = 0.5f;
+    public const float PickupGlintMaxLift = 3f;
+    public const float PickupGlintWhiten = 0.1f;
+    // A drop this player took is collected at its own chest, under a first-person view: a pickup within the radius
+    // of the eye (blocks) sparkles the lead (blocks) further along the level facing, where the drop was last seen
+    public const float PickupGlintOwnRadius = 1.5f;
+    public const float PickupGlintOwnLead = 0.6f;
+    // sRGB color of the stars when the item has no readable sprite or tile
+    public static readonly Vector3 PickupGlintFallbackColor = new(1f, 0.93f, 0.67f);
     public const float SparkLifetime = 0.45f;
     // Blocks per second a spark rises at, and its size
     public const float SparkRise = 1.6f;

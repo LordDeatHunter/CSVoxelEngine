@@ -135,6 +135,26 @@ public sealed class FireParticleSystem
         }
     }
 
+    /// <summary>
+    /// <paramref name="count"/> glints (<see cref="FireParticleKind.Glint"/>) in <paramref name="tint"/> (sRGB)
+    /// scattered over a cube <paramref name="spread"/> blocks wide around <paramref name="origin"/>, each waiting
+    /// <paramref name="stagger"/> seconds (plus up to half that at random) after the one before, so they wink in turn.
+    /// Evicts the oldest particles past the cap like any spawn.
+    /// </summary>
+    public void Glints(Vector3 origin, (byte R, byte G, byte B) tint, int count, float spread, float stagger,
+        Random? random = null)
+    {
+        var rng = random ?? Random.Shared;
+        for (var i = 0; i < count; i++)
+        {
+            if (_particles.Count >= _maxParticles)
+                _particles.RemoveAt(0);
+            var jitter = new Vector3(rng.NextSingle() - 0.5f, rng.NextSingle() - 0.5f, rng.NextSingle() - 0.5f) * spread;
+            var delay = stagger * (i + 0.5f * rng.NextSingle());
+            _particles.Add(FireParticle.Glint(origin + jitter, tint, delay, rng));
+        }
+    }
+
     private void Spawn(Vector3 origin, FireParticleKind kind, Random rng)
     {
         if (_particles.Count >= _maxParticles)

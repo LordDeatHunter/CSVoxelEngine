@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Items;
+using VoxelEngine.Juice;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -15,8 +16,9 @@ namespace VoxelEngine.Simulation;
 /// <summary>
 /// The per-frame drop pickup: who may collect drops this tick (the local player, or every connected
 /// player on a server, plus the goblins scavenging flint), the drop update itself, crediting what was
-/// collected, the pickup sound and sparkle, and the "Inventory full" warning. Owned by
-/// <see cref="World"/>, which runs <see cref="Update"/> inside its entity update; main thread only.
+/// collected, the pickup sound and sparkle (<see cref="PickupSparkle"/>; a server queues each pickup as a
+/// <see cref="PickupFx"/> for the players near it instead, <see cref="PendingFx"/>), and the "Inventory full"
+/// warning. Owned by <see cref="World"/>, which runs <see cref="Update"/> inside its entity update; main thread only.
 /// </summary>
 internal sealed class DropPickup
 {
@@ -44,6 +46,7 @@ internal sealed class DropPickup
         _serverMode = serverMode;
         _clientMode = clientMode;
         _canAcceptDrop = Inventory.CanAccept;
+        _pendingFx = serverMode ? [] : null;
     }
 
     // Inventory is assigned in its own initializer and never replaced, so the method group is the
@@ -53,6 +56,36 @@ internal sealed class DropPickup
 
     // Scratch for the server's per-player pickup, rebuilt each frame from ServerPlayers
     private readonly List<DropCollector> _dropCollectors = [];
+
+    // A server's pickups since the last broadcast (see PendingFx); null off a server
+    private readonly List<PickupFx>? _pendingFx;
+
+    /// <summary>The pickups a server made since the last <see cref="ClearPendingFx"/>, which its broadcast sends to
+    /// the players near each (always empty off a server).</summary>
+    internal IReadOnlyList<PickupFx> PendingFx => (IReadOnlyList<PickupFx>?)_pendingFx ?? [];
+
+    /// <summary>Forgets the queued pickups once the server has sent them.</summary>
+    internal void ClearPendingFx() => _pendingFx?.Clear();
+
+    /// <summary>Plays a pickup a server reported (another player's or this client's own): its sparkle and its sound,
+    /// heard from where the drop was.</summary>
+    internal void Play(PickupFx fx)
+    {
+        PickupSparkle.Burst(_fire, Seen(fx));
+        _world.Sounds.PlayAt(SfxLibrary.PickupGroup, fx.Position);
+    }
+
+    // Where this player sees a pickup sparkle: one at its own chest (its own pickup) moves ahead along the level
+    // facing in first person, where the drop dropped out of view, rather than under the camera
+    private PickupFx Seen(PickupFx fx)
+    {
+        var lead = JuiceConfig.PickupGlintOwnLead * (1f - Camera.ShoulderBlend);
+        var flat = Camera.Forward with { Y = 0f };
+        if (lead <= 0f || flat.LengthSquared() < 1e-6f
+            || Vector3.DistanceSquared(fx.Position, Camera.Position) > JuiceConfig.PickupGlintOwnRadius * JuiceConfig.PickupGlintOwnRadius)
+            return fx;
+        return fx with { Position = fx.Position + Vector3.Normalize(flat) * lead };
+    }
 
     // Whether a drop in reach was refused last frame, so the "Inventory full" warning fires on
     // the transition into the blocked state only
@@ -73,6 +106,19 @@ internal sealed class DropPickup
         for (var slot = 0; slot < Inventory.SlotCount; slot++)
             if (Inventory.IdAt(slot) == id) return slot;
         return Inventory.SelectedIndex;
+    }
+
+    // Whether Collected entry i starts a drop: a merged stack reports one entry per item, all at one spot, and
+    // sparkles once
+    private bool FirstOfDrop(int i) => i == 0 || _dropManager.Collected[i - 1] != _dropManager.Collected[i]
+                                                || _dropManager.CollectedAt[i - 1] != _dropManager.CollectedAt[i];
+
+    private PickupFx FxOf(int i) => new(_dropManager.Collected[i],
+        Rarities.Of(_dropManager.Collected[i], _dropManager.CollectedInstances[i]), _dropManager.CollectedAt[i]);
+
+    private void Queue(PickupFx fx)
+    {
+        if (_pendingFx!.Count < NetworkConfig.NetPickupFxPerBroadcast) _pendingFx.Add(fx);
     }
 
     /// <summary>How far a player wearing <paramref name="equipment"/> attracts drops from: wider with the magnet ability.</summary>
@@ -126,7 +172,10 @@ internal sealed class DropPickup
             {
                 var player = ServerPlayers[collectors[i]];
                 if (Credit(player.Inventory, collected[i], _dropManager.CollectedInstances[i]))
+                {
                     player.InventoryChanged = true;
+                    if (FirstOfDrop(i)) Queue(FxOf(i));
+                }
                 else ReturnRefused(i, collected[i], collectedAt[i]);
                 continue;
             }
@@ -139,6 +188,7 @@ internal sealed class DropPickup
             {
                 _world.HotbarPops.Flying.Spawn(collected[i], collectedAt[i], FlySlot(collected[i]));
                 _world.PickupFeed.Record(collected[i], 1, Inventory.CountFor(collected[i]));
+                if (FirstOfDrop(i)) PickupSparkle.Burst(_fire, Seen(FxOf(i)));
             }
             // A first find toasts its name: Add marks the id obtained, so read it before
             if (added && !known)
@@ -146,13 +196,7 @@ internal sealed class DropPickup
         }
 
         if (pickedUp)
-        {
             _world.Sounds.Play(SfxLibrary.PickupGroup);
-            // Bright motes pop where the drop was collected, at the chest
-            _fire.Puff(Camera.Position - new Vector3(0f, JuiceConfig.PickupSparkleDrop, 0f),
-                JuiceConfig.PickupSparkleCount, JuiceConfig.PickupSparkleSpread,
-                FireParticleKind.Spark);
-        }
 
         // A drop in reach the pool refuses warns "Inventory full" once, and stays silent until
         // there is room again (the transition, not the state)

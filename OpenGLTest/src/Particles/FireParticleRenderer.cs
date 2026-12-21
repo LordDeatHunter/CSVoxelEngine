@@ -7,7 +7,7 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Particles;
 
 /// <summary>
-/// Draws opaque flame anchors, additive embers, then free flames and puffs in depth order.
+/// Draws opaque flame anchors, additive embers and glints, then free flames and puffs in depth order.
 /// Anchors take priority over transient particles when the shared vertex buffer fills.
 /// </summary>
 public sealed class FireParticleRenderer : IDisposable
@@ -97,15 +97,18 @@ public sealed class FireParticleRenderer : IDisposable
             var alpha = (byte)(MathUtils.Clamp01(p?.Alpha ?? 1f) * 255f + 0.5f);
             var (r, g, b) = p?.Color ?? ((byte)255, (byte)255, (byte)255);
             var kind = p?.Kind ?? FireParticleKind.Flame;
-            // Sun and Block are normalized bytes. Four shape codes and a loop phase fit without clipping.
+            // Sun and Block are normalized bytes. Five shape codes and a loop phase (a glint's frame) fit without
+            // clipping.
             var shape = kind switch
             {
-                FireParticleKind.Ember => 1f / 3f,
-                FireParticleKind.Flame => 2f / 3f,
-                FireParticleKind.Smoke => 1f,
+                FireParticleKind.Ember => 1f / 4f,
+                FireParticleKind.Flame => 2f / 4f,
+                FireParticleKind.Smoke => 3f / 4f,
+                FireParticleKind.Glint => 1f,
                 _ => 0f,
             };
-            var phase = 0f;
+            // A glint's frame (0..2) rides the phase channel, decoded by fire-particle-fragment.glsl
+            var phase = kind == FireParticleKind.Glint ? p!.GlintFrame / 3f : 0f;
             if (kind == FireParticleKind.Flame)
             {
                 // Stationary neighbors flicker out of step. Moving sources keep a continuous phase.
@@ -171,9 +174,10 @@ public sealed class FireParticleRenderer : IDisposable
 
     /// <summary>
     /// Writes the draw order for one batch into <paramref name="order"/> (a permutation of
-    /// 0..n-1): every ember first, in no particular order since additive light commutes, then
+    /// 0..n-1): every additive particle first (an ember, a glint; <see cref="FireParticle.IsAdditive"/>), in no
+    /// particular order since additive light commutes, then
     /// every other particle sorted far-to-near by <paramref name="distSq"/> so the alpha blend
-    /// composites correctly. Returns the number of embers, i.e. where the blended run starts.
+    /// composites correctly. Returns the number of additive ones, i.e. where the blended run starts.
     /// GL-free and allocation-free (an in-place heap sort over the index span).
     /// </summary>
     public static int OrderForDraw(ReadOnlySpan<FireParticleKind> kinds, ReadOnlySpan<float> distSq,
@@ -184,7 +188,7 @@ public sealed class FireParticleRenderer : IDisposable
         var tail = n;
         for (var i = 0; i < n; i++)
         {
-            if (kinds[i] == FireParticleKind.Ember) order[head++] = i;
+            if (FireParticle.IsAdditive(kinds[i])) order[head++] = i;
             else order[--tail] = i;
         }
 

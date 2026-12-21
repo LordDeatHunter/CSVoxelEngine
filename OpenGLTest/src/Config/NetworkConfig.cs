@@ -30,6 +30,11 @@ public static class NetworkConfig
     public const int NetSpellFxPerBroadcast = 256;
     // How near a player must be to where a spell effect starts (or a line ends) to be sent it, in blocks.
     public const float NetSpellFxRangeBlocks = 96f;
+    // The most drop pickups the server queues between two broadcasts (one per pump), and the most one PickupFx
+    // frame may carry; a busier pump drops the rest (they are only sparkles and sounds).
+    public const int NetPickupFxPerBroadcast = 64;
+    // How near a player must be to a collected drop to be sent its sparkle, in blocks: past this it is a speck.
+    public const float NetPickupFxRangeBlocks = 48f;
     // The largest speed the server accepts from a client (blocks/s) before clamping a state toward
     // it. Sprint flight moves PlayerPhysics.BaseSpeed * FlyBoostMultiplier = 8 * 10 = 80 b/s
     // horizontally and the same 80 b/s vertically (Space/Ctrl reuse the move speed), so the

@@ -13,8 +13,8 @@ public enum FireParticleKind : byte
     /// lighter, quicker to rise and swell, and shorter lived.</summary>
     Steam,
 
-    /// <summary>A bright mote where a drop was just collected: drawn like smoke but small, quick
-    /// to rise, warm and brief.</summary>
+    /// <summary>A bright, warm mote (a crystal or fungal cave's air, a ritual altar): drawn like smoke but small,
+    /// quick to rise and brief.</summary>
     Spark,
 
     /// <summary>A free flame that rises and shrinks along a projectile trail.</summary>
@@ -37,6 +37,11 @@ public enum FireParticleKind : byte
     /// <summary>A puff of the cloud boots' air jump ring: white, flung out flat from the jumper's feet and braked hard,
     /// shrinking to nothing over its brief life (<see cref="JuiceConfig.AirJumpPoofCount"/>).</summary>
     Cloud,
+
+    /// <summary>A pickup sparkle's star (<see cref="Juice.PickupSparkle"/>): a faint pixel star in its own tint, drawn
+    /// additively, that grows dot -> plus -> hollow plus (<see cref="FireParticle.GlintFrame"/>) and goes out. It
+    /// may wait a moment before it shows, so a burst's stars wink one after another.</summary>
+    Glint,
 }
 
 /// <summary>
@@ -67,10 +72,13 @@ public sealed class FireParticle
             * MathUtils.Clamp01((_lifetime - _age) / (0.3f * _lifetime)),
         FireParticleKind.Cloud => JuiceConfig.AirJumpPoofAlpha
                                   * (1f - MathUtils.Clamp01(_age / _lifetime) * MathUtils.Clamp01(_age / _lifetime)),
+        // Unseen while it waits its turn, then full until it fades over its last stretch
+        FireParticleKind.Glint => _age < 0f ? 0f : JuiceConfig.PickupGlintAlpha
+            * MathUtils.Clamp01((_lifetime - _age) / (JuiceConfig.PickupGlintFadeShare * _lifetime)),
         _ => 0.45f * (1f - MathUtils.Clamp01(_age / _lifetime)),
     };
 
-    public (byte R, byte G, byte B) Color => Kind switch
+    public (byte R, byte G, byte B) Color => _tint ?? Kind switch
     {
         FireParticleKind.Ember => EmberColor(_age / _lifetime),
         FireParticleKind.Steam => ((byte)236, (byte)238, (byte)242),
@@ -81,8 +89,35 @@ public sealed class FireParticle
         FireParticleKind.Dust => ((byte)200, (byte)172, (byte)124),
         FireParticleKind.Ash => ((byte)74, (byte)70, (byte)70),
         FireParticleKind.Cloud => ((byte)248, (byte)250, (byte)255),
+        FireParticleKind.Glint => ((byte)255, (byte)238, (byte)170),
         _ => ((byte)110, (byte)110, (byte)115),
     };
+
+    /// <summary>A <see cref="FireParticleKind.Glint"/>'s drawn frame by the share of its life gone
+    /// (<see cref="GlintFrameAt"/>); 0 for every other kind.</summary>
+    public int GlintFrame => Kind == FireParticleKind.Glint ? GlintFrameAt(_age / _lifetime) : 0;
+
+    /// <summary>
+    /// The frame a glint draws at <paramref name="progress"/> (the share of its life gone): 0 a dot, 1 a plus, 2 the
+    /// plus without its center, each growing from the one before (<see cref="JuiceConfig.PickupGlintDotUntil"/>,
+    /// <see cref="JuiceConfig.PickupGlintPlusUntil"/>). The one definition; the renderer passes the frame to the shader.
+    /// </summary>
+    public static int GlintFrameAt(float progress) =>
+        progress < JuiceConfig.PickupGlintDotUntil ? 0 : progress < JuiceConfig.PickupGlintPlusUntil ? 1 : 2;
+
+    /// <summary>Whether the kind is drawn as added light (an ember, a glint) rather than blended over what is
+    /// behind it.</summary>
+    public static bool IsAdditive(FireParticleKind kind) => kind is FireParticleKind.Ember or FireParticleKind.Glint;
+
+    /// <summary>
+    /// A pickup sparkle's star at <paramref name="position"/> in <paramref name="tint"/> (sRGB), which shows after
+    /// <paramref name="delay"/> seconds (see <see cref="FireParticleKind.Glint"/>).
+    /// </summary>
+    public static FireParticle Glint(Vector3 position, (byte R, byte G, byte B) tint, float delay, Random random) =>
+        new(position, FireParticleKind.Glint, random) { _tint = tint, _age = -MathF.Max(0f, delay) };
+
+    // A per-particle color over the kind's own (a glint's item tint)
+    private (byte R, byte G, byte B)? _tint;
 
     internal float FlamePhase => (_age + _swayPhase / MathF.Tau) % 1f;
 
@@ -158,6 +193,13 @@ public sealed class FireParticle
             Size = JuiceConfig.SparkSize * (0.8f + 0.4f * rng.NextSingle());
             _grow = 0f;
         }
+        else if (kind == FireParticleKind.Glint)
+        {
+            _lifetime = JuiceConfig.PickupGlintLifetime * (0.85f + 0.3f * rng.NextSingle());
+            _velocity = new Vector3(0f, JuiceConfig.PickupGlintRise * (0.6f + 0.8f * rng.NextSingle()), 0f);
+            Size = JuiceConfig.PickupGlintSize * (0.85f + 0.3f * rng.NextSingle());
+            _grow = 0f;
+        }
         else if (kind == FireParticleKind.Miasma)
         {
             _lifetime = ParticleConfig.MiasmaLifetime * (0.7f + 0.6f * rng.NextSingle());
@@ -208,7 +250,7 @@ public sealed class FireParticle
         {
             FireParticleKind.Ember => 0.35f,
             FireParticleKind.Flame => 0.5f,
-            FireParticleKind.Cloud => 0f,
+            FireParticleKind.Cloud or FireParticleKind.Glint => 0f,
             _ => 0.15f,
         };
     }
@@ -222,6 +264,8 @@ public sealed class FireParticle
         if (!IsAlive) return false;
         if (deltaTime <= 0f) return true;
         _age += deltaTime;
+        // A glint still waiting its turn holds still
+        if (_age < 0f) return true;
         if (_age >= _lifetime)
         {
             IsAlive = false;
@@ -244,6 +288,7 @@ public sealed class FireParticle
                 // Motes ride the wind from the start; dust is blown along faster than pollen hangs
                 FireParticleKind.Pollen or FireParticleKind.Ash => ParticleConfig.SurfaceMoteWindDrift,
                 FireParticleKind.Dust => ParticleConfig.DustWindDrift,
+                FireParticleKind.Glint => 0f,
                 _ => SkyConfig.WindSmokeDrift * MathUtils.Clamp01(_age / (0.5f * _lifetime)),
             };
             Position += new Vector3(-wind.Y * sway + wind.X * drift * deltaTime, 0f,
