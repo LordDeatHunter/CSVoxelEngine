@@ -333,7 +333,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         NetValidation.cs       # server movement, edit-reach, intent-eye and visible-face sanity rules
         OperatorList.cs        # the operators (the only players who may be creative): ops.json in the world folder plus --op,
                                #   matched by save slug; Remove and ToJson for /op and /deop
-        PlayerGroups.cs        # GL-free groups: invite codes, join/leave, the quest and tower share, the file
+        PlayerGroups.cs        # GL-free groups: invite codes, join/leave, the quest, tower and dungeon-mark share, the file
         PlayerSessions.cs      # join (hello), PlayerState judging, status ticks, saves, unique
                                #   names, the player list, leave and the idle sweep
         RateLimiter.cs         # GL-free token bucket (a player's edit rate)

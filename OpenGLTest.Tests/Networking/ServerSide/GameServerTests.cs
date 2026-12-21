@@ -10,6 +10,7 @@ using System.Threading;
 using VoxelEngine.Audio;
 using VoxelEngine.Commands;
 using VoxelEngine.Commands.Definitions;
+using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Content.StatusEffects;
@@ -33,6 +34,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
@@ -103,6 +105,7 @@ public sealed class GameServerTests : IDisposable
         public PlayerSaveData.InventoryData? Inventory;
         public int InventorySeq;
         public bool FreshInventory;
+        public string? GroupCode;
         public readonly Dictionary<int, bool> Results = new();
         public readonly List<(int Seq, NetCellChange Cell)> Corrections = [];
         public readonly List<NetCellChange> Broadcast = [];
@@ -167,6 +170,9 @@ public sealed class GameServerTests : IDisposable
                         InventorySeq = reader.ReadInt();
                         Inventory = InventoryNetCodec.Decode(reader.ReadBytes());
                         FreshInventory = true;
+                        break;
+                    case NetMessage.GroupState:
+                        GroupCode = GroupNetCodec.ReadState(reader).Code;
                         break;
                     case NetMessage.IntentResult:
                     {
@@ -4209,5 +4215,30 @@ public sealed class GameServerTests : IDisposable
         }
         // Sent once, not on every pump
         Assert.Empty(_world.Edits.PendingFells);
+    }
+
+    [Fact]
+    public void ADungeonOneGroupMemberDiscoversReachesTheOtherMembersClient()
+    {
+        using var finder = Connect("Finder");
+        using var partner = Connect("Partner");
+        void Act(NetworkClient client, NetGroupAction action, string code = "")
+        {
+            using var writer = new PacketWriter(NetMessage.GroupAction);
+            GroupNetCodec.WriteAction(writer, action, code);
+            client.Send(writer.ToArray());
+        }
+        Act(finder, NetGroupAction.Create);
+        TickUntil(() => InboxOf(finder).GroupCode != null, "the finder never got a group code");
+        Act(partner, NetGroupAction.Join, InboxOf(finder).GroupCode!);
+        TickUntil(() => InboxOf(partner).GroupCode == InboxOf(finder).GroupCode, "the partner never joined");
+
+        // The finder discovers a dungeon (what DungeonDiscovery does for a server player); the partner's client gets it
+        var mark = new DungeonMark(DungeonRegistry.All.First(s => s.MapIcon != null).Name, 123, -456);
+        PlayerOf(finder).Inventory.DungeonMarks.Add(mark);
+        PlayerOf(finder).InventoryChanged = true;
+        TickUntil(() => InboxOf(partner).Inventory != null && InboxOf(partner).Mirror().DungeonMarks.Contains(mark),
+            "the partner's client never got the finder's dungeon");
+        Assert.True(PlayerOf(partner).Inventory.DungeonMarks.Contains(mark));
     }
 }

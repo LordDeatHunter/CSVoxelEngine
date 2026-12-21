@@ -81,8 +81,7 @@ public static class InventorySaveCodec
                 .Select(e => new PlayerSaveData.DiscoveredWaystoneData { Cell = [e.X, e.Y, e.Z], Name = e.Name })
                 .ToList(),
             TowerMarks = inventory.TowerMarks.Towers.Select(t => new[] { t.X, t.Z }).ToList(),
-            DungeonMarks = inventory.DungeonMarks.Items
-                .Select(m => new PlayerSaveData.DungeonMarkData { Dungeon = m.Dungeon, Column = [m.X, m.Z] }).ToList(),
+            DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
         };
         if (unnamed.Count > 0)
             Log.Warn($"Player save: left out content with no save name: {string.Join(", ", unnamed)}");
@@ -241,9 +240,7 @@ public static class InventorySaveCodec
         inventory.ReplaceStudied(studied);
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
         inventory.TowerMarks.Replace((data.TowerMarks ?? []).Where(t => t is { Length: 2 }).Select(t => (t[0], t[1])));
-        inventory.DungeonMarks.Replace((data.DungeonMarks ?? [])
-            .Where(m => m is { Dungeon: { Length: > 0 }, Column.Length: 2 })
-            .Select(m => new DungeonMark(m.Dungeon!, m.Column![0], m.Column[1])));
+        inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
 
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);
         ImportStore(data.Misc, InventoryCategory.Misc, inventory.Misc, dropped);
@@ -259,6 +256,15 @@ public static class InventorySaveCodec
 
     // The discovered waystones: every entry with a cell and a name left after the rename rules (an edited file cannot
     // smuggle in a name a rename would refuse)
+    /// <summary>Discovered dungeons in their saved shape (<c>player.json</c>, a group's share in <c>groups.json</c>).</summary>
+    internal static List<PlayerSaveData.DungeonMarkData> ExportDungeonMarks(DungeonMarks marks) =>
+        marks.Items.Select(m => new PlayerSaveData.DungeonMarkData { Dungeon = m.Dungeon, Column = [m.X, m.Z] }).ToList();
+
+    /// <summary>Saved dungeon marks back, dropping an entry without a kind or a two-number column.</summary>
+    internal static IEnumerable<DungeonMark> ImportDungeonMarks(List<PlayerSaveData.DungeonMarkData>? saved) =>
+        (saved ?? []).Where(m => m is { Dungeon: { Length: > 0 }, Column.Length: 2 })
+            .Select(m => new DungeonMark(m.Dungeon!, m.Column![0], m.Column[1]));
+
     private static List<DiscoveredWaystones.Entry> ImportWaystones(List<PlayerSaveData.DiscoveredWaystoneData>? saved,
         List<string> dropped)
     {

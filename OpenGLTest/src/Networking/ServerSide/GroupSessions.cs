@@ -7,7 +7,7 @@ namespace VoxelEngine.Networking.ServerSide;
 /// The server's side of the player groups (<see cref="PlayerGroups"/>, loaded from and saved to the world folder's
 /// <see cref="PlayerGroups.FileName"/>): answers a client's <see cref="NetMessage.GroupAction"/> (create, join by code,
 /// leave) with a <see cref="NetMessage.GroupState"/> to that player, tells every member when their group's members or who
-/// of them is online changed, shares the members' quests and towers each tick (<see cref="PlayerGroups.Sync"/>, before the
+/// of them is online changed, shares the members' quests, towers and dungeon marks each tick (<see cref="PlayerGroups.Sync"/>, before the
 /// changed quests and inventories go out) and queues the file when the groups changed. Main thread only.
 /// </summary>
 internal sealed class GroupSessions(ServerState state)
