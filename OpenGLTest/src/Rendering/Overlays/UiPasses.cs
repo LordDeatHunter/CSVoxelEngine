@@ -61,7 +61,7 @@ internal sealed class UiPasses
         byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
-        FishingBarState? fishingBar = null)
+        FishingBarState? fishingBar = null, string[]? debugInfo = null)
     {
         // Any panel (the [E] inventory, the spell builder, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
@@ -130,7 +130,11 @@ internal sealed class UiPasses
         if (GameSettings.ShowFps || showProfiler)
             _owner.Ui.Hud.DrawFps(fps);
         if (showProfiler)
-            _owner.Ui.Hud.DrawProfiler(FrameProfiler.Lines);
+        {
+            var below = _owner.Ui.Hud.DrawProfiler(FrameProfiler.Lines);
+            if (debugInfo != null)
+                _owner.Ui.Hud.DrawDebugInfo(debugInfo, below);
+        }
         var heading = camera != null ? Compass.HeadingFromYaw(camera.Yaw) : 0f;
         _owner.Ui.Hud.DrawHotbar(inventory, heading, time, hotbarPops);
         if (hotbarPops != null && camera != null)
