@@ -28,7 +28,7 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
   entries pay there directly.
 
 Take them in this order: the two that are nearly free (F77, a publish flag; F57, a hitch every second), the measured CPU wins
-(F12, F59, F60, F22, F61), the owner's calls on F58 and F76, then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+(F12, F59, F60, F22, F61), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
@@ -141,13 +141,6 @@ Take them in this order: the two that are nearly free (F77, a publish flag; F57,
     leg. **Invariant**: LOD nesting and burial unchanged; GL on the main thread.
 
 #### GPU
-
-- [ ] **`F58` Leaf shadows without anisotropic filtering at High** - P0, S. **Owner's call: it changes the picture a little.**
-  - **Files**: `Settings/ShadowQualities.cs` (`AnisotropicCasters`), `Rendering/ShadowPass.cs`. High filters leaf holes with 8x
-    anisotropy when it draws the near shadow map; Medium and Low already skip it (F43). Move it to Ultra only.
-  - **Win**: measured (arm): `shadowNear` GPU 0.73 -> 0.52 ms settled (-0.21 +-0.05) and -0.28 streaming; the whole settled frame
-    -0.21 +-0.16 ms, about 6%. The largest GPU win in the audit, for one line. Nothing in caves.
-  - **Trade**: the speckle inside a leaf shadow moves; F43 found the outline unchanged. Compare High with Medium side by side first.
 
 - [ ] **`F62` Skip empty sub-boxes in the Hi-Z cull** - P1, M.
   - **Files**: `hiz-cull-compute.glsl` and its twin `Rendering/HizOcclusion.cs`, `ChunkDrawBatch.cs` (`ChunkInfo`), the mesh builder.
@@ -300,9 +293,8 @@ Take them in this order: the two that are nearly free (F77, a publish flag; F57,
   **Win**: *estimated* 0.03-0.08 ms GPU on the RTX 3070; almost no CPU (`world.draw`, which holds both culls, is 0.007 ms). **Verify**: the
   `ChunkOcclusionCuller` readback tests, `perf-bench` arms. **Invariant**: every texel at least the true maximum.
 
-- [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen.
-  - **Fringe Distance**: High draws fringe out to 128 blocks. At 32 the settled forest view measured `shadowNear` -0.21 +-0.04,
-    `worldPass` -0.18 +-0.08 and the frame -0.48 +-0.12 ms (11%; in-process arms). 64 is not measured. Visible at mid distance.
+- [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
+  64 blocks since 2026-12-21, see Landed results.)
   - **A middle leaf style** (`Meshing/LeafStyle.cs`): hide the faces between two leaves deep inside a crown. *Estimated* 0.05-0.20 ms.
   - **One winding per fin** (`LeafFringe.cs`): each fin is stored twice, facing both ways, and the camera draws both. Drawing one
     copy with culling off looks the same; *estimated* 0.02-0.06 ms in forests.
@@ -1038,6 +1030,14 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   camera indices): forest (0, 0) 2.19 -> 2.11 M (-3.5%; bark side quads 293 k -> 219 k indices), snowy taiga
   (-900, 700) 1.12 -> 1.10 M (-2.1%), the nearly treeless (400, -300) unchanged. Too small to separate from GPU noise; it shrinks
   the vertex and index uploads by the same share.
+
+- **Lighter High preset: fringe to 64 blocks (F76), leaf shadows without anisotropy (F58)** (2026-12-21, RTX 3070, 1280x720, one run
+  of in-process arms against the old High). Ultra keeps both as they were, through a new Ultra shadow quality.
+  - **Measured**, settled: `shadowNear` GPU 0.69 -> 0.36 ms (-0.33 +-0.01) and `worldPass` 1.35 -> 1.24 (-0.11 +-0.04) with both; fringe
+    alone -0.15 and -0.09, the sampler alone -0.21 of `shadowNear`. The GPU sum fell 0.35 +-0.23 ms (10%); the whole frame -0.41 +-0.55, not
+    resolved. Streaming `shadowNear` -0.33 +-0.08; caves unchanged. Fringe to 32 blocks measured -0.48 +-0.12 ms on the frame.
+  - **Look**: no visible difference on the ground or along the treetops; from above, crowns past 64 blocks are flatter with faint
+    layering. Leaf shadow outlines match, the dapples inside move.
 
 - **Leaf Fringe Distance (F36, 2026-12-05, branch perf-mesh-weight)**. A `// TEMP-DIAG` count of the indices each chunk
   pass submits (before the Hi-Z cull) at the perf-lab worldgen pose (Quadro T1000 Max-Q, Release, `high`): camera 14.3 M

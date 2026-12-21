@@ -5,7 +5,7 @@ namespace VoxelEngine.Settings;
 /// <summary>
 /// The preset table: one full <see cref="GraphicsOptions"/> per <see cref="GraphicsPreset"/>, as data. High is the
 /// factory look (every option at its <c>VoxelEngine.Config</c> default, the mirror at medium resolution, the leaf fringe
-/// fins to 128 blocks); Ultra raises the mirror to full resolution and draws every fin; Medium drops the fancy leaves, the godrays, the mirror's resolution and the shadow
+/// fins to 64 blocks); Ultra raises the mirror to full resolution, filters the leaf shadows with anisotropy and draws every fin; Medium drops the fancy leaves, the godrays, the mirror's resolution and the shadow
 /// quality to Medium; Low also drops the shadows (and their quality), the mirror, the bloom, the clouds, the contact
 /// AO, the caustics, the underwater shafts and the leaf sway. The look options that cost nothing (sun size and glow, waves, refraction) stay at their defaults
 /// throughout, and every preset renders at the full window (<see cref="RenderScales.Full"/>): the render scale is the player's own lever. The settings page's preset selector shows <see cref="Shown"/>: the preset last picked while every
@@ -33,9 +33,9 @@ public static class GraphicsPresets
         WaterSunShafts: WaterRenderConfig.WaterRayStrength,
         RenderScale: RenderScales.Full);
 
-    // 128 blocks: past it a fin covers a few pixels, while a canopy seen at a grazing angle stacks them many layers deep
-    // (PERF.md F36)
-    private const int HighFringeDistance = 2;
+    // 64 blocks: past it a fin covers few pixels, while a canopy seen at a grazing angle stacks them many layers deep, in
+    // the camera pass and the near shadow map alike (PERF.md F36, F76)
+    private const int HighFringeDistance = 1;
 
     private static readonly GraphicsOptions Medium = High with
     {
@@ -61,7 +61,7 @@ public static class GraphicsPresets
         },
         Medium,
         High,
-        High with { ReflectionIndex = 2, FringeDistance = Chunks.Meshing.FringeDistance.All },
+        High with { ReflectionIndex = 2, ShadowQuality = ShadowQualities.Ultra, FringeDistance = Chunks.Meshing.FringeDistance.All },
     ];
 
     /// <summary>Every preset, cheapest first.</summary>

@@ -456,7 +456,7 @@ opaque slice, no sway, its four corners a rectangle's: tree wood's node boxes, t
 then the other), each joined group becoming one more caster quad. *Fins* are the leaf fringe fins (`LeafFringe`): a twin pair on a
 fringe slice (`BlockType.IsFringeLayer`) leaves the rest for this part, every pair's first winding, then every pair's
 second, in build order, so they are the camera range's tail. That is what the **Leaf Fringe Distance** option
-(`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 128, Ultra All) cuts: a chunk whose box
+(`FringeDistance`, `GameSettings.FringeDistance`: 32, 64, 128 blocks or All; High 64, Ultra All) cuts: a chunk whose box
 lies farther than the reach from the camera's eye draws its camera, mirror and shadow ranges without the fins
 (`FringeDistance.ShowsFins`, read every frame, so nothing remeshes), its crowns keeping their fancy cutout faces. The
 mirror culls no faces, so it draws only the first windings (the second would redraw the same fragments). Moving the

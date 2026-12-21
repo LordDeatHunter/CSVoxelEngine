@@ -131,7 +131,7 @@ public static class GameSettings
         set
         {
             Shadows = value.Shadows;
-            ShadowQuality = Math.Clamp(value.ShadowQuality, ShadowQualities.Low, ShadowQualities.High);
+            ShadowQuality = Math.Clamp(value.ShadowQuality, ShadowQualities.Low, ShadowQualities.Ultra);
             FancyLeaves = value.FancyLeaves;
             FringeDistance = ClampFringeDistance(value.FringeDistance);
             Godrays = value.Godrays;
@@ -221,7 +221,7 @@ public static class GameSettings
         if (dto.GuiScaleIndex is { } guiScale) GuiScaleIndex = Math.Clamp(guiScale, 0, GuiScales.Length);
         if (dto.MaxFpsIndex is { } maxFps) MaxFpsIndex = Math.Clamp(maxFps, 0, MaxFpsOptions.Length - 1);
         if (dto.Shadows is { } shadows) Shadows = shadows;
-        if (dto.ShadowQuality is { } shadowQuality) ShadowQuality = Math.Clamp(shadowQuality, ShadowQualities.Low, ShadowQualities.High);
+        if (dto.ShadowQuality is { } shadowQuality) ShadowQuality = Math.Clamp(shadowQuality, ShadowQualities.Low, ShadowQualities.Ultra);
         if (dto.FancyLeaves is { } fancyLeaves) FancyLeaves = fancyLeaves;
         if (dto.FringeDistance is { } fringeDistance) FringeDistance = ClampFringeDistance(fringeDistance);
         if (dto.Godrays is { } godrays) Godrays = godrays;
@@ -253,6 +253,10 @@ public static class GameSettings
         PickedPreset = Enum.TryParse<GraphicsPreset>(dto.GraphicsPreset, out var picked) ? picked
             : dto.GraphicsPreset == null ? GraphicsPresets.Matching(Graphics)
             : null;
+        // A name is only saved while every option is the preset's, so it stands for the preset, not for the values it had
+        // when the file was written: a preset retuned since then reaches the players who picked it
+        if (dto.GraphicsPreset != null && PickedPreset is { } named)
+            Graphics = GraphicsPresets.Of(named);
         // A file from before the fringe distance existed takes it from the preset it picked
         if (dto.FringeDistance == null && PickedPreset is { } pickedPreset)
             FringeDistance = GraphicsPresets.Of(pickedPreset).FringeDistance;

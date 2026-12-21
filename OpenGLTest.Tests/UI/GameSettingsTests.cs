@@ -94,7 +94,7 @@ public sealed class GameSettingsTests
             // Index 0 is Auto, so the last fixed entry is GuiScales.Length, not Length - 1.
             Assert.Equal(GameSettings.GuiScales.Length, GameSettings.GuiScaleIndex);
             Assert.Equal(GameSettings.GuiScales[^1], GameSettings.RequestedGuiScale);
-            Assert.Equal(ShadowQualities.High, GameSettings.ShadowQuality);
+            Assert.Equal(ShadowQualities.Ultra, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Full, GameSettings.RenderScale);
 
             GameSettings.GuiScaleIndex = -5;

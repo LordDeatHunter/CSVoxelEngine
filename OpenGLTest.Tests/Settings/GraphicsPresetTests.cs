@@ -104,6 +104,25 @@ public sealed class GraphicsPresetTests : IDisposable
     }
 
     [Fact]
+    public void ASavedPresetNameTakesThePresetsCurrentOptions()
+    {
+        foreach (var preset in GraphicsPresets.All)
+        {
+            GameSettings.ApplyPreset(preset);
+            GameSettings.Save(_path);
+            // The preset as it was tuned when the file was written: another fringe distance than today's
+            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(_path))!.AsObject();
+            json[nameof(GraphicsOptions.FringeDistance)] = GameSettings.FringeDistance == 0 ? 1 : 0;
+            File.WriteAllText(_path, json.ToJsonString());
+
+            GameSettings.ResetToDefaults();
+            Assert.True(GameSettings.Load(_path));
+            Assert.Equal(GraphicsPresets.Of(preset), GameSettings.Graphics);
+            Assert.Equal(preset, GameSettings.ShownPreset);
+        }
+    }
+
+    [Fact]
     public void AFileFromBeforeTheFringeDistanceTakesItFromItsPickedPreset()
     {
         foreach (var preset in GraphicsPresets.All)
