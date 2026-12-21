@@ -900,9 +900,12 @@ whether its cells come before or after the fell (see "Trees", `FellRemesh`); the
 (`GameServerTests.AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection`). The whole fall runs in fixed ticks that
 never drop time (`TopplingTree.Update`), so every client's copy comes to rest where the server's did, whatever its frame
 rate (`TreeThudTests.AFellComesToRestTheSameWayWhateverTheFrameRate`).
-`ApplyNetworkBlockChanges` writes raw, then rebuilds
-each touched chunk once with the light-radius `Chunk.RemeshAfterBatchEdit` (so a remote lamp or
-roof edit relights the edge and corner chunks) and registers an arriving quern
+`ApplyNetworkBlockChanges` writes through its own `ChunkCellCache` (the singleplayer simulation's rule), then rebuilds
+each chunk the batch touches once (`AddTouchedChunks`: the cell's chunk and the ones across a border it sits on), plus
+the light reach (`MarkLightDirty`, one box per chunk) only of the cells whose swap `ChangesLightOrShadow` flags, so a
+remote lamp, roof edit or lava front relights the edge and corner chunks while settling water or a growing crop
+rebuilds only the chunks it is in or borders (`ClientIntentFlowTests.AClientRelightsOnlyForASwapThatChangesLight`), and registers
+an arriving quern
 (`QuernManager.Ensure`). `ChunkManager.ApplyStreamedChunk` does not queue streamed chunks on the
 worldgen water-wake queue, and a client world disables `FluidManager` and `LeafDecayManager`
 scheduling (`Enabled = false`), since it never ticks either. **The client predicts, then the

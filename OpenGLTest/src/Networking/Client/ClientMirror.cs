@@ -103,6 +103,8 @@ internal sealed class ClientMirror
     private readonly HashSet<int> _netMobsSeen = [];
     private readonly List<int> _netMobRemovals = [];
     private readonly HashSet<Vector3> _netTouchedChunks = [];
+    // Multiplayer client: a block-change batch's writes, and the chunks they remesh and relight (ChunkCellCache.Write)
+    private readonly ChunkCellCache _netCells = new();
     // Multiplayer client: the cells of a block-change batch that are lava hardening, for the steam
     private readonly List<Vector3> _netHardened = [];
 
@@ -143,17 +145,6 @@ internal sealed class ClientMirror
     private readonly List<(Vector3 Center, ushort BlockId)> _netFallingPrevious = [];
 
     /// <summary>
-    /// Applies a batch of server cell values (an explosion, a fluid step, a fell, or the correction
-    /// answering one of this client's intents) in one pass: raw writes with no per-cell remesh, then
-    /// one light-radius area rebuild per touched chunk (<see cref="Chunk.RemeshAfterBatchEdit"/>,
-    /// the same dirtying a local batch edit uses, so a remote lamp or roof edit relights the edge
-    /// and corner chunks too), each chunk once however many of its cells changed. A cell that
-    /// already holds the value is skipped, so a correction confirming a prediction costs nothing. A
-    /// quern that arrives registers its block entity so it draws, and a defeated tower's falling cells
-    /// play its collapse show (<see cref="World.CollapseEffects"/>). Never raises
-    /// <see cref="World.BlockEdited"/>, so it cannot loop.
-    /// </summary>
-    /// <summary>
     /// The server's chop damage of natural trunk cells (<see cref="NetMessage.ChopDamage"/>): stored (a damage of 0
     /// clears the cell) so the mesher draws the bite and this client's mining counts on from it, with each chunk
     /// whose cells changed remeshed.
@@ -176,9 +167,22 @@ internal sealed class ClientMirror
 
     private static bool IsTreeCell(ushort id) => BlockType.IsTreeWood(id) || TreeGenerator.IsLeaf(id);
 
+    /// <summary>
+    /// Applies a batch of server cell values (an explosion, a fluid step, a fell, or the correction
+    /// answering one of this client's intents) in one pass: raw writes with no per-cell remesh, then
+    /// one async rebuild of every chunk the writes touch, each once however many of its cells changed,
+    /// plus the light reach of the cells whose swap changes light or shadow (the singleplayer
+    /// simulation's rule, <see cref="ChunkCellCache.Write"/>: a remote lamp or roof edit or a lava
+    /// front relights the edge and corner chunks too, while settling water or a growing crop rebuilds
+    /// only the chunks it is in or borders). A cell that already holds the value is skipped, so a
+    /// correction confirming a prediction costs nothing. A quern that arrives registers its block
+    /// entity so it draws, and a defeated tower's falling cells play its collapse show
+    /// (<see cref="World.CollapseEffects"/>). Never raises <see cref="World.BlockEdited"/>, so it
+    /// cannot loop.
+    /// </summary>
     internal void ApplyNetworkBlockChanges(IReadOnlyList<NetCellChange> changes)
     {
-        _netTouchedChunks.Clear();
+        _netCells.BeginFrame(_chunkManager);
         _netHardened.Clear();
         foreach (var change in changes)
         {
@@ -191,11 +195,9 @@ internal sealed class ClientMirror
             // A door someone else opened or shut swings here too (before the write, like the local toggle)
             if (id == change.Id && DoorState.IsOpen(state) != DoorState.IsOpen(change.State))
                 _world.DoorSwings.Start(change.X, change.Y, change.Z, id, change.State);
-            chunk.SetBlockRaw(change.X & Chunk.SizeMask, change.Y & Chunk.SizeMask, change.Z & Chunk.SizeMask,
-                change.Id, change.State);
+            _netCells.Write(change.X, change.Y, change.Z, change.Id, change.State, remesh: true);
             // A temporary web starts (or ends) its drawn spread as its cell arrives
             _world.TempWebs.NoteCell(change.X, change.Y, change.Z, change.Id, change.State);
-            _netTouchedChunks.Add(chunk.Position);
             // A tree cell gone may be a fell whose message comes next: the chunk keeps the standing tree's mesh until
             // that copy can be drawn (FellRemesh), or a short grace when no fell claims it
             if (_clientMode && IsTreeCell(id) && !IsTreeCell(change.Id))
@@ -220,11 +222,7 @@ internal sealed class ClientMirror
                 _chunkManager.ChopDamage.Clear(change.X, change.Y, change.Z);
         }
 
-        foreach (var pos in _netTouchedChunks)
-        {
-            if (_chunkManager.Chunks.TryGetValue(pos, out var touched))
-                touched.RemeshAfterBatchEdit(_chunkManager);
-        }
+        _netCells.FlushDirty(_chunkManager);
 
         if (_netHardened.Count > 0)
             Ambient.PuffSteam(_netHardened);

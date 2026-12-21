@@ -3,12 +3,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
+using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Data;
 using VoxelEngine.Player;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
 using Xunit;
@@ -38,6 +42,9 @@ public sealed class ClientIntentFlowTests : IDisposable
     private readonly List<NetCellChange> _cells = [];
     private readonly List<NetCellChange> _apply = [];
     private readonly Dictionary<int, bool> _results = new();
+    // Called around each server cell batch the client applies (NetMessage.BlockChanges), before and after
+    private Action<IReadOnlyList<NetCellChange>>? _beforeBlockChanges;
+    private Action<IReadOnlyList<NetCellChange>>? _afterBlockChanges;
 
     /// <summary>How the harness hands this client the server's fell messages, against the cell updates that carry the
     /// same fell (the server sends a pump's cells first).</summary>
@@ -199,7 +206,9 @@ public sealed class ClientIntentFlowTests : IDisposable
                     foreach (var cell in _cells)
                         if (_prediction.Offer(cell, null))
                             _apply.Add(cell);
+                    _beforeBlockChanges?.Invoke(_apply);
                     world.ClientMirror.ApplyNetworkBlockChanges(_apply);
+                    _afterBlockChanges?.Invoke(_apply);
                     break;
                 case NetMessage.IntentResult:
                 {
@@ -443,4 +452,159 @@ public sealed class ClientIntentFlowTests : IDisposable
         Assert.Equal(player.Inventory.CountFor(Dirt), _client.Inventory.CountFor(Dirt));
         Assert.DoesNotContain(false, _results.Values);
     }
+    /// <summary>
+    /// A server fluid flow mirrored on a client rebuilds only what singleplayer would: every cell batch dirties the
+    /// chunks its changed cells are in or border, plus the whole light reach of the cells whose swap changes light or
+    /// shadow, and no other chunk. Water never changes light, so its flow rebuilds only the chunks it is in or borders;
+    /// lava glows, so every chunk its front can light is rebuilt. Once the flow settles, every mesh in its reach is the one a fresh
+    /// build makes.
+    /// </summary>
+    [Theory]
+    [InlineData("water", false)]
+    [InlineData("lava", true)]
+    public void AClientRelightsOnlyForASwapThatChangesLight(string fluidName, bool glows)
+    {
+        var (fx, fy, fz) = ConnectInPocket();
+        var manager = _client!.GetChunkManager();
+        var scheduler = manager.MeshSchedulerForTests;
+        var fluid = ContentRegistry.RequireBlock(fluidName).Id;
+        Assert.Equal(glows, ChunkCellCache.ChangesLightOrShadow(BlockType.Air, fluid));
+
+        // Every mesh the client applies, kept by chunk, to hold against a fresh build once the flow settles
+        var meshes = new Dictionary<Vector3, byte[][]>();
+        var frame = 0;
+        var lastReachMesh = 0;
+        var reach = new HashSet<long>();
+        scheduler.MeshBeforeApplyForTests = (chunk, mesh) =>
+        {
+            meshes[chunk.Position] = Geometry(mesh);
+            if (reach.Contains(ChunkKey.Pack(chunk.Position))) lastReachMesh = frame;
+        };
+
+        // A fluid source walled in by dirt in a corner of the pocket: breaking the west wall lets it out on the floor
+        var source = new Vector3(fx + 2, fy, fz + 2);
+        var dam = source - Vector3.UnitX;
+        SetServerCell(fx + 2, fy, fz + 2, fluid, FluidState.Source);
+        foreach (var wall in new[] { dam, source + Vector3.UnitX, source + Vector3.UnitZ, source - Vector3.UnitZ })
+            SetServerCell((int)wall.X, (int)wall.Y, (int)wall.Z, Dirt);
+        _client.Camera.TestTeleport(new Vector3(fx - 2.5f, fy + Camera.EyeHeight + 0.01f, fz - 2.5f), 0f, 0f);
+        var sw = Stopwatch.StartNew();
+        while ((ClientCell(source) != fluid || ClientCell(dam) != Dirt) && sw.Elapsed.TotalSeconds < 30)
+            Frame();
+        Assert.Equal(fluid, ClientCell(source));
+        foreach (var key in ReachOf((int)source.X, (int)source.Y, (int)source.Z))
+            reach.Add(key);
+        // The chunks round the pocket done streaming in: none of them meshed for a while
+        const int quietFrames = 60;
+        sw.Restart();
+        while (frame - lastReachMesh < quietFrames && sw.Elapsed.TotalSeconds < 30)
+        {
+            Frame();
+            frame++;
+        }
+
+        // Around every batch: the chunks round the pocket that were clean before it and dirty after it are the ones
+        // it dirtied
+        var previous = new List<ushort>();
+        var cleanBefore = new List<long>();
+        var fluidBatches = 0;
+        var fluidDirtied = 0;
+        var relitBeyondTouched = 0;
+        var lastFluidBatch = 0;
+        _beforeBlockChanges = cells =>
+        {
+            previous.Clear();
+            cleanBefore.Clear();
+            foreach (var cell in cells)
+                previous.Add(ClientCell(new Vector3(cell.X, cell.Y, cell.Z)));
+            foreach (var key in reach)
+                if (manager.Chunks.ContainsPacked(key) && !scheduler.IsDirty(key))
+                    cleanBefore.Add(key);
+        };
+        _afterBlockChanges = cells =>
+        {
+            var touched = new HashSet<long>();
+            var relit = new HashSet<long>();
+            var flows = false;
+            var flowRelights = false;
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var cell = cells[i];
+                // Unloaded (the mirror skips it) or already the value
+                if (previous[i] == ushort.MaxValue || previous[i] == cell.Id) continue;
+                var flow = cell.Id == fluid || previous[i] == fluid;
+                flows |= flow;
+                ChunkCellCache.AddTouchedChunks(cell.X, cell.Y, cell.Z, touched);
+                if (!ChunkCellCache.ChangesLightOrShadow(previous[i], cell.Id)) continue;
+                relit.UnionWith(ReachOf(cell.X, cell.Y, cell.Z));
+                flowRelights |= flow;
+            }
+            foreach (var key in cleanBefore)
+            {
+                var dirty = scheduler.IsDirty(key);
+                // Never a chunk the batch cannot have changed the mesh of, always one whose light it changed
+                Assert.False(dirty && !touched.Contains(key) && !relit.Contains(key),
+                    $"chunk {ChunkKey.ToVector3(key)} was rebuilt though the batch cannot change its mesh");
+                Assert.False(!dirty && relit.Contains(key), $"chunk {ChunkKey.ToVector3(key)} was not relit");
+                if (!dirty || !flows) continue;
+                fluidDirtied++;
+                if (flowRelights && !touched.Contains(key)) relitBeyondTouched++;
+            }
+            if (!flows) return;
+            fluidBatches++;
+            lastFluidBatch = frame;
+        };
+
+        Assert.True(_host.TryGetPlayer(_connection!.Server!.Value.PlayerId, out var player));
+        Assert.True(_server.BreakBlockFor(player.Context, dam));
+        // Flowing until neither a cell nor a mesh in its reach has changed for a while
+        sw.Restart();
+        while ((fluidBatches == 0 || frame - Math.Max(lastFluidBatch, lastReachMesh) < quietFrames)
+               && sw.Elapsed.TotalSeconds < 90)
+        {
+            Frame();
+            frame++;
+        }
+        Console.WriteLine($"{fluidName}: {fluidBatches} batches dirtied {fluidDirtied} chunks, " +
+                          $"{relitBeyondTouched} of them beyond the touched ones");
+        Assert.True(fluidBatches > 1, $"the client saw {fluidBatches} batches of the {fluidName} flow");
+        Assert.True(frame - Math.Max(lastFluidBatch, lastReachMesh) >= quietFrames, $"the {fluidName} never settled");
+        Assert.Equal(glows, relitBeyondTouched > 0);
+
+        // Settled: every mesh round the pocket is what a fresh build of the same cells makes
+        var compared = 0;
+        foreach (var key in reach)
+        {
+            var pos = ChunkKey.ToVector3(key);
+            if (!manager.Chunks.TryGetPacked(key, out var chunk) || !meshes.TryGetValue(pos, out var shown)) continue;
+            var fresh = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
+            if (fresh == null) continue;
+            var rebuilt = Geometry(fresh);
+            for (var part = 0; part < shown.Length; part++)
+                Assert.True(shown[part].AsSpan().SequenceEqual(rebuilt[part]), $"chunk {pos} shows a stale mesh");
+            compared++;
+        }
+        Assert.True(compared > 0, "no chunk round the pocket was compared");
+    }
+
+    // The loaded-or-not chunks whose light volume holds a cell (ChunkManager.MarkLightDirty's reach)
+    private static IEnumerable<long> ReachOf(int x, int y, int z)
+    {
+        const int radius = LightingConfig.LightPropagationRadius;
+        var low = VoxelCoords.ChunkPosOf(x - radius, y - radius, z - radius);
+        var high = VoxelCoords.ChunkPosOf(x + radius, y + radius, z + radius);
+        for (var cx = (int)low.X; cx <= (int)high.X; cx++)
+        for (var cy = (int)low.Y; cy <= (int)high.Y; cy++)
+        for (var cz = (int)low.Z; cz <= (int)high.Z; cz++)
+            yield return ChunkKey.Pack(cx, cy, cz);
+    }
+
+    // A mesh's geometry as bytes (the lists go back to a pool once applied)
+    private static byte[][] Geometry(ChunkMeshData mesh) =>
+    [
+        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.Vertices)).ToArray(),
+        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.Indices)).ToArray(),
+        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.TranslucentVertices)).ToArray(),
+        MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(mesh.TranslucentIndices)).ToArray(),
+    ];
 }
