@@ -414,7 +414,11 @@ or below over headphones; off, OpenAL only pans it between the speakers. The lou
 (`SoundFalloff.Gain`: full inside `AudioConfig.SfxFullVolumeBlocks`, falling off quadratically to silence at
 `SfxRangeBlocks`, times the SFX volume), so the context has no distance model; there is no occlusion or doppler. The
 ambience and the centered sfx mix stream through head-locked sources (`AudioOutput`), which never move with the
-listener. **Under water** every world sound is muffled, per listener and so on each client by itself: `Program.OnUpdate`
+listener; one thread (`AudioPump`) refills every such source each `AudioConfig.OutputPollMilliseconds`, and an
+output's `Dispose` takes it off that thread before freeing its source (and, for the last one, the device). The
+ambience's .mp3 pool is decoded on the thread pool only once the first world shown has its `WorldLoadGate` sphere
+meshed (`WorldAmbience`, or the gate's timeout), so the decode stays off the mesh pool's first seconds; each clip
+joins its pool as it is decoded (day and night in turn), so the first is playable about half a second after the start. The dedicated server builds none of this. **Under water** every world sound is muffled, per listener and so on each client by itself: `Program.OnUpdate`
 hands `SfxManager.SetUnderwater` the camera's `IsEyeInWater`, which eases one amount (`UnderwaterMuffle.Step`,
 `AudioConfig.UnderwaterEaseRate`) and gives it to both paths: the centered mix crossfades its world bus to a two-pole
 low-pass at `UnderwaterCutoffHz` and `UnderwaterGain` (`SfxMixer.Muffle`, eased per sample over

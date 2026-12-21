@@ -70,7 +70,7 @@ public static class AudioConfig
     // or shorter buffers cut that delay but stutter sooner when the audio thread is starved.
     public const int OutputBufferCount = 6;
     public const int OutputBufferFrames = 1024;
-    // How often the audio thread checks for played buffers to refill
+    // How often the one audio thread (AudioPump) checks every output for played buffers to refill
     public const int OutputPollMilliseconds = 5;
 
     // --- Skeleton rattle ---

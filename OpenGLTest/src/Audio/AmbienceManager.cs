@@ -11,7 +11,8 @@ namespace VoxelEngine.Audio;
 /// <summary>
 /// The surface ambience: short day (birdsong) and night (cricket) clips played one after another at
 /// random (<see cref="AmbienceScheduler"/>), never underground. The clips are .mp3s decoded by managed
-/// NLayer (every OS) into memory on a background task at launch and mixed through one
+/// NLayer (every OS) into memory on a background task once <see cref="LoadClips"/> asks (after the first chunks
+/// around a world's player have meshed, so the decode never competes with them) and mixed through one
 /// <see cref="SfxMixer"/> and its <see cref="AudioOutput"/>, whose volume is the ambience setting times
 /// the eye's outdoor share, so a clip already playing fades out as the player walks into a cave or
 /// dives, and is heard again as they step out. Purely each client's own presentation, read from the
@@ -26,7 +27,10 @@ public sealed class AmbienceManager : IDisposable
     private readonly AmbienceScheduler _scheduler;
     private readonly SfxMixer? _mixer;
     private readonly AudioOutput? _output;
+    private readonly string[] _dayPaths = [];
+    private readonly string[] _nightPaths = [];
     private volatile Pools? _pools;
+    private bool _loading;
     private int _lastDay = -1;
     private int _lastNight = -1;
     private bool _disposed;
@@ -61,7 +65,21 @@ public sealed class AmbienceManager : IDisposable
         }
 
         Enabled = true;
-        Task.Run(() => _pools = new Pools(LoadPool(dayPaths), LoadPool(nightPaths)));
+        _dayPaths = dayPaths;
+        _nightPaths = nightPaths;
+    }
+
+    /// <summary>
+    /// Starts decoding the clips on the thread pool; the first call only. Each clip joins its pool as soon as it is
+    /// decoded, day and night taking turns, so the first of each is playable well before the whole pool is; the first
+    /// clip's delay starts once there is one.
+    /// </summary>
+    public void LoadClips()
+    {
+        if (!Enabled || _loading)
+            return;
+        _loading = true;
+        Task.Run(LoadPools);
     }
 
     /// <summary>
@@ -127,23 +145,36 @@ public sealed class AmbienceManager : IDisposable
         return paths;
     }
 
-    private static short[][] LoadPool(string[] paths)
+    // Publishes a fresh pair of pools after every decoded clip: Update reads _pools once and never sees a list grow.
+    private void LoadPools()
     {
-        var clips = new List<short[]>(paths.Length);
-        foreach (var path in paths)
+        var (dayPaths, nightPaths) = (_dayPaths, _nightPaths);
+        var day = new List<short[]>(dayPaths.Length);
+        var night = new List<short[]>(nightPaths.Length);
+        for (var i = 0; i < Math.Max(dayPaths.Length, nightPaths.Length); i++)
         {
-            try
-            {
-                var clip = Decode(path);
-                if (clip.Length > 0)
-                    clips.Add(clip);
-            }
-            catch (Exception e)
-            {
-                Log.Warn($"Skipping ambience clip '{path}': {e.Message}");
-            }
+            var added = i < dayPaths.Length && TryAdd(day, dayPaths[i]);
+            added |= i < nightPaths.Length && TryAdd(night, nightPaths[i]);
+            if (added)
+                _pools = new Pools(day.ToArray(), night.ToArray());
         }
-        return clips.ToArray();
+    }
+
+    private static bool TryAdd(List<short[]> clips, string path)
+    {
+        try
+        {
+            var clip = Decode(path);
+            if (clip.Length == 0)
+                return false;
+            clips.Add(clip);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"Skipping ambience clip '{path}': {e.Message}");
+            return false;
+        }
     }
 
     public void Dispose()

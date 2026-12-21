@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21 (G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-21 (G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -240,12 +240,6 @@ justify one.
     `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
   - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
     no-more-LodGen-threads rule; caches stay pure.
-
-- [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
-  (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
-  thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
-  decode after the first ring has meshed.
-
 
 ## Reference
 
@@ -633,6 +627,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   11 batches dirtying 297 chunks, ~284 outside the touched ones. Once settled every mesh round the pocket equals a
   fresh build. No frame-time A/B: the `perf-explore-*` scenarios are singleplayer and never reach `ClientMirror`,
   and there is no multiplayer scenario.
+
+- **Audio and ambience threads (G15, 2026-12-21, branch perf-g15)**. One `AudioPump` thread now refills every
+  `AudioOutput` (it was three threads each polling every `OutputPollMilliseconds`), and `WorldAmbience` starts the
+  ambience .mp3 decode only once the first world's `WorldLoadGate` sphere has meshed, publishing each clip as it is
+  decoded (day and night in turn). Six interleaved pairs on the dev desktop (shared with other sessions), a 45 s
+  hover at spawn (`settle`: creative, fly, teleport to (0.5,75.5,0.5)), `// TEMP-DIAG` `GetThreadTimes` on the audio
+  threads and `VOXEL_TRACE` zones: audio thread CPU 42.6/16.0/19.1/14.4/18.0/14.1 -> 13.7/5.9/5.9/10.5/13.7/10.9 ms per
+  second (the entry's "~5% of a core each" did not reproduce: about 0.5% each before). The decode is 10-19 s of one
+  thread-pool worker either way; it started 2-5 s before the first mesh build and now starts 0.9-3.0 s after it, so it
+  still overlaps the rest of the streaming burst. Mesh pool, first 15 s from the first build: time to 3,000 builds
+  3.63/7.29/5.85/4.10/3.73/3.39 -> 2.84/6.49/5.05/5.23/3.58/3.17 s, builds in 15 s 13.5k/14.3k/12.6k/16.9k/25.4k/27.7k
+  -> 19.0k/18.7k/9.9k/17.6k/26.2k/28.4k: within noise. The first ambience clip is playable 1.4-2.1 s after the first
+  build, against 7.7-14.9 s when the whole pool had to finish first (the clip delay itself is unchanged).
 
 - **Irregular rivers and winding lakes (2026-12-19, branch rivers-lakes), cost check only**. `RiverShape` adds five
   noise reads to each river ridge sample and `WindingLakes` a cached site lookup over the 3x3 candidate cells to each

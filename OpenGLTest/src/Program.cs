@@ -607,7 +607,7 @@ public static class Program
                 eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
         using (TraceRecorder.Zone("light.audio"))
         {
-            ambience?.Update(renderManager.Lighting, deltaTime, world.Camera.Position.Y);
+            ambience?.Update(renderManager.Lighting, deltaTime, world);
             sfx?.SetListener(world.Camera.Position, world.Camera.Forward);
             sfx?.SetUnderwater(world.Camera.IsEyeInWater, (float)deltaTime);
             sfx?.Update();
