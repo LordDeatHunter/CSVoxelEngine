@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21 (G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
+and 2026-11-05). Last updated 2026-12-21 (G12 landed: per-thread mesh pool shelves, lock-free chop damage reads; G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
 
@@ -226,10 +226,6 @@ justify one.
   ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
-
-- [ ] **`G12` Mesher lock contention** - P2, S. `Monitor.Enter_Slowpath` is 6-8% of mesh CPU (2026-12-01, sampled):
-  the single `MeshBufferPool._lock` (rents on 4 workers, returns on the main thread) and `WoodDamage.TryGet`. Ideas:
-  per-thread free lists with a shared overflow, a lock-free read path for `WoodDamage`.
 
 - [ ] **`G13` Shared worldgen cache lock contention** - P2, S.
   - **Measured** (2026-12-01, sampled): on the LodGen thread `Monitor.Enter_Slowpath` is 14-17% of its CPU and
@@ -996,7 +992,7 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
     build, one run after against two before): mesh builds 2488 MB over 18.5k builds (134 KB each; builds of 256 KB or
     more were 93% of it) -> 198 MB over 17.1k (11.6 KB each); gen2 collections 34-38 -> 15 a run; the whole process
     5.4 -> 3.5 GB allocated. The extra copy is one memcpy of the finished mesh.
-  - **Trap**: the scratch and class rents take `MeshBufferPool._lock` a few more times a build (G12).
+  - **Trap**: the scratch and class rents took the pool lock a few more times a build (fixed by G12's per-thread shelves).
 
 - **The far scanner's sky band (2026-12-04)**. `SkyIslands.CollectIslands` remembers its last 8 boxes per thread (the 13
   sky-band chunks of a column asked for the same boxes; `VisitIslands` was 43% of the scanner), and `LodCellRules.Halve`

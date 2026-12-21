@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
@@ -27,8 +28,9 @@ namespace VoxelEngine.Rendering.Geometry;
 /// contract — rented on the <see cref="StreamingConfig.MaxConcurrentLodGenerations"/>
 /// LodGen threads, returned on the main thread after the upload or on the out-of-range drop,
 /// never on a worker. Several concurrent renters are safe for the same reason the mesh workers
-/// are: every Rent and Return takes the instance lock, and its retention ceilings are sized
-/// from the LOD in-flight bound (see <c>LodManager.MeshBuffers</c>).
+/// are: each thread rents and returns through its own stacks over locked shared ones
+/// (<see cref="ListShelf{T}"/>), and its retention ceilings are sized from the LOD in-flight
+/// bound (see <c>LodManager.MeshBuffers</c>), which caps a class's idle lists on all threads together.
 /// </para>
 /// <para>
 /// <c>retainEmptyTranslucent</c> exists for that LOD pool. A chunk mesher rents translucent
@@ -65,30 +67,30 @@ public sealed class MeshBufferPool
 
     private readonly int _vertexCapacity;
     private readonly int _indexCapacity;
-    private readonly int _translucentVertexCapacity;
-    private readonly int _translucentIndexCapacity;
-    private readonly int _maxPooledTranslucent;
     private readonly bool _retainEmptyTranslucent;
-
-    // A translucent list that outgrew its rent capacity keeps the larger array, so the next water chunk it serves does
-    // not regrow it, up to four times the rent; past that it is left to the GC.
-    private readonly int _maxRetainedTranslucentVertexCapacity;
-    private readonly int _maxRetainedTranslucentIndexCapacity;
 
     // The opaque lists by size class: class k holds lists of at least the rent capacity << k (and under twice that),
     // at most maxPooled >> k of them. A chunk build fills a scratch pair (RentBuildScratch) and takes an exact class
     // at the end (TakeBuilt), so its lists never grow once rented: before, ~8% of builds (dense canopy, cliffs) grew a
     // pooled 4096 list to 32768 and more and allocated 93% of all mesh bytes, every array on the large object heap
-    // (PERF.md "Mesh lists by size class").
-    private readonly Stack<List<Vertex>>[] _vertices;
-    private readonly Stack<List<uint>>[] _indices;
-    private readonly int[] _classCaps;
-    private readonly Stack<List<Vertex>> _translucentVertices = new();
-    private readonly Stack<List<uint>> _translucentIndices = new();
+    // (PERF.md "Mesh lists by size class"). Each shelf keeps per-thread stacks over a shared one (ListShelf).
+    private readonly ListShelf<Vertex> _vertices;
+    private readonly ListShelf<uint> _indices;
 
-    // Build scratch pairs, one per concurrent chunk builder: each grows once to the largest mesh it has served
-    private readonly Stack<(List<Vertex> Vertices, List<uint> Indices)> _scratch = new();
-    private readonly object _lock = new();
+    // One class each: a translucent list that outgrew its rent capacity keeps the larger array, so the next water chunk
+    // it serves does not regrow it, up to four times the rent; past that it is left to the GC.
+    private readonly ListShelf<Vertex> _translucentVertices;
+    private readonly ListShelf<uint> _translucentIndices;
+
+    // The build scratch pair of each thread that builds: it grows once to the largest mesh that thread has served.
+    // A build rents and returns it on its own thread, so the pair never needs the shelves' lock.
+    private readonly ThreadLocal<ScratchSlot> _scratch = new(() => new ScratchSlot());
+
+    private sealed class ScratchSlot
+    {
+        public List<Vertex>? Vertices;
+        public List<uint>? Indices;
+    }
 
     /// <summary>
     /// Every parameter defaults to the chunk-sized pool, so <c>new MeshBufferPool()</c> is
@@ -107,38 +109,35 @@ public sealed class MeshBufferPool
     {
         _vertexCapacity = vertexCapacity;
         _indexCapacity = indexCapacity;
-        _translucentVertexCapacity = translucentVertexCapacity;
-        _translucentIndexCapacity = translucentIndexCapacity;
-        _maxPooledTranslucent = maxPooledTranslucent;
         _retainEmptyTranslucent = retainEmptyTranslucent;
-        _maxRetainedTranslucentVertexCapacity = translucentVertexCapacity * 4;
-        _maxRetainedTranslucentIndexCapacity = translucentIndexCapacity * 4;
-        _vertices = new Stack<List<Vertex>>[sizeClasses];
-        _indices = new Stack<List<uint>>[sizeClasses];
-        _classCaps = new int[sizeClasses];
-        for (var k = 0; k < sizeClasses; k++)
-        {
-            _vertices[k] = new Stack<List<Vertex>>();
-            _indices[k] = new Stack<List<uint>>();
-            _classCaps[k] = Math.Max(1, maxPooled >> k);
-        }
+        _vertices = new ListShelf<Vertex>(vertexCapacity, sizeClasses, k => Math.Max(1, maxPooled >> k),
+            ((long)vertexCapacity << sizeClasses) - 1);
+        _indices = new ListShelf<uint>(indexCapacity, sizeClasses, k => Math.Max(1, maxPooled >> k),
+            ((long)indexCapacity << sizeClasses) - 1);
+        _translucentVertices = new ListShelf<Vertex>(translucentVertexCapacity, 1, _ => maxPooledTranslucent,
+            translucentVertexCapacity * 4L);
+        _translucentIndices = new ListShelf<uint>(translucentIndexCapacity, 1, _ => maxPooledTranslucent,
+            translucentIndexCapacity * 4L);
     }
 
-    /// <summary>A vertex list at the rent capacity or above: the smallest one idle, else a new one.</summary>
-    public List<Vertex> RentVertices() => RentFrom(_vertices, _vertexCapacity, 0);
+    /// <summary>A vertex list at the rent capacity or above: an idle one, else a new one.</summary>
+    public List<Vertex> RentVertices() => _vertices.Rent(0);
 
-    /// <summary>An index list at the rent capacity or above: the smallest one idle, else a new one.</summary>
-    public List<uint> RentIndices() => RentFrom(_indices, _indexCapacity, 0);
+    /// <summary>An index list at the rent capacity or above: an idle one, else a new one.</summary>
+    public List<uint> RentIndices() => _indices.Rent(0);
 
     /// <summary>
-    /// A scratch pair for one chunk build to fill, empty; hand it to <see cref="TakeBuilt"/> when the build is done.
-    /// A build that throws simply loses its pair to the GC. Any thread.
+    /// A scratch pair for one chunk build to fill, empty; hand it to <see cref="TakeBuilt"/> when the build is done,
+    /// on the same thread. A build that throws simply loses its pair to the GC. Any thread.
     /// </summary>
     public (List<Vertex> Vertices, List<uint> Indices) RentBuildScratch()
     {
-        lock (_lock)
+        var slot = _scratch.Value!;
+        if (slot.Vertices is { } vertices && slot.Indices is { } indices)
         {
-            if (_scratch.Count > 0) return _scratch.Pop();
+            slot.Vertices = null;
+            slot.Indices = null;
+            return (vertices, indices);
         }
 
         return (new List<Vertex>(_vertexCapacity), new List<uint>(_indexCapacity));
@@ -164,66 +163,25 @@ public sealed class MeshBufferPool
     /// layout, <c>ShadowCasterMesh.Compose</c>). Any thread.
     /// </summary>
     public (List<Vertex> Vertices, List<uint> Indices) RentBuilt(int vertexCount, int indexCount) =>
-        (RentFrom(_vertices, _vertexCapacity, ClassFor(vertexCount, _vertexCapacity)),
-            RentFrom(_indices, _indexCapacity, ClassFor(indexCount, _indexCapacity)));
+        (_vertices.Rent(_vertices.ClassFor(vertexCount)), _indices.Rent(_indices.ClassFor(indexCount)));
 
-    /// <summary>Takes back a build scratch pair (<see cref="RentBuildScratch"/>) once its contents are copied out. Any thread.</summary>
+    /// <summary>
+    /// Takes back a build scratch pair (<see cref="RentBuildScratch"/>) once its contents are copied out, as this
+    /// thread's pair; a thread that already holds one (two builds at once on one thread) leaves the second to the GC.
+    /// </summary>
     public void ReturnBuildScratch(List<Vertex> vertices, List<uint> indices)
     {
         vertices.Clear();
         indices.Clear();
-        lock (_lock) _scratch.Push((vertices, indices));
+        var slot = _scratch.Value!;
+        if (slot.Vertices != null) return;
+        slot.Vertices = vertices;
+        slot.Indices = indices;
     }
 
-    // The smallest class whose lists hold count items (the class count when none does)
-    private int ClassFor(int count, int capacity)
-    {
-        var k = 0;
-        while (k < _vertices.Length && capacity << k < count) k++;
-        return k;
-    }
+    public List<Vertex> RentTranslucentVertices() => _translucentVertices.Rent(0);
 
-    // A list of class `from` or above (the smallest idle one), else a new list of exactly that class's size
-    private List<T> RentFrom<T>(Stack<List<T>>[] classes, int capacity, int from)
-    {
-        lock (_lock)
-        {
-            for (var k = from; k < classes.Length; k++)
-                if (classes[k].Count > 0) return classes[k].Pop();
-        }
-
-        return new List<T>(capacity << Math.Min(from, 30));
-    }
-
-    // Pools a returned opaque list by its capacity's class; one under the rent capacity (an empty-mesh placeholder),
-    // past the largest class or over its class's cap is left to the GC
-    private void Pool<T>(Stack<List<T>>[] classes, int capacity, List<T> list)
-    {
-        if (list.Capacity < capacity) return;
-        var k = 0;
-        while (k + 1 < classes.Length && capacity << (k + 1) <= list.Capacity) k++;
-        if (list.Capacity >= capacity << (k + 1) || classes[k].Count >= _classCaps[k]) return;
-        list.Clear();
-        classes[k].Push(list);
-    }
-
-    public List<Vertex> RentTranslucentVertices()
-    {
-        lock (_lock)
-        {
-            if (_translucentVertices.Count > 0) return _translucentVertices.Pop();
-        }
-        return new List<Vertex>(_translucentVertexCapacity);
-    }
-
-    public List<uint> RentTranslucentIndices()
-    {
-        lock (_lock)
-        {
-            if (_translucentIndices.Count > 0) return _translucentIndices.Pop();
-        }
-        return new List<uint>(_translucentIndexCapacity);
-    }
+    public List<uint> RentTranslucentIndices() => _translucentIndices.Rent(0);
 
     /// <summary>
     /// Takes the lists of a chunk build that is finished with (uploaded or discarded).
@@ -241,46 +199,15 @@ public sealed class MeshBufferPool
     public void Return(List<Vertex> vertices, List<uint> indices,
                        List<Vertex> translucentVertices, List<uint> translucentIndices)
     {
-        lock (_lock)
-        {
-            Pool(_vertices, _vertexCapacity, vertices);
-            Pool(_indices, _indexCapacity, indices);
-            if ((_retainEmptyTranslucent || translucentVertices.Count > 0)
-                && translucentVertices.Capacity >= _translucentVertexCapacity
-                && translucentVertices.Capacity <= _maxRetainedTranslucentVertexCapacity
-                && _translucentVertices.Count < _maxPooledTranslucent)
-            {
-                translucentVertices.Clear();
-                _translucentVertices.Push(translucentVertices);
-            }
-            if ((_retainEmptyTranslucent || translucentIndices.Count > 0)
-                && translucentIndices.Capacity >= _translucentIndexCapacity
-                && translucentIndices.Capacity <= _maxRetainedTranslucentIndexCapacity
-                && _translucentIndices.Count < _maxPooledTranslucent)
-            {
-                translucentIndices.Clear();
-                _translucentIndices.Push(translucentIndices);
-            }
-        }
+        _vertices.Return(vertices);
+        _indices.Return(indices);
+        if (_retainEmptyTranslucent || translucentVertices.Count > 0) _translucentVertices.Return(translucentVertices);
+        if (_retainEmptyTranslucent || translucentIndices.Count > 0) _translucentIndices.Return(translucentIndices);
     }
 
-    /// <summary>Vertex lists currently idle in the pool (tests).</summary>
-    public int PooledVertexLists
-    {
-        get
-        {
-            lock (_lock)
-            {
-                var count = 0;
-                foreach (var stack in _vertices) count += stack.Count;
-                return count;
-            }
-        }
-    }
+    /// <summary>Vertex lists currently idle in the pool, on every thread (tests).</summary>
+    public int PooledVertexLists => _vertices.Idle;
 
-    /// <summary>Translucent vertex lists currently idle in the pool (tests).</summary>
-    public int PooledTranslucentVertexLists
-    {
-        get { lock (_lock) return _translucentVertices.Count; }
-    }
+    /// <summary>Translucent vertex lists currently idle in the pool, on every thread (tests).</summary>
+    public int PooledTranslucentVertexLists => _translucentVertices.Idle;
 }
