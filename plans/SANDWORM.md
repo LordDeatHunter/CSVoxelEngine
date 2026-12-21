@@ -8,7 +8,7 @@ All phases shipped: the model, content and chain/brain (`SandwormChain`, `Sandwo
 segment-aware hit testing, the dragonfly-wing summon item, rendering and the sand/boom/earthquake effects, the client mirror,
 protocol 23 and saves, and the scenario. How it works lives in docs/agents/tower-and-bosses.md "Sandworm"; this file keeps only the
 decisions and what is left for later.
-Last updated 2026-11-07.
+Last updated 2026-12-21.
 
 ## In progress
 
@@ -22,9 +22,6 @@ Nothing.
   stays exposed). Play a few fights with iron gear and retune.
 - [ ] **`SW-2` · A real death** — P3, S.
   The worm only shrinks and sinks. A collapse (segments falling in turn, a long sand burst) would sell the kill.
-- [ ] **`SW-3` · Body on the wire** — P3, M.
-  Only the head is sent; a client drags its own chain, so a late joiner sees a straight body for a body length. Sending
-  the segment positions (extra entries) would fix it at a protocol bump.
 - [ ] **`SW-5` · Hurts more than players** — P3, M.
   The worm bites players only: mobs, blocks and built structures in its path are untouched (a deliberate first scope).
 

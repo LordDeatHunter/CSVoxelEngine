@@ -773,8 +773,8 @@ lakes and rivers, never the sea) stands on the water (a tiny floating walker) an
 under it (`BlockEditor.RemoveBlock` -> `World.TurnUpWorm` -> `MobDirector` -> `WildlifeManager.TurnUpWorm`,
 authoritative side only; the worm reaches a client as a mob). It wriggles about and, more than
 `EarthwormLeashBlocks` from where it surfaced, has strayed (`Animal.HasStrayed`), which the manager treats like a
-critter out of its hours: it fades, without a drop. Killed, its loot table drops the `worm` item (no use yet: bait
-for `F-9` in `plans/TODO.md`). A worm loaded from a save takes where it lies for its patch.
+critter out of its hours: it fades, without a drop. Killed, its loot table drops the `worm` item (the best fishing bait, see "Fishing" in
+`player-systems.md`). A worm loaded from a save takes where it lies for its patch.
 
 **The tumbleweed** (`Tumbleweed`, steppe and desert; it lives by the critters' rules, hp 1, no blood) is rolled by
 the **wind**: each frame the manager tells every animal the wind (`Animal.FeelWind`; `WildlifeManager.SetWind`, set

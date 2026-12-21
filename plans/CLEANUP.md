@@ -4,7 +4,7 @@
 
 ## Status
 
-Handoff for the ongoing cleanup, so a new session can pick it up. Last updated 2026-11-05. Finished
+Handoff for the ongoing cleanup, so a new session can pick it up. Last updated 2026-12-21. Finished
 tasks are not listed: `git log -- plans/CLEANUP.md` and the commit messages are the record (god-class
 splits of World, RenderManager, UIRenderer, Program, Chunk, Camera, PlayerModel, GameServer,
 ChunkManager, ChunkMesher, LodRegion, LodManager, FluidManager, Inventory, TerrainGenerator,
@@ -36,12 +36,12 @@ never touch it.
 - [ ] Triage the public zero-reference members (delete or give a use): `Vector2Utils.Ceil/Floor/Round`;
   `Vector3Utils.Ceil/Round/IsNearZero`; `MathUtils.SinDeg`;
   `Vector3Directions.EdgeDirections/DiagonalDirections/AllDirections`; `Rgba.Black/Transparent`;
-  `ChunkManager.TryGetLightGlobal`; `ImportedMapSource.ColumnCount`;
+  `ImportedMapSource.ColumnCount`;
   `NetworkConfig.NetRemotePlayerReachBlocks`; `WaterRenderConfig.WaterReflectionScale`;
-  `WorldFeatureConfig.OasisPalmMinGround`; `FrameProfiler.ConsoleLine`; `PostEffects.Neutral`;
+  `FrameProfiler.ConsoleLine`; `PostEffects.Neutral`;
   `ItemFactory.RegisterCustom`; `BreakProgress.IsActive`; `PlayerRig.TotalHeight/SwatchUv`;
-  `ChunkGeometryPool.CapacityUnits`; `CampfireManager.LitCount`; `FluidState.MaxLevel`;
-  `Inventory.ClearSlot`; `BranchPileGenerator.PileTop`; `GenerationalCache.Generations`;
+  `ChunkGeometryPool.CapacityUnits`; `FluidState.MaxLevel`;
+  `GenerationalCache.Generations`;
   `ItemDisplayEditor.CanSave`; `AnimationClip.Tracks`.
 - [ ] `NetMessage.PlayerJoined` / `PlayerLeft` are unused wire ids: never delete, document as reserved.
 - [ ] Members used only by tests (`Vector2Utils.Lerp/Damp`, `Vector3Utils.FlattenY/WithY/LerpUnclamped`):

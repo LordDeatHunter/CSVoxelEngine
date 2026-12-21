@@ -2,7 +2,7 @@
 > Guide: plans/README.md
 
 ## Status
-Design settled with the user on 2026-11-07; `I-1` (gear core), `I-2` (armor, modifiers, rarity, sets), `I-4` (chests) and `I-5` (ruins) are done; `I-3` is partly done. Tracks gear (armor and accessories with rarity and
+Last updated 2026-12-21. Design settled with the user on 2026-11-07; `I-1` (gear core), `I-2` (armor, modifiers, rarity, sets), `I-4` (chests) and `I-5` (ruins) are done; `I-3` is partly done. Tracks gear (armor and accessories with rarity and
 rolled modifiers), chests and ruins that hold loot. One phase per prompt: implement it, update this file, stop.
 The gear tab, equipment panel and chest panel build on the list-based UI kit (see "List-based UIs" in `docs/agents/rendering.md`).
 
