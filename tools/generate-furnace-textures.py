@@ -40,8 +40,10 @@ def ramp(colors):
     return tuple(tuple(bytes.fromhex(color)) for color in colors.split())
 
 
-IRON = ramp("242931 323943 424b56 535e69 697681 86929a a6b0af")
-COPPER = ramp("54392e 704a35 895e41 a17452 b98d64 cfa879 e2c798")
+# Cooler plate steel and worn brass follow the pipe fittings.
+IRON = ramp("343a45 414956 505a67 606b78 737e8b 8994a1 a4adb6")
+BRASS = ramp("604531 745539 866445 997650 ac8a5f bf9f73 d4b989")
+ENAMEL = ramp("89715a ac9471 c7b18d e0cda6")
 CLAY = ramp("573a31 714b3c 875948 9d6d56 b28267 c79978 dcaf8a")
 SOOT = ramp("201d20 30292a 423633 52453c 665448")
 WOOD = ramp("583e27 694c30 7b5b39 8b6840 9e794c ac8656 b8915e")
@@ -83,24 +85,49 @@ def rivet(x, y):
     return ((1, 2, 1, 0), (2, 6, 5, 0), (1, 4, 3, 0), (0, 0, 0, 0))[y][x]
 
 
-def strap(colors):
-    def sample(x, y):
-        u, v = x % 16, y % 8
-        if 6 <= u < 10 and 2 <= v < 6:
-            return colors[rivet(u - 6, v - 2)]
-        return colors[max(0, (5, 4, 3, 3, 3, 2, 1, 0)[v] + wear(x, y))]
-    return sample
+def iron_band(x, y):
+    u, v = x % 16, y % 8
+    if 6 <= u < 10 and 2 <= v < 6:
+        return IRON[rivet(u - 6, v - 2)]
+    # Short reflections roll over the shoulder and stop at the fastener.
+    shoulder = (x + (y % 8) // 2) % 16
+    shade = (2, 4, 5, 4, 3, 2, 1, 0)[v]
+    if 1 <= v <= 4:
+        shade -= 5 <= shoulder <= 10 or shoulder == 14
+        shade += v == 1 and shoulder in (2, 3, 12)
+    return IRON[shade]
+
+
+def brass_band(x, y):
+    # The narrowest flywheel and strap faces expose only the middle rows.
+    u, v = x % 16, y % 8
+    if 6 <= u <= 9 and 2 <= v <= 5:
+        return BRASS[int(("2332", "3651", "2431", "1110")[v - 2][u - 6])]
+    shoulder = (x + y // 2) % 16
+    shade = (3, 4, 4, 3, 3, 2, 1, 0)[v]
+    if 1 <= v <= 4:
+        shade += (shoulder in (1, 2, 5, 6)) - (9 <= shoulder <= 12)
+    return BRASS[shade]
 
 
 def plate(x, y):
+    # A folded lip and flush fasteners frame broad, staggered reflections.
     a, b = min(x, 31 - x), min(y, 31 - y)
     if 2 <= a <= 5 and 2 <= b <= 5:
         return IRON[rivet((x - 2) % 24, (y - 2) % 24)]
     if min(a, b) == 0:
         return IRON[0]
     if min(a, b) == 1:
-        return IRON[5 if x == 1 or y == 1 else 2]
-    return IRON[3 + wear(x, y) + (x + y < 15) - (x + y > 46)]
+        return IRON[4 if x == 1 or y == 1 else 1]
+    if b == 2 or a == 2:
+        return IRON[3 if x == 2 or y == 2 else 1]
+    sweep = (x + y // 2 + (y // 4) % 2) % 32
+    shade = 2 + (sweep < 15) + (4 <= sweep <= 7 or sweep == 11)
+    if 5 <= b <= 8 and sweep in (5, 6, 7):
+        shade += 1
+    if min(a, b) <= 4 or y >= 26:
+        shade -= 1
+    return IRON[shade]
 
 
 def beam(x, y):
@@ -114,9 +141,19 @@ def frame(x, y):
     return WOOD[0] if x % 8 == 7 else beam(x, y)
 
 
+def dial(u, v, size, depth):
+    # Recess the dial under the bezel. Preserve the needle on the eight-texel crop.
+    if abs(u) < 1 and abs(v) < 1:
+        return IRON[1]
+    if u > 0 and abs(u + v) < 1 and depth > 0:
+        return IRON[0]
+    if size >= 10 and 1 <= depth < 2 and (u == 0.5 or v == 0.5 or u == v):
+        return BRASS[1]
+    return ENAMEL[1 if depth < 1 else 2 if v < 0 else 3]
+
+
 def fitting(x, y, gauge):
-    # Each entry is a crop in texels (left, top, diameter), not a scaled copy.
-    # The 16px tuyere shares the 20px inlet's bezel. Smaller sockets get their own rings.
+    # Atlas crops are in native texels. The 16px tuyere shares the 20px inlet.
     dials = ((0, 0, 16), (18, 2, 10), (20, 16, 8))
     sockets = ((0, 0, 20), (20, 0, 12), (20, 12, 10), (0, 20, 8), (8, 20, 6))
     for left, top, size in dials if gauge else sockets:
@@ -125,22 +162,25 @@ def fitting(x, y, gauge):
         u = x - left + 0.5 - size / 2
         v = y - top + 0.5 - size / 2
         radius = max(abs(u), abs(v), (abs(u) + abs(v)) * 0.72)
-        rim = 8 if size == 20 else size / 2
-        if radius > rim:
+        depth = min(size / 2, 8) - radius
+        if depth < 0:
             return IRON[2]
-        if radius > rim - (2 if size >= 12 else 1):
-            return COPPER[5 if u + v < 0 else 3]
-        if not gauge:
-            return IRON[1 if radius > rim - 3 else 0]
-        if max(abs(u), abs(v)) < 1 or (u > 0 and abs(u + v) < 1):
-            return IRON[0]
-        if size >= 12 and radius >= rim - 3 and (u == 0.5 or v == 0.5):
-            return IRON[3]
-        return COPPER[6]
+        lit = u + v < 0
+        if depth < 1:
+            return BRASS[5 if lit else 2]
+        if size >= 12:
+            if depth < 2:
+                return BRASS[3 if lit else 1]
+            depth -= 1
+        if gauge:
+            return dial(u, v, size, depth - 1)
+        # A shadow under the rim, a reflected lower wall and a dark bore.
+        if depth < 2:
+            return IRON[1 if lit else 4]
+        if depth < 3 and size >= 10:
+            return IRON[0 if lit else 2]
+        return IRON[0 if v < 1 or size < 10 else 1]
     return IRON[2]
-
-
-iron_band = strap(IRON)
 
 
 def opaque(sample):
@@ -155,7 +195,7 @@ TILES = (
     ("kiln_earth", opaque(masonry(CLAY[:5], 8, 16))),
     ("kiln_firebrick", opaque(masonry(CLAY, 8, 16))),
     ("bloomery_band", opaque(iron_band)),
-    ("alloy_band", opaque(strap(COPPER))),
+    ("alloy_band", opaque(brass_band)),
     ("boiler_plating", opaque(plate)),
     ("mill_beam", opaque(beam)),
     ("stamp_mill_frame", opaque(frame)),

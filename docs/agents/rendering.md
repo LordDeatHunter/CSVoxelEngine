@@ -552,7 +552,9 @@ whose `Glows` flag is set: the kiln and casting molten pools, the hearth ember b
 bloomery and anvil) glows whole instead, through a 1x1 white mask at `PostProcessConfig.SelfLitEmissive`; in the
 plain program the glow color is the texel times the vertex color, so a molten pool glows in its metal's tint.
 The tower's forcefield stays unlit on purpose (see "Forcefield shimmer"). The masks are placeholders from
-`tools/generate-emissive-masks.py` (USER_TODO.md). Glowing now: torch flames, lamp panes, the glow
+`tools/generate-emissive-masks.py` (USER_TODO.md). Both torch variants limit `emissive.tiles` to
+`torch` so the shared iron and brass fittings stay unlit on machines and other models.
+Glowing now: torch flames, lamp panes, the glow
 mushroom, fern and moss, the fungal glow and cap, the ember bloom and crystal, crystal leaves, blocks and
 log streaks, magma, the tower altar's gems and every waystone's runes; the ember heart, shard and charms,
 the fire charm, both staffs' heads and the lava bucket; the magma elemental, magmaborn,

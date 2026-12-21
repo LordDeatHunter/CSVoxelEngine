@@ -5,7 +5,7 @@
   "name": "Torch",
   "sfx": "hit_wood",
   "model": "block/wall_torch",
-  "emissive": 2.5,
+  "emissive": { "strength": 2.5, "tiles": ["torch"] },
   "hardness": 0,
   "solid": false,
   "castsAO": false,
