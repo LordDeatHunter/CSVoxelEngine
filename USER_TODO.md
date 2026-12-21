@@ -151,8 +151,7 @@ body wears.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png` (32x32, drawn at
   half resolution, small palettes) and the `rock_salt.png` block tile (a hashed speckle). Made by
   `tools/generate-leather-sprites.py`: replace them by editing that generator (or remove it in the same change), or a
-  re-run puts the placeholders back. The fleshing beam, leather table and tanning vat models
-  (`models/block/fleshing_beam.json`, `leather_table.json`, `tanning_vat.json`) are plain boxes wearing the oak tiles.
+  re-run puts the placeholders back.
 
 ### Tools and weapons
 
@@ -224,9 +223,6 @@ replaced entry from its `SPRITES` list with the replacement.
 
 - [ ] **Fireclay ball** — `items/fireclay_ball.png` (a recolored mudball).
 - [ ] **Fireclay** — `blocks/fireclay.png` (a pale cream clay tile; a recolored sea clay).
-- [ ] **Faucet** — `blocks/faucet.png` (the smeltery faucet's fire-brick tile; a recolored mud brick) and its model
-  `models/block/faucet.json` (a channel from the back of the cell to a spout turned down at its middle; keep the spout's
-  underside at `CastingRenderer.FaucetSpoutY` and centered).
 - [ ] **Lead, silver and gold ores** — `blocks/galena_ore.png` (the coal tile's cobbles in lead gray),
   `blocks/argentite_ore.png` (the hematite tile's specks in silver), and their chunk items `items/galena_ore.png`, `items/argentite_ore.png`, `items/gold_ore.png` and
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
@@ -323,11 +319,6 @@ fully opaque and tileable on both axes.
 
 - [ ] **Oak trapdoor tile** — `oak_trapdoor.png`. Fully opaque (holes would need `cutout: true` on
   `oak_trapdoor.json`); the models crop it with default UVs.
-- [ ] **Potter's table** — `models/block/potters_table.json` is hand-written JSON boxes (a plank top on four log legs
-  with a 1 px clay pad) wearing `oak_planks`, `oak_log_side` and `mud`. Give it its own tiles or a Blockbench model;
-  keep the work surface (the pad's top) at the block's `workstation.surface` (14/16) and one hitbox box per element.
-- [ ] **Anvil** — `anvil.png`. The model crops it with default UVs across the base, waist, top and
-  horn, so every part must read on its own. Keep it symmetric.
 - [ ] **Cloud block** — `cloud_block.png`. A soft white mottle whose alpha is about 0.7; keep the
   alpha, since it is drawn in the translucent pass.
 - [ ] **Slime block** — `slime_block.png`. Opaque, green gel in 4x4-texel cells with rims and

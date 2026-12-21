@@ -387,8 +387,8 @@ tools/                                # asset generators: models, animation clip
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
-  generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay, fire
-                                      #   bricks, coke, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
+  generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay,
+                                      #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave

@@ -1,7 +1,7 @@
 {
   // Fired casting basin: a bowl molten material is poured into to cast a block
   // (recipes/cast/glass.json). Fired from casting_basin_raw; a fired basin never uncrafts.
-  // Its pocket is CastingRenderer.Basin; its hitbox boxes are the model's elements, so the outline follows the bowl.
+  // Its pocket is CastingRenderer.Basin; its hitboxes follow the walls and floor, so the outline follows the bowl.
   "name": "Casting Basin",
   "description": "Pour molten material into it to cast a block, such as glass.",
   "model": "block/casting_basin",

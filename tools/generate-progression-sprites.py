@@ -22,7 +22,6 @@ BLOCKS = os.path.join(ROOT, "OpenGLTest", "assets", "textures", "blocks")
 
 RAMPS = {
     "fireclay": ((120, 108, 92), (156, 142, 120), (190, 176, 150), (216, 204, 178), (236, 228, 206)),
-    "fire_brick": ((110, 82, 52), (160, 120, 74), (200, 160, 104), (226, 192, 132), (244, 220, 170)),
     "coke": ((34, 34, 38), (58, 58, 64), (86, 86, 94), (120, 122, 130), (160, 162, 170)),
     "lead": ((44, 48, 60), (70, 76, 92), (100, 108, 126), (132, 140, 158), (168, 176, 192)),
     "silver": ((90, 96, 108), (140, 148, 160), (186, 192, 202), (220, 224, 232), (248, 250, 255)),
@@ -49,7 +48,6 @@ ORES = {
 SPRITES = (
     (BLOCKS, "fireclay", BLOCKS, "sea_clay", "all", "fireclay"),
     (ITEMS, "fireclay_ball", ITEMS, "mudball", "all", "fireclay"),
-    (BLOCKS, "faucet", BLOCKS, "mud_bricks", "all", "fire_brick"),
 )
 
 # Every cast metal: ingot, ring and the ingot pile's face; the tool metals also their heads, tools, crushed ore, ore

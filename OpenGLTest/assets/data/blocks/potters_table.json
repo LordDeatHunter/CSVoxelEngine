@@ -4,7 +4,7 @@
   // crucible) put on it goes back into the pool at its recipe's cost, and a crouched empty hand takes the pool back. An
   // empty hand is its tool (no "tool"): its right-click opens the list of every recipe in recipes/shape/, and holding
   // its left button shapes the picked one out of the pool (WorkStationManager). Three logs and two mudballs
-  // (recipes/potters_table.json). The model's elements are the hitbox boxes.
+  // (recipes/potters_table.json). The wheel face sits at the work surface.
   "name": "Potter's Table",
   "description": "Load it with mudballs, pick a pattern with an empty hand, then hold the left button to shape raw molds and vessels. A raw piece put back on it returns its clay.",
   "model": "block/potters_table",
@@ -15,11 +15,13 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [
-    { "min": [0.0625, 0.625, 0.0625], "max": [0.9375, 0.8125, 0.9375] },
-    { "min": [0.1875, 0.8125, 0.1875], "max": [0.8125, 0.875, 0.8125] },
-    { "min": [0.125, 0, 0.125], "max": [0.25, 0.625, 0.25] },
-    { "min": [0.75, 0, 0.125], "max": [0.875, 0.625, 0.25] },
-    { "min": [0.125, 0, 0.75], "max": [0.25, 0.625, 0.875] },
-    { "min": [0.75, 0, 0.75], "max": [0.875, 0.625, 0.875] }
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.125, 0.9375] },
+    { "min": [0.375, 0.125, 0.375], "max": [0.625, 0.6875, 0.625] },
+    { "min": [0.125, 0.1875, 0.125], "max": [0.875, 0.28125, 0.875] },
+    { "min": [0.0625, 0.5625, 0.0625], "max": [0.9375, 0.6875, 0.9375] },
+    { "min": [0.078125, 0.125, 0.421875], "max": [0.234375, 0.5625, 0.578125] },
+    { "min": [0.765625, 0.125, 0.421875], "max": [0.921875, 0.5625, 0.578125] },
+    { "min": [0.0625, 0.6875, 0.0625], "max": [0.9375, 0.78125, 0.9375] },
+    { "min": [0.15625, 0.78125, 0.15625], "max": [0.84375, 0.875, 0.84375] }
   ]
 }

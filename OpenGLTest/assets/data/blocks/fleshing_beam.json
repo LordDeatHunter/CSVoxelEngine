@@ -1,5 +1,5 @@
 {
-  // A fleshing beam: a log on two legs (models/block/fleshing_beam.json), the first leatherworking station. Raw hides
+  // A fleshing beam: a log on splayed trestles (models/block/fleshing_beam.json), the first leatherworking station. Raw hides
   // laid on it (up to four) are scraped clean one after another with a knife (recipes/scrape/), and a scraped hide stays
   // on the beam until a right-click with salt takes it off as a salted hide (WorkStationManager). Crafted from a log
   // and planks.
@@ -12,8 +12,12 @@
   "castsAO": false,
   "collidesByHitbox": true,
   "hitbox": [
-    { "min": [0.0625, 0.4375, 0.3125], "max": [0.9375, 0.6875, 0.6875] },
-    { "min": [0.125, 0, 0.375], "max": [0.25, 0.4375, 0.625] },
-    { "min": [0.75, 0, 0.375], "max": [0.875, 0.4375, 0.625] }
+    { "min": [0.125, 0.0, 0.144651], "max": [0.28125, 0.521734, 0.480349] },
+    { "min": [0.125, 0.0, 0.519651], "max": [0.28125, 0.521734, 0.855349] },
+    { "min": [0.117188, 0.125, 0.28125], "max": [0.289062, 0.21875, 0.71875] },
+    { "min": [0.71875, 0.0, 0.144651], "max": [0.875, 0.521734, 0.480349] },
+    { "min": [0.71875, 0.0, 0.519651], "max": [0.875, 0.521734, 0.855349] },
+    { "min": [0.710938, 0.125, 0.28125], "max": [0.882812, 0.21875, 0.71875] },
+    { "min": [0.0625, 0.421875, 0.296875], "max": [0.9375, 0.6875, 0.703125] }
   ]
 }

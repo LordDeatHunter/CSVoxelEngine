@@ -1,31 +1,77 @@
 {
-  // A smeltery's faucet: a fire-brick channel running from the back of the cell (against the alloy furnace) to its
-  // middle, where a square spout turns down. Authored with the back on south (+Z) and the spout's mouth centered, so
-  // the stream (CastingRenderer.FaucetSpoutY, the spout's underside) falls onto the middle of the mold below for every
-  // facing. Placeholder tile (fire brick tile reused).
-  "textures": { "t": "faucet", "particle": "#t" },
+  // Wall flange, valve and firebrick channel. Centered outlet at 4/16 for CastingRenderer.
+  "textures": {
+    "particle": "#iron",
+    "iron": "bloomery_band",
+    "brick": "faucet",
+    "coal": "kiln_soot",
+    "gold": "station_brass"
+  },
   "elements": [
     {
-      "from": [5, 8, 6],
-      "to": [11, 11, 16],
+      "from": [4, 6, 14], "to": [12, 13, 16],
       "faces": {
-        "down": { "texture": "#t" },
-        "up": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t", "cullface": "south" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "down": { "texture": "#iron" }
       }
     },
     {
-      "from": [6, 4, 6],
-      "to": [10, 8, 10],
+      "from": [5, 8, 6], "to": [11, 11, 14],
       "faces": {
-        "down": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" },
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "up": { "texture": "#brick" },
+        "down": { "texture": "#brick" }
+      }
+    },
+    {
+      "from": [6, 5, 6], "to": [10, 8, 10],
+      "faces": {
+        "north": { "texture": "#coal" },
+        "south": { "texture": "#coal" },
+        "west": { "texture": "#coal" },
+        "east": { "texture": "#coal" },
+        "up": { "texture": "#coal" },
+        "down": { "texture": "#coal" }
+      }
+    },
+    {
+      "from": [5.5, 4, 5.5], "to": [10.5, 5, 10.5],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [7, 11, 10], "to": [9, 14, 12],
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "down": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [4, 14, 10], "to": [12, 15.5, 12],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
       }
     }
   ]

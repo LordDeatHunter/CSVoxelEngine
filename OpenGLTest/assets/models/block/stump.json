@@ -1,34 +1,67 @@
 {
-    // What a felled trunk leaves at its root: a flared base two pixels tall under a narrower
-    // body, five pixels high in all (a third of a block). Textures are cropped, not squashed,
-    // like the slab's. A model stays inside its cell, so the flare is the base's full width
-    // against a body a pixel narrower on every side.
-    "textures": {
-        "particle": "#side"
+  // Flared roots and a clipped cross section. Species supply bark and growth rings. The splitting face stays at 5/16.
+  "textures": {
+    "particle": "#side"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 0], "to": [13, 2, 16],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#end" },
+        "down": { "texture": "#side" }
+      }
     },
-    "elements": [
-        {
-            "from": [0, 0, 0],
-            "to": [16, 2, 16],
-            "faces": {
-                "down": { "texture": "#end", "cullface": "down" },
-                "up": { "texture": "#side" },
-                "north": { "texture": "#side" },
-                "south": { "texture": "#side" },
-                "west": { "texture": "#side" },
-                "east": { "texture": "#side" }
-            }
-        },
-        {
-            "from": [1, 2, 1],
-            "to": [15, 5, 15],
-            "faces": {
-                "up": { "texture": "#end" },
-                "north": { "texture": "#side" },
-                "south": { "texture": "#side" },
-                "west": { "texture": "#side" },
-                "east": { "texture": "#side" }
-            }
-        }
-    ]
+    {
+      "from": [0, 0, 3], "to": [3, 2, 13],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "up": { "texture": "#end" },
+        "down": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [13, 0, 3], "to": [16, 2, 13],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#end" },
+        "down": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [4, 2, 1], "to": [12, 5, 15],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#end" }
+      }
+    },
+    {
+      "from": [1, 2, 4], "to": [4, 5, 12],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "up": { "texture": "#end" }
+      }
+    },
+    {
+      "from": [12, 2, 4], "to": [15, 5, 12],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "east": { "texture": "#side" },
+        "up": { "texture": "#end" }
+      }
+    }
+  ]
 }

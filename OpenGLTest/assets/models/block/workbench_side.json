@@ -1,55 +1,125 @@
 {
-    // The workbench's side half, authored facing north (the front on the north face). With that facing the side half stands one cell west of
-    // the main half (TallBlock.SideOffset), so the two tops meet edge to edge at the shared side and each half's legs
-    // stand at its outer end. Inset a pixel front and back (a facing block, so no face covers a whole cell side): a 3 px
-    // plank top, a 1 px shelf low between the legs, and two 2 x 2 px log legs.
-    "textures": {
-        "particle": "#top",
-        "top": "oak_planks",
-        "leg": "oak_log_side"
+  // North-facing joiner bench. The vise half meets the drawer half along its west edge.
+  "textures": {
+    "particle": "#wood",
+    "wood": "joiner_boards",
+    "boards": "oak_planks",
+    "dark": "oak_log_side",
+    "staves": "vat_staves",
+    "iron": "bloomery_band",
+    "drawer": "joiner_drawer"
+  },
+  "elements": [
+    {
+      "from": [0, 13, 1], "to": [16, 16, 15],
+      "faces": {
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" },
+        "west": { "texture": "#wood" },
+        "up": { "texture": "#boards" },
+        "down": { "texture": "#wood" }
+      }
     },
-    "elements": [
-        {
-            "from": [0, 13, 1],
-            "to": [16, 16, 15],
-            "faces": {
-                "north": { "texture": "#top" },
-                "south": { "texture": "#top" },
-                "west": { "texture": "#top" },
-                "east": { "texture": "#top" },
-                "up": { "texture": "#top" },
-                "down": { "texture": "#top" }
-            }
-        },
-        {
-            "from": [0, 4, 3],
-            "to": [16, 5, 13],
-            "faces": {
-                "north": { "texture": "#top" },
-                "south": { "texture": "#top" },
-                "up": { "texture": "#top" },
-                "down": { "texture": "#top" }
-            }
-        },
-        {
-            "from": [1, 0, 2],
-            "to": [3, 13, 4],
-            "faces": {
-                "north": { "texture": "#leg" },
-                "south": { "texture": "#leg" },
-                "west": { "texture": "#leg" },
-                "east": { "texture": "#leg" }
-            }
-        },
-        {
-            "from": [1, 0, 12],
-            "to": [3, 13, 14],
-            "faces": {
-                "north": { "texture": "#leg" },
-                "south": { "texture": "#leg" },
-                "west": { "texture": "#leg" },
-                "east": { "texture": "#leg" }
-            }
-        }
-    ]
+    {
+      "from": [0, 10, 2], "to": [16, 13, 14],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "down": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [0, 3, 4.5], "to": [16, 4.5, 11.5],
+      "faces": {
+        "north": { "texture": "#wood" },
+        "south": { "texture": "#wood" },
+        "west": { "texture": "#wood" },
+        "up": { "texture": "#boards" },
+        "down": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [1, 0, 1.5], "to": [4, 13, 4.5],
+      "faces": {
+        "north": { "texture": "#staves" },
+        "south": { "texture": "#staves" },
+        "west": { "texture": "#staves" },
+        "east": { "texture": "#staves" },
+        "down": { "texture": "#staves" }
+      }
+    },
+    {
+      "from": [0.75, 1, 1.25], "to": [4.25, 2.5, 4.75],
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "down": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [1, 0, 11.5], "to": [4, 13, 14.5],
+      "faces": {
+        "north": { "texture": "#staves" },
+        "south": { "texture": "#staves" },
+        "west": { "texture": "#staves" },
+        "east": { "texture": "#staves" },
+        "down": { "texture": "#staves" }
+      }
+    },
+    {
+      "from": [0.75, 1, 11.25], "to": [4.25, 2.5, 14.75],
+      "faces": {
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "down": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [4.5, 9, 1.5], "to": [15.5, 13, 13],
+      "faces": {
+        "north": { "texture": "#drawer", "uv": [2.5, 0, 13.5, 4] },
+        "south": { "texture": "#wood" },
+        "west": { "texture": "#wood" },
+        "east": { "texture": "#wood" },
+        "down": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [3, 4.5, 5], "to": [15, 5.75, 10],
+      "faces": {
+        "north": { "texture": "#boards" },
+        "south": { "texture": "#boards" },
+        "west": { "texture": "#boards" },
+        "east": { "texture": "#boards" },
+        "up": { "texture": "#boards" }
+      }
+    },
+    {
+      "from": [4, 5.75, 5], "to": [15, 7.0, 10],
+      "faces": {
+        "north": { "texture": "#boards" },
+        "south": { "texture": "#boards" },
+        "west": { "texture": "#boards" },
+        "east": { "texture": "#boards" },
+        "up": { "texture": "#boards" }
+      }
+    },
+    {
+      "from": [5, 7.0, 5], "to": [15, 8.25, 10],
+      "faces": {
+        "north": { "texture": "#boards" },
+        "south": { "texture": "#boards" },
+        "west": { "texture": "#boards" },
+        "east": { "texture": "#boards" },
+        "up": { "texture": "#boards" }
+      }
+    }
+  ]
 }

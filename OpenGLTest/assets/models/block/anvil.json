@@ -1,54 +1,103 @@
 {
-  // A stone anvil authored facing any way (symmetric): base, waist, top with a horn. Boxes are all narrower than the cell,
-  // so no face covers a whole cell side. The hitbox is a single box over the base and the top (see blocks/anvil.json).
-  "textures": { "t": "anvil", "particle": "#t" },
+  // Stepped stone horn, cinched waist and broad heel. The forging face is at 15/16.
+  "textures": {
+    "particle": "#stone",
+    "stone": "stone_anvil",
+    "rock": "cobbled_basalt",
+    "iron": "bloomery_band",
+    "steel": "mill_steel"
+  },
   "elements": [
     {
-      "from": [2, 0, 2],
-      "to": [14, 3, 14],
+      "from": [2, 0, 2], "to": [14, 2, 14],
       "faces": {
-        "down": { "texture": "#t", "cullface": "down" },
-        "up": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
       }
     },
     {
-      "from": [5, 3, 4],
-      "to": [11, 9, 12],
+      "from": [3, 2, 3], "to": [13, 4, 13],
       "faces": {
-        "down": { "texture": "#t" },
-        "up": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#rock" },
+        "south": { "texture": "#rock" },
+        "west": { "texture": "#rock" },
+        "east": { "texture": "#rock" },
+        "up": { "texture": "#rock" }
       }
     },
     {
-      "from": [1, 9, 3],
-      "to": [15, 15, 13],
+      "from": [5, 4, 4.5], "to": [11, 9, 11.5],
       "faces": {
-        "down": { "texture": "#t" },
-        "up": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" }
       }
     },
     {
-      "from": [0, 9, 5],
-      "to": [1, 13, 11],
+      "from": [4.5, 5, 4], "to": [11.5, 6.5, 12],
       "faces": {
-        "down": { "texture": "#t" },
-        "up": { "texture": "#t" },
-        "north": { "texture": "#t" },
-        "south": { "texture": "#t" },
-        "west": { "texture": "#t" },
-        "east": { "texture": "#t" }
+        "north": { "texture": "#iron" },
+        "south": { "texture": "#iron" },
+        "west": { "texture": "#iron" },
+        "east": { "texture": "#iron" },
+        "up": { "texture": "#iron" },
+        "down": { "texture": "#iron" }
+      }
+    },
+    {
+      "from": [3, 9, 3.5], "to": [11, 11, 12.5],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [0, 11, 3], "to": [11, 14, 13],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "west": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [0, 14, 3], "to": [11, 15, 13],
+      "faces": {
+        "north": { "texture": "#steel" },
+        "south": { "texture": "#steel" },
+        "west": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "up": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [11, 11.5, 4.5], "to": [13.5, 15, 11.5],
+      "faces": {
+        "north": { "texture": "#stone" },
+        "south": { "texture": "#stone" },
+        "east": { "texture": "#stone" },
+        "up": { "texture": "#stone" },
+        "down": { "texture": "#stone" }
+      }
+    },
+    {
+      "from": [13.5, 13, 6], "to": [16, 15, 10],
+      "faces": {
+        "north": { "texture": "#steel" },
+        "south": { "texture": "#steel" },
+        "east": { "texture": "#steel" },
+        "up": { "texture": "#steel" },
+        "down": { "texture": "#steel" }
       }
     }
   ]

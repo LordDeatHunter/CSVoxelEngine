@@ -722,7 +722,7 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   input count, refused past the pool's cap. A bare-handed station picks with an empty hand's right-click, works with the
   empty hand's held left button at the bare hand's pace (`Mining.HitGapSeconds(null)`, punching it, never mining it),
   takes its stack back only to a crouched empty hand (all of it), and lets any other item's click fall through. The
-  **potter's table** (`potters_table`, three logs and two mudballs; a plank top on log legs with a clay pad,
+  **potter's table** (`potters_table`, three logs and two mudballs; a throwing wheel on a spindle above a foot wheel,
   `models/block/potters_table.json`) is both, with `stack` 32: mudballs fill it, its `shape` folder makes every raw mold,
   `casting_basin_raw` and `crucible_raw`, and the raw piece put back returns its mudballs, so it replaced the mold craft
   and uncraft recipes. `SmithingPasses` draws a pool as a low heap (one piece per `PoolUnitsPerPiece`); once a piece is
@@ -745,7 +745,7 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
 with no long timers: **skin -> scrape and salt -> tan -> cut**.
 - **Skin.** Deer and boars drop `hide` (shown as Raw Hide; the id is kept for older saves) and the dire boar a pile of
   them (`loot/<species>.json`).
-- **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a log on two legs, crafted from a log and planks), a work
+- **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a strapped log on splayed trestles, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
   `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers, and the crab's rare `sharp_crab_claw`) scrapes the one recipe
   (`recipes/scrape/salted_hide.json`) in a few left-click strokes, with no pick (a knife's slice never claims a click on
@@ -757,7 +757,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   2D noise (seed offset 189, `RockSaltFrequency`/`RockSaltThreshold`), replacing stone only so a carved cave stays open.
   It runs after the cave ores and before the water (`Stage.RockSalt`).
   Highlands start far from spawn, so early salt comes from the sea. `RockSaltTests`.
-- **Tan** in the **tanning vat** (`tanning_vat`, an open plank tub), declared by a `tanning` object
+- **Tan** in the **tanning vat** (`tanning_vat`, a hooped tub of wooden staves), declared by a `tanning` object
   `{"input", "result", "count", "tannin", "water", "capacity", "seconds", "liquid"}` (`TanningProfile`,
   `BlockType.Tanning`, `BlockSchemaParser.ParseTanning`). Right-click (`BlockInteractions.TryVatInteract` ->
   `TanningVatManager.TryUse`): a water bucket fills a dry vat and turns back into a bucket, **bark** adds a tannin unit up
@@ -770,7 +770,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   batch, bark and leather when broken. `SmithingPasses` draws its water (`StationPasses.VatLiquid`, the still-water tile,
   brown once a batch tans), the hides floating in it and the leather on its floor; its look-at line is
   `SmithingReadout.Vat` and its bar `StationBars.Vat`.
-- **Cut** on the **leather table** (`leather_table`, planks on four legs), a work station with
+- **Cut** on the **leather table** (`leather_table`, a stitched mat over a drawer), a work station with
   `{"tool": "knife", "recipes": "cut"}`: leather stacks on it, the knife's right-click lists the patterns
   (`recipes/cut/leather_<piece>.json`) and its strokes cut the pick. No crafting recipe makes the leather set any more
   (the cotton and raw-hide recipes are gone), and the `bellows` takes leather.
@@ -804,7 +804,7 @@ kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fi
   (`KilnManager.PourMaterial`). The pick is saved (`KilnData.Selected`) and sent (protocol 77). The look-at bars of the
   furnace and of its faucets say what pours (`StationBars.Kiln`, `StationBars.Faucet`), the furnace's also each metal.
 - **The faucet** (`faucet`, `"faucet": true`, `BlockType.IsFaucet`; fire bricks and a copper ring, placed facing the
-  player so its spout points away from the wall; `models/block/faucet.json`, a placeholder) works set against any side
+  player so its spout points away from the wall; `models/block/faucet.json`, a valve above a centered spout) works set against any side
   of a smeltery (`SmelteryInteractions.FurnaceOfFaucet`). A right-click on it (`SmelteryInteractions.TryFaucet`, in the
   station chain after the molds) starts pouring the smeltery's pour metal into the cast mold or basin **directly under
   it** (`CastingManager.TryStartFaucetPour`, the cast recipe of that mold and metal) and a second click stops it. The

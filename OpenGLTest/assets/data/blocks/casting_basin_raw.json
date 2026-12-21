@@ -2,7 +2,7 @@
   // Raw casting basin: a mud bowl shaped from four mudballs on the potter's table
   // (recipes/shape/casting_basin_raw.json), which put back on the table returns them. Baked on a lit campfire
   // it hardens into casting_basin (recipes/cook/casting_basin_raw.json). Not a cast mold itself.
-  // Its hitbox boxes are the model's elements, so the outline follows the bowl.
+  // Its hitboxes follow the walls and floor, so the outline follows the bowl.
   "name": "Raw Casting Basin",
   "description": "Bake it on a lit campfire to fire it into a casting basin.",
   "model": "block/casting_basin_raw",

@@ -1,0 +1,166 @@
+{
+  // A crystal prism framed by four posts beneath the inlaid dial.
+  "textures": {
+    "particle": "#dark",
+    "dark": "oak_log_side",
+    "gold": "station_brass",
+    "runes": "spell_border",
+    "gem": "spell_prism",
+    "dial": "spell_dial"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1], "to": [15, 2, 15],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#dark" },
+        "up": { "texture": "#dark" },
+        "down": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [2, 2, 2], "to": [14, 3, 14],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [4, 3, 4], "to": [12, 6, 12],
+      "faces": {
+        "north": { "texture": "#runes" },
+        "south": { "texture": "#runes" },
+        "west": { "texture": "#runes" },
+        "east": { "texture": "#runes" },
+        "up": { "texture": "#runes" }
+      }
+    },
+    {
+      "from": [5, 6, 5], "to": [11, 11, 11],
+      "rotation": {"origin": [8.0, 8.5, 8.0], "axis": "y", "angle": 45},
+      "faces": {
+        "north": { "texture": "#gem" },
+        "south": { "texture": "#gem" },
+        "west": { "texture": "#gem" },
+        "east": { "texture": "#gem" },
+        "up": { "texture": "#gem" },
+        "down": { "texture": "#gem" }
+      }
+    },
+    {
+      "from": [3, 3, 3], "to": [5, 11, 5],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [2.75, 8, 2.75], "to": [5.25, 9, 5.25],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [11, 3, 3], "to": [13, 11, 5],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [10.75, 8, 2.75], "to": [13.25, 9, 5.25],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [3, 3, 11], "to": [5, 11, 13],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [2.75, 8, 10.75], "to": [5.25, 9, 13.25],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [11, 3, 11], "to": [13, 11, 13],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "south": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "east": { "texture": "#dark" }
+      }
+    },
+    {
+      "from": [10.75, 8, 10.75], "to": [13.25, 9, 13.25],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [2, 11, 2], "to": [14, 12, 14],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "from": [0, 12, 0], "to": [16, 15, 16],
+      "faces": {
+        "north": { "texture": "#runes" },
+        "south": { "texture": "#runes" },
+        "west": { "texture": "#runes" },
+        "east": { "texture": "#runes" },
+        "down": { "texture": "#runes" }
+      }
+    },
+    {
+      "from": [0, 15, 0], "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "south": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "up": { "texture": "#dial" }
+      }
+    }
+  ]
+}
