@@ -7,7 +7,7 @@
 Tracks the small life of the world: the critters (one hit point, harmless, a budget and spawn clock of their own)
 and the passive animals beside them. The first batch is built and its design lives in `docs/agents/entities.md`
 (the critters' sections, "The shy birds", "Small flyers", "The squirrel" and their neighbors). What is left is the
-polish the first batch skipped and the ideas parked while it was chosen. Last updated 2026-11-30.
+polish the first batch skipped and the ideas parked while it was chosen. Last updated 2026-12-21.
 
 ## In progress
 
@@ -30,8 +30,9 @@ Nothing.
   - [ ] Squirrel: sits on a branch, runs round the trunk.
   - [ ] Duck: dabbles; a raft that takes off together.
   - [ ] Wind seed: rides the wind (`Animal.FeelWind` exists now).
-- [ ] **`CR-3` Sounds.** P3, M. None of the batch has a voice: bird calls, a duck's quack, bat squeaks, a rat's
-  squeal, a tumbleweed's rustle. The mouse, the squirrel and the rats still use the bug squish.
+- [ ] **`CR-3` Sounds.** P3, M. The critters' hits and deaths have a voice now (`small_hit` and `small_death`; the duck
+  and the tumbleweed have their own), but none of the batch has an ambient call: bird songs, bat squeaks, a rat's
+  squeal, a squirrel's chatter.
 - [ ] **`CR-4` Hand-made art.** P3, L. Every model and skin of the batch is a generated placeholder
   (`USER_TODO.md` lists them), and the shared `feather` sprite is still the crow's dark one.
 - [ ] **`CR-5` Rats in the hostile budget.** P3, S. The rats are wildlife species, so living rats count in the
@@ -46,7 +47,7 @@ Nothing.
 - [ ] **`CR-12` Trail.** P3, M. A moving line between two points (ants between a mound and a tree).
 - [ ] **`CR-13` Swarm body.** P3, M. One body drawn as many specks (gnats, termites, snow mites).
 - [ ] **`CR-14` Catchable.** P3, M. A net or a jar turns a critter into an item (a firefly jar lantern, bait for
-  `F-9`).
+  fishing).
 - [ ] **`CR-15` Sentinel.** P3, S. One of a group stands watch and the whole group ducks at its alarm (prairie
   dog, meerkat, marmot).
 

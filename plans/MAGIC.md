@@ -6,7 +6,7 @@
 
 Tracks the magic system of Arc A (`TODO.md` `P-14`, which points here): mana, staffs, the station-built
 spell builder, the unlock chain and the spell rules. Design interview done (two rounds, plus the workbench
-rework's of 2026-11-22). Last updated 2026-11-22. Everything below is a design decision, not a
+rework's of 2026-11-22). Last updated 2026-12-21. Everything below is a design decision, not a
 measurement. The first slice, the builder with a few parts rather than a lone fireball (`MG-1`..`MG-10`,
 plus the `MG-4b` status effects), has shipped, and so has the workbench rework (below). Work the later
 items in ID order.
@@ -165,7 +165,7 @@ Nothing.
 - [ ] **`MG-17` Rune and beam art** — P3, M. Runes are tinted discs with their names and a beam is a line
   of sparks; give runes glyph sprites and beams, auras and chains a proper renderer.
 - [ ] **`MG-14` Gear that bypasses side effects** — P3, M. Armor or trinkets that cut self-damage or
-  fizzle risk. Pairs with `P-7` armor and `P-18`.
+  fizzle risk. Pairs with armor and `P-18`.
 - [ ] **`MG-15` Spell selection UX** — P3, M. Choose between key/scroll, a radial wheel (`U-13`), a
   separate spell hotbar and hold-to-charge. Slice 1 uses the simplest.
 

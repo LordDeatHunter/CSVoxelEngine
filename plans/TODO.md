@@ -5,13 +5,12 @@
 ## Status
 
 Gameplay and content only: performance is in `PERF.md`, tree residue in `TREES.md`, and
-architecture, content schema and threading rules in `AGENTS.md`. Last updated 2026-11-13.
-**Current priority:** playable loop first. Finish the Act I survival floor (Milestone 1:
-persistence, furnace, metal tiers, forge, armor), then the first dungeon slice (Milestone 2), then
-one slice per remaining arc to prove the dual identity. No food/hunger system is planned.
-Worldgen work (`BIOMEGEN.md` phase E is parked) happens only where gameplay needs it: ore depth
-bands for `P-25`, structure sites for the dungeon. The engine is far ahead of the content; the
-next wins are content and progression, not systems.
+architecture, content schema and threading rules in `AGENTS.md`. Last updated 2026-12-21.
+**Current priority:** the Act I survival floor (persistence, metal tiers, forge, armor) and the
+first dungeon slice have shipped; next is one slice per remaining arc to prove the dual identity.
+No food/hunger system is planned. Worldgen work (`BIOMEGEN.md` phase E is parked) happens only
+where gameplay needs it. The engine is far ahead of the content; the next wins are content and
+progression, not systems.
 
 ## In progress
 
@@ -21,33 +20,8 @@ Nothing.
 
 ### Suggested milestones
 
-#### Milestone 1 — Act I survival floor (do first)
-
-The smallest bundle that makes the world a *game*: stakes and an advance (no food system).
-Mostly content JSON plus small systems; high feel, low engine risk. In order:
-
-1. **`P-7` / `P-25` metal tiers** — iron, tin, bronze, steel as the tier ladder (`P-44` covers the
-   alloys). Progression, processing requirements and per-tier recipes are **TBD, defined later**.
-2. **Armor (in `P-7`)** — flat damage reduction from summed armor points (capped), equipped from
-   the inventory panel, shown in HUD/tooltip, with worn armor drawn on `PlayerModel` and remote
-   players (this pulls `V-14` in). *Hook:* the damage pipeline (`PlayerHealth`, `IMobTarget.TakeHit`).
-   Accessory abilities, the ring ladder and the set rule change are done (`docs/agents/player-systems.md` "Gear and equipment").
-
-#### Milestone 2 — Arc A vertical slice: the first dungeon
-
-Prove the fantasy half. Infrastructure first, in order: `M-15` (structure templates), `M-17`
-(spawner block), then author one crypt (`P-16`, with `M-16` loot depth as needed), then the boss
-(`P-17`), then the first magic slice, the spell builder with a few parts (`P-14`, `MAGIC.md`). A single hand-authored crypt with loot, a spawner
-room and a boss is enough to make health, combat and loot matter and to give survival a
-destination. Placing it needs a world-site hook, the one worldgen touch this milestone allows.
-The **battle tower** (`BT-1`..`BT-10`, done, see `docs/agents/tower-and-bosses.md`) is the large-scale form of this dungeon: a multi-floor
-landmark with skeleton piles, chests, dark floors, a boss altar and a collapse.
-
-#### Milestone 3 — Arc B vertical slice: first power
-
-Prove the automation half. Needs `P-19` (hand crank -> water wheel -> one powered machine),
-`P-21` (one multi-step chain with a byproduct) and `P-20` (the crudest item movement). This also
-validates "machine tick" as a reusable concept beyond the quern/kiln/casting one-offs.
+Milestones 1-3 (the Act I survival floor, the first dungeon, the first power chain) have shipped; what is
+left of their lines is in the entries below (`M-17` the spawner block, `P-20` belts, `P-21` a powered smeltery).
 
 #### Milestone 4 — cross-pollination proof
 
@@ -59,17 +33,6 @@ the other while still being faster together.
 
 #### Act I — the shared primitive-tech spine
 
-- [ ] **`P-6` · Fuel & fire economy** — P2, M.
-  Fire as station fuel; per-wood burn times; campfire already burns ~30 s. Add `P-41` charcoal
-  as the renewable, portable fuel. Feeds the kiln.
-- [ ] **`P-7` · Metal tiers beyond copper** — P1, L. **Milestone 1.**
-  Tier ladder: iron (shipped: bloomery, anvil, iron tools and armor), tin, bronze (`P-44`), steel; anvil/forge (`P-43`), tool tiers 2–4, richer ore
-  gating (`P-25`). Progression, processing requirements and recipes are TBD, defined later.
-  Includes armor: flat capped damage reduction, equip from the inventory panel, HUD/tooltip, and
-  worn models on `PlayerModel`/remote players (`V-14`).
-- [ ] **`P-8` · Advancements / "beats" list** — P1, S–M.
-  In-world goals (first flint, first fire, first copper, first spell, first fusion) give a
-  session direction without requiring combat, and double as onboarding. Needs the `M-19` backend.
 - [ ] **`P-9` · Character progression (shared RPG spine)** — P2, L.
   XP from gathering/crafting/killing; perks that feed both Arc A and Arc B (`P-15`).
 - [ ] **`P-30` · Universal mining tool (power glove / drill)** — P3, S–M.
@@ -79,8 +42,9 @@ the other while still being faster together.
 #### Survival basics
 
 - [ ] **`P-12` · Farming** — P2, M.
-  Seeds, tilled soil, growth stages, harvest -> food and crafting ingredients. Cross-links
-  `P-38`, `P-42`, `P-45`.
+  Tilling with a hoe, farmland moisture, wheat and barley with growth stages, seeds, wild crops and cotton shipped
+  (`content-blocks-items.md` "Farming"). Open: the harvest has no food use (wheat and barley only craft back into
+  seeds, there is no bread), and no further crop kinds. Cross-links `P-38`, `P-45`.
 - [ ] **`P-29` · Death-mitigation gear** — P2, M.
   Counter a death-drop rule (a death currently drops nothing): a **backpack** that expands inventory and drops as one
   item on death; **binding** enchantments that keep an enchanted item through death. Ties into
@@ -89,16 +53,12 @@ the other while still being faster together.
   Tame/breed farm animals (`F-2`), produce **meat** (food), **leather** (`P-39`) and **wool**
   (clothing/bedding). The missing Act I food source.
 - [ ] **`P-39` · Leatherworking & clothing** — P2, M.
-  Leather/cloth clothing that gives warmth and the first *defense* layer before metal armor.
-  Vintage Story flavor; feeds `P-7` armor and `F-5` cold.
-- [ ] **`P-40` · Clay, pottery & bricks** — P2, M.
-  Clay deposits + a pottery wheel/crucible craft, so crucibles and molds have a real supply
-  chain instead of one recipe each. Feeds `P-44`.
+  Hides, the tanning vat, the leather table and leather armor (the first defense layer before metal) shipped
+  (`recipes-and-metalworks.md`). Open: cloth clothing and warmth, which needs the cold of `F-5`.
 - [ ] **`P-41` · Charcoal & fuel economy** — P2, S–M.
-  A charcoal kiln (log pile -> charcoal) as the renewable fuel, plus burn-time data per wood.
-- [ ] **`P-42` · Branch / handle / tool-economy** — P2, S.
-  Branches as the tool handle and a general cheap component: makes the flint and copper tool
-  recipes need a handle, and gives the copper tool assembly its handle.
+  Burn times are data already (`fuel.burnSeconds` on plank, bark, sawdust, coal, coke and ember shards; a kiln takes one
+  fuel kind at a time). Open: a charcoal kiln (log pile -> charcoal) as the renewable, portable fuel; there is no
+  charcoal item yet.
 - [ ] **`P-45` · Food spoilage & preservation** — P3, M. *(taste call; can be dropped)*
   Aging food, salt/smoking/drying, an ice box. Vintage Story depth; only worth it if survival
   is meant to be a long act.
@@ -115,26 +75,12 @@ the other while still being faster together.
   signature example spells, shared with `F-4`.
 - [ ] **`P-15` · Skill tree / character build** — P2, L.
   Spend XP (`P-9`) across branches; informs both combat and non-combat perks. Needs `U-12`.
-- [ ] **`P-16` · Dungeons & towers (structured POIs)** — P2, L.
-  Deterministic multi-room structures (vaults, towers, crypts) with loot and spawners; overlaps
-  `P-26` and needs `M-15`. **Milestone 2.**
-- [ ] **`P-17` · Boss encounters** — P2, XL.
-  Scripted multi-phase fights whose loot gates progression (`P-52`). Needs `V-15`.
 - [ ] **`P-18` · Enchanting / item magic** — P3, L.
   Spell effects bound to gear; a crafting-station cousin of the magic system. Cross-links `P-29`,
   `P-48`.
-- [ ] **`P-44` · Alloys** — P2, M.
-  Bronze from copper + tin (tin ore, the 3x3x3 alloy furnace, bronze tools) shipped (see `docs/agents/recipes-and-metalworks.md`
-  "Recipes, cast molds and metalworks"); steel remains. Combines with `P-25`.
 
 #### Arc B — expert automation
 
-- [ ] **`P-19` · Power & rotation** — P2, L.
-  The hand crank, the water wheel and shaft networks shipped (recipes-and-metalworks.md "Power networks"), from sawn
-  wooden gears, and a quern under an upright turning shaft grinds by itself; the load model (capacity and draw, an
-  overloaded network stalls), the 2:1 gearbox, the clutch, the windmill and the boiler-fed steam engine shipped too.
-  Left: nothing beyond the machines' animation (`V-13`).
-  **Milestone 3.**
 - [ ] **`P-20` · Logistics: belts / pipes / carts** — P2, L.
   Move items and fluids between machines. Machines pull from and push to the chests against them by per-side roles, item
   pipes carry items between them, fluid pipes carry fluid sources to outlets and vats, and the wrench sets each side (recipes-and-metalworks.md "Machine side roles", "Item
@@ -193,20 +139,20 @@ single-arc player.
   Portals, teleport belts, rune-routed item flow as a late alternative to `P-20` belts; also a
   fast-travel network for Arc A (`P-27`).
 - [ ] **`P-51` · Automation of RPG consumables** — P3, M.
-  Production lines for potions (`P-42`), ammo (`F-4`), food and gear, so a factory
+  Production lines for potions, ammo (`F-4`), food and gear, so a factory
   trivializes the RPG's supply grind — the intended "dabbling helps" payoff.
 - [ ] **`P-52` · Dungeons as gated resource nodes** — P2, M.
   A reactor catalyst / blueprint drops **only** in POIs, so an automation bottleneck routes
   through exploration. Pair with a slow manual fallback (a rare overworld node or a costly
   synthesis) so pure automateers still advance.
 - [ ] **`P-53` · Tech-enhanced adventuring** — P3, M.
-  Alloy weapons (`P-44`), mining drill (`P-30`), jetpack/flight assist, powered armor. The
+  Alloy weapons, mining drill (`P-30`), jetpack/flight assist, powered armor. The
   automation player's answer to a dungeon.
 - [ ] **`P-54` · RPG-enhanced tech** — P3, L.
   Enchanted machines, summoned helpers, golem/drone labor (`P-35`), wards that protect a base.
   The magic player's answer to a factory.
 - [ ] **`P-55` · Blueprint / schematic economy** — P3, M.
-  Tech trees learned by research (`P-46`) or found as dungeon schematics (`P-16`); the portable
+  Tech trees learned by research (`P-46`) or found as dungeon schematics; the portable
   knowledge that ties exploration to construction.
 
 #### Exploration & world content
@@ -217,11 +163,6 @@ single-arc player.
   `biomeTint`'s `tile` form; and the biome roster itself can grow (swamp, jungle, volcanic,
   underground biomes; the cave biomes are in `docs/agents/biomes.md`).
   Terrain relief (highlands, ranges, massifs, lone peaks) is in `BIOMEGEN.md` §6.
-- [ ] **`P-25` · More ores + deeper strata** — P1, M.
-  Tin/iron/gold/… veins placed deterministically like trees/pebbles/malachite; tiers gate tools
-  (`P-7`, `P-44`).
-- [ ] **`P-26` · Structures & ruins** — P2, L.
-  Huts, mineshaft scraps, camps, towers; routes through `DropManager` and needs `M-15`.
 - [ ] **`P-27` · Second dimension + portals** — P3, XL.
   Separate seed/noise sets on the same chunk pipeline. Base for `P-36`.
 - [ ] **`P-64` · Realm depth (hell and sky)** — P3, L.
@@ -276,21 +217,18 @@ single-arc player.
   CB-4). Still open: **voxel pathing** (every walker still walks/auto-jumps
   straight at the player), more hostile kinds, and spawners (`M-17`).
 - [ ] **`F-4` · Combat depth** — P2, L.
-  Melee landed: punch, the two-phase obsidian-dagger slice (`SliceCombo`), knockback, per-item
-  `entityDamage`, and mobs that hit back. The bow shoots too (arrows spent and stuck, the draw scaling the shot, a code-drawn
-  string; `docs/agents/content-blocks-items.md` `bow`). Still open: a throwable
-  **javelin** (reuses the throw animations, `V-16`), **right-click
-  shield/block**, the **fireball** bridging to `P-14`, attack cooldown, and armor (`P-7`).
+  Melee, the two-phase dagger slice, knockback, per-item `entityDamage`, mobs that hit back, the bow, the throwable
+  javelin, right-click guarding with shields, and armor shipped. Still open: the **fireball** bridging to `P-14` (the
+  spell builder shipped, see `MAGIC.md`).
 - [ ] **`F-5` · Weather & day/night threat** — P1, M.
   The weather itself has landed (`rendering.md` "Weather"); still open is its threat: cold at night and in a
   snowfall, rain putting out fires (`F-6`), so shelter matters; drives `P-39`. Pairs `P-57`.
 - [ ] **`F-6` · Fire spread & extinguishing** — P2, M.
   Leaves/logs catch, water/rain puts out; emergent danger. The campfire is the seed.
 - [ ] **`F-7` · Climbing — ladders, vines, ropes** — P2, M.
+  Ropes and the vines climb (`climbable`, "Climbing" in `player-systems.md`). Open: a ladder block (also `PL-10`).
 - [ ] **`F-8` · Sandbox toys — bounce, launch pads, fans** — P3, M.
-- [ ] **`F-9` · Fishing** — P3, M. Ties `P-56` and food.
-  The `worm` item (an earthworm's drop: mined dirt or grass now and then turns one up) has no use yet and is meant
-  as the bait.
+  The slime block bounces a landing body (`bounce`). Open: launch pads and fans.
 - [ ] **`F-10` · Boats / minecarts / transport** — P3, L.
   Moving collision and passenger handling; engine-heavy. Feeds `P-20` carts.
 - [ ] **`F-11` · Ambience moments** — P2, S.
@@ -312,9 +250,9 @@ single-arc player.
   Hostile waves against player bases/villages; gives `P-54` wards and `F-3` a purpose.
 - [ ] **`F-19` · Ocean life & hazards** — P3, M.
   The sea's animals are wired (`docs/agents/entities.md` "Sea life": cod, salmon, tuna, shark, jellyfish: swimming,
-  schools, spawn, loot, wire kinds). Still to build: currents, drowning depth (`P-13`) and sea hazards, a boat to
+  schools, spawn, loot, wire kinds). Still to build: currents, and sea hazards, a boat to
   meet them from (pairs `P-56`), the jellyfish drawing translucent, drops and a use for the shark tooth and the
-  jellyfish gel, and fish items tying `F-9` (a fishing rod; today they are only cooked and eaten).
+  jellyfish gel, and uses for a caught fish beyond cooking and eating (the fishing rod shipped).
 
 ### 3. UI
 
@@ -323,8 +261,8 @@ single-arc player.
   this", clearer fed/needed counts). Stations reuse this UI, get their own, or craft in-world as
   the campfire/quern do (the workbench gate shipped, see recipes-and-metalworks.md).
 - [ ] **`U-4` · Inventory QoL** — P1, M.
-  Shift-click, stack move/split, drag, and a bound drop key (`ThrowAction.ThrowSelected` exists but
-  appears unbound).
+  The drop key (Q, Ctrl+Q for the stack), dragging a row onto a slot and shift-click on a hotbar slot shipped. Open:
+  stack move and split, where the pooled-count list has a use for them.
 - [ ] **`U-8` · Key rebinding + controller** — P2, M.
 - [ ] **`U-9` · F3 / debug expansion** — P2, S.
   Biome, light level, chunk coords, facing, targeted block. Coordinates already exist.
@@ -341,12 +279,13 @@ single-arc player.
 - [ ] **`U-18` · Storage / logistics UI** — P3, M. Chests, sorting, filters; for `P-31`.
 - [ ] **`U-19` · Dedicated station UIs** — P3, M. Furnace, anvil, kiln, casting, enchanting.
 - [ ] **`U-20` · Accessibility options** — P2, M.
-  Color-blind palettes, subtitles, FOV/motion toggles, UI scale, difficulty assists.
+  The GUI scale and the field of view are settings now. Open: color-blind palettes, subtitles, motion toggles,
+  difficulty assists.
 - [ ] **`U-21` · Crafting grid (optional)** — P3, M.
   Decide whether a shaped grid is ever wanted; the current system is deliberately shapeless.
   Parked, not planned — revisit only if content demands it.
 - [ ] **`U-23` · `/locate` ruins and waystones** — P3, S–M.
-  The first cut locates battle towers only (`StructureLocator.TryFindTower`). *Hook:* a nearest-site
+  `/locate` finds battle towers, volcanoes, spider dens, jungle groves, outposts and basalt ruins (`StructureLocator.TryFind*`); the other ruins and the waystones are missing. *Hook:* a nearest-site
   search per kind over `RuinPlacement.TryRollRuin` plus each realm's site rule and
   `WaystonePlacement.TryFind*`. Their site verdicts are not cached and ruin cells are 128 blocks, so
   the ring scan needs a wider cap and the tower's sorted-by-roll-distance order. Hell needs a layer
@@ -366,8 +305,9 @@ single-arc player.
 
 - [ ] **`V-5` · Item pickup sparkle & interaction feedback** — P2, S.
 - [ ] **`V-7` · Sunrise/sunset color grading** — P2, M.
-- [ ] **`V-8` · Post-processing: bloom, underwater fog gradient, damage/heal flash** — P2, L.
-  Bloom for lamps/campfire/sun.
+- [ ] **`V-8` · Post-processing: heal flash** — P2, S.
+  Bloom (`rendering.md` "Bloom and the glow buffer"), the path-aware underwater fog and the damage flash with its
+  chromatic fringe shipped. Open: a heal flash.
 - [ ] **`V-10` · Mob / entity rendering** — P2, L.
   The goblin is the first articulated rig (nested Blockbench groups, keyframe clips, layered
   `EntityAnimator`), and DevStudio previews every clip. Still open: the slime is one
@@ -375,22 +315,20 @@ single-arc player.
 - [ ] **`V-12` · Spell & ability VFX** — P3, L. Projectiles, cast gestures, impact, wards; for
   `P-14` (`MAGIC.md` `MG-10`), `P-18`.
 - [ ] **`V-13` · Machine & station animation** — P3, M.
-  Spinning wheels, belts, pistons, smoke/steam particles, running lights; for `P-19`–`P-22`.
-- [ ] **`V-14` · Armor & weapon models** — P1 for armor (Milestone 1, with `P-7`), P3 for weapons, M.
-  Worn armor layers, held-weapon meshes.
-- [ ] **`V-15` · Boss intro & death animations** — P3, M. For `P-17`.
+  Spinning wheels, belts, pistons, smoke/steam particles, running lights; for `P-20`–`P-22`.
+- [ ] **`V-14` · Held-weapon models** — P3, M.
+  Worn armor shipped (`INVENTORY.md` `I-3` keeps its residue). Open: held-weapon meshes; swords and axes are still flat
+  sprites, only the javelin, arrow and fishing rod have a held model.
+- [ ] **`V-15` · Boss intro & death animations** — P3, M. For the bosses (`tower-and-bosses.md`).
 - [ ] **`V-16` · Weather depth** — P3, M. The dynamic weather has landed (`rendering.md` "Weather": the seeded
   cycle, `/weather`, rain/snow/dust, overcast and storm skies, gray clouds, mist, lightning flashes, the rain loop).
   Still open: visible lightning bolts, snow accumulating on the ground in a snowfall, a wet-surface look, and the wind
   and thunder sounds (a thunder clap a moment after each `Lightning.Flash`).
-- [ ] **`V-17` · Camera & movement feedback** — P2, S. Sprint FOV, head-bob, landing camera
-  dip, hurt kick; builds on the existing trauma shake.
 - [ ] **`V-18` · Block & environment detail pass** — P3, M.
   Connected textures, more material atlas entries, emissive/flicker variants.
 - [ ] **`V-19` · Item drop presentation & quality tiers** — P3, M.
-  Drops hover, bob and spin, with a faint glow or pulse for rarer items. The glow wants an item
-  **quality / tier** concept (a tier on `ItemDefinition`, shown on the drop, the tooltip and the
-  inventory row), so do the two together. Cosmetic half only is not worth a ticket on its own.
+  The quality tier shipped as item rarity (`Rarities`, rarity chrome on rows and tooltips, `rendering.md` "Rarity
+  chrome"). Open: a faint glow or pulse on a dropped item of a rarer tier.
 
 ### 5. Misc / foundations
 
@@ -403,7 +341,7 @@ single-arc player.
 - [ ] **`M-2` · Gameplay SFX** — P1, M.
   Blocks (hit, place, break by material), mobs (hit and death by family, `hitSfx`/`deathSfx`), the player (hurt,
   death), item uses, explosions, doors, stations, waystones, splashes and the interface all sound, synthesized from
-  `tools/sfx-patches/`. Still open: **ambient mob voices** beyond the crow, boar and skeleton (through
+  `tools/sfx-patches/`. Still open: **ambient mob voices** beyond the crow, boar, duck, camel and skeleton (through
   `WildlifeCallSet`: the scorchback's roll rumble, lunge impact and bask bellow, the fire salamander's hiss, the fire
   wisp's crackle, the firebolt's cast and impact), **fishing** (cast, bite, reel), a **felled tree's** crash,
   **status effects** (gained, ticking, worn off), the **sandworm**, the **power machines'** running loops (the engine
@@ -421,19 +359,13 @@ single-arc player.
   plays it. Still needed: `shield_block` (wood), `shield_block_metal` and `blade_parry` groups (patches in
   `tools/sfx-patches/`).
 - [ ] **`M-26` · Footstep sounds by surface** — P2, S.
-  Every footfall plays a step sound from the surface under the feet, quieter or silent while
-  sneaking. *Hook:* `FootstepDust.FootfallsBetween` already finds the footfalls in
-  `PlayerModel.WalkPhase` (the puffs only fire while sprinting, the sounds should on every grounded
-  step), and `SfxManager.Play(group)` plays a group. Add a `stepSfx` block field naming the step
-  group, beside `sfx` (the hit group); a block without one is silent. Remote players can step from
-  their own `RemotePlayer` model later.
-  **Needed from you:** step clips in `assets/sfx/`, named `<group>_<n>.wav` (2-4 variants per
-  group, one picked at random per step), in exactly the format of the existing clips: 16-bit PCM,
-  stereo, 44100 Hz. `SfxManager` skips any other format. Each should be short (about 0.1-0.3 s)
-  and start right on its transient so it lands on the footfall. Groups: `step_grass`,
-  `step_dirt` (also mud), `step_sand`, `step_gravel`, `step_stone` (stone, cobblestone,
-  sandstone, ores, bricks), `step_wood` (logs, later planks), `step_snow`, `step_leaves` and
-  `step_glass` (glass, panes, ice).
+  Shipped: every footfall of the player and of walking mobs plays the `stepSfx` group of the block underfoot
+  (`Footsteps`, `FootstepSfx`), silent while sneaking, flying or swimming; `step_grass`, `step_sand`, `step_gravel` and
+  `step_snow` have clips (the `hit_*` clips pitched down, low-passed and cut short, so the rest can be made the same way).
+  **Needed from you:** step clips in `assets/sfx/` for the groups with none: `step_dirt` (also mud), `step_stone` (stone,
+  cobblestone, sandstone, ores, bricks), `step_wood` (logs, planks), `step_leaves` and `step_glass` (glass, panes, ice);
+  then set `stepSfx` on those blocks (a block without one is silent). Named `<group>_<n>.wav`, 2-4 variants, 16-bit PCM,
+  stereo, 44100 Hz, about 0.1-0.3 s and starting on the transient (`SfxManager` skips any other format).
 - [ ] **`M-3` · Keep content JSON-only** — ongoing.
   New blocks/items/recipes/structures stay data, not code, per AGENTS.md. Add schema fields as
   the systems above need them (tool, station, harvest tier, food, spell, machine...).
@@ -464,8 +396,8 @@ single-arc player.
   Cutting a wide core while its shells stand strands the crown for reactive growth (undecided
   behavior: bridge the gap in `TreeGraph.FromWorld`, or fell the tree). Mirrored in `TREES.md`.
 - [ ] **`M-15` · Structure templates / schematic system** — P2, L.
-  A loadable, placeable blueprint format (jigsaw or simple offsets) that `P-16`, `P-26`, `F-14`
-  and `P-37` all build on. Prerequisite for all generated POIs.
+  A loadable, placeable blueprint format (jigsaw or simple offsets) that the ruins and dungeons
+  (`PLACES.md`), `F-14` and `P-37` all build on. Prerequisite for all generated POIs.
   Done: the simple-offsets format (`data/structures`, `StructureRegistry`, `StructureStamper`, four quarter turns with a
   facing remap) and four ruin placements on it (`RuinPlacement`, see docs/agents/layers-and-structures.md "Structure templates and ruins"). Left:
   jigsaw connectors, templates larger than 17 blocks, non-square footprints, a spawner marker (`M-17`), and placing
@@ -476,12 +408,10 @@ single-arc player.
   `ruin_*` realm tables (`INVENTORY.md`). Left: biome, luck and held-tool conditions, and guaranteed pools.
 - [ ] **`M-17` · Spawner block / entity** — P2, M.
   A placeable spawner the dungeon and structure generators can seed; keyed by light/time and
-  mob kind. Needed by `P-16`, `F-3`.
+  mob kind. Needed by the dungeons and `F-3`.
 - [ ] **`M-18` · Difficulty & game rules** — P2, M.
   Peaceful/normal/hard, mob multiplier, day-night length, keep-inventory, weather toggles;
   per-world (`M-6`).
-- [ ] **`M-19` · Advancements / achievements backend** — P2, M. Data-defined goals + triggers
-  for `P-8`.
 - [ ] **`M-20` · Photo mode / screenshot tools** — P3, S.
   Free camera, HUD hide (the screenshot op already supports `hideHud`), filters; helps marketing.
 - [ ] **`M-21` · Scripting / behavior hook API** — P3, XL. Extends `M-9`; the real mod story.

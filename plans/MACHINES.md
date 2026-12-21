@@ -4,14 +4,14 @@
 
 ## Status
 
-Tracks the power and machine line of Arc B (plans/TODO.md P-19, P-20, P-21). The batch of 2026-11-30 is built and its
+Tracks the power and machine line of Arc B (plans/TODO.md P-20, P-21). The batch of 2026-11-30 is built and its
 design lives in `docs/agents/recipes-and-metalworks.md` ("Power networks", "Powered machines", "Machine side roles",
 "Item pipes and the wrench", "Fluid pipes") and `content-blocks-items.md` ("Multiblocks"): the tier rebalance (sawn
 wooden gears, cast bronze gears, the steel saw blade), the powered quern, the load model with the gearbox and the clutch,
 the recipe picker and the all-woodworking sawmill, item ports on every station, molten metal down fluid pipes, the
 windmill, the ore washer, machine structures with the stamp mill, the trip hammer, the assembler and the boiler-fed
 steam engine. What is left is the residue that batch knowingly skipped and the machines parked while it was chosen.
-Last updated 2026-11-30.
+Last updated 2026-12-21.
 
 ## In progress
 

@@ -4,7 +4,7 @@
 
 Replaces the heightmap far LOD (terrain noise shell, column caps, surface overrides, `lod-edits.bin`, the instanced
 tree proxies and their tile masks) with a voxel LOD downsampled from the world's real, final blocks: worldgen output,
-saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-04 (L-2..L-6 landed).
+saved chunks and live edits. Backlog origin: `M-29` in `TODO.md`. Last updated 2026-12-21 (L-2..L-6 landed 2026-12-04).
 
 The user's requirements, verbatim in spirit: the LOD is the actual final generated world, grouped into bigger
 blocks (a placed ash wall seen from afar is an ash LOD cell); the world far out is generated slowly and passively

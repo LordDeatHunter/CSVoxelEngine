@@ -7,7 +7,7 @@ Ruins, dungeons and minibiomes beyond the first batch, plus the follow-ups that 
 2026-12-02: five surface ruins and the burial barrow, the buried-dungeon engine (shaft and adit access) with the sunken
 catacombs, goblin hideout (sleepers, map marks), collapsed mineshaft (linked to outposts) and deep forge hall, cenotes,
 floating orchards, bigger lake islands and sky citadels (`docs/agents/layers-and-structures.md`, "Structure templates and
-ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-02.
+ruins", "Buried dungeons", "Sky citadels"). Last updated 2026-12-21.
 
 ## In progress
 

@@ -476,7 +476,7 @@ is no wrought iron: the bloom is the forge metal.
   `visual-examples/anvil-forge.json` (`VOXEL_TIME=147`, the `anvil` op's `metal`/`count` and the `forge` op) films two
   bloom stacks, the recipe list on each, a pick and the hits that forge it.
 
-**Power networks** (`Simulation/Power/`, tuning `PowerConfig`, plans/TODO.md P-19) turn machines. A block's `power` object
+**Power networks** (`Simulation/Power/`, tuning `PowerConfig`) turn machines. A block's `power` object
 (`{"kind": "shaft" | "crank" | "water_wheel" | "windmill" | "steam_engine" | "machine" | "gearbox" | "clutch" | "hub", "output",
 "capacity", "draw"}`,
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
