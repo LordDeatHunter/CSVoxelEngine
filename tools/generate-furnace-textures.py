@@ -40,11 +40,11 @@ def ramp(colors):
     return tuple(tuple(bytes.fromhex(color)) for color in colors.split())
 
 
-IRON = ramp("151924 252b37 363e49 4b5661 66737b 899799 bbc5bd")
-COPPER = ramp("381f22 63312a 924632 bd6437 de8949 fab764 ffe69c")
-CLAY = ramp("492923 69392a 8a4d31 ab643c c77e4d df9d65 f3c188")
-SOOT = ramp("100f16 201b20 362a2a 4a3730 63483a")
-WOOD = ramp("341f1b 563024 79422a 9a5b32 bb7940 d79855 f1bf79")
+IRON = ramp("242931 323943 424b56 535e69 697681 86929a a6b0af")
+COPPER = ramp("54392e 704a35 895e41 a17452 b98d64 cfa879 e2c798")
+CLAY = ramp("573a31 714b3c 875948 9d6d56 b28267 c79978 dcaf8a")
+SOOT = ramp("201d20 30292a 423633 52453c 665448")
+WOOD = ramp("583e27 694c30 7b5b39 8b6840 9e794c ac8656 b8915e")
 
 
 def wear(x, y):
@@ -104,8 +104,8 @@ def plate(x, y):
 
 
 def beam(x, y):
-    grain = noise(x, (y + x // 3) // 8, 11)
-    return WOOD[3 + (grain > 170) - (grain < 80) + (noise(x // 3, y // 12, 5) % 3 - 1)]
+    grain = noise(x // 2, (y + x // 3) // 8, 11)
+    return WOOD[3 + (grain > 170) - (grain < 80) + (noise(x // 5, y // 14, 5) > 175)]
 
 
 def frame(x, y):
@@ -115,20 +115,29 @@ def frame(x, y):
 
 
 def fitting(x, y, gauge):
-    # Chamfered brass bezel, either over a black bore or an enamel dial.
-    a, b = abs(x - 15.5), abs(y - 15.5)
-    radius = max(a, b, (a + b) * 0.72)
-    if radius >= 15:
-        return IRON[1]
-    if radius >= 11:
-        return COPPER[(3, 5, 4, 2)[int(radius) - 11] + (x + y < 30)]
-    if radius >= 9 or not gauge:
-        return IRON[0 if radius < 7 else 2]
-    if (x - 16)**2 + (y - 16)**2 < 6 or (10 <= y <= 16 and abs(x + y - 32) <= 1):
-        return COPPER[2]
-    if radius > 6 and (a < 1 or b < 1 or a == b):
-        return IRON[1]
-    return COPPER[6]
+    # Each entry is a crop in texels (left, top, diameter), not a scaled copy.
+    # The 16px tuyere shares the 20px inlet's bezel. Smaller sockets get their own rings.
+    dials = ((0, 0, 16), (18, 2, 10), (20, 16, 8))
+    sockets = ((0, 0, 20), (20, 0, 12), (20, 12, 10), (0, 20, 8), (8, 20, 6))
+    for left, top, size in dials if gauge else sockets:
+        if not (left <= x < left + size and top <= y < top + size):
+            continue
+        u = x - left + 0.5 - size / 2
+        v = y - top + 0.5 - size / 2
+        radius = max(abs(u), abs(v), (abs(u) + abs(v)) * 0.72)
+        rim = 8 if size == 20 else size / 2
+        if radius > rim:
+            return IRON[2]
+        if radius > rim - (2 if size >= 12 else 1):
+            return COPPER[5 if u + v < 0 else 3]
+        if not gauge:
+            return IRON[1 if radius > rim - 3 else 0]
+        if max(abs(u), abs(v)) < 1 or (u > 0 and abs(u + v) < 1):
+            return IRON[0]
+        if size >= 12 and radius >= rim - 3 and (u == 0.5 or v == 0.5):
+            return IRON[3]
+        return COPPER[6]
+    return IRON[2]
 
 
 iron_band = strap(IRON)
@@ -139,6 +148,8 @@ def opaque(sample):
 
 
 TILES = (
+    ("bloomery_bricks", opaque(masonry(ramp("51342d 693f32 7d4c3b 915d46 a97155 bf8969"), 8, 16))),
+    ("alloy_bricks", opaque(masonry(ramp("4c3a30 644b3a 7d6048 967457 ad8a66 c5a77e"), 8, 16))),
     ("kiln_soot", opaque(masonry(SOOT, 8, 16))),
     ("kiln_daub", opaque(plaster)),
     ("kiln_earth", opaque(masonry(CLAY[:5], 8, 16))),

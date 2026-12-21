@@ -754,6 +754,11 @@ yield never depends on how it came down.
 
 ### Model schema (`assets/models/block/<name>.json`)
 
+Machine and workstation faces use one tile per block on both axes. A 32-pixel tile gives two texels per model
+unit. Default UVs repeat across large surfaces. For a fitting, crop a region of the same width and height as
+the face, swapping dimensions for a quarter-turn. `WholeModelTests` checks the baked edge lengths against
+their UV spans, including the rotated parts.
+
 Minecraft Java block-model format, i.e. what BlockBench exports: `parent` (chained, cycles
 rejected), `textures` (`#var` refs, child entries overriding the parent's) and `elements[]` with
 `from`/`to` in 0..16, optional `rotation {origin, axis, angle, rescale}`, `shade`, and `faces`

@@ -41,11 +41,11 @@ def ramp(colors):
     return tuple(bytes.fromhex(c) + b"\xff" for c in colors.split())
 
 
-iron = ramp("151924 252b37 363e49 4b5661 66737b 899799 bbc5bd e1e3d6")
-brass = ramp("381f22 63312a 924632 bd6437 de8949 fab764 ffe69c")
-hide = ramp("271721 48212a 6b302d 944336 bb623b e18b51 f6bd75")
-cloth = ramp("5f4031 896446 a9835a caa676 e4c896 f5e5bb fff9dc")
-water = ramp("193746 245467 357789 50a7ab 85d5ca c4f1d8")
+iron = ramp("242931 323943 424b56 535e69 697681 86929a a6b0af c8d0c9")
+brass = ramp("54392e 704a35 895e41 a17452 b98d64 cfa879 e2c798")
+hide = ramp("422d28 59372f 734436 865342 9a624b b17c5e cba683")
+cloth = ramp("685040 826a52 9f8465 b69d7d cab696 dfceaf efe4ca")
+water = ramp("263e45 365761 4c747a 699397 94b7b1 bcd5c8")
 
 
 def leather(x, y):
@@ -68,21 +68,44 @@ def valve(x, y):
     return leather(x, y // 8 + 2)
 
 
-def gear(x, y):
-    u, v = x - 15.5, y - 15.5
+def gear(x, y, size=25):
+    # A compact eight-tooth pinion for small faces, a spoked wheel for the gearbox.
+    u, v = x + 0.5 - size / 2, y + 0.5 - size / 2
     r = math.hypot(u, v)
     a = math.atan2(v, u)
-    if r < 3:
-        return iron[1 if r < 2 else 4]
-    if r < 5 or 9 <= r < 12 or (r < 15 and math.cos(12 * a) > 0) or (r < 9 and abs(math.sin(3 * a)) < 0.35):
-        return brass[3 + (x + y < 31) + (int(r) in (4, 10, 12)) - (int(r) in (9, 14))]
-    return iron[0 if r < 14 else 2]
+    radius = size / 2
+    if size <= 14:
+        # At this size the rim needs two continuous pixels to join the diagonal teeth.
+        minor, major = sorted((abs(u), abs(v)))
+        if major <= 1:
+            return iron[4]
+        if r < radius - 3.5:
+            return iron[0]
+        tooth = minor <= 1 or (major <= radius - 1 and major - minor <= 1)
+        if r > radius - 1.5 and not tooth:
+            return iron[1]
+        return brass[3 + (u + v < 0) + (r >= radius - 1.5) - (r < radius - 2.5)]
+    if r < radius * 0.21:
+        return iron[4 if r >= 1 else 1]
+    if r > radius or (r > radius * 0.79 and math.cos(12 * a) < 0):
+        return iron[1]
+    if radius * 0.36 < r < radius * 0.61 and abs(math.sin(3 * a)) > 0.4:
+        return iron[0]
+    return brass[3 + (u + v < 0) + (r >= radius * 0.75) - (r < radius * 0.38)]
+
+
+def pinions(x, y):
+    for left, top, size in ((0, 0, 14), (16, 0, 13), (0, 16, 12), (16, 16, 11)):
+        if left <= x < left + size and top <= y < top + size:
+            return gear(x - left, y - top, size)
+    return iron[1]
 
 
 def sail(x, y):
-    if x in (0, 31) or y in (0, 31):
+    x %= 16  # An eight-unit sail is sixteen texels wide.
+    if x in (0, 15) or y in (0, 31):
         return cloth[2]
-    if x in (2, 29) and y % 4 < 2:
+    if x in (2, 13) and y % 4 < 2:
         return cloth[1]
     if y in (5, 6, 9):
         return hide[3 if y == 6 else 4]
@@ -101,6 +124,7 @@ def wash(x, y):
 
 
 TILES = (("bellows_side", leather), ("bellows_top", valve), ("machine_gear", gear),
+         ("machine_pinions", pinions),
          ("windmill_canvas", sail), ("mill_steel", steel), ("washer_bath", wash))
 
 

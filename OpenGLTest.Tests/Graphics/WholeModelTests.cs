@@ -20,6 +20,29 @@ public sealed class WholeModelTests
     public WholeModelTests() => TestContent.EnsureLoaded();
 
     [Fact]
+    public void MachineAndStationFacesKeepTheBlockTextureScale()
+    {
+        var stations = Baked().Where(t => t.Power != null || t.MultiblockSize > 0 || t.IsBellows ||
+            t.Renderer == BlockRenderer.Quern || t.WorkStation != null || t.Tanning != null || t.IsFaucet ||
+            t.SpellBuilder || t.SideHalfId != 0);
+        Assert.NotEmpty(stations);
+        foreach (var station in stations)
+        foreach (var quad in BlockCubeCache.WholeModel(station).Quads)
+        {
+            // Both spaces measure one block as one unit. Compare actual lengths so a rotated
+            // sail, a small square dial and a wall spanning several tiles obey the same rule.
+            for (var i = 0; i < quad.Positions.Length; i++)
+            {
+                var next = (i + 1) % quad.Positions.Length;
+                var length = Vector3.Distance(quad.Positions[i], quad.Positions[next]);
+                var span = Vector2.Distance(quad.Uvs[i], quad.Uvs[next]);
+                Assert.True(System.MathF.Abs(length - span) < 1e-5f,
+                    $"{station.Name} at {quad.Positions[i]} maps {length} blocks onto {span} tiles");
+            }
+        }
+    }
+
+    [Fact]
     public void FixedFacesStayOnTheHousingAndOversizedRotorsFitTheirIcons()
     {
         var model = ModelBaker.Bake(new BlockModel("test rotor", new Dictionary<string, string>(),

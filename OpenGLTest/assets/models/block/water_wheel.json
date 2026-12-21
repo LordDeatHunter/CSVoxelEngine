@@ -4,7 +4,7 @@
     "wood": "mill_beam",
     "port": "bloomery_tuyere",
     "brass": "alloy_band",
-    "gear": "machine_gear",
+    "gear": "machine_pinions",
     "oak": "oak_planks",
     "frame": "stamp_mill_frame"
   },
@@ -16,8 +16,8 @@
         "east": { "texture": "#wood" },
         "down": { "texture": "#wood" },
         "up": { "texture": "#wood" },
-        "north": { "texture": "#port", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#port", "uv": [0, 0, 16, 16] }
+        "north": { "texture": "#port", "uv": [12, 10, 16, 14] },
+        "south": { "texture": "#port", "uv": [12, 10, 16, 14] }
       }
     },
     {
@@ -27,8 +27,8 @@
         "east": { "texture": "#brass" },
         "down": { "texture": "#brass" },
         "up": { "texture": "#brass" },
-        "north": { "texture": "#gear", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#gear", "uv": [0, 0, 16, 16] }
+        "north": { "texture": "#gear", "uv": [2.5, 8, 8, 13.5] },
+        "south": { "texture": "#gear", "uv": [2.5, 8, 8, 13.5] }
       }
     },
     {
@@ -127,12 +127,12 @@
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
       "faces": {
-        "west": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "down": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "up": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#frame", "uv": [0, 0, 16, 16] }
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "down": { "texture": "#frame" },
+        "up": { "texture": "#frame" },
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" }
       }
     },
     {
@@ -151,12 +151,12 @@
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
       "faces": {
-        "west": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "down": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "up": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#frame", "uv": [0, 0, 16, 16] }
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "down": { "texture": "#frame" },
+        "up": { "texture": "#frame" },
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" }
       }
     },
     {
@@ -175,12 +175,12 @@
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 225 },
       "faces": {
-        "west": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "down": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "up": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#frame", "uv": [0, 0, 16, 16] }
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "down": { "texture": "#frame" },
+        "up": { "texture": "#frame" },
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" }
       }
     },
     {
@@ -199,12 +199,12 @@
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 315 },
       "faces": {
-        "west": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "east": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "down": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "up": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "north": { "texture": "#frame", "uv": [0, 0, 16, 16] },
-        "south": { "texture": "#frame", "uv": [0, 0, 16, 16] }
+        "west": { "texture": "#frame" },
+        "east": { "texture": "#frame" },
+        "down": { "texture": "#frame" },
+        "up": { "texture": "#frame" },
+        "north": { "texture": "#frame" },
+        "south": { "texture": "#frame" }
       }
     }
   ]
