@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
@@ -7,9 +6,9 @@ namespace VoxelEngine.Audio;
 
 /// <summary>
 /// Plays an <see cref="IWaveProvider"/> (16-bit PCM, mono or stereo) through one OpenAL source of
-/// the shared <see cref="AudioDevice"/>. A background thread refills each queued buffer from the
-/// provider as the source finishes it, so the provider is read on that thread, as NAudio's own
-/// outputs read it on theirs. Throws from the constructor when no device opens; the managers turn
+/// the shared <see cref="AudioDevice"/>. The one <see cref="AudioPump"/> thread refills each queued
+/// buffer from the provider as the source finishes it, so the provider is read on that thread, as
+/// NAudio's own outputs read it on theirs. Throws from the constructor when no device opens; the managers turn
 /// that into silence.
 /// </summary>
 internal sealed unsafe class AudioOutput : IDisposable
@@ -20,8 +19,6 @@ internal sealed unsafe class AudioOutput : IDisposable
     private readonly AL _al;
     private readonly uint _source;
     private readonly uint[] _buffers = [];
-    private readonly Thread? _thread;
-    private volatile bool _stopping;
     private bool _disposed;
 
     public AudioOutput(IWaveProvider provider)
@@ -48,8 +45,7 @@ internal sealed unsafe class AudioOutput : IDisposable
             if (error != AudioError.NoError)
                 throw new InvalidOperationException($"OpenAL refused the stream ({error})");
 
-            _thread = new Thread(Pump) { IsBackground = true, Name = "Audio output" };
-            _thread.Start();
+            AudioPump.Add(this);
         }
         catch
         {
@@ -58,31 +54,32 @@ internal sealed unsafe class AudioOutput : IDisposable
         }
     }
 
-    /// <summary>Refills and requeues every played buffer, restarting the source after an underrun.</summary>
-    private void Pump()
+    /// <summary>
+    /// Refills and requeues every played buffer, restarting the source after an underrun; one
+    /// <see cref="AudioPump"/> pass. False when the refill failed, which stops this output for good.
+    /// </summary>
+    internal bool Pump()
     {
         try
         {
-            while (!_stopping)
+            _al.GetSourceProperty(_source, GetSourceInteger.BuffersProcessed, out var processed);
+            for (; processed > 0; processed--)
             {
-                _al.GetSourceProperty(_source, GetSourceInteger.BuffersProcessed, out var processed);
-                for (; processed > 0; processed--)
-                {
-                    uint buffer;
-                    _al.SourceUnqueueBuffers(_source, 1, &buffer);
-                    Fill(buffer);
-                    _al.SourceQueueBuffers(_source, 1, &buffer);
-                }
-
-                // A source that ran dry stops itself; the refilled queue plays on.
-                _al.GetSourceProperty(_source, GetSourceInteger.SourceState, out var state);
-                if (state != (int)SourceState.Playing) _al.SourcePlay(_source);
-                Thread.Sleep(AudioConfig.OutputPollMilliseconds);
+                uint buffer;
+                _al.SourceUnqueueBuffers(_source, 1, &buffer);
+                Fill(buffer);
+                _al.SourceQueueBuffers(_source, 1, &buffer);
             }
+
+            // A source that ran dry stops itself; the refilled queue plays on.
+            _al.GetSourceProperty(_source, GetSourceInteger.SourceState, out var state);
+            if (state != (int)SourceState.Playing) _al.SourcePlay(_source);
+            return true;
         }
         catch (Exception e)
         {
             Log.Warn($"Audio output stopped: {e.Message}");
+            return false;
         }
     }
 
@@ -114,8 +111,8 @@ internal sealed unsafe class AudioOutput : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _stopping = true;
-        _thread?.Join();
+        // The pump is off this source before it is freed (and the last one closes the device).
+        AudioPump.Remove(this);
         FreeSource();
     }
 }

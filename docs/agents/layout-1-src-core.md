@@ -62,7 +62,8 @@ OpenGLTest/
       ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the spell builder, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
-      WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus
+      WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus;
+                               #   starts the ambience decode once the first world's ready sphere has meshed
       BackdropCapture.cs       # the menu backdrop snapshot: once per pause-menu opening, reads the world frame before the UI
                                #   pass, shrinks and blurs it (BackdropImage) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
@@ -75,12 +76,13 @@ OpenGLTest/
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
     Audio/                     # sound: the sfx library, mixer and manager, the surface ambience clips, the OpenAL output
-      AmbienceManager.cs       # the surface ambience: random day/night clips, decoded at launch, faded out underground and under water
+      AmbienceManager.cs       # the surface ambience: random day/night clips, decoded once LoadClips asks, faded out underground and under water
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
                                #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status
-      AudioOutput.cs           # streams a 16-bit PCM IWaveProvider to a head-locked OpenAL source on its own refill thread
+      AudioOutput.cs           # streams a 16-bit PCM IWaveProvider to a head-locked OpenAL source, refilled by AudioPump
+      AudioPump.cs             # the one refill thread for every AudioOutput (starts with the first, ends with the last)
       SfxLibrary.cs            # maps the loose .wav files under a folder onto sound groups (and names the
                                #   code-played ones: item_pickup, spell_cast, spell_impact, spell_fizzle, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, duck_ambient, ui_press, ui_release, ignite_fail, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval

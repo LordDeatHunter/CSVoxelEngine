@@ -260,11 +260,6 @@ justify one.
   their noise is batched and each stamp costs about half (deepStone warm ~0.04-0.10 ms), so the scan is a larger share
   of a smaller stage.
 
-- [ ] **`G15` Audio and ambience threads** - P3, S. Three `AudioOutput.Pump` threads poll every 5 ms
-  (`AudioConfig.OutputPollMilliseconds`, ~5% of a core each); `AmbienceManager.LoadPool` decodes the MP3 pool on the
-  thread pool and takes 5-7% of the mesh pool's time in the first seconds of streaming. One pump for all outputs, and
-  decode after the first ring has meshed.
-
 
 ## Reference
 
@@ -640,6 +635,19 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Audio and ambience threads (G15, 2026-12-21, branch perf-g15)**. One `AudioPump` thread now refills every
+  `AudioOutput` (it was three threads each polling every `OutputPollMilliseconds`), and `WorldAmbience` starts the
+  ambience .mp3 decode only once the first world's `WorldLoadGate` sphere has meshed, publishing each clip as it is
+  decoded (day and night in turn). Six interleaved pairs on the dev desktop (shared with other sessions), a 45 s
+  hover at spawn (`settle`: creative, fly, teleport to (0.5,75.5,0.5)), `// TEMP-DIAG` `GetThreadTimes` on the audio
+  threads and `VOXEL_TRACE` zones: audio thread CPU 42.6/16.0/19.1/14.4/18.0/14.1 -> 13.7/5.9/5.9/10.5/13.7/10.9 ms per
+  second (the entry's "~5% of a core each" did not reproduce: about 0.5% each before). The decode is 10-19 s of one
+  thread-pool worker either way; it started 2-5 s before the first mesh build and now starts 0.9-3.0 s after it, so it
+  still overlaps the rest of the streaming burst. Mesh pool, first 15 s from the first build: time to 3,000 builds
+  3.63/7.29/5.85/4.10/3.73/3.39 -> 2.84/6.49/5.05/5.23/3.58/3.17 s, builds in 15 s 13.5k/14.3k/12.6k/16.9k/25.4k/27.7k
+  -> 19.0k/18.7k/9.9k/17.6k/26.2k/28.4k: within noise. The first ambience clip is playable 1.4-2.1 s after the first
+  build, against 7.7-14.9 s when the whole pool had to finish first (the clip delay itself is unchanged).
 
 - **Irregular rivers and winding lakes (2026-12-19, branch rivers-lakes), cost check only**. `RiverShape` adds five
   noise reads to each river ridge sample and `WindingLakes` a cached site lookup over the 3x3 candidate cells to each
