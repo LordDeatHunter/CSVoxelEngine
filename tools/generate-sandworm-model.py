@@ -45,33 +45,59 @@ hell.BONES = ("Head", "Jaw", "Body", "Tail")
 
 BODY_LINK_PX = 40  # the chain's link distance for a body segment, in pixels (2.5 blocks)
 
-OCHRE = hell.palette("39202a 67302b 95442a c36b35 df9948 f5c76c ffe5a1")
-ENAMEL = hell.palette("916049 c99261 e8bf82 f6dfa8 fff5d9")
-FLESH = hell.palette("170f1d 351323 611932 9c2938 cd493d ef8456")
-THROAT = hell.surface(FLESH, hell.sides(("00000", "01110", "01210", "01210", "00100")))
-GUM = hell.surface(FLESH, hell.sides(("122221", "233432", "344443", "223332", "121221", "001110")))
-ENAMEL_EDGE = hell.surface(ENAMEL, hell.sides(("001100", "112221", "223332", "234432", "134432", "123321")))
-HIDE = hell.surface(OCHRE, hell.sides(("122221", "233332", "122221", "011110", "001100")), grain=2)
+OCHRE = hell.palette("51372e 694937 815d43 966e50 ac825e c19a71 d5b486")
+ENAMEL = hell.palette("715347 937259 b49672 d2b891 ebd7b0")
+FLESH = hell.palette("251820 40202a 5b2a32 79383b 974d46 b56a54")
+
+
+def tissue(face, x, y, w, h, ax, ay):
+    """Short radial folds between teeth. Leave the recess behind them in shadow."""
+    ridge = (x + y // 5) % 7
+    depth = 1 if face == "down" else 2
+    return FLESH[depth + (ridge in (2, 3, 4)) + (ridge == 3 and y < h // 2)]
+
+
+def enamel(face, x, y, w, h, ax, ay):
+    # Taper the ivory highlight between darker mineral streaks along the root.
+    ridge = min(x, w - 1 - x)
+    value = 2 + (ridge > 0) + (ridge > w // 4) - (face == "down")
+    if face == "north":
+        value = 3 + (ridge > 1) - (y < h // 4)
+    else:
+        value -= (y > h * .6) + (y > h * .83 - x % 3)
+    return ENAMEL[max(0, value)]
+
+
+def hide(face, x, y, w, h, ax, ay):
+    fold = (y + x // 5) % 9
+    return OCHRE[(0, 1, 1, 2, 3, 3, 2, 1, 1)[fold]]
 
 
 def scale_plate(face, x, y, w, h, ax, ay):
-    """Worn, bright leading lip over a stepped chevron on each plate."""
+    """Dust gathers on the exposed crown. Fine striations trail into the softer joint."""
     if face == "down":
         return OCHRE[1]
     if face != "up":
-        return HIDE(face, x, y, w, h, ax, ay)
+        return OCHRE[2 + (y > h // 2) + (y == h - 1) - (y == 0)]
     edge = min(x, w - 1 - x)
-    if edge == 0:
-        return OCHRE[1]
-    step = y - edge // 2
-    if step < 1:
-        return OCHRE[5]
-    if step <= 6:
-        return OCHRE[(6, 5, 3, 1, 2, 4)[step - 1]]
-    if y >= h - 3:
-        return OCHRE[max(1, h - y)]
-    chipped = hell.hash2((x + y // 4) // 3, y // 3, ax) % 6
-    return OCHRE[3 if edge < 2 or chipped == 0 else 5 if chipped == 1 else 4]
+    step = y + edge // 3
+    streak = hell.hash2((x + y // 8) // 2, y // 7, ax - x) % 13
+    shade = 4 + (streak > 9) - (streak < 2)
+    if step < 3:
+        shade = 3 + step
+    if step > h * .7:
+        shade -= 1
+    if step > h - 3:
+        shade -= 1
+    if edge == 0 and y > h // 3:
+        shade -= 1
+    return OCHRE[max(1, shade)]
+
+
+THROAT = hell.surface(FLESH, hell.sides(("00000", "01110", "01210", "01210", "00100")))
+GUM = tissue
+ENAMEL_EDGE = enamel
+HIDE = hide
 
 
 SANDWORM = {
@@ -162,7 +188,7 @@ def clips():
 
 FANG_SIZE = 32
 # One character per texel. The fluted root gives way to a narrow ivory cutting edge.
-FANG_COLORS = dict(zip("#:-=.+", [OCHRE[0], *ENAMEL]))
+FANG_COLORS = dict(zip("#:-=.+", hell.palette("39202a 916049 c99261 e8bf82 f6dfa8 fff5d9")))
 FANG = [
     "                                ",
     "                                ",
