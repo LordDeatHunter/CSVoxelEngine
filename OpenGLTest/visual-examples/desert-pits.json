@@ -1,0 +1,32 @@
+{
+  // The desert's anomaly sinkhole (docs/agents/biomes.md "Worldgen anomalies"): its sandstone rim and spiral ledge from
+  // beside the mouth, then its mounded sandstone floor from inside. Seed default, Dynamic. Run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/desert-pits.json
+  // Shots land in visual/desert-pits/. The pit (center 447, 108, floor -38) comes from AnomalyTests.ReportCostAndPlaces.
+
+ "steps": [
+  {"op": "creative", "on": true},
+  {"op": "fly", "on": true},
+  {"op": "teleport", "pos": [424.5, 34, 108.5], "yaw": 0, "pitch": -32},
+  {"op": "wait", "seconds": 30},
+  {"op": "screenshot", "name": "rim_west", "hideHud": true},
+  {"op": "teleport", "pos": [447.5, 34, 85.5], "yaw": 90, "pitch": -45},
+  {"op": "wait", "seconds": 6},
+  {"op": "screenshot", "name": "rim_north", "hideHud": true},
+  {"op": "teleport", "pos": [447.5, 60, 108.5], "yaw": 0, "pitch": -89},
+  {"op": "wait", "seconds": 4},
+  {"op": "screenshot", "name": "down_the_shaft", "hideHud": true},
+  {"op": "teleport", "pos": [447.5, -29, 108.5], "yaw": 0, "pitch": -40},
+  {"op": "wait", "seconds": 4},
+  {"op": "screenshot", "name": "floor_east", "hideHud": true},
+  {"op": "look", "yaw": 180, "pitch": -40},
+  {"op": "wait", "seconds": 1},
+  {"op": "screenshot", "name": "floor_west", "hideHud": true},
+  {"op": "look", "yaw": 90, "pitch": 30},
+  {"op": "wait", "seconds": 1},
+  {"op": "screenshot", "name": "wall_south", "hideHud": true},
+  {"op": "look", "yaw": 270, "pitch": 30},
+  {"op": "wait", "seconds": 1},
+  {"op": "screenshot", "name": "wall_north", "hideHud": true}
+ ]
+}

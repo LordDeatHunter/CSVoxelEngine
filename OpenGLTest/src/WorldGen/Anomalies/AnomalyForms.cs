@@ -185,7 +185,7 @@ internal static class AnomalyForms
             if (!Dry(x, z, coast: false) || MathF.Abs(Ground(x, z) - ground) > 12f) return null;
         }
         var cut = new SinkholeCut(cx, cz, radius, ground, floor, SplitMix64.Unit(hash, 12) * MathF.Tau,
-            SplitMix64.Unit(hash, 13) * MathF.Tau);
+            SplitMix64.Unit(hash, 13) * MathF.Tau, Desert: bare);
         return new AnomalySite(AnomalyKind.Sinkhole, cx, cz, bare, sinkhole: cut);
     }
 

@@ -94,6 +94,15 @@ public static class AnomalyConfig
     public const float SinkholeSlumpRadii = 1.5f;
     // The floor never sinks under this y
     public const int SinkholeMinFloorY = -48;
+    // The floor rises over its lowest level in mounds this high, one per this many blocks, and in rubble this high
+    // banked against the wall from this share of the radius out
+    public const float SinkholeMoundHeight = 2.6f;
+    public const float SinkholeMoundBlocks = 4.5f;
+    public const float SinkholeRubbleHeight = 2.5f;
+    public const float SinkholeRubbleFrom = 0.6f;
+    // A desert sinkhole's rock is sandstone this many blocks past its wall and this deep under its floor
+    public const float SinkholeShellThickness = 3f;
+    public const int SinkholeShellDepth = 4;
 
     // --- Slot canyons: a narrow winding slot cut clean through a hill, ending at the ground on both sides ---
     public const float SlotMinLength = 70f;
