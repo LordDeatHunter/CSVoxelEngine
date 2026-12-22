@@ -33,6 +33,8 @@ public sealed class MapTracker(IMapCells cells)
     private readonly List<(MapLayer Layer, int X, int Z)> _pickKeys = [];
     private readonly List<MapTile> _changed = [];
     private MapTile? _spare;
+    // Scans the elapsed time has paid for (MapConfig.TilesPerSecond); full at first, so a map shows at once
+    private float _scanCredit = MapConfig.TilesPerFrame;
     private (int X, int Z)? _focus;
 
     /// <summary>The layer the map shows.</summary>
@@ -94,8 +96,8 @@ public sealed class MapTracker(IMapCells cells)
 
     /// <summary>
     /// The frame's step for an eye at <paramref name="eye"/>: picks the layer (with its switch hold), queues the
-    /// columns around a newly entered chunk column and rescans up to <see cref="MapConfig.TilesPerFrame"/> of the due
-    /// ones, nearest first. <see cref="Changed"/> lists them afterwards.
+    /// columns around a newly entered chunk column and rescans the due ones, nearest first, as
+    /// many as <see cref="MapConfig.TilesPerSecond"/> and <see cref="MapConfig.TilesPerFrame"/> allow. <see cref="Changed"/> lists them afterwards.
     /// </summary>
     public void Update(Vector3 eye, float deltaTime)
     {
@@ -112,6 +114,7 @@ public sealed class MapTracker(IMapCells cells)
             QueueAround(focus.Item1, focus.Item2, missingOnly: _focus != null);
             _focus = focus;
         }
+        _scanCredit = MathF.Min(_scanCredit + deltaTime * MapConfig.TilesPerSecond, MapConfig.TilesPerFrame);
         ScanDue(focus.Item1, focus.Item2);
         if (_tiles.Count > MapConfig.MaxTiles)
             EvictFarthest(focus.Item1, focus.Item2);
@@ -156,7 +159,8 @@ public sealed class MapTracker(IMapCells cells)
     // Rescans the nearest due columns; one beyond the scan radius is dropped (it comes back if the player returns)
     private void ScanDue(int focusX, int focusZ)
     {
-        if (_dirty.Count == 0) return;
+        var limit = (int)_scanCredit;
+        if (_dirty.Count == 0 || limit == 0) return;
         const int radiusSq = MapConfig.ScanRadiusChunks * MapConfig.ScanRadiusChunks;
         _pick.Clear();
         _far.Clear();
@@ -169,13 +173,14 @@ public sealed class MapTracker(IMapCells cells)
                 continue;
             }
 
-            if (_pick.Count == MapConfig.TilesPerFrame && distanceSq >= _pick[^1].DistanceSq) continue;
+            if (_pick.Count == limit && distanceSq >= _pick[^1].DistanceSq) continue;
             var at = _pick.Count;
             while (at > 0 && _pick[at - 1].DistanceSq > distanceSq) at--;
             _pick.Insert(at, (x, z, distanceSq));
-            if (_pick.Count > MapConfig.TilesPerFrame) _pick.RemoveAt(MapConfig.TilesPerFrame);
+            if (_pick.Count > limit) _pick.RemoveAt(limit);
         }
 
+        _scanCredit -= _pick.Count;
         foreach (var column in _far) _dirty.Remove(column);
         // Off the list first: a scan may put its southern neighbor back on it
         foreach (var (x, z, _) in _pick) _dirty.Remove((x, z));

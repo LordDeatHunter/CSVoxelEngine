@@ -25,7 +25,9 @@ public static class MapConfig
     // --- Scanning (MapTracker) ---
     // Chunk columns around the player kept scanned; the streaming radius, so the map shows everything loaded
     public const int ScanRadiusChunks = StreamingConfig.ChunkRadius;
-    // Tiles (chunk columns) rescanned per frame at most, nearest first
+    // Tiles (chunk columns) rescanned at most, nearest first: a second, and in one frame however long it was. Per second
+    // because a column streaming in changes once for every chunk meshed in it, and a high framerate would scan it for each
+    public const int TilesPerSecond = 720;
     public const int TilesPerFrame = 12;
     // Explored tiles kept for the session at most; past it the farthest go first
     public const int MaxTiles = 16384;

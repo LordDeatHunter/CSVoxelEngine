@@ -58,7 +58,7 @@ until panned, every open starts on the player again, and CENTER goes back to tha
 name of a waystone under the pointer shows, and so do the pointer's block coordinates, but only in creative or with a compass on the hotbar. The data is GL-free in `src/Map/`:
 - **Tiles.** `MapTracker` (one per client world, built by `WorldRenderer` on the first HUD frame, so a server never
   scans) keeps a `MapTile` (16x16 packed sRGB texels, alpha 0 unexplored, plus each column's height) per (layer, chunk
-  column) and rescans `MapConfig.TilesPerFrame` due ones a frame, nearest first. A column comes due when a chunk in it
+  column) and rescans the due ones nearest first, `MapConfig.TilesPerSecond` a second and `TilesPerFrame` a frame at most. A column comes due when a chunk in it
   takes a mesh (`ChunkManager.ChunkMeshed`, raised by `ChunkMeshScheduler.ApplyMesh`): every block edit ends in a
   remesh, so placing, mining, blasts, fluids and a server's mirrored cells reach the map with no edit-path hook. A chunk deeper than
   the lowest one the tile looked into (`MapTile.LowestChunk`) cannot show, so its remesh costs no rescan. Entering

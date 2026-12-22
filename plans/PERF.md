@@ -33,30 +33,7 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Main thread
 
-- [ ] **`F79` Small CPU cleanups** - P3, S. Together under about 0.1 ms, so only when the file is open anyway: a per-frame uniform
-  buffer instead of ~55 `SetUniform` calls per program (0.01-0.03 ms); `TextureUnitCache` tracks 5 units, so units 6 and 7 rebind on
-  every replay; HUD text and icon batching (0.02-0.03 ms with the overlay off); `foreach` over interface lists in `AmbientEffects`
-  and `WildlifeManager`; `MobCaps` recounts.
-
-- [ ] **`F8` `lod` CPU spike and `lodPass` worst** (low priority; T1000: 0.91 ms, 6%, worst 10.7 ms GPU). F59 (landed) had the everyday cost.
-  - **Files**: `Lod/LodManager.cs`, `LodCoverPass.cs`, `LodRegionSet.cs`. The 1306 ms single-frame `lod`
-    spike of 2026-10-28 did not reproduce in three 2026-10-31 runs (worst 24-31 ms). If it returns,
-    capture a per-region `// TEMP-DIAG` timer (unload storm vs synchronous work vs cover pass) before assuming a cause.
-  - **Win**: estimated; only the rare hitch. **Verify**: perf-fly `lod` worst over three runs, far-teleport
-    leg. **Invariant**: LOD nesting and burial unchanged; GL on the main thread.
-
 #### GPU
-
-- [ ] **`F9` GPU occlusion culling** (the old Phase 5): the opaque chunk pass's order-preserving Hi-Z cull
-  landed 2026-11-01, see Reference (its sub-box test, F51, 2026-12-05). Left open: the mirror and translucent
-  passes are not occlusion-culled, the shadow cascades gain nothing, and the frustum test and sort stay on the CPU.
-  The lever left is inside the commands the cull keeps: a 2026-12-05 `// TEMP-DIAG` (perf-cull, T1000) redrew every
-  kept opaque command alone against the final depth under an any-samples query, and ~180 kept commands holding
-  70-74% of the drawn indices at the perf-lab worldgen pose (47-98% along perf-fly) passed no sample. They are whole
-  chunks the Hi-Z cannot prove hidden at its half-resolution, conservative-max pyramid. Untried: per-section commands
-  (a chunk's opaque range split into vertical slabs with their own boxes, so a slab under the surface is culled
-  while the top one draws; that is a mesh-layout change, perf-mesh-weight's area), and a depth pyramid from a cheap
-  occluder pass (the LOD or the previous frame's near chunks) drawn before the first segment.
 
 - [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
   - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
@@ -68,11 +45,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   - **Win**: *estimated* 0.3 ms CPU while streaming, nothing settled; certain: about 9x less memory and upload per merged face, half for the rest
     (the opaque pool is 2-2.5 GB on an 8 GB card). **Verify**: `perf-bench` pairs, every visual scenario. **Invariant**: cube faces stay
     exact; models may round by a fraction of a texel.
-
-- [ ] **`F23` Uniform churn: the per-draw matrices** - P3, M. `SetDrawUniforms` now writes alpha and the entity light
-  only when they change (see Landed results); every entity, drop and rig-part draw still uploads its model and MVP
-  matrices. Computing the MVP in the vertex shader from a per-pass view-projection would drop one of the two, and a
-  per-frame UBO plus per-object instance data most of the rest.
 
 - [ ] **`F24` The generated world on a low-end GPU** - P1, M. **Measured** (2026-12-03, Quadro T1000 Max-Q 4 GB laptop,
   Release, `tools/perf-lab.ps1`, VOXEL_TIME=147, one run): the settled generated world (`perf-lab/worldgen.json`,
@@ -95,19 +67,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
   like a const); worldgen stays a pure function of position and seed.
 
-
-- [ ] **`F42` The greedy merge rate** - P2, L. A headless composition probe over three generated sites
-  (perf-mesh-weight, 2026-12-05) found the greedy pass merging almost nothing: unit-size quads were 34-71% of the
-  camera indices and merges above one cell only 2-9% of the axis-aligned ones (stone in cave walls, frost stone and
-  permafrost lead). A run grows only where its per-corner AO, light and tint codes match at both ends, and smooth light
-  and AO differ from cell to cell on any uneven surface.
-  - **Files**: `Chunks/Meshing/ChunkMesher.cs` (`EmitGreedyRun`), the world vertex and fragment shaders
-    (`shader-sync`). The lever is moving AO and light out of the merge key: sample them per fragment (a per-chunk 3D
-    light texture, or AO from the block bits) so a plane merges like the shadow casters do.
-  - **Win**: estimated; the camera indices of the solid part could fall by half or more, and with them `worldPass`'s
-    vertex work (F38 showed the camera pass is partly vertex-bound: leaving out back-facing buckets saved 0.46 ms).
-    **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
-    per pixel.
 
 - [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
   64 blocks since 2026-12-21, see Landed results.)
@@ -620,6 +579,10 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The map's scans are paced per second (F92)** (2026-12-22, RTX 3070, 1080p High, 3 pairs): up to 12 columns were rescanned every frame, so a
+  high framerate scanned a column streaming in once for nearly every chunk meshed in it. At 720 a second, what 60 fps always did, `uiPass`
+  while flying went from 0.211 to 0.130 ms CPU (+-0.070); the mean frame did not move (GPU-bound at that moment).
 
 - **Garbage by call site (F52, F11)** (2026-12-22, i5-12600KF, `dotnet-trace --profile gc-verbose` over `perf-bench`, one run before and one
   after): main thread 2.16 to 0.95 MB/s settled (about 6 to 2.6 KB a frame) and 2.11 to 1.78 flying; workers 79 to 40 MB/s settled and 157 to
@@ -1541,6 +1504,15 @@ and steps the far key light by under half a texel between renders).
 - Waiting for the diagonal neighbors before a first mesh (the rest of G21, 2026-12-22, RTX 3070): the remesh pacing (Landed results) already
   took about a quarter of the repeat builds out of a run and the streaming frame did not move (+0.03 +-0.27 ms), so the repeats are not
   what a flight pays for, and holding first meshes back would leave holes.
+- Merging faces across light and AO (F42, 2026-12-22, RTX 3070, 1080p High, 3 pairs): a build that ignored both in the merge key, the most any
+  design could merge, drew 17% fewer vertices on the surface, 29% in caves and 34% in hell, and the settled GPU time stayed (2.546 to 2.541 ms,
+  +-0.067). With F18's padded vertex, chunk vertices do not limit this card; a vertex-bound laptop (F38) may differ.
+- More Hi-Z sub-boxes, slabs or an occluder pre-pass (F9, 2026-12-22): they can only remove hidden geometry, and geometry does not limit the
+  frame (F42, F18), while F50 and F62 took what the cull itself cost. The mirror and translucent passes stay without occlusion culling.
+- The per-draw matrices (F23, 2026-12-22, `perf-bench`): all of `entityPass` is 0.07 ms CPU settled and 0.12 flying, so there is under 0.1 ms.
+- The `lod` spike (F8, 2026-12-22, 3 runs with a far teleport each): worst 2.4 ms CPU, `lodPass` worst 1.4 ms GPU. The spike did not return.
+- Small CPU cleanups (F79, *estimated*): a uniform buffer for ~55 `SetUniform` calls a program 0.01-0.03 ms, batched HUD text 0.02-0.03 ms, two
+  more units in `TextureUnitCache`, all of it within the noise of any measurement.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
