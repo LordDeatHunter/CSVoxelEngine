@@ -53,12 +53,17 @@ public sealed class MapTracker(IMapCells cells)
     // Whether a layer's tiles are the explored map, kept for the session and saved; a cave slice's are neither
     private static bool IsExplored(MapLayer layer) => layer.Kind != MapLayerKind.Cave;
 
-    /// <summary>A copy of every surface and sky tile, for the save (which may encode it off the main thread).</summary>
+    /// <summary>Every surface and sky tile, for the save (which may encode them off the main thread). They are the
+    /// tracker's own, not copies: a tile handed out is never written again (<see cref="MapTile.IsExported"/>).</summary>
     public List<(MapLayerKind Kind, MapTile Tile)> ExportExplored()
     {
         var tiles = new List<(MapLayerKind, MapTile)>();
         foreach (var ((layer, _, _), tile) in _tiles)
-            if (IsExplored(layer)) tiles.Add((layer.Kind, tile.Clone()));
+        {
+            if (!IsExplored(layer)) continue;
+            tile.IsExported = true;
+            tiles.Add((layer.Kind, tile));
+        }
         return tiles;
     }
 
@@ -178,7 +183,7 @@ public sealed class MapTracker(IMapCells cells)
     }
 
     // Scans into a spare tile and swaps it in only when it found something, so an explored tile whose chunks have
-    // since unloaded is never blanked; the tile it replaces becomes the next spare
+    // since unloaded is never blanked; the tile it replaces becomes the next spare, unless a save may still read it
     private void Scan(int chunkX, int chunkZ)
     {
         var layer = Layer;
@@ -200,7 +205,7 @@ public sealed class MapTracker(IMapCells cells)
         if (IsExplored(layer)) ExploredVersion++;
         if (replaced != null)
         {
-            _spare = replaced;
+            if (!replaced.IsExported) _spare = replaced;
             return;
         }
         // The tile to the south shades its top row against this one, which it found missing

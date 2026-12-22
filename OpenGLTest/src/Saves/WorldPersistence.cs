@@ -149,7 +149,7 @@ internal sealed class WorldPersistence
         SaveClientMapIfChanged(wait: false);
     }
 
-    // The client twin of SaveMapIfChanged: the same copy-then-encode, written to the client's cache file
+    // The client twin of SaveMapIfChanged: the same list-then-encode, written to the client's cache file
     private void SaveClientMapIfChanged(bool wait)
     {
         if (ClientMapPath is not { } path || _world.Renderer.Map is not { } map)
@@ -647,7 +647,7 @@ internal sealed class WorldPersistence
 
     /// <summary>
     /// Enqueues <see cref="MapSaveCodec.FileName"/> when the explored map changed since the last write; does nothing
-    /// without a save store or before the HUD built the map. The tiles are copied here, on the main thread, and encoded
+    /// without a save store or before the HUD built the map. The tiles are listed here, on the main thread, and encoded
     /// (a few MB deflated) on a pool thread during play, one encode at a time, so an autosave never hitches;
     /// <paramref name="wait"/> (the closing flush) first waits for one in flight, then encodes inline, so the last write
     /// queued is always the newest map.

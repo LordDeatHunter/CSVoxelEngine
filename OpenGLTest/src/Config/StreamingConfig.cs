@@ -13,6 +13,17 @@ public static class StreamingConfig
     // How many completed meshes to upload to GPU per frame
     public const int MaxMeshUploadsPerFrame = 32;
 
+    // The main-thread time those uploads may take, per mesh of the frame's upload budget (32 meshes: 2 ms), checked
+    // before each: a frame whose meshes are big or whose driver is slow leaves the rest for the next one. The first
+    // few always go, so a slow machine still makes progress.
+    public const double MeshUploadMillisecondsPerMesh = 2.0 / MaxMeshUploadsPerFrame;
+    public const int MinMeshUploadsPerFrame = 4;
+
+    // How many loaded chunks the unload scan looks at per frame, and how many it drops at most: a border crossing drops
+    // ~100 a frame over ~9 frames, a teleport the whole sphere over ~70.
+    public const int ChunkUnloadScanPerFrame = 2048;
+    public const int ChunkUnloadsPerFrame = 256;
+
     // How many dirty chunks to process per frame (kick off mesh gen)
     public const int MaxDirtyChunksPerFrame = 64;
 

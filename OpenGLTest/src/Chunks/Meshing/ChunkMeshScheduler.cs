@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
+using System.Threading.Tasks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
 using VoxelEngine.Lod;
@@ -59,8 +61,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     internal Action<Chunk>? BuildFinishedForTests { get; set; }
 
     /// <summary>
-    /// Finished meshes <see cref="ApplyCompletedMeshes"/> uploads per frame (the rest wait for the
-    /// next). Defaults to <see cref="StreamingConfig.MaxMeshUploadsPerFrame"/>; World raises it
+    /// Finished meshes <see cref="ApplyCompletedMeshes"/> uploads per frame at most, in
+    /// <see cref="StreamingConfig.MeshUploadMillisecondsPerMesh"/> each (the rest wait for the next). Defaults to <see cref="StreamingConfig.MaxMeshUploadsPerFrame"/>; World raises it
     /// while a world is loading and restores it when the world starts playing. Main thread only.
     /// </summary>
     public int MeshUploadBudget { get; set; } = StreamingConfig.MaxMeshUploadsPerFrame;
@@ -152,6 +154,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             });
 
             var appliedCount = 0;
+            var started = Stopwatch.GetTimestamp();
+            var timeBudget = MeshUploadBudget * StreamingConfig.MeshUploadMillisecondsPerMesh;
 
             while (consumed < _applyScratch.Count)
             {
@@ -177,7 +181,9 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
                     continue;
                 }
 
-                if (appliedCount < MeshUploadBudget)
+                if (appliedCount < MeshUploadBudget
+                    && (appliedCount < StreamingConfig.MinMeshUploadsPerFrame
+                        || Stopwatch.GetElapsedTime(started).TotalMilliseconds < timeBudget))
                 {
                     ApplyMesh(chunk, meshData);
                     appliedCount++;
@@ -478,14 +484,16 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// cell. Batches nest.</summary>
     public void BeginBatch() => _batchDepth++;
 
-    /// <summary>Closes a batch: the outermost close meshes every chunk the batch touched, once each.</summary>
+    /// <summary>Closes a batch: the outermost close meshes every chunk the batch touched, once each, the builds side by
+    /// side.</summary>
     public void EndBatch()
     {
         if (--_batchDepth > 0) return;
         _batchDepth = 0;
-        for (var i = 0; i < _batched.Count; i++)
-            ImmediateRemesh(_batched[i]);
+        foreach (var pos in _batched)
+            QueueImmediate(pos);
         _batched.Clear();
+        RemeshQueued();
     }
 
     /// <summary>
@@ -500,6 +508,19 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
         }
 
+        QueueImmediate(pos);
+        RemeshQueued();
+    }
+
+    // The chunks RemeshQueued builds now, and the mesh of each. Main thread only, but for the build itself, which
+    // writes its own slot
+    private readonly List<(long Key, Chunk Chunk)> _immediate = [];
+    private ChunkMeshData?[] _immediateMeshes = new ChunkMeshData?[4];
+    private Action<int>? _buildImmediate;
+
+    // Puts a chunk on the list of builds to run now, when it can be meshed; otherwise leaves it as dirty as it must be
+    private void QueueImmediate(Vector3 pos)
+    {
         // One pack for the whole call: the lookup, the _generatingMeshes probe and both dirty
         // re-adds below all take it, where the Vector3 spelling packed once for the lookup and
         // again below.
@@ -525,32 +546,61 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             return;
         }
 
-        var meshData = chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
-        if (meshData == null)
-        {
-            // Lost a face neighbor to an unload mid-call: retry rather than bake a hole in
-            _dirtyInbox.Enqueue(key);
-            return;
-        }
-
-        ApplyMesh(chunk, meshData);
-
-        // A build that started before this edit can still finish afterwards with its pre-edit
-        // snapshot and overwrite this fresh mesh; leaving a dirty entry guarantees the
-        // post-edit rebuild wins in the end.
-        if (_generatingMeshes.ContainsKey(key))
-            _dirtyInbox.Enqueue(key);
+        _immediate.Add((key, chunk));
     }
+
+    // Builds the queued chunks and uploads them. One runs here; several (an edit on a chunk border) are shared with the
+    // thread pool, and Parallel.For runs whatever the pool has not picked up on this thread, so a busy pool never delays them
+    private void RemeshQueued()
+    {
+        var count = _immediate.Count;
+        if (count == 0) return;
+        if (_immediateMeshes.Length < count) _immediateMeshes = new ChunkMeshData?[count];
+        try
+        {
+            if (count == 1) BuildImmediate(0);
+            else Parallel.For(0, count, _buildImmediate ??= BuildImmediate);
+
+            for (var i = 0; i < count; i++)
+            {
+                var (key, chunk) = _immediate[i];
+                // Lost a face neighbor to an unload mid-call: retry rather than bake a hole in
+                if (_immediateMeshes[i] is not { } meshData)
+                {
+                    _dirtyInbox.Enqueue(key);
+                    continue;
+                }
+
+                _immediateMeshes[i] = null;
+                ApplyMesh(chunk, meshData);
+
+                // A build that started before this edit can still finish afterwards with its pre-edit
+                // snapshot and overwrite this fresh mesh; leaving a dirty entry guarantees the
+                // post-edit rebuild wins in the end.
+                if (_generatingMeshes.ContainsKey(key))
+                    _dirtyInbox.Enqueue(key);
+            }
+        }
+        finally
+        {
+            _immediate.Clear();
+            Array.Clear(_immediateMeshes);
+        }
+    }
+
+    private void BuildImmediate(int i) =>
+        _immediateMeshes[i] = _immediate[i].Chunk.GenerateMeshData(manager, greedy: true, shadowCasters: true);
 
     /// <summary>
     /// Synchronously remeshes the edited chunk plus every face neighbor sharing the edited
     /// cell, so a block broken or placed on a chunk border never leaves a one-frame hole in
     /// the neighbor's mesh while the async dirty budget catches up (the neighbor's border
-    /// face was culled against the old block and only a rebuild brings it back). Chunks in
-    /// light radius still rebuild async through <see cref="MarkLightDirty"/>.
+    /// face was culled against the old block and only a rebuild brings it back). The up to four builds run side by
+    /// side, as one batch. Chunks in light radius still rebuild async through <see cref="MarkLightDirty"/>.
     /// </summary>
     public void ImmediateRemeshWithBorders(Vector3 chunkPos, Vector3 cell)
     {
+        BeginBatch();
         ImmediateRemesh(chunkPos);
 
         var localX = (int)(cell.X - chunkPos.X * Chunk.Size);
@@ -563,6 +613,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         else if (localY == Chunk.Size - 1) ImmediateRemesh(chunkPos + new Vector3(0, 1, 0));
         if (localZ == 0) ImmediateRemesh(chunkPos + new Vector3(0, 0, -1));
         else if (localZ == Chunk.Size - 1) ImmediateRemesh(chunkPos + new Vector3(0, 0, 1));
+        EndBatch();
     }
 
     /// <summary>Marks the chunk with this packed key dirty; thread-safe, called by QueueChunk on the generation workers and by ApplyStreamedChunk.</summary>

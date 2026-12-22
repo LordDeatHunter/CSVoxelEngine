@@ -70,6 +70,7 @@ streams in `WorldPhase.Loading` behind an animated loading screen (`LoadingScree
 `LoadingScreenRenderer.DrawLoadingScreen`: a progress bar eased monotonically toward `World.LoadProgress`, a
 wall-clock spinner, the world name and `Generating terrain...` for a new world vs `Loading
 world...` for a saved one) and is **never rendered** until `IsLoaded`; after that the overlay
+stays opaque for the first `HudConfig.LoadingCoveredFrames` world frames (each pass pays its first use there) and then
 fades out over `HudConfig.LoadingFadeSeconds` (`UiPasses.RenderLoadingOverlay`).
 While `!World.IsPlaying` Program runs no gameplay input, no pause menu and no inventory, and the
 cursor stays captured from the World constructor on, so the Loading -> Playing flip never jumps
@@ -250,9 +251,9 @@ store-failure notice without escaping the input handler, while DELETE remains av
   since the prior save: a missing map stays absent until exploration advances the version, while importing valid map
   data itself advances it. The store marks parser-rejected existing bytes for its `.bad` set-aside before replacement;
   the original is retained when that move succeeds. A server never writes one and a world whose HUD never drew keeps
-  its file untouched. At autosave it copies
+  its file untouched. At autosave it lists
   the tiles on the main thread
-  (`ExportExplored`; the tracker reuses tile objects) and deflates them on a pool thread, one encode at a time, so an
+  (`ExportExplored`; no copy, the tracker never scans into a tile it handed out) and deflates them on a pool thread, one encode at a time, so an
   autosave never hitches; the closing flush waits for one in flight and encodes inline, so the last write queued is the
   newest map. The first map update after a load rescans every column in range, so tiles saved before a crash catch up
   with the chunks. A damaged or foreign file reads as an unexplored map with one warning. `MapSaveTests`.

@@ -8,17 +8,20 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <summary>
 /// The map's GL textures: one per region of <see cref="RegionChunks"/> x <see cref="RegionChunks"/> chunk columns of
 /// the current layer, a single-slice RGBA8 array texture (the ui shader samples arrays) of one texel per block with
-/// nearest filtering and no mips. A region's texture is created the first time a map draws it, filled from every tile
-/// the <see cref="MapTracker"/> holds there; afterwards each rescanned tile is copied in by
-/// <see cref="Sync"/>. A region with no tile has no texture and is remembered as empty until a tile lands in it. A
-/// layer switch drops them all; past <see cref="MaxRegions"/> the least recently drawn go first. Render thread only.
+/// nearest filtering and no mips. Each is a view of one slice of a block of <see cref="BlockSlices"/>, the first block
+/// made at load: a texture created in flight stalled the driver for 12 ms now and then (PERF.md F70). A region takes a
+/// slice the first time a map draws it, filled in one upload from every tile the <see cref="MapTracker"/> holds there;
+/// afterwards each rescanned tile is copied in by <see cref="Sync"/>. A region with no tile takes none and is
+/// remembered as empty until a tile lands in it. A layer switch hands them all back; past <see cref="MaxRegions"/> the
+/// least recently drawn go first. Render thread only.
 /// </summary>
-internal sealed class MapRegionTextures(GL gl) : IDisposable
+internal sealed class MapRegionTextures : IDisposable
 {
     private const int RegionShift = 3;
     public const int RegionChunks = 1 << RegionShift;
     public const int RegionBlocks = RegionChunks * MapTile.Size;
     private const int MaxRegions = 384;
+    private const int BlockSlices = 64;
 
     private sealed class Region
     {
@@ -26,26 +29,39 @@ internal sealed class MapRegionTextures(GL gl) : IDisposable
         public long LastDrawn;
     }
 
+    private readonly GL _gl;
+    private readonly List<uint> _blocks = [];
+    private readonly List<uint> _views = [];
+    // The views no region holds
+    private readonly Stack<uint> _free = new();
     private readonly Dictionary<(int X, int Z), Region> _regions = new();
     private readonly HashSet<(int X, int Z)> _empty = [];
     private readonly List<(int X, int Z)> _evict = [];
-    private static readonly byte[] Clear = new byte[RegionBlocks * RegionBlocks * 4];
+    // A new region's texels, put together here so the texture is made with one upload. Each texel packs R
+    // in its low byte, so the uints are the RGBA bytes in order on a little-endian CPU
+    private readonly uint[] _texels = new uint[RegionBlocks * RegionBlocks];
     private MapTracker? _tracker;
     private MapLayer? _layer;
     private long _frame;
+
+    public MapRegionTextures(GL gl)
+    {
+        _gl = gl;
+        AddBlock();
+    }
 
     /// <summary>The region holding chunk column (chunkX, chunkZ).</summary>
     public static (int X, int Z) RegionOf(int chunkX, int chunkZ) =>
         (chunkX >> RegionShift, chunkZ >> RegionShift);
 
     /// <summary>Takes the frame's rescanned tiles (call once a frame, after <see cref="MapTracker.Update"/>). A new
-    /// tracker (another world) or a new layer drops every texture.</summary>
+    /// tracker (another world) or a new layer hands every texture back.</summary>
     public void Sync(MapTracker tracker)
     {
         _frame++;
         if (!ReferenceEquals(_tracker, tracker) || _layer != tracker.Layer)
         {
-            DeleteAll();
+            ReleaseAll();
             _tracker = tracker;
             _layer = tracker.Layer;
         }
@@ -58,7 +74,7 @@ internal sealed class MapRegionTextures(GL gl) : IDisposable
         }
     }
 
-    /// <summary>The texture of region (regionX, regionZ), created and filled on first use; 0 when the tracker holds
+    /// <summary>The texture of region (regionX, regionZ), taken and filled on first use; 0 when the tracker holds
     /// no tile there.</summary>
     public uint TextureFor(int regionX, int regionZ, MapTracker tracker)
     {
@@ -70,56 +86,64 @@ internal sealed class MapRegionTextures(GL gl) : IDisposable
         }
         if (_empty.Contains(key)) return 0;
 
-        uint texture = 0;
+        var any = false;
         for (var dz = 0; dz < RegionChunks; dz++)
         for (var dx = 0; dx < RegionChunks; dx++)
         {
             if (!tracker.TryGetTile(regionX * RegionChunks + dx, regionZ * RegionChunks + dz, out var tile)) continue;
-            if (texture == 0) texture = Create();
-            UploadTile(texture, tile);
+            if (!any) Array.Clear(_texels);
+            any = true;
+            for (var row = 0; row < MapTile.Size; row++)
+                tile.Texels.AsSpan(row * MapTile.Size, MapTile.Size)
+                    .CopyTo(_texels.AsSpan((dz * MapTile.Size + row) * RegionBlocks + dx * MapTile.Size));
         }
-        if (texture == 0)
+        if (!any)
         {
             _empty.Add(key);
             return 0;
         }
         if (_regions.Count >= MaxRegions) EvictOldest();
+        if (_free.Count == 0) AddBlock();
+        var texture = _free.Pop();
+        Upload(texture, 0, 0, RegionBlocks, _texels);
         _regions[key] = new Region { Texture = texture, LastDrawn = _frame };
         return texture;
     }
 
-    private uint Create()
+    // A block of slices more: its storage, and a view of each slice for a region to take
+    private void AddBlock()
     {
-        var texture = gl.GenTexture();
-        gl.BindTexture(TextureTarget.Texture2DArray, texture);
-        unsafe
+        var storage = _gl.GenTexture();
+        _gl.BindTexture(TextureTarget.Texture2DArray, storage);
+        _gl.TexStorage3D(TextureTarget.Texture2DArray, 1, SizedInternalFormat.Rgba8, RegionBlocks, RegionBlocks, BlockSlices);
+        _blocks.Add(storage);
+        for (var slice = 0u; slice < BlockSlices; slice++)
         {
-            fixed (byte* pixels = Clear)
-                gl.TexImage3D(TextureTarget.Texture2DArray, 0, (int)InternalFormat.Rgba8, RegionBlocks, RegionBlocks, 1u, 0,
-                    PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
+            var view = _gl.GenTexture();
+            _gl.TextureView(view, TextureTarget.Texture2DArray, storage, SizedInternalFormat.Rgba8, 0, 1, slice, 1);
+            _gl.BindTexture(TextureTarget.Texture2DArray, view);
+            _gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinFilter, (int)GLEnum.Nearest);
+            _gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMagFilter, (int)GLEnum.Nearest);
+            _gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
+            _gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
+            _views.Add(view);
+            _free.Push(view);
         }
-        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMinFilter, (int)GLEnum.Nearest);
-        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMagFilter, (int)GLEnum.Nearest);
-        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
-        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
-        gl.TexParameter(TextureTarget.Texture2DArray, TextureParameterName.TextureMaxLevel, 0);
-        gl.BindTexture(TextureTarget.Texture2DArray, 0);
-        return texture;
+        _gl.BindTexture(TextureTarget.Texture2DArray, 0);
     }
 
-    private void UploadTile(uint texture, MapTile tile)
+    private void UploadTile(uint texture, MapTile tile) =>
+        Upload(texture, (tile.ChunkX & (RegionChunks - 1)) * MapTile.Size, (tile.ChunkZ & (RegionChunks - 1)) * MapTile.Size,
+            MapTile.Size, tile.Texels);
+
+    // Copies a square of texels into a region's texture at (x, y)
+    private unsafe void Upload(uint texture, int x, int y, int size, uint[] texels)
     {
-        var x = (tile.ChunkX & (RegionChunks - 1)) * MapTile.Size;
-        var y = (tile.ChunkZ & (RegionChunks - 1)) * MapTile.Size;
-        gl.BindTexture(TextureTarget.Texture2DArray, texture);
-        unsafe
-        {
-            // Each texel packs R in its low byte, so the uints are the RGBA bytes in order on a little-endian CPU
-            fixed (uint* pixels = tile.Texels)
-                gl.TexSubImage3D(TextureTarget.Texture2DArray, 0, x, y, 0, MapTile.Size, MapTile.Size, 1u,
-                    PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
-        }
-        gl.BindTexture(TextureTarget.Texture2DArray, 0);
+        _gl.BindTexture(TextureTarget.Texture2DArray, texture);
+        fixed (uint* pixels = texels)
+            _gl.TexSubImage3D(TextureTarget.Texture2DArray, 0, x, y, 0, (uint)size, (uint)size, 1u,
+                PixelFormat.Rgba, PixelType.UnsignedByte, pixels);
+        _gl.BindTexture(TextureTarget.Texture2DArray, 0);
     }
 
     private void EvictOldest()
@@ -131,18 +155,22 @@ internal sealed class MapRegionTextures(GL gl) : IDisposable
         var drop = Math.Max(1, _evict.Count / 4);
         for (var i = 0; i < drop && i < _evict.Count; i++)
         {
-            gl.DeleteTexture(_regions[_evict[i]].Texture);
+            _free.Push(_regions[_evict[i]].Texture);
             _regions.Remove(_evict[i]);
         }
     }
 
-    private void DeleteAll()
+    private void ReleaseAll()
     {
         foreach (var region in _regions.Values)
-            gl.DeleteTexture(region.Texture);
+            _free.Push(region.Texture);
         _regions.Clear();
         _empty.Clear();
     }
 
-    public void Dispose() => DeleteAll();
+    public void Dispose()
+    {
+        foreach (var view in _views) _gl.DeleteTexture(view);
+        foreach (var block in _blocks) _gl.DeleteTexture(block);
+    }
 }

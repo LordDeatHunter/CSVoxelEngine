@@ -70,7 +70,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
                                #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
                                #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes),
-                               #   ChestStates (a chest cell state as generation writes it, tier and seal)
+                               #   ChestStates (a chest cell state as generation writes it, tier and seal),
+                               #   ChunkUnloads (runs an unload, spread over frames, to its end)
                                #   and the six [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry, LeafStyleCollection and
                                #   GameSettingsCollection the ones that set the leaf style and the settings)

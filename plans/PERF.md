@@ -33,20 +33,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### Main thread
 
-- [ ] **`F70` Smaller main-thread hitches** - P2, each S-M. None moves the mean; each takes a kind of slow frame away.
-  - [ ] Chunk unloads in slices (`ChunkManager`): 1-3 ms at each border crossing, 12-14 ms worst (measured).
-  - [ ] Mesh uploads by time and bytes instead of 32 a frame (`ChunkMeshScheduler.ApplyCompletedMeshes`): `chunkApply` is up to
-    7.6 ms (measured).
-  - [ ] Geometry pool growth in 16-32 MB steps ahead of need (`ChunkGeometryPool`): a 103 ms frame followed one growth step of
-    about 512 MB (matched by log order only; see also F30).
-  - [ ] Edit remeshes of one edit in parallel (`ChunkMeshScheduler.ImmediateRemeshWithBorders`): up to 4 builds run one after
-    another at 0.7-1.0 ms each. The main thread must run any unstarted build itself.
-  - [ ] First-use costs behind the loading screen (`Program`, `RenderManager`): the first world frames cost 138-158 ms in `lighting`
-    and 52-81 ms in `entities` and `uiPass`. Warm the shaders and passes before the world shows.
-  - [ ] Autosave (`WorldPersistence`, `MapTracker`): it clones every explored map tile and builds the JSON on the main thread once a
-    minute. Unmeasured; time it on a large save first.
-  - [ ] Random ticks spread over frames (`RandomTickManager`): about 0.5 ms on a few percent of the frames.
-
 - [ ] **`F75` Station and block-entity draws have no cull** - P2, S. `Rendering/Actors/StationPasses.cs`, `StumpLogPass.cs`: querns,
   power parts, ingot piles, kilns, crucibles and castings draw one by one with no view or distance test. No capture holds a built
   base, so the size is unknown. **Next**: a perf-lab scenario with a full workshop, then cull per chunk like the chests.
@@ -776,6 +762,20 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Smaller main-thread hitches (F70)** (2026-12-22, RTX 3070, `perf-bench`, one run each side; frames counted over the whole 60 s run).
+  Streaming 1% low 98 -> 109 fps, worst frame 18.6 -> 12.2 ms; the means did not move.
+  - *Unloads*: the scan over the 17,000 loaded chunks and its unloads are spread over frames (`ChunkUnloadScanPerFrame`): frames over
+    1 ms 45 -> 12, worst 12.2 -> 3.4 ms.
+  - *Random ticks*: each pass is walked a stretch a frame: frames over 1 ms 58 -> 4.
+  - *Uploads*: at most 2 ms a frame, but always 4 meshes: frames over 3 ms 22 -> 14. One big mesh can still take longer.
+  - *Pool growth*: 32 MB steps. The bench run ends with 2,112 MB committed instead of 2,560 and no long frame at a grow.
+  - *Edits on a chunk border*: the up to 4 builds run side by side; *estimated* 1-3 ms saved per such edit, not measured in play.
+  - *Autosave*: the explored map is handed over instead of copied; the copy took 9-40 ms with a full map (16,384 tiles, headless). The
+    JSON of 200 mobs and 500 drops takes 0.9 ms once warm and stays on the main thread.
+  - *First world frames*: the loading screen covers the first 4 and a long frame no longer swallows its fade. The cost itself remains.
+  - *Found on the way*: the lantern sweep read chunks cell by cell (worst 8.6 -> 0.15 ms, `ChunkBlocks.IndexOf`), and creating a map
+    region texture in flight stalled the driver for 12 ms (regions are now slices made ahead; worst 0.05 ms).
 
 - **A short list for torches, spring steam and lava vents (F64)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): the three
   walks went over every renderable chunk each frame to find the few that burn or steam. `ChunkRenderLists.EmitterChunks` holds just those,

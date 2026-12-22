@@ -22,11 +22,13 @@ public enum LoadingScreenKind
 /// only reads it. A load that timed out still reports IsLoaded, so the bar completes either way.
 /// The shown progress eases toward the real one and never moves backwards, so a load whose
 /// progress estimate dips never makes the bar jump back; once complete the overlay fades out
-/// over <see cref="HudConfig.LoadingFadeSeconds"/>.
+/// over <see cref="HudConfig.LoadingFadeSeconds"/>, after <see cref="HudConfig.LoadingCoveredFrames"/> world frames
+/// it still covers.
 /// </summary>
 public sealed class LoadingScreenView
 {
     private float _fadeTimer;
+    private int _coveredFrames;
 
     public LoadingScreenKind Kind { get; private set; }
 
@@ -60,6 +62,7 @@ public sealed class LoadingScreenView
         FadeAlpha = 1f;
         IsFinished = false;
         _fadeTimer = 0f;
+        _coveredFrames = 0;
     }
 
     /// <summary>
@@ -77,7 +80,13 @@ public sealed class LoadingScreenView
 
         Complete = true;
         ShownProgress = 1f;
-        _fadeTimer += MathF.Max(0f, deltaTime);
+        if (_coveredFrames < HudConfig.LoadingCoveredFrames)
+        {
+            _coveredFrames++;
+            return;
+        }
+
+        _fadeTimer += Math.Clamp(deltaTime, 0f, HudConfig.LoadingFadeMaxStep);
         FadeAlpha = 1f - MathUtils.SmoothStep(_fadeTimer / HudConfig.LoadingFadeSeconds);
         if (_fadeTimer >= HudConfig.LoadingFadeSeconds)
             IsFinished = true;

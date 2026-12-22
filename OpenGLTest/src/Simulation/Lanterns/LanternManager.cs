@@ -52,25 +52,22 @@ public sealed class LanternManager
         {
             if (!chunk.IsBlockDataReady) continue;
             _sweepScratch.Add(chunk);
-            if (_swept.Contains(chunk) || !HoldsLantern(chunk)) continue;
-            int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
-            for (var x = 0; x < Chunk.Size; x++)
-            for (var y = 0; y < Chunk.Size; y++)
-            for (var z = 0; z < Chunk.Size; z++)
-            {
-                var id = chunk.Storage.Get(Chunk.Idx(x, y, z));
-                var cell = (x0 + x, y0 + y, z0 + z);
-                if (LanternState.IsLantern(id) && !_placed.ContainsKey(cell)) Stock(cell, id);
-            }
+            if (_swept.Contains(chunk)) continue;
+            foreach (var id in chunk.Storage.IdSpan)
+                if (LanternState.IsLantern(id)) StockAll(chunk, id);
         }
         (_swept, _sweepScratch) = (_sweepScratch, _swept);
     }
 
-    private static bool HoldsLantern(Chunk chunk)
+    // Stocks every cell of the chunk holding this lantern that has no entry yet
+    private void StockAll(Chunk chunk, ushort id)
     {
-        foreach (var id in chunk.Storage.IdSpan)
-            if (LanternState.IsLantern(id)) return true;
-        return false;
+        int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
+        for (var i = chunk.Storage.IndexOf(id, 0); i >= 0; i = chunk.Storage.IndexOf(id, i + 1))
+        {
+            var cell = (x0 + (i >> 2 * Chunk.SizeShift), y0 + ((i >> Chunk.SizeShift) & Chunk.SizeMask), z0 + (i & Chunk.SizeMask));
+            if (!_placed.ContainsKey(cell)) Stock(cell, id);
+        }
     }
 
     public LanternState? Resolve(PlayerContext player, ChunkManager chunks, int instance, (int X, int Y, int Z) cell)

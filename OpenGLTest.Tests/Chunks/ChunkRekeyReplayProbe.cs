@@ -361,7 +361,7 @@ public sealed class ChunkRekeyReplayProbe
 
         // PHASE 5 - camera chunk (0,0,0). Everything at +-17 or +-24 on an axis is out of range.
         camera.TestTeleport(new Vector3(8f, 8f, 8f), yaw: 0f, pitch: 0f);
-        manager.Update(camera);
+        manager.UpdateUntilUnloaded(camera);
         AssertStayedSynchronous("phase 5");
 
         Assert.False(manager.Chunks.ContainsKey(new Vector3(24, 0, 0)),
@@ -382,7 +382,7 @@ public sealed class ChunkRekeyReplayProbe
         // PHASE 6 - camera chunk (9,0,9). The whole negative 8 band now falls out; the -1/0/1 band
         // and the +8 band stay.
         camera.TestTeleport(new Vector3(9 * Chunk.Size + 8f, 8f, 9 * Chunk.Size + 8f), yaw: 0f, pitch: 0f);
-        manager.Update(camera);
+        manager.UpdateUntilUnloaded(camera);
         AssertStayedSynchronous("phase 6");
 
         Assert.False(manager.Chunks.ContainsKey(new Vector3(-8, 0, -8)),
@@ -507,7 +507,7 @@ public sealed class ChunkRekeyReplayProbe
         while (iterations < SpinBound)
         {
             iterations++;
-            manager.Update(camera);
+            manager.UpdateUntilUnloaded(camera);
 
             var meshedNow = CountMeshed(manager);
             var quiet = manager.DirtyCount == 0 && manager.GeneratingMeshCount == 0 &&

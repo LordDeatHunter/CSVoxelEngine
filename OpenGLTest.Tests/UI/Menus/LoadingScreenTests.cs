@@ -81,6 +81,24 @@ public sealed class LoadingScreenTests
         Assert.True(view.IsFinished);
     }
 
+    /// <summary>The world's first frames are slow (first use of every pass): the cover stays up through them, and a
+    /// slow frame after them moves the fade no further than a short one may.</summary>
+    [Fact]
+    public void SlowFirstFramesNeverShowThroughNorSwallowTheFade()
+    {
+        var view = new LoadingScreenView();
+        view.Begin(LoadingScreenKind.Loading, "w", "c");
+
+        for (var i = 0; i < HudConfig.LoadingCoveredFrames; i++)
+        {
+            view.Update(1f, true, HudConfig.LoadingFadeSeconds * 2f);
+            Assert.Equal(1f, view.FadeAlpha);
+        }
+
+        view.Update(1f, true, HudConfig.LoadingFadeSeconds * 2f);
+        Assert.InRange(view.FadeAlpha, 0.5f, 0.999f);
+    }
+
     [Fact]
     public void SpinnerPhaseIsPeriodicAndBounded()
     {

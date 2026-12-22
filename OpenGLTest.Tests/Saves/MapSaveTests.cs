@@ -151,8 +151,45 @@ public sealed class MapSaveTests : IDisposable
 
         var saved = tracker.ExportExplored();
         Assert.Equal(MapLayerKind.Surface, Assert.Single(saved).Kind);
-        // A copy: later scans reuse the tracker's tile objects, and the save may encode it off the main thread
-        Assert.DoesNotContain(saved, s => tracker.ExportExplored().Any(t => ReferenceEquals(t.Tile, s.Tile)));
+    }
+
+    /// <summary>The save encodes the exported tiles off the main thread while the tracker goes on reusing its tile
+    /// objects: no later scan may write into one it handed out.</summary>
+    [Fact]
+    public void LaterScansNeverChangeAnExportedTile()
+    {
+        var cells = new FakeMapCells();
+        for (var cy = -1; cy <= 12; cy++)
+            cells.Load(0, cy, 0);
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var sand = ContentRegistry.RequireBlock("sand").Id;
+        void Pave(ushort id)
+        {
+            for (var x = 0; x < 16; x++)
+            for (var z = 0; z < 16; z++)
+                cells.Column(x, z, 0, 10, id);
+        }
+
+        Pave(stone);
+        var tracker = new MapTracker(cells);
+        var eye = new Vector3(8.5f, 12.6f, 8.5f);
+        tracker.Update(eye, 0.016f);
+        var exported = Assert.Single(tracker.ExportExplored()).Tile;
+        var texels = (uint[])exported.Texels.Clone();
+        var heights = (short[])exported.Heights.Clone();
+
+        // Twice, so a replaced tile taken back as the spare would be scanned into
+        for (var i = 0; i < 2; i++)
+        {
+            Pave(sand);
+            tracker.MarkChunkDirty(0, 0, 0);
+            tracker.Update(eye, 0.016f);
+        }
+
+        Assert.True(tracker.TryGetTile(0, 0, out var now));
+        Assert.NotEqual(texels, now.Texels);
+        Assert.Equal(texels, exported.Texels);
+        Assert.Equal(heights, exported.Heights);
     }
 
     [Fact]

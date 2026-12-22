@@ -248,6 +248,22 @@ internal sealed class ChunkBlocks
         }
     }
 
+    /// <summary>The first cell at or after <paramref name="from"/> (Idx order) holding <paramref name="id"/>, or -1: a
+    /// vectorized search, for a sweep that looks for a rare block.</summary>
+    internal int IndexOf(ushort id, int from)
+    {
+        if (from >= Chunk.BlockCount) return -1;
+        int at;
+        if (_indices != null)
+        {
+            var slot = IdSpan.IndexOf(id);
+            at = slot < 0 ? -1 : _indices.AsSpan(from).IndexOf((byte)slot);
+        }
+        else if (_direct != null) at = _direct.AsSpan(from).IndexOf(id);
+        else at = _uniform == id ? 0 : -1;
+        return at < 0 ? -1 : from + at;
+    }
+
     /// <summary>The per-cell palette indices of an Indexed storage (Idx order), for the net encoder.</summary>
     internal ReadOnlySpan<byte> IndexSpan =>
         _indices ?? throw new InvalidOperationException($"IndexSpan needs an Indexed storage, not {Mode}.");

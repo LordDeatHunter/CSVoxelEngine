@@ -111,8 +111,9 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `TowerMarkingTests`, `TowerMapItemTests`; `visual-examples/tower-map.json` (`VOXEL_TIME=147`).
 The GL side is `MapRenderer` (built by `UIRenderer`, drawn from `UiPasses.RenderUI`: the minimap after the top strip,
 the map screen over the panels and under the pause menu) and its `MapRegionTextures`: one single-slice RGBA8 array
-texture per 8x8 chunk-column region of the current layer, filled from the tracker's tiles on first draw and patched per
-rescanned tile with `TexSubImage3D`; a layer or world change drops them. The round shape clips with the ui shader's
+texture per 8x8 chunk-column region of the current layer (a view of a slice of a 64-slice block made at load, since creating
+a texture in flight stalled the driver), filled from the tracker's tiles on first draw and patched per rescanned tile with
+`TexSubImage3D`; a layer or world change hands them back. The round shape clips with the ui shader's
 `uClipCircle`. The icons are `assets/textures/ui/map/` (`pin_arrow.png` tinted per kind, `waystone.png`, and
 `tower.png`, a marked tower). `visual-examples/minimap.json` (`VOXEL_TIME=147`).
 

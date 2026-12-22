@@ -363,4 +363,28 @@ public sealed class ChunkBlocksTests
         Assert.True(toIndexed > 0 && toDirect > 0, $"upgrades: {toIndexed} to Indexed, {toDirect} to Direct");
         Assert.Equal(1, sawWrittenValue);
     }
+
+    /// <summary>The search visits exactly the cells holding an id, in order, in every storage mode, and finds nothing
+    /// for an id only a stale palette entry still names.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(ChunkBlocks.PaletteCapacity + 1)]
+    public void IndexOfWalksEveryCellOfAnId(int distinct)
+    {
+        var rng = new Random(distinct);
+        var dense = DenseOf(rng, DistinctIds(rng, distinct));
+        var blocks = ChunkBlocks.FromDense(dense);
+        foreach (var id in dense.Distinct().Take(3).ToArray())
+        {
+            var found = new List<int>();
+            for (var i = blocks.IndexOf(id, 0); i >= 0; i = blocks.IndexOf(id, i + 1)) found.Add(i);
+            Assert.Equal(Enumerable.Range(0, Cells).Where(i => dense[i] == id), found);
+        }
+
+        var gone = dense[0];
+        for (var i = 0; i < Cells; i++)
+            if (blocks.Get(i) == gone) blocks = blocks.Set(i, 0, out _);
+        Assert.Equal(-1, blocks.IndexOf(gone, 0));
+    }
 }

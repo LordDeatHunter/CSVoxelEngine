@@ -192,6 +192,43 @@ public sealed class ChunkManagerTests
     }
 
     /// <summary>
+    /// Chunks that fell out of range leave a slice a frame: every one of them goes, one that is back in range by its
+    /// turn stays, and once the last has gone the removal version has moved, so the generation workers look at all of
+    /// their positions again.
+    /// </summary>
+    [Fact]
+    public void ALongUnloadIsSpreadOverFramesAndAnnouncedWhenItIsDone()
+    {
+        var manager = new ChunkManager(null!);
+        var positions = new List<Vector3>();
+        for (var i = 0; i < StreamingConfig.ChunkUnloadsPerFrame * 2 + 1; i++)
+        {
+            var pos = new Vector3(i % 10, i / 100, i / 10 % 10);
+            var chunk = new Chunk(null!, pos, generateBlockData: false) { IsBlockDataReady = true };
+            manager.Chunks[pos] = chunk;
+            positions.Add(pos);
+        }
+
+        Vector3[] away = [new(1000f, 0f, 1000f)];
+        manager.Update(away);
+        var left = positions.Count(p => manager.Chunks.ContainsKey(p));
+        Assert.InRange(left, 1, positions.Count - 1);
+
+        // The player steps back: whatever has not left yet stays
+        Vector3[] back = [Vector3.Zero];
+        manager.Update(back);
+        Assert.Equal(left, positions.Count(p => manager.Chunks.ContainsKey(p)));
+        var announced = manager.ChunkRemovalVersion;
+
+        away = [new(1000f, 0f, 1000f)];
+        for (var frame = 0; frame < positions.Count; frame++)
+            manager.Update(away);
+        Assert.False(manager.IsUnloading);
+        Assert.All(positions, p => Assert.True(manager.NeedsChunk(p)));
+        Assert.True(manager.ChunkRemovalVersion > announced);
+    }
+
+    /// <summary>
     /// With several streaming foci a chunk stays loaded while ANY focus keeps it inside the load
     /// radius, and leaves only once it is outside all of them; that pass still bumps
     /// <see cref="ChunkManager.ChunkRemovalVersion"/> once, after the whole loop, so the dropped

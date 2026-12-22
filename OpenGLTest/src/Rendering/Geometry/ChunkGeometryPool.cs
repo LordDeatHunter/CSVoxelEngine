@@ -41,7 +41,7 @@ public readonly record struct GeometrySlice(int UnitOffset, int UnitCount, int V
 ///
 /// Where the driver has <c>GL_ARB_sparse_buffer</c> (<see cref="SparseBufferPages"/>) the buffers reserve
 /// <see cref="SparseReserveFactor"/> times the starting size up front and back only the used front with memory, so a
-/// grow commits the next <see cref="SparseGrowthDivisor"/>th of the start in place: nothing is copied, no second buffer
+/// grow commits the next <see cref="SparseStepUnits"/> in place: nothing is copied, no second buffer
 /// coexists with the first, and the VAO keeps its buffers (PERF.md F30). Without it, or past the reservation, the
 /// buffers are immutable-size <c>glBufferStorage</c> allocations, so growing means allocating
 /// a bigger pair and copying the old contents across on the GPU with <c>glCopyBufferSubData</c>.
@@ -137,9 +137,10 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// committed): 4 GB of opaque vertices on a 4 GB card, so the pool can fill the card without ever copying.</summary>
     public const int SparseReserveFactor = 4;
 
-    /// <summary>A sparse pool commits this fraction of its starting units per grow (256 MB of opaque vertices on a
-    /// 4 GB card): with no copy to amortize, a small step keeps memory the view does not need off the card.</summary>
-    public const int SparseGrowthDivisor = 4;
+    /// <summary>A sparse pool commits this many units per grow, 32 MB of vertices and 3 MB of indices: with no copy to
+    /// amortize, a small step keeps memory the view does not need off the card, and the driver zeroes the new pages in
+    /// the frame that commits them, so a 512 MB step cost one long frame (PERF.md F70).</summary>
+    public const int SparseStepUnits = 16384;
 
     private readonly GL _gl;
     private readonly GeometryAllocator _allocator;
@@ -150,7 +151,6 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     // Null for plain storage (no driver support, a refused reservation, or a pool grown past its reservation)
     private SparseBufferPages? _sparse;
     private readonly int _reserveUnits;
-    private readonly int _sparseStepUnits;
     private long _committedVertexBytes, _committedIndexBytes;
 
     /// <param name="gl">The render thread's GL context.</param>
@@ -162,7 +162,6 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         _name = name;
         _allocator = new GeometryAllocator(initialUnits);
         _reserveUnits = initialUnits * SparseReserveFactor;
-        _sparseStepUnits = Math.Max(1, initialUnits / SparseGrowthDivisor);
 
         Vao = gl.GenVertexArray();
         _sparse = SparseBufferPages.TryCreate(gl);
@@ -375,7 +374,8 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     private void Grow(int units)
     {
         var oldUnits = _allocator.Capacity;
-        if (_sparse != null && SparseGrowTarget(oldUnits, units, _sparseStepUnits, _reserveUnits) is { } target)
+        using var zone = TraceRecorder.Zone("pool.grow");
+        if (_sparse != null && SparseGrowTarget(oldUnits, units, SparseStepUnits, _reserveUnits) is { } target)
         {
             CommitThrough(target);
             _allocator.Grow(target);
