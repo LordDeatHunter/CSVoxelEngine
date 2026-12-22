@@ -105,28 +105,6 @@ costs 49-145 ms, of which 69% is tree batch growth, 24% worm cells and 6% neighb
 targets the first two: they amortize over a 64x64 cell in game, and only a cold-start measurement in game would
 justify one.
 
-- [ ] **`G9` Saved-world restore IO** (measure only).
-  - **Files**: `Saves/ChunkSaveStore.cs` (one Deflate file per modified chunk), `Chunk.RestoreFrom` (on the generation
-    worker), `WorldLoadGate`. Time a large save's loading phase before proposing region files (a save-format change).
-  - **Win**: unknown until measured. **Verify**: a loading-phase timer on a heavily edited world. **Invariant**: the
-    store's write and lookup ordering (`ChunkSaveStore`'s class doc).
-  - **Note**: the chunk save is v3 since 2026-11-10 (ids widened to `ushort`; a chunk whose palette passes 255 names
-    stores 2-byte indices per cell), so any restore IO number taken before then predates the format. Palette chunk
-    storage (also 2026-11-10) kept the v3 bytes identical; a restore now ends in `ChunkBlocks.FromDense` (or a clone
-    of an already compact snapshot), a few us a chunk on the worker.
-
-- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P3, M. The pruning (see Landed results)
-  took the cave build from 0.89 to 0.52 ms headless. The re-processing a bucket queue would remove is now small:
-  counted on the `GeneratedTerrainMeshCost` cave core (2026-12-04), ~5,700 spreading dequeues a build against ~6,300
-  cells lit above level 1, so a level-ordered queue saves well under 10% of the flood. Left: the flood runs again for
-  every rebuild of a chunk and its neighbors, and the light-volume id copy (`FillLightSnapshot`, ~200 us of a
-  ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
-  `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
-  flood.
-
-- [ ] **`G24` Bit-parallel light flood** - P3, L. `Chunks/Meshing/ChunkLighting.cs`: spread light a row of 46 cells at a time with bit masks
-  instead of a queue. *Estimated* 10-30% of a non-empty build. Another design for G11; the light must stay byte-identical.
-
 - [ ] **`G25` Core placement and spare generation cores** - P3, M. `ChunkGenerationWorker.cs`, `ChunkMeshScheduler.cs`: keep workers off the
   main thread's core on hybrid CPUs, and let meshing use the generation threads' cores once they are done. Unmeasured; earlier priority
   changes lost (C5). Extends G7.
@@ -1496,6 +1474,14 @@ and steps the far key light by under half a texel between renders).
   ring 5.8 vs 6.0 s CPU (3 pairs), mesh build surface 889 vs 885 us, caves 1,223 vs 1,172, hell 700 vs 691 (4 pairs; run to run +-10%).
 - LOD region build (G8, 2026-12-22, `perf-bench` play): the entry's 80 ms level-2 build with its column prefetch is gone. Regions build from the far
   scanner's recorded cells and compute no column: level 0 6.0 ms (438 builds), level 1 2.8, level 2 1.6, on worker threads.
+- Region files for saved chunks (G9, 2026-12-22, i5-12600KF, 5,887 worldgen chunks in 3.9 MB of files, file cache warm): opening the store 10-40 ms,
+  reading a chunk 0.24 ms on one thread and 0.11 on six, against about 1 ms to generate one. A heavily edited world loads faster than a
+  new one. The writer is the slow half: 6 ms a file, 36 s for all of them, on its own thread; it only shows if a save-and-quit has thousands queued.
+- A faster light flood: a level-ordered queue (G11) or a bit-parallel spread (G24) (2026-12-22, i5-12600KF, 76,000 builds of one `perf-bench` play):
+  spreading sun and lamp light is 50 of a 737 us build (0.5% on the surface, 9% in hell, 22% in caves, headless), so even a free spread saves 7%
+  of worker time and no frame time. Skipping the light of a chunk with no sky and no lamp in range never applies: it did not happen
+  once, because the surrounding 27 chunks always hold some glowing block. The id copy (`FillLightSnapshot`, 100-150 us) is the larger share; copying
+  only cells within 14 steps of the read box would drop 43% of it (*estimated* 5-7% of a build).
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
