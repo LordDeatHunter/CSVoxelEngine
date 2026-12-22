@@ -32,12 +32,13 @@ jobs:
       - name: Publish and zip
         run: |
           set -euo pipefail
+          # ReadyToRun: precompiled code, so the first minute of a game does not run on unoptimized JIT code.
           for rid in win-x64 linux-x64; do
             # Self-contained: players need no .NET install. The game's assets/ folder is copied
             # next to the executable by the csproj and is found through the working directory.
-            dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r "$rid" --self-contained -o "out/game-$rid"
+            dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/game-$rid"
             # The server publish carries the game assembly and assets/ too (AssetRoot finds them).
-            dotnet publish OpenGLTest.Server/VoxelEngine.Server.csproj -c Release -r "$rid" --self-contained -o "out/server-$rid"
+            dotnet publish OpenGLTest.Server/VoxelEngine.Server.csproj -c Release -r "$rid" --self-contained -p:PublishReadyToRun=true -o "out/server-$rid"
             (cd "out/game-$rid" && zip -qr "../../VoxelEngine-$rid.zip" .)
             (cd "out/server-$rid" && zip -qr "../../VoxelEngine-Server-$rid.zip" .)
           done

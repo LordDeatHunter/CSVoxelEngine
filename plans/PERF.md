@@ -319,14 +319,6 @@ Take them in this order: the measured CPU wins (F12, F59, F60, F22, F61), then t
 
 #### Builds
 
-- [ ] **`F77` ReadyToRun for released builds** - P0, S. `.github/workflows/release.yml`: a published game starts on unoptimized JIT code.
-  Precompile it (`-p:PublishReadyToRun=true` on both publish lines; hot methods are still recompiled later).
-  - **Win**: measured (self-contained .NET 9 publishes, 3 interleaved pairs, 2026-12-21): while the world loads, seconds 3-7 9.2 -> 7.2 ms
-    a frame (-2.0 +-1.6) and seconds 7-11 10.9 -> 8.0 (-2.9 +-0.9), about 90 -> 125 fps; the worst first frame 84-88 -> 30 ms. The
-    download folder grows from 144 to 155 MB. In the
-    bench (2 pairs) the streaming flight about 30 s in still gained: 130 -> 169 fps, 1% low 47 -> 75. Settled and caves: no consistent
-    difference. A long session may close the gap as the JIT catches up; not measured.
-  - **Verify**: the worldgen hashes on a published build. **Also**: local `dotnet run` builds do not get this.
 - [ ] **`F78` Ship the runtime that is measured** - P2, S. Local runs roll forward to .NET 10, but the release publishes net9.0 with its own
   .NET 9. Retarget all projects to net10.0. No speed difference was found; the point is that measurements match what players run.
   **Invariant**: the worldgen hashes, since float code may differ between JIT versions.
@@ -851,6 +843,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **ReadyToRun releases (F77)** (2026-12-21, RTX 3070, self-contained .NET 9 publishes, 3 interleaved pairs): `release.yml` publishes with
+  `-p:PublishReadyToRun=true`. While a world loads, seconds 3-7 went 9.2 -> 7.2 ms a frame (-2.0 +-1.6) and seconds 7-11 10.9 -> 8.0
+  (-2.9 +-0.9); the worst first frame 84-88 -> 30 ms; the streaming flight ~30 s in still gained (130 -> 169 fps, 2 pairs). Settled and
+  caves: no consistent difference. The folder grows 144 -> 155 MB. `RingFillProbe` with the precompiled game assembly: same hash
+  (40D2A71A7388816B) with and without re-JIT, and half the cold wall time (12.2 -> 5.6 s). Local `dotnet run` builds do not get this.
 
 - **Lantern sweep over the sweep index only (F57)** (2026-12-22, RTX 3070, 1280x720, one `perf-bench` run against the 2026-12-21 audit):
   `LanternManager.StockUnclaimed` walks `ChunkMap.Swept` (lanterns are swept ids now) instead of all 17,000 chunks. `lanterns.sweep` p50 fell
