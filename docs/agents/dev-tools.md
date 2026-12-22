@@ -49,7 +49,7 @@ same raised carry pose and gravity-aligned hanging matrix as the game.
 **ENTITIES** lists every `EntityRegistry` entry and draws the selected one part by part
 through its `EntityAnimator` (`DebugSceneRenderer.RenderEntity`). The shared chest model is listed last as "Chest"
 (`DEV_STUDIO_SELECT=chest`) with the modes OPEN CLOSE WOBBLE: no entity, so each clip plays alone on its own clock,
-exactly as a chest's lid shows it in the game (`EntityPreviewState.PartMatrix`, a `ClipPose`), in the model's own
+exactly as a chest's lid shows it in the game (`EntityPreviewState.PoseParts`, a `ClipPose`), in the model's own
 (wooden) skin. The mode buttons are data-driven: one
 per clip in the selected model's `.bbmodel`, in file order, plus HURT (hurts the mob: the hit flash,
 its recoil and the `hurt` clip as an overlay, listed once when the model has that clip). A wild animal's SLEEP

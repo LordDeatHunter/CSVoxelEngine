@@ -27,22 +27,11 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the measured CPU wins (F60, F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+Take them in this order: the last measured CPU win (F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
 #### Main thread
-
-- [ ] **`F60` Pose each mob once a frame, by bone index** - P1, M.
-  - **Files**: `Entities/Posing/RigPose.cs`, `Entities/EntityAnimator.cs`, `AnimationClip.cs`, `Rendering/Actors/MobPasses.cs`,
-    `ShadowPass.AddRigCasters`, `RigMeshes.cs`. Every part matrix is rebuilt in the shadow pass, again in the entity pass and again
-    in the mirror; each part walks to its root through string-keyed lookups, and the cull runs after the matrix is built, so mobs
-    behind the camera pay in full. Resolve bones to indices at load, fill one matrix array per mob per frame parents first, and
-    test one whole-mob box before posing.
-  - **Win**: measured ceiling (arm without mob draws and mob shadows): `entityPass` -0.21 and `shadowNear` -0.21 ms settled, much
-    the same in caves. *Estimated* 0.2-0.3 ms saved; it grows with the mob count.
-  - **Verify**: a headless bit-for-bit comparison of the new pose array with today's `PartMatrix`; perf-lab `mobs`. **Invariant**:
-    the same matrix product order; the whole-mob box covers held items, armor and overshooting clips; mirrors and DevStudio too.
 
 - [ ] **`F22` Map scanning off the frame** - P1, S. (Was P3.)
   - **Files**: `Map/MapTracker.cs` (`ScanDue`), `MapColumnScanner.cs`, `Rendering/WorldRenderer.cs` (the hook passes no Y). Every
@@ -811,6 +800,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **One pose per mob per frame (F60)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): `RigSkeleton` poses a whole rig in one
+  pass, the shadow, entity and mirror passes share it, and a mob whose reach misses the view or the sun's box is not posed at all.
+  `mobs.gather` 186-195 -> 19 us a frame settled, 168-170 -> 12 streaming, 104-118 -> 14 in caves; `shadow.mobs` 217-262 -> 78,
+  197-216 -> 40, 139-146 -> 46. The matrices are bit for bit those of `RigPose.PartMatrix` (`RigSkeletonTests`). *Left*: most of
+  `shadow.mobs` is now the draws themselves.
 
 - **The LOD cover pass goes idle (F59)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): each cause marks the regions it
   reaches instead of one version restarting the whole pass. `lod.cover` 177 -> 0.4 us a frame settled, 336 -> 28 streaming, 213 -> 1 in

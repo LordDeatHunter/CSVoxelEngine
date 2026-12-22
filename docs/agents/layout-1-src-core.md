@@ -784,6 +784,8 @@ OpenGLTest/
       Posing/                  # rig poses, namespace VoxelEngine.Entities.Posing
         IBonePose.cs           # a pose of a Blockbench rig: each bone's animated local transform
         RigPose.cs             # GL-free: composes a pose down the rig's parent chain into a part's world matrix
+        RigSkeleton.cs         # GL-free: a rig resolved to indices: the whole pose in one pass (parents first), hand
+                               #   anchors, and how far any clip can carry a part from the feet
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)

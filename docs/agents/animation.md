@@ -61,7 +61,13 @@ player's `PlayerModel` still poses procedurally and ignores `Parent`.
 For rotated groups, `RigPose` applies scale and rotation in the joint’s rest axes and translation in the parent’s axes.
 The chain composition itself is `RigPose.PartMatrix(pose, part, rig, root)` (`Entities/Posing/`), generic over an
 `IBonePose` (a bone's animated local transform): the animator is one, and `ClipPose`, one clip sampled at one time with
-no layers and no blending, is the other. A chest's lid is posed that way (`ChestModel`, see "Chest model and lid").
+no layers and no blending, is the other. A mob is drawn from **one pose a frame**: `RigSkeleton` (one per rig, in
+`RigMeshes`) resolves every part to an index once and `Pose` fills a matrix per part, parents first, bit for bit what
+`PartMatrix` gives part by part; `RiggedMob.PoseFor(skeleton, frame)` keeps that array for the frame, so the shadow
+casters, the entity pass and the water mirror share it. A mob that poses its parts its own way overrides `PosePartsAt`
+(or `PoseParts`). A mob out of the view is never posed: `RigSkeleton.Reach` bounds how far any part can get from the feet
+over every clip, and `RiggedMob.DrawRadius` grows it by the body effect, so one that can draw farther out must override
+`PoseReach`. `RigSkeletonTests`. A chest's lid is posed that way (`ChestModel`, see "Chest model and lid").
 
 The goblin's **content contract** is enforced at startup by `Goblin.ValidateContent`, which the
 `GoblinManager` constructor calls. The model must provide:

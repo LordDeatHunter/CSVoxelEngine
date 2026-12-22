@@ -377,8 +377,8 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
   into bone rotations, and `CrawlerPose` hands a leg bone back to the clip by the action's weight when the running
   action keys it (the raised front legs of `bite`, every curled leg of `death`). The drawn body eases toward the held
   face leaned into the plane of the planted feet (`FeetNormalWeight`), so it tilts over steps and corners.
-- **Shared hooks it added**: `RiggedMob.PartMatrix` (virtual; `RigMeshes.PartMatrix` and so the entity and shadow
-  passes ask the mob), a virtual `RiggedMob.BodyEffect` (a crawler pops in and has no lean; a spider rolls onto its back to die, `DeathRollRadians`),
+- **Shared hooks it added**: `RiggedMob.PoseParts` (virtual; the entity and shadow passes ask the mob through
+  `PoseFor`), a virtual `RiggedMob.BodyEffect` (a crawler pops in and has no lean; a spider rolls onto its back to die, `DeathRollRadians`),
   `Mob.AnimateCosmetics` (called for every mob by `AmbientEffects.UpdateSplashes`, so never on a server: the spider
   turns its drawn body and walks its legs there) and `EntityAnimator.ActionKeys`.
 - **Spawning** (`CaveMobManager`): with spiders registered the cave ring search accepts every cave biome and

@@ -1,7 +1,7 @@
 using System;
-using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 
@@ -20,32 +20,34 @@ internal sealed class RigMeshes : IDisposable
     // The skin's emissive mask, 0 for a kind that does not glow
     private readonly uint _mask;
 
-    private RigMeshes(GL gl, PlayerRig rig, string[] partNames, Mesh[] meshes, uint texture, uint mask)
+    private RigMeshes(GL gl, RigSkeleton skeleton, Mesh[] meshes, uint texture, uint mask)
     {
         _gl = gl;
         _mask = mask;
-        Rig = rig;
-        PartNames = partNames;
+        Skeleton = skeleton;
         Meshes = meshes;
         Texture = texture;
     }
 
-    public PlayerRig Rig { get; }
-    public string[] PartNames { get; }
+    /// <summary>The rig's parts by index, and how they are posed.</summary>
+    public RigSkeleton Skeleton { get; }
+
+    public PlayerRig Rig => Skeleton.Rig;
+    public string[] PartNames => Skeleton.Names;
     public Mesh[] Meshes { get; }
     public uint Texture { get; }
+
+    /// <summary>The kind's <see cref="RigSkeleton.Reach"/> with all it can carry, NaN until <see cref="MobPasses"/>
+    /// worked it out.</summary>
+    public float Reach { get; set; } = float.NaN;
 
     /// <summary>Builds the part meshes and uploads the skin of <paramref name="type"/>.</summary>
     public static RigMeshes Build(GL gl, EntityType type)
     {
         var rig = PlayerRig.FromBbmodel(type.Model);
         var byName = PlayerRig.BuildMeshes(gl, rig);
-        var names = new string[byName.Count];
-        byName.Keys.CopyTo(names, 0);
-        Array.Sort(names, StringComparer.Ordinal);
-        var meshes = new Mesh[names.Length];
-        for (var i = 0; i < names.Length; i++)
-            meshes[i] = byName[names[i]];
+        var skeleton = new RigSkeleton(rig);
+        var meshes = Array.ConvertAll(skeleton.Names, name => byName[name]);
         var texture = TextureLoader.Upload(gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight, srgb: true);
         var mask = 0u;
         if (type.EmissiveMaskPath is { } maskPath)
@@ -54,12 +56,8 @@ internal sealed class RigMeshes : IDisposable
             mask = TextureLoader.LoadFromFile(gl, maskPath, srgb: false);
             EmissiveTextures.Register(texture, mask, type.Emissive);
         }
-        return new RigMeshes(gl, rig, names, meshes, texture, mask);
+        return new RigMeshes(gl, skeleton, meshes, texture, mask);
     }
-
-    /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/> as the mob poses it
-    /// (<see cref="RiggedMob.PartMatrix"/>), before its body effect.</summary>
-    public Matrix4x4 PartMatrix(RiggedMob mob, int index) => mob.PartMatrix(PartNames[index], Rig);
 
     public void Dispose()
     {

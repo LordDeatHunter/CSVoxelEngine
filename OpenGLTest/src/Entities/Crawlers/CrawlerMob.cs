@@ -230,8 +230,8 @@ public abstract class CrawlerMob : CaveMob
     }
 
     /// <inheritdoc />
-    public override Matrix4x4 PartMatrix(string part, PlayerRig rig) =>
-        RigPose.PartMatrix(new CrawlerPose(Animation, Legs), part, rig, Root);
+    public override void PoseParts(RigSkeleton skeleton, Span<Matrix4x4> parts) =>
+        skeleton.Pose(new CrawlerPose(Animation, Legs), Root, parts);
 
     /// <inheritdoc />
     /// <remarks>A crawler has no lean: its pop-in, and its death (the kind's roll about its own length,

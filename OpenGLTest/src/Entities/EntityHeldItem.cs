@@ -1,5 +1,6 @@
+using System;
 using System.Numerics;
-using VoxelEngine.Player;
+using VoxelEngine.Entities.Posing;
 
 namespace VoxelEngine.Entities;
 
@@ -14,10 +15,10 @@ namespace VoxelEngine.Entities;
 public sealed record EntityHeldItem(ushort ItemId, string Part, Matrix4x4 Transform)
 {
     /// <summary>
-    /// The world matrix of the item's sprite: <see cref="Transform"/> under the hand anchor of <see cref="Part"/>, posed
-    /// by <paramref name="animator"/>, so the item swings with that limb. The caller multiplies its body effect on, like
-    /// the parts.
+    /// The world matrix of the item's sprite: <see cref="Transform"/> under the hand anchor of <see cref="Part"/> in the
+    /// holder's pose <paramref name="parts"/>, so the item swings with that limb. The caller multiplies its body effect
+    /// on, like the parts.
     /// </summary>
-    public Matrix4x4 Matrix(EntityAnimator animator, PlayerRig rig, Vector3 feet, float facingYaw) =>
-        Transform * animator.HandAnchor(Part, rig, feet, facingYaw);
+    public Matrix4x4 Matrix(RigSkeleton skeleton, ReadOnlySpan<Matrix4x4> parts) =>
+        Transform * skeleton.HandAnchor(Part, parts);
 }

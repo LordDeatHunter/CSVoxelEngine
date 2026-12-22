@@ -11,6 +11,7 @@ using VoxelEngine.Data;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -76,7 +77,7 @@ public sealed class DebugSceneRenderer : IDisposable
     private readonly Dictionary<(string Type, int Variant), EntityPreview> _entityPreviews = new();
 
     // One entity's per-part meshes (ordinal-sorted names, index-aligned), rig and skin.
-    private sealed record EntityPreview(string[] PartNames, Mesh[] Parts, PlayerRig Rig, uint Texture);
+    private sealed record EntityPreview(RigSkeleton Skeleton, Mesh[] Parts, Matrix4x4[] Pose, uint Texture);
 
     // The TREES tab's meshes (one per touched scratch chunk, in world cell coordinates) and the
     // TreePreviewState.Version they were built for; -1 forces the first build.
@@ -197,7 +198,7 @@ public sealed class DebugSceneRenderer : IDisposable
 
     /// <summary>
     /// Draws the entity <paramref name="state"/> previews, part by part, at the origin: each part
-    /// from the state's <see cref="EntityPreviewState.PartMatrix"/>, the flint in the hand when the
+    /// from the state's <see cref="EntityPreviewState.PoseParts"/>, the flint in the hand when the
     /// rig has one, the item its entity file holds, and the hurt mode's hit-flash tint. Same frame setup as <see cref="Render"/>.
     /// </summary>
     public void RenderEntity(Matrix4x4 viewProj, Vector3 eyePos, EntityPreviewState state, float time,
@@ -207,7 +208,6 @@ public sealed class DebugSceneRenderer : IDisposable
         if (state.Selected is not { } type) return;
 
         var preview = Preview(type, state.SelectedVariant);
-        var animator = state.Animator;
         // The previewed mob's own pose on top of the clips (a goblin's lean, flinch, death fall and spawn pop,
         // a slime's squash) and where its feet are (a hopping slime travels).
         var feet = state.DrawOffset;
@@ -215,15 +215,15 @@ public sealed class DebugSceneRenderer : IDisposable
         _world.SetUniform("uHitFlash", state.HitFlash);
         BindWorldTextures();
         BindArray(0, preview.Texture);
+        state.PoseParts(preview.Skeleton, feet, preview.Pose);
         for (var i = 0; i < preview.Parts.Length; i++)
-            Draw(preview.Parts[i],
-                state.PartMatrix(preview.PartNames[i], preview.Rig, feet) * effect, viewProj);
+            Draw(preview.Parts[i], preview.Pose[i] * effect, viewProj);
 
         if (state.ShowsHeldStone && _itemMeshes.TryGet(_flintId, out var stone, out var stoneTex))
         {
             BindArray(0, stoneTex);
             var model = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
-                        * animator.HandAnchor(Goblin.HandPart, preview.Rig, feet, state.FacingYaw) * effect;
+                        * preview.Skeleton.HandAnchor(Goblin.HandPart, preview.Pose) * effect;
             Draw(stone, model, viewProj);
         }
 
@@ -233,7 +233,7 @@ public sealed class DebugSceneRenderer : IDisposable
         {
             if (!_itemMeshes.TryGetShape(item.ItemId, out var held, out var heldTex)) continue;
             BindArray(0, heldTex);
-            Draw(held, item.Matrix(animator, preview.Rig, feet, state.FacingYaw) * effect, viewProj);
+            Draw(held, item.Matrix(preview.Skeleton, preview.Pose) * effect, viewProj);
         }
         _world.SetUniform("uHitFlash", 0f);
     }
@@ -335,15 +335,12 @@ public sealed class DebugSceneRenderer : IDisposable
 
         var rig = PlayerRig.FromBbmodel(type.Variants[variant]);
         var byName = PlayerRig.BuildMeshes(_gl, rig);
-        var names = new string[byName.Count];
-        byName.Keys.CopyTo(names, 0);
-        Array.Sort(names, StringComparer.Ordinal);
-        var meshes = new Mesh[names.Length];
-        for (var i = 0; i < names.Length; i++) meshes[i] = byName[names[i]];
+        var skeleton = new RigSkeleton(rig);
+        var meshes = Array.ConvertAll(skeleton.Names, name => byName[name]);
         // Plain (not sRGB) upload: this renderer is not linear-lit, like its atlas.
         var texture = TextureLoader.Upload(_gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight);
 
-        var preview = new EntityPreview(names, meshes, rig, texture);
+        var preview = new EntityPreview(skeleton, meshes, new Matrix4x4[meshes.Length], texture);
         _entityPreviews[key] = preview;
         return preview;
     }

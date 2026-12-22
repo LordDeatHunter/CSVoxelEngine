@@ -307,21 +307,56 @@ public abstract class RiggedMob : Mob
         Flies ? _velocity.Length() : MathF.Sqrt(_velocity.X * _velocity.X + _velocity.Z * _velocity.Z);
 
     /// <summary>
-    /// The world matrix of rig part <paramref name="part"/>, before the <see cref="BodyEffect"/>: posed by the
-    /// animator about the feet and turned by the facing. A kind that stands some other way (a spider on a wall,
-    /// its legs solved against the blocks) overrides it.
+    /// Fills <paramref name="parts"/> (one per <see cref="RigSkeleton.Names"/>) with the world matrix of every rig part,
+    /// before the <see cref="BodyEffect"/>: posed by the animator about the feet and turned by the facing. A kind that
+    /// stands some other way (a spider on a wall, its legs solved against the blocks) overrides it.
     /// </summary>
-    public virtual Matrix4x4 PartMatrix(string part, PlayerRig rig) =>
-        PartMatrixAt(part, rig, Matrix4x4.CreateRotationY(Facing) * Matrix4x4.CreateTranslation(Feet));
+    public virtual void PoseParts(RigSkeleton skeleton, Span<Matrix4x4> parts) =>
+        PosePartsAt(skeleton, Matrix4x4.CreateRotationY(Facing) * Matrix4x4.CreateTranslation(Feet), parts);
 
     /// <summary>
-    /// The matrix of rig part <paramref name="part"/> in the mob's pose, composed onto <paramref name="root"/>
-    /// (where the model's origin stands and which way it faces): the animator's layers, which a kind that poses
-    /// some bones itself on top of its clips (a sky jellyfish's bell wobbling under a landing) overrides. A model
-    /// viewer that stands the mob somewhere else calls it with its own root.
+    /// The rig's parts in the mob's pose, composed onto <paramref name="root"/> (where the model's origin stands and
+    /// which way it faces): the animator's layers, which a kind that poses some bones itself on top of its clips (a sky
+    /// jellyfish's bell wobbling under a landing) overrides. A model viewer that stands the mob somewhere else calls it
+    /// with its own root.
     /// </summary>
-    public virtual Matrix4x4 PartMatrixAt(string part, PlayerRig rig, in Matrix4x4 root) =>
-        RigPose.PartMatrix(Animation, part, rig, root);
+    public virtual void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts) =>
+        skeleton.Pose(Animation, root, parts);
+
+    /// <summary>
+    /// <see cref="PoseParts"/> once per <paramref name="frame"/>: the shadow, entity and mirror passes of one frame all
+    /// read the first one's matrices, since nothing moves a mob between them.
+    /// </summary>
+    internal ReadOnlySpan<Matrix4x4> PoseFor(RigSkeleton skeleton, long frame)
+    {
+        if (_posedFrame == frame && _posed.Length == skeleton.Names.Length) return _posed;
+        if (_posed.Length != skeleton.Names.Length) _posed = new Matrix4x4[skeleton.Names.Length];
+        PoseParts(skeleton, _posed);
+        _posedFrame = frame;
+        return _posed;
+    }
+
+    private Matrix4x4[] _posed = [];
+    private long _posedFrame = -1;
+
+    /// <summary>
+    /// The radius of a ball about <see cref="Mob.Position"/> that holds everything drawn of the mob, with its body effect
+    /// or without (the shadow pass), whatever it plays. <paramref name="rigReach"/> is its rig's
+    /// <see cref="RigSkeleton.Reach"/>.
+    /// </summary>
+    internal float DrawRadius(float rigReach)
+    {
+        // The root's origin and the body effect's pivot both stand on the body: under its center, or at it
+        var pivot = MathF.Max(BodyHeight * 0.5f, BodyHalfWidth);
+        return MathF.Max(1f, BodyScale) * PopOvershoot * (PoseReach(rigReach) + pivot) + pivot;
+    }
+
+    // The most MathUtils.EaseOutBack, the spawn pop's curve, passes 1 by
+    private const float PopOvershoot = 1.1001f;
+
+    /// <summary>How far from the root's origin the posed rig can reach: its clips' own reach, more for a kind that moves
+    /// parts beyond them.</summary>
+    protected virtual float PoseReach(float rigReach) => rigReach;
 
     /// <summary>
     /// The pose the clips cannot give: a forward lean into the walk (backward when backpedaling) or a

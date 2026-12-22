@@ -931,6 +931,7 @@ public class RenderManager : IDisposable
         _chunkDraws.BeginFrame();
         // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
         EntityInstances.BeginFrame();
+        Mobs.BeginFrame();
     }
 
     /// <summary>

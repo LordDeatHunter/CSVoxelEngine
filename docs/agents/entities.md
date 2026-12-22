@@ -19,7 +19,7 @@ and crab; `EntityType.Attitude`, `EntityLoader.ParseAttitude` refuses anything e
 a non-empty `variants` list of projects, one per size class or look (`EntityType.Variants` /
 `VariantPaths`, whose first entry is always `Model`), and an optional `held` item every spawn
 holds: `{ "item", "part", "display" }`, a pure item drawn from its own extruded sprite at the hand of that group
-(`EntityAnimator.HandAnchor`, the bottom of its lowest cube, so it swings with the limb), posed by the item file's
+(`RigSkeleton.HandAnchor`, the bottom of its lowest cube, so it swings with the limb), posed by the item file's
 `display` shape and parser (`ItemLoader.ParseDisplay`, `Item.ComposeDisplay`), plus an optional `offhand` item of the
 same shape in another hand. The loader checks each item and that every variant has the group; `EntityType.Held` lists
 them as `EntityHeldItem`s (held first), whose `Matrix` is the one world matrix the entity pass
@@ -484,7 +484,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   **The body trails the head's path**: `CentipedeSpine` remembers where the head has been and the up it had there
   (a sample every `CentipedeTrailSpacingBlocks`) and stands each joint (`CentipedeRig`: `Head`, every `Segment<n>`,
   `Tail`, read from the model) its link distance further back along that trail, so the body bends through a turn and
-  drapes over a ledge and up a wall segment by segment; `Centipede.PartMatrix` poses every part on its joint's root,
+  drapes over a ledge and up a wall segment by segment; `Centipede.PoseParts` poses every part on its joint's root,
   and a straight body is exactly the rigid pose. The chain follows on the simulation (`Locomote`) and on a client's
   mirror (`AnimateMirror`) alike, each from its own head, so nothing about it is saved; a head that jumps farther
   than the body is long lays it out straight again. The segments do not collide with blocks, but **a blow lands on
@@ -999,11 +999,11 @@ nobody (`Heeds` is false) and hurts nobody. Numbers: `SkyJelly*` in `WildlifeCon
   (nothing by default; a client's mirror gets it too, from its own player). `SkyJellyfish.LandedOn` kicks a
   `Spring` (`SkyJellyBounce*`: the kick grows with the speed up to `SkyJellyBounceFullSpeed`, never under
   `SkyJellyBounceMinShare`), stepped in `AnimateCosmetics`. Its value (`BellSquash`) is laid over the animator's
-  pose in `SkyJellyfish.PartMatrixAt` through `Posing/SquashPose`: `Bell` is pressed flat, bulged and dipped on
+  pose in `SkyJellyfish.PosePartsAt` through `Posing/SquashPose`: `Bell` is pressed flat, bulged and dipped on
   top of whatever its clips give it, `BellRim` with it, and every other child of `Bell` is scaled back by the
   inverse, so the arms and tentacles ride the bell at their own size and go on playing their clips. The body box
-  a rider stands on does not move. `RiggedMob.PartMatrixAt(part, rig, root)` is the pose on any root (what
-  `PartMatrix` and DevStudio call). DevStudio offers a platform kind the `landing` mode
+  a rider stands on does not move. `RiggedMob.PosePartsAt(skeleton, root, parts)` is the pose on any root (what
+  `PoseParts` and DevStudio call). DevStudio offers a platform kind the `landing` mode
   (`EntityPreviewState.LandingMode`: one landing every `LandingPeriod`).
 - **Spawning.** A wildlife spawn turn for a player standing in the sky band (`MobSpawner.InSkyBand`) is the sky's
   alone (`WildlifeManager.TrySpawnSkyJellyfish`; no land, sea or wisp search for the ground far below):

@@ -215,15 +215,14 @@ internal sealed class ShadowPass
             // atlas
             foreach (var goblin in goblins)
             {
-                if (Mobs.RigOf(goblin.Type) is not { } goblinRig) continue;
+                if (Mobs.RigOf(goblin.Type) is not { } goblinRig || !MayCast(goblin, goblinRig, frustum)) continue;
                 AddRigCasters(goblin, goblinRig, frustum);
 
                 // The flint in the hand casts too, on its own texture.
                 if (goblin.Ammo <= 0 || !_owner.ItemMeshes.TryGet(Mobs.FlintId, out var stone, out var stoneTexture))
                     continue;
-                var held = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
-                           * goblin.Animation.HandAnchor(Goblin.HandPart, goblinRig.Rig, goblin.Feet, goblin.Facing);
-                AddCaster(stone, stoneTexture, held, frustum);
+                AddCaster(stone, stoneTexture, MobPasses.HeldStone(goblinRig, goblin.PoseFor(goblinRig.Skeleton, Mobs.Frame)),
+                    frustum);
             }
         }
 
@@ -346,8 +345,7 @@ internal sealed class ShadowPass
         if (mobs == null) return;
         foreach (var mob in mobs)
         {
-            if (Mobs.RigOf(mob.Type) is not { } rig) continue;
-            AddRigCasters(mob, rig, frustum);
+            if (Mobs.RigOf(mob.Type) is { } rig && MayCast(mob, rig, frustum)) AddRigCasters(mob, rig, frustum);
         }
     }
 
@@ -366,13 +364,14 @@ internal sealed class ShadowPass
     // textures (the cutout is alpha-tested)
     private void AddRigCasters(RiggedMob mob, RigMeshes rig, in Frustum frustum)
     {
+        var parts = mob.PoseFor(rig.Skeleton, Mobs.Frame);
         for (var i = 0; i < rig.Meshes.Length; i++)
-            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, i), frustum);
+            AddCaster(rig.Meshes[i], rig.Texture, parts[i], frustum);
 
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            AddCaster(held, texture, item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing), frustum);
+            AddCaster(held, texture, item.Matrix(rig.Skeleton, parts), frustum);
         }
     }
 
@@ -405,6 +404,13 @@ internal sealed class ShadowPass
     private bool MayCast(in Matrix4x4 model, Mesh mesh, in Frustum frustum)
     {
         Frustum.WorldBox(model, mesh.BoundsMin, mesh.BoundsMax, out var min, out var max);
+        return frustum.MayDrawBox(min, max) && _nearCull.MayShadowReceivers(min, max);
+    }
+
+    // The same of a whole rigged mob, before it is posed
+    private bool MayCast(RiggedMob mob, RigMeshes rig, in Frustum frustum)
+    {
+        Mobs.DrawBox(mob, rig, out var min, out var max);
         return frustum.MayDrawBox(min, max) && _nearCull.MayShadowReceivers(min, max);
     }
 

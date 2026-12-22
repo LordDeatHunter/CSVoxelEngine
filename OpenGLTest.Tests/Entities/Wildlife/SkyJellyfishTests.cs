@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
@@ -227,7 +228,15 @@ public sealed class SkyJellyfishTests
         Assert.Equal(0f, jelly.BellSquash);
         var rig = PlayerRig.FromBbmodel(jelly.Type.Model);
         Assert.Equal(jelly.Animation.GetPartMatrix(SkyJellyfish.BellPart, rig, jelly.Feet, jelly.Facing),
-            jelly.PartMatrix(SkyJellyfish.BellPart, rig));
+            Posed(jelly, rig, SkyJellyfish.BellPart));
+    }
+
+    private static Matrix4x4 Posed(SkyJellyfish jelly, PlayerRig rig, string part)
+    {
+        var skeleton = new RigSkeleton(rig);
+        var parts = new Matrix4x4[skeleton.Names.Length];
+        jelly.PoseParts(skeleton, parts);
+        return parts[skeleton.IndexOf(part)];
     }
 
     [Fact]
@@ -246,7 +255,7 @@ public sealed class SkyJellyfishTests
         foreach (var part in new[] { SkyJellyfish.BellPart, SkyJellyfish.RimPart })
         {
             var rest = SizeOf(Clips(part));
-            var pressed = SizeOf(jelly.PartMatrix(part, rig));
+            var pressed = SizeOf(Posed(jelly, rig, part));
             Assert.True(pressed.Y < rest.Y, $"{part} is no flatter");
             Assert.True(pressed.X > rest.X && pressed.Z > rest.Z, $"{part} did not bulge");
         }
@@ -255,7 +264,7 @@ public sealed class SkyJellyfishTests
         foreach (var part in new[] { "Arm1", "Tentacle1", "Tentacle1Lower" })
         {
             var rest = Clips(part);
-            var pressed = jelly.PartMatrix(part, rig);
+            var pressed = Posed(jelly, rig, part);
             // A part its clip has tilted keeps a trace of the squash, a small share of what the bell shows
             Assert.True((SizeOf(pressed) - SizeOf(rest)).Length() < jelly.BellSquash * 0.05f, $"{part} changed size");
             Assert.True(pressed.Translation.Y < rest.Translation.Y, $"{part} did not follow the bell down");

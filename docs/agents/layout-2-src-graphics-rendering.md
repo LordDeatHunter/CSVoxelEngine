@@ -647,7 +647,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   a rigged kind's held items (EntityType.Held) at their hands; every part, armor
                                #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
                                #   pixel of the pass's view (entity pass and water mirror alike)
-        RigMeshes.cs           # one clip-animated kind's rig, part meshes (ordinal-sorted) and skin, PartMatrix
+        RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)

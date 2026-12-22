@@ -9,6 +9,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
@@ -194,16 +195,16 @@ internal sealed class MobPasses : IDisposable
         foreach (var goblin in goblins)
         {
             if (RigOf(goblin.Type) is not { } rig) continue;
-            var feet = goblin.Feet;
+            if (!InView(goblin, rig, frustum)) continue;
+            var parts = goblin.PoseFor(rig.Skeleton, Frame);
             var light = _owner.LightAt(goblin.Position);
-            var effect = goblin.BodyEffect(feet);
+            var effect = goblin.BodyEffect(goblin.Feet);
             var look = LookOf(goblin);
-            GatherRigParts(goblin, rig, frustum, light, effect, look);
+            GatherRigParts(goblin, rig, parts, frustum, light, effect, look);
 
             if (goblin.Ammo > 0 && _owner.ItemMeshes.TryGet(_flintId, out var stone, out var stoneTexture))
             {
-                var held = Matrix4x4.CreateScale(Goblin.HeldStoneScale)
-                           * goblin.Animation.HandAnchor(Goblin.HandPart, rig.Rig, feet, goblin.Facing) * effect;
+                var held = HeldStone(rig, parts) * effect;
                 if (frustum.MayDraw(held, stone.BoundsMin, stone.BoundsMax))
                     Add(stone, stoneTexture, held, light, look);
             }
@@ -212,7 +213,7 @@ internal sealed class MobPasses : IDisposable
             // gathering reads the same point (Goblin.TorchFlamePoint). It has always drawn on the goblin's skin.
             if (!goblin.TorchLit || _torchId == 0 || _owner.BlockCubes.Get(_torchId) is not { } torchCube) continue;
             var off = Matrix4x4.CreateScale(Goblin.HeldTorchScale)
-                      * goblin.Animation.HandAnchor(Goblin.OffHandPart, rig.Rig, feet, goblin.Facing) * effect;
+                      * rig.Skeleton.HandAnchor(Goblin.OffHandPart, parts) * effect;
             if (frustum.MayDraw(off, torchCube.BoundsMin, torchCube.BoundsMax))
                 Add(torchCube, rig.Texture, off, light, look);
         }
@@ -226,7 +227,9 @@ internal sealed class MobPasses : IDisposable
         foreach (var mob in mobs)
         {
             if (RigOf(mob.Type) is not { } rig) continue;
-            GatherRigParts(mob, rig, frustum, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet), LookOf(mob));
+            if (!InView(mob, rig, frustum)) continue;
+            GatherRigParts(mob, rig, mob.PoseFor(rig.Skeleton, Frame), frustum, _owner.LightAt(mob.Position),
+                mob.BodyEffect(mob.Feet), LookOf(mob));
         }
     }
 
@@ -279,14 +282,79 @@ internal sealed class MobPasses : IDisposable
     /// pass's lookup).</summary>
     internal RigMeshes? RigOf(EntityType type) => _rigs.GetValueOrDefault(type);
 
+    /// <summary>The number of the frame being drawn, which a mob's pose is kept for
+    /// (<see cref="RiggedMob.PoseFor"/>).</summary>
+    internal long Frame { get; private set; }
+
+    /// <summary>A new frame: every mob is posed afresh. Once a frame, before any pass draws a mob.</summary>
+    internal void BeginFrame() => Frame++;
+
+    // Whether anything of the mob may reach a pixel of the frustum, before it is posed
+    private bool InView(RiggedMob mob, RigMeshes rig, in Frustum frustum)
+    {
+        DrawBox(mob, rig, out var min, out var max);
+        return frustum.MayDrawBox(min, max);
+    }
+
+    /// <summary>A box holding everything a pass draws of the mob, whatever its pose.</summary>
+    internal void DrawBox(RiggedMob mob, RigMeshes rig, out Vector3 min, out Vector3 max)
+    {
+        var radius = new Vector3(mob.DrawRadius(ReachOf(mob.Type, rig)) + Frustum.DrawSlackBlocks);
+        min = mob.Position - radius;
+        max = mob.Position + radius;
+    }
+
+    // The kind's reach with its armor shells and all it can hold; kept once every held mesh it needs is there
+    private float ReachOf(EntityType type, RigMeshes rig)
+    {
+        if (!float.IsNaN(rig.Reach)) return rig.Reach;
+
+        var held = new float[rig.PartNames.Length];
+        var complete = true;
+        void Hold(string part, Mesh? mesh, Matrix4x4 transform)
+        {
+            if (mesh == null)
+            {
+                complete = false;
+                return;
+            }
+
+            if (rig.Skeleton.IndexOf(part) is not (>= 0 and var i)) return;
+            // From the part's pivot to the bottom of its hand, then the mesh as it is held there
+            Frustum.WorldBox(transform, mesh.BoundsMin, mesh.BoundsMax, out var min, out var max);
+            held[i] = MathF.Max(held[i], -RigSkeleton.HandDepth(rig.Rig.Parts[part])
+                                         + Vector3.Max(Vector3.Abs(min), Vector3.Abs(max)).Length());
+        }
+
+        foreach (var item in type.Held)
+            Hold(item.Part, _owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out _) ? mesh : null, item.Transform);
+        if (type.Name is "goblin" or Goblin.ChieftainEntityName)
+        {
+            Hold(Goblin.HandPart, _owner.ItemMeshes.TryGet(_flintId, out var stone, out _) ? stone : null,
+                Matrix4x4.CreateScale(Goblin.HeldStoneScale));
+            Hold(Goblin.OffHandPart, _owner.BlockCubes.Get(_torchId), Matrix4x4.CreateScale(Goblin.HeldTorchScale));
+        }
+
+        for (var i = 0; i < held.Length; i++)
+            held[i] = MathF.Max(held[i], Vector3.Max(Vector3.Abs(rig.Meshes[i].BoundsMin),
+                Vector3.Abs(rig.Meshes[i].BoundsMax)).Length() + 2f * PlayerPasses.ArmorInflate);
+        var reach = rig.Skeleton.Reach(type.Model.Animations, i => held[i]);
+        if (complete) rig.Reach = reach;
+        return reach;
+    }
+
+    /// <summary>The flint in a posed goblin's hand, before its body effect.</summary>
+    internal static Matrix4x4 HeldStone(RigMeshes rig, ReadOnlySpan<Matrix4x4> parts) =>
+        Matrix4x4.CreateScale(Goblin.HeldStoneScale) * rig.Skeleton.HandAnchor(Goblin.HandPart, parts);
+
     // Every part of one rigged mob that may reach a pixel of the frustum, with its armor shells, then the items its
     // kind holds
-    private void GatherRigParts(RiggedMob mob, RigMeshes rig, in Frustum frustum, EntityLightSample light,
-        in Matrix4x4 effect, in EntityInstance look)
+    private void GatherRigParts(RiggedMob mob, RigMeshes rig, ReadOnlySpan<Matrix4x4> parts, in Frustum frustum,
+        EntityLightSample light, in Matrix4x4 effect, in EntityInstance look)
     {
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
-            var model = rig.PartMatrix(mob, i) * effect;
+            var model = parts[i] * effect;
             var mesh = rig.Meshes[i];
             var piece = mob.ArmorPieceOn(rig.PartNames[i]);
             var shell = piece != 0 ? ArmorShell(mob.Type, rig, i, piece) : null;
@@ -298,18 +366,18 @@ internal sealed class MobPasses : IDisposable
             // The shell is tinted by the piece's item color over the white texture
             if (shell != null) Add(shell, _owner.Players.WhiteTexture, model, light, look);
         }
-        GatherHeldItems(mob, rig, frustum, light, effect, look);
+        GatherHeldItems(mob, rig, parts, frustum, light, effect, look);
     }
 
     // The items the kind holds (its entity file's held and offhand: the skeleton warrior's dagger, the chieftain's
     // shield) at their hands, swinging with those limbs, each on its own sprite texture with the mob's look
-    private void GatherHeldItems(RiggedMob mob, RigMeshes rig, in Frustum frustum, EntityLightSample light,
-        in Matrix4x4 effect, in EntityInstance look)
+    private void GatherHeldItems(RiggedMob mob, RigMeshes rig, ReadOnlySpan<Matrix4x4> parts, in Frustum frustum,
+        EntityLightSample light, in Matrix4x4 effect, in EntityInstance look)
     {
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
-            var model = item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing) * effect;
+            var model = item.Matrix(rig.Skeleton, parts) * effect;
             if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
             Add(mesh, texture, model, light, look);
         }

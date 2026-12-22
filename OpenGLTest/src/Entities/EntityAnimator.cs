@@ -335,10 +335,7 @@ public sealed class EntityAnimator : IBonePose
     /// </summary>
     public Matrix4x4 HandAnchor(string part, PlayerRig rig, Vector3 feet, float facingYaw)
     {
-        var depth = 0f;
-        if (rig.Parts.TryGetValue(part, out var p))
-            foreach (var cube in p.Cubes)
-                depth = MathF.Min(depth, cube.Min.Y);
+        var depth = rig.Parts.TryGetValue(part, out var p) ? RigSkeleton.HandDepth(p) : 0f;
         return Matrix4x4.CreateTranslation(0f, depth, 0f) * GetPartMatrix(part, rig, feet, facingYaw);
     }
 
