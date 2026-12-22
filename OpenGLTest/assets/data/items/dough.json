@@ -1,0 +1,9 @@
+{
+  // Dough: flour wetted in water (recipes/quench/flour.json). Inedible raw: a lit campfire bakes it into bread
+  // (recipes/cook/dough.json), and so does a kiln's bake chamber, several at a time (recipes/bake/dough.json). The
+  // sprite is placeholder art (tools/generate-dough-sprite.py).
+  "name": "Dough",
+  "description": "Bake it on a lit campfire or in a kiln's bake chamber into bread.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/dough.png"
+}

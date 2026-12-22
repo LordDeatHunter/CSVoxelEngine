@@ -1,0 +1,9 @@
+{
+  // Flour: wheat or barley ground in the quern (recipes/crush/wheat.json, barley.json), either grain into the same
+  // flour. Wetted into dough by a right-click on water (recipes/quench/flour.json). The sprite is placeholder art
+  // (tools/generate-flour-sprite.py).
+  "name": "Flour",
+  "description": "Right-click water with it in hand to knead it into dough.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/flour.png"
+}

@@ -349,7 +349,19 @@ internal static class RecipeLoader
                 throw new InvalidOperationException($"{kind} recipe '{path}' has byproduct count {count}; expected 1 or more.");
             byproducts.Add((byproductId, count));
         }
-        return new CrushRecipe(name, inputId, resultId, resultCount, byproducts);
+        return new CrushRecipe(name, inputId, resultId, resultCount, byproducts, ResolveSfx(definition.Sfx, path, kind));
+    }
+
+    // A recipe's own sound: only a quench has one to replace, and an unknown group is a warning and the kind's sound
+    private static string? ResolveSfx(string? name, string path, string kind)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        if (kind != "Quench")
+            throw new InvalidOperationException($"{kind} recipe '{path}' has an sfx; only quench recipes may.");
+        if (ContentRegistry.SfxGroups.ContainsKey(name)) return name;
+
+        Log.Warn($"{kind} recipe '{path}' names sfx group '{name}', which has no .wav files under assets/sfx; using the default.");
+        return null;
     }
 
     private static CraftingRecipe CompileRecipe(string name, RecipeDefinition definition, string path)

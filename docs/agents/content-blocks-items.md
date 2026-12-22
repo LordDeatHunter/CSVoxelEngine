@@ -600,6 +600,21 @@ shape the other way round: ripe in stage 0, picked into stage 1 (`cotton_plant_p
 `ARemoteScytheSweepHarvests...`; filmed by `visual-examples/farming.json` (every stage on a showcase field) and
 `visual-examples/farmstead.json` (the ruin).
 
+**Bread** is what the grain is for, in three steps that use stations the game already has and no new mechanic. The
+quern grinds one `wheat` or one `barley` into one `flour` (`recipes/crush/wheat.json`, `barley.json`; the two grains
+share one flour, dough and bread, so either crop feeds the chain and a field of both is not needed); a right-click on
+water with flour in hand wets one into `dough` (`recipes/quench/flour.json`, the hot steel parts' `QuenchInteraction`,
+with the recipe's own `sfx` so it plops instead of hissing; no bucket is needed and the water stays); a lit campfire bakes
+dough into `bread` in 10 s (`recipes/cook/dough.json`) and a kiln's bake chamber in 6 s, eight to a load
+(`recipes/bake/dough.json`). Bread is `heal` food like the cooked meats (28 health in 1.2 s: over twice an apple, level with
+camel and just under venison), and only the last step is eaten. Being crush, quench, cook and bake recipes, the chain runs wherever
+those do: a powered quern, the stamp mill and the pipes take grain as they take ore, and a hammer, which drops a block's
+loot ground as the quern would, drops flour off a ripe or wild grain plant it breaks. The quest `bread` ("Daily Bread",
+after `quern`) asks for a loaf, the abandoned farmstead's stores hold a few, and the three sprites are placeholders
+recorded in `USER_TODO.md`. `GrainChainTests`, the loopback
+`GameServerTests.ARemoteRightClickOnWaterWetsHeldFlourIntoDough...`; filmed by `visual-examples/bread.json` (the whole
+chain by real clicks in survival, baked in a kiln).
+
 **Spell staffs** (`staff` in the item schema): the **wooden staff** (branches and a crystal block) and
 the **crystal staff** it is upgraded into (the wooden staff, crystal blocks and a copper ring), a
 higher tier with more slots and the `advanced` part tag beside `basic`. Their sprites are placeholders recorded in `USER_TODO.md` (`StaffContentTests`, `StaffBindingTests`).

@@ -4023,6 +4023,24 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteRightClickOnWaterWetsHeldFlourIntoDoughOnTheServer()
+    {
+        using var baker = Connect("Baker");
+        var arena = PrepareArena(baker.Server!.Value.Spawn);
+        // A stackable quench input: one unit of the stack is wetted per click, the rest stays in hand
+        var recipe = ContentRegistry.QuenchRecipes.First(r => ContentRegistry.CookRecipeForInput(r.ResultId) != null);
+        var pool = arena.FloorAhead;
+        SetCell(pool, ContentRegistry.RequireBlock("water").Id, 0);
+        GrantAsSurvival(baker, recipe.InputId, 2);
+        var before = PlayerOf(baker).Inventory.CountFor(recipe.ResultId);
+
+        Assert.True(AwaitResult(baker, SendWorld(baker, WorldIntent.Use(arena.Eye, arena.AimAtFloorAhead, pool))), "the wetting was refused");
+
+        Assert.Equal(1, PlayerOf(baker).Inventory.CountFor(recipe.InputId));
+        Assert.Equal(before + recipe.ResultCount, PlayerOf(baker).Inventory.CountFor(recipe.ResultId));
+    }
+
+    [Fact]
     public void ARemoteAshUseGrowsAnUnripeCropOnTheServerAndEveryClientSeesIt()
     {
         using var farmer = Connect("Farmer");

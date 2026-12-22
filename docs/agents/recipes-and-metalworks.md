@@ -27,7 +27,7 @@ into planks anywhere, without the bark; every block-to-slab and block-to-stairs 
 recipes need a saw too. Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
-`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel and gravel into sand; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, thrown out by the shared `DropManager.SpawnCrushed`) and work-station recipes in
+`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, thrown out by the shared `DropManager.SpawnCrushed`) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table,
 `shape` for the potter's table) as
 `{ "input", "inputCount", "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
@@ -183,7 +183,9 @@ two `hot_steel_gear` from two blooms, two `hot_steel_spring` from one and a `hot
 P-43; the steel-tier machines of `P-21` build on the quenched `steel_gear`, `steel_spring` and `steel_saw_blade`, see
 "Powered machines"). No crafting recipe takes
 a hot part; a right-click on water with one in hand quenches it into the finished part (`recipes/quench/<input>.json`,
-the quern's schema, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`). The steel tools are hafted like iron's
+the quern's schema plus an optional `sfx`, the sound group played in place of the quench hiss and refused on every other
+kind, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`; flour is wetted into dough the same way, see "Bread" in
+`content-blocks-items.md`). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
 looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). Placeholder sprites from
 `tools/generate-progression-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
@@ -350,7 +352,7 @@ refused. Right-click: an empty hand collects the waiting results before it lifts
 into a crucible standing in the hearth first (so sand still melts into molten glass for the casting basin wherever a
 crucible stands), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
 plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block and a
-`mudball` into a `mud_brick` (plans/TODO.md P-3). A broken kiln
+`mudball` into a `mud_brick` (plans/TODO.md P-3), and `dough` into `bread`, quicker than a campfire does. A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on

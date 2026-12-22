@@ -42,7 +42,7 @@ Minecraft Java block-model format: `parent` (chained), `textures` with `#var` re
 | Alloy | `recipes/alloy/<name>.json` | `{ result, parts: [{ fluid, ml }] }` |
 | Bake | `recipes/bake/<input>.json` | `{ input, result, count, cookSeconds }` (the kiln's bake chamber) |
 | Forge | `recipes/forge/<result>.json` | `{ input, inputCount, result, count, hits, byproduct: { item, count } }` (the anvil) |
-| Quench | `recipes/quench/<input>.json` | `{ input, result, count }` (a hot part right-clicked on water) |
+| Quench | `recipes/quench/<input>.json` | `{ input, result, count, sfx }` (a hot part, or flour, right-clicked on water; `sfx` replaces the hiss) |
 
 A kiln block's `kiln` object holds its station data: `fuelCap`, `meltSpeed`, `canAlloy`, an optional `fuels` tag, and
 for a smeltery `vesselMl` (it holds the metal itself, no crucible) and `carburize` (`{ input, carburizer, result,

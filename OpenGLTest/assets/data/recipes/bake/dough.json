@@ -1,0 +1,8 @@
+{
+  // Dough baked into bread in a lit kiln's bake chamber: quicker than a campfire (recipes/cook/dough.json) and several
+  // loaves to a load.
+  "input": "item/dough",
+  "result": "item/bread",
+  "count": 1,
+  "cookSeconds": 6
+}

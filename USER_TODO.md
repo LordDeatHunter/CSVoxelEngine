@@ -312,6 +312,12 @@ fully opaque and tileable on both axes.
   with the bolls picked off, the burrs open and empty) and the items `wheat_seeds.png`, `barley_seeds.png`, `wheat.png`,
   `barley.png` (32x32), all made by `tools/generate-farming-textures.py`. Keep the crop stages growing visibly taller
   stage by stage, then delete the generator.
+- [ ] **Flour, dough and bread** — `items/flour.png` (an open cloth sack heaped with flour, 8 colors), `items/dough.png`
+  (a pale slumped ball with a folded seam, 6 colors) and `items/bread.png` (a golden loaf with three scored cuts, 8
+  colors), all 32x32 with a transparent background, one generator each: `tools/generate-flour-sprite.py`,
+  `tools/generate-dough-sprite.py`, `tools/generate-bread-sprite.py`. Keep the bread clearly lighter and more golden
+  than the cooked meats (`cooked_venison.png` is a dark loaf shape) and the flour unlike `salt.png`'s white heap.
+  Replace with hand-drawn art, then delete the generators.
 
 ### Battle tower locks and altar
 

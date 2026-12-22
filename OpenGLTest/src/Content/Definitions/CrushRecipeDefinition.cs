@@ -16,6 +16,10 @@ public sealed class CrushRecipeDefinition
     /// only, omitted means none.</summary>
     public ByproductDefinition[]? Byproducts { get; set; }
 
+    /// <summary>The sound group the conversion plays in place of its kind's own; water quench recipes only (flour
+    /// plops where hot steel hisses), omitted means the kind's.</summary>
+    public string? Sfx { get; set; }
+
     /// <summary>One byproduct: an id and how many, default 1.</summary>
     public sealed class ByproductDefinition
     {
