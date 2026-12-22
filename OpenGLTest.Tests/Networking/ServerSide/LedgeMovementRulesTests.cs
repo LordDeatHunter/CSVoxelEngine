@@ -11,7 +11,8 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// The server's movement rules for a ledge hold (<see cref="MovementRules"/> with a ledge claim,
 /// <see cref="LedgeRules.HoldsBody"/>): an honest hang longer than the hover grace and an honest climb over the top are
 /// never rejected for a player whose claim stands, while the same hang without a claim (no gloves), a claimed hover in
-/// the open, a claimed hover against a wall with no edge near the head and a claimed rise past the top are.
+/// the open, a claimed hover against a wall with no edge near the head, a claimed rise past the top and a fresh jump's
+/// rise off a hold are. Only a hang, never a body standing beside a step, ends a fall.
 /// </summary>
 public sealed class LedgeMovementRulesTests
 {
@@ -108,6 +109,29 @@ public sealed class LedgeMovementRulesTests
         var face = new Vector3(WallX - PlayerPhysics.PlayerRadius - 0.05f, 4.1f, Z);
         Assert.False(LedgeRules.HoldsBody(face, chunks));
         Assert.NotEqual(-1, FirstRejection(chunks, Held(face, 3f), ledge: true));
+    }
+
+    [Fact]
+    public void OnlyAHangEndsAFallNotStandingBesideAStep()
+    {
+        var step = Wall(1);
+        var standing = new Vector3(WallX - PlayerPhysics.PlayerRadius - 0.05f, 1f + Camera.EyeHeight, Z);
+        Assert.False(LedgeRules.HangsBody(standing, step));
+        var wall = Wall(3);
+        Assert.True(LedgeRules.HangsBody(Grip(wall).HangEye, wall));
+    }
+
+    [Fact]
+    public void AHoldIsNoGroundToJumpAFreshJumpFrom()
+    {
+        var chunks = Wall(3);
+        var hang = Grip(chunks).HangEye;
+        var path = Held(hang, 0.3f);
+        // Back out of contact, then straight up at a jump's pace: past the slack, short of a ground jump's apex
+        for (var i = 1; i <= 3; i++) path.Add(hang with { X = hang.X - 0.1f * i });
+        var off = path[^1];
+        for (var rise = 0.4f; rise < MovementRules.JumpApexBlocks - 0.2f; rise += 0.4f) path.Add(off with { Y = off.Y + rise });
+        Assert.NotEqual(-1, FirstRejection(chunks, path, ledge: true));
     }
 
     [Fact]

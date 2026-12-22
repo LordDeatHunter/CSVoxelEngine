@@ -487,8 +487,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
-        LedgeGrip.cs           # a caught edge: wall normal, top, hang eye, and the one climb path (EyeAt(progress))
-        LedgeRules.cs          # GL-free ledge rules: the grab test, room to climb, the edge still there, the server's HoldsBody
+        LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))
+        LedgeHands.cs          # GL-free: whether a mouse button may act on or just after a ledge (no click on the ledge)
+        LedgeRules.cs          # GL-free ledge rules: the grab test, room to climb, the edge still there, the server's HoldsBody and HangsBody
         LedgeStep.cs           # what a frame on the ledge did: still holding, let go, or finished on top
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)

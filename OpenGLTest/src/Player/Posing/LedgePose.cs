@@ -33,8 +33,10 @@ internal sealed class LedgePose
     private const float HangTorso = -0.08f;
     private const float PressTorso = -0.5f;
 
+    /// <summary>How far the head turns off the wall the body faces, at most (degrees), when the look turns away.</summary>
+    public const float NeckLimitDegrees = 80f;
+
     private float? _target;
-    private bool _yawKnown;
 
     /// <summary>How far into the ledge pose the body is, 0..1, easing in and out at <see cref="LedgeConfig.PoseBlendRate"/>.</summary>
     public float Blend { get; private set; }
@@ -42,8 +44,8 @@ internal sealed class LedgePose
     /// <summary>The climb progress the pose shows, 0 (hanging) to 1 (on top).</summary>
     public float Progress { get; private set; }
 
-    /// <summary>The yaw the body faces while on the ledge (degrees, the camera's convention): the wall's axis, taken from
-    /// the look at the grab snapped to the nearest one (a grab needs the body to face the wall roughly).</summary>
+    /// <summary>The yaw the body faces while on the ledge (degrees, the camera's convention): the held wall's
+    /// (<see cref="LedgeGrip.WallYaw"/>), kept while the pose blends out after the hold.</summary>
     public float WallYaw { get; private set; }
 
     /// <summary>Whether the ledge has the body: it faces the wall and its hands are on the edge.</summary>
@@ -52,15 +54,14 @@ internal sealed class LedgePose
     /// <summary>Whether both hands are far enough onto the edge that nothing is drawn in them.</summary>
     public bool HidesHeld => Blend > 0.3f;
 
-    /// <summary>Sets the hold to show: its climb progress, or null for none. <paramref name="lookYaw"/> is the look
-    /// at the moment, which the wall's axis is taken from the first time a hold is shown.</summary>
-    public void Set(float? progress, float lookYaw)
+    /// <summary>Sets the hold to show: its climb progress, or null for none, and the yaw of the wall it holds.</summary>
+    public void Set(float? progress, float wallYaw)
     {
-        if (progress is { } p && !_yawKnown)
+        if (progress is { } p)
         {
-            WallYaw = MathF.Round(lookYaw / 90f) * 90f;
-            Progress = MathUtils.Clamp01(p);
-            _yawKnown = true;
+            // A new hold starts where it is, not where the last one was left
+            if (_target == null) Progress = MathUtils.Clamp01(p);
+            WallYaw = wallYaw;
         }
         _target = progress;
     }
@@ -71,8 +72,6 @@ internal sealed class LedgePose
         Blend = MathUtils.Damp(Blend, _target.HasValue ? 1f : 0f, LedgeConfig.PoseBlendRate, deltaTime);
         if (_target is { } p)
             Progress = MathUtils.Damp(Progress, MathUtils.Clamp01(p), ProgressFollowRate, deltaTime);
-        else if (Blend < 0.001f)
-            _yawKnown = false;
     }
 
     // How far up the rise and over the top the progress is, each 0..1

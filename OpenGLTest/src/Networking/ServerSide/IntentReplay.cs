@@ -255,12 +255,13 @@ internal sealed class IntentReplay
     }
 
     // Whether an intent is a hand at work (an attack, a break, a placement, a use, a throw or shot, a cast, a hammer or
-    // reap, a rod's cast); letting go of one (a break given up, a use button released, a lowered bow or blade) is not
+    // reap, a rod's cast or reel); letting go of one (a break given up, a use button released, a lowered bow or blade) is not
     private static bool NeedsAHand(in WorldIntent intent) => intent.Kind switch
     {
         NetIntentKind.BreakStart or NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
             or NetIntentKind.UseCharge or NetIntentKind.Throw or NetIntentKind.Attack or NetIntentKind.Cast
-            or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast => true,
+            or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast
+            or NetIntentKind.FishReel => true,
         NetIntentKind.Shoot => intent.Charge > 0f,
         NetIntentKind.HeavyCharge => intent.Slot == 0,
         _ => false,

@@ -520,7 +520,8 @@ public static class NetFraming
     /// an older client would not know the message.
     /// 144: a far-LOD region travels without its indices and may hold more than 65,536 vertices (<see cref="LodNetCodec"/>);
     /// an older peer would refuse it.
-    /// 145: the ledge hold (<c>Player.Ledge.LedgeClimb.ToWire</c>): a byte at the end of <see cref="NetMessage.PlayerState"/>
+    /// 145: the ledge hold (<c>Player.Ledge.LedgeClimb.ToWire</c>: the held wall's axis and the climb's progress): a byte at
+    /// the end of <see cref="NetMessage.PlayerState"/>
     /// and of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread both.</summary>
     public const int ProtocolVersion = 145;
 

@@ -13,7 +13,9 @@ namespace VoxelEngine.Tests.Player;
 /// <see cref="PlayerPhysics"/>: a standing jump at a wall catches its top when the head reaches over it (a 3-high wall)
 /// and never when it cannot (a 4-high one); Space alone hangs still, Space and forward climb up and over onto the top,
 /// letting forward go slides back for free, the climb costs more than the hang, an empty or exhausted pool lets go and
-/// cannot catch again; without the gear, or without room for the body on top, there is no grab or no climb.
+/// cannot catch again; without the gear, or without room for the body on top, there is no grab or no climb; room made
+/// meanwhile is climbed, a stair's riser ends the climb on its tread, and a shove off the hold lets go. The pose faces
+/// the held wall and turns back to the look without a snap.
 /// </summary>
 public sealed class LedgeClimbTests
 {
@@ -288,11 +290,119 @@ public sealed class LedgeClimbTests
     }
 
     [Fact]
-    public void TheWireByteCarriesTheHoldAndItsProgress()
+    public void TheWireByteCarriesTheHoldTheWallsAxisAndTheProgress()
     {
-        Assert.Null(LedgeClimb.FromWire(LedgeClimb.ToWire(false, 0.5f)));
-        Assert.Equal(0f, LedgeClimb.FromWire(LedgeClimb.ToWire(true, 0f)));
-        Assert.Equal(1f, LedgeClimb.FromWire(LedgeClimb.ToWire(true, 1f)));
-        Assert.Equal(0.4f, LedgeClimb.FromWire(LedgeClimb.ToWire(true, 0.4f))!.Value, 2);
+        Assert.Null(LedgeClimb.FromWire(LedgeClimb.ToWire(false, 0.5f, 90f)));
+        foreach (var wall in new[] { 0f, 90f, 180f, -90f })
+        foreach (var progress in new[] { 0f, 0.4f, 1f })
+        {
+            var (p, w) = LedgeClimb.FromWire(LedgeClimb.ToWire(true, progress, wall))!.Value;
+            Assert.InRange(MathF.Abs(p - progress), 0f, 0.01f);
+            Assert.Equal(0f, PlayerModel.WrapDegrees(w - wall), 3);
+        }
+    }
+
+    [Fact]
+    public void TheGripFacesTheWallItHolds()
+    {
+        var chunks = Wall(3);
+        // The wall is east of the body: yaw 0 looks along +X
+        Assert.Equal(0f, PlayerModel.WrapDegrees(Hanging(chunks).Ledge.Grip.WallYaw), 3);
+    }
+
+    [Fact]
+    public void RoomMadeOverAnUnclimbableLedgeIsClimbedWithoutLettingGo()
+    {
+        var chunks = Wall(3);
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(WallX, 5, z, Stone, 0);
+        var camera = Hanging(chunks);
+        Run(camera, chunks, 0.5f, Key.Space, Key.W);
+        Assert.False(camera.Ledge.CanClimb);
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(WallX, 5, z, 0, 0);
+        ClimbOver(camera, chunks);
+        Assert.False(camera.Ledge.IsActive);
+        Run(camera, chunks, 0.1f, Key.Space);
+        Assert.True(camera.IsGrounded);
+        Assert.Equal(4f, camera.Position.Y - Camera.EyeHeight, 1);
+    }
+
+    [Fact]
+    public void AWallToppedByAStairIsClimbedOntoItsLowTread()
+    {
+        var chunks = Wall(2);
+        var stairs = ContentRegistry.RequireBlock("oak_planks_stairs").Id;
+        // Facing east: the low tread toward the body, the riser half a block behind the wall's face
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var z = 0; z < Chunk.Size; z++)
+            chunk.SetBlockRaw(WallX, 3, z, stairs, 3);
+        var camera = Hanging(chunks);
+        Assert.Equal(3.5f, camera.Ledge.Grip.Top, 2);
+        Assert.True(camera.Ledge.CanClimb);
+        ClimbOver(camera, chunks);
+        Assert.False(camera.Ledge.IsActive);
+        Run(camera, chunks, 0.1f, Key.Space);
+        Assert.True(camera.IsGrounded);
+        Assert.Equal(3.5f, camera.Position.Y - Camera.EyeHeight, 1);
+        Assert.False(BodyCollision.BodyCollides(camera.Position, chunks));
+    }
+
+    [Fact]
+    public void AShoveOffTheHoldLetsGoWhereItLeftTheBody()
+    {
+        var chunks = Wall(3);
+        var camera = Hanging(chunks);
+        Run(camera, chunks, 0.3f, Key.Space);
+        // As a falling block's or a door's push moves it, between two physics frames
+        var shoved = camera.Position - new Vector3(0.5f, 0f, 0f);
+        camera.SetPosition(shoved);
+        Run(camera, chunks, Dt, Key.Space);
+        Assert.False(camera.Ledge.IsActive);
+        Assert.Equal(shoved.X, camera.Position.X, 3);
+    }
+
+    // The model posed for seconds with the hold at progress (null for none) on the wall at wallYaw
+    private static void Pose(PlayerModel model, float? progress, float wallYaw, float seconds)
+    {
+        for (var t = 0f; t < seconds; t += Dt)
+        {
+            model.SetLedge(progress, wallYaw);
+            model.Update(Dt, 0f);
+        }
+    }
+
+    [Fact]
+    public void ACatchOfAnotherWallSoonAfterLettingGoFacesThatWall()
+    {
+        var model = new PlayerModel { BodyYawLags = false };
+        model.SetLook(0f, 0f);
+        Pose(model, 0f, 0f, 0.5f);
+        Pose(model, null, 0f, 0.1f);
+        Pose(model, 0f, 90f, 0.5f);
+        Assert.InRange(model.DrawnBodyYaw(0f), 88f, 90.01f);
+    }
+
+    [Fact]
+    public void LettingGoTurnsTheBodyBackToTheLookWithoutASnap()
+    {
+        const float look = 150f;
+        var model = new PlayerModel { BodyYawLags = false };
+        model.SetLook(look, 0f);
+        Pose(model, 0f, 0f, 0.5f);
+        var last = model.DrawnBodyYaw(look);
+        Assert.InRange(last, -2f, 2f);
+        var steepest = 0f;
+        for (var t = 0f; t < 1f; t += Dt)
+        {
+            model.SetLedge(null, 0f);
+            model.Update(Dt, 0f);
+            var yaw = model.DrawnBodyYaw(look);
+            steepest = MathF.Max(steepest, MathF.Abs(PlayerModel.WrapDegrees(yaw - last)));
+            last = yaw;
+        }
+        Assert.Equal(0f, PlayerModel.WrapDegrees(last - look), 0);
+        Assert.True(steepest < look / 4f, $"the body turned {steepest} degrees in one frame");
     }
 }

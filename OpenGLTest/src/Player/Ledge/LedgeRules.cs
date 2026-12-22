@@ -87,20 +87,30 @@ public static class LedgeRules
     }
 
     /// <summary>
-    /// Whether the body has the room to climb <paramref name="grip"/>: the body box is free all along the climb path,
-    /// and it stands on something at the path's end.
+    /// Whether the body has the room to climb <paramref name="grip"/>: the body box is free all the way up the rise and
+    /// over the edge until it stands on the top (<see cref="StandsAt"/>), at the path's end or where something on the
+    /// top (a stair's riser) stops it short.
     /// </summary>
     public static bool CanClimb(in LedgeGrip grip, ChunkManager chunks)
     {
         const float length = LedgeGrip.PathLength;
         var samples = Math.Max(1, (int)MathF.Ceiling(length / PathSample));
+        var lastFree = 0f;
         for (var i = 1; i <= samples; i++)
         {
-            if (BodyCollision.BodyCollides(grip.EyeAt(i / (float)samples), chunks))
-                return false;
+            var progress = i / (float)samples;
+            if (BodyCollision.BodyCollides(grip.EyeAt(progress), chunks))
+                return StandsAt(grip, lastFree, chunks);
+            lastFree = progress;
         }
-        return BodyCollision.IsSupported(grip.StandEye, chunks);
+        return StandsAt(grip, 1f, chunks);
     }
+
+    /// <summary>Whether a climb of <paramref name="grip"/> may end at <paramref name="progress"/>: the body is over the
+    /// edge by <see cref="LedgeConfig.MinOverDistance"/> or more and rests on the top there.</summary>
+    public static bool StandsAt(in LedgeGrip grip, float progress, ChunkManager chunks) =>
+        LedgeGrip.OverAt(progress) >= LedgeConfig.MinOverDistance - 1e-4f
+        && BodyCollision.IsSupported(grip.EyeAt(progress), chunks);
 
     /// <summary>
     /// Whether <paramref name="grip"/>'s ledge is still there to hold: the edge in front of the hang is solid just under
@@ -117,11 +127,21 @@ public static class LedgeRules
     /// the hang (<see cref="LedgeConfig.HangEyeAboveTop"/> under the eye, with slack) and no lower than the feet are
     /// along the rise. A body pressed against a wall with no edge near its head, or out in the open, is on no ledge.
     /// </summary>
-    public static bool HoldsBody(Vector3 eye, ChunkManager chunks)
+    public static bool HoldsBody(Vector3 eye, ChunkManager chunks) =>
+        HoldsBodyAbove(eye, eye.Y - Camera.EyeHeight - LedgeConfig.NetTopSlack, chunks);
+
+    /// <summary>
+    /// <see cref="HoldsBody"/> at the hang only: the held top no further under the eye than a catch puts it
+    /// (<see cref="LedgeConfig.HangEyeAboveTop"/> and <see cref="LedgeConfig.GrabReachAbove"/>). What ends a fall: a body
+    /// standing beside a step is not hanging from it.
+    /// </summary>
+    public static bool HangsBody(Vector3 eye, ChunkManager chunks) =>
+        HoldsBodyAbove(eye, eye.Y - LedgeConfig.HangEyeAboveTop - LedgeConfig.GrabReachAbove, chunks);
+
+    // Whether a held edge in front of the body's face has its top between low and the hang's height
+    private static bool HoldsBodyAbove(Vector3 eye, float low, ChunkManager chunks)
     {
-        var feet = eye.Y - Camera.EyeHeight;
         var high = eye.Y - LedgeConfig.HangEyeAboveTop + LedgeConfig.NetTopSlack;
-        var low = feet - LedgeConfig.NetTopSlack;
         foreach (var normal in Axes)
         {
             // Once the body is partway over the top it stands on it (PlayerBodyProbe.Grounded), so only the hang and

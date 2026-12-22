@@ -66,7 +66,7 @@ internal sealed class SecondaryMotion
                         - armSide * (_model.RightPullX + _model.LeftPullX) * 0.8f
                         + (_model.DodgeLeans ? DodgeMotion.TorsoRoll(_model.DodgeProgress, _model.DodgeDirection) : 0f),
             HeadPitch = _model.Flinch * 0.45f - crouch * 0.1f,
-            HeadYaw = _model.BodyYawLags && _model.LookKnown ? -MathUtils.ToRadians(PlayerModel.WrapDegrees(_model.LookYaw - _model.TrailingBodyYaw)) : 0f,
+            HeadYaw = -MathUtils.ToRadians(HeadTurnDegrees()),
             // The whole body (legs included) tips toward the heading: forward when swimming ahead, back
             // when backing off, rolled toward a strafe, plus a lunge at the burst.
             // The surface float stands the body back up, so it carries none of either.
@@ -84,4 +84,14 @@ internal sealed class SecondaryMotion
         pose.LeftShoulder + m.Shoulders, pose.RightShoulder + m.Shoulders + m.RightShoulderExtra,
         pose.LeftElbow, pose.RightElbow,
         pose.TorsoPitch + m.TorsoPitch, pose.Bob - m.Drop);
+
+    // The head's turn off the drawn body (degrees): the look's lead over a lagging body, or over the wall a ledge holds
+    // the body to, as far as the neck turns; none while the body faces the look
+    private float HeadTurnDegrees()
+    {
+        var ledge = _model.Ledge;
+        if (!_model.LookKnown || (!_model.BodyYawLags && !ledge.Holds)) return 0f;
+        var turn = PlayerModel.WrapDegrees(_model.LookYaw - _model.DrawnBodyYaw(_model.LookYaw));
+        return ledge.Holds ? Math.Clamp(turn, -LedgePose.NeckLimitDegrees, LedgePose.NeckLimitDegrees) : turn;
+    }
 }

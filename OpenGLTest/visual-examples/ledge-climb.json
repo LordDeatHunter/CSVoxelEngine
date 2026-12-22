@@ -140,7 +140,7 @@
     {"op": "walk", "keys": ["Space"], "seconds": 1.5},
     {"op": "screenshot", "name": "back-to-hang", "hideHud": true},
     {"op": "view", "mode": "orbit"},
-    {"op": "look", "yaw": -110, "pitch": -10},
+    {"op": "look", "yaw": -90, "pitch": 0},
     {"op": "walk", "keys": ["Space"], "seconds": 0.3},
     {"op": "screenshot", "name": "hang-side", "hideHud": true},
     {"op": "walk", "keys": ["Space", "W"], "seconds": 0.75},

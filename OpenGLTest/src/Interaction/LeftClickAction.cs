@@ -360,7 +360,7 @@ internal sealed class LeftClickAction
     /// </summary>
     /// <summary>
     /// Both hands went to a ledge (<see cref="Player.Ledge.LedgeClimb"/>): the swing in flight and any buffered behind it,
-    /// a charging heavy blow and a break in progress are all given up, as for a downed player.
+    /// a charging heavy blow, an axe's split blow and a break in progress are all given up, as for a downed player.
     /// </summary>
     internal void StandDown()
     {
@@ -368,6 +368,7 @@ internal sealed class LeftClickAction
         StopBreaking();
         Player.CancelBladeSwing();
         _strikeCell = null;
+        _splitCell = null;
     }
 
     internal void UpdateBlockBreaking(double deltaTime, bool isHolding)

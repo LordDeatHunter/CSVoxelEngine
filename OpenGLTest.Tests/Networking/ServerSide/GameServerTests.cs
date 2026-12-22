@@ -1788,7 +1788,7 @@ public sealed class GameServerTests : IDisposable
         }
 
         // Bare-handed the claim is a hover, and the server pulls the body down
-        JumpAndHang(LedgeClimb.ToWire(true, 0f));
+        JumpAndHang(LedgeClimb.ToWire(true, 0f, grip.WallYaw));
         Assert.NotEmpty(inbox.PlayerCorrections);
         Assert.False(player.LedgeClaimed);
 
@@ -1807,7 +1807,7 @@ public sealed class GameServerTests : IDisposable
         inbox.PlayerCorrections.Clear();
 
         // Gloved, the same hang stands, and no click is taken from the hanging hands
-        JumpAndHang(LedgeClimb.ToWire(true, 0f));
+        JumpAndHang(LedgeClimb.ToWire(true, 0f, grip.WallYaw));
         Assert.True(player.HoldsLedge(chunks));
         var wallTop = new Vector3(arena.X + 1, arena.Y + 2, arena.Z);
         var aim = Vector3.Normalize(wallTop + new Vector3(0.5f) - grip.HangEye);
@@ -1817,8 +1817,10 @@ public sealed class GameServerTests : IDisposable
         var sawClimb = false;
         for (var p = 0f; p < 1f; p += LedgeConfig.ClimbSpeed / LedgeGrip.PathLength * dt)
         {
-            Send(grip.EyeAt(p), NetPlayerFlags.Airborne, LedgeClimb.ToWire(true, p));
-            sawClimb |= watching.ListedLedge.TryGetValue("Climber", out var seen) && LedgeClimb.FromWire(seen) > 0.2f;
+            Send(grip.EyeAt(p), NetPlayerFlags.Airborne, LedgeClimb.ToWire(true, p, grip.WallYaw));
+            // The watcher sees the progress and the wall it is made on
+            sawClimb |= watching.ListedLedge.TryGetValue("Climber", out var seen) && LedgeClimb.FromWire(seen) is { } held
+                        && held.Progress > 0.2f && PlayerModel.WrapDegrees(held.WallYaw - grip.WallYaw) == 0f;
         }
         Send(grip.StandEye, NetPlayerFlags.None, 0);
         Settle(grip.StandEye);

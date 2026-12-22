@@ -35,6 +35,12 @@ public static class LedgeConfig
     /// </summary>
     public const float OverDistance = 0.65f;
 
+    /// <summary>
+    /// How far over the top a climb must get, at least, when something on the top stops it short of
+    /// <see cref="OverDistance"/> (a stair's riser): the body stands where it was stopped if it rests on the top there.
+    /// </summary>
+    public const float MinOverDistance = 0.1f;
+
     /// <summary>How fast the body moves along the climb path while forward is held, in blocks a second.</summary>
     public const float ClimbSpeed = 1.1f;
 

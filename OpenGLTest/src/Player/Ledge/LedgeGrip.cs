@@ -26,11 +26,17 @@ public readonly record struct LedgeGrip(Vector3 Normal, float Top, Vector3 HangE
     /// (<c>Posing.LedgeMotion</c>) splits the progress by it.</summary>
     public const float RiseShare = RiseLength / PathLength;
 
+    /// <summary>The yaw (degrees, the camera's convention: forward is (cos, 0, sin)) the body faces the wall at.</summary>
+    public float WallYaw => MathF.Round(MathF.Atan2(Normal.Z, Normal.X) * 180f / MathF.PI);
+
     /// <summary>The eye at the end of the rise: straight over the hang, the feet just over the top edge.</summary>
     public Vector3 RiseEye => HangEye with { Y = HangEye.Y + RiseLength };
 
     /// <summary>The eye standing on top: the rise's end moved over the edge by <see cref="LedgeConfig.OverDistance"/>.</summary>
     public Vector3 StandEye => RiseEye + Normal * LedgeConfig.OverDistance;
+
+    /// <summary>How far over the edge the body is at <paramref name="progress"/> (0 all along the rise).</summary>
+    public static float OverAt(float progress) => MathF.Max(0f, MathUtils.Clamp01(progress) * PathLength - RiseLength);
 
     /// <summary>The eye at <paramref name="progress"/> (0..1) along the climb path.</summary>
     public Vector3 EyeAt(float progress)

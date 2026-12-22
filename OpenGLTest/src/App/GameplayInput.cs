@@ -7,6 +7,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
@@ -41,10 +42,8 @@ internal sealed class GameplayInput
     private bool qWasPressed;
     private bool fWasPressed;
     private bool rightWasDown;
-    // A button held while both hands were on a ledge stays spent until it is let go, so it never fires by itself on the
-    // frame the body lets go or stands up on top
-    private bool rightSpentOnLedge;
-    private bool leftSpentOnLedge;
+    // No click on a ledge, and a button held there stays spent until it is let go
+    private readonly LedgeHands ledgeHands = new();
     private bool middleWasPressed;
     private bool eWasPressed;
     private bool enterWasPressed;
@@ -149,6 +148,7 @@ internal sealed class GameplayInput
         escWasPressed = eWasPressed = qWasPressed = fWasPressed = rightWasDown = middleWasPressed = false;
         deathScreenWasUp = chatCursorFree = false;
         placeTimer = MAX_PLACE_TIMER;
+        ledgeHands.Reset();
         QuestBook.View.ResetForNewWorld();
         Map.View.ResetForNewWorld();
     }
@@ -449,7 +449,7 @@ internal sealed class GameplayInput
         else
             Fishing.ResetReel();
         var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
-                        && !rightSpentOnLedge;
+                        && ledgeHands.MayRightAct(w.Camera.Ledge.IsActive);
         var rightPressed = rightHeld && !rightWasDown;
         // A crucible pours into a mold only while the button is held (CastingManager)
         w.RightClick.SetUseHeld(rightHeld);
@@ -598,7 +598,8 @@ internal sealed class GameplayInput
             FrameProfiler.Begin(ProfileSection.Breaking);
             w.LeftClick.UpdateBlockBreaking(deltaTime,
                 !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
-                && !leftSpentOnLedge && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
+                && ledgeHands.MayLeftAct(w.Camera.Ledge.IsActive)
+                && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
             FrameProfiler.End(ProfileSection.Breaking);
 
             var middlePressed = !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen
@@ -623,15 +624,16 @@ internal sealed class GameplayInput
     }
 
     /// <summary>
-    /// Both hands on a ledge (hanging or climbing, <see cref="Player.Ledge.LedgeClimb"/>) do nothing else: whatever was
+    /// Both hands on a ledge (hanging or climbing, <see cref="LedgeClimb"/>) do nothing else: whatever was
     /// under way is given up (a use, bow, throw or cast being charged, a raised guard, a swing, a heavy blow, a break),
-    /// and a button held meanwhile stays spent until it is let go. Run right after the physics that caught the ledge.
+    /// and a button held meanwhile stays spent until it is let go (<see cref="LedgeHands"/>). Run right after the physics
+    /// that caught the ledge.
     /// </summary>
     private void LetHandsGoToLedge(World w)
     {
         var onLedge = w.Camera.Ledge.IsActive;
-        rightSpentOnLedge = inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true && (rightSpentOnLedge || onLedge);
-        leftSpentOnLedge = inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true && (leftSpentOnLedge || onLedge);
+        ledgeHands.Update(onLedge, inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true,
+            inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true);
         if (!onLedge) return;
         if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
         if (Fishing.IsCharging) Fishing.CancelCharge(w);

@@ -18,7 +18,7 @@ namespace VoxelEngine.Networking.Client;
 /// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none), the molten metal in a held crucible
 /// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
 /// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
-/// <c>LedgeClimb.ToWire</c>: 0 for none).</summary>
+/// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
@@ -41,8 +41,8 @@ public sealed class RemotePlayer
     private float _targetYaw;
     private float _targetPitch;
     private NetPlayerFlags _flags;
-    // The ledge hold the server reports, as climb progress (null for none)
-    private float? _ledge;
+    // The ledge hold the server reports: climb progress and the wall's yaw (null for none)
+    private (float Progress, float WallYaw)? _ledge;
     // Whether a ledge hold started since the last TakeLedgeCatch
     private bool _ledgeCaught;
     private bool _hasTarget;
@@ -348,8 +348,7 @@ public sealed class RemotePlayer
         AdvanceUseCharge(dt);
         AdvanceMining(dt);
         Model.SetLook(Yaw, Pitch);
-        // After the look: a hold faces the wall the look faced when it began
-        Model.SetLedge(_ledge);
+        Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;
         var guard = shield ?? ItemRegistry.TryGet(HeldId)?.Guard;

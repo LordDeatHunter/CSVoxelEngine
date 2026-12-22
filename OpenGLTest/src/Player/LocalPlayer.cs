@@ -276,7 +276,8 @@ internal sealed class LocalPlayer
         _health.ApplyGear(Inventory.Equipment, simulatesMana);
         Camera.GearMoveFactor = Inventory.Equipment.Stats.MoveFactor;
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
-        Camera.GearLedgeClimb = Inventory.Equipment.Has(GearAbility.LedgeClimb);
+        // A dead body lets go of any ledge and falls (singleplayer, and a client from its mirrored health)
+        Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
@@ -386,7 +387,7 @@ internal sealed class LocalPlayer
         var ledge = Camera.Ledge;
         var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing
                         || ledge.IsActive;
-        Player.SetLedge(ledge.IsActive ? ledge.Progress : null);
+        Player.SetLedge(ledge.IsActive ? ledge.Progress : null, ledge.Grip.WallYaw);
         // A ledge caught grips it with a leathery creak (the others hear it from the hold's report, ClientMirror)
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);

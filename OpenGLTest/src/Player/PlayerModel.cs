@@ -189,8 +189,6 @@ public class PlayerModel
     internal bool LookKnown => _lookKnown;
     /// <summary>The last reported look yaw, in degrees.</summary>
     internal float LookYaw => _lookYaw;
-    /// <summary>The trailing body's own yaw, in degrees (BodyYaw is this or the look, per BodyYawLags).</summary>
-    internal float TrailingBodyYaw => _bodyYaw;
     /// <summary>The arm lag behind the look's yaw (the sway spring's value).</summary>
     internal float SwayYaw => _swayYaw.Value;
     /// <summary>The arm lag behind the look's pitch (the sway spring's value).</summary>
@@ -273,10 +271,10 @@ public class PlayerModel
 
     /// <summary>
     /// Sets the ledge hold the pose follows (<see cref="LedgePose"/>): its climb progress (0 hanging, 1 standing on top),
-    /// or null for none. The body turns to face the wall the look is on at the grab, and nothing shows in its hands.
-    /// Call after <see cref="SetLook"/>.
+    /// or null for none, and the yaw of the wall it holds (degrees, the camera's convention; <see cref="LedgeGrip.WallYaw"/>).
+    /// The body turns to face the wall whatever the look does, and nothing shows in its hands.
     /// </summary>
-    public void SetLedge(float? progress) => Ledge.Set(progress, _lookYaw);
+    public void SetLedge(float? progress, float wallYaw) => Ledge.Set(progress, wallYaw);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
@@ -534,8 +532,12 @@ public class PlayerModel
     /// <paramref name="yawDeg"/> passed to <see cref="GetPartMatrix"/>: the trailing body's own yaw
     /// while <see cref="BodyYawLags"/> holds and a look is known, the passed yaw otherwise.
     /// </summary>
-    internal float DrawnBodyYaw(float yawDeg) =>
-        Ledge.Holds ? Ledge.WallYaw : BodyYawLags && _lookKnown ? _bodyYaw : yawDeg;
+    internal float DrawnBodyYaw(float yawDeg)
+    {
+        var free = BodyYawLags && _lookKnown ? _bodyYaw : yawDeg;
+        // A ledge turns the body to its wall as its pose blends in, and back to the free yaw as it blends out
+        return free + WrapDegrees(Ledge.WallYaw - free) * Ledge.Blend;
+    }
 
     /// <summary>
     /// Reports the current look. The change since the last call lags the arms behind the turn (the

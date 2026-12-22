@@ -275,7 +275,7 @@ internal sealed class ClientSession
             writer.Write(netCorrectionAck);
             // The ledge hold and how far up it the body is, which the server judges the move by and the others pose it by
             netLedgeSent = camera.Ledge.IsActive;
-            writer.Write(LedgeClimb.ToWire(camera.Ledge.IsActive, camera.Ledge.Progress));
+            writer.Write(LedgeClimb.ToWire(camera.Ledge.IsActive, camera.Ledge.Progress, camera.Ledge.Grip.WallYaw));
             client.Send(writer.ToArray());
         }
 
