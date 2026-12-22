@@ -63,6 +63,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   MeshTestWorld, MobTestWorld, FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
+                               #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
@@ -328,9 +329,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
-                               #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
-                               #   opt-in frozen S5b deep pipeline compares bounded normal/probe owned chunks;
-                               #   real cave-lake fluid rejection/cache lifecycle and opt-in single deep normal Plan control
+                               #   real cave-lake fluid rejection/cache lifecycle
     Ocean/                     # the archipelago shelf; S6a pure/natural rock controls; sediments, formation stamps and caps;
                                #   habitat classifier, floor materials and coral mound rules; habitat floor and
                                #   mound stamps on registered blocks; kelp and seagrass

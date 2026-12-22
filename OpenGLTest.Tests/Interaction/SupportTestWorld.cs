@@ -15,8 +15,8 @@ namespace VoxelEngine.Tests.Interaction;
 /// the real placement and break paths (support pops, wall mounting) without waiting on worldgen.
 /// One connected survival player stands on the plateau and acts through its own
 /// <see cref="PlayerContext"/>, exactly as a server replays a client's intents; <see cref="Load"/>
-/// streams the chunks a test edits in synchronously. The world is never updated, so nothing
-/// unloads, ticks or spawns underneath a test.
+/// streams the chunks a test edits in synchronously. The world is never updated and streams around no focus, so
+/// nothing generates, unloads, ticks or spawns underneath a test.
 /// </summary>
 internal sealed class SupportTestWorld : IDisposable
 {
@@ -39,6 +39,10 @@ internal sealed class SupportTestWorld : IDisposable
         Manager = World.GetChunkManager();
         Player = new ServerPlayer(1, "Builder", eye);
         World.ServerPlayers = [Player];
+        // The world is never updated, so its generation workers would only fill the whole load sphere round the
+        // eye in the background, on CPU the rest of the suite needs, and could claim a chunk Load then has to wait
+        // for; with no focus they stay idle and Load generates every chunk a test needs on the test's own thread
+        World.Focus.SetEyes([]);
     }
 
     public World World { get; }

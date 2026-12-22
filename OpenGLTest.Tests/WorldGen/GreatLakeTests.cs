@@ -191,9 +191,9 @@ public sealed class GreatLakeTests
             if (c.Skip) continue;
             if (c.IsLake) lakeColumns++;
             var reported = WaterBodies.WaterLevelAt(c.X, c.Z);
-            Assert.True(c.Level == reported,
-                $"the column ({c.X}, {c.Z}) by the great lake in cell {cell} stores level {c.Level}, "
-                + $"but WaterLevelAt reports {reported}");
+            if (c.Level != reported)
+                Assert.Fail($"the column ({c.X}, {c.Z}) by the great lake in cell {cell} stores level {c.Level}, "
+                            + $"but WaterLevelAt reports {reported}");
         }
 
         Assert.True(lakeColumns > 0, "no great-lake column in the scanned windows");
@@ -261,9 +261,9 @@ public sealed class GreatLakeTests
                 if (column.Bed[local] >= neighborLevel) continue;
 
                 if (neighborLevel != c.Level) steps++;
-                Assert.True(Math.Abs(neighborLevel - c.Level) <= 1,
-                    $"ramp water at ({c.X}, {c.Z}) by the great lake in cell {cell} stands at {c.Level}, "
-                    + $"but its wet neighbor ({nx}, {nz}) at {neighborLevel}");
+                if (Math.Abs(neighborLevel - c.Level) > 1)
+                    Assert.Fail($"ramp water at ({c.X}, {c.Z}) by the great lake in cell {cell} stands at {c.Level}, "
+                                + $"but its wet neighbor ({nx}, {nz}) at {neighborLevel}");
             }
         }
 

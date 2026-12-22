@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Lod;
 /// change can report its before/after vertex budget on the same terrain. The only assertion is anti-vacuity.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Category", "Probe")]
 public sealed class LodMeshDensityProbe(ITestOutputHelper output)
 {
     [Fact]

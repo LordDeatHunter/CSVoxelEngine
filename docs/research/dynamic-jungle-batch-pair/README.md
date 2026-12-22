@@ -16,7 +16,7 @@ in Nexus task 5a963b4e-7d70-4471-a555-1a10f7ca398e, report d337ccede0472,
 raw archive tfcece37588b0e909a and the original Git history.
 
 Durable evidence is the complete positive/negative cohort in
-DynamicJungleBatchCohortDiagnostic and the selected normal-fill/species-owner
+DynamicJungleBatchCohortDiagnostic (deleted from the test project, kept in Git history) and the selected normal-fill/species-owner
 witness in DynamicJungleGiantWitnessTests. The cohort retained all eleven
 giants, including six emergent and five suppressed outcomes; it reproduced this
 same negative pair. No global frequency or universal emergence claim follows.

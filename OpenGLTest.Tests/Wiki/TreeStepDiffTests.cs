@@ -38,7 +38,9 @@ public class TreeStepDiffTests
         TestContent.EnsureLoaded();
         foreach (var species in TreeSpeciesRegistry.All)
         {
-            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out var maturity, out var pulses);
+            // The exporter's own map of each step, which is CellsAt at that step's pulse count
+            var grown = new List<Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell>>();
+            var steps = TreeExporter.GrowSteps(species, WorldSeed.Default, out _, out var pulses, grown);
             Assert.Equal(pulses.Count, steps.Count);
             // Every pulse up to maturity is a step, so the slider's maturity index is the maturity pulse count
             for (var n = 0; n <= species.MaturityStepsMax; n++) Assert.Equal(n, pulses[n]);
@@ -47,8 +49,7 @@ public class TreeStepDiffTests
             for (var n = 0; n < steps.Count; n++)
             {
                 TreeStepDiff.Apply(replayed, steps[n]);
-                var grown = TreeExporter.CellsAt(species, WorldSeed.Default, pulses[n], maturity);
-                Assert.True(grown.Count == replayed.Count && !MissingOrDifferent(grown, replayed),
+                Assert.True(grown[n].Count == replayed.Count && !MissingOrDifferent(grown[n], replayed),
                     $"{species.Name} diverges from its grown tree at step {n} ({pulses[n]} pulses)");
             }
         }

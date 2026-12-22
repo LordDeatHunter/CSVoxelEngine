@@ -16,14 +16,13 @@ public sealed class BiomeStoneTests
     private static readonly ushort Stone = ContentRegistry.RequireBlock("stone").Id;
 
     // The first column within a few hundred blocks of the origin whose stored biome is the one asked for, with every
-    // column of its chunk that biome too, so the whole chunk column is the biome's
+    // column of its chunk that biome too, so the whole chunk column is the biome's. The biome point query at the
+    // chunk's center screens out the columns that cannot be, so only the candidates pay for a whole column.
     private static (int X, int Z)? FindColumn(Biome biome)
     {
-        for (var r = 0; r < 64; r++)
-        for (var cx = -r; cx <= r; cx++)
-        for (var cz = -r; cz <= r; cz++)
+        foreach (var (cx, cz) in ChunkColumnRings.Outward(63))
         {
-            if (Math.Max(Math.Abs(cx), Math.Abs(cz)) != r) continue;
+            if (TerrainGenerator.BiomeAt(cx * Chunk.Size + 8, cz * Chunk.Size + 8) != biome) continue;
             var column = ColumnCache.Get(cx, cz);
             if (Array.TrueForAll(column.Biomes, b => b == biome)) return (cx * Chunk.Size + 8, cz * Chunk.Size + 8);
         }

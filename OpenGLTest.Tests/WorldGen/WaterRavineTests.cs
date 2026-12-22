@@ -50,16 +50,26 @@ public sealed class WaterRavineTests
     [Fact]
     public void ARavineUnderAWaterBodyStaysWetAndFills()
     {
-        var checkedColumn = false;
-        // Highlands lift the land past the river carve, so the box is wide enough to hold lowland
-        // water bodies whatever the relief does near the origin
-        for (var x = -4096; x < 4096 && !checkedColumn; x += 4)
-        for (var z = -4096; z < 4096 && !checkedColumn; z += 4)
+        // Highlands lift the land past the river carve, so the search reaches 4096 blocks out to hold
+        // lowland water bodies whatever the relief does near the origin; it takes the nearest one
+        foreach (var (cx, cz) in ChunkColumnRings.Outward(4096 / Chunk.Size))
+            if (RavineUnderWaterStaysWet(cx, cz))
+                return;
+
+        Assert.Fail("no ravine under a water body found within 4096 blocks of the origin");
+    }
+
+    // Checks the first column of the chunk column (on a 4-block lattice) whose ravine cuts under a water body's
+    // bed, and returns whether there was one
+    private static bool RavineUnderWaterStaysWet(int cx, int cz)
+    {
+        var column = ColumnCache.Get(cx, cz);
+        for (var lx = 0; lx < Chunk.Size; lx += 4)
+        for (var lz = 0; lz < Chunk.Size; lz += 4)
         {
-            var cx = x >> Chunk.SizeShift;
-            var cz = z >> Chunk.SizeShift;
-            var local = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
-            var column = ColumnCache.Get(cx, cz);
+            var x = cx * Chunk.Size + lx;
+            var z = cz * Chunk.Size + lz;
+            var local = (lx << Chunk.SizeShift) | lz;
             if (column.Bed[local] >= WorldGenerationConfig.SeaLevel) continue;
             if (column.Heights[local] >= column.Bed[local]) continue;
             // A column in or past the pack-ice band may hold ice; only open water proves the fill.
@@ -70,14 +80,11 @@ public sealed class WaterRavineTests
             var chunk = new Chunk(null!,
                 new Vector3(cx, WorldGenerationConfig.SeaLevel >> Chunk.SizeShift, cz),
                 generateBlockData: true);
-            Assert.Equal(Water(),
-                chunk.GetLocalBlock(x & Chunk.SizeMask, WorldGenerationConfig.SeaLevel & Chunk.SizeMask,
-                    z & Chunk.SizeMask));
-
-            checkedColumn = true;
+            Assert.Equal(Water(), chunk.GetLocalBlock(lx, WorldGenerationConfig.SeaLevel & Chunk.SizeMask, lz));
+            return true;
         }
 
-        Assert.True(checkedColumn, "no ravine under a water body found within 4096 blocks of the origin");
+        return false;
     }
 
     [Fact]

@@ -30,6 +30,7 @@ namespace VoxelEngine.Tests.Chunks.Meshing;
 /// <see cref="GeneratedTerrainMeshCost"/> meshes real worldgen output instead (the surface at the origin and the cave
 /// band under it), the mix a streaming game actually builds, where most slices hold few faces.
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class MeshBuildCostProbe
 {
     private readonly ITestOutputHelper _output;

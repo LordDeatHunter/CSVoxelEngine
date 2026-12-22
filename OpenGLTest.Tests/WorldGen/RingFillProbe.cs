@@ -27,6 +27,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// and compare before/after builds interleaved: the hash must match, the timings drift between sessions.</para>
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Category", "Probe")]
 public sealed class RingFillProbe
 {
     private readonly ITestOutputHelper _output;
