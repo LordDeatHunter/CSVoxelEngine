@@ -65,7 +65,9 @@ internal static class ChunkMeshBuilder
         var queue = ArrayPool<int>.Shared.Rent(LightCount);
         try
         {
-            FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
+            // A server world draws nothing: it only needs the light its mobs, crops and spawns read
+            var lightOnly = chunkManager.BuildsLightOnly;
+            if (!lightOnly) FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
             FillLightSnapshot(lightBlocks, neighborBlocks);
             Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
             var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
@@ -89,6 +91,8 @@ internal static class ChunkMeshBuilder
                 packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
                 if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
             }
+            if (lightOnly)
+                return new ChunkMeshData([], [], [], [], false) { Light = packed, Visibility = visibility, HasSkyLight = anySun };
             return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy,
                     shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells)
                 with { Light = packed, Visibility = visibility, HasSkyLight = anySun };

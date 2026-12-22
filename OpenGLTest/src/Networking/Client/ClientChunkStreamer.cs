@@ -67,6 +67,13 @@ public sealed class ClientChunkStreamer : IColumnSource
 
     private static readonly Vector3[] Offsets = BuildOffsets();
 
+    // The scan's state for one center chunk and one ChunkManager.ChunkRemovalVersion: how many leading offsets are all
+    // loaded, and, once a scan has asked for everything missing, when the first of those requests is due again. Either
+    // changing means chunks may be missing again, so both start over.
+    private (int X, int Y, int Z, int Removals) _scanKey = (int.MinValue, 0, 0, 0);
+    private int _loadedPrefix;
+    private double _nextScan;
+
     /// <summary>Requests the not-yet-loaded chunks around <paramref name="cameraPos"/>, nearest first.</summary>
     public void Update(Vector3 cameraPos, double deltaTime)
     {
@@ -76,21 +83,43 @@ public sealed class ClientChunkStreamer : IColumnSource
         var camY = MathUtils.FloorToInt(cameraPos.Y) >> Chunk.SizeShift;
         var camZ = MathUtils.FloorToInt(cameraPos.Z) >> Chunk.SizeShift;
 
-        var budget = MaxChunkRequestsPerUpdate;
-        foreach (var offset in Offsets)
+        var key = (camX, camY, camZ, _chunks.ChunkRemovalVersion);
+        if (key != _scanKey)
         {
+            _scanKey = key;
+            _loadedPrefix = 0;
+            _nextScan = 0;
+        }
+
+        if (_time >= _nextScan) RequestMissing(camX, camY, camZ);
+        PruneStale();
+    }
+
+    // Asks for the missing chunks around the center until the budget runs out or the sphere is covered
+    private void RequestMissing(int camX, int camY, int camZ)
+    {
+        var budget = MaxChunkRequestsPerUpdate;
+        var firstDue = double.PositiveInfinity;
+        for (var i = _loadedPrefix; i < Offsets.Length; i++)
+        {
+            var offset = Offsets[i];
             var cx = camX + (int)offset.X;
             var cy = camY + (int)offset.Y;
             var cz = camZ + (int)offset.Z;
-            var pos = new Vector3(cx, cy, cz);
-            if (_chunks.Chunks.ContainsKey(pos))
+            if (_chunks.Chunks.ContainsKey(cx, cy, cz))
+            {
+                if (i == _loadedPrefix) _loadedPrefix++;
                 continue;
+            }
 
             if (budget <= 0)
-                break;
+                return;
 
-            if (AskedRecently(cx, cy, cz))
+            if (_chunkAsked.TryGetValue((cx, cy, cz), out var asked) && _time - asked < ResendSeconds)
+            {
+                firstDue = Math.Min(firstDue, asked + ResendSeconds);
                 continue;
+            }
 
             // Every chunk asked for also asks for the 3x3 chunk columns around it (ahead of the
             // chunk, so it can usually mesh on arrival): a build needs all nine (light volume,
@@ -107,10 +136,11 @@ public sealed class ClientChunkStreamer : IColumnSource
 
             _chunkAsked[(cx, cy, cz)] = _time;
             _requestChunk(cx, cy, cz);
+            firstDue = Math.Min(firstDue, _time + ResendSeconds);
             budget--;
         }
 
-        PruneStale();
+        _nextScan = firstDue;
     }
 
     private void RequestColumn(int cx, int cz)
@@ -149,23 +179,17 @@ public sealed class ClientChunkStreamer : IColumnSource
             return false;
         _columns[(cx, cz)] = terrain;
 
-        // The ConcurrentDictionary.Values property takes a locked, full-table snapshot.
-        // ApplyColumn only needs a weakly-consistent walk: chunks loaded during this walk are
-        // dirtied by their own publication path, and unloaded chunks are harmless to mark.
-        foreach (var entry in _chunks.Chunks.Packed)
+        var loaded = _chunks.Chunks;
+        for (var y = loaded.LowestY; y <= loaded.HighestY; y++)
+        for (var x = cx - 1; x <= cx + 1; x++)
+        for (var z = cz - 1; z <= cz + 1; z++)
         {
-            var chunk = entry.Value;
-            var chunkX = (int)chunk.Position.X;
-            var chunkZ = (int)chunk.Position.Z;
-            if (Math.Abs(chunkX - cx) <= 1 && Math.Abs(chunkZ - cz) <= 1)
-                _chunks.MarkDirty(chunk.Position);
+            if (loaded.ContainsKey(x, y, z))
+                _chunks.MarkDirty(new Vector3(x, y, z));
         }
 
         return true;
     }
-
-    private bool AskedRecently(int cx, int cy, int cz) =>
-        _chunkAsked.TryGetValue((cx, cy, cz), out var at) && _time - at < ResendSeconds;
 
     private bool ColumnAskedRecently(int cx, int cz) =>
         _columnAsked.TryGetValue((cx, cz), out var at) && _time - at < ResendSeconds;

@@ -147,11 +147,15 @@ public class ChunkManager
     public int MeshUploadBudget { get => _meshScheduler.MeshUploadBudget; set => _meshScheduler.MeshUploadBudget = value; }
 
     /// <summary>
-    /// A server world sets this: finished meshes are marked and their light published but their
-    /// geometry is discarded (<see cref="Chunk.MarkMeshedHeadless"/>), since a headless world has
-    /// no pools and never draws. False for the game, whose meshes upload to the shared pools.
+    /// A world without geometry pools sets this (a server, a client in a test): finished meshes are marked and their
+    /// light published, but any geometry is discarded (<see cref="Chunk.MarkMeshedHeadless"/>). False for the game,
+    /// whose meshes upload to the shared pools.
     /// </summary>
     public bool Headless { get; set; }
+
+    /// <summary>A server world sets this next to <see cref="Headless"/>: a mesh build stops at the light, all that a
+    /// world nobody looks at needs of it. Set before any worker starts.</summary>
+    public bool BuildsLightOnly { get; set; }
 
     /// <summary>
     /// The terrain a mesh build (a chunk's or a popping cell's), <see cref="GetFluidColumnTopGlobal"/> and the debris read per

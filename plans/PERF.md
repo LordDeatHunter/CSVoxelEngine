@@ -171,16 +171,10 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Multiplayer (no capture exists yet)
 
-- [ ] **`F88` The client probes the whole load sphere every frame** - P1, S. `Networking/Client/ClientChunkStreamer.cs`: once the ring
-  is loaded nothing ends the loop in `Update`, so it does ~17,000 dictionary lookups a frame forever, and `ApplyColumn` walks every
-  loaded chunk per arriving column. Reuse `ChunkScanFrontier`, and look up the 3x3 columns directly. **Win**: *estimated* 0.3-0.8 ms a
-  frame for every client. **Invariant**: an unload or a timed-out request reopens the scan.
 - [ ] **`F89` Hosting runs a second world in the render frame** - P2, L. `Networking/Hosting/HostedServer.cs` calls the full
   `World.Update` once per rendered frame; `StreamRequests` builds far-LOD regions and compresses chunks inline. First tick it at 60 Hz
   and move those builds to a worker, then consider the dedicated server as a child process. **Win**: *estimated* 0.2-0.3 ms at rest and
   most 6-40 ms join hitches. A fixed tick changes how finely a hosted world simulates: owner's call.
-- [ ] **`F90` Servers build full meshes and throw them away** - P2, S. `ChunkMeshScheduler`, `ChunkMeshBuilder`: a headless world only
-  needs the light. **Win**: *estimated* 40-60% less mesh-worker time per server chunk. **Invariant**: byte-identical light.
 
 #### Large or last
 
@@ -706,6 +700,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The client stops probing its whole load sphere (F88)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): `ClientChunkStreamer`
+  skips the loaded prefix, and once every chunk is loaded or asked for it waits for the next resend; `ApplyColumn` looks up its nine columns.
+  `clientNet` 0.63 to 0.11 ms settled and 2.04 to 1.17 ms flying; the flying frame 7.95 to 6.92 ms (-13%).
+- **Servers build only the light (F90)** (2026-12-22): a server world's mesh build stops after the light flood (`ChunkManager.BuildsLightOnly`),
+  so its workers skip the emitters. In the same pairs as F88, not measured apart: worker time only, the light is identical
+  (`HeadlessLightTests`).
 
 - **A hosted capture (F87)** (2026-12-22, RTX 3070, one run): `perf-bench.py run --scenario perf-hosted` hosts a world and plays it as the joined
   client; rows `hostWorld`, `hostNet`, `clientNet`. First numbers: settled 257 fps with one 270 ms frame in `hostNet`; flying 139 fps

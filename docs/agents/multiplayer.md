@@ -33,7 +33,8 @@ Ctrl+C, a typed `stop`, `AppDomain.ProcessExit` and the `SIGTERM`/`SIGHUP` `Posi
 unexpected exception alike, and the signal handlers wait for it (bounded by
 `ServerShutdownWaitSeconds`) before letting the process end, so a server session persists its
 edits however it is stopped. Server mode sets `ChunkManager.Headless` (finished meshes are marked and their light
-published by `Chunk.MarkMeshedHeadless`, the geometry dropped — a headless world has no pools),
+published by `Chunk.MarkMeshedHeadless`: a headless world has no pools) and `ChunkManager.BuildsLightOnly` (a build stops
+after the light flood, which is all the server reads of it),
 hovers the camera creative+flying so mobs cannot hurt it (and therefore never saves that camera
 as the player: `WorldPersistence.CapturePlayer` writes back the `player.json` the world was opened with, kept as
 `_hostedPlayer`, with only the lighting clock refreshed — its inventory too is written back as it

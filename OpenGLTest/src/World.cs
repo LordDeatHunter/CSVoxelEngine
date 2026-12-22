@@ -569,9 +569,9 @@ public class World
                 _chunkManager.WorldSource = worldSource;
                 _chunkManager.ColumnSource = worldSource;
             }
-            // A server never draws: finished meshes are marked and their light published, but the
-            // geometry is discarded instead of uploaded to pools it does not have.
+            // A server never draws: its mesh builds stop at the light, and nothing is uploaded to pools it does not have.
             _chunkManager.Headless = serverMode;
+            _chunkManager.BuildsLightOnly = serverMode;
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
             _chunkManager.ManMadePointLights = new StationPointLights(_chunkManager, Lanterns, _campfires, _kilns,
                 _smithing.Bloomeries);

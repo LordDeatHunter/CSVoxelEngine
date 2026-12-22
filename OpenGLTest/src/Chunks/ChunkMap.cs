@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using VoxelEngine.Chunks.Culling;
 
 namespace VoxelEngine.Chunks;
@@ -131,5 +132,18 @@ public sealed class ChunkMap
         if (_map.TryGetValue(key, out var replaced) && !ReferenceEquals(replaced, chunk)) replaced.LeaveMap();
         chunk.JoinMap(this);
         _map[key] = chunk;
+        var y = (int)chunk.Position.Y;
+        for (var low = LowestY; y < low; low = LowestY) Interlocked.CompareExchange(ref _lowestY, y, low);
+        for (var high = HighestY; y > high; high = HighestY) Interlocked.CompareExchange(ref _highestY, y, high);
     }
+
+    private int _lowestY = int.MaxValue;
+    private int _highestY = int.MinValue;
+
+    /// <summary>The lowest and the highest chunk Y ever registered (they never shrink), so a walk up a chunk column
+    /// probes only the heights a chunk can be at.</summary>
+    internal int LowestY => Volatile.Read(ref _lowestY);
+
+    /// <inheritdoc cref="LowestY"/>
+    internal int HighestY => Volatile.Read(ref _highestY);
 }
