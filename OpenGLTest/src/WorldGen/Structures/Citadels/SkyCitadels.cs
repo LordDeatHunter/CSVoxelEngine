@@ -57,10 +57,13 @@ public static class SkyCitadels
                 continue;
             for (var x = Math.Max(site.MinX, worldX0); x <= Math.Min(site.MaxX, worldX0 + Chunk.Size - 1); x++)
             for (var z = Math.Max(site.MinZ, worldZ0); z <= Math.Min(site.MaxZ, worldZ0 + Chunk.Size - 1); z++)
-            for (var y = Math.Max(site.MinY, worldY0); y <= Math.Min(site.MaxY, worldY0 + Chunk.Size - 1); y++)
             {
-                var cell = CellAt(site, x, y, z);
-                if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0), cell);
+                if (!site.Reaches(x, z)) continue;
+                for (var y = Math.Max(site.MinY, worldY0); y <= Math.Min(site.MaxY, worldY0 + Chunk.Size - 1); y++)
+                {
+                    var cell = CellAt(site, x, y, z);
+                    if (cell >= 0) StructureStamper.WriteCell(blocks, ref state, Chunk.Idx(x - worldX0, y - worldY0, z - worldZ0), cell);
+                }
             }
         }
     }
@@ -82,9 +85,9 @@ public static class SkyCitadels
             return (uint)ly < template.Height ? template.CellAt(0, lx, ly, lz) : StructureCell.None;
         }
 
-        foreach (var bridge in site.Bridges)
+        for (var i = 0; i < site.Bridges.Count; i++)
         {
-            var cell = BridgeCell(bridge, x, y, z);
+            var cell = BridgeCell(site.Bridges[i], x, y, z);
             if (cell != StructureCell.None) return cell;
         }
         return StructureCell.None;

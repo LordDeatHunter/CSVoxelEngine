@@ -23,14 +23,14 @@ public struct DrawElementsIndirectCommand
     public uint InstanceCount;
 
     /// <summary>
-    /// First index into the bound element buffer: a chunk's <see cref="GeometrySlice.IndexOffset"/>,
-    /// or where a cloud tile run starts in the field mesh.
+    /// First index into the bound element buffer: where a chunk's run starts in its own mesh (every slice draws
+    /// through the same <see cref="QuadIndices"/>), or where a cloud tile run starts in the field mesh.
     /// </summary>
     public uint FirstIndex;
 
     /// <summary>
-    /// Added to every index: a chunk's <see cref="GeometrySlice.VertexOffset"/>, which is what lets
-    /// a slice keep its indices slice-relative <c>ushort</c>s however far into the pool it sits;
+    /// Added to every index: a chunk's <see cref="GeometrySlice.VertexOffset"/>, however far into the pool it
+    /// sits;
     /// 0 for the clouds, whose indices are absolute.
     /// </summary>
     public int BaseVertex;

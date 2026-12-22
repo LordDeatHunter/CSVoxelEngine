@@ -175,6 +175,7 @@ public static class WorldSeed
         OutpostShafts.ResetCache();
         CenoteGenerator.ResetCache();
         OasisGenerator.ResetCache();
+        HotSpringGenerator.ResetCache();
         SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();

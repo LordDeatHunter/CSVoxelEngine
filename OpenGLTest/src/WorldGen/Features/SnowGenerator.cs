@@ -41,8 +41,7 @@ public static class SnowGenerator
     {
         if (FeatureExclusion.Intersects((int)MathF.Floor(x), (int)MathF.Floor(z),
                 (int)MathF.Floor(x), (int)MathF.Floor(z))) return 0;
-        // SnowAndIceEnabled is a compile-time const, so an early return on it would read as
-        // unreachable; a multiplier keeps the toggle a real expression (see BiomeWeights).
+        // Off, no column is cold enough
         var cold = ColdWeightAt(x, z, height)
                    * (WorldGenerationConfig.SnowAndIceEnabled ? 1f : 0f);
         if (!HasSnow(x, z, cold)) return 0;
@@ -65,7 +64,6 @@ public static class SnowGenerator
     /// </summary>
     public static bool HasSnow(float x, float z, float cold)
     {
-        // SnowAndIceEnabled is a compile-time const (see DepthAt): a multiplier keeps the toggle real
         var c = cold * (WorldGenerationConfig.SnowAndIceEnabled ? 1f : 0f);
         if (c <= WorldGenerationConfig.SnowColdThreshold) return false;
         if (c >= WorldGenerationConfig.SnowFullColdThreshold) return true;
@@ -181,8 +179,6 @@ public static class SnowGenerator
     /// </summary>
     public static bool IsFrozenWater(float x, float z, float cold)
     {
-        // SnowAndIceEnabled is a compile-time const, so an early return on it would read as
-        // unreachable; a multiplier keeps the toggle a real expression (see DepthAt).
         if (cold * (WorldGenerationConfig.SnowAndIceEnabled ? 1f : 0f) <= WorldGenerationConfig.PackIceColdStart)
             return false;
 

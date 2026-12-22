@@ -624,7 +624,7 @@ internal sealed class AmbientEffects
         const float radius = ParticleConfig.LavaVentRadius;
         const float chunkReach = radius + Chunk.Size;
         const float half = Chunk.Size * 0.5f;
-        foreach (var chunk in _chunkManager.TranslucentRenderable)
+        foreach (var chunk in _chunkManager.EmitterChunks)
         {
             if (chunk.HotFluidVents is null) continue;
             var d2 = Vector3.DistanceSquared(chunk.Position * Chunk.Size + new Vector3(half), eye);
@@ -673,7 +673,7 @@ internal sealed class AmbientEffects
         const float radius = ParticleConfig.SpringSteamRadius;
         const float chunkReach = radius + Chunk.Size;
         const float half = Chunk.Size * 0.5f;
-        foreach (var chunk in _chunkManager.Renderable)
+        foreach (var chunk in _chunkManager.EmitterChunks)
         {
             if (chunk.SpringVents is null) continue;
             var d2 = Vector3.DistanceSquared(chunk.Position * Chunk.Size + new Vector3(half), eye);
@@ -731,8 +731,7 @@ internal sealed class AmbientEffects
         const float radius = ParticleConfig.TorchFlameRadius;
         const float chunkReach = radius + Chunk.Size;
         const float half = Chunk.Size * 0.5f;
-        var chunks = _chunkManager.Renderable;
-        foreach (var chunk in chunks)
+        foreach (var chunk in _chunkManager.EmitterChunks)
         {
             if (chunk.FlamePoints is null) continue;
             var d2 = Vector3.DistanceSquared(chunk.Position * Chunk.Size + new Vector3(half), eye);

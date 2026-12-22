@@ -1,11 +1,13 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 
 namespace VoxelEngine.Lod;
 
 /// <summary>
-/// The resident far-LOD regions: the keyed table the LodGen workers probe, the flat list the main thread walks, and a
-/// version every add and remove bumps so <see cref="LodCoverPass"/> knows when to re-run. Main thread only, apart from
+/// The resident far-LOD regions: the keyed table the LodGen workers probe, the flat list the main thread walks, their
+/// fade-in, and which of them <see cref="LodCoverPass"/> has to decide again because they or a finer child came, went or
+/// faded in. Main thread only, apart from
 /// the workers' reads of <see cref="Regions"/>.
 /// </summary>
 internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z), LodRegion> regions, List<LodRegion> regionList)
@@ -16,11 +18,34 @@ internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z
     /// <see cref="LodRegion.ListIndex"/>).</summary>
     internal readonly List<LodRegion> RegionList = regionList;
 
-    private int _version;
+    /// <summary>Whether any region's <see cref="LodRegion.CoverDue"/> is set.</summary>
+    internal bool HasCoverDue { get; set; }
 
-    internal int Version => _version;
+    /// <summary>Whether any region was still fading in at the last <see cref="AdvanceFades"/> or came since, so blends
+    /// with what lies behind it.</summary>
+    internal bool AnyFading { get; private set; }
 
-    internal void BumpVersion() => _version++;
+    /// <summary>Advances every region's fade-in by <paramref name="seconds"/>, on screen or not: the main, mirror and
+    /// shadow passes share one fade and one cover.</summary>
+    internal void AdvanceFades(double seconds)
+    {
+        AnyFading = false;
+        foreach (var region in RegionList)
+        {
+            if (region.IsFadedIn) continue;
+            AnyFading = true;
+            region.Lifetime = Math.Min(LodRegion.MAX_LIFETIME, region.Lifetime + seconds);
+            if (region.IsFadedIn) MarkParentDue(region);
+        }
+    }
+
+    // The coarser region over this one hides the quadrant it covers once it has faded in, and shows it again without it
+    private void MarkParentDue(LodRegion region)
+    {
+        if (!Regions.TryGetValue((region.Level + 1, region.X >> 1, region.Z >> 1), out var parent)) return;
+        parent.CoverDue = true;
+        HasCoverDue = true;
+    }
 
     /// <summary>Disposes and forgets every region (the regions half of <see cref="LodManager.ReleaseAll"/>).</summary>
     internal void ReleaseRegions()
@@ -33,17 +58,20 @@ internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z
 
         Regions.Clear();
         RegionList.Clear();
-        _version++;
     }
 
     internal void AddRegion((int Level, int X, int Z) key, LodRegion region)
     {
         Regions[key] = region;
+        AnyFading |= !region.IsFadedIn;
         region.ListIndex = RegionList.Count;
         RegionList.Add(region);
-        _version++;
+        region.CoverDue = true;
+        HasCoverDue = true;
+        MarkParentDue(region);
     }
 
+    /// <summary>Drops a region already taken out of <see cref="Regions"/> from the list.</summary>
     internal void RemoveRegion(LodRegion region)
     {
         var index = region.ListIndex;
@@ -59,6 +87,6 @@ internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z
 
         RegionList.RemoveAt(last);
         region.ListIndex = -1;
-        _version++;
+        MarkParentDue(region);
     }
 }

@@ -229,7 +229,7 @@ public sealed class PlayerPlacedUnloadReplayProbe
 
         // PASS 1 - camera chunk (0,0,0). Everything with a +-24 coordinate is out of range.
         camera.TestTeleport(new Vector3(8f, 8f, 8f), yaw: 0f, pitch: 0f);
-        manager.Update(camera);
+        manager.UpdateUntilUnloaded(camera);
         Assert.False(manager.Chunks.ContainsKey(new Vector3(24, 0, 0)),
             "pass 1 did not unload the chunks 24 out, so the gate would be measuring nothing");
         Assert.True(manager.Chunks.ContainsKey(new Vector3(-8, 0, -8)),
@@ -239,7 +239,7 @@ public sealed class PlayerPlacedUnloadReplayProbe
         // -1/0/1 band and the +8 band stay. Teleporting (rather than calling Update again) is what
         // makes the scan run at all.
         camera.TestTeleport(new Vector3(9 * Chunk.Size + 8f, 8f, 9 * Chunk.Size + 8f), yaw: 0f, pitch: 0f);
-        manager.Update(camera);
+        manager.UpdateUntilUnloaded(camera);
         Assert.False(manager.Chunks.ContainsKey(new Vector3(-8, 0, -8)),
             "pass 2 did not unload the far negative band, so the second pass measured nothing");
         Assert.True(manager.Chunks.ContainsKey(new Vector3(8, 0, 8)),

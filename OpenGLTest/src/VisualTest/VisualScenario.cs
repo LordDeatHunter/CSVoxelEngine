@@ -163,6 +163,9 @@ public sealed class VisualScenario
     /// for the normal generated world.</summary>
     public TestWorldLayout? TestWorld { get; }
 
+    /// <summary>Whether the scenario hosts its world and plays it as the joined client (<c>"hosted": true</c>).</summary>
+    public bool Hosted { get; private init; }
+
     private VisualScenario(string name, string outputDir, List<VisualStep> steps, TestWorldLayout? testWorld)
     {
         Name = name;
@@ -238,7 +241,10 @@ public sealed class VisualScenario
         var testWorld = root.TryGetProperty("testWorld", out var testWorldElement)
             ? TestWorldLayout.Parse(testWorldElement)
             : null;
-        return new VisualScenario(name, outputDir, steps, testWorld);
+        var hosted = root.TryGetProperty("hosted", out var hostedElement) && hostedElement.GetBoolean();
+        if (hosted && testWorld != null)
+            throw new InvalidDataException("A hosted scenario plays the generated world; it takes no testWorld.");
+        return new VisualScenario(name, outputDir, steps, testWorld) { Hosted = hosted };
     }
 
     private static VisualStep ParseStep(JsonElement element, int index)

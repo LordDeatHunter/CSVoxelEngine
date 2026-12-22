@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using VoxelEngine.Effects.Climate;
 using VoxelEngine.Map;
@@ -35,6 +36,16 @@ internal sealed class FakeMapCells : IMapCells
     {
         if (!_loaded.Contains((chunkX, chunkY, chunkZ))) return MapChunkState.Unloaded;
         return _blocksPerChunk.GetValueOrDefault((chunkX, chunkY, chunkZ)) > 0 ? MapChunkState.Blocks : MapChunkState.Empty;
+    }
+
+    public void CopyBlocks(int chunkX, int chunkY, int chunkZ, Span<ushort> ids)
+    {
+        for (var i = 0; i < ids.Length; i++)
+        {
+            var local = Chunk.LocalOfIdx(i);
+            ids[i] = BlockAt(chunkX * Chunk.Size + (int)local.X, chunkY * Chunk.Size + (int)local.Y,
+                chunkZ * Chunk.Size + (int)local.Z);
+        }
     }
 
     public ushort BlockAt(int x, int y, int z) =>

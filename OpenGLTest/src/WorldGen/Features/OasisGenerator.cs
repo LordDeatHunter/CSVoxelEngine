@@ -199,6 +199,19 @@ public static class OasisGenerator
         return false;
     }
 
+    /// <summary>Whether any oasis's disc can meet the inclusive world box: a chunk column it is false for asks none of its
+    /// columns.</summary>
+    internal static bool Meets(int minX, int minZ, int maxX, int maxZ)
+    {
+        const int radius = WorldFeatureConfig.OasisRadius;
+        const int shift = WorldFeatureConfig.OasisCellShift;
+        for (var cellX = (minX - radius) >> shift; cellX <= (maxX + radius) >> shift; cellX++)
+        for (var cellZ = (minZ - radius) >> shift; cellZ <= (maxZ + radius) >> shift; cellZ++)
+            if (SiteOf(cellX, cellZ) is { } site && site.X >= minX - radius && site.X <= maxX + radius
+                && site.Z >= minZ - radius && site.Z <= maxZ + radius) return true;
+        return false;
+    }
+
     /// <summary>
     /// The column's radial distance past the pond's rim, in blocks: below 0 in the pond, 0 at its rim, growing
     /// outward.

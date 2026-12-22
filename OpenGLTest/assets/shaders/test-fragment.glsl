@@ -258,6 +258,7 @@ uniform float uWaterCausticStrength;
 uniform float uWetDarken;
 uniform float uWaterFancyNear;
 uniform float uWaterFancyFar;
+uniform float uWaterSceneStale;   // 1 while the scene copy is not this frame's: water keeps to its far look, which reads none
 uniform float uWaterFlowStretch;  // fraction of the along-flow slope damped at full strength
 uniform float uWaterFlowScroll;   // blocks/s the ripples travel at full strength
 uniform float uWaterFlowPeriod;   // seconds per flow-map phase; 0 turns the flow map off
@@ -430,7 +431,8 @@ float CascadeLookup(mat4 vp, float worldTexel, float biasScale, vec3 wp, vec3 N,
 }
 
 float SampleShadow(vec3 wp, vec3 N, float ndl, float strength) {
-    if (strength <= 0.0) return 1.0;
+    // Whatever the shadow dims is weighted by the skylight, so where none reaches the lookup would be lost
+    if (strength <= 0.0 || fSun <= 0.0) return 1.0;
     // litN / litF are raw 0..1 comparison results; fade and strength are applied once below.
     vec3 uvzN;
     float fadeN = CascadeLookup(uLightViewProj, uShadowWorldTexel, uShadowBiasScale, wp, N, ndl, uvzN);
@@ -1221,7 +1223,7 @@ void main() {
         // saturated scatter and the sky mirror reads the same for no texture fetches. The
         // Near->Far band blends the two so the switch never pops; lava keeps its glow path
         // above regardless of distance.
-        float fancy = 1.0 - smoothstep(uWaterFancyNear, uWaterFancyFar, dist);
+        float fancy = (1.0 - smoothstep(uWaterFancyNear, uWaterFancyFar, dist)) * (1.0 - uWaterSceneStale);
         vec3 waterLightCheap = uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * shadow * 0.6)
                      + (torch + pl) * 0.6;
         float skyDim = SkyGate(fSun);

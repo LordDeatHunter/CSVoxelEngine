@@ -23,5 +23,5 @@ No commits are made by either workflow. There is no separate verifier or reviewe
 
 ## Tips
 - Run with `dryRun: true` first when the scope is unclear: it stops after the plan. Then resume or rerun with the plan's gaps and amendments in `extraContext`.
-- Build with `DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release`; tests with `DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`.
+- Build with `dotnet build VoxelEngine.sln -c Release`; tests with `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release`.
 - Phased plans (one phase per prompt): use the full workflow or direct work per phase, not lite across phases.

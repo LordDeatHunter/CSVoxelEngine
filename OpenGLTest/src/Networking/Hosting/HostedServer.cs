@@ -75,15 +75,24 @@ public sealed class HostedServer
     public void Tick(double deltaTime)
     {
         if (Stopped) return;
+        var section = ProfileSection.HostWorld;
+        FrameProfiler.BeginWhole(section);
         try
         {
             _world.Update(deltaTime, null);
+            FrameProfiler.EndWhole(section);
+            section = ProfileSection.HostNetwork;
+            FrameProfiler.BeginWhole(section);
             _server.Pump(deltaTime);
         }
         catch (Exception e)
         {
             Log.WriteLine($"The hosted server failed and is stopping: {e}", ConsoleColor.Red);
             Stop();
+        }
+        finally
+        {
+            FrameProfiler.EndWhole(section);
         }
     }
 

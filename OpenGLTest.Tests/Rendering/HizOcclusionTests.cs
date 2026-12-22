@@ -211,11 +211,8 @@ public sealed class HizOcclusionTests
 
         foreach (var n in new[] { 1, PostProcessConfig.ChunkOcclusionSubBoxes })
         {
-            bool Occluded(Vector3 boxMin, Vector3 boxMax)
-            {
-                HizOcclusion.GrowAabb(boxMin, boxMax, out var min, out var max);
-                return HizOcclusion.IsBoxOccluded(pyramid, viewProj, min, max, w, h, n);
-            }
+            bool Occluded(Vector3 boxMin, Vector3 boxMax) =>
+                HizOcclusion.IsBoxOccluded(pyramid, viewProj, boxMin, boxMax, w, h, n);
 
             Assert.True(Occluded(new Vector3(-1f, -1f, -41f), new Vector3(1f, 1f, -39f)), "a box wholly behind the wall");
             Assert.False(Occluded(new Vector3(-1f, -1f, -11f), new Vector3(1f, 1f, -9f)), "a box in front of the wall");

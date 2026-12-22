@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Chunks.Culling;
 
 namespace VoxelEngine.Chunks;
 
@@ -16,6 +17,41 @@ internal sealed class ChunkRenderLists
     /// </summary>
     public readonly List<Chunk> Renderable = new(4096);
 
+    /// <summary>The flat rows beside <see cref="Renderable"/> the per-frame passes cull from.</summary>
+    internal readonly ChunkCullTable CullTable;
+
+    internal ChunkRenderLists() => CullTable = new ChunkCullTable(Renderable);
+
+    // The renderable chunks still fading in (Chunk.IsFading), whose lifetime AdvanceFades moves
+    private readonly List<Chunk> _fading = new(256);
+
+    /// <summary>Whether any renderable chunk is still fading in, so blends with what lies behind it.</summary>
+    internal bool AnyFading => _fading.Count > 0;
+
+    /// <summary>
+    /// Advances the fade-in of every renderable chunk by <paramref name="seconds"/> of real time, so the fade
+    /// (<see cref="Chunk.MAX_LIFETIME"/>) takes as long at any frame rate. Whether a chunk is on screen does not matter: one
+    /// behind the camera or sealed behind rock still finishes its fade, or <c>LodCoverPass</c>, which waits for a chunk
+    /// to fade in before it hides the LOD group in its place, would keep that group drawn forever. Main thread only.
+    /// </summary>
+    internal void AdvanceFades(double seconds)
+    {
+        for (var i = _fading.Count - 1; i >= 0; i--)
+        {
+            var chunk = _fading[i];
+            if (chunk.RenderIndex >= 0)
+            {
+                chunk.lifetime += seconds;
+                if (chunk.lifetime < Chunk.MAX_LIFETIME) continue;
+                chunk.EndFade();
+            }
+
+            chunk.IsFading = false;
+            _fading[i] = _fading[^1];
+            _fading.RemoveAt(_fading.Count - 1);
+        }
+    }
+
     /// <summary>
     /// The <see cref="Renderable"/> subset with a translucent mesh (water, glass), so
     /// <c>CullWater</c> walks hundreds of candidates instead of every meshed chunk.
@@ -32,10 +68,17 @@ internal sealed class ChunkRenderLists
     public readonly List<Chunk> ChestChunks = new(64);
 
     /// <summary>
+    /// The <see cref="Renderable"/> subset whose mesh recorded something that gives off particles (<see cref="Chunk.FlamePoints"/>,
+    /// <see cref="Chunk.SpringVents"/>, <see cref="Chunk.HotFluidVents"/>), which <c>AmbientEffects</c> walks. Same
+    /// swap-remove contract (<see cref="Chunk.EmitterRenderIndex"/>), same thread.
+    /// </summary>
+    public readonly List<Chunk> EmitterChunks = new(256);
+
+    /// <summary>
     /// Bumped whenever the set of loaded, meshed chunks changes: a chunk enters or leaves
     /// <see cref="Renderable"/>, a chunk is meshed for the first time (even with an empty mesh,
     /// which never enters <see cref="Renderable"/>), or a chunk is unloaded. A consumer that
-    /// derives something from which chunks are loaded and drawn (the LOD buried flags) compares
+    /// derives something from which chunks are loaded and drawn (the cave cull) compares
     /// it to skip the recompute when nothing moved. Main thread only.
     /// </summary>
     public int MeshVersion { get; set; }
@@ -51,7 +94,7 @@ internal sealed class ChunkRenderLists
     /// </summary>
     internal void SyncRenderable(Chunk chunk)
     {
-        SyncChests(chunk);
+        Sync(ChestChunks, chunk, ChestSlot, chunk.ChestCells != null);
         var wants = chunk.HasMesh || chunk.HasTranslucentMesh;
 
         if (!wants)
@@ -65,75 +108,56 @@ internal sealed class ChunkRenderLists
             chunk.RenderIndex = Renderable.Count;
             Renderable.Add(chunk);
             MeshVersion++;
+            if (!chunk.IsFading && chunk.lifetime < Chunk.MAX_LIFETIME)
+            {
+                chunk.IsFading = true;
+                _fading.Add(chunk);
+            }
         }
 
-        SyncTranslucent(chunk);
+        CullTable.Write(chunk);
+        // No MeshVersion bump: its only consumer is the cave cull, which reads the visibility sets, never slices
+        Sync(TranslucentRenderable, chunk, TranslucentSlot, chunk.HasTranslucentMesh);
+        Sync(EmitterChunks, chunk, EmitterSlot,
+            chunk.FlamePoints != null || chunk.SpringVents != null || chunk.HotFluidVents != null);
     }
 
-    /// <summary>
-    /// Keeps <see cref="TranslucentRenderable"/> matching the chunk's translucent mesh.
-    /// No <see cref="MeshVersion"/> bump: its only consumer is the LOD cover gate, which
-    /// reads <c>IsMeshed</c>, never slices.
-    /// </summary>
-    private void SyncTranslucent(Chunk chunk)
+    // Where a chunk keeps its index in one of the subset lists, -1 while it is not in it
+    private delegate ref int Slot(Chunk chunk);
+
+    private static readonly Slot TranslucentSlot = chunk => ref chunk.TranslucentRenderIndex;
+    private static readonly Slot ChestSlot = chunk => ref chunk.ChestRenderIndex;
+    private static readonly Slot EmitterSlot = chunk => ref chunk.EmitterRenderIndex;
+
+    // Adds the chunk to a subset list or drops it, to match whether it belongs there
+    private static void Sync(List<Chunk> list, Chunk chunk, Slot slot, bool belongs)
     {
-        if (chunk.HasTranslucentMesh)
+        if (!belongs)
         {
-            if (chunk.TranslucentRenderIndex >= 0) return;
-            chunk.TranslucentRenderIndex = TranslucentRenderable.Count;
-            TranslucentRenderable.Add(chunk);
+            Remove(list, chunk, slot);
             return;
         }
 
-        RemoveTranslucent(chunk);
+        if (slot(chunk) >= 0) return;
+        slot(chunk) = list.Count;
+        list.Add(chunk);
     }
 
-    // Keeps ChestChunks matching whether the chunk's last mesh recorded a chest cell
-    private void SyncChests(Chunk chunk)
+    private static void Remove(List<Chunk> list, Chunk chunk, Slot slot)
     {
-        if (chunk.ChestCells == null)
-        {
-            RemoveChests(chunk);
-            return;
-        }
-
-        if (chunk.ChestRenderIndex >= 0) return;
-        chunk.ChestRenderIndex = ChestChunks.Count;
-        ChestChunks.Add(chunk);
-    }
-
-    private void RemoveChests(Chunk chunk)
-    {
-        var index = chunk.ChestRenderIndex;
+        var index = slot(chunk);
         if (index < 0) return;
 
-        var last = ChestChunks.Count - 1;
+        var last = list.Count - 1;
         if (index != last)
         {
-            var moved = ChestChunks[last];
-            ChestChunks[index] = moved;
-            moved.ChestRenderIndex = index;
+            var moved = list[last];
+            list[index] = moved;
+            slot(moved) = index;
         }
 
-        ChestChunks.RemoveAt(last);
-        chunk.ChestRenderIndex = -1;
-    }
-
-    private void RemoveTranslucent(Chunk chunk)
-    {
-        var index = chunk.TranslucentRenderIndex;
-        if (index < 0) return;
-
-        var last = TranslucentRenderable.Count - 1;
-        if (index != last)
-        {
-            var moved = TranslucentRenderable[last];
-            TranslucentRenderable[index] = moved;
-            moved.TranslucentRenderIndex = index;
-        }
-
-        TranslucentRenderable.RemoveAt(last);
-        chunk.TranslucentRenderIndex = -1;
+        list.RemoveAt(last);
+        slot(chunk) = -1;
     }
 
     /// <summary>
@@ -144,9 +168,10 @@ internal sealed class ChunkRenderLists
     internal void RemoveRenderable(Chunk chunk)
     {
         // Unload calls this while slices are still set (Dispose nulls them after), so the
-        // translucent membership is dropped here too rather than trusting the caller.
-        RemoveTranslucent(chunk);
-        RemoveChests(chunk);
+        // subset memberships are dropped here too rather than trusting the caller.
+        Remove(TranslucentRenderable, chunk, TranslucentSlot);
+        Remove(ChestChunks, chunk, ChestSlot);
+        Remove(EmitterChunks, chunk, EmitterSlot);
 
         var index = chunk.RenderIndex;
         if (index < 0) return;
@@ -157,6 +182,7 @@ internal sealed class ChunkRenderLists
             var moved = Renderable[last];
             Renderable[index] = moved;
             moved.RenderIndex = index;
+            CullTable.Move(last, index);
         }
 
         Renderable.RemoveAt(last);

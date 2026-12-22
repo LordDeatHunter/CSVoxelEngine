@@ -49,7 +49,7 @@ same raised carry pose and gravity-aligned hanging matrix as the game.
 **ENTITIES** lists every `EntityRegistry` entry and draws the selected one part by part
 through its `EntityAnimator` (`DebugSceneRenderer.RenderEntity`). The shared chest model is listed last as "Chest"
 (`DEV_STUDIO_SELECT=chest`) with the modes OPEN CLOSE WOBBLE: no entity, so each clip plays alone on its own clock,
-exactly as a chest's lid shows it in the game (`EntityPreviewState.PartMatrix`, a `ClipPose`), in the model's own
+exactly as a chest's lid shows it in the game (`EntityPreviewState.PoseParts`, a `ClipPose`), in the model's own
 (wooden) skin. The mode buttons are data-driven: one
 per clip in the selected model's `.bbmodel`, in file order, plus HURT (hurts the mob: the hit flash,
 its recoil and the `hurt` clip as an overlay, listed once when the model has that clip). A wild animal's SLEEP
@@ -211,7 +211,7 @@ split of the `lighting` row, and `gc0/1/2` pauses) and writes a Chrome trace at 
 https://ui.perfetto.dev or `tools/profiling/analyze-trace.py <log> <trace>` (per-call percentiles, worst
 frames with their sections, worker busy time); off it costs one bool test. For method-level hotspots on
 every thread, run the game under `dotnet-trace collect --profile dotnet-sampled-thread-time,gc-collect -o
-x.nettrace -- ./bin/Release/net9.0/VoxelEngine.exe` (a global tool), `dotnet-trace convert --format
+x.nettrace -- ./bin/Release/net10.0/VoxelEngine.exe` (a global tool), `dotnet-trace convert --format
 speedscope` it (pass absolute paths; it appends `.speedscope.json`), then
 `tools/profiling/speedscope-hotspots.py <file> [focus...]` (per thread group: exclusive and inclusive share of
 busy time, children of each focus method) and `speedscope-callers.py <file> <thread-signature> <method>`
@@ -236,7 +236,13 @@ the frame that issued it, the fence wait and the GC pause apart; it times the GP
 glyphs cost `uiPass`) and `VOXEL_ARMS` (`Core/FrameArms`: blocks of frames per arm; the report drops the frames after a
 switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.walk/sort/fill/draw`, `shadow.mobs/walk/sort/fill`,
 `mobs.gather/draw/update/separate`, `lod.cover`, `map.scan`, `caves.walk`, `lanterns.sweep`, `fires.stations/lavaVents/torches`,
-`light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. Keep other GPU work off the machine during a run.
+`light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. `--scenario perf-hosted` measures hosting: a scenario with a top-level `"hosted": true` hosts a throwaway world of the default seed (`App/ScriptedHost`, in the temp folder) and plays it as the joined client, and the rows `hostWorld`, `hostNet` and `clientNet` hold the server's world, its network pump and the client's network frame (`FrameProfiler.BeginWhole` keeps the server world's own sections out of the client's rows). Keep other GPU work off the machine during a run.
+
+**Worldgen minus a feature.** `VOXEL_WORLDGEN_OFF=trees,noisecaves,towers` (`Config/WorldgenSwitches`) generates the world
+without the named features, to price what each one costs a frame: the names are the `*Enabled` flags of the worldgen config
+classes without "Enabled", in any case (a class with a bare `Enabled` goes by its class name: `scorch`, `spire`). Each
+feature switched off logs a `Worldgen: ... is off` line, so a misspelled name shows by its missing line. Unset, the world is byte-identical. It is another world,
+so use it with scenarios only, never on a save.
 
 **Test worlds and the perf lab.** A scenario with a top-level `testWorld` object plays in a
 `Chunks/Sources/TestWorldSource` instead of worldgen, so a capture measures one feature alone instead of
@@ -254,7 +260,7 @@ because the planar water mirror only reflects there (`RenderManager.WaterPlaneY`
 the origin column. `spawn` and `grow` take an optional `"grid": [nx, nz]` and `"spacing"` (default 8) that
 repeat the step over a grid from `pos`, and `mark` (`{ "op": "mark", "name": "water-view" }`) logs
 `perf-mark <name>`. `tools/perf-lab.ps1 [-Scenario a,b]` runs `visual-examples/perf-lab/*.json` (void, flat,
-flat-nolod, water, shapes, trees, mobs, fell (three mahoganies felled; the fell frame is the `breaking` row) and the
+flat-nolod, water, shapes, trees, mobs, workshop (1,600 drive shafts, in view and out of it), fell (three mahoganies felled; the fell frame is the `breaking` row) and the
 generated world as the reference) with `VOXEL_DEBUG=1`, averages
 the `perf` lines after each mark (the first dropped, as its window straddles the mark) and prints one row per
 phase (frame, fps, CPU, GPU, chunks, the costliest sections) plus a `results.csv` with every section. Compare
@@ -275,7 +281,9 @@ a push to `master` where **any commit message of the push contains `[release]`**
 "Run workflow"; it releases the branch's head commit). Anything else skips the job. It installs the .NET 10 SDK, runs the
 headless tests **informationally** (`continue-on-error`: master carries known failures, so a red test run never blocks a
 release; read the log), then `dotnet publish`es the game (`OpenGLTest/VoxelEngine.csproj`) and the dedicated server
-(`OpenGLTest.Server`) for `win-x64` and `linux-x64`, self-contained (no .NET install needed). The csproj copies `assets/`
+(`OpenGLTest.Server`) for `win-x64` and `linux-x64`, self-contained (no .NET install needed) and precompiled
+(`PublishReadyToRun`: the first minute of a game otherwise runs on unoptimized JIT code, and a local build hitches 1 to 10 ms now
+and then while the JIT replaces a busy method on the main thread; see "How to measure" in `plans/PERF.md`). The csproj copies `assets/`
 next to the executable and the game reads it from its working directory; the server publish carries the game assembly and
 `assets/` too, where `AssetRoot` finds them. Each build is zipped (`VoxelEngine-<rid>.zip`, `VoxelEngine-Server-<rid>.zip`)
 and attached to a GitHub Release tagged `build-<yyyymmdd>-<short sha>`, whose notes are the push's commit messages. To

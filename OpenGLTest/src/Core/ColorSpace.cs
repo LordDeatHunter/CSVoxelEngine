@@ -30,6 +30,53 @@ public static class ColorSpace
     public static Vector3 SrgbToLinear(Vector3 c) =>
         new(SrgbToLinear(c.X), SrgbToLinear(c.Y), SrgbToLinear(c.Z));
 
+    /// <summary><see cref="LinearToSrgb(float)"/> of <paramref name="c"/>, clamped to 0..1, as the nearest of the 256 byte
+    /// levels, read from a table instead of a power per call.</summary>
+    public static byte LinearToSrgbByte(float c)
+    {
+        if (!(c > 0f)) return 0;
+        if (c >= 1f) return 255;
+        // The level at the slot's low end, then up past every level that starts before c: at most four of them
+        int level = SlotLevel[(int)(c * SlotLevel.Length)];
+        while (level < 255 && c >= LevelStart[level + 1]) level++;
+        return (byte)level;
+    }
+
+    // The smallest value each byte level encodes
+    private static readonly float[] LevelStart = BuildLevelStarts();
+
+    // The level of the low end of each of 1024 equal slots of 0..1
+    private static readonly byte[] SlotLevel = BuildSlotLevels();
+
+    private static float[] BuildLevelStarts()
+    {
+        var starts = new float[256];
+        for (var level = 1; level < 256; level++)
+        {
+            // The encoding never falls, and neither do a positive float's bits
+            var (low, high) = (0, BitConverter.SingleToInt32Bits(1f));
+            while (low < high)
+            {
+                var middle = low + (high - low) / 2;
+                if (NearestLevel(BitConverter.Int32BitsToSingle(middle)) >= level) high = middle;
+                else low = middle + 1;
+            }
+
+            starts[level] = BitConverter.Int32BitsToSingle(low);
+        }
+
+        return starts;
+    }
+
+    private static byte[] BuildSlotLevels()
+    {
+        var levels = new byte[1024];
+        for (var slot = 0; slot < levels.Length; slot++) levels[slot] = (byte)NearestLevel((float)slot / levels.Length);
+        return levels;
+    }
+
+    private static int NearestLevel(float c) => (int)MathF.Round(Math.Clamp(LinearToSrgb(c), 0f, 1f) * 255f);
+
     /// <summary>Per-component <see cref="LinearToSrgb(float)"/>.</summary>
     public static Vector3 LinearToSrgb(Vector3 c) =>
         new(LinearToSrgb(c.X), LinearToSrgb(c.Y), LinearToSrgb(c.Z));

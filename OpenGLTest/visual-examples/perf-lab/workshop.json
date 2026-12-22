@@ -1,0 +1,25 @@
+{
+  // Perf lab: a base full of block entities, 400 drive shafts ahead of the camera and 1,200 behind it, each its own
+  // entity draw. "ahead" pays for the 400 in view; "away" looks past all of them and should cost what "flat" does.
+  "testWorld": {
+    "floor": { },
+    "shapes": [
+      { "shape": "box", "block": "shaft", "min": [-10, 2, -34], "max": [9, 2, -15] },
+      { "shape": "box", "block": "shaft", "min": [-20, 2, 10], "max": [19, 2, 39] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 9, 0.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 12 },
+    { "op": "mark", "name": "ahead" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "ahead" },
+    { "op": "teleport", "pos": [0.5, 9, -50], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "mark", "name": "away" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "screenshot", "name": "away" }
+  ]
+}

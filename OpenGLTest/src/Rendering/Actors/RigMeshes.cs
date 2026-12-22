@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using VoxelEngine.Chunks;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Posing;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 
@@ -25,32 +26,34 @@ internal sealed class RigMeshes : IDisposable
     // The skin's emissive mask, 0 for a kind that does not glow
     private readonly uint _mask;
 
-    private RigMeshes(GL gl, PlayerRig rig, string[] partNames, Mesh[] meshes, uint texture, uint mask)
+    private RigMeshes(GL gl, RigSkeleton skeleton, Mesh[] meshes, uint texture, uint mask)
     {
         _gl = gl;
         _mask = mask;
-        Rig = rig;
-        PartNames = partNames;
+        Skeleton = skeleton;
         Meshes = meshes;
         Texture = texture;
     }
 
-    public PlayerRig Rig { get; }
-    public string[] PartNames { get; }
+    /// <summary>The rig's parts by index, and how they are posed.</summary>
+    public RigSkeleton Skeleton { get; }
+
+    public PlayerRig Rig => Skeleton.Rig;
+    public string[] PartNames => Skeleton.Names;
     public Mesh[] Meshes { get; }
     public uint Texture { get; }
+
+    /// <summary>The kind's <see cref="RigSkeleton.Reach"/> with all it can carry, NaN until <see cref="MobPasses"/>
+    /// worked it out.</summary>
+    public float Reach { get; set; } = float.NaN;
 
     /// <summary>Builds the part meshes and uploads the skin of <paramref name="type"/>.</summary>
     public static RigMeshes Build(GL gl, EntityType type)
     {
         var rig = PlayerRig.FromBbmodel(type.Model);
         var byName = PlayerRig.BuildMeshes(gl, rig);
-        var names = new string[byName.Count];
-        byName.Keys.CopyTo(names, 0);
-        Array.Sort(names, StringComparer.Ordinal);
-        var meshes = new Mesh[names.Length];
-        for (var i = 0; i < names.Length; i++)
-            meshes[i] = byName[names[i]];
+        var skeleton = new RigSkeleton(rig);
+        var meshes = Array.ConvertAll(skeleton.Names, name => byName[name]);
         var texture = TextureLoader.Upload(gl, rig.TexturePixels, rig.TextureWidth, rig.TextureHeight, srgb: true);
         var mask = 0u;
         if (type.EmissiveMaskPath is { } maskPath)
@@ -59,17 +62,18 @@ internal sealed class RigMeshes : IDisposable
             mask = TextureLoader.LoadFromFile(gl, maskPath, srgb: false);
             EmissiveTextures.Register(texture, mask, type.Emissive);
         }
-        return new RigMeshes(gl, rig, names, meshes, texture, mask);
+        return new RigMeshes(gl, skeleton, meshes, texture, mask);
     }
 
-    /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/> as the mob poses it
-    /// (<see cref="RiggedMob.PartMatrix"/>), before its body effect.</summary>
-    public Matrix4x4 PartMatrix(RiggedMob mob, int index, ChunkManager? chunks) =>
-        Release(chunks, mob, mob.PartMatrix(PartNames[index], Rig), Meshes[index], index);
+    /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/>, before its body effect: where
+    /// its pose (<paramref name="parts"/>, <see cref="RiggedMob.PoseFor"/>) puts it, or where it fell.</summary>
+    public Matrix4x4 PartMatrix(RiggedMob mob, ReadOnlySpan<Matrix4x4> parts, int index, ChunkManager? chunks) =>
+        Release(chunks, mob, parts[index], Meshes[index], index);
 
     /// <summary>Release weapons separately from the hands, including in the shadow pass.</summary>
-    public Matrix4x4 HeldMatrix(RiggedMob mob, EntityHeldItem item, Mesh mesh, ChunkManager? chunks) =>
-        Release(chunks, mob, item.Matrix(mob.Animation, Rig, mob.Feet, mob.Facing), mesh, Meshes.Length + item.ItemId);
+    public Matrix4x4 HeldMatrix(RiggedMob mob, EntityHeldItem item, ReadOnlySpan<Matrix4x4> parts, Mesh mesh,
+        ChunkManager? chunks) =>
+        Release(chunks, mob, item.Matrix(Skeleton, parts), mesh, Meshes.Length + item.ItemId);
 
     // Champion scale belongs to the initial world pose. Scaling a trajectory after its
     // sweep would move the contact point away from the face the piece actually struck.

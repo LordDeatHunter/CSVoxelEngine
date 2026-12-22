@@ -76,7 +76,7 @@ internal static class BlockLoader
 
         // Swept needs the multiblock links: a part is swept when its anchor is a power block
         foreach (var type in types.Values)
-            BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None
+            BlockType.SweptById[type.Id] = type.Power != null || type.Pipe != PipeKind.None || type.Lantern
                                            || (type.MultiblockAnchorId != 0 && BlockType.ById[type.MultiblockAnchorId]?.Power != null);
 
         // The vectorized set of covering ids, built once every block's tables are written: every

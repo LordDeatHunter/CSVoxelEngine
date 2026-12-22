@@ -13,9 +13,10 @@ namespace VoxelEngine.Lod;
 /// is lock-free and correct at any pool size; reads LodManager's Regions, MeshBuffers, WorldSource and camera through
 /// its owner when it uses them.
 /// </summary>
-internal sealed class LodRegionClaims(LodManager owner)
+internal sealed class LodRegionClaims
 {
-    private readonly LodManager _owner = owner;
+    private readonly LodManager _owner;
+    private readonly LodRebuildHold _hold;
 
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _queued = new();
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _dirtyRegions = new();
@@ -34,6 +35,12 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// its whole build, and <see cref="MarkColumnChanged"/> re-dirties exactly those keys. Item C5.
     /// </summary>
     private readonly ConcurrentDictionary<(int Level, int X, int Z), byte> _building = new();
+
+    internal LodRegionClaims(LodManager owner)
+    {
+        _owner = owner;
+        _hold = new LodRebuildHold(owner.Regions, key => _dirtyRegions.TryAdd(key, 0));
+    }
 
     // Per level: 2D region offsets within that level's radius, sorted closest-first
     private static readonly (int dx, int dz)[][] SortedOffsets = BuildSortedOffsets();
@@ -95,7 +102,8 @@ internal sealed class LodRegionClaims(LodManager owner)
     /// Marks the region of every level that holds chunk column (<paramref name="cx"/>, <paramref name="cz"/>) for a
     /// rebuild, because the column's record changed (scanned, or a chunk of it edited): a region that is loaded or
     /// claimed is rebuilt, and one that waited for this column is tried again. A region reads only its own columns,
-    /// so no neighbor is affected.
+    /// so no neighbor is affected. A loaded region nobody can see, or one rebuilt a moment ago, waits
+    /// (<see cref="LodRebuildHold"/>).
     /// </summary>
     public void MarkColumnChanged(int cx, int cz, int levels)
     {
@@ -104,10 +112,21 @@ internal sealed class LodRegionClaims(LodManager owner)
             if ((levels >> level & 1) == 0) continue;
             var span = LodRegion.Levels[level].RegionBlocks / Chunk.Size;
             var key = (level, MathUtils.FloorDiv(cx, span), MathUtils.FloorDiv(cz, span));
-            if (_waiting.TryRemove(key, out _) || _queued.ContainsKey(key))
+            if (_waiting.TryRemove(key, out _) || (_queued.ContainsKey(key) && !_hold.TryHold(key)))
                 _dirtyRegions.TryAdd(key, 0);
         }
     }
+
+    /// <summary>The camera's chunk column and the time that passed, for this frame's holds. Main thread only.</summary>
+    internal void AdvanceHolds((int X, int Z) column, double seconds)
+    {
+        _hold.Column = column;
+        _hold.Advance(seconds);
+    }
+
+    /// <summary>Marks the held regions that can wait no longer for their rebuild; after the cover pass, so one it just
+    /// showed is caught in the same frame. Main thread only.</summary>
+    internal void ReleaseHeld() => _hold.Release();
 
     /// <summary>
     /// Claims one dirty region for rebuild, or null if none are pending. The worker calls this on
@@ -325,6 +344,7 @@ internal sealed class LodRegionClaims(LodManager owner)
     {
         _queued.TryRemove(key, out _);
         _waiting.TryRemove(key, out _);
+        _hold.Forget(key);
     }
 
     /// <summary>The claims half of <see cref="LodManager.ReleaseAll"/>, under its precondition: empties every claim set and hands every waiting build's lists back to <see cref="LodManager.MeshBuffers"/>. Main thread only.</summary>
@@ -334,6 +354,7 @@ internal sealed class LodRegionClaims(LodManager owner)
         _dirtyRegions.Clear();
         _waiting.Clear();
         _building.Clear();
+        _hold.Clear();
 
         while (_completedMeshes.TryDequeue(out var data))
             _owner.MeshBuffers.Return(data.Vertices, data.Indices, data.WaterVertices, data.WaterIndices);

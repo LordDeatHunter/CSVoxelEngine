@@ -162,6 +162,20 @@ public class LeafDecayManager
     public void ScheduleAround(int x, int y, int z) => ScheduleBox(new Vector3(x, y, z), new Vector3(x, y, z));
 
     /// <summary>
+    /// <see cref="ScheduleAround(int, int, int)"/> for a write that turned the cell from <paramref name="previous"/> into
+    /// <paramref name="id"/>, skipped when the decay reads nothing the write changed: neither block is a leaf or tree wood,
+    /// and it did not give or take the ground (<see cref="TreeSupport.IsGround"/>) right under tree wood. For writers of many
+    /// cells, whose overlapping reach boxes would otherwise cost more than the writes.
+    /// </summary>
+    internal void ScheduleAroundChange(ChunkManager chunks, int x, int y, int z, ushort previous, ushort id)
+    {
+        if (IsDecayCandidate(previous) || IsDecayCandidate(id)
+            || (TreeSupport.IsGround(previous) != TreeSupport.IsGround(id)
+                && chunks.TryGetCell(x, y + 1, z, out var above, out _) && IsDecayCandidate(above)))
+            ScheduleAround(x, y, z);
+    }
+
+    /// <summary>
     /// Schedules every cell of the inclusive box grown by <see cref="ScheduleReach"/> on all
     /// sides. Stops adding once the backlog reaches
     /// <see cref="SimulationConfig.MaxLeafDecayBacklogCells"/>; a stale leaf left behind is
@@ -268,9 +282,8 @@ public class LeafDecayManager
     }
 
     /// <summary>Whether <paramref name="id"/> is a leaf of a leafy species or the wood block of any species: the
-    /// cells the decay re-derives. An edit path that never writes or removes one, and never changes whether a cell
-    /// is solid ground under a trunk, need not schedule the decay.</summary>
-    internal bool IsDecayCandidate(ushort id) =>
+    /// cells the decay re-derives.</summary>
+    private bool IsDecayCandidate(ushort id) =>
         _speciesByLeaf[id] != null || (BlockType.IsTreeWood(id) && _speciesByWood[id] != null);
 
     private static int ScatterOrder(long a, long b) =>

@@ -8,8 +8,6 @@ dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
 
 The tests are headless (no window). Add a test with every feature, but only when there is a **rule** to lock down: a gate, a formula, a state transition, an invariant that survives content tuning. A test must never assert a constant, a layout number, a content literal or a starting-stock count.
 
-If only an older SDK is installed or only the .NET 10 runtime is present, prefix `dotnet` commands with `DOTNET_ROLL_FORWARD=LatestMajor`.
-
 ## Scripted visual scenarios
 
 Set `VOXEL_SCRIPT` to a scenario JSON (see `OpenGLTest/visual-examples/`) to run a scripted visual test. Steps (`teleport`, `look`, `wait`, `walk`, `mine`, `place`, `fly`, `give`, `spawn`, `grow`, `cast`, `screenshot` and more) drive the real update functions and save numbered PNGs to `visual/<name>/`. Many scenarios want `VOXEL_TIME=147` (noon) for stable lighting.

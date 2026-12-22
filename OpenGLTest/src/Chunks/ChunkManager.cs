@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Threading;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
@@ -68,11 +69,23 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkRenderLists.Renderable"/>
     public List<Chunk> Renderable => _renderLists.Renderable;
 
+    /// <inheritdoc cref="ChunkRenderLists.CullTable"/>
+    internal ChunkCullTable CullTable => _renderLists.CullTable;
+
+    /// <inheritdoc cref="ChunkRenderLists.AnyFading"/>
+    internal bool AnyFading => _renderLists.AnyFading;
+
+    /// <inheritdoc cref="ChunkRenderLists.AdvanceFades"/>
+    internal void AdvanceFades(double seconds) => _renderLists.AdvanceFades(seconds);
+
     /// <inheritdoc cref="ChunkRenderLists.TranslucentRenderable"/>
     public List<Chunk> TranslucentRenderable => _renderLists.TranslucentRenderable;
 
     /// <inheritdoc cref="ChunkRenderLists.ChestChunks"/>
     public List<Chunk> ChestChunks => _renderLists.ChestChunks;
+
+    /// <inheritdoc cref="ChunkRenderLists.EmitterChunks"/>
+    public List<Chunk> EmitterChunks => _renderLists.EmitterChunks;
 
     /// <summary>Recycled opaque mesh buffers; see <see cref="MeshBufferPool"/>.</summary>
     public MeshBufferPool MeshBuffers { get; } = new();
@@ -93,7 +106,8 @@ public class ChunkManager
     /// Bumped once per unload pass that actually dropped a chunk. <see cref="NeedsChunk"/> can only
     /// go from false back to true for a position when that position has left BOTH <see cref="Chunks"/>
     /// and _queuedChunkPositions, and UnloadDistantChunks is the only place in the tree that removes
-    /// from either. The bump is published AFTER the whole loop, so by the time a reader sees a new
+    /// from either. The bump is published AFTER the whole pass (which is spread
+    /// over frames, so also whenever the foci change under it), so by the time a reader sees a new
     /// value every position dropped by that pass is genuinely needed again — a reader that saw this
     /// value unchanged across an interval knows no removal pass completed during it, which is what
     /// lets the generation workers' shared scan frontier trust a prefix it proved not-needed earlier
@@ -133,11 +147,15 @@ public class ChunkManager
     public int MeshUploadBudget { get => _meshScheduler.MeshUploadBudget; set => _meshScheduler.MeshUploadBudget = value; }
 
     /// <summary>
-    /// A server world sets this: finished meshes are marked and their light published but their
-    /// geometry is discarded (<see cref="Chunk.MarkMeshedHeadless"/>), since a headless world has
-    /// no pools and never draws. False for the game, whose meshes upload to the shared pools.
+    /// A world without geometry pools sets this (a server, a client in a test): finished meshes are marked and their
+    /// light published, but any geometry is discarded (<see cref="Chunk.MarkMeshedHeadless"/>). False for the game,
+    /// whose meshes upload to the shared pools.
     /// </summary>
     public bool Headless { get; set; }
+
+    /// <summary>A server world sets this next to <see cref="Headless"/>: a mesh build stops at the light, all that a
+    /// world nobody looks at needs of it. Set before any worker starts.</summary>
+    public bool BuildsLightOnly { get; set; }
 
     /// <summary>
     /// The terrain a mesh build (a chunk's or a popping cell's), <see cref="GetFluidColumnTopGlobal"/> and the debris read per
@@ -260,8 +278,11 @@ public class ChunkManager
         {
             _lastUnloadFoci = foci;
             _framesSinceUnloadScan = 0;
-            UnloadDistantChunks(foci);
+            _unloadScanDue = true;
+            // A focus that moves back may want what a scan still under way has dropped
+            AnnounceRemovals();
         }
+        UnloadDistantChunks(foci);
         FrameProfiler.End(ProfileSection.ChunkUnload);
 
         FrameProfiler.Begin(ProfileSection.ChunkApply);
@@ -273,28 +294,52 @@ public class ChunkManager
         FrameProfiler.End(ProfileSection.ChunkDirty);
     }
 
+    // The unload scan under way over every loaded chunk (null between scans), whether another must follow it because the
+    // foci moved meanwhile, and whether a chunk left since the last bump of the removal version. Main thread only.
+    private IEnumerator<KeyValuePair<long, Chunk>>? _unloadScan;
+    private bool _unloadScanDue;
+    private bool _removalsUnannounced;
+
+    /// <summary>Whether an unload scan is under way or due (tests).</summary>
+    internal bool IsUnloading => _unloadScanDue || _unloadScan != null;
+
     /// <summary>
-    /// Drops every loaded chunk that lies outside the load radius of every focus: a chunk stays
-    /// while ANY focus keeps it, so two players far apart each keep their own sphere.
+    /// Drops the loaded chunks that lie outside the load radius of every focus: a chunk stays
+    /// while ANY focus keeps it, so two players far apart each keep their own sphere. The scan over the ~17,000 loaded
+    /// chunks is spread, <see cref="StreamingConfig.ChunkUnloadScanPerFrame"/> looked at and at most
+    /// <see cref="StreamingConfig.ChunkUnloadsPerFrame"/> dropped a frame: a border crossing took 1-3 ms in one frame.
+    /// A scan under way always runs to its end before the next starts, so fast flight never starves its tail.
     /// </summary>
     private void UnloadDistantChunks(Vector3[] foci)
     {
-        var removed = 0;
-
-        // The ConcurrentDictionary enumerator is lock-free and copies nothing (unlike Keys),
-        // and removing entries through it while enumerating is explicitly supported. Enumerating
-        // the PACKED table hands the key straight to the four dictionary removals below instead
-        // of packing the position back up once per unloaded chunk.
-        foreach (var kvp in Chunks.Packed)
+        if (_unloadScan == null)
         {
-            var key = kvp.Key;
-            var pos = ChunkKey.ToVector3(key);
-            if (StreamingFocus.WithinRadius(foci, pos, StreamingConfig.ChunkRadiusSq))
-                continue;
+            if (!_unloadScanDue) return;
+            _unloadScanDue = false;
+            // The ConcurrentDictionary enumerator is lock-free and copies nothing (unlike Keys), and entries may come
+            // and go while it is held: one it misses is found by a later scan. Enumerating the PACKED table hands the
+            // key straight to the four dictionary removals below instead of packing the position back up.
+            _unloadScan = Chunks.Packed.GetEnumerator();
+        }
 
+        var unloads = StreamingConfig.ChunkUnloadsPerFrame;
+        for (var looks = StreamingConfig.ChunkUnloadScanPerFrame; looks > 0 && unloads > 0; looks--)
+        {
+            if (!_unloadScan.MoveNext())
+            {
+                _unloadScan.Dispose();
+                _unloadScan = null;
+                // After the whole scan, not once per frame of it: every bump restarts the generation workers' scans
+                AnnounceRemovals();
+                return;
+            }
+
+            var key = _unloadScan.Current.Key;
+            if (StreamingFocus.WithinRadius(foci, ChunkKey.ToVector3(key), StreamingConfig.ChunkRadiusSq)) continue;
             if (!Chunks.TryRemovePacked(key, out var chunk)) continue;
 
-            removed++;
+            unloads--;
+            _removalsUnannounced = true;
 
             // Persist the edits before anything forgets them: Enqueue publishes the pending
             // snapshot, and only after that may the position leave _queuedChunkPositions (which
@@ -306,7 +351,7 @@ public class ChunkManager
 
             // Dispose nulls both slices, so the Renderable bookkeeping has to happen first
             _renderLists.RemoveRenderable(chunk);
-            // A chunk leaving the world changes the LOD cover even when it had nothing to draw.
+            // A chunk leaving the world opens the cave cull's walk even when it had nothing to draw.
             _renderLists.MeshVersion++;
             chunk.Dispose();
             Interlocked.Decrement(ref _loadedChunkCount);
@@ -319,11 +364,16 @@ public class ChunkManager
             // instead of a scan of every placement.
             _placedIndex.ForgetChunk(key);
         }
+    }
 
-        // After the loop, not inside it: the position only becomes needed once it has left
-        // _queuedChunkPositions too, and the gate keeps a settled world (the 120-frame fallback scan
-        // at Update, which finds nothing) from bumping at all and restarting four scans twice a second.
-        if (removed > 0) Interlocked.Increment(ref _chunkRemovalVersion);
+    // Bumps the removal version if a chunk left since the last bump. Never inside the unload loop: the position only
+    // becomes needed once it has left _queuedChunkPositions too, and the gate keeps a settled world (the 120-frame
+    // fallback scan at Update, which finds nothing) from bumping at all and restarting four scans twice a second.
+    private void AnnounceRemovals()
+    {
+        if (!_removalsUnannounced) return;
+        _removalsUnannounced = false;
+        Interlocked.Increment(ref _chunkRemovalVersion);
     }
 
     /// <summary>
@@ -380,7 +430,10 @@ public class ChunkManager
         Renderable.Clear();
         TranslucentRenderable.Clear();
         ChestChunks.Clear();
+        EmitterChunks.Clear();
 
+        _unloadScan = null;
+        _unloadScanDue = false;
         _meshScheduler.Release();
         _placedIndex.Release();
         while (_loadedChunks.TryDequeue(out _)) { }

@@ -34,7 +34,11 @@ public sealed class RandomTickTests
         public readonly ChunkManager Chunks = new(null!);
         public readonly RandomTickManager Ticks;
 
-        public Plot(int seed = 7)
+        public Plot(int seed = 7) : this(new Random(seed))
+        {
+        }
+
+        public Plot(Random random)
         {
             for (var cy = 0; cy <= 1; cy++)
             {
@@ -42,7 +46,7 @@ public sealed class RandomTickTests
                 Chunks.Chunks[new Vector3(0, cy, 0)] = chunk;
             }
             Ticks = new RandomTickManager(new DropManager(), new FluidManager(), new LeafDecayManager(),
-                new FallingBlockManager(), new Random(seed));
+                new FallingBlockManager(), random);
         }
 
         public void Set(int x, int y, int z, ushort id, byte state = 0) =>
@@ -253,6 +257,36 @@ public sealed class RandomTickTests
             plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, [Vector3.Zero]);
 
         Assert.Equal(Grass, plot.At(GX, GY, GZ));
+    }
+
+    // Counts the cells drawn from a chunk, whatever else the behaviors draw
+    private sealed class CellDraws() : Random(3)
+    {
+        public int Count { get; private set; }
+
+        public override int Next(int maxValue)
+        {
+            if (maxValue == Chunk.BlockCount) Count++;
+            return base.Next(maxValue);
+        }
+    }
+
+    /// <summary>A pass is spread over the frames it takes: however short they are, a chunk still draws its cells once a
+    /// tick, no more and no fewer.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(40)]
+    public void AChunkTicksAtTheSameRateAtAnyFrameRate(int framesPerTick)
+    {
+        var draws = new CellDraws();
+        var plot = new Plot(draws);
+        plot.Set(GX, GY, GZ, Grass);
+
+        const int ticks = 5;
+        for (var frame = 0; frame < framesPerTick * ticks; frame++)
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds / framesPerTick, plot.Chunks, [Vector3.Zero]);
+
+        Assert.Equal(ticks * SimulationConfig.RandomTickCellsPerChunk, draws.Count);
     }
 
     [Fact]

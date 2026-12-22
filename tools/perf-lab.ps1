@@ -48,7 +48,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $game = Join-Path $root 'OpenGLTest'
-$exe = Join-Path $game 'bin/Release/net9.0/VoxelEngine.exe'
+$exe = Join-Path $game 'bin/Release/net10.0/VoxelEngine.exe'
 $labDir = Join-Path $game 'visual-examples/perf-lab'
 if (-not (Test-Path $exe)) { throw "No Release build at $exe; run: dotnet build VoxelEngine.sln -c Release" }
 

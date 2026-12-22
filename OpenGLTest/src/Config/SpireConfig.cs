@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class SpireConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("Spire");
 
     // --- Clusters (SpireSites): one candidate per ClusterCellBlocks cell, rolled with ClusterChance ---
     public const int ClusterCellBlocks = 352;

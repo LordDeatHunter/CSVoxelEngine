@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Content.Shapes;
+using VoxelEngine.Data;
 using VoxelEngine.Graphics;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Stumps;
@@ -37,8 +38,10 @@ internal sealed class StumpLogPass(GL gl, RenderManager owner, StationPasses sta
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, log) in stumps.View())
         {
+            if (!StationPasses.InView(frustum, cell)) continue;
             var block = BlockType.ById[log.LogId];
             if (block == null) continue;
 

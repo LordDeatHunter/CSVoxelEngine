@@ -53,6 +53,20 @@ public readonly struct Frustum
         );
     }
 
+    /// <summary>How many planes a frustum has, <see cref="CopyPlanes"/>' length.</summary>
+    internal const int PlaneCount = 6;
+
+    /// <summary>Writes the six normalized planes: left, right, bottom, top, near, far.</summary>
+    internal void CopyPlanes(Span<Plane> planes)
+    {
+        planes[0] = _left;
+        planes[1] = _right;
+        planes[2] = _bottom;
+        planes[3] = _top;
+        planes[4] = _near;
+        planes[5] = _far;
+    }
+
     private static Plane MakePlane(float a, float b, float c, float d)
     {
         var plane = new Plane(a, b, c, d);

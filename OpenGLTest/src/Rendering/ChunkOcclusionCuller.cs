@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 
 namespace VoxelEngine.Rendering;
 
@@ -16,9 +16,9 @@ namespace VoxelEngine.Rendering;
 /// <para>
 /// <b>Barriers.</b> The depth the earlier segments rendered is read with <c>texelFetch</c> by the next
 /// dispatch with no barrier of its own (framebuffer writes are ordered before later commands' texture
-/// fetches). Every pyramid level is written with <c>imageStore</c> and read by the next level with
-/// <c>imageLoad</c> and by the cull with <c>texelFetch</c>, so each level dispatch is followed by
-/// <c>SHADER_IMAGE_ACCESS | TEXTURE_FETCH</c>, the last level included: without it the cull could
+/// fetches). A build dispatch writes <see cref="LevelsPerDispatch"/> pyramid levels with <c>imageStore</c>, the last of them
+/// read by the next dispatch with <c>imageLoad</c> and all by the cull with <c>texelFetch</c>, so each is followed by
+/// <c>SHADER_IMAGE_ACCESS | TEXTURE_FETCH</c>, the last one included: without it the cull could
 /// fetch the previous boundary's texels and cull a chunk that is in view. The cull's SSBO writes into
 /// the indirect buffer are followed by <c>COMMAND</c>, so the next multi-draw reads them.
 /// </para>
@@ -26,7 +26,7 @@ namespace VoxelEngine.Rendering;
 /// <b>Bindings.</b> SSBO binding 0 stays the ChunkInfo ring (the cull reads each command's origin
 /// there), 1 the tile materials; the cull binds the indirect buffer to binding 2 on every call, since
 /// <c>ChunkDrawBatch.Grow</c> renames it. Texture units <see cref="RenderManager.HizDepthUnit"/> and
-/// <see cref="RenderManager.HizPyramidUnit"/> and image units 0 and 1 are this class's alone; the depth
+/// <see cref="RenderManager.HizPyramidUnit"/> and the image units from 0 to <see cref="LevelsPerDispatch"/> are this class's alone; the depth
 /// unit is unbound again before the next segment draws into that depth. Both units are above
 /// <see cref="TextureUnitCache.TrackedUnits"/>, so <see cref="TextureUnits.BindUnit"/> always rebinds
 /// them, and deleting the pyramid on a resize cannot stale the tracked set.
@@ -38,7 +38,8 @@ internal sealed class ChunkOcclusionCuller : IDisposable
     private const int BuildGroupSize = 8;
     private const int CullGroupSize = 64;
     private const uint SrcImageUnit = 0;
-    private const uint DstImageUnit = 1;
+    private const uint DstImageUnit = 1;    // and the LevelsPerDispatch - 1 after it
+    private const int LevelsPerDispatch = 4;
     private const uint CommandSsboBinding = 2;
 
     private readonly GL _gl;
@@ -47,12 +48,12 @@ internal sealed class ChunkOcclusionCuller : IDisposable
     private readonly Shader _buildFromLevel;
     private readonly Shader _cull;
 
-    private readonly int _locDepthSrcSize, _locDepthDstSize, _locLevelSrcSize, _locLevelDstSize;
+    private readonly int _locDepthSrcSize, _locDepthDstLevels, _locLevelSrcSize, _locLevelDstLevels;
     private readonly int _locFirst, _locCount, _locViewProj, _locViewport, _locLevels;
 
     private uint _pyramid;
     private int _frameWidth, _frameHeight;
-    private int _padWidth, _padHeight, _levels;
+    private int _levels;
 
     internal ChunkOcclusionCuller(GL gl, RenderManager owner)
     {
@@ -67,16 +68,16 @@ internal sealed class ChunkOcclusionCuller : IDisposable
         _buildFromDepth.Use();
         _buildFromDepth.SetUniform("uDepth", RenderManager.HizDepthUnit);
         _locDepthSrcSize = _buildFromDepth.GetUniformLocation("uSrcSize");
-        _locDepthDstSize = _buildFromDepth.GetUniformLocation("uDstSize");
+        _locDepthDstLevels = _buildFromDepth.GetUniformLocation("uDstLevels");
 
         _locLevelSrcSize = _buildFromLevel.GetUniformLocation("uSrcSize");
-        _locLevelDstSize = _buildFromLevel.GetUniformLocation("uDstSize");
+        _locLevelDstLevels = _buildFromLevel.GetUniformLocation("uDstLevels");
 
         // Everything the twin fixes is uploaded once; uniform values live in the program.
         _cull.Use();
         _cull.SetUniform("uHiz", RenderManager.HizPyramidUnit);
-        _cull.SetUniform("uReach", HizOcclusion.ReachBlocks);
-        _cull.SetUniform("uChunkSize", (float)Chunk.Size);
+        _cull.SetUniform("uUnit", ChunkOccupancy.Unit);
+        _cull.SetUniform("uOrigin", ChunkOccupancy.Origin);
         _cull.SetUniform("uDepthMargin", HizOcclusion.DepthMargin);
         _cull.SetUniform("uMinClipW", HizOcclusion.MinClipW);
         _cull.SetUniform("uScreenClamp", HizOcclusion.ScreenClampPixels);
@@ -123,35 +124,34 @@ internal sealed class ChunkOcclusionCuller : IDisposable
     private void BuildPyramid()
     {
         _buildFromDepth.Use();
-        _gl.Uniform2(_locDepthSrcSize, _frameWidth, _frameHeight);
-        _gl.Uniform2(_locDepthDstSize, _padWidth, _padHeight);
         _owner.Units.BindUnit(RenderManager.HizDepthUnit, TextureTarget.Texture2D, _owner.Targets.HdrDepthTex);
-        _gl.BindImageTexture(DstImageUnit, _pyramid, 0, false, 0, BufferAccessARB.WriteOnly, InternalFormat.R32f);
-        Dispatch(_padWidth, _padHeight);
+        BuildLevels(0, _locDepthSrcSize, _locDepthDstLevels);
         // The next segment draws into this depth; it must not stay bound to a unit meanwhile.
         _owner.Units.BindUnit(RenderManager.HizDepthUnit, TextureTarget.Texture2D, 0);
 
         _buildFromLevel.Use();
-        for (var level = 1; level < _levels; level++)
+        for (var first = LevelsPerDispatch; first < _levels; first += LevelsPerDispatch)
         {
-            int srcW = LevelSize(_padWidth, level - 1), srcH = LevelSize(_padHeight, level - 1);
-            int dstW = LevelSize(_padWidth, level), dstH = LevelSize(_padHeight, level);
-            _gl.Uniform2(_locLevelSrcSize, srcW, srcH);
-            _gl.Uniform2(_locLevelDstSize, dstW, dstH);
-            _gl.BindImageTexture(SrcImageUnit, _pyramid, level - 1, false, 0, BufferAccessARB.ReadOnly, InternalFormat.R32f);
-            _gl.BindImageTexture(DstImageUnit, _pyramid, level, false, 0, BufferAccessARB.WriteOnly, InternalFormat.R32f);
-            Dispatch(dstW, dstH);
+            _gl.BindImageTexture(SrcImageUnit, _pyramid, first - 1, false, 0, BufferAccessARB.ReadOnly, InternalFormat.R32f);
+            BuildLevels(first, _locLevelSrcSize, _locLevelDstLevels);
         }
     }
 
-    private void Dispatch(int width, int height)
+    // One dispatch of the bound build program: the levels from first on, over the source texels that cover the frame
+    private void BuildLevels(int first, int locSrcSize, int locDstLevels)
     {
-        _gl.DispatchCompute((uint)((width + BuildGroupSize - 1) / BuildGroupSize),
-            (uint)((height + BuildGroupSize - 1) / BuildGroupSize), 1);
+        int srcW = HizPyramid.UsedSize(_frameWidth, first), srcH = HizPyramid.UsedSize(_frameHeight, first);
+        var count = Math.Min(LevelsPerDispatch, _levels - first);
+        _gl.Uniform2(locSrcSize, srcW, srcH);
+        _gl.Uniform1(locDstLevels, count);
+        for (var i = 0; i < count; i++)
+            _gl.BindImageTexture(DstImageUnit + (uint)i, _pyramid, first + i, false, 0, BufferAccessARB.WriteOnly, InternalFormat.R32f);
+
+        // A group makes BuildGroupSize texels an axis, each of two source texels
+        const int groupSpan = 2 * BuildGroupSize;
+        _gl.DispatchCompute((uint)((srcW + groupSpan - 1) / groupSpan), (uint)((srcH + groupSpan - 1) / groupSpan), 1);
         _gl.MemoryBarrier(MemoryBarrierMask.ShaderImageAccessBarrierBit | MemoryBarrierMask.TextureFetchBarrierBit);
     }
-
-    private static int LevelSize(int padded, int level) => Math.Max(1, padded >> level);
 
     /// <summary>(Re)creates the pyramid when the frame size changed: an immutable R32F mip chain of
     /// <see cref="HizPyramid.PaddedSize"/> per axis, every level of it, so <c>texelFetch</c> at any
@@ -164,12 +164,11 @@ internal sealed class ChunkOcclusionCuller : IDisposable
 
         _frameWidth = width;
         _frameHeight = height;
-        _padWidth = HizPyramid.PaddedSize(width);
-        _padHeight = HizPyramid.PaddedSize(height);
-        _levels = HizPyramid.LevelCount(_padWidth, _padHeight);
+        int padWidth = HizPyramid.PaddedSize(width), padHeight = HizPyramid.PaddedSize(height);
+        _levels = HizPyramid.LevelCount(padWidth, padHeight);
 
         _gl.CreateTextures(TextureTarget.Texture2D, 1, out _pyramid);
-        _gl.TextureStorage2D(_pyramid, (uint)_levels, SizedInternalFormat.R32f, (uint)_padWidth, (uint)_padHeight);
+        _gl.TextureStorage2D(_pyramid, (uint)_levels, SizedInternalFormat.R32f, (uint)padWidth, (uint)padHeight);
         _gl.TextureParameter(_pyramid, TextureParameterName.TextureMinFilter, (int)GLEnum.NearestMipmapNearest);
         _gl.TextureParameter(_pyramid, TextureParameterName.TextureMagFilter, (int)GLEnum.Nearest);
         _gl.TextureParameter(_pyramid, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);

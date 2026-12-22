@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Data;
 using VoxelEngine.Lod;
@@ -28,12 +29,12 @@ public sealed class LodNetCodecTests
     {
         var indices = new List<uint>();
         for (var q = 0; q < quads; q++)
-            indices.AddRange([0, 1, 2, 0, 2, 3]);
+            indices.AddRange(new[] { 0, 1, 2, 0, 2, 3 }.Select(i => (uint)(q * 4 + i)));
         return indices;
     }
 
     private static LodMeshData Sample(LodGroup[] groups) =>
-        new(1, -3, 4, Quad(40f, 255), QuadIndices(2), Quad(62.9f, 254), QuadIndices(1), 40f, 90f, groups);
+        new(1, -3, 4, [.. Quad(40f, 255), .. Quad(41f, 255)], QuadIndices(2), Quad(62.9f, 254), QuadIndices(1), 40f, 90f, groups);
 
     [Fact]
     public void ARegionMeshAndItsGroupsRoundTripExactly()
@@ -57,6 +58,30 @@ public sealed class LodNetCodecTests
         }
 
         Assert.Equal(source.WaterVertices[0].Position, decoded.WaterVertices[0].Position);
+    }
+
+    /// <summary>The densest region the mesher may build still travels: its limits and the transfer's belong together.</summary>
+    [Fact]
+    public void ARegionAtTheMeshersLimitsRoundTrips()
+    {
+        var vertices = Enumerable.Repeat(Quad(40f, 255), LodRegion.MaxVertices / 4).SelectMany(q => q).ToList();
+        var water = Enumerable.Repeat(Quad(62f, 254), LodRegion.MaxWaterVertices / 4).SelectMany(q => q).ToList();
+        var source = new LodMeshData(0, 0, 0, vertices, QuadIndices(vertices.Count / 4), water, QuadIndices(water.Count / 4),
+            40f, 62f, [new LodGroup(0, 0, 2, 0, vertices.Count / 4 * 6, 0, water.Count / 4 * 6)]);
+
+        var decoded = LodNetCodec.Decode(LodNetCodec.Encode(source));
+
+        Assert.Equal(source.Vertices.Count, decoded.Vertices.Count);
+        Assert.Equal(source.Indices, decoded.Indices);
+        Assert.Equal(source.WaterIndices, decoded.WaterIndices);
+    }
+
+    /// <summary>The indices are left off the wire, so a mesh they could not be rebuilt for must not be sent.</summary>
+    [Fact]
+    public void AMeshOfAnythingButWholeQuadsIsRefused()
+    {
+        var bad = new LodMeshData(0, 0, 0, Quad(40f, 255), [0, 2, 1, 0, 2, 3], [], [], 40f, 40f, []);
+        Assert.Throws<InvalidDataException>(() => LodNetCodec.Encode(bad));
     }
 
     [Fact]

@@ -149,6 +149,18 @@ internal sealed class WorldRenderer
         _hotbarPops = hotbarPops;
     }
 
+    // Now at the last AdvanceChunkFades
+    private double _lastFadeTime;
+
+    // The first frame has no previous stamp, so it falls back to one 60 Hz step. The clamp keeps a hitch (or a debugger
+    // break) from advancing every streaming chunk straight to full alpha.
+    private void AdvanceChunkFades()
+    {
+        var seconds = _lastFadeTime > 0 ? MathUtils.Clamp(Now - _lastFadeTime, 0.0, 0.1) : 1.0 / 60.0;
+        _lastFadeTime = Now;
+        _chunkManager.AdvanceFades(seconds);
+    }
+
     internal void Render(RenderManager renderManager)
     {
         // The cave cull first: the passes below read what it reached
@@ -159,7 +171,7 @@ internal sealed class WorldRenderer
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
         // cave or the hell): the sun's shadows would fall on nothing in view
         if (_chunkManager.CaveCull.SeesSky)
-            renderManager.Shadows.RenderShadows(Camera, _chunkManager.Renderable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, wildlife: _world.Wildlife,
@@ -172,7 +184,7 @@ internal sealed class WorldRenderer
         // tells the reflection whether there is any water on screen to be worth rendering
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
-        renderManager.Reflection.RenderReflection(Camera, _chunkManager.Renderable, _lodManager.RegionList,
+        renderManager.Reflection.RenderReflection(Camera, _chunkManager.CullTable, _lodManager.RegionList,
             new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Falling, Slimes, Goblins,
                 _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
@@ -180,21 +192,28 @@ internal sealed class WorldRenderer
 
         // From here the world program also writes the glow buffer the bloom blurs; it is switched off
         // around every pass whose shader has no glow output (see RenderTargets.SetGlowWrites)
-        SetGlow(renderManager, true);
-        FrameProfiler.Begin(ProfileSection.LodPass);
-        renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
-        // A sealed cave (the walk never left the drawn chunks) cannot see the far terrain, nor can a view that reaches
-        // nothing sky-lit, since the far terrain draws only its sky-facing shell
-        if (_chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky)
-            renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
-        renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
-        FrameProfiler.End(ProfileSection.LodPass);
-
-        FrameProfiler.Begin(ProfileSection.WorldPass);
-        renderManager.GpuTimer.BeginGpuPass(ProfileSection.WorldPass);
-        renderManager.Terrain.RenderWorld(Camera, _chunkManager.Renderable, Now, _chunkManager.CaveCull);
-        renderManager.GpuTimer.EndGpuPass(ProfileSection.WorldPass);
-        FrameProfiler.End(ProfileSection.WorldPass);
+        AdvanceChunkFades();
+        if (_chunkManager.AnyFading)
+        {
+            // A fading chunk blends with what lies behind it, so back to front
+            RenderSky(renderManager);
+            SetGlow(renderManager, true);
+            RenderLod(renderManager);
+            RenderChunks(renderManager);
+        }
+        else
+        {
+            // Front to back, so the depth test drops the far terrain and the sky that is hidden anyway. A region still
+            // fading in blends with the sky, which goes before the far terrain then
+            var skyFirst = _lodManager.AnyFading;
+            SetGlow(renderManager, true);
+            RenderChunks(renderManager);
+            if (!skyFirst) RenderLod(renderManager);
+            SetGlow(renderManager, false);
+            RenderSky(renderManager);
+            SetGlow(renderManager, true);
+            if (skyFirst) RenderLod(renderManager);
+        }
 
         // The frustum test inside RenderWorld has just counted what is on screen
         FrameProfiler.SetCounts(_chunkManager.LoadedChunkCount, renderManager.Terrain.LastVisibleChunkCount,
@@ -482,7 +501,8 @@ internal sealed class WorldRenderer
             : MapSaveReader.Read(_world.SaveStore);
         if (saved != null)
             tracker.Import(saved);
-        _chunkManager.ChunkMeshed += chunk => tracker.MarkColumnDirty((int)chunk.Position.X, (int)chunk.Position.Z);
+        _chunkManager.ChunkMeshed += chunk =>
+            tracker.MarkChunkDirty((int)chunk.Position.X, (int)chunk.Position.Y, (int)chunk.Position.Z);
         return _mapTracker = tracker;
     }
 
@@ -510,6 +530,38 @@ internal sealed class WorldRenderer
     // pass, so nothing need write it)
     private static void SetGlow(RenderManager renderManager, bool on) =>
         renderManager.Targets.SetGlowWrites(on && GameSettings.Bloom > 0f);
+
+    // The sky, timed with the frame's lighting, whose GPU row it has always been in
+    private void RenderSky(RenderManager renderManager)
+    {
+        FrameProfiler.Begin(ProfileSection.Lighting);
+        renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
+        renderManager.Sky.RenderSceneSky(Camera);
+        renderManager.GpuTimer.EndGpuPass(ProfileSection.Lighting);
+        FrameProfiler.End(ProfileSection.Lighting);
+    }
+
+    // The far terrain, timed. A sealed cave (the walk never left the drawn chunks) cannot see it, nor can a view that
+    // reaches nothing sky-lit, since the far terrain draws only its sky-facing shell
+    private void RenderLod(RenderManager renderManager)
+    {
+        FrameProfiler.Begin(ProfileSection.LodPass);
+        renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
+        if (_chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky)
+            renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
+        renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
+        FrameProfiler.End(ProfileSection.LodPass);
+    }
+
+    // The opaque chunks, timed
+    private void RenderChunks(RenderManager renderManager)
+    {
+        FrameProfiler.Begin(ProfileSection.WorldPass);
+        renderManager.GpuTimer.BeginGpuPass(ProfileSection.WorldPass);
+        renderManager.Terrain.RenderWorld(Camera, _chunkManager.CullTable, _chunkManager.CaveCull);
+        renderManager.GpuTimer.EndGpuPass(ProfileSection.WorldPass);
+        FrameProfiler.End(ProfileSection.WorldPass);
+    }
 
     // The cloud pass, timed; SkyPasses.RenderClouds draws on only one of the frame's two calls
     private void RenderClouds(RenderManager renderManager, bool beforeWater)

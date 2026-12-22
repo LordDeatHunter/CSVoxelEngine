@@ -307,11 +307,10 @@ public sealed class GeometryLayoutReplayProbe
         foreach (var clientId in ids)
         {
             var (offset, count) = live[clientId];
-            var slice = new GeometrySlice(offset, count, 0, 0);
+            var slice = new GeometrySlice(offset, count, 0);
             offsetHash = FoldInt(offsetHash, clientId);
             offsetHash = FoldInt(offsetHash, offset);
             offsetHash = FoldInt(offsetHash, slice.VertexOffset);
-            offsetHash = FoldInt(offsetHash, slice.IndexOffset);
         }
 
         offsetHash = FoldInt(offsetHash, allocator.FreeBlockCount);

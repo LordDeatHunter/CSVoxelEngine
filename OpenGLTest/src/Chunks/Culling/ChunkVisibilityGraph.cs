@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks.Meshing;
 
-namespace VoxelEngine.Chunks;
+namespace VoxelEngine.Chunks.Culling;
 
 /// <summary>
 /// The cave cull: which loaded chunks a line of sight from the camera's chunk can reach through open cells, walked
 /// over the chunks' face-to-face visibility sets (<see cref="ChunkVisibility"/>, the Minecraft "advanced cave culling"
-/// search). From the camera's chunk every face is open; a chunk entered through one face is left only through the
+/// search), which it reads from the map's <see cref="MeshedChunkWindow"/>. From the camera's chunk every face is open; a chunk entered through one face is left only through the
 /// faces its set joins to it, and never back against a direction the path already took, so the walk stays a
 /// front that only moves away from the camera. A chunk not loaded or not meshed yet counts as open, so a streaming
 /// hole never hides what is past it. The chunk passes draw only the chunks it reached (<see cref="Sees"/>): a cave
@@ -21,16 +21,25 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
     private const int Reach = StreamingConfig.ChunkRadius + 1;
     private const int Span = 2 * Reach + 1;
 
-    private readonly int[] _visited = new int[Span * Span * Span];
-    private readonly Queue<(int X, int Y, int Z, int Entry, int Dirs)> _queue = new(4096);
+    private const int ReachSq = Reach * Reach;
+
+    // The walk that last claimed each cell of the MeshedChunkWindow. The walk spans fewer positions than the window, so no
+    // two it can claim share a cell
+    private readonly int[] _reached = new int[MeshedChunkWindow.CellCount];
+    // Every position is queued at most once, so the queue never wraps: one packed node each (see Pack)
+    private readonly int[] _queue = new int[Span * Span * Span];
     private int _stamp;
     private Vector3 _lastCamChunk = new(float.NaN);
     private int _lastMeshVersion = -1;
     private int _lastVisibilityVersion = -1;
     private int _framesSinceWalk;
 
-    /// <summary>Whether <paramref name="chunk"/> was reached by the last walk, and so may be drawn.</summary>
-    public bool Sees(Chunk chunk) => !PostProcessConfig.ChunkCaveCullEnabled || chunk.CaveStamp == _stamp;
+    /// <summary>Whether the position of <paramref name="chunk"/> was reached by the last walk, so it may be drawn.</summary>
+    public bool Sees(Chunk chunk) =>
+        SeesCell(MeshedChunkWindow.CellOf((int)chunk.Position.X, (int)chunk.Position.Y, (int)chunk.Position.Z));
+
+    /// <summary><see cref="Sees"/> for the chunk position whose <see cref="MeshedChunkWindow.CellOf"/> cell this is.</summary>
+    internal bool SeesCell(int cell) => !PostProcessConfig.ChunkCaveCullEnabled || _reached[cell] == _stamp;
 
     /// <summary>
     /// Whether the last walk left the loaded, meshed chunks: it reached the edge of the load radius, or a chunk not
@@ -85,79 +94,79 @@ public sealed class ChunkVisibilityGraph(ChunkMap chunks)
 
     private void Walk(int cx, int cy, int cz)
     {
-        // A fresh stamp marks both the visited cells and the chunks reached; wrapping back to 0 clears the array
+        // A fresh stamp forgets the last walk; wrapping back to the start clears the array
         if (++_stamp == int.MaxValue)
         {
-            Array.Clear(_visited);
+            Array.Clear(_reached);
             _stamp = 1;
         }
 
-        _queue.Clear();
         _escaped = false;
         _seesSky = false;
-        Visit(cx, cy, cz, cx, cy, cz);
-        Mark(cx, cy, cz);
-        for (var face = 0; face < ChunkVisibility.Faces; face++)
-            Enqueue(cx, cy, cz, cx, cy, cz, face, 0);
+        var window = chunks.Meshed;
+        var head = 0;
+        var tail = 0;
+        _reached[MeshedChunkWindow.CellOf(cx, cy, cz)] = _stamp;
+        ReadSet(window, cx, cy, cz);
+        Spread(0, 0, 0, 0, AllFaces);
 
-        while (_queue.TryDequeue(out var node))
+        while (head < tail)
         {
-            var set = Mark(node.X, node.Y, node.Z);
-            for (var face = 0; face < ChunkVisibility.Faces; face++)
+            var node = _queue[head++];
+            var (ox, oy, oz) = ((node & OffsetMask) - Reach, (node >> OffsetBits & OffsetMask) - Reach,
+                (node >> 2 * OffsetBits & OffsetMask) - Reach);
+            var entry = node >> EntryShift & 7;
+            var dirs = node >> DirsShift & AllFaces;
+            var set = ReadSet(window, cx + ox, cy + oy, cz + oz);
+            // Out through the faces the set joins to the entry, never back against a direction the path already took
+            Spread(ox, oy, oz, dirs, (int)(set >> entry * ChunkVisibility.Faces) & ~Opposites(dirs) & AllFaces);
+        }
+
+        // Steps out of the position at an offset from the camera's through every face in exits
+        void Spread(int ox, int oy, int oz, int dirs, int exits)
+        {
+            for (; exits != 0; exits &= exits - 1)
             {
-                // Never back against a direction the path already took
-                if ((node.Dirs >> (face ^ 1) & 1) != 0) continue;
-                if (!ChunkVisibility.Connected(set, node.Entry, face)) continue;
-                Enqueue(cx, cy, cz, node.X, node.Y, node.Z, face, node.Dirs);
+                var face = BitOperations.TrailingZeroCount(exits);
+                var step = (face & 1) * 2 - 1;
+                var (nx, ny, nz) = (ox, oy, oz);
+                if (face < 2) nx += step;
+                else if (face < 4) ny += step;
+                else nz += step;
+                if (nx * nx + ny * ny + nz * nz > ReachSq)
+                {
+                    // The sight line leaves the load radius here; the chunk it leaves stands in for what lies past it,
+                    // whose columns may not exist yet
+                    _escaped = true;
+                    NoteSky(cx + ox, cy + oy, cz + oz, null);
+                    continue;
+                }
+
+                ref var reached = ref _reached[MeshedChunkWindow.CellOf(cx + nx, cy + ny, cz + nz)];
+                if (reached == _stamp) continue;
+                reached = _stamp;
+                _queue[tail++] = nx + Reach | ny + Reach << OffsetBits | nz + Reach << 2 * OffsetBits
+                                 | (face ^ 1) << EntryShift | (dirs | 1 << face) << DirsShift;
             }
         }
     }
 
-    private void Enqueue(int cx, int cy, int cz, int x, int y, int z, int face, int dirs)
-    {
-        var (dx, dy, dz) = ChunkVisibility.Step(face);
-        var (nx, ny, nz) = (x + dx, y + dy, z + dz);
-        var (ox, oy, oz) = (nx - cx, ny - cy, nz - cz);
-        if (ox * ox + oy * oy + oz * oz > Reach * Reach)
-        {
-            // The sight line leaves the load radius here; the chunk it leaves stands in for what lies past it, whose
-            // columns may not exist yet
-            _escaped = true;
-            NoteSky(x, y, z, null);
-            return;
-        }
-        if (!Visit(cx, cy, cz, nx, ny, nz)) return;
-        _queue.Enqueue((nx, ny, nz, face ^ 1, dirs | 1 << face));
-    }
+    // A queued node: the offset from the camera's chunk plus Reach per axis, the entry face and the directions taken
+    private const int OffsetBits = 6;
+    private const int OffsetMask = (1 << OffsetBits) - 1;
+    private const int EntryShift = 3 * OffsetBits;
+    private const int DirsShift = EntryShift + 3;
+    private const int AllFaces = (1 << ChunkVisibility.Faces) - 1;
 
-    // Claims the cell at (x, y, z) for this walk; false when it is out of reach or already claimed
-    private bool Visit(int cx, int cy, int cz, int x, int y, int z)
-    {
-        var (ox, oy, oz) = (x - cx, y - cy, z - cz);
-        var i = ((ox + Reach) * Span + oy + Reach) * Span + oz + Reach;
-        if (_visited[i] == _stamp) return false;
-        _visited[i] = _stamp;
-        return true;
-    }
+    // A face mask with every face swapped for its opposite (face ^ 1)
+    private static int Opposites(int faces) => (faces & 0b010101) << 1 | (faces & 0b101010) >> 1;
 
-    // Stamps the chunk at (x, y, z) as reached and returns its set: open for a chunk not loaded or not meshed yet
-    private ulong Mark(int x, int y, int z)
+    // The set of the reached position (x, y, z): open for a chunk not loaded or not meshed yet
+    private ulong ReadSet(MeshedChunkWindow window, int x, int y, int z)
     {
-        if (!chunks.TryGetValue(x, y, z, out var chunk))
-        {
-            _escaped = true;
-            NoteSky(x, y, z, null);
-            return ChunkVisibility.All;
-        }
-        chunk.CaveStamp = _stamp;
-        if (chunk.IsMeshed)
-        {
-            NoteSky(x, y, z, chunk.HasSkyLight);
-            return chunk.Visibility;
-        }
-        _escaped = true;
-        NoteSky(x, y, z, null);
-        return ChunkVisibility.All;
+        if (!window.TryGet(x, y, z, out var set, out var sky)) _escaped = true;
+        if (!_seesSky) NoteSky(x, y, z, sky);
+        return set;
     }
 
     // Folds one reached chunk into SeesSky: its flood's answer when it has one, else the terrain estimate

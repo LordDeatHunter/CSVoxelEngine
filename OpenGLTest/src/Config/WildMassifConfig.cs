@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class WildMassifConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("WildMassif");
 
     // --- Seed offsets and salts (audited unused) ---
     public const int WarpSeedOffset = 621;

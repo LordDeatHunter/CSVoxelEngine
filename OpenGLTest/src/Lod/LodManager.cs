@@ -176,7 +176,6 @@ public class LodManager
 
         _claims.ReleaseClaims();
 
-        _regionSet.BumpVersion();
         _coverPass.ResetCover();
     }
 
@@ -220,6 +219,10 @@ public class LodManager
 
     public void Update(ChunkManager chunkManager, double deltaTime = 0)
     {
+        if (_camera != null)
+            _claims.AdvanceHolds((MathUtils.FloorToInt(_camera.Position.X / Chunk.Size),
+                MathUtils.FloorToInt(_camera.Position.Z / Chunk.Size)), deltaTime);
+
         // Every column the scanner recorded or an edit re-read since the last frame rebuilds its regions; drained
         // without a camera too, so a server (which builds regions on request) still hears of every change
         while (Cells.TryDequeueChanged(out var cx, out var cz, out var levels))
@@ -258,16 +261,12 @@ public class LodManager
 
         ApplyCompletedMeshes(camRegions);
 
-        // Advance once on the world update clock, including off-screen regions. Main,
-        // reflection and shadow consume the same fade and coverage state.
-        var fadeStep = Math.Clamp(deltaTime, 0, LodRegion.MAX_LIFETIME);
-        foreach (var region in RegionList)
-            region.Lifetime = Math.Min(LodRegion.MAX_LIFETIME, region.Lifetime + fadeStep);
+        _regionSet.AdvanceFades(Math.Clamp(deltaTime, 0, LodRegion.MAX_LIFETIME));
 
-        // A region added above draws nothing until this pass gives it its runs; the add bumps the region-set
-        // version, so the pass runs in the very frame it appears
+        // A region added above draws nothing until this pass gives it its runs, in the very frame it appears
         using (TraceRecorder.Zone("lod.cover"))
-            UpdateCoverFlags(chunkManager, camChunk, deltaTime);
+            _coverPass.UpdateCoverFlags(chunkManager, camChunk);
+        _claims.ReleaseHeld();
     }
 
     /// <summary>
@@ -323,10 +322,6 @@ public class LodManager
         }
     }
 
-    /// <inheritdoc cref="LodCoverPass.UpdateCoverFlags"/>
-    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk, double deltaTime = 0) =>
-        _coverPass.UpdateCoverFlags(chunkManager, camChunk, deltaTime);
-
     /// <summary>
     /// Binds the camera without starting any LodGen worker: a multiplayer client's regions arrive
     /// over the network (<see cref="AddStreamedRegion"/>), so it needs the removal/cover passes of
@@ -351,6 +346,9 @@ public class LodManager
         }
         AddRegion(key, region);
     }
+
+    /// <inheritdoc cref="LodRegionSet.AnyFading"/>
+    internal bool AnyFading => _regionSet.AnyFading;
 
     /// <inheritdoc cref="LodRegionSet.AddRegion"/>
     internal void AddRegion((int Level, int X, int Z) key, LodRegion region) => _regionSet.AddRegion(key, region);

@@ -1,5 +1,7 @@
 using System;
 using System.Numerics;
+using System.Runtime.Intrinsics;
+using VoxelEngine.Chunks;
 using VoxelEngine.UI.Menus;
 
 namespace VoxelEngine.Rendering;
@@ -213,6 +215,38 @@ internal sealed class ShadowCasterCull
         for (var hull = 0; hull < _hullCount; hull++)
             if (Overlaps(hull, cx, cy, ex, ey)) return true;
         return false;
+    }
+
+    /// <summary>
+    /// <see cref="MayShadowReceivers(Vector3, Vector3)"/> for eight chunk boxes at once, by their low corners: all bits set
+    /// in the lanes that may.
+    /// </summary>
+    internal Vector256<float> MayShadowReceivers(Vector256<float> x, Vector256<float> y, Vector256<float> z)
+    {
+        if (_keepAll || _hullCount == 0) return Vector256<float>.AllBitsSet;
+
+        const float half = Chunk.Size * 0.5f;
+        var h = half + _casterReach;
+        var cx = x * _x1 + y * _x2 + z * _x3 + Vector256.Create((_x1 + _x2 + _x3) * half + _x4);
+        var cy = x * _y1 + y * _y2 + z * _y3 + Vector256.Create((_y1 + _y2 + _y3) * half + _y4);
+        var ex = (_ax1 + _ax2 + _ax3) * h + _marginNdc;
+        var ey = (_ay1 + _ay2 + _ay3) * h + _marginNdc;
+
+        var kept = Vector256<float>.Zero;
+        for (var hull = 0; hull < _hullCount; hull++)
+        {
+            var inside = Vector256.GreaterThanOrEqual(cx, Vector256.Create(_minX[hull] - ex))
+                         & Vector256.LessThanOrEqual(cx, Vector256.Create(_maxX[hull] + ex))
+                         & Vector256.GreaterThanOrEqual(cy, Vector256.Create(_minY[hull] - ey))
+                         & Vector256.LessThanOrEqual(cy, Vector256.Create(_maxY[hull] + ey));
+            var start = hull * MaxPoints;
+            for (var e = start; e < start + _edgeCount[hull]; e++)
+                inside &= Vector256.LessThanOrEqual(cx * _nx[e] + cy * _ny[e],
+                    Vector256.Create(_d[e] + MathF.Abs(_nx[e]) * ex + MathF.Abs(_ny[e]) * ey));
+            kept |= inside;
+        }
+
+        return kept;
     }
 
     private bool Overlaps(int hull, float cx, float cy, float ex, float ey)

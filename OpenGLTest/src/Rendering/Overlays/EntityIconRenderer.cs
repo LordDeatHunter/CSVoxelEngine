@@ -44,10 +44,10 @@ internal sealed class EntityIconRenderer(GL gl, UIRenderer ui) : IDisposable
             // The rest pose: a fresh animator, at the origin, facing its native -Z
             var animator = new EntityAnimator(type.Model.Animations);
             var parts = new Matrix4x4[rig.PartNames.Length];
+            rig.Skeleton.Pose(animator, Matrix4x4.Identity, parts);
             var cubes = new List<(Matrix4x4, IReadOnlyList<PlayerRig.RigCube>)>();
             for (var i = 0; i < parts.Length; i++)
             {
-                parts[i] = animator.GetPartMatrix(rig.PartNames[i], rig.Rig, Vector3.Zero, 0f);
                 if (rig.Rig.Parts.TryGetValue(rig.PartNames[i], out var part)) cubes.Add((parts[i], part.Cubes));
             }
             icon = new Icon(rig, parts, EntityIconLayout.Fit(cubes));

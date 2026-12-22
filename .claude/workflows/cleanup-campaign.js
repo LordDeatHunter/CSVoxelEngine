@@ -46,9 +46,9 @@ AGENTS.md (already in your context) is the authoritative guide; its "Code organi
 .claude/skills/code-cleanup/SKILL.md define what clean means. plans/CLEANUP.md (repo root) is the campaign's handoff.
 
 Toolchain: the code is C# 14 and needs the .NET 10 SDK, which is the system "dotnet" (~/.dotnet is a 9.0.100 SDK that cannot compile it).
-  build: DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release
-  tests: DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
-  (In PowerShell run $env:DOTNET_ROLL_FORWARD='LatestMajor' first.) Release only, never Debug.
+  build: dotnet build VoxelEngine.sln -c Release
+  tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
+  Release only, never Debug.
 Baseline: ${survey.baseline || '0 warnings, every test passing'}.
 Known flaky tests (re-run a failure alone, by class filter, before treating it as real; never edit a test to stabilize it):
 ${survey.flakyTests.length ? survey.flakyTests.map(t => `  - ${t}`).join('\n') : '  - (none recorded)'}
@@ -681,9 +681,9 @@ step touched it (see "Completed so far"), then redo the step there. ${IMPLEMENTE
       () => agent(`${ctx}
 
 You are the verifier. Do NOT edit any file.
-1. Build: DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release --no-incremental. Report the warning count (it must be 0)
+1. Build: dotnet build VoxelEngine.sln -c Release --no-incremental. Report the warning count (it must be 0)
    and every error.
-2. If it built: DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build.
+2. If it built: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build.
 3. Re-run every failing test's class alone (--no-build --filter "FullyQualifiedName~<Class>"). testsPassed is true only when every
    failure passed on its re-run. Mark the known flaky ones.
 Report the totals verbatim.`,

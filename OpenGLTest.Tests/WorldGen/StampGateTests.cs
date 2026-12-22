@@ -35,7 +35,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// The default run covers the default sample and stays fast. The exhaustive proof (thousands of
 /// chunks, and the identity comparison repeated under a second seed) runs with the sample's
 /// environment variable set:
-/// <c>VOXEL_STAMP_GATES_EXHAUSTIVE=1 DOTNET_ROLL_FORWARD=LatestMajor ~/.dotnet/dotnet.exe test
+/// <c>VOXEL_STAMP_GATES_EXHAUSTIVE=1 dotnet test
 /// OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter FullyQualifiedName~StampGateTests</c>.
 /// </summary>
 [Collection("Worldgen seed")]

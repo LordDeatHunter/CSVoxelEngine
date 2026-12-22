@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using VoxelEngine.Chunks.Culling;
 
 namespace VoxelEngine.Chunks;
 
@@ -28,7 +30,7 @@ namespace VoxelEngine.Chunks;
 /// frontier's removal version is bumped by <see cref="ChunkManager"/>'s unload loop alone, and
 /// moving that bump in here would change that contract while appearing to strengthen it. Its one
 /// side effect, like the setters', is keeping <see cref="Swept"/> (the chunks the palette sweeps
-/// walk) in step with the table.
+/// walk) and <see cref="Meshed"/> (the cave cull's sets) in step with the table.
 /// </para>
 /// <para>
 /// There is deliberately no <c>GetEnumerator</c>: cold callers that want the chunks take
@@ -44,6 +46,9 @@ public sealed class ChunkMap
 
     /// <summary>The registered chunks that may hold a block a palette sweep looks for (<see cref="PaletteSweep"/>).</summary>
     internal SweptChunks Swept { get; } = new();
+
+    /// <summary>The registered, meshed chunks' visibility sets, which the cave cull walks.</summary>
+    internal MeshedChunkWindow Meshed { get; } = new();
 
     /// <summary>The chunk at a chunk position; the setter replaces any chunk already there.</summary>
     public Chunk this[Vector3 pos]
@@ -115,17 +120,30 @@ public sealed class ChunkMap
     internal bool TryRemovePacked(long key, [MaybeNullWhen(false)] out Chunk chunk)
     {
         if (!_map.TryRemove(key, out chunk)) return false;
-        chunk.LeaveSweptIndex();
+        chunk.LeaveMap();
         return true;
     }
 
-    /// <summary>Registers a chunk, replacing (and unindexing) any there, and hands it this map's sweep index
-    /// (<see cref="Chunk.JoinSweptIndex"/>) before publishing it. One writer per position at a time (the generation
+    /// <summary>Registers a chunk, replacing (and unindexing) any there, and hands it this map's indexes
+    /// (<see cref="Chunk.JoinMap"/>) before publishing it. One writer per position at a time (the generation
     /// worker that claimed it, or the main thread).</summary>
     internal void SetPacked(long key, Chunk chunk)
     {
-        if (_map.TryGetValue(key, out var replaced) && !ReferenceEquals(replaced, chunk)) replaced.LeaveSweptIndex();
-        chunk.JoinSweptIndex(Swept);
+        if (_map.TryGetValue(key, out var replaced) && !ReferenceEquals(replaced, chunk)) replaced.LeaveMap();
+        chunk.JoinMap(this);
         _map[key] = chunk;
+        var y = (int)chunk.Position.Y;
+        for (var low = LowestY; y < low; low = LowestY) Interlocked.CompareExchange(ref _lowestY, y, low);
+        for (var high = HighestY; y > high; high = HighestY) Interlocked.CompareExchange(ref _highestY, y, high);
     }
+
+    private int _lowestY = int.MaxValue;
+    private int _highestY = int.MinValue;
+
+    /// <summary>The lowest and the highest chunk Y ever registered (they never shrink), so a walk up a chunk column
+    /// probes only the heights a chunk can be at.</summary>
+    internal int LowestY => Volatile.Read(ref _lowestY);
+
+    /// <inheritdoc cref="LowestY"/>
+    internal int HighestY => Volatile.Read(ref _highestY);
 }

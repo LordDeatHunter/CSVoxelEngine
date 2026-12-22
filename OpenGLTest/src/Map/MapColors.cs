@@ -32,8 +32,18 @@ public static class MapColors
     /// <summary>How the map treats block <paramref name="id"/>.</summary>
     public static MapCellKind KindOf(ushort id)
     {
-        EnsureBuilt();
-        return id < _kind.Length ? _kind[id] : MapCellKind.Clear;
+        var kinds = Kinds;
+        return id < kinds.Length ? kinds[id] : MapCellKind.Clear;
+    }
+
+    /// <summary>How the map treats each block, by id; an id past the end is <see cref="MapCellKind.Clear"/>.</summary>
+    public static ReadOnlySpan<MapCellKind> Kinds
+    {
+        get
+        {
+            EnsureBuilt();
+            return _kind;
+        }
     }
 
     /// <summary>Block <paramref name="id"/>'s top color in linear RGB, before any biome tint.</summary>
@@ -85,14 +95,10 @@ public static class MapColors
 
     /// <summary>Packs a linear color as the sRGB RGBA bytes a map tile stores (little-endian R first, see
     /// <c>Rgba.Pack</c>).</summary>
-    public static uint Pack(Vector3 linear)
-    {
-        var srgb = ColorSpace.LinearToSrgb(Vector3.Clamp(linear, Vector3.Zero, Vector3.One));
-        return (uint)(ToByte(srgb.X) | (ToByte(srgb.Y) << 8) | (ToByte(srgb.Z) << 16) | (255 << 24));
-    }
+    public static uint Pack(Vector3 linear) =>
+        (uint)(ColorSpace.LinearToSrgbByte(linear.X) | (ColorSpace.LinearToSrgbByte(linear.Y) << 8)
+               | (ColorSpace.LinearToSrgbByte(linear.Z) << 16) | (255 << 24));
 
     /// <summary>Packs an sRGB byte triple as an opaque tile texel.</summary>
     public static uint Pack((byte R, byte G, byte B) srgb) => (uint)(srgb.R | (srgb.G << 8) | (srgb.B << 16) | (255 << 24));
-
-    private static int ToByte(float c) => (int)MathF.Round(Math.Clamp(c, 0f, 1f) * 255f);
 }

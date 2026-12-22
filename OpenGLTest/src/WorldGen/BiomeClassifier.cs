@@ -120,8 +120,7 @@ internal static class BiomeClassifier
     /// <see cref="WorldGenerationConfig.ContinentOceanEnd"/>.</summary>
     private static float OceanWeightOf(float continent)
     {
-        // Not "if (!enabled) return": the flag is a compile-time const, and a dead branch would
-        // read as unreachable. Zeroing the weights keeps the toggle a real expression.
+        // Off, the ocean weight is 0 everywhere: one land profile
         var gate = WorldGenerationConfig.BiomesEnabled ? 1f : 0f;
         return (1f - MathUtils.SmoothStep(WorldGenerationConfig.ContinentOceanStart,
             WorldGenerationConfig.ContinentOceanEnd, continent)) * gate;

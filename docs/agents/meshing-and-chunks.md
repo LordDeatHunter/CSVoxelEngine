@@ -199,8 +199,8 @@ alpha byte `Vertex.OneSidedAlpha` (252, through `LeafStyle.FaceAlpha`, so the gr
 per-cell replay agree) and the world fragment discards such a fragment when `!gl_FrontFacing`, so only
 the faces toward the eye blend (without it the cube's far side blended in behind the near one only
 where it happened to draw first); glass keeps both sides. And `ChunkMeshBuilder.DrawGreedyBlendedLast`
-moves the greedy pass's blended quads behind the per-cell ones (a pure index rotation, vertices and
-winding untouched), so a frozen lake's water surface draws before its ice lid and the ice blends
+moves the greedy pass's blended quads behind the per-cell ones (a rotation of whole quads, winding
+untouched), so a frozen lake's water surface draws before its ice lid and the ice blends
 over it instead of hiding it by depth. `cullSelf` hides the faces between two cells of the same
 block; ice against water keeps both its face and the water's. Under water the surface's Snell window
 still samples the scene copy taken before this pass, so ice seen from below shows only what lies
@@ -224,14 +224,14 @@ because opaque blocks still shade the faces beneath them. Light-gradient and roo
 the normal `WalledArea` fixture.
 
 **32-bit chunk indices.** A chunk's index lists are `uint` (`ChunkMeshData`, `MeshBufferPool`, every emitter's
-`List<uint>`/`ref uint indexOffset`), uploaded into `ChunkGeometryPool`'s `uint` EBO and drawn with
+`List<uint>`/`ref uint indexOffset`) and drawn with
 `DrawElementsType.UnsignedInt` (`ChunkDrawBatch`), so no build has a vertex limit. A dense chunk needs it: a snowy
 spruce forest with Fancy Leaves (open leaf faces, fringe fins, snow on the leaves) passes 65,536 vertices, and the
 old `ushort` lists stopped emitting there, which dropped the chunk's last-built quads (the per-cell logs and snow
 layers, built after the greedy faces) while the cells stayed solid. The meshes that reuse the emitters (the mining pop's
 `BlockPopGeometry`, `CellMesher`, `BlockCubeCache`'s debris and drop cubes, a felled tree) go through `Mesh`'s `uint`
-constructor. The far LOD shares the pool's lists but keeps a per-region 65,536-vertex stop, because `LodNetCodec`
-sends a region's indices 16-bit. `GreedyMeshingTests` (`AFullLeafChunkDrawsEveryFaceOnBothPaths`,
+constructor. The far LOD shares the pool's lists but stops a region at `LodRegion.MaxVertices` (196,608), so it fits one `LodNetCodec`
+transfer. `GreedyMeshingTests` (`AFullLeafChunkDrawsEveryFaceOnBothPaths`,
 `AChunkOfManyQuadShapesDrawsEveryCell`).
 
 **Chests are not meshed.** A chest block (`BlockType.Chest`) emits no quads: `GenerateMeshDataFromSnapshot` records its
@@ -372,13 +372,14 @@ paths, overlay order, no merge fragmentation, the field override, leaves keep sw
 `BiomeTintTextureTests` (the tiles are gray at the Gain's gray and keep their source holes),
 `BiomeTintDebrisTests`, `BlockPopGeometryTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
 
-**Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex and
-index lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
-one `BufferStorage` VBO + EBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
-with coalescing in units of 64 vertices / 96 indices — one unit covers both buffers at the same
-offset, since quads are exactly 4:6 — growing in place where the driver has `GL_ARB_sparse_buffer`
-(`SparseBufferPages`: the buffers reserve `SparseReserveFactor` times the starting size and a grow commits the next
-`SparseGrowthDivisor`th of it, so nothing is copied and the VAO keeps its buffers; the startup line `Chunk geometry
+**Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex
+lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
+one `BufferStorage` VBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
+with coalescing in units of 64 vertices. No indices are uploaded: every mesh is quads in order
+(`QuadIndices`, which `QuadIndicesTests` holds every block to), so each pool draws all its slices through one index buffer
+as long as its largest mesh, and a pass that reorders quads has to move their vertices. The vertex buffer grows in place where the driver has `GL_ARB_sparse_buffer`
+(`SparseBufferPages`: it reserves `SparseReserveFactor` times the starting size and a grow commits the next
+`SparseStepUnits`, 32 MB of vertices, so nothing is copied and the VAO keeps its buffer; the startup line `Chunk geometry
 pools grow ...` says which), else, or past the reservation, by doubling plus `CopyBufferSubData`; a GPU with at least
 `LargePoolMinVramMb` of memory, `GpuMemory`, starts both pools at the size a long flight grows them to,
 `ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s; an upload is written in
@@ -472,6 +473,14 @@ cascades' chunks to the GPU nearest the light first (`SortTowardLight`, by the c
 depth-only map keeps each texel's nearest depth in any order, so this changes no texel, but the crowns and roofs drawn
 first let the GPU reject the leaves and ground under them before their alpha-tested fetch (PERF.md F48).
 
+**Chunk cull table.** The camera, shadow and mirror passes never walk the `Renderable` chunk objects: `ChunkCullTable`
+(`ChunkManager.CullTable`) keeps each one's box corner, flags (opaque mesh; may cast, `MayCast`) and cave cell in flat arrays
+beside the list, written by `ChunkRenderLists.SyncRenderable` on every mesh change and moved by its swap-remove, and the passes
+test eight rows at a time (`FrustumLanes`, `ShadowCasterCull.MayShadowReceivers`), so only a drawn chunk's object is touched.
+Anything new a pass tests of every chunk belongs in a column there. The fade-in is separate: `ChunkRenderLists.AdvanceFades` moves
+`Chunk.lifetime` of the chunks still fading only, once a frame before `RenderWorld`, on screen or not (the LOD cover waits for it).
+`ChunkCullTableTests`.
+
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
 see through everything, enclosed ones through nothing), carried by `ChunkMeshData.Visibility` onto `Chunk.Visibility`;
@@ -482,8 +491,9 @@ at once when the camera's chunk or `VisibilityVersion` moved (an edit opened or 
 set every frame), from the camera's chunk, open on every face, breadth-first over the load
 sphere: a chunk entered through one face is left only through the faces its set joins to it and never back against a
 direction the path already took (Minecraft's advanced cave culling); a position with no loaded, meshed chunk counts as
-open. Reached chunks carry the walk's stamp (`Chunk.CaveStamp`), and `TerrainPasses.RenderWorld` and `CullWater` skip
-the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
+open. The walk reads the sets from `ChunkMap.Meshed` (`MeshedChunkWindow`: one flat array by position modulo 64 that a chunk's
+mesh upload fills and its unload empties), never the chunk table, and stamps the positions it reaches;
+`TerrainPasses.RenderWorld` and `CullWater` skip the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
 never drawn. A walk that never reached the load radius's edge or an unloaded or unmeshed chunk
 (`ChunkVisibilityGraph.SeesBeyondLoaded` false) also skips the camera's LOD pass (`TerrainPasses.RenderLod`): no line
 of sight leaves the drawn chunks. The walk also records `SeesSky`: whether it reached a chunk whose last light flood lit a
@@ -495,16 +505,23 @@ sun shadow pass and the LOD pass, which runs after the cull now. The shadow casc
 and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off;
 `ChunkVisibilityGraphTests`.
 
+**Draw order of the opaque scene.** `WorldRenderer.Render` draws the chunks, then the far LOD (`RenderLod`), then the sky
+(`SkyPasses.RenderSceneSky`, depth-tested at the far plane), so hidden far terrain and sky cost no shading. The LOD keeps the
+`LEQUAL` test: a grass side is a dirt quad with its overlay at the same depth, which a strict test drops. Only a stream-in fade
+blends with what lies behind it: with a chunk fading (`ChunkManager.AnyFading`) the order is sky, LOD, chunks, and with only a LOD
+region fading (`LodManager.AnyFading`) chunks, sky, LOD. A new blend in the opaque pass has to join those conditions.
+
 **Opaque occlusion cull (PERF_TODO F9).** The camera's opaque pass (`TerrainPasses.RenderWorld`)
 adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `ChunkDrawBatch.DrawRange` segments, split at the shares of the run in
 `PostProcessConfig.ChunkOcclusionSplits` (`HizOcclusion.SegmentStarts`). At each split
-`ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, padded to a power of
-two, `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
-wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the chunk box
-from its `ChunkInfo` origin grown by `HizOcclusion.ReachBlocks` (`ShadowCasterCull.CasterReachBlocks`:
-the multiblock overhang plus the sway; opaque vertices have no waves), cut into
-`PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`), each projected with the very
+`ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, its storage padded to a power of
+two, only the texels covering the frame written, four levels a dispatch; `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
+wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the bounds of the chunk's own
+geometry (`ChunkOccupancy`, made by the mesh worker, sway included and packed into the command's `ChunkInfo` record; opaque
+vertices have no waves), cut into `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`). Only
+the sub-boxes the command's 64-bit mask marks as holding geometry of its index run are tested (one mask per face bucket and
+one for the rest, `ChunkOccupancy.MaskOf`), each projected with the very
 `uViewProj` the chunk program draws with, its rect rounded outward plus one texel; a command whose every sub-box is
 wholly off the frame or has its nearest corner depth strictly behind the pyramid max over its rect plus `DepthMargin`
 gets its `InstanceCount` zeroed in place in the ring (a sub-box corner at or behind the eye plane always draws;
@@ -513,7 +530,7 @@ chunk half behind a ridge is culled when its other half is off screen or behind 
 is reordered and a culled chunk has no fragment that could pass `LEQUAL`, fading or not, so the frame
 is pixel-identical (a temporary occlusion-query and bit-diff check found 0 differences across the
 scenarios, see PERF_TODO F9; for the sub-boxes, every culled command redrawn against the final depth under a
-samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every pyramid level, the
+samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every build dispatch, the
 last included, and `COMMAND` after the cull. Bindings: SSBO 0 ChunkInfo, 1 tile materials, 2 the
 indirect ring (rebound every call, since a ring grow renames it); texture units
 `RenderManager.HizDepthUnit` (10, unbound again before the next segment draws into that depth) and

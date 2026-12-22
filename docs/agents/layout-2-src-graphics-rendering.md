@@ -181,6 +181,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   BuildMeshData forwards to LodVoxelMesher
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
+      LodRebuildHold.cs        # which changed regions wait for their rebuild: hidden behind real chunks, or rebuilt a moment ago
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
       LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces per chunk-volume
                                #   group in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
@@ -233,8 +234,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
                                #   burst, a beam or chain line, an aura or burst ring)
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
-      ChunkMapCells.cs         # IMapCells over the live chunks (keeps the last chunk looked up within one scan)
-      IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), a cell, a column's tint fields
+      ChunkMapCells.cs         # IMapCells over the live chunks
+      IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), its blocks, a cell, a column's tint fields
       MapColors.cs             # a block's map color (its top tile's alpha-weighted mean, its tint palette) and kind (clear, solid, fluid)
       MapColumnScanner.cs      # one chunk column into a MapTile for a layer: the first visible cell, fluid and cave depth, relief
       MapLayer.cs              # the scan window (surface, sky band, cave slice at the eye) and the rule that picks it
@@ -319,7 +320,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   slice's swing, the sword swing before the one asked for)
         BreakProgress.cs       # GL-free: a player's mining on the server, judged against the held item's hits
         ChestSessions.cs       # the chest each player has open: open, take/put intents, the contents kept current
-        ClientConnection.cs    # one connected socket: id, name, lock-guarded framed send, idle
+        ClientConnection.cs    # one connected socket: id, name, its OutboundQueue, idle
                                #   clock (LastInboundAt), the far-LOD regions queued for it
         FishingSessions.cs     # sends each angler its reel minigame bar every pump (FishingState), one null once it is down
         GameServer.cs          # the composition root: builds the components, owns the public surface,
@@ -347,6 +348,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   its PlayerContext, newest sequence id, mining progress, edit rate, attack pace,
                                #   cast pacing (Casting), its PlayerHealth/fall tracking/respawn eye, mob-hit sink,
                                #   correction numbers, its open chest, the waystone it stands at, a waiting trip
+        OutboundQueue.cs       # a connection's outgoing frames in order, written (and chunks packed) on its own thread
         ServerBroadcasts.cs    # the cell journal (BlockChanges), entities under stable ids,
                                #   stations and the day clock
         ServerChat.cs          # chat relay; a player's command line runs on GameCommands with operator
@@ -561,7 +563,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (BeginGpuFrame, BeginGpuPass/EndGpuPass, EndGpuFrame, LogQueryCounts); reports each
                                #   whole timed frame's GPU time (the Auto render scale's input)
       GpuTimingGate.cs         # the GL-free decision behind the per-pass GPU timer queries
-      HizOcclusion.cs          # GL-free twin of hiz-cull-compute.glsl: grown chunk box, its sub-boxes, outward screen
+      HizOcclusion.cs          # GL-free twin of hiz-cull-compute.glsl: the sub-boxes of a chunk's bounds, outward screen
                                #   rect and nearest depth, the strict occlusion test, SegmentStarts; its exactness proof
       HizPyramid.cs            # GL-free twin of hiz-build-compute.glsl: the padded max-depth pyramid, LevelFor, MaxOver
       ReflectionEntities.cs    # the live entities ReflectionPass.RenderReflection may draw into the water mirror
@@ -648,7 +650,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
                                #   pixel of the pass's view (entity pass and water mirror alike)
         BoneFall.cs            # detached skeleton bones and equipment, shared by color and shadow passes
-        RigMeshes.cs           # one clip-animated kind's rig, part meshes (ordinal-sorted) and skin, PartMatrix
+        RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach, and
+                               #   each part's and held item's matrix (posed, or fallen off: BoneFall)
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)
@@ -687,11 +690,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   RGBA16F/Depth24 target under both cull faces, every state restored)
         CloudShadowTexture.cs  # the cloud-shadow coverage map: one R8 GL_TEXTURE_2D of CloudField.Cells texels per side
         SkyDomeFrame.cs        # what the sky dome needs each frame beyond its SkyPalette: the night sky's stars
-        SkyPasses.cs           # the sky dome is drawn first, right after the clear (RenderSky,
-                               #   called by RenderManager.BeginFrame: SkyRenderer, then the additive sun
+        SkyPasses.cs           # the sky wherever the depth is still clear (RenderSceneSky/RenderSky, called by
+                               #   WorldRenderer after the terrain when nothing fades: SkyRenderer, then the additive sun
                                #   disc from assets/textures/environment/sun.png via RenderSun and the
-                               #   moon via RenderMoon), depth off, so the terrain that follows occludes
-                               #   it; RenderClouds draws the cloud layer
+                               #   moon via RenderMoon), pinned to the far plane; RenderClouds draws the cloud
+                               #   layer
         SkyRenderer.cs         # the full-screen sky dome pass (sky-fragment.glsl)
         PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
                                #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
@@ -710,15 +713,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ChunkDrawBatch (whose fence frees its slot); Reserve hands out a draw's base instance
         DrawElementsIndirectCommand.cs # one glMultiDrawElementsIndirect command (GL's layout), shared by the chunk
                                #   batch and the cloud tile runs
-        ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
-                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads in 64 KB pieces, grow by committing
+        ChunkGeometryPool.cs   # the shared chunk vertex buffers (opaque, translucent, LOD):
+                               #   BufferStorage VBO+VAO and one QuadIndices buffer, NamedBufferSubData uploads in 64 KB pieces, grow by committing
                                #   sparse pages in place (SparseBufferPages) or else by copy;
                                #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
                                #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow
         SparseBufferPages.cs   # GL_ARB_sparse_buffer, loaded by name: reserve a sparse buffer, commit its pages
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
-                               #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
+                               #   64 vertices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow
+        QuadIndices.cs         # GL-free: the one index pattern of every pooled mesh (quads in order), its fill and its check
         MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills, by size class, and its per-thread build scratch
         ListShelf.cs           # one kind of MeshBufferPool list by size class: per-thread stacks over locked shared ones,
                                #   moved half a stack at a time; a class's idle lists capped on all threads together
@@ -787,7 +791,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen
         MapRenderer.cs         # the top-right minimap (square scissored or round via uClipCircle, pins held to the rim) and
                                #   the [M] map screen (regions, pins, the waystone and pointer readouts, the buttons); owns the pin sprites
-        MapRegionTextures.cs   # one single-slice RGBA8 array texture per 8x8 chunk-column region of the map's layer, patched per rescanned tile
+        MapRegionTextures.cs   # one single-slice RGBA8 array texture (a view into blocks of 64 made ahead) per 8x8 chunk-column region of the map's layer, patched per rescanned tile
         QuestBookRenderer.cs   # the [P] quest book (grid, edges, node frames and icons, the details panel) and the quest toast card;
                                #   owns the node textures; DrawGraph (backdrop, grid, edges, nodes) is shared with
                                #   DevStudio's quest editor

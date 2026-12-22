@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class BoulderConfig
 {
     // Written as a multiplier so the compiler never flags a dead branch (1 on, 0 off)
-    public const float BigBouldersEnabled = 1f;
+    public static readonly float BigBouldersEnabled = WorldgenSwitches.Share("BigBoulders");
 
     // One candidate cluster per BigBoulderCellBlocks-square cell, kept with BigBoulderChance times its biome's share
     // (BiomeShare in BigBoulders)

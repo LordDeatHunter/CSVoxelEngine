@@ -8,7 +8,7 @@ namespace VoxelEngine.Config;
 public static class DesertRockConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("DesertRock");
 
     // --- Sites: one candidate per CellBlocks cell, rolled with Chance, kept CellMargin off the cell's edges ---
     public const int CellBlocks = 160;

@@ -8,7 +8,7 @@ namespace VoxelEngine.Config;
 public static class FrostTerrainConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("FrostTerrain");
 
     // --- Frost weight: 0 at the Frozen line on both climate ramps (the cold ramp's ColdBiomeMinCold, the dry ramp's
     // 0.5), full this far inside, so the shape fades in across the frozen side of the border and never reaches taiga ---

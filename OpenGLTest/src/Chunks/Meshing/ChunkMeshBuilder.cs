@@ -65,7 +65,9 @@ internal static class ChunkMeshBuilder
         var queue = ArrayPool<int>.Shared.Rent(LightCount);
         try
         {
-            FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
+            // A server world draws nothing: it only needs the light its mobs, crops and spawns read
+            var lightOnly = chunkManager.BuildsLightOnly;
+            if (!lightOnly) FillPaddedSnapshot(padded, paddedState, neighborBlocks, neighborStates);
             FillLightSnapshot(lightBlocks, neighborBlocks);
             Span<ushort> lampIds = stackalloc ushort[MaxLampIds];
             var emitterChunks = EmitterChunks(neighborBlocks, lampIds, out var lampIdCount);
@@ -74,10 +76,9 @@ internal static class ChunkMeshBuilder
             Array.Clear(sunLight, 0, LightCount);
             Array.Clear(blockLight, 0, LightCount);
             var anyTinted = ComputeLight(chunk, lightBlocks, sunLight, blockLight, queue, emitterChunks, lampIds[..lampIdCount]);
-            // Keep the chunk's own cells of the flood for entity lighting: a fresh array owned
-            // by this build alone, published by UpdateMesh with the mesh it belongs to. A chunk
-            // lit by colored light appends a second half holding each cell's color slot.
-            var packed = new byte[anyTinted ? BlockCount * 2 : BlockCount];
+            // Keep the chunk's own cells of the flood for entity lighting, published by UpdateMesh
+            // with the mesh they belong to. A chunk lit by colored light appends a second half holding each cell's color slot.
+            var packed = scratch.PackedLight.AsSpan(0, anyTinted ? BlockCount * 2 : BlockCount);
             var anySun = false;
             for (var x = 0; x < Size; x++)
             for (var y = 0; y < Size; y++)
@@ -89,9 +90,12 @@ internal static class ChunkMeshBuilder
                 packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
                 if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
             }
+            var light = chunk.LightArrayOf(packed);
+            if (lightOnly)
+                return new ChunkMeshData([], [], [], [], false) { Light = light, Visibility = visibility, HasSkyLight = anySun };
             return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy,
                     shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells)
-                with { Light = packed, Visibility = visibility, HasSkyLight = anySun };
+                with { Light = light, Visibility = visibility, HasSkyLight = anySun };
         }
         finally
         {
@@ -268,16 +272,16 @@ internal static class ChunkMeshBuilder
     }
 
     /// <summary>
-    /// Moves the greedy pass's blended quads (the first <paramref name="greedyCount"/> indices: ice, glass,
-    /// the forcefield) behind the per-cell ones (the fluids, panes), a pure permutation of whole quads that
-    /// leaves the vertices alone. The translucent pass writes depth and sorts only whole chunks, so inside a
+    /// Moves the greedy pass's blended quads (the first <paramref name="greedyCount"/> vertices: ice, glass,
+    /// the forcefield) behind the per-cell ones (the fluids, panes), each part in its own order. It moves the vertices,
+    /// because the indices are the same pattern for every mesh (<c>QuadIndices</c>). The translucent pass writes depth and sorts only whole chunks, so inside a
     /// chunk the draw order decides what blends over what: a frozen lake's water surface lies under its ice
     /// lid and must draw first, or the ice wins the depth test and the water behind it is never drawn.
     /// </summary>
-    internal static void DrawGreedyBlendedLast(List<uint> indices, int greedyCount)
+    internal static void DrawGreedyBlendedLast(List<Vertex> vertices, int greedyCount)
     {
-        if (greedyCount == 0 || greedyCount == indices.Count) return;
-        var span = CollectionsMarshal.AsSpan(indices);
+        if (greedyCount == 0 || greedyCount == vertices.Count) return;
+        var span = CollectionsMarshal.AsSpan(vertices);
         span[..greedyCount].Reverse();
         span[greedyCount..].Reverse();
         span.Reverse();
@@ -308,7 +312,7 @@ internal static class ChunkMeshBuilder
             ChunkMesher.EmitGreedyFaces(MeshScratch.Current, padded, paddedState, chunk.LowerBoundY,
                 sunLight, blockLight, emitter.Vertices, emitter.Indices, ref emitter.IndexOffset, pool,
                 ref emitter.TVertices, ref emitter.TIndices, ref emitter.TIndexOffset, in emitter.Fields, casters);
-        var greedyBlendedIndices = emitter.TIndices?.Count ?? 0;
+        var greedyBlended = emitter.TVertices?.Count ?? 0;
 
         for (var x = 0; x < Size; x++)
         for (var y = 0; y < Size; y++)
@@ -319,19 +323,22 @@ internal static class ChunkMeshBuilder
             emitter.Emit(x, y, z);
         }
 
-        if (emitter.TIndices != null) DrawGreedyBlendedLast(emitter.TIndices, greedyBlendedIndices);
+        if (emitter.TVertices != null) DrawGreedyBlendedLast(emitter.TVertices, greedyBlended);
 
         int casterIndexStart = 0, casterIndexCount = 0, finIndexStart = 0, finIndexCount = 0;
         var (vertices, indices) = casters != null
             ? casters.Compose(pool, emitter.Vertices, emitter.Indices, out casterIndexStart, out casterIndexCount,
                 out finIndexStart, out finIndexCount)
             : pool.TakeBuilt(emitter.Vertices, emitter.Indices);
+        var solidFaceEnds = casters?.SolidFaceEnds ?? default;
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<uint>(), emitter.HasWater)
         {
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,
-            SolidFaceEnds = casters?.SolidFaceEnds ?? default,
+            SolidFaceEnds = solidFaceEnds,
+            Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices),
+                indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
         };

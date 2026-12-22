@@ -18,14 +18,14 @@ const extraContext = (args && args.extraContext) || ''
 const fullTests = !!(args && args.fullTests)
 
 const REPO = `
-Repository: C# / .NET 9 Minecraft-style voxel engine using Silk.NET. Working directory is the repo root.
+Repository: C# / .NET 10 Minecraft-style voxel engine using Silk.NET. Working directory is the repo root.
 AGENTS.md is already in your context. It is small: it holds the non-negotiable rules, the standing code-organization rules and a topic index into docs/agents/.
 TOKEN RULE: never read a whole docs file. Find the section with  grep -n "^#\\|^\\*\\*" docs/agents/<file>.md  and Read only that range (offset/limit).
 To find where a type or file lives:  grep -rn "<name>" docs/agents/  (the layout-*.md files list every source file with its purpose), then read the source.
 Skills (.claude/skills/*/SKILL.md) are short procedures: read only the ones your task needs (add-content, edit-path-checklist, shader-sync, functional-tests, visual-verify, dev-studio, biome-worldgen, crlf-safe-edit).
-The code is C# 14 and needs the .NET 10 SDK, which is the system "dotnet" (~/.dotnet is a 9.0.100 SDK that cannot compile it); prefix with DOTNET_ROLL_FORWARD=LatestMajor:
-  build: DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release
-  tests: DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "<filter>"
+The code is C# 14 and needs the .NET 10 SDK, which is the system "dotnet" (~/.dotnet is a 9.0.100 SDK that cannot compile it):
+  build: dotnet build VoxelEngine.sln -c Release
+  tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "<filter>"
 The working tree is CRLF: edit with the Edit tool or byte-mode scripts, never sed -i or text-mode rewrites.
 `.trim()
 
@@ -102,9 +102,9 @@ if (done.tooBig) {
 // Phase 2 — Verify. Sonnet absorbs the build, test and screenshot volume.
 // ---------------------------------------------------------------------------
 const testClause = fullTests
-  ? 'Run the FULL test suite: DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build'
+  ? 'Run the FULL test suite: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build'
   : (done.testFilter
-    ? `Run ONLY the targeted tests: DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build --filter "${done.testFilter}". If the filter matches nothing, say so and set testsPassed=false.`
+    ? `Run ONLY the targeted tests: dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build --filter "${done.testFilter}". If the filter matches nothing, say so and set testsPassed=false.`
     : 'No tests are targeted for this change: skip the test run and set testsPassed=true with testSummary "none targeted".')
 
 const visualClause = done.visualCheck
@@ -122,7 +122,7 @@ You are the verifier. You change NO source files. You build, test and film the c
 CHANGE UNDER TEST:
 ${changeText}
 
-1. Build: DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release. Report the warning count (must be 0) and, on failure, only the error lines.
+1. Build: dotnet build VoxelEngine.sln -c Release. Report the warning count (must be 0) and, on failure, only the error lines.
 2. ${testClause} On failures, report test names and the first assertion lines only.
 3. ${visualClause}
 Return the structured report. failures must hold only what a fixer needs, never full logs.`

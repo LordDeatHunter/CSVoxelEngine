@@ -7,23 +7,32 @@ using System.Threading;
 namespace VoxelEngine.Networking.ServerSide;
 
 /// <summary>
-/// One connected socket: its id and name, a lock-guarded framed send, the last time a frame
+/// One connected socket: its id and name, its <see cref="OutboundQueue"/>, the last time a frame
 /// arrived (written by the reader thread, read by the main thread's idle sweep) and the
 /// far-LOD regions queued for it.
 /// </summary>
-internal sealed class ClientConnection(TcpClient tcp, int id, ConcurrentQueue<Inbound> inbound)
+internal sealed class ClientConnection
 {
-    private readonly object _writeGate = new();
+    private readonly OutboundQueue _outbound;
     private Thread? _reader;
     private long _lastInboundAt = Environment.TickCount64;
-    private int _faulted;
 
-    public int Id { get; } = id;
-    public TcpClient Tcp { get; } = tcp;
-    public NetworkStream Stream { get; } = tcp.GetStream();
+    internal ClientConnection(TcpClient tcp, int id, ConcurrentQueue<Inbound> inbound)
+    {
+        Id = id;
+        Tcp = tcp;
+        Stream = tcp.GetStream();
+        Remote = tcp.Client.RemoteEndPoint?.ToString() ?? "?";
+        // A failed write queues this connection's removal: safe from any thread, and while Pump walks the client table
+        _outbound = new OutboundQueue(tcp, $"net-write-{id}", () => inbound.Enqueue(new Inbound(this, null)));
+    }
+
+    public int Id { get; }
+    public TcpClient Tcp { get; }
+    public NetworkStream Stream { get; }
     public string Name { get; set; } = "?";
     public bool Hello { get; set; }
-    public string Remote { get; } = tcp.Client.RemoteEndPoint?.ToString() ?? "?";
+    public string Remote { get; }
 
     /// <summary>Set by <see cref="PlayerSessions.RemoveClient"/>; main thread only.</summary>
     public bool Removed { get; set; }
@@ -45,34 +54,20 @@ internal sealed class ClientConnection(TcpClient tcp, int id, ConcurrentQueue<In
         _reader.Start();
     }
 
-    public void Send(byte[] payload)
-    {
-        if (Volatile.Read(ref _faulted) != 0)
-            return;
-        lock (_writeGate)
-        {
-            try
-            {
-                NetFraming.WriteFrame(Stream, payload);
-            }
-            catch (Exception e) when (e is System.IO.IOException or SocketException or ObjectDisposedException or InvalidOperationException)
-            {
-                Fault();
-            }
-        }
-    }
+    /// <summary>Queues a frame for this client, in order with every other; returns at once.</summary>
+    public void Send(byte[] payload) => _outbound.Add(payload, null);
 
-    // A failed (or timed-out) send leaves the stream in an unknown state: stop sending and
-    // queue this connection's removal once. Only enqueues, so it is safe while Pump iterates
-    // the client table.
-    private void Fault()
-    {
-        if (Interlocked.Exchange(ref _faulted, 1) == 0)
-            inbound.Enqueue(new Inbound(this, null));
-    }
+    /// <summary>Queues a frame packed on the connection's writer thread, for work too dear for the server's frame. It may
+    /// read only what it was handed: nothing of the live world.</summary>
+    public void Send(Func<byte[]> pack) => _outbound.Add(null, pack);
 
-    public void Close()
-    {
-        try { Tcp.Close(); } catch (SocketException) { }
-    }
+    /// <summary>Whether so many frames wait to be written that the client's stream requests are better left to its
+    /// resend.</summary>
+    internal bool IsBehind => _outbound.Count >= NetworkConfig.NetMaxQueuedFrames;
+
+    /// <summary>Stops sending; the socket closes once the frames already queued went out.</summary>
+    public void Close() => _outbound.Complete();
+
+    /// <summary>Waits for a closed connection's last frames, at most <paramref name="milliseconds"/>.</summary>
+    internal void WaitForLastFrames(int milliseconds) => _outbound.Join(milliseconds);
 }

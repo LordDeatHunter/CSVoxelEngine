@@ -1,0 +1,18 @@
+{
+  // perf-bench's settled and stream phases while hosting: the game runs the server's world and its own client's in one
+  // process. Rows hostWorld, hostNet and clientNet hold what multiplayer adds to a frame. Run it with
+  // "tools/perf-bench.py run --scenario perf-hosted" and compare with perf-bench's own settled and stream phases.
+  "hosted": true,
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "walk", "keys": ["Space"], "seconds": 3 },
+    { "op": "look", "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "mark", "name": "settled" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "mark", "name": "stream" },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 8 },
+    { "op": "screenshot", "name": "hosted" }
+  ]
+}

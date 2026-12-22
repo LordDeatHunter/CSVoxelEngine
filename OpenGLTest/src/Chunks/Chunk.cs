@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Data;
@@ -87,20 +88,27 @@ public class Chunk : IDisposable
     /// chunk gains a swept block; null while it is in no map.</summary>
     internal SweptChunks? SweptIndex { get; private set; }
 
-    /// <summary>The chunk is being registered in a map: it reports to <paramref name="index"/> from now on, and joins it
-    /// at once when its blocks already hold a swept id. Called before the chunk is published, so a write on another
-    /// thread that found the chunk in the table always reports.</summary>
-    internal void JoinSweptIndex(SweptChunks index)
+    // The cave cull's window of the map this chunk is registered in, told of every mesh; null while it is in no map
+    private MeshedChunkWindow? _meshedIndex;
+
+    /// <summary>The chunk is being registered in <paramref name="map"/>: it reports to the map's indexes from now on, and
+    /// joins the sweep index at once when its blocks already hold a swept id. Called before the chunk is published, so
+    /// a write on another thread that found the chunk in the table always reports.</summary>
+    internal void JoinMap(ChunkMap map)
     {
-        SweptIndex = index;
-        if (_swept) index.Add(this);
+        SweptIndex = map.Swept;
+        if (_swept) SweptIndex.Add(this);
+        _meshedIndex = map.Meshed;
+        if (IsMeshed) _meshedIndex.Set(this);
     }
 
-    /// <summary>The chunk left its map: it leaves the map's index and reports nowhere.</summary>
-    internal void LeaveSweptIndex()
+    /// <summary>The chunk left its map: it leaves the map's indexes and reports nowhere.</summary>
+    internal void LeaveMap()
     {
         SweptIndex?.Remove(this);
         SweptIndex = null;
+        if (IsMeshed) _meshedIndex?.Clear(this);
+        _meshedIndex = null;
     }
 
     internal void ClearSwept() => _swept = false;
@@ -152,7 +160,16 @@ public class Chunk : IDisposable
         set => Interlocked.Exchange(ref _litWithMissingNeighbor, value ? 1 : 0);
     }
 
+    /// <summary>When the last scheduled mesh build started, on <see cref="RemeshPacer"/>'s clock. Main thread only.</summary>
+    internal long MeshStartedAt { get; set; }
+
+    /// <summary>Seconds since the chunk first had something to draw, up to the end of its fade-in at
+    /// <see cref="MAX_LIFETIME"/>; <see cref="ChunkRenderLists.AdvanceFades"/> moves it.</summary>
     public double lifetime = 0.0f;
+
+    /// <summary>Whether the chunk is in the list <see cref="ChunkRenderLists.AdvanceFades"/> walks.</summary>
+    internal bool IsFading { get; set; }
+
     public const float MAX_LIFETIME = 0.5f;
 
     public Vector3 Position { get; }
@@ -176,6 +193,9 @@ public class Chunk : IDisposable
     /// first up to the depth-only shadow caster quads, the shadow cascades from its caster range on, either with or
     /// without the leaf fringe fins (<see cref="ChunkMeshData.CasterIndexStart"/>, <see cref="ChunkMeshData.FinIndexStart"/>).</summary>
     public ChunkIndexRanges IndexRanges { get; private set; }
+
+    /// <summary>Where the opaque slice's camera geometry lies, for the occlusion cull. Main thread only.</summary>
+    internal ChunkOccupancy Occupancy { get; private set; }
 
     /// <summary>
     /// Where this chunk's fluid and glass geometry lives in the render manager's translucent
@@ -228,9 +248,6 @@ public class Chunk : IDisposable
     /// flood (<see cref="ChunkMeshData.HasSkyLight"/>). Read by the cave cull. Main thread only.</summary>
     public bool? HasSkyLight { get; private set; }
 
-    /// <summary>The <see cref="ChunkVisibilityGraph"/> walk that last reached this chunk. Main thread only.</summary>
-    internal int CaveStamp { get; set; }
-
     private long _meshRevision;
 
     /// <summary>Generation advanced by synchronous remesh requests to invalidate older worker output.</summary>
@@ -258,6 +275,12 @@ public class Chunk : IDisposable
     /// cell in its last mesh, or unloaded). Same contract as <see cref="RenderIndex"/>.
     /// </summary>
     public int ChestRenderIndex = -1;
+
+    /// <summary>
+    /// This chunk's index in <see cref="ChunkManager.EmitterChunks"/>, or -1 while it is not in that list. Same contract
+    /// as <see cref="RenderIndex"/>.
+    /// </summary>
+    public int EmitterRenderIndex = -1;
 
     /// <summary>
     /// The lowest terrain-surface height (<see cref="ColumnData.MinHeight"/>: ravines already
@@ -373,6 +396,17 @@ public class Chunk : IDisposable
 
     /// <summary>Hands the light snapshot of the mesh just applied to entity queries (main thread).</summary>
     internal void PublishLight(byte[]? packed) => _light = packed;
+
+    /// <summary>An array holding <paramref name="packed"/> (the layout of <see cref="ChunkMeshData.Light"/>) to publish: the
+    /// published one when nothing changed, as in a third of the rebuilds while streaming, one shared by every chunk no light
+    /// reaches, or a fresh copy. Any thread; a published array is never written again.</summary>
+    internal byte[] LightArrayOf(ReadOnlySpan<byte> packed)
+    {
+        if (_light is { } light && packed.SequenceEqual(light)) return light;
+        return packed.SequenceEqual(Dark) ? Dark : packed.ToArray();
+    }
+
+    private static readonly byte[] Dark = new byte[BlockCount];
 
     /// <summary>
     /// Sun and block light (0..15) of a chunk-local cell from the snapshot the current mesh
@@ -744,17 +778,16 @@ public class Chunk : IDisposable
         {
             _opaquePool = opaquePool
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
-            OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
-                CollectionsMarshal.AsSpan(meshData.Indices));
+            OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices));
             IndexRanges = ChunkIndexRanges.Of(meshData);
+            Occupancy = meshData.Occupancy;
         }
 
         if (meshData.TranslucentVertices.Count > 0)
         {
             _translucentPool = translucentPool
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
-            TranslucentSlice = _translucentPool.Upload(CollectionsMarshal.AsSpan(meshData.TranslucentVertices),
-                CollectionsMarshal.AsSpan(meshData.TranslucentIndices));
+            TranslucentSlice = _translucentPool.Upload(CollectionsMarshal.AsSpan(meshData.TranslucentVertices));
         }
 
         HasWaterMesh = meshData.HasWater && meshData.TranslucentVertices.Count > 0;
@@ -762,7 +795,15 @@ public class Chunk : IDisposable
         SpringVents = meshData.SpringVents;
         FlamePoints = meshData.FlamePoints;
         ChestCells = meshData.ChestCells;
+        _meshedIndex?.Set(this);
     }
+
+    /// <summary>Whether the chunk draws all of itself: meshed, and done fading in if it has anything to draw (an empty
+    /// chunk's fade never runs). The LOD steps aside for it then.</summary>
+    internal bool IsShownInFull => IsMeshed && (!(HasMesh || HasTranslucentMesh) || lifetime >= MAX_LIFETIME);
+
+    /// <summary>The fade-in reached its end: the chunk's map hears that it shows in full.</summary>
+    internal void EndFade() => _meshedIndex?.Set(this);
 
     /// <summary>
     /// Headless (no geometry pool) twin of <see cref="UpdateMesh"/>: marks the chunk meshed and

@@ -58,9 +58,10 @@ until panned, every open starts on the player again, and CENTER goes back to tha
 name of a waystone under the pointer shows, and so do the pointer's block coordinates, but only in creative or with a compass on the hotbar. The data is GL-free in `src/Map/`:
 - **Tiles.** `MapTracker` (one per client world, built by `WorldRenderer` on the first HUD frame, so a server never
   scans) keeps a `MapTile` (16x16 packed sRGB texels, alpha 0 unexplored, plus each column's height) per (layer, chunk
-  column) and rescans `MapConfig.TilesPerFrame` due ones a frame, nearest first. A column comes due when a chunk in it
+  column) and rescans the due ones nearest first, `MapConfig.TilesPerSecond` a second and `TilesPerFrame` a frame at most. A column comes due when a chunk in it
   takes a mesh (`ChunkManager.ChunkMeshed`, raised by `ChunkMeshScheduler.ApplyMesh`): every block edit ends in a
-  remesh, so placing, mining, blasts, fluids and a server's mirrored cells reach the map with no edit-path hook. Entering
+  remesh, so placing, mining, blasts, fluids and a server's mirrored cells reach the map with no edit-path hook. A chunk deeper than
+  the lowest one the tile looked into (`MapTile.LowestChunk`) cannot show, so its remesh costs no rescan. Entering
   a new chunk column or switching layers queues every column within `ScanRadiusChunks` that has no tile yet. A scan that
   found nothing (its chunks unloaded) never replaces a tile, so the surface and sky tiles are the session's explored map
   (capped at `MaxTiles`, farthest dropped); a cave slice's tiles are dropped on leaving it. A singleplayer world saves
@@ -110,8 +111,9 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `TowerMarkingTests`, `TowerMapItemTests`; `visual-examples/tower-map.json` (`VOXEL_TIME=147`).
 The GL side is `MapRenderer` (built by `UIRenderer`, drawn from `UiPasses.RenderUI`: the minimap after the top strip,
 the map screen over the panels and under the pause menu) and its `MapRegionTextures`: one single-slice RGBA8 array
-texture per 8x8 chunk-column region of the current layer, filled from the tracker's tiles on first draw and patched per
-rescanned tile with `TexSubImage3D`; a layer or world change drops them. The round shape clips with the ui shader's
+texture per 8x8 chunk-column region of the current layer (a view of a slice of a 64-slice block made at load, since creating
+a texture in flight stalled the driver), filled from the tracker's tiles on first draw and patched per rescanned tile with
+`TexSubImage3D`; a layer or world change hands them back. The round shape clips with the ui shader's
 `uClipCircle`. The icons are `assets/textures/ui/map/` (`pin_arrow.png` tinted per kind, `waystone.png`, and
 `tower.png`, a marked tower). `visual-examples/minimap.json` (`VOXEL_TIME=147`).
 
@@ -440,7 +442,7 @@ non-consuming override (the eternal and the fragile everfuel; `LanternState.Hold
 **Fragile everfuel.** A lantern cell with no `LanternManager` entry was generated (a structure's lantern: the waystone
 pavilion's, the battle tower's floors and stairwell doorways). The authoritative world stocks it with one
 `fragile_everfuel` (`FragileFuel.Stocked`) the first time it opens it or a sweep finds it (`LanternManager.StockUnclaimed`,
-every `LanternConfig.StockSweepSeconds` over the newly loaded chunks, skipping any whose palette holds no lantern); a
+every `LanternConfig.StockSweepSeconds` over the newly loaded chunks of the `SweptChunks` index); a
 player's placed lantern always has its entry, so it is never stocked, and an emptied one keeps its (empty) entry, so it
 is never stocked again. The fuel burns like Eternal Everfuel but is in the `vanishes_when_moved` tag: a withdraw deletes
 it instead of moving it (`ChestTransfer.Withdraw`, so any container), and `LanternManager.Take` (the lantern lifted,

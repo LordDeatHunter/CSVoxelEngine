@@ -152,14 +152,21 @@ public sealed class Centipede : Animal
         else base.Shove(direction, speed);
     }
 
-    /// <summary>The world matrix of rig part <paramref name="part"/>: the clips' pose on the root of the joint the
-    /// part rides (<see cref="CentipedeSpine.RootOf"/>) rather than on the one body's.</summary>
-    public override Matrix4x4 PartMatrix(string part, PlayerRig rig)
+    /// <inheritdoc />
+    /// <remarks>Each part is in the clips' pose on the root of the joint it rides (<see cref="CentipedeSpine.RootOf"/>)
+    /// rather than on the one body's.</remarks>
+    public override void PoseParts(RigSkeleton skeleton, Span<Matrix4x4> parts)
     {
         // Drawn before its first frame (a spawn this frame), the chain lies straight
         if (!Spine.IsLaid) FollowHead();
-        return RigPose.PartMatrix(Animation, part, rig, Spine.RootOf(part));
+        for (var i = 0; i < parts.Length; i++)
+            parts[i] = skeleton.PoseOne(Animation, i, Spine.RootOf(skeleton.Names[i]));
     }
+
+    /// <inheritdoc />
+    /// <remarks>A joint is at most the chain's length from the head, and its own parts as far from it as the straight
+    /// rig's corners are apart.</remarks>
+    protected override float PoseReach(float rigReach) => 2f * rigReach + Spine.Length;
 
     /// <inheritdoc />
     /// <remarks>It stands on any surface, so it has no lean: the spawn pop and the death's shrink, about the head.</remarks>

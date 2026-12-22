@@ -4,7 +4,7 @@ File tree of `OpenGLTest/` (part 1 of 4): the src root, App, Audio, Chunks, Conf
 
 ```
 OpenGLTest/
-  VoxelEngine.csproj           # the game (net9.0); <None Update> rules copy assets/ to the output directory
+  VoxelEngine.csproj           # the game (net10.0); <None Update> rules copy assets/ to the output directory
   GlobalUsings.cs              # project-wide usings: VoxelEngine.Core and the Shader alias (see "Code organization")
   src/                         # the app entry and the core types only (Program, World and its phase/seed/load gate, BlockType)
     Program.cs                 # entry point and composition root: window callbacks, the components, the AppScreen
@@ -68,6 +68,7 @@ OpenGLTest/
                                #   pass, shrinks and blurs it (BackdropImage) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
                                #   (ShownScreen, read by Program's render), opens the pause menu, and can fill the menu with long sample entries
+      ScriptedHost.cs          # the throwaway world a "hosted" scenario hosts
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
                                #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
                                #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
@@ -135,8 +136,7 @@ OpenGLTest/
                                #   composes ChunkMeshScheduler, ChunkRenderLists and PlayerPlacedIndex and forwards their public members;
                                #   owns the world's CellWrites hook
       ChunkMap.cs              # the loaded-chunk table (ChunkManager.Chunks): a ConcurrentDictionary keyed on a packed ChunkKey long
-      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks swap-remove bookkeeping, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
-      ChunkVisibilityGraph.cs  # the cave cull: the walk from the camera's chunk over the chunks' visibility sets, stamping the chunks a line of sight reaches
+      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks / EmitterChunks swap-remove bookkeeping, the fade-in list, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
       ChunkRestore.cs          # rebuilds a chunk from a ChunkSnapshot (a save, a world source's map, a streamed chunk):
                                #   shares a Uniform storage, clones a compact one or recompacts an edited one, copies
                                #   state, recounts, surface floor, fluid frontier, publishes (behind Chunk.RestoreFrom)
@@ -152,6 +152,10 @@ OpenGLTest/
       SweptChunks.cs           # ChunkMap.Swept: the loaded chunks that may hold a BlockType.SweptById block (a superset fed by the
                                #   storage, the raw writes and the table's set/remove, pruned by the sweep), so a sweep skips the ring
       PlayerPlacedIndex.cs     # the player-placed cells bucketed by chunk, the restored-placement queue and its adoption, the unload snapshot's placed indices
+      Culling/                 # which chunks the camera's passes may skip, answered from flat arrays
+        ChunkCullTable.cs      # box corner, flags and cave cell per Renderable chunk, tested eight at a time (FrustumLanes)
+        ChunkVisibilityGraph.cs # the cave cull: the walk from the camera's chunk over the chunks' visibility sets, recording the positions a line of sight reaches
+        MeshedChunkWindow.cs   # ChunkMap.Meshed: the meshed chunks' visibility sets, sky-light answers and IsShownInFull by position modulo 64, what the walk and the LOD cover read
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
                                #   at their real positions inside an empty ring (DevStudio's TREES tab)
@@ -165,6 +169,7 @@ OpenGLTest/
         ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
                                #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
+        ChunkOccupancy.cs      # bounds of a chunk's camera geometry and which of their 4^3 boxes hold any, for the occlusion cull
         ChunkIndexRanges.cs    # where a chunk's opaque list parts lie and which index runs the camera, mirror and shadow passes draw
         FaceBucketEnds.cs      # the per-face-direction buckets of a chunk's solid part, and whether a bucket can face an eye
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time
@@ -173,6 +178,7 @@ OpenGLTest/
                                #   holds (HoldRemesh: a chunk kept on its mesh, e.g. a felled tree's until its falling copy is drawn)
         DirtyChunkPicker.cs    # which dirty chunks start building this frame: nearest-first walk past the scan cap, the capped scan,
                                #   and the meshing preconditions (six face neighbors, nine columns ready)
+        RemeshPacer.cs         # far chunks that already show a mesh rebuild once per interval at most
         ThinWoodBite.cs        # the chop slit of a thin (node-and-tubes) wood cell: the bite box, box subtraction, emission
         SwingingCells.cs       # the cells of the doors that are mid-swing (thread-safe): out of the chunk mesh and the body sweeps until the panel arrives
         WoodDamage.cs          # the permanent chop damage per natural trunk cell (damage + first-hit side face) the mesher reads, and the damage -> slit depth rule
@@ -379,6 +385,7 @@ OpenGLTest/
                                #   outcrops and the lifted land (cells, sizes, lift, tier, fades, rim soil)
       KarstConfig.cs           # the karst islets: sea and lake clusters, islet sizes, rise, dome, tilt, tier, notch, water gates
       WorldFeatureConfig.cs    # pebbles, flowers, foliage, cotton and the scenery generators
+      WorldgenSwitches.cs      # VOXEL_WORLDGEN_OFF: the worldgen *Enabled flags, read once at startup, for perf runs
       WorldGenerationConfig.cs # the seed and every worldgen knob: terrain, water levels, biomes, snow and ice, ores,
                                #   lava, ravines, caves, worms, islands and archipelagos (Island*, Archipelago*),
                                #   tree placement, worldgen cache sizes, and every realm layer Y band (Barrier*,
@@ -618,6 +625,7 @@ OpenGLTest/
                                #   ushort, ushort array-texture layer), cube geometry, frustum/plane math, direction tables
       CubeVertexPositions.cs   # the eight named corner positions of the unit cube
       Frustum.cs               # the six normalized view-frustum planes of a view-projection
+      FrustumLanes.cs          # the same test for eight equal cubes at once (the chunk passes)
                                #   matrix and an allocation-free AABB visibility test; MayDraw / WorldBox /
                                #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
                                #   skipped since GL clips past it (FrustumDrawCullTests)
@@ -780,6 +788,8 @@ OpenGLTest/
       Posing/                  # rig poses, namespace VoxelEngine.Entities.Posing
         IBonePose.cs           # a pose of a Blockbench rig: each bone's animated local transform
         RigPose.cs             # GL-free: composes a pose down the rig's parent chain into a part's world matrix
+        RigSkeleton.cs         # GL-free: a rig resolved to indices: the whole pose in one pass (parents first), hand
+                               #   anchors, and how far any clip can carry a part from the feet
         ClipPose.cs            # one clip sampled at one time as a pose, no layers (a chest's lid); default = rest
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)

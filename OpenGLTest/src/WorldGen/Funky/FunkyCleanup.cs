@@ -18,6 +18,10 @@ internal static class FunkyCleanup
     private const int Count = Chunk.Size * Chunk.Size;
     private const byte Air = 0, Solid = 1, Kept = 2, Open = 3;
 
+    // The volume and the flood queue of the thread's last cleanup, reused while they are big enough
+    [ThreadStatic] private static byte[]? t_cells;
+    [ThreadStatic] private static int[]? t_queue;
+
     /// <summary>
     /// Clears the small floating masses from the funky columns' <paramref name="solid"/> bands (based at
     /// <paramref name="bandBase"/>) and fills their deep and sealed air pockets. A column whose mask is 0 is plain ground up
@@ -31,7 +35,10 @@ internal static class FunkyCleanup
     {
         var layers = highest - lowest + 1;
         // Index (y * Count) + column, so the bottom layer is the first Count cells
-        var cells = new byte[layers * Count];
+        var length = layers * Count;
+        if (t_cells == null || t_cells.Length < length) (t_cells, t_queue) = (new byte[length], new int[length]);
+        var cells = t_cells.AsSpan(0, length);
+        cells.Clear();
         for (var i = 0; i < Count; i++)
         {
             var funky = solid[i] != UInt128.Zero;
@@ -43,7 +50,7 @@ internal static class FunkyCleanup
             }
         }
 
-        var queue = new int[cells.Length];
+        var queue = t_queue!;
         // Grounded: everything joined to the bottom layer, which is solid under every funky column
         var tail = 0;
         for (var i = 0; i < Count; i++)
@@ -103,7 +110,7 @@ internal static class FunkyCleanup
 
     /// <summary>Floods from the queued cells through the 6-neighbors in state <paramref name="from"/>, marking each
     /// <paramref name="to"/>; with <paramref name="end"/> set, expands only the cells queued before it (one ring).</summary>
-    private static void Flood(byte[] cells, int[] queue, int head, ref int tail, int layers, byte from, byte to,
+    private static void Flood(Span<byte> cells, int[] queue, int head, ref int tail, int layers, byte from, byte to,
         int end = -1)
     {
         while (head < (end < 0 ? tail : end))
@@ -122,7 +129,7 @@ internal static class FunkyCleanup
         }
     }
 
-    private static void Visit(byte[] cells, int[] queue, ref int tail, int c, byte from, byte to)
+    private static void Visit(Span<byte> cells, int[] queue, ref int tail, int c, byte from, byte to)
     {
         if (cells[c] != from) return;
         cells[c] = to;

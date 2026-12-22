@@ -65,6 +65,8 @@ public static class Program
     private static ScenarioMenus? scenarioMenus;
     private static readonly BackdropCapture backdropCapture = new();
     private static bool visualScriptFailed;
+    // A "hosted" scenario, until its client is in the world and it can start
+    private static VisualScenario? waitingScenario;
     private static ConnectTarget pendingConnect;
     private static HostTarget pendingHost;
     private static HostSession hosting = null!;
@@ -176,7 +178,7 @@ public static class Program
         // Parsed before the world is built, since a scenario's testWorld decides where its terrain comes from
         var scenario = bypassMenu ? VisualScenario.TryLoad(script) : null;
         visualScriptFailed = bypassMenu && !string.IsNullOrWhiteSpace(script) && scenario == null;
-        if (bypassMenu)
+        if (bypassMenu && scenario is not { Hosted: true })
         {
             WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
             var testWorld = scenario?.TestWorld is { } layout ? new TestWorldSource(layout) : null;
@@ -221,7 +223,18 @@ public static class Program
         }
 
         if (scenario == null) return;
+        if (scenario.Hosted)
+        {
+            waitingScenario = scenario;
+            pendingHost = ScriptedHost.NewTarget();
+            BeginPending(PendingWork.Host, AppScreen.Loading, LoadingScreenKind.Loading, scenario.Name, "Starting the server...");
+            return;
+        }
+        StartScenario(scenario);
+    }
 
+    private static void StartScenario(VisualScenario scenario)
+    {
         scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
         visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
             gameplay.SideConfig, gameplay.Fishing, scenarioMenus));
@@ -284,6 +297,8 @@ public static class Program
     /// (which stops the server and saves its world), with <paramref name="notice"/> under the list.</summary>
     internal static void AbortConnect(string notice)
     {
+        // A scenario that lost its server has nothing left to run: the window closes instead of sitting on the menu
+        visualScriptFailed |= waitingScenario != null || visualDirector != null;
         loadingView.Finish();
         ShowSessionList(hosting.Stop());
         menu.ShowNotice(notice);
@@ -479,6 +494,8 @@ public static class Program
         diagnostics.ApplyGraphicsArm();
         if (visualDirector != null)
         {
+            hosting.Tick(deltaTime);
+            if (!UpdateSession(deltaTime)) return;
             // Drive's world calls time themselves; wrapping it in the input shell would
             // count every world section twice (item 22), so only the shell is timed here.
             visualDirector.Drive(deltaTime);
@@ -532,6 +549,14 @@ public static class Program
                 {
                     screen = AppScreen.Playing;
                     hosting.AnnounceOnce(chatView);
+                    if (waitingScenario is { } scenario)
+                    {
+                        waitingScenario = null;
+                        // A scripted visit leaves no explored map behind
+                        loading.Persistence.ClientMapPath = null;
+                        loadingView.Finish();
+                        StartScenario(scenario);
+                    }
                 }
                 FrameProfiler.Begin(ProfileSection.DebugLog);
                 diagnostics.LogDebugLine(deltaTime, world);
@@ -541,17 +566,8 @@ public static class Program
         }
 
         if (screen != AppScreen.Playing) return;
+        if (!UpdateSession(deltaTime)) return;
         var w = world!;
-        switch (session.Client)
-        {
-            // The server connection, if any: send our state and apply what it broadcast.
-            case { Status: NetworkStatus.Handshaken } connectedClient when !session.UpdateNetwork(connectedClient, (float)deltaTime):
-                return;
-            case { Status: NetworkStatus.Disconnected or NetworkStatus.Failed } lostClient:
-                lostClient.Dispose();
-                session.DisconnectToMenu("Lost connection to the server");
-                return;
-        }
         // The loading overlay fades out over the first playing frames
         if (!loadingView.IsFinished)
             loadingView.Update(1f, true, (float)deltaTime);
@@ -561,6 +577,26 @@ public static class Program
         FrameProfiler.Begin(ProfileSection.DebugLog);
         diagnostics.LogDebugLine(deltaTime, world);
         FrameProfiler.End(ProfileSection.DebugLog);
+    }
+
+    // The server connection's frame, if any: sends our state and applies what it broadcast. False when the connection
+    // is gone, and the world with it
+    private static bool UpdateSession(double deltaTime)
+    {
+        switch (session.Client)
+        {
+            case { Status: NetworkStatus.Handshaken } connected:
+                FrameProfiler.BeginWhole(ProfileSection.ClientNetwork);
+                var kept = session.UpdateNetwork(connected, (float)deltaTime);
+                FrameProfiler.EndWhole(ProfileSection.ClientNetwork);
+                return kept;
+            case { Status: NetworkStatus.Disconnected or NetworkStatus.Failed } lost:
+                lost.Dispose();
+                session.DisconnectToMenu("Lost connection to the server");
+                return false;
+            default:
+                return true;
+        }
     }
 
     private static void OnRender(double deltaTime)
@@ -715,7 +751,7 @@ public static class Program
         renderManager?.Dispose();
         inputManager?.Dispose();
         TraceRecorder.Flush();
-        FrameLog.Flush();
+        FrameLog.Flush(windowManager.Window.Size.X, windowManager.Window.Size.Y);
         Log.Shutdown();
     }
 }

@@ -24,7 +24,7 @@ namespace VoxelEngine.Chunks.Streaming;
 /// false-to-true for a position once that position has left BOTH dictionaries. Adding to either
 /// only makes a position less needed, which is the safe direction. ChunkManager.UnloadDistantChunks
 /// is the only place in the tree that removes from either (ChunkManager.cs:243 and :253), and it
-/// bumps <see cref="ChunkManager.ChunkRemovalVersion"/> AFTER the loop, once every dropped position
+/// bumps <see cref="ChunkManager.ChunkRemovalVersion"/> AFTER the pass (or when the foci change under it, since a pass is spread over frames), once every dropped position
 /// has left both. So between one bump and the next, the only positions that can turn needed belong
 /// to an unload pass currently in flight - and that pass's own bump necessarily follows, which
 /// invalidates every node still carrying the pre-bump version. PERF_TODO D1 repacked both

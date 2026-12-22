@@ -73,8 +73,6 @@ internal static class TerrainRelief
     /// </summary>
     internal static float HighlandWeight(float x, float z)
     {
-        // HighlandsEnabled is a compile-time const, so an early return on it would read as
-        // unreachable (see BiomeWeights); a multiplier keeps the toggle a real expression.
         var enabled = WorldGenerationConfig.HighlandsEnabled ? 1f : 0f;
         var clear = SpawnClear(x, z);
         if (clear <= 0f) return 0f;
@@ -99,8 +97,6 @@ internal static class TerrainRelief
     {
         if (highland <= 0f) return 0f;
 
-        // MountainsEnabled is a compile-time const, so an early return on it would read as
-        // unreachable (see BiomeWeights); a multiplier keeps the toggle a real expression.
         var enabled = WorldGenerationConfig.MountainsEnabled ? 1f : 0f;
         var mask = MathUtils.SmoothStep(WorldGenerationConfig.MountainMaskStart,
             WorldGenerationConfig.MountainMaskEnd, TerrainNoise.MountainMask.GetNoise(x, z)) * highland * enabled;

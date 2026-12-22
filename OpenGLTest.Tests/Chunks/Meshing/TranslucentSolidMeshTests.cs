@@ -70,9 +70,9 @@ public sealed class TranslucentSolidMeshTests
     [Fact]
     public void MovingTheGreedyQuadsBehindKeepsEveryQuadAndItsWinding()
     {
-        var indices = new System.Collections.Generic.List<uint> { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 8, 9, 10 };
-        ChunkMeshBuilder.DrawGreedyBlendedLast(indices, 6);
-        Assert.Equal(new uint[] { 4, 5, 6, 4, 6, 7, 8, 9, 10, 0, 1, 2, 0, 2, 3 }, indices);
+        var vertices = Enumerable.Range(0, 12).Select(i => new Vertex { Layer = (ushort)i }).ToList();
+        ChunkMeshBuilder.DrawGreedyBlendedLast(vertices, 4);
+        Assert.Equal([4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3], vertices.Select(v => (int)v.Layer));
     }
 
     [Fact]

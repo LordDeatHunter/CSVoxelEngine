@@ -113,7 +113,7 @@ public sealed class SkyJellyfish : Animal
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) => false;
 
     /// <summary>How far a landing has pressed the bell flat, as a share of its height: 0 at rest, positive while
-    /// it is squashed, negative while it springs back taller. Seen only (<see cref="PartMatrixAt"/>): the body box
+    /// it is squashed, negative while it springs back taller. Seen only (<see cref="PosePartsAt"/>): the body box
     /// a rider stands on never moves with it.</summary>
     public float BellSquash => _bounce.Value;
 
@@ -145,14 +145,28 @@ public sealed class SkyJellyfish : Animal
     /// bulged out by <see cref="BellSquash"/> and dipped a little, while the arms and tentacles hanging from it
     /// keep their size and their clips (<see cref="SquashPose{TPose}"/>). At rest it is the animator's pose
     /// exactly.</summary>
-    public override Matrix4x4 PartMatrixAt(string part, PlayerRig rig, in Matrix4x4 root)
+    public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
     {
         var squash = BellSquash;
-        if (squash == 0f) return base.PartMatrixAt(part, rig, root);
+        if (squash == 0f)
+        {
+            base.PosePartsAt(skeleton, root, parts);
+            return;
+        }
+
         var bulge = 1f + squash * WildlifeConfig.SkyJellyBounceBulge;
-        var pose = new SquashPose<EntityAnimator>(Animation, rig, BellPart, RimPart,
+        var pose = new SquashPose<EntityAnimator>(Animation, skeleton.Rig, BellPart, RimPart,
             new Vector3(bulge, 1f - squash, bulge), new Vector3(0f, -squash * WildlifeConfig.SkyJellyBounceDipBlocks, 0f));
-        return RigPose.PartMatrix(pose, part, rig, root);
+        skeleton.Pose(pose, root, parts);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The wobble moves the bell by its dip and stretches it, and where its arms hang from, by the squash.</remarks>
+    protected override float PoseReach(float rigReach)
+    {
+        var squash = MathF.Abs(BellSquash);
+        return rigReach * (1f + squash * MathF.Max(1f, WildlifeConfig.SkyJellyBounceBulge))
+               + squash * WildlifeConfig.SkyJellyBounceDipBlocks;
     }
 
     /// <inheritdoc />

@@ -8,7 +8,7 @@ description: Rules and recipes for writing xUnit tests in CSVoxelEngine (OpenGLT
 Tests live in `OpenGLTest.Tests/` (headless, no window). Run:
 
 ```
-DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
+dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release
 ```
 
 (The code needs the .NET 10 SDK, the system `dotnet`; the 9.0.100 in `~/.dotnet` cannot compile it. Release only.) There is no CI, so a feature's tests are the only regression net.

@@ -213,8 +213,6 @@ internal static class WaterBodies
     internal static int WaterLevelFor(Biome biome, float gate, float riverWeight, int riverLevel, float lakeWeight,
         int lakeSurface, float wetland = 0f)
     {
-        // The master water toggle is a compile-time const, so it is folded into these runtime
-        // tests: a branch of its own would read as unreachable code (see BiomeWeights).
         if (biome == Biome.Ocean)
             return WorldGenerationConfig.WaterEnabled ? WorldGenerationConfig.SeaLevel : NoWater;
         if (!WorldGenerationConfig.WaterEnabled || !CanHoldSurfaceWater(biome)) return NoWater;

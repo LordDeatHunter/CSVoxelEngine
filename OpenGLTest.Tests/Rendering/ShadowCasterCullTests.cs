@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering;
@@ -276,6 +277,47 @@ public sealed class ShadowCasterCullTests
     private static void BeginReal(ShadowCasterCull cull, ShadowCascade cascade) =>
         cull.Begin(cascade.ViewProj, cascade.MapSize, ShadowCasterCull.ReceiverReachTexels(NearPcf),
             ShadowCasterCull.CasterReachBlocks);
+
+    [Fact]
+    public void EightChunkBoxesAtOnceAreKeptExactlyAsOneByOne()
+    {
+        var rng = new Random(11);
+        var cull = new ShadowCasterCull();
+        var x = new float[8];
+        var y = new float[8];
+        var z = new float[8];
+        foreach (var sun in Suns)
+        foreach (var pose in Poses)
+        {
+            var dir = ViewDir(pose.Yaw, pose.Pitch);
+            var cascade = Cascade(LightingConfig.ShadowRadiusBlocks, LightingConfig.ShadowMapSize, pose.Eye, dir, sun);
+            var projection = Projection(pose.Fov, pose.Aspect);
+            BeginReal(cull, cascade);
+            cull.AddViewPyramid(View(pose.Eye, dir, pose.Roll), projection, 2f * Camera.FarPlane, pose.Eye);
+            cull.AddViewPyramid(View(pose.Eye, -dir, 0f), projection, 40f, pose.Eye);
+
+            for (var block = 0; block < 100; block++)
+            {
+                var mins = new Vector3[8];
+                for (var i = 0; i < 8; i++)
+                {
+                    mins[i] = (InCube(rng, pose.Eye, 160f) / Chunk.Size).Floor() * Chunk.Size;
+                    (x[i], y[i], z[i]) = (mins[i].X, mins[i].Y, mins[i].Z);
+                }
+
+                var kept = cull.MayShadowReceivers(Vector256.Create(x), Vector256.Create(y), Vector256.Create(z))
+                    .ExtractMostSignificantBits();
+                for (var i = 0; i < 8; i++)
+                {
+                    // A box within float rounding of the hull's edge may fall either way
+                    var slack = new Vector3(0.01f);
+                    var max = mins[i] + new Vector3(Chunk.Size);
+                    if (cull.MayShadowReceivers(mins[i] + slack, max - slack)) Assert.True((kept >> i & 1) != 0);
+                    if (!cull.MayShadowReceivers(mins[i] - slack, max + slack)) Assert.True((kept >> i & 1) == 0);
+                }
+            }
+        }
+    }
 
     [Fact]
     public void ACasterBehindTheCameraUnderAHighSunIsDropped()

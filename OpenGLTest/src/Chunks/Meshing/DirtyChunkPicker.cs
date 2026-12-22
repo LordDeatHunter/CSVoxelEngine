@@ -13,6 +13,9 @@ namespace VoxelEngine.Chunks.Meshing;
 /// </summary>
 internal sealed class DirtyChunkPicker(ChunkManager manager)
 {
+    /// <summary>Holds back the repeated rebuilds of far chunks between two picks.</summary>
+    internal RemeshPacer Pacer { get; } = new();
+
     // Reused across frames: the dirty entries eligible to mesh this frame, with the distance the budget sorts on.
     // Cleared after every pass so it holds no chunk references at rest. The packed key travels with the candidate
     // so the over-budget re-add reuses the one the scan already computed.
@@ -117,7 +120,8 @@ internal sealed class DirtyChunkPicker(ChunkManager manager)
 
     /// <summary>
     /// One in-range dirty entry: dropped when its chunk is gone, left in the set while a build for it is in flight,
-    /// else claimed and, when its face neighbors and its nine columns are ready, added to the frame's candidates.
+    /// else claimed and, when its face neighbors and its nine columns are ready and <see cref="RemeshPacer"/> does not hold
+    /// it back, added to the frame's candidates.
     /// </summary>
     private void Consider(long key, Vector3 pos, float distSq, HashSet<long> dirty,
         ConcurrentDictionary<long, Chunk> building)
@@ -156,6 +160,9 @@ internal sealed class DirtyChunkPicker(ChunkManager manager)
         if (!HasColumnNeighborhood(chunk, (int)pos.X, (int)pos.Z))
             return;
 
+        if (Pacer.Defers(key, chunk, distSq))
+            return;
+
         _candidates.Add((key, pos, chunk, distSq));
     }
 
@@ -186,7 +193,7 @@ internal sealed class DirtyChunkPicker(ChunkManager manager)
     /// exempt, since its build returns before it reads any column and a sky chunk at a client's
     /// rim must keep meshing at once; a fully enclosed chunk cannot be told apart without its
     /// neighbors and so waits for its columns too, which only delays <see cref="Chunk.IsMeshed"/>
-    /// for <c>LodCoverPass.IsShownInFull</c> at a client's load-sphere rim.
+    /// for <see cref="Chunk.IsShownInFull"/> at a client's load-sphere rim.
     /// </summary>
     internal bool HasColumnNeighborhood(Chunk chunk, int cx, int cz)
     {

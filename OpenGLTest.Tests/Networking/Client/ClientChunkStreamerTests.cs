@@ -122,6 +122,42 @@ public sealed class ClientChunkStreamerTests
         Assert.Equal(asked.Count, asked.Distinct().Count());
     }
 
+    /// <summary>Once every chunk is loaded or asked for the streamer goes quiet, and what reopens a gap makes it ask again:
+    /// an unanswered request after the resend delay, and an unloaded chunk at once.</summary>
+    [Fact]
+    public void ACoveredSphereIsAskedForAgainOnlyWhereAGapOpens()
+    {
+        var manager = new ChunkManager(null!);
+        var asked = new List<Vector3>();
+        var answering = true;
+        var streamer = new ClientChunkStreamer(manager, (x, y, z) =>
+        {
+            var pos = new Vector3(x, y, z);
+            asked.Add(pos);
+            if (answering && pos != Vector3.UnitX) manager.Chunks[pos] = new Chunk(null!, pos, generateBlockData: false);
+        }, (_, _) => { });
+
+        for (var count = -1; count != asked.Count;)
+        {
+            count = asked.Count;
+            streamer.Update(Vector3.Zero, 0);
+        }
+        Assert.Equal(asked.Count, asked.Distinct().Count());
+        asked.Clear();
+
+        streamer.Update(Vector3.Zero, ClientChunkStreamer.ResendSeconds);
+        Assert.Equal([Vector3.UnitX], asked);
+        asked.Clear();
+
+        // The unload pass of another focus drops chunks the streamer had passed; back at the center it wants them again
+        answering = false;
+        var away = new[] { new Vector3(3, 0, 0) };
+        do manager.Update(away); while (manager.IsUnloading);
+        streamer.Update(Vector3.Zero, 0);
+        Assert.NotEmpty(asked);
+        Assert.All(asked, pos => Assert.False(manager.Chunks.ContainsKey(pos)));
+    }
+
     [Fact]
     public void UpdateAsksForTheColumnsAroundEveryRequestedChunk()
     {

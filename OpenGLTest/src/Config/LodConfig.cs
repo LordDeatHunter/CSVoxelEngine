@@ -43,6 +43,16 @@ public static class LodConfig
     public const int NearHideChunks = 6;
 
     /// <summary>
+    /// How far inside the reach of the real chunks a region that draws nothing must lie, in chunks, for its rebuild to
+    /// wait until it may show (<c>LodRebuildHold</c>): the distance the player walks while it is rebuilt.
+    /// </summary>
+    public const int RebuildHoldMarginChunks = 2;
+
+    /// <summary>A loaded region that keeps changing (water running through a cave) is rebuilt at most this often, in
+    /// seconds.</summary>
+    public const double RebuildIntervalSeconds = 2;
+
+    /// <summary>
     /// The sun a far-LOD face gets when a solid cell stands over the open cell in front of it (a cliff under an
     /// overhang, a wall under a canopy); a face with open sky above gets full sun. Coarse on purpose: the cells are
     /// 2 to 8 blocks, so this stands in for the sky light a chunk would have propagated.

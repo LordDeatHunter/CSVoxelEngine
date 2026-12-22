@@ -1387,8 +1387,8 @@ unchanged); 23 of 300 random chunk columns changed.
   its header:
   `biomes.json`'s `pack_ice`/`pack_ice_low` now have an island near (-1100, -2510)
   in or beside the frame; it was re-run, still reads, and carries a header note.
-* Run: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (needs .NET 10 SDK; on a
-  runtime-only-10 box prefix `DOTNET_ROLL_FORWARD=LatestMajor`). Follow the repo test policy: assert
+* Run: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (needs .NET 10 SDK).
+  Follow the repo test policy: assert
   rules/relations, never constants or content literals.
 * Visual: `OpenGLTest/visual-examples/biomes.json` (forest, steppe, the steppe/desert and savanna/desert
   edges, savanna from above and under the stone pines, desert, the steppe/tundra transition, a

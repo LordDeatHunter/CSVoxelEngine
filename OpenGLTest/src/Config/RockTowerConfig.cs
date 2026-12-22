@@ -10,7 +10,7 @@ namespace VoxelEngine.Config;
 public static class RockTowerConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("RockTower");
 
     // --- Seed offsets and salts (audited unused) ---
     public const int RegionSeedOffset = 541;

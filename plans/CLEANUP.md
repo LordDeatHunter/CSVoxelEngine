@@ -144,8 +144,8 @@ procedure for applying them lives in the **`code-cleanup` skill**
   to start until the tree is clean. Never change git config.
 - **Toolchain.** The code uses C# 14, so it needs the .NET 10 SDK, which is the system `dotnet`.
   `~/.dotnet/dotnet.exe` is a 9.0.100 SDK and fails with CS0079/CS0131/CS0411.
-  - Build: `DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release --no-incremental`
-  - Test: `DOTNET_ROLL_FORWARD=LatestMajor dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build`
+  - Build: `dotnet build VoxelEngine.sln -c Release --no-incremental`
+  - Test: `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --no-build`
   - Baseline: 0 warnings, 2441 tests.
 - **Known flaky tests.** Re-run a failure alone, by class filter, before treating it as real
   (the workflow's verifier reads this list):

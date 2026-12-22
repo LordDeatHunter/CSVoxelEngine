@@ -116,7 +116,8 @@ namespace VoxelEngine.WorldGen;
 /// before it releases its claim, and re-probes them after claiming, so a key is built at most once per residency in
 /// the common race too. A thread that has not joined never claims and never waits (the pre-G17 path). If the
 /// owner's factory throws, its waiters build the value themselves, exactly as without sharing. Values stay
-/// interchangeable by point 1, so sharing changes only how often a factory runs, never what a caller gets.</para>
+/// interchangeable by point 1, so sharing changes only how often a factory runs, never what a caller gets. A caller may
+/// name work to do instead of idling through the wait (<c>help</c>).</para>
 /// </summary>
 public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
 {
@@ -150,6 +151,14 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
         private TValue? _value;
         // 0 building, 1 published, 2 the factory threw
         private int _state;
+        private int _helpSteps;
+
+        /// <summary>Runs steps of <paramref name="help"/>, each handed to one waiter, until none is left or the build
+        /// ended.</summary>
+        internal void Help(TKey key, Func<TKey, int, bool> help)
+        {
+            while (Volatile.Read(ref _state) == 0 && help(key, Interlocked.Increment(ref _helpSteps) - 1)) { }
+        }
 
         /// <summary>Waits for the build to end; false if its factory threw.</summary>
         internal bool TryWait(out TValue value)
@@ -215,7 +224,12 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
     /// can and cannot cause. <paramref name="factory"/> may run concurrently for the same key on two
     /// threads - by point 1 both results are interchangeable and the loser is simply discarded.
     /// </summary>
-    public TValue GetOrAdd(TKey key, Func<TKey, TValue> factory)
+    /// <param name="key">The entry's key.</param>
+    /// <param name="factory">Builds a missing value.</param>
+    /// <param name="help">What a joined thread does instead of idling while a peer builds the value (point 12): step n, from 0
+    /// on, of other work the callers will need; false once no step is left. It may not wait for this very key. Steps of one
+    /// build are handed out once each. A static delegate, like <paramref name="factory"/>.</param>
+    public TValue GetOrAdd(TKey key, Func<TKey, TValue> factory, Func<TKey, int, bool>? help = null)
     {
         // ONE snapshot for probing; insertion refreshes it only if admission finds a full map.
         var generation = Volatile.Read(ref _current);
@@ -242,7 +256,7 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
             return oldest;
         }
 
-        if (SharedCacheBuilds.OnThisThread) return BuildShared(generation, key, factory);
+        if (SharedCacheBuilds.OnThisThread) return BuildShared(generation, key, factory, help);
 
         Interlocked.Increment(ref _misses);
         var value = factory(key);
@@ -254,7 +268,7 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
     /// A joined thread's miss (point 12): waits for a peer already building <paramref name="key"/>, or claims the key,
     /// re-probes the generations a peer may have filled since the caller's probe, builds, publishes and releases.
     /// </summary>
-    private TValue BuildShared(Generation generation, TKey key, Func<TKey, TValue> factory)
+    private TValue BuildShared(Generation generation, TKey key, Func<TKey, TValue> factory, Func<TKey, int, bool>? help)
     {
         var flight = new Flight();
         var owner = _flights.GetOrAdd(key, flight);
@@ -262,6 +276,7 @@ public sealed class GenerationalCache<TKey, TValue> where TKey : notnull
         {
             Interlocked.Increment(ref _sharedMisses);
             BeforeSharedWaitForTests?.Invoke();
+            if (help != null) owner.Help(key, help);
             if (owner.TryWait(out var shared)) return shared;
 
             // The owner's factory threw: build like a thread that never joined

@@ -18,7 +18,7 @@ public sealed class LanternManager
 {
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
     private readonly List<(int X, int Y, int Z)> _stale = [];
-    // The live chunks the stocking sweep has already looked through; a chunk loaded again is a new object, swept anew
+    // The indexed chunks the stocking sweep has already looked through; a chunk loaded again is a new object, swept anew
     private HashSet<Chunk> _swept = [];
     private HashSet<Chunk> _sweepScratch = [];
     private float _sweepIn;
@@ -41,36 +41,33 @@ public sealed class LanternManager
 
     /// <summary>
     /// Stocks every lantern of the loaded chunks that has no entry yet (a generated one, see the class summary), once per
-    /// chunk load; a chunk whose palette holds no lantern is skipped without reading its cells. Authoritative only.
+    /// chunk load. Only the chunks of the map's sweep index (<see cref="ChunkMap.Swept"/>) can hold one, so the rest of the
+    /// ring is never looked at. Authoritative only.
     /// </summary>
     internal void StockUnclaimed(ChunkManager chunks)
     {
         using var _ = TraceRecorder.Zone("lanterns.sweep");
         _sweepScratch.Clear();
-        // The live table, not Values: that one locks every bucket and copies the whole ring into a fresh list each sweep
-        foreach (var (_, chunk) in chunks.Chunks.Packed)
+        foreach (var chunk in chunks.Chunks.Swept.Chunks)
         {
             if (!chunk.IsBlockDataReady) continue;
             _sweepScratch.Add(chunk);
-            if (_swept.Contains(chunk) || !HoldsLantern(chunk)) continue;
-            int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
-            for (var x = 0; x < Chunk.Size; x++)
-            for (var y = 0; y < Chunk.Size; y++)
-            for (var z = 0; z < Chunk.Size; z++)
-            {
-                var id = chunk.Storage.Get(Chunk.Idx(x, y, z));
-                var cell = (x0 + x, y0 + y, z0 + z);
-                if (LanternState.IsLantern(id) && !_placed.ContainsKey(cell)) Stock(cell, id);
-            }
+            if (_swept.Contains(chunk)) continue;
+            foreach (var id in chunk.Storage.IdSpan)
+                if (LanternState.IsLantern(id)) StockAll(chunk, id);
         }
         (_swept, _sweepScratch) = (_sweepScratch, _swept);
     }
 
-    private static bool HoldsLantern(Chunk chunk)
+    // Stocks every cell of the chunk holding this lantern that has no entry yet
+    private void StockAll(Chunk chunk, ushort id)
     {
-        foreach (var id in chunk.Storage.IdSpan)
-            if (LanternState.IsLantern(id)) return true;
-        return false;
+        int x0 = (int)chunk.Position.X * Chunk.Size, y0 = chunk.LowerBoundY, z0 = (int)chunk.Position.Z * Chunk.Size;
+        for (var i = chunk.Storage.IndexOf(id, 0); i >= 0; i = chunk.Storage.IndexOf(id, i + 1))
+        {
+            var cell = (x0 + (i >> 2 * Chunk.SizeShift), y0 + ((i >> Chunk.SizeShift) & Chunk.SizeMask), z0 + (i & Chunk.SizeMask));
+            if (!_placed.ContainsKey(cell)) Stock(cell, id);
+        }
     }
 
     public LanternState? Resolve(PlayerContext player, ChunkManager chunks, int instance, (int X, int Y, int Z) cell)

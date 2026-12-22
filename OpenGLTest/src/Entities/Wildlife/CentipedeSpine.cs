@@ -32,6 +32,9 @@ public sealed class CentipedeSpine(CentipedeRig rig, float halfHeight)
     /// <summary>The number of joints.</summary>
     public int Count => _points.Length;
 
+    /// <summary>How far behind the head the last joint lies along the chain.</summary>
+    public float Length => rig.Length;
+
     /// <summary>Where joint <paramref name="index"/> (0 is the head's) is: on the head's path, so as far off the
     /// surface as the head's center rides.</summary>
     public Vector3 this[int index] => _points[index];

@@ -598,9 +598,18 @@ public class Inventory
         {
             InventoryCategory.Blocks => _blocks.GetValueOrDefault(id),
             InventoryCategory.Misc => _misc.GetValueOrDefault(id),
-            InventoryCategory.Tools or InventoryCategory.Gear => _tools.Count(t => t.DefinitionId == id),
+            InventoryCategory.Tools or InventoryCategory.Gear => ToolsOf(id),
             _ => 0,
         };
+    }
+
+    // Every hotbar slot asks each frame, and a lambda over id would be allocated on every call, tool or not
+    private int ToolsOf(ushort id)
+    {
+        var count = 0;
+        foreach (var tool in _tools)
+            if (tool.DefinitionId == id) count++;
+        return count;
     }
 
     /// <summary>Recipes the pools can currently afford, including room for the result.</summary>

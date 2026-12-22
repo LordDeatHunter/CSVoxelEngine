@@ -6,12 +6,14 @@ using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
 using VoxelEngine.Lod;
+using VoxelEngine.Rendering.Geometry;
 
 namespace VoxelEngine.Networking;
 
 /// <summary>
 /// The checked wire form of one far-LOD region (<see cref="LodMeshData"/>): a fixed header, the opaque and water
-/// vertex and index lists, and the chunk-volume group table (<see cref="LodGroup"/>). A single raw array is divided
+/// vertex lists, and the chunk-volume group table (<see cref="LodGroup"/>). Every four vertices are one quad of the same
+/// six indices, so the indices do not travel: <see cref="Decode"/> writes them. A single raw array is divided
 /// into bounded pages by the transport; every count and product is checked before the first list or GPU allocation,
 /// and every group must address whole quads inside its list.
 /// </summary>
@@ -21,8 +23,6 @@ public static class LodNetCodec
     private const int HeaderWords = 18;
     private const int HeaderBytes = HeaderWords * sizeof(int);
     private const int GroupBytes = 20;
-    private const int MaxVertices = ushort.MaxValue + 1;
-    private const int MaxIndices = MaxVertices / 4 * 6;
     public const int MaxLogicalBytes = 12 * 1024 * 1024;
 
     // Every chunk volume of a region's columns over the whole representable band
@@ -36,17 +36,14 @@ public static class LodNetCodec
     {
         if (data.Level < 0 || data.Level >= LodRegion.Levels.Length ||
             !float.IsFinite(data.YMin) || !float.IsFinite(data.YMax) || data.YMin > data.YMax ||
-            data.Vertices.Count > MaxVertices || data.Indices.Count > MaxIndices ||
-            data.WaterVertices.Count > MaxVertices || data.WaterIndices.Count > MaxIndices ||
+            data.Vertices.Count > LodRegion.MaxVertices || data.WaterVertices.Count > LodRegion.MaxWaterVertices ||
             data.Groups.Length > MaxGroupsAt(data.Level))
             throw new InvalidDataException("Unsupported LOD region.");
-        var total = Size(data.Vertices.Count, data.Indices.Count, data.WaterVertices.Count, data.WaterIndices.Count,
-            data.Groups.Length);
+        var total = Size(data.Vertices.Count, data.WaterVertices.Count, data.Groups.Length);
         if (total < 0) throw new InvalidDataException("LOD region length exceeds its logical bound.");
-        foreach (var index in data.Indices)
-            if (index >= data.Vertices.Count) throw new InvalidDataException("LOD terrain index is invalid.");
-        foreach (var index in data.WaterIndices)
-            if (index >= data.WaterVertices.Count) throw new InvalidDataException("LOD water index is invalid.");
+        if (!QuadIndices.Match(data.Vertices.Count, CollectionsMarshal.AsSpan(data.Indices)) ||
+            !QuadIndices.Match(data.WaterVertices.Count, CollectionsMarshal.AsSpan(data.WaterIndices)))
+            throw new InvalidDataException("LOD indices are not whole quads.");
         CheckGroups(data.Level, data.Groups, data.Indices.Count, data.WaterIndices.Count);
 
         var bytes = new byte[total];
@@ -58,16 +55,12 @@ public static class LodNetCodec
         h[4] = BitConverter.SingleToInt32Bits(data.YMin);
         h[5] = BitConverter.SingleToInt32Bits(data.YMax);
         h[6] = data.Vertices.Count;
-        h[7] = data.Indices.Count;
-        h[8] = data.WaterVertices.Count;
-        h[9] = data.WaterIndices.Count;
-        h[10] = data.Groups.Length;
+        h[7] = data.WaterVertices.Count;
+        h[8] = data.Groups.Length;
         for (var i = 0; i < h.Length; i++) PutInt(bytes, i * 4, h[i]);
         var at = HeaderBytes;
         Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.Vertices)));
-        CopyIndices(data.Indices);
         Copy(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(data.WaterVertices)));
-        CopyIndices(data.WaterIndices);
         foreach (var g in data.Groups)
         {
             bytes[at] = g.Ci;
@@ -88,16 +81,6 @@ public static class LodNetCodec
             span.CopyTo(bytes.AsSpan(at));
             at += span.Length;
         }
-
-        // The wire keeps a region's indices 16-bit: Encode refused anything past MaxVertices above
-        void CopyIndices(List<uint> indices)
-        {
-            foreach (var index in indices)
-            {
-                BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(at), (ushort)index);
-                at += sizeof(ushort);
-            }
-        }
     }
 
     public static LodMeshData Decode(byte[] payload, WireIds? wire = null)
@@ -107,7 +90,7 @@ public static class LodNetCodec
         int H(int i) => GetInt(payload, i * 4);
         if (H(0) != Magic)
             throw new InvalidDataException("LOD schema is invalid.");
-        for (var i = 11; i < HeaderWords; i++)
+        for (var i = 9; i < HeaderWords; i++)
             if (H(i) != 0) throw new InvalidDataException("LOD schema is invalid.");
         var level = H(1);
         if (level < 0 || level >= LodRegion.Levels.Length)
@@ -116,10 +99,9 @@ public static class LodNetCodec
         var yMax = BitConverter.Int32BitsToSingle(H(5));
         if (!float.IsFinite(yMin) || !float.IsFinite(yMax) || yMin > yMax)
             throw new InvalidDataException("LOD bounds are invalid.");
-        int nv = H(6), ni = H(7), nwv = H(8), nwi = H(9), ng = H(10);
-        if (nv is < 0 or > MaxVertices || ni is < 0 or > MaxIndices || nwv is < 0 or > MaxVertices ||
-            nwi is < 0 or > MaxIndices || ng < 0 || ng > MaxGroupsAt(level) ||
-            Size(nv, ni, nwv, nwi, ng) != payload.Length)
+        int nv = H(6), nwv = H(7), ng = H(8);
+        if (nv is < 0 or > LodRegion.MaxVertices || nwv is < 0 or > LodRegion.MaxWaterVertices || nv % 4 != 0 ||
+            nwv % 4 != 0 || ng < 0 || ng > MaxGroupsAt(level) || Size(nv, nwv, ng) != payload.Length)
             throw new InvalidDataException("LOD section lengths or counts are invalid.");
         var originX = (long)H(2) * LodRegion.Levels[level].RegionBlocks;
         var originZ = (long)H(3) * LodRegion.Levels[level].RegionBlocks;
@@ -128,9 +110,9 @@ public static class LodNetCodec
 
         var at = HeaderBytes;
         var vertices = ReadVertices(nv);
-        var indices = ReadIndices(ni, nv);
+        var indices = IndicesFor(nv);
         var waterVertices = ReadVertices(nwv);
-        var waterIndices = ReadIndices(nwi, nwv);
+        var waterIndices = IndicesFor(nwv);
         var groups = new LodGroup[ng];
         for (var i = 0; i < ng; i++)
         {
@@ -140,7 +122,7 @@ public static class LodNetCodec
             at += GroupBytes;
         }
 
-        CheckGroups(level, groups, ni, nwi);
+        CheckGroups(level, groups, indices.Count, waterIndices.Count);
         if (at != payload.Length) throw new InvalidDataException("LOD tail length is invalid.");
         return new LodMeshData(level, H(2), H(3), vertices, indices, waterVertices, waterIndices, yMin, yMax, groups);
 
@@ -161,20 +143,15 @@ public static class LodNetCodec
             at += count * (int)Vertex.Size;
             return list;
         }
+    }
 
-        List<uint> ReadIndices(int count, int vertexCount)
-        {
-            var data = MemoryMarshal.Cast<byte, ushort>(payload.AsSpan(at, count * 2));
-            var list = new List<uint>(count);
-            foreach (var index in data)
-            {
-                if (index >= vertexCount) throw new InvalidDataException("LOD index is outside its vertex section.");
-                list.Add(index);
-            }
-
-            at += count * 2;
-            return list;
-        }
+    // The indices of a list of quads, four vertices each: what the LOD mesher writes
+    private static List<uint> IndicesFor(int vertices)
+    {
+        var indices = new List<uint>();
+        CollectionsMarshal.SetCount(indices, QuadIndices.CountFor(vertices));
+        QuadIndices.Fill(CollectionsMarshal.AsSpan(indices));
+        return indices;
     }
 
     // Each group owns whole quads inside its list, in a column of the region
@@ -192,10 +169,9 @@ public static class LodNetCodec
         }
     }
 
-    private static int Size(int nv, int ni, int nwv, int nwi, int ng)
+    private static int Size(int nv, int nwv, int ng)
     {
-        if (nv < 0 || ni < 0 || nwv < 0 || nwi < 0 || ng < 0) return -1;
-        var bytes = (long)HeaderBytes + ((long)nv + nwv) * Vertex.Size + ((long)ni + nwi) * 2 + (long)ng * GroupBytes;
+        var bytes = HeaderBytes + ((long)nv + nwv) * Vertex.Size + (long)ng * GroupBytes;
         return bytes > MaxLogicalBytes ? -1 : (int)bytes;
     }
 

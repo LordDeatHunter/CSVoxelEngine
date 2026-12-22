@@ -70,7 +70,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   N distinct ids and the smallest-storage rule, for the save and net codec tests),
                                #   RecordingCommandHost and RecordingCommandPlayer (a headless command world),
                                #   RawOreCost (an item's ore chunks and processing steps, walked back through the recipes),
-                               #   ChestStates (a chest cell state as generation writes it, tier and seal)
+                               #   ChestStates (a chest cell state as generation writes it, tier and seal),
+                               #   ChunkUnloads (runs an unload, spread over frames, to its end)
                                #   and the six [CollectionDefinition]s (ContentRegistrySwapCollection
                                #   runs the tests that swap the registry, LeafStyleCollection and
                                #   GameSettingsCollection the ones that set the leaf style and the settings)
@@ -176,7 +177,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
-    Geometry/                  # the geometry allocator and the LOD pool; the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
+    Geometry/                  # the geometry allocator and the LOD pool; every block meshes to quads in order (QuadIndicesTests); the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
     Overlays/                  # healthbars, text batching, the HUD text cache
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity

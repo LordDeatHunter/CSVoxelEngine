@@ -74,7 +74,7 @@ public static class WorldGenerationConfig
     // 1024x1024 area around the origin, terrain heights run -65..112 with a mean near +15, so
     // 0 floods about a quarter of the map (basins up to ~65 deep) while the origin column
     // (height 0) stays dry as a shoreline. Coverage: -8 -> 8%, 0 -> 26%, 4 -> 45%, 8 -> 53%.
-    public const bool WaterEnabled = true;
+    public static readonly bool WaterEnabled = WorldgenSwitches.IsOn("Water");
     public const int SeaLevel = 0;
 
     // Beaches ring the sea: dry columns up to BeachAboveSeaLevel over the waterline and
@@ -94,7 +94,7 @@ public static class WorldGenerationConfig
     // the flood test read the same LakeWeight/RiverWeight functions (WaterBodies). Every land
     // biome but the desert (WaterBodies.CanHoldSurfaceWater): a desert stays dry, and sand/gravel
     // show only where these weights are present.
-    public const bool LakesAndRiversEnabled = true;
+    public static readonly bool LakesAndRiversEnabled = WorldgenSwitches.IsOn("LakesAndRivers");
     // Below this water-body weight a below-waterline column is left dry.
     public const float WaterBodyThreshold = 0.05f;
     // The lake/river carve and the flood test are scaled by 1 - smoothstep of desertWeight over
@@ -142,7 +142,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // its ramp cannot be kept (too long, crowding a neighbor, banks too low) the lake falls back to
     // resting at SeaLevel, the river's own waterline. Ponds yield to it, the river yields inside its
     // bowl, and a ravine tapers out across its guard band (and across a ramp).
-    public const bool GreatLakesEnabled = true;      // false: no great lake anywhere (ponds and rivers unchanged)
+    public static readonly bool GreatLakesEnabled = WorldgenSwitches.IsOn("GreatLakes");      // false: no great lake anywhere (ponds and rivers unchanged)
     public const int GreatLakeCellBlocks = 1280;     // candidate grid, one possible great lake per cell
     public const float GreatLakeChance = 0.3f;       // fraction of cells that roll a candidate
     public const float GreatLakeRadiusSkew = 1.4f;   // exponent on the size roll: most lakes nearer the minimum
@@ -218,7 +218,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // line: between PackIceColdStart and FreezeColdThreshold a floe noise decides ice or open water
     // per column (SnowGenerator.IsFrozenWater), the ice share rising with the cold, so the edge is
     // ragged pack ice that thickens into a solid sheet.
-    public const bool SnowAndIceEnabled = true;
+    public static readonly bool SnowAndIceEnabled = WorldgenSwitches.IsOn("SnowAndIce");
     public const float SnowColdThreshold = 0.48f;   // ColdWeight above which the first snow patches settle
     public const float SnowFullColdThreshold = 0.6f; // ColdWeight from which every column is snowed (the ragged snow band ends; must stay at or below PackIceColdStart)
     // ColdWeight above which the first floes form. Must stay at or above SnowColdThreshold: Stamp
@@ -267,7 +267,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // ever stands between sand and snow. Every field is a smooth 0..1 weight, so the height
     // profile blends across a border instead of stepping, and a coherent dither field breaks the
     // desert's material line into a ragged patchwork.
-    public const bool BiomesEnabled = true;
+    public static readonly bool BiomesEnabled = WorldgenSwitches.IsOn("Biomes");
 
     // Continentalness: a ~2800-block wavelength keeps ocean basins 1-2k blocks across.
     public const float ContinentFrequency = 1f / 2800f;
@@ -286,7 +286,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // CoastWarpMaxShiftBlocks (BiomeCoastWarpTests). The warp fades to exactly zero inside
     // DynamicReliefSpawnClear*, so the spawn's coast keeps its old place. Changing any of these
     // re-lays every Dynamic coast; set CoastWarpEnabled false to switch it off.
-    public const bool CoastWarpEnabled = true;
+    public static readonly bool CoastWarpEnabled = WorldgenSwitches.IsOn("CoastWarp");
     public const float CoastWarpFrequency = 1f / 200f;
     public const int CoastWarpOctaves = 2;
     public const float CoastWarpAmplitude = 170f;
@@ -541,7 +541,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Deep cave floors receive spaced source groups and contained natural depressions.
     // Sources sit at or below LavaMaxY and buried under the
     // terrain, so the surface, ravines and entrances stay dry and sea caves stay water.
-    public const bool LavaEnabled = true;
+    public static readonly bool LavaEnabled = WorldgenSwitches.IsOn("Lava");
     public const int LavaMaxY = -24;
     public const int LavaBurial = 2;
     // Retained patch field is the barrier vulcanite proximity mask, not a fluid scatter.
@@ -576,7 +576,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // hunt. Frequency sets the blob diameter; the threshold sets deposit size and
     // spacing (measured in MalachiteTests, not guessed). The interpolation smooths the
     // field's peaks, so the threshold sits lower than the old per-cell field's 0.88.
-    public const bool MalachiteEnabled = true;
+    public static readonly bool MalachiteEnabled = WorldgenSwitches.IsOn("Malachite");
     public const float MalachiteFrequency = 1f / 18f;
     public const float MalachiteThreshold = 0.83f;
     // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
@@ -590,7 +590,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // longer wavelength packs each blob over more cells (the threshold alone fixes the ore
     // fraction), which is what makes coal veins a touch larger than malachite's without making
     // the world any richer in ore. Measured relationally in CoalTests, not guessed.
-    public const bool CoalEnabled = true;
+    public static readonly bool CoalEnabled = WorldgenSwitches.IsOn("Coal");
     public const float CoalFrequency = 1f / 20f;
     public const float CoalThreshold = 0.84f;
     // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
@@ -604,7 +604,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // lava pockets' band at or below HematiteMaxY. A higher threshold than malachite's keeps the
     // veins rarer (measured relationally in HematiteTests, not guessed). The ceiling is an
     // absolute world Y, so HasOre stays a pure (x, y, z) point query equal to what Stamp writes.
-    public const bool HematiteEnabled = true;
+    public static readonly bool HematiteEnabled = WorldgenSwitches.IsOn("Hematite");
     public const float HematiteFrequency = 1f / 18f;
     public const float HematiteThreshold = 0.86f;
     // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
@@ -616,7 +616,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // --- Tin ore (TinGenerator) ---
     // The weaker, commoner metal: a lower threshold than malachite's (more ore, measured relationally
     // in TinTests) in a shallower and wider absolute-Y band, so HasOre stays a pure point query.
-    public const bool TinEnabled = true;
+    public static readonly bool TinEnabled = WorldgenSwitches.IsOn("Tin");
     public const float TinFrequency = 1f / 18f;
     public const float TinThreshold = 0.8f;
     // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
@@ -659,7 +659,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Salt patches in the top cells of bare surface stone (the deep sea floor and soil-stripped columns: bare-rock
     // crests, ravine walls), on a 2D noise of its own (seed offset 189). First guesses: patches a few blocks across,
     // a few per stretch of sea floor.
-    public const bool RockSaltEnabled = true;
+    public static readonly bool RockSaltEnabled = WorldgenSwitches.IsOn("RockSalt");
     public const float RockSaltFrequency = 1f / 12f;
     public const float RockSaltThreshold = 0.45f;
     public const int RockSaltDepth = 3;
@@ -670,7 +670,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // The threshold is the far-from-lava one, which almost no blend passes; near lava it drops by up to
     // VulcaniteNearLavaShift, scaled by VulcaniteGenerator.LavaProximity (1 at the lava, 0 out of reach), so
     // the veins gather at the pools (measured relationally in VulcaniteTests). First guesses.
-    public const bool VulcaniteEnabled = true;
+    public static readonly bool VulcaniteEnabled = WorldgenSwitches.IsOn("Vulcanite");
     public const float VulcaniteFrequency = 1f / 14f;
     public const float VulcaniteThreshold = 0.93f;
     public const float VulcaniteNearLavaShift = -0.11f;
@@ -705,7 +705,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // and mountain ranges rise only where it is positive. Every term it drives is exactly neutral
     // where the weight is 0 (no lift, a hill gain of 1, no range), so unmasked land is unchanged.
     // The spawn fades the weight out (ReliefSpawnClear*), so the origin stays a lowland.
-    public const bool HighlandsEnabled = true;
+    public static readonly bool HighlandsEnabled = WorldgenSwitches.IsOn("Highlands");
     public const float ReliefFrequency = 1f / 5000f;       // highland/lowland wavelength (2 octaves)
     public const float HighlandMaskStart = 0.1f;           // lowland below this relief value...
     public const float HighlandMaskEnd = 0.35f;            // ...full highland above it
@@ -724,7 +724,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // MountainRangeCellBlocks cell so a range reads as a chain, and gated by a rarity mask times
     // the highland weight. The ridge is raised to MountainSharpness so only the crest climbs,
     // leaving the hills around it intact.
-    public const bool MountainsEnabled = true;
+    public static readonly bool MountainsEnabled = WorldgenSwitches.IsOn("Mountains");
     public const float MountainFrequency = 1f / 240f;     // ridge line spacing
     public const float MountainWarpFrequency = 1f / 420f;  // how tightly a range winds
     public const float MountainWarpAmplitude = 30f;        // blocks of sideways displacement
@@ -810,7 +810,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Dynamic lowland tablelands (TerrainShelves.WithTablelands, BIOMEGEN §6): a rare low-frequency
     // region whose land climbs inward in flat treads joined by short smoothstep risers, badlands in
     // the desert. Off the region (and on Legacy) the land height is bit-identical.
-    public const bool TablelandsEnabled = true;
+    public static readonly bool TablelandsEnabled = WorldgenSwitches.IsOn("Tablelands");
     public const float TablelandFrequency = 1f / 1100f;
     public const float TablelandMaskStart = 0.66f;
     public const float TablelandMaskEnd = 0.73f;
@@ -856,7 +856,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // wobbled outline. A site is accepted only clear of the spawn, its neighbors, the ocean and the
     // desert, and only where it stands well clear of its rim. Every term is exactly 0 outside a
     // site's disc and within the spawn clearing (ReliefSpawnClear*).
-    public const bool MassifsEnabled = true;
+    public static readonly bool MassifsEnabled = WorldgenSwitches.IsOn("Massifs");
     public const int MassifCellBlocks = 1536;              // one massif candidate per cell this wide
     public const float MassifChance = 0.35f;               // chance a cell rolls a candidate
     public const float MassifSizeSkew = 1.5f;              // >1 skews the radius toward small
@@ -877,7 +877,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // A lone peak is a small, steep peak standing on flat land: accepted only clear of the spawn,
     // its neighbors, every massif, the ocean and the desert, and only where the land under its rim
     // (without lone peaks) is flat and above the sea.
-    public const bool LonePeaksEnabled = true;
+    public static readonly bool LonePeaksEnabled = WorldgenSwitches.IsOn("LonePeaks");
     public const int PeakCellBlocks = 448;                 // one lone-peak candidate per cell this wide
     public const float PeakChance = 0.45f;                 // chance a cell rolls a candidate
     public const float PeakSizeSkew = 1.3f;                // >1 skews the radius toward small
@@ -907,7 +907,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Two channels rise out of the deep water: a large one (islands that carry hills) and a small
     // one (knolls and islets); a hashed archipelago footprint lowers the small channel's threshold
     // and raises its gain along an elongated ellipse, so islets string out into chains.
-    public const bool IslandsEnabled = true;
+    public static readonly bool IslandsEnabled = WorldgenSwitches.IsOn("Islands");
     public const float IslandLargeFrequency = 1f / 1200f;  // large-island noise spacing
     public const float IslandLargeStart = 0.45f;           // large-island noise where land begins...
     public const float IslandLargeEnd = 0.90f;             // ...and where it is full
@@ -916,7 +916,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float IslandSmallStart = 0.55f;           // small-island noise where land begins...
     public const float IslandSmallEnd = 0.85f;             // ...and where it is full
     public const float IslandSmallGain = 0.8f;             // small islands stay low outside an archipelago
-    public const bool ArchipelagosEnabled = true;
+    public static readonly bool ArchipelagosEnabled = WorldgenSwitches.IsOn("Archipelagos");
     public const int ArchipelagoCellBlocks = 1792;         // one archipelago candidate per cell this wide
     public const float ArchipelagoChance = 0.3f;           // chance a cell rolls a candidate
     public const float ArchipelagoSizeSkew = 1f;           // >1 skews the length toward short
@@ -945,7 +945,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float IslandShoreThresholdLift = 0.08f;   // island noise ramps raised this much at the line
     // The archipelago shelf (Dynamic, WorldGen/Ocean/ArchipelagoShelf): under each archipelago ellipse the
     // floor rises to a shallow, wadeable shelf, never past its top, so islands and the floor outside keep their bits.
-    public const bool ArchipelagoShelfEnabled = true;
+    public static readonly bool ArchipelagoShelfEnabled = WorldgenSwitches.IsOn("ArchipelagoShelf");
     public const float ArchipelagoShelfMinDepth = 3f;           // blocks of water where the shelf climbs to an islet...
     public const float ArchipelagoShelfMaxDepth = 6f;           // ...and between the islets
     public const float ArchipelagoShelfDepthNoiseStart = -0.4f; // IslandSmallNoise at which the shelf is deepest...
@@ -968,7 +968,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // The cut fades out across the shore band (OceanShoreWeight..0.5) and across every lake's and
     // river's footprint (TerrainGenerator.RavineCutFade), so a ravine never slices the edge of any
     // water body, sea or pond; the ocean's own gashes are trenches.
-    public const bool RavinesEnabled = true;
+    public static readonly bool RavinesEnabled = WorldgenSwitches.IsOn("Ravines");
     public const float RavineRidgeFrequency = 1f / 900f;   // spacing of candidate canyon lines
     public const float RavineWarpFrequency = 1f / 150f;    // how tightly the lines wind
     public const float RavineWarpAmplitude = 14f;          // blocks of sideways displacement
@@ -997,7 +997,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float CaveIntensityRange = 0.1f;
 
     // --- Noise caves (NoiseCaves) ---
-    public const bool NoiseCavesEnabled = true;
+    public static readonly bool NoiseCavesEnabled = WorldgenSwitches.IsOn("NoiseCaves");
     // Noise is sampled every this many blocks and interpolated; must divide Chunk.Size
     public const int CaveNoiseStride = 4;
 
@@ -1105,7 +1105,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float CavernDepthEnd = 60f;
 
     // --- Worm carvers (WormCarver) ---
-    public const bool WormCavesEnabled = true;
+    public static readonly bool WormCavesEnabled = WorldgenSwitches.IsOn("WormCaves");
     // The world is split into square XZ cells; each cell deterministically spawns its worms
     public const int CarverCellShift = 6;                   // 64-block cells
     public const int CarverCellBlocks = 1 << CarverCellShift;
@@ -1141,7 +1141,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // --- Trees (TreeGenerator) ---
     // Species, placement rules and growth all live in assets/data/trees/*.json; these are the
     // engine-wide switches and cache knobs only. TreesEnabled covers every species (cacti too).
-    public const bool TreesEnabled = true;
+    public static readonly bool TreesEnabled = WorldgenSwitches.IsOn("Trees");
     // No trunk roots this close (Chebyshev) to the origin column, so the surface spawn the
     // camera picks there is always in the open; a species opts out with worldgen.spawnClear false
     public const int TreeSpawnClearRadius = 3;
@@ -1220,7 +1220,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int BarrierBottomY = BarrierTopY - 100;
 
     /// <summary>Whether worldgen stamps the barrier band (BarrierGenerator).</summary>
-    public const bool BarrierEnabled = true;
+    public static readonly bool BarrierEnabled = WorldgenSwitches.IsOn("Barrier");
 
     /// <summary>Frequency of the barrier's 3D patch noise (seed offset 162): a cell in either ramp
     /// is barrier where the noise, mapped to 0..1, is under the ramp's share at its y, so the
@@ -1247,7 +1247,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
 
     /// <summary>Whether worldgen fills hell (HellGenerator): below <see cref="HellTopY"/> every cell
     /// is the hell generator's, cavern pockets in hellrock separated by slabs.</summary>
-    public const bool HellEnabled = true;
+    public static readonly bool HellEnabled = WorldgenSwitches.IsOn("Hell");
 
     /// <summary>Lattice spacing of the hell cavern noise in blocks: a power of two dividing the
     /// chunk size, so neighboring chunks sample the same lattice points.</summary>
@@ -1404,7 +1404,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // classifies, its palette pass rewrites only stone. LayerBandTests holds the band order. First guesses.
 
     /// <summary>Whether worldgen dresses the overworld caves in their cave biome's palette (CaveBiomes).</summary>
-    public const bool CaveBiomesEnabled = true;
+    public static readonly bool CaveBiomesEnabled = WorldgenSwitches.IsOn("CaveBiomes");
 
     /// <summary>Lattice spacing of the three cave-biome noises in blocks: a power of two dividing the chunk
     /// size, so neighboring chunks sample the same lattice points and the point query equals the stamp.</summary>
@@ -1511,7 +1511,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // guesses.
 
     /// <summary>Whether worldgen stamps the cave biome exclusive ores (CaveOres).</summary>
-    public const bool CaveOresEnabled = true;
+    public static readonly bool CaveOresEnabled = WorldgenSwitches.IsOn("CaveOres");
 
     /// <summary>Frequency of the amethyst vein noise (seed offset 183).</summary>
     public const float CaveAmethystFrequency = 1f / 16f;
@@ -1559,7 +1559,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // default seed's rarity
 
     /// <summary>Master switch for the battle towers (<c>TowerPlacement</c>).</summary>
-    public const bool TowersEnabled = true;
+    public static readonly bool TowersEnabled = WorldgenSwitches.IsOn("Towers");
 
     /// <summary>The side of a tower cell: each cell rolls at most one tower, wholly inside it.</summary>
     public const int TowerCellBlocks = 1536;
@@ -1670,7 +1670,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int CloudSlabTopY = 203;
 
     /// <summary>Master switch for the solid cloud patches (<c>CloudPatchGenerator</c>).</summary>
-    public const bool CloudPatchesEnabled = true;
+    public static readonly bool CloudPatchesEnabled = WorldgenSwitches.IsOn("CloudPatches");
 
     /// <summary>Frequency of the 2D noise whose high values outline the cloud patches: patches tens of
     /// blocks across with open sky between them.</summary>

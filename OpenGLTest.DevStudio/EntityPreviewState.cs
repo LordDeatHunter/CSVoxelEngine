@@ -179,21 +179,19 @@ public sealed class EntityPreviewState : IPreviewDriver
     private float _clipTime;
 
     /// <summary>
-    /// The world matrix of <paramref name="part"/> of the previewed model standing at <paramref name="feet"/>:
-    /// the animator's blended pose, or for the chest the active clip alone at its own time, which is what a chest's
-    /// lid shows in the game (<c>ChestLids</c>), or for a crawler (a spider, the scorpion) its own pose, the legs
-    /// solved onto the ground (<see cref="CrawlerMob.PartMatrix"/>).
+    /// Fills <paramref name="parts"/> with the world matrix of every part of the previewed model standing at
+    /// <paramref name="feet"/>: the animator's blended pose, or for the chest the active clip alone at its own time, which
+    /// is what a chest's lid shows in the game (<c>ChestLids</c>), or for a crawler (a spider, the scorpion) its own pose,
+    /// the legs solved onto the ground (<see cref="CrawlerMob.PoseParts"/>).
     /// </summary>
-    public Matrix4x4 PartMatrix(string part, PlayerRig rig, Vector3 feet) =>
-        _clipOnly
-            ? RigPose.PartMatrix(new ClipPose(Animator.Find(Mode), _clipTime), part, rig,
-                Matrix4x4.CreateRotationY(FacingYaw) * Matrix4x4.CreateTranslation(feet))
-            : _rigged is CrawlerMob crawler
-                ? crawler.PartMatrix(part, rig)
-                : _rigged != null
-                    ? _rigged.PartMatrixAt(part, rig,
-                        Matrix4x4.CreateRotationY(FacingYaw) * Matrix4x4.CreateTranslation(feet))
-                    : Animator.GetPartMatrix(part, rig, feet, FacingYaw);
+    public void PoseParts(RigSkeleton skeleton, Vector3 feet, Span<Matrix4x4> parts)
+    {
+        var root = Matrix4x4.CreateRotationY(FacingYaw) * Matrix4x4.CreateTranslation(feet);
+        if (_clipOnly) skeleton.Pose(new ClipPose(Animator.Find(Mode), _clipTime), root, parts);
+        else if (_rigged is CrawlerMob crawler) crawler.PoseParts(skeleton, parts);
+        else if (_rigged != null) _rigged.PosePartsAt(skeleton, root, parts);
+        else skeleton.Pose(Animator, root, parts);
+    }
 
     /// <summary>Seconds one play of the active mode lasts: its clip's length, or the life-cycle mode's own length.</summary>
     public float Duration

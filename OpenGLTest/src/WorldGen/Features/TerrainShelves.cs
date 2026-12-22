@@ -40,7 +40,6 @@ internal static class TerrainShelves
     internal static float TablelandMask(float x, float z, float highland, float oceanWeight, out float rise)
     {
         rise = 0f;
-        // TablelandsEnabled is a compile-time const; a multiplier keeps the toggle a real expression
         var enabled = WorldGenerationConfig.TablelandsEnabled ? 1f : 0f;
         if (WorldSeed.Profile != WorldGenProfile.Dynamic || highland >= 1f) return 0f;
         var coast = 1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.OceanShoreWeight, oceanWeight);

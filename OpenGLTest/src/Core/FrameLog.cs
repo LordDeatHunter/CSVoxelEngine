@@ -99,8 +99,8 @@ public static class FrameLog
         return Blocks[block].AsSpan(frame % BlockFrames * Stride, Stride);
     }
 
-    /// <summary>Writes the CSV; call once at shutdown.</summary>
-    public static void Flush()
+    /// <summary>Writes the CSV; call once at shutdown, with the window's size for the log line.</summary>
+    public static void Flush(int width, int height)
     {
         if (!Enabled) return;
         using var writer = new StreamWriter(Path!, false, new UTF8Encoding(false), 1 << 20);
@@ -120,6 +120,6 @@ public static class FrameLog
             }
             writer.Write('\n');
         }
-        Log.WriteLine($"Frame log: {_count} frames written to {Path}");
+        Log.WriteLine($"Frame log: {_count} frames at {width}x{height} written to {Path}");
     }
 }

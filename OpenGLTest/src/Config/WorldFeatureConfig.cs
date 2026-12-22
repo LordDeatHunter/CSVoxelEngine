@@ -10,7 +10,7 @@ public static class WorldFeatureConfig
 {
     // --- Pebbles (PebbleGenerator) ---
     // Ankle-high stones in rare low-frequency patches; a density roll thins inside them
-    public const bool PebblesEnabled = true;
+    public static readonly bool PebblesEnabled = WorldgenSwitches.IsOn("Pebbles");
     public const float PebblePatchFrequency = 1f / 96f;
     public const float PebblePatchThreshold = 0.25f;
     public const float PebbleDensity = 0.08f;
@@ -29,7 +29,7 @@ public static class WorldFeatureConfig
 
     // --- Flowers (FlowerGenerator over PlantClumps) ---
     // Meadow cross-blocks in clumps on dry grass, only where the forest is open enough
-    public const bool FlowersEnabled = true;
+    public static readonly bool FlowersEnabled = WorldgenSwitches.IsOn("Flowers");
     public const int MeadowCellShift = 5;
     public const int MeadowRadius = 8;
     public const int MeadowJitter = 3;
@@ -45,7 +45,7 @@ public static class WorldFeatureConfig
 
     // --- Dynamic desert flora (DesertFloraGenerator) ---
     // Sparse clumps outside the hard sand core; rolls thin continuously through the erg fringe.
-    public const bool DesertFloraEnabled = true;
+    public static readonly bool DesertFloraEnabled = WorldgenSwitches.IsOn("DesertFlora");
     public const int DesertFloraCellShift = 5;
     public const int DesertFloraRadius = 6;
     public const int DesertFloraJitter = 4;
@@ -63,7 +63,7 @@ public static class WorldFeatureConfig
     // --- Foliage (FoliageGenerator) ---
     // Ground cover on the biome's own surface: forest grass tufts are common, desert dead shrubs
     // sparse. Each is gated by a low-frequency patch and then a position-hash density roll.
-    public const bool FoliageEnabled = true;
+    public static readonly bool FoliageEnabled = WorldgenSwitches.IsOn("Foliage");
     public const float GrassPatchFrequency = 1f / 48f;
     public const float GrassPatchThreshold = 0.05f;
     // The jungle's mud patches (JungleMud, seed offset 188): wet ground where the noise tops the threshold
@@ -93,7 +93,7 @@ public static class WorldFeatureConfig
     // fills a CottonRadius disc: the CottonMinMembers cells nearest the center always, the rest with
     // a density falling from 1 at the center to CottonEdgeDensity at the rim. Clumps never overlap
     // while that spacing exceeds 2 * radius.
-    public const bool CottonEnabled = true;
+    public static readonly bool CottonEnabled = WorldgenSwitches.IsOn("Cotton");
     public const int CottonCellShift = 6;
     public const int CottonJitter = 16;
     public const int CottonRadius = 3;
@@ -113,7 +113,7 @@ public static class WorldFeatureConfig
     public const float WildCropEdgeDensity = 0.15f;
 
     // --- Fallen logs (FallenLogGenerator): a rare hollow log of the biome's tree species on the floor ---
-    public const bool FallenLogsEnabled = true;
+    public static readonly bool FallenLogsEnabled = WorldgenSwitches.IsOn("FallenLogs");
     // One candidate log per 2^FallenLogCellShift-block cell, accepted with FallenLogChance
     public const int FallenLogCellShift = 5;
     public const float FallenLogChance = 0.3f;
@@ -122,7 +122,7 @@ public static class WorldFeatureConfig
 
     // --- Boulders (BoulderGenerator): a rare blob of stone or cobblestone on the forest, taiga,
     // steppe and savanna floor ---
-    public const bool BouldersEnabled = true;
+    public static readonly bool BouldersEnabled = WorldgenSwitches.IsOn("Boulders");
     // One candidate boulder per 2^BoulderCellShift-block cell, accepted with BoulderChance
     public const int BoulderCellShift = 5;
     public const float BoulderChance = 0.2f;
@@ -130,7 +130,7 @@ public static class WorldFeatureConfig
     public const int BoulderMaxBlocks = 4;
 
     // --- Reeds (ReedGenerator): clumps of reeds on the columns at a water's edge ---
-    public const bool ReedsEnabled = true;
+    public static readonly bool ReedsEnabled = WorldgenSwitches.IsOn("Reeds");
     public const int ReedCellShift = 5;
     public const float ReedClumpChance = 0.6f;
     public const int ReedRadius = 2;
@@ -141,28 +141,28 @@ public static class WorldFeatureConfig
     public const int ReedShallowDepth = 1;
 
     // --- Lily pads (LilyPadGenerator): a pad on a still lake's surface ---
-    public const bool LilyPadsEnabled = true;
+    public static readonly bool LilyPadsEnabled = WorldgenSwitches.IsOn("LilyPads");
     public const float LilyPadChance = 0.35f;
 
     /// <summary>Share of existing pad sites that carry a water lily.</summary>
     public const float LilyBloomShare = 0.28f;
 
     // --- Glow mushrooms (GlowMushroomGenerator): a dim cyan light on deep cave floors ---
-    public const bool GlowMushroomsEnabled = true;
+    public static readonly bool GlowMushroomsEnabled = WorldgenSwitches.IsOn("GlowMushrooms");
     public const float GlowMushroomChance = 0.04f;
     // Blocks under the column's height a mushroom needs (deep caves, never the surface)
     public const int GlowMushroomMinDepth = 12;
 
     // --- Cave formations (CaveFormationGenerator): stalactites on ceilings, stalagmites on
     // floors, and a stalagmite under every stalactite's drip point ---
-    public const bool CaveFormationsEnabled = true;
+    public static readonly bool CaveFormationsEnabled = WorldgenSwitches.IsOn("CaveFormations");
     public const float StalactiteChance = 0.03f;
     public const float StalagmiteChance = 0.03f;
     public const int CaveFormationMinDepth = 8;
 
     // --- Gravel and sand pockets (GravelPocketGenerator): loose blobs buried inside stone that
     // cave in when mined ---
-    public const bool GravelPocketsEnabled = true;
+    public static readonly bool GravelPocketsEnabled = WorldgenSwitches.IsOn("GravelPockets");
     public const float GravelPocketFrequency = 1f / 24f;
     // Threshold on the OreNoiseLattice-interpolated field, a touch under the per-cell 0.3 so the
     // smoother field keeps about the same loose share of deep stone
@@ -173,30 +173,30 @@ public static class WorldFeatureConfig
     public const float GravelPocketSandShare = 0.35f;
 
     // --- Cairns (CairnGenerator): a cobblestone stack landmark on a mountain summit ---
-    public const bool CairnsEnabled = true;
+    public static readonly bool CairnsEnabled = WorldgenSwitches.IsOn("Cairns");
     public const int CairnCellShift = 6;
     public const float CairnChance = 0.25f;
 
     // --- Underground pools (UndergroundPoolGenerator): water on cave floors above the lava band
     // and below the sea ---
-    public const bool UndergroundPoolsEnabled = true;
+    public static readonly bool UndergroundPoolsEnabled = WorldgenSwitches.IsOn("UndergroundPools");
     // Blocks under the column's surface a pool needs (entrances and ravine floors stay dry)
     public const int PoolBurial = 8;
 
     // --- Ruined pillars (RuinedPillarGenerator): broken stone-brick columns on the dry land ---
-    public const bool RuinedPillarsEnabled = true;
+    public static readonly bool RuinedPillarsEnabled = WorldgenSwitches.IsOn("RuinedPillars");
     public const int PillarCellShift = 6;
     public const float PillarChance = 0.08f;
     public const int PillarMinHeight = 2;
     public const int PillarMaxHeight = 4;
 
     // --- Desert wells (DesertWellGenerator): a sandstone ring around a sunken pool ---
-    public const bool DesertWellsEnabled = true;
+    public static readonly bool DesertWellsEnabled = WorldgenSwitches.IsOn("DesertWells");
     public const int WellCellShift = 7;
     public const float WellChance = 0.012f;
 
     // --- Ruins (RuinPlacement): hand-authored structure templates with loot chests, stamped on a hashed cell grid ---
-    public const bool RuinsEnabled = true;
+    public static readonly bool RuinsEnabled = WorldgenSwitches.IsOn("Ruins");
     public const int RuinCellShift = 7;
     // Raised from 0.12 when the campsite, standing stones, farmstead, watchtower and desert ribcage joined the two
     // older surface ruins, so those keep about their old rate and the new ones come on top
@@ -213,7 +213,7 @@ public static class WorldFeatureConfig
     public const int RuinUndergroundCover = 16;
 
     // --- Buried dungeons (DungeonPlacement): data/dungeons room-set layouts under a rope shaft from a surface entrance ---
-    public const bool DungeonsEnabled = true;
+    public static readonly bool DungeonsEnabled = WorldgenSwitches.IsOn("Dungeons");
     // Rows of ground every sampled column over a dungeon keeps above its top ceiling, so no room breaks out of a hillside
     public const int DungeonMinCover = 3;
     // Rows a dungeon's bottom floor keeps over the barrier's top
@@ -229,7 +229,7 @@ public static class WorldFeatureConfig
     public const int DungeonOutpostShaftMaxDepth = 60;
 
     // --- Basalt ruins (BasaltRuinPlacement): a basalt_ruin room-set layout in a hell hall's core, 1-3 floors, collapsed ---
-    public const bool BasaltRuinsEnabled = true;
+    public static readonly bool BasaltRuinsEnabled = WorldgenSwitches.IsOn("BasaltRuins");
     // One hashed cell of 1 << shift blocks per hell layer may hold one; the site must land in a hall core
     public const int BasaltRuinCellShift = 7;
     public const float BasaltRuinChance = 0.45f;
@@ -258,7 +258,7 @@ public static class WorldFeatureConfig
     public const int BasaltRuinCacheGenerations = 4;
 
     // --- Waystones (WaystonePlacement): a waystone structure a short walk from a placed ruin, never on its own ---
-    public const bool WaystonesEnabled = true;
+    public static readonly bool WaystonesEnabled = WorldgenSwitches.IsOn("Waystones");
     // The share of placed ruins that get a waystone satellite
     public const float WaystoneSatelliteChance = 0.2f;
     // The share of battle towers that get a waystone in front of their entrance (WaystonePlacement.TryFindTower)
@@ -282,7 +282,7 @@ public static class WorldFeatureConfig
     public const int WaystoneSpawnSiteTries = 64;
 
     // --- Geodes (GeodeGenerator): a crystal-lined hollow sphere deep in rock ---
-    public const bool GeodesEnabled = true;
+    public static readonly bool GeodesEnabled = WorldgenSwitches.IsOn("Geodes");
     public const int GeodeCellShift = 7;
     public const float GeodeChance = 0.25f;
     // The depth band the centers sit in, and the radius range
@@ -292,7 +292,7 @@ public static class WorldFeatureConfig
     public const int GeodeMaxRadius = 3;
 
     // --- Sky citadels (SkyCitadels): a ruined keep and its towers across neighboring islands, joined by plank bridges ---
-    public const bool CitadelsEnabled = true;
+    public static readonly bool CitadelsEnabled = WorldgenSwitches.IsOn("Citadels");
     public const int CitadelCellShift = 10;
     public const float CitadelChance = 0.7f;
     // How far from the cell's rolled point the keep's island may lie, and how far from the keep a tower's island
@@ -309,7 +309,7 @@ public static class WorldFeatureConfig
     public const int CitadelCacheGenerations = 4;
 
     // --- Cenotes (CenoteGenerator): a round sinkhole in the jungle or the savanna down to a clear pool (Dynamic only) ---
-    public const bool CenotesEnabled = true;
+    public static readonly bool CenotesEnabled = WorldgenSwitches.IsOn("Cenotes");
     public const int CenoteCellShift = 7;
     public const float CenoteChance = 0.8f;
     // The pit's radius at its rim, its depth from the ground to the water and the pool's depth
@@ -329,7 +329,7 @@ public static class WorldFeatureConfig
     // --- Desert sinkholes (DesertSinkholes): a deep banded shaft in flat desert down into a cavern (Dynamic only) ---
     // At most one per 2^DesertSinkholeCellShift-block cell, kept with DesertSinkholeChance where the site and its rim
     // ring are dry desert within DesertSinkholeMaxStep of the center's ground.
-    public const bool DesertSinkholesEnabled = true;
+    public static readonly bool DesertSinkholesEnabled = WorldgenSwitches.IsOn("DesertSinkholes");
     public const int DesertSinkholeCellShift = 8;
     public const float DesertSinkholeChance = 0.7f;
     public const int DesertSinkholeMaxStep = 2;
@@ -366,7 +366,7 @@ public static class WorldFeatureConfig
     public const int DesertSinkholeTreeMargin = 3;
 
     // --- Meteor craters (MeteorGenerator): a rare obsidian-lined bowl in the land ---
-    public const bool MeteorsEnabled = true;
+    public static readonly bool MeteorsEnabled = WorldgenSwitches.IsOn("Meteors");
     public const int MeteorCellShift = 8;
     public const float MeteorChance = 0.06f;
     // A crater centered in Charred land rolls against MeteorChance times this (MeteorGenerator.TryGetCrater),
@@ -383,7 +383,7 @@ public static class WorldFeatureConfig
     public const float MeteorBowlSlope = 0.6f;
 
     // --- Hot springs (HotSpringGenerator): a small pond in cold biomes that never freezes ---
-    public const bool HotSpringsEnabled = true;
+    public static readonly bool HotSpringsEnabled = WorldgenSwitches.IsOn("HotSprings");
     public const int SpringCellShift = 7;
     public const float SpringChance = 0.3f;
     public const float SpringMinCold = 0.5f;
@@ -392,7 +392,7 @@ public static class WorldFeatureConfig
     public const int SpringDepth = 2;
 
     // --- Sea stacks (SeaStackGenerator): rock pillars in the shallow ocean ---
-    public const bool SeaStacksEnabled = true;
+    public static readonly bool SeaStacksEnabled = WorldgenSwitches.IsOn("SeaStacks");
     public const int SeaStackCellShift = 6;
     public const float SeaStackChance = 0.25f;
     public const int SeaStackRadius = 2;
@@ -542,7 +542,7 @@ public static class WorldFeatureConfig
     public const int OceanGlowMossMinDepth = 40;
 
     // --- Oases (OasisGenerator): a green pocket deep in the desert, its own pond and palm ---
-    public const bool OasesEnabled = true;
+    public static readonly bool OasesEnabled = WorldgenSwitches.IsOn("Oases");
     public const int OasisCellShift = 7;
     public const float OasisChance = 0.25f;
     // The pond: a lobed outline (Shapes/LobedOutline) of this nominal radius, its lobes reaching this share of it in

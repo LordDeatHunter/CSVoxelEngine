@@ -3,7 +3,7 @@
 // the view once it is off to one side. Run from OpenGLTest/, once per time, copying visual/sun-dazzle/
 // aside between runs:
 //   $env:VOXEL_SCRIPT='visual-examples/sun-dazzle.json'; $env:VOXEL_TIME='<t>'
-//   bin/Release/net9.0/VoxelEngine.exe
+//   bin/Release/net10.0/VoxelEngine.exe
 // Times: 395 (a low sun at yaw ~160, pitch ~11, as in godrays.json: the shots land ~15-25 s in).
 // High over the wood west of the origin, flying so the poses hold: straight at the sun (the core
 // swallows the disc, rays fan out, the whole view lifts), then turned off it in steps (the dazzle

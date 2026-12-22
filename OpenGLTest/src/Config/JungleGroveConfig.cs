@@ -7,7 +7,7 @@ namespace VoxelEngine.Config;
 public static class JungleGroveConfig
 {
     /// <summary>Whether worldgen digs groves at all (Dynamic worlds only).</summary>
-    public const bool Enabled = true;
+    public static readonly bool Enabled = WorldgenSwitches.IsOn("JungleGrove");
 
     /// <summary>Groves are decided per 2^shift-block cell (256): each cell rolls <see cref="Chance"/> for one, kept
     /// only where the land over it is jungle.</summary>

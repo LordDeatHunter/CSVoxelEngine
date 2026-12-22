@@ -9,9 +9,10 @@ namespace VoxelEngine.Map;
 /// The map's tiles for one client world. It keeps a <see cref="MapTile"/> per (layer, chunk column) and rescans the
 /// stale ones a few a frame, nearest first:
 /// <list type="bullet">
-/// <item>a column comes due when a chunk in it is meshed (<see cref="MarkColumnDirty"/>, hooked to
+/// <item>a column comes due when a chunk in it is meshed (<see cref="MarkChunkDirty"/>, hooked to
 /// <see cref="ChunkManager.ChunkMeshed"/>): every block edit ends in a remesh, so a placed or broken block, a blast,
-/// flowing fluid or a server's mirrored edit all reach the map with no hook of their own;</item>
+/// flowing fluid or a server's mirrored edit all reach the map with no hook of their own. A chunk that lies deeper than
+/// the tile looked (<see cref="MapTile.LowestChunk"/>), as most of a streamed column does, changes nothing on it;</item>
 /// <item>and when the player enters a new chunk column or the layer changes, every column within
 /// <see cref="MapConfig.ScanRadiusChunks"/> that has no tile for the layer yet.</item>
 /// </list>
@@ -26,10 +27,14 @@ public sealed class MapTracker(IMapCells cells)
     private readonly MapLayerSelector _selector = new();
     private readonly Dictionary<(MapLayer Layer, int X, int Z), MapTile> _tiles = new();
     private readonly HashSet<(int X, int Z)> _dirty = [];
-    private readonly List<(int X, int Z, int DistanceSq)> _pick = [];
+    // The due columns nearest the player, nearest first: what this frame scans
+    private readonly List<(int X, int Z, int DistanceSq)> _pick = new(MapConfig.TilesPerFrame + 1);
+    private readonly List<(int X, int Z)> _far = [];
     private readonly List<(MapLayer Layer, int X, int Z)> _pickKeys = [];
     private readonly List<MapTile> _changed = [];
     private MapTile? _spare;
+    // Scans the elapsed time has paid for (MapConfig.TilesPerSecond); full at first, so a map shows at once
+    private float _scanCredit = MapConfig.TilesPerFrame;
     private (int X, int Z)? _focus;
 
     /// <summary>The layer the map shows.</summary>
@@ -50,12 +55,17 @@ public sealed class MapTracker(IMapCells cells)
     // Whether a layer's tiles are the explored map, kept for the session and saved; a cave slice's are neither
     private static bool IsExplored(MapLayer layer) => layer.Kind != MapLayerKind.Cave;
 
-    /// <summary>A copy of every surface and sky tile, for the save (which may encode it off the main thread).</summary>
+    /// <summary>Every surface and sky tile, for the save (which may encode them off the main thread). They are the
+    /// tracker's own, not copies: a tile handed out is never written again (<see cref="MapTile.IsExported"/>).</summary>
     public List<(MapLayerKind Kind, MapTile Tile)> ExportExplored()
     {
         var tiles = new List<(MapLayerKind, MapTile)>();
         foreach (var ((layer, _, _), tile) in _tiles)
-            if (IsExplored(layer)) tiles.Add((layer.Kind, tile.Clone()));
+        {
+            if (!IsExplored(layer)) continue;
+            tile.IsExported = true;
+            tiles.Add((layer.Kind, tile));
+        }
         return tiles;
     }
 
@@ -75,13 +85,19 @@ public sealed class MapTracker(IMapCells cells)
     public bool TryGetTile(int chunkX, int chunkZ, out MapTile tile) =>
         _tiles.TryGetValue((Layer, chunkX, chunkZ), out tile!);
 
-    /// <summary>Chunk column (chunkX, chunkZ) changed (a chunk in it was meshed): rescan it when it is near.</summary>
-    public void MarkColumnDirty(int chunkX, int chunkZ) => _dirty.Add((chunkX, chunkZ));
+    /// <summary>Chunk (chunkX, chunkY, chunkZ) changed (it was meshed): rescan its column when it is near, unless the
+    /// column's tile never looked that deep.</summary>
+    public void MarkChunkDirty(int chunkX, int chunkY, int chunkZ)
+    {
+        if (chunkY << Chunk.SizeShift > Layer.TopY) return;
+        if (TryGetTile(chunkX, chunkZ, out var tile) && chunkY < tile.LowestChunk) return;
+        _dirty.Add((chunkX, chunkZ));
+    }
 
     /// <summary>
     /// The frame's step for an eye at <paramref name="eye"/>: picks the layer (with its switch hold), queues the
-    /// columns around a newly entered chunk column and rescans up to <see cref="MapConfig.TilesPerFrame"/> of the due
-    /// ones, nearest first. <see cref="Changed"/> lists them afterwards.
+    /// columns around a newly entered chunk column and rescans the due ones, nearest first, as
+    /// many as <see cref="MapConfig.TilesPerSecond"/> and <see cref="MapConfig.TilesPerFrame"/> allow. <see cref="Changed"/> lists them afterwards.
     /// </summary>
     public void Update(Vector3 eye, float deltaTime)
     {
@@ -98,6 +114,7 @@ public sealed class MapTracker(IMapCells cells)
             QueueAround(focus.Item1, focus.Item2, missingOnly: _focus != null);
             _focus = focus;
         }
+        _scanCredit = MathF.Min(_scanCredit + deltaTime * MapConfig.TilesPerSecond, MapConfig.TilesPerFrame);
         ScanDue(focus.Item1, focus.Item2);
         if (_tiles.Count > MapConfig.MaxTiles)
             EvictFarthest(focus.Item1, focus.Item2);
@@ -142,33 +159,36 @@ public sealed class MapTracker(IMapCells cells)
     // Rescans the nearest due columns; one beyond the scan radius is dropped (it comes back if the player returns)
     private void ScanDue(int focusX, int focusZ)
     {
-        if (_dirty.Count == 0) return;
+        var limit = (int)_scanCredit;
+        if (_dirty.Count == 0 || limit == 0) return;
         const int radiusSq = MapConfig.ScanRadiusChunks * MapConfig.ScanRadiusChunks;
         _pick.Clear();
+        _far.Clear();
         foreach (var (x, z) in _dirty)
         {
             var distanceSq = (x - focusX) * (x - focusX) + (z - focusZ) * (z - focusZ);
-            _pick.Add((x, z, distanceSq));
-        }
-        _pick.Sort((a, b) => a.DistanceSq.CompareTo(b.DistanceSq));
-
-        var scanned = 0;
-        foreach (var (x, z, distanceSq) in _pick)
-        {
             if (distanceSq > radiusSq)
             {
-                _dirty.Remove((x, z));
+                _far.Add((x, z));
                 continue;
             }
-            if (scanned == MapConfig.TilesPerFrame) continue;
-            _dirty.Remove((x, z));
-            Scan(x, z);
-            scanned++;
+
+            if (_pick.Count == limit && distanceSq >= _pick[^1].DistanceSq) continue;
+            var at = _pick.Count;
+            while (at > 0 && _pick[at - 1].DistanceSq > distanceSq) at--;
+            _pick.Insert(at, (x, z, distanceSq));
+            if (_pick.Count > limit) _pick.RemoveAt(limit);
         }
+
+        _scanCredit -= _pick.Count;
+        foreach (var column in _far) _dirty.Remove(column);
+        // Off the list first: a scan may put its southern neighbor back on it
+        foreach (var (x, z, _) in _pick) _dirty.Remove((x, z));
+        foreach (var (x, z, _) in _pick) Scan(x, z);
     }
 
     // Scans into a spare tile and swaps it in only when it found something, so an explored tile whose chunks have
-    // since unloaded is never blanked; the tile it replaces becomes the next spare
+    // since unloaded is never blanked; the tile it replaces becomes the next spare, unless a save may still read it
     private void Scan(int chunkX, int chunkZ)
     {
         var layer = Layer;
@@ -177,8 +197,7 @@ public sealed class MapTracker(IMapCells cells)
         _spare = null;
         fresh.ChunkX = chunkX;
         fresh.ChunkZ = chunkZ;
-        MapColumnScanner.Scan(cells, layer, fresh, north);
-        if (!fresh.AnyKnown)
+        if (!MapColumnScanner.Scan(cells, layer, fresh, north))
         {
             _spare = fresh;
             return;
@@ -191,7 +210,7 @@ public sealed class MapTracker(IMapCells cells)
         if (IsExplored(layer)) ExploredVersion++;
         if (replaced != null)
         {
-            _spare = replaced;
+            if (!replaced.IsExported) _spare = replaced;
             return;
         }
         // The tile to the south shades its top row against this one, which it found missing

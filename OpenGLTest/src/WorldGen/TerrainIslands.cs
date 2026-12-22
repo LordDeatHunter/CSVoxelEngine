@@ -94,7 +94,6 @@ internal static class TerrainIslands
     /// max.</summary>
     internal static float ArchipelagoWeight(float x, float z)
     {
-        // A multiplier, not an early return: the flag is a compile-time const.
         var enabled = WorldGenerationConfig.ArchipelagosEnabled ? 1f : 0f;
         var cellBlocks = WorldGenerationConfig.ArchipelagoCellBlocks;
         TerrainSites.CellRange(x, cellBlocks, WorldGenerationConfig.ArchipelagoMaxHalfLength, out var minX,

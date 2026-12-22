@@ -11,7 +11,7 @@ namespace VoxelEngine.Entities.Posing;
 public static class RigPose
 {
     // Longest parent chain composed before a cycle is assumed.
-    private const int MaxChainDepth = 16;
+    internal const int MaxChainDepth = 16;
 
     /// <summary>
     /// World matrix of <paramref name="part"/> under <paramref name="pose"/>: its animated local transform
@@ -35,28 +35,31 @@ public static class RigPose
         if (depth > MaxChainDepth) return false;
         var part = rig.Parts[name];
 
-        Matrix4x4 parentMatrix;
-        Vector3 parentPivot;
-        var tr = pose.LocalTransform(name);
-        var shift = tr.Translation;
+        var parentMatrix = root;
         if (part.Parent != null && rig.Parts.TryGetValue(part.Parent, out var parent))
         {
             if (!TryCompose(pose, part.Parent, rig, root, depth + 1, out parentMatrix)) return false;
-            parentPivot = parent.Pivot;
-            if (!parent.RestAxes.IsIdentity) shift = Vector3.TransformNormal(shift, parent.RestAxes);
         }
         else
         {
-            parentMatrix = root;
-            parentPivot = Vector3.Zero;
+            parent = null;
         }
+
+        matrix = Link(pose.LocalTransform(name), part, parent) * parentMatrix;
+        return true;
+    }
+
+    /// <summary>One link of the chain: <paramref name="part"/>'s matrix relative to <paramref name="parent"/>'s, or to
+    /// the root's for a top-level part (null).</summary>
+    internal static Matrix4x4 Link(in AnimationClip.BoneTransform tr, PlayerRig.RigPart part, PlayerRig.RigPart? parent)
+    {
+        var shift = tr.Translation;
+        if (parent != null && !parent.RestAxes.IsIdentity) shift = Vector3.TransformNormal(shift, parent.RestAxes);
 
         var local = Matrix4x4.CreateScale(tr.Scale) * Matrix4x4.CreateFromQuaternion(tr.Rotation);
         // Geometry already includes the rest pose. Apply joint deltas in its authored axes.
         if (!part.RestAxes.IsIdentity)
             local = Matrix4x4.Transpose(part.RestAxes) * local * part.RestAxes;
-        local *= Matrix4x4.CreateTranslation(part.Pivot - parentPivot + shift);
-        matrix = local * parentMatrix;
-        return true;
+        return local * Matrix4x4.CreateTranslation(part.Pivot - (parent?.Pivot ?? Vector3.Zero) + shift);
     }
 }

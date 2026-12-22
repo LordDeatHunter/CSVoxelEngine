@@ -33,6 +33,9 @@ internal static class ChunkTerrainFill
     /// <summary>Each generation worker's cave biome map, reused chunk after chunk (CaveBiomes.Fill writes every cell).</summary>
     [ThreadStatic] private static CaveBiomeMap? t_caveMap;
 
+    // The dense work array of a lake planner's query, which runs inside another chunk's fill and never inside its own kind
+    [ThreadStatic] private static ushort[]? t_probeBlocks;
+
     /// <summary>
     /// Fills the terrain columns (grass / dirt / stone by depth), lets the cave carvers clear
     /// their air out of the result, floods everything below sea level, then stamps trees onto
@@ -50,7 +53,7 @@ internal static class ChunkTerrainFill
         var genStart = System.Diagnostics.Stopwatch.GetTimestamp();
         timer?.Begin(genStart);
         // The stamps write a dense id array that used to arrive zeroed with the chunk; the scratch is reused
-        var blocks = generateLakes ? ChunkBlocks.DenseScratch : new ushort[BlockCount];
+        var blocks = generateLakes ? ChunkBlocks.DenseScratch : t_probeBlocks ??= new ushort[BlockCount];
         Array.Clear(blocks);
         var column = ColumnCache.Get((int)chunk.Position.X, (int)chunk.Position.Z);
         var lowerBoundY = chunk.LowerBoundY;
@@ -713,7 +716,7 @@ internal static class ChunkTerrainFill
     }
 
     // The waystone satellites stand only beside ruins, so they need both switches
-    private const bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
+    private static readonly bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
 
     /// <summary>The vulcanite ore (<see cref="VulcaniteGenerator.Stamp"/>) over the basalt the barrier band and hell
     /// just laid, before any hell tree or ruin writes over the cavern and after every other stamp of the band.</summary>

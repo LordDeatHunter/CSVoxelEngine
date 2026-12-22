@@ -7,7 +7,7 @@ namespace VoxelEngine.Config;
 public static class SpiderDenConfig
 {
     /// <summary>Whether worldgen digs dens at all.</summary>
-    public const bool Enabled = true;
+    public static readonly bool Enabled = WorldgenSwitches.IsOn("SpiderDen");
 
     /// <summary>Dens are decided per 2^shift-block cell (256): each cell rolls <see cref="Chance"/> for one.</summary>
     public const int CellShift = 8;

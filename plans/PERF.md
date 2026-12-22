@@ -8,10 +8,8 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21: a full FPS audit on the desktop re-ranked group A for a frame the CPU limits as often as
-the GPU, added entries from F57 to F90 and G21-G25, and added `tools/perf-bench.py` (see "How to measure"). Earlier that day (G12 landed: per-thread mesh pool shelves, lock-free chop damage reads; G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
-(`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
-sampled shares are per thread group and only rank the work.
+and 2026-11-05). Last updated 2026-12-22: the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
+desktop: landed, ruled out with numbers, or left below because they need another machine, the owner's decision or a new renderer.
 
 ## In progress
 
@@ -19,231 +17,21 @@ Nothing. (C1, the column fill use-gating, landed as PR #8; its numbers are under
 
 ## Open
 
-**Ranking (2026-12-21, desktop RTX 3070 and i5-12600KF, 1280x720, High).** The older ranking came from a T1000 laptop that is
-always GPU-bound. On the desktop there are two regimes, and an entry only gives fps in the one that limits the frame:
+**Where the frame stands (2026-12-22, desktop RTX 3070 and i5-12600KF, 1920x1080, High, `perf-bench`, 2 plays).** An entry only gives
+fps in the part that limits the frame:
 
-- **Standing still outdoors is GPU-bound** (the CPU waited on the fence in 70-91% of the frames), but only just: the main thread
-  needs 2.2-2.7 ms of a 3.3-3.6 ms frame, so GPU wins stop paying after about 1 ms unless the CPU items land too.
-- **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
-  entries pay there directly.
+| | fps | 1% low | main thread | GPU | GPU held the frame | GPU at 1440p | at 4K |
+|---|---|---|---|---|---|---|---|
+| Standing outdoors | 380 | 226 | 0.9 ms | 2.55 ms | 100% | 3.54 ms | 5.92 ms |
+| Flying | 265 | 104 | 2.2 ms | 3.40 ms | 80% | 4.19 ms | 6.31 ms |
+| Caves | 674 | 257 | 1.0 ms | 1.34 ms | 78% | 1.88 ms | 3.15 ms |
 
-Take them in this order: the two that are nearly free (F77, a publish flag; F57, a hitch every second), the measured CPU wins
-(F12, F59, F60, F22, F61), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadowNear` (0.4). Trees are 29% of a settled generated view
+(F25), so the leaf styles of F76 are the next lever that is not a new renderer.
 
 ### A. Frame time (FPS)
 
-#### Main thread
-
-- [ ] **`F57` Lantern sweep over every loaded chunk** - P0, S.
-  - **Files**: `Simulation/Lanterns/LanternManager.cs` (`StockUnclaimed`), `Chunks/SweptChunks.cs`, `Content` (`SweptById`).
-    Once a second it walks all 17,000 loaded chunks and hashes each one, to find generated lanterns that need their fuel.
-    Index the chunks that hold a lantern the way `SweptChunks` already does for power blocks, or look at a chunk once, on arrival.
-  - **Win**: measured (`lanterns.sweep` zone): one frame a second loses 2.1 ms (p50, worst 3.8) at rest and 5.0-5.4 ms (p50, worst
-    22.9) while streaming; it is the source of the 18-26 ms `entities` spikes. The mean will barely move; the 1% low should.
-  - **Verify**: the zone, and the `entities` row of the slowest frames in `perf-bench`. **Invariant**: every generated lantern is
-    still stocked once per load, also one in a chunk that loads later or gets its lantern from an edit.
-
-- [ ] **`F12` One flat cull table for the per-frame chunk walks** - P0, M. (Was "Shared per-frame chunk walks", low priority.)
-  - **Files**: `TerrainPasses.RenderWorld`/`CullWater`, `ShadowPass.DrawChunkCasters`, `ReflectionPass`, `ChunkRenderLists`,
-    `Chunk.lifetime`. Each pass visits every `Renderable` chunk object, writes its `lifetime`, and tests six planes one at a time.
-    Keep the box corners (and slice, ranges, cave stamp, fade start) in flat arrays beside `Renderable`, test eight boxes at once
-    with `Vector256`, and advance `lifetime` only for chunks still fading.
-  - **Win**: measured with a throwaway prototype of `RenderWorld` alone (in-process arms, same visible chunk count): `worldPass`
-    CPU 0.87 -> 0.35 ms settled (-0.51 +-0.07), 1.48 -> 0.96 streaming (-0.53 +-0.34), 1.90 -> 0.63 in caves (-1.27 +-0.31).
-    The shadow walk is another 0.21 / 0.40 / 0.38 ms; about two thirds of it should follow (*estimated*). The sort is only
-    0.03-0.07 ms and the GL submission 0.01 ms, so caching the order or the draw calls is not where the time is.
-  - **Then**: the command fill (0.12 settled, 0.32 in caves) can be cached per chunk until the eye changes chunk.
-  - **Verify**: `perf-bench` arms; a headless test of the vector mask against `Frustum.IntersectsAABB` over random boxes and views.
-    **Invariant**: the same chunks in the same order (state the tie-break); zero allocation; every place that changes a chunk's
-    slice, ranges, visibility or list index updates the table; `LodCoverPass` and the fluid pass still see the fade.
-
-- [ ] **`F59` The LOD cover pass never goes idle** - P1, S.
-  - **Files**: `Lod/LodCoverPass.cs` (`UpdateCoverFlags`), `LodRegionSet.cs` (the shared version). It is written to stop 1 s after
-    its inputs last moved, but every region added or replaced bumps one version and restarts a pass over all regions, and the far
-    scanner does that about once a second for minutes. Refresh only the new region and its parent on a region change, and walk the
-    near groups only when a chunk's mesh or the camera's chunk changed.
-  - **Win**: measured ceiling (arm that skips the pass): `lod` CPU 0.219 -> 0.012 ms settled, -0.38 streaming, -0.39 in caves.
-    *Estimated* 0.15-0.2 settled and 0.25-0.35 elsewhere, since some of the work has to stay.
-  - **Verify**: the `lod.cover` zone; a debug comparison with a full refresh. **Invariant**: never a hole or an overlap between LOD
-    levels and chunks; a fade that ends raises no event, so each cause keeps its own short timer.
-
-- [ ] **`F60` Pose each mob once a frame, by bone index** - P1, M.
-  - **Files**: `Entities/Posing/RigPose.cs`, `Entities/EntityAnimator.cs`, `AnimationClip.cs`, `Rendering/Actors/MobPasses.cs`,
-    `ShadowPass.AddRigCasters`, `RigMeshes.cs`. Every part matrix is rebuilt in the shadow pass, again in the entity pass and again
-    in the mirror; each part walks to its root through string-keyed lookups, and the cull runs after the matrix is built, so mobs
-    behind the camera pay in full. Resolve bones to indices at load, fill one matrix array per mob per frame parents first, and
-    test one whole-mob box before posing.
-  - **Win**: measured ceiling (arm without mob draws and mob shadows): `entityPass` -0.21 and `shadowNear` -0.21 ms settled, much
-    the same in caves. *Estimated* 0.2-0.3 ms saved; it grows with the mob count.
-  - **Verify**: a headless bit-for-bit comparison of the new pose array with today's `PartMatrix`; perf-lab `mobs`. **Invariant**:
-    the same matrix product order; the whole-mob box covers held items, armor and overshooting clips; mirrors and DevStudio too.
-
-- [ ] **`F22` Map scanning off the frame** - P1, S. (Was P3.)
-  - **Files**: `Map/MapTracker.cs` (`ScanDue`), `MapColumnScanner.cs`, `Rendering/WorldRenderer.cs` (the hook passes no Y). Every
-    meshed chunk marks its whole map column, however deep it is; each frame copies and sorts all dirty columns, then rescans up to
-    12 of them cell by cell. Skip chunks below the column's known surface, budget in microseconds, walk by chunk palette, or scan
-    on a worker and only upload on the main thread.
-  - **Win**: measured (`map.scan` zone and an arm without it): 0.41-0.44 ms a frame while flying, p99 1.3; 0.8 ms (p99 5.0) while a
-    world loads; it is 90% of `uiPass` when moving. Nothing at rest. *Estimated* 80-90% of that.
-  - **Verify**: the zone; the map after a flight against a full rescan. **Invariant**: no stale tile in any layer (cave, hell, sky).
-
-- [ ] **`F61` Cave-cull walk through a dense window** - P1, M.
-  - **Files**: `Chunks/ChunkVisibilityGraph.cs`, `ChunkMap`. A rerun visits up to 20,000 cells with a `ConcurrentDictionary` lookup
-    each. Keep an array over the load window with each chunk's visibility set, updated where chunks register, mesh and unload.
-  - **Win**: measured (new `caves.walk` zone; no profiler row covers it, it reads as `other`): 0.67-0.77 ms a frame while streaming,
-    2.9 ms per rerun on about a quarter of the frames, p99 4.6-4.8, worst 10.5. Nothing at rest. *Estimated* 0.4-0.6 ms.
-  - **Verify**: the zone; a headless comparison with the dictionary walk. **Invariant**: an unknown or stale cell reads as open,
-    or a visible chunk disappears.
-
-- [ ] **`F63` LOD regions rebuilt while real chunks hide them** - P2, M.
-  - **Files**: `Lod/LodRegionClaims.cs` (`MarkColumnChanged`), `Lod/Cells/LodFarScanner.cs`, `LodManager.cs`. Any changed column
-    rebuilds and re-uploads its region, covered or not. In the captures one region next to the player logged its vertex cap 78
-    times in 57 s. Hold the rebuild until the region is about to show, and find what keeps dirtying it.
-  - **Win**: *estimated* 0.01-0.03 ms, plus fewer 1-3 ms `lod` frames. **Invariant**: a held region is rebuilt before it shows.
-  - [ ] **A bug in the same place**: `LodVoxelMesher.AddQuad` stops at 65,535 vertices and silently drops the rest of the region, on
-    the assumption that no real region gets there. The captures log it 50-510 times each, so parts of the far terrain can be missing.
-    Split such a region or send 32-bit indices (`LodNetCodec`, a protocol bump).
-
-- [ ] **`F64` Per-frame walks for torches and steam** - P2, S.
-  - **Files**: `Particles/AmbientEffects.cs`. Both loop over all of `Renderable` testing a field that is null almost everywhere;
-    `ChunkRenderLists.ChestChunks` already shows the pattern for a short list.
-  - **Win**: `fires.torches` measured 0.034 ms settled, 0.069 streaming, 0.136 in caves; the steam walk should cost about the same
-    (*estimated*). **Invariant**: the same particles.
-
-- [ ] **`F70` Smaller main-thread hitches** - P2, each S-M. None moves the mean; each takes a kind of slow frame away.
-  - [ ] Chunk unloads in slices (`ChunkManager`): 1-3 ms at each border crossing, 12-14 ms worst (measured).
-  - [ ] Mesh uploads by time and bytes instead of 32 a frame (`ChunkMeshScheduler.ApplyCompletedMeshes`): `chunkApply` is up to
-    7.6 ms (measured).
-  - [ ] Geometry pool growth in 16-32 MB steps ahead of need (`ChunkGeometryPool`): a 103 ms frame followed one growth step of
-    about 512 MB (matched by log order only; see also F30).
-  - [ ] Edit remeshes of one edit in parallel (`ChunkMeshScheduler.ImmediateRemeshWithBorders`): up to 4 builds run one after
-    another at 0.7-1.0 ms each. The main thread must run any unstarted build itself.
-  - [ ] First-use costs behind the loading screen (`Program`, `RenderManager`): the first world frames cost 138-158 ms in `lighting`
-    and 52-81 ms in `entities` and `uiPass`. Warm the shaders and passes before the world shows.
-  - [ ] Autosave (`WorldPersistence`, `MapTracker`): it clones every explored map tile and builds the JSON on the main thread once a
-    minute. Unmeasured; time it on a large save first.
-  - [ ] Random ticks spread over frames (`RandomTickManager`): about 0.5 ms on a few percent of the frames.
-
-- [ ] **`F75` Station and block-entity draws have no cull** - P2, S. `Rendering/Actors/StationPasses.cs`, `StumpLogPass.cs`: querns,
-  power parts, ingot piles, kilns, crucibles and castings draw one by one with no view or distance test. No capture holds a built
-  base, so the size is unknown. **Next**: a perf-lab scenario with a full workshop, then cull per chunk like the chests.
-
-- [ ] **`F79` Small CPU cleanups** - P3, S. Together under about 0.1 ms, so only when the file is open anyway: a per-frame uniform
-  buffer instead of ~55 `SetUniform` calls per program (0.01-0.03 ms); `TextureUnitCache` tracks 5 units, so units 6 and 7 rebind on
-  every replay; HUD text and icon batching (0.02-0.03 ms with the overlay off); `foreach` over interface lists in `AmbientEffects`
-  and `WildlifeManager`; `MobCaps` recounts.
-
-- [ ] **`F8` `lod` CPU spike and `lodPass` worst** (low priority; T1000: 0.91 ms, 6%, worst 10.7 ms GPU). F59 has the everyday cost.
-  - **Files**: `Lod/LodManager.cs`, `LodCoverPass.cs`, `LodRegionSet.cs`. The 1306 ms single-frame `lod`
-    spike of 2026-10-28 did not reproduce in three 2026-10-31 runs (worst 24-31 ms). If it returns,
-    capture a per-region `// TEMP-DIAG` timer (unload storm vs synchronous work vs cover pass) before assuming a cause.
-  - **Win**: estimated; only the rare hitch. **Verify**: perf-fly `lod` worst over three runs, far-teleport
-    leg. **Invariant**: LOD nesting and burial unchanged; GL on the main thread.
-
 #### GPU
-
-- [ ] **`F62` Skip empty sub-boxes in the Hi-Z cull** - P1, M.
-  - **Files**: `hiz-cull-compute.glsl` and its twin `Rendering/HizOcclusion.cs`, `ChunkDrawBatch.cs` (`ChunkInfo`), the mesh builder.
-    The cull splits a chunk into 4x4x4 boxes and keeps the draw if any box may be visible, also one that holds only air. Store a
-    64-bit mask of the boxes with geometry per index part, and test only those. This is the cheap version of F9's slab idea.
-  - **Win**: *estimated* 0.05-0.15 ms GPU of `worldPass`. **Next**: count the draws it would drop before building it.
-  - **Verify**: the `ChunkOcclusionCuller` readback tests, a pixel diff. **Invariant**: the mask is conservative (sway, fins,
-    blocks that reach past their cell).
-
-- [ ] **`F65` Draw chunks, then the far LOD, then the sky** - P2, M.
-  - **Files**: `WorldRenderer.cs`, `TerrainPasses.RenderLod`, `RenderManager.BeginFrame`, `SkyRenderer.cs`, `ChunkOcclusionCuller.cs`.
-    Today the sky fills the screen, the LOD paints over it and the chunks over both. With nothing fading in view the reverse order
-    lets depth reject the hidden parts, and one more Hi-Z pass can drop whole LOD groups behind hills.
-  - **Win**: *estimated* 0.04-0.12 ms GPU at ground level (`lodPass` 0.14-0.16 and the sky's 0.08 are the ceiling).
-  - **Invariant**: today's order whenever a chunk or region fades; a pixel diff at the LOD border, where equal depths would flip.
-
-- [ ] **`F66` Skip bloom when nothing glows** - P2, S. `ScreenSpace/BloomRenderer.cs`: the whole chain runs with an empty glow buffer.
-  Put the first downsample in an any-samples query and the rest under conditional rendering. **Win**: measured ceiling (bloom=0 arm)
-  0.17 ms GPU at 720p, only on frames with no emitter in view (0 at the bench pose). It grows with resolution.
-
-- [ ] **`F67` Copy the scene for refraction only when water shows** - P2, S. `TerrainPasses.RenderWorldTranslucent`,
-  `RenderTargets.CopyScene`, `WaterSight.cs`: the copy runs when near water is in the view cone, also behind a hill; the mirror
-  already checks. **Win**: *estimated* 0.03-0.08 ms GPU on those frames; `waterPass` is 0.10 in all. **Invariant**: right on the very
-  frame water appears; the depth copy has other readers.
-
-- [ ] **`F68` FXAA and tone mapping as a compute pass** - P2, M. `post-fragment.glsl`, `PostProcessRenderer.cs`: an edge pixel converts
-  25 texels to display color, its neighbors the same ones again. Tiles in shared memory convert each once. **Win**: *estimated*
-  0.05-0.12 ms GPU of `postPass`'s 0.27 in foliage, more at higher resolutions. Unlike the ruled-out two-pass version it writes no
-  intermediate texture. **Invariant**: a pixel diff; the wobble and shockwave paths keep the old shader.
-
-- [ ] **`F69` Chunk programs per frame state** - P2, M. `RenderManager` (`InitWorldProgram`), `ChunkWorldProgram.cs`,
-  `test-fragment.glsl`: compile variants without the light loop, the wet-eye path and the mirror clip, and turn load-time uniforms
-  into defines. **Win**: *estimated* 0.03-0.10 ms GPU (F47 is the precedent). **Invariant**: the far LOD draws ice and glass through
-  the opaque program, so its variant keeps those terms.
-
-- [ ] **`F9` GPU occlusion culling** (the old Phase 5): the opaque chunk pass's order-preserving Hi-Z cull
-  landed 2026-11-01, see Reference (its sub-box test, F51, 2026-12-05). Left open: the mirror and translucent
-  passes are not occlusion-culled, the shadow cascades gain nothing, and the frustum test and sort stay on the CPU.
-  The lever left is inside the commands the cull keeps: a 2026-12-05 `// TEMP-DIAG` (perf-cull, T1000) redrew every
-  kept opaque command alone against the final depth under an any-samples query, and ~180 kept commands holding
-  70-74% of the drawn indices at the perf-lab worldgen pose (47-98% along perf-fly) passed no sample. They are whole
-  chunks the Hi-Z cannot prove hidden at its half-resolution, conservative-max pyramid. Untried: per-section commands
-  (a chunk's opaque range split into vertical slabs with their own boxes, so a slab under the surface is culled
-  while the top one draws; that is a mesh-layout change, perf-mesh-weight's area), and a depth pyramid from a cheap
-  occluder pass (the LOD or the previous frame's near chunks) drawn before the first segment.
-
-- [ ] **`F52` Settled main-thread allocations** (CPU, low priority while GPU-bound; perf-cull, 2026-12-05).
-  - **Measured** (`// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around every `FrameProfiler` section, T1000,
-    perf-lab worldgen settled and perf-fly): 11-14 KB a frame after F51's selection fix, by section about
-    `fluidTick` 2.3-4.8 KB, `fluidWake` 0-2.0 KB, `entities` 1.9 KB, `uiPass` 1.0-3.3 KB, `chunkDirty` 1.0-1.1 KB,
-    `entityPass` 0.55 KB, `shadowNear` 0.35 KB, `lod` 0.2-0.4 KB, `publish` 0.26 KB, `lighting` 88 B, `godPass` 32 B.
-    The selection outline was 3.97 KB a frame and is fixed (see Landed results, F51).
-  - **Files**: attribute each with a section-local `// TEMP-DIAG` byte counter first (closures, LINQ, boxed
-    enumerators, string formatting); `Simulation/Fluid*`, `Entities/`, `UI/`.
-  - **Win**: estimated; fewer gen0 collections settled (~0.8 MB/s at 60 fps). **Verify**: the same per-section byte
-    counter, deterministic. **Invariant**: no behavior change; pools hold no state between frames.
-
-- [ ] **`F11` GC attribution while streaming** (10-45 gen0/s streaming, 3-7 settled, 2026-10-31).
-  - **Files**: measure first with `// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around the main-thread
-    sections and around worker `GenerateBlockData`/`GenerateMeshData`, or `dotnet-counters` if installed.
-    Legitimate: `Chunk` arrays, `TerrainGenerator.Compute`'s per-column arrays (retained by `ColumnCache`).
-    Suspects: `MeshBufferPool` misses, LOH-sized LOD lists. The largest pool-miss source, the unbounded finished-mesh
-    backlog, is fixed (see "Mesh start backpressure" under Landed results); attribute what is left with
-    `dotnet-trace collect --profile gc-verbose`.
-  - **Measured** (desktop, 2026-12-21): GC pauses are 0.7% of the time settled, 2.0% in surface flight, 3.2% underground, with single
-    pauses of 3-11 ms in the slowest streaming frames. **Next**: promoted bytes by type; the suspects are the chunk index and light
-    arrays that live as long as the chunk. Pool them or keep them out of gen0 (a pinned heap is only collected at gen2).
-  - **Win**: estimated; fewer gen0 pauses during streaming. **Verify**: the `gc` token pair.
-    **Invariant**: no new per-frame allocation; pools hold no edit state.
-  - **Scoped result (PR5 refresh, master `996fdf2`)**: eager translucent rents made a dry full mesh
-    consume and discard the returned wet pair; lazy rents keep it available. The matched seed-71234
-    fixture measured dry 44,344→8,456 B/build (−35,888 B, 80.9%) with identical geometry/light/fluid
-    metadata hashes; mixed-wet stayed 4,296 B/build. The wet→dry→wet regression fails on base and passes
-    on the refresh. This fixture result does not establish a whole-game allocation or FPS gain.
-
-- [ ] **`F14` Tower collapse worst frame** (CPU, low priority: once per conquered tower; over its 1.0 ms ceiling).
-  - **Measured** (`TowerCollapseCostProbe`, the largest tower, radius 24, 8 floors, dev machine, 2026-11-09): the
-    collapse's main-thread step costs 0.25-0.33 ms mean, p90 0.55-0.61, p99 0.70-1.09, but 7-27 of its 2059 frames
-    pass 1 ms and the worst after the first frame is 5.8-8.2 ms (the first frame 10-15 ms, JIT). The step's 32 writes
-    each run `TowerBlockWriter`'s hooks (`MarkAreaDirty` over the light radius, the fluid and leaf-decay schedules,
-    the LOD notify); the spikes are unattributed (GC, a costly write, tier-up).
-  - **Files**: `Simulation/Tower/TowerCollapse.cs`, `TowerBlockWriter.cs`. Capture a `// TEMP-DIAG` per-write timer
-    first; ideas: batch the `MarkAreaDirty` per chunk per frame instead of per write, lower the write cap.
-  - **Win**: estimated; the worst frame of a collapse. **Verify**: rerun the probe and an in-game `X` capture of the
-    `entities` row during a `towerdefeat`. **Invariant**: every edit-path hook still runs for every cell; the ruin is
-    unchanged.
-
-- [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
-  - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
-    152 B today (four vertices and six 32-bit indices). A merged cube face fits one 16-byte record that the vertex shader reads from
-    a buffer; models, fins and tree wood fit 16-byte vertices.
-  - **Next, before anything else**: pad the vertex to 48 B and measure. If `worldPass` does not move, vertex size is not the limit
-    and only the memory argument is left. About half of `worldPass` follows geometry, not pixels (see the 2026-12-21 baseline).
-  - **Win**: *estimated* 0.05-0.20 ms GPU, unproven; certain: about 9x less memory and upload per merged face, half for the rest
-    (the opaque pool is 2-2.5 GB on an 8 GB card). **Verify**: `perf-bench` pairs, every visual scenario. **Invariant**: cube faces stay
-    exact; models may round by a fraction of a texel.
-  - **First step on its own** (`F80`, P3, M): one shared index buffer for all quads, since every quad uses the same pattern. Saves a
-    sixth of the pool and the uploads; *estimated* 0-0.03 ms GPU.
-
-- [ ] **`F23` Uniform churn: the per-draw matrices** - P3, M. `SetDrawUniforms` now writes alpha and the entity light
-  only when they change (see Landed results); every entity, drop and rig-part draw still uploads its model and MVP
-  matrices. Computing the MVP in the vertex shader from a per-pass view-projection would drop one of the two, and a
-  per-frame UBO plus per-object instance data most of the rest.
 
 - [ ] **`F24` The generated world on a low-end GPU** - P1, M. **Measured** (2026-12-03, Quadro T1000 Max-Q 4 GB laptop,
   Release, `tools/perf-lab.ps1`, VOXEL_TIME=147, one run): the settled generated world (`perf-lab/worldgen.json`,
@@ -255,91 +43,38 @@ Take them in this order: the two that are nearly free (F77, a publish flag; F57,
   (it redraws the opaque world) and the far LOD (20x the flat floor's).
   - **Next**: (1) at the worldgen pose, pair runs with `GameSettings.WaterReflections` off and the reflection quality
     lowered to price the mirror; (2) find what makes the generated LOD 20x the flat one (tree proxies, region count,
-    terrain relief) with a lab scenario per suspect or the F25 toggles; (3) once priced, a GPU-tier default (reflection
+    terrain relief) with `VOXEL_WORLDGEN_OFF` (`dev-tools.md`; on the RTX 3070 trees are 29% of the settled frame, see Landed results); (3) once priced, a GPU-tier default (reflection
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
-- [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
-  `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
-  `VOXEL_WORLDGEN_OFF=caves,trees,...` (or an allow-list) list parsed once at startup, so a perf-lab run can
-  generate the real world minus one feature (or with one feature only) and narrow F24 down segment by segment.
-  **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
-  like a const); worldgen stays a pure function of position and seed.
-
-
-- [ ] **`F42` The greedy merge rate** - P2, L. A headless composition probe over three generated sites
-  (perf-mesh-weight, 2026-12-05) found the greedy pass merging almost nothing: unit-size quads were 34-71% of the
-  camera indices and merges above one cell only 2-9% of the axis-aligned ones (stone in cave walls, frost stone and
-  permafrost lead). A run grows only where its per-corner AO, light and tint codes match at both ends, and smooth light
-  and AO differ from cell to cell on any uneven surface.
-  - **Files**: `Chunks/Meshing/ChunkMesher.cs` (`EmitGreedyRun`), the world vertex and fragment shaders
-    (`shader-sync`). The lever is moving AO and light out of the merge key: sample them per fragment (a per-chunk 3D
-    light texture, or AO from the block bits) so a plane merges like the shadow casters do.
-  - **Win**: estimated; the camera indices of the solid part could fall by half or more, and with them `worldPass`'s
-    vertex work (F38 showed the camera pass is partly vertex-bound: leaving out back-facing buckets saved 0.46 ms).
-    **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
-    per pixel.
-
-- [ ] **`F49` Slimmer chunk varyings** - P3, S. The CHUNK_DRAW world program passes ~32 interpolated or flat scalars
-  per vertex (`test-vertex.glsl`): normal, tangent and bitangent as vec3s, submerged, tint gain, sway and the water
-  surface as floats. Most are per-face constants a chunk vertex could hand over as one flat `uint` of face bits
-  (normal index, submerged, sway, tint gain), decoded in the fragment stage. Not tried (perf-gpu-profile, 2026-12-05).
-  - **Win**: estimated, small: the opaque run's vertex stage is ~3.2 ms at the worldgen pose and attribute output is
-    part of it. **Verify**: in-process A/B of the opaque run; **Invariant**: bit-identical frame (a flat varying must
-    carry exactly the value the interpolation did, which holds only for values constant over the face).
-- [ ] **`F50` One-pass Hi-Z pyramid build** - P2, S. Each Hi-Z split rebuilds the max-depth pyramid (~0.17 ms at 720p on the T1000),
-  one dispatch and one barrier per level (`hiz-build-compute.glsl`): 22 a frame for the two splits. The base is padded to a power of
-  two, about 2.3x the texels needed at 720p. Reduce a 16x16 or 32x32 tile through several levels in one dispatch, and drop the padding.
-  **Win**: *estimated* 0.03-0.08 ms GPU on the RTX 3070; almost no CPU (`world.draw`, which holds both culls, is 0.007 ms). **Verify**: the
-  `ChunkOcclusionCuller` readback tests, `perf-bench` arms. **Invariant**: every texel at least the true maximum.
-
-- [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
-  64 blocks since 2026-12-21, see Landed results.)
-  - **A middle leaf style** (`Meshing/LeafStyle.cs`): hide the faces between two leaves deep inside a crown. *Estimated* 0.05-0.20 ms.
-  - **One winding per fin** (`LeafFringe.cs`): each fin is stored twice, facing both ways, and the camera draws both. Drawing one
-    copy with culling off looks the same; *estimated* 0.02-0.06 ms in forests.
+- [ ] **`F76` A middle leaf style (owner's call)** - P2, S. Hide the faces between two leaves deep inside a crown (`Meshing/LeafStyle.cs`):
+  crowns stay see-through at the edge and turn solid inside.
+  - **Measured ceiling** (2026-12-22, RTX 3070, 1080p High, 2 plays each): with Fancy Leaves off the settled GPU frame is 2.00 ms instead of 2.55
+    (`worldPass` 1.10 to 0.76, `shadowNear` 0.38 to 0.20; 379 to 480 fps) and flying 2.89 instead of 3.40; caves the same. The leaf fringe is
+    0.13 ms of that, so a middle style can win part of the other 0.42.
 
 #### Multiplayer (no capture exists yet)
 
-- [ ] **`F87` A hosted and a client capture** - P1, S. Every number in this file is singleplayer. Give `perf-bench` a scenario that
-  hosts a world and joins it over loopback, with zones around `HostedServer.Tick`, `GameServer.Pump` and `ClientChunkStreamer`.
-- [ ] **`F88` The client probes the whole load sphere every frame** - P1, S. `Networking/Client/ClientChunkStreamer.cs`: once the ring
-  is loaded nothing ends the loop in `Update`, so it does ~17,000 dictionary lookups a frame forever, and `ApplyColumn` walks every
-  loaded chunk per arriving column. Reuse `ChunkScanFrontier`, and look up the 3x3 columns directly. **Win**: *estimated* 0.3-0.8 ms a
-  frame for every client. **Invariant**: an unload or a timed-out request reopens the scan.
-- [ ] **`F89` Hosting runs a second world in the render frame** - P2, L. `Networking/Hosting/HostedServer.cs` calls the full
-  `World.Update` once per rendered frame; `StreamRequests` builds far-LOD regions and compresses chunks inline. First tick it at 60 Hz
-  and move those builds to a worker, then consider the dedicated server as a child process. **Win**: *estimated* 0.2-0.3 ms at rest and
-  most 6-40 ms join hitches. A fixed tick changes how finely a hosted world simulates: owner's call.
-- [ ] **`F90` Servers build full meshes and throw them away** - P2, S. `ChunkMeshScheduler`, `ChunkMeshBuilder`: a headless world only
-  needs the light. **Win**: *estimated* 40-60% less mesh-worker time per server chunk. **Invariant**: byte-identical light.
+- [ ] **`F89` A fixed tick for the hosted world (owner's call)** - P2, M. `Networking/Hosting/HostedServer.cs` still calls the full
+  `World.Update` once per rendered frame: `hostWorld` 0.18 ms settled, ~0.7 ms flying (RTX 3070, 2026-12-22). Ticking it at 60 Hz would
+  save *estimated* most of that above 60 fps, but changes how finely a hosted world simulates. (Its network half landed.)
 
 #### Large or last
 
-- [ ] **`F83` GPU-driven chunk submission, then mesh shaders** - P3, XL. A compute pass that culls and writes the commands. After F12
-  only 0.1-0.25 ms of CPU is left for it (*estimated*). NVIDIA mesh shaders would be a second renderer path for one vendor.
-- [ ] **`F84` Temporal upscaling** - P3, XL, visible (ghosting on leaves). Half resolution measured -1.30 ms on the settled 720p frame,
-  so this is for 1440p and 4K, where no capture exists yet. Take that capture first.
+- [ ] **`F18` 16-byte face records instead of vertices** - P3, XL. A merged cube face fits one 16-byte record that the vertex shader reads
+  from a buffer (128 B a quad today); models, fins and tree wood keep vertices.
+  - **Files**: `Data/Vertex.cs`, `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders.
+  - **Measured ceiling** (2026-12-22, RTX 3070, in-process arms that wrote only a share of each mesh's bytes, 27 pairs, flying): 15% of the bytes
+    takes `chunkApply` from 0.50 to 0.13 ms (-0.37 +-0.10) and the frame -0.34 +-0.38; nothing settled, where a vertex padded to 48 B cost
+    +0.03 +-0.03 ms of GPU. 75% of the bytes, i.e. a plain 24-byte vertex, saves 0.08 +-0.11 ms: not worth its format change.
+  - **Why keep it**: memory. The opaque pool is 2-2.5 GB, which matters on a 4 GB card.
+  - **Verify**: `perf-bench` arms, every visual scenario. **Invariant**: cube faces stay exact; models may round by a fraction of a texel.
+- [ ] **`F86` Visibility buffer** - P3, XL. Draw face ids first, then shade each pixel once.
+  - **Measured ceiling** (2026-12-22, RTX 3070, 1080p, in-process arms with the chunk fragment shader cut to its alpha test): `worldPass` -0.41
+    +-0.01 ms settled, -0.35 +-0.13 flying, -0.08 +-0.01 in caves, before paying for the pass that shades the ids. The settled view shades 5.5 fragments a
+    pixel (3.5 flying, 1.1 in caves), so that pass costs at least a fifth of the 0.41: *estimated* net -0.2 ms (8%) settled, more at 4K.
 - [ ] **`F85` Near shadow map at a fixed 144 Hz** - P3, M, visible trade. Up to 0.3 ms GPU and 0.2 ms CPU off the mean above 144 fps,
   nothing off the slow frames, and uneven frame times. F55 and the half-rate entry under Ruled out still apply below that rate.
-- [ ] **`F86` Visibility buffer or thin G-buffer** - P3, XL. *Estimated* -0.1 to +0.15 ms: about half of `worldPass` is not per-pixel
-  work at 720p, and the Hi-Z cull already removes most overdraw.
-- [ ] **`F82` No sun-shadow lookup without skylight** - P3, S. `SampleShadow` in `test-fragment.glsl`; set the strength to 0 when the
-  cave cull sees no sky. *Estimated* 0.02-0.05 ms GPU underground. Needs a pixel diff (see the lead at the end of F5).
-
-#### Builds
-
-- [ ] **`F77` ReadyToRun for released builds** - P0, S. `.github/workflows/release.yml`: a published game starts on unoptimized JIT code.
-  Precompile it (`-p:PublishReadyToRun=true` on both publish lines; hot methods are still recompiled later).
-  - **Win**: measured (self-contained .NET 9 publishes, 3 interleaved pairs, 2026-12-21): while the world loads, seconds 3-7 9.2 -> 7.2 ms
-    a frame (-2.0 +-1.6) and seconds 7-11 10.9 -> 8.0 (-2.9 +-0.9), about 90 -> 125 fps; the worst first frame 84-88 -> 30 ms. The
-    download folder grows from 144 to 155 MB. In the
-    bench (2 pairs) the streaming flight about 30 s in still gained: 130 -> 169 fps, 1% low 47 -> 75. Settled and caves: no consistent
-    difference. A long session may close the gap as the JIT catches up; not measured.
-  - **Verify**: the worldgen hashes on a published build. **Also**: local `dotnet run` builds do not get this.
-- [ ] **`F78` Ship the runtime that is measured** - P2, S. Local runs roll forward to .NET 10, but the release publishes net9.0 with its own
-  .NET 9. Retarget all projects to net10.0. No speed difference was found; the point is that measurements match what players run.
-  **Invariant**: the worldgen hashes, since float code may differ between JIT versions.
 
 ### B. Worldgen, meshing and streaming
 
@@ -353,112 +88,17 @@ costs 49-145 ms, of which 69% is tree batch growth, 24% worm cells and 6% neighb
 targets the first two: they amortize over a 64x64 cell in game, and only a cold-start measurement in game would
 justify one.
 
-- [ ] **`G5` Hoist per-chunk-column work out of `TerrainGenerator.Compute`** (bit-identical).
-  - **Files**: `WorldGen/TerrainGenerator.cs`, `BiomeClassifier.cs`, `TerrainSites.cs`, `TerrainPeaks.cs`,
-    `TerrainIslands.cs`, `GreatLakes.cs`. Count noise and site reads per `Compute` first (`// TEMP-DIAG`,
-    `WorldgenReads`-style); then gather the sites reaching the 16x16 column once, iterate them in the same order, and
-    dedupe same-(x, z) re-reads such as repeated `BiomeWeights` calls. Late, optional: a `Vector256` 2D OpenSimplex2
-    in a separate file, only if bit-identical (same operation order, no FMA).
-  - **Win**: measured (G1): `Compute` costs 0.24-0.33 ms per column warm in every category and about the same cold,
-    except a great lake at 0.88 cold / 0.23 warm (its site verdict build; 4 columns). In a chunk fill it is the
-    `Columns` stage: 3-6% of a cold fill (13% sea floor), all 6.5 ms of a cold sky chunk (the tree-reach neighbor
-    columns), ~0.1% warm. So it matters for cold column fills and every LOD prefetch (the ~41 s cold far sweep), not
-    for a warm fill. **Verify**: G1 pairs, identity recipe, `LodBuildCostProbe`. **Invariant**: pure in position and
-    seed; summation order kept.
-
-- [ ] **`G8` LOD region build** (bit-identical; after G5; L2 median 80 ms on 2026-10-31).
-  - **Files**: `Lod/LodMeshBuilder.cs`, `LodRegionClaims.TryBuildOneRegion`. Candidates: a prefetch order that hits
-    already-cached columns; a heights-only column path for levels >= 1 skipping the carver-only fields
-    (`EntranceWeight`, `CaveIntensity`), only if a split of `Compute` shows they cost, with no double caching.
-  - **Win**: estimated, the cold far sweep. G1 timed whole `Compute` only: at 0.25-0.33 ms a column, a level-2
-    region's 324 prefetched columns come to 81-107 ms against the 80 ms L2 median, so `Compute` dominates a cold
-    build. Whether `EntranceWeight`/`CaveIntensity` cost anything inside it is still open. **Verify**:
-    `LodBuildCostProbe` pairs. **Invariant**: LOD nesting and burial; identical region meshes (`LodBuildPoolTests`);
-    no more LodGen threads.
-
-- [ ] **`G7` Worker thread balance** (bit-identical; full ring ~12 s after launch on 2026-10-31).
-  - **Files**: `Config/StreamingConfig.cs` (`MaxConcurrentBlockDataGenerations` 4, `MaxConcurrentMeshGenerations` 4),
-    `Chunks/Streaming/ChunkGenerationWorker.cs`, `ChunkMeshScheduler` (`MeshRunner`). Measure each pool's busy share
-    and the time to a full ring on the perf-fly teleports, then try 5/3 and 3/5 interleaved.
-  - **Win**: estimated, ring fill time. **Verify**: perf-fly `wgen` and fps pairs. **Invariant**: never raise
-    `MaxConcurrentLodGenerations` (C5); an fps guard; no blind budget moves.
-
-- [ ] **`G9` Saved-world restore IO** (measure only).
-  - **Files**: `Saves/ChunkSaveStore.cs` (one Deflate file per modified chunk), `Chunk.RestoreFrom` (on the generation
-    worker), `WorldLoadGate`. Time a large save's loading phase before proposing region files (a save-format change).
-  - **Win**: unknown until measured. **Verify**: a loading-phase timer on a heavily edited world. **Invariant**: the
-    store's write and lookup ordering (`ChunkSaveStore`'s class doc).
-  - **Note**: the chunk save is v3 since 2026-11-10 (ids widened to `ushort`; a chunk whose palette passes 255 names
-    stores 2-byte indices per cell), so any restore IO number taken before then predates the format. Palette chunk
-    storage (also 2026-11-10) kept the v3 bytes identical; a restore now ends in `ChunkBlocks.FromDense` (or a clone
-    of an already compact snapshot), a few us a chunk on the worker.
-
-- [ ] **`G10` A/B the per-id tables now that they are not `static readonly`** (measure first).
-  - **Files**: `BlockType.cs` (the per-id tables, sized at load by `Content/Blocks/BlockTables.Allocate`), and their
-    hot readers: `ChunkMesher`/`ChunkMeshBuilder`, `ChunkLighting`, `ChunkTerrainFill` and the feature stamps,
-    `Simulation/Fluids`. Widening ids to `ushort` dropped `readonly` from the tables, so the JIT can no longer fold
-    them as constants. The memory side is settled: palette chunk storage (`Chunks/ChunkBlocks`) holds the 17,077-chunk
-    rest ring's ids in ~49.6 MB against 136.6 MB dense (RTX 3070 machine, 2026-11-10; see "Palette chunk storage"
-    under Landed results); the light flood's dense id snapshot is still ~195 KB per mesh build.
-  - **Win**: unknown; the palette-storage capture compared against d29c0735 (already widened), so the table A/B
-    itself is still unmeasured. Hoist a table into a local in any hot
-    loop that still reads it per cell (`ChunkLighting.SpreadLight` already does). **Verify**: perf-fly fps pairs,
-    `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
-    never reallocated while workers run.
-
-- [ ] **`G11` Block light flood: what is left after the read-box pruning** - P3, M. The pruning (see Landed results)
-  took the cave build from 0.89 to 0.52 ms headless. The re-processing a bucket queue would remove is now small:
-  counted on the `GeneratedTerrainMeshCost` cave core (2026-12-04), ~5,700 spreading dequeues a build against ~6,300
-  cells lit above level 1, so a level-ordered queue saves well under 10% of the flood. Left: the flood runs again for
-  every rebuild of a chunk and its neighbors, and the light-volume id copy (`FillLightSnapshot`, ~200 us of a
-  ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
-  `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
-  flood.
-
-- [ ] **`G21` One first mesh per chunk** - P2, M.
-  - **Files**: `Chunks/Meshing/DirtyChunkPicker.cs` (`HasAllNeighbors`), `ChunkMeshBuilder.cs`, `ChunkManager.cs`
-    (`MarkNeighborsDirtyOnArrival`). A chunk meshes when its 6 face neighbors exist and again when each diagonal one arrives: 25,605
-    builds for 17,077 chunks in the first 16 s (trace, 2026-12-21). Beyond a few chunks from the player, wait for the diagonals
-    that are sure to come.
-  - **Win**: *estimated* 20-35% fewer builds and uploads while loading and flying, the ring drawn 2-3 s sooner. Nothing at rest.
-  - **Verify**: count builds per chunk and cause headlessly first; `LateNeighborRelightTests` needs new cases. **Invariant**: the
-    same final mesh; a chunk whose diagonal never comes still meshes.
-
-- [ ] **`G22` The far scanner's cost** - P2, M.
-  - **Files**: `Lod/Cells/LodFarScanner.cs`, `LodChunkCells.cs`, `WorldGen/ChunkTerrainFill.cs`. After the ring is loaded one thread
-    keeps generating 3,000-4,000 far chunks a second for minutes. Skip the throwaway `ChunkBlocks`, ask once per column whether a sky
-    layer reaches it, and stop re-walking later offsets while the first waiting column pins the cursor.
-  - **Win**: pausing it (arm) moved no frame time: mean +0.09 +-0.23 ms, `worldPass` CPU -0.11 +-0.08. So this is for power, garbage and
-    a shorter scan, not fps. **Invariant**: the same records (the `LodScanCostProbe` hash).
-
-- [ ] **`G23` Upload meshes through a mapped staging ring** - P2, M.
-  - **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`, `ChunkMeshScheduler.cs`. Workers copy finished vertices into mapped memory and
-    the main thread only issues GPU copies; a rebuild with identical bytes keeps its slice.
-  - **Win**: `chunkApply` is 0.82-1.10 ms a frame while streaming (measured); *estimated* 0.4-0.8 of it. **Next**: zones around the
-    allocator, the write and the rest; go on only if the write is over half. **Invariant**: GL stays on the main thread.
-
-- [ ] **`G24` Bit-parallel light flood** - P3, L. `Chunks/Meshing/ChunkLighting.cs`: spread light a row of 46 cells at a time with bit masks
-  instead of a queue. *Estimated* 10-30% of a non-empty build. Another design for G11; the light must stay byte-identical.
-
-- [ ] **`G25` Core placement and spare generation cores** - P3, M. `ChunkGenerationWorker.cs`, `ChunkMeshScheduler.cs`: keep workers off the
-  main thread's core on hybrid CPUs, and let meshing use the generation threads' cores once they are done. Unmeasured; earlier priority
-  changes lost (C5). Extends G7.
-
-- [ ] **`G13` Shared worldgen cache lock contention** - P2, S.
-  - **Measured** (2026-12-01, sampled): on the LodGen thread `Monitor.Enter_Slowpath` is 14-17% of its CPU and
-    `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
-    the 4 chunkGen threads. In chunkGen, `CaveLavaLakes.Stamp`/`Plan` lock waits are ~5% underground. Ideas:
-    pre-size the dictionaries to the generation capacity, stripe the caches, single-flight per key in `CaveLavaLakes`.
-    Since G17 (landed) the workers share misses, so the dictionaries are written about half as often and the
-    `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
-    The maps are pre-sized now, but with 16 lock stripes one stripe fills early and the whole map still resizes: ask for about twice
-    the capacity and 64 stripes.
-  - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
-    no-more-LodGen-threads rule; caches stay pure.
-
 ## Reference
 
 ### How to measure
+
+**A local build hitches where a release does not** (F93, 2026-12-22, RTX 3070, 2 pairs of `perf-bench` plays): `dotnet build` output starts
+every method unoptimized, and the runtime swaps a busy loop method for optimized code *on the thread running it* (on-stack replacement), 1 to 10 ms
+a method on the main thread. While flying that was 37-40 ms in 10-14 frames; the ReadyToRun publish that `release.yml` makes had 3-5 ms in 2-3
+frames, worst 2 ms, and a third of the JIT time at load. So a rare 3-8 ms spike in a local run, in a different section each time (`fluidWake`,
+`entities`), is likely this: check `System.Runtime.JitInfo.GetCompilationTime(currentThread: true)` around it before looking for a cause, and
+judge worst frames on a publish (`dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true
+-o <dir>`, scenario given as an absolute path). `DOTNET_TC_QuickJitForLoops=0` and `DOTNET_TieredPGO=0` do not remove them.
 
 **Use `python tools/perf-bench.py run`** (about a minute; see "Benchmarking" in `docs/agents/dev-tools.md`): fps, 1% low, percentiles, CPU
 and GPU rows and what the slowest frames did, for a settled, a streaming and a cave phase. Compare with `--arms` (inside one process)
@@ -468,7 +108,7 @@ Follow `.claude/skills/perf-capture/SKILL.md`: Release only, interleaved before/
 worktree, `// TEMP-DIAG` counters stripped before commit. The fly, run from `OpenGLTest/`:
 
 ```powershell
-$env:DOTNET_ROLL_FORWARD='LatestMajor'; $env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; & "$HOME\.dotnet\dotnet.exe" run --project VoxelEngine.csproj -c Release --no-build
+$env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; dotnet run --project VoxelEngine.csproj -c Release --no-build
 ```
 
 Scenarios: `perf-fly` (10 s settle at spawn, sprint legs over land, the bay near (228,-138), a far
@@ -476,7 +116,7 @@ teleport to (-120,100)), `tree-perf`, `lod-horizon`. Headless probes, one per in
 filter run in parallel collections and inflate the mesh probe by ~25%), from the repo root:
 
 ```powershell
-$env:DOTNET_ROLL_FORWARD='LatestMajor'; & "$HOME\.dotnet\dotnet.exe" test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
+dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
 ```
 
 The probes assert no timing and print through `ITestOutputHelper`:
@@ -517,7 +157,7 @@ Traps:
 
 #### 2026-12-21 FPS audit (dev desktop, branch perf-audit)
 
-RTX 3070, i5-12600KF (6 fast and 4 slow cores), 1280x720, High, `VOXEL_TIME=147`, Release on .NET 10.0.5, `tools/perf-bench.py`, no
+RTX 3070, i5-12600KF (6 fast and 4 slow cores), 1280x720 (the benchmarks from 2026-12-22 on ran at 1080p, the saved setting), High, `VOXEL_TIME=147`, Release on .NET 10.0.5, `tools/perf-bench.py`, no
 overlay. One run; the machine drifts a lot between runs (the same build read 208 and 302 fps settled), so compare arms inside one run.
 
 | phase | fps | 1% low | p99 ms | CPU ms | GPU ms | GPU held the frame |
@@ -861,6 +501,182 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **F25, worldgen features switched off per run** (2026-12-22): `VOXEL_WORLDGEN_OFF` names the worldgen flags to leave out (83 flags,
+  `Config/WorldgenSwitches`). Unset, the ring hash and fill time are unchanged. First use, RTX 3070, 1080p High, `perf-lab/worldgen`
+  settled, one run each: GPU 2.63 ms a frame; without trees 1.86 (-29%: `worldPass` 1.11 to 0.76, `shadowNear` 0.38 to 0.11, `lodPass` 0.17 to 0.12);
+  without small plants 2.47 (-6%); without caves 2.56 (-3%); without mountains and rock shapes, without surface water, or without sky
+  islands and clouds 2.62-2.63. Trees are what a generated land view costs beyond flat ground, so F76 is the lever left there.
+
+- **Site lookups asked once per chunk column, hot springs cached (G5)** (2026-12-22, i5-12600KF, optimized code, seven 32x32 regions of a Dynamic
+  world, 3 interleaved pairs): `TerrainGenerator.Compute` 2.05 -> 1.64 ms a column cold, 1.92 -> 1.52 warm (-20%), every array identical and the
+  ring hash unchanged. `HotSpringGenerator` was the one site family without a cache: a cell that passed its roll measured its climate and land
+  height again for each of 256 columns and for every canyon water check. Oases, springs, cliff falls, earth pillars and the erg core are now
+  asked once a chunk column (`Meets`, `MayReachChunk`). A radius-8 ring is mostly other work, 0-8% faster, within its noise.
+  **Column costs today**: G1's 0.24-0.33 ms was a Legacy world; a Dynamic column costs 0.8-2.2 ms, 4.3 s of worker time while a world loads. Half is
+  `LandHeightCore` (six swell and hill noises 0.09, climate 0.06-0.17, river valley 0.07, coast 0.05-0.22 ms), and no single term stands out. What
+  would be next is the volcano roll (asked twice a column, 0.07 ms) and the canyons' water checks (`TerrainCanyons.CutDepth`, up to 0.4 ms
+  where they cut, measured before the springs were cached).
+
+- **The map's scans are paced per second (F92)** (2026-12-22, RTX 3070, 1080p High, 3 pairs): up to 12 columns were rescanned every frame, so a
+  high framerate scanned a column streaming in once for nearly every chunk meshed in it. At 720 a second, what 60 fps always did, `uiPass`
+  while flying went from 0.211 to 0.130 ms CPU (+-0.070); the mean frame did not move (GPU-bound at that moment).
+
+- **Garbage by call site (F52, F11)** (2026-12-22, i5-12600KF, `dotnet-trace --profile gc-verbose` over `perf-bench`, one run before and one
+  after): main thread 2.16 to 0.95 MB/s settled (about 6 to 2.6 KB a frame) and 2.11 to 1.78 flying; workers 79 to 40 MB/s settled and 157 to
+  100 flying (before the light array change below, which spares another third of the mesh builds a 4 KB array). `RingFillProbe` at radius 14:
+  700 to 372 MB a ring, same hash. **No frame time change was measured**: two runs of 3 pairs were noise on a machine in use.
+  - Main thread: half of it was `MobPasses.ReachOf`, whose closure was allocated on entry for every mob; then LINQ in `MachineManager.SweepGone`,
+    string concatenation per arm in `BodyPartMatrices`, a lambda in `Inventory.CountFor`.
+  - Workers: the work sets of `CaveLavaLakes.Flood`, `TreeBatches.BuildBatch`, `LeafCluster.Collect` and `FunkyCleanup` are kept per thread;
+    `SpireFalls` is asked once per chunk column, not per block column; `SkyCitadels` skips columns no building or bridge reaches; a chunk
+    whose light did not change keeps its light array (`Chunk.LightArrayOf`: 33% of the builds while streaming, 7% more are dark and share one).
+  - What is left is mostly kept by the chunks (light, block indices) or is tree growth (`TreeGraph`, `TreeRasterizer`).
+
+- **The projects target .NET 10 (F78)** (2026-12-22): local runs already rolled forward to it while releases shipped .NET 9, so measurements now
+  match what players run, and no `DOTNET_ROLL_FORWARD` is needed. Same worldgen hash (`RingFillProbe`); no speed difference expected.
+
+- **The tower collapse no longer wakes the leaf decay for bare stone (F14)** (2026-12-22, i5-12600KF, `TowerCollapseCostProbe`, server GC, one run
+  each): scheduling the decay around every written cell was 82-87% of the step. A write that no leaf, wood or trunk ground is part of now
+  skips it. Step mean 0.541 to 0.059 ms, p99 1.67 to 0.18 ms, frames over 1 ms 179 to 4 of 2142.
+
+- **Waiting workers build the next tree cells (G26)** (2026-12-22, i5-12600KF, ReadyToRun build, 3 interleaved pairs of runs with three far
+  teleports each): the four generation threads spent 44% of a ring fill waiting on each other's tree batches, up to 330 ms at a time. A
+  waiter now builds a neighboring cell. Time to a full ring after a teleport 1.45, 1.48 and 1.89 s to 1.29, 1.23 and 1.64 s (faster in all
+  nine), the first ring of a session unchanged (13.5 and 13.0 s after launch, noise); same chunks (`RingFillProbe` hash).
+
+- **One-pass Hi-Z build (F50), no shadow lookup without skylight (F82)** (2026-12-22, RTX 3070, 1080p, 3 interleaved pairs together): a build
+  dispatch reduces four pyramid levels in shared memory and writes only the texels that cover the frame, so three dispatches replace eleven
+  per split. `SampleShadow` returns early where the skylight is 0, which every use of it is weighted by. Settled 2.69 to 2.63 ms (-0.064
+  ±0.024), GPU `worldPass` -0.071 settled, -0.077 flying (both beyond noise) and -0.10 ±0.12 in caves. Checked on the GPU: every level read
+  back and compared with `HizPyramid.Build` over the same depth, no texel off by more than one 24-bit step.
+
+- **Eight GC heaps instead of one (F91)** (2026-12-22, i5-12600KF and RTX 3070, .NET 10.0.5, 2 rounds): random 4-16 ms waits of the main
+  thread while streaming, with 0.1 ms of CPU used, no GC pause and no `Monitor` contention, were the workstation GC's one allocation lock,
+  which the workers and the main thread share. `ServerGarbageCollection` with `GCHeapCount` 8 took them from 47 to 4 in a hosted flight.
+  Hosted flying 172 to 192 fps, p99 14.4 to 10.3 ms, frames over 8 ms 177 to 62 in 8 s; singleplayer flying: mean unchanged, main-thread CPU
+  2.77 to 2.39 ms, frames over 8 ms 35 to 12, GC time 0.18 to 0.02 ms a frame. **Price**: peak memory +0.3 to +0.45 GB (~4.1 to ~4.55), and
+  the single worst frame of a flight 13 to 17-23 ms, one rarer and larger collection. Tried and dropped: the adaptive heap count (one
+  38-46 ms frame), 4 heaps (a little behind 8), a 16 or 32 MB gen0 cap and unpinned GC threads (no smaller worst frame).
+
+- **The server sends and builds off the frame (F89, network half)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): each
+  connection writes on its own thread (`OutboundQueue`), which also packs chunks and columns, and far-LOD regions are built and hashed on a
+  pool thread. Flying frame 6.74 to 5.78 ms (-14.2% ±0.59 ms), 147 to 173 fps, `hostNet` 2.07 to 0.35 ms; settled 3.93 to 3.78 ms, and
+  its one 260-300 ms frame (the join's first regions) is gone. The client gets its chunks sooner: `chunkApply` +0.10 ms flying.
+
+- **The client stops probing its whole load sphere (F88)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): `ClientChunkStreamer`
+  skips the loaded prefix, and once every chunk is loaded or asked for it waits for the next resend; `ApplyColumn` looks up its nine columns.
+  `clientNet` 0.63 to 0.11 ms settled and 2.04 to 1.17 ms flying; the flying frame 7.95 to 6.92 ms (-13%).
+- **Servers build only the light (F90)** (2026-12-22): a server world's mesh build stops after the light flood (`ChunkManager.BuildsLightOnly`),
+  so its workers skip the emitters. In the same pairs as F88, not measured apart: worker time only, the light is identical
+  (`HeadlessLightTests`).
+
+- **A hosted capture (F87)** (2026-12-22, RTX 3070, one run): `perf-bench.py run --scenario perf-hosted` hosts a world and plays it as the joined
+  client; rows `hostWorld`, `hostNet`, `clientNet`. First numbers: settled 257 fps with one 270 ms frame in `hostNet`; flying 139 fps
+  (7.2 ms: `hostNet` 2.2, `clientNet` 1.3, `hostWorld` 0.7) against about 264 in singleplayer, 317 frames over 8 ms in 8 s.
+  Still missing: a client on another machine, and more than one player.
+
+- **Far chunks rebuild once a second at most (G21, `RemeshPacer`)** (2026-12-22, RTX 3070, 3 interleaved pairs): a chunk more than 4 chunks
+  from every focus that already shows a mesh waits until a second after its last build. Repeat builds in one `perf-bench` run: 60,054 of
+  116,000 before, 43,656 of 100,000 after (one counted run each). Cave with water flowing: -0.06 +-0.05 ms (-3.5%), `chunkApply` 0.074 to
+  0.036 ms. Flying and settled: no change. The price: water and lava more than 64 blocks away update once a second.
+
+- **One index buffer for every pooled mesh (F80)** (2026-12-22, RTX 3070, 3 interleaved pairs): every mesh is quads in order, so the pools
+  upload vertices only (128 B a quad instead of 152). `chunkApply` while streaming 0.63 to 0.53 ms, the streaming frame -0.12 +-0.06 ms
+  (-3.1%), settled and cave within noise; a sixth of the geometry memory is gone (96 MB per 1 GB of vertices). `QuadIndicesTests` holds
+  every block's mesh to the pattern; it caught the one exception, the blended quads that were reordered through their indices.
+  - *Trap*: attaching the index buffer by name to a VAO from `glGenVertexArray` fails silently until something binds it. No terrain drew
+    and the benchmark read 43% faster. A pass near 0 ms means look at the picture first.
+
+- **No scene copy while no water shows (F67)** (2026-12-22, RTX 3070, arms in one process): water behind a hill passed the frustum test in
+  every phase of `perf-bench`, and the copy was 0.086 of `waterPass`'s 0.097 ms GPU: settled frame -0.078 +-0.029 ms, cave GPU -0.080
+  +-0.026. It now follows `WaterSight`, so water that comes into view draws its far look (no refraction) for the frames until the query lands.
+- *Trap (F65)*: the far LOD must keep the `LEQUAL` depth test. `LESS` dropped the grass overlay of far side faces (brown strips on the
+  horizon), which a whole-frame pixel percentage did not show; look at the horizon itself.
+
+- **The bloom chain is skipped while nothing glows (F66)** (2026-12-22, RTX 3070, arms in one process): with no emitter in view
+  (`perf-lab/flat`) frame 1.130 -> 1.023 ms (-9.5%, `bloomPass` 0.162 -> 0.058); with one in view no change. The query is last frame's,
+  read without waiting, so a halo can start one frame late. *Ruled out*: asking this frame's query (+0.024 ms `bloomPass` when something
+  glows, the GPU drains to answer) and waiting for last frame's (+0.13 ms settled).
+
+- **Chunks, then the far LOD, then the sky (F65)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): settled GPU -0.063 +-0.031 ms
+  (`lodPass` 0.131 -> 0.084, the sky 0.076 -> 0.049), stream and cave within noise. The old order stays while a chunk fades in; a fading
+  LOD region only moves the sky ahead of the LOD, since the far LOD keeps loading regions for a minute after the chunks settle.
+
+- **The occlusion cull tests only the boxes that hold geometry (F62)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): each
+  chunk carries the tight bounds of its camera geometry and, per face bucket, a 64-bit mask of the 4^3 boxes of those bounds that hold
+  any (`ChunkOccupancy`). Checked by redrawing every command unculled under a strict depth test: 0 samples passed in 9,500 frames of
+  `perf-bench` (a deliberately broken mask passed millions). Settled: `worldPass` 1.254 -> 1.160 ms GPU (-7.5%), frame -0.100 +-0.038 ms, for +0.02 ms CPU. *Ruled out*
+  with it: splits at 1/16 and 1/4 (no change settled, -0.065 ms `worldPass` in the cave, stream unclear), a third split (+0.08 ms settled).
+
+- **Station draws outside the view are skipped (F75)** (2026-12-22, RTX 3070, `perf-lab/workshop.json`, 1,600 drive shafts, one run each
+  side): querns, power parts, piles, kilns, crucibles, casts, stump logs and smithing props test the view first
+  (`StationPasses.InView`). Looking away from all of them 605 -> 704 fps (`entityPass` 0.22 -> 0.11 ms CPU, 0.25 -> ~0 GPU), with 400 of
+  them ahead 680 -> 789. *Left*: ones in view still draw one by one, and `PowerView` still looks up every part.
+
+- **Smaller main-thread hitches (F70)** (2026-12-22, RTX 3070, `perf-bench`, one run each side; frames counted over the whole 60 s run).
+  Streaming 1% low 98 -> 109 fps, worst frame 18.6 -> 12.2 ms; the means did not move.
+  - *Unloads*: the scan over the 17,000 loaded chunks and its unloads are spread over frames (`ChunkUnloadScanPerFrame`): frames over
+    1 ms 45 -> 12, worst 12.2 -> 3.4 ms.
+  - *Random ticks*: each pass is walked a stretch a frame: frames over 1 ms 58 -> 4.
+  - *Uploads*: at most 2 ms a frame, but always 4 meshes: frames over 3 ms 22 -> 14. One big mesh can still take longer.
+  - *Pool growth*: 32 MB steps. The bench run ends with 2,112 MB committed instead of 2,560 and no long frame at a grow.
+  - *Edits on a chunk border*: the up to 4 builds run side by side; *estimated* 1-3 ms saved per such edit, not measured in play.
+  - *Autosave*: the explored map is handed over instead of copied; the copy took 9-40 ms with a full map (16,384 tiles, headless). The
+    JSON of 200 mobs and 500 drops takes 0.9 ms once warm and stays on the main thread.
+  - *First world frames*: the loading screen covers the first 4 and a long frame no longer swallows its fade. The cost itself remains.
+  - *Found on the way*: the lantern sweep read chunks cell by cell (worst 8.6 -> 0.15 ms, `ChunkBlocks.IndexOf`), and creating a map
+    region texture in flight stalled the driver for 12 ms (regions are now slices made ahead; worst 0.05 ms).
+
+- **A short list for torches, spring steam and lava vents (F64)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): the three
+  walks went over every renderable chunk each frame to find the few that burn or steam. `ChunkRenderLists.EmitterChunks` holds just those,
+  kept in step like the chest list. `fires.torches` 34 -> 0.2 us settled, 69 -> 0.4 streaming, 136 -> 1.8 in caves.
+
+- **LOD regions wait for their rebuild (F63)** (2026-12-22, RTX 3070, one `perf-bench` run each side): water running through the caves near
+  spawn changed ~7,200 chunks a run and rebuilt the same few regions over and over. A region real chunks hide now waits until it may show, and
+  one that draws is rebuilt at most every 2 s (`LodRebuildHold`): 1,784 -> 662 builds, 61 -> 15 M vertices built and uploaded, `lodBuild`
+  10.3 -> 3.4 s of worker time. The frame did not move (settled is GPU-bound). **The bug beside it is fixed too**: regions near spawn reach
+  139,000 vertices and the 16-bit stop dropped everything past 65,535 (225 of 1,398 level-0 builds). The wire no longer carries indices
+  (protocol 144), the stop is 196,608, and `lodPass` GPU stayed at 0.14 / 0.22 / 0.11 ms.
+
+- **Map scan by what the tile can show (F22)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): a meshed chunk below the
+  lowest one its column's tile looked into no longer rescans it (`MapTile.LowestChunk`), a scan reads whole chunks instead of cells, the
+  nearest due columns are picked without a sort, and sRGB bytes come from a table. `map.scan` 329 -> 136 us a frame streaming (p99 1.03 ->
+  0.51 ms), 41 -> 3 in caves; `uiPass` streaming 0.39 -> 0.20 ms. *Left*: columns whose surface chunk really changed; a worker scan would
+  take the rest.
+
+- **One pose per mob per frame (F60)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): `RigSkeleton` poses a whole rig in one
+  pass, the shadow, entity and mirror passes share it, and a mob whose reach misses the view or the sun's box is not posed at all.
+  `mobs.gather` 186-195 -> 19 us a frame settled, 168-170 -> 12 streaming, 104-118 -> 14 in caves; `shadow.mobs` 217-262 -> 78,
+  197-216 -> 40, 139-146 -> 46. The matrices are bit for bit those of `RigPose.PartMatrix` (`RigSkeletonTests`). *Left*: most of
+  `shadow.mobs` is now the draws themselves.
+
+- **The LOD cover pass goes idle (F59)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): each cause marks the regions it
+  reaches instead of one version restarting the whole pass. `lod.cover` 177 -> 0.4 us a frame settled, 336 -> 28 streaming, 213 -> 1 in
+  caves; the `lod` row 0.19 -> 0.01, 0.40 -> under 0.08 and 0.25 -> 0.04 ms. Checked by a test that mixes 400 region, fade, camera and
+  chunk changes and compares every group with the three rules.
+
+- **Flat chunk culling (F12, F61)** (2026-12-22, RTX 3070, 1280x720, High, one `perf-bench` run each side): the camera, shadow and mirror
+  passes test a flat table eight chunks at a time (`ChunkCullTable`), and the cave-cull walk reads one array (`MeshedChunkWindow`).
+
+  | zone (us a frame) | settled | streaming | caves |
+  |---|---|---|---|
+  | `world.walk` | 525 -> 76 | 712 -> 108 | 1076 -> 120 |
+  | `shadow.walk` | 215 -> 55 | 381 -> 106 | 327 -> 45 |
+  | `caves.walk` | 0 | 585 -> 103 (p99 4.0 -> 0.7 ms) | 11 -> 1 |
+
+  The frame: caves 256 -> 507 fps, streaming 168 -> 229 (1% low 51 -> 88), settled 348 -> 352 (CPU 2.25 -> 1.47 ms, now GPU-bound in 99% of
+  the frames). Left in `worldPass`: the command fill (0.11, 0.15, 0.21 ms) and the sort (0.03-0.07).
+
+- **ReadyToRun releases (F77)** (2026-12-21, RTX 3070, self-contained .NET 9 publishes, 3 interleaved pairs): `release.yml` publishes with
+  `-p:PublishReadyToRun=true`. While a world loads, seconds 3-7 went 9.2 -> 7.2 ms a frame (-2.0 +-1.6) and seconds 7-11 10.9 -> 8.0
+  (-2.9 +-0.9); the worst first frame 84-88 -> 30 ms; the streaming flight ~30 s in still gained (130 -> 169 fps, 2 pairs). Settled and
+  caves: no consistent difference. The folder grows 144 -> 155 MB. `RingFillProbe` with the precompiled game assembly: same hash
+  (40D2A71A7388816B) with and without re-JIT, and half the cold wall time (12.2 -> 5.6 s). Local `dotnet run` builds do not get this.
+
+- **Lantern sweep over the sweep index only (F57)** (2026-12-22, RTX 3070, 1280x720, one `perf-bench` run against the 2026-12-21 audit):
+  `LanternManager.StockUnclaimed` walks `ChunkMap.Swept` (lanterns are swept ids now) instead of all 17,000 chunks. `lanterns.sweep` p50 fell
+  from 2.1 to 0.013 ms at rest and from 5.0-5.4 to 0.07 ms streaming, once a second; the 18-26 ms `entities` spikes it caused are gone.
 
 - **A client relights only for swaps that change light: F35 (2026-12-21, branch perf-f35)**.
   `ClientMirror.ApplyNetworkBlockChanges` ran the light-radius `Chunk.RemeshAfterBatchEdit` on every chunk a server
@@ -1619,6 +1435,62 @@ and steps the far key light by under half a texel between renders).
 - Lower anisotropy for the world's atlases (perf-gl-driver, 2026-12-05): `worldPass` GPU 12.79/12.51 ms at 1x,
   12.38/12.33 at 4x, 12.44/12.28 at 8x (same pose and method as F43), so the camera's texture filtering is not where
   its per-pixel time goes; no Texture Filtering option. The cost was all in the shadow casters (F43).
+- Mesh uploads through a mapped staging ring (G23, 2026-12-22, RTX 3070, arms in one process): `glNamedBufferSubData` is nearly all
+  memory copy (14 us for the average 82 KB write), and copying into a persistent ring instead, with `glCopyNamedBufferSubData` behind it,
+  took 0.20 ms off `chunkApply` while streaming (nothing with client storage). The frame did not get shorter: +0.19 +-0.23 ms, and
+  +0.34 +-0.23 with client storage, because the GPU then does the copies in the frame. Upload fewer bytes instead (F18, F80, G21).
+- Waiting for the diagonal neighbors before a first mesh (the rest of G21, 2026-12-22, RTX 3070): the remesh pacing (Landed results) already
+  took about a quarter of the repeat builds out of a run and the streaming frame did not move (+0.03 +-0.27 ms), so the repeats are not
+  what a flight pays for, and holding first meshes back would leave holes.
+- Merging faces across light and AO (F42, 2026-12-22, RTX 3070, 1080p High, 3 pairs): a build that ignored both in the merge key, the most any
+  design could merge, drew 17% fewer vertices on the surface, 29% in caves and 34% in hell, and the settled GPU time stayed (2.546 to 2.541 ms,
+  +-0.067). With F18's padded vertex, chunk vertices do not limit this card; a vertex-bound laptop (F38) may differ.
+- More Hi-Z sub-boxes, slabs or an occluder pre-pass (F9, 2026-12-22): they can only remove hidden geometry, and geometry does not limit the
+  frame (F42, F18), while F50 and F62 took what the cull itself cost. The mirror and translucent passes stay without occlusion culling.
+- The per-draw matrices (F23, 2026-12-22, `perf-bench`): all of `entityPass` is 0.07 ms CPU settled and 0.12 flying, so there is under 0.1 ms.
+- The `lod` spike (F8, 2026-12-22, 3 runs with a far teleport each): worst 2.4 ms CPU, `lodPass` worst 1.4 ms GPU. The spike did not return.
+- Small CPU cleanups (F79, *estimated*): a uniform buffer for ~55 `SetUniform` calls a program 0.01-0.03 ms, batched HUD text 0.02-0.03 ms, two
+  more units in `TextureUnitCache`, all of it within the noise of any measurement.
+- A cheaper far scan (G22, 2026-12-22, i5-12600KF, `LodScanCostProbe`, optimized): 144 columns take 1,565 ms, 447 of it in the sky band, where
+  1,721 of 1,872 chunks come back empty. That is mostly work done once (island plans, trees): filled again with warm caches the band costs
+  179 ms, so a perfect "no island here" gate saves at most 11% of a thread whose pause moves no frame time. Skipping the block packing and the
+  fluid frontier saves 1.4%.
+- Per-id tables as `static readonly` (G10, 2026-12-22, i5-12600KF): a build with all 47 tables fixed at 2,048 entries and `readonly`. Warm radius-8
+  ring 5.8 vs 6.0 s CPU (3 pairs), mesh build surface 889 vs 885 us, caves 1,223 vs 1,172, hell 700 vs 691 (4 pairs; run to run +-10%).
+- LOD region build (G8, 2026-12-22, `perf-bench` play): the entry's 80 ms level-2 build with its column prefetch is gone. Regions build from the far
+  scanner's recorded cells and compute no column: level 0 6.0 ms (438 builds), level 1 2.8, level 2 1.6, on worker threads.
+- Region files for saved chunks (G9, 2026-12-22, i5-12600KF, 5,887 worldgen chunks in 3.9 MB of files, file cache warm): opening the store 10-40 ms,
+  reading a chunk 0.24 ms on one thread and 0.11 on six, against about 1 ms to generate one. A heavily edited world loads faster than a
+  new one. The writer is the slow half: 6 ms a file, 36 s for all of them, on its own thread; it only shows if a save-and-quit has thousands queued.
+- A faster light flood: a level-ordered queue (G11) or a bit-parallel spread (G24) (2026-12-22, i5-12600KF, 76,000 builds of one `perf-bench` play):
+  spreading sun and lamp light is 50 of a 737 us build (0.5% on the surface, 9% in hell, 22% in caves, headless), so even a free spread saves 7%
+  of worker time and no frame time. Skipping the light of a chunk with no sky and no lamp in range never applies: it did not happen
+  once, because the surrounding 27 chunks always hold some glowing block. The id copy (`FillLightSnapshot`, 100-150 us) is the larger share; copying
+  only cells within 14 steps of the read box would drop 43% of it (*estimated* 5-7% of a build).
+- More mesh threads, or a core kept for the main thread (G25, 2026-12-22, i5-12600KF, RTX 3070, a first load and three far teleports a run,
+  time until 95% of the ring's 14,531 meshes were in; 2 runs each, 5 with four threads): first load 10.7 s on 2 threads, 9.9 on 3, 8.2-9.7 on 4,
+  10.5-13.1 on 6, 12.1-12.5 on 8; the teleports 1.1-1.9 s, slower on 2 and the same from 3 up. The main thread pinned to the first core with generation
+  kept off it: 8.8 s and longer frames (1 run). Four is the best count and the scheduler needs no help.
+- GPU-driven chunk submission and mesh shaders (F83, 2026-12-22): since F12 the main thread needs 0.9 ms of a 2.6 ms settled frame and the GPU
+  holds 78-100% of the frames, so the 0.1-0.25 ms of CPU it could save (*estimated*) is not fps, and mesh shaders would be a second renderer path for one vendor.
+- Leaf fins drawn once instead of once per side (F76, 2026-12-22): it removes vertices only, and 17-34% fewer vertices changed no GPU time (F42).
+- Temporal upscaling (F84, 2026-12-22, RTX 3070, the world target supersampled on a 1080p window): 4K runs at 166 fps settled, 148 flying and 305 in
+  caves, 1440p at 276, 219 and 497. A card that needs help at 4K has the Render Scale option (F44), which does not ghost on leaves.
+- Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
+  and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
+- Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
+  stripes moved the ring fill by -5%, +43% and -1%, which is noise. The waits were for shared builds, not for the maps (G26).
+- Slimmer chunk varyings (F49, 2026-12-22, RTX 3070, 1080p, 3 interleaved pairs): the face bits as one flat `uint`, decoded per fragment into
+  normal, tangents, submerged, tint gain and sway, and no water flow in the opaque program (32 scalars to 18). Slower everywhere: settled
+  +0.177 ±0.086 ms, `worldPass` GPU +17% settled, +8% flying, +13% in caves. The varyings are not what limits the pass; work moved from the
+  vertex to the fragment stage is.
+- Chunk programs per frame state (F69, 2026-12-22, RTX 3070, arms in one process): the opaque program with its 42 load-time uniforms
+  baked in as constants, `worldPass` -0.011 +-0.019 ms; with the light loop, the wet-eye path and the mirror clip compiled out as well,
+  -0.022 +-0.021 settled and -0.014 +-0.009 in the cave. That is the ceiling, for several more programs to build at every load.
+- FXAA and tone mapping as a compute pass (F68, 2026-12-22, RTX 3070, 1080p, arms in one process): 32x32 tiles that convert each texel
+  once in shared memory, into an `RGBA8` image blitted to the window. `postPass` -0.025 ms in foliage, +0.017 streaming, +0.016 in the
+  cave; the pass alone is 0.062 / 0.011 ms faster and the blit takes 0.035 (the window cannot be an image). Worth another look only if
+  something else needs that image, or well above 1080p.
 - A two-pass post (perf-gl-driver, 2026-12-05): the tonemap and sRGB encode once per pixel into an `RGBA32F` display
   image, then FXAA tapping that instead of re-encoding (three `pow`s) on each of its nine-plus taps. Exact (the old
   and new resolve of the same frame compared in-process: 0 of 921,600 pixels differ, six samples), but `postPass` rose
@@ -1848,4 +1720,4 @@ and steps the far key light by under half a texel between renders).
   it would blur everything seen through water. Closed 2026-09-20.
 - C5, a bigger LodGen pool: 2-3 workers built LOD 1.26-1.31x faster but cost 18-30% of burst fps and
   slowed the full ring 5.0->6.1 s; a LOD build is column generation in disguise.
-  `MaxConcurrentLodGenerations` stays 1; the lever is cheaper columns (G5, G8).
+  `MaxConcurrentLodGenerations` stays 1; the lever was cheaper columns (G5).

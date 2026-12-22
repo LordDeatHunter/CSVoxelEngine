@@ -7,6 +7,15 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class StationDisplayConfig
 {
+    // --- View test: how far, in blocks, what a station draws can stand out of its cell on any side. Generous: a prop
+    // cut off at the screen's edge shows, one drawn just outside it costs nothing ---
+    /// <summary>One cell's props: a pile, a cast, a log on a stump, a quern's top.</summary>
+    public const float CellReach = 1.5f;
+    /// <summary>A power rotor: a windmill's sails turn 2.83 blocks round their cell's middle.</summary>
+    public const float RotorReach = 2.5f;
+    /// <summary>A kiln or bloomery, measured from its anchor: at most three cells to any side.</summary>
+    public const float StructureReach = 3f;
+
     // --- Quern input: lies flat on the runner stone, as wide as the room between the stone's edge and the handle allows,
     // never narrower than this many blocks so a crowded model still shows it ---
     public const float QuernInputMinAcross = 0.18f;

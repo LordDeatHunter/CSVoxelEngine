@@ -24,6 +24,9 @@ namespace VoxelEngine.Simulation.RandomTicks;
 /// every connected player on a server), like Minecraft's simulation distance: the far loaded ring costs one
 /// distance test per chunk.</para>
 ///
+/// <para><b>Spread over the frames.</b> A tick's pass over those chunks is walked a stretch a frame, as much of it as the
+/// frame's share of <see cref="SimulationConfig.RandomTickSeconds"/>, so no frame carries a whole pass.</para>
+///
 /// <para><b>Cheap skip.</b> A chunk is passed over with one vectorized search of its palette
 /// (<see cref="ChunkBlocks.IdSpan"/>: the one id of a uniform chunk, the palette of an indexed one) for any
 /// random-ticking id, so the sky, solid stone and most of the underground cost a palette scan each.</para>
@@ -47,7 +50,10 @@ public sealed class RandomTickManager
     private readonly SearchValues<char> _tickingIds;
 
     private readonly RandomTickCells _cells;
-    private float _accumulator;
+
+    // How far into the current pass the walk is, in RadiusOffsets entries, and the part of an entry it is still owed
+    private int _next;
+    private float _owed;
 
     /// <summary>
     /// Builds the behavior table from the loaded blocks, over the side systems every change runs through (see
@@ -84,23 +90,24 @@ public sealed class RandomTickManager
     }
 
     /// <summary>
-    /// Advances the tick clock and runs whatever ticks are due (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/>)
-    /// on the loaded chunks near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>), then
+    /// Ticks the chunks due this frame (at most <see cref="SimulationConfig.MaxRandomTicksPerFrame"/> whole passes)
+    /// among the loaded ones near <paramref name="foci"/> (chunk positions, <see cref="StreamingFocus.Chunks"/>), then
     /// remeshes what they changed in one batch. Called after every other edit path of the frame.
     /// </summary>
     public void Update(float deltaTime, ChunkManager chunks, Vector3[] foci)
     {
-        _accumulator += deltaTime;
-        if (_accumulator < SimulationConfig.RandomTickSeconds) return;
+        var passes = MathF.Min(deltaTime / SimulationConfig.RandomTickSeconds, SimulationConfig.MaxRandomTicksPerFrame);
+        _owed += passes * RadiusOffsets.Length;
+        var due = (int)_owed;
+        if (due <= 0) return;
+        _owed -= due;
 
         _cells.BeginFrame(chunks);
-        for (var ticks = 0; ticks < SimulationConfig.MaxRandomTicksPerFrame
-                            && _accumulator >= SimulationConfig.RandomTickSeconds; ticks++)
+        for (; due > 0; due--)
         {
-            _accumulator -= SimulationConfig.RandomTickSeconds;
-            TickLoadedChunks(chunks, foci);
+            TickChunksAt(RadiusOffsets[_next], chunks, foci);
+            _next = (_next + 1) % RadiusOffsets.Length;
         }
-        if (_accumulator >= SimulationConfig.RandomTickSeconds) _accumulator = 0f;
         _cells.FlushDirty();
     }
 
@@ -132,21 +139,18 @@ public sealed class RandomTickManager
         return offsets.ToArray();
     }
 
-    // Each loaded chunk within the radius of any focus once: a chunk a nearer-listed focus also reaches is that one's
-    private void TickLoadedChunks(ChunkManager chunks, Vector3[] foci)
+    // The loaded chunk at this offset from each focus, each once a pass: a chunk a nearer-listed focus also reaches is
+    // that one's
+    private void TickChunksAt((int X, int Y, int Z) offset, ChunkManager chunks, Vector3[] foci)
     {
         for (var f = 0; f < foci.Length; f++)
         {
-            var focus = foci[f];
-            foreach (var (dx, dy, dz) in RadiusOffsets)
-            {
-                var position = focus + new Vector3(dx, dy, dz);
-                if (StreamingFocus.WithinRadius(foci.AsSpan(0, f), position, SimulationConfig.RandomTickChunkRadiusSq))
-                    continue;
-                if (!chunks.Chunks.TryGetValue(position, out var chunk) || !chunk.IsBlockDataReady) continue;
-                if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
-                TickChunk(chunk);
-            }
+            var position = foci[f] + new Vector3(offset.X, offset.Y, offset.Z);
+            if (StreamingFocus.WithinRadius(foci.AsSpan(0, f), position, SimulationConfig.RandomTickChunkRadiusSq))
+                continue;
+            if (!chunks.Chunks.TryGetValue(position, out var chunk) || !chunk.IsBlockDataReady) continue;
+            if (MemoryMarshal.Cast<ushort, char>(chunk.Storage.IdSpan).IndexOfAny(_tickingIds) < 0) continue;
+            TickChunk(chunk);
         }
     }
 

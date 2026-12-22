@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Numerics;
@@ -62,11 +63,11 @@ public sealed class LodCoverPassTests
         Add(set, region);
         var chunks = new ChunkManager(null!);
 
-        pass.UpdateCoverFlags(chunks, Column(1, 1), 0);
+        pass.UpdateCoverFlags(chunks, Column(1, 1));
         Assert.Empty(Drawn(region));
 
         // Far away, every group draws, and as one run
-        pass.UpdateCoverFlags(chunks, Column(1000, 1000), 0);
+        pass.UpdateCoverFlags(chunks, Column(1000, 1000));
         Assert.Equal(region.Groups.Length, Drawn(region).Count);
         Assert.Equal(1, region.OpaqueRuns.Count);
     }
@@ -81,16 +82,16 @@ public sealed class LodCoverPassTests
         // Beyond the near rule, within the chunks' reach
         var camera = Column(LodConfig.NearHideChunks + 4, 0);
 
-        pass.UpdateCoverFlags(chunks, camera, 0);
+        pass.UpdateCoverFlags(chunks, camera);
         Assert.Contains((0, 0), Drawn(region));
 
         var chunk = new Chunk(null!, Vector3.Zero, false) { IsBlockDataReady = true };
         chunks.Chunks[Vector3.Zero] = chunk;
-        pass.UpdateCoverFlags(chunks, camera, 0);
+        pass.UpdateCoverFlags(chunks, camera);
         Assert.Contains((0, 0), Drawn(region)); // loaded but not meshed: the LOD still stands in
 
         chunk.UpdateMesh(new ChunkMeshData([], [], [], [], false), null, null);
-        pass.UpdateCoverFlags(chunks, camera, 0);
+        pass.UpdateCoverFlags(chunks, camera);
         Assert.DoesNotContain((0, 0), Drawn(region));
         Assert.Contains((1, 0), Drawn(region));
     }
@@ -106,15 +107,81 @@ public sealed class LodCoverPassTests
 
         var finer = Region(0, 0, 0); // the coarse region's first quadrant
         Add(set, finer);
-        pass.UpdateCoverFlags(chunks, camera, 0);
+        pass.UpdateCoverFlags(chunks, camera);
         Assert.Equal(coarse.Groups.Length, Drawn(coarse).Count); // still fading in: no hole under it
 
-        finer.Lifetime = LodRegion.MAX_LIFETIME;
-        pass.UpdateCoverFlags(chunks, camera, 0);
+        set.AdvanceFades(LodRegion.MAX_LIFETIME);
+        pass.UpdateCoverFlags(chunks, camera);
         var finerSpan = LodRegion.Levels[0].RegionBlocks / Chunk.Size;
         var drawn = Drawn(coarse);
         Assert.All(coarse.Groups, g =>
             Assert.Equal(g.Ci >= finerSpan || g.Cj >= finerSpan, drawn.Contains((g.Ci, g.Cj))));
+    }
+
+    /// <summary>The pass decides only the regions a change reaches, so after any mix of changes every region must draw
+    /// exactly what the three rules say of it from scratch.</summary>
+    [Fact]
+    public void EveryRegionDrawsWhatTheRulesSayAfterAnyMixOfChanges()
+    {
+        var rng = new Random(3);
+        var (set, pass) = Pass();
+        var chunks = new ChunkManager(null!);
+        var (camX, camZ) = (0, 0);
+        var empty = new ChunkMeshData([], [], [], [], false);
+
+        void ToggleRegion()
+        {
+            var level = rng.Next(3);
+            var reach = 8 >> level;
+            var key = (level, rng.Next(-reach, reach), rng.Next(-reach, reach));
+            if (set.Regions.TryRemove(key, out var gone)) set.RemoveRegion(gone);
+            else Add(set, Region(key.level, key.Item2, key.Item3));
+        }
+
+        void ToggleChunk()
+        {
+            var at = new Vector3(camX + rng.Next(-20, 21), 0, camZ + rng.Next(-20, 21));
+            if (chunks.Chunks.TryRemove(at, out _)) return;
+            var chunk = new Chunk(null!, at, false) { IsBlockDataReady = true };
+            chunks.Chunks[at] = chunk;
+            if (rng.Next(4) != 0) chunk.UpdateMesh(empty, null, null);
+        }
+
+        bool Draws(LodRegion region, LodGroup g)
+        {
+            var span = LodRegion.Levels[region.Level].RegionBlocks / Chunk.Size;
+            var finer = (region.Level - 1, region.X * 2 + g.Ci * 2 / span, region.Z * 2 + g.Cj * 2 / span);
+            if (set.Regions.TryGetValue(finer, out var child) && child.IsFadedIn) return false;
+            var (cx, cz) = (region.X * span + g.Ci, region.Z * span + g.Cj);
+            var distSq = (cx - camX) * (cx - camX) + (cz - camZ) * (cz - camZ);
+            if (distSq <= LodConfig.NearHideChunks * LodConfig.NearHideChunks) return false;
+            const int reach = StreamingConfig.ChunkRadius + 1;
+            return distSq > reach * reach
+                   || !(chunks.Chunks.TryGetValue(new Vector3(cx, g.Cy, cz), out var chunk) && chunk.IsShownInFull);
+        }
+
+        for (var i = 0; i < 150; i++) ToggleRegion();
+        for (var i = 0; i < 400; i++) ToggleChunk();
+        for (var step = 0; step < 400; step++)
+        {
+            switch (rng.Next(5))
+            {
+                case 0: ToggleRegion(); break;
+                case 1: set.AdvanceFades(LodRegion.MAX_LIFETIME * rng.NextDouble()); break;
+                case 2: (camX, camZ) = (camX + rng.Next(-1, 2), camZ + rng.Next(-1, 2)); break;
+                case 3: ToggleChunk(); break;
+                default:
+                    for (var i = 0; i < 8; i++) ToggleChunk();
+                    break;
+            }
+
+            pass.UpdateCoverFlags(chunks, Column(camX, camZ));
+            foreach (var region in set.RegionList)
+            {
+                var drawn = Drawn(region);
+                Assert.All(region.Groups, g => Assert.Equal(Draws(region, g), drawn.Contains((g.Ci, g.Cj))));
+            }
+        }
     }
 
     [Fact]

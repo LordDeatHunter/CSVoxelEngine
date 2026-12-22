@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using Xunit;
 
-namespace VoxelEngine.Tests.Chunks;
+namespace VoxelEngine.Tests.Chunks.Culling;
 
 /// <summary>
 /// The cave cull: a chunk's visibility set joins exactly the faces an open run of cells connects, and the walk from
@@ -85,6 +87,91 @@ public sealed class ChunkVisibilityGraphTests
         graph.Update(new Vector3(8f, 8f, 8f), 1, 2);
 
         Assert.True(graph.Sees(cave));
+    }
+
+    // The walk's definition over the chunk table itself, one position at a time, which the packed walk over the
+    // MeshedChunkWindow must reach exactly the same positions as
+    private static HashSet<(int, int, int)> ReachedByTheTable(ChunkMap map, (int X, int Y, int Z) cam, out bool escaped)
+    {
+        const int reach = StreamingConfig.ChunkRadius + 1;
+        var left = false;
+        var seen = new HashSet<(int, int, int)> { cam };
+        var queue = new Queue<((int X, int Y, int Z) At, int Entry, int Dirs)>();
+        ulong SetOf((int X, int Y, int Z) at)
+        {
+            if (map.TryGetValue(at.X, at.Y, at.Z, out var chunk) && chunk.IsMeshed) return chunk.Visibility;
+            left = true;
+            return ChunkVisibility.All;
+        }
+        void Step((int X, int Y, int Z) at, int face, int dirs)
+        {
+            var (dx, dy, dz) = ChunkVisibility.Step(face);
+            (int X, int Y, int Z) next = (at.X + dx, at.Y + dy, at.Z + dz);
+            var (ox, oy, oz) = (next.X - cam.X, next.Y - cam.Y, next.Z - cam.Z);
+            if (ox * ox + oy * oy + oz * oz > reach * reach) left = true;
+            else if (seen.Add(next)) queue.Enqueue((next, face ^ 1, dirs | 1 << face));
+        }
+
+        SetOf(cam);
+        for (var face = 0; face < ChunkVisibility.Faces; face++) Step(cam, face, 0);
+        while (queue.TryDequeue(out var node))
+        {
+            var set = SetOf(node.At);
+            for (var face = 0; face < ChunkVisibility.Faces; face++)
+                if ((node.Dirs >> (face ^ 1) & 1) == 0 && ChunkVisibility.Connected(set, node.Entry, face))
+                    Step(node.At, face, node.Dirs);
+        }
+        escaped = left;
+        return seen;
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0, 0)]
+    [InlineData(2, -40, 7, 900)]
+    [InlineData(3, 31, -33, -64)]
+    public void TheWalkReachesWhatTheChunkTableSays(int seed, int camX, int camY, int camZ)
+    {
+        var rng = new Random(seed);
+        var map = new ChunkMap();
+        var chunks = new List<Chunk>();
+        // Random symmetric sets, some chunks missing or unmeshed; and chunks a whole window away left behind by a teleport,
+        // which share their cells with the near ones and must read as nothing there
+        void Fill(int dx, int radius, double loaded)
+        {
+            for (var x = -radius; x <= radius; x++)
+            for (var y = -radius; y <= radius; y++)
+            for (var z = -radius; z <= radius; z++)
+            {
+                if (rng.NextDouble() > loaded) continue;
+                var at = new Vector3(camX + dx + x, camY + y, camZ + z);
+                var chunk = new Chunk(null!, at, generateBlockData: false) { IsBlockDataReady = true };
+                map[at] = chunk;
+                chunks.Add(chunk);
+                if (rng.NextDouble() < 0.02) continue;
+                var set = 0UL;
+                for (var a = 0; a < ChunkVisibility.Faces; a++)
+                for (var b = a; b < ChunkVisibility.Faces; b++)
+                    if (rng.NextDouble() < 0.3)
+                        set |= 1UL << (a * ChunkVisibility.Faces + b) | 1UL << (b * ChunkVisibility.Faces + a);
+                chunk.UpdateMesh(new ChunkMeshData([], [], [], [], false) { Visibility = set }, null, null);
+            }
+        }
+        Fill(MeshedChunkWindow.Side, 3, 1);
+        Fill(0, 9, 0.97);
+        // Some of them unload again, freeing only the cells they still own
+        for (var i = 0; i < chunks.Count; i += 5) map.TryRemove(chunks[i].Position, out _);
+
+        var graph = new ChunkVisibilityGraph(map);
+        graph.Update((new Vector3(camX, camY, camZ) + new Vector3(0.5f)) * Chunk.Size, 1, 1);
+
+        var expected = ReachedByTheTable(map, (camX, camY, camZ), out var escaped);
+        Assert.Equal(escaped, graph.SeesBeyondLoaded);
+        foreach (var chunk in chunks)
+        {
+            var at = ((int)chunk.Position.X, (int)chunk.Position.Y, (int)chunk.Position.Z);
+            if ((chunk.Position - new Vector3(camX, camY, camZ)).Length() <= StreamingConfig.ChunkRadius)
+                Assert.Equal(expected.Contains(at), graph.Sees(chunk));
+        }
     }
 
     // Flat terrain at Height in every column

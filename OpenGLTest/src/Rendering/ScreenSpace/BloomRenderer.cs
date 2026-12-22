@@ -25,10 +25,17 @@ public sealed class BloomRenderer : IDisposable
     private readonly uint _vao;
     private readonly uint _vbo;
     private readonly uint _fbo;
+    // Whether the first step wrote any glow, this frame's and the last one's in turn. The last one's decides whether the
+    // rest of the chain runs: asking this frame's would drain the GPU (0.02 ms), and a halo one frame late is not seen
+    private readonly uint[] _glows = new uint[2];
+    private int _glow;
+    private bool _asked;
     private uint[] _mips = [];
     private Vector2D<int>[] _mipSizes = [];
     private Vector2D<int> _builtFor;
     private bool _disposed;
+
+    private static readonly float[] _black = [0f, 0f, 0f, 1f];
 
     public BloomRenderer(GL gl)
     {
@@ -60,12 +67,14 @@ public sealed class BloomRenderer : IDisposable
         gl.BindVertexArray(0);
 
         gl.CreateFramebuffers(1, out _fbo);
+        gl.CreateQueries(QueryTarget.AnySamplesPassed, _glows);
     }
 
     /// <summary>
     /// Runs the chain from <paramref name="glowTex"/> and adds it onto <paramref name="sceneFbo"/>
     /// (the color-only HDR framebuffer) at <paramref name="viewport"/> with the setting's
-    /// <paramref name="strength"/>. Does nothing for zero strength or a viewport too small for a mip.
+    /// <paramref name="strength"/>. Does nothing for zero strength or a viewport too small for a mip, and the GPU skips
+    /// everything after the first step while no texel glowed in the last frame.
     /// Leaves <paramref name="sceneFbo"/> bound.
     /// </summary>
     public void Render(uint glowTex, uint sceneFbo, Vector2D<int> viewport, float strength)
@@ -87,10 +96,22 @@ public sealed class BloomRenderer : IDisposable
         for (var i = 0; i < _mips.Length; i++)
         {
             DrawInto(_mips[i], _mipSizes[i]);
+            if (i == 0)
+            {
+                _gl.ClearNamedFramebuffer(_fbo, GLEnum.Color, 0, _black);
+                _gl.BeginQuery(QueryTarget.AnySamplesPassed, _glows[_glow]);
+            }
+
             _gl.BindTextureUnit(0, source);
             _down.SetUniform("uSourceTexel", new Vector2(1f / sourceSize.X, 1f / sourceSize.Y));
             _down.SetUniform("uKaris", i == 0 ? 1 : 0);
             _gl.DrawArrays(PrimitiveType.Triangles, 0, 3);
+            if (i == 0)
+            {
+                _gl.EndQuery(QueryTarget.AnySamplesPassed);
+                if (_asked) _gl.BeginConditionalRender(_glows[1 - _glow], ConditionalRenderMode.NoWait);
+            }
+
             source = _mips[i];
             sourceSize = _mipSizes[i];
         }
@@ -114,6 +135,9 @@ public sealed class BloomRenderer : IDisposable
         _up.SetUniform("uSourceTexel", new Vector2(1f / _mipSizes[0].X, 1f / _mipSizes[0].Y));
         _up.SetUniform("uScale", weight);
         _gl.DrawArrays(PrimitiveType.Triangles, 0, 3);
+        if (_asked) _gl.EndConditionalRender();
+        _asked = true;
+        _glow = 1 - _glow;
 
         _gl.BindTextureUnit(0, 0);
         _gl.BindVertexArray(0);
@@ -166,6 +190,7 @@ public sealed class BloomRenderer : IDisposable
         _down.Dispose();
         _up.Dispose();
         _gl.DeleteFramebuffer(_fbo);
+        _gl.DeleteQueries(_glows);
         _gl.DeleteBuffer(_vbo);
         _gl.DeleteVertexArray(_vao);
         GC.SuppressFinalize(this);

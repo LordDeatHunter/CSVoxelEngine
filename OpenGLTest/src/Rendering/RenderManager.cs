@@ -931,13 +931,12 @@ public class RenderManager : IDisposable
         _chunkDraws.BeginFrame();
         // Right after it: the chunk ring's fence wait is what frees the instance ring's slot too
         EntityInstances.BeginFrame();
+        Mobs.BeginFrame();
     }
 
     /// <summary>
-    /// Binds and clears the HDR scene target (color to the flat sky fallback, and depth), paints the sky dome and the sun over
-    /// it (<see cref="SkyPasses.RenderSky"/>), and leaves the GL state the world passes expect.
-    /// <paramref name="camera"/> only orients the dome and the sun quad; a null camera skips
-    /// both and leaves the flat clear color.
+    /// Binds and clears the HDR scene target (color to the flat sky fallback, and depth) and leaves the GL state the world
+    /// passes expect; <see cref="WorldRenderer"/> paints the sky (<see cref="SkyPasses.RenderSceneSky"/>).
     /// </summary>
     public void BeginFrame(Camera? camera)
     {
@@ -952,17 +951,6 @@ public class RenderManager : IDisposable
         // above left it alone
         Targets.ClearGlow();
 
-        // Straight onto the cleared target, before any terrain: see SkyPasses.RenderSky. The
-        // rotation is the camera's own view with the translation dropped, so it keeps the sprint
-        // and shake roll the world is drawn with and the dome's horizon stays level with the
-        // terrain's.
-        if (camera != null)
-        {
-            var rot = camera.GetViewMatrix();
-            rot.M41 = rot.M42 = rot.M43 = 0f;
-            Sky.RenderSky(rot, camera.GetProjectionMatrix(), Lighting.SkyFrame);
-        }
-
         worldShader.Use();
         worldShader.SetUniform(_locAlphaCutoff, LightingConfig.AlphaCutoff);
         _eyeWaterDepth = camera is { IsEyeInWater: true, IsEyeInLava: false }
@@ -972,8 +960,7 @@ public class RenderManager : IDisposable
         ApplyFrameUniforms();
         gl.Enable(EnableCap.Blend);
         // The world passes rely on straight alpha blending for the fluid mesh and the chunk
-        // fade-in. Set it here rather than inheriting whatever the last UI pass (or the sun's
-        // additive blend above) left behind.
+        // fade-in. Set it here rather than inheriting whatever the last UI pass left behind.
         gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
     }
 
