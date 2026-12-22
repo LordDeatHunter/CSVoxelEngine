@@ -29,6 +29,14 @@ public sealed class VirtualTreeSpace : ITreeSpace
         _occupied = new HashSet<long>();
     }
 
+    /// <summary>A space with no carved cells whose occupied set is <paramref name="scratch"/>, emptied first: a tree cell
+    /// batch occupies up to a hundred thousand cells, so its worker keeps one set for all its batches.</summary>
+    internal static VirtualTreeSpace Over(Func<int, int, int> heightAt, HashSet<long> scratch)
+    {
+        scratch.Clear();
+        return new VirtualTreeSpace(heightAt, null, scratch);
+    }
+
     private VirtualTreeSpace(Func<int, int, int> heightAt, Func<int, int, int, bool>? carvedAt, HashSet<long> occupied)
     {
         _heightAt = heightAt;

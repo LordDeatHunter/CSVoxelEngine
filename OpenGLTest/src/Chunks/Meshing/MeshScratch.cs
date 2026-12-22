@@ -4,7 +4,7 @@ namespace VoxelEngine.Chunks.Meshing;
 
 /// <summary>
 /// Per-thread scratch buffers for the binary greedy pass of <c>Chunk.GenerateMeshData</c>
-/// (~22 KB), so a mesh build allocates nothing beyond its output lists. One instance per
+/// (~30 KB), so a mesh build allocates nothing beyond its output lists. One instance per
 /// thread: the build never awaits, so the pool threads, an immediate remesh on the main thread
 /// and a toppling tree's scratch chunk each own theirs and never see another's writes.
 /// </summary>
@@ -49,6 +49,10 @@ internal sealed class MeshScratch
     /// <summary>Bit planes of the current slice, 16 rows each: <c>PlaneRows[plane * 16 + row]</c>
     /// bit <c>col</c>.</summary>
     internal readonly ushort[] PlaneRows = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
+
+    /// <summary>The build's light in the layout of <see cref="ChunkMeshData.Light"/>, before it is known whether the chunk
+    /// needs a new array for it (<see cref="Chunk.LightArrayOf"/>).</summary>
+    internal readonly byte[] PackedLight = new byte[2 * Chunk.BlockCount];
 
     /// <summary>One mesh build's 3x3x3 neighborhood, its block storages and its state arrays. Each
     /// neighbor's storage and state reference is read once, so one build sees one picture of each even

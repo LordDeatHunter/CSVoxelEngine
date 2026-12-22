@@ -199,6 +199,9 @@ internal static class TreeBatches
         return c != 0 ? c : a.Z.CompareTo(b.Z);
     };
 
+    // The occupied cells of the batch this thread is building; no batch build runs inside another
+    [ThreadStatic] private static HashSet<long>? t_occupied;
+
     private static TreeBatch BuildBatch(int cellX, int cellZ)
     {
         var size = WorldGenerationConfig.TreeCellBlocks;
@@ -216,7 +219,7 @@ internal static class TreeBatches
         trunks.Sort(TrunkOrder);
 
         // The solo build's water-raised ground, so a batch tree sees the same terrain
-        var space = new VirtualTreeSpace(GrowthGround);
+        var space = VirtualTreeSpace.Over(GrowthGround, t_occupied ??= []);
 
         // Neighbor obstacles: the SOLO shapes of the neighbor cells' trunks, never their
         // batches (that would recurse and make the result depend on which cell was asked

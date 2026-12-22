@@ -170,17 +170,17 @@ internal sealed class BodyPartMatrices
 
         // Child joints ride their parent: the elbow offset is the file's forearm pivot minus
         // its upper-arm pivot, so reshaped limbs keep working.
-        Matrix4x4 Arm(string side, bool forearm)
+        Matrix4x4 Arm(bool right, bool forearm)
         {
-            var upperPivot = Pivot("UpperArm" + side);
+            var upperPivot = Pivot(right ? "UpperArmR" : "UpperArmL");
             Quaternion upper, fore;
-            if (side == "R")
+            if (right)
                 ArmFrames(upperPivot, rightShoulder, rightArmYaw, rightElbow, out upper, out fore);
             else
                 ArmFrames(upperPivot, pose.LeftShoulder, 0f, pose.LeftElbow, out upper, out fore);
             return forearm
                 ? Matrix4x4.CreateFromQuaternion(fore)
-                  * Matrix4x4.CreateTranslation(Pivot("Forearm" + side) - upperPivot)
+                  * Matrix4x4.CreateTranslation(Pivot(right ? "ForearmR" : "ForearmL") - upperPivot)
                   * UpperArm(upperPivot, upper)
                 : UpperArm(upperPivot, upper);
         }
@@ -195,18 +195,18 @@ internal sealed class BodyPartMatrices
         }
 
         var swapped = _model.ArmsSwapped;
-        Matrix4x4 ArmPart(string side, bool forearm) => swapped
-            ? Mirrored(Arm(side == "L" ? "R" : "L", forearm))
-            : Arm(side, forearm);
+        Matrix4x4 ArmPart(bool right, bool forearm) => swapped
+            ? Mirrored(Arm(!right, forearm))
+            : Arm(right, forearm);
 
         return part switch
         {
             "Torso" => Torso(),
             "Head" => Head(),
-            "UpperArmL" => ArmPart("L", false),
-            "UpperArmR" => ArmPart("R", false),
-            "ForearmL" => ArmPart("L", true),
-            "ForearmR" => ArmPart("R", true),
+            "UpperArmL" => ArmPart(false, false),
+            "UpperArmR" => ArmPart(true, false),
+            "ForearmL" => ArmPart(false, true),
+            "ForearmR" => ArmPart(true, true),
             "ThighL" => Thigh(Pivot("ThighL"), pose.LeftHip),
             "ThighR" => Thigh(Pivot("ThighR"), pose.RightHip),
             "ShinL" => Matrix4x4.CreateFromAxisAngle(swingAxis, pose.LeftKnee)

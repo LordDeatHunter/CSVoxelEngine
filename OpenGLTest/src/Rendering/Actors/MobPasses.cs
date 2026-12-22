@@ -305,10 +305,11 @@ internal sealed class MobPasses : IDisposable
     }
 
     // The kind's reach with its armor shells and all it can hold; kept once every held mesh it needs is there
-    private float ReachOf(EntityType type, RigMeshes rig)
-    {
-        if (!float.IsNaN(rig.Reach)) return rig.Reach;
+    private float ReachOf(EntityType type, RigMeshes rig) => float.IsNaN(rig.Reach) ? MeasureReach(type, rig) : rig.Reach;
 
+    // Apart from ReachOf because its closure is allocated on entry, for every mob a pass looks at
+    private float MeasureReach(EntityType type, RigMeshes rig)
+    {
         var held = new float[rig.PartNames.Length];
         var complete = true;
         void Hold(string part, Mesh? mesh, Matrix4x4 transform)

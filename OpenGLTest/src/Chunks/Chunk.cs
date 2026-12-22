@@ -397,6 +397,17 @@ public class Chunk : IDisposable
     /// <summary>Hands the light snapshot of the mesh just applied to entity queries (main thread).</summary>
     internal void PublishLight(byte[]? packed) => _light = packed;
 
+    /// <summary>An array holding <paramref name="packed"/> (the layout of <see cref="ChunkMeshData.Light"/>) to publish: the
+    /// published one when nothing changed, as in a third of the rebuilds while streaming, one shared by every chunk no light
+    /// reaches, or a fresh copy. Any thread; a published array is never written again.</summary>
+    internal byte[] LightArrayOf(ReadOnlySpan<byte> packed)
+    {
+        if (_light is { } light && packed.SequenceEqual(light)) return light;
+        return packed.SequenceEqual(Dark) ? Dark : packed.ToArray();
+    }
+
+    private static readonly byte[] Dark = new byte[BlockCount];
+
     /// <summary>
     /// Sun and block light (0..15) of a chunk-local cell from the snapshot the current mesh
     /// was baked with. False, with both levels 0, when no snapshot has been published.

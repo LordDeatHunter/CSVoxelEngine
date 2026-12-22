@@ -201,6 +201,10 @@ public static class LeafCluster
         return best;
     }
 
+    // One tree's leaves while Collect gathers them
+    [ThreadStatic] private static Dictionary<long, int>? t_index;
+    [ThreadStatic] private static List<(int X, int Y, int Z, int H)>? t_cells;
+
     /// <summary>
     /// Appends the tree's leaf cells to <paramref name="output"/>: every cell inside a live
     /// tip's cluster with hydration at least 1 that the graph does not hold and the space leaves
@@ -220,8 +224,10 @@ public static class LeafCluster
         // One radius for the whole tree; a smaller crown is also a smaller loop
         int radius = ClusterRadius(species, graph);
         // Cell -> position in the list; membership only, emission walks the list.
-        var index = new Dictionary<long, int>();
-        var cells = new List<(int X, int Y, int Z, int H)>();
+        var index = t_index ??= [];
+        var cells = t_cells ??= [];
+        index.Clear();
+        cells.Clear();
 
         for (int i = 0; i < graph.Count; i++)
         {

@@ -601,6 +601,9 @@ public static class TerrainGenerator
         // The worldgen anomalies reaching this chunk column (none in a Legacy world, and none in the waterfall probe's
         // columns, which the verdicts of the features the anomalies keep clear of measure)
         var anomalies = waterfalls ? AnomalyColumns.Gather(chunkX, chunkZ) : null;
+        // Asked once for the chunk column: few hold a spire's fall, and the lookup is not free
+        var spireFalls = waterfalls && SpireFalls.Meets((int)baseX, (int)baseZ, (int)baseX + Chunk.Size - 1,
+            (int)baseZ + Chunk.Size - 1);
 
         for (var x = 0; x < Chunk.Size; x++)
         {
@@ -797,7 +800,7 @@ public static class TerrainGenerator
                 var waterfall = waterfalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
                     ref waterLevel[i]);
                 // A spire's fall joins its sheet to the water the same way (SpireFalls)
-                if (waterfalls && !waterfall)
+                if (spireFalls && !waterfall)
                     waterfall = SpireFalls.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i], ref waterLevel[i]);
                 if (waterfall) lavaPool[i] = false;
 

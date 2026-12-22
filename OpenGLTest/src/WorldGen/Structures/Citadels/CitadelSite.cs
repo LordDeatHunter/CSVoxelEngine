@@ -10,13 +10,21 @@ namespace VoxelEngine.WorldGen.Structures.Citadels;
 public sealed record CitadelSite(CitadelBuilding Keep, IReadOnlyList<CitadelBuilding> Towers, IReadOnlyList<CitadelBridge> Bridges)
 {
     /// <summary>Every building, the keep first.</summary>
-    public IEnumerable<CitadelBuilding> Buildings
+    public CitadelBuilding[] Buildings { get; } = [Keep, .. Towers];
+
+    /// <summary>Whether any of its cells can lie in the column (<paramref name="x"/>, <paramref name="z"/>): a building's
+    /// footprint or a bridge's box, rails included.</summary>
+    internal bool Reaches(int x, int z)
     {
-        get
+        foreach (var b in Buildings)
+            if (Math.Abs(x - b.X) <= b.Template.Half && Math.Abs(z - b.Z) <= b.Template.Half) return true;
+        for (var i = 0; i < Bridges.Count; i++)
         {
-            yield return Keep;
-            foreach (var tower in Towers) yield return tower;
+            var r = Bridges[i];
+            if (x >= Math.Min(r.FromX, r.ToX) - 1 && x <= Math.Max(r.FromX, r.ToX) + 1
+                && z >= Math.Min(r.FromZ, r.ToZ) - 1 && z <= Math.Max(r.FromZ, r.ToZ) + 1) return true;
         }
+        return false;
     }
 
     /// <summary>The bounds of every cell it writes, inclusive (a bridge's rails and head room included).</summary>

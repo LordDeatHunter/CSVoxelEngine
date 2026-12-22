@@ -98,7 +98,7 @@ public sealed class CaveLavaLakeTests
             var x0 = (int)pos.X * Chunk.Size;
             var y0 = (int)pos.Y * Chunk.Size;
             var z0 = (int)pos.Z * Chunk.Size;
-            var blocks = CaveTerrainProbe.Generate((int)pos.X, (int)pos.Y, (int)pos.Z);
+            var blocks = CaveTerrainProbe.Generate((int)pos.X, (int)pos.Y, (int)pos.Z).ToDense();
             var original = (ushort[])blocks.Clone();
             var states = Enumerable.Repeat((byte)0xFF, Chunk.BlockCount).ToArray();
             CaveLavaLakes.Stamp(blocks, states, x0, y0, z0);

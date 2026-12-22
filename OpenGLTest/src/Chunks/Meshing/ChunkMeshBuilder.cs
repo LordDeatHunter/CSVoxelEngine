@@ -76,10 +76,9 @@ internal static class ChunkMeshBuilder
             Array.Clear(sunLight, 0, LightCount);
             Array.Clear(blockLight, 0, LightCount);
             var anyTinted = ComputeLight(chunk, lightBlocks, sunLight, blockLight, queue, emitterChunks, lampIds[..lampIdCount]);
-            // Keep the chunk's own cells of the flood for entity lighting: a fresh array owned
-            // by this build alone, published by UpdateMesh with the mesh it belongs to. A chunk
-            // lit by colored light appends a second half holding each cell's color slot.
-            var packed = new byte[anyTinted ? BlockCount * 2 : BlockCount];
+            // Keep the chunk's own cells of the flood for entity lighting, published by UpdateMesh
+            // with the mesh they belong to. A chunk lit by colored light appends a second half holding each cell's color slot.
+            var packed = scratch.PackedLight.AsSpan(0, anyTinted ? BlockCount * 2 : BlockCount);
             var anySun = false;
             for (var x = 0; x < Size; x++)
             for (var y = 0; y < Size; y++)
@@ -91,11 +90,12 @@ internal static class ChunkMeshBuilder
                 packed[Idx(x, y, z)] = (byte)(sunLight[li] << 4 | (b & BlockLevelMask));
                 if (anyTinted) packed[BlockCount + Idx(x, y, z)] = (byte)(b >> 4);
             }
+            var light = chunk.LightArrayOf(packed);
             if (lightOnly)
-                return new ChunkMeshData([], [], [], [], false) { Light = packed, Visibility = visibility, HasSkyLight = anySun };
+                return new ChunkMeshData([], [], [], [], false) { Light = light, Visibility = visibility, HasSkyLight = anySun };
             return GenerateMeshDataFromSnapshot(chunk, padded, paddedState, sunLight, blockLight, chunkManager.MeshBuffers, greedy,
                     shadowCasters, chunkManager.ChopDamage, chunkManager.SwingingCells)
-                with { Light = packed, Visibility = visibility, HasSkyLight = anySun };
+                with { Light = light, Visibility = visibility, HasSkyLight = anySun };
         }
         finally
         {

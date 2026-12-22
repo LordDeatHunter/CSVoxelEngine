@@ -318,15 +318,24 @@ public sealed class MachineManager(
             for (var i = 0; i < state!.Count; i++)
                 drops.Spawn(state.InputId, new Vector3(cell.X, cell.Y, cell.Z));
         }
-        foreach (var cell in _strokeClocks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
-                     && KindAt(chunks, c) is not (MachineKind.Bellows or MachineKind.Hammer or MachineKind.Assemble)).ToList())
-            _strokeClocks.Remove(cell);
-        foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
-                     && KindAt(chunks, c) == MachineKind.None).ToList())
-            Ports.Forget(cell);
-        foreach (var cell in _picks.Keys.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null
-                     && KindAt(chunks, c) != _picks[c].Kind).ToList())
-            _picks.Remove(cell);
+
+        // Plain loops: this runs every frame
+        _stale.Clear();
+        foreach (var cell in _strokeClocks.Keys)
+            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null
+                && KindAt(chunks, cell) is not (MachineKind.Bellows or MachineKind.Hammer or MachineKind.Assemble))
+                _stale.Add(cell);
+        foreach (var cell in _stale) _strokeClocks.Remove(cell);
+
+        _stale.Clear();
+        foreach (var cell in Ports.Cells)
+            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null && KindAt(chunks, cell) == MachineKind.None) _stale.Add(cell);
+        foreach (var cell in _stale) Ports.Forget(cell);
+
+        _stale.Clear();
+        foreach (var (cell, pick) in _picks)
+            if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null && KindAt(chunks, cell) != pick.Kind) _stale.Add(cell);
+        foreach (var cell in _stale) _picks.Remove(cell);
     }
 
     /// <summary>Writes every machine holding something (at most <see cref="StationNetCodec.MaxEntries"/>), the picked

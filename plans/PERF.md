@@ -58,35 +58,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   while the top one draws; that is a mesh-layout change, perf-mesh-weight's area), and a depth pyramid from a cheap
   occluder pass (the LOD or the previous frame's near chunks) drawn before the first segment.
 
-- [ ] **`F52` Settled main-thread allocations** (CPU, low priority while GPU-bound; perf-cull, 2026-12-05).
-  - **Measured** (`// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around every `FrameProfiler` section, T1000,
-    perf-lab worldgen settled and perf-fly): 11-14 KB a frame after F51's selection fix, by section about
-    `fluidTick` 2.3-4.8 KB, `fluidWake` 0-2.0 KB, `entities` 1.9 KB, `uiPass` 1.0-3.3 KB, `chunkDirty` 1.0-1.1 KB,
-    `entityPass` 0.55 KB, `shadowNear` 0.35 KB, `lod` 0.2-0.4 KB, `publish` 0.26 KB, `lighting` 88 B, `godPass` 32 B.
-    The selection outline was 3.97 KB a frame and is fixed (see Landed results, F51).
-  - **Files**: attribute each with a section-local `// TEMP-DIAG` byte counter first (closures, LINQ, boxed
-    enumerators, string formatting); `Simulation/Fluid*`, `Entities/`, `UI/`.
-  - **Win**: estimated; fewer gen0 collections settled (~0.8 MB/s at 60 fps). **Verify**: the same per-section byte
-    counter, deterministic. **Invariant**: no behavior change; pools hold no state between frames.
-
-- [ ] **`F11` GC attribution while streaming** (10-45 gen0/s streaming, 3-7 settled, 2026-10-31).
-  - **Files**: measure first with `// TEMP-DIAG` `GC.GetAllocatedBytesForCurrentThread` around the main-thread
-    sections and around worker `GenerateBlockData`/`GenerateMeshData`, or `dotnet-counters` if installed.
-    Legitimate: `Chunk` arrays, `TerrainGenerator.Compute`'s per-column arrays (retained by `ColumnCache`).
-    Suspects: `MeshBufferPool` misses, LOH-sized LOD lists. The largest pool-miss source, the unbounded finished-mesh
-    backlog, is fixed (see "Mesh start backpressure" under Landed results); attribute what is left with
-    `dotnet-trace collect --profile gc-verbose`.
-  - **Measured** (desktop, 2026-12-21): GC pauses are 0.7% of the time settled, 2.0% in surface flight, 3.2% underground, with single
-    pauses of 3-11 ms in the slowest streaming frames. **Next**: promoted bytes by type; the suspects are the chunk index and light
-    arrays that live as long as the chunk. Pool them or keep them out of gen0 (a pinned heap is only collected at gen2).
-  - **Win**: estimated; fewer gen0 pauses during streaming. **Verify**: the `gc` token pair.
-    **Invariant**: no new per-frame allocation; pools hold no edit state.
-  - **Scoped result (PR5 refresh, master `996fdf2`)**: eager translucent rents made a dry full mesh
-    consume and discard the returned wet pair; lazy rents keep it available. The matched seed-71234
-    fixture measured dry 44,344→8,456 B/build (−35,888 B, 80.9%) with identical geometry/light/fluid
-    metadata hashes; mixed-wet stayed 4,296 B/build. The wet→dry→wet regression fails on base and passes
-    on the refresh. This fixture result does not establish a whole-game allocation or FPS gain.
-
 - [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
   - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
     128 B (four vertices; the indices are shared since F80). A merged cube face fits one 16-byte record that the vertex shader reads from
@@ -649,6 +620,17 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Garbage by call site (F52, F11)** (2026-12-22, i5-12600KF, `dotnet-trace --profile gc-verbose` over `perf-bench`, one run before and one
+  after): main thread 2.16 to 0.95 MB/s settled (about 6 to 2.6 KB a frame) and 2.11 to 1.78 flying; workers 79 to 40 MB/s settled and 157 to
+  100 flying (before the light array change below, which spares another third of the mesh builds a 4 KB array). `RingFillProbe` at radius 14:
+  700 to 372 MB a ring, same hash. **No frame time change was measured**: two runs of 3 pairs were noise on a machine in use.
+  - Main thread: half of it was `MobPasses.ReachOf`, whose closure was allocated on entry for every mob; then LINQ in `MachineManager.SweepGone`,
+    string concatenation per arm in `BodyPartMatrices`, a lambda in `Inventory.CountFor`.
+  - Workers: the work sets of `CaveLavaLakes.Flood`, `TreeBatches.BuildBatch`, `LeafCluster.Collect` and `FunkyCleanup` are kept per thread;
+    `SpireFalls` is asked once per chunk column, not per block column; `SkyCitadels` skips columns no building or bridge reaches; a chunk
+    whose light did not change keeps its light array (`Chunk.LightArrayOf`: 33% of the builds while streaming, 7% more are dark and share one).
+  - What is left is mostly kept by the chunks (light, block indices) or is tree growth (`TreeGraph`, `TreeRasterizer`).
 
 - **The projects target .NET 10 (F78)** (2026-12-22): local runs already rolled forward to it while releases shipped .NET 9, so measurements now
   match what players run, and no `DOTNET_ROLL_FORWARD` is needed. Same worldgen hash (`RingFillProbe`); no speed difference expected.

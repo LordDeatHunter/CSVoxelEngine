@@ -80,14 +80,20 @@ internal static class CaveLavaLakes
         return best;
     }
 
+    // One flood's work sets, reused: a lake site tries dozens of floods and most spill
+    [ThreadStatic] private static Queue<CellPosition>? t_pending;
+    [ThreadStatic] private static HashSet<CellPosition>? t_reached;
+
     /// <summary>Floods all connected air below a flat level, including under overhangs.
     /// Six-face closure is verified against terrain, not an assumed circle or chunk edge.</summary>
     internal static CellPosition[] Flood(CellPosition start, int level, int cx, int cy, int cz,
         int areaBudget, Func<int, int, int, ushort> terrain)
     {
         if (terrain(start.X, start.Y, start.Z) != BlockType.Air || start.Y > level) return [];
-        var pending = new Queue<CellPosition>();
-        var reached = new HashSet<CellPosition>();
+        var pending = t_pending ??= new Queue<CellPosition>();
+        var reached = t_reached ??= [];
+        pending.Clear();
+        reached.Clear();
         var surface = 0;
         var exposed = 0;
         pending.Enqueue(start);
