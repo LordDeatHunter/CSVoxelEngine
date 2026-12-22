@@ -152,7 +152,17 @@ internal static class TreeBatches
     private static readonly Func<(int X, int Z), TreeBatch> BuildBatchFor = static key => BuildBatch(key.X, key.Z);
 
     /// <summary>The batch of every tree rooted in the cell (cellX, cellZ) (see <see cref="TreeGenerator.CellOf"/>).</summary>
-    internal static TreeBatch BatchOf(int cellX, int cellZ) => BatchCache.GetOrAdd((cellX, cellZ), BuildBatchFor);
+    internal static TreeBatch BatchOf(int cellX, int cellZ) => BatchCache.GetOrAdd((cellX, cellZ), BuildBatchFor, BuildNeighborsFor);
+
+    // What a worker does while another builds the batch it needs: builds the cells around it, which a ring filling outward
+    // needs next. No build reads another batch, so holding one while waiting for another cannot close a cycle.
+    private static readonly Func<(int X, int Z), int, bool> BuildNeighborsFor = static (key, step) =>
+    {
+        ReadOnlySpan<(int X, int Z)> around = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)];
+        if (step >= around.Length) return false;
+        BatchCache.GetOrAdd((key.X + around[step].X, key.Z + around[step].Z), BuildBatchFor);
+        return true;
+    };
 
     /// <summary>Lifetime batch-cache misses, for the profiler's console line.</summary>
     internal static long BatchCacheMisses => BatchCache.Misses;

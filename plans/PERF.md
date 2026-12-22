@@ -150,13 +150,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
     **Verify**: perf-lab worldgen pairs, every lighting scenario (`shader-sync`). **Invariant**: the same light and AO
     per pixel.
 
-- [ ] **`F49` Slimmer chunk varyings** - P3, S. The CHUNK_DRAW world program passes ~32 interpolated or flat scalars
-  per vertex (`test-vertex.glsl`): normal, tangent and bitangent as vec3s, submerged, tint gain, sway and the water
-  surface as floats. Most are per-face constants a chunk vertex could hand over as one flat `uint` of face bits
-  (normal index, submerged, sway, tint gain), decoded in the fragment stage. Not tried (perf-gpu-profile, 2026-12-05).
-  - **Win**: estimated, small: the opaque run's vertex stage is ~3.2 ms at the worldgen pose and attribute output is
-    part of it. **Verify**: in-process A/B of the opaque run; **Invariant**: bit-identical frame (a flat varying must
-    carry exactly the value the interpolation did, which holds only for values constant over the face).
 - [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
   64 blocks since 2026-12-21, see Landed results.)
   - **A middle leaf style** (`Meshing/LeafStyle.cs`): hide the faces between two leaves deep inside a crown. *Estimated* 0.05-0.20 ms.
@@ -221,13 +214,6 @@ justify one.
     `LodBuildCostProbe` pairs. **Invariant**: LOD nesting and burial; identical region meshes (`LodBuildPoolTests`);
     no more LodGen threads.
 
-- [ ] **`G7` Worker thread balance** (bit-identical; full ring ~12 s after launch on 2026-10-31).
-  - **Files**: `Config/StreamingConfig.cs` (`MaxConcurrentBlockDataGenerations` 4, `MaxConcurrentMeshGenerations` 4),
-    `Chunks/Streaming/ChunkGenerationWorker.cs`, `ChunkMeshScheduler` (`MeshRunner`). Measure each pool's busy share
-    and the time to a full ring on the perf-fly teleports, then try 5/3 and 3/5 interleaved.
-  - **Win**: estimated, ring fill time. **Verify**: perf-fly `wgen` and fps pairs. **Invariant**: never raise
-    `MaxConcurrentLodGenerations` (C5); an fps guard; no blind budget moves.
-
 - [ ] **`G9` Saved-world restore IO** (measure only).
   - **Files**: `Saves/ChunkSaveStore.cs` (one Deflate file per modified chunk), `Chunk.RestoreFrom` (on the generation
     worker), `WorldLoadGate`. Time a large save's loading phase before proposing region files (a save-format change).
@@ -273,18 +259,6 @@ justify one.
 - [ ] **`G25` Core placement and spare generation cores** - P3, M. `ChunkGenerationWorker.cs`, `ChunkMeshScheduler.cs`: keep workers off the
   main thread's core on hybrid CPUs, and let meshing use the generation threads' cores once they are done. Unmeasured; earlier priority
   changes lost (C5). Extends G7.
-
-- [ ] **`G13` Shared worldgen cache lock contention** - P2, S.
-  - **Measured** (2026-12-01, sampled): on the LodGen thread `Monitor.Enter_Slowpath` is 14-17% of its CPU and
-    `GenerationalCache.Insert` 14.5% (`ConcurrentDictionary.TryAdd` bucket locks, all of them on growth), shared with
-    the 4 chunkGen threads. In chunkGen, `CaveLavaLakes.Stamp`/`Plan` lock waits are ~5% underground. Ideas:
-    pre-size the dictionaries to the generation capacity, stripe the caches, single-flight per key in `CaveLavaLakes`.
-    Since G17 (landed) the workers share misses, so the dictionaries are written about half as often and the
-    `CaveLavaLakes` waits are the shared build's (its `Lazy` already single-flighted); re-measure before acting.
-    The maps are pre-sized now, but with 16 lock stripes one stripe fills early and the whole map still resizes: ask for about twice
-    the capacity and 64 stripes.
-  - **Files**: `WorldGen/GenerationalCache.cs`, `WorldGen/Features/Underground/CaveLavaLakes.cs`. **Invariant**: G8's
-    no-more-LodGen-threads rule; caches stay pure.
 
 ## Reference
 
@@ -691,6 +665,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Waiting workers build the next tree cells (G26)** (2026-12-22, i5-12600KF, ReadyToRun build, 3 interleaved pairs of runs with three far
+  teleports each): the four generation threads spent 44% of a ring fill waiting on each other's tree batches, up to 330 ms at a time. A
+  waiter now builds a neighboring cell. Time to a full ring after a teleport 1.45, 1.48 and 1.89 s to 1.29, 1.23 and 1.64 s (faster in all
+  nine), the first ring of a session unchanged (13.5 and 13.0 s after launch, noise); same chunks (`RingFillProbe` hash).
 
 - **One-pass Hi-Z build (F50), no shadow lookup without skylight (F82)** (2026-12-22, RTX 3070, 1080p, 3 interleaved pairs together): a build
   dispatch reduces four pyramid levels in shared memory and writes only the texels that cover the frame, so three dispatches replace eleven
@@ -1589,6 +1568,14 @@ and steps the far key light by under half a texel between renders).
 - Waiting for the diagonal neighbors before a first mesh (the rest of G21, 2026-12-22, RTX 3070): the remesh pacing (Landed results) already
   took about a quarter of the repeat builds out of a run and the streaming frame did not move (+0.03 +-0.27 ms), so the repeats are not
   what a flight pays for, and holding first meshes back would leave holes.
+- Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
+  and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
+- Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
+  stripes moved the ring fill by -5%, +43% and -1%, which is noise. The waits were for shared builds, not for the maps (G26).
+- Slimmer chunk varyings (F49, 2026-12-22, RTX 3070, 1080p, 3 interleaved pairs): the face bits as one flat `uint`, decoded per fragment into
+  normal, tangents, submerged, tint gain and sway, and no water flow in the opaque program (32 scalars to 18). Slower everywhere: settled
+  +0.177 ±0.086 ms, `worldPass` GPU +17% settled, +8% flying, +13% in caves. The varyings are not what limits the pass; work moved from the
+  vertex to the fragment stage is.
 - Chunk programs per frame state (F69, 2026-12-22, RTX 3070, arms in one process): the opaque program with its 42 load-time uniforms
   baked in as constants, `worldPass` -0.011 +-0.019 ms; with the light loop, the wet-eye path and the mirror clip compiled out as well,
   -0.022 +-0.021 settled and -0.014 +-0.009 in the cave. That is the ceiling, for several more programs to build at every load.

@@ -91,6 +91,51 @@ public sealed class SharedCacheBuildsTests
         Assert.Equal(1, cache.SharedMisses);
     }
 
+    [Fact]
+    public void WaitersShareTheHelpStepsAndStillTakeTheOwnersValue()
+    {
+        var cache = new GenerationalCache<int, object>(16, 2);
+        using var started = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var calls = 0;
+        object Factory(int key)
+        {
+            Interlocked.Increment(ref calls);
+            started.Set();
+            release.Wait(Deadline);
+            return new object();
+        }
+
+        // The build ends only once both waiters have run out of steps
+        var runs = new int[5];
+        var idle = 0;
+        bool Help(int key, int step)
+        {
+            if (step < runs.Length)
+            {
+                Interlocked.Increment(ref runs[step]);
+                return true;
+            }
+
+            if (Interlocked.Increment(ref idle) == 2) release.Set();
+            return false;
+        }
+
+        object? first = null, second = null, third = null;
+        var owner = new Worker(true, () => first = cache.GetOrAdd(1, Factory, Help));
+        Assert.True(started.Wait(Deadline), "the first build never started");
+        var one = new Worker(true, () => second = cache.GetOrAdd(1, Factory, Help));
+        var two = new Worker(true, () => third = cache.GetOrAdd(1, Factory, Help));
+
+        Assert.Null(owner.Finish());
+        Assert.Null(one.Finish());
+        Assert.Null(two.Finish());
+        Assert.All(runs, count => Assert.Equal(1, count));
+        Assert.Equal(1, calls);
+        Assert.Same(first, second);
+        Assert.Same(first, third);
+    }
+
     [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
