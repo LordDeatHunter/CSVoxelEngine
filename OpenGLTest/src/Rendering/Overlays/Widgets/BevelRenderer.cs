@@ -130,9 +130,10 @@ internal sealed class BevelRenderer
     /// A labeled button: eased toward its hover look under the pointer, sunk while held, chalky and dim when
     /// disabled. An <paramref name="accent"/> other than the plain border color (amber for the picked one, green to
     /// confirm, red to delete) colors its top-left rim and tints its face. The label is the display font, shrunk to
-    /// fit, in stencil paint that lights amber under the pointer like a lamp behind it.
+    /// fit, in stencil paint that lights amber under the pointer like a lamp behind it; a dense tool panel letters its
+    /// buttons in the narrower body <paramref name="font"/> instead, so a row of them reads in one face.
     /// </summary>
-    internal void Button(UiRect rect, string label, bool enabled, Rgba accent)
+    internal void Button(UiRect rect, string label, bool enabled, Rgba accent, UiFont font = UiFont.Display)
     {
         var (style, pressed, lit) = ButtonStyle(rect, enabled, Bevels.Button, accent);
         var face = pressed ? new UiRect(rect.Center + new Vector2(0f, UiConfig.PressDepth * 0.5f), rect.Size) : rect;
@@ -142,7 +143,7 @@ internal sealed class BevelRenderer
                 Chamfer = style.Chamfer,
             });
         Draw(face, style);
-        Label(face, label, enabled ? Rgba.Lerp(Paint, AccentAmber, lit) : TextDim);
+        Label(face, label, enabled ? Rgba.Lerp(Paint, AccentAmber, lit) : TextDim, font);
     }
 
     /// <summary>
@@ -163,12 +164,12 @@ internal sealed class BevelRenderer
     internal float HoverEase(UiRect rect, bool hot) => _hover.Step(rect, hot, Now);
 
     /// <summary>A filter or toggle chip: amber lamp glass with dark lettering while <paramref name="on"/>, eased like a
-    /// button otherwise.</summary>
-    internal void Chip(UiRect rect, string label, bool on)
+    /// button otherwise. Lettered in <paramref name="font"/>, like <see cref="Button"/>.</summary>
+    internal void Chip(UiRect rect, string label, bool on, UiFont font = UiFont.Display)
     {
         var (style, _, lit) = ButtonStyle(rect, enabled: true, on ? Bevels.ChipOn : Bevels.Chip, SlotBorderColor);
         Draw(rect, style);
-        Label(rect, label, on ? LampInk : Rgba.Lerp(Paint, AccentAmber, lit));
+        Label(rect, label, on ? LampInk : Rgba.Lerp(Paint, AccentAmber, lit), font);
     }
 
     /// <summary>
@@ -178,9 +179,7 @@ internal sealed class BevelRenderer
     /// </summary>
     internal void Scroll(UiRect list, UiRect track, float content, float view, float offset, Rgba background)
     {
-        if (ScrollbarLayout.Thumb(track, content, view, offset) is not { } thumb) return;
-        Draw(track, Bevels.Inset with { Chamfer = 1 });
-        Draw(thumb, Bevels.ScrollThumb);
+        if (!Scrollbar(track, content, view, offset)) return;
         var (above, below) = ScrollbarLayout.Overflow(content, view, offset);
         var fade = new Vector2(list.Size.X, UiConfig.ScrollFadeHeight);
         var clear = background with { A = 0 };
@@ -190,6 +189,33 @@ internal sealed class BevelRenderer
             Draw(UiRect.FromTopLeft(new Vector2(list.Left, list.Bottom - fade.Y), fade),
                 BevelStyle.Gradient(clear, background));
     }
+
+    /// <summary>A scrollbar alone, for a list that scrolls by whole rows and so needs no edge fades: the sunken
+    /// <paramref name="track"/> and its thumb. False (and nothing drawn) when the content fits.</summary>
+    internal bool Scrollbar(UiRect track, float content, float view, float offset)
+    {
+        if (ScrollbarLayout.Thumb(track, content, view, offset) is not { } thumb) return false;
+        Draw(track, Bevels.Inset with { Chamfer = 1 });
+        Draw(thumb, Bevels.ScrollThumb);
+        return true;
+    }
+
+    /// <summary>A slider: the sunken <paramref name="track"/>, its amber fill up to <paramref name="fraction"/> and a
+    /// knob of <paramref name="knob"/> size there, lit while <paramref name="active"/> (dragged).</summary>
+    internal void Slider(UiRect track, float fraction, Vector2 knob, bool active)
+    {
+        Draw(track, Bevels.Inset with { Chamfer = 0 });
+        if (fraction > 0f)
+        {
+            var fill = UiRect.FromTopLeft(new Vector2(track.Left + 2f, track.Top + 2f),
+                new Vector2((track.Size.X - 4f) * fraction, track.Size.Y - 4f));
+            _ui.DrawRect(fill.Center, fill.Size, SliderFill);
+        }
+        Draw(new UiRect(new Vector2(track.Left + track.Size.X * fraction, track.Center.Y), knob),
+            active ? Bevels.ButtonHover with { Chamfer = 1 } : Bevels.ScrollThumb);
+    }
+
+    private static readonly Rgba SliderFill = new(196, 150, 58);
 
     // The resting look eased toward the hover one (or the pressed one while held), an accent folded in, and how far
     // the label's lamp is lit (the hover's ease, full while held)
@@ -260,16 +286,16 @@ internal sealed class BevelRenderer
     private const float HeadingIcon = 34f;
     private const float SectionIcon = 24f;
 
-    // A one-line label centered in the box: the display font shrunk to the inner width, the narrow body font when even
-    // that would cut it, and cut only when neither fits
-    private void Label(UiRect rect, string label, Rgba color)
+    // A one-line label centered in the box: the asked font shrunk to the inner width, the narrow body font when the
+    // display one would cut it, and cut only when neither fits
+    private void Label(UiRect rect, string label, Rgba color, UiFont font = UiFont.Display)
     {
         if (string.IsNullOrEmpty(label)) return;
-        using var _ = _ui.UseFont(UiFont.Display);
+        using var _ = _ui.UseFont(font);
         // A tiny chip (an arrow) keeps a fifth of its width per side rather than the full pad
         var width = rect.Size.X - 2f * MathF.Min(ButtonLabelPad, rect.Size.X * 0.2f);
         var fitted = _ui.FitLine(label, _ui.CountScale, width);
-        if (fitted.Truncated)
+        if (fitted.Truncated && font != UiFont.Body)
         {
             _ui.TextFont = UiFont.Body;
             fitted = _ui.FitLine(label, _ui.CountScale, width);
