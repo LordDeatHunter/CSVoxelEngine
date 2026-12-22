@@ -111,6 +111,9 @@ public sealed class Skeleton : RealmMob
     public override bool IsUndead => true;
 
     /// <inheritdoc />
+    public override bool ShedsBones => true;
+
+    /// <inheritdoc />
     protected override float BaseBodyHeight => MobConfig.SkeletonHeight;
 
     /// <inheritdoc />

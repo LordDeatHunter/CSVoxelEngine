@@ -149,6 +149,9 @@ public sealed class SkeletonKing : RealmMob
     public override bool IsUndead => true;
 
     /// <inheritdoc />
+    public override bool ShedsBones => true;
+
+    /// <inheritdoc />
     public override bool ShowsHealthbar => false;
 
     /// <inheritdoc />

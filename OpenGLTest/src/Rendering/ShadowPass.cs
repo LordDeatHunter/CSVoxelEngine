@@ -371,7 +371,7 @@ internal sealed class ShadowPass
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            AddCaster(held, texture, item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing), frustum);
+            AddCaster(held, texture, rig.HeldMatrix(mob, item, held), frustum);
         }
     }
 

@@ -101,6 +101,8 @@ overshoot or jiggle.
   both lean back flat and share one drop). `EntityAnimator.PlayOverlay` plays `hurt` as
   an **additive overlay** (translation added, rotation composed) so a hit never cancels a throw or
   swing; `death` and `spawn` are ordinary actions.
+  Skeletons and their king set `ShedsBones`. On death the animator freezes and `BoneFall` releases each rig
+  group and held item about its mesh center, bouncing once against the plane at the feet before shrinking.
   The motion uses the shared death clock on mirrors and in both render passes.
 - **Arm frames** (`ArmOverlays.ApplyArmFrames`): the base arm is a forward flex plus a yaw, so both
   bones stay in one plane and it cannot reach out sideways. Poses that need that are given as an upper

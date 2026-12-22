@@ -59,7 +59,17 @@ internal sealed class RigMeshes : IDisposable
 
     /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/> as the mob poses it
     /// (<see cref="RiggedMob.PartMatrix"/>), before its body effect.</summary>
-    public Matrix4x4 PartMatrix(RiggedMob mob, int index) => mob.PartMatrix(PartNames[index], Rig);
+    public Matrix4x4 PartMatrix(RiggedMob mob, int index) =>
+        Release(mob, mob.PartMatrix(PartNames[index], Rig), Meshes[index], index);
+
+    /// <summary>Release weapons separately from the hands, including in the shadow pass.</summary>
+    public Matrix4x4 HeldMatrix(RiggedMob mob, EntityHeldItem item, Mesh mesh) =>
+        Release(mob, item.Matrix(mob.Animation, Rig, mob.Feet, mob.Facing), mesh, Meshes.Length + item.ItemId);
+
+    private static Matrix4x4 Release(RiggedMob mob, Matrix4x4 pose, Mesh mesh, int index) =>
+        mob.IsDying && mob.ShedsBones
+            ? BoneFall.Pose(pose, mesh.BoundsMin, mesh.BoundsMax, mob.Feet.Y, index, mob.DeathProgress, mob.DeathSeconds)
+            : pose;
 
     public void Dispose()
     {

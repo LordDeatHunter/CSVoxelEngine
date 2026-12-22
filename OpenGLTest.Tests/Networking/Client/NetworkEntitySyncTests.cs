@@ -193,6 +193,9 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Skeleton, 7, pos, 1f, 20, 1, warrior, Vector3.Zero),
         ]);
         Assert.True(skeleton.IsDying);
+        Assert.True(skeleton.ShedsBones);
+        skeleton.AnimateMirror(skeleton.DeathSeconds * 0.25f);
+        Assert.InRange(skeleton.DeathProgress, 0.24f, 0.26f);
         var replaced = Assert.Single(_world.Skeletons, s => !s.IsDying);
         Assert.NotSame(skeleton, replaced);
         Assert.Equal(SkeletonRole.Warrior, replaced.Role);

@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
+using VoxelEngine.Rendering.Actors;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities;
@@ -10,6 +11,25 @@ namespace VoxelEngine.Tests.Entities;
 public sealed class MobLifeTests
 {
     public MobLifeTests() => TestContent.EnsureLoaded();
+
+    [Fact]
+    public void DetachedBonesStartInPoseSeparateAndSettleAboveTheFloor()
+    {
+        var pose = Matrix4x4.CreateTranslation(3f, 1.4f, 8f);
+        var half = new Vector3(0.1f, 0.4f, 0.12f);
+        Matrix4x4 Fall(int part, float progress) => BoneFall.Pose(pose, -half, half, 0f, part, progress, 1f);
+
+        Assert.Equal(pose, Fall(1, 0f));
+        Assert.NotEqual(Fall(1, 0.3f).Translation, Fall(2, 0.3f).Translation);
+        for (var i = 0; i < 100; i++)
+        {
+            var m = Fall(1, i / 100f);
+            var depth = Vector3.Dot(half, Vector3.Abs(new Vector3(m.M12, m.M22, m.M32)));
+            Assert.True(m.Translation.Y >= depth - 1e-5f);
+        }
+        Assert.True(Fall(1, 0.75f).Translation.Y < pose.Translation.Y);
+        Assert.Equal(0f, Fall(1, 1f).GetDeterminant(), 4);
+    }
 
     private const float Dt = 1f / 60f;
 

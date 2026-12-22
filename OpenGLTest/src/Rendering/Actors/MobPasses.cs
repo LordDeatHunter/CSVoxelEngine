@@ -309,7 +309,7 @@ internal sealed class MobPasses : IDisposable
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
-            var model = item.Matrix(mob.Animation, rig.Rig, mob.Feet, mob.Facing) * effect;
+            var model = rig.HeldMatrix(mob, item, mesh) * effect;
             if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
             Add(mesh, texture, model, light, look);
         }
