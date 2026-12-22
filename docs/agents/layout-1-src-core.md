@@ -432,7 +432,7 @@ OpenGLTest/
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
-        CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json
+        CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith

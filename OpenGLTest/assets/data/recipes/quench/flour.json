@@ -1,0 +1,8 @@
+{
+  // Flour wetted into dough: a right-click on water with it in hand, the hot steel parts' interaction with a plop
+  // in place of their hiss.
+  "input": "item/flour",
+  "result": "item/dough",
+  "count": 1,
+  "sfx": "plop"
+}

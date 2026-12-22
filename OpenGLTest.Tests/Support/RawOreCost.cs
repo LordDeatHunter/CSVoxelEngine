@@ -51,9 +51,11 @@ public sealed class RawOreCost
         names.Aggregate(Cost.None, (sum, name) => ContentRegistry.TryResolveItem(name, out var id) ? sum.Plus(Of(id)) : sum);
 
     /// <summary>The quern recipes that grind a raw ore: an item input (an ore chunk). A block input (stone into its
-    /// pebbles, cobblestone into gravel) is building stone, not ore.</summary>
+    /// pebbles, cobblestone into gravel) is building stone, not ore, and neither is an input ground into something
+    /// water wets (grain into flour, which becomes dough).</summary>
     internal static IEnumerable<CrushRecipe> OreCrushes =>
-        ContentRegistry.CrushRecipes.Where(r => ItemRegistry.IsItem(r.InputId));
+        ContentRegistry.CrushRecipes.Where(r => ItemRegistry.IsItem(r.InputId)
+                                                && ContentRegistry.QuenchRecipeForInput(r.ResultId) == null);
 
     private Cost Walk(ushort id)
     {

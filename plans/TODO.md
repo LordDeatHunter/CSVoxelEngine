@@ -43,8 +43,10 @@ the other while still being faster together.
 
 - [ ] **`P-12` · Farming** — P2, M.
   Tilling with a hoe, farmland moisture, wheat and barley with growth stages, seeds, wild crops and cotton shipped
-  (`content-blocks-items.md` "Farming"). Open: the harvest has no food use (wheat and barley only craft back into
-  seeds, there is no bread), and no further crop kinds. Cross-links `P-38`, `P-45`.
+  (`content-blocks-items.md` "Farming"), and the grain bakes into bread: quern, water, campfire or kiln
+  (`content-blocks-items.md` "Bread"). Open: wheat and barley are the same crop twice (one flour; barley needs a use
+  of its own, such as feed for `P-38` or a brew), a dedicated bread oven if the campfire and kiln feel wrong for it, and
+  no further crop kinds. Cross-links `P-38`, `P-45`.
 - [ ] **`P-29` · Death-mitigation gear** — P2, M.
   Counter a death-drop rule (a death currently drops nothing): a **backpack** that expands inventory and drops as one
   item on death; **binding** enchantments that keep an enchanted item through death. Ties into

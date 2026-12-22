@@ -1,0 +1,7 @@
+{
+  // Dough baked on a lit campfire into bread.
+  "input": "item/dough",
+  "result": "item/bread",
+  "count": 1,
+  "cookSeconds": 10
+}
