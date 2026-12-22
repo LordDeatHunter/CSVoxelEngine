@@ -365,6 +365,8 @@ public sealed class GameServer : IDisposable
             clients = [.. _state.Clients.Values];
         foreach (var client in clients)
             client.Close();
+        foreach (var client in clients)
+            client.WaitForLastFrames(NetworkConfig.NetLastFramesMs);
 
         _transport.JoinAcceptThread();
 

@@ -1,24 +1,25 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Threading.Tasks;
 using VoxelEngine.Lod;
 using VoxelEngine.Saves;
 
 namespace VoxelEngine.Networking.ServerSide;
 
-/// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the regions queued and built a bounded number per Pump. Main thread only.</summary>
+/// <summary>Answers a client's streaming requests from the loaded world: chunks, column terrain and far-LOD regions, the regions queued, built one at a time on a pool thread and sent a bounded number of pages per Pump. Main thread only but for that build.</summary>
 internal sealed class StreamRequests
 {
     private readonly ServerState _state;
     private readonly Func<int, int, int, LodMeshData?>? _meshProducer;
 
-    // Far-LOD region requests waiting to be built, served NetLodBuildsPerPump per Pump. Each
+    // Far-LOD region requests waiting to be built, one at a time. Each
     // connection's own set dedupes a region it re-asked for while still queued.
     private readonly LinkedList<(ClientConnection Client, int Level, int Rx, int Rz, int Nonce)> _lodQueue = new();
     private readonly Dictionary<(ClientConnection Client, int Level, int Rx, int Rz),
         LinkedListNode<(ClientConnection Client, int Level, int Rx, int Rz, int Nonce)>> _queuedNodes = [];
     private readonly LodEditInvalidations _invalidations = new();
     private Outbound? _active;
+    private Build? _build;
     private const int MaxQueueScanPerPump = 64;
     private const int MaxPagesPerPump = 8;
 
@@ -32,6 +33,18 @@ internal sealed class StreamRequests
         internal bool Stale;
     }
 
+    /// <summary>The region being built on a pool thread, for the request that asked for it. The task gives its encoded
+    /// bytes with their header, or null while a column of it is not scanned yet.</summary>
+    private sealed class Build(ClientConnection client, LodTransfer.Key region, int nonce,
+        Task<(LodTransfer.Begin Header, byte[] Bytes)?> result)
+    {
+        internal readonly ClientConnection Client = client;
+        internal readonly LodTransfer.Key Region = region;
+        internal readonly int Nonce = nonce;
+        internal readonly Task<(LodTransfer.Begin Header, byte[] Bytes)?> Result = result;
+        internal bool Stale;
+    }
+
     /// <summary>A column record changed on the server (<see cref="LodManager.ColumnRecordChanged"/>): every client
     /// holding a region over it re-asks, and a transfer or a refused build of such a region is stale.</summary>
     internal void OnColumnRecordChanged(int cx, int cz, int levels)
@@ -39,6 +52,8 @@ internal sealed class StreamRequests
         _invalidations.AddColumn(cx, cz, levels);
         if (_active is { } active && _invalidations.Affects(active.Header.Region))
             active.Stale = true;
+        if (_build is { } build && _invalidations.Affects(build.Region))
+            build.Stale = true;
         foreach (var client in _state.Clients.Values)
             if (client.LodFailedKey is { } failed &&
                 _invalidations.Affects(new LodTransfer.Key(failed.Level, failed.Rx, failed.Rz)))
@@ -56,6 +71,7 @@ internal sealed class StreamRequests
             var cx = reader.ReadInt();
             var cy = reader.ReadInt();
             var cz = reader.ReadInt();
+            if (client.IsBehind) return;
             // Only loaded chunks are sent: a request never forces generation, so it cannot
             // make the server build chunks it would not already have loaded around the players.
             if (_state.World.GetChunkManager().TryCaptureChunk(cx, cy, cz, out var snapshot))
@@ -66,15 +82,19 @@ internal sealed class StreamRequests
     {
             var cx = reader.ReadInt();
             var cz = reader.ReadInt();
+            if (client.IsBehind) return;
             // Exactly what this server's own mesher reads for the column (heights, water
             // levels, corner climate) from the world's source - worldgen, or an imported map
             // where it supplies the column - so a client derives nothing from worldgen.
             _state.World.GetChunkManager().ColumnSource.TryGet(cx, cz, out var terrain);
-            using var writer = new PacketWriter(NetMessage.ColumnTerrain);
-            writer.Write(cx);
-            writer.Write(cz);
-            writer.WriteBytes(ChunkNetCodec.EncodeColumn(terrain));
-            client.Send(writer.ToArray());
+            client.Send(() =>
+            {
+                using var writer = new PacketWriter(NetMessage.ColumnTerrain);
+                writer.Write(cx);
+                writer.Write(cz);
+                writer.WriteBytes(ChunkNetCodec.EncodeColumn(terrain));
+                return writer.ToArray();
+            });
     }
 
     internal void OnLodRegionRequest(ClientConnection client, PacketReader reader)
@@ -95,7 +115,7 @@ internal sealed class StreamRequests
             }
             if (!client.LodLedger.Request(key, nonce, NetworkConfig.NetLodInFlightMax)) return;
             // Queued, not built here: a joining client asks for hundreds of regions, and
-            // ServeLodRequests builds a bounded number per Pump. A region already queued for
+            // ServeLodRequests builds them one after another. A region already queued for
             // this client is not queued twice.
             Enqueue(client, level, rx, rz, nonce);
     }
@@ -153,8 +173,8 @@ internal sealed class StreamRequests
     }
 
     /// <summary>
-    /// Builds and sends at most <see cref="NetworkConfig.NetLodBuildsPerPump"/> queued
-    /// far-LOD regions, oldest first; an entry whose client has gone since is dropped unbuilt.
+    /// Sends the next pages of the region in transfer; with none, takes up the finished build and starts the next
+    /// queued one, oldest first. An entry whose client has gone since is dropped unbuilt.
     /// </summary>
     internal void ServeLodRequests()
     {
@@ -187,62 +207,11 @@ internal sealed class StreamRequests
             _active = null;
         if (_active == null)
         {
-            // Rotate at most 64 small queue entries per Pump. A stalled client's missing ACK
-            // cannot hold the one server-wide 12 MiB serialization slot against other clients.
-            var scan = Math.Min(_lodQueue.Count, MaxQueueScanPerPump);
-            for (var i = 0; i < scan; i++)
+            TakeFinishedBuild();
+            if (_active == null && _build == null)
             {
-                var node = _lodQueue.First!;
-                var request = node.Value;
-                _lodQueue.RemoveFirst();
-                _queuedNodes.Remove((request.Client, request.Level, request.Rx, request.Rz));
-                var client = request.Client;
-                var key = (request.Level, request.Rx, request.Rz);
-                if (client.Removed || !_state.Clients.ContainsKey(client.Id))
-                    continue;
-                if (!client.LodLedger.Queued.Contains(key) ||
-                    !client.LodLedger.Nonces.TryGetValue(key, out var nonce) ||
-                    nonce != request.Nonce)
-                    continue;
-                if (!client.LodLedger.Available)
-                {
-                    Enqueue(client, request.Level, request.Rx, request.Rz, nonce);
-                    continue;
-                }
-                // One build while no other logical region owns the serialization slot. The
-                // existing NetLodBuildsPerPump upper bound is therefore respected.
-                byte[] bytes;
-                LodTransfer.Begin begin;
-                try
-                {
-                    var data = _meshProducer is null
-                        ? LodRegion.BuildMeshData(request.Level, request.Rx, request.Rz,
-                            _state.World.GetLodManager().Cells, _state.World.GetChunkManager().WorldSource)
-                        : _meshProducer(request.Level, request.Rx, request.Rz);
-                    // A column of it is not scanned yet: refused for now, and asked again once that column's
-                    // record lands (OnColumnRecordChanged clears the refusal) or the resend delay passes
-                    if (data == null)
-                    {
-                        Refuse(client, key, nonce, request.Level, request.Rx, request.Rz);
-                        continue;
-                    }
-
-                    bytes = LodNetCodec.Encode(data);
-                    begin = LodTransfer.MakeBegin(nonce,
-                        new LodTransfer.Key(request.Level, request.Rx, request.Rz), bytes,
-                        _invalidations.Generation);
-                }
-                catch (Exception e) when (e is InvalidDataException or OverflowException or
-                                           ArgumentException or InvalidOperationException)
-                {
-                    Log.Warn($"net: rejected LOD region {key}: {e.Message}");
-                    Refuse(client, key, nonce, request.Level, request.Rx, request.Rz);
-                    continue;
-                }
-                if (!client.LodLedger.Begin(key, nonce, begin.Generation, _state.Elapsed))
-                    throw new InvalidOperationException("LOD credit changed during a main-thread build.");
-                _active = new Outbound(client, begin, bytes);
-                break;
+                StartNextBuild();
+                TakeFinishedBuild();
             }
         }
         if (_active is not { } transfer) return;
@@ -270,6 +239,80 @@ internal sealed class StreamRequests
         _active = null; // raw logical bytes released; client credit still awaits its ACK
     }
 
+    // Starts building the oldest queued request that can go out. Rotates at most 64 small queue entries per Pump: a
+    // stalled client's missing ACK cannot hold the one server-wide 12 MiB serialization slot against other clients
+    private void StartNextBuild()
+    {
+        for (var scan = Math.Min(_lodQueue.Count, MaxQueueScanPerPump); scan > 0; scan--)
+        {
+            var (client, level, rx, rz, nonce) = _lodQueue.First!.Value;
+            _lodQueue.RemoveFirst();
+            _queuedNodes.Remove((client, level, rx, rz));
+            if (!IsWanted(client, (level, rx, rz), nonce)) continue;
+            if (!client.LodLedger.Available)
+            {
+                Enqueue(client, level, rx, rz, nonce);
+                continue;
+            }
+
+            var region = new LodTransfer.Key(level, rx, rz);
+            _build = new Build(client, region, nonce, BuildRegion(region, nonce));
+            return;
+        }
+    }
+
+    private Task<(LodTransfer.Begin Header, byte[] Bytes)?> BuildRegion(LodTransfer.Key region, int nonce)
+    {
+        // The producer is a test's: it runs here and now
+        if (_meshProducer is { } producer)
+            return Task.FromResult(Pack(region, nonce, producer(region.Level, region.X, region.Z)));
+        var cells = _state.World.GetLodManager().Cells;
+        var source = _state.World.GetChunkManager().WorldSource;
+        return Task.Run(() => Pack(region, nonce, LodRegion.BuildMeshData(region.Level, region.X, region.Z, cells, source)));
+    }
+
+    private static (LodTransfer.Begin Header, byte[] Bytes)? Pack(LodTransfer.Key region, int nonce, LodMeshData? data)
+    {
+        if (data == null) return null;
+        var bytes = LodNetCodec.Encode(data);
+        return (LodTransfer.MakeBegin(nonce, region, bytes), bytes);
+    }
+
+    // Whether the request is still the client's newest for that region
+    private bool IsWanted(ClientConnection client, (int Level, int Rx, int Rz) key, int nonce) =>
+        !client.Removed && _state.Clients.ContainsKey(client.Id) && client.LodLedger.Queued.Contains(key)
+        && client.LodLedger.Nonces.GetValueOrDefault(key) == nonce;
+
+    // Makes the finished build the region in transfer. One a column changed under is built again; one with a column not
+    // scanned yet is refused for now, and asked again once that column's record lands (OnColumnRecordChanged clears the
+    // refusal) or the resend delay passes
+    private void TakeFinishedBuild()
+    {
+        if (_build is not { Result.IsCompleted: true } build) return;
+        _build = null;
+        var (level, rx, rz) = (build.Region.Level, build.Region.X, build.Region.Z);
+        var key = (level, rx, rz);
+        if (!IsWanted(build.Client, key, build.Nonce)) return;
+        if (build.Stale)
+        {
+            Enqueue(build.Client, level, rx, rz, build.Nonce);
+            return;
+        }
+
+        if (build.Result.Exception?.InnerException is { } failure)
+            Log.Warn($"net: rejected LOD region {key}: {failure.Message}");
+        if (!build.Result.IsCompletedSuccessfully || build.Result.Result is not { } built)
+        {
+            Refuse(build.Client, key, build.Nonce, level, rx, rz);
+            return;
+        }
+
+        var begin = built.Header with { Generation = _invalidations.Generation };
+        if (!build.Client.LodLedger.Begin(key, build.Nonce, begin.Generation, _state.Elapsed))
+            throw new InvalidOperationException("LOD credit changed during a build.");
+        _active = new Outbound(build.Client, begin, built.Bytes);
+    }
+
     private static void SendComplete(ClientConnection client, LodTransfer.Begin header, byte status)
     {
         using var complete = new PacketWriter(NetMessage.LodRegionComplete);
@@ -279,8 +322,12 @@ internal sealed class StreamRequests
         client.Send(complete.ToArray());
     }
 
+    /// <summary>Drops every request and waits out the build under way: it reads the world's seed, which the world gives
+    /// up next.</summary>
     internal void ClearLodQueue()
     {
+        if (_build is { } build) Task.WaitAny(build.Result);
+        _build = null;
         _active = null;
         _lodQueue.Clear();
         _queuedNodes.Clear();
@@ -289,12 +336,17 @@ internal sealed class StreamRequests
 
     private static void SendChunk(ClientConnection client, int cx, int cy, int cz, ChunkSnapshot snapshot)
     {
-        using var writer = new PacketWriter(NetMessage.ChunkData);
-        writer.Write(cx);
-        writer.Write(cy);
-        writer.Write(cz);
-        // An untouched pebble pile goes out as the explicit pile it is (the client cannot compute it)
-        writer.WriteBytes(ChunkNetCodec.Encode(WireCellState.ResolveChunk(snapshot, cx, cy, cz)));
-        client.Send(writer.ToArray());
+        // An untouched pebble pile goes out as the explicit pile it is (the client cannot compute it). Resolved here, as
+        // it reads the world's seed; the packing reads only the snapshot
+        var resolved = WireCellState.ResolveChunk(snapshot, cx, cy, cz);
+        client.Send(() =>
+        {
+            using var writer = new PacketWriter(NetMessage.ChunkData);
+            writer.Write(cx);
+            writer.Write(cy);
+            writer.Write(cz);
+            writer.WriteBytes(ChunkNetCodec.Encode(resolved));
+            return writer.ToArray();
+        });
     }
 }

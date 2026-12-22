@@ -171,10 +171,9 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Multiplayer (no capture exists yet)
 
-- [ ] **`F89` Hosting runs a second world in the render frame** - P2, L. `Networking/Hosting/HostedServer.cs` calls the full
-  `World.Update` once per rendered frame; `StreamRequests` builds far-LOD regions and compresses chunks inline. First tick it at 60 Hz
-  and move those builds to a worker, then consider the dedicated server as a child process. **Win**: *estimated* 0.2-0.3 ms at rest and
-  most 6-40 ms join hitches. A fixed tick changes how finely a hosted world simulates: owner's call.
+- [ ] **`F89` A fixed tick for the hosted world (owner's call)** - P2, M. `Networking/Hosting/HostedServer.cs` still calls the full
+  `World.Update` once per rendered frame: `hostWorld` 0.18 ms settled, ~0.7 ms flying (RTX 3070, 2026-12-22). Ticking it at 60 Hz would
+  save *estimated* most of that above 60 fps, but changes how finely a hosted world simulates. (Its network half landed.)
 
 #### Large or last
 
@@ -700,6 +699,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The server sends and builds off the frame (F89, network half)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): each
+  connection writes on its own thread (`OutboundQueue`), which also packs chunks and columns, and far-LOD regions are built and hashed on a
+  pool thread. Flying frame 6.74 to 5.78 ms (-14.2% ±0.59 ms), 147 to 173 fps, `hostNet` 2.07 to 0.35 ms; settled 3.93 to 3.78 ms, and
+  its one 260-300 ms frame (the join's first regions) is gone. The client gets its chunks sooner: `chunkApply` +0.10 ms flying.
 
 - **The client stops probing its whole load sphere (F88)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): `ClientChunkStreamer`
   skips the loaded prefix, and once every chunk is loaded or asked for it waits for the next resend; `ApplyColumn` looks up its nine columns.

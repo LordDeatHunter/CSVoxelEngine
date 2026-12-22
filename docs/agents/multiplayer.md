@@ -337,10 +337,13 @@ and owns every piece of `World` state, so the simulation stays single-threaded e
 client. A transient `SocketException` from the accept is logged and retried rather than ending the
 accept thread. Each `Handle` call in `Pump` runs inside a try/catch: a short or malformed frame
 (`EndOfStreamException`, `IOException`, `InvalidDataException`, `FormatException`,
-`ArgumentException`, `ObjectDisposedException`) logs, closes and removes only that client. Sends
-are blocking writes on the main thread, so every socket gets a `NetSendTimeoutMs` write timeout,
-and a failed or timed-out send faults the connection (no further sends) and queues its removal
-once. The accept thread queues each new connection on `ServerTransport.Accepted` before its reader starts; `Pump`
+`ArgumentException`, `ObjectDisposedException`) logs, closes and removes only that client. A send only
+queues the frame: each connection's `OutboundQueue` writes its frames in order on a thread of its own, with a
+`NetSendTimeoutMs` write timeout, and a failed or timed-out write ends the queue and queues the connection's
+removal. A chunk or column is captured on the main thread and packed (`ChunkNetCodec`, a Deflate) on that writer
+thread, which may read only what it was handed, never the live world. While `NetMaxQueuedFrames` wait
+(`ClientConnection.IsBehind`) chunk and column requests go unanswered, and the client's resend asks again.
+`Close` lets what is queued go out first, so a kick's message arrives; `Stop` waits `NetLastFramesMs` for it. The accept thread queues each new connection on `ServerTransport.Accepted` before its reader starts; `Pump`
 moves the ones that have not said hello into `ServerState.Pending`, and once a second sweeps (`PlayerSessions.SweepIdleConnections`) every
 connection, hello'd or pending, whose reader saw no frame for `NetIdleTimeoutSeconds`
 (`ClientConnection.LastInboundAt`, `Volatile` ticks; clients send `KeepAlive` every
@@ -369,8 +372,9 @@ position goes through the movement rubberband (both below) — syncs the day clo
 (`ChunkManager.TryCaptureChunk`; a column through `WorldgenColumnSource`, exactly what its own
 mesher reads, encoded by `ChunkNetCodec.EncodeColumn`), queues `LodRegionRequest`s (`StreamRequests`, deduped
 per connection, `ClientConnection.LodLedger`) and holds only one serialized far region
-server-wide, emitting at most eight pages per `Pump` (`LodRegion.BuildMeshData`, skipping any
-whose client has gone). `LodTransferCredit` keeps a peer's one logical-region credit blocked
+server-wide, emitting at most eight pages per `Pump`. The region is built, encoded and hashed on a pool thread, one at a
+time (`StreamRequests.Build`, `LodRegion.BuildMeshData`), skipping any whose client has gone; a column changed
+meanwhile has it built again. `LodTransferCredit` keeps a peer's one logical-region credit blocked
 until its matching ACK, cancellation or disconnect; a stalled send can release the raw server
 serialization slot after its progress timeout without granting that peer another region. Successful
 Begin/page sends refresh that timeout, while stale nonces cannot release credit.
@@ -847,7 +851,7 @@ a change before completion rejects that build, while a change after completion d
 resident key for replacement. A timeout releases raw bytes; matching ACK/cancel or
 disconnect releases peer credit. The
 one raw server slot, eight-page Pump and 64-entry queue scan remain separate bounds;
-socket sends retain their finite synchronous timeout.
+a socket write keeps its finite timeout.
 An unanswered request is retried after `NetLodResendSeconds`. `WorldgenReads` (off in production) is the counter
 `ClientWorldgenIsolationTests` turns on to prove a client world under a poisoned seed streams and
 meshes with no worldgen call and edits without moving the far-LOD tables, and

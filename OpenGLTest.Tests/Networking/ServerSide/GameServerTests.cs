@@ -1574,12 +1574,12 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void LodRequestsAreBuiltABoundedNumberPerPumpAndARepeatOnce()
+    public void LodRequestsAreBuiltOneAtATimeAndARepeatOnce()
     {
         using var client = Connect("Tester");
         while (client.Inbound.TryDequeue(out _)) { }
 
-        var distinct = NetworkConfig.NetLodBuildsPerPump + 2;
+        const int distinct = 6;
         // Recorded up front, so every request builds instead of waiting for the scanner
         for (var rx = 0; rx < distinct; rx++)
             LodTestRegions.RecordStoneRegion(_world.GetLodManager().Cells, 0, rx, 0);
@@ -1616,8 +1616,7 @@ public sealed class GameServerTests : IDisposable
         _server.Pump(0.01);
         Thread.Sleep(200);
         Drain();
-        Assert.True(received.Count <= NetworkConfig.NetLodBuildsPerPump,
-            $"{received.Count} regions built in one Pump");
+        Assert.True(received.Count <= 1, $"{received.Count} regions sent by one Pump");
 
         var sw = Stopwatch.StartNew();
         while (received.Count < distinct && sw.Elapsed.TotalSeconds < 60)

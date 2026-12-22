@@ -320,7 +320,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   slice's swing, the sword swing before the one asked for)
         BreakProgress.cs       # GL-free: a player's mining on the server, judged against the held item's hits
         ChestSessions.cs       # the chest each player has open: open, take/put intents, the contents kept current
-        ClientConnection.cs    # one connected socket: id, name, lock-guarded framed send, idle
+        ClientConnection.cs    # one connected socket: id, name, its OutboundQueue, idle
                                #   clock (LastInboundAt), the far-LOD regions queued for it
         FishingSessions.cs     # sends each angler its reel minigame bar every pump (FishingState), one null once it is down
         GameServer.cs          # the composition root: builds the components, owns the public surface,
@@ -348,6 +348,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   its PlayerContext, newest sequence id, mining progress, edit rate, attack pace,
                                #   cast pacing (Casting), its PlayerHealth/fall tracking/respawn eye, mob-hit sink,
                                #   correction numbers, its open chest, the waystone it stands at, a waiting trip
+        OutboundQueue.cs       # a connection's outgoing frames in order, written (and chunks packed) on its own thread
         ServerBroadcasts.cs    # the cell journal (BlockChanges), entities under stable ids,
                                #   stations and the day clock
         ServerChat.cs          # chat relay; a player's command line runs on GameCommands with operator

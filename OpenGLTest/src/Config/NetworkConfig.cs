@@ -114,16 +114,18 @@ public static class NetworkConfig
     // A dead client sends a Respawn intent as soon as the server's status says it died, then again
     // this often while the status still reads dead (an earlier one refused, or lost to a race).
     public const double NetRespawnRetrySeconds = 1.0;
-    // How long a blocking send to one client may stall the server's main thread before the
-    // connection is treated as dead (NetworkStream.WriteTimeout), in milliseconds.
+    // How long one blocking write may take before the connection is treated as dead (NetworkStream.WriteTimeout), in
+    // milliseconds. The server writes on a thread per connection, a client on its main thread.
     public const int NetSendTimeoutMs = 5000;
+    // Frames waiting on a connection's writer from which the server leaves its chunk and column requests unanswered; the
+    // client asks again a second later.
+    public const int NetMaxQueuedFrames = 1024;
+    // How long a stopping server waits for a client's last frames (the kick, the final saves), in milliseconds.
+    public const int NetLastFramesMs = 500;
     // A connection (said hello or not) that sent nothing for this long is dropped. Clients send a
     // KeepAlive every NetKeepAliveSeconds and their PlayerState at 20 Hz, so this only fires for a
     // dead or stalled peer.
     public const double NetIdleTimeoutSeconds = 30.0;
-    // Far-LOD regions the server builds per Pump. A joining client asks for hundreds; building
-    // them all inside one message handler stalled the tick for seconds.
-    public const int NetLodBuildsPerPump = 4;
     // Far-LOD region requests a client keeps outstanding at once, and how long before an
     // unanswered one is asked again (TCP is reliable: the resend only covers a server that
     // dropped the request, e.g. because its asker disconnected meanwhile).
