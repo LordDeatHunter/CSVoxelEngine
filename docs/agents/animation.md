@@ -75,6 +75,10 @@ The shared UV packer reads `texels_per_unit` before rounding each face size (def
 
 ### Animation juice (springs, mob life-cycle, player secondary motion)
 
+`PoseBuilder` times the grounded gait to the same stride as footstep dust. Each knee folds during
+forward recovery and straightens for contact. The opposite elbow drives forward, keeping some bend
+through a sprint. A squared cosine eases the vertical motion into each footfall.
+
 `Spring.cs` is the one velocity-carrying damped spring (`Impulse`, `Step(target, dt)`; frequency in
 Hz, damping ratio below 1 rings); `MathUtils` also has `EaseOutBack`, `EaseOutElastic`,
 `EaseOutBounce` and `EaseInOutCubic`. Use them instead of a linear fade wherever something should
