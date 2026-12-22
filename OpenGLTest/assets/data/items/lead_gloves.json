@@ -1,5 +1,5 @@
 {
-  // Lead Gloves: ring-made gear (recipes/lead_gloves.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Lead Gloves: ring-made gear (recipes/lead_gloves.json).
   "name": "Lead Gloves",
   "texture": "assets/textures/items/lead_gloves.png",
   "rarity": "common",

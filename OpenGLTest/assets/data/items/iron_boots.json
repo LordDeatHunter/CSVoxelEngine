@@ -1,5 +1,4 @@
 {
-  // Iron Boots: placeholder gear.
   "name": "Iron Boots",
   "texture": "assets/textures/items/iron_boots.png",
   "rarity": "uncommon",

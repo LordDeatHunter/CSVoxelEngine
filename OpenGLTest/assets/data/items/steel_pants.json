@@ -1,6 +1,6 @@
 {
   // Steel Pants: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // magmasteel.
   "name": "Steel Pants",
   "texture": "assets/textures/items/steel_pants.png",
   "rarity": "uncommon",

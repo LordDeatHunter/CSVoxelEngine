@@ -1,5 +1,5 @@
 {
-  // Silver Boots: ring-made gear (recipes/silver_boots.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Silver Boots: ring-made gear (recipes/silver_boots.json).
   "name": "Silver Boots",
   "texture": "assets/textures/items/silver_boots.png",
   "rarity": "uncommon",

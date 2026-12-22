@@ -1,5 +1,5 @@
 {
-  // Lead Tunic: ring-made gear (recipes/lead_tunic.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Lead Tunic: ring-made gear (recipes/lead_tunic.json).
   "name": "Lead Tunic",
   "texture": "assets/textures/items/lead_tunic.png",
   "rarity": "common",

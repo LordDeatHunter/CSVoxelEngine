@@ -1,6 +1,6 @@
 {
   // Steel Gloves: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // magmasteel.
   "name": "Steel Gloves",
   "texture": "assets/textures/items/steel_gloves.png",
   "rarity": "uncommon",

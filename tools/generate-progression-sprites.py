@@ -31,7 +31,6 @@ RAMPS = {
     "electrum": ((120, 96, 40), (170, 146, 70), (212, 190, 110), (236, 220, 150), (252, 242, 196)),
     "steel": ((40, 46, 56), (68, 78, 92), (104, 116, 132), (146, 158, 174), (196, 206, 220)),
     "hot_steel": ((120, 20, 10), (190, 50, 15), (235, 110, 30), (250, 175, 60), (255, 235, 150)),
-    "wormscale": ((70, 50, 30), (115, 85, 50), (165, 125, 75), (205, 170, 110), (235, 210, 160)),
     "fang": ((95, 85, 70), (150, 140, 115), (200, 190, 160), (230, 222, 195), (250, 246, 230)),
 }
 
@@ -50,7 +49,7 @@ SPRITES = (
 )
 
 # Every cast metal: ingot and ring; the tool metals also their heads, tools, crushed ore, ore
-# chunk and ore tile; lead and silver their ring-made armor
+# chunk and ore tile
 for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
     SPRITES += (
         (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),
@@ -68,13 +67,9 @@ for _metal, (_ore, _ore_tile, _ore_pixels) in ORES.items():
         (ITEMS, _ore, ITEMS, "cassiterite_ore", "all", _metal),
         (BLOCKS, _ore, BLOCKS, _ore_tile, _ore_pixels, _metal),
     )
-for _metal in ("lead", "silver"):
-    for _piece in ("cap", "tunic", "pants", "boots", "gloves"):
-        SPRITES += ((ITEMS, _metal + "_" + _piece, ITEMS, "bronze_" + _piece, "all", _metal),)
-
-# Steel: the bloom, every forged part hot (glowing) and finished, and the tools, all recolored from iron's
+# Steel: the bloom, tool heads hot (glowing) and finished, and the tools, all recolored from iron's
 SPRITES += ((ITEMS, "steel_bloom", ITEMS, "bloom", "all", "steel"),)
-for _part in ("pickaxe_head", "axe_head", "sword_head", "cap", "tunic", "pants", "boots", "gloves"):
+for _part in ("pickaxe_head", "axe_head", "sword_head"):
     SPRITES += (
         (ITEMS, "steel_" + _part, ITEMS, "iron_" + _part, "all", "steel"),
         (ITEMS, "hot_steel_" + _part, ITEMS, "iron_" + _part, "all", "hot_steel"),
@@ -82,9 +77,8 @@ for _part in ("pickaxe_head", "axe_head", "sword_head", "cap", "tunic", "pants",
 for _tool in ("pickaxe", "axe", "sword"):
     SPRITES += ((ITEMS, "steel_" + _tool, ITEMS, "iron_" + _tool, "cool", "steel"),)
 
-# The sandworm's uniques
+# The sandworm's dagger
 SPRITES += (
-    (ITEMS, "wormscale_tunic", ITEMS, "bronze_tunic", "all", "wormscale"),
     (ITEMS, "fang_dagger", ITEMS, "copper_dagger", "all", "fang"),
 )
 

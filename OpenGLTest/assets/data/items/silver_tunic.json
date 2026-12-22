@@ -1,5 +1,5 @@
 {
-  // Silver Tunic: ring-made gear (recipes/silver_tunic.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Silver Tunic: ring-made gear (recipes/silver_tunic.json).
   "name": "Silver Tunic",
   "texture": "assets/textures/items/silver_tunic.png",
   "rarity": "uncommon",

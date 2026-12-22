@@ -1,5 +1,5 @@
 {
-  // Silver Gloves: ring-made gear (recipes/silver_gloves.json). Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
+  // Silver Gloves: ring-made gear (recipes/silver_gloves.json).
   "name": "Silver Gloves",
   "texture": "assets/textures/items/silver_gloves.png",
   "rarity": "uncommon",
