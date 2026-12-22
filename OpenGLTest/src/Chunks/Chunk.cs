@@ -160,6 +160,9 @@ public class Chunk : IDisposable
         set => Interlocked.Exchange(ref _litWithMissingNeighbor, value ? 1 : 0);
     }
 
+    /// <summary>When the last scheduled mesh build started, on <see cref="RemeshPacer"/>'s clock. Main thread only.</summary>
+    internal long MeshStartedAt { get; set; }
+
     /// <summary>Seconds since the chunk first had something to draw, up to the end of its fade-in at
     /// <see cref="MAX_LIFETIME"/>; <see cref="ChunkRenderLists.AdvanceFades"/> moves it.</summary>
     public double lifetime = 0.0f;

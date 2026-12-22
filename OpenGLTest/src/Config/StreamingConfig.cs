@@ -34,6 +34,12 @@ public static class StreamingConfig
     // in the dirty set and is ranked by the distance current when it starts (2026-12-01).
     public const int MeshBacklogFrames = 4;
 
+    // A chunk farther than this many chunks from every focus, once it shows a mesh, rebuilds at most once per interval
+    // (RemeshPacer). Repeats were 58% of all builds in a flight and nearly all of them at rest in a flooding cave.
+    public const int PromptRemeshRadius = 4;
+    public const int PromptRemeshRadiusSq = PromptRemeshRadius * PromptRemeshRadius;
+    public const int FarRemeshIntervalMs = 1000;
+
     // How many dirty-set entries one frame scans for mesh candidates. The set holds
     // thousands of entries mid-stream, so an uncapped scan is milliseconds by itself;
     // leftovers simply wait for the next frames (item 19).

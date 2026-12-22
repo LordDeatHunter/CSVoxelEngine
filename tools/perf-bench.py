@@ -34,10 +34,11 @@ def run_one(root, scenario, log, graphics, arms, extra, time_of_day, timeout):
     if graphics: env['VOXEL_GRAPHICS'] = graphics
     if arms: env['VOXEL_ARMS'] = arms
     env.update(extra)
+    log.unlink(missing_ok=True)  # a crashed run must not report an earlier run's frames
     with open(log.with_suffix('.log'), 'w', encoding='utf-8') as out:
         code = subprocess.run([str(exe)], cwd=game, env=env, stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
-    if not log.exists():
-        sys.exit(f'{exe} exited with {code} and wrote no frame log (a build without VOXEL_FRAMELOG?); see {log.with_suffix(".log")}')
+    if code or not log.exists():
+        sys.exit(f'{exe} exited with {code}, frame log {"written" if log.exists() else "missing"}; see {log.with_suffix(".log")}')
 
 
 def load(path):

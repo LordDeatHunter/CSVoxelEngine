@@ -36,7 +36,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     internal bool IsDirty(long key)
     {
         DrainDirtyInbox();
-        return _dirtyChunks.Contains(key);
+        return _dirtyChunks.Contains(key) || _picker.Pacer.IsWaiting(key);
     }
 
     /// <summary>Mesh-dispatcher state, for MeshSchedulingTests.</summary>
@@ -281,6 +281,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     {
         if (!_generatingMeshes.TryAdd(key, chunk))
             return;
+
+        _picker.Pacer.NoteStart(key, chunk);
 
         _pendingMeshWork.Enqueue((pos, chunk));
         TryStartMeshRunner();
@@ -623,6 +625,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// <see cref="ChunkManager"/> calls it every frame, even one with no focus, so the inbox stays bounded.</summary>
     internal void DrainDirtyInbox()
     {
+        while (_picker.Pacer.TakeDue(out var due))
+            _dirtyInbox.Enqueue(due);
         while (_dirtyInbox.TryDequeue(out var key))
         {
             if (_holds.ContainsKey(key)) _heldDirty.Add(key);
@@ -680,6 +684,7 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     {
         _generatingMeshes.TryRemove(key, out _);
         DrainDirtyInbox();
+        _picker.Pacer.Forget(key);
         _dirtyChunks.Remove(key);
         // A chunk reloaded here later starts unheld: its first mesh must not wait on a hold made for this one
         _holds.Remove(key);
@@ -703,5 +708,6 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
         _generatingMeshes.Clear();
         _applyScratch.Clear();
         _picker.Clear();
+        _picker.Pacer.Clear();
     }
 }

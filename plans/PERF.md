@@ -27,7 +27,7 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-What streaming still pays is upload bytes and rebuilds (G21, F18). Everything P3 waits for a new capture.
+What streaming still pays is upload bytes (F18). Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
@@ -276,15 +276,6 @@ justify one.
   ~1.5 ms build on the shared i7-10750H) and the two 97 KB clears (~110 us) now cost more than the seeding. **Files**: `Chunks/Meshing/ChunkLighting.cs`. **Verify**:
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
-
-- [ ] **`G21` One first mesh per chunk** - P2, M.
-  - **Files**: `Chunks/Meshing/DirtyChunkPicker.cs` (`HasAllNeighbors`), `ChunkMeshBuilder.cs`, `ChunkManager.cs`
-    (`MarkNeighborsDirtyOnArrival`). A chunk meshes when its 6 face neighbors exist and again when each diagonal one arrives: 25,605
-    builds for 17,077 chunks in the first 16 s (trace, 2026-12-21). Beyond a few chunks from the player, wait for the diagonals
-    that are sure to come.
-  - **Win**: *estimated* 20-35% fewer builds and uploads while loading and flying, the ring drawn 2-3 s sooner. Nothing at rest.
-  - **Verify**: count builds per chunk and cause headlessly first; `LateNeighborRelightTests` needs new cases. **Invariant**: the
-    same final mesh; a chunk whose diagonal never comes still meshes.
 
 - [ ] **`G22` The far scanner's cost** - P2, M.
   - **Files**: `Lod/Cells/LodFarScanner.cs`, `LodChunkCells.cs`, `WorldGen/ChunkTerrainFill.cs`. After the ring is loaded one thread
@@ -717,6 +708,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Far chunks rebuild once a second at most (G21, `RemeshPacer`)** (2026-12-22, RTX 3070, 3 interleaved pairs): a chunk more than 4 chunks
+  from every focus that already shows a mesh waits until a second after its last build. Repeat builds in one `perf-bench` run: 60,054 of
+  116,000 before, 43,656 of 100,000 after (one counted run each). Cave with water flowing: -0.06 +-0.05 ms (-3.5%), `chunkApply` 0.074 to
+  0.036 ms. Flying and settled: no change. The price: water and lava more than 64 blocks away update once a second.
 
 - **One index buffer for every pooled mesh (F80)** (2026-12-22, RTX 3070, 3 interleaved pairs): every mesh is quads in order, so the pools
   upload vertices only (128 B a quad instead of 152). `chunkApply` while streaming 0.63 to 0.53 ms, the streaming frame -0.12 +-0.06 ms
@@ -1576,6 +1572,9 @@ and steps the far key light by under half a texel between renders).
   memory copy (14 us for the average 82 KB write), and copying into a persistent ring instead, with `glCopyNamedBufferSubData` behind it,
   took 0.20 ms off `chunkApply` while streaming (nothing with client storage). The frame did not get shorter: +0.19 +-0.23 ms, and
   +0.34 +-0.23 with client storage, because the GPU then does the copies in the frame. Upload fewer bytes instead (F18, F80, G21).
+- Waiting for the diagonal neighbors before a first mesh (the rest of G21, 2026-12-22, RTX 3070): the remesh pacing (Landed results) already
+  took about a quarter of the repeat builds out of a run and the streaming frame did not move (+0.03 +-0.27 ms), so the repeats are not
+  what a flight pays for, and holding first meshes back would leave holes.
 - Chunk programs per frame state (F69, 2026-12-22, RTX 3070, arms in one process): the opaque program with its 42 load-time uniforms
   baked in as constants, `worldPass` -0.011 +-0.019 ms; with the light loop, the wet-eye path and the mirror clip compiled out as well,
   -0.022 +-0.021 settled and -0.014 +-0.009 in the cave. That is the ceiling, for several more programs to build at every load.
