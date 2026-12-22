@@ -103,9 +103,10 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
   - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
     152 B today (four vertices and six 32-bit indices). A merged cube face fits one 16-byte record that the vertex shader reads from
     a buffer; models, fins and tree wood fit 16-byte vertices.
-  - **Next, before anything else**: pad the vertex to 48 B and measure. If `worldPass` does not move, vertex size is not the limit
-    and only the memory argument is left. About half of `worldPass` follows geometry, not pixels (see the 2026-12-21 baseline).
-  - **Win**: *estimated* 0.05-0.20 ms GPU, unproven; certain: about 9x less memory and upload per merged face, half for the rest
+  - **Measured** (2026-12-22, RTX 3070, vertex padded to 48 B, 3 interleaved pairs): settled GPU +0.027 +-0.033 ms, so vertex size does not
+    limit `worldPass`. While streaming the 64 extra bytes a quad cost +0.42 ms of `chunkApply` (0.61 to 1.03) and 9% of the frame. So the
+    win is the upload while flying, and memory.
+  - **Win**: *estimated* 0.3 ms CPU while streaming, nothing settled; certain: about 9x less memory and upload per merged face, half for the rest
     (the opaque pool is 2-2.5 GB on an 8 GB card). **Verify**: `perf-bench` pairs, every visual scenario. **Invariant**: cube faces stay
     exact; models may round by a fraction of a texel.
   - **First step on its own** (`F80`, P3, M): one shared index buffer for all quads, since every quad uses the same pattern. Saves a
@@ -293,12 +294,6 @@ justify one.
     layer reaches it, and stop re-walking later offsets while the first waiting column pins the cursor.
   - **Win**: pausing it (arm) moved no frame time: mean +0.09 +-0.23 ms, `worldPass` CPU -0.11 +-0.08. So this is for power, garbage and
     a shorter scan, not fps. **Invariant**: the same records (the `LodScanCostProbe` hash).
-
-- [ ] **`G23` Upload meshes through a mapped staging ring** - P2, M.
-  - **Files**: `Rendering/Geometry/ChunkGeometryPool.cs`, `ChunkMeshScheduler.cs`. Workers copy finished vertices into mapped memory and
-    the main thread only issues GPU copies; a rebuild with identical bytes keeps its slice.
-  - **Win**: `chunkApply` is 0.82-1.10 ms a frame while streaming (measured); *estimated* 0.4-0.8 of it. **Next**: zones around the
-    allocator, the write and the rest; go on only if the write is over half. **Invariant**: GL stays on the main thread.
 
 - [ ] **`G24` Bit-parallel light flood** - P3, L. `Chunks/Meshing/ChunkLighting.cs`: spread light a row of 46 cells at a time with bit masks
   instead of a queue. *Estimated* 10-30% of a non-empty build. Another design for G11; the light must stay byte-identical.
@@ -1572,6 +1567,10 @@ and steps the far key light by under half a texel between renders).
 - Lower anisotropy for the world's atlases (perf-gl-driver, 2026-12-05): `worldPass` GPU 12.79/12.51 ms at 1x,
   12.38/12.33 at 4x, 12.44/12.28 at 8x (same pose and method as F43), so the camera's texture filtering is not where
   its per-pixel time goes; no Texture Filtering option. The cost was all in the shadow casters (F43).
+- Mesh uploads through a mapped staging ring (G23, 2026-12-22, RTX 3070, arms in one process): `glNamedBufferSubData` is nearly all
+  memory copy (14 us for the average 82 KB write), and copying into a persistent ring instead, with `glCopyNamedBufferSubData` behind it,
+  took 0.20 ms off `chunkApply` while streaming (nothing with client storage). The frame did not get shorter: +0.19 +-0.23 ms, and
+  +0.34 +-0.23 with client storage, because the GPU then does the copies in the frame. Upload fewer bytes instead (F18, F80, G21).
 - Chunk programs per frame state (F69, 2026-12-22, RTX 3070, arms in one process): the opaque program with its 42 load-time uniforms
   baked in as constants, `worldPass` -0.011 +-0.019 ms; with the light loop, the wet-eye path and the mirror clip compiled out as well,
   -0.022 +-0.021 settled and -0.014 +-0.009 in the cave. That is the ceiling, for several more programs to build at every load.
