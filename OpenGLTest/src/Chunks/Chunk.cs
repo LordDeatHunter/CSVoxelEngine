@@ -764,8 +764,7 @@ public class Chunk : IDisposable
         {
             _opaquePool = opaquePool
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
-            OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
-                CollectionsMarshal.AsSpan(meshData.Indices));
+            OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices));
             IndexRanges = ChunkIndexRanges.Of(meshData);
             Occupancy = meshData.Occupancy;
         }
@@ -774,8 +773,7 @@ public class Chunk : IDisposable
         {
             _translucentPool = translucentPool
                 ?? throw new InvalidOperationException("non-empty chunk mesh without a geometry pool");
-            TranslucentSlice = _translucentPool.Upload(CollectionsMarshal.AsSpan(meshData.TranslucentVertices),
-                CollectionsMarshal.AsSpan(meshData.TranslucentIndices));
+            TranslucentSlice = _translucentPool.Upload(CollectionsMarshal.AsSpan(meshData.TranslucentVertices));
         }
 
         HasWaterMesh = meshData.HasWater && meshData.TranslucentVertices.Count > 0;

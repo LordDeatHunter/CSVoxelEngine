@@ -158,15 +158,13 @@ public class LodRegion : IDisposable
             if (data.Vertices.Count > 0)
             {
                 _pool = pool ?? throw new InvalidOperationException("non-empty LOD region mesh without a geometry pool");
-                OpaqueSlice = _pool.Upload(CollectionsMarshal.AsSpan(data.Vertices),
-                    CollectionsMarshal.AsSpan(data.Indices));
+                OpaqueSlice = _pool.Upload(CollectionsMarshal.AsSpan(data.Vertices));
             }
 
             if (data.WaterVertices.Count > 0)
             {
                 _pool = pool ?? throw new InvalidOperationException("non-empty LOD region mesh without a geometry pool");
-                WaterSlice = _pool.Upload(CollectionsMarshal.AsSpan(data.WaterVertices),
-                    CollectionsMarshal.AsSpan(data.WaterIndices));
+                WaterSlice = _pool.Upload(CollectionsMarshal.AsSpan(data.WaterVertices));
             }
         }
         catch

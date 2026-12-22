@@ -5,7 +5,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Rendering.Geometry;
 
 /// <summary>
-/// The GL-free arithmetic behind the LOD geometry pool: how a mesh's vertex and index counts turn
+/// The GL-free arithmetic behind the LOD geometry pool: how a mesh's vertex count turns
 /// into pool units, and whether <see cref="ChunkGeometryPool.LodInitialUnits"/> is actually large
 /// enough for the regions LOD can hold resident. Nothing here touches a GL context or a
 /// <c>LodRegion</c> instance — only constants, statics and the <c>LodRegion.Levels</c> table — so
@@ -58,29 +58,9 @@ public sealed class LodGeometryPoolTests
         Assert.Null(ChunkGeometryPool.SparseGrowTarget(3900, 101, 250, 4000));
 
     [Fact]
-    public void UnitsForIsTheLargerOfTheTwoCeilings()
-    {
-        // One unit covers 64 vertices AND 96 indices, so a mesh needs whichever ceiling is bigger.
-        Assert.Equal(0, ChunkGeometryPool.UnitsFor(0, 0));
-        Assert.Equal(1, ChunkGeometryPool.UnitsFor(1, 1));
-        Assert.Equal(1, ChunkGeometryPool.UnitsFor(64, 96));
-
-        Assert.Equal(2, ChunkGeometryPool.UnitsFor(65, 96));  // vertex-bound
-        Assert.Equal(2, ChunkGeometryPool.UnitsFor(64, 97));  // index-bound
-        Assert.Equal(2, ChunkGeometryPool.UnitsFor(64, 192));
-    }
-
-    [Fact]
-    public void ARegionShellWorstCaseRentIsExactlyThreeEightyFourUnits()
-    {
-        // The shell rent sits exactly on the quad ratio, so both ceilings agree.
-        Assert.Equal(384, ChunkGeometryPool.UnitsFor(LodRegion.MeshVertexCapacity, LodRegion.MeshIndexCapacity));
-    }
-
-    [Fact]
     public void AFullWaterSheetIsExactlySixtyFourUnits()
     {
-        Assert.Equal(64, ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity, LodRegion.WaterIndexCapacity));
+        Assert.Equal(64, ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity));
     }
 
     [Fact]
@@ -88,7 +68,7 @@ public sealed class LodGeometryPoolTests
     {
         // Every level is 32x32 = 1024 cells and each cell emits at least a top quad, so no region
         // shell is ever smaller than this — which is what the pool's degenerate floor rests on.
-        Assert.Equal(64, ChunkGeometryPool.UnitsFor(1024 * 4, 1024 * 6));
+        Assert.Equal(64, ChunkGeometryPool.UnitsFor(1024 * 4));
     }
 
     [Fact]
@@ -101,8 +81,8 @@ public sealed class LodGeometryPoolTests
         foreach (var level in LodRegion.Levels)
             resident += OffsetsWithin(level.RegionRadius + 1);
 
-        var floor = ChunkGeometryPool.UnitsFor(1024 * 4, 1024 * 6) +
-                    ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity, LodRegion.WaterIndexCapacity);
+        var floor = ChunkGeometryPool.UnitsFor(1024 * 4) +
+                    ChunkGeometryPool.UnitsFor(LodRegion.WaterVertexCapacity);
         Assert.True(ChunkGeometryPool.LodInitialUnits >= resident * floor,
             $"LodInitialUnits {ChunkGeometryPool.LodInitialUnits} is below {resident} resident regions at {floor} units.");
     }
@@ -112,7 +92,7 @@ public sealed class LodGeometryPoolTests
     {
         // AddQuad refuses past ~65532 vertices, so 1024 units is the largest slice one region can
         // ever need; the pool must never have to grow to satisfy a single arrival.
-        Assert.Equal(1024, ChunkGeometryPool.UnitsFor(65532, 98298));
-        Assert.True(ChunkGeometryPool.LodInitialUnits > ChunkGeometryPool.UnitsFor(65532, 98298));
+        Assert.Equal(1024, ChunkGeometryPool.UnitsFor(65532));
+        Assert.True(ChunkGeometryPool.LodInitialUnits > ChunkGeometryPool.UnitsFor(65532));
     }
 }

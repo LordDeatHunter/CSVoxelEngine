@@ -177,7 +177,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
         {
             Count = (uint)indexCount,
             InstanceCount = 1,
-            FirstIndex = (uint)(slice.IndexOffset + firstIndex),
+            FirstIndex = (uint)firstIndex,
             BaseVertex = slice.VertexOffset,
             BaseInstance = 0
         };

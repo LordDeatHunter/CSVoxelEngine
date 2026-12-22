@@ -4,10 +4,7 @@ namespace VoxelEngine.Rendering.Geometry;
 
 /// <summary>
 /// First-fit free-block allocator over an integer "unit" space <c>[0, Capacity)</c>, backing the
-/// shared chunk geometry buffers (<c>ChunkGeometryPool</c>). One unit is a fixed 64 vertices AND
-/// 96 indices, so a single allocation covers the vertex buffer and the index buffer at the same
-/// unit offset — quads are exactly 4 vertices to 6 indices, so the pairing wastes nothing and one
-/// free structure is enough for both buffers.
+/// shared chunk geometry buffers (<c>ChunkGeometryPool</c>). One unit is a fixed 64 vertices.
 ///
 /// Why a free structure in fixed units rather than a bump allocator or a per-chunk buffer:
 /// chunks are remeshed constantly, so the space must be reusable; fixed units bound the

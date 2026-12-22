@@ -710,15 +710,16 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ChunkDrawBatch (whose fence frees its slot); Reserve hands out a draw's base instance
         DrawElementsIndirectCommand.cs # one glMultiDrawElementsIndirect command (GL's layout), shared by the chunk
                                #   batch and the cloud tile runs
-        ChunkGeometryPool.cs   # the shared chunk vertex/index buffers (opaque, translucent, LOD):
-                               #   BufferStorage VBO+EBO+VAO, NamedBufferSubData uploads in 64 KB pieces, grow by committing
+        ChunkGeometryPool.cs   # the shared chunk vertex buffers (opaque, translucent, LOD):
+                               #   BufferStorage VBO+VAO and one QuadIndices buffer, NamedBufferSubData uploads in 64 KB pieces, grow by committing
                                #   sparse pages in place (SparseBufferPages) or else by copy;
                                #   ContentVersion (moves on every upload, free and NoteDrawSetChange, a LOD
                                #   visible-run change), summed by RenderManager.FarCasterVersion for the far shadow
         SparseBufferPages.cs   # GL_ARB_sparse_buffer, loaded by name: reserve a sparse buffer, commit its pages
         GeometryAllocator.cs   # GL-free first-fit free list with coalescing, in units of
-                               #   64 vertices / 96 indices; hands out the pools' GeometrySlices;
+                               #   64 vertices; hands out the pools' GeometrySlices;
                                #   ContentVersion moves on every successful allocate and free, never on Grow
+        QuadIndices.cs         # GL-free: the one index pattern of every pooled mesh (quads in order), its fill and its check
         MeshBufferPool.cs      # recycles the vertex and index lists a mesh build fills, by size class, and its per-thread build scratch
         ListShelf.cs           # one kind of MeshBufferPool list by size class: per-thread stacks over locked shared ones,
                                #   moved half a stack at a time; a class's idle lists capped on all threads together

@@ -199,8 +199,8 @@ alpha byte `Vertex.OneSidedAlpha` (252, through `LeafStyle.FaceAlpha`, so the gr
 per-cell replay agree) and the world fragment discards such a fragment when `!gl_FrontFacing`, so only
 the faces toward the eye blend (without it the cube's far side blended in behind the near one only
 where it happened to draw first); glass keeps both sides. And `ChunkMeshBuilder.DrawGreedyBlendedLast`
-moves the greedy pass's blended quads behind the per-cell ones (a pure index rotation, vertices and
-winding untouched), so a frozen lake's water surface draws before its ice lid and the ice blends
+moves the greedy pass's blended quads behind the per-cell ones (a rotation of whole quads, winding
+untouched), so a frozen lake's water surface draws before its ice lid and the ice blends
 over it instead of hiding it by depth. `cullSelf` hides the faces between two cells of the same
 block; ice against water keeps both its face and the water's. Under water the surface's Snell window
 still samples the scene copy taken before this pass, so ice seen from below shows only what lies
@@ -224,7 +224,7 @@ because opaque blocks still shade the faces beneath them. Light-gradient and roo
 the normal `WalledArea` fixture.
 
 **32-bit chunk indices.** A chunk's index lists are `uint` (`ChunkMeshData`, `MeshBufferPool`, every emitter's
-`List<uint>`/`ref uint indexOffset`), uploaded into `ChunkGeometryPool`'s `uint` EBO and drawn with
+`List<uint>`/`ref uint indexOffset`) and drawn with
 `DrawElementsType.UnsignedInt` (`ChunkDrawBatch`), so no build has a vertex limit. A dense chunk needs it: a snowy
 spruce forest with Fancy Leaves (open leaf faces, fringe fins, snow on the leaves) passes 65,536 vertices, and the
 old `ushort` lists stopped emitting there, which dropped the chunk's last-built quads (the per-cell logs and snow
@@ -372,13 +372,14 @@ paths, overlay order, no merge fragmentation, the field override, leaves keep sw
 `BiomeTintTextureTests` (the tiles are gray at the Gain's gray and keep their source holes),
 `BiomeTintDebrisTests`, `BlockPopGeometryTests`, `TopplingTreeTintTests` and the `biomeTint` rules in `ContentTests`.
 
-**Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex and
-index lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
-one `BufferStorage` VBO + EBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
-with coalescing in units of 64 vertices / 96 indices — one unit covers both buffers at the same
-offset, since quads are exactly 4:6 — growing in place where the driver has `GL_ARB_sparse_buffer`
-(`SparseBufferPages`: the buffers reserve `SparseReserveFactor` times the starting size and a grow commits the next
-`SparseStepUnits`, 32 MB of vertices, so nothing is copied and the VAO keeps its buffers; the startup line `Chunk geometry
+**Chunk drawing.** Chunks do not own `Mesh` objects. `Chunk.UpdateMesh` uploads its vertex
+lists into the two `ChunkGeometryPool`s owned by `RenderManager` (opaque and translucent:
+one `BufferStorage` VBO + VAO each, allocated by `GeometryAllocator`, a first-fit free list
+with coalescing in units of 64 vertices. No indices are uploaded: every mesh is quads in order
+(`QuadIndices`, which `QuadIndicesTests` holds every block to), so each pool draws all its slices through one index buffer
+as long as its largest mesh, and a pass that reorders quads has to move their vertices. The vertex buffer grows in place where the driver has `GL_ARB_sparse_buffer`
+(`SparseBufferPages`: it reserves `SparseReserveFactor` times the starting size and a grow commits the next
+`SparseStepUnits`, 32 MB of vertices, so nothing is copied and the VAO keeps its buffer; the startup line `Chunk geometry
 pools grow ...` says which), else, or past the reservation, by doubling plus `CopyBufferSubData`; a GPU with at least
 `LargePoolMinVramMb` of memory, `GpuMemory`, starts both pools at the size a long flight grows them to,
 `ChunkGeometryPool.InitialUnitsFor`, since a doubling mid-play froze the frame for 0.7-1.5 s; an upload is written in

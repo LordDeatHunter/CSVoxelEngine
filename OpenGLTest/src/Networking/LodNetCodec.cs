@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.Data;
 using VoxelEngine.Lod;
+using VoxelEngine.Rendering.Geometry;
 
 namespace VoxelEngine.Networking;
 
@@ -40,7 +41,8 @@ public static class LodNetCodec
             throw new InvalidDataException("Unsupported LOD region.");
         var total = Size(data.Vertices.Count, data.WaterVertices.Count, data.Groups.Length);
         if (total < 0) throw new InvalidDataException("LOD region length exceeds its logical bound.");
-        if (!AreQuads(data.Vertices.Count, data.Indices) || !AreQuads(data.WaterVertices.Count, data.WaterIndices))
+        if (!QuadIndices.Match(data.Vertices.Count, CollectionsMarshal.AsSpan(data.Indices)) ||
+            !QuadIndices.Match(data.WaterVertices.Count, CollectionsMarshal.AsSpan(data.WaterIndices)))
             throw new InvalidDataException("LOD indices are not whole quads.");
         CheckGroups(data.Level, data.Groups, data.Indices.Count, data.WaterIndices.Count);
 
@@ -108,9 +110,9 @@ public static class LodNetCodec
 
         var at = HeaderBytes;
         var vertices = ReadVertices(nv);
-        var indices = QuadIndices(nv);
+        var indices = IndicesFor(nv);
         var waterVertices = ReadVertices(nwv);
-        var waterIndices = QuadIndices(nwv);
+        var waterIndices = IndicesFor(nwv);
         var groups = new LodGroup[ng];
         for (var i = 0; i < ng; i++)
         {
@@ -144,22 +146,12 @@ public static class LodNetCodec
     }
 
     // The indices of a list of quads, four vertices each: what the LOD mesher writes
-    private static List<uint> QuadIndices(int vertices)
+    private static List<uint> IndicesFor(int vertices)
     {
-        var indices = new List<uint>(vertices / 4 * 6);
-        for (var start = 0u; start < vertices; start += 4)
-            indices.AddRange([start, start + 1, start + 2, start, start + 2, start + 3]);
+        var indices = new List<uint>();
+        CollectionsMarshal.SetCount(indices, QuadIndices.CountFor(vertices));
+        QuadIndices.Fill(CollectionsMarshal.AsSpan(indices));
         return indices;
-    }
-
-    private static bool AreQuads(int vertices, List<uint> indices)
-    {
-        if (vertices % 4 != 0 || indices.Count != vertices / 4 * 6) return false;
-        var span = CollectionsMarshal.AsSpan(indices);
-        var start = 0u;
-        for (var i = 0; i < span.Length; i += 6, start += 4)
-            if (!span.Slice(i, 6).SequenceEqual([start, start + 1, start + 2, start, start + 2, start + 3])) return false;
-        return true;
     }
 
     // Each group owns whole quads inside its list, in a column of the region

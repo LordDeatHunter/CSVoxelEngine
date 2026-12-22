@@ -7,44 +7,40 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.Rendering.Geometry;
 
 /// <summary>
-/// A range handed out by a <see cref="ChunkGeometryPool"/>: a run of units that covers both the
-/// pool's vertex buffer and its index buffer at the same unit offset. The indices stored in the
-/// slice are <c>uint</c> (a dense chunk passes 65,536 vertices) and relative to the slice, so a draw addresses them with
-/// <c>firstIndex = IndexOffset</c> and <c>baseVertex = VertexOffset</c>.
+/// A range of a <see cref="ChunkGeometryPool"/>'s vertex buffer. The pool's index buffer is the same quad pattern for
+/// every slice (<see cref="QuadIndices"/>), so a draw takes its first index relative to the slice and adds
+/// <c>baseVertex = VertexOffset</c>.
 /// </summary>
 /// <param name="UnitOffset">Start of the allocation in the pool's unit space.</param>
 /// <param name="UnitCount">Length of the allocation in units (what <see cref="ChunkGeometryPool.Free"/> returns).</param>
 /// <param name="VertexCount">Vertices actually written; the tail of the last unit is padding.</param>
-/// <param name="IndexCount">Indices actually written, i.e. the draw's element count.</param>
-public readonly record struct GeometrySlice(int UnitOffset, int UnitCount, int VertexCount, int IndexCount)
+public readonly record struct GeometrySlice(int UnitOffset, int UnitCount, int VertexCount)
 {
     /// <summary>First vertex of the slice, i.e. the draw's <c>baseVertex</c>.</summary>
     public int VertexOffset => UnitOffset * ChunkGeometryPool.VerticesPerUnit;
 
-    /// <summary>First index of the slice, i.e. the draw's <c>firstIndex</c>.</summary>
-    public int IndexOffset => UnitOffset * ChunkGeometryPool.IndicesPerUnit;
+    /// <summary>The indices that draw the whole slice.</summary>
+    public int IndexCount => QuadIndices.CountFor(VertexCount);
 }
 
 /// <summary>
-/// One shared vertex buffer plus one shared index buffer (and the single VAO that points at them)
+/// One shared vertex buffer (and the single VAO that points at it, and at one buffer of quad indices)
 /// for every chunk mesh of one kind — the render manager owns an opaque pool and a translucent
 /// one. Chunks no longer own a <see cref="Mesh"/>: they upload into a pool and keep a
 /// <see cref="GeometrySlice"/>, which is what lets a whole pass become a single
 /// <c>glMultiDrawElementsIndirect</c> with no buffer or VAO rebinds between chunks.
 ///
 /// Space is handed out by a <see cref="GeometryAllocator"/> in fixed units of
-/// <see cref="VerticesPerUnit"/> vertices AND <see cref="IndicesPerUnit"/> indices. One allocator
-/// therefore covers both buffers: chunk geometry is entirely quads, exactly 4 vertices to 6
-/// indices, so the paired units waste nothing and there is only one free list to reason about
-/// (and to test). Fixed units also bound fragmentation, since every hole is a whole number of
-/// units and coalesces with its neighbors.
+/// <see cref="VerticesPerUnit"/> vertices, which bounds fragmentation, since every hole is a whole number of
+/// units and coalesces with its neighbors. Every mesh is quads in order (<see cref="QuadIndices"/>), so no indices are
+/// uploaded: one index buffer as long as the largest mesh serves every slice.
 ///
-/// Where the driver has <c>GL_ARB_sparse_buffer</c> (<see cref="SparseBufferPages"/>) the buffers reserve
-/// <see cref="SparseReserveFactor"/> times the starting size up front and back only the used front with memory, so a
+/// Where the driver has <c>GL_ARB_sparse_buffer</c> (<see cref="SparseBufferPages"/>) the vertex buffer reserves
+/// <see cref="SparseReserveFactor"/> times the starting size up front and backs only the used front with memory, so a
 /// grow commits the next <see cref="SparseStepUnits"/> in place: nothing is copied, no second buffer
-/// coexists with the first, and the VAO keeps its buffers (PERF.md F30). Without it, or past the reservation, the
-/// buffers are immutable-size <c>glBufferStorage</c> allocations, so growing means allocating
-/// a bigger pair and copying the old contents across on the GPU with <c>glCopyBufferSubData</c>.
+/// coexists with the first, and the VAO keeps its buffer (PERF.md F30). Without it, or past the reservation, the
+/// buffer is an immutable-size <c>glBufferStorage</c> allocation, so growing means allocating
+/// a bigger one and copying the old contents across on the GPU with <c>glCopyBufferSubData</c>.
 /// Either way every live slice keeps its unit offset, so no chunk has to be remeshed or re-uploaded and the
 /// slices chunks already hold stay valid. A copy grow doubles, so it happens a handful of times during
 /// the first stream-in and then never again.
@@ -55,14 +51,14 @@ public readonly record struct GeometrySlice(int UnitOffset, int UnitCount, int V
 /// </summary>
 public sealed unsafe class ChunkGeometryPool : IDisposable
 {
-    /// <summary>Vertices per unit. With <see cref="IndicesPerUnit"/> this is the quad ratio 4:6.</summary>
+    /// <summary>Vertices per unit: 16 quads, 2048 B.</summary>
     public const int VerticesPerUnit = 64;
 
-    /// <summary>Indices per unit — 2048 B of vertices and 192 B of indices per unit.</summary>
-    public const int IndicesPerUnit = 96;
+    /// <summary>Quads the index buffer starts with (0.75 MB), more than a chunk of plain blocks can hold; a larger mesh
+    /// doubles it.</summary>
+    private const int InitialIndexedQuads = 32768;
 
-    /// <summary>Opaque pool start: 524288 units, i.e. 1024 MB of vertices and 96 MB of
-    /// indices. Item 21 sized it at 262144 from a steady state of 244801/262144 units (93 %),
+    /// <summary>Opaque pool start: 524288 units, i.e. 1024 MB of vertices. Item 21 sized it at 262144 from a steady state of 244801/262144 units (93 %),
     /// but on today's world that is not where it settles: on <c>perf-fly.json</c>
     /// (2026-11-01, Quadro T1000 Max-Q 4 GB, driver 597.06, Release, 1280x720, six runs) the
     /// 262144-unit pool doubled to 524288 in every run, 7-10 s into the first land leg, and
@@ -74,12 +70,11 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// card's total. Growth still doubles from here if a view ever needs more.</summary>
     public const int OpaqueInitialUnits = 524288;
 
-    /// <summary>Translucent pool start: 32768 units, i.e. 64 MB of vertices and 6 MB of
-    /// indices. The water-heavy fly settles at 65536, so one doubling remains instead of
+    /// <summary>Translucent pool start: 32768 units, i.e. 64 MB of vertices. The water-heavy fly settles at 65536, so one doubling remains instead of
     /// three; 128 MB permanently for water that may not be on screen is wasteful.</summary>
     public const int TranslucentInitialUnits = 32768;
 
-    /// <summary>LOD pool start: 163840 units, i.e. 320 MB of vertices and 30 MB of indices.
+    /// <summary>LOD pool start: 163840 units, i.e. 320 MB of vertices.
     /// Measured, the way <see cref="OpaqueInitialUnits"/> records 244801/262144: on
     /// <c>perf-fly.json</c> the pool peaked at <b>118004 of 131072</b> units (90 %) at 660
     /// resident regions and never grew across four runs — but 90 % is not headroom. Occupancy
@@ -103,7 +98,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// while the camera is moving, which is when the pool is under pressure.
     ///
     /// A shell floors at 1024 top quads (every level is 32x32 cells and each cell emits at least a
-    /// top quad) = 4096 vertices / 6144 indices = 64 units, and a full sea sheet is the same 64
+    /// top quad) = 4096 vertices = 64 units, and a full sea sheet is the same 64
     /// units, so the degenerate sea-heavy floor is 128 units per resident region; a single
     /// pathological region can reach 1024 units (AddQuad refuses past ~65532 vertices).</summary>
     public const int LodInitialUnits = 163840;
@@ -137,7 +132,7 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// committed): 4 GB of opaque vertices on a 4 GB card, so the pool can fill the card without ever copying.</summary>
     public const int SparseReserveFactor = 4;
 
-    /// <summary>A sparse pool commits this many units per grow, 32 MB of vertices and 3 MB of indices: with no copy to
+    /// <summary>A sparse pool commits this many units per grow, 32 MB: with no copy to
     /// amortize, a small step keeps memory the view does not need off the card, and the driver zeroes the new pages in
     /// the frame that commits them, so a 512 MB step cost one long frame (PERF.md F70).</summary>
     public const int SparseStepUnits = 16384;
@@ -145,13 +140,15 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     private readonly GL _gl;
     private readonly GeometryAllocator _allocator;
     private readonly string _name;
-    private uint _vbo, _ebo;
+    private uint _vbo;
+    private uint _quadIndices;
+    private int _indexedQuads;
     private int _drawSetChanges;
 
     // Null for plain storage (no driver support, a refused reservation, or a pool grown past its reservation)
     private SparseBufferPages? _sparse;
     private readonly int _reserveUnits;
-    private long _committedVertexBytes, _committedIndexBytes;
+    private long _committedBytes;
 
     /// <param name="gl">The render thread's GL context.</param>
     /// <param name="initialUnits">Starting capacity in units; the pool grows from here on demand.</param>
@@ -163,13 +160,16 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
         _allocator = new GeometryAllocator(initialUnits);
         _reserveUnits = initialUnits * SparseReserveFactor;
 
-        Vao = gl.GenVertexArray();
+        // Created, not generated: CreateQuadIndices attaches to it by name before anything binds it
+        Vao = gl.CreateVertexArray();
         _sparse = SparseBufferPages.TryCreate(gl);
         if (_sparse == null || !TryReserveSparse(initialUnits))
         {
             _sparse = null;
-            (_vbo, _ebo) = CreateBuffers(initialUnits);
+            _vbo = CreateBuffer(initialUnits);
         }
+
+        CreateQuadIndices(InitialIndexedQuads);
 
         RebindVao();
     }
@@ -229,26 +229,18 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     /// </summary>
     public void NoteDrawSetChange() => _drawSetChanges = unchecked(_drawSetChanges + 1);
 
-    /// <summary>
-    /// Units a mesh of this size occupies: the larger of the two ceilings, since one unit covers
-    /// <see cref="VerticesPerUnit"/> vertices AND <see cref="IndicesPerUnit"/> indices at the same
-    /// unit offset. Quad geometry sits exactly on the 4:6 ratio, so the two ceilings agree and
-    /// nothing is wasted; anything else rounds up to whichever buffer runs out first. This is the
-    /// pool's one piece of arithmetic that needs no GL context, so it is public and pinned by
-    /// <c>LodGeometryPoolTests</c> rather than inferred from a running renderer.
-    /// </summary>
-    public static int UnitsFor(int vertexCount, int indexCount) =>
-        Math.Max(CeilDiv(vertexCount, VerticesPerUnit), CeilDiv(indexCount, IndicesPerUnit));
+    /// <summary>Units a mesh of <paramref name="vertexCount"/> vertices occupies.</summary>
+    public static int UnitsFor(int vertexCount) => (vertexCount + VerticesPerUnit - 1) / VerticesPerUnit;
 
     /// <summary>
-    /// Copies one chunk mesh into the pool and returns the slice it landed in. The copy is
-    /// synchronous, so the caller may recycle its lists as soon as this returns (which is what
+    /// Copies one mesh of quads (<see cref="QuadIndices.Match"/>) into the pool and returns the slice it landed in. The
+    /// copy is synchronous, so the caller may recycle its lists as soon as this returns (which is what
     /// <c>ChunkMeshScheduler.ApplyMesh</c> does with the <see cref="MeshBufferPool"/> lists).
     /// </summary>
-    /// <exception cref="ArgumentException">Both spans are empty; callers must skip empty meshes.</exception>
-    public GeometrySlice Upload(ReadOnlySpan<Vertex> vertices, ReadOnlySpan<uint> indices)
+    /// <exception cref="ArgumentException">The span is empty; callers must skip empty meshes.</exception>
+    public GeometrySlice Upload(ReadOnlySpan<Vertex> vertices)
     {
-        var units = UnitsFor(vertices.Length, indices.Length);
+        var units = UnitsFor(vertices.Length);
         if (units <= 0)
             throw new ArgumentException("Refusing to allocate a pool slice for an empty mesh.", nameof(vertices));
 
@@ -261,14 +253,12 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
                     $"Chunk geometry pool '{_name}' could not fit {units} units after growing.");
         }
 
-        // Both writes name their buffer directly, so the upload binds nothing at all: there is no
-        // target to route around and nothing can stomp the current VAO's element binding (which a
-        // plain ElementArrayBuffer bind would, since a Mesh leaves its own VAO bound after Render).
-        // RebindVao stays the one and only legitimate ElementArrayBuffer bind.
-        Write(_vbo, (nint)VertexBytes(unit), MemoryMarshal.AsBytes(vertices));
-        Write(_ebo, (nint)IndexBytes(unit), MemoryMarshal.AsBytes(indices));
+        var quads = vertices.Length / QuadIndices.VerticesPerQuad;
+        if (quads > _indexedQuads) CreateQuadIndices(Math.Max(_indexedQuads * 2, quads));
 
-        return new GeometrySlice(unit, units, vertices.Length, indices.Length);
+        Write((nint)VertexBytes(unit), MemoryMarshal.AsBytes(vertices));
+
+        return new GeometrySlice(unit, units, vertices.Length);
     }
 
     /// <summary>Returns a slice to the free list. The GPU bytes are left as they are; nothing reads them.</summary>
@@ -277,98 +267,90 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     public void Dispose()
     {
         _gl.DeleteBuffer(_vbo);
-        _gl.DeleteBuffer(_ebo);
+        _gl.DeleteBuffer(_quadIndices);
         _gl.DeleteVertexArray(Vao);
 
         GC.SuppressFinalize(this);
     }
 
-    // Writes in pieces of at most UploadPieceBytes, in order, to the same bytes one call would
-    private void Write(uint buffer, nint offset, ReadOnlySpan<byte> bytes)
+    // The pattern every slice draws through, for meshes of up to `quads` quads. The VAO takes it by name (DSA), so
+    // nothing binds ElementArrayBuffer, which would land in whichever VAO is current
+    private void CreateQuadIndices(int quads)
     {
-        for (var at = 0; at < bytes.Length; at += UploadPieceBytes)
-            _gl.NamedBufferSubData(buffer, offset + at, bytes.Slice(at, Math.Min(UploadPieceBytes, bytes.Length - at)));
+        var indices = new uint[quads * QuadIndices.IndicesPerQuad];
+        QuadIndices.Fill(indices);
+        if (_quadIndices != 0) _gl.DeleteBuffer(_quadIndices);
+        _quadIndices = _gl.CreateBuffer();
+        _gl.NamedBufferStorage<uint>(_quadIndices, indices, BufferStorageMask.None);
+        _gl.VertexArrayElementBuffer(Vao, _quadIndices);
+        _indexedQuads = quads;
     }
 
-    private static int CeilDiv(int value, int divisor) => (value + divisor - 1) / divisor;
+    // Writes in pieces of at most UploadPieceBytes, in order, to the same bytes one call would
+    private void Write(nint offset, ReadOnlySpan<byte> bytes)
+    {
+        for (var at = 0; at < bytes.Length; at += UploadPieceBytes)
+            _gl.NamedBufferSubData(_vbo, offset + at, bytes.Slice(at, Math.Min(UploadPieceBytes, bytes.Length - at)));
+    }
 
     // Byte arithmetic runs in long (Vertex.Size is a uint), so a doubling past 131072 units
     // cannot silently overflow an int before it reaches the GL call.
     private static nuint VertexBytes(long units) => (nuint)(units * VerticesPerUnit * Vertex.Size);
 
-    private static nuint IndexBytes(long units) => (nuint)(units * IndicesPerUnit * sizeof(uint));
-
     /// <summary>
-    /// Reserves the sparse pair at <see cref="SparseReserveFactor"/> times <paramref name="units"/> and commits the
-    /// first <paramref name="units"/>; false (nothing left behind) when the driver refuses either reservation.
+    /// Reserves the sparse buffer at <see cref="SparseReserveFactor"/> times <paramref name="units"/> and commits the
+    /// first <paramref name="units"/>; false (nothing left behind) when the driver refuses the reservation.
     /// </summary>
     private bool TryReserveSparse(int units)
     {
         var sparse = _sparse!;
         var vbo = sparse.Reserve(sparse.RoundUp((long)VertexBytes(_reserveUnits)));
         if (vbo == 0) return false;
-        var ebo = sparse.Reserve(sparse.RoundUp((long)IndexBytes(_reserveUnits)));
-        if (ebo == 0)
-        {
-            _gl.DeleteBuffer(vbo);
-            return false;
-        }
 
-        (_vbo, _ebo) = (vbo, ebo);
+        _vbo = vbo;
         CommitThrough(units);
         return true;
     }
 
-    // Backs the sparse pair's first `units` with memory; the range already committed stays as it is
+    // Backs the sparse buffer's first `units` with memory; the range already committed stays as it is
     private void CommitThrough(int units)
     {
         var sparse = _sparse!;
-        var vertexEnd = Math.Min(sparse.RoundUp((long)VertexBytes(units)), sparse.RoundUp((long)VertexBytes(_reserveUnits)));
-        var indexEnd = Math.Min(sparse.RoundUp((long)IndexBytes(units)), sparse.RoundUp((long)IndexBytes(_reserveUnits)));
-        sparse.Commit(_vbo, _committedVertexBytes, vertexEnd);
-        sparse.Commit(_ebo, _committedIndexBytes, indexEnd);
-        _committedVertexBytes = Math.Max(_committedVertexBytes, vertexEnd);
-        _committedIndexBytes = Math.Max(_committedIndexBytes, indexEnd);
+        var end = Math.Min(sparse.RoundUp((long)VertexBytes(units)), sparse.RoundUp((long)VertexBytes(_reserveUnits)));
+        sparse.Commit(_vbo, _committedBytes, end);
+        _committedBytes = Math.Max(_committedBytes, end);
     }
 
     /// <summary>
-    /// Allocates an immutable-size vertex/index buffer pair for <paramref name="units"/> units.
+    /// Allocates an immutable-size vertex buffer for <paramref name="units"/> units.
     /// <c>DynamicStorageBit</c> is the only flag needed: it is exactly what permits the
     /// <c>glNamedBufferSubData</c> writes <see cref="Upload"/> does, and the pool is never mapped.
     /// </summary>
-    private (uint Vbo, uint Ebo) CreateBuffers(int units)
+    private uint CreateBuffer(int units)
     {
         var vbo = _gl.GenBuffer();
         _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, vbo);
         _gl.BufferStorage(BufferStorageTarget.CopyWriteBuffer, VertexBytes(units), null,
             BufferStorageMask.DynamicStorageBit);
 
-        var ebo = _gl.GenBuffer();
-        _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, ebo);
-        _gl.BufferStorage(BufferStorageTarget.CopyWriteBuffer, IndexBytes(units), null,
-            BufferStorageMask.DynamicStorageBit);
-
         _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, 0);
-        return (vbo, ebo);
+        return vbo;
     }
 
     /// <summary>
-    /// Points the pool's VAO at the current buffer pair. The only place that binds
-    /// <c>ElementArrayBuffer</c> — the element binding is VAO state, so it must be captured here
-    /// and nowhere else. Re-run after growth, since the buffer names change.
+    /// Points the pool's VAO at the current vertex buffer. Re-run after a copying growth, since the buffer changes.
     /// </summary>
     private void RebindVao()
     {
         _gl.BindVertexArray(Vao);
         _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
         Mesh.ConfigureVertexAttribs(_gl);
-        _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
         _gl.BindVertexArray(0);
     }
 
     /// <summary>
     /// Makes room for <paramref name="units"/> more contiguous units at the tail: a sparse pool commits its next
-    /// pages in place (<see cref="SparseGrowTarget"/>), anything else copies into a pair twice the size
+    /// pages in place (<see cref="SparseGrowTarget"/>), anything else copies into a buffer twice the size
     /// (<see cref="CopyGrow"/>). Every live <see cref="GeometrySlice"/> keeps its offsets either way.
     /// </summary>
     private void Grow(int units)
@@ -396,34 +378,27 @@ public sealed unsafe class ChunkGeometryPool : IDisposable
     }
 
     /// <summary>
-    /// Reallocates both buffers larger as plain storage and copies the old contents across on the GPU, so every
+    /// Reallocates the buffer larger as plain storage and copies the old contents across on the GPU, so every
     /// live <see cref="GeometrySlice"/> keeps its offsets and stays valid. Costs one full-buffer
-    /// copy with the old and the new pair alive together, which can hitch a frame (6.5 s on a 4 GB card, F30); the
+    /// copy with the old and the new buffer alive together, which can hitch a frame (6.5 s on a 4 GB card, F30); the
     /// log line makes that visible in a perf capture. A sparse pool lands here only past its reservation, and stays
     /// plain from then on.
     /// </summary>
     private void CopyGrow(int newUnits)
     {
         var oldUnits = _allocator.Capacity;
-        var (vbo, ebo) = CreateBuffers(newUnits);
+        var vbo = CreateBuffer(newUnits);
 
         _gl.BindBuffer(BufferTargetARB.CopyReadBuffer, _vbo);
         _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, vbo);
         _gl.CopyBufferSubData(CopyBufferSubDataTarget.CopyReadBuffer, CopyBufferSubDataTarget.CopyWriteBuffer,
             0, 0, VertexBytes(oldUnits));
 
-        _gl.BindBuffer(BufferTargetARB.CopyReadBuffer, _ebo);
-        _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, ebo);
-        _gl.CopyBufferSubData(CopyBufferSubDataTarget.CopyReadBuffer, CopyBufferSubDataTarget.CopyWriteBuffer,
-            0, 0, IndexBytes(oldUnits));
-
         _gl.BindBuffer(BufferTargetARB.CopyReadBuffer, 0);
         _gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, 0);
 
         _gl.DeleteBuffer(_vbo);
-        _gl.DeleteBuffer(_ebo);
         _vbo = vbo;
-        _ebo = ebo;
         _sparse = null;
 
         RebindVao();

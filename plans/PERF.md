@@ -27,7 +27,7 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+What streaming still pays is upload bytes and rebuilds (G21, F18). Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
@@ -101,7 +101,7 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 - [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
   - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
-    152 B today (four vertices and six 32-bit indices). A merged cube face fits one 16-byte record that the vertex shader reads from
+    128 B (four vertices; the indices are shared since F80). A merged cube face fits one 16-byte record that the vertex shader reads from
     a buffer; models, fins and tree wood fit 16-byte vertices.
   - **Measured** (2026-12-22, RTX 3070, vertex padded to 48 B, 3 interleaved pairs): settled GPU +0.027 +-0.033 ms, so vertex size does not
     limit `worldPass`. While streaming the 64 extra bytes a quad cost +0.42 ms of `chunkApply` (0.61 to 1.03) and 9% of the frame. So the
@@ -109,8 +109,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
   - **Win**: *estimated* 0.3 ms CPU while streaming, nothing settled; certain: about 9x less memory and upload per merged face, half for the rest
     (the opaque pool is 2-2.5 GB on an 8 GB card). **Verify**: `perf-bench` pairs, every visual scenario. **Invariant**: cube faces stay
     exact; models may round by a fraction of a texel.
-  - **First step on its own** (`F80`, P3, M): one shared index buffer for all quads, since every quad uses the same pattern. Saves a
-    sixth of the pool and the uploads; *estimated* 0-0.03 ms GPU.
 
 - [ ] **`F23` Uniform churn: the per-draw matrices** - P3, M. `SetDrawUniforms` now writes alpha and the entity light
   only when they change (see Landed results); every entity, drop and rig-part draw still uploads its model and MVP
@@ -719,6 +717,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **One index buffer for every pooled mesh (F80)** (2026-12-22, RTX 3070, 3 interleaved pairs): every mesh is quads in order, so the pools
+  upload vertices only (128 B a quad instead of 152). `chunkApply` while streaming 0.63 to 0.53 ms, the streaming frame -0.12 +-0.06 ms
+  (-3.1%), settled and cave within noise; a sixth of the geometry memory is gone (96 MB per 1 GB of vertices). `QuadIndicesTests` holds
+  every block's mesh to the pattern; it caught the one exception, the blended quads that were reordered through their indices.
+  - *Trap*: attaching the index buffer by name to a VAO from `glGenVertexArray` fails silently until something binds it. No terrain drew
+    and the benchmark read 43% faster. A pass near 0 ms means look at the picture first.
 
 - **No scene copy while no water shows (F67)** (2026-12-22, RTX 3070, arms in one process): water behind a hill passed the frustum test in
   every phase of `perf-bench`, and the copy was 0.086 of `waterPass`'s 0.097 ms GPU: settled frame -0.078 +-0.029 ms, cave GPU -0.080
