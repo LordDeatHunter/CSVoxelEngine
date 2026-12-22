@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Chunks.Culling;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Rendering.Geometry;
 using Xunit;
@@ -77,7 +78,10 @@ public sealed class ChunkCullTableTests
     public void AFadeRunsAtRealSpeedToItsEndAndPausesWhileTheChunkHasNothingToDraw()
     {
         var lists = new ChunkRenderLists();
+        var map = new ChunkMap();
         var chunk = new Chunk(null!, Vector3.Zero, generateBlockData: false);
+        map[Vector3.Zero] = chunk;
+        chunk.UpdateMesh(new ChunkMeshData([], [], [], [], false), null, null);
         void Show(bool mesh)
         {
             SetOpaque(chunk, mesh);
@@ -100,7 +104,15 @@ public sealed class ChunkCullTableTests
         Assert.Equal(step, chunk.lifetime, 9);
 
         Show(true);
+        map.Meshed.Set(chunk);
+        map.Meshed.ForgetChangedColumns();
+        Assert.False(map.Meshed.IsShownInFull(0, 0, 0));
         for (var i = 0; i < 8; i++) lists.AdvanceFades(step);
         Assert.True(chunk.lifetime >= Chunk.MAX_LIFETIME);
+
+        // The end of a fade is no mesh event, so the LOD cover hears of it through the window
+        Assert.True(map.Meshed.IsShownInFull(0, 0, 0));
+        Assert.True(map.Meshed.ChangedWithin(0, 0, 4));
+        Assert.False(map.Meshed.ChangedWithin(4, 0, 4));
     }
 }

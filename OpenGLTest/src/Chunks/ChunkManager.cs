@@ -313,7 +313,7 @@ public class ChunkManager
 
             // Dispose nulls both slices, so the Renderable bookkeeping has to happen first
             _renderLists.RemoveRenderable(chunk);
-            // A chunk leaving the world changes the LOD cover even when it had nothing to draw.
+            // A chunk leaving the world opens the cave cull's walk even when it had nothing to draw.
             _renderLists.MeshVersion++;
             chunk.Dispose();
             Interlocked.Decrement(ref _loadedChunkCount);

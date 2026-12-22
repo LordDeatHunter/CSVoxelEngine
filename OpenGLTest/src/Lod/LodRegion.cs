@@ -93,10 +93,11 @@ public class LodRegion : IDisposable
     /// <summary>The fluid index ranges that currently draw; empty until the first cover pass.</summary>
     internal LodDrawRuns WaterRuns { get; } = new();
 
-    /// <summary>The finer children that covered this region (one bit each) when <see cref="LodCoverPass"/> last
-    /// decided its runs, -1 before the first pass; with <see cref="CoverNear"/>, whether the camera's chunks could
-    /// reach it then.</summary>
-    internal int CoverMask = -1;
+    /// <summary>Whether <see cref="LodCoverPass"/> has to decide this region's runs again whatever the camera and the
+    /// chunks did (see <see cref="LodRegionSet"/>).</summary>
+    internal bool CoverDue;
+
+    /// <summary>Whether the camera's chunks could reach this region when <see cref="LodCoverPass"/> last looked.</summary>
     internal bool CoverNear;
 
     /// <summary>

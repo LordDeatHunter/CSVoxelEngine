@@ -176,7 +176,6 @@ public class LodManager
 
         _claims.ReleaseClaims();
 
-        _regionSet.BumpVersion();
         _coverPass.ResetCover();
     }
 
@@ -258,16 +257,11 @@ public class LodManager
 
         ApplyCompletedMeshes(camRegions);
 
-        // Advance once on the world update clock, including off-screen regions. Main,
-        // reflection and shadow consume the same fade and coverage state.
-        var fadeStep = Math.Clamp(deltaTime, 0, LodRegion.MAX_LIFETIME);
-        foreach (var region in RegionList)
-            region.Lifetime = Math.Min(LodRegion.MAX_LIFETIME, region.Lifetime + fadeStep);
+        _regionSet.AdvanceFades(Math.Clamp(deltaTime, 0, LodRegion.MAX_LIFETIME));
 
-        // A region added above draws nothing until this pass gives it its runs; the add bumps the region-set
-        // version, so the pass runs in the very frame it appears
+        // A region added above draws nothing until this pass gives it its runs, in the very frame it appears
         using (TraceRecorder.Zone("lod.cover"))
-            UpdateCoverFlags(chunkManager, camChunk, deltaTime);
+            _coverPass.UpdateCoverFlags(chunkManager, camChunk);
     }
 
     /// <summary>
@@ -322,10 +316,6 @@ public class LodManager
             uploaded++;
         }
     }
-
-    /// <inheritdoc cref="LodCoverPass.UpdateCoverFlags"/>
-    internal void UpdateCoverFlags(ChunkManager chunkManager, Vector3 camChunk, double deltaTime = 0) =>
-        _coverPass.UpdateCoverFlags(chunkManager, camChunk, deltaTime);
 
     /// <summary>
     /// Binds the camera without starting any LodGen worker: a multiplayer client's regions arrive

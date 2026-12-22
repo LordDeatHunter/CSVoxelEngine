@@ -154,7 +154,7 @@ OpenGLTest/
       Culling/                 # which chunks the camera's passes may skip, answered from flat arrays
         ChunkCullTable.cs      # box corner, flags and cave cell per Renderable chunk, tested eight at a time (FrustumLanes)
         ChunkVisibilityGraph.cs # the cave cull: the walk from the camera's chunk over the chunks' visibility sets, recording the positions a line of sight reaches
-        MeshedChunkWindow.cs   # ChunkMap.Meshed: the meshed chunks' visibility sets and sky-light answers by position modulo 64, what the walk reads
+        MeshedChunkWindow.cs   # ChunkMap.Meshed: the meshed chunks' visibility sets, sky-light answers and IsShownInFull by position modulo 64, what the walk and the LOD cover read
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
                                #   at their real positions inside an empty ring (DevStudio's TREES tab)

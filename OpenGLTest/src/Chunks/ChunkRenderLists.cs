@@ -40,6 +40,7 @@ internal sealed class ChunkRenderLists
             {
                 chunk.lifetime += seconds;
                 if (chunk.lifetime < Chunk.MAX_LIFETIME) continue;
+                chunk.EndFade();
             }
 
             chunk.IsFading = false;
@@ -67,7 +68,7 @@ internal sealed class ChunkRenderLists
     /// Bumped whenever the set of loaded, meshed chunks changes: a chunk enters or leaves
     /// <see cref="Renderable"/>, a chunk is meshed for the first time (even with an empty mesh,
     /// which never enters <see cref="Renderable"/>), or a chunk is unloaded. A consumer that
-    /// derives something from which chunks are loaded and drawn (the LOD buried flags) compares
+    /// derives something from which chunks are loaded and drawn (the cave cull) compares
     /// it to skip the recompute when nothing moved. Main thread only.
     /// </summary>
     public int MeshVersion { get; set; }
@@ -110,8 +111,8 @@ internal sealed class ChunkRenderLists
 
     /// <summary>
     /// Keeps <see cref="TranslucentRenderable"/> matching the chunk's translucent mesh.
-    /// No <see cref="MeshVersion"/> bump: its only consumer is the LOD cover gate, which
-    /// reads <c>IsMeshed</c>, never slices.
+    /// No <see cref="MeshVersion"/> bump: its only consumer is the cave cull, which
+    /// reads the visibility sets, never slices.
     /// </summary>
     private void SyncTranslucent(Chunk chunk)
     {

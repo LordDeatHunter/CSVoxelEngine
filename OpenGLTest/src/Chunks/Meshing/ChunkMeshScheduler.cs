@@ -248,8 +248,8 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
             poolReturnAttempted = true;
             manager.MeshBuffers.Return(meshData);
             renderLists.SyncRenderable(chunk);
-            // The first mesh makes the chunk count as "drawn" for the LOD cover test even when it is
-            // empty (all air, or enclosed) and therefore never enters Renderable
+            // The first mesh gives the cave cull the chunk's visibility set even when it is empty (all air, or
+            // enclosed) and the chunk therefore never enters Renderable
             if (!wasMeshed) renderLists.MeshVersion++;
             // Only a remesh: a first mesh already moved MeshVersion, which the cave cull re-walks on at its slower
             // streaming pace, while a set changed by an edit (a tunnel dug through) re-walks at once

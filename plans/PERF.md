@@ -27,21 +27,11 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the measured CPU wins (F59, F60, F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+Take them in this order: the measured CPU wins (F60, F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
 #### Main thread
-
-- [ ] **`F59` The LOD cover pass never goes idle** - P1, S.
-  - **Files**: `Lod/LodCoverPass.cs` (`UpdateCoverFlags`), `LodRegionSet.cs` (the shared version). It is written to stop 1 s after
-    its inputs last moved, but every region added or replaced bumps one version and restarts a pass over all regions, and the far
-    scanner does that about once a second for minutes. Refresh only the new region and its parent on a region change, and walk the
-    near groups only when a chunk's mesh or the camera's chunk changed.
-  - **Win**: measured ceiling (arm that skips the pass): `lod` CPU 0.219 -> 0.012 ms settled, -0.38 streaming, -0.39 in caves.
-    *Estimated* 0.15-0.2 settled and 0.25-0.35 elsewhere, since some of the work has to stay.
-  - **Verify**: the `lod.cover` zone; a debug comparison with a full refresh. **Invariant**: never a hole or an overlap between LOD
-    levels and chunks; a fade that ends raises no event, so each cause keeps its own short timer.
 
 - [ ] **`F60` Pose each mob once a frame, by bone index** - P1, M.
   - **Files**: `Entities/Posing/RigPose.cs`, `Entities/EntityAnimator.cs`, `AnimationClip.cs`, `Rendering/Actors/MobPasses.cs`,
@@ -101,7 +91,7 @@ Take them in this order: the measured CPU wins (F59, F60, F22), then the GPU geo
   every replay; HUD text and icon batching (0.02-0.03 ms with the overlay off); `foreach` over interface lists in `AmbientEffects`
   and `WildlifeManager`; `MobCaps` recounts.
 
-- [ ] **`F8` `lod` CPU spike and `lodPass` worst** (low priority; T1000: 0.91 ms, 6%, worst 10.7 ms GPU). F59 has the everyday cost.
+- [ ] **`F8` `lod` CPU spike and `lodPass` worst** (low priority; T1000: 0.91 ms, 6%, worst 10.7 ms GPU). F59 (landed) had the everyday cost.
   - **Files**: `Lod/LodManager.cs`, `LodCoverPass.cs`, `LodRegionSet.cs`. The 1306 ms single-frame `lod`
     spike of 2026-10-28 did not reproduce in three 2026-10-31 runs (worst 24-31 ms). If it returns,
     capture a per-region `// TEMP-DIAG` timer (unload storm vs synchronous work vs cover pass) before assuming a cause.
@@ -821,6 +811,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The LOD cover pass goes idle (F59)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): each cause marks the regions it
+  reaches instead of one version restarting the whole pass. `lod.cover` 177 -> 0.4 us a frame settled, 336 -> 28 streaming, 213 -> 1 in
+  caves; the `lod` row 0.19 -> 0.01, 0.40 -> under 0.08 and 0.25 -> 0.04 ms. Checked by a test that mixes 400 region, fade, camera and
+  chunk changes and compares every group with the three rules.
 
 - **Flat chunk culling (F12, F61)** (2026-12-22, RTX 3070, 1280x720, High, one `perf-bench` run each side): the camera, shadow and mirror
   passes test a flat table eight chunks at a time (`ChunkCullTable`), and the cave-cull walk reads one array (`MeshedChunkWindow`).

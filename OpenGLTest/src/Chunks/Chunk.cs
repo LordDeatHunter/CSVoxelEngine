@@ -748,7 +748,6 @@ public class Chunk : IDisposable
         IsMeshed = true;
         Visibility = meshData.Visibility;
         HasSkyLight = meshData.HasSkyLight;
-        _meshedIndex?.Set(this);
         PublishLight(meshData.Light);
         ReleaseSlices();
 
@@ -774,7 +773,15 @@ public class Chunk : IDisposable
         SpringVents = meshData.SpringVents;
         FlamePoints = meshData.FlamePoints;
         ChestCells = meshData.ChestCells;
+        _meshedIndex?.Set(this);
     }
+
+    /// <summary>Whether the chunk draws all of itself: meshed, and done fading in if it has anything to draw (an empty
+    /// chunk's fade never runs). The LOD steps aside for it then.</summary>
+    internal bool IsShownInFull => IsMeshed && (!(HasMesh || HasTranslucentMesh) || lifetime >= MAX_LIFETIME);
+
+    /// <summary>The fade-in reached its end: the chunk's map hears that it shows in full.</summary>
+    internal void EndFade() => _meshedIndex?.Set(this);
 
     /// <summary>
     /// Headless (no geometry pool) twin of <see cref="UpdateMesh"/>: marks the chunk meshed and
