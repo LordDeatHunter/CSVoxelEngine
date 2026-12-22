@@ -37,6 +37,8 @@ public class BlockCubeCache : IDisposable
     private readonly Dictionary<(ushort, int), Mesh> _pileMeshes = new();
     private readonly Dictionary<ushort, (Mesh Rotor, Mesh? Housing)> _powerMeshes = new();
     private Mesh? _colorChip;
+    private Mesh? _bead;
+    private readonly Mesh?[] _splats = new Mesh?[3];
 
     public BlockCubeCache(GL gl) => _gl = gl;
 
@@ -342,6 +344,43 @@ public class BlockCubeCache : IDisposable
         return (vertices.ToArray(), indices.ToArray());
     }
 
+    /// <summary>Share a tapered bead in flight and one of three alpha-cut stain silhouettes at rest.</summary>
+    internal Mesh GetDroplet(BlockDebris drop)
+    {
+        if (!drop.IsLanded || drop.Look == DebrisLook.Fragment) return _bead ??= CreateBead();
+        var index = (int)(MathF.Abs(drop.Spin) * 11) % _splats.Length;
+        if (_splats[index] is { } cached) return cached;
+        var tile = TextureAtlas.TileOf($"splat_{index}");
+        Vertex Corner(float x, float z) => new(new Vector3(x - 0.5f, 0, z - 0.5f), 255, 255, 255, 255,
+            new Vector2(x, z), tile, 1f, 0f, Vector3.UnitY, biomeTint: true);
+        return _splats[index] = new Mesh(_gl, [Corner(0, 0), Corner(0, 1), Corner(1, 1), Corner(1, 0)],
+            [0, 1, 2, 0, 2, 3]);
+    }
+
+    private Mesh CreateBead()
+    {
+        var tile = TextureAtlas.TileOf("splat_0");
+        var vertices = new List<Vertex>(24);
+        var indices = new List<uint>(24);
+        void Triangle(Vector3 a, Vector3 b, Vector3 c, byte shade)
+        {
+            var normal = Vector3.Normalize(Vector3.Cross(b - a, c - a));
+            foreach (var point in new[] { a, b, c })
+            {
+                indices.Add((uint)vertices.Count);
+                vertices.Add(new Vertex(point, shade, shade, shade, 255, new Vector2(0.5f), tile, 1f, 0f, normal, biomeTint: true));
+            }
+        }
+        Vector3[] rim = [new(0.46f, -0.1f, 0), new(0, -0.1f, 0.46f), new(-0.46f, -0.1f, 0), new(0, -0.1f, -0.46f)];
+        for (var i = 0; i < rim.Length; i++)
+        {
+            var next = rim[(i + 1) % rim.Length];
+            Triangle(new Vector3(0, 0.8f, 0), next, rim[i], 255);
+            Triangle(new Vector3(0, -0.5f, 0), rim[i], next, 176);
+        }
+        return new Mesh(_gl, vertices.ToArray(), indices.ToArray());
+    }
+
     /// <summary>Face tiles on a plain unit cube, shaded as fully unoccluded.</summary>
     private Mesh CreateFallbackCube(BlockType type)
     {
@@ -379,6 +418,10 @@ public class BlockCubeCache : IDisposable
         foreach (var mesh in _surfaceMeshes.Values)
             mesh.Dispose();
         _surfaceMeshes.Clear();
+        _bead?.Dispose();
+        _bead = null;
+        foreach (var splat in _splats) splat?.Dispose();
+        Array.Clear(_splats);
         _colorChip?.Dispose();
         _colorChip = null;
 

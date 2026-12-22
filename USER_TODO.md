@@ -152,7 +152,6 @@ body wears.
 
 ### Ingot piles
 
-- [ ] **Ingot cube tiles** — `blocks/<metal>_ingot_block.png` (copper, tin, bronze, vulcanite) are flat generated 32x32 tiles squashed onto the ingots of a pile; replace with hand-drawn metal faces.
 
 ### Drops
 
@@ -206,9 +205,7 @@ replaced entry from its `SPRITES` list with the replacement.
   `items/crushed_lead.png`, `crushed_silver.png`, `crushed_gold.png` (tin's, recolored).
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
-- [ ] **Ingots, rings and ingot pile faces** — `items/<metal>_ingot.png`, `items/<metal>_ring.png` and
-  `blocks/<metal>_ingot_block.png` for lead, silver, gold, pewter, sterling and electrum (tin's, recolored); the gold
-  block reuses `gold_ingot_block`.
+- [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
 - [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
   (bronze's, recolored). Worn armor is drawn in the mean color of its sprite.
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
@@ -315,6 +312,12 @@ fully opaque and tileable on both axes.
   with the bolls picked off, the burrs open and empty) and the items `wheat_seeds.png`, `barley_seeds.png`, `wheat.png`,
   `barley.png` (32x32), all made by `tools/generate-farming-textures.py`. Keep the crop stages growing visibly taller
   stage by stage, then delete the generator.
+- [ ] **Flour, dough and bread** — `items/flour.png` (an open cloth sack heaped with flour, 8 colors), `items/dough.png`
+  (a pale slumped ball with a folded seam, 6 colors) and `items/bread.png` (a golden loaf with three scored cuts, 8
+  colors), all 32x32 with a transparent background, one generator each: `tools/generate-flour-sprite.py`,
+  `tools/generate-dough-sprite.py`, `tools/generate-bread-sprite.py`. Keep the bread clearly lighter and more golden
+  than the cooked meats (`cooked_venison.png` is a dark loaf shape) and the flour unlike `salt.png`'s white heap.
+  Replace with hand-drawn art, then delete the generators.
 
 ### Battle tower locks and altar
 

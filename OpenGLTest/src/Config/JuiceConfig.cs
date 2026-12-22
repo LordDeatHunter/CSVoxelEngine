@@ -52,7 +52,17 @@ public static class JuiceConfig
     // (EntityType.BloodColor, its entity file's `blood`) out the far side of the blow; a killing blow sprays more ---
     public const int GoreHitCount = 7;
     public const int GoreKillCount = 16;
-    // Blocks per second the droplets fly out at
+    // Detached rig pieces use fixed seconds per sweep and speeds in blocks per second.
+    public const float BoneStep = 1f / 120f;
+    public const float BoneTurnSeconds = 0.35f;
+    public const float BoneMinImpact = 1.5f;
+    public const float BoneLift = 2.9f;
+    public const float BoneSpeed = 1.65f;
+    public const float BoneRestitution = 0.2f;
+    public const float SlimeMeltAt = 0.28f;
+    public const float SlimePoolSpeed = 0.42f;
+    public const float SlimePoolDropSize = 0.26f;
+    public const float SplatSpread = 3.4f;
     public const float GoreSpeed = 2.6f;
     public const float GoreSize = 0.06f;
     // A dead mob's blood stays: the droplets of the killing blow, and a spill out of the body as its corpse goes

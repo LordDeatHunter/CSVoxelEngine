@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Graphics;
@@ -16,6 +20,8 @@ namespace VoxelEngine.Rendering.Actors;
 internal sealed class RigMeshes : IDisposable
 {
     private readonly GL _gl;
+    // Rig meshes outlive individual mobs. Let removal of a mob release its simulation too.
+    private readonly ConditionalWeakTable<RiggedMob, Dictionary<int, BoneFall>> _falls = new();
 
     // The skin's emissive mask, 0 for a kind that does not glow
     private readonly uint _mask;
@@ -57,6 +63,33 @@ internal sealed class RigMeshes : IDisposable
             EmissiveTextures.Register(texture, mask, type.Emissive);
         }
         return new RigMeshes(gl, skeleton, meshes, texture, mask);
+    }
+
+    /// <summary>The world matrix of part <paramref name="index"/> of <paramref name="mob"/>, before its body effect: where
+    /// its pose (<paramref name="parts"/>, <see cref="RiggedMob.PoseFor"/>) puts it, or where it fell.</summary>
+    public Matrix4x4 PartMatrix(RiggedMob mob, ReadOnlySpan<Matrix4x4> parts, int index, ChunkManager? chunks) =>
+        Release(chunks, mob, parts[index], Meshes[index], index);
+
+    /// <summary>Release weapons separately from the hands, including in the shadow pass.</summary>
+    public Matrix4x4 HeldMatrix(RiggedMob mob, EntityHeldItem item, ReadOnlySpan<Matrix4x4> parts, Mesh mesh,
+        ChunkManager? chunks) =>
+        Release(chunks, mob, item.Matrix(Skeleton, parts), mesh, Meshes.Length + item.ItemId);
+
+    // Champion scale belongs to the initial world pose. Scaling a trajectory after its
+    // sweep would move the contact point away from the face the piece actually struck.
+    internal static bool Detached(RiggedMob mob, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] ChunkManager? chunks) =>
+        mob.IsDying && mob.ShedsBones && chunks != null;
+
+    private Matrix4x4 Release(ChunkManager? chunks, RiggedMob mob, Matrix4x4 pose, Mesh mesh, int index)
+    {
+        if (!Detached(mob, chunks)) return pose;
+        var pieces = _falls.GetOrCreateValue(mob);
+        if (!pieces.TryGetValue(index, out var piece))
+        {
+            piece = new BoneFall(pose * mob.BodyEffect(mob.Feet), mesh.BoundsMin, mesh.BoundsMax, index);
+            pieces.Add(index, piece);
+        }
+        return piece.Pose(chunks, mob.DeathProgress, mob.DeathSeconds);
     }
 
     public void Dispose()

@@ -366,12 +366,12 @@ internal sealed class ShadowPass
     {
         var parts = mob.PoseFor(rig.Skeleton, Mobs.Frame);
         for (var i = 0; i < rig.Meshes.Length; i++)
-            AddCaster(rig.Meshes[i], rig.Texture, parts[i], frustum);
+            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, parts, i, _owner.LightSource), frustum);
 
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            AddCaster(held, texture, item.Matrix(rig.Skeleton, parts), frustum);
+            AddCaster(held, texture, rig.HeldMatrix(mob, item, parts, held, _owner.LightSource), frustum);
         }
     }
 
@@ -407,9 +407,10 @@ internal sealed class ShadowPass
         return frustum.MayDrawBox(min, max) && _nearCull.MayShadowReceivers(min, max);
     }
 
-    // The same of a whole rigged mob, before it is posed
+    // The same of a whole rigged mob, before it is posed; the pieces of one falling apart are only tested one by one
     private bool MayCast(RiggedMob mob, RigMeshes rig, in Frustum frustum)
     {
+        if (RigMeshes.Detached(mob, _owner.LightSource)) return true;
         Mobs.DrawBox(mob, rig, out var min, out var max);
         return frustum.MayDrawBox(min, max) && _nearCull.MayShadowReceivers(min, max);
     }

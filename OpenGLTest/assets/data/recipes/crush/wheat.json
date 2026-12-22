@@ -1,0 +1,6 @@
+{
+  // Wheat ground in the quern into flour. Wheat and barley share one flour, so either grain feeds the bread chain.
+  "input": "item/wheat",
+  "result": "item/flour",
+  "count": 1
+}

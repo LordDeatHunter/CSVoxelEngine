@@ -29,7 +29,7 @@ public enum ItemUseAction
 
     /// <summary>
     /// Lays one ingot onto an ingot pile (mixed metals, up to the pile's capacity) or grounds a fresh pile. See
-    /// <see cref="Item.UseBlockId"/> (the pile block) and <see cref="Item.IngotBlockId"/> (the cube drawn for it).
+    /// <see cref="Item.UseBlockId"/> (the pile block) and <see cref="Item.IngotBlockId"/> (the model drawn for it).
     /// </summary>
     PlaceIngot,
 

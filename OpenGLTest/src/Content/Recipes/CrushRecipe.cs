@@ -7,8 +7,9 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class CrushRecipe
 {
     public CrushRecipe(string name, ushort inputId, ushort resultId, int resultCount,
-        IReadOnlyList<(ushort Id, int Count)>? byproducts = null)
+        IReadOnlyList<(ushort Id, int Count)>? byproducts = null, string? sfx = null)
     {
+        Sfx = sfx;
         Name = name;
         InputId = inputId;
         ResultId = resultId;
@@ -18,6 +19,10 @@ public sealed class CrushRecipe
 
     /// <summary>Further ids one crush throws out beside the result, each with its count; empty for most.</summary>
     public IReadOnlyList<(ushort Id, int Count)> Byproducts { get; }
+
+    /// <summary>The sound group this conversion plays in place of its kind's own (a quench recipe's <c>sfx</c>), or
+    /// null for the kind's.</summary>
+    public string? Sfx { get; }
 
     /// <summary>Recipe file name, for error messages.</summary>
     public string Name { get; }

@@ -82,15 +82,15 @@ public sealed class SlimeManager : IMobPopulation
     }
 
     /// <summary>Advances the death and spawn clocks of the slimes without simulating them (a
-    /// client never ticks the AI), dropping the ones whose death is over. A finished death bursts
-    /// into the mob's skin color (<paramref name="debris"/>, null when nothing draws it).</summary>
+    /// client never ticks the AI), dropping the ones whose death is over. A dying slime spills gel
+    /// as it flattens (<paramref name="debris"/>, null when nothing draws it).</summary>
     public void AnimateMirrors(float deltaTime, BlockDebrisSystem? debris = null)
     {
         for (var i = _slimes.Count - 1; i >= 0; i--)
         {
             _slimes[i].AnimateMirror(deltaTime);
+            Melt(_slimes[i], debris);
             if (!_slimes[i].IsRemovable) continue;
-            if (debris != null) GroundDust.DeathPoof(_slimes[i], debris);
             _slimes.RemoveAt(i);
         }
     }
@@ -158,11 +158,8 @@ public sealed class SlimeManager : IMobPopulation
 
             if (slime.IsDying)
             {
-                if (slime.IsRemovable)
-                {
-                    if (debris != null) GroundDust.DeathPoof(slime, debris);
-                    _slimes.RemoveAt(i);
-                }
+                Melt(slime, debris);
+                if (slime.IsRemovable) _slimes.RemoveAt(i);
                 continue;
             }
 
@@ -378,4 +375,16 @@ public sealed class SlimeManager : IMobPopulation
 
     private static bool TryFindCave(ChunkManager chunks, SpawnOrigin origin, out int x, out int groundY, out int z) =>
         MobSpawner.TryFindCaveSpawn(chunks, origin, CaveSearch, null, out x, out groundY, out z, out _);
+
+    private static void Melt(Slime slime, BlockDebrisSystem? debris)
+    {
+        if (debris == null || !slime.TryMelt() || slime.Type.BloodColor is not { } color) return;
+        var size = slime.BodyHalfExtent * JuiceConfig.SlimePoolDropSize * 2f;
+        var feet = slime.Position - Vector3.UnitY * (slime.BodyHalfHeight - size);
+        // A slow central spill coalesces beneath the body. Smaller drops escape the perimeter.
+        debris.Gore(feet, Vector3.Zero, color, JuiceConfig.GoreSpillCount, JuiceConfig.SlimePoolSpeed, size,
+            lingerSeconds: JuiceConfig.GoreLingerSeconds);
+        debris.Splat(feet, color, slime.BodyHalfExtent, JuiceConfig.GoreHitCount, JuiceConfig.GoreSpillSpeed,
+            size * 0.4f, look: DebrisLook.Droplet);
+    }
 }

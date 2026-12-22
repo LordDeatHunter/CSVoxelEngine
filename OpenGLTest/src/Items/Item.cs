@@ -238,7 +238,7 @@ public abstract class Item
     /// <summary>The edge, in blocks, a thrown copy's <see cref="ThrowBlockId"/> cube is drawn at, or null for a drop's size.</summary>
     public float? ThrowSize { get; internal init; }
 
-    /// <summary>The data block whose cube an ingot of this item is drawn as in a pile (<see cref="ItemUseAction.PlaceIngot"/>), or 0.</summary>
+    /// <summary>The data block whose model represents this ingot in a pile (<see cref="ItemUseAction.PlaceIngot"/>), or 0.</summary>
     public ushort IngotBlockId { get; internal init; }
 
     /// <summary>Seconds between uses of this item; 0 means the global click rate applies.</summary>

@@ -446,6 +446,9 @@ tools/                                # asset generators: models, animation clip
   generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
   generate-slingshot-sprite.py        # placeholder slingshot sprite: a shaded fork from bow.png's and leather.png's colors;
                                       #   USER_TODO.md
+  generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
+  generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
+  generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
   generate-stone-pebble-art.py        # placeholder pebble sprites and cobbled tiles of each stone and the flint pile's tile,
                                       #   recolored by luminance rank from flint.png, cobblestone.png and stone.png; USER_TODO.md
   generate-swamp-mangrove-art.py      # placeholder swamp oak and mangrove bark, mangrove leaves, hanging moss, mangrove roots

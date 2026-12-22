@@ -291,6 +291,7 @@ internal sealed class ObjectPasses
             var mesh = cube.Look switch
             {
                 DebrisLook.Surface => _owner.BlockCubes.GetSurface(cube.BlockId),
+                DebrisLook.Droplet or DebrisLook.Fragment => _owner.BlockCubes.GetDroplet(cube),
                 DebrisLook.Color => _owner.BlockCubes.GetColorChip(),
                 _ => _owner.BlockCubes.GetTinted(cube.BlockId),
             };

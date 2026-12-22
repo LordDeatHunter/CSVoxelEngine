@@ -296,7 +296,7 @@ public abstract class RiggedMob : Mob
     public override void AnimateMirror(float deltaTime)
     {
         base.AnimateMirror(deltaTime);
-        Animation.Update(deltaTime, LocomotionSpeed);
+        AdvancePose(deltaTime);
         if (Flies) LeanIntoFlight(deltaTime);
         PlayDeathOnce();
     }
@@ -366,7 +366,7 @@ public abstract class RiggedMob : Mob
     /// </summary>
     public Matrix4x4 BodyEffect(Vector3 feet)
     {
-        var shape = ShapeEffect(feet);
+        var shape = IsDying && ShedsBones ? Matrix4x4.Identity : ShapeEffect(feet);
         if (BodyScale == 1f) return shape;
         // A champion's whole rig grows about its feet (a flyer's about its center), so the bigger body still stands
         var pivot = Flies ? feet + new Vector3(0f, BodyHeight * 0.5f, 0f) : feet;
@@ -420,9 +420,17 @@ public abstract class RiggedMob : Mob
         PlayDeathOnce();
     }
 
+    /// <summary>Release the posed rig as individual pieces when death begins.</summary>
+    public virtual bool ShedsBones => false;
+
+    private void AdvancePose(float deltaTime)
+    {
+        if (!IsDying || !ShedsBones) Animation.Update(deltaTime, LocomotionSpeed);
+    }
+
     private void PlayDeathOnce()
     {
-        if (!IsDying || _deathPlayed) return;
+        if (ShedsBones || !IsDying || _deathPlayed) return;
         _deathPlayed = true;
         Animation.Play(DeathClip);
     }
@@ -506,7 +514,7 @@ public abstract class RiggedMob : Mob
         if (IsGrounded && !_inWater)
             NoteWalked(MathF.Sqrt(_velocity.X * _velocity.X + _velocity.Z * _velocity.Z) * deltaTime);
 
-        Animation.Update(deltaTime, LocomotionSpeed);
+        AdvancePose(deltaTime);
 
         // Lean into the movement along the facing; afloat it leans back a little as it paddles.
         var along = _velocity.X * Forward.X + _velocity.Z * Forward.Z;
@@ -578,7 +586,7 @@ public abstract class RiggedMob : Mob
         }
 
         SweepBody(deltaTime, chunks);
-        Animation.Update(deltaTime, LocomotionSpeed);
+        AdvancePose(deltaTime);
         LeanIntoFlight(deltaTime);
     }
 
@@ -591,7 +599,7 @@ public abstract class RiggedMob : Mob
         Position = center;
         _velocity = velocity;
         _flightClock += deltaTime;
-        Animation.Update(deltaTime, LocomotionSpeed);
+        AdvancePose(deltaTime);
         LeanIntoFlight(deltaTime);
         return true;
     }
@@ -664,7 +672,7 @@ public abstract class RiggedMob : Mob
             _inWater ? 0f : restitution, BodyMotion.HeavyBounceThreshold);
         IsGrounded = landed && _velocity.Y == 0f;
 
-        Animation.Update(deltaTime, LocomotionSpeed);
+        AdvancePose(deltaTime);
         _lean = MathUtils.Damp(_lean, 0f, 8f, deltaTime);
 
         // An axis that turned back (rather than coming to rest) is a bounce

@@ -61,24 +61,26 @@ internal sealed class PoseBuilder
         var swingAmp = MathUtils.Lerp(WalkSwingAmp, RunSwingAmp, _model.RunBlend);
         var kneeAmp = MathUtils.Lerp(WalkKneeAmp, RunKneeAmp, _model.RunBlend);
         var elbowAmp = MathUtils.Lerp(WalkElbowAmp, RunElbowAmp, _model.RunBlend);
-        var swing = MathF.Sin(_model.WalkPhase) * swingAmp * _model.MoveBlend;
+        var (stride, recovery) = MathF.SinCos(_model.WalkPhase);
+        var swing = stride * swingAmp * _model.MoveBlend;
 
-        // Hips and shoulders swing opposite; knees flex (backward, hence negative) with a
-        // phase lag so the joint reads instead of the leg swinging like a plank. Elbows
-        // stay slightly bent at rest and flex forward as the arm swings.
-        var leftKnee = -(Math.Max(0f, MathF.Sin(_model.WalkPhase - 0.7f)) * kneeAmp * _model.MoveBlend + 0.03f);
-        var rightKnee = -(Math.Max(0f, MathF.Sin(_model.WalkPhase + MathF.PI - 0.7f)) * kneeAmp * _model.MoveBlend + 0.03f);
+        // Foot strikes alternate at the extremes of the hip swing. Fold the recovering leg
+        // as it passes the planted one, then straighten it before the next heel strike.
+        var lift = recovery * MathF.Abs(recovery) * kneeAmp * _model.MoveBlend;
+        var leftKnee = -MathF.Max(0f, lift) - 0.03f;
+        var rightKnee = MathF.Min(0f, lift) - 0.03f;
         var leftShoulder = PlayerModel.RestShoulderForward - swing + MathF.Sin(_model.PoseTime * 1.7f) * 0.02f
             + _model.LeftCarryShoulder;
         var rightShoulder = PlayerModel.RestShoulderForward + swing - MathF.Sin(_model.PoseTime * 1.7f) * 0.02f
             + _model.RightCarryShoulder;
-        var leftElbow = (Math.Max(0f, MathF.Sin(_model.WalkPhase)) * elbowAmp * _model.MoveBlend) + PlayerModel.RestElbow
-            + _model.LeftCarryElbow;
-        var rightElbow = (Math.Max(0f, -MathF.Sin(_model.WalkPhase)) * elbowAmp * _model.MoveBlend) + PlayerModel.RestElbow
-            + _model.RightCarryElbow;
-
+        // Bring the fist up on the forward drive. At a sprint keep some bend
+        // through the backswing so the elbow leads the hand on the way back.
+        var pump = elbowAmp * _model.MoveBlend;
+        var ready = PlayerModel.RestElbow + _model.RunBlend * pump * 0.5f;
+        var leftElbow = ready + MathF.Max(0f, -stride) * pump + _model.LeftCarryElbow;
+        var rightElbow = ready + MathF.Max(0f, stride) * pump + _model.RightCarryElbow;
         var bobAmp = MathUtils.Lerp(WalkBobAmp, RunBobAmp, _model.RunBlend);
-        var bob = MathF.Abs(MathF.Cos(_model.WalkPhase)) * bobAmp * _model.MoveBlend;
+        var bob = recovery * recovery * bobAmp * _model.MoveBlend;
         var torsoPitch = -_model.MoveBlend * MathUtils.Lerp(WalkTorsoPitch, RunTorsoPitch, _model.RunBlend);
         var ground = new Pose(swing, -swing, leftKnee, rightKnee,
             leftShoulder, rightShoulder, leftElbow, rightElbow, torsoPitch, bob);

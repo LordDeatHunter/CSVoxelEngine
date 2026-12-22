@@ -68,7 +68,7 @@ OpenGLTest/
                                #   pass, shrinks and blurs it (BackdropImage) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
                                #   (ShownScreen, read by Program's render), opens the pause menu, and can fill the menu with long sample entries
-    ScriptedHost.cs            # the throwaway world a "hosted" scenario hosts
+      ScriptedHost.cs          # the throwaway world a "hosted" scenario hosts
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
                                #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
                                #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
@@ -439,7 +439,7 @@ OpenGLTest/
         AlloyRecipeDefinition.cs # JSON shape of assets/data/recipes/alloy/<name>.json: result + parts
         CastRecipeDefinition.cs # (fired mold, material) -> result + cooling
         CookRecipeDefinition.cs # JSON shape of assets/data/recipes/cook/<name>.json
-        CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json
+        CrushRecipeDefinition.cs # JSON shape of assets/data/recipes/crush/<name>.json (and quench, with its sfx)
         EntityDefinition.cs    # JSON shape of assets/data/entities/<name>.json
         WorkRecipeDefinition.cs # JSON shape of assets/data/recipes/<station>/<result>.json (forge, scrape, cut, shape): input +
                                #   inputCount -> result + count in hits, optional byproduct and collectWith

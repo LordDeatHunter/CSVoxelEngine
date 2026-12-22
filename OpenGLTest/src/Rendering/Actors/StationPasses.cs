@@ -249,7 +249,7 @@ internal sealed class StationPasses : IDisposable
     }
 
     /// <summary>
-    /// Draws every ingot pile: each ingot is its metal's cube squashed to ingot size (see <see cref="IngotPileConfig"/>),
+    /// Draws every ingot pile: each ingot uses its native cast model (see <see cref="IngotPileConfig"/>),
     /// three side by side with a gap in each layer, every layer turned 90 degrees from the one below. The chunk meshes
     /// nothing for a pile block. Skips the shadow pass, like the quern tops.
     /// </summary>
@@ -278,8 +278,7 @@ internal sealed class StationPasses : IDisposable
 
                 var layer = i / IngotPileConfig.PerLayer;
                 var slot = i % IngotPileConfig.PerLayer - IngotPileConfig.PerLayer / 2;
-                var model = Matrix4x4.CreateScale(IngotPileConfig.IngotLength, IngotPileConfig.IngotHeight, IngotPileConfig.IngotWidth)
-                            * Matrix4x4.CreateTranslation(0f, IngotPileConfig.IngotHeight * (layer + 0.5f),
+                var model = Matrix4x4.CreateTranslation(0f, IngotPileConfig.IngotHeight * (layer + 0.5f),
                                 slot * (IngotPileConfig.IngotWidth + IngotPileConfig.Gap))
                             * Matrix4x4.CreateRotationY(layer % 2 * MathF.PI / 2f)
                             * Matrix4x4.CreateTranslation(center);

@@ -73,7 +73,7 @@ public class BlockDebris
 
     /// <summary>How far a resting chip has spread flat on what it landed on, 0..1: only one with a rest does, over
     /// its first moment on the ground.</summary>
-    public float Flat => IsLanded && _restSeconds > 0f ? MathUtils.SmoothStep(_landAge / FlattenSeconds) : 0f;
+    public float Flat => IsLanded && (Rests || Look == DebrisLook.Droplet) ? MathUtils.SmoothStep(_landAge / FlattenSeconds) : 0f;
 
     /// <summary>
     /// The chip's model matrix for a unit cube: its size, tumble, spin and place. A resting chip (<see cref="Flat"/>)
@@ -85,6 +85,15 @@ public class BlockDebris
         get
         {
             var flat = Flat;
+            if (Look == DebrisLook.Droplet && IsLanded)
+            {
+                // Anchor to the contact plane, with a tiny per-stain bias for overlaps.
+                var diameter = Size * (1f + JuiceConfig.SplatSpread * flat);
+                var ground = Position.Y - HalfExtent + 0.002f + 0.001f * MathF.Sin(Spin);
+                return Matrix4x4.CreateScale(diameter, Size * 0.04f, diameter)
+                       * Matrix4x4.CreateRotationY(Spin)
+                       * Matrix4x4.CreateTranslation(Position.X, ground, Position.Z);
+            }
             var height = Size * (1f - FlatSquash * flat);
             var width = Size * (1f + FlatSpread * flat);
             return Matrix4x4.CreateScale(width, height, width)
@@ -178,7 +187,7 @@ public class BlockDebris
         {
             _landAge += deltaTime;
             // A resting chip lies still
-            if (_restSeconds <= 0f) Spin += _spinSpeed * 0.2f * deltaTime;
+            if (!Rests && Look != DebrisLook.Droplet) Spin += _spinSpeed * 0.2f * deltaTime;
             if (_landAge >= _restSeconds + ParticleConfig.BlockDebrisFadeSeconds)
             {
                 IsAlive = false;
@@ -207,7 +216,7 @@ public class BlockDebris
             if (_velocity.Y < 0f)
             {
                 var impact = -_velocity.Y;
-                _velocity.Y = BodyMotion.Bounce(impact, submerged, BodyMotion.HeavyBounceThreshold, BodyMotion.HeavyBounceDamping);
+                _velocity.Y = Look == DebrisLook.Droplet ? 0f : BodyMotion.Bounce(impact, submerged, BodyMotion.HeavyBounceThreshold, BodyMotion.HeavyBounceDamping);
                 if (_velocity.Y == 0f)
                 {
                     IsLanded = true;

@@ -228,8 +228,9 @@ internal sealed class MobPasses : IDisposable
         {
             if (RigOf(mob.Type) is not { } rig) continue;
             if (!InView(mob, rig, frustum)) continue;
-            GatherRigParts(mob, rig, mob.PoseFor(rig.Skeleton, Frame), frustum, _owner.LightAt(mob.Position),
-                mob.BodyEffect(mob.Feet), LookOf(mob));
+            var effect = RigMeshes.Detached(mob, _owner.LightSource) ? Matrix4x4.Identity : mob.BodyEffect(mob.Feet);
+            GatherRigParts(mob, rig, mob.PoseFor(rig.Skeleton, Frame), frustum, _owner.LightAt(mob.Position), effect,
+                LookOf(mob));
         }
     }
 
@@ -289,14 +290,17 @@ internal sealed class MobPasses : IDisposable
     /// <summary>A new frame: every mob is posed afresh. Once a frame, before any pass draws a mob.</summary>
     internal void BeginFrame() => Frame++;
 
-    // Whether anything of the mob may reach a pixel of the frustum, before it is posed
+    // Whether anything of the mob may reach a pixel of the frustum, before it is posed. A mob falling apart always may:
+    // its pieces leave the box, and each is tested on its own
     private bool InView(RiggedMob mob, RigMeshes rig, in Frustum frustum)
     {
+        if (RigMeshes.Detached(mob, _owner.LightSource)) return true;
         DrawBox(mob, rig, out var min, out var max);
         return frustum.MayDrawBox(min, max);
     }
 
-    /// <summary>A box holding everything a pass draws of the mob, whatever its pose.</summary>
+    /// <summary>A box holding everything a pass draws of the mob, whatever its pose, until it falls apart
+    /// (<see cref="RigMeshes.Detached"/>).</summary>
     internal void DrawBox(RiggedMob mob, RigMeshes rig, out Vector3 min, out Vector3 max)
     {
         var radius = new Vector3(mob.DrawRadius(ReachOf(mob.Type, rig)) + Frustum.DrawSlackBlocks);
@@ -355,7 +359,7 @@ internal sealed class MobPasses : IDisposable
     {
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
-            var model = parts[i] * effect;
+            var model = rig.PartMatrix(mob, parts, i, _owner.LightSource) * effect;
             var mesh = rig.Meshes[i];
             var piece = mob.ArmorPieceOn(rig.PartNames[i]);
             var shell = piece != 0 ? ArmorShell(mob.Type, rig, i, piece) : null;
@@ -378,7 +382,7 @@ internal sealed class MobPasses : IDisposable
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
-            var model = item.Matrix(rig.Skeleton, parts) * effect;
+            var model = rig.HeldMatrix(mob, item, parts, mesh, _owner.LightSource) * effect;
             if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
             Add(mesh, texture, model, light, look);
         }

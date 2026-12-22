@@ -1,0 +1,12 @@
+{
+  // Bread: dough off the campfire or out of a kiln's bake chamber, the end of the grain chain (wheat or barley, quern,
+  // water, fire). Food that restores health like the cooked meats (use.action "heal" with heals; HealItem): farmed, so
+  // it never runs out, and three steps of work, so it stands beside the common meats and well above an apple. The
+  // sprite is placeholder art (tools/generate-bread-sprite.py).
+  "name": "Bread",
+  "description": "Hold right-click to eat it and restore some health.",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/bread.png",
+  "use": { "action": "heal", "seconds": 1.2 },
+  "heals": 28
+}

@@ -15,17 +15,14 @@ public static class IngotPileConfig
     /// <summary>Most ingots one cell holds.</summary>
     public const int Capacity = PerLayer * Layers;
 
-    /// <summary>Length of one ingot, in blocks.</summary>
-    public const float IngotLength = 0.8f;
-
     /// <summary>Width of one ingot, in blocks.</summary>
-    public const float IngotWidth = 0.26f;
+    public const float IngotWidth = 8f / 32f;
 
-    /// <summary>Thickness of one ingot, in blocks: a third, so a full pile of <see cref="Layers"/> fills the cell.</summary>
-    public const float IngotHeight = 1f / Layers;
+    /// <summary>Thickness of one ingot, in blocks, matching block/ingot.</summary>
+    public const float IngotHeight = 8f / 32f;
 
     /// <summary>Gap between two ingots of one layer, in blocks.</summary>
-    public const float Gap = 0.04f;
+    public const float Gap = 2f / 32f;
 
     /// <summary>Height of a full pile, which the block's hitbox top matches.</summary>
     public const float FullHeight = Layers * IngotHeight;

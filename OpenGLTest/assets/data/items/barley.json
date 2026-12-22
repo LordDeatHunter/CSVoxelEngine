@@ -1,5 +1,7 @@
 {
-  // Barley: the harvest of a ripe barley plant (loot/barley_harvest.json) and the drop of wild barley
+  // Barley: the harvest of a ripe barley plant (loot/barley_harvest.json) and the drop of wild barley.
+  // Ground in the quern into flour (recipes/crush/barley.json), or threshed for seed (recipes/barley_seeds.json)
   "name": "Barley",
+  "description": "Grind it in a quern into flour for bread, or craft it into seeds.",
   "texture": "assets/textures/items/barley.png"
 }

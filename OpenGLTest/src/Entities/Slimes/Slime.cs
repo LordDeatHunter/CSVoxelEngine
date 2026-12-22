@@ -151,13 +151,21 @@ public sealed class Slime : Mob
     /// <summary>Horizontal draw scale, the volume-preserving counterpart of the squash.</summary>
     public float HorizontalScale => (1f - _squash.Value * 0.5f + HitKick * 0.02f) * LifeScale * DeathSpread;
 
-    // A fresh slime pops in with an overshoot; a dying one balloons wide and flat, then shrinks away.
-    private float LifeScale =>
-        MathUtils.EaseOutBack(SpawnProgress) * (1f - MathUtils.EaseInCubic(MathUtils.InverseLerp(0.55f, 1f, DeathProgress)));
+    // Keep the base planted while the gel spreads. The last thin sheet drains into the pool.
+    private float LifeScale => MathUtils.EaseOutBack(SpawnProgress);
+    private float DeathStretch => 1f - 0.99f * MathUtils.SmoothStep(0f, 0.75f, DeathProgress);
+    private float DeathSpread => (1f + 0.48f * MathUtils.SmoothStep(0f, 0.5f, DeathProgress))
+        * (1f - MathUtils.SmoothStep(0.47f, 0.94f, DeathProgress));
 
-    private float DeathStretch => 1f + 0.35f * MathUtils.Pulse(DeathProgress * 2.2f, 0.4f) - 0.55f * MathUtils.SmoothStep(0.25f, 0.8f, DeathProgress);
+    /// <summary>Emit once even when the final tick crosses the entire melt interval.</summary>
+    internal bool TryMelt()
+    {
+        if (_melted || DeathProgress < JuiceConfig.SlimeMeltAt) return false;
+        _melted = true;
+        return true;
+    }
 
-    private float DeathSpread => 1f + 0.45f * MathUtils.SmoothStep(0.15f, 0.7f, DeathProgress);
+    private bool _melted;
 
     /// <summary>Records that contact damage just landed, starting the per-hop cooldown.</summary>
     public void NotifyContactDamage() => _damageCooldown = ContactDamageCooldownSeconds;

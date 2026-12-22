@@ -73,6 +73,29 @@ public sealed class PlayerModelTests
         Assert.True(MathF.Abs(pose.LeftHip) <= 0.7f);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RecoveringLegFoldsAndForwardArmDrives(bool sprinting)
+    {
+        var player = new PlayerModel();
+        var previous = player.GetPose();
+        for (var i = 0; i < 180; i++)
+        {
+            player.Update(1f / 60f, sprinting ? 12f : 8f, sprinting, grounded: true);
+            var pose = player.GetPose();
+            if (i >= 60)
+            {
+                // Away from the turning points, the advancing thigh carries the bent knee.
+                if (MathF.Abs(pose.LeftHip - previous.LeftHip) > 0.02f)
+                    Assert.Equal(pose.LeftHip > previous.LeftHip, pose.LeftKnee < pose.RightKnee);
+                if (MathF.Abs(pose.LeftShoulder - pose.RightShoulder) > 0.1f)
+                    Assert.Equal(pose.LeftShoulder > pose.RightShoulder, pose.LeftElbow > pose.RightElbow);
+            }
+            previous = pose;
+        }
+    }
+
     [Fact]
     public void SprintUsesALargerCycleThanWalking()
     {

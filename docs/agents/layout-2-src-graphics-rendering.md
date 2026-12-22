@@ -34,7 +34,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   multiblock convert/revert, toppling-tree landing, the prediction report, LOD notify
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
-      QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it (recipes/quench)
+      QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
@@ -649,7 +649,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   a rigged kind's held items (EntityType.Held) at their hands; every part, armor
                                #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
                                #   pixel of the pass's view (entity pass and water mirror alike)
-        RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach
+        BoneFall.cs            # detached skeleton bones and equipment, shared by color and shadow passes
+        RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach, and
+                               #   each part's and held item's matrix (posed, or fallen off: BoneFall)
         ObjectPasses.cs        # drops, thrown items, primed TNT, falling blocks, mining debris, a collapsing tower's
                                #   thrown blocks (RenderCollapseDebris) and toppling trees
                                #   (Render*/Draw* pairs; the mirror reuses the Draw* cores)

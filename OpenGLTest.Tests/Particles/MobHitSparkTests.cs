@@ -66,7 +66,8 @@ public sealed class MobHitSparkTests : IDisposable
         Assert.Equal(JuiceConfig.HitSparkCount, sparks.Count);
         Assert.Equal(GoreAmount.Count(JuiceConfig.GoreHitCount, mob.BodyHalfHeight * 2f), gore.Count);
         Assert.Equal(debris.Count, sparks.Count + gore.Count);
-        Assert.All(debris, chip => Assert.Equal(DebrisLook.Color, chip.Look));
+        Assert.All(sparks, chip => Assert.Equal(DebrisLook.Color, chip.Look));
+        Assert.All(gore, chip => Assert.Equal(DebrisLook.Droplet, chip.Look));
     }
 
     [Fact]
