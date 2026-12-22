@@ -435,6 +435,8 @@ tools/                                # asset generators: models, animation clip
   generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
                                       #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
+  generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
+                                      #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
