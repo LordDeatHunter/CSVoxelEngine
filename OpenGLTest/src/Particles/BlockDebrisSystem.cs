@@ -93,8 +93,8 @@ public class BlockDebrisSystem
     /// reads as a splat.
     /// </summary>
     public void Splat(Vector3 origin, Vector3 colorSrgb, float radius, int count, float speed, float size,
-        Random? random = null) =>
-        Spray(origin, BlockType.Air, DebrisLook.Color, BiomeTint.VertexTint(colorSrgb), count, speed, size,
+        Random? random = null, DebrisLook look = DebrisLook.Color) =>
+        Spray(origin, BlockType.Air, look, BiomeTint.VertexTint(colorSrgb), count, speed, size,
             radius, lift: 0.6f, random ?? Random.Shared);
 
     /// <summary>
@@ -121,7 +121,7 @@ public class BlockDebrisSystem
 
     /// <summary>
     /// Sprays <paramref name="count"/> droplets of one flat sRGB <paramref name="colorSrgb"/> (blood,
-    /// <see cref="DebrisLook.Color"/>) out of <paramref name="origin"/> along <paramref name="direction"/> (a unit
+    /// <see cref="DebrisLook.Droplet"/>) out of <paramref name="origin"/> along <paramref name="direction"/> (a unit
     /// vector, away from the striker): each flies at about <paramref name="speed"/> blocks per second inside a cone
     /// around it with a little lift, so a hit reads as a spurt that arcs down under gravity. With
     /// <paramref name="lingerSeconds"/> each droplet lies where it lands for about that long, spread flat as a stain,
@@ -143,7 +143,7 @@ public class BlockDebrisSystem
             if (_debris.Count >= ParticleConfig.BlockDebrisMax)
                 _debris.RemoveAt(0);
             _debris.Add(new BlockDebris(BlockType.Air, start, launch, size * (0.6f + 0.8f * rng.NextSingle()), rng,
-                tint, pop: false, look: DebrisLook.Color,
+                tint, pop: false, look: DebrisLook.Droplet,
                 restSeconds: lingerSeconds * (1f - JuiceConfig.GoreLingerJitter * rng.NextSingle())));
         }
     }

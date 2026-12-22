@@ -53,6 +53,7 @@ public static class JuiceConfig
     public const int GoreHitCount = 7;
     public const int GoreKillCount = 16;
     // Blocks per second the droplets fly out at
+    public const float SplatSpread = 3.4f;
     public const float GoreSpeed = 2.6f;
     public const float GoreSize = 0.06f;
     // A dead mob's blood stays: the droplets of the killing blow, and a spill out of the body as its corpse goes

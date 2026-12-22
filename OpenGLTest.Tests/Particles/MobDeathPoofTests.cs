@@ -50,7 +50,7 @@ public sealed class MobDeathPoofTests
         Assert.Empty(goblins.Goblins);
         Assert.Equal(JuiceConfig.MobDeathPoofCount, debris.Debris.Count(chip => !chip.Rests));
         foreach (var chip in debris.Debris)
-            Assert.Equal(DebrisLook.Color, chip.Look);
+            Assert.Equal(chip.Rests ? DebrisLook.Droplet : DebrisLook.Fragment, chip.Look);
 
         // The chips wear the goblin's own mean skin color, not the fallback
         var skin = LandingDust.SkinColor(EntityRegistry.Require("goblin").Model, Vector3.Zero);

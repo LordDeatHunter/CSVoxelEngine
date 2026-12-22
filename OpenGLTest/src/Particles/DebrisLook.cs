@@ -16,4 +16,10 @@ public enum DebrisLook : byte
     /// <summary>A chip of one flat color that is no block at all (a slime's goo): a gray cube tinted
     /// by the chip's <see cref="BlockDebris.Tint"/>; its block id is air.</summary>
     Color,
+
+    /// <summary>A liquid bead that splashes out at first contact.</summary>
+    Droplet,
+
+    /// <summary>A tumbling, faceted piece of the creature's skin.</summary>
+    Fragment,
 }

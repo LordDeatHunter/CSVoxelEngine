@@ -159,7 +159,7 @@ public sealed class GroundDust
         var height = mob.BodyHalfHeight * 2f;
         var count = GoreAmount.Count(JuiceConfig.MobDeathPoofCount, height);
         debris.Splat(mob.Position, color, mob.BodyHalfExtent, count,
-            JuiceConfig.MobDeathPoofSpeed, GoreAmount.Size(JuiceConfig.MobDeathPoofSize, height), random);
+            JuiceConfig.MobDeathPoofSpeed, GoreAmount.Size(JuiceConfig.MobDeathPoofSize, height), random, DebrisLook.Fragment);
         if (mob.Type.BloodColor is not { } blood) return count;
         var spill = GoreAmount.Count(JuiceConfig.GoreSpillCount, height);
         debris.Gore(mob.Position, Vector3.Zero, blood, spill, JuiceConfig.GoreSpillSpeed,

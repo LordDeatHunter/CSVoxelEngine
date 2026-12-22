@@ -101,6 +101,7 @@ overshoot or jiggle.
   both lean back flat and share one drop). `EntityAnimator.PlayOverlay` plays `hurt` as
   an **additive overlay** (translation added, rotation composed) so a hit never cancels a throw or
   swing; `death` and `spawn` are ordinary actions.
+  The motion uses the shared death clock on mirrors and in both render passes.
 - **Arm frames** (`ArmOverlays.ApplyArmFrames`): the base arm is a forward flex plus a yaw, so both
   bones stay in one plane and it cannot reach out sideways. Poses that need that are given as an upper
   arm *roll* (abduction about the front axis, then flexion about X, then yaw; the left arm mirrors the
@@ -320,7 +321,7 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   A dead mob's blood **stays**: the killing blow's droplets, and a spill out of the body as its corpse goes (every
   death, whatever caused it: `GroundDust.DeathPoof`, which the mob managers call when the death animation ends, on
   a client's mirrors too), are spawned with a rest (`BlockDebrisSystem.Gore`'s `lingerSeconds`,
-  `BlockDebris.Rests`): a resting droplet lies where it lands, spread flat and darkened into a stain
+  `BlockDebris.Rests`): a tapered bead stops on first impact and spreads into one of three randomly oriented, alpha-cut splat shapes
   (`BlockDebris.Flat`, `ModelMatrix`, `DrawTint`, drawn by `ObjectPasses`), for about `JuiceConfig.GoreLingerSeconds`
   past the corpse before it fades; a bloodless kind (`"blood": "none"`) leaves none. `GoreLingerTests`;
   `visual-examples/gore.json` films a goblin's and a spider's stains outlasting their corpses and fading.
