@@ -3,14 +3,13 @@
 Writes, under OpenGLTest/assets/textures/blocks:
   tower_door.png      the iron gate sealing each floor's stairwell (BT-4): a cutout
                       portcullis, a frame round three vertical and two horizontal bars, the gaps fully clear
-  skeleton_pile.png   the bone heap a floor's skeletons rise from: opaque, cropped by the skeleton_pile model
   tower_altar_top.png the roof altar's top face (BT-6): a stone slab, a grooved rune ring with eight glowing runes and
                       a crystal set in its center; opaque, the altar's sides and bottom wear stone_bricks
 
 No randomness and no image library: every texel comes from a fixed rule or a hand-drawn char map, painted
 with a small hand-picked palette, and the PNG writer below (stdlib zlib and struct, filter 0, level 9) is the
 same one the mob generators use, so re-running reproduces every file byte for byte. Run from the repo root:
-    python -I tools/generate-tower-lock-textures.py           (writes the three tiles)
+    python -I tools/generate-tower-lock-textures.py           (writes the two tiles)
     python -I tools/generate-tower-lock-textures.py --check   (exit 1 if any file differs)
 """
 import os
@@ -30,11 +29,6 @@ IRON_BODY = (0x4C, 0x4C, 0x4C)
 IRON_HIGHLIGHT = (0xA1, 0xA1, 0xA1)
 IRON_RIVET = (0xD2, 0xD2, 0xD2)
 
-# The heap: five shades picked from assets/textures/items/bone.png and the skeleton's skin.
-BONE_OUTLINE = (0x2E, 0x26, 0x20)
-BONE_DARK = (0x92, 0x8A, 0x74)
-BONE_SHADOW = (0xC2, 0xBA, 0xA0)
-BONE = (0xE2, 0xDC, 0xC6)
 BONE_HIGHLIGHT = (0xF6, 0xF2, 0xE2)
 
 # The altar: the four grays of assets/textures/blocks/stone_bricks.png, two cyans of crystal_block.png, and BONE_HIGHLIGHT.
@@ -84,35 +78,6 @@ def door_texel(x, y):
     if down is not None:
         return _bar_shade(down) + (255,)
     return CLEAR
-
-
-# ---- the heap -----------------------------------------------------------------------------------
-
-# Half resolution: each char is a 2x2 block of the tile. The skull's sockets sit in map rows 10..11, cols 6..10,
-# where the model's skull sides crop (tile rows 18..25, cols 10..21); the base's sides crop tile rows 26..31.
-HEAP = [
-    "..+.s#ds..+..sd#",
-    "+..s#d.+.+..s#d.",
-    ".ss#d.+..s.s#d.+",
-    "s#d..+.ss##ds.+.",
-    "#d.+..s#d+..+.s#",
-    "d.+..s#d.+.+..sd",
-    "+.ss#d..+..s.s#d",
-    ".s#d.+..s#ds..+.",
-    "s#d.+.ss#d.+.s#d",
-    "#d.+.+....+.s#d.",
-    "d.+.s.##.##.s#d+",
-    ".+..s.#d.#d.s.+.",
-    "+.ss..+...+..ss.",
-    "ss#ds.s.d.s.sd#s",
-    "#d.+.ss#d.+.s#d.",
-    "d##ds#dd##ds##ds",
-]
-HEAP_COLORS = {"#": BONE_OUTLINE, "d": BONE_DARK, "s": BONE_SHADOW, ".": BONE, "+": BONE_HIGHLIGHT}
-
-
-def pile_texel(x, y):
-    return HEAP_COLORS[HEAP[y // 2][x // 2]] + (255,)
 
 
 # ---- the altar ---------------------------------------------------------------------------------
@@ -176,10 +141,8 @@ def png_bytes(size, texel):
 
 
 def outputs():
-    assert len(HEAP) == SIZE // 2 and all(len(row) == SIZE // 2 for row in HEAP), "the heap map must be 16x16"
     return [
         (os.path.join(BLOCK_DIR, "tower_door.png"), png_bytes(SIZE, door_texel)),
-        (os.path.join(BLOCK_DIR, "skeleton_pile.png"), png_bytes(SIZE, pile_texel)),
         (os.path.join(BLOCK_DIR, "tower_altar_top.png"), png_bytes(SIZE, altar_texel)),
     ]
 

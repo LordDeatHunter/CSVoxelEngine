@@ -1,4 +1,4 @@
-"""Deterministic generator of the skeletons' models and skins and the bone sprite (placeholder art).
+"""Deterministic generator of the skeletons' models and skins (placeholder art).
 
 Writes, under OpenGLTest/assets:
   models/entity/skeleton.bbmodel + skeleton.png   the battle tower's archer (BT-3): lanky and
@@ -6,13 +6,12 @@ Writes, under OpenGLTest/assets:
   models/entity/skeleton_warrior.bbmodel + .png   its melee kin: the same bones a little shorter and bulkier and carrying
                                                   a shield (its copper dagger is the real item, drawn at ArmR from the
                                                   entity file's "held")
-  textures/items/bone.png                         the bone it drops
 
 The rig, UV, PNG, JSON and clip machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py),
 loaded from that file like the sky mobs' generator does, so every script writes its projects the same way:
 no randomness and no image library, every shade picked from a small hand-picked palette by an integer hash of
 the texel, so re-running reproduces every file byte for byte. Run from the repo root:
-    python -I tools/generate-skeleton-model.py           (writes the five files)
+    python -I tools/generate-skeleton-model.py           (writes the four files)
     python -I tools/generate-skeleton-model.py --check   (exit 1 if any file differs)
 
 Rig contract (EntityContract.RequireHumanoid): the groups Torso, Head, ArmL, ArmR, LegL and LegR, with Head
@@ -47,9 +46,6 @@ Clip, v, cycle = hell.Clip, hell.v, hell.cycle
 
 # ---- shared tower materials ----------------------------------------------------------------------
 
-BONE = (226, 220, 198)
-BONE_DARK = (146, 138, 116)
-OUTLINE = (46, 38, 32)
 
 pair, surface, sides = hell.pair, hell.surface, hell.sides
 IVORY = hell.palette("69504a a68469 d2b38a ead7ae fff2cf")
@@ -228,46 +224,6 @@ def skeleton_clips():
     return [idle, walk, melee, shoot, guard, guard_break] + hell.common_clips(heavy=False)
 
 
-# ---- the sprites -------------------------------------------------------------------------------
-
-SPRITE_SIZE = 32
-# Half-resolution char maps (each character covers 2x2 texels of the 32x32 sprite); a blank cell beside a
-# filled one becomes the dark outline. (The arrow it shoots is hand-drawn now: flint_arrow.png.)
-BONE_SPRITE = [
-    "                ",
-    "                ",
-    "           ++   ",
-    "          +..s  ",
-    "          ...ss ",
-    "         +.ss.s ",
-    "        +.s  s  ",
-    "       +.s      ",
-    "      +.s       ",
-    "     +.s        ",
-    "  + +.s         ",
-    " +..+s          ",
-    " +..s           ",
-    "  ss.s          ",
-    "   s            ",
-    "                ",
-]
-BONE_COLORS = {"+": (246, 242, 226), ".": BONE, "s": BONE_DARK}
-
-
-def sprite(rows, colors):
-    def texel(x, y):
-        cx, cy = x // 2, y // 2
-        c = rows[cy][cx]
-        if c != " ":
-            return colors[c] + (255,)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, ny = cx + dx, cy + dy
-            if 0 <= nx < 16 and 0 <= ny < 16 and rows[ny][nx] != " ":
-                return OUTLINE + (255,)
-        return (0, 0, 0, 0)
-    return texel
-
-
 # ---- outputs -------------------------------------------------------------------------------------
 
 def model_outputs(rig):
@@ -279,9 +235,7 @@ def model_outputs(rig):
 
 
 def outputs():
-    return model_outputs(bones(False)) + model_outputs(bones(True)) + [
-        (os.path.join(hell.ITEM_DIR, "bone.png"), hell.png_bytes(SPRITE_SIZE, sprite(BONE_SPRITE, BONE_COLORS)), False),
-    ]
+    return model_outputs(bones(False)) + model_outputs(bones(True))
 
 
 if __name__ == "__main__":

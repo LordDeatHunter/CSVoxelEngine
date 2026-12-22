@@ -944,8 +944,7 @@ chain with a phase lag per joint.
 - **Jellyfish** (`Jellyfish`, neutral): never chases, it drifts at `JellyfishDriftSpeed`; a player within `JellyfishStingReach`
   of its bell makes it play `sting`, and at `impact` everyone still in reach takes `JellyfishStingDamage` and `venom`.
 - **Loot.** Fish drop their raw item (`raw_cod`, `raw_salmon`, `raw_tuna`, cooked on a campfire into `cooked_*` that heal) and
-  now and then a bone; the shark drops `shark_tooth`, the jellyfish `jellyfish_gel` (trophies for now). The sprites are placeholder
-  art from `tools/generate-sea-item-sprites.py` (`USER_TODO.md`). `visual-examples/sea-life.json` films them.
+  now and then a bone; the shark drops `shark_tooth`, the jellyfish `jellyfish_gel` (trophies for now). `visual-examples/sea-life.json` films them.
 
 The sea models embed their skins. The shark and fish have tapered bodies, swept fins and separate
 tail groups. The two jellyfish share a segmented bell and banded tentacles, with a separate emissive

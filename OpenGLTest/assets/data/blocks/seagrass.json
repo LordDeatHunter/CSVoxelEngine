@@ -1,7 +1,6 @@
 {
   // Seagrass: short blades on a shallow sea floor (OceanFlora), standing inside sea water like kelp
-  // (submergedIn): the cell stays a water source and breaking it leaves the water. Drops nothing; the
-  // tile is placeholder art (tools/generate-sea-plant-textures.py, USER_TODO.md).
+  // (submergedIn): the cell stays a water source and breaking it leaves the water. Drops nothing.
   "name": "Seagrass",
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "seagrass" } },

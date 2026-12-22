@@ -1,6 +1,5 @@
 {
-  // A hide scraped clean on a fleshing beam and cured with salt: what the tanning vat tans into leather. The sprite is
-  // placeholder art.
+  // A hide scraped clean on a fleshing beam and cured with salt: what the tanning vat tans into leather.
   "name": "Salted Hide",
   "insertSfx": "insert_soft",
   "texture": "assets/textures/items/salted_hide.png"

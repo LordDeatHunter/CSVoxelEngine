@@ -1,5 +1,5 @@
 {
-  // A giant scorpion's stinger; nothing consumes it yet. The sprite is placeholder art.
+  // A giant scorpion's stinger; nothing consumes it yet.
   "name": "Scorpion Stinger",
   "texture": "assets/textures/items/scorpion_stinger.png"
 }

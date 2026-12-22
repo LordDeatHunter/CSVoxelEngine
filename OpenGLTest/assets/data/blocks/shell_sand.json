@@ -1,6 +1,5 @@
 {
   // Shell sand: pale sand full of shell fragments, in patches on the shallow sea shelf (OceanSediments). Loose like sand.
-  // Placeholder tile (tools/generate-sediment-textures.py, USER_TODO.md).
   "sfx": "hit_sand",
   "stepSfx": "step_sand",
   "footprintVisibility": 0.6,

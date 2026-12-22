@@ -46,7 +46,6 @@ ORES = {
 
 # (output dir, output name, source dir, source name, predicate, ramp)
 SPRITES = (
-    (BLOCKS, "fireclay", BLOCKS, "sea_clay", "all", "fireclay"),
     (ITEMS, "fireclay_ball", ITEMS, "mudball", "all", "fireclay"),
 )
 

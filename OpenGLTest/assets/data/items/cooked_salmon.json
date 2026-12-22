@@ -1,5 +1,5 @@
 {
-  // Salmon off the campfire (use.action "heal" with heals; HealItem). The sprite is placeholder art.
+  // Salmon off the campfire (use.action "heal" with heals; HealItem).
   "name": "Cooked Salmon",
   "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/cooked_salmon.png",

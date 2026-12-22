@@ -1,8 +1,5 @@
-"""Placeholder sprites for the hare's, the goat's, the duck's and the camel's meat: the venison sprites with every color remapped.
+"""Placeholder camel meat sprites palette-swapped from venison.
 
-  raw_hare.png, cooked_hare.png      a paler cut
-  raw_goat.png, cooked_goat.png      a darker one
-  raw_duck.png, cooked_duck.png      a rosier one
   raw_camel.png, cooked_camel.png    a deeper, browner one
 
 Reads OpenGLTest/assets/textures/items/raw_venison.png and cooked_venison.png and writes the files beside
@@ -19,9 +16,6 @@ ITEMS = os.path.join('OpenGLTest', 'assets', 'textures', 'items')
 
 # Per-channel gains and a lift toward white, applied to every opaque color of the source
 VARIANTS = {
-    'hare': ((1.0, 0.95, 0.95), 0.22),
-    'goat': ((0.82, 0.74, 0.78), 0.0),
-    'duck': ((1.0, 0.8, 0.86), 0.1),
     'camel': ((0.9, 0.72, 0.6), 0.0),
 }
 

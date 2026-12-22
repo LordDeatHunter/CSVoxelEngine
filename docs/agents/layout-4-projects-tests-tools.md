@@ -352,14 +352,14 @@ tools/                                # asset generators: models, animation clip
                                       #   cloud_shard sprite, on the hell script's machinery; --check
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
-                                      #   shared clips) and palette skins, and the bone sprite, on the hell script's machinery;
+                                      #   shared clips) and palette skins on the hell script's machinery;
                                       #   --check
   generate-chest-textures.py          # chest skins, embedded wooden skin and six matching block tiles per variant; --check
-  generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout), skeleton_pile and
+  generate-tower-lock-textures.py     # deterministic placeholder tower_door (portcullis cutout) and
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
   generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
   generate-bellows-textures.py        # 32px machine fittings, bellows, steel, sailcloth and washer bath, --check
-  generate-game-meat-sprites.py       # raw/cooked hare and goat item sprites: the venison sprites palette-swapped
+  generate-game-meat-sprites.py       # raw/cooked camel item sprites: the venison sprites palette-swapped
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and
                                       #   hell scripts' machinery; listed in USER_TODO.md; --check
@@ -419,27 +419,15 @@ tools/                                # asset generators: models, animation clip
                                       #   (8 colors); USER_TODO.md
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
-  generate-crawler-item-sprites.py    # deterministic placeholder sprites of the crawlers' drops (spider silk, scorpion
-                                      #   stinger); --check
-  generate-crab-item-sprites.py       # deterministic placeholder sprites of the crab's drops (crab claw raw and cooked);
-                                      #   --check
-  generate-wildlife-item-sprites.py   # deterministic placeholder sprites of the wild animals' drops (meats raw and cooked,
-                                      #   hide, feather, tusks, dragonfly wing); --check
-  generate-sea-item-sprites.py        # deterministic placeholder sprites of the sea animals' drops (raw and cooked cod, salmon
-                                      #   and tuna, shark tooth, jellyfish gel); --check
+  generate-wildlife-item-sprites.py   # dragonfly wing sprite; --check
   generate-shield-sprites.py          # deterministic placeholder sprites of the five shields and the hot steel shield; USER_TODO.md
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
-  generate-ember-heart-sprite.py      # deterministic placeholder sprite of the ember heart, the volcano boss's summoning item;
-                                      #   USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
   generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
-  generate-goggles-sprite.py          # deterministic placeholder sprite of the goggles
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
-  generate-sea-plant-textures.py      # deterministic placeholder tiles of kelp and seagrass and the kelp item sprite; --check
-  generate-sediment-textures.py       # deterministic placeholder tiles of silt, shell sand and sea clay; --check
   generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
@@ -463,8 +451,6 @@ tools/                                # asset generators: models, animation clip
   generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, untinted cutout frond leaflets; USER_TODO.md
   generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
-  generate-leather-sprites.py         # deterministic placeholder sprites of the leather works (salt, salted
-                                      #   hide, leather, bark) and the rock salt tile; --check
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   perf-bench.py                       # frame-time benchmark: percentiles, 1% lows, CPU/GPU bound, two builds interleaved or
                                       #   VOXEL_ARMS in one process, each difference with a confidence interval and a verdict

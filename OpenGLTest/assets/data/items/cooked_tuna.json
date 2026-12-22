@@ -1,5 +1,5 @@
 {
-  // Tuna off the campfire (use.action "heal" with heals; HealItem). The sprite is placeholder art.
+  // Tuna off the campfire (use.action "heal" with heals; HealItem).
   "name": "Cooked Tuna",
   "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/cooked_tuna.png",
