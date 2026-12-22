@@ -515,8 +515,8 @@ region fading (`LodManager.AnyFading`) chunks, sky, LOD. A new blend in the opaq
 adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `ChunkDrawBatch.DrawRange` segments, split at the shares of the run in
 `PostProcessConfig.ChunkOcclusionSplits` (`HizOcclusion.SegmentStarts`). At each split
-`ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, padded to a power of
-two, `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
+`ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, its storage padded to a power of
+two, only the texels covering the frame written, four levels a dispatch; `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
 wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the bounds of the chunk's own
 geometry (`ChunkOccupancy`, made by the mesh worker, sway included and packed into the command's `ChunkInfo` record; opaque
 vertices have no waves), cut into `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`). Only
@@ -530,7 +530,7 @@ chunk half behind a ridge is culled when its other half is off screen or behind 
 is reordered and a culled chunk has no fragment that could pass `LEQUAL`, fading or not, so the frame
 is pixel-identical (a temporary occlusion-query and bit-diff check found 0 differences across the
 scenarios, see PERF_TODO F9; for the sub-boxes, every culled command redrawn against the final depth under a
-samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every pyramid level, the
+samples-passed query passed 0 samples in ~230 checks, PERF.md F51). Barriers: image access plus texture fetch after every build dispatch, the
 last included, and `COMMAND` after the cull. Bindings: SSBO 0 ChunkInfo, 1 tile materials, 2 the
 indirect ring (rebound every call, since a ring grow renames it); texture units
 `RenderManager.HizDepthUnit` (10, unbound again before the next segment draws into that depth) and

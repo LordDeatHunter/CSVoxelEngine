@@ -157,12 +157,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   - **Win**: estimated, small: the opaque run's vertex stage is ~3.2 ms at the worldgen pose and attribute output is
     part of it. **Verify**: in-process A/B of the opaque run; **Invariant**: bit-identical frame (a flat varying must
     carry exactly the value the interpolation did, which holds only for values constant over the face).
-- [ ] **`F50` One-pass Hi-Z pyramid build** - P2, S. Each Hi-Z split rebuilds the max-depth pyramid (~0.17 ms at 720p on the T1000),
-  one dispatch and one barrier per level (`hiz-build-compute.glsl`): 22 a frame for the two splits. The base is padded to a power of
-  two, about 2.3x the texels needed at 720p. Reduce a 16x16 or 32x32 tile through several levels in one dispatch, and drop the padding.
-  **Win**: *estimated* 0.03-0.08 ms GPU on the RTX 3070; almost no CPU (`world.draw`, which holds both culls, is 0.007 ms). **Verify**: the
-  `ChunkOcclusionCuller` readback tests, `perf-bench` arms. **Invariant**: every texel at least the true maximum.
-
 - [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
   64 blocks since 2026-12-21, see Landed results.)
   - **A middle leaf style** (`Meshing/LeafStyle.cs`): hide the faces between two leaves deep inside a crown. *Estimated* 0.05-0.20 ms.
@@ -185,8 +179,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   nothing off the slow frames, and uneven frame times. F55 and the half-rate entry under Ruled out still apply below that rate.
 - [ ] **`F86` Visibility buffer or thin G-buffer** - P3, XL. *Estimated* -0.1 to +0.15 ms: about half of `worldPass` is not per-pixel
   work at 720p, and the Hi-Z cull already removes most overdraw.
-- [ ] **`F82` No sun-shadow lookup without skylight** - P3, S. `SampleShadow` in `test-fragment.glsl`; set the strength to 0 when the
-  cave cull sees no sky. *Estimated* 0.02-0.05 ms GPU underground. Needs a pixel diff (see the lead at the end of F5).
 
 #### Builds
 
@@ -355,7 +347,7 @@ Traps:
 
 #### 2026-12-21 FPS audit (dev desktop, branch perf-audit)
 
-RTX 3070, i5-12600KF (6 fast and 4 slow cores), 1280x720, High, `VOXEL_TIME=147`, Release on .NET 10.0.5, `tools/perf-bench.py`, no
+RTX 3070, i5-12600KF (6 fast and 4 slow cores), 1280x720 (the benchmarks from 2026-12-22 on ran at 1080p, the saved setting), High, `VOXEL_TIME=147`, Release on .NET 10.0.5, `tools/perf-bench.py`, no
 overlay. One run; the machine drifts a lot between runs (the same build read 208 and 302 fps settled), so compare arms inside one run.
 
 | phase | fps | 1% low | p99 ms | CPU ms | GPU ms | GPU held the frame |
@@ -699,6 +691,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **One-pass Hi-Z build (F50), no shadow lookup without skylight (F82)** (2026-12-22, RTX 3070, 1080p, 3 interleaved pairs together): a build
+  dispatch reduces four pyramid levels in shared memory and writes only the texels that cover the frame, so three dispatches replace eleven
+  per split. `SampleShadow` returns early where the skylight is 0, which every use of it is weighted by. Settled 2.69 to 2.63 ms (-0.064
+  ±0.024), GPU `worldPass` -0.071 settled, -0.077 flying (both beyond noise) and -0.10 ±0.12 in caves. Checked on the GPU: every level read
+  back and compared with `HizPyramid.Build` over the same depth, no texel off by more than one 24-bit step.
 
 - **Eight GC heaps instead of one (F91)** (2026-12-22, i5-12600KF and RTX 3070, .NET 10.0.5, 2 rounds): random 4-16 ms waits of the main
   thread while streaming, with 0.1 ms of CPU used, no GC pause and no `Monitor` contention, were the workstation GC's one allocation lock,

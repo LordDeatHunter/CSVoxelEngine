@@ -10,7 +10,7 @@ and VOXEL_ARMS (Core/FrameArms: an A/B inside one process). See "Benchmarking" i
   python tools/perf-bench.py report <folder>                            print the report again
 
 An --exe root is a repo checkout (or a git worktree) already built in Release."""
-import argparse, csv, ctypes, json, os, subprocess, sys, tempfile, time
+import argparse, csv, ctypes, json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 
@@ -164,9 +164,11 @@ def report(folder):
     for name in meta['exes']:
         runs[name] = [load(folder / f'{name}.r{r}.csv') for r in range(1, meta['rounds'] + 1)]
     names = list(runs)
+    sizes = {size for name in names for r in range(1, meta['rounds'] + 1)
+             for size in re.findall(r'Frame log: \d+ frames at (\d+x\d+)', (folder / f'{name}.r{r}.log').read_text('utf-8', 'replace'))}
     arms = meta['arms']
     head = runs[names[0]][0][0]
-    print(f"{meta['scenario']}, graphics {meta['graphics'] or 'saved'}, VOXEL_TIME {meta['time']}, {meta['rounds']} round(s)")
+    print(f"{meta['scenario']}, graphics {meta['graphics'] or 'saved'}, VOXEL_TIME {meta['time']}, {meta['rounds']} round(s), window {' and '.join(sorted(sizes)) or 'size unknown'}")
     for name, peaks in meta.get('peaks', {}).items():
         if None not in peaks: print(f'  peak memory {name}: ' + ', '.join(f'{p:,}' for p in peaks) + ' MB')
     for phase in phases(runs[names[0]][0][2]):

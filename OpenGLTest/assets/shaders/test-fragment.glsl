@@ -431,7 +431,8 @@ float CascadeLookup(mat4 vp, float worldTexel, float biasScale, vec3 wp, vec3 N,
 }
 
 float SampleShadow(vec3 wp, vec3 N, float ndl, float strength) {
-    if (strength <= 0.0) return 1.0;
+    // Whatever the shadow dims is weighted by the skylight, so where none reaches the lookup would be lost
+    if (strength <= 0.0 || fSun <= 0.0) return 1.0;
     // litN / litF are raw 0..1 comparison results; fade and strength are applied once below.
     vec3 uvzN;
     float fadeN = CascadeLookup(uLightViewProj, uShadowWorldTexel, uShadowBiasScale, wp, N, ndl, uvzN);

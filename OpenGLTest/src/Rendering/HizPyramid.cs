@@ -7,13 +7,11 @@ namespace VoxelEngine.Rendering;
 /// <c>hiz-build-compute.glsl</c> (the build) and of <c>hiz-cull-compute.glsl</c>'s lookup
 /// (<see cref="LevelFor"/>, <see cref="MaxOver"/>); keep them in step (see the shader-sync skill).
 /// <para>
-/// Level 0 is half the frame, padded per axis to a power of two (<see cref="PaddedSize"/>), and
-/// level <c>L</c> is <c>max(1, pad &gt;&gt; L)</c> per axis down to 1 x 1, the mip chain
-/// <c>glTexStorage2D</c> allocates for that size. Every texel is the max of its 2x2 source texels
-/// (level 0: of the frame's pixels), each tap clamped to its source's last row and column, so a
-/// texel holds the max over at least every source pixel it covers (a padded texel repeats an edge
-/// pixel, which only raises the max). Pixel <c>x</c> therefore falls in level <c>L</c>'s texel
-/// <c>x &gt;&gt; (L + 1)</c>, whose value is at least its depth.
+/// Level 0 is half the frame and every further level half the one before, both rounded up (<see cref="UsedSize"/>), down to
+/// 1 x 1. Every texel is the max of its 2x2 source texels (level 0: of the frame's pixels), each tap clamped to its source's
+/// last row and column, so pixel <c>x</c> falls in level <c>L</c>'s texel <c>x &gt;&gt; (L + 1)</c>, whose value is at least
+/// its depth. The texture's level 0 is padded to a power of two (<see cref="PaddedSize"/>), since the mip sizes GL allocates
+/// round down; the padding is neither written nor read.
 /// </para>
 /// Render thread only; the storage grows only, so a rebuild at the same or a smaller size allocates
 /// nothing.
@@ -40,6 +38,10 @@ internal sealed class HizPyramid
         return size;
     }
 
+    /// <summary>The texels of level <paramref name="level"/> - 1 along an axis that cover one of <paramref name="pixels"/>
+    /// pixels: the source of <paramref name="level"/> (level 0's is the frame itself).</summary>
+    internal static int UsedSize(int pixels, int level) => (pixels + (1 << level) - 1) >> level;
+
     /// <summary>The level count of a padded level 0 of <paramref name="paddedWidth"/> x
     /// <paramref name="paddedHeight"/>: down to 1 x 1.</summary>
     internal static int LevelCount(int paddedWidth, int paddedHeight)
@@ -55,16 +57,14 @@ internal sealed class HizPyramid
     /// </summary>
     internal void Build(ReadOnlySpan<float> depth, int width, int height)
     {
-        var padW = PaddedSize(width);
-        var padH = PaddedSize(height);
-        Levels = LevelCount(padW, padH);
+        Levels = LevelCount(PaddedSize(width), PaddedSize(height));
 
         var total = 0;
         for (var level = 0; level < Levels; level++)
         {
             _offset[level] = total;
-            _width[level] = Math.Max(1, padW >> level);
-            _height[level] = Math.Max(1, padH >> level);
+            _width[level] = UsedSize(width, level + 1);
+            _height[level] = UsedSize(height, level + 1);
             total += _width[level] * _height[level];
         }
 

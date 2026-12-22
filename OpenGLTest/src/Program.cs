@@ -751,7 +751,7 @@ public static class Program
         renderManager?.Dispose();
         inputManager?.Dispose();
         TraceRecorder.Flush();
-        FrameLog.Flush();
+        FrameLog.Flush(windowManager.Window.Size.X, windowManager.Window.Size.Y);
         Log.Shutdown();
     }
 }
