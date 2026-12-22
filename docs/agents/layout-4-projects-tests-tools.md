@@ -432,6 +432,9 @@ tools/                                # asset generators: models, animation clip
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
   generate-slingshot-sprite.py        # placeholder slingshot sprite: a shaded fork from bow.png's and leather.png's colors;
                                       #   USER_TODO.md
+  generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
+                                      #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
+                                      #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
