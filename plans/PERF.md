@@ -8,10 +8,8 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-22: a full FPS audit on the desktop re-ranked group A for a frame the CPU limits as often as
-the GPU, added entries from F57 to F90 and G21-G25, and added `tools/perf-bench.py` (see "How to measure"). Earlier that day (G12 landed: per-thread mesh pool shelves, lock-free chop damage reads; G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
-(`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
-sampled shares are per thread group and only rank the work.
+and 2026-11-05). Last updated 2026-12-22: the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
+desktop: landed, ruled out with numbers, or left below because they need another machine, the owner's decision or a new renderer.
 
 ## In progress
 
@@ -19,32 +17,21 @@ Nothing. (C1, the column fill use-gating, landed as PR #8; its numbers are under
 
 ## Open
 
-**Ranking (2026-12-21, desktop RTX 3070 and i5-12600KF, 1280x720, High).** The older ranking came from a T1000 laptop that is
-always GPU-bound. On the desktop there are two regimes, and an entry only gives fps in the one that limits the frame:
+**Where the frame stands (2026-12-22, desktop RTX 3070 and i5-12600KF, 1920x1080, High, `perf-bench`, 2 plays).** An entry only gives
+fps in the part that limits the frame:
 
-- **Standing still outdoors is GPU-bound** (the CPU waited on the fence in 99% of the frames since F12 landed: the main thread needs
-  1.5 ms of a 2.8 ms frame), so only GPU wins pay there.
-- **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
-  entries pay there directly.
+| | fps | 1% low | main thread | GPU | GPU held the frame | GPU at 1440p | at 4K |
+|---|---|---|---|---|---|---|---|
+| Standing outdoors | 380 | 226 | 0.9 ms | 2.55 ms | 100% | 3.54 ms | 5.92 ms |
+| Flying | 265 | 104 | 2.2 ms | 3.40 ms | 80% | 4.19 ms | 6.31 ms |
+| Caves | 674 | 257 | 1.0 ms | 1.34 ms | 78% | 1.88 ms | 3.15 ms |
 
-What streaming still pays is upload bytes (F18). Everything P3 waits for a new capture.
+So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadowNear` (0.4). Trees are 29% of a settled generated view
+(F25), so the leaf styles of F76 are the next lever that is not a new renderer.
 
 ### A. Frame time (FPS)
 
-#### Main thread
-
 #### GPU
-
-- [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
-  - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
-    128 B (four vertices; the indices are shared since F80). A merged cube face fits one 16-byte record that the vertex shader reads from
-    a buffer; models, fins and tree wood fit 16-byte vertices.
-  - **Measured** (2026-12-22, RTX 3070, vertex padded to 48 B, 3 interleaved pairs): settled GPU +0.027 +-0.033 ms, so vertex size does not
-    limit `worldPass`. While streaming the 64 extra bytes a quad cost +0.42 ms of `chunkApply` (0.61 to 1.03) and 9% of the frame. So the
-    win is the upload while flying, and memory.
-  - **Win**: *estimated* 0.3 ms CPU while streaming, nothing settled; certain: about 9x less memory and upload per merged face, half for the rest
-    (the opaque pool is 2-2.5 GB on an 8 GB card). **Verify**: `perf-bench` pairs, every visual scenario. **Invariant**: cube faces stay
-    exact; models may round by a fraction of a texel.
 
 - [ ] **`F24` The generated world on a low-end GPU** - P1, M. **Measured** (2026-12-03, Quadro T1000 Max-Q 4 GB laptop,
   Release, `tools/perf-lab.ps1`, VOXEL_TIME=147, one run): the settled generated world (`perf-lab/worldgen.json`,
@@ -60,11 +47,11 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
-- [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
-  64 blocks since 2026-12-21, see Landed results.)
-  - **A middle leaf style** (`Meshing/LeafStyle.cs`): hide the faces between two leaves deep inside a crown. *Estimated* 0.05-0.20 ms.
-  - **One winding per fin** (`LeafFringe.cs`): each fin is stored twice, facing both ways, and the camera draws both. Drawing one
-    copy with culling off looks the same; *estimated* 0.02-0.06 ms in forests.
+- [ ] **`F76` A middle leaf style (owner's call)** - P2, S. Hide the faces between two leaves deep inside a crown (`Meshing/LeafStyle.cs`):
+  crowns stay see-through at the edge and turn solid inside.
+  - **Measured ceiling** (2026-12-22, RTX 3070, 1080p High, 2 plays each): with Fancy Leaves off the settled GPU frame is 2.00 ms instead of 2.55
+    (`worldPass` 1.10 to 0.76, `shadowNear` 0.38 to 0.20; 379 to 480 fps) and flying 2.89 instead of 3.40; caves the same. The leaf fringe is
+    0.13 ms of that, so a middle style can win part of the other 0.42.
 
 #### Multiplayer (no capture exists yet)
 
@@ -74,16 +61,20 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Large or last
 
-- [ ] **`F83` GPU-driven chunk submission, then mesh shaders** - P3, XL. A compute pass that culls and writes the commands. After F12
-  only 0.1-0.25 ms of CPU is left for it (*estimated*). NVIDIA mesh shaders would be a second renderer path for one vendor.
-- [ ] **`F84` Temporal upscaling** - P3, XL, visible (ghosting on leaves). Half resolution measured -1.30 ms on the settled 720p frame,
-  so this is for 1440p and 4K, where no capture exists yet. Take that capture first.
+- [ ] **`F18` 16-byte face records instead of vertices** - P3, XL. A merged cube face fits one 16-byte record that the vertex shader reads
+  from a buffer (128 B a quad today); models, fins and tree wood keep vertices.
+  - **Files**: `Data/Vertex.cs`, `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders.
+  - **Measured ceiling** (2026-12-22, RTX 3070, in-process arms that wrote only a share of each mesh's bytes, 27 pairs, flying): 15% of the bytes
+    takes `chunkApply` from 0.50 to 0.13 ms (-0.37 +-0.10) and the frame -0.34 +-0.38; nothing settled, where a vertex padded to 48 B cost
+    +0.03 +-0.03 ms of GPU. 75% of the bytes, i.e. a plain 24-byte vertex, saves 0.08 +-0.11 ms: not worth its format change.
+  - **Why keep it**: memory. The opaque pool is 2-2.5 GB, which matters on a 4 GB card.
+  - **Verify**: `perf-bench` arms, every visual scenario. **Invariant**: cube faces stay exact; models may round by a fraction of a texel.
+- [ ] **`F86` Visibility buffer** - P3, XL. Draw face ids first, then shade each pixel once.
+  - **Measured ceiling** (2026-12-22, RTX 3070, 1080p, in-process arms with the chunk fragment shader cut to its alpha test): `worldPass` -0.41
+    +-0.01 ms settled, -0.35 +-0.13 flying, -0.08 +-0.01 in caves, before paying for the pass that shades the ids. The settled view shades 5.5 fragments a
+    pixel (3.5 flying, 1.1 in caves), so that pass costs at least a fifth of the 0.41: *estimated* net -0.2 ms (8%) settled, more at 4K.
 - [ ] **`F85` Near shadow map at a fixed 144 Hz** - P3, M, visible trade. Up to 0.3 ms GPU and 0.2 ms CPU off the mean above 144 fps,
   nothing off the slow frames, and uneven frame times. F55 and the half-rate entry under Ruled out still apply below that rate.
-- [ ] **`F86` Visibility buffer or thin G-buffer** - P3, XL. *Estimated* -0.1 to +0.15 ms: about half of `worldPass` is not per-pixel
-  work at 720p, and the Hi-Z cull already removes most overdraw.
-
-#### Builds
 
 ### B. Worldgen, meshing and streaming
 
@@ -1480,6 +1471,11 @@ and steps the far key light by under half a texel between renders).
   time until 95% of the ring's 14,531 meshes were in; 2 runs each, 5 with four threads): first load 10.7 s on 2 threads, 9.9 on 3, 8.2-9.7 on 4,
   10.5-13.1 on 6, 12.1-12.5 on 8; the teleports 1.1-1.9 s, slower on 2 and the same from 3 up. The main thread pinned to the first core with generation
   kept off it: 8.8 s and longer frames (1 run). Four is the best count and the scheduler needs no help.
+- GPU-driven chunk submission and mesh shaders (F83, 2026-12-22): since F12 the main thread needs 0.9 ms of a 2.6 ms settled frame and the GPU
+  holds 78-100% of the frames, so the 0.1-0.25 ms of CPU it could save (*estimated*) is not fps, and mesh shaders would be a second renderer path for one vendor.
+- Leaf fins drawn once instead of once per side (F76, 2026-12-22): it removes vertices only, and 17-34% fewer vertices changed no GPU time (F42).
+- Temporal upscaling (F84, 2026-12-22, RTX 3070, the world target supersampled on a 1080p window): 4K runs at 166 fps settled, 148 flying and 305 in
+  caves, 1440p at 276, 219 and 497. A card that needs help at 4K has the Render Scale option (F44), which does not ghost on leaves.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
@@ -1724,4 +1720,4 @@ and steps the far key light by under half a texel between renders).
   it would blur everything seen through water. Closed 2026-09-20.
 - C5, a bigger LodGen pool: 2-3 workers built LOD 1.26-1.31x faster but cost 18-30% of burst fps and
   slowed the full ring 5.0->6.1 s; a LOD build is column generation in disguise.
-  `MaxConcurrentLodGenerations` stays 1; the lever is cheaper columns (G5, G8).
+  `MaxConcurrentLodGenerations` stays 1; the lever was cheaper columns (G5).
