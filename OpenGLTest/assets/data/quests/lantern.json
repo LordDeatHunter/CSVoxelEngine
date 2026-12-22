@@ -1,0 +1,10 @@
+{
+  "title": "Lamplighter",
+  "description": "Six pewter rings and four glass panes make a lantern. Right-click it with fuel to keep it burning; crouch and right-click to take a placed one back.",
+  "icon": "lantern",
+  "pos": [-1.5, 5],
+  "parents": ["fine_alloys"],
+  "requirements": [
+    { "type": "craft", "item": "lantern" }
+  ]
+}

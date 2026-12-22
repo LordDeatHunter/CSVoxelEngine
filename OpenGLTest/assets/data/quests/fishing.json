@@ -1,0 +1,11 @@
+{
+  "title": "Bait and Tackle",
+  "description": "String two branches with spider silk and a bone hook at the workbench for a fishing rod. Dig dirt or grass for worms: fish bite on them twice as readily.",
+  "icon": "item/fishing_rod",
+  "pos": [3, -5.5],
+  "parents": ["spider"],
+  "requirements": [
+    { "type": "craft", "item": "item/fishing_rod" },
+    { "type": "obtain", "item": "item/worm" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Feet of Clay",
+  "description": "Build a potter's table from three logs and two mudballs. Load it with mudballs, pick a pattern with an empty hand and hold the left button: every mold, crucible and casting basin is shaped there.",
+  "icon": "potters_table",
+  "pos": [-10, 2],
+  "parents": ["mud_bricks"],
+  "requirements": [
+    { "type": "place", "block": "potters_table" }
+  ]
+}

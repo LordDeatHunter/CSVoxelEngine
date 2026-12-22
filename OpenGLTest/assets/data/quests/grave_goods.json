@@ -1,0 +1,11 @@
+{
+  "title": "Grave Goods",
+  "description": "Buried dungeons keep a relic in their deepest vault: a saint's knucklebone under the catacombs, a forgefather's signet in the deep forge hall.",
+  "icon": "item/saints_knucklebone",
+  "pos": [9.5, -5.5],
+  "anyOf": true,
+  "requirements": [
+    { "type": "obtain", "item": "item/saints_knucklebone" },
+    { "type": "obtain", "item": "item/forgefathers_signet" }
+  ]
+}

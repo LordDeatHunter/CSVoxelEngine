@@ -1,0 +1,9 @@
+{
+  "title": "X Marks the Tower",
+  "description": "Surface ruins sometimes keep a tower map in their chests. Right-click it to mark the nearest battle tower on your map.",
+  "icon": "item/tower_map",
+  "pos": [10, -3.5],
+  "requirements": [
+    { "type": "obtain", "item": "item/tower_map" }
+  ]
+}

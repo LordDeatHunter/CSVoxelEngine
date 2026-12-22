@@ -9,7 +9,7 @@ The quest book ([P]) follows the same road in its **Metalworks** branch; each st
 
 ## 1. The campfire
 
-*Quests: Firestarter, Hearth*
+*Quests: Firestarter, Hearth, Feet of Clay*
 
 Pick [branches](/game/items/branch) off the ground and lay them down: each one adds to a
 [branch pile](/game/blocks/branch_pile), up to four. Craft a [firestarter](/game/items/firestarter) from a branch and a
@@ -82,7 +82,7 @@ Collect what is baked with an empty hand.
 
 ## 5. The alloy furnace
 
-*Quests: The Smeltery, On Tap, Bronze Age, Fine Alloys*
+*Quests: The Smeltery, On Tap, Bronze Age, Fine Alloys, Keeping Time, Lamplighter*
 
 Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a 3×3×3 shell of them and press it with
 an empty hand into an [alloy furnace](/game/structures/alloy_furnace), the smeltery. It burns coal only and is its own
@@ -123,7 +123,7 @@ Iron never melts; it is smelted solid into a bloom.
 
 ## 7. The anvil
 
-*Quests: Hammer Time, Forged in Fire*
+*Quests: Hammer Time, Forged in Fire, Heavy Hitter, Strike a Light*
 
 The [anvil](/game/blocks/anvil) is six cobblestone. Right-click blooms onto it to stack them, right-click it with the
 bronze hammer to pick what to forge, then strike it with the hammer until the piece is done. Every bloom leaves a

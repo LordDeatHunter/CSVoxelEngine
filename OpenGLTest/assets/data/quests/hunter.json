@@ -1,6 +1,6 @@
 {
   "title": "Hunter",
-  "description": "Bring down a deer.",
+  "description": "Bring down a deer or a boar.",
   "icon": "item/raw_venison",
   "pos": [4, -8],
   "anyOf": true,

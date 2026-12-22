@@ -1,0 +1,10 @@
+{
+  "title": "Strike a Light",
+  "description": "Hammer an iron bloom into a striker on the anvil and pair it with a flint. It lights a branch pile or a fueled kiln far more reliably than a firestarter.",
+  "icon": "item/flint_and_steel",
+  "pos": [-1.5, 7.75],
+  "parents": ["forged"],
+  "requirements": [
+    { "type": "craft", "item": "item/flint_and_steel" }
+  ]
+}

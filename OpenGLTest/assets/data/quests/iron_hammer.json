@@ -1,0 +1,10 @@
+{
+  "title": "Heavy Hitter",
+  "description": "Forge an iron hammer head on the anvil and haft it at the workbench. It works the anvil faster than bronze and mines rock like a pickaxe.",
+  "icon": "item/iron_hammer",
+  "pos": [-1.5, 9],
+  "parents": ["forged"],
+  "requirements": [
+    { "type": "craft", "item": "item/iron_hammer" }
+  ]
+}

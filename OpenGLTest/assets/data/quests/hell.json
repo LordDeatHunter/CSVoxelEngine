@@ -1,6 +1,6 @@
 {
   "title": "Down Below",
-  "description": "Get past the barrier and take an ember shard from hell.",
+  "description": "Get past the barrier and take an ember shard from hell. It still holds enough heat to light one fire.",
   "icon": "item/ember_shard",
   "pos": [8, -5.5],
   "requirements": [
