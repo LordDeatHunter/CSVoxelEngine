@@ -106,8 +106,10 @@ overshoot or jiggle.
   an **additive overlay** (translation added, rotation composed) so a hit never cancels a throw or
   swing; `death` and `spawn` are ordinary actions.
   Skeletons and their king set `ShedsBones`. On death the animator freezes and `BoneFall` releases each rig
-  group and held item about its mesh center, bouncing once against the plane at the feet before shrinking.
-  The motion uses the shared death clock on mirrors and in both render passes.
+  group and held item about its mesh center. Each piece sweeps its rotated bounds against the loaded
+  terrain with `BoxSweep`, rebounds and slides off edges before shrinking. `RigMeshes` shares each
+  piece across passes and advances fixed steps to the death clock, including on client mirrors.
+  Pieces are cosmetic. They do not edit the world or collide with one another.
 - **Arm frames** (`ArmOverlays.ApplyArmFrames`): the base arm is a forward flex plus a yaw, so both
   bones stay in one plane and it cannot reach out sideways. Poses that need that are given as an upper
   arm *roll* (abduction about the front axis, then flexion about X, then yaw; the left arm mirrors the

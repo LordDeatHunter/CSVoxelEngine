@@ -366,12 +366,12 @@ internal sealed class ShadowPass
     private void AddRigCasters(RiggedMob mob, RigMeshes rig, in Frustum frustum)
     {
         for (var i = 0; i < rig.Meshes.Length; i++)
-            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, i), frustum);
+            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, i, _owner.LightSource), frustum);
 
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var held, out var texture)) continue;
-            AddCaster(held, texture, rig.HeldMatrix(mob, item, held), frustum);
+            AddCaster(held, texture, rig.HeldMatrix(mob, item, held, _owner.LightSource), frustum);
         }
     }
 

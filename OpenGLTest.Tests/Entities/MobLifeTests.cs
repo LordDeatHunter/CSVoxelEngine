@@ -15,20 +15,75 @@ public sealed class MobLifeTests
     [Fact]
     public void DetachedBonesStartInPoseSeparateAndSettleAboveTheFloor()
     {
-        var pose = Matrix4x4.CreateTranslation(3f, 1.4f, 8f);
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var pose = Matrix4x4.CreateTranslation(3f, 2.4f, 8f);
         var half = new Vector3(0.1f, 0.4f, 0.12f);
-        Matrix4x4 Fall(int part, float progress) => BoneFall.Pose(pose, -half, half, 0f, part, progress, 1f);
+        var bone = new BoneFall(pose, -half, half, 1);
+        var other = new BoneFall(pose, -half, half, 2);
 
-        Assert.Equal(pose, Fall(1, 0f));
-        Assert.NotEqual(Fall(1, 0.3f).Translation, Fall(2, 0.3f).Translation);
-        for (var i = 0; i < 100; i++)
+        Assert.Equal(pose, bone.Pose(chunks, 0f, 1f));
+        Assert.NotEqual(bone.Pose(chunks, 0.3f, 1f).Translation, other.Pose(chunks, 0.3f, 1f).Translation);
+        for (var i = 30; i < 100; i++)
         {
-            var m = Fall(1, i / 100f);
+            var m = bone.Pose(chunks, i / 100f, 1f);
             var depth = Vector3.Dot(half, Vector3.Abs(new Vector3(m.M12, m.M22, m.M32)));
-            Assert.True(m.Translation.Y >= depth - 1e-5f);
+            Assert.True(m.Translation.Y >= 1f + depth - 1e-5f);
         }
-        Assert.True(Fall(1, 0.75f).Translation.Y < pose.Translation.Y);
-        Assert.Equal(0f, Fall(1, 1f).GetDeterminant(), 4);
+        Assert.Equal(0f, bone.Pose(chunks, 1f, 1f).GetDeterminant(), 4);
+    }
+
+    [Fact]
+    public void PiecesClearALedgeAndLandBelowItRegardlessOfDrawFrequency()
+    {
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunks = MobTestWorld.Floor(stone);
+        chunks.Chunks[Vector3.Zero].SetBlockRaw(3, 1, 8, stone, 0);
+        var pose = Matrix4x4.CreateTranslation(3.85f, 2.3f, 8.5f);
+        var half = new Vector3(0.08f);
+        var bone = new BoneFall(pose, -half, half, 0);
+        for (var i = 0; i < 75; i++)
+            bone.Pose(chunks, i / 100f, 1f);
+        var landing = bone.Pose(chunks, 0.75f, 1f);
+        Assert.True(landing.Translation.X > 4f);
+        Assert.InRange(landing.Translation.Y, 1f, 1.25f);
+        Assert.Equal(landing, bone.Pose(chunks, 0.75f, 1f));
+        Assert.Equal(landing, new BoneFall(pose, -half, half, 0).Pose(chunks, 0.75f, 1f));
+    }
+
+    [Fact]
+    public void AWallStopsTheRotatingPieceAndTheRaisedFloorSupportsIt()
+    {
+        var stone = ContentRegistry.RequireBlock("stone").Id;
+        var chunks = MobTestWorld.Floor(stone);
+        var chunk = chunks.Chunks[Vector3.Zero];
+        for (var x = 2; x <= 4; x++)
+            chunk.SetBlockRaw(x, 1, 8, stone, 0);
+        for (var y = 2; y <= 4; y++)
+            chunk.SetBlockRaw(4, y, 8, stone, 0);
+
+        var pose = Matrix4x4.CreateTranslation(3.5f, 2.8f, 8.5f);
+        var half = new Vector3(0.08f, 0.28f, 0.08f);
+        var bone = new BoneFall(pose, -half, half, 0);
+        for (var i = 1; i <= 75; i++)
+        {
+            var m = bone.Pose(chunks, i / 100f, 1f);
+            var reach = Vector3.Dot(half, Vector3.Abs(new Vector3(m.M11, m.M21, m.M31)));
+            Assert.True(m.Translation.X + reach <= 4f + 1e-5f);
+            Assert.True(m.Translation.Y >= 2f);
+        }
+        Assert.True(bone.Pose(chunks, 0.75f, 1f).Translation.Y < pose.Translation.Y);
+    }
+
+    [Fact]
+    public void APartStartingPartlyInsideTheFloorCanStillLaunch()
+    {
+        var chunks = MobTestWorld.Floor(ContentRegistry.RequireBlock("stone").Id);
+        var pose = Matrix4x4.CreateTranslation(4f, 1f, 8f);
+        var half = new Vector3(0.1f);
+        var bone = new BoneFall(pose, -half, half, 0);
+        var airborne = bone.Pose(chunks, 0.1f, 1f);
+        Assert.True(airborne.Translation.Y > pose.Translation.Y + half.Y);
+        Assert.True(airborne.Translation.X > pose.Translation.X);
     }
 
     private const float Dt = 1f / 60f;

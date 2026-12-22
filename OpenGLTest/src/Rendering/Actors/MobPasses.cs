@@ -226,7 +226,8 @@ internal sealed class MobPasses : IDisposable
         foreach (var mob in mobs)
         {
             if (RigOf(mob.Type) is not { } rig) continue;
-            GatherRigParts(mob, rig, frustum, _owner.LightAt(mob.Position), mob.BodyEffect(mob.Feet), LookOf(mob));
+            var effect = RigMeshes.Detached(mob, _owner.LightSource) ? Matrix4x4.Identity : mob.BodyEffect(mob.Feet);
+            GatherRigParts(mob, rig, frustum, _owner.LightAt(mob.Position), effect, LookOf(mob));
         }
     }
 
@@ -286,7 +287,7 @@ internal sealed class MobPasses : IDisposable
     {
         for (var i = 0; i < rig.Meshes.Length; i++)
         {
-            var model = rig.PartMatrix(mob, i) * effect;
+            var model = rig.PartMatrix(mob, i, _owner.LightSource) * effect;
             var mesh = rig.Meshes[i];
             var piece = mob.ArmorPieceOn(rig.PartNames[i]);
             var shell = piece != 0 ? ArmorShell(mob.Type, rig, i, piece) : null;
@@ -309,7 +310,7 @@ internal sealed class MobPasses : IDisposable
         foreach (var item in mob.Type.Held)
         {
             if (!_owner.ItemMeshes.TryGetShape(item.ItemId, out var mesh, out var texture)) continue;
-            var model = rig.HeldMatrix(mob, item, mesh) * effect;
+            var model = rig.HeldMatrix(mob, item, mesh, _owner.LightSource) * effect;
             if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)) continue;
             Add(mesh, texture, model, light, look);
         }
