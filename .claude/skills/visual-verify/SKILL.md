@@ -29,7 +29,7 @@ Start-Process OpenGLTest/bin/Release/net10.0/VoxelEngine.exe -WorkingDirectory O
 - Copy screenshot folders into the scratchpad instead of deleting them in-repo (the PowerShell layer blocks recursive deletes on repo paths).
 
 ## Env vars
-`VOXEL_SCRIPT` (scenario), `VOXEL_SPAWN=x,y,z`, `VOXEL_LOOK=yaw,pitch` (yaw 0 = +X, default -90 = -Z), `VOXEL_TIME=<s>` (added to the lighting clock), `VOXEL_DEBUG=1` (FPS + profiler lines in the log). SCRIPT/SPAWN/LOOK skip the menu and play a storeless world; TIME alone still boots to the menu.
+`VOXEL_SCRIPT` (scenario), `VOXEL_SEED=<n>` (the scripted world's seed, default 1337), `VOXEL_SPAWN=x,y,z`, `VOXEL_LOOK=yaw,pitch` (yaw 0 = +X, default -90 = -Z), `VOXEL_TIME=<s>` (added to the lighting clock), `VOXEL_DEBUG=1` (FPS + profiler lines in the log). SCRIPT/SPAWN/LOOK skip the menu and play a storeless world; TIME alone still boots to the menu.
 
 The day is `SkyConfig.DayLengthSeconds` = 2400 s and the sun's angle is `t / 2400 * tau + 0.8` (`DayCycle`), so on the lighting clock noon is ~294, sunset ~894, midnight ~1494 and sunrise ~2094. The lighting clock is the window time **plus** `VOXEL_TIME`, so a shot taken 50 s into a scenario is lit at `VOXEL_TIME + 50`; for short captures pick a time well inside the phase you want.
 

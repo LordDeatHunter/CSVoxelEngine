@@ -33,4 +33,13 @@ public sealed class LaunchModeTests
         Assert.True(LaunchMode.BypassesMenu(Env(new() { [LaunchMode.SpawnVariable] = "NaN,1,2" })));
         Assert.True(LaunchMode.BypassesMenu(Env(new() { [LaunchMode.LookVariable] = "1,Infinity" })));
     }
+
+    [Fact]
+    public void OnlyAWholeNumberPicksAnotherSeedAndTheSeedAloneKeepsTheMenu()
+    {
+        Assert.Equal(-42, LaunchMode.Seed(Env(new() { [LaunchMode.SeedVariable] = " -42 " })));
+        foreach (var text in new[] { "", "12.5", "seed", "99999999999" })
+            Assert.Equal(WorldSeed.Default, LaunchMode.Seed(Env(new() { [LaunchMode.SeedVariable] = text })));
+        Assert.False(LaunchMode.BypassesMenu(Env(new() { [LaunchMode.SeedVariable] = "42" })));
+    }
 }

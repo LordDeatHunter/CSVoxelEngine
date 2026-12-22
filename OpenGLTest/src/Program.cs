@@ -180,7 +180,7 @@ public static class Program
         visualScriptFailed = bypassMenu && !string.IsNullOrWhiteSpace(script) && scenario == null;
         if (bypassMenu && scenario is not { Hosted: true })
         {
-            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            WorldSeed.Apply(LaunchMode.Seed(Environment.GetEnvironmentVariable), WorldGenProfile.Dynamic);
             var testWorld = scenario?.TestWorld is { } layout ? new TestWorldSource(layout) : null;
             var devWorld = new World(renderManager.gl, renderManager.OpaqueChunkGeometry,
                 renderManager.TranslucentChunkGeometry, renderManager.LodGeometry,
