@@ -8,6 +8,8 @@
 
 ## Items
 
+- [ ] **Arid strata** — `blocks/ochre_clay.png`.
+
 - [ ] **Red sandstone** — `blocks/red_sandstone.png` is a generated 32x32 opaque stand-in. Keep the rust-colored stone seamless and distinct from ochre clay.
 
 - [ ] **Desert strata** — `blocks/orange_sandstone.png`, `blocks/cream_sandstone.png` and `blocks/dark_red_sandstone.png` (the desert rock formations' extra beds, `tools/generate-desert-strata-tiles.py`: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon), then delete the generator.
@@ -23,6 +25,8 @@
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/sky_oak_leaves_fringe.png` are cut from the leaf tiles by `tools/generate-leaf-fringe-textures.py` (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98), then delete the generator.
 - [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
   delete the script once it is replaced.
+- [ ] **Armor models** — Review the individual wearable models and skeleton outfits in `assets/models/armor/`.
+
 - [ ] **Steel spring** — `items/steel_spring.png` and `hot_steel_spring.png` are generated 32x32 five-color stand-ins
   (`tools/generate-steel-part-sprites.py`; delete it once they are replaced). Keep the hot one in the glowing ramp the
   other hot steel parts use.
@@ -34,6 +38,12 @@
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
 transparency around the shape.
+
+### Armor (all pieces)
+
+- [ ] **Leather set** — `leather_cap.png`, `leather_tunic.png`, `leather_pants.png`, `leather_boots.png`, `leather_gloves.png`.
+- [ ] **Bronze set** — `bronze_cap.png`, `bronze_tunic.png`, `bronze_pants.png`, `bronze_boots.png`, `bronze_gloves.png`.
+- [ ] **Iron set** — `iron_cap.png`, `iron_tunic.png`, `iron_pants.png`, `iron_boots.png`, `iron_gloves.png`.
 
 ### Accessories
 
@@ -51,6 +61,8 @@ transparency around the shape.
 - [ ] **Volcanic boulder** — `volcanic_boulder.json` reuses `charred_stone_pebble.png` as its sprite; it only shows in
   the creative catalog (in the world the boulder flies as a magma cube), so a sprite of its own is optional.
 
+- [ ] **Goggles** — `goggles.png`.
+
 ### Staffs
 
 - [ ] **Crystal staff** — `crystal_staff.png`. Keep it visually above the wooden staff (the
@@ -59,6 +71,8 @@ transparency around the shape.
 ### Consumables
 
 - [ ] **Mana draught** — `mana_draught.png`.
+- [ ] **Ember heart** — `ember_heart.png`.
+
 - [ ] **Dragonfly wing** — `items/dragonfly_wing.png` is a generated placeholder from `tools/generate-wildlife-item-sprites.py`. Preserve the translucent membrane and crisp veins when redrawing it.
 - [ ] **Royal silk** — `items/royal_silk.png` (32x32, 4 colors), made by `tools/generate-brood-item-sprites.py`.
   Replace with hand-drawn art and delete the generator.
@@ -95,7 +109,7 @@ transparency around the shape.
   `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
-- [ ] **Flint and steel** — `flint_and_steel.png` and `iron_striker.png` (`tools/generate-flint-and-steel-sprite.py`: a C-shaped striker over a flint chip, 9 colors, and the striker alone). Replace with hand-drawn art and delete the generator.
+- [ ] **Flint and steel** — `flint_and_steel.png`, `iron_striker.png`.
 - [ ] **Bronze handsaw** — `bronze_handsaw.png`, `bronze_saw_blade.png` and the blade's silhouette `mold_saw.png` (`tools/generate-handsaw-sprites.py`: a toothed bronze blade on a wooden loop grip, 5-9 colors). Keep `mold_saw.png` a black silhouette of the blade and re-run `tools/generate-mold-models.ps1` after changing it, then delete the generator.
 - [ ] **Slingshot** — `items/slingshot.png` (32x32, a forked branch with a leather-wrapped handle, 6 colors), made by `tools/generate-slingshot-sprite.py` from `bow.png`'s and `leather.png`'s colors. The band is drawn by code between the prong tips `slingshot.json`'s `bow.string.top`/`bottom` name (texels (8, 4) and (24, 4)) and the hand holds `grip` (16, 24): keep them there, or update those texels. Replace with hand-drawn art, then delete the generator.
 - [ ] **Stone pebbles** — `<stone>_pebble.png` for stone, sandstone, red_sandstone, frost_stone, charred_stone, basalt and hellrock, the `blocks/cobbled_<stone>.png` tiles (all but stone, whose cobble is cobblestone) and `blocks/flint.png` (the flint pile's stones) (`tools/generate-stone-pebble-art.py`: the flint sprite, cobblestone and stone tiles recolored onto four steps of each stone's palette). Replace with hand-drawn art; keep the tiles seamless and opaque, then delete the generator.
@@ -114,6 +128,16 @@ transparency around the shape.
 ### Drops
 
 - [ ] **Bloom** — `bloom.png`. The bloomery output.
+
+- [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png`.
+- [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
+- [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`, `cooked_tuna.png`, `shark_tooth.png`.
+- [ ] **Crab drops** — `crab_claw.png`, `cooked_crab_claw.png`.
+- [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
+- [ ] **Bone** — `bone.png`.
+- [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
+- [ ] **Hare and goat drops** — `raw_hare.png`, `cooked_hare.png`, `raw_goat.png`, `cooked_goat.png`.
+- [ ] **Camel drops** — `raw_camel.png`, `cooked_camel.png`.
 
 ### Tin (everything but the ring)
 
@@ -143,6 +167,8 @@ fixed six-shade ramp from black steel to an ember glow, the wooden haft kept): r
 the iron sword's canvas.
 
 - [ ] **Magmasteel ingot** — `magmasteel_ingot.png`.
+- [ ] **Magmasteel armor** — `magmasteel_cap.png`, `magmasteel_tunic.png`, `magmasteel_pants.png`, `magmasteel_boots.png`, `magmasteel_gloves.png`.
+
 - [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
   `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
 
@@ -159,12 +185,16 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
 - [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
+- [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`.
+- [ ] **Steel armor** — Review the finished and hot steel cap, tunic, pants, boots and gloves.
+
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
   the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
   parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
 - [ ] **Hammers above bronze** — `items/{iron,steel,vulcanite,magmasteel}_hammer.png`, their `_hammer_head.png` and
   `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
+- [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
 - [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
 
 ## Blocks
@@ -172,6 +202,16 @@ replaced entry from its `SPRITES` list with the replacement.
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator
 writes them, so replace the PNG directly. Opaque `cube_all` tiles are greedy-merged and must stay
 fully opaque and tileable on both axes.
+
+- [ ] **Fireclay** — `blocks/fireclay.png`.
+
+### Sea floor sediment
+
+- [ ] **Silt, shell sand, sea clay** — `blocks/silt.png`, `blocks/shell_sand.png`, `blocks/sea_clay.png`.
+
+### Sea plants
+
+- [ ] **Kelp and seagrass** — `blocks/kelp.png`, `blocks/seagrass.png`, `items/kelp.png`.
 
 ### Ice
 
@@ -274,6 +314,8 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
   ~10%, edges ~45%): the roof dome's `cube_all` block draws translucent, and in the game the world
   shader replaces its color and alpha with its own shimmer, so this tile only shows where that term
   is off (the DevStudio). Keep it faint and seamless; it needs no detail.
+
+- [ ] **Skeleton pile** — `skeleton_pile.png`.
 
 ### Battle tower chest
 
