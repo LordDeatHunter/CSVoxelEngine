@@ -9,7 +9,7 @@ comments still cite) exist only in git history or under Ruled out. Every number 
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
 and 2026-11-05). Last updated 2026-12-22: the FPS audit's entries (F57-F93, G21-G25) and every older open one were worked through on the
-desktop: landed, ruled out with numbers, or left below because they need another machine, the owner's decision or a new renderer.
+desktop: landed, ruled out with numbers, or left below because they need another machine or a new renderer.
 
 ## In progress
 
@@ -27,7 +27,7 @@ fps in the part that limits the frame:
 | Caves | 674 | 257 | 1.0 ms | 1.34 ms | 78% | 1.88 ms | 3.15 ms |
 
 So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadowNear` (0.4). Trees are 29% of a settled generated view
-(F25), so the leaf styles of F76 are the next lever that is not a new renderer.
+(F25); the Balanced leaves of F76 take 0.2 ms of that, Fast 0.55, and what is left beyond them is a new renderer.
 
 ### A. Frame time (FPS)
 
@@ -47,18 +47,6 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
 
-- [ ] **`F76` A middle leaf style (owner's call)** - P2, S. Hide the faces between two leaves deep inside a crown (`Meshing/LeafStyle.cs`):
-  crowns stay see-through at the edge and turn solid inside.
-  - **Measured ceiling** (2026-12-22, RTX 3070, 1080p High, 2 plays each): with Fancy Leaves off the settled GPU frame is 2.00 ms instead of 2.55
-    (`worldPass` 1.10 to 0.76, `shadowNear` 0.38 to 0.20; 379 to 480 fps) and flying 2.89 instead of 3.40; caves the same. The leaf fringe is
-    0.13 ms of that, so a middle style can win part of the other 0.42.
-
-#### Multiplayer (no capture exists yet)
-
-- [ ] **`F89` A fixed tick for the hosted world (owner's call)** - P2, M. `Networking/Hosting/HostedServer.cs` still calls the full
-  `World.Update` once per rendered frame: `hostWorld` 0.18 ms settled, ~0.7 ms flying (RTX 3070, 2026-12-22). Ticking it at 60 Hz would
-  save *estimated* most of that above 60 fps, but changes how finely a hosted world simulates. (Its network half landed.)
-
 #### Large or last
 
 - [ ] **`F18` 16-byte face records instead of vertices** - P3, XL. A merged cube face fits one 16-byte record that the vertex shader reads
@@ -73,9 +61,6 @@ So the GPU is what is left, and most of it is `worldPass` (1.1 ms), then `shadow
   - **Measured ceiling** (2026-12-22, RTX 3070, 1080p, in-process arms with the chunk fragment shader cut to its alpha test): `worldPass` -0.41
     +-0.01 ms settled, -0.35 +-0.13 flying, -0.08 +-0.01 in caves, before paying for the pass that shades the ids. The settled view shades 5.5 fragments a
     pixel (3.5 flying, 1.1 in caves), so that pass costs at least a fifth of the 0.41: *estimated* net -0.2 ms (8%) settled, more at 4K.
-- [ ] **`F85` Near shadow map at a fixed 144 Hz** - P3, M, visible trade. Up to 0.3 ms GPU and 0.2 ms CPU off the mean above 144 fps,
-  nothing off the slow frames, and uneven frame times. F55 and the half-rate entry under Ruled out still apply below that rate.
-
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -501,6 +486,14 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Balanced leaves (F76)** (2026-12-22, RTX 3070, 1080p High, `perf-bench`, 3 rounds): a third leaf style, the closed crown of Fast with the
+  fringe of Fancy (`LeafStyle`); Fancy stays the default and unchanged. Settled GPU 2.32-2.35 ms against 2.53-2.56 in five of six Fancy runs
+  (`worldPass` -0.13, `shadowNear` -0.10), 379-382 to 413-417 fps; flying `shadowNear` -0.11 ms, the frame within noise; caves the same.
+  Fast in the same setup: 1.98 ms, 485 fps. Two of the Fancy runs shared the machine with other work, so the tool's own interval calls the settled frame noise.
+- **A hosted world simulates at most 60 times a second (F89)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): `HostTickPacer` in
+  front of the server's `World.Update`; the network pump still runs every frame. `hostWorld` 0.19 to 0.06 ms settled and 0.60 to 0.24 flying, main
+  thread -0.13 +-0.06 and -0.45 +-0.08 ms. Flying 5.24 to 4.99 ms (190 to 200 fps, faster in all three pairs, +-0.28); settled the GPU holds the frame, so its fps is unchanged.
 
 - **F25, worldgen features switched off per run** (2026-12-22): `VOXEL_WORLDGEN_OFF` names the worldgen flags to leave out (83 flags,
   `Config/WorldgenSwitches`). Unset, the ring hash and fill time are unchanged. First use, RTX 3070, 1080p High, `perf-lab/worldgen`
@@ -1388,6 +1381,11 @@ and steps the far key light by under half a texel between renders).
 
 ### Ruled out (do not retry without new evidence)
 
+- Closing only the leaves deep inside a crown (the first F76, 2026-12-22, RTX 3070, 1080p High, 3 rounds): outer leaves open as in Fancy,
+  every face toward a fully enclosed leaf hidden and the enclosed leaves' outer faces filled. It looked like Fancy and gained nothing (settled GPU 2.54 to 2.57 ms,
+  flying 3.38 to 3.41): the inner faces are already behind the outer ones. The cost is the open outer layer, which shades several leaves a pixel.
+- **`F85` Near shadow map at a fixed 144 Hz** (2026-12-22, not built): *estimated* up to 0.3 ms GPU and 0.2 ms CPU off the mean above 144 fps, but nothing off the
+  slow frames, and uneven frame times. F55 and the half-rate entry still apply below that rate.
 - **`F53` More Hi-Z segments or finer pyramid taps** (perf-cull, 2026-12-05, T1000, perf-lab worldgen and perf-fly,
   with F51's sub-boxes, medians of interleaved modes in one process): splits [1/16, 1/8, 1/4, 1/2] cut the drawn
   indices 3.61 -> 3.03 M but `worldPass` only 10.49 -> 10.37 ms (perf-fly 8.11 -> 8.06); adding a level-finer pyramid
