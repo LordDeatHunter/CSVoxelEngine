@@ -212,6 +212,9 @@ public class PlayerModel
     /// <summary>A crucible's pour into a mold.</summary>
     internal PourPose Pour { get; }
 
+    /// <summary>The hang and climb on a ledge.</summary>
+    internal LedgePose Ledge { get; } = new();
+
     /// <summary>The throw and timed-use arm overrides.</summary>
     internal ThrowPose ThrowArm { get; }
 
@@ -267,6 +270,13 @@ public class PlayerModel
     /// <summary>Whether the item the right hand would hold is a bow: it is carried in the left hand instead, low
     /// across the body, and the right arm hangs free for the string.</summary>
     public bool HoldingBow { get; set; }
+
+    /// <summary>
+    /// Sets the ledge hold the pose follows (<see cref="LedgePose"/>): its climb progress (0 hanging, 1 standing on top),
+    /// or null for none. The body turns to face the wall the look is on at the grab, and nothing shows in its hands.
+    /// Call after <see cref="SetLook"/>.
+    /// </summary>
+    public void SetLedge(float? progress) => Ledge.Set(progress, _lookYaw);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
@@ -517,14 +527,15 @@ public class PlayerModel
     public bool BodyYawLags { get; set; }
 
     /// <summary>The yaw (degrees, the camera's convention) the body is drawn facing.</summary>
-    public float BodyYaw => BodyYawLags && _lookKnown ? _bodyYaw : _lookYaw;
+    public float BodyYaw => DrawnBodyYaw(_lookYaw);
 
     /// <summary>
     /// The yaw (degrees) the body, and so the hand anchor, is posed at for the look yaw
     /// <paramref name="yawDeg"/> passed to <see cref="GetPartMatrix"/>: the trailing body's own yaw
     /// while <see cref="BodyYawLags"/> holds and a look is known, the passed yaw otherwise.
     /// </summary>
-    internal float DrawnBodyYaw(float yawDeg) => BodyYawLags && _lookKnown ? _bodyYaw : yawDeg;
+    internal float DrawnBodyYaw(float yawDeg) =>
+        Ledge.Holds ? Ledge.WallYaw : BodyYawLags && _lookKnown ? _bodyYaw : yawDeg;
 
     /// <summary>
     /// Reports the current look. The change since the last call lags the arms behind the turn (the
@@ -651,6 +662,7 @@ public class PlayerModel
             ? MathF.Min(1f, _pourProgress + pourStep)
             : MathF.Max(0f, _pourProgress - pourStep);
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
+        Ledge.Step(deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an
         // extra kick while running so the cadence lifts beyond a sped-up walk.

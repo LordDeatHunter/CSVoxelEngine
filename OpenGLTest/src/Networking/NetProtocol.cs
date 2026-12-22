@@ -519,8 +519,10 @@ public static class NetFraming
     /// 143: the <see cref="NetMessage.PickupFx"/> message, every drop collected near a player (its sparkle and sound);
     /// an older client would not know the message.
     /// 144: a far-LOD region travels without its indices and may hold more than 65,536 vertices (<see cref="LodNetCodec"/>);
-    /// an older peer would refuse it.</summary>
-    public const int ProtocolVersion = 144;
+    /// an older peer would refuse it.
+    /// 145: the ledge hold (<c>Player.Ledge.LedgeClimb.ToWire</c>): a byte at the end of <see cref="NetMessage.PlayerState"/>
+    /// and of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread both.</summary>
+    public const int ProtocolVersion = 145;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

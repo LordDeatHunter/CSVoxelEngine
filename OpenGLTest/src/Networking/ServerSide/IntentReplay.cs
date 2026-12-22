@@ -131,6 +131,10 @@ internal sealed class IntentReplay
             return false;
         if (intent.IsRateLimited && !player.EditLimiter.TryTake(_state.Elapsed))
             return false;
+        // Both hands are on a ledge: nothing that needs one goes through. The client tells a grab and a let-go at once
+        // (ClientSession), ahead of any click, so a click from before the grab or after the climb is judged as it was made
+        if (player.LedgeClaimed && NeedsAHand(intent))
+            return false;
 
         player.Aim(intent.Eye, intent.Direction);
         var context = player.Context;
@@ -249,6 +253,18 @@ internal sealed class IntentReplay
                 return false;
         }
     }
+
+    // Whether an intent is a hand at work (an attack, a break, a placement, a use, a throw or shot, a cast, a hammer or
+    // reap, a rod's cast); letting go of one (a break given up, a use button released, a lowered bow or blade) is not
+    private static bool NeedsAHand(in WorldIntent intent) => intent.Kind switch
+    {
+        NetIntentKind.BreakStart or NetIntentKind.BreakComplete or NetIntentKind.Place or NetIntentKind.Use
+            or NetIntentKind.UseCharge or NetIntentKind.Throw or NetIntentKind.Attack or NetIntentKind.Cast
+            or NetIntentKind.Hammer or NetIntentKind.StumpHit or NetIntentKind.Reap or NetIntentKind.FishCast => true,
+        NetIntentKind.Shoot => intent.Charge > 0f,
+        NetIntentKind.HeavyCharge => intent.Slot == 0,
+        _ => false,
+    };
 
     // A wrench change on a pipe or machine within reach of the player's eye (the panel freezes the look, so its aim is
     // not judged)

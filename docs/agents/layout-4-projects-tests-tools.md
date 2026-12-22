@@ -171,7 +171,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (TowerCollapseEffectsTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
-                               #   the player model, creative, sprint, stamina, the guard, the saved-player restore,
+                               #   the player model, creative, sprint, stamina, the guard, the ledge climb, the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests)
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,

@@ -85,6 +85,8 @@ internal sealed class PlayerSessions
         // The newest PlayerCorrection the client has applied: until it acks the newest one
         // it was sent, its states still carry the positions the correction undid
         var correctionAck = reader.ReadInt();
+        // The ledge hold the client reports (LedgeClimb.ToWire): judged against the player's gear and the cells
+        var ledge = reader.ReadByte();
         if (_state.Players.TryGetValue(client.Id, out var current))
         {
             // The client's creative bit (its C toggle) is only a request: this server
@@ -97,6 +99,7 @@ internal sealed class PlayerSessions
             current.Yaw = yaw;
             current.Pitch = pitch;
             current.Flags = flags;
+            current.LedgeReport = ledge;
 
             // A dead player stays where it died until it respawns, whatever its client
             // simulated meanwhile, and a corrected one where it was snapped to until its
@@ -116,7 +119,8 @@ internal sealed class PlayerSessions
                 var previousEye = current.Position;
                 var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                     current.Movement, out var accepted, airJumps: current.AirJumps, platforms,
-                    slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor);
+                    slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
+                    ledge: current.LedgeClaimed);
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
                 current.StaleFallSpeed = 0f;
@@ -406,6 +410,8 @@ internal sealed class PlayerSessions
             writer.Write(pour.HasValue);
             if (pour is { } cell)
                 StationNetCodec.WriteCell(writer, cell.X, cell.Y, cell.Z);
+            // Its ledge hold and how far up it the body is, which the others pose it by
+            writer.Write(player.LedgeClaimed ? player.LedgeReport : (byte)0);
         }
         _state.Broadcast(writer.ToArray());
     }

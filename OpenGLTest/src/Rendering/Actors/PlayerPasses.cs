@@ -168,8 +168,9 @@ internal sealed class PlayerPasses : IDisposable
     private void DrawRemoteHeldItem(RemotePlayer remote, ushort heldId, bool offhand, in Matrix4x4 viewProj,
         EntityLightSample light)
     {
-        // An empty left hand shows nothing (an empty right hand still shows the assumed blade for the swing pose)
-        if (offhand && heldId == 0) return;
+        // An empty left hand shows nothing (an empty right hand still shows the assumed blade for the swing pose), and
+        // both hands on a ledge hold nothing (LedgePose)
+        if (offhand && heldId == 0 || remote.Model.Ledge.HidesHeld) return;
         if (heldId != 0 && BlockType.ById[heldId] is { } block)
         {
             var cube = _owner.BlockCubes.Get(heldId);
@@ -285,7 +286,8 @@ internal sealed class PlayerPasses : IDisposable
     internal void RenderHeldItem(Camera camera, PlayerModel player, ushort selectedId, bool hasHeld,
         float timeSeconds, float headingDegrees, bool offhand = false)
     {
-        if (camera == null || player == null || selectedId == 0 || !hasHeld) return;
+        // Both hands on a ledge hold nothing (LedgePose)
+        if (camera == null || player == null || selectedId == 0 || !hasHeld || player.Ledge.HidesHeld) return;
 
         var backOffset = player.FirstPersonBack * (1f - camera.ShoulderBlend);
         var viewProj = camera.GetViewProjection();

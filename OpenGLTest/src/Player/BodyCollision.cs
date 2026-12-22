@@ -93,11 +93,14 @@ internal static class BodyCollision
     /// (<see cref="PlayerBodyProbe"/>) by the very rule the client's own physics moves it under.
     /// An unloaded cell reads as air.
     /// </summary>
-    public static bool BodyCollides(Vector3 eyePosition, ChunkManager chunkManager)
-    {
-        var min = BodyMin(eyePosition);
-        var max = BodyMax(eyePosition);
+    public static bool BodyCollides(Vector3 eyePosition, ChunkManager chunkManager) =>
+        BoxCollides(BodyMin(eyePosition), BodyMax(eyePosition), chunkManager);
 
+    /// <summary>Whether the box from <paramref name="min"/> to <paramref name="max"/> overlaps what blocks the player's
+    /// body, by the very rule of <see cref="BodyCollides"/>: the ledge probes (<see cref="Ledge.LedgeRules"/>) test the
+    /// space in front of and over the body with it, so a slab or a stair is caught by its real shape.</summary>
+    internal static bool BoxCollides(Vector3 min, Vector3 max, ChunkManager chunkManager)
+    {
         VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
 
         for (var x = minX; x <= maxX; x++)

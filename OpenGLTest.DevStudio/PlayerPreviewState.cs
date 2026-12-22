@@ -7,6 +7,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.DevStudio;
@@ -35,6 +36,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Surface = "surface";
     public const string Fly = "fly";
     public const string Climb = "climb";
+    public const string Ledge = "ledge";
     public const string Punch = "punch";
     public const string HeavyPunch = "heavy punch";
     public const string Slice = "slice";
@@ -66,7 +68,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb,
+        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Pour, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -101,6 +103,16 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float LandingFallSpeed = 15f;
     private const float SwimSpeedAhead = 4f;
     private const float FlyCycleSeconds = 4f;
+    // The ledge cycle: a hang, a pull halfway up at the climb speed, the slide back down to the hang, another hang, the
+    // whole climb over the top, and a rest standing on it, each leg at the game's own speed (LedgeConfig)
+    private const float LedgeHangSeconds = 0.8f;
+    private const float LedgeHalfway = 0.5f;
+    private const float LedgeStandSeconds = 0.7f;
+    private const float LedgeHalfUpSeconds = LedgeHalfway * LedgeGrip.PathLength / LedgeConfig.ClimbSpeed;
+    private const float LedgeSlideSeconds = LedgeHalfway * LedgeGrip.PathLength / LedgeConfig.SlideBackSpeed;
+    private const float LedgeClimbSeconds = LedgeGrip.PathLength / LedgeConfig.ClimbSpeed;
+    private const float LedgeCycleSeconds = 2f * LedgeHangSeconds + LedgeHalfUpSeconds + LedgeSlideSeconds
+                                            + LedgeClimbSeconds + LedgeStandSeconds;
     // How long the throw charge takes to build, how long it is held cocked, how long death holds the body down.
     private const float ThrowChargeSeconds = 0.8f;
     private const float ThrowHoldSeconds = 0.35f;
@@ -160,7 +172,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Guard or ShieldGuard or Pour;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Guard or ShieldGuard or Pour;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -168,6 +180,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Walk or Run or Sneak or Idle or SwimIdle => 2f,
         // One hand-over-hand cycle up a rope at the climb speed
         Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
+        Ledge => LedgeCycleSeconds,
         // About two slow sculls of the surface float
         Surface => 3f,
         // One slow ramp from hovering up to the full-speed trail and back
@@ -270,6 +283,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _clock += deltaTime;
         _model.HoldingOffhand = Mode == ShieldGuard;
         _model.HoldingItem = !_model.HoldingOffhand;
+        _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null);
 
         switch (Mode)
         {
@@ -319,6 +333,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Climb:
                 // Going up a rope, exactly as the world feeds it: supported, at the climb speed
                 _model.Update(deltaTime, 0f, grounded: true, verticalVelocity: PlayerConfig.ClimbSpeed, climbing: true);
+                break;
+            case Ledge:
+                // On a ledge, exactly as the world feeds it: supported, the hold's progress set above
+                _model.Update(deltaTime, 0f, grounded: true);
                 break;
             case Land:
                 Landing(deltaTime);
@@ -473,6 +491,17 @@ public sealed class PlayerPreviewState : IPreviewDriver
     // the game (idle: the arms rest in front and only the floating bob shows).
     // Creative flight as the world feeds it: no walk speed, the whole speed as the flight speed, ramping
     // from a hover to the speed the legs are fully trailed at and back so one cycle shows the whole range
+    // The ledge cycle's climb progress t seconds in, or null once it stands on top
+    private static float? LedgeProgressAt(float t)
+    {
+        if ((t -= LedgeHangSeconds) < 0f) return 0f;
+        if (t < LedgeHalfUpSeconds) return LedgeHalfway * t / LedgeHalfUpSeconds;
+        if ((t -= LedgeHalfUpSeconds) < LedgeSlideSeconds) return LedgeHalfway * (1f - t / LedgeSlideSeconds);
+        if ((t -= LedgeSlideSeconds) < LedgeHangSeconds) return 0f;
+        if ((t -= LedgeHangSeconds) < LedgeClimbSeconds) return t / LedgeClimbSeconds;
+        return null;
+    }
+
     private void Flying(float dt)
     {
         var ramp = 0.5f * (1f - MathF.Cos(_clock / FlyCycleSeconds * MathF.Tau));

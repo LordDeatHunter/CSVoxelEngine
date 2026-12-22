@@ -32,6 +32,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Dens;
@@ -143,6 +144,10 @@ public sealed class GameServerTests : IDisposable
         /// by name (null for none).</summary>
         public readonly Dictionary<string, (int X, int Y, int Z)?> ListedPour = new();
 
+        /// <summary>Each listed player's ledge byte (<see cref="VoxelEngine.Player.Ledge.LedgeClimb.ToWire"/>) from the
+        /// newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
+        public readonly Dictionary<string, byte> ListedLedge = new();
+
         /// <summary>The newest reel minigame bar this angler was sent (<see cref="NetMessage.FishingState"/>), null for none
         /// up, and every bar's outcome in arrival order.</summary>
         public FishingBarState? Bar;
@@ -251,6 +256,7 @@ public sealed class GameServerTests : IDisposable
                             reader.ReadMaterial();
                             reader.ReadByte();
                             ListedPour[name] = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
+                            ListedLedge[name] = reader.ReadByte();
                         }
                         break;
                     }
@@ -398,7 +404,8 @@ public sealed class GameServerTests : IDisposable
         SendState(client, client.Server!.Value.Spawn, flags);
 
     // A PlayerState at eye with the given mode request, acking the newest correction applied
-    private static void SendState(NetworkClient client, Vector3 eye, NetPlayerFlags flags, int correctionAck = 0)
+    private static void SendState(NetworkClient client, Vector3 eye, NetPlayerFlags flags, int correctionAck = 0,
+        byte ledge = 0)
     {
         using var writer = new PacketWriter(NetMessage.PlayerState);
         writer.Write(eye);
@@ -406,6 +413,7 @@ public sealed class GameServerTests : IDisposable
         writer.Write(0f);
         writer.Write((byte)flags);
         writer.Write(correctionAck);
+        writer.Write(ledge);
         client.Send(writer.ToArray());
     }
 
@@ -1729,6 +1737,102 @@ public sealed class GameServerTests : IDisposable
         var sw = Stopwatch.StartNew();
         while (!Listed() && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
         Assert.True(Listed(), "the watcher never saw the air jump");
+    }
+
+    [Fact]
+    public void AGlovedClimberHangsAndClimbsUncorrectedAndTheWatcherSeesTheClimb()
+    {
+        using var climber = Connect("Climber");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(climber.Server!.Value.Spawn);
+        var player = PlayerOf(climber);
+        var inbox = InboxOf(climber);
+        var watching = InboxOf(watcher);
+        var chunks = _world.GetChunkManager();
+
+        // A wall three high one cell east of the feet, across the arena
+        for (var z = arena.Z - 3; z <= arena.Z + 3; z++)
+        for (var y = arena.Y; y < arena.Y + 3; y++)
+            SetCell(new Vector3(arena.X + 1, y, z), Dirt);
+        var resting = arena.Y + 0.01f;
+        var start = new Vector3(arena.X + 1 - PlayerPhysics.PlayerRadius - 0.01f, resting + Camera.EyeHeight, arena.Eye.Z);
+        Assert.True(LedgeRules.TryGrab(start with { Y = arena.Y + 3.1f }, Vector3.UnitX, 0f, chunks, out var grip));
+
+        var dt = (float)NetworkConfig.NetPlayerStateSeconds;
+        var ack = 0;
+        void Send(Vector3 eye, NetPlayerFlags flags, byte ledge)
+        {
+            SendState(climber, eye, flags, ack, ledge);
+            Tick(dt);
+        }
+        void Settle(Vector3 eye)
+        {
+            var sw = Stopwatch.StartNew();
+            while (player.Position != eye && sw.Elapsed.TotalSeconds < 15) Tick(dt);
+            Assert.Equal(eye, player.Position);
+        }
+
+        // A jump up the wall's face to the hang height, then a hang far past the hover grace
+        void JumpAndHang(byte hold)
+        {
+            Send(start, NetPlayerFlags.None, 0);
+            Settle(start);
+            for (var t = dt; ; t += dt)
+            {
+                var feet = resting + PlayerPhysics.JumpSpeed * t - 0.5f * PlayerPhysics.Gravity * t * t;
+                if (feet + Camera.EyeHeight >= grip.HangEye.Y) break;
+                Send(start with { Y = feet + Camera.EyeHeight }, NetPlayerFlags.Airborne, 0);
+            }
+            for (var t = 0f; t < 3f * NetworkConfig.NetHoverGraceSeconds; t += dt)
+                Send(grip.HangEye, NetPlayerFlags.Airborne, hold);
+        }
+
+        // Bare-handed the claim is a hover, and the server pulls the body down
+        JumpAndHang(LedgeClimb.ToWire(true, 0f));
+        Assert.NotEmpty(inbox.PlayerCorrections);
+        Assert.False(player.LedgeClaimed);
+
+        var gloves = ContentRegistry.RequireItem("grippy_gloves").Id;
+        Assert.True(player.Inventory.Add(gloves));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == gloves).InstanceId));
+        // Ack the newest correction, as the client would, until the server takes states again
+        var acking = Stopwatch.StartNew();
+        while (player.Position != start && acking.Elapsed.TotalSeconds < 15)
+        {
+            ack = inbox.PlayerCorrections[^1].Seq;
+            Send(start, NetPlayerFlags.None, 0);
+        }
+        Assert.Equal(start, player.Position);
+        inbox.PlayerCorrections.Clear();
+
+        // Gloved, the same hang stands, and no click is taken from the hanging hands
+        JumpAndHang(LedgeClimb.ToWire(true, 0f));
+        Assert.True(player.HoldsLedge(chunks));
+        var wallTop = new Vector3(arena.X + 1, arena.Y + 2, arena.Z);
+        var aim = Vector3.Normalize(wallTop + new Vector3(0.5f) - grip.HangEye);
+        Assert.False(AwaitResult(climber, SendWorld(climber, WorldIntent.BreakStart(grip.HangEye, aim, wallTop))));
+
+        // The climb over the top, watched halfway
+        var sawClimb = false;
+        for (var p = 0f; p < 1f; p += LedgeConfig.ClimbSpeed / LedgeGrip.PathLength * dt)
+        {
+            Send(grip.EyeAt(p), NetPlayerFlags.Airborne, LedgeClimb.ToWire(true, p));
+            sawClimb |= watching.ListedLedge.TryGetValue("Climber", out var seen) && LedgeClimb.FromWire(seen) > 0.2f;
+        }
+        Send(grip.StandEye, NetPlayerFlags.None, 0);
+        Settle(grip.StandEye);
+        Assert.Empty(inbox.PlayerCorrections);
+        Assert.True(sawClimb, "the watcher never saw the climb");
+        var sw = Stopwatch.StartNew();
+        while ((!watching.ListedLedge.TryGetValue("Climber", out var after) || after != 0) && sw.Elapsed.TotalSeconds < 10)
+            Tick(dt);
+        Assert.Equal(0, watching.ListedLedge["Climber"]);
+
+        // Standing on top the hands are free again
+        Assert.False(player.LedgeClaimed);
+        var below = Vector3.Normalize(wallTop + new Vector3(0.5f) - grip.StandEye);
+        Assert.True(AwaitResult(climber, SendWorld(climber, WorldIntent.BreakStart(grip.StandEye, below, wallTop))));
     }
 
     [Fact]

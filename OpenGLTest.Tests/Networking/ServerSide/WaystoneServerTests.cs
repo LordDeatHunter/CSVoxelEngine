@@ -234,7 +234,7 @@ public sealed class WaystoneServerTests : IDisposable
     private static void SendState(NetworkClient client, Vector3 eye, int ack)
     {
         using var writer = new PacketWriter(NetMessage.PlayerState);
-        writer.Write(eye).Write(0f).Write(0f).Write((byte)0).Write(ack);
+        writer.Write(eye).Write(0f).Write(0f).Write((byte)0).Write(ack).Write((byte)0);
         client.Send(writer.ToArray());
     }
 

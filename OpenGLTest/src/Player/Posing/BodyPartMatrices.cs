@@ -20,6 +20,8 @@ internal sealed class BodyPartMatrices
         var rig = _model.Rig;
         Vector3 Pivot(string name) => rig.Parts[name].Pivot;
         var feet = eyePos - new Vector3(0f, Camera.EyeHeight, 0f);
+        // Where the feet really are: the shift back below moves the drawn body, never a ledge's edge the hands hold
+        var trueFeet = feet;
         // A body mod is applied on top of the torso lean: the swim tips the whole body forward about the hips.
         var mods = _model.Secondary.ComputeMods();
         // A bow's draw turns the body side-on, the left shoulder (the bow's) leading, while
@@ -92,6 +94,7 @@ internal sealed class BodyPartMatrices
             _model.Overlays.ApplyArmFrames(side, ref upper, ref fore);
             BowArm(pivot, side, ref upper, ref fore);
             PourArm(pivot, side, ref upper, ref fore);
+            LedgeArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
             // is taken back out of the arm's yaw and its hand path stays where it was; an idle arm simply follows
@@ -135,6 +138,21 @@ internal sealed class BodyPartMatrices
             var hand = PourPose.HandTarget(Vector3.Transform(shoulder, torsoFrame), _model.PourTarget,
                 PlayerRig.UpperArmLength - _model.HandDepth());
             _model.Pour.ApplyArm(shoulder, Vector3.Transform(hand, toTorso), _model.HandDepth(), ref upper, ref fore);
+        }
+
+        // A ledge's hold: both fists are put on the edge (LedgePose.HandOnEdge, in the body's own space), worked out in the
+        // world and brought into the torso's space like the bow's, the elbows down along the wall and a little out
+        void LedgeArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            var ledge = _model.Ledge;
+            if (!ledge.Holds || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var mirror = new Vector3(_model.ArmsSwapped ? -1f : 1f, 1f, 1f);
+            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
+            var hand = Vector3.Transform(Vector3.Transform(ledge.HandOnEdge(side), root) + trueFeet - feet, toTorso) * mirror;
+            var (solvedUpper, solvedFore) = ArmSolver.Reach(hand - shoulder, new Vector3(side * 0.35f, -1f, 0.15f),
+                -_model.HandDepth());
+            LimbFrames.Blend(ref upper, solvedUpper, ledge.Blend);
+            LimbFrames.Blend(ref fore, solvedFore, ledge.Blend);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its

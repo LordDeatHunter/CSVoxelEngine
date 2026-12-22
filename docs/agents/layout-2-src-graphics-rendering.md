@@ -475,7 +475,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from known
                                #   parts (SetKnownParts), wire values (see "Mana")
       PlayerStamina.cs         # GL-free stamina pool: activity-rated refill, sprint drain, whole-or-refused spends, exhaustion
-      StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming), which sets the refill
+      StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming, clinging), which sets the refill
       Guard/                   # the guard (held right-click with a shield or a sword), namespace VoxelEngine.Player.Guard
         PlayerGuard.cs         # GL-free guard state: raise (paid), up after the raise time, block, spent until re-pressed
         GuardState.cs          # lowered, raising, up, spent
@@ -485,6 +485,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PlayerDodge.cs         # GL-free dodge clock: start (paid), active (no blow lands), rest before the next
         DodgeDirection.cs      # left, right, back, back-left, back-right
         DodgeRules.cs          # which held keys make a jump a dodge, its heading and speed curve, the view's lean and dip
+      Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
+        LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
+        LedgeGrip.cs           # a caught edge: wall normal, top, hang eye, and the one climb path (EyeAt(progress))
+        LedgeRules.cs          # GL-free ledge rules: the grab test, room to climb, the edge still there, the server's HoldsBody
+        LedgeStep.cs           # what a frame on the ledge did: still holding, let go, or finished on top
       SavedPlayerPools.cs      # restores a saved player's inventory, then sizes the mana for its known parts, then
                                #   health and mana (singleplayer and a server's players share the order)
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
@@ -504,6 +509,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       BladeSwingFrame.cs     # what the right arm, the body and the held blade do on one frame of a blade swing (a slice
                                #   or a sword swing): the one struct the body code reads of either
         BodyPartMatrices.cs    # the world matrices of the body parts and the held item's hand anchor (GetPartMatrix/GetHandAnchorMatrix bodies)
+        LedgePose.cs           # the ledge hang and climb: the hands on the edge, the legs and lean by the climb's progress
         FlightPose.cs          # the creative-flight pose: legs sway and trail bent back, the torso leans, scaling with flight speed to the PlayerConfig.Flight* caps
         LimbFrames.cs          # the arm-frame builders (FrameOf, UpperFrame, ForeFrame, Blend) and the shoulder socket
         PoseBuilder.cs         # assembles the frame's joint pose: gait and jump blend, then swim, mods, jab, throw and use in order
