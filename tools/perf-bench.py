@@ -10,7 +10,7 @@ and VOXEL_ARMS (Core/FrameArms: an A/B inside one process). See "Benchmarking" i
   python tools/perf-bench.py report <folder>                            print the report again
 
 An --exe root is a repo checkout (or a git worktree) already built in Release."""
-import argparse, csv, json, os, subprocess, sys, tempfile, time
+import argparse, csv, ctypes, json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 
@@ -36,9 +36,24 @@ def run_one(root, scenario, log, graphics, arms, extra, time_of_day, timeout):
     env.update(extra)
     log.unlink(missing_ok=True)  # a crashed run must not report an earlier run's frames
     with open(log.with_suffix('.log'), 'w', encoding='utf-8') as out:
-        code = subprocess.run([str(exe)], cwd=game, env=env, stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
+        with subprocess.Popen([str(exe)], cwd=game, env=env, stdout=out, stderr=subprocess.STDOUT) as process:
+            try:
+                code = process.wait(timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                raise
+            peak = peak_memory(process)
     if code or not log.exists():
         sys.exit(f'{exe} exited with {code}, frame log {"written" if log.exists() else "missing"}; see {log.with_suffix(".log")}')
+    return peak
+
+
+def peak_memory(process):
+    """The most memory a finished process held (peak commit, driver included) in MB; None where the OS is not asked."""
+    if os.name != 'nt': return None
+    counters = (ctypes.c_size_t * 10)()     # PROCESS_MEMORY_COUNTERS: two DWORDs, then eight SIZE_Ts, the last the peak commit
+    if not ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(int(process._handle)), counters, 72): return None
+    return round(counters[8] / 2 ** 20)
 
 
 def load(path):
@@ -152,6 +167,8 @@ def report(folder):
     arms = meta['arms']
     head = runs[names[0]][0][0]
     print(f"{meta['scenario']}, graphics {meta['graphics'] or 'saved'}, VOXEL_TIME {meta['time']}, {meta['rounds']} round(s)")
+    for name, peaks in meta.get('peaks', {}).items():
+        if None not in peaks: print(f'  peak memory {name}: ' + ', '.join(f'{p:,}' for p in peaks) + ' MB')
     for phase in phases(runs[names[0]][0][2]):
         print(f'\n== {phase}')
         print(f"  {'build':14}{'round':>5}{'fps':>7}{'1%low':>7}{'mean':>7}{'p50':>7}{'p99':>7}{'max':>7}{'cpu':>7}{'gpu':>7}{'wait':>6}{'gc':>6}{'>8ms':>6}  bound")
@@ -214,14 +231,16 @@ def main():
     folder = Path(args.out or Path(tempfile.gettempdir()) / f'perf-bench-{time.strftime("%Y%m%d-%H%M%S")}')
     folder.mkdir(parents=True, exist_ok=True)
     order = list(exes)
+    peaks = {name: [] for name in order}
     for r in range(1, args.rounds + 1):
         # Every other round runs backward, so a slow drift (heat, another program) falls on both builds alike
         for name in order if r % 2 else reversed(order):
             print(f'-- round {r} {name}', flush=True)
-            run_one(Path(exes[name]).resolve(), args.scenario, folder / f'{name}.r{r}.csv', args.graphics, args.arms,
+            peak = run_one(Path(exes[name]).resolve(), args.scenario, folder / f'{name}.r{r}.csv', args.graphics, args.arms,
                     extra_env(args.env, name), args.time, args.timeout)
+            peaks[name].append(peak)
     (folder / 'meta.json').write_text(json.dumps(dict(exes=order, rounds=args.rounds, scenario=args.scenario,
-        graphics=args.graphics, arms=args.arms, time=args.time)), encoding='utf-8')
+        graphics=args.graphics, arms=args.arms, time=args.time, peaks=peaks)), encoding='utf-8')
     report(folder)
     print(f'\nFrame logs in {folder}')
 

@@ -700,6 +700,14 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Eight GC heaps instead of one (F91)** (2026-12-22, i5-12600KF and RTX 3070, .NET 10.0.5, 2 rounds): random 4-16 ms waits of the main
+  thread while streaming, with 0.1 ms of CPU used, no GC pause and no `Monitor` contention, were the workstation GC's one allocation lock,
+  which the workers and the main thread share. `ServerGarbageCollection` with `GCHeapCount` 8 took them from 47 to 4 in a hosted flight.
+  Hosted flying 172 to 192 fps, p99 14.4 to 10.3 ms, frames over 8 ms 177 to 62 in 8 s; singleplayer flying: mean unchanged, main-thread CPU
+  2.77 to 2.39 ms, frames over 8 ms 35 to 12, GC time 0.18 to 0.02 ms a frame. **Price**: peak memory +0.3 to +0.45 GB (~4.1 to ~4.55), and
+  the single worst frame of a flight 13 to 17-23 ms, one rarer and larger collection. Tried and dropped: the adaptive heap count (one
+  38-46 ms frame), 4 heaps (a little behind 8), a 16 or 32 MB gen0 cap and unpinned GC threads (no smaller worst frame).
+
 - **The server sends and builds off the frame (F89, network half)** (2026-12-22, RTX 3070, `perf-hosted`, 3 interleaved pairs): each
   connection writes on its own thread (`OutboundQueue`), which also packs chunks and columns, and far-LOD regions are built and hashed on a
   pool thread. Flying frame 6.74 to 5.78 ms (-14.2% ±0.59 ms), 147 to 173 fps, `hostNet` 2.07 to 0.35 ms; settled 3.93 to 3.78 ms, and
