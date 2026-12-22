@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using VoxelEngine.Chunks.Meshing;
 
 namespace VoxelEngine.Settings;
 
@@ -9,7 +10,8 @@ namespace VoxelEngine.Settings;
 /// for one run without touching the settings file, so a perf-lab capture can price one feature by switching it off.
 /// A token is a preset name (<c>low</c>, <c>medium</c>, <c>high</c>, <c>ultra</c>, or <c>recommended</c> for the
 /// hardware's) or <c>option=value</c>, the option a <see cref="GraphicsOptions"/> member name (case ignored) and the
-/// value a number or, for a switch, <c>on</c>/<c>off</c>/<c>1</c>/<c>0</c>/<c>true</c>/<c>false</c>. Tokens apply in
+/// value a number or, for a switch, <c>on</c>/<c>off</c>/<c>1</c>/<c>0</c>/<c>true</c>/<c>false</c>; <c>leaves</c> takes a
+/// style name (<c>fast</c>, <c>balanced</c>, <c>fancy</c>) and <c>fancyleaves=on|off</c> still picks fancy or fast. Tokens apply in
 /// order, so <c>high,shadows=off</c> is High without the shadow pass. GL-free.
 /// </summary>
 public static class GraphicsOverride
@@ -56,7 +58,8 @@ public static class GraphicsOverride
         {
             "shadows" when on is { } b => o with { Shadows = b },
             "shadowquality" when number is { } n && n == MathF.Floor(n) => o with { ShadowQuality = (int)n },
-            "fancyleaves" when on is { } b => o with { FancyLeaves = b },
+            "leaves" when LeafStyle.TryParse(value, out var style) => o with { Leaves = style },
+            "fancyleaves" when on is { } b => o with { Leaves = LeafStyle.FromFancy(b) },
             "fringedistance" when number is { } n && n == MathF.Floor(n) => o with { FringeDistance = (int)n },
             "godrays" when on is { } b => o with { Godrays = b },
             "contactao" when on is { } b => o with { ContactAo = b },

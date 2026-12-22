@@ -19,7 +19,7 @@ sampler's REPEAT tiles it, so UVs are never atlas-absolute), sun/block bytes at 
 `IsSwaying`; attribute 6 is gone; on a sway vertex the **alpha byte is its sway weight**,
 `Vertex.SwayWeight`/`EncodeSwayWeight`: 255 on canopy leaves, eased from 0 at a rooted plant's base
 to 255 at its tip, never 253/254, and the vertex shader hands the fragment an alpha of 1, so
-the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; the one exception is a fast-style
+the exact-byte water/opaque-foliage flags only ever see non-swaying vertices; the one exception is a closed-style (fast or balanced)
 canopy leaf, which keeps `Vertex.OpaqueFoliageAlpha` (253), sways at full weight and hands the flag on, see "Leaf fringe";
 252, `Vertex.OneSidedAlpha`, flags a one-sided translucent face, see "Translucent solids"), the `ushort Layer` at 28 (attribute location 7, an integer attribute) and the `ushort
 WaterSurface` at 30 (attribute location 8, also integer): the baked water surface over a
@@ -226,7 +226,7 @@ the normal `WalledArea` fixture.
 **32-bit chunk indices.** A chunk's index lists are `uint` (`ChunkMeshData`, `MeshBufferPool`, every emitter's
 `List<uint>`/`ref uint indexOffset`) and drawn with
 `DrawElementsType.UnsignedInt` (`ChunkDrawBatch`), so no build has a vertex limit. A dense chunk needs it: a snowy
-spruce forest with Fancy Leaves (open leaf faces, fringe fins, snow on the leaves) passes 65,536 vertices, and the
+spruce forest with Fancy leaves (open leaf faces, fringe fins, snow on the leaves) passes 65,536 vertices, and the
 old `ushort` lists stopped emitting there, which dropped the chunk's last-built quads (the per-cell logs and snow
 layers, built after the greedy faces) while the cells stayed solid. The meshes that reuse the emitters (the mining pop's
 `BlockPopGeometry`, `CellMesher`, `BlockCubeCache`'s debris and drop cubes, a felled tree) go through `Mesh`'s `uint`
@@ -267,18 +267,23 @@ it from the face's keying step with the face's own decoded corner values, and th
 quad, so both paths agree (`LeafFringeTests`). It sways and takes the leaves' biome tint (sampled at the face's corners)
 and is an alpha-tested tile in `BlockType.CutoutTiles`. A felled crown (`CellBatchMesher`) carries it too.
 
-**Fancy Leaves.** The fringe and the open leaf-vs-leaf faces are the fancy style, the graphics setting
-`GameSettings.FancyLeaves` (default `SurfaceShadingConfig.FancyLeaves`), which `MenuInput.SyncWindowSettings` hands to the
-mesher as `LeafStyle.Fancy` (a volatile static the mesh threads read). Off is the fast style: `LeafFringe.Grows` grows no
-fin, `LeafStyle.Hides` culls a fringe leaf's face against another fringe leaf in both mesh paths (the crown closes like a
-solid block), and `LeafStyle.FaceAlpha` gives every remaining leaf face `Vertex.OpaqueFoliageAlpha`, the far LOD's
-opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture holes with the leaf color (gray times
-the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the hollow crown through them. The shadow
-pass still cuts the holes. A change remeshes every loaded chunk whose palette may hold a fringe leaf
-(`ChunkManager.RemeshFoliage`); a build already in flight meshes again. Client-side only: the server meshes nothing.
-`LeafStyleTests`; `visual-examples/fancy-leaves.json` (the `fancyleaves` scenario op) films a forest both ways. With
-the fancy style on, the **Leaf Fringe Distance** option draws the fins only on chunks within its reach (see "Shadow
-caster range"); `visual-examples/fringe-distance.json` (the `fringedistance` op) films and times every level.
+**Leaves (Fast, Balanced, Fancy).** How canopy leaves mesh is the graphics setting `GameSettings.Leaves` (High and Ultra
+Fancy, Medium and Low Fast), which `MenuInput.SyncWindowSettings` hands to the mesher as `LeafStyle.Current` (a volatile
+static the mesh threads read).
+- **Fancy** (the default): the fringe, and every leaf-vs-leaf face open.
+- **Fast**: no fringe (`LeafFringe.Grows`), and a closed crown: `LeafStyle.Hides` culls a fringe leaf's face against another
+  fringe leaf in both mesh paths, like a solid block, and `LeafStyle.FaceAlpha` gives every remaining leaf face
+  `Vertex.OpaqueFoliageAlpha`, the far LOD's opaque-foliage flag, so `test-fragment.glsl`'s `lodLeaves` path fills the texture
+  holes with the leaf color (gray times the biome tint, or `uLodLeafColor` on an untinted species) instead of showing the
+  hollow crown through them. The shadow pass still cuts the holes.
+- **Balanced**: the closed crown of Fast with the fringe of Fancy, so the outline stays bushy. A style that instead kept the
+  outer leaves open and closed only the leaves behind them gained nothing (`plans/PERF.md`, F76 under Ruled out).
+
+A change remeshes every loaded chunk whose palette may hold a fringe leaf (`ChunkManager.RemeshFoliage`); a build already in
+flight meshes again. Client-side only: the server meshes nothing. `LeafStyleTests`; `visual-examples/fancy-leaves.json` (the
+`fancyleaves` scenario op) films an oak and a forest in all three. With a style that grows the fringe, the **Leaf Fringe
+Distance** option draws the fins only on chunks within its reach (see "Shadow caster range");
+`visual-examples/fringe-distance.json` (the `fringedistance` op) films and times every level.
 
 **Biome-tinted grass and leaves.** Grass and every species' leaves (`oak_leaves`, `spruce_leaves`,
 `baobab_leaves`, `stone_pine_leaves`, all on the `foliage` palette) take their color from the

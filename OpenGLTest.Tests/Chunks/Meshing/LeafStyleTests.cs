@@ -9,10 +9,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Chunks.Meshing;
 
 /// <summary>
-/// The Fancy Leaves setting (<see cref="LeafStyle"/>): the fast style grows no fringe, hides a leaf
-/// face against another leaf (the crown closes) and flags every leaf face opaque so the shader fills
-/// its holes; the fancy style keeps both faces between leaves and never flags them. Both mesh paths
-/// agree either way, and a style change remeshes exactly the chunks that may hold leaves. Runs alone:
+/// The Leaves setting (<see cref="LeafStyle"/>): the closed styles (fast and balanced) hide a leaf
+/// face against another leaf and flag every leaf face opaque so the shader fills its holes; the fancy
+/// style keeps both faces between leaves and never flags them. Fast alone grows no fringe. Both mesh paths
+/// agree in every style, and a style change remeshes exactly the chunks that may hold leaves. Runs alone:
 /// the style is process-wide.
 /// </summary>
 [Collection("Leaf style")]
@@ -20,7 +20,7 @@ public sealed class LeafStyleTests : IDisposable
 {
     public LeafStyleTests() => TestContent.EnsureLoaded();
 
-    public void Dispose() => LeafStyle.Fancy = true;
+    public void Dispose() => LeafStyle.Current = LeafStyle.Fancy;
 
     private static IEnumerable<BlockType> FringeBlocks() => BlockType.Types.Values.Where(t => t.HasFringe);
 
@@ -51,55 +51,82 @@ public sealed class LeafStyleTests : IDisposable
 
     private static byte Alpha(Vertex v) => (byte)(v.PackedColor >> 24);
 
+    private static List<Vertex> Fins(BlockType type, List<Vertex> vertices) =>
+        vertices.Where(v => v.Layer == type.FringeTile).ToList();
+
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void FastLeavesGrowNoFringeAndCloseTheCrown(bool greedy)
+    [InlineData(LeafStyle.Fast, true)]
+    [InlineData(LeafStyle.Fast, false)]
+    [InlineData(LeafStyle.Balanced, true)]
+    [InlineData(LeafStyle.Balanced, false)]
+    public void AClosedStyleHidesTheFacesBetweenLeavesAndFillsTheRest(int style, bool greedy)
     {
         var blocks = FringeBlocks().ToList();
         Assert.NotEmpty(blocks);
         Vector3[] pair = [new(8, 8, 8), new(9, 8, 8)];
         foreach (var leaves in blocks)
         {
-            LeafStyle.Fancy = true;
+            LeafStyle.Current = LeafStyle.Fancy;
             var fancy = Mesh(leaves, greedy, pair);
-            LeafStyle.Fancy = false;
-            var fast = Mesh(leaves, greedy, pair);
+            LeafStyle.Current = style;
+            var closed = Mesh(leaves, greedy, pair);
 
-            Assert.Contains(fancy, v => v.Layer == leaves.FringeTile);
-            Assert.DoesNotContain(fast, v => v.Layer == leaves.FringeTile);
-            // The fancy pair keeps the two faces that look at each other; the fast pair hides them
-            Assert.Equal(FaceArea(leaves, fancy) - 2f, FaceArea(leaves, fast), 3);
-            Assert.All(fast, v => Assert.Equal(Vertex.OpaqueFoliageAlpha, Alpha(v)));
+            // The fancy pair keeps the two faces that look at each other; the closed pair hides them
+            Assert.Equal(FaceArea(leaves, fancy) - 2f, FaceArea(leaves, closed), 3);
+            Assert.All(closed.Where(v => v.Layer != leaves.FringeTile),
+                v => Assert.Equal(Vertex.OpaqueFoliageAlpha, Alpha(v)));
             Assert.DoesNotContain(fancy, v => Alpha(v) == Vertex.OpaqueFoliageAlpha);
         }
     }
 
-    [Fact]
-    public void FastLeavesStillShowTheirFacesAgainstOtherBlocksAndKeepSwaying()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyFastLeavesLoseTheFringe(bool greedy)
     {
+        Vector3[] pair = [new(8, 8, 8), new(9, 8, 8)];
         foreach (var leaves in FringeBlocks())
         {
-            LeafStyle.Fancy = false;
-            var lone = Mesh(leaves, greedy: true, new Vector3(8, 8, 8));
-            LeafStyle.Fancy = true;
-            var fancyLone = Mesh(leaves, greedy: true, new Vector3(8, 8, 8));
-            Assert.Equal(FaceArea(leaves, fancyLone), FaceArea(leaves, lone), 3);
-            if (leaves.Sway)
-                Assert.All(lone, v => Assert.Equal(1f, v.SwayWeight));
+            LeafStyle.Current = LeafStyle.Fancy;
+            var fancy = Fins(leaves, Mesh(leaves, greedy, pair));
+            Assert.NotEmpty(fancy);
+            LeafStyle.Current = LeafStyle.Balanced;
+            Assert.Equal(fancy, Fins(leaves, Mesh(leaves, greedy, pair)));
+            LeafStyle.Current = LeafStyle.Fast;
+            Assert.Empty(Fins(leaves, Mesh(leaves, greedy, pair)));
         }
     }
 
-    [Fact]
-    public void BothMeshPathsBakeTheSameFastLeaves()
+    [Theory]
+    [InlineData(LeafStyle.Fast)]
+    [InlineData(LeafStyle.Balanced)]
+    public void ClosedLeavesStillShowTheirFacesAgainstOtherBlocksAndKeepSwaying(int style)
+    {
+        foreach (var leaves in FringeBlocks())
+        {
+            LeafStyle.Current = style;
+            var lone = Mesh(leaves, greedy: true, new Vector3(8, 8, 8));
+            LeafStyle.Current = LeafStyle.Fancy;
+            var fancyLone = Mesh(leaves, greedy: true, new Vector3(8, 8, 8));
+            Assert.Equal(FaceArea(leaves, fancyLone), FaceArea(leaves, lone), 3);
+            if (leaves.Sway)
+                Assert.All(lone.Where(v => v.Layer != leaves.FringeTile), v => Assert.Equal(1f, v.SwayWeight));
+        }
+    }
+
+    [Theory]
+    [InlineData(LeafStyle.Fast)]
+    [InlineData(LeafStyle.Balanced)]
+    public void BothMeshPathsBakeTheSameClosedLeaves(int style)
     {
         Vector3[] cells = [new(8, 8, 8), new(9, 8, 8), new(9, 9, 8), new(4, 3, 12)];
-        LeafStyle.Fancy = false;
+        LeafStyle.Current = style;
         foreach (var leaves in FringeBlocks())
         {
             var greedy = Mesh(leaves, true, cells);
             var scalar = Mesh(leaves, false, cells);
             Assert.Equal(FaceArea(leaves, scalar), FaceArea(leaves, greedy), 3);
+            Assert.Equal(Fins(leaves, scalar).Count, Fins(leaves, greedy).Count);
             Assert.Equal(scalar.Select(Alpha).Distinct().Order(), greedy.Select(Alpha).Distinct().Order());
         }
     }

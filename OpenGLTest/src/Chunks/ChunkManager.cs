@@ -587,7 +587,7 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkMeshScheduler.MarkDirty"/>
     public void MarkDirty(Vector3 pos) => _meshScheduler.MarkDirty(pos);
 
-    /// <summary>Re-dirties every loaded chunk that may hold canopy leaves, after <see cref="LeafStyle.Fancy"/>
+    /// <summary>Re-dirties every loaded chunk that may hold canopy leaves, after <see cref="LeafStyle.Current"/>
     /// changed; the rest keep their meshes. A build already in flight keeps its entry, so it meshes again.
     /// Returns how many chunks were marked.</summary>
     public int RemeshFoliage()

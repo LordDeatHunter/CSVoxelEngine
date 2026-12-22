@@ -3,7 +3,7 @@ layout (location = 0) in vec3 vPosition;
 // rgb: shade (times the biome tint on a bit-4 face). Alpha: on a swaying vertex (bit 5) its sway
 // weight (Vertex.SwayWeight: 255 on canopy leaves, 0 at a plant's root up to 255 at its tip), except
 // 253, which no weight encodes to: the opaque-foliage flag (Vertex.OpaqueFoliageAlpha) of a canopy leaf
-// meshed in the fast leaf style, which sways at full weight; otherwise 254 flags water, 253 opaque
+// meshed in a closed (fast or balanced) leaf style, which sways at full weight; otherwise 254 flags water, 253 opaque
 // foliage (far LOD crowns) and 255 everything else.
 layout (location = 1) in vec4 vColor;
 layout (location = 2) in vec2 vTexCoord;
@@ -116,7 +116,7 @@ void main() {
     // Bit 5 flags a swaying vertex, whose alpha is then its sway weight: uniform on canopy
     // leaves, eased from nothing at a rooted plant's base to full at its tip (Vertex.SwayWeight).
     bool swaying = (vNormalBits & 32u) != 0u;
-    // A fast-style canopy leaf keeps the opaque-foliage flag (253) through to the fragment stage
+    // A closed-style canopy leaf keeps the opaque-foliage flag (253) through to the fragment stage
     bool opaqueFoliage = int(vColor.a * 255.0 + 0.5) == 253;
     float vSway = swaying ? (opaqueFoliage ? 1.0 : vColor.a) : 0.0;
 #ifdef CHUNK_DRAW

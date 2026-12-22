@@ -1,4 +1,6 @@
 using System.IO;
+using System.Text.Json.Nodes;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Settings;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
@@ -40,6 +42,59 @@ public sealed class GameSettingsTests
             Assert.Equal(3, GameSettings.GuiScaleIndex);
             Assert.Equal(ShadowQualities.Medium, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Auto, GameSettings.RenderScale);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            GameSettings.ResetToDefaults();
+        }
+    }
+
+    [Theory]
+    [InlineData(LeafStyle.Fast)]
+    [InlineData(LeafStyle.Balanced)]
+    [InlineData(LeafStyle.Fancy)]
+    public void EveryLeafStyleSurvivesASave(int style)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
+        try
+        {
+            GameSettings.ResetToDefaults();
+            GameSettings.Leaves = style;
+            GameSettings.Save(path);
+            Assert.False(JsonNode.Parse(File.ReadAllText(path))!.AsObject().ContainsKey("FancyLeaves"));
+
+            GameSettings.Leaves = style == LeafStyle.Fast ? LeafStyle.Fancy : LeafStyle.Fast;
+            GameSettings.Load(path);
+            Assert.Equal(style, GameSettings.Leaves);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+            GameSettings.ResetToDefaults();
+        }
+    }
+
+    [Theory]
+    [InlineData(true, LeafStyle.Fancy)]
+    [InlineData(false, LeafStyle.Fast)]
+    public void AFileWithTheOldFancyLeavesSwitchLoadsTheMatchingStyle(bool fancy, int style)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".json");
+        try
+        {
+            GameSettings.ResetToDefaults();
+            // Off the preset, so the file holds a Custom selector and its own options count
+            GameSettings.Bloom += 0.1f;
+            GameSettings.Save(path);
+            var file = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            file.Remove("Leaves");
+            file["FancyLeaves"] = fancy;
+            File.WriteAllText(path, file.ToJsonString());
+
+            GameSettings.Leaves = LeafStyle.Balanced;
+            Assert.True(GameSettings.Load(path));
+            Assert.Equal(style, GameSettings.Leaves);
         }
         finally
         {

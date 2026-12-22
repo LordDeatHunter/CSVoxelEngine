@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Settings;
 using Xunit;
 
@@ -48,6 +49,23 @@ public sealed class GraphicsOverrideTests
     }
 
     [Theory]
+    [InlineData("leaves=fast", LeafStyle.Fast)]
+    [InlineData("leaves=Balanced", LeafStyle.Balanced)]
+    [InlineData("leaves=fancy", LeafStyle.Fancy)]
+    [InlineData("fancyleaves=on", LeafStyle.Fancy)]
+    [InlineData("fancyleaves=off", LeafStyle.Fast)]
+    public void LeavesAreNamedOrSwitched(string token, int style)
+    {
+        var rejected = new List<string>();
+        var start = GraphicsPresets.Of(GraphicsPreset.High) with { Leaves = style == LeafStyle.Fast ? LeafStyle.Fancy : LeafStyle.Fast };
+
+        var result = GraphicsOverride.Apply(start, token, GraphicsPreset.High, rejected);
+
+        Assert.Empty(rejected);
+        Assert.Equal(start with { Leaves = style }, result);
+    }
+
+    [Theory]
     [InlineData("nonsense")]
     [InlineData("shadows=maybe")]
     [InlineData("bloom=lots")]
@@ -55,6 +73,7 @@ public sealed class GraphicsOverrideTests
     [InlineData("shadowquality=off")]
     [InlineData("noSuchOption=1")]
     [InlineData("99")]
+    [InlineData("leaves=bushy")]
     public void UnderstoodTokensApplyAndOthersAreRejectedWithoutEffect(string bad)
     {
         var rejected = new List<string>();

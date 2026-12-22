@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Networking;
 using VoxelEngine.Settings;
 using VoxelEngine.UI.Menus;
@@ -32,10 +34,10 @@ public static class GameSettings
     /// <summary>How the far shadow cascade is kept (<see cref="ShadowQualities"/>): Low none, Medium a laxer cached map,
     /// High the factory one.</summary>
     public static int ShadowQuality { get; set; }
-    /// <summary>The bushy leaf look (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>); applied by
+    /// <summary>How canopy leaves look, a style of <see cref="LeafStyle"/>; applied by
     /// <c>MenuInput.SyncWindowSettings</c>, which remeshes the leaves when it changes.</summary>
-    public static bool FancyLeaves { get; set; }
-    /// <summary>How far a chunk still draws the fancy leaves' fringe fins, a level of
+    public static int Leaves { get; set; }
+    /// <summary>How far a chunk still draws the leaves' fringe fins, a level of
     /// <see cref="VoxelEngine.Chunks.Meshing.FringeDistance"/>; the chunk passes read it every frame.</summary>
     public static int FringeDistance { get; set; }
     /// <summary>The light shafts through the canopy and clouds (<c>ScreenPasses.RenderGodrays</c>).</summary>
@@ -125,14 +127,14 @@ public static class GameSettings
     /// clamped like a load; values outside a row's range never come from a preset.</summary>
     public static GraphicsOptions Graphics
     {
-        get => new(Shadows, ShadowQuality, FancyLeaves, FringeDistance, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom,
+        get => new(Shadows, ShadowQuality, Leaves, FringeDistance, Godrays, ContactAo, LeafSway, SunSize, SunGlow, Bloom,
             CloudOpacity, WaterReflections, ReflectionIndex, WaterWaves, WaterRefraction, WaterCaustics, WaterSunShafts,
             RenderScale);
         set
         {
             Shadows = value.Shadows;
             ShadowQuality = Math.Clamp(value.ShadowQuality, ShadowQualities.Low, ShadowQualities.Ultra);
-            FancyLeaves = value.FancyLeaves;
+            Leaves = ClampLeaves(value.Leaves);
             FringeDistance = ClampFringeDistance(value.FringeDistance);
             Godrays = value.Godrays;
             ContactAo = value.ContactAo;
@@ -169,6 +171,8 @@ public static class GameSettings
 
     /// <summary>Water reflection texture scales; the texture is this fraction of the viewport.</summary>
     public static readonly float[] ReflectionScales = [0.25f, 0.5f, 1f];
+
+    private static int ClampLeaves(int style) => Math.Clamp(style, 0, LeafStyle.Names.Length - 1);
 
     private static int ClampFringeDistance(int level) =>
         Math.Clamp(level, 0, VoxelEngine.Chunks.Meshing.FringeDistance.Names.Length - 1);
@@ -222,7 +226,8 @@ public static class GameSettings
         if (dto.MaxFpsIndex is { } maxFps) MaxFpsIndex = Math.Clamp(maxFps, 0, MaxFpsOptions.Length - 1);
         if (dto.Shadows is { } shadows) Shadows = shadows;
         if (dto.ShadowQuality is { } shadowQuality) ShadowQuality = Math.Clamp(shadowQuality, ShadowQualities.Low, ShadowQualities.Ultra);
-        if (dto.FancyLeaves is { } fancyLeaves) FancyLeaves = fancyLeaves;
+        if (dto.Leaves is { } leaves) Leaves = ClampLeaves(leaves);
+        else if (dto.FancyLeaves is { } fancyLeaves) Leaves = LeafStyle.FromFancy(fancyLeaves);
         if (dto.FringeDistance is { } fringeDistance) FringeDistance = ClampFringeDistance(fringeDistance);
         if (dto.Godrays is { } godrays) Godrays = godrays;
         if (dto.ContactAo is { } contactAo) ContactAo = contactAo;
@@ -280,7 +285,7 @@ public static class GameSettings
             Shadows = Shadows,
             ShadowQuality = ShadowQuality,
             GraphicsPreset = ShownPreset?.ToString() ?? CustomPreset,
-            FancyLeaves = FancyLeaves,
+            Leaves = Leaves,
             FringeDistance = FringeDistance,
             Godrays = Godrays,
             ContactAo = ContactAo,
@@ -334,6 +339,9 @@ public static class GameSettings
         public bool? Shadows { get; set; }
         public int? ShadowQuality { get; set; }
         public string? GraphicsPreset { get; set; }
+        public int? Leaves { get; set; }
+        // Only read, from files older than the three-way Leaves option
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? FancyLeaves { get; set; }
         public int? FringeDistance { get; set; }
         public bool? Godrays { get; set; }
@@ -366,7 +374,7 @@ public static class GameSettings
         // Whether any graphics option was in the file: every settings file written since the options
         // existed holds them all, so one is enough
         internal bool HasGraphics =>
-            Shadows != null || ShadowQuality != null || FancyLeaves != null || FringeDistance != null || Godrays != null || ContactAo != null || LeafSway != null
+            Shadows != null || ShadowQuality != null || Leaves != null || FancyLeaves != null || FringeDistance != null || Godrays != null || ContactAo != null || LeafSway != null
             || SunSize != null || SunGlow != null || Bloom != null || CloudOpacity != null || WaterReflections != null
             || ReflectionIndex != null || WaterWaves != null || WaterRefraction != null || WaterCaustics != null
             || WaterSunShafts != null || RenderScale != null;

@@ -334,7 +334,7 @@ internal ref struct VoxelEmitter
                 // so no coplanar double quad z-fights). CullSelf additionally hides a
                 // face against the same block, the way glass panes fuse.
                 if (BlockType.Occludes(neighbor) || (type.CullSelf && neighbor == blockId)) continue;
-                // The fast leaf style closes the crown (LeafStyle), exactly as the greedy pass does
+                // The closed leaf styles close the crown (LeafStyle), exactly as the greedy pass does
                 if (LeafStyle.Hides(type, neighbor)) continue;
                 // Stacked full-thickness tree wood hides its shared faces itself - unless the
                 // neighbor is a beveled pixel-rim shell whose face toward this cell is

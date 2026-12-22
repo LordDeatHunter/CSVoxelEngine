@@ -109,10 +109,10 @@ internal sealed class MenuInput
         windowManager.Window.FramesPerSecond = fps;
     }
 
-    /// <summary>Hands the Fancy Leaves setting to the mesher (<see cref="LeafStyle.Apply"/>), which
+    /// <summary>Hands the Leaves setting to the mesher (<see cref="LeafStyle.Apply"/>), which
     /// remeshes the live world's leaves when it changed.</summary>
     private static void SyncLeafStyle() =>
-        LeafStyle.Apply(GameSettings.FancyLeaves, Program.ActiveWorld?.GetChunkManager());
+        LeafStyle.Apply(GameSettings.Leaves, Program.ActiveWorld?.GetChunkManager());
 
     /// <summary>
     /// A slider drag tracks the cursor every frame until release (which saves), on whichever

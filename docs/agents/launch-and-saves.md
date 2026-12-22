@@ -53,9 +53,11 @@ canopy's shadow but not its outline.
 **Render Scale** (`RenderScales`, under the preset's Recommended row; 100% in every preset) renders the world at a share of
 the window (50% to 100%) and stretches it back over the window before the HUD, which always draws at the window's own
 size (see "Render scale" in `rendering.md`); Auto picks the share from the GPU's frame time (`AutoRenderScale`).
-**Leaf Fringe Distance** (`FringeDistance`, below Fancy Leaves: 32, 64, 128 blocks or All; High 64, Ultra All, Medium
-and Low have no fins) is how far from the eye a chunk still draws the fancy leaves' fringe fins (see "Shadow caster
+**Leaf Fringe Distance** (`FringeDistance`, below Leaves: 32, 64, 128 blocks or All; High 64, Ultra All, Medium
+and Low have no fins) is how far from the eye a chunk still draws the fancy and balanced leaves' fringe fins (see "Shadow caster
 range" in `meshing-and-chunks.md`); a settings file from before it takes its picked preset's level.
+**Leaves** (`LeafStyle`: Fast, Balanced or Fancy, saved as its index) replaced the on/off Fancy Leaves: a file that still
+holds the old `FancyLeaves` switch loads as Fancy or Fast, and the next save writes only `Leaves`.
 A settings file that names a preset takes that preset's **current** options on load, whatever values it holds: the name is
 only saved while every option matches, so retuning a preset reaches everyone who picked it (hand edits need `"Custom"`).
 

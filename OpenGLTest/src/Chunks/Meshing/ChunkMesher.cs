@@ -163,7 +163,7 @@ internal static class ChunkMesher
                     // mask already handled opaque neighbors)
                     var faceType = BlockType.ById[id]!;
                     if (neighbor == id && faceType.CullSelf) continue;
-                    // The fast leaf style closes the crown: a leaf face against another leaf is inside it
+                    // The closed leaf styles close the crown: a leaf face against another leaf is inside it
                     if (LeafStyle.Hides(faceType, neighbor)) continue;
                     if (casters != null && (faceType.SolidCasterFaces >> f & 1) != 0)
                     {
@@ -475,7 +475,7 @@ internal static class ChunkMesher
     /// The alpha byte of a model-path vertex at cell-space height <paramref name="cellY"/>: a
     /// rooted plant's sway weight (<see cref="BlockType.SwayWeightAt"/>, so its roots stay put
     /// and its tip moves fully), 255 for every other block - full weight on canopy leaves, and
-    /// the plain opaque alpha on a block that does not sway at all - except a fast-style canopy
+    /// the plain opaque alpha on a block that does not sway at all - except a closed-style canopy
     /// leaf's opaque-foliage flag (<see cref="LeafStyle.FaceAlpha"/>).
     /// </summary>
     internal static byte ModelVertexAlpha(BlockType type, float cellY) =>

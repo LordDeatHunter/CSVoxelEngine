@@ -818,7 +818,7 @@ float SkyGate(float sun) { return clamp(sun, 0.0, 1.0); }
 void main() {
     // The reflection pass clips everything below the sea surface out of the mirror.
     if (fWorldPos.y < uClipY) discard;
-    // ponytail: the water flag (254) and the opaque-foliage flag (253: far LOD crowns, fast-style leaves) ride in
+    // ponytail: the water flag (254) and the opaque-foliage flag (253: far LOD crowns, closed-style leaves) ride in
     // fColor.a (255 = everything else); vertex alpha is otherwise unused. Decode the
     // exact byte so the foliage flag is never mistaken for water.
     int alphaByte = int(fColor.a * 255.0 + 0.5);

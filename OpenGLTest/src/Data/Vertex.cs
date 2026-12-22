@@ -213,7 +213,7 @@ public struct Vertex
     /// alpha byte is its sway weight (<see cref="EncodeSwayWeight"/>), 0 everywhere else. Canopy
     /// leaves carry 255 and sway uniformly; a rooted plant's vertices ease from 0 at the root to
     /// 1 at the tip. The one exception is <see cref="OpaqueFoliageAlpha"/>, which no weight encodes
-    /// to: a fast-leaves canopy vertex keeps that flag and sways at full weight. The world and shadow
+    /// to: a vertex of a filled canopy face keeps that flag and sways at full weight. The world and shadow
     /// vertex shaders read it the same way and then hand the fragment stage an alpha of 1 (the
     /// opaque-foliage flag itself on such a vertex), so the weight never meets the water/foliage
     /// flags there.
@@ -223,8 +223,8 @@ public struct Vertex
 
     /// <summary>The alpha byte that flags opaque foliage: a cutout leaf face whose texture holes the
     /// world fragment fills with the leaf color instead of discarding them (<c>lodLeaves</c> in
-    /// test-fragment.glsl). Far LOD crowns carry it, and so do chunk leaves while the Fancy Leaves
-    /// setting is off (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
+    /// test-fragment.glsl). Far LOD crowns carry it, and so do chunk leaves in the fast and
+    /// balanced leaf styles (<see cref="VoxelEngine.Chunks.Meshing.LeafStyle"/>).</summary>
     public const byte OpaqueFoliageAlpha = 253;
 
     /// <summary>The alpha byte that flags a one-sided translucent face (<see cref="BlockType.OneSided"/>,

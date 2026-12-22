@@ -270,6 +270,24 @@ public sealed class VisualScenarioTests
         }
     }
 
+    [Theory]
+    [InlineData("", "fancy")]
+    [InlineData(""", "on": true""", "fancy")]
+    [InlineData(""", "on": false""", "fast")]
+    [InlineData(""", "style": "Balanced" """, "balanced")]
+    [InlineData(""", "on": false, "style": "fancy" """, "fancy")]
+    [InlineData(""", "on": true, "style": "fast" """, "fast")]
+    public void AFancyLeavesStepNamesItsStyleOrSwitchesIt(string fields, string style)
+    {
+        var scenario = VisualScenario.Parse($$"""{ "steps": [{ "op": "fancyleaves"{{fields}} }] }""", "leaves");
+        Assert.Equal(style, scenario.Steps[0].Action);
+    }
+
+    [Fact]
+    public void AFancyLeavesStepRefusesAnUnknownStyle() =>
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "fancyleaves", "style": "bushy" }] }""", "leaves"));
+
     [Fact]
     public void UnknownOpNamesEveryOp()
     {

@@ -288,9 +288,13 @@ public sealed class VisualScenario
                 Scale = ReadOptionalFloat(element, "strength")
                     ?? throw new InvalidOperationException($"Step {index} (bloom) needs 'strength'."),
             },
+            // Action is the leaf style: "style", or without it "on" (true by default) for fancy or fast
             "fancyleaves" => new VisualStep
             {
-                Op = "fancyleaves", On = !element.TryGetProperty("on", out var fancyOn) || fancyOn.GetBoolean(),
+                Op = "fancyleaves",
+                Action = element.TryGetProperty("style", out _)
+                    ? ReadChoice(element, index, "fancyleaves", "style", ["fast", "balanced", "fancy"])
+                    : !element.TryGetProperty("on", out var fancyOn) || fancyOn.GetBoolean() ? "fancy" : "fast",
             },
             "fringedistance" => new VisualStep { Op = "fringedistance", Tier = ReadInt(element, "level") },
             "prime" => new VisualStep { Op = "prime", Pos = ReadPos(element, index, "prime") },

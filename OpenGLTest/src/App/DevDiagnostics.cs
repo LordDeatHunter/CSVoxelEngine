@@ -81,7 +81,7 @@ internal sealed class DevDiagnostics
         var rejected = new List<string>();
         GameSettings.Graphics = GraphicsOverride.Apply(GameSettings.Graphics, spec, RecommendedGraphics.Preset, rejected);
         GameSettings.PickedPreset = GraphicsPresets.Matching(GameSettings.Graphics);
-        LeafStyle.Apply(GameSettings.FancyLeaves, null);
+        LeafStyle.Apply(GameSettings.Leaves, null);
         if (rejected.Count > 0)
             Log.WriteLine($"Ignoring {GraphicsOverride.Variable} tokens: {string.Join(", ", rejected)}");
         Log.WriteLine($"Graphics: {GraphicsOverride.Variable}=\"{spec}\" -> {GameSettings.Graphics}");

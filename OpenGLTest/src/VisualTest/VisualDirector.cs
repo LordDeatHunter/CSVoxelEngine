@@ -368,11 +368,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "fancyleaves":
-                // The Fancy Leaves setting for this run only (never saved). A scripted run skips the
+                // The Leaves setting for this run only (never saved). A scripted run skips the
                 // gameplay frame whose MenuInput.SyncWindowSettings would apply it, so apply it here
-                GameSettings.FancyLeaves = step.On;
-                LeafStyle.Apply(step.On, world.GetChunkManager());
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fancyleaves {(step.On ? "on" : "off")}");
+                if (LeafStyle.TryParse(step.Action!, out var leaves)) GameSettings.Leaves = leaves;
+                LeafStyle.Apply(GameSettings.Leaves, world.GetChunkManager());
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fancyleaves {step.Action}");
                 Advance();
                 break;
 
@@ -389,7 +389,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                     RecommendedGraphics.Apply();
                 else
                     GameSettings.ApplyPreset(Enum.Parse<GraphicsPreset>(step.Action!, ignoreCase: true));
-                LeafStyle.Apply(GameSettings.FancyLeaves, world.GetChunkManager());
+                LeafStyle.Apply(GameSettings.Leaves, world.GetChunkManager());
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} graphics {step.Action}");
                 Advance();
                 break;
