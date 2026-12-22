@@ -1,0 +1,10 @@
+{
+  "title": "Keeping Time",
+  "description": "Four pewter rings and a mud brick at the workbench make a clock. While it is in your hotbar, the top of the screen shows the day and the time.",
+  "icon": "item/clock",
+  "pos": [-4, 4.75],
+  "parents": ["fine_alloys"],
+  "requirements": [
+    { "type": "craft", "item": "item/clock" }
+  ]
+}

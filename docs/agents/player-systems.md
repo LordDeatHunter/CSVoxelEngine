@@ -597,7 +597,7 @@ gray/white/gold/green/red/blue, default gray; the loader refuses blank text or a
 `QuestBookRenderer.DrawGraph` draws them under the edges and nodes, each line centered, scaled with the zoom
 (`QuestLabelStyle`). DevStudio's QUESTS tab edits and saves these files
 visually (see "DevStudio" in `dev-tools.md`).
-The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the kiln, fire bricks and
+The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
 coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), and
 the **Leatherworking** branch (`labels/leatherworking.json`) the four leather steps, its `leather` quest a parent of the
 bellows. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw and climbs the power

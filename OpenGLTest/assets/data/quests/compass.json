@@ -1,0 +1,9 @@
+{
+  "title": "True North",
+  "description": "Nobody makes compasses any more, but old campsites and earth pillar stashes still hide a few. While one is in your hotbar, a compass bar runs along the top of the screen.",
+  "icon": "item/compass",
+  "pos": [8, -7.5],
+  "requirements": [
+    { "type": "obtain", "item": "item/compass" }
+  ]
+}

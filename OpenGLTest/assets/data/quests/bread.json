@@ -3,7 +3,7 @@
   "description": "Grind wheat or barley in the quern, right-click water with the flour to knead dough, then bake it over a fire.",
   "icon": "item/bread",
   "pos": [-4, -1],
-  "parents": ["quern"],
+  "parents": ["quern", "sowing"],
   "requirements": [
     { "type": "obtain", "item": "item/bread" }
   ]

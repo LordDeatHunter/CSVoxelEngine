@@ -1,0 +1,13 @@
+{
+  "title": "Catch of the Day",
+  "description": "Crouch and right-click to bait the hook, then cast into open water. When a fish bites, hold both buttons to keep the marker in the zone until it is landed.",
+  "icon": "item/raw_salmon",
+  "pos": [1.5, -5.5],
+  "parents": ["fishing"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "obtain", "item": "item/raw_cod" },
+    { "type": "obtain", "item": "item/raw_salmon" },
+    { "type": "obtain", "item": "item/raw_tuna" }
+  ]
+}

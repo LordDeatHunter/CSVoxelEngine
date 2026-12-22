@@ -1,6 +1,6 @@
 {
   "title": "Into the Vat",
-  "description": "Build a tanning vat and fill it with a bucket of water.",
+  "description": "Build a tanning vat and fill it with a bucket of water. A bucket is forged from an iron bloom on the anvil, and old farmsteads sometimes leave one behind.",
   "icon": "tanning_vat",
   "pos": [-9, 15.5],
   "parents": ["bark"],
