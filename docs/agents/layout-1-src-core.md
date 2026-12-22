@@ -385,6 +385,7 @@ OpenGLTest/
                                #   outcrops and the lifted land (cells, sizes, lift, tier, fades, rim soil)
       KarstConfig.cs           # the karst islets: sea and lake clusters, islet sizes, rise, dome, tilt, tier, notch, water gates
       WorldFeatureConfig.cs    # pebbles, flowers, foliage, cotton and the scenery generators
+      WorldgenSwitches.cs      # VOXEL_WORLDGEN_OFF: the worldgen *Enabled flags, read once at startup, for perf runs
       WorldGenerationConfig.cs # the seed and every worldgen knob: terrain, water levels, biomes, snow and ice, ores,
                                #   lava, ravines, caves, worms, islands and archipelagos (Island*, Archipelago*),
                                #   tree placement, worldgen cache sizes, and every realm layer Y band (Barrier*,

@@ -7,7 +7,7 @@ namespace VoxelEngine.Config;
 public static class OutpostConfig
 {
     /// <summary>Whether worldgen builds outposts at all (Dynamic worlds only).</summary>
-    public const bool Enabled = true;
+    public static readonly bool Enabled = WorldgenSwitches.IsOn("Outpost");
 
     /// <summary>Outposts are decided per 2^shift-block cell (256): each cell rolls <see cref="Chance"/> for one.</summary>
     public const int CellShift = 8;

@@ -238,6 +238,12 @@ switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.wal
 `mobs.gather/draw/update/separate`, `lod.cover`, `map.scan`, `caves.walk`, `lanterns.sweep`, `fires.stations/lavaVents/torches`,
 `light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. `--scenario perf-hosted` measures hosting: a scenario with a top-level `"hosted": true` hosts a throwaway world of the default seed (`App/ScriptedHost`, in the temp folder) and plays it as the joined client, and the rows `hostWorld`, `hostNet` and `clientNet` hold the server's world, its network pump and the client's network frame (`FrameProfiler.BeginWhole` keeps the server world's own sections out of the client's rows). Keep other GPU work off the machine during a run.
 
+**Worldgen minus a feature.** `VOXEL_WORLDGEN_OFF=trees,noisecaves,towers` (`Config/WorldgenSwitches`) generates the world
+without the named features, to price what each one costs a frame: the names are the `*Enabled` flags of the worldgen config
+classes without "Enabled", in any case (a class with a bare `Enabled` goes by its class name: `scorch`, `spire`). Each
+feature switched off logs a `Worldgen: ... is off` line, so a misspelled name shows by its missing line. Unset, the world is byte-identical. It is another world,
+so use it with scenarios only, never on a save.
+
 **Test worlds and the perf lab.** A scenario with a top-level `testWorld` object plays in a
 `Chunks/Sources/TestWorldSource` instead of worldgen, so a capture measures one feature alone instead of
 everything worldgen overlaps. Its fields (`TestWorldLayout.Parse`): `floor` (`{ "top", "block", "fill",

@@ -77,7 +77,7 @@ internal static class SurfaceStructureFootprints
         return false;
     }
 
-    private const bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
+    private static readonly bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
 
     private static bool Near(int x, int z, int reach, int minX, int minZ, int maxX, int maxZ) =>
         x + reach >= minX && x - reach <= maxX && z + reach >= minZ && z - reach <= maxZ;

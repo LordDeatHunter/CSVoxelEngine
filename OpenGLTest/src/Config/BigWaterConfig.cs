@@ -58,7 +58,7 @@ public static class BigWaterConfig
     // flank rising WindingLakeFlankSlope + WindingLakeFlankCurve * d blocks per block, so in mountains the lake lies in a
     // steep gorge and in lowland the cut ends within a few blocks; WindingLakeFlankReach bounds it. Islets rise out of the
     // water where the islet noise passes the site's threshold, cresting up to WindingLakeIsletCrest over the water.
-    public const bool WindingLakesEnabled = true;
+    public static readonly bool WindingLakesEnabled = WorldgenSwitches.IsOn("WindingLakes");
     public const int WindingLakeCellBlocks = 1536;
     public const float WindingLakeChance = 0.9f;
     public const float WindingLakeSpawnClear = 1100f;

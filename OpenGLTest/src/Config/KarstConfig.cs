@@ -7,7 +7,7 @@ namespace VoxelEngine.Config;
 public static class KarstConfig
 {
     // Written as a multiplier so the compiler never flags a dead branch (1 on, 0 off)
-    public const float IsletsEnabled = 1f;
+    public static readonly float IsletsEnabled = WorldgenSwitches.Share("Islets");
 
     // --- Clusters: one candidate per ClusterCellBlocks cell, kept with ClusterChance ---
     public const int ClusterCellBlocks = 144;

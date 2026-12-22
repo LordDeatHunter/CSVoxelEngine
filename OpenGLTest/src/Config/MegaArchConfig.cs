@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class MegaArchConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("MegaArch");
 
     // --- Sites (MegaArchSites): one candidate per CellBlocks cell, rolled with Chance ---
     public const int CellBlocks = 200;

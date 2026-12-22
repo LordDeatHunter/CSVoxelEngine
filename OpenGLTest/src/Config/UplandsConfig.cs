@@ -9,7 +9,7 @@ public static class UplandsConfig
 {
     // --- Double hills (DoubleHills): stacked hills, a broad base swell carrying smaller hills and humps ---
     // Written as a multiplier so the compiler never flags a dead branch (1 on, 0 off)
-    public const float DoubleHillsEnabled = 1f;
+    public static readonly float DoubleHillsEnabled = WorldgenSwitches.Share("DoubleHills");
     public const int DoubleHillMaskSeedOffset = 337;
     public const int DoubleHillBackSeedOffset = 338;
     public const int DoubleHillBaseSeedOffset = 339;
@@ -48,7 +48,7 @@ public static class UplandsConfig
     public const float DoubleHillHumpRideEnd = 0.4f;
 
     // --- Earth pillars (EarthPillars): tall, narrow, tapering dirt spires in temperate valleys ---
-    public const float EarthPillarsEnabled = 1f;
+    public static readonly float EarthPillarsEnabled = WorldgenSwitches.Share("EarthPillars");
     // A pillar field: one candidate per FieldCellBlocks cell, a disc of FieldMin..MaxRadius
     public const int EarthPillarFieldCellBlocks = 192;
     public const float EarthPillarFieldChance = 0.3f;
@@ -96,7 +96,7 @@ public static class UplandsConfig
     public const int EarthPillarCacheGenerations = 4;
 
     // --- Hill outcrops (HillOutcrops): tilted, half-buried stone ribs and low rounded stones on grassy slopes ---
-    public const float HillOutcropsEnabled = 1f;
+    public static readonly float HillOutcropsEnabled = WorldgenSwitches.Share("HillOutcrops");
     // An outcrop field (a loose cluster): one candidate per FieldCellBlocks cell, a disc of FieldMin..MaxRadius
     public const int HillOutcropFieldCellBlocks = 80;
     public const float HillOutcropFieldChance = 0.85f;
@@ -168,7 +168,7 @@ public static class UplandsConfig
     public const int HillOutcropCacheGenerations = 4;
 
     // --- Lifted land (LiftedLand): blocks of ordinary land pushed up whole, with steep, battered rock sides ---
-    public const float LiftedLandEnabled = 1f;
+    public static readonly float LiftedLandEnabled = WorldgenSwitches.Share("LiftedLand");
     // One candidate per LiftedLandCellBlocks cell, kept with LiftedLandChance
     public const int LiftedLandCellBlocks = 120;
     public const float LiftedLandChance = 0.7f;

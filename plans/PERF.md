@@ -56,17 +56,9 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
   (it redraws the opaque world) and the far LOD (20x the flat floor's).
   - **Next**: (1) at the worldgen pose, pair runs with `GameSettings.WaterReflections` off and the reflection quality
     lowered to price the mirror; (2) find what makes the generated LOD 20x the flat one (tree proxies, region count,
-    terrain relief) with a lab scenario per suspect or the F25 toggles; (3) once priced, a GPU-tier default (reflection
+    terrain relief) with `VOXEL_WORLDGEN_OFF` (`dev-tools.md`; on the RTX 3070 trees are 29% of the settled frame, see Landed results); (3) once priced, a GPU-tier default (reflection
     and shadow quality, LOD distance) for 4 GB / Max-Q class cards. **Verify**: perf-lab worldgen-settled GPU column,
     interleaved pairs. **Invariant**: no visual change at the default quality on a desktop GPU.
-
-- [ ] **`F25` Worldgen feature isolation in the perf lab** - P2, M. The `WorldGenerationConfig` / `WorldFeatureConfig`
-  `*Enabled` flags are `const`, so switching one off means a rebuild. Read them as `static readonly` from a
-  `VOXEL_WORLDGEN_OFF=caves,trees,...` (or an allow-list) list parsed once at startup, so a perf-lab run can
-  generate the real world minus one feature (or with one feature only) and narrow F24 down segment by segment.
-  **Invariant**: with the variable unset, worldgen is byte-identical (the tier-1 JIT folds a `static readonly` bool
-  like a const); worldgen stays a pure function of position and seed.
-
 
 - [ ] **`F76` Cheaper leaves (owner's call)** - P2, S. Leaf fringe and leaves are the densest geometry on screen. (High draws fringe to
   64 blocks since 2026-12-21, see Landed results.)
@@ -104,10 +96,6 @@ and pocket stamps together (about 0.18 ms). A cold fill (every cache cleared)
 costs 49-145 ms, of which 69% is tree batch growth, 24% worm cells and 6% neighbor columns (G5). No open item
 targets the first two: they amortize over a 64x64 cell in game, and only a cold-start measurement in game would
 justify one.
-
-- [ ] **`G25` Core placement and spare generation cores** - P3, M. `ChunkGenerationWorker.cs`, `ChunkMeshScheduler.cs`: keep workers off the
-  main thread's core on hybrid CPUs, and let meshing use the generation threads' cores once they are done. Unmeasured; earlier priority
-  changes lost (C5). Extends G7.
 
 ## Reference
 
@@ -522,6 +510,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **F25, worldgen features switched off per run** (2026-12-22): `VOXEL_WORLDGEN_OFF` names the worldgen flags to leave out (83 flags,
+  `Config/WorldgenSwitches`). Unset, the ring hash and fill time are unchanged. First use, RTX 3070, 1080p High, `perf-lab/worldgen`
+  settled, one run each: GPU 2.63 ms a frame; without trees 1.86 (-29%: `worldPass` 1.11 to 0.76, `shadowNear` 0.38 to 0.11, `lodPass` 0.17 to 0.12);
+  without small plants 2.47 (-6%); without caves 2.56 (-3%); without mountains and rock shapes, without surface water, or without sky
+  islands and clouds 2.62-2.63. Trees are what a generated land view costs beyond flat ground, so F76 is the lever left there.
 
 - **Site lookups asked once per chunk column, hot springs cached (G5)** (2026-12-22, i5-12600KF, optimized code, seven 32x32 regions of a Dynamic
   world, 3 interleaved pairs): `TerrainGenerator.Compute` 2.05 -> 1.64 ms a column cold, 1.92 -> 1.52 warm (-20%), every array identical and the
@@ -1482,6 +1476,10 @@ and steps the far key light by under half a texel between renders).
   of worker time and no frame time. Skipping the light of a chunk with no sky and no lamp in range never applies: it did not happen
   once, because the surrounding 27 chunks always hold some glowing block. The id copy (`FillLightSnapshot`, 100-150 us) is the larger share; copying
   only cells within 14 steps of the read box would drop 43% of it (*estimated* 5-7% of a build).
+- More mesh threads, or a core kept for the main thread (G25, 2026-12-22, i5-12600KF, RTX 3070, a first load and three far teleports a run,
+  time until 95% of the ring's 14,531 meshes were in; 2 runs each, 5 with four threads): first load 10.7 s on 2 threads, 9.9 on 3, 8.2-9.7 on 4,
+  10.5-13.1 on 6, 12.1-12.5 on 8; the teleports 1.1-1.9 s, slower on 2 and the same from 3 up. The main thread pinned to the first core with generation
+  kept off it: 8.8 s and longer frames (1 run). Four is the best count and the scheduler needs no help.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock

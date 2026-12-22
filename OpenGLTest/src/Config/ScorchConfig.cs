@@ -8,7 +8,7 @@ namespace VoxelEngine.Config;
 public static class ScorchConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("Scorch");
 
     // --- Strength: the anomalies fade in from the Charred line (province VolcanicClassifyThreshold plus one ecotone
     // band, so no dithered border column is wrecked) to full strength at StrengthFullProvince ---

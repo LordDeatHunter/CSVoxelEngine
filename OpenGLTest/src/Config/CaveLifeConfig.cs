@@ -8,7 +8,7 @@ namespace VoxelEngine.Config;
 public static class CaveLifeConfig
 {
     /// <summary>Whether worldgen dresses the caves at all.</summary>
-    public const bool Enabled = true;
+    public static readonly bool Enabled = WorldgenSwitches.IsOn("CaveLife");
 
     // --- Cobwebs ---
 

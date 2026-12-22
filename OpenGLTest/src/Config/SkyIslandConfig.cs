@@ -10,10 +10,10 @@ namespace VoxelEngine.Config;
 public static class SkyIslandConfig
 {
     /// <summary>Master switch for the sky islands (<c>SkyIslandGenerator</c>).</summary>
-    public const bool SkyIslandsEnabled = true;
+    public static readonly bool SkyIslandsEnabled = WorldgenSwitches.IsOn("SkyIslands");
 
     /// <summary>Master switch for the cloud sea (<c>CloudSeaGenerator</c>).</summary>
-    public const bool CloudSeaEnabled = true;
+    public static readonly bool CloudSeaEnabled = WorldgenSwitches.IsOn("CloudSea");
 
     // --- Zones: one hashed candidate per zone cell, wide empty sky between them ---
 

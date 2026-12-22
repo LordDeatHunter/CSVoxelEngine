@@ -47,7 +47,6 @@ internal static class ArchipelagoShelf
     /// spawn clearing (no island rises there, so no shelf does either).</summary>
     internal static float Weight(float x, float z)
     {
-        // Multipliers, not early returns: the flags are compile-time consts
         var enabled = (WorldGenerationConfig.ArchipelagosEnabled ? 1f : 0f)
                       * (WorldGenerationConfig.ArchipelagoShelfEnabled ? 1f : 0f);
         var clear = TerrainRelief.SpawnClear(x, z) * enabled;

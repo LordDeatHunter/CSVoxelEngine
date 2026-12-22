@@ -716,7 +716,7 @@ internal static class ChunkTerrainFill
     }
 
     // The waystone satellites stand only beside ruins, so they need both switches
-    private const bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
+    private static readonly bool WaystonesEnabled = WorldFeatureConfig.RuinsEnabled && WorldFeatureConfig.WaystonesEnabled;
 
     /// <summary>The vulcanite ore (<see cref="VulcaniteGenerator.Stamp"/>) over the basalt the barrier band and hell
     /// just laid, before any hell tree or ruin writes over the cavern and after every other stamp of the band.</summary>

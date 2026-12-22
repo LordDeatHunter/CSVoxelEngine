@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class SeaCliffConfig
 {
     /// <summary>Master switch, a multiplier so the compiler never flags the dead branch.</summary>
-    public const float Enabled = 1f;
+    public static readonly float Enabled = WorldgenSwitches.Share("SeaCliff");
 
     // --- Where: the regional mask (SeaCliffs.Region, seed offset 310) ---
 
