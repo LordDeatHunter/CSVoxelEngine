@@ -881,13 +881,13 @@ internal static class ItemLoader
                 $"Item '{path}' has use.action 'ignite_campfire' but block '{target.Name}' sets no stackMax: the firepit must be a max-count pile.");
         if (item.UseResultId != 0)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'ignite_campfire' with a use.result: an ignite action spends durability, it never morphs.");
+                $"Item '{path}' has use.action 'ignite_campfire' with a use.result: an ignite action spends durability or its own stack, it never morphs.");
         if (item.UseFluidId != 0)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action 'ignite_campfire' with a use.fluid: that field belongs to the bucket actions.");
-        if (item.MaxDurability < 1)
+        if (item.MaxDurability < 1 && item.UseChance < 1f)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'ignite_campfire' without durability: ignite items must declare uses before breaking.");
+                $"Item '{path}' has use.action 'ignite_campfire' with neither durability nor a use.chance of 1: an ignite item wears out over its uses, or is spent on a spark that always catches.");
     }
 
     // A use that needs no target (heal, restore_mana, open_codex) never morphs and names no fluid or block

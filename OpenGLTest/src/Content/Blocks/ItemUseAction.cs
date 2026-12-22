@@ -35,7 +35,7 @@ public enum ItemUseAction
 
     /// <summary>
     /// Strikes a spark at a fully built firepit (a max-count branch pile): a chance per
-    /// use to light it, spending durability instead of morphing. See
+    /// use to light it, spending durability (or, for an item with none, one unit) instead of morphing. See
     /// <see cref="Item.UseBlockId"/> and <see cref="Item.UseChance"/>.
     /// </summary>
     IgniteCampfire,

@@ -365,7 +365,9 @@ How a kiln behaves is its anchor block's `KilnProfile` (the `kiln` object, `Bloc
 mirrored (`KilnManager.ProfileOf`; never saved or sent, so the state, `stations.json` and
 `StationNetCodec` are shared by every kiln size). Right-clicking it with an item declaring
 `fuel.burnSeconds` stores a unit, up to the profile's `FuelCap` of **one** kind; a firestarter only lights a kiln that has fuel
-(`CanIgnite`), and igniting spends the first unit at once, so four coal burn for four minutes and
+(`CanIgnite`; an `ember_shard` is both, so a plain click with it loads a cold, empty hearth and otherwise strikes, and a
+crouched one always loads: `BlockInteractions.LoadsAsFuel`, `EmberShardTests`; a held button stops there and after the last
+shard, `RightClickAction.IsHoldSpent`, so a repeat neither lights with a second one nor takes the crucible bare-handed), and igniting spends the first unit at once, so four coal burn for four minutes and
 then go out (planks, 8 of which craft one oak planks block via `oak_planks_from_plank`, burns 15 s a unit). The stackable `block/crucible_raw` uses the crucible model with wet clay in hand and on full supports.
 It drops itself and has no metal storage. `SaveNames` resolves older `item/crucible_raw` stacks to the block.
 A fired crucible (`crucible_raw` shaped from four mudballs on the potter's table, fired on a campfire,

@@ -95,7 +95,11 @@ internal sealed class RightClickAction
 
     private bool UseLocal(float maxDistance, bool beginTimedUse, out RightClickOutcome outcome)
     {
-        var claimed = TryUseSelected(maxDistance, LocalPlayer.LocalContext(), out outcome, beginTimedUse: beginTimedUse);
+        var local = LocalPlayer.LocalContext();
+        // A shard loaded as fuel by a plain click ends the hold: its repeat would light the kiln with the next one
+        var igniter = local.Inventory.HeldItem is IgniteItem { SpendsItself: true } && !local.IsSneaking;
+        var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
+        if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent
@@ -129,6 +133,13 @@ internal sealed class RightClickAction
     internal System.Numerics.Vector3? PourHoldCell { get; private set; }
 
     /// <summary>
+    /// Whether the right button, still down, has done all it may until it is let go: a finished timed use emptied the hand
+    /// (the last shard lit a kiln, and a repeat with the bare hand would lift the crucible back out of it), or a shard went
+    /// into a cold hearth. While it is set the input holds the click instead of repeating it.
+    /// </summary>
+    internal bool IsHoldSpent { get; private set; }
+
+    /// <summary>
     /// The input's report of the use (right) button each frame: the local player's
     /// <see cref="PlayerContext.UseHeld"/>, which a crucible pours on. Letting it go ends the pour hold and, on a
     /// connected client whose hold raised a Use, tells the server with a <see cref="NetIntentKind.UseRelease"/>.
@@ -136,6 +147,7 @@ internal sealed class RightClickAction
     internal void SetUseHeld(bool held)
     {
         var local = LocalPlayer.LocalContext();
+        if (!held) IsHoldSpent = false;
         if (local.UseHeld && !held)
         {
             PourHoldCell = null;
@@ -441,6 +453,8 @@ internal sealed class RightClickAction
         _forcedHand = _useOffhand;
         try { TryUseSelected(World.InteractionReach); }
         finally { _forcedHand = null; }
+        using (Inventory.UseHand(_useOffhand))
+            IsHoldSpent |= Inventory.SelectedBlockId != _useItemId || Inventory.SelectedCount <= 0;
     }
 
     /// <summary>Cancels a held timed use; the item spends nothing. A drawn bow is lowered without a shot, which a

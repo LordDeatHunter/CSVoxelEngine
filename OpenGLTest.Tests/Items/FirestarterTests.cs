@@ -42,9 +42,10 @@ public sealed class FirestarterTests
     }
 
     [Fact]
-    public void AMissedStrikeWaitsLessThanACaughtOneForEveryIgniteItem()
+    public void AMissedStrikeWaitsLessThanACaughtOneForEveryIgniteTool()
     {
-        var igniters = ItemRegistry.All.OfType<IgniteItem>().ToList();
+        // An igniter that is spent on its fire (an ember shard) never misses and has no delay to shorten
+        var igniters = ItemRegistry.All.OfType<IgniteItem>().Where(i => !i.SpendsItself).ToList();
         Assert.NotEmpty(igniters);
         foreach (var item in igniters)
         {

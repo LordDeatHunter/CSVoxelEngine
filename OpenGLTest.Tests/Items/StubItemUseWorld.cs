@@ -129,9 +129,14 @@ internal sealed class StubItemUseWorld : IItemUseWorld
         return true;
     }
 
-    public bool IsPrimedTntBlock(ushort id) => false;
+    /// <summary>The block id <see cref="IsPrimedTntBlock"/> answers for, 0 for none.</summary>
+    public ushort TntBlock { get; set; }
 
-    public bool IsCellSubmerged(int x, int y, int z) => false;
+    public bool Submerged { get; set; }
+
+    public bool IsPrimedTntBlock(ushort id) => id != 0 && id == TntBlock;
+
+    public bool IsCellSubmerged(int x, int y, int z) => Submerged;
 
     public bool RemoveCellForPrime(Vector3 cell) => false;
 

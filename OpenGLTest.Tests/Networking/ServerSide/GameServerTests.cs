@@ -2310,6 +2310,35 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AnEmberShardsFireReachesEveryClientAndTheServerSpendsExactlyOneShard()
+    {
+        using var igniter = Connect("Igniter");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(igniter.Server!.Value.Spawn);
+        var pile = ContentRegistry.RequireBlock("branch_pile");
+        SetCell(arena.Front, pile.Id, (byte)pile.StackMax);
+        var shard = ContentRegistry.RequireItem("ember_shard").Id;
+        GrantAsSurvival(igniter, shard, 3);
+        // The worst roll there is: a shard never misses
+        _world.UseRoll = static () => MathF.BitDecrement(1f);
+        DrainAll();
+        InboxOf(watcher).Sounds.Clear();
+
+        var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(igniter, SendWorld(igniter, WorldIntent.Use(arena.Eye, aim, arena.Front))));
+        Assert.Contains(arena.Front, _world.Campfires.LitCells);
+        Assert.Equal(2, PlayerOf(igniter).Inventory.CountFor(shard));
+        PumpFor(0.2);
+        DrainAll();
+        Assert.Contains(InboxOf(watcher).Sounds, s => s.Group == SfxLibrary.IgniteGroup);
+
+        // A repeat the client sent before it heard of the fire lights nothing, costs nothing, and hands the shard back
+        InboxOf(igniter).FreshInventory = false;
+        Assert.False(AwaitResult(igniter, SendWorld(igniter, WorldIntent.Use(arena.Eye, aim, arena.Front))));
+        Assert.Equal(2, AwaitInventory(igniter).CountFor(shard));
+    }
+
+    [Fact]
     public void AStrikeThatDoesNotCatchIsHeardByEveryoneAndTheStrikerHearsOnlyTheFizzle()
     {
         using var igniter = Connect("Igniter");

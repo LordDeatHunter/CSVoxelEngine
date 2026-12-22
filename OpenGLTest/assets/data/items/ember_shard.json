@@ -1,7 +1,10 @@
 {
   "name": "Ember Shard",
+  "description": "Hold right-click on a branch pile, a fueled kiln or TNT to light it: it always catches, and burns up one shard. Crouch and right-click to load it into a kiln as fuel.",
   "emissive": 1.5,
   "texture": "assets/textures/items/ember_shard.png",
   // A splinter of hell's fire, dropped by its mobs: it burns in a kiln twice as long as coal
-  "fuel": { "burnSeconds": 120 }
+  "fuel": { "burnSeconds": 120 },
+  // It never misses, and with no durability the use spends the shard itself
+  "use": { "action": "ignite_campfire", "block": "block/branch_pile", "chance": 1, "seconds": 0.3 }
 }

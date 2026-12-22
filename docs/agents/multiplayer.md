@@ -533,7 +533,7 @@ empty. Then, by kind:
   inventory, short of the placement fallback. The item-use tail reads the dispatching player
   (`WorldItemUse._activeContext`), and a chance roll goes through `IItemUseWorld.NextUseRoll`
   (`World.UseRoll`, a test seam). A connected client never rolls: `IItemUseWorld.DefersChance` makes its
-  firestarter strike claim the attempt (delay, wear, the Use intent) and light or prime nothing itself, so a fire or
+  firestarter strike claim the attempt (delay, wear or the ember shard spent, the Use intent) and light or prime nothing itself, so a fire or
   primed TNT appears only when the server's roll lands, through its station snapshot or entity list. The station
   snapshot (`ServerBroadcasts.BroadcastStations`) goes out every entity tick even when the server runs no station,
   so a refused station prediction never lingers on a client. A Use also marks the player's right-click held

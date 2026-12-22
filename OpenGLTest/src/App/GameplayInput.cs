@@ -455,6 +455,9 @@ internal sealed class GameplayInput
             // So does a pour: the press bound it, and repeating the click would only bind it again
             case true when w.RightClick.PourHoldCell != null:
                 break;
+            // Nor does a hold whose use emptied the hand go on with whatever a bare hand would do there
+            case true when w.RightClick.IsHoldSpent:
+                break;
             case true when w.RightClick.IsUseCharging:
                 w.RightClick.UpdateUseCharge((float)deltaTime);
                 break;

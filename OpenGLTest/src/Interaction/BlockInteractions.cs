@@ -298,7 +298,8 @@ internal sealed class BlockInteractions
     /// chamber (a burnable one such as coal only while sneaking), anything with a melt recipe is charged into the
     /// crucible already standing there, fuel goes into the hearth (up to
     /// <see cref="KilnProfile.FuelCap"/> units of one kind), a firestarter is passed through to
-    /// its own <see cref="Item.OnUse"/> so it can strike, and a block in hand it does not take falls through
+    /// its own <see cref="Item.OnUse"/> so it can strike (an ember shard, fuel and fire starter in one, unless
+    /// <see cref="LoadsAsFuel"/>), and a block in hand it does not take falls through
     /// unclaimed (to a smeltery's metal list; the chain spends it there, never placing it against the structure). Any
     /// other click on a kiln is spent. Returns whether the
     /// click belonged to the kiln.
@@ -319,7 +320,7 @@ internal sealed class BlockInteractions
         switch (held)
         {
             // The firestarter lights the kiln from its own OnUse, which also spends its durability
-            case { UseAction: ItemUseAction.IgniteCampfire }:
+            case { UseAction: ItemUseAction.IgniteCampfire } when !LoadsAsFuel(anchor, held, player):
                 return false;
             // An empty hand collects what the bake chamber finished, else lifts the crucible out; a full tools pool
             // puts it straight back
@@ -399,6 +400,18 @@ internal sealed class BlockInteractions
             SpendStationInput(inventory);
 
         return true;
+    }
+
+    /// <summary>
+    /// Whether a click with a fire starter that also burns (an ember shard) feeds the kiln at <paramref name="anchor"/>
+    /// instead of striking it: crouched always, else only a cold, empty hearth, which has nothing to light yet. A plain
+    /// click never feeds a lit kiln, so holding the button past the strike cannot burn up the rest of the stack.
+    /// </summary>
+    private bool LoadsAsFuel(Vector3 anchor, Item igniter, PlayerContext player)
+    {
+        if (igniter.FuelSeconds <= 0f) return false;
+        if (player.IsSneaking) return true;
+        return _kilns.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { Lit: false, Fuel: 0 };
     }
 
     /// <summary>
