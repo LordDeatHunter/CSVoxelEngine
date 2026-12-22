@@ -22,30 +22,16 @@ Nothing. (C1, the column fill use-gating, landed as PR #8; its numbers are under
 **Ranking (2026-12-21, desktop RTX 3070 and i5-12600KF, 1280x720, High).** The older ranking came from a T1000 laptop that is
 always GPU-bound. On the desktop there are two regimes, and an entry only gives fps in the one that limits the frame:
 
-- **Standing still outdoors is GPU-bound** (the CPU waited on the fence in 70-91% of the frames), but only just: the main thread
-  needs 2.2-2.7 ms of a 3.3-3.6 ms frame, so GPU wins stop paying after about 1 ms unless the CPU items land too.
+- **Standing still outdoors is GPU-bound** (the CPU waited on the fence in 99% of the frames since F12 landed: the main thread needs
+  1.5 ms of a 2.8 ms frame), so only GPU wins pay there.
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the measured CPU wins (F12, F59, F60, F22, F61), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+Take them in this order: the measured CPU wins (F59, F60, F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
 #### Main thread
-
-- [ ] **`F12` One flat cull table for the per-frame chunk walks** - P0, M. (Was "Shared per-frame chunk walks", low priority.)
-  - **Files**: `TerrainPasses.RenderWorld`/`CullWater`, `ShadowPass.DrawChunkCasters`, `ReflectionPass`, `ChunkRenderLists`,
-    `Chunk.lifetime`. Each pass visits every `Renderable` chunk object, writes its `lifetime`, and tests six planes one at a time.
-    Keep the box corners (and slice, ranges, cave stamp, fade start) in flat arrays beside `Renderable`, test eight boxes at once
-    with `Vector256`, and advance `lifetime` only for chunks still fading.
-  - **Win**: measured with a throwaway prototype of `RenderWorld` alone (in-process arms, same visible chunk count): `worldPass`
-    CPU 0.87 -> 0.35 ms settled (-0.51 +-0.07), 1.48 -> 0.96 streaming (-0.53 +-0.34), 1.90 -> 0.63 in caves (-1.27 +-0.31).
-    The shadow walk is another 0.21 / 0.40 / 0.38 ms; about two thirds of it should follow (*estimated*). The sort is only
-    0.03-0.07 ms and the GL submission 0.01 ms, so caching the order or the draw calls is not where the time is.
-  - **Then**: the command fill (0.12 settled, 0.32 in caves) can be cached per chunk until the eye changes chunk.
-  - **Verify**: `perf-bench` arms; a headless test of the vector mask against `Frustum.IntersectsAABB` over random boxes and views.
-    **Invariant**: the same chunks in the same order (state the tie-break); zero allocation; every place that changes a chunk's
-    slice, ranges, visibility or list index updates the table; `LodCoverPass` and the fluid pass still see the fade.
 
 - [ ] **`F59` The LOD cover pass never goes idle** - P1, S.
   - **Files**: `Lod/LodCoverPass.cs` (`UpdateCoverFlags`), `LodRegionSet.cs` (the shared version). It is written to stop 1 s after
@@ -76,14 +62,6 @@ Take them in this order: the measured CPU wins (F12, F59, F60, F22, F61), then t
   - **Win**: measured (`map.scan` zone and an arm without it): 0.41-0.44 ms a frame while flying, p99 1.3; 0.8 ms (p99 5.0) while a
     world loads; it is 90% of `uiPass` when moving. Nothing at rest. *Estimated* 80-90% of that.
   - **Verify**: the zone; the map after a flight against a full rescan. **Invariant**: no stale tile in any layer (cave, hell, sky).
-
-- [ ] **`F61` Cave-cull walk through a dense window** - P1, M.
-  - **Files**: `Chunks/ChunkVisibilityGraph.cs`, `ChunkMap`. A rerun visits up to 20,000 cells with a `ConcurrentDictionary` lookup
-    each. Keep an array over the load window with each chunk's visibility set, updated where chunks register, mesh and unload.
-  - **Win**: measured (new `caves.walk` zone; no profiler row covers it, it reads as `other`): 0.67-0.77 ms a frame while streaming,
-    2.9 ms per rerun on about a quarter of the frames, p99 4.6-4.8, worst 10.5. Nothing at rest. *Estimated* 0.4-0.6 ms.
-  - **Verify**: the zone; a headless comparison with the dictionary walk. **Invariant**: an unknown or stale cell reads as open,
-    or a visible chunk disappears.
 
 - [ ] **`F63` LOD regions rebuilt while real chunks hide them** - P2, M.
   - **Files**: `Lod/LodRegionClaims.cs` (`MarkColumnChanged`), `Lod/Cells/LodFarScanner.cs`, `LodManager.cs`. Any changed column
@@ -843,6 +821,18 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Flat chunk culling (F12, F61)** (2026-12-22, RTX 3070, 1280x720, High, one `perf-bench` run each side): the camera, shadow and mirror
+  passes test a flat table eight chunks at a time (`ChunkCullTable`), and the cave-cull walk reads one array (`MeshedChunkWindow`).
+
+  | zone (us a frame) | settled | streaming | caves |
+  |---|---|---|---|
+  | `world.walk` | 525 -> 76 | 712 -> 108 | 1076 -> 120 |
+  | `shadow.walk` | 215 -> 55 | 381 -> 106 | 327 -> 45 |
+  | `caves.walk` | 0 | 585 -> 103 (p99 4.0 -> 0.7 ms) | 11 -> 1 |
+
+  The frame: caves 256 -> 507 fps, streaming 168 -> 229 (1% low 51 -> 88), settled 348 -> 352 (CPU 2.25 -> 1.47 ms, now GPU-bound in 99% of
+  the frames). Left in `worldPass`: the command fill (0.11, 0.15, 0.21 ms) and the sort (0.03-0.07).
 
 - **ReadyToRun releases (F77)** (2026-12-21, RTX 3070, self-contained .NET 9 publishes, 3 interleaved pairs): `release.yml` publishes with
   `-p:PublishReadyToRun=true`. While a world loads, seconds 3-7 went 9.2 -> 7.2 ms a frame (-2.0 +-1.6) and seconds 7-11 10.9 -> 8.0

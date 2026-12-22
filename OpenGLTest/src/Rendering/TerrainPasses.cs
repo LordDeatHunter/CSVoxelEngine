@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Data;
 using VoxelEngine.Lod;
 using VoxelEngine.Player;
 using VoxelEngine.Rendering.Geometry;
@@ -64,31 +66,19 @@ internal sealed class TerrainPasses : IDisposable
             _gl.DeleteQuery(query);
     }
 
-    // Wall-clock timestamp of the previous RenderWorld, so the chunk fade-in can advance by
-    // real delta time instead of an assumed 60 Hz step (PERF_TODO item 10).
-    private double _lastWorldTime;
-
     // Reused across frames to avoid a per-frame allocation
     private readonly List<(Chunk chunk, float distSq)> _visibleChunks = new(1024);
 
     /// <summary>
-    /// Draws the opaque world. <paramref name="chunks"/> is
+    /// Draws the opaque world. <paramref name="chunks"/> describes
     /// <see cref="ChunkManager.Renderable"/>: every chunk with something to draw, opaque or
-    /// translucent — the water-only ones still need their fade lifetime advanced here.
-    /// The surviving chunks are frustum-culled and sorted front to back on the CPU exactly as
-    /// before, but they are then appended to <see cref="ChunkDrawBatch"/> and issued out of the
-    /// opaque <see cref="ChunkGeometryPool"/> as a few consecutive <c>glMultiDrawElementsIndirect</c>
-    /// ranges with a GPU occlusion cull between them (<see cref="DrawOpaqueRun"/>).
+    /// translucent. The opaque ones are frustum-culled and sorted front to back on the CPU, appended to
+    /// <see cref="ChunkDrawBatch"/> and issued out of the opaque <see cref="ChunkGeometryPool"/> as a few consecutive
+    /// <c>glMultiDrawElementsIndirect</c> ranges with a GPU occlusion cull between them (<see cref="DrawOpaqueRun"/>).
     /// </summary>
-    internal void RenderWorld(Camera camera, IReadOnlyList<Chunk> chunks, double time, ChunkVisibilityGraph? caves = null)
+    internal void RenderWorld(Camera camera, ChunkCullTable chunks, ChunkVisibilityGraph? caves = null)
     {
         if (camera == null) return;
-
-        // time is _window.Time; the first frame has no previous stamp, so it falls back to one
-        // 60 Hz step. The clamp keeps a hitch (or a debugger break) from advancing every
-        // streaming chunk straight to full alpha.
-        var dt = _lastWorldTime > 0 ? MathUtils.Clamp(time - _lastWorldTime, 0.0, 0.1) : 1.0 / 60.0;
-        _lastWorldTime = time;
 
         var viewProj = camera.GetViewProjection();
         _owner.OpaqueChunks.Use(viewProj);
@@ -100,30 +90,19 @@ internal sealed class TerrainPasses : IDisposable
         var zone = TraceRecorder.Zone("world.walk");
         _visibleChunks.Clear();
 
-        for (var i = 0; i < chunks.Count; i++)
+        var planes = new FrustumLanes(frustum, Chunk.Size);
+        for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
-            var chunk = chunks[i];
+            var (x, y, z) = chunks.Corners(i);
+            for (var rows = chunks.Rows(i, planes.Intersects(x, y, z), ChunkCullTable.Opaque); rows != 0; rows &= rows - 1)
+            {
+                var row = i + BitOperations.TrailingZeroCount(rows);
+                // Sealed off from the camera's line of sight (a cave behind the rock): never on screen
+                if (caves != null && !caves.SeesCell(chunks.CellAt(row))) continue;
 
-            // Renderable holds only chunks with something to draw, but a water-only ocean
-            // chunk has no opaque mesh — it is here to have its lifetime advanced, or its
-            // fluid mesh would stay at alpha 0 forever.
-            if (!chunk.HasMesh && !chunk.HasTranslucentMesh)
-                continue;
-
-            // Real delta time: the fade (Chunk.MAX_LIFETIME, 0.5 s) takes 0.5 s of wall clock at
-            // any frame rate. It runs before the culls: a chunk off screen or sealed behind rock
-            // still finishes its fade, or LodCoverPass, which waits for a chunk to fade in before
-            // it hides the LOD group in its place, would keep that group drawn forever.
-            chunk.lifetime += dt;
-
-            if (!frustum.IntersectsAABB(chunk.WorldMin, chunk.WorldMax))
-                continue;
-            // Sealed off from the camera's line of sight (a cave behind the rock): never on screen
-            if (caves != null && !caves.Sees(chunk))
-                continue;
-
-            var distSq = Vector3.DistanceSquared(chunk.Position, camChunkPos);
-            _visibleChunks.Add((chunk, distSq));
+                var chunk = chunks.Chunks[row];
+                _visibleChunks.Add((chunk, Vector3.DistanceSquared(chunk.Position, camChunkPos)));
+            }
         }
 
         zone.Dispose();
@@ -142,9 +121,7 @@ internal sealed class TerrainPasses : IDisposable
         Span<int> counts = stackalloc int[ChunkIndexRanges.MaxFacingRuns];
         foreach (var (chunk, _) in _visibleChunks)
         {
-            // Water-only chunks are in the list purely to have their lifetime advanced
-            if (chunk.OpaqueSlice is not { } slice) continue;
-
+            var slice = chunk.OpaqueSlice!.Value;
             var ranges = chunk.IndexRanges;
             var fins = FringeDistance.ShowsFins(chunk.WorldMin, eye, fringeReach);
             var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins), eye, chunk.WorldMin, firsts, counts);

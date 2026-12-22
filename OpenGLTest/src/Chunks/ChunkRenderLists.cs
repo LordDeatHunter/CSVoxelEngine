@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Chunks.Culling;
 
 namespace VoxelEngine.Chunks;
 
@@ -15,6 +16,37 @@ internal sealed class ChunkRenderLists
     /// <see cref="ChunkManager.ImmediateRemesh"/>, the only places a chunk's mesh appears or disappears.
     /// </summary>
     public readonly List<Chunk> Renderable = new(4096);
+
+    /// <summary>The flat rows beside <see cref="Renderable"/> the per-frame passes cull from.</summary>
+    internal readonly ChunkCullTable CullTable;
+
+    internal ChunkRenderLists() => CullTable = new ChunkCullTable(Renderable);
+
+    // The renderable chunks still fading in (Chunk.IsFading), whose lifetime AdvanceFades moves
+    private readonly List<Chunk> _fading = new(256);
+
+    /// <summary>
+    /// Advances the fade-in of every renderable chunk by <paramref name="seconds"/> of real time, so the fade
+    /// (<see cref="Chunk.MAX_LIFETIME"/>) takes as long at any frame rate. Whether a chunk is on screen does not matter: one
+    /// behind the camera or sealed behind rock still finishes its fade, or <c>LodCoverPass</c>, which waits for a chunk
+    /// to fade in before it hides the LOD group in its place, would keep that group drawn forever. Main thread only.
+    /// </summary>
+    internal void AdvanceFades(double seconds)
+    {
+        for (var i = _fading.Count - 1; i >= 0; i--)
+        {
+            var chunk = _fading[i];
+            if (chunk.RenderIndex >= 0)
+            {
+                chunk.lifetime += seconds;
+                if (chunk.lifetime < Chunk.MAX_LIFETIME) continue;
+            }
+
+            chunk.IsFading = false;
+            _fading[i] = _fading[^1];
+            _fading.RemoveAt(_fading.Count - 1);
+        }
+    }
 
     /// <summary>
     /// The <see cref="Renderable"/> subset with a translucent mesh (water, glass), so
@@ -65,8 +97,14 @@ internal sealed class ChunkRenderLists
             chunk.RenderIndex = Renderable.Count;
             Renderable.Add(chunk);
             MeshVersion++;
+            if (!chunk.IsFading && chunk.lifetime < Chunk.MAX_LIFETIME)
+            {
+                chunk.IsFading = true;
+                _fading.Add(chunk);
+            }
         }
 
+        CullTable.Write(chunk);
         SyncTranslucent(chunk);
     }
 
@@ -157,6 +195,7 @@ internal sealed class ChunkRenderLists
             var moved = Renderable[last];
             Renderable[index] = moved;
             moved.RenderIndex = index;
+            CullTable.Move(last, index);
         }
 
         Renderable.RemoveAt(last);

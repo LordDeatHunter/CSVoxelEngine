@@ -149,6 +149,18 @@ internal sealed class WorldRenderer
         _hotbarPops = hotbarPops;
     }
 
+    // Now at the last AdvanceChunkFades
+    private double _lastFadeTime;
+
+    // The first frame has no previous stamp, so it falls back to one 60 Hz step. The clamp keeps a hitch (or a debugger
+    // break) from advancing every streaming chunk straight to full alpha.
+    private void AdvanceChunkFades()
+    {
+        var seconds = _lastFadeTime > 0 ? MathUtils.Clamp(Now - _lastFadeTime, 0.0, 0.1) : 1.0 / 60.0;
+        _lastFadeTime = Now;
+        _chunkManager.AdvanceFades(seconds);
+    }
+
     internal void Render(RenderManager renderManager)
     {
         // The cave cull first: the passes below read what it reached
@@ -159,7 +171,7 @@ internal sealed class WorldRenderer
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
         // cave or the hell): the sun's shadows would fall on nothing in view
         if (_chunkManager.CaveCull.SeesSky)
-            renderManager.Shadows.RenderShadows(Camera, _chunkManager.Renderable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
+            renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, wildlife: _world.Wildlife,
@@ -172,7 +184,7 @@ internal sealed class WorldRenderer
         // tells the reflection whether there is any water on screen to be worth rendering
         renderManager.Terrain.CullWater(Camera, _chunkManager.TranslucentRenderable, _lodManager.RegionList,
             _chunkManager.CaveCull);
-        renderManager.Reflection.RenderReflection(Camera, _chunkManager.Renderable, _lodManager.RegionList,
+        renderManager.Reflection.RenderReflection(Camera, _chunkManager.CullTable, _lodManager.RegionList,
             new ReflectionEntities(_dropManager.Drops, _projectiles, _tntManager.Primed, _falling.Falling, Slimes, Goblins,
                 _toppling, Player, RiggedKinds()));
         renderManager.GpuTimer.EndGpuPass(ProfileSection.Reflection);
@@ -192,7 +204,8 @@ internal sealed class WorldRenderer
 
         FrameProfiler.Begin(ProfileSection.WorldPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.WorldPass);
-        renderManager.Terrain.RenderWorld(Camera, _chunkManager.Renderable, Now, _chunkManager.CaveCull);
+        AdvanceChunkFades();
+        renderManager.Terrain.RenderWorld(Camera, _chunkManager.CullTable, _chunkManager.CaveCull);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.WorldPass);
         FrameProfiler.End(ProfileSection.WorldPass);
 

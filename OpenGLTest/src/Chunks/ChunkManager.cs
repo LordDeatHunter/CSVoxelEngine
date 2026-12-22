@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Threading;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Chunks.Streaming;
@@ -67,6 +68,12 @@ public class ChunkManager
 
     /// <inheritdoc cref="ChunkRenderLists.Renderable"/>
     public List<Chunk> Renderable => _renderLists.Renderable;
+
+    /// <inheritdoc cref="ChunkRenderLists.CullTable"/>
+    internal ChunkCullTable CullTable => _renderLists.CullTable;
+
+    /// <inheritdoc cref="ChunkRenderLists.AdvanceFades"/>
+    internal void AdvanceFades(double seconds) => _renderLists.AdvanceFades(seconds);
 
     /// <inheritdoc cref="ChunkRenderLists.TranslucentRenderable"/>
     public List<Chunk> TranslucentRenderable => _renderLists.TranslucentRenderable;

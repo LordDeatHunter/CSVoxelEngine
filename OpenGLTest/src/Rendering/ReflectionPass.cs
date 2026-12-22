@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
@@ -182,7 +183,7 @@ internal sealed class ReflectionPass
     /// with the refresh decision in <see cref="ReflectionReuse.ShouldRefresh"/> and its
     /// thresholds in <see cref="WaterRenderConfig"/>.
     /// </summary>
-    internal void RenderReflection(Camera camera, IReadOnlyList<Chunk> chunks,
+    internal void RenderReflection(Camera camera, ChunkCullTable chunks,
         IReadOnlyList<LodRegion> regions, in ReflectionEntities entities)
     {
         _owner.WorldShader.Use();
@@ -281,16 +282,18 @@ internal sealed class ReflectionPass
         _owner.SetWorldUniform("uReflViewProj", _reflViewProj);
 
         Terrain.VisibleChunks.Clear();
-        for (var i = 0; i < chunks.Count; i++)
+        var planes = new FrustumLanes(frustum, Chunk.Size);
+        for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
-            var chunk = chunks[i];
-            if (!chunk.HasMesh) continue;
-            // The mirror clips below RenderManager.WaterPlaneY, so geometry wholly under it draws no pixel.
-            if (!ReflectionCull.MayReachPlane(chunk.WorldMax.Y)) continue;
+            var (x, y, z) = chunks.Corners(i);
+            for (var rows = chunks.Rows(i, planes.Intersects(x, y, z), ChunkCullTable.Opaque); rows != 0; rows &= rows - 1)
+            {
+                var chunk = chunks.Chunks[i + BitOperations.TrailingZeroCount(rows)];
+                // The mirror clips below RenderManager.WaterPlaneY, so geometry wholly under it draws no pixel.
+                if (!ReflectionCull.MayReachPlane(chunk.WorldMax.Y)) continue;
 
-            if (!frustum.IntersectsAABB(chunk.WorldMin, chunk.WorldMax)) continue;
-
-            Terrain.VisibleChunks.Add((chunk, Vector3.DistanceSquared(chunk.WorldMin, mirroredPos)));
+                Terrain.VisibleChunks.Add((chunk, Vector3.DistanceSquared(chunk.WorldMin, mirroredPos)));
+            }
         }
 
         Terrain.VisibleChunks.Sort((a, b) => a.distSq.CompareTo(b.distSq));

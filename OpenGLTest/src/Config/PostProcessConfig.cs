@@ -145,7 +145,7 @@ public static class PostProcessConfig
     /// pixel-identical (see <see cref="Rendering.HizOcclusion"/>).</summary>
     public const bool ChunkOcclusionCullEnabled = true;
 
-    /// <summary>Master switch for the cave cull (<see cref="Chunks.ChunkVisibilityGraph"/>): the camera's opaque and
+    /// <summary>Master switch for the cave cull (<see cref="Chunks.Culling.ChunkVisibilityGraph"/>): the camera's opaque and
     /// translucent chunk passes draw only the chunks a line of sight from the camera's chunk can reach through open
     /// cells, so a sealed cave or the underside of the surface seen from inside the rock is never drawn.</summary>
     public const bool ChunkCaveCullEnabled = true;

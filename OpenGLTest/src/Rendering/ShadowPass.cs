@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
@@ -111,8 +112,8 @@ internal sealed class ShadowPass
     /// (<see cref="ShadowCasterCull"/>: the camera pyramid, plus the mirror's whenever it may
     /// render, unbounded along the sun), which leaves every sampled texel bit-identical; entity
     /// casters stay culled to the near box only.
-    /// <paramref name="chunks"/> is <see cref="ChunkManager.Renderable"/>, a superset of the
-    /// casters: water-only chunks are in it and are skipped here. The chunk casters that
+    /// <paramref name="chunks"/> describes <see cref="ChunkManager.Renderable"/>, a superset of the
+    /// casters: water-only and buried chunks are in it and are skipped here (<see cref="ChunkCullTable.MayCast"/>). The chunk casters that
     /// survive the culls are drawn with a single <c>glMultiDrawElementsIndirect</c> per cascade
     /// through <see cref="ChunkDrawBatch"/> (<see cref="DrawChunkCasters"/>); TNT, falling
     /// blocks and trees keep the plain program. It times itself as the <c>shadowNear</c> and
@@ -121,7 +122,7 @@ internal sealed class ShadowPass
     /// return, so no range is ever left open, and the <c>shadowFar</c> row is near zero on a
     /// frame that reuses the cached map.
     /// </summary>
-    internal void RenderShadows(Camera camera, IReadOnlyList<Chunk> chunks,
+    internal void RenderShadows(Camera camera, ChunkCullTable chunks,
         IReadOnlyList<PrimedTnt> primed, IReadOnlyList<FallingBlock> falling, IEnumerable<TopplingTree> trees,
         PlayerModel? player = null, IReadOnlyList<Slime>? slimes = null,
         IReadOnlyList<LodRegion>? lodRegions = null, IReadOnlyList<Goblin>? goblins = null,
@@ -299,7 +300,7 @@ internal sealed class ShadowPass
     /// casters - they are sub-texel at this range, and skipping them keeps the pass to two
     /// indirect draws. The caller restores the scene target and the blend state.
     /// </summary>
-    private void RenderFarCascade(IReadOnlyList<Chunk> chunks, IReadOnlyList<LodRegion>? lodRegions, Vector3 eye)
+    private void RenderFarCascade(ChunkCullTable chunks, IReadOnlyList<LodRegion>? lodRegions, Vector3 eye)
     {
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, _owner.FarShadow.Fbo);
         _gl.Viewport(0, 0, (uint)_owner.FarShadow.MapSize, (uint)_owner.FarShadow.MapSize);
@@ -415,36 +416,20 @@ internal sealed class ShadowPass
     /// (the cached far map) keeps every caster in the frustum. <c>_owner.ChunkShadowShader</c> must
     /// be bound with the cascade's view-proj already set.
     /// </summary>
-    private void DrawChunkCasters(IReadOnlyList<Chunk> chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye,
+    private void DrawChunkCasters(ChunkCullTable chunks, Frustum frustum, ShadowCasterCull? cull, Vector3 eye,
         in Matrix4x4 viewProj)
     {
         var zone = TraceRecorder.Zone("shadow.walk");
         _casterChunks.Clear();
-        for (var i = 0; i < chunks.Count; i++)
+        var planes = new FrustumLanes(frustum, Chunk.Size);
+        for (var i = 0; i < chunks.Count; i += ChunkCullTable.Lanes)
         {
-            var chunk = chunks[i];
-
-            // HasMesh is the opaque mesh only, so a water-only chunk (translucent mesh and
-            // nothing else) never enters the depth pass — fluids are not casters anyway.
-            if (!chunk.HasMesh) continue;
-
-            // Cull buried casters. A cascade's ortho box is twice its radius wide and four times
-            // its radius deep, so its frustum admits every chunk of a column right down to
-            // bedrock, and a chunk whose top sits below the lowest surface height in its own 16x16 column is
-            // completely under the terrain: no sunlight reaches it, so it can occlude nothing.
-            // A 1-block margin keeps the surface block itself (and the face under it) in.
-            // Trees do poke above the surface, but only into the chunk ABOVE, whose own top is
-            // then above that column's surface height and so is never skipped by this test.
-            // (Written as top + 1 < min rather than top < min - 1 so the int.MinValue
-            // sentinel on a chunk with no block data cannot wrap and cull everything.)
-            if (chunk.UpperBoundY + 1 < chunk.SurfaceMinY) continue;
-
-            if (!frustum.IntersectsAABB(chunk.WorldMin, chunk.WorldMax)) continue;
-
+            var (x, y, z) = chunks.Corners(i);
+            var kept = planes.Intersects(x, y, z);
             // A caster whose footprint reaches no texel any consumer samples cannot change the frame.
-            if (cull != null && !cull.MayShadowReceivers(chunk.WorldMin, chunk.WorldMax)) continue;
-
-            _casterChunks.Add(chunk);
+            if (cull != null) kept &= cull.MayShadowReceivers(x, y, z);
+            for (var rows = chunks.Rows(i, kept, ChunkCullTable.Casts); rows != 0; rows &= rows - 1)
+                _casterChunks.Add(chunks.Chunks[i + BitOperations.TrailingZeroCount(rows)]);
         }
 
         zone.Dispose();

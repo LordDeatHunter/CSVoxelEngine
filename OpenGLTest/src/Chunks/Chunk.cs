@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using VoxelEngine.Chunks.Culling;
 using VoxelEngine.Chunks.Meshing;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Data;
@@ -87,20 +88,27 @@ public class Chunk : IDisposable
     /// chunk gains a swept block; null while it is in no map.</summary>
     internal SweptChunks? SweptIndex { get; private set; }
 
-    /// <summary>The chunk is being registered in a map: it reports to <paramref name="index"/> from now on, and joins it
-    /// at once when its blocks already hold a swept id. Called before the chunk is published, so a write on another
-    /// thread that found the chunk in the table always reports.</summary>
-    internal void JoinSweptIndex(SweptChunks index)
+    // The cave cull's window of the map this chunk is registered in, told of every mesh; null while it is in no map
+    private MeshedChunkWindow? _meshedIndex;
+
+    /// <summary>The chunk is being registered in <paramref name="map"/>: it reports to the map's indexes from now on, and
+    /// joins the sweep index at once when its blocks already hold a swept id. Called before the chunk is published, so
+    /// a write on another thread that found the chunk in the table always reports.</summary>
+    internal void JoinMap(ChunkMap map)
     {
-        SweptIndex = index;
-        if (_swept) index.Add(this);
+        SweptIndex = map.Swept;
+        if (_swept) SweptIndex.Add(this);
+        _meshedIndex = map.Meshed;
+        if (IsMeshed) _meshedIndex.Set(this);
     }
 
-    /// <summary>The chunk left its map: it leaves the map's index and reports nowhere.</summary>
-    internal void LeaveSweptIndex()
+    /// <summary>The chunk left its map: it leaves the map's indexes and reports nowhere.</summary>
+    internal void LeaveMap()
     {
         SweptIndex?.Remove(this);
         SweptIndex = null;
+        if (IsMeshed) _meshedIndex?.Clear(this);
+        _meshedIndex = null;
     }
 
     internal void ClearSwept() => _swept = false;
@@ -152,7 +160,13 @@ public class Chunk : IDisposable
         set => Interlocked.Exchange(ref _litWithMissingNeighbor, value ? 1 : 0);
     }
 
+    /// <summary>Seconds since the chunk first had something to draw, up to the end of its fade-in at
+    /// <see cref="MAX_LIFETIME"/>; <see cref="ChunkRenderLists.AdvanceFades"/> moves it.</summary>
     public double lifetime = 0.0f;
+
+    /// <summary>Whether the chunk is in the list <see cref="ChunkRenderLists.AdvanceFades"/> walks.</summary>
+    internal bool IsFading { get; set; }
+
     public const float MAX_LIFETIME = 0.5f;
 
     public Vector3 Position { get; }
@@ -227,9 +241,6 @@ public class Chunk : IDisposable
     /// <summary>Whether any of this chunk's cells held sky light at its last mesh, or null when that build ran no light
     /// flood (<see cref="ChunkMeshData.HasSkyLight"/>). Read by the cave cull. Main thread only.</summary>
     public bool? HasSkyLight { get; private set; }
-
-    /// <summary>The <see cref="ChunkVisibilityGraph"/> walk that last reached this chunk. Main thread only.</summary>
-    internal int CaveStamp { get; set; }
 
     private long _meshRevision;
 
@@ -737,6 +748,7 @@ public class Chunk : IDisposable
         IsMeshed = true;
         Visibility = meshData.Visibility;
         HasSkyLight = meshData.HasSkyLight;
+        _meshedIndex?.Set(this);
         PublishLight(meshData.Light);
         ReleaseSlices();
 

@@ -472,6 +472,14 @@ cascades' chunks to the GPU nearest the light first (`SortTowardLight`, by the c
 depth-only map keeps each texel's nearest depth in any order, so this changes no texel, but the crowns and roofs drawn
 first let the GPU reject the leaves and ground under them before their alpha-tested fetch (PERF.md F48).
 
+**Chunk cull table.** The camera, shadow and mirror passes never walk the `Renderable` chunk objects: `ChunkCullTable`
+(`ChunkManager.CullTable`) keeps each one's box corner, flags (opaque mesh; may cast, `MayCast`) and cave cell in flat arrays
+beside the list, written by `ChunkRenderLists.SyncRenderable` on every mesh change and moved by its swap-remove, and the passes
+test eight rows at a time (`FrustumLanes`, `ShadowCasterCull.MayShadowReceivers`), so only a drawn chunk's object is touched.
+Anything new a pass tests of every chunk belongs in a column there. The fade-in is separate: `ChunkRenderLists.AdvanceFades` moves
+`Chunk.lifetime` of the chunks still fading only, once a frame before `RenderWorld`, on screen or not (the LOD cover waits for it).
+`ChunkCullTableTests`.
+
 **Cave cull.** Every mesh build also records the chunk's face-to-face visibility set (`ChunkVisibility.Compute`, a
 flood fill over its open, non-occluding cells: bit `a * 6 + b` when one open run touches faces a and b; all-air chunks
 see through everything, enclosed ones through nothing), carried by `ChunkMeshData.Visibility` onto `Chunk.Visibility`;
@@ -482,8 +490,9 @@ at once when the camera's chunk or `VisibilityVersion` moved (an edit opened or 
 set every frame), from the camera's chunk, open on every face, breadth-first over the load
 sphere: a chunk entered through one face is left only through the faces its set joins to it and never back against a
 direction the path already took (Minecraft's advanced cave culling); a position with no loaded, meshed chunk counts as
-open. Reached chunks carry the walk's stamp (`Chunk.CaveStamp`), and `TerrainPasses.RenderWorld` and `CullWater` skip
-the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
+open. The walk reads the sets from `ChunkMap.Meshed` (`MeshedChunkWindow`: one flat array by position modulo 64 that a chunk's
+mesh upload fills and its unload empties), never the chunk table, and stamps the positions it reaches;
+`TerrainPasses.RenderWorld` and `CullWater` skip the rest (`ChunkVisibilityGraph.Sees`), so a sealed cave, or the underside of the surface seen from inside the rock, is
 never drawn. A walk that never reached the load radius's edge or an unloaded or unmeshed chunk
 (`ChunkVisibilityGraph.SeesBeyondLoaded` false) also skips the camera's LOD pass (`TerrainPasses.RenderLod`): no line
 of sight leaves the drawn chunks. The walk also records `SeesSky`: whether it reached a chunk whose last light flood lit a

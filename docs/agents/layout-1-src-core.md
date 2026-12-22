@@ -135,8 +135,7 @@ OpenGLTest/
                                #   composes ChunkMeshScheduler, ChunkRenderLists and PlayerPlacedIndex and forwards their public members;
                                #   owns the world's CellWrites hook
       ChunkMap.cs              # the loaded-chunk table (ChunkManager.Chunks): a ConcurrentDictionary keyed on a packed ChunkKey long
-      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks swap-remove bookkeeping, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
-      ChunkVisibilityGraph.cs  # the cave cull: the walk from the camera's chunk over the chunks' visibility sets, stamping the chunks a line of sight reaches
+      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks swap-remove bookkeeping, the fade-in list, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
       ChunkRestore.cs          # rebuilds a chunk from a ChunkSnapshot (a save, a world source's map, a streamed chunk):
                                #   shares a Uniform storage, clones a compact one or recompacts an edited one, copies
                                #   state, recounts, surface floor, fluid frontier, publishes (behind Chunk.RestoreFrom)
@@ -152,6 +151,10 @@ OpenGLTest/
       SweptChunks.cs           # ChunkMap.Swept: the loaded chunks that may hold a BlockType.SweptById block (a superset fed by the
                                #   storage, the raw writes and the table's set/remove, pruned by the sweep), so a sweep skips the ring
       PlayerPlacedIndex.cs     # the player-placed cells bucketed by chunk, the restored-placement queue and its adoption, the unload snapshot's placed indices
+      Culling/                 # which chunks the camera's passes may skip, answered from flat arrays
+        ChunkCullTable.cs      # box corner, flags and cave cell per Renderable chunk, tested eight at a time (FrustumLanes)
+        ChunkVisibilityGraph.cs # the cave cull: the walk from the camera's chunk over the chunks' visibility sets, recording the positions a line of sight reaches
+        MeshedChunkWindow.cs   # ChunkMap.Meshed: the meshed chunks' visibility sets and sky-light answers by position modulo 64, what the walk reads
       Meshing/                 # the mesh build: the greedy pass, the procedural emitters, the light volume and corner light
         CellBatchMesher.cs     # GL-free: meshes any TreeCell set with the real chunk mesher over scratch chunks
                                #   at their real positions inside an empty ring (DevStudio's TREES tab)
@@ -618,6 +621,7 @@ OpenGLTest/
                                #   ushort, ushort array-texture layer), cube geometry, frustum/plane math, direction tables
       CubeVertexPositions.cs   # the eight named corner positions of the unit cube
       Frustum.cs               # the six normalized view-frustum planes of a view-projection
+      FrustumLanes.cs          # the same test for eight equal cubes at once (the chunk passes)
                                #   matrix and an allocation-free AABB visibility test; MayDraw / WorldBox /
                                #   MayDrawBox: the exact cull of a model-transformed mesh box, near plane
                                #   skipped since GL clips past it (FrustumDrawCullTests)
