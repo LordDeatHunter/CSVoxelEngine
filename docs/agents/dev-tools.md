@@ -276,7 +276,8 @@ a push to `master` where **any commit message of the push contains `[release]`**
 headless tests **informationally** (`continue-on-error`: master carries known failures, so a red test run never blocks a
 release; read the log), then `dotnet publish`es the game (`OpenGLTest/VoxelEngine.csproj`) and the dedicated server
 (`OpenGLTest.Server`) for `win-x64` and `linux-x64`, self-contained (no .NET install needed) and precompiled
-(`PublishReadyToRun`: the first minute of a game otherwise runs on unoptimized JIT code). The csproj copies `assets/`
+(`PublishReadyToRun`: the first minute of a game otherwise runs on unoptimized JIT code, and a local build hitches 1 to 10 ms now
+and then while the JIT replaces a busy method on the main thread; see "How to measure" in `plans/PERF.md`). The csproj copies `assets/`
 next to the executable and the game reads it from its working directory; the server publish carries the game assembly and
 `assets/` too, where `AssetRoot` finds them. Each build is zipped (`VoxelEngine-<rid>.zip`, `VoxelEngine-Server-<rid>.zip`)
 and attached to a GitHub Release tagged `build-<yyyymmdd>-<short sha>`, whose notes are the push's commit messages. To

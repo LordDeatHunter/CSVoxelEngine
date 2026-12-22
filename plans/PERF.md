@@ -160,13 +160,6 @@ justify one.
   `MeshBuildCostProbe.GeneratedTerrainMeshCost`, `LightFloodTests`. **Invariant**: the read box identical to the full
   flood.
 
-- [ ] **`G22` The far scanner's cost** - P2, M.
-  - **Files**: `Lod/Cells/LodFarScanner.cs`, `LodChunkCells.cs`, `WorldGen/ChunkTerrainFill.cs`. After the ring is loaded one thread
-    keeps generating 3,000-4,000 far chunks a second for minutes. Skip the throwaway `ChunkBlocks`, ask once per column whether a sky
-    layer reaches it, and stop re-walking later offsets while the first waiting column pins the cursor.
-  - **Win**: pausing it (arm) moved no frame time: mean +0.09 +-0.23 ms, `worldPass` CPU -0.11 +-0.08. So this is for power, garbage and
-    a shorter scan, not fps. **Invariant**: the same records (the `LodScanCostProbe` hash).
-
 - [ ] **`G24` Bit-parallel light flood** - P3, L. `Chunks/Meshing/ChunkLighting.cs`: spread light a row of 46 cells at a time with bit masks
   instead of a queue. *Estimated* 10-30% of a non-empty build. Another design for G11; the light must stay byte-identical.
 
@@ -177,6 +170,14 @@ justify one.
 ## Reference
 
 ### How to measure
+
+**A local build hitches where a release does not** (F93, 2026-12-22, RTX 3070, 2 pairs of `perf-bench` plays): `dotnet build` output starts
+every method unoptimized, and the runtime swaps a busy loop method for optimized code *on the thread running it* (on-stack replacement), 1 to 10 ms
+a method on the main thread. While flying that was 37-40 ms in 10-14 frames; the ReadyToRun publish that `release.yml` makes had 3-5 ms in 2-3
+frames, worst 2 ms, and a third of the JIT time at load. So a rare 3-8 ms spike in a local run, in a different section each time (`fluidWake`,
+`entities`), is likely this: check `System.Runtime.JitInfo.GetCompilationTime(currentThread: true)` around it before looking for a cause, and
+judge worst frames on a publish (`dotnet publish OpenGLTest/VoxelEngine.csproj -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true
+-o <dir>`, scenario given as an absolute path). `DOTNET_TC_QuickJitForLoops=0` and `DOTNET_TieredPGO=0` do not remove them.
 
 **Use `python tools/perf-bench.py run`** (about a minute; see "Benchmarking" in `docs/agents/dev-tools.md`): fps, 1% low, percentiles, CPU
 and GPU rows and what the slowest frames did, for a settled, a streaming and a cave phase. Compare with `--arms` (inside one process)
@@ -1513,6 +1514,10 @@ and steps the far key light by under half a texel between renders).
 - The `lod` spike (F8, 2026-12-22, 3 runs with a far teleport each): worst 2.4 ms CPU, `lodPass` worst 1.4 ms GPU. The spike did not return.
 - Small CPU cleanups (F79, *estimated*): a uniform buffer for ~55 `SetUniform` calls a program 0.01-0.03 ms, batched HUD text 0.02-0.03 ms, two
   more units in `TextureUnitCache`, all of it within the noise of any measurement.
+- A cheaper far scan (G22, 2026-12-22, i5-12600KF, `LodScanCostProbe`, optimized): 144 columns take 1,565 ms, 447 of it in the sky band, where
+  1,721 of 1,872 chunks come back empty. That is mostly work done once (island plans, trees): filled again with warm caches the band costs
+  179 ms, so a perfect "no island here" gate saves at most 11% of a thread whose pause moves no frame time. Skipping the block packing and the
+  fluid frontier saves 1.4%.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock
