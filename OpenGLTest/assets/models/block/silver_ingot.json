@@ -1,0 +1,4 @@
+{
+  "parent": "block/ingot",
+  "textures": { "metal": "silver_ingot_block" }
+}

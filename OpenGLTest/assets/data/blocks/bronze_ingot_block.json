@@ -1,11 +1,6 @@
 {
   "name": "Bronze Ingot Block",
   "sfx": "hit_metal",
-  "model": {
-    "parent": "block/cube_all",
-    "textures": {
-      "all": "bronze_ingot_block"
-    }
-  },
+  "model": "block/bronze_ingot",
   "hasItem": false
 }

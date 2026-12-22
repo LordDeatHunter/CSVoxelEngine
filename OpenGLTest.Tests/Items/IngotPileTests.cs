@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Ingots;
 using Xunit;
@@ -51,13 +52,20 @@ public sealed class IngotPileTests
     }
 
     [Fact]
-    public void EveryIngotItemNamesACubeToDrawAndTheFullPileFitsItsCell()
+    public void EveryIngotItemHasAModelThatFitsItsSlotAndTheFullPileFitsItsCell()
     {
-        var ingots = new[] { "copper_ingot", "tin_ingot", "bronze_ingot", "refined_vulcanite" }.Select(Ingot).ToArray();
-        Assert.All(ingots, item => Assert.True(IngotPileManager.IsIngot(item.Id) && item.IngotBlockId != 0));
+        var ingots = ItemRegistry.All.Where(item => item.UseAction == ItemUseAction.PlaceIngot).ToArray();
+        Assert.NotEmpty(ingots);
+        foreach (var item in ingots)
+        {
+            Assert.True(IngotPileManager.IsIngot(item.Id) && item.IngotBlockId != 0);
+            var vertices = BlockType.ById[item.IngotBlockId]!.BakedModel!.Quads.SelectMany(q => q.Positions).ToArray();
+            var half = new Vector3(1f, IngotPileConfig.IngotHeight, IngotPileConfig.IngotWidth) / 2f;
+            Assert.All(vertices, v => Assert.Equal(v, Vector3.Clamp(v, new Vector3(0.5f) - half, new Vector3(0.5f) + half)));
+            Assert.Equal(IngotPileConfig.IngotHeight, vertices.Max(v => v.Y) - vertices.Min(v => v.Y), 5);
+        }
         var pile = BlockType.ById[Pile]!;
         Assert.True(IngotPileConfig.FullHeight <= pile.Hitboxes.Max(h => h.Max.Y) + 1e-4f);
         Assert.True(IngotPileConfig.PerLayer * IngotPileConfig.IngotWidth + (IngotPileConfig.PerLayer - 1) * IngotPileConfig.Gap <= 1f);
-        Assert.True(IngotPileConfig.IngotLength <= 1f);
     }
 }

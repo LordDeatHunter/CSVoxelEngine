@@ -50,13 +50,12 @@ SPRITES = (
     (ITEMS, "fireclay_ball", ITEMS, "mudball", "all", "fireclay"),
 )
 
-# Every cast metal: ingot, ring and the ingot pile's face; the tool metals also their heads, tools, crushed ore, ore
+# Every cast metal: ingot and ring; the tool metals also their heads, tools, crushed ore, ore
 # chunk and ore tile; lead and silver their ring-made armor
 for _metal in ("lead", "silver", "gold", "pewter", "sterling", "electrum"):
     SPRITES += (
         (ITEMS, _metal + "_ingot", ITEMS, "tin_ingot", "all", _metal),
         (ITEMS, _metal + "_ring", ITEMS, "tin_ring", "all", _metal),
-        (BLOCKS, _metal + "_ingot_block", BLOCKS, "tin_ingot_block", "all", _metal),
     )
 for _metal, (_ore, _ore_tile, _ore_pixels) in ORES.items():
     SPRITES += (

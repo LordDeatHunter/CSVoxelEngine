@@ -527,7 +527,7 @@ public sealed class ItemDefinition
         public string? Block { get; set; }
 
         /// <summary>
-        /// For <c>place_ingot</c>: the data block whose textured cube is drawn, squashed to an ingot, for this item in a
+        /// For <c>place_ingot</c>: the data block whose cast model is drawn for this item in a
         /// pile, e.g. <c>block/copper_ingot_block</c>.
         /// </summary>
         public string? Ingot { get; set; }

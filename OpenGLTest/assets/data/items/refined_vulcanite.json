@@ -2,5 +2,8 @@
   // A forge metal: forged from vulcanite shards, then into the vulcanite tool heads (recipes/forge/).
   "name": "Refined Vulcanite",
   "texture": "assets/textures/items/vulcanite_ingot.png",
+  "model": "block/vulcanite_ingot",
+  "modelInHand": true,
+  "display": { "rotation": [0, 0, 0], "translation": [0, -0.06, 0], "scale": 0.85 },
   "use": { "action": "place_ingot", "block": "block/ingot_pile", "ingot": "block/vulcanite_ingot_block" }
 }
