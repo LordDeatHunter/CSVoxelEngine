@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Behavior of naturally generated Dynamic sand-sea columns.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class S3aTerrainTests(ITestOutputHelper output)
 {
     [Fact]

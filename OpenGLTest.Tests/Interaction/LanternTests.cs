@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>Lantern conservation through the same inventory, click and edit paths the server uses.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LanternTests : IDisposable
 {
     private readonly SupportTestWorld _test;

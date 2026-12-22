@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Pure cover selection and profile reset contracts; real fill sites are a separate control.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicGroundCoverTests : IDisposable
 {
     public DynamicGroundCoverTests()

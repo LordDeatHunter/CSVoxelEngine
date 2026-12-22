@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 /// and the stamp equals the point query across chunk seams inside a hall core.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HellHallTests
 {
     private const int Layer = 1;

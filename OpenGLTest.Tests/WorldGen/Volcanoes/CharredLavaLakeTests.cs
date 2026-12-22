@@ -21,6 +21,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 /// answers the nearest accepted site with a teleport onto ground outside its caldera.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CharredLavaLakeTests : IDisposable
 {
     private const int Seed = 1337;

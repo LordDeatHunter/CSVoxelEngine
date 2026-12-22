@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Dens;
 /// the den opens into the rock around; and a point inside a den finds it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpiderDenTests : IDisposable
 {
     public SpiderDenTests()

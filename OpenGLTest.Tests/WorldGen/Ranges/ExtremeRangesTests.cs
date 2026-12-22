@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Ranges;
 /// left hanging over their slopes.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ExtremeRangesTests
 {
     private const int SweepHalfExtent = 9000;

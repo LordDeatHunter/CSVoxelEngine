@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// underside, and pops with its loot when that block goes.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HangingBlockTests : IDisposable
 {
     private SupportTestWorld? _world;

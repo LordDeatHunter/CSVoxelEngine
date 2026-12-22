@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// default seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SceneryTests
 {
     public SceneryTests() => TestContent.EnsureLoaded();

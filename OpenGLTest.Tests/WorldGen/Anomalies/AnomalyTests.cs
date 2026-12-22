@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.WorldGen.Anomalies;
 /// floats and no hollow is far from the sky, structures keep clear, and all of it is a function of the seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class AnomalyTests : IDisposable
 {
     private const int Seed = 1337;

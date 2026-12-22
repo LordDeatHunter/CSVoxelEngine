@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// bucket (which comes back empty) tans its hides in the world's frame and an empty hand collects the leather.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LeatherWorksWorldTests : IDisposable
 {
     private SupportTestWorld? _world;

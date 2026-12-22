@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Scorch;
 /// is a function of the seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ScorchTests : IDisposable
 {
     private const int Seed = 1337;

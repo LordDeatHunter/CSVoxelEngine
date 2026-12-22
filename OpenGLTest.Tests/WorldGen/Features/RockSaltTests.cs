@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// sea floor near spawn, so the fleshing beam's salt can be had.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RockSaltTests
 {
     private const int Height = 6;

@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Commands;
 /// it, a conquered tower is skipped, and a suggested teleport runs back to its feet under any culture.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LocateCommandTests
 {
     private readonly RecordingCommandHost _host = new();

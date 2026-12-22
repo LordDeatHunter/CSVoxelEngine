@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// height of cells and stair holes the cells they name; and the loader refuses a malformed room naming its file.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RoomLayoutTests
 {
     private const string Set = "basalt_ruin";

@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>The formation stamp against its own point query, on synthetic all-water ocean columns.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OceanFormationStampTests
 {
     private const int FloorY = -60;

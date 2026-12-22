@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// dithered column biomes.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BiomeTests
 {
     public BiomeTests() => TestContent.EnsureLoaded();

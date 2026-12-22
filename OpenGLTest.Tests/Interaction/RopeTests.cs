@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// a cell drops everything below it; the flags are refused on blocks they cannot apply to.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RopeTests : IDisposable
 {
     private const float Dt = 0.05f;

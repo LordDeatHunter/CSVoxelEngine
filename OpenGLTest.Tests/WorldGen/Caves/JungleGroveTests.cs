@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// down to it from the ground, and a Legacy world digs none.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class JungleGroveTests : IDisposable
 {
     // The jungle the docs film (visual-examples/jungle.json): a grove search starts there

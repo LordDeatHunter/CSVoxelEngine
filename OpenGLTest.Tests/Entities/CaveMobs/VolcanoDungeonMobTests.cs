@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Entities.CaveMobs;
 /// belongs to them alone.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoDungeonMobTests
 {
     public VolcanoDungeonMobTests() => TestContent.EnsureLoaded();

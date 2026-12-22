@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// whichever chunk draws them, and every placement finds sites that obey its anchor rule.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StructureTests
 {
     public StructureTests()

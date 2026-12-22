@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 /// caverns follow the world seed; and hellrock needs the iron pickaxe.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HellTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

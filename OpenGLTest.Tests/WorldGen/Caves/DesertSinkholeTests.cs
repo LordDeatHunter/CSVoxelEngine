@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// the chunk stamp writes exactly what the point rule says across every seam; and no tree stands in its mouth.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DesertSinkholeTests(ITestOutputHelper output)
 {
     private const int Shift = WorldFeatureConfig.DesertSinkholeCellShift;

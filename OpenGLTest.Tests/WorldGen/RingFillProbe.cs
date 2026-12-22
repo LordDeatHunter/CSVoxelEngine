@@ -28,6 +28,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Category", "Probe")]
+[Trait("Isolation", "Seed")]
 public sealed class RingFillProbe
 {
     private readonly ITestOutputHelper _output;

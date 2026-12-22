@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Particles;
 /// client sparks the connect it predicts while its mirrored mob takes no damage.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class MobHitSparkTests : IDisposable
 {
     private const float Dt = 1f / 60f;

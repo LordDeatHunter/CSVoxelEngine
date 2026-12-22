@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Simulation.Caves;
 /// lives, is left alone; after a kill another heart summons again.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoBossTests
 {
     public VolcanoBossTests() => TestContent.EnsureLoaded();

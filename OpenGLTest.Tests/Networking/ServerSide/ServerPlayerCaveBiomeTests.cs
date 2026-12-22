@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// once the eye is back above the surface. In the "Worldgen seed" collection because it reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ServerPlayerCaveBiomeTests
 {
     private const float Dt = 1f / 20f;

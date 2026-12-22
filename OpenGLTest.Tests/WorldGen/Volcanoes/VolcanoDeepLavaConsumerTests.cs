@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Real cave-lake consumer and cache lifecycle controls for the deep caldera.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoDeepLavaConsumerTests
 {
     [Fact]

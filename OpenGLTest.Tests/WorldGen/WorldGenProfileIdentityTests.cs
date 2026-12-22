@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Frozen behavioral samples from the EA master before profile code existed.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WorldGenProfileIdentityTests
 {
     public WorldGenProfileIdentityTests() => TestContent.EnsureLoaded();

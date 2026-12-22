@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 /// height.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CharredRiverTests : IDisposable
 {
     private const int Seed = 1337;

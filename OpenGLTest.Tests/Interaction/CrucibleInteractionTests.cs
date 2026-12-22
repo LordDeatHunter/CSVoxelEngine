@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// crucible straight into the hand, and which surfaces may carry one.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CrucibleInteractionTests : IDisposable
 {
     private readonly SupportTestWorld _world;

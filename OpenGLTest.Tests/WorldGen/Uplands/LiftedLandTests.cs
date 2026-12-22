@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 /// while the face below it is bare rock.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LiftedLandTests(ITestOutputHelper output)
 {
     private const int Extent = 3000;

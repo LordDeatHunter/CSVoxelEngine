@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// less often.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ScytheSweepTests : IDisposable
 {
     private SupportTestWorld? _world;

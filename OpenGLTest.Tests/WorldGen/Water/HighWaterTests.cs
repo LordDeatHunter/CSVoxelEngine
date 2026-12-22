@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Water;
 /// level, and every raised surface and cascade is already what the fluid simulation settles into.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HighWaterTests : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

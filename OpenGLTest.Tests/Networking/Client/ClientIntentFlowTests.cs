@@ -29,6 +29,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// the standing tree's mesh until the falling copy can be drawn, whichever order its cells and its fell arrive in.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ClientIntentFlowTests : IDisposable
 {
     private const double Dt = 1.0 / 30.0;

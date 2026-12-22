@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Lod;
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Category", "Probe")]
+[Trait("Isolation", "Seed")]
 public sealed class LodMeshDensityProbe(ITestOutputHelper output)
 {
     [Fact]

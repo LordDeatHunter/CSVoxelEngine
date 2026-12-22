@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Core;
 /// live world refuses the swap.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public class WorldSeedTests
 {
     public WorldSeedTests() => TestContent.EnsureLoaded();

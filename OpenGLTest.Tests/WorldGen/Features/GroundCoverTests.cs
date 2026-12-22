@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// clumps grow one kind per region with whole sunflowers, and cliff vines hang only where a wall holds them.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GroundCoverTests : IDisposable
 {
     // An open forest/steppe meadow and a steep forest river valley of the default seed (Dynamic)

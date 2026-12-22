@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Selected Dynamic plants must pass the real soil, air and whole-footprint stamp gates.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GroundCoverStampTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

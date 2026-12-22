@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 /// shallow floor inside a chain on a Dynamic world and a rim that slopes back to the open ocean with no wall.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ArchipelagoShelfTests
 {
     private const int ScanHalfExtent = 16000;

@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// never drop or add an ore cell. In the "Worldgen seed" collection because it reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OreVeinsTests
 {
     public OreVeinsTests() => TestContent.EnsureLoaded();

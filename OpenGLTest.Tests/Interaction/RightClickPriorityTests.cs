@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// against a block with a right-click activation unless the click is crouched, and still places against any other.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RightClickPriorityTests : IDisposable
 {
     private readonly SupportTestWorld _world;

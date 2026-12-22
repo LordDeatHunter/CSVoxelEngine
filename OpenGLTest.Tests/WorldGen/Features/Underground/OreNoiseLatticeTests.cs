@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// In the "Worldgen seed" collection because one fact reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OreNoiseLatticeTests
 {
     // 2x2x2 chunk origins spanning negative coordinates and all three face seams

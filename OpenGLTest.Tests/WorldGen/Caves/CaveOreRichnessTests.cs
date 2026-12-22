@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// stays as the sign of its shift says. In the "Worldgen seed" collection because it reads the worldgen noises.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveOreRichnessTests
 {
     private sealed record Ore(

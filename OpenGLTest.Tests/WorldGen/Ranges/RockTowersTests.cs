@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Ranges;
 /// and a green karst top; a pure function of position and seed whatever order columns are asked in; and present.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RockTowersTests
 {
     private const int CellSpan = 24;

@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// deep pool, and a wading mangrove stands on roots that all reach the ground under the water.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WetlandTests
 {
     // Inside a swamp and a mangrove stand of the default seed's Dynamic world (found by a biome scan)

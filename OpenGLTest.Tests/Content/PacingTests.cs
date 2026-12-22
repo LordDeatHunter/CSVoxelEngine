@@ -22,6 +22,7 @@ namespace VoxelEngine.Tests.Content;
 /// ladder.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class PacingTests
 {
     public PacingTests()

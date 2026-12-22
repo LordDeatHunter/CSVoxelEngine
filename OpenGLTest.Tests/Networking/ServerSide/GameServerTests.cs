@@ -72,6 +72,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// a legal walk is never corrected. A random tick's change on the server reaches every client.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GameServerTests : IDisposable
 {
     private readonly World _world;

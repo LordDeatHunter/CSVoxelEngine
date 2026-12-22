@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// drop, stamped identically from every chunk they reach, with tree trunks kept off them.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BigBoulderTests(ITestOutputHelper output)
 {
     private const int SearchCells = 40;

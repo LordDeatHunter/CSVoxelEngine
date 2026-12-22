@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Volcanoes;
 
 /// <summary>Registered Charred material and profile ownership without a terrain scan.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CharredContentTests
 {
     public CharredContentTests() => TestContent.EnsureLoaded();

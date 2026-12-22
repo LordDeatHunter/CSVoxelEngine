@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Chunks;
 /// the new id and state.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ChunkCellJournalTests
 {
     public ChunkCellJournalTests() => TestContent.EnsureLoaded();

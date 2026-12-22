@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Ranges;
 /// position and seed whatever order columns are asked in.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WildMassifsTests
 {
     private const int CellSpan = 14;

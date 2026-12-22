@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Chunks.Sources;
 /// a damaged chunk file degrades to air instead of failing a generation worker.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ImportedMapSourceTests : IDisposable
 {
     private const int ColumnArea = Chunk.Size * Chunk.Size;

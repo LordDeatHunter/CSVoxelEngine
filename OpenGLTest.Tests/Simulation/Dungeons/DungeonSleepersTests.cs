@@ -22,6 +22,7 @@ namespace VoxelEngine.Tests.Simulation.Dungeons;
 /// that can lie down.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DungeonSleepersTests
 {
     public DungeonSleepersTests()

@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Coast;
 /// stretch walls the coast and is the identity elsewhere, and a Legacy world keeps the sand shelf.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CoastShoreTests
 {
     public CoastShoreTests() => TestContent.EnsureLoaded();

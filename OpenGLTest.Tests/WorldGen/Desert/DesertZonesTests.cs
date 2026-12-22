@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Desert;
 /// and the skeletons lying on it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DesertZonesTests : IDisposable
 {
     // A desert on the default seed holding dead sand, a sand sea, plain desert and lively stretches

@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Lod.Cells;
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Category", "Probe")]
+[Trait("Isolation", "Seed")]
 public sealed class LodScanCostProbe(ITestOutputHelper output)
 {
     [Fact]

@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// and the water just off a coast holds fewer and lower islands than the open sea.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicIslandReliefTests(ITestOutputHelper output)
 {
     private static readonly int[] Seeds = [WorldSeed.Default, WorldSeed.Default + 7, WorldSeed.Default + 7919];

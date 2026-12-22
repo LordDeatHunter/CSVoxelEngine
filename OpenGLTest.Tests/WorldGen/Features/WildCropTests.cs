@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// crop. The clump pattern itself is <see cref="PlantClumpTests"/>.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WildCropTests : IDisposable
 {
     public WildCropTests() => TestContent.EnsureLoaded();

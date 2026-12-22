@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Simulation.Caves;
 /// clip, and only from that one.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoRockfallTests
 {
     public VolcanoRockfallTests() => TestContent.EnsureLoaded();

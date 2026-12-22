@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// than malachite where the bands overlap.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TinTests
 {
     public TinTests() => TestContent.EnsureLoaded();

@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Entities;
 /// the tier and trait survive the wire.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class RegionDangerTests
 {
     public RegionDangerTests()

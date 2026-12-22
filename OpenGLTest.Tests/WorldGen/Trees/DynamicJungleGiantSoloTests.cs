@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 /// <summary>Terrain-backed solo growth at a natural Dynamic giant root: the one nearest the first observed root, (4004, 811),
 /// which the tree footing refuses since a dungeon shaft entrance meets its reach box.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleGiantSoloTests
 {
     [Fact]

@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.Networking.Hosting;
 /// game (<see cref="HostedServer"/>) serves its host over loopback and releases the world when it stops.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HostingTests : IDisposable
 {
     private static readonly TimeSpan Budget = TimeSpan.FromSeconds(30);

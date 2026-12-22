@@ -10,7 +10,9 @@ namespace VoxelEngine.Tests.Support;
 /// which is the only thing that makes the swap safe. Every test in it restores
 /// <see cref="WorldSeed.Default"/> in a <c>finally</c>, so whatever runs next sees the default world.
 /// <c>MapSaveTests</c> uses the separate non-parallel map-scanner collection because it also calls
-/// the scanner.
+/// the scanner. Every class in it also carries <c>[Trait("Isolation", "Seed")]</c>, which
+/// <c>tools/test.py</c> uses to run the collection in processes of its own, beside the parallel rest
+/// instead of after it (<c>TestIsolationTraitTests</c> keeps the two in step).
 /// </summary>
 [CollectionDefinition("Worldgen seed", DisableParallelization = true)]
 public sealed class WorldgenSeedCollection;
