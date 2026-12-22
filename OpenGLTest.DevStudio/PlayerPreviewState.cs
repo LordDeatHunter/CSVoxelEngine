@@ -284,7 +284,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.HoldingOffhand = Mode == ShieldGuard;
         _model.HoldingItem = !_model.HoldingOffhand;
         // The wall is the one the preview's body is drawn facing
-        _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw);
+        _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
+            DevStudioProgram.BodyYaw);
 
         switch (Mode)
         {

@@ -2,8 +2,8 @@
   // The grippy gloves' ledge climb. Run from OpenGLTest/ with VOXEL_TIME=147
   // VOXEL_SCRIPT=visual-examples/ledge-climb.json. A stone yard is set in the air over the spawn with a wall three high
   // at x = 2 and a shelf behind its top; the gloved player jumps at it holding Space, hangs, climbs halfway (Space+W),
-  // slides back to the hang (Space alone), then climbs over and stands on top, filmed from the shoulder camera, from the
-  // side (orbit) and in first person.
+  // slides back to the hang (Space alone), then climbs over and stands on top, filmed from the shoulder camera (also looking
+  // aside: the head only tilts that way), from the front and the side (orbit) and in first person.
   "steps": [
     {"op": "creative"},
     {"op": "fly"},
@@ -139,7 +139,16 @@
     {"op": "screenshot", "name": "sliding-back", "hideHud": true},
     {"op": "walk", "keys": ["Space"], "seconds": 1.5},
     {"op": "screenshot", "name": "back-to-hang", "hideHud": true},
+    {"op": "look", "yaw": 75, "pitch": -20},
+    {"op": "walk", "keys": ["Space"], "seconds": 0.3},
+    {"op": "screenshot", "name": "hang-look-aside", "hideHud": true},
     {"op": "view", "mode": "orbit"},
+    {"op": "look", "yaw": 135, "pitch": -10},
+    {"op": "walk", "keys": ["Space"], "seconds": 0.3},
+    {"op": "screenshot", "name": "hang-front", "hideHud": true},
+    {"op": "walk", "keys": ["Space", "W"], "seconds": 0.75},
+    {"op": "screenshot", "name": "half-climb-front", "hideHud": true},
+    {"op": "walk", "keys": ["Space"], "seconds": 1.5},
     {"op": "look", "yaw": -90, "pitch": 0},
     {"op": "walk", "keys": ["Space"], "seconds": 0.3},
     {"op": "screenshot", "name": "hang-side", "hideHud": true},

@@ -348,7 +348,7 @@ public sealed class RemotePlayer
         AdvanceUseCharge(dt);
         AdvanceMining(dt);
         Model.SetLook(Yaw, Pitch);
-        Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f);
+        Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f, Yaw);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;
         var guard = shield ?? ItemRegistry.TryGet(HeldId)?.Guard;

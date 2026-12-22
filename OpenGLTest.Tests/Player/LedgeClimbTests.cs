@@ -15,7 +15,7 @@ namespace VoxelEngine.Tests.Player;
 /// letting forward go slides back for free, the climb costs more than the hang, an empty or exhausted pool lets go and
 /// cannot catch again; without the gear, or without room for the body on top, there is no grab or no climb; room made
 /// meanwhile is climbed, a stair's riser ends the climb on its tread, and a shove off the hold lets go. The pose faces
-/// the held wall and turns back to the look without a snap.
+/// the held wall, the head with it but for a slight tilt toward the look, and turns back to the look without a snap.
 /// </summary>
 public sealed class LedgeClimbTests
 {
@@ -364,11 +364,11 @@ public sealed class LedgeClimbTests
     }
 
     // The model posed for seconds with the hold at progress (null for none) on the wall at wallYaw
-    private static void Pose(PlayerModel model, float? progress, float wallYaw, float seconds)
+    private static void Pose(PlayerModel model, float? progress, float wallYaw, float seconds, float lookYaw = 0f)
     {
         for (var t = 0f; t < seconds; t += Dt)
         {
-            model.SetLedge(progress, wallYaw);
+            model.SetLedge(progress, wallYaw, lookYaw);
             model.Update(Dt, 0f);
         }
     }
@@ -396,7 +396,7 @@ public sealed class LedgeClimbTests
         var steepest = 0f;
         for (var t = 0f; t < 1f; t += Dt)
         {
-            model.SetLedge(null, 0f);
+            model.SetLedge(null, 0f, look);
             model.Update(Dt, 0f);
             var yaw = model.DrawnBodyYaw(look);
             steepest = MathF.Max(steepest, MathF.Abs(PlayerModel.WrapDegrees(yaw - last)));
@@ -404,5 +404,72 @@ public sealed class LedgeClimbTests
         }
         Assert.Equal(0f, PlayerModel.WrapDegrees(last - look), 0);
         Assert.True(steepest < look / 4f, $"the body turned {steepest} degrees in one frame");
+    }
+
+    // The way the drawn head faces
+    private static Vector3 HeadFacing(PlayerModel model, float lookYaw, float pitch) =>
+        Vector3.TransformNormal(-Vector3.UnitZ, model.GetPartMatrix("Head", new Vector3(0f, Camera.EyeHeight, 0f), lookYaw, pitch));
+
+    private static float DegreesBetween(Vector3 a, Vector3 b) =>
+        MathUtils.ToDegrees(MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(a), Vector3.Normalize(b)), -1f, 1f)));
+
+    [Theory]
+    [InlineData(true, 0f)]
+    [InlineData(true, 0.5f)]
+    [InlineData(false, 0f)]
+    [InlineData(false, 0.5f)]
+    public void TheHeadFacesTheWallAndNeverJumpsAsTheLookTurnsRightRound(bool lags, float progress)
+    {
+        var wall = Vector3.UnitX;
+        var model = new PlayerModel { BodyYawLags = lags };
+        model.SetLook(0f, 0f);
+        Pose(model, progress, 0f, 1f);
+        var last = HeadFacing(model, 0f, 0f);
+        // Straight at the wall it faces the wall level, however far the torso leans over the edge
+        Assert.True(DegreesBetween(last, wall) < 1f);
+        const float turnStep = 4f;
+        for (var look = 0f; look <= 720f; look += turnStep)
+        {
+            var pitch = 80f * MathF.Sin(look * 0.01f);
+            model.SetLook(look, pitch);
+            Pose(model, progress, 0f, Dt, look);
+            var facing = HeadFacing(model, look, pitch);
+            Assert.True(DegreesBetween(facing, wall) < 35f, $"the head left the wall at look {look}");
+            Assert.True(DegreesBetween(facing, last) < turnStep, $"the head jumped at look {look}");
+            last = facing;
+        }
+    }
+
+    [Theory]
+    [InlineData(60f)]
+    [InlineData(-60f)]
+    public void TheHeadTiltsTowardTheLook(float look)
+    {
+        var model = new PlayerModel();
+        model.SetLook(look, 0f);
+        Pose(model, 0f, 0f, 1f, look);
+        var ahead = HeadFacing(model, look, 0f);
+        Assert.Equal(MathF.Sign(look), MathF.Sign(ahead.Z));
+        Assert.True(HeadFacing(model, look, 45f).Y > ahead.Y);
+        Assert.True(HeadFacing(model, look, -45f).Y < ahead.Y);
+    }
+
+    [Fact]
+    public void TheOrbitBodyStaysOnTheWallWhileTheCameraLooksAwayAndForwardClimbs()
+    {
+        var chunks = Wall(3);
+        var camera = Body();
+        camera.TestSetMode(CameraMode.Orbit);
+        Assert.True(JumpAndHold(camera, chunks));
+        camera.TestSetCameraLook(150f, 0f);
+        var steps = 0;
+        var keys = new ScriptedKeyboard();
+        keys.Press([Key.Space, Key.W]);
+        while (camera.Ledge.IsActive && steps++ < 600)
+        {
+            Assert.InRange(PlayerModel.WrapDegrees(camera.PlayerYaw), -1f, 1f);
+            camera.Update(Dt, keys, chunks);
+        }
+        Assert.InRange(steps, 10, 599);
     }
 }

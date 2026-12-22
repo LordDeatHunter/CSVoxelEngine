@@ -11,7 +11,7 @@ namespace VoxelEngine.Player.Posing;
 /// on the edge as the body rises past them until the arms press down beside the hips and the right knee comes up onto
 /// the top; then over the edge, the left leg following, until the body stands. The hands are put on the edge by the arm
 /// solve (<see cref="ArmSolver.Reach"/>, <see cref="BodyPartMatrices"/>); the body faces the wall, whatever the look
-/// does, and nothing is drawn in either hand. Cosmetic: <see cref="LedgeClimb"/> is the gameplay.
+/// does, the head with it but for a slight tilt toward the look, and nothing is drawn in either hand. Cosmetic: <see cref="LedgeClimb"/> is the gameplay.
 /// </summary>
 internal sealed class LedgePose
 {
@@ -33,10 +33,11 @@ internal sealed class LedgePose
     private const float HangTorso = -0.08f;
     private const float PressTorso = -0.5f;
 
-    /// <summary>How far the head turns off the wall the body faces, at most (degrees), when the look turns away.</summary>
-    public const float NeckLimitDegrees = 80f;
+    // How far the head tilts off straight ahead toward the look, at most (degrees)
+    private const float HeadTiltDegrees = 18f;
 
     private float? _target;
+    private float _lookYaw;
 
     /// <summary>How far into the ledge pose the body is, 0..1, easing in and out at <see cref="LedgeConfig.PoseBlendRate"/>.</summary>
     public float Blend { get; private set; }
@@ -54,9 +55,20 @@ internal sealed class LedgePose
     /// <summary>Whether both hands are far enough onto the edge that nothing is drawn in them.</summary>
     public bool HidesHeld => Blend > 0.3f;
 
-    /// <summary>Sets the hold to show: its climb progress, or null for none, and the yaw of the wall it holds.</summary>
-    public void Set(float? progress, float wallYaw)
+    /// <summary>The head's tilt off the wall toward the look, to the side (degrees). The head faces the wall and only
+    /// hints at the look: the most when it is square to the wall, nothing when it is straight at or away from it, so a
+    /// look turned right round never flips the head from one side to the other.</summary>
+    public float HeadTiltYaw => HeadTiltDegrees * MathF.Sin(MathUtils.ToRadians(_lookYaw - WallYaw));
+
+    /// <summary>The head's tilt off level (radians) for a look at <paramref name="pitchDeg"/>.</summary>
+    public static float HeadTiltPitch(float pitchDeg) =>
+        MathUtils.ToRadians(HeadTiltDegrees) * MathF.Sin(MathUtils.ToRadians(pitchDeg));
+
+    /// <summary>Sets the hold to show: its climb progress, or null for none, the yaw of the wall it holds and the yaw of
+    /// the view, which the head tilts toward.</summary>
+    public void Set(float? progress, float wallYaw, float lookYaw)
     {
+        _lookYaw = lookYaw;
         if (progress is { } p)
         {
             // A new hold starts where it is, not where the last one was left

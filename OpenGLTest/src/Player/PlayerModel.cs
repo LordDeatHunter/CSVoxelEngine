@@ -189,6 +189,9 @@ public class PlayerModel
     internal bool LookKnown => _lookKnown;
     /// <summary>The last reported look yaw, in degrees.</summary>
     internal float LookYaw => _lookYaw;
+    /// <summary>The trailing body's own yaw, in degrees (the drawn body's while <see cref="BodyYawLags"/> holds and no
+    /// ledge has it).</summary>
+    internal float TrailingBodyYaw => _bodyYaw;
     /// <summary>The arm lag behind the look's yaw (the sway spring's value).</summary>
     internal float SwayYaw => _swayYaw.Value;
     /// <summary>The arm lag behind the look's pitch (the sway spring's value).</summary>
@@ -271,10 +274,11 @@ public class PlayerModel
 
     /// <summary>
     /// Sets the ledge hold the pose follows (<see cref="LedgePose"/>): its climb progress (0 hanging, 1 standing on top),
-    /// or null for none, and the yaw of the wall it holds (degrees, the camera's convention; <see cref="LedgeGrip.WallYaw"/>).
-    /// The body turns to face the wall whatever the look does, and nothing shows in its hands.
+    /// or null for none, the yaw of the wall it holds (degrees, the camera's convention; <see cref="LedgeGrip.WallYaw"/>)
+    /// and the view's yaw. The body and the head face the wall whatever the look does, the head tilting slightly toward
+    /// the view (which the orbit camera turns apart from <see cref="SetLook"/>'s body), and nothing shows in its hands.
     /// </summary>
-    public void SetLedge(float? progress, float wallYaw) => Ledge.Set(progress, wallYaw);
+    public void SetLedge(float? progress, float wallYaw, float lookYaw) => Ledge.Set(progress, wallYaw, lookYaw);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the

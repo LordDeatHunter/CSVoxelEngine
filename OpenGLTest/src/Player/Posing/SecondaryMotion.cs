@@ -85,13 +85,12 @@ internal sealed class SecondaryMotion
         pose.LeftElbow, pose.RightElbow,
         pose.TorsoPitch + m.TorsoPitch, pose.Bob - m.Drop);
 
-    // The head's turn off the drawn body (degrees): the look's lead over a lagging body, or over the wall a ledge holds
-    // the body to, as far as the neck turns; none while the body faces the look
+    // The head's turn off the drawn body (degrees): the look's lead over a lagging body (none while the body faces the
+    // look), given over to the slight tilt off the wall as a ledge takes the body
     private float HeadTurnDegrees()
     {
-        var ledge = _model.Ledge;
-        if (!_model.LookKnown || (!_model.BodyYawLags && !ledge.Holds)) return 0f;
-        var turn = PlayerModel.WrapDegrees(_model.LookYaw - _model.DrawnBodyYaw(_model.LookYaw));
-        return ledge.Holds ? Math.Clamp(turn, -LedgePose.NeckLimitDegrees, LedgePose.NeckLimitDegrees) : turn;
+        var lead = _model.BodyYawLags && _model.LookKnown
+            ? PlayerModel.WrapDegrees(_model.LookYaw - _model.TrailingBodyYaw) : 0f;
+        return MathUtils.Lerp(lead, _model.Ledge.HeadTiltYaw, _model.Ledge.Blend);
     }
 }

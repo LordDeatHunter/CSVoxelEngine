@@ -239,11 +239,16 @@ internal sealed class PlayerPhysics
         if (backing && !camera.IsFlying) moveSpeed *= 0.3f;
 
         // In orbit the body turns toward the motion (or, after a click, toward the aim)
-        // while the camera orbits freely; everywhere else it already faces the camera.
+        // while the camera orbits freely; everywhere else it already faces the camera. On a ledge it
+        // turns to the wall instead, since W climbs there whichever way the camera looks.
         var moving = moveInput.LengthSquared() > 0.01f;
         if (camera.IsOrbit)
         {
-            if (moving)
+            if (camera.Ledge.IsActive)
+            {
+                camera.SetOrbitPlayerYaw(MathUtils.DampAngle(camera.OrbitPlayerYaw, camera.Ledge.Grip.WallYaw, Camera.OrbitTurnRate, deltaTime));
+            }
+            else if (moving)
             {
                 var motionYaw = MathUtils.ToDegrees(MathF.Atan2(moveInput.Z, moveInput.X));
                 camera.SetOrbitPlayerYaw(MathUtils.DampAngle(camera.OrbitPlayerYaw, motionYaw, Camera.OrbitTurnRate, deltaTime));

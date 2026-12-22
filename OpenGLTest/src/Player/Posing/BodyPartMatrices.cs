@@ -73,9 +73,13 @@ internal sealed class BodyPartMatrices
 
         Matrix4x4 Torso() => torsoFrame;
 
+        // On a ledge the head only tilts toward the look, and stays level while the torso leans over the edge
+        var ledgeBlend = _model.Ledge.Blend;
+        var headPitch = MathUtils.Lerp(MathUtils.ToRadians(pitchDeg) * 0.8f, LedgePose.HeadTiltPitch(pitchDeg), ledgeBlend);
         Matrix4x4 Head() =>
-            Matrix4x4.CreateFromAxisAngle(swingAxis, pitchDeg * MathF.PI / 180f * 0.8f + mods.HeadPitch)
+            Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch)
             * Matrix4x4.CreateRotationY(mods.HeadYaw)
+            * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
             * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso")) * torsoFrame;
 
         // The arm's two frames: the base flexion and yaw, then the pose-specific overlays.
