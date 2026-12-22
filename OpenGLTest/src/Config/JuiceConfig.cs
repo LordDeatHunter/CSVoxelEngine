@@ -57,6 +57,9 @@ public static class JuiceConfig
     public const float BoneLift = 2.9f;
     public const float BoneSpeed = 1.65f;
     public const float BoneRestitution = 0.2f;
+    public const float SlimeMeltAt = 0.28f;
+    public const float SlimePoolSpeed = 0.42f;
+    public const float SlimePoolDropSize = 0.26f;
     public const float SplatSpread = 3.4f;
     public const float GoreSpeed = 2.6f;
     public const float GoreSize = 0.06f;

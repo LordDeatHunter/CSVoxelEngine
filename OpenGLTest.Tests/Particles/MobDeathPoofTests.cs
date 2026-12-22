@@ -59,7 +59,7 @@ public sealed class MobDeathPoofTests
     }
 
     [Fact]
-    public void AFinishedDeathOnAClientMirrorPopsToo()
+    public void ADyingSlimeOnAClientMirrorMeltsOnlyOnce()
     {
         var debris = new BlockDebrisSystem();
         var slimes = new SlimeManager(EntityRegistry.Require("slime"));
@@ -70,7 +70,9 @@ public sealed class MobDeathPoofTests
             slimes.AnimateMirrors(Dt, debris);
 
         Assert.Empty(slimes.Slimes);
-        Assert.Equal(JuiceConfig.MobDeathPoofCount, debris.Debris.Count(chip => !chip.Rests));
+        Assert.Contains(debris.Debris, drop => drop.Rests);
+        Assert.All(debris.Debris, drop => Assert.Equal(DebrisLook.Droplet, drop.Look));
+        Assert.False(slime.TryMelt());
     }
 
     [Fact]
