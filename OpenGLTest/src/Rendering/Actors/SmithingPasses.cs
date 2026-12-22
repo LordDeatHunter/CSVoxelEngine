@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Graphics;
 using VoxelEngine.Items;
@@ -61,21 +62,25 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (anchor, facing, state) in smithing.Bloomeries.View())
-            DrawBloomery(anchor, facing, state, viewProj, ref atlasBound);
+            if (StationPasses.InView(frustum, anchor, StationDisplayConfig.StructureReach))
+                DrawBloomery(anchor, facing, state, viewProj, ref atlasBound);
 
         var now = owner.Lighting.Time;
         foreach (var (cell, state) in smithing.WorkStations.View())
-            DrawWorkStation(cell, state, now, viewProj, ref atlasBound);
+            DrawWorkStation(cell, state, now, frustum, viewProj, ref atlasBound);
         _hitPulses.Sweep(now);
 
         foreach (var (cell, state) in smithing.Vats.View())
-            DrawVat(cell, state, viewProj, ref atlasBound);
+            if (StationPasses.InView(frustum, cell))
+                DrawVat(cell, state, viewProj, ref atlasBound);
 
         // A pressed bellows: its block model squashed to its height, standing on the cell's floor (the chunk
         // mesh leaves the cell out while it is not a full block, see BellowsSquash)
         foreach (var (cell, id, height) in smithing.Bellows.Active)
         {
+            if (!StationPasses.InView(frustum, cell)) continue;
             stations.BindAtlas(ref atlasBound);
             if (owner.BlockCubes.Get(id) is not { } cube) continue;
             var model = Matrix4x4.CreateScale(1f, height, 1f)
@@ -146,11 +151,13 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     // against it, and the top one is drawn at `topScale` of its size (the unit a bloomery is smelting away). An
     // item is a face-up sprite, a block a cube.
     // A work station's stack on its surface, and beside it the finished results waiting for their collect item
-    private void DrawWorkStation(Vector3 cell, WorkStationManager.State state, float now, Matrix4x4 viewProj,
-        ref bool atlasBound)
+    private void DrawWorkStation(Vector3 cell, WorkStationManager.State state, float now, in Frustum frustum,
+        Matrix4x4 viewProj, ref bool atlasBound)
     {
         if (state.IsEmpty || BlockType.ById[state.BlockId]?.WorkStation is not { } profile) return;
+        // Watched out of view too, so a stack that comes into view does not jolt for a hit long past
         var sinceHit = _hitPulses.Observe(cell, state, now);
+        if (!StationPasses.InView(frustum, cell)) return;
         var light = owner.LightAt(cell + new Vector3(0.5f, 1.2f, 0.5f));
         var spread = state.InputCount > 0 && state.FinishedCount > 0 ? WorkPileSpread : 0f;
         var surface = cell + new Vector3(0.5f, profile.SurfaceY, 0.5f);

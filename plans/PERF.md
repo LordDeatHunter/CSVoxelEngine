@@ -33,10 +33,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### Main thread
 
-- [ ] **`F75` Station and block-entity draws have no cull** - P2, S. `Rendering/Actors/StationPasses.cs`, `StumpLogPass.cs`: querns,
-  power parts, ingot piles, kilns, crucibles and castings draw one by one with no view or distance test. No capture holds a built
-  base, so the size is unknown. **Next**: a perf-lab scenario with a full workshop, then cull per chunk like the chests.
-
 - [ ] **`F79` Small CPU cleanups** - P3, S. Together under about 0.1 ms, so only when the file is open anyway: a per-frame uniform
   buffer instead of ~55 `SetUniform` calls per program (0.01-0.03 ms); `TextureUnitCache` tracks 5 units, so units 6 and 7 rebind on
   every replay; HUD text and icon batching (0.02-0.03 ms with the overlay off); `foreach` over interface lists in `AmbientEffects`
@@ -762,6 +758,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Station draws outside the view are skipped (F75)** (2026-12-22, RTX 3070, `perf-lab/workshop.json`, 1,600 drive shafts, one run each
+  side): querns, power parts, piles, kilns, crucibles, casts, stump logs and smithing props test the view first
+  (`StationPasses.InView`). Looking away from all of them 605 -> 704 fps (`entityPass` 0.22 -> 0.11 ms CPU, 0.25 -> ~0 GPU), with 400 of
+  them ahead 680 -> 789. *Left*: ones in view still draw one by one, and `PowerView` still looks up every part.
 
 - **Smaller main-thread hitches (F70)** (2026-12-22, RTX 3070, `perf-bench`, one run each side; frames counted over the whole 60 s run).
   Streaming 1% low 98 -> 109 fps, worst frame 18.6 -> 12.2 ms; the means did not move.

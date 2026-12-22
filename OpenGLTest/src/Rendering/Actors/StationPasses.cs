@@ -67,6 +67,11 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
     internal StumpLogPass StumpLogs { get; }
 
+    /// <summary>Whether anything a station at <paramref name="cell"/> draws can reach into the view:
+    /// <paramref name="reach"/> is how far its props stand out of that cell.</summary>
+    internal static bool InView(in Frustum frustum, Vector3 cell, float reach = StationDisplayConfig.CellReach) =>
+        frustum.IntersectsAABB(cell - new Vector3(reach), cell + new Vector3(1f + reach));
+
     /// <summary>
     /// The mesh an item or block id draws as in a station pass, binding the texture it samples:
     /// an item's own sprite texture, or the world atlas - a no-op while that is already bound,
@@ -131,8 +136,10 @@ internal sealed class StationPasses : IDisposable
         var drew = false;
         var atlasBound = true;
         var viewProj = camera.GetViewProjection();
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, slot, itemId, _, _) in campfires.CookingView())
         {
+            if (!InView(frustum, cell)) continue;
             if (!drew)
             {
                 _owner.WorldShader.Use();
@@ -176,8 +183,10 @@ internal sealed class StationPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, angle, inputId) in querns.QuernView())
         {
+            if (!InView(frustum, cell)) continue;
             // The top mesh is centered on its own origin, so it yaws in place
             var center = cell + new Vector3(0.5f, 0.5f, 0.5f);
             var model = Matrix4x4.CreateRotationY(angle) * Matrix4x4.CreateTranslation(center);
@@ -218,8 +227,10 @@ internal sealed class StationPasses : IDisposable
         _owner.WorldShader.Use();
         _owner.BindWorldTextures();
         var viewProj = camera.GetViewProjection();
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, id, state, angle) in power.PowerView(chunks))
         {
+            if (!InView(frustum, cell, StationDisplayConfig.RotorReach)) continue;
             var (mesh, housing) = _owner.BlockCubes.GetPower(id);
             var center = cell + new Vector3(0.5f);
             var lay = (state & 4) != 0 ? Matrix4x4.CreateRotationX(-MathF.PI / 2f)
@@ -252,8 +263,10 @@ internal sealed class StationPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, ingots) in piles.View())
         {
+            if (!InView(frustum, cell)) continue;
             var center = cell + new Vector3(0.5f, 0f, 0.5f);
             var light = _owner.LightAt(cell + new Vector3(0.5f, 0.5f, 0.5f));
             for (var i = 0; i < ingots.Count; i++)
@@ -306,8 +319,10 @@ internal sealed class StationPasses : IDisposable
 
         var viewProj = camera.GetViewProjection();
         var maxDistanceSquared = BonePileDrawDistance * BonePileDrawDistance;
+        var frustum = new Frustum(viewProj);
         foreach (var spot in _pileSpots)
         {
+            if (!InView(frustum, spot)) continue;
             if (Vector3.DistanceSquared(spot, camera.Position) > maxDistanceSquared) continue;
             var yaw = (uint)(spot.X * 1031f + spot.Z * 2053f) % 628u / 100f;
             var model = Matrix4x4.CreateRotationY(yaw) * Matrix4x4.CreateTranslation(spot + new Vector3(0f, 0.5f, 0f));
@@ -391,8 +406,10 @@ internal sealed class StationPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (anchor, facing, state) in kilns.KilnView())
         {
+            if (!InView(frustum, anchor, StationDisplayConfig.StructureReach)) continue;
             BindAtlas(ref atlasBound);
             var layout = state.Profile.Layout;
 
@@ -490,8 +507,10 @@ internal sealed class StationPasses : IDisposable
         _owner.WorldShader.Use();
         _owner.BindWorldTextures();
         var viewProj = camera.GetViewProjection();
+        var frustum = new Frustum(viewProj);
         foreach (var ((x, y, z), stack) in crucibles.View())
         {
+            if (!InView(frustum, new Vector3(x, y, z))) continue;
             var contents = stack.Get<CrucibleComponent>();
             DrawMoltenPool(new Vector3(x + 0.5f, y, z + 0.5f), contents.MoltenMl, contents.MostMoltenMaterial,
                 stack.Item.CrucibleCapacityMl, viewProj);
@@ -581,8 +600,10 @@ internal sealed class StationPasses : IDisposable
         var viewProj = camera.GetViewProjection();
         var atlasBound = true;
 
+        var frustum = new Frustum(viewProj);
         foreach (var (cell, materialId, fill01, cool01, done, resultId, faucetStream) in castings.CastingView())
         {
+            if (!InView(frustum, cell)) continue;
             var resultIsItem = ItemRegistry.IsItem(resultId);
             var pocket = CastingRenderer.PocketFor(!resultIsItem);
             if (done || cool01 > 0f)
