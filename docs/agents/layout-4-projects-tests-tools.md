@@ -430,7 +430,6 @@ tools/                                # asset generators: models, animation clip
   generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md
-  generate-flint-and-steel-sprite.py  # placeholder sprites of the flint and steel and its iron striker; USER_TODO.md
   generate-slingshot-sprite.py        # placeholder slingshot sprite: a shaded fork from bow.png's and leather.png's colors;
                                       #   USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
