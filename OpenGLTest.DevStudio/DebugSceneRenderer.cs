@@ -14,6 +14,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -364,7 +365,11 @@ public sealed class DebugSceneRenderer : IDisposable
 
             BindArray(0, texture);
             var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
-            var model = RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
+            var model = Mining.IsPickaxe(type)
+                ? PickaxeMotion.Held(player, player.GetPartMatrix(offhand ? "ForearmL" : "ForearmR", eyePos,
+                    bodyYaw, bodyPitch, backOffset), editor.DisplayMatrix(), bodyYaw, bodyPitch, offhand,
+                    editor.ItemHeldScale, editor.ItemGrip)
+                : RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
             var guard = player.GuardRotationOffset(offhand);
             if (guard != Vector3.Zero)
                 model = HeldItemPose.Turned(model, RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),

@@ -90,6 +90,9 @@ public class PlayerModel
     private float _mineT = 1f;
     private float _mineSpeed = 1f;
     private float _mineWeight;
+    private bool _pickaxe;
+
+    internal bool Picking => _pickaxe && _mineT < 1f;
     private float _sliceT = 1f;
     private int _sliceDir;
     private float _swordT = 1f;
@@ -687,10 +690,21 @@ public class PlayerModel
     public void Punch(float weight = 0f, bool offhand = false)
     {
         _actionOffhand = offhand;
+        _pickaxe = false;
         _mineWeight = MathUtils.Clamp01(weight);
         _mineSpeed = MathUtils.Lerp(1f, 0.7f, _mineWeight);
         _mineT = 0f;
         _mineStop.Reset();
+    }
+
+    /// <summary>Play the full pick stroke inside one hit interval. Leave frame slack for repeated hits
+    /// and let a stroke already in flight finish if another target is acquired early.</summary>
+    internal void SwingPickaxe(float gap, bool offhand = false)
+    {
+        if (Picking && _actionOffhand == offhand && _mineT < PickaxeMotion.RecoveryEnd) return;
+        Punch(offhand: offhand);
+        _pickaxe = true;
+        _mineSpeed = MineDuration / Math.Clamp(gap, PlayerConfig.PickMinSeconds, PlayerConfig.PickMaxSeconds);
     }
 
     /// <summary>

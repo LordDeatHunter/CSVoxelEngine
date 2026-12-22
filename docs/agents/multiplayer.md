@@ -1062,7 +1062,8 @@ instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the
 release, `RemotePlayerAnimationTests`); a break shows the others the whole mining, not just its two ends (protocol 113):
 the server notes `BreakStart` as `NetPlayerAction.MineStart` and `BreakComplete`/`BreakAbort` as `MineEnd`, and
 `RemotePlayer` swings the held tool again each time its last swing has run (an axe's `StartAxeChop` over
-`LocalPlayer.AxeChopSeconds` of its hit gap, anything else a `Punch` of `LocalPlayer.SwingWeight` every hit gap) until
+`LocalPlayer.AxeChopSeconds` of its hit gap, a pickaxe's `SwingPickaxe` at the tool's cadence, otherwise a
+`Punch` of `LocalPlayer.SwingWeight` every hit gap) until
 `MineEnd`, any other action or `NetRemoteMineMaxSeconds`; a bow's release is a `Shoot` intent (protocol 107) with the draw's charge and the hand, which the server replays
 through `ThrowAction.ShootFor` (the bow, the ammo and the charge judged there; the charge itself is taken from the client
 like a throw's) and shows the others as `NetPlayerAction.BowRelease` (0 charge: `BowLowered`, the draw put down unshot);

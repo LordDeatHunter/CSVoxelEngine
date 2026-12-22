@@ -8,6 +8,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using VoxelEngine.App;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Platform;
@@ -335,7 +336,9 @@ public static class DevStudioProgram
         var dt = _shotAt != null ? 1.0 / 60.0 : Math.Clamp(deltaTime, 0.0, 0.05);
         _time += _shotAt != null ? dt : deltaTime;
         _simulated += dt;
-        _playerAnim.GuardRotation = ItemRegistry.TryGet(Editor.SelectedId)?.Guard?.RaisedRotation ?? default;
+        var equipped = Editor.Type;
+        _playerAnim.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
+        _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
         _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
 
         var motion = _mouseDelta;

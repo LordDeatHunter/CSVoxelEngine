@@ -35,7 +35,7 @@ internal sealed class ShoulderReach
             pull += _model.Blade.ShoulderPull;
             if (_model.MineT < 1f)
             {
-                var w = PunchPose.PunchWeights(_model.MineT);
+                var w = _model.Jab.Weights;
                 // The chambered elbow flares out, the thrust pushes the shoulder forward after the fist.
                 pull += new Vector3(0.03f, 0f, 0f) * (w.Retract * (1f - w.Extend) * (1f - w.Recover));
                 pull += new Vector3(0f, 0.01f, -0.05f) * (w.Extend * (1f - w.Recover));
@@ -44,7 +44,7 @@ internal sealed class ShoulderReach
         else if (_model.MineT < 1f)
         {
             // The off hand swings back as the fist drives out and takes its shoulder with it.
-            pull += new Vector3(0f, 0f, 0.03f) * PunchPose.PunchWeights(_model.MineT).Extend;
+            pull += new Vector3(0f, 0f, 0.03f) * _model.Jab.Drive;
         }
 
         var length = pull.Length();

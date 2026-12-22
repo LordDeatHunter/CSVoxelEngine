@@ -143,7 +143,7 @@ internal sealed class ArmOverlays
         // Punch: the flare is full at the chamber and gone again at full extension, where the IK
         // frame (the fist on the aim line) takes over, so the elbow swings from out to the side to
         // forward as the arm thrusts.
-        if (_model.MineT < 1f)
+        if (_model.MineT < 1f && !_model.Picking)
         {
             var w = PunchPose.PunchWeights(_model.MineT);
             var flare = w.Retract * (1f - w.Extend) * (1f - w.Recover);

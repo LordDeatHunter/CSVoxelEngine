@@ -213,6 +213,17 @@ public sealed class PlayerPreviewStateTests
     }
 
     [Fact]
+    public void PunchPreviewUsesSelectedPickCadence()
+    {
+        var (state, model) = Make(PlayerPreviewState.Punch);
+        state.PickaxeGap = PlayerModel.MineDuration * 0.6f;
+        state.Update(Dt);
+        Assert.True(model.Picking);
+        Run(state, state.PickaxeGap.Value);
+        Assert.False(model.Picking);
+    }
+
+    [Fact]
     public void APunchModeLeavesNoTrail()
     {
         var (state, clock) = TrailPreview(PlayerPreviewState.Punch, "obsidian_dagger");

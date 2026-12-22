@@ -176,7 +176,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Jump or SprintJump => 2f * JumpSpeed / Gravity + 0.9f,
         SlideLeft or SlideRight or SlideBack or SlideBackLeft or SlideBackRight => CombatConfig.DodgeSeconds + 0.9f,
         Land => 0.25f + 0.9f,
-        Punch => PlayerModel.MineDuration + 0.1f,
+        Punch => (PickaxeGap ?? PlayerModel.MineDuration) + 0.1f,
         HeavyPunch => PlayerModel.MineDuration / 0.7f + 0.1f,
         Slice or SliceBack => PlayerModel.SliceDuration + 0.1f,
         Cut => PlayerModel.SwordDuration(SwordSwing.Cut) + 0.1f,
@@ -256,6 +256,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>How the guard modes turn the raised item: the selected item's own
     /// <see cref="VoxelEngine.Items.GuardProfile.RaisedRotation"/>, set by the studio each frame.</summary>
     public Vector3 GuardRotation { get; set; }
+
+    /// <summary>In Punch mode the selected pick uses its mining stroke and hit interval.</summary>
+    public float? PickaxeGap { get; set; }
 
     /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>
     public Vector3 PourTarget { get; set; }
@@ -520,6 +523,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     {
         switch (Mode)
         {
+            case Punch when PickaxeGap is { } gap: _model.SwingPickaxe(gap); break;
             case Punch: _model.Punch(); break;
             case HeavyPunch: _model.Punch(1f); break;
             case Slice: _model.StartSlice(1); break;

@@ -240,7 +240,11 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   or sink into it; only the legs and the pelvis hang off the root. While a tuned pose is showing (the slice
   sweep, the cocked throw, the punch) the torso's twist is taken back out of that arm's yaw so its hand path is
   the one authored in body space; an idle arm just follows the torso round. The punch IK is solved from where
-  the torso actually carries the shoulder (`PunchPose.PunchTargetFromShoulder`), not from its rest place. On top of that a
+  the torso actually carries the shoulder (`PunchPose.PunchTargetFromShoulder`), not from its rest place.
+  Pickaxes (the `pickaxe` tag excluding hammers) use that solve with `PickaxeMotion`'s raised and extended fist targets.
+  `PlayerModel.SwingPickaxe` paces the stroke to the hit interval. The wrist trails the elbow and rotates around a
+  fixed grip inside the palm. The arm and tool ease from follow-through directly into the current carry pose.
+  The same held-item transform drives both cameras, remote players and DevStudio. On top of that a
   reaching arm **pulls its shoulder** a little toward where it reaches (`ShoulderReach.PullTarget`, spring-smoothed so a
   thrust or release trails and settles, at most `MaxShoulderPullBlocks` = 0.08) and the torso leans toward the
   pulled side. `PlayerModelJuiceTests.TheShouldersAndTheNeckStayOnTheTorsoThroughEveryAnimation` runs every

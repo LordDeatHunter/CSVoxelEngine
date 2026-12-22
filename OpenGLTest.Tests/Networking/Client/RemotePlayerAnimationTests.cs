@@ -87,7 +87,9 @@ public sealed class RemotePlayerAnimationTests
         remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, heldId: item.Id);
         remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.MineStart, 2, heldId: item.Id);
 
-        // Count the swings that start over a few seconds: an axe's chops or a tool's punches, one after another
+        Assert.Equal(Mining.IsPickaxe(item), remote.Model.Picking);
+
+        // Count the swings that start over a few seconds, one after another
         var swings = 0;
         var last = Progress();
         for (var t = 0f; t < 3f; t += Dt)

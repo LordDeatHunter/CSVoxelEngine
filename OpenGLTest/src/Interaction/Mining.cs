@@ -51,6 +51,10 @@ public static class Mining
     /// overhead chop at what it mines instead of a punch.</summary>
     public static bool IsAxe(Item? held) => held != null && ContentRegistry.IsInTag("axe", held.Id);
 
+    /// <summary>Hammers share the rock mining tag but keep their own grip and attack.</summary>
+    public static bool IsPickaxe(Item? held) =>
+        held != null && ContentRegistry.IsInTag("pickaxe", held.Id) && !IsHammer(held);
+
     /// <summary>Whether <paramref name="held"/> is a hammer: a member of the <c>hammer</c> tag, which works a station with a
     /// wound-up overhead blow instead of a punch, and crushes what it mines (its drops come out through the quern's recipes,
     /// <see cref="Simulation.DropManager.Crush"/>; it mines rock as a member of the <c>pickaxe</c> tag).</summary>

@@ -59,6 +59,10 @@ public static class PlayerConfig
     public const float FlightHoverSway = 0.35f;
     public const float FlightSwayRate = 2.6f;
 
+    // The pick follows the hit cadence but stays readable under extreme speed or slow effects.
+    public const float PickMinSeconds = 0.1f;
+    public const float PickMaxSeconds = 0.6f;
+
     // An axe's chop (SwordSwing.AxeChop) lasts the axe's hit gap, held between these (seconds)
     public const float AxeChopMinSeconds = 0.25f;
     // A creative player holding the mine button breaks the next block only this many seconds after

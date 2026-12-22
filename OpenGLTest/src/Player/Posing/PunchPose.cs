@@ -53,6 +53,14 @@ internal sealed class PunchPose
         return (1f, 1f - settle, settle);
     }
 
+    internal (float Retract, float Extend, float Recover) Weights =>
+        _model.Picking ? PickaxeMotion.Weights(_model.MineT) : PunchWeights(_model.MineT);
+
+    internal float Drive => Weights.Extend * (_model.Picking ? 1f - Weights.Recover : 1f);
+
+    private Vector3 Chamber => _model.Picking ? PickaxeMotion.Lift : PunchChamberFist;
+    private Vector3 Extension => _model.Picking ? PickaxeMotion.Strike : PunchExtendFist;
+
     // The torso's rotation (about the hips) for a given forward pitch: what the shoulders ride on.
     private Matrix4x4 TorsoRotation(float torsoPitch)
     {
@@ -75,7 +83,7 @@ internal sealed class PunchPose
         var sin = MathF.Sin(pitchRad);
         var hip = _model.Rig.Parts.TryGetValue("Torso", out var torso) ? torso.Pivot : new Vector3(0f, HipY, 0f);
         // The shoulder is slid in toward the body while the arm is lifted for the punch (the socket).
-        var punchWeights = PunchWeights(_model.MineT);
+        var punchWeights = Weights;
         var socket = LimbFrames.ShoulderSocketInward * punchWeights.Retract * (1f - punchWeights.Recover);
         var shoulderNow = Vector3.Transform(new Vector3(ShoulderX - socket, ShoulderY, 0f) - hip, TorsoRotation(torsoPitch)) + hip;
         var target = new Vector3(
@@ -107,11 +115,11 @@ internal sealed class PunchPose
     // Right shoulder and elbow through the jab: chamber the fist against the aim line, drive it
     // out to full extension (the elbow is the joint that actually does the punching), then ease
     // back to the base pose.
-    private (float Shoulder, float Elbow) PunchJoints(in Pose pose, float p, float pitchRad, float torsoPitch)
+    private (float Shoulder, float Elbow) PunchJoints(in Pose pose, float pitchRad, float torsoPitch)
     {
-        var w = PunchWeights(p);
-        var (chamberShoulder, chamberElbow) = PunchTargetJoints(PunchChamberFist, pitchRad, torsoPitch);
-        var (extendShoulder, extendElbow) = PunchTargetJoints(PunchExtendFist, pitchRad, torsoPitch);
+        var w = Weights;
+        var (chamberShoulder, chamberElbow) = PunchTargetJoints(Chamber, pitchRad, torsoPitch);
+        var (extendShoulder, extendElbow) = PunchTargetJoints(Extension, pitchRad, torsoPitch);
         var shoulder = MathUtils.Lerp(pose.RightShoulder, chamberShoulder, w.Retract);
         var elbow = MathUtils.Lerp(pose.RightElbow, chamberElbow, w.Retract);
         shoulder = MathUtils.Lerp(shoulder, extendShoulder, w.Extend);
@@ -127,8 +135,8 @@ internal sealed class PunchPose
     {
         if (_model.MineT >= 1f)
             return 0f;
-        var w = PunchWeights(_model.MineT);
-        return MathF.Max(w.Retract, w.Extend);
+        var w = Weights;
+        return w.Retract * (1f - w.Recover);
     }
 
     // The jab's own arm yaw in radians, absolute in body space, riding the same weights as the
@@ -138,9 +146,9 @@ internal sealed class PunchPose
     {
         if (_model.MineT >= 1f)
             return 0f;
-        var w = PunchWeights(_model.MineT);
-        var yaw = MathUtils.Lerp(0f, PunchTargetYaw(PunchChamberFist, pitchRad, torsoPitch), w.Retract);
-        yaw = MathUtils.Lerp(yaw, PunchTargetYaw(PunchExtendFist, pitchRad, torsoPitch), w.Extend);
+        var w = Weights;
+        var yaw = MathUtils.Lerp(0f, PunchTargetYaw(Chamber, pitchRad, torsoPitch), w.Retract);
+        yaw = MathUtils.Lerp(yaw, PunchTargetYaw(Extension, pitchRad, torsoPitch), w.Extend);
         return MathUtils.Lerp(yaw, 0f, w.Recover);
     }
 
@@ -149,14 +157,14 @@ internal sealed class PunchPose
         if (_model.MineT >= 1f)
             return pose;
         var pitchRad = MathUtils.ToRadians(pitchDeg);
-        var w = PunchWeights(_model.MineT);
-        var torsoPitch = pose.TorsoPitch - PunchLean * (1f + _model.MineWeight * 1.5f) * w.Extend;
-        var (shoulder, elbow) = PunchJoints(pose, _model.MineT, pitchRad, torsoPitch);
+        var w = Weights;
+        var torsoPitch = pose.TorsoPitch - PunchLean * (1f + _model.MineWeight * 1.5f) * Drive;
+        var (shoulder, elbow) = PunchJoints(pose, pitchRad, torsoPitch);
         // The arm hangs off the torso, so the torso's lean tilts it too: take that out of the flexion so the
         // fist still lands where the solve put it.
         shoulder -= torsoPitch * w.Retract * (1f - w.Recover);
         return new Pose(pose.LeftHip, pose.RightHip, pose.LeftKnee, pose.RightKnee,
-            pose.LeftShoulder - PunchLeftCounter * w.Extend, shoulder, pose.LeftElbow, elbow,
+            pose.LeftShoulder - PunchLeftCounter * Drive, shoulder, pose.LeftElbow, elbow,
             torsoPitch, pose.Bob);
     }
 }

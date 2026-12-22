@@ -196,7 +196,7 @@ public sealed class RemotePlayer
         }
         switch (action)
         {
-            case NetPlayerAction.Punch: Model.Punch(); break;
+            case NetPlayerAction.Punch: SwingHand(ItemRegistry.TryGet(HeldId)); break;
             case NetPlayerAction.Slice: Model.StartSlice(1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.SliceReturn: Model.StartSlice(-1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.SwordCut: Model.StartSword(SwordSwing.Cut); break;
@@ -206,7 +206,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.ScytheReap: Model.StartSword(SwordSwing.ScytheReap); break;
             case NetPlayerAction.Throw: Model.ReleaseThrow(1f); break;
             case NetPlayerAction.ThrowOffhand: Model.ReleaseThrow(1f, offhand: true); break;
-            case NetPlayerAction.PunchOffhand: Model.Punch(0f, offhand: true); break;
+            case NetPlayerAction.PunchOffhand: SwingHand(ItemRegistry.TryGet(OffhandId), offhand: true); break;
             case NetPlayerAction.DodgeLeft: Model.StartDodge(DodgeDirection.Left); break;
             case NetPlayerAction.DodgeRight: Model.StartDodge(DodgeDirection.Right); break;
             case NetPlayerAction.DodgeBack: Model.StartDodge(DodgeDirection.Back); break;
@@ -224,8 +224,13 @@ public sealed class RemotePlayer
         }
     }
 
-    // One mining swing with the held tool, as the player's own client swings it: an axe chops over its paced length,
-    // anything else punches with its weight; the next comes when this one's hit gap has run
+    private void SwingHand(Item? item, bool offhand = false, float weight = 0f)
+    {
+        if (Mining.IsPickaxe(item)) Model.SwingPickaxe(Mining.BlockHitGapSeconds(item), offhand);
+        else Model.Punch(weight, offhand);
+    }
+
+    // The held id provides the pose and cadence for each strike in a sustained break.
     private void SwingMine()
     {
         var item = ItemRegistry.TryGet(HeldId);
@@ -237,7 +242,7 @@ public sealed class RemotePlayer
             return;
         }
         _mineSwingLeft = gap;
-        Model.Punch(LocalPlayer.SwingWeight(gap));
+        SwingHand(item, weight: LocalPlayer.SwingWeight(gap));
     }
 
     // Swings on while a break lasts, never past the safety limit

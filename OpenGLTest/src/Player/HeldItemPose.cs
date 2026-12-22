@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
+using VoxelEngine.Interaction;
 using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Player;
@@ -41,6 +42,12 @@ public static class HeldItemPose
     internal static Matrix4x4 SpriteMatrix(PlayerModel player, Item type, Vector3 eye, float yawDeg,
         float pitchDeg, float backOffset, bool offhand = false)
     {
+        if (Mining.IsPickaxe(type))
+        {
+            var forearm = player.GetPartMatrix(offhand ? "ForearmL" : "ForearmR", eye, yawDeg, pitchDeg, backOffset);
+            return PickaxeMotion.Held(player, forearm, type.DisplayMatrix(), yawDeg, pitchDeg, offhand,
+                HeldItemScale, HeldItemGrip);
+        }
         var hand = offhand ? player.GetOffhandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg)
             : player.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg);
         var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
