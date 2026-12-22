@@ -1,7 +1,7 @@
 using System;
 using System.Numerics;
 using Silk.NET.OpenGL;
-using VoxelEngine.Chunks;
+using VoxelEngine.Chunks.Meshing;
 
 namespace VoxelEngine.Rendering;
 
@@ -75,8 +75,8 @@ internal sealed class ChunkOcclusionCuller : IDisposable
         // Everything the twin fixes is uploaded once; uniform values live in the program.
         _cull.Use();
         _cull.SetUniform("uHiz", RenderManager.HizPyramidUnit);
-        _cull.SetUniform("uReach", HizOcclusion.ReachBlocks);
-        _cull.SetUniform("uChunkSize", (float)Chunk.Size);
+        _cull.SetUniform("uUnit", ChunkOccupancy.Unit);
+        _cull.SetUniform("uOrigin", ChunkOccupancy.Origin);
         _cull.SetUniform("uDepthMargin", HizOcclusion.DepthMargin);
         _cull.SetUniform("uMinClipW", HizOcclusion.MinClipW);
         _cull.SetUniform("uScreenClamp", HizOcclusion.ScreenClampPixels);

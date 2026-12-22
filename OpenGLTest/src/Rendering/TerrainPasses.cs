@@ -127,7 +127,8 @@ internal sealed class TerrainPasses : IDisposable
             var runs = ranges.FacingRuns(ranges.CameraIndexCount(fins), eye, chunk.WorldMin, firsts, counts);
             var alpha = MathF.Min(1F, (float)(chunk.lifetime / Chunk.MAX_LIFETIME));
             for (var r = 0; r < runs; r++)
-                _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha);
+                _owner.ChunkDraws.AddRange(slice, firsts[r], counts[r], chunk.WorldMin, alpha, chunk.Occupancy,
+                    chunk.Occupancy.MaskOf(firsts[r], counts[r], ranges.SolidEnds));
         }
 
         zone.Dispose();

@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Numerics;
 using Silk.NET.OpenGL;
+using VoxelEngine.Chunks.Meshing;
 
 namespace VoxelEngine.Rendering.Geometry;
 
@@ -47,10 +48,16 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
     /// <summary>Bytes per indirect command — the spec layout, not whatever the CLR might pick.</summary>
     private const int CommandBytes = 20;
 
-    /// <summary>Bytes per SSBO entry: one <c>vec4</c> of origin.xyz plus fade alpha in .w.</summary>
-    private const int DrawBytes = 16;
+    /// <summary>Bytes per SSBO entry (<see cref="ChunkDraw"/>).</summary>
+    private const int DrawBytes = 32;
 
     private const ulong FenceTimeoutNs = 1_000_000_000;
+
+    /// <summary>What the shaders read per command: the <c>vec4</c> of origin.xyz and fade alpha the vertex stages draw
+    /// with, then the <c>uvec4</c> only the occlusion cull reads, the corners of the draw's bounds
+    /// (<see cref="ChunkOccupancy.PackedMin"/>, <see cref="ChunkOccupancy.PackedMax"/>) and its mask of boxes that hold
+    /// geometry, low word first.</summary>
+    private readonly record struct ChunkDraw(Vector4 OriginAndAlpha, uint Min, uint Max, ulong Mask);
 
     private static bool _fenceWarned;
 
@@ -59,7 +66,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
 
     private uint _indirect, _ssbo;
     private DrawElementsIndirectCommand* _cmds;
-    private Vector4* _draws;
+    private ChunkDraw* _draws;
     private int _capacityPerSlot;
     private int _slot;
     private int _cursor;
@@ -75,8 +82,8 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
             throw new InvalidOperationException(
                 $"DrawElementsIndirectCommand must be {CommandBytes} bytes, got {sizeof(DrawElementsIndirectCommand)}.");
 
-        if (sizeof(Vector4) != DrawBytes)
-            throw new InvalidOperationException($"Vector4 must be {DrawBytes} bytes, got {sizeof(Vector4)}.");
+        if (sizeof(ChunkDraw) != DrawBytes)
+            throw new InvalidOperationException($"ChunkDraw must be {DrawBytes} bytes, got {sizeof(ChunkDraw)}.");
     }
 
     /// <param name="gl">The render thread's GL context.</param>
@@ -143,11 +150,22 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
     public void Add(in GeometrySlice slice, Vector3 origin, float alpha)
         => AddRange(slice, 0, slice.IndexCount, origin, alpha);
 
+    /// <summary>Appends a part of one chunk's slice with what the occlusion cull tests of it: <paramref name="mask"/>'s
+    /// boxes of <paramref name="occupancy"/>'s bounds.</summary>
+    internal void AddRange(in GeometrySlice slice, int firstIndex, int indexCount, Vector3 origin, float alpha,
+        in ChunkOccupancy occupancy, ulong mask) =>
+        AddRange(slice, firstIndex, indexCount,
+            new ChunkDraw(new Vector4(origin, alpha), occupancy.PackedMin, occupancy.PackedMax, mask));
+
     /// <summary>
     /// Appends a part of one slice: <paramref name="indexCount"/> indices from <paramref name="firstIndex"/> on,
-    /// relative to the slice (one visible run of a far-LOD region, see <c>LodRegion.AddOpaqueDraws</c>).
+    /// relative to the slice (one visible run of a far-LOD region, see <c>LodRegion.AddOpaqueDraws</c>). For the passes
+    /// that no occlusion cull follows.
     /// </summary>
-    internal void AddRange(in GeometrySlice slice, int firstIndex, int indexCount, Vector3 origin, float alpha)
+    internal void AddRange(in GeometrySlice slice, int firstIndex, int indexCount, Vector3 origin, float alpha) =>
+        AddRange(slice, firstIndex, indexCount, new ChunkDraw(new Vector4(origin, alpha), 0, 0, 0));
+
+    private void AddRange(in GeometrySlice slice, int firstIndex, int indexCount, in ChunkDraw draw)
     {
         if (_cursor >= _capacityPerSlot)
             throw new InvalidOperationException(
@@ -163,7 +181,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
             BaseVertex = slice.VertexOffset,
             BaseInstance = 0
         };
-        _draws[i] = new Vector4(origin, alpha);
+        _draws[i] = draw;
 
         _cursor++;
         _passCount++;
@@ -261,7 +279,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
         _ssbo = _gl.GenBuffer();
         _gl.BindBuffer(BufferTargetARB.ShaderStorageBuffer, _ssbo);
         _gl.BufferStorage(BufferStorageTarget.ShaderStorageBuffer, drawBytes, null, storageFlags);
-        _draws = (Vector4*)_gl.MapBufferRange(BufferTargetARB.ShaderStorageBuffer, 0, drawBytes, mapFlags);
+        _draws = (ChunkDraw*)_gl.MapBufferRange(BufferTargetARB.ShaderStorageBuffer, 0, drawBytes, mapFlags);
         if (_draws == null)
             throw new InvalidOperationException("Failed to persistently map the chunk info SSBO.");
 
@@ -281,7 +299,7 @@ public sealed unsafe class ChunkDrawBatch : IDisposable
         _gl.Finish();
 
         var keptCommands = new DrawElementsIndirectCommand[_cursor];
-        var keptDraws = new Vector4[_cursor];
+        var keptDraws = new ChunkDraw[_cursor];
         var oldBase = _slot * _capacityPerSlot;
         for (var i = 0; i < _cursor; i++)
         {

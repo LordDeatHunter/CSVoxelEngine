@@ -70,4 +70,8 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// <summary>Where each face direction's bucket of the solid part (the list's head, from index 0) ends; all zero when
     /// the build made no solid part (<see cref="ShadowCasterMesh"/>).</summary>
     public FaceBucketEnds SolidFaceEnds { get; init; }
+
+    /// <summary>Where in the chunk the camera range's geometry lies (<see cref="ChunkOccupancy"/>); empty on a server,
+    /// which draws nothing.</summary>
+    public ChunkOccupancy Occupancy { get; init; }
 }

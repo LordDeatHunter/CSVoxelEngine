@@ -165,8 +165,9 @@ public static class PostProcessConfig
     /// sub-boxes (<see cref="ChunkOcclusionSubBoxes"/>) two splits beat three by 0.15-0.2 ms (PERF.md F51).</summary>
     public static readonly float[] ChunkOcclusionSplits = [1f / 8f, 1f / 2f];
 
-    /// <summary>Sub-boxes per axis each chunk's box is tested as (<see cref="Rendering.HizOcclusion.IsBoxOccluded"/>):
-    /// the chunk is culled only when every one is hidden. A whole chunk's rect is far larger than its geometry, so
+    /// <summary>Sub-boxes per axis the bounds of a chunk's geometry are tested as
+    /// (<see cref="Rendering.HizOcclusion.IsBoxOccluded"/>): a draw is culled only when every one that holds any of it is
+    /// hidden. Fixed at 4 by the 64-bit mask of <see cref="Chunks.Meshing.ChunkOccupancy"/>. A whole chunk's rect is far larger than its geometry, so
     /// smaller boxes see past a ridge that hides most of it. Measured on the T1000 (PERF.md F51): worldPass at the
     /// perf-lab worldgen pose 10.24 ms at 1, 9.60 at 2, 9.29 at 4; 8 cost more in the cull than it saved.</summary>
     public const int ChunkOcclusionSubBoxes = 4;

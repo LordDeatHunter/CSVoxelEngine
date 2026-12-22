@@ -168,6 +168,7 @@ OpenGLTest/
         ChunkMeshBuilder.cs    # the per-chunk mesh build: neighborhood resolve, padded and light snapshots, the light flood,
                                #   the greedy pass and the VoxelEmitter loop over the rest (behind Chunk.GenerateMeshData)
         ChunkMeshData.cs       # CPU-side mesh of one chunk (opaque + translucent lists, light snapshot, vents, flame points, visibility set)
+        ChunkOccupancy.cs      # bounds of a chunk's camera geometry and which of their 4^3 boxes hold any, for the occlusion cull
         ChunkIndexRanges.cs    # where a chunk's opaque list parts lie and which index runs the camera, mirror and shadow passes draw
         FaceBucketEnds.cs      # the per-face-direction buckets of a chunk's solid part, and whether a bucket can face an eye
         ChunkVisibility.cs     # a chunk's face-to-face visibility set for the cave cull: flood fill over its open cells at mesh time

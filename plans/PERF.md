@@ -47,14 +47,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### GPU
 
-- [ ] **`F62` Skip empty sub-boxes in the Hi-Z cull** - P1, M.
-  - **Files**: `hiz-cull-compute.glsl` and its twin `Rendering/HizOcclusion.cs`, `ChunkDrawBatch.cs` (`ChunkInfo`), the mesh builder.
-    The cull splits a chunk into 4x4x4 boxes and keeps the draw if any box may be visible, also one that holds only air. Store a
-    64-bit mask of the boxes with geometry per index part, and test only those. This is the cheap version of F9's slab idea.
-  - **Win**: *estimated* 0.05-0.15 ms GPU of `worldPass`. **Next**: count the draws it would drop before building it.
-  - **Verify**: the `ChunkOcclusionCuller` readback tests, a pixel diff. **Invariant**: the mask is conservative (sway, fins,
-    blocks that reach past their cell).
-
 - [ ] **`F65` Draw chunks, then the far LOD, then the sky** - P2, M.
   - **Files**: `WorldRenderer.cs`, `TerrainPasses.RenderLod`, `RenderManager.BeginFrame`, `SkyRenderer.cs`, `ChunkOcclusionCuller.cs`.
     Today the sky fills the screen, the LOD paints over it and the chunks over both. With nothing fading in view the reverse order
@@ -758,6 +750,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The occlusion cull tests only the boxes that hold geometry (F62)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): each
+  chunk carries the tight bounds of its camera geometry and, per face bucket, a 64-bit mask of the 4^3 boxes of those bounds that hold
+  any (`ChunkOccupancy`). Settled: `worldPass` 1.254 -> 1.160 ms GPU (-7.5%), frame -0.100 +-0.038 ms, for +0.02 ms CPU. *Ruled out*
+  with it: splits at 1/16 and 1/4 (no change settled, -0.065 ms `worldPass` in the cave, stream unclear), a third split (+0.08 ms settled).
 
 - **Station draws outside the view are skipped (F75)** (2026-12-22, RTX 3070, `perf-lab/workshop.json`, 1,600 drive shafts, one run each
   side): querns, power parts, piles, kilns, crucibles, casts, stump logs and smithing props test the view first

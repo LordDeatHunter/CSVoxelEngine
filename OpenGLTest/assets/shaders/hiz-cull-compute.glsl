@@ -1,15 +1,17 @@
 #version 460 core
 // The occlusion cull of the opaque chunk pass (ChunkOcclusionCuller): for every not yet culled
-// command of a range, cuts the chunk's box (grown by the reach of its drawn vertices) into
-// uSubBoxes^3 sub-boxes, projects each with the very matrix the chunk vertex stage draws with, and
-// zeroes the command's InstanceCount in place when every sub-box is wholly off the frame or its
-// nearest window depth lies strictly behind the max-depth pyramid over its outward-rounded screen
-// rect. Nothing else is written, so the draw order is untouched.
-// C# twin: HizOcclusion.ScreenBounds / SubBox / IsOccluded / IsBoxOccluded and HizPyramid.LevelFor /
-// MaxOver; keep them in step (shader-sync).
+// command of a range, cuts the bounds of the chunk's geometry into uSubBoxes^3 sub-boxes, projects
+// each that holds any of the draw's (ChunkOccupancy) with the very matrix the chunk vertex stage
+// draws with, and zeroes the command's InstanceCount in place when every one is wholly off the frame
+// or its nearest window depth lies strictly behind the max-depth pyramid over its outward-rounded
+// screen rect. Nothing else is written, so the draw order is untouched.
+// C# twin: HizOcclusion.ScreenBounds / SubBox / IsOccluded / IsBoxOccluded, HizPyramid.LevelFor /
+// MaxOver and ChunkOccupancy.Corner / Boxes (the bit order); keep them in step (shader-sync).
 layout(local_size_x = 64) in;
 
-struct ChunkDraw { vec4 originAndAlpha; };
+// occupancy: the corners of the bounds, a byte an axis in uUnit blocks from uOrigin, then the 64-bit
+// mask of the sub-boxes that hold geometry, low word first.
+struct ChunkDraw { vec4 originAndAlpha; uvec4 occupancy; };
 layout(std430, binding = 0) readonly buffer ChunkInfo { ChunkDraw draws[]; };
 // The chunk indirect ring, five uints per DrawElementsIndirectCommand, InstanceCount at +1.
 layout(std430, binding = 2) buffer Commands { uint cmds[]; };
@@ -17,8 +19,8 @@ layout(std430, binding = 2) buffer Commands { uint cmds[]; };
 uniform int uFirst;
 uniform int uCount;
 uniform mat4 uViewProj;
-uniform float uReach;
-uniform float uChunkSize;
+uniform float uUnit;
+uniform float uOrigin;
 uniform ivec2 uViewport;
 uniform int uLevels;
 uniform float uDepthMargin;
@@ -67,6 +69,10 @@ bool Hidden(vec3 mn, vec3 mx) {
     return near > m + uDepthMargin;
 }
 
+vec3 Corner(uint c) {
+    return vec3(c & 255u, c >> 8 & 255u, c >> 16 & 255u) * uUnit + uOrigin;
+}
+
 void main() {
     int i = int(gl_GlobalInvocationID.x);
     if (i >= uCount) return;
@@ -74,19 +80,21 @@ void main() {
     if (cmds[idx * 5 + 1] == 0u) return;
 
     vec3 origin = draws[idx].originAndAlpha.xyz;
-    vec3 mn = origin - vec3(uReach);
-    vec3 mx = origin + vec3(uChunkSize + uReach);
-    // Every fragment comes from a point of the box, so from some sub-box: the last one on an axis
-    // ends at mx exactly, so they tile it.
+    uvec4 occupancy = draws[idx].occupancy;
+    vec3 mn = origin + Corner(occupancy.x);
+    vec3 mx = origin + Corner(occupancy.y);
+    // Every fragment comes from a point of the bounds, so from some sub-box whose bit is set: the
+    // last one on an axis ends at mx exactly, so they tile the bounds.
     int n = uSubBoxes;
     vec3 cell = (mx - mn) / float(n);
-    for (int sx = 0; sx < n; sx++)
-    for (int sy = 0; sy < n; sy++)
-    for (int sz = 0; sz < n; sz++) {
-        ivec3 s = ivec3(sx, sy, sz);
-        vec3 a = mn + cell * vec3(s);
-        vec3 b = mix(mn + cell * vec3(s + 1), mx, vec3(equal(s + 1, ivec3(n))));
-        if (!Hidden(a, b)) return;
+    for (int word = 0; word < 2; word++) {
+        for (uint bits = occupancy[2 + word]; bits != 0u; bits &= bits - 1u) {
+            int at = word * 32 + findLSB(bits);
+            ivec3 s = ivec3(at / (n * n), at / n % n, at % n);
+            vec3 a = mn + cell * vec3(s);
+            vec3 b = mix(mn + cell * vec3(s + 1), mx, vec3(equal(s + 1, ivec3(n))));
+            if (!Hidden(a, b)) return;
+        }
     }
     cmds[idx * 5 + 1] = 0u;
 }

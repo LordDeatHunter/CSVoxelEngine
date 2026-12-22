@@ -326,12 +326,15 @@ internal static class ChunkMeshBuilder
             ? casters.Compose(pool, emitter.Vertices, emitter.Indices, out casterIndexStart, out casterIndexCount,
                 out finIndexStart, out finIndexCount)
             : pool.TakeBuilt(emitter.Vertices, emitter.Indices);
+        var solidFaceEnds = casters?.SolidFaceEnds ?? default;
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<uint>(), emitter.HasWater)
         {
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,
-            SolidFaceEnds = casters?.SolidFaceEnds ?? default,
+            SolidFaceEnds = solidFaceEnds,
+            Occupancy = ChunkOccupancy.Of(CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices),
+                indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
         };

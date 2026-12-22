@@ -8,8 +8,9 @@ layout (location = 7) in uint vLayer; // array-texture slice (Vertex.Layer)
 
 #ifdef CHUNK_DRAW
 // Pooled chunk draws: one glMultiDrawElementsIndirect per pass, per-draw data in the ChunkInfo
-// SSBO picked by gl_DrawID (ChunkDrawBatch). Chunk model matrices are pure translations.
-struct ChunkDraw { vec4 originAndAlpha; };
+// SSBO picked by gl_DrawID (ChunkDrawBatch). Chunk model matrices are pure translations. The occupancy is the
+// occlusion cull's (hiz-cull-compute.glsl).
+struct ChunkDraw { vec4 originAndAlpha; uvec4 occupancy; };
 layout (std430, binding = 0) readonly buffer ChunkInfo { ChunkDraw draws[]; };
 uniform mat4 uViewProj;
 uniform int uDrawBase;

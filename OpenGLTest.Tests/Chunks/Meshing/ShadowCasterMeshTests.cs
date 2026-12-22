@@ -27,7 +27,7 @@ public sealed class ShadowCasterMeshTests
     // A soup of everything the caster build treats differently: solid cubes of several textures (merged),
     // a biome-tinted overlay face (grass), cutout and fringed leaves, glass, cross plants (two-sided twins),
     // tree wood, pebbles and water
-    private static (ChunkManager Manager, Chunk Center) Soup(int seed)
+    internal static (ChunkManager Manager, Chunk Center) Soup(int seed)
     {
         var (manager, center) = MeshTestWorld.WalledArea(new Vector3(0, 2, 0));
         var water = Block("water");

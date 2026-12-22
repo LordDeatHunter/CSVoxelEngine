@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Chunks.Meshing;
 
 namespace VoxelEngine.Rendering;
 
@@ -31,8 +32,9 @@ internal enum HizBounds
 /// <see cref="ChunkOcclusionCuller"/> runs it on the GPU between the segments of the opaque chunk
 /// pass (<see cref="SegmentStarts"/>), against the depth the LOD and the earlier segments wrote.
 /// <para>
-/// <b>Why a culled chunk writes no fragment.</b> Every vertex a chunk draws lies in its box grown by
-/// <see cref="ReachBlocks"/> (see <see cref="GrowAabb"/>). With every corner of that box in front of
+/// <b>Why a culled chunk writes no fragment.</b> Every vertex a chunk draws lies in the bounds of its geometry
+/// (<see cref="ChunkOccupancy"/>, which adds the leaf sway; the waves move only fluid quads, and those are meshed into
+/// the translucent pool, never the opaque one). With every corner of that box in front of
 /// the eye (<c>w &gt; 0</c>), the perspective projection maps the box onto the convex hull of its
 /// projected corners, so a fragment's pixel center lies between the corners' window extremes and the
 /// fragment's pixel inside the outward-rounded rect of <see cref="ScreenBounds"/>. Window depth
@@ -45,12 +47,12 @@ internal enum HizBounds
 /// is already written, whatever the blend, alpha, or order: the pixel output is identical.
 /// </para>
 /// <para>
-/// <b>Sub-boxes.</b> A whole chunk box projects to a rect far larger than its geometry, so the chunk is
-/// tested as <see cref="PostProcessConfig.ChunkOcclusionSubBoxes"/> cubed sub-boxes that tile the grown
-/// box (<see cref="SubBox"/>) and culled only when every sub-box is hidden (<see cref="IsBoxOccluded"/>):
-/// behind the pyramid over its own, smaller rect, or wholly off the frame. Every fragment comes from a
-/// point of a triangle, that point lies in some sub-box, and the argument above holds for that sub-box,
-/// so the cull stays exact.
+/// <b>Sub-boxes.</b> The whole bounds project to a rect far larger than the geometry, so a draw is
+/// tested as <see cref="PostProcessConfig.ChunkOcclusionSubBoxes"/> cubed sub-boxes that tile them
+/// (<see cref="SubBox"/>) and culled only when every sub-box that holds any of its triangles is hidden
+/// (<see cref="IsBoxOccluded"/>): behind the pyramid over its own, smaller rect, or wholly off the frame. Every
+/// fragment comes from a point of a triangle, that point lies in some sub-box the triangle marked, and the
+/// argument above holds for that sub-box, so the cull stays exact.
 /// </para>
 /// <para>
 /// <b>Window depth.</b> <c>Camera.GetProjectionMatrix</c> is System.Numerics (Direct3D-style clip z of
@@ -62,16 +64,6 @@ internal enum HizBounds
 /// </summary>
 internal static class HizOcclusion
 {
-    /// <summary>
-    /// How far a chunk's drawn opaque vertices reach past its recorded box. In the camera's
-    /// <c>CHUNK_DRAW</c> path of <c>test-vertex.glsl</c> only two things move a vertex: the leaf sway
-    /// (byte-identical to <c>shadow-vertex.glsl</c>'s, <see cref="ShadowCasterCull.SwayReachBlocks"/>)
-    /// and the waves, which only touch fluid quads (alpha 254), and every fluid quad is meshed into the
-    /// translucent pool (<c>FluidEmitter</c>), never the opaque one. Add the multiblock overhang and
-    /// this is exactly <see cref="ShadowCasterCull.CasterReachBlocks"/>.
-    /// </summary>
-    internal const float ReachBlocks = ShadowCasterCull.CasterReachBlocks;
-
     /// <summary>
     /// Texels added on every side of the rounded rect for the float differences between this
     /// projection and the GPU's (vertex transform, clip, viewport transform, snapping).
@@ -97,14 +89,6 @@ internal static class HizOcclusion
     /// frame clamp would move anyway.
     /// </summary>
     internal const float ScreenClampPixels = 1 << 20;
-
-    /// <summary>A chunk's box grown by <see cref="ReachBlocks"/> on every axis.</summary>
-    internal static void GrowAabb(Vector3 worldMin, Vector3 worldMax, out Vector3 min, out Vector3 max)
-    {
-        var reach = new Vector3(ReachBlocks);
-        min = worldMin - reach;
-        max = worldMax + reach;
-    }
 
     /// <summary>
     /// The outward-rounded window rect (clamped to the frame) and the nearest window depth of the box
@@ -160,16 +144,18 @@ internal static class HizOcclusion
 
     /// <summary>
     /// Whether every one of the <paramref name="n"/> cubed sub-boxes of <paramref name="min"/>..
-    /// <paramref name="max"/> is hidden: wholly off the frame, or strictly behind
+    /// <paramref name="max"/> that <paramref name="mask"/> names (<see cref="ChunkOccupancy.MaskOf"/>'s order) is
+    /// hidden: wholly off the frame, or strictly behind
     /// <paramref name="pyramid"/>'s max over its rect. A sub-box crossing the eye plane keeps the box.
     /// </summary>
     internal static bool IsBoxOccluded(HizPyramid pyramid, in Matrix4x4 viewProj, Vector3 min, Vector3 max,
-        int width, int height, int n)
+        int width, int height, int n, ulong mask = ChunkOccupancy.Everywhere)
     {
         for (var sx = 0; sx < n; sx++)
         for (var sy = 0; sy < n; sy++)
         for (var sz = 0; sz < n; sz++)
         {
+            if ((mask >> ((sx * n + sy) * n + sz) & 1) == 0) continue;
             SubBox(min, max, n, sx, sy, sz, out var a, out var b);
             var bounds = ScreenBounds(viewProj, a, b, width, height, out var rect, out var near);
             if (bounds == HizBounds.CrossesEye) return false;

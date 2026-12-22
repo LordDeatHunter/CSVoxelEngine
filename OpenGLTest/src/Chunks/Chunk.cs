@@ -191,6 +191,9 @@ public class Chunk : IDisposable
     /// without the leaf fringe fins (<see cref="ChunkMeshData.CasterIndexStart"/>, <see cref="ChunkMeshData.FinIndexStart"/>).</summary>
     public ChunkIndexRanges IndexRanges { get; private set; }
 
+    /// <summary>Where the opaque slice's camera geometry lies, for the occlusion cull. Main thread only.</summary>
+    internal ChunkOccupancy Occupancy { get; private set; }
+
     /// <summary>
     /// Where this chunk's fluid and glass geometry lives in the render manager's translucent
     /// <see cref="ChunkGeometryPool"/>, or <c>null</c> when there is nothing to draw. Fluid
@@ -764,6 +767,7 @@ public class Chunk : IDisposable
             OpaqueSlice = _opaquePool.Upload(CollectionsMarshal.AsSpan(meshData.Vertices),
                 CollectionsMarshal.AsSpan(meshData.Indices));
             IndexRanges = ChunkIndexRanges.Of(meshData);
+            Occupancy = meshData.Occupancy;
         }
 
         if (meshData.TranslucentVertices.Count > 0)

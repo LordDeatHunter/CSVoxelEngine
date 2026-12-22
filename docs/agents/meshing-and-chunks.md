@@ -510,10 +510,11 @@ adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `PostProcessConfig.ChunkOcclusionSplits` (`HizOcclusion.SegmentStarts`). At each split
 `ChunkOcclusionCuller.Cull` builds a half-resolution max-depth pyramid (R32F, padded to a power of
 two, `hiz-build-compute.glsl`, twin `HizPyramid`) from the HDR depth the LOD and the earlier segments
-wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the chunk box
-from its `ChunkInfo` origin grown by `HizOcclusion.ReachBlocks` (`ShadowCasterCull.CasterReachBlocks`:
-the multiblock overhang plus the sway; opaque vertices have no waves), cut into
-`PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`), each projected with the very
+wrote, then `hiz-cull-compute.glsl` (twin `HizOcclusion`) tests every later command: the bounds of the chunk's own
+geometry (`ChunkOccupancy`, made by the mesh worker, sway included and packed into the command's `ChunkInfo` record; opaque
+vertices have no waves), cut into `PostProcessConfig.ChunkOcclusionSubBoxes` cubed sub-boxes (`HizOcclusion.SubBox`). Only
+the sub-boxes the command's 64-bit mask marks as holding geometry of its index run are tested (one mask per face bucket and
+one for the rest, `ChunkOccupancy.MaskOf`), each projected with the very
 `uViewProj` the chunk program draws with, its rect rounded outward plus one texel; a command whose every sub-box is
 wholly off the frame or has its nearest corner depth strictly behind the pyramid max over its rect plus `DepthMargin`
 gets its `InstanceCount` zeroed in place in the ring (a sub-box corner at or behind the eye plane always draws;
