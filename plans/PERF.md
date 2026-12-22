@@ -47,11 +47,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### GPU
 
-- [ ] **`F68` FXAA and tone mapping as a compute pass** - P2, M. `post-fragment.glsl`, `PostProcessRenderer.cs`: an edge pixel converts
-  25 texels to display color, its neighbors the same ones again. Tiles in shared memory convert each once. **Win**: *estimated*
-  0.05-0.12 ms GPU of `postPass`'s 0.27 in foliage, more at higher resolutions. Unlike the ruled-out two-pass version it writes no
-  intermediate texture. **Invariant**: a pixel diff; the wobble and shockwave paths keep the old shader.
-
 - [ ] **`F69` Chunk programs per frame state** - P2, M. `RenderManager` (`InitWorldProgram`), `ChunkWorldProgram.cs`,
   `test-fragment.glsl`: compile variants without the light loop, the wet-eye path and the mirror clip, and turn load-time uniforms
   into defines. **Win**: *estimated* 0.03-0.10 ms GPU (F47 is the precedent). **Invariant**: the far LOD draws ice and glass through
@@ -1582,6 +1577,10 @@ and steps the far key light by under half a texel between renders).
 - Lower anisotropy for the world's atlases (perf-gl-driver, 2026-12-05): `worldPass` GPU 12.79/12.51 ms at 1x,
   12.38/12.33 at 4x, 12.44/12.28 at 8x (same pose and method as F43), so the camera's texture filtering is not where
   its per-pixel time goes; no Texture Filtering option. The cost was all in the shadow casters (F43).
+- FXAA and tone mapping as a compute pass (F68, 2026-12-22, RTX 3070, 1080p, arms in one process): 32x32 tiles that convert each texel
+  once in shared memory, into an `RGBA8` image blitted to the window. `postPass` -0.025 ms in foliage, +0.017 streaming, +0.016 in the
+  cave; the pass alone is 0.062 / 0.011 ms faster and the blit takes 0.035 (the window cannot be an image). Worth another look only if
+  something else needs that image, or well above 1080p.
 - A two-pass post (perf-gl-driver, 2026-12-05): the tonemap and sRGB encode once per pixel into an `RGBA32F` display
   image, then FXAA tapping that instead of re-encoding (three `pow`s) on each of its nine-plus taps. Exact (the old
   and new resolve of the same frame compared in-process: 0 of 921,600 pixels differ, six samples), but `postPass` rose
