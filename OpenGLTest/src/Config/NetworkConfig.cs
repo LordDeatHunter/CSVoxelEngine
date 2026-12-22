@@ -120,6 +120,11 @@ public static class NetworkConfig
     // Frames waiting on a connection's writer from which the server leaves its chunk and column requests unanswered; the
     // client asks again a second later.
     public const int NetMaxQueuedFrames = 1024;
+    // The shortest step a world hosted from the game simulates at (HostTickPacer), however fast the game draws...
+    public const double HostTickSeconds = 1.0 / 60.0;
+    // ...and how much shorter than it a frame still counts as a full step, so vsync or limiter jitter around 60 fps
+    // never skips one frame and doubles the next.
+    public const double HostTickSlackSeconds = 0.001;
     // How long a stopping server waits for a client's last frames (the kick, the final saves), in milliseconds.
     public const int NetLastFramesMs = 500;
     // A connection (said hello or not) that sent nothing for this long is dropped. Clients send a

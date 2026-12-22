@@ -191,11 +191,14 @@ host's own client connects to it over loopback (`HostedServer.LoopbackAddress`) 
 the host plays by the server's rules like everyone else. A refused start (`Port N is unavailable`, the world open
 elsewhere, ...) returns to the host page with the reason (`Program.AbortConnect`, which lands on the host page
 whenever a hosting session ends). The hosting player (`GameServer.HostPlayer`, the chat's local name) is always an
-operator and never written to `ops.json`. The server ticks on the **main thread**, once a frame before the client
+operator and never written to `ops.json`. The server ticks on the **main thread**, before the frame's client
 world (`HostSession.Tick` at the top of `Program.OnUpdate`), exactly as the loopback tests run a server and a client
 world side by side, so no world state is shared across threads; its chunk workers run on their own threads as on a
-dedicated server. A failing tick stops the server (saving the world) instead of the game, and the client then
-returns to the menu. Two worlds in one process share only what is safe to share: the content registries, the seed's
+dedicated server. The network pump runs every frame, but the hosted world updates at most about 60 times a second
+(`HostTickPacer`, `NetworkConfig.HostTickSeconds`), each time with all the time since its last update; at or below
+60 fps every frame updates it. So nothing the pump reads may be a list `World.Update` rebuilds per call: it must be
+queued until the pump clears it. The dedicated server's own loop is not paced.
+A failing tick stops the server (saving the world) instead of the game, and the client then returns to the menu. Two worlds in one process share only what is safe to share: the content registries, the seed's
 pure worldgen caches (each world's far-LOD cells are its own `LodManager.Cells`); the one process-wide hook that was not safe, the raw cell-write journal,
 is per world (`ChunkManager.CellWrites`). The join address is the LAN IPv4 of the gateway adapter
 (`LanAddress.Find`/`Pick`: up, not loopback, never link-local, private ranges preferred), shown once in the chat when

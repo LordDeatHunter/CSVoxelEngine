@@ -9,7 +9,7 @@ namespace VoxelEngine.Networking.Hosting;
 /// A world hosted from the game: the same <see cref="GameServer"/> over the same headless server-mode
 /// <see cref="World"/> the dedicated server runs (<see cref="ServerLaunch"/>), which the hosting player then joins
 /// as a client over loopback, so the host plays by the server's rules like everyone else. The server ticks on the
-/// game's main thread, once a frame before the client world (<see cref="Tick"/>), exactly as the loopback tests run
+/// game's main thread, before the client world of the frame (<see cref="Tick"/>), exactly as the loopback tests run
 /// a server and a client world side by side; its chunk workers run on their own threads as on a dedicated server.
 /// The hosting player (<see cref="GameServer.HostPlayer"/>) is always an operator. With UPnP asked for, a
 /// <see cref="UpnpMapping"/> forwards the port on the router in the background for as long as the server runs.
@@ -18,6 +18,7 @@ public sealed class HostedServer
 {
     private readonly World _world;
     private readonly GameServer _server;
+    private readonly HostTickPacer _pacer = new();
 
     private HostedServer(WorldInfo world, World serverWorld, GameServer server, bool upnp)
     {
@@ -68,7 +69,8 @@ public sealed class HostedServer
     }
 
     /// <summary>
-    /// One server frame: the world's simulation, then the network pump. A failure stops the server (saving the
+    /// One server frame: the world's simulation when a step is due (<see cref="HostTickPacer"/>), then the network
+    /// pump, which runs every frame so no input or reply waits. A failure stops the server (saving the
     /// world, as the dedicated server's loop does on an exception) instead of taking the game down; the host's
     /// client then sees the connection end and returns to the menu.
     /// </summary>
@@ -79,7 +81,7 @@ public sealed class HostedServer
         FrameProfiler.BeginWhole(section);
         try
         {
-            _world.Update(deltaTime, null);
+            if (_pacer.TryTake(deltaTime, out var elapsed)) _world.Update(elapsed, null);
             FrameProfiler.EndWhole(section);
             section = ProfileSection.HostNetwork;
             FrameProfiler.BeginWhole(section);

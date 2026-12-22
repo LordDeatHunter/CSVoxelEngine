@@ -161,7 +161,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   mirror, remote players, worldgen isolation
     Hosting/                   # the shared server launch's refusals (locked, old format, port in use) leave nothing live or
                                #   locked, a hosted world serves its host over loopback and releases the world on Stop,
-                               #   the LAN address pick (HostingTests)
+                               #   the LAN address pick (HostingTests); the hosted world's 60 Hz pacing (HostTickPacerTests)
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World;
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
