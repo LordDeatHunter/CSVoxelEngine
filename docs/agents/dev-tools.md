@@ -236,7 +236,7 @@ the frame that issued it, the fence wait and the GC pause apart; it times the GP
 glyphs cost `uiPass`) and `VOXEL_ARMS` (`Core/FrameArms`: blocks of frames per arm; the report drops the frames after a
 switch). A `VOXEL_TRACE` timeline splits the big sections into zones: `world.walk/sort/fill/draw`, `shadow.mobs/walk/sort/fill`,
 `mobs.gather/draw/update/separate`, `lod.cover`, `map.scan`, `caves.walk`, `lanterns.sweep`, `fires.stations/lavaVents/torches`,
-`light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. Keep other GPU work off the machine during a run.
+`light.fence` and the `lodScan` worker. A scenario's `mark` steps name the phases; `travel` is skipped. `--scenario perf-hosted` measures hosting: a scenario with a top-level `"hosted": true` hosts a throwaway world of the default seed (`App/ScriptedHost`, in the temp folder) and plays it as the joined client, and the rows `hostWorld`, `hostNet` and `clientNet` hold the server's world, its network pump and the client's network frame (`FrameProfiler.BeginWhole` keeps the server world's own sections out of the client's rows). Keep other GPU work off the machine during a run.
 
 **Test worlds and the perf lab.** A scenario with a top-level `testWorld` object plays in a
 `Chunks/Sources/TestWorldSource` instead of worldgen, so a capture measures one feature alone instead of

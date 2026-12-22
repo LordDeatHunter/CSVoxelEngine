@@ -68,6 +68,7 @@ OpenGLTest/
                                #   pass, shrinks and blurs it (BackdropImage) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
                                #   (ShownScreen, read by Program's render), opens the pause menu, and can fill the menu with long sample entries
+    ScriptedHost.cs            # the throwaway world a "hosted" scenario hosts
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
                                #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
                                #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;

@@ -84,8 +84,9 @@ public sealed class MeshSchedulingTests
         foreach (var pos in meshable) manager.MarkDirty(pos);
         manager.Update(camera);                       // schedules
         Assert.True(WaitUntil(() => Quiescent(manager)), "mesh dispatcher did not drain");
-        manager.Update(camera);                       // applies up to MaxMeshUploadsPerFrame
-        manager.Update(camera);                       // applies the rest
+        // Uploads stop at a count or a time a frame, so a slow machine takes more frames
+        do manager.Update(camera);
+        while (manager.MeshSchedulerForTests.CompletedMeshCount > 0);
     }
 
     [Fact]

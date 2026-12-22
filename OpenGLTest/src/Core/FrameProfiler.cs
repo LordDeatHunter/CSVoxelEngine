@@ -31,6 +31,9 @@ public enum ProfileSection
     DebugLog,
     Player,
     Save,
+    HostWorld,
+    HostNetwork,
+    ClientNetwork,
 
     // Render side
     Lighting,
@@ -87,6 +90,7 @@ public static class FrameProfiler
         "camera", "chunkUnld", "chunkApply", "chunkDirty", "lod", "entities",
         "fluidWake", "fluidTick", "leafDecay", "randomTick", "raycast", "breaking",
         "progUpdate", "usePlace", "debugLog", "player", "save",
+        "hostWorld", "hostNet", "clientNet",
         "lighting", "shadowNear", "shadowFar", "reflect", "lodPass", "worldPass", "entityPass", "aoPass", "waterPass",
         "cloudPass", "raysPass", "godPass", "selectPass", "bloomPass", "postPass", "uiPass",
         "rendShell", "screenshot", "publish",
@@ -181,12 +185,37 @@ public static class FrameProfiler
     /// <summary>The same snapshot squashed onto one line, for the console log.</summary>
     public static string ConsoleLine => _consoleLine;
 
+    // Whether a BeginWhole section is open, which counts everything until its EndWhole as its own
+    private static bool _whole;
+
     /// <summary>Starts timing <paramref name="section"/> in the current frame.</summary>
-    public static void Begin(ProfileSection section) =>
-        _startTicks[(int)section] = Stopwatch.GetTimestamp();
+    public static void Begin(ProfileSection section)
+    {
+        if (!_whole) _startTicks[(int)section] = Stopwatch.GetTimestamp();
+    }
 
     /// <summary>Adds the elapsed time since the matching <see cref="Begin"/> to this frame.</summary>
     public static void End(ProfileSection section)
+    {
+        if (!_whole) Record(section);
+    }
+
+    /// <summary>Starts <paramref name="section"/> and leaves out the sections inside it until <see cref="EndWhole"/>: a
+    /// hosted server's world runs the same sections as the client's, and would add its time to their rows.</summary>
+    public static void BeginWhole(ProfileSection section)
+    {
+        Begin(section);
+        _whole = true;
+    }
+
+    /// <summary>Ends the section <see cref="BeginWhole"/> started.</summary>
+    public static void EndWhole(ProfileSection section)
+    {
+        _whole = false;
+        Record(section);
+    }
+
+    private static void Record(ProfileSection section)
     {
         var index = (int)section;
         var now = Stopwatch.GetTimestamp();

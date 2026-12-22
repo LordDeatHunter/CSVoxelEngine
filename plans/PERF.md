@@ -171,8 +171,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Multiplayer (no capture exists yet)
 
-- [ ] **`F87` A hosted and a client capture** - P1, S. Every number in this file is singleplayer. Give `perf-bench` a scenario that
-  hosts a world and joins it over loopback, with zones around `HostedServer.Tick`, `GameServer.Pump` and `ClientChunkStreamer`.
 - [ ] **`F88` The client probes the whole load sphere every frame** - P1, S. `Networking/Client/ClientChunkStreamer.cs`: once the ring
   is loaded nothing ends the loop in `Update`, so it does ~17,000 dictionary lookups a frame forever, and `ApplyColumn` walks every
   loaded chunk per arriving column. Reuse `ChunkScanFrontier`, and look up the 3x3 columns directly. **Win**: *estimated* 0.3-0.8 ms a
@@ -708,6 +706,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **A hosted capture (F87)** (2026-12-22, RTX 3070, one run): `perf-bench.py run --scenario perf-hosted` hosts a world and plays it as the joined
+  client; rows `hostWorld`, `hostNet`, `clientNet`. First numbers: settled 257 fps with one 270 ms frame in `hostNet`; flying 139 fps
+  (7.2 ms: `hostNet` 2.2, `clientNet` 1.3, `hostWorld` 0.7) against about 264 in singleplayer, 317 frames over 8 ms in 8 s.
+  Still missing: a client on another machine, and more than one player.
 
 - **Far chunks rebuild once a second at most (G21, `RemeshPacer`)** (2026-12-22, RTX 3070, 3 interleaved pairs): a chunk more than 4 chunks
   from every focus that already shows a mesh waits until a second after its last build. Repeat builds in one `perf-bench` run: 60,054 of

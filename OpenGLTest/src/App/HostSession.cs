@@ -38,6 +38,8 @@ internal sealed class HostSession(PauseMenuView pause)
         _announced = false;
         _upnpVersion = -1;
         RefreshLines();
+        // Port 0 is a scripted host's "any free one", not a choice to come back to
+        if (target.Port == 0) return true;
         GameSettings.HostPort = target.Port;
         GameSettings.HostUpnp = target.Upnp;
         GameSettings.Save();
