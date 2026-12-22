@@ -47,10 +47,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### GPU
 
-- [ ] **`F66` Skip bloom when nothing glows** - P2, S. `ScreenSpace/BloomRenderer.cs`: the whole chain runs with an empty glow buffer.
-  Put the first downsample in an any-samples query and the rest under conditional rendering. **Win**: measured ceiling (bloom=0 arm)
-  0.17 ms GPU at 720p, only on frames with no emitter in view (0 at the bench pose). It grows with resolution.
-
 - [ ] **`F67` Copy the scene for refraction only when water shows** - P2, S. `TerrainPasses.RenderWorldTranslucent`,
   `RenderTargets.CopyScene`, `WaterSight.cs`: the copy runs when near water is in the view cone, also behind a hill; the mirror
   already checks. **Win**: *estimated* 0.03-0.08 ms GPU on those frames; `waterPass` is 0.10 in all. **Invariant**: right on the very
@@ -743,6 +739,11 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The bloom chain is skipped while nothing glows (F66)** (2026-12-22, RTX 3070, arms in one process): with no emitter in view
+  (`perf-lab/flat`) frame 1.130 -> 1.023 ms (-9.5%, `bloomPass` 0.162 -> 0.058); with one in view no change. The query is last frame's,
+  read without waiting, so a halo can start one frame late. *Ruled out*: asking this frame's query (+0.024 ms `bloomPass` when something
+  glows, the GPU drains to answer) and waiting for last frame's (+0.13 ms settled).
 
 - **Chunks, then the far LOD, then the sky (F65)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): settled GPU -0.063 +-0.031 ms
   (`lodPass` 0.131 -> 0.084, the sky 0.076 -> 0.049), stream and cave within noise. The old order stays while a chunk fades in; a fading

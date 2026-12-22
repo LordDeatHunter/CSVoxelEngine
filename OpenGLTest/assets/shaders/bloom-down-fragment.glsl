@@ -43,5 +43,8 @@ void main()
     } else {
         result = inner * 0.5 + (tl + tr + bl + br) * 0.125;
     }
-    FragColor = vec4(max(result, vec3(0.0)), 1.0);
+    result = max(result, vec3(0.0));
+    // Nothing glows here: writing nothing (the level is cleared) lets the caller skip the rest of a dark chain
+    if (uKaris == 1 && result == vec3(0.0)) discard;
+    FragColor = vec4(result, 1.0);
 }

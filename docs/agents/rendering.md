@@ -521,7 +521,8 @@ all of itself. The mirror, shadow and DevStudio targets have no attachment 1 and
 `ScreenPasses.RenderBloom` (`BloomRenderer`, its own `bloomPass` profiler row, just before the post
 pass) runs a dual-filter chain over it: a 13-tap downsample (`bloom-down-fragment.glsl`, Karis-weighted
 on the first step so a one-pixel flame does not flicker its halo) into mips from half resolution down
-(`Bloom.MipCount`: at most `BloomMaxMips`, none under `BloomMinMipPixels`), then a 9-tap tent
+(`Bloom.MipCount`: at most `BloomMaxMips`, none under `BloomMinMipPixels`; the first step discards black texels under an
+any-samples query, and while last frame's passed none the GPU skips the rest of the chain), then a 9-tap tent
 (`bloom-up-fragment.glsl`, `BloomUpsampleRadius`) added (One, One) back up the chain and, last, onto the
 HDR color through the color-only FBO at `Bloom.CompositeWeight` (the strength over the mip count, since
 mip 0 ends up holding one copy of the glow per level), so the tonemap and eye adaptation see it like any
