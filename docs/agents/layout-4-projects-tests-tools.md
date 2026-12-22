@@ -262,7 +262,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Anomalies/                 # AnomalyTests: every kind turns up on its own land (desert bare, none on Charred,
                                #   wetland or Legacy), spawn and towers clear, each kind's shape on the real columns,
                                #   chunk sides keep every form cell, no small floater or sealed hollow, determinism;
-                               #   prints frequencies, cost and scenario poses
+                               #   prints frequencies, cost and scenario poses; SinkholeTests: a desert pit is
+                               #   sandstone through, a pit elsewhere keeps plain stone, uneven floor, determinism
     Frost/                     # FrostTerrainTests: the frost shape only on Frozen land (never Legacy), mountain zones
                                #   rougher than the plains and the massifs stepped, cracks in the heightmap and never
                                #   beside water, determinism

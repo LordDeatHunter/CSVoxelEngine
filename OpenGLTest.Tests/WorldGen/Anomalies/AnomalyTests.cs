@@ -355,7 +355,8 @@ public sealed class AnomalyTests : IDisposable
     private static void AssertShaft(Columns columns, SinkholeCut hole)
     {
         var (column, i) = columns.At((int)MathF.Floor(hole.CenterX), (int)MathF.Floor(hole.CenterZ));
-        Assert.True(column.Heights[i] <= hole.Floor, $"the shaft at ({hole.CenterX}, {hole.CenterZ}) has no floor");
+        Assert.True(column.Heights[i] <= hole.Floor + SinkholeCut.MaxFloorRise,
+            $"the shaft at ({hole.CenterX}, {hole.CenterZ}) has no floor");
         Assert.True(hole.Ground - column.Heights[i] >= AnomalyConfig.SinkholeMinDepth * 0.75f,
             $"the shaft at ({hole.CenterX}, {hole.CenterZ}) is shallow");
     }

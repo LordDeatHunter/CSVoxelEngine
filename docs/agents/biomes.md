@@ -833,7 +833,15 @@ hill and its front at least `LedgeMinGap` over the ground); **skinny pillars** (
 in radius rising 16-42 over the highest ground round their foot); **sky needles** (a tall `SweptForm` needle 60-118 high
 on a skirted foot, up to two lesser ones, bare stone); **sinkholes** (`SinkholeCut`: a sheer wobbling shaft 6-12 in
 radius, 32-62 deep but never under `SinkholeMinFloorY`, a shelf spiraling down half its wall, a slumped mouth; the ring
-round it level within 12 and dry); **slot canyons** (`SlotCut`: a 2.4-5 wide slot winding up to `SlotWander` off a line
+round it level within 12 and dry; its floor is uneven in every biome: hashed value-noise mounds up to
+`SinkholeMoundHeight` over the lowest level one per `SinkholeMoundBlocks`, plus jittered rubble up to
+`SinkholeRubbleHeight` banked against the wall from `SinkholeRubbleFrom` of the radius out, never under the floor level; a
+desert one (`SinkholeCut.Desert`, the site's bare flag) is sandstone through: `SinkholeStone`, run in the fill right after
+the cave palette and before `BiomeStone` and the arid strata, turns every plain stone cell of a column inside the shaft or
+within `SinkholeShellThickness` of its wall, from its top down to `SinkholeShellDepth` under the floor, to sandstone, so the
+slumped rim keeps its sand over sandstone and the ledge, the walls and the floor show no plain stone, and a loose pocket
+(gravel, sand) under the column's soil turns to sandstone too, so none hangs over the shaft; ores, the rock salt
+patches, caves and other blocks keep theirs; `SinkholeTests`, `visual-examples/desert-pits.json`); **slot canyons** (`SlotCut`: a 2.4-5 wide slot winding up to `SlotWander` off a line
 of 70-120 blocks along the first of four headings whose middle stands `SlotMinHill` over both ends, its floor ramping
 from one end's ground to the other's, so it daylights at both; `SlotBridgeChance` of them carry a **natural bridge**, a
 level `TiltedSlab` spanning the slot under the lower rim with `SlotBridgeHeadroom` under it); **mushroom rocks** (1-4

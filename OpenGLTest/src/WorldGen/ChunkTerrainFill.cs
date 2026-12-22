@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Coast;
@@ -361,6 +362,9 @@ internal static class ChunkTerrainFill
         // which own their rooms. The cells were classified up front (Stage.CaveBiomeMap); this only dresses them
         if (caves is not null)
             CaveBiomes.Stamp(blocks, caves, worldX0, lowerBoundY, worldZ0);
+        // A desert sinkhole's rim, ledge, walls and floor are sandstone, before the biome stone and the arid strata so
+        // neither finds plain stone there
+        SinkholeStone.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         // Each biome's own stone where the cave palette left plain rock (the frozen and desert echo cover, the
         // Charred province's whole crust): material only, after the palette so its roles read the same cells
         if (WorldGenerationConfig.CaveBiomesEnabled && Admits(stampGates, BiomeStone.WriteBand(column), lowerBoundY))

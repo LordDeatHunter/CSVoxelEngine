@@ -839,7 +839,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         AnomalyForms.cs        # each kind's builder on the land height (slope, hill, level and dry gates)
         AnomalyColumns.cs      # Compute's hooks: Gather, the heightmap Cut, and Apply (forms into the funky bands,
                                #   pinholes, cleanup, seal, cover, raised heights)
-        SinkholeCut.cs         # a sinkhole's shaft, spiral ledge and slumped mouth in the heightmap
+        SinkholeCut.cs         # a sinkhole's shaft, spiral ledge, mounded floor and slumped mouth in the heightmap
+        SinkholeStone.cs       # a desert sinkhole's plain stone turned to sandstone round and under its shaft
         SlotCut.cs             # a slot canyon's winding cut, floor ramp from end to end
       DesertRocks/             # the desert rock formations (see Biomes, "Desert rock formations"; Dynamic only)
         DesertRockKind.cs      # the five kinds: butte, slender arch, great arch, wave rock, cave rock
