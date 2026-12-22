@@ -1939,6 +1939,20 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void PlacingAnUnfiredVesselConsumesOneAndLeavesAnOrdinaryBlock()
+    {
+        using var client = Connect("Potter");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var vessel = ContentRegistry.RequireBlock("crucible_raw").Id;
+        GrantAsSurvival(client, vessel, 2);
+        var seq = SendWorld(client, WorldIntent.Place(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY));
+        Assert.True(AwaitResult(client, seq));
+        Assert.Equal(vessel, CellAt(arena.FloorAhead + Vector3.UnitY).Id);
+        Assert.Equal(1, PlayerOf(client).Inventory.CountFor(vessel));
+        Assert.Equal(1, InboxOf(client).Mirror().CountFor(vessel));
+    }
+
+    [Fact]
     public void APlacementSpendsExactlyOneAndFollowsThePlacementRules()
     {
         using var client = Connect("Builder");

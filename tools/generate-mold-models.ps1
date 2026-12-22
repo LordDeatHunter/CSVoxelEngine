@@ -30,7 +30,6 @@
 Add-Type -AssemblyName System.Drawing
 
 $root      = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$blocksDir = Join-Path $root 'OpenGLTest\assets\textures\blocks'
 $itemsDir  = Join-Path $root 'OpenGLTest\assets\textures\items'
 $modelsDir = Join-Path $root 'OpenGLTest\assets\models\block'
 $blockDataDir = Join-Path $root 'OpenGLTest\assets\data\blocks'
@@ -52,9 +51,6 @@ $Grid = 16
 # or a higher threshold shrinks the silhouette and merges more cells into fewer rectangles.
 
 # Placeholder art, copied only when it is missing so a real replacement is never clobbered.
-# fired_mud.png belongs in textures/blocks/ and must NEVER be dropped into textures/blocks_material/:
-# that folder is index-parallel to the atlas and globbed unfiltered, so a stray file there renumbers
-# every material slice after it.
 function Copy-IfMissing([string]$src, [string]$dst) {
     if (-not (Test-Path $src)) { throw "Source texture '$src' not found." }
     if (Test-Path $dst) { return }
@@ -176,9 +172,9 @@ function Test-FacesPocket($mask, $rect, [string]$face) {
     return $false
 }
 
-function Format-Face([string]$name, [string]$cullface) {
-    if ($cullface) { return "        ""$name"": { ""texture"": ""#mold"", ""cullface"": ""$cullface"" }" }
-    return "        ""$name"": { ""texture"": ""#mold"" }"
+function Format-Face([string]$name, [string]$cullface, [string]$surface = 'mold') {
+    if ($cullface) { return "        ""$name"": { ""texture"": ""#$surface"", ""cullface"": ""$cullface"" }" }
+    return "        ""$name"": { ""texture"": ""#$surface"" }"
 }
 
 function Format-Element([int[]]$from, [int[]]$to, [string[]]$faces) {
@@ -229,7 +225,7 @@ function Build-Model($mask, [string]$tile) {
 
     foreach ($rect in @(Merge-Rects $mask $true)) {
         # The floor's own sides are buried in the surrounding rim or coplanar with a sibling floor.
-        $faces = @((Format-Face 'down' 'down'), (Format-Face 'up' ''))
+        $faces = @((Format-Face 'down' 'down'), (Format-Face 'up' '' 'pocket'))
         $faceCount += $faces.Count
         $elements.Add((Format-Element @($rect.X0, 0, $rect.Z0) @($rect.X1, ($SlabHeight - $PocketDepth), $rect.Z1) $faces))
     }
@@ -240,12 +236,11 @@ function Build-Model($mask, [string]$tile) {
     foreach ($rect in @(Merge-Rects $mask $false)) { $boxes.Add((Format-Box $rect $SlabHeight)) }
     foreach ($rect in @(Merge-Rects $mask $true)) { $boxes.Add((Format-Box $rect ($SlabHeight - $PocketDepth))) }
 
-    $text = "{`n  ""textures"": {`n    ""mold"": ""$tile""`n  },`n  ""elements"": [`n" +
+    $text = "{`n  ""textures"": {`n    ""mold"": ""$tile"",`n    ""pocket"": ""${tile}_pocket""`n  },`n  ""elements"": [`n" +
             ($elements -join ",`n") + "`n  ]`n}`n"
     return @{ Text = $text; Elements = $elements.Count; Faces = $faceCount; Boxes = $boxes.ToArray() }
 }
 
-Copy-IfMissing (Join-Path $blocksDir 'stone.png')         (Join-Path $blocksDir 'fired_mud.png')
 Copy-IfMissing (Join-Path $itemsDir 'copper_pickaxe.png') (Join-Path $itemsDir 'mold_pickaxe.png')
 Copy-IfMissing (Join-Path $itemsDir 'copper_axe.png')     (Join-Path $itemsDir 'mold_axe.png')
 Copy-IfMissing (Join-Path $itemsDir 'copper_ingot.png')  (Join-Path $itemsDir 'mold_ingot.png')
@@ -255,30 +250,11 @@ Copy-IfMissing (Join-Path $itemsDir 'bronze_gear.png')    (Join-Path $itemsDir '
 
 # model name -> the sprite whose silhouette carves it and the atlas tile it wears. A fired mold is
 # the same geometry as its raw twin in a different tile, so both read the same mask.
-$models = @(
-    @{ Model = 'mold_pickaxe';       Sprite = 'mold_pickaxe'; Tile = 'mud' },
-    @{ Model = 'mold_axe';           Sprite = 'mold_axe';     Tile = 'mud' },
-    @{ Model = 'mold_ingot';         Sprite = 'mold_ingot';   Tile = 'mud' },
-    @{ Model = 'mold_sword';         Sprite = 'mold_sword';   Tile = 'mud' },
-    @{ Model = 'mold_ring';          Sprite = 'mold_ring';    Tile = 'mud' },
-    @{ Model = 'mold_dagger';        Sprite = 'mold_dagger';  Tile = 'mud' },
-    @{ Model = 'mold_hammer';        Sprite = 'mold_hammer';  Tile = 'mud' },
-    @{ Model = 'mold_saw';           Sprite = 'mold_saw';     Tile = 'mud' },
-    @{ Model = 'mold_scythe';        Sprite = 'mold_scythe';  Tile = 'mud' },
-    @{ Model = 'mold_hoe';           Sprite = 'mold_hoe';     Tile = 'mud' },
-    @{ Model = 'mold_gear';          Sprite = 'mold_gear';    Tile = 'mud' },
-    @{ Model = 'fired_mold_pickaxe'; Sprite = 'mold_pickaxe'; Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_axe';     Sprite = 'mold_axe';     Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_ingot';   Sprite = 'mold_ingot';   Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_sword';   Sprite = 'mold_sword';   Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_ring';    Sprite = 'mold_ring';    Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_dagger';  Sprite = 'mold_dagger';  Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_hammer';  Sprite = 'mold_hammer';  Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_saw';     Sprite = 'mold_saw';     Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_scythe';  Sprite = 'mold_scythe';  Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_hoe';     Sprite = 'mold_hoe';     Tile = 'fired_mud' },
-    @{ Model = 'fired_mold_gear';    Sprite = 'mold_gear';    Tile = 'fired_mud' }
-)
+$models = foreach ($part in 'pickaxe','axe','ingot','sword','ring','dagger','hammer','saw','scythe','hoe','gear') {
+    $sprite = "mold_$part"
+    @{ Model = $sprite; Sprite = $sprite; Tile = 'raw_ceramic' }
+    @{ Model = "fired_$sprite"; Sprite = $sprite; Tile = 'fired_ceramic' }
+}
 
 $masks = @{}
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -288,7 +264,7 @@ foreach ($entry in $models) {
     }
     $built = Build-Model $masks[$entry.Sprite] $entry.Tile
     $path = Join-Path $modelsDir "$($entry.Model).json"
-    [System.IO.File]::WriteAllText($path, $built.Text, $utf8NoBom)
+    [System.IO.File]::WriteAllText($path, $built.Text.Replace("`n", "`r`n"), $utf8NoBom)
     Write-Output "wrote $path"
     $blockPath = Join-Path $blockDataDir "$($entry.Model).json"
     $blockText = [System.IO.File]::ReadAllText($blockPath)

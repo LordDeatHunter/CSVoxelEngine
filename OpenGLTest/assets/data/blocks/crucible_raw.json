@@ -1,0 +1,24 @@
+{
+  "name": "Raw Crucible",
+  "description": "Fire on a lit campfire before melting metal.",
+  "model": { "parent": "block/crucible", "textures": { "clay": "basin_greenware", "brick": "basin_greenware" } },
+  "hardness": 1,
+  "sfx": "hit_grass",
+  "insertSfx": "insert_soft",
+  "solid": false,
+  "castsAO": false,
+  "needsSupport": true,
+  "supportFullFace": true,
+  // Follow the stepped base, inset walls and projecting lip of block/crucible.
+  "hitbox": [
+    { "min": [0.25, 0, 0.25], "max": [0.75, 0.125, 0.75] },
+    { "min": [0.265625, 0.125, 0.265625], "max": [0.734375, 0.375, 0.3125] },
+    { "min": [0.265625, 0.125, 0.6875], "max": [0.734375, 0.375, 0.734375] },
+    { "min": [0.265625, 0.125, 0.3125], "max": [0.3125, 0.375, 0.6875] },
+    { "min": [0.6875, 0.125, 0.3125], "max": [0.734375, 0.375, 0.6875] },
+    { "min": [0.25, 0.375, 0.25], "max": [0.75, 0.5, 0.3125] },
+    { "min": [0.25, 0.375, 0.6875], "max": [0.75, 0.5, 0.75] },
+    { "min": [0.25, 0.375, 0.3125], "max": [0.3125, 0.5, 0.6875] },
+    { "min": [0.6875, 0.375, 0.3125], "max": [0.75, 0.5, 0.6875] }
+  ]
+}

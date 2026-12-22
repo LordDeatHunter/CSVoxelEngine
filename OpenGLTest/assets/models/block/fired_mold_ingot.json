@@ -1,6 +1,7 @@
 {
   "textures": {
-    "mold": "fired_mud"
+    "mold": "fired_ceramic",
+    "pocket": "fired_ceramic_pocket"
   },
   "elements": [
     {
@@ -184,7 +185,7 @@
       "to": [12, 2, 10],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -192,7 +193,7 @@
       "to": [8, 2, 12],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -200,7 +201,7 @@
       "to": [13, 2, 10],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -208,7 +209,7 @@
       "to": [6, 2, 12],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -216,7 +217,7 @@
       "to": [14, 2, 9],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -224,7 +225,7 @@
       "to": [4, 2, 12],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -232,7 +233,7 @@
       "to": [3, 2, 11],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -240,7 +241,7 @@
       "to": [11, 2, 11],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -248,7 +249,7 @@
       "to": [9, 2, 12],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -256,7 +257,7 @@
       "to": [7, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     }
   ]

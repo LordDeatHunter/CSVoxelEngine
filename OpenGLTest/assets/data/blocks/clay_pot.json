@@ -3,7 +3,7 @@
   // (cutBySwings, like a cobweb), and so does a punch or a pick in a moment, spilling a little loot
   // (loot/clay_pot.json). Solid by its hitboxes, the model's stacked boxes one by one
   // (models/block/clay_pot.json), and it never blocks a swing's line, so a row of pots goes in one sweep.
-  "name": "Clay Pot",
+  "name": "Fired Clay Pot",
   "model": { "parent": "block/clay_pot", "textures": { "side": "clay_pot_side", "top": "clay_pot_top" } },
   "hardness": 0.5,
   "cutBySwings": true,

@@ -22,7 +22,7 @@ from:
 - a [mudball](/game/items/mudball) (dug from [mud](/game/blocks/mud)) bakes into a [mud brick](/game/items/mud_brick);
 - a raw cast mold hardens into its fired form;
 - a [raw casting basin](/game/blocks/casting_basin_raw) hardens into a [casting basin](/game/blocks/casting_basin);
-- a [raw crucible](/game/items/crucible_raw) hardens into a [crucible](/game/items/crucible).
+- a [raw crucible](/game/blocks/crucible_raw) hardens into a [fired crucible](/game/items/crucible). You can set the raw bowl on a full block and break it to take it back. Only the fired bowl holds metal.
 
 The raw pieces are shaped on a [potter's table](/game/blocks/potters_table) (three logs and two mudballs). Right-click
 mudballs onto it to fill it with clay, right-click it with an empty hand to pick what to make, then hold the left button

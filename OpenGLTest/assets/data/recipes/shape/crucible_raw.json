@@ -3,7 +3,7 @@
   // them. Fires into the crucible on a lit campfire via cook/crucible_raw.json.
   "input": "item/mudball",
   "inputCount": 4,
-  "result": "item/crucible_raw",
+  "result": "block/crucible_raw",
   "count": 1,
   "hits": 8
 }

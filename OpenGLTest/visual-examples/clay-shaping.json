@@ -1,7 +1,7 @@
 {
   // Clay shaping on the potter's table: run with VOXEL_SCRIPT=visual-examples/clay-shaping.json VOXEL_TIME=147 from
   // OpenGLTest/. Shots land in visual/clay-shaping/. Two tables on kiln-bake.json's desert patch, each holding a pool of
-  // mudballs with a piece picked: the raw pickaxe mold (a block) on the near one, the raw crucible (an item) on the far
+  // mudballs with a piece picked: the raw pickaxe head mold on the near one, the raw crucible on the far
   // one. "set_out": the picked piece's lump of clay waiting where it will be shaped, the rest of the pool aside. Then
   // gap-free hits one at a time: "squash" and "stretch" catch the lump and the piece flattened by a hit and bouncing
   // back with its bits of clay flying, "midway" and "late" the piece grown out of the shrinking lump in the same spot,
@@ -11,7 +11,7 @@
     { "op": "teleport", "pos": [148.5, 14.6, 279.6], "yaw": -90, "pitch": -20 },
     { "op": "wait", "seconds": 14 },
     { "op": "anvil", "block": "potters_table", "pos": [148, 13, 277], "metal": "mudball", "count": 12, "select": "block/mold_pickaxe" },
-    { "op": "anvil", "block": "potters_table", "pos": [148, 13, 275], "metal": "mudball", "count": 24, "select": "item/crucible_raw" },
+    { "op": "anvil", "block": "potters_table", "pos": [148, 13, 275], "metal": "mudball", "count": 24, "select": "block/crucible_raw" },
     { "op": "teleport", "pos": [148.5, 14.75, 278.35], "yaw": -90, "pitch": -38 },
     { "op": "wait", "seconds": 1.5 },
     { "op": "screenshot", "name": "set_out", "hideHud": true },

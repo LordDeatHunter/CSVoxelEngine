@@ -12,9 +12,6 @@
 
 - [ ] **Desert strata** — `blocks/orange_sandstone.png`, `blocks/cream_sandstone.png` and `blocks/dark_red_sandstone.png` (the desert rock formations' extra beds, `tools/generate-desert-strata-tiles.py`: five-shade wavy laminae per hue with single-pixel grains). Replace with hand-drawn 32x32 opaque, seamless sandstone tiles whose hues stay distinct from `red_sandstone` and `sandstone` beside them in a band (salmon orange, pale pinkish cream, deep maroon), then delete the generator.
 
-- [ ] **Raw crucible** — `items/crucible_raw.png` is `items/crucible.png` lifted and grayed toward wet clay (generated
-  once in Python; no generator to remove). Draw the unfired bowl as its own 32x32 sprite that reads apart from the fired
-  crucible (paler, softer, no fired sheen).
 - [ ] **Everfuels** — `items/everfuel.json` (Eternal Everfuel) and `items/fragile_everfuel.json` both reuse `items/coal.png`; give each its own 32x32 sprite (the fragile one visibly cracked or brittle) so the two read apart from coal and from each other.
 - [ ] **Stumps** — `blocks/<species>_stump.json` reuse each log's side and end tiles on `models/block/stump.json`; give them their own cut-wood tile if the ring should differ from a log's end.
 - [ ] **Jungle** — `blocks/jungle_mud.png` is the dirt tile darkened (generated once in PowerShell; no generator to remove), and `jungle_log`, `jungle_leaves`, `jungle_stump` and the distinct `jungle_giant_*` blocks reuse the oak log/leaf tiles; give them their own jungle art (a mossy mud, a darker bark, broad glossy leaves). Keep `jungle_mud.png` 32x32.

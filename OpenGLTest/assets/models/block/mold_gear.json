@@ -1,6 +1,7 @@
 {
   "textures": {
-    "mold": "mud"
+    "mold": "raw_ceramic",
+    "pocket": "raw_ceramic_pocket"
   },
   "elements": [
     {
@@ -152,7 +153,7 @@
       "to": [9, 2, 7],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -160,7 +161,7 @@
       "to": [7, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -168,7 +169,7 @@
       "to": [13, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -176,7 +177,7 @@
       "to": [3, 2, 9],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -184,7 +185,7 @@
       "to": [14, 2, 9],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -192,7 +193,7 @@
       "to": [9, 2, 14],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     }
   ]

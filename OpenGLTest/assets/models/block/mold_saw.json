@@ -1,6 +1,7 @@
 {
   "textures": {
-    "mold": "mud"
+    "mold": "raw_ceramic",
+    "pocket": "raw_ceramic_pocket"
   },
   "elements": [
     {
@@ -250,7 +251,7 @@
       "to": [13, 2, 7],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -258,7 +259,7 @@
       "to": [10, 2, 11],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -266,7 +267,7 @@
       "to": [14, 2, 6],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -274,7 +275,7 @@
       "to": [9, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -282,7 +283,7 @@
       "to": [8, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -290,7 +291,7 @@
       "to": [7, 2, 14],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -298,7 +299,7 @@
       "to": [6, 2, 14],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -306,7 +307,7 @@
       "to": [12, 2, 8],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -314,7 +315,7 @@
       "to": [5, 2, 13],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -322,7 +323,7 @@
       "to": [11, 2, 10],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -330,7 +331,7 @@
       "to": [4, 2, 12],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     },
     {
@@ -338,7 +339,7 @@
       "to": [3, 2, 11],
       "faces": {
         "down": { "texture": "#mold", "cullface": "down" },
-        "up": { "texture": "#mold" }
+        "up": { "texture": "#pocket" }
       }
     }
   ]

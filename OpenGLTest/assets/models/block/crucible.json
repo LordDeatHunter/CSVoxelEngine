@@ -1,8 +1,7 @@
 {
   // Shared kiln and standing vessel. Keep the six-unit mouth and liquid floor at 2/16 for KilnRenderer.
   "textures": {
-    "particle": "#coal",
-    "coal": "kiln_soot",
+    "particle": "#brick",
     "clay": "pottery_slip",
     "brick": "faucet"
   },
@@ -10,12 +9,12 @@
     {
       "from": [4, 0, 4], "to": [12, 2, 12],
       "faces": {
-        "north": { "texture": "#coal" },
-        "south": { "texture": "#coal" },
-        "west": { "texture": "#coal" },
-        "east": { "texture": "#coal" },
-        "up": { "texture": "#coal" },
-        "down": { "texture": "#coal" }
+        "north": { "texture": "#brick" },
+        "south": { "texture": "#brick" },
+        "west": { "texture": "#brick" },
+        "east": { "texture": "#brick" },
+        "up": { "texture": "#brick" },
+        "down": { "texture": "#brick" }
       }
     },
     {

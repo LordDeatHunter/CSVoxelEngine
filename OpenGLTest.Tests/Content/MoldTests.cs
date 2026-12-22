@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Models;
-using VoxelEngine.Graphics;
+using VoxelEngine.Saves;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation;
 using VoxelEngine.UI.InventoryPanel;
@@ -25,9 +25,9 @@ public sealed class MoldTests
 
     private static readonly string[] All =
     [
-        "mold_pickaxe", "mold_axe", "mold_ingot", "mold_sword", "mold_ring", "mold_dagger", "mold_hammer", "mold_saw", "mold_hoe", "mold_gear",
+        "mold_pickaxe", "mold_axe", "mold_ingot", "mold_sword", "mold_ring", "mold_dagger", "mold_hammer", "mold_saw", "mold_hoe", "mold_gear", "mold_scythe",
         "fired_mold_pickaxe", "fired_mold_axe", "fired_mold_ingot", "fired_mold_sword",
-        "fired_mold_ring", "fired_mold_dagger", "fired_mold_hammer", "fired_mold_saw", "fired_mold_hoe", "fired_mold_gear",
+        "fired_mold_ring", "fired_mold_dagger", "fired_mold_hammer", "fired_mold_saw", "fired_mold_hoe", "fired_mold_gear", "fired_mold_scythe",
     ];
 
     private static readonly (string Raw, string Fired)[] Pairs =
@@ -42,6 +42,7 @@ public sealed class MoldTests
         ("mold_saw", "fired_mold_saw"),
         ("mold_hoe", "fired_mold_hoe"),
         ("mold_gear", "fired_mold_gear"),
+        ("mold_scythe", "fired_mold_scythe"),
     ];
 
     public static IEnumerable<object[]> AllMolds => All.Select(name => new object[] { name });
@@ -203,12 +204,8 @@ public sealed class MoldTests
     }
 
     [Fact]
-    public void FiredMoldsShareGeometryWithRawAndWearFiredMud()
+    public void FiringChangesTheSurfaceButPreservesThePocket()
     {
-        var mud = TextureAtlas.TileOf("mud");
-        var firedMud = TextureAtlas.TileOf("fired_mud");
-        Assert.NotEqual(mud, firedMud);
-
         foreach (var (rawName, firedName) in Pairs)
         {
             var raw = Quads(rawName);
@@ -219,10 +216,16 @@ public sealed class MoldTests
                 Assert.Equal(raw[i].Positions, fired[i].Positions);
                 Assert.Equal(raw[i].Face, fired[i].Face);
                 Assert.Equal(raw[i].CullFace, fired[i].CullFace);
+                Assert.NotEqual(raw[i].Tile, fired[i].Tile);
             }
 
-            Assert.All(raw, q => Assert.Equal(mud, q.Tile));
-            Assert.All(fired, q => Assert.Equal(firedMud, q.Tile));
+            foreach (var mold in new[] { raw, fired })
+            {
+                var top = mold.Where(q => q.Face == 4).ToArray();
+                var floor = top.Min(q => q.Positions[0].Y);
+                var rimTiles = top.Where(q => q.Positions[0].Y > floor).Select(q => q.Tile).ToHashSet();
+                Assert.All(top.Where(q => q.Positions[0].Y == floor), q => Assert.DoesNotContain(q.Tile, rimTiles));
+            }
         }
     }
 
@@ -262,6 +265,9 @@ public sealed class MoldTests
         Assert.Null(ContentRegistry.RecipeForResult(crucible));
 
         var raw = ItemRegistry.All.Single(i => ContentRegistry.CookRecipeForInput(i.Id)?.ResultId == crucible);
+        Assert.IsType<BlockItem>(raw);
+        Assert.True(SaveNames.TryResolve("item/crucible_raw", out var restored));
+        Assert.Equal(raw.Id, restored);
         var shaped = ContentRegistry.WorkRecipeForResult(raw.Id);
         Assert.NotNull(shaped);
         Assert.True(ContentRegistry.IsPoolStation(shaped!.Station));
@@ -304,6 +310,7 @@ public sealed class MoldTests
     [InlineData("casting_basin")]
     [InlineData("casting_basin_raw")]
     [InlineData("crucible_stand")]
+    [InlineData("crucible_raw")]
     public void BowlHitboxesFollowTheDrawnTop(string name)
     {
         var type = ContentRegistry.RequireBlock(name);

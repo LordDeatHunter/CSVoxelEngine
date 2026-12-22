@@ -66,6 +66,8 @@ public static class SaveNames
             return ContentRegistry.TryResolveBlock(name[BlockPrefix.Length..], out id);
         if (!name.StartsWith(ItemPrefix, StringComparison.Ordinal)) return false;
         var item = name[ItemPrefix.Length..];
+        // The formerly sprite-only raw vessel is now its own placeable block.
+        if (item == "crucible_raw") return ContentRegistry.TryResolveBlock(item, out id);
         return ContentRegistry.TryResolveItem(item, out id)
                || (RenamedItems.TryGetValue(item, out var renamed) && ContentRegistry.TryResolveItem(renamed, out id));
     }
