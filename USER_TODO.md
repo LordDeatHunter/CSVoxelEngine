@@ -77,6 +77,7 @@ body wears.
 ### Consumables
 
 - [ ] **Mana draught** — `mana_draught.png`.
+- [ ] **Dragonfly wing** — `items/dragonfly_wing.png` is a generated placeholder from `tools/generate-wildlife-item-sprites.py`. Preserve the translucent membrane and crisp veins when redrawing it.
 - [ ] **Royal silk** — `items/royal_silk.png` (32x32, 4 colors), made by `tools/generate-brood-item-sprites.py`.
   Replace with hand-drawn art and delete the generator.
 - [ ] **Bone pile** — `blocks/bone_pile.png` (32x32, the pebble renderer cuts a den floor's bone chips from it), made by
