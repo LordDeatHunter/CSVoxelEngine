@@ -24,7 +24,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// <item>remesh: <see cref="ChunkManager.MarkLightDirty"/> over the light radius, asynchronous, never a loop of
 /// immediate remeshes;</item>
 /// <item>fluids: <see cref="FluidManager.ScheduleAround(int, int, int)"/>;</item>
-/// <item>leaf decay: <see cref="LeafDecayManager.ScheduleAround(int, int, int)"/>;</item>
+/// <item>leaf decay: <see cref="LeafDecayManager.ScheduleAroundChange"/>, which skips stone nothing grows on;</item>
 /// <item>gravity: <see cref="FallingBlockManager.TryTopple"/> on the cell above;</item>
 /// <item>far LOD: no hook, the raw write's <c>Chunk.MarkModified</c> reports the chunk to the LOD scanner;</item>
 /// <item>needs-support: the <c>popUnsupported</c> hook (<c>BlockEditor.PopUnsupportedAt</c>), which pops what
@@ -80,7 +80,7 @@ public sealed class TowerBlockWriter(ChunkManager chunks, FluidManager fluids, L
         chunks.UnmarkPlayerPlaced(x, y, z);
         chunks.MarkLightDirty(cell, cell);
         fluids.ScheduleAround(x, y, z);
-        leafDecay.ScheduleAround(x, y, z);
+        leafDecay.ScheduleAroundChange(chunks, x, y, z, expected, block);
         falling.TryTopple(chunks, fluids, x, y + 1, z);
         popUnsupported?.Invoke(x, y, z);
         if (BlockType.ById[expected]?.Chest is { } profile)

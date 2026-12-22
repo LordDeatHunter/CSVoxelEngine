@@ -87,18 +87,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
     metadata hashes; mixed-wet stayed 4,296 B/build. The wet→dry→wet regression fails on base and passes
     on the refresh. This fixture result does not establish a whole-game allocation or FPS gain.
 
-- [ ] **`F14` Tower collapse worst frame** (CPU, low priority: once per conquered tower; over its 1.0 ms ceiling).
-  - **Measured** (`TowerCollapseCostProbe`, the largest tower, radius 24, 8 floors, dev machine, 2026-11-09): the
-    collapse's main-thread step costs 0.25-0.33 ms mean, p90 0.55-0.61, p99 0.70-1.09, but 7-27 of its 2059 frames
-    pass 1 ms and the worst after the first frame is 5.8-8.2 ms (the first frame 10-15 ms, JIT). The step's 32 writes
-    each run `TowerBlockWriter`'s hooks (`MarkAreaDirty` over the light radius, the fluid and leaf-decay schedules,
-    the LOD notify); the spikes are unattributed (GC, a costly write, tier-up).
-  - **Files**: `Simulation/Tower/TowerCollapse.cs`, `TowerBlockWriter.cs`. Capture a `// TEMP-DIAG` per-write timer
-    first; ideas: batch the `MarkAreaDirty` per chunk per frame instead of per write, lower the write cap.
-  - **Win**: estimated; the worst frame of a collapse. **Verify**: rerun the probe and an in-game `X` capture of the
-    `entities` row during a `towerdefeat`. **Invariant**: every edit-path hook still runs for every cell; the ruin is
-    unchanged.
-
 - [ ] **`F18` Smaller chunk geometry** - P1 for the test, XL for the job. (Was "16-byte chunk vertex".)
   - **Files**: `Data/Vertex.cs` (32 B), `ChunkGeometryPool.cs`, every chunk shader (`shader-sync`), the mesh builders. A quad takes
     128 B (four vertices; the indices are shared since F80). A merged cube face fits one 16-byte record that the vertex shader reads from
@@ -665,6 +653,10 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The tower collapse no longer wakes the leaf decay for bare stone (F14)** (2026-12-22, i5-12600KF, `TowerCollapseCostProbe`, server GC, one run
+  each): scheduling the decay around every written cell was 82-87% of the step. A write that no leaf, wood or trunk ground is part of now
+  skips it. Step mean 0.541 to 0.059 ms, p99 1.67 to 0.18 ms, frames over 1 ms 179 to 4 of 2142.
 
 - **Waiting workers build the next tree cells (G26)** (2026-12-22, i5-12600KF, ReadyToRun build, 3 interleaved pairs of runs with three far
   teleports each): the four generation threads spent 44% of a ring fill waiting on each other's tree batches, up to 330 ms at a time. A

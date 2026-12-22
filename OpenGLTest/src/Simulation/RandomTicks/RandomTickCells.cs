@@ -67,7 +67,7 @@ internal sealed class RandomTickCells
     /// the chunk's write hook, reported to the far LOD) remeshes the cell's chunk and those across a border it
     /// touches, or the whole light radius when the change alters light or shadow; the player-placed mark goes (the
     /// block is nature's now); the fluid next to it re-checks; the leaf decay re-derives when a leaf or tree wood
-    /// is involved or the cell's solidity changed (the ground under a trunk); a falling block in the cell or above
+    /// is involved or the ground under a trunk changed; a falling block in the cell or above
     /// it topples; and whatever the cell held up that the new block cannot hold pops (<see cref="SupportPop"/>).
     /// No loot: the old block was not broken. False (nothing written) for an unloaded or unbreakable cell.
     /// </summary>
@@ -81,9 +81,7 @@ internal sealed class RandomTickCells
         Chunks.UnmarkPlayerPlaced(x, y, z);
 
         _fluids.ScheduleAround(x, y, z);
-        if (_leafDecay.IsDecayCandidate(previous) || _leafDecay.IsDecayCandidate(id)
-            || BlockType.IsSolid(previous) != BlockType.IsSolid(id))
-            _leafDecay.ScheduleAround(x, y, z);
+        _leafDecay.ScheduleAroundChange(Chunks, x, y, z, previous, id);
         _falling.TryTopple(Chunks, _fluids, x, y, z);
         _falling.TryTopple(Chunks, _fluids, x, y + 1, z);
         SupportPop.PopAround(_cache, _drops, cell);

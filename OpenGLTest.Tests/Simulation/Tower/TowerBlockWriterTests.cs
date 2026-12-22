@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.Tower;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Tower;
@@ -71,8 +73,23 @@ public sealed class TowerBlockWriterTests
 
         Assert.Equal(BlockType.Air, rig.Chunks.GetBlockGlobal(5, 1, 5));
         Assert.True(rig.Fluids.PendingCells > 0);
-        Assert.True(rig.LeafDecay.PendingCells > 0);
         Assert.Contains((5, 1, 5), rig.Pops);
+    }
+
+    [Theory]
+    [InlineData(1, true)] // the wood stands on the cleared cell
+    [InlineData(2, false)] // the wood is out of touch with it
+    public void ClearingStoneWakesTheLeafDecayOnlyUnderWood(int woodHeight, bool wakes)
+    {
+        var rig = Setup();
+        var stone = Id("stone");
+        rig.Chunk.SetBlockRaw(5, 1, 5, stone, 0);
+        rig.Chunk.SetBlockRaw(5, 1 + woodHeight, 5, TreeSpeciesRegistry.All.First().WoodId, 0);
+
+        rig.Writer.BeginFrame();
+        Assert.Equal(TowerWriteResult.Written, rig.Writer.TryClear(5, 1, 5, stone));
+
+        Assert.Equal(wakes, rig.LeafDecay.PendingCells > 0);
     }
 
     [Fact]
