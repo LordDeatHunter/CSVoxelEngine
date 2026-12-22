@@ -27,21 +27,11 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the two that are nearly free (F77, a publish flag; F57, a hitch every second), the measured CPU wins
-(F12, F59, F60, F22, F61), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+Take them in this order: the measured CPU wins (F12, F59, F60, F22, F61), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
 #### Main thread
-
-- [ ] **`F57` Lantern sweep over every loaded chunk** - P0, S.
-  - **Files**: `Simulation/Lanterns/LanternManager.cs` (`StockUnclaimed`), `Chunks/SweptChunks.cs`, `Content` (`SweptById`).
-    Once a second it walks all 17,000 loaded chunks and hashes each one, to find generated lanterns that need their fuel.
-    Index the chunks that hold a lantern the way `SweptChunks` already does for power blocks, or look at a chunk once, on arrival.
-  - **Win**: measured (`lanterns.sweep` zone): one frame a second loses 2.1 ms (p50, worst 3.8) at rest and 5.0-5.4 ms (p50, worst
-    22.9) while streaming; it is the source of the 18-26 ms `entities` spikes. The mean will barely move; the 1% low should.
-  - **Verify**: the zone, and the `entities` row of the slowest frames in `perf-bench`. **Invariant**: every generated lantern is
-    still stocked once per load, also one in a chunk that loads later or gets its lantern from an edit.
 
 - [ ] **`F12` One flat cull table for the per-frame chunk walks** - P0, M. (Was "Shared per-frame chunk walks", low priority.)
   - **Files**: `TerrainPasses.RenderWorld`/`CullWater`, `ShadowPass.DrawChunkCasters`, `ReflectionPass`, `ChunkRenderLists`,
@@ -861,6 +851,10 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Lantern sweep over the sweep index only (F57)** (2026-12-22, RTX 3070, 1280x720, one `perf-bench` run against the 2026-12-21 audit):
+  `LanternManager.StockUnclaimed` walks `ChunkMap.Swept` (lanterns are swept ids now) instead of all 17,000 chunks. `lanterns.sweep` p50 fell
+  from 2.1 to 0.013 ms at rest and from 5.0-5.4 to 0.07 ms streaming, once a second; the 18-26 ms `entities` spikes it caused are gone.
 
 - **A client relights only for swaps that change light: F35 (2026-12-21, branch perf-f35)**.
   `ClientMirror.ApplyNetworkBlockChanges` ran the light-radius `Chunk.RemeshAfterBatchEdit` on every chunk a server

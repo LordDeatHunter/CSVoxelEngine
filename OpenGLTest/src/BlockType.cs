@@ -194,7 +194,7 @@ public sealed record BlockType
     internal static bool[] FallsById = new bool[256];
 
     // The blocks the palette sweeps look for (PaletteSweep): every power block, every part of a multiblock whose anchor
-    // is one, every pipe. A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
+    // is one, every pipe, every lantern (LanternManager). A chunk holding one joins its map's sweep index (ChunkMap.Swept) as the id is written
     internal static bool[] SweptById = new bool[256];
 
     /// <summary>String id: the block's file name under <c>assets/data/blocks</c>.</summary>

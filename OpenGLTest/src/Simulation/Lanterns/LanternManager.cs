@@ -18,7 +18,7 @@ public sealed class LanternManager
 {
     private readonly Dictionary<(int X, int Y, int Z), ItemStack> _placed = new();
     private readonly List<(int X, int Y, int Z)> _stale = [];
-    // The live chunks the stocking sweep has already looked through; a chunk loaded again is a new object, swept anew
+    // The indexed chunks the stocking sweep has already looked through; a chunk loaded again is a new object, swept anew
     private HashSet<Chunk> _swept = [];
     private HashSet<Chunk> _sweepScratch = [];
     private float _sweepIn;
@@ -41,14 +41,14 @@ public sealed class LanternManager
 
     /// <summary>
     /// Stocks every lantern of the loaded chunks that has no entry yet (a generated one, see the class summary), once per
-    /// chunk load; a chunk whose palette holds no lantern is skipped without reading its cells. Authoritative only.
+    /// chunk load. Only the chunks of the map's sweep index (<see cref="ChunkMap.Swept"/>) can hold one, so the rest of the
+    /// ring is never looked at. Authoritative only.
     /// </summary>
     internal void StockUnclaimed(ChunkManager chunks)
     {
         using var _ = TraceRecorder.Zone("lanterns.sweep");
         _sweepScratch.Clear();
-        // The live table, not Values: that one locks every bucket and copies the whole ring into a fresh list each sweep
-        foreach (var (_, chunk) in chunks.Chunks.Packed)
+        foreach (var chunk in chunks.Chunks.Swept.Chunks)
         {
             if (!chunk.IsBlockDataReady) continue;
             _sweepScratch.Add(chunk);

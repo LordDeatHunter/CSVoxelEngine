@@ -440,7 +440,7 @@ non-consuming override (the eternal and the fragile everfuel; `LanternState.Hold
 **Fragile everfuel.** A lantern cell with no `LanternManager` entry was generated (a structure's lantern: the waystone
 pavilion's, the battle tower's floors and stairwell doorways). The authoritative world stocks it with one
 `fragile_everfuel` (`FragileFuel.Stocked`) the first time it opens it or a sweep finds it (`LanternManager.StockUnclaimed`,
-every `LanternConfig.StockSweepSeconds` over the newly loaded chunks, skipping any whose palette holds no lantern); a
+every `LanternConfig.StockSweepSeconds` over the newly loaded chunks of the `SweptChunks` index); a
 player's placed lantern always has its entry, so it is never stocked, and an emptied one keeps its (empty) entry, so it
 is never stocked again. The fuel burns like Eternal Everfuel but is in the `vanishes_when_moved` tag: a withdraw deletes
 it instead of moving it (`ChestTransfer.Withdraw`, so any container), and `LanternManager.Take` (the lantern lifted,
