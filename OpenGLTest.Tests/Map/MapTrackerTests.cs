@@ -67,7 +67,7 @@ public sealed class MapTrackerTests
 
         // A block placed on the ground in chunk column (1, 0): its chunk remeshes, which marks the column
         cells.Set(16 + 4, 11, 5, _dirt);
-        tracker.MarkColumnDirty(1, 0);
+        tracker.MarkChunkDirty(1, 0, 0);
         tracker.Update(Eye, 0.016f);
 
         var changed = Assert.Single(tracker.Changed);
@@ -87,12 +87,44 @@ public sealed class MapTrackerTests
         var texels = explored.Texels.ToArray();
 
         for (var cy = -1; cy <= 12; cy++) cells.Unload(1, cy, 1);
-        tracker.MarkColumnDirty(1, 1);
+        tracker.MarkChunkDirty(1, 0, 1);
         tracker.Update(Eye, 0.016f);
 
         Assert.Empty(tracker.Changed);
         Assert.True(tracker.TryGetTile(1, 1, out var kept));
         Assert.Equal(texels, kept.Texels);
+    }
+
+    /// <summary>A streamed column meshes a dozen chunks and an edit may be deep underground: only a change the tile could
+    /// show costs a rescan, and none it could show is missed.</summary>
+    [Fact]
+    public void AChangeDeeperThanTheTileLookedIsNotRescannedAndEveryOtherIs()
+    {
+        var cells = Ground();
+        // Chunk column (0, 0) has a shaft down to chunk y -1, the others solid ground in chunk y 0
+        for (var y = 0; y <= 10; y++) cells.Set(6, y, 6, BlockType.Air);
+        cells.Set(6, -5, 6, _dirt);
+        var tracker = new MapTracker(cells);
+        Settle(tracker);
+
+        int RescannedBy(int cx, int cy, int cz)
+        {
+            tracker.MarkChunkDirty(cx, cy, cz);
+            tracker.Update(Eye, 0.016f);
+            return tracker.Changed.Count;
+        }
+
+        Assert.Equal(0, RescannedBy(1, -1, 0));
+        Assert.Equal(1, RescannedBy(1, 0, 0));
+        Assert.Equal(1, RescannedBy(1, 3, 0));
+        Assert.Equal(1, RescannedBy(0, -1, 0));
+        Assert.Equal(0, RescannedBy(0, -2, 0));
+
+        // A block missing at the surface now shows what lies below, so the tile looks deeper from then on
+        cells.Column(16 + 4, 5, 0, 10, BlockType.Air);
+        cells.Set(16 + 4, -5, 5, _dirt);
+        Assert.Equal(1, RescannedBy(1, 0, 0));
+        Assert.Equal(1, RescannedBy(1, -1, 0));
     }
 
     [Fact]

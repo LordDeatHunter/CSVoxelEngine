@@ -1,3 +1,5 @@
+using System;
+using VoxelEngine.Chunks;
 using VoxelEngine.Effects.Climate;
 
 namespace VoxelEngine.Map;
@@ -18,6 +20,10 @@ public interface IMapCells
 {
     /// <summary>The state of chunk (chunkX, chunkY, chunkZ).</summary>
     MapChunkState StateOf(int chunkX, int chunkY, int chunkZ);
+
+    /// <summary>Copies every block id of a chunk whose state is <see cref="MapChunkState.Blocks"/> into
+    /// <paramref name="ids"/>, in <see cref="Chunk.Idx"/> order.</summary>
+    void CopyBlocks(int chunkX, int chunkY, int chunkZ, Span<ushort> ids);
 
     /// <summary>The block id at a world cell whose chunk is loaded.</summary>
     ushort BlockAt(int x, int y, int z);

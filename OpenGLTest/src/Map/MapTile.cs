@@ -17,6 +17,11 @@ public sealed class MapTile(int chunkX, int chunkZ)
     public int ChunkX { get; internal set; } = chunkX;
     public int ChunkZ { get; internal set; } = chunkZ;
 
+    /// <summary>The lowest chunk y the scan looked into: a change in a chunk below it cannot show on the tile. Every
+    /// chunk could while the tile is not one of this session's scans, or was scanned before its column's tint
+    /// arrived.</summary>
+    internal int LowestChunk { get; set; } = int.MinValue;
+
     /// <summary>Texel (lx, lz) at index lz * <see cref="Size"/> + lx.</summary>
     public uint[] Texels { get; } = new uint[TexelCount];
 

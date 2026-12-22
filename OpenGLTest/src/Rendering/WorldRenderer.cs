@@ -495,7 +495,8 @@ internal sealed class WorldRenderer
             : MapSaveReader.Read(_world.SaveStore);
         if (saved != null)
             tracker.Import(saved);
-        _chunkManager.ChunkMeshed += chunk => tracker.MarkColumnDirty((int)chunk.Position.X, (int)chunk.Position.Z);
+        _chunkManager.ChunkMeshed += chunk =>
+            tracker.MarkChunkDirty((int)chunk.Position.X, (int)chunk.Position.Y, (int)chunk.Position.Z);
         return _mapTracker = tracker;
     }
 

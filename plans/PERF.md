@@ -8,7 +8,7 @@ Frame time (F#), worldgen, meshing and streaming (G#). Ids F4, F5 and F13 (and t
 comments still cite) exist only in git history or under Ruled out. Every number names its machine and
 date; a win not yet measured is labeled *estimated*. Landed items are summarized under Reference;
 `git log -p -- plans/PERF.md` has the full write-ups (history was trimmed on 2026-10-28, 2026-10-31
-and 2026-11-05). Last updated 2026-12-21: a full FPS audit on the desktop re-ranked group A for a frame the CPU limits as often as
+and 2026-11-05). Last updated 2026-12-22: a full FPS audit on the desktop re-ranked group A for a frame the CPU limits as often as
 the GPU, added entries from F57 to F90 and G21-G25, and added `tools/perf-bench.py` (see "How to measure"). Earlier that day (G12 landed: per-thread mesh pool shelves, lock-free chop damage reads; G15 landed: one audio pump, deferred ambience decode; G14 landed: one host scan shared by the vein ores; F35 landed: a client relights only for swaps that change light; pruned; 2026-12-05: F51 landed: Hi-Z sub-boxes; F52 opened: settled main-thread allocations; F53-F56 ruled out: more Hi-Z segments or taps, a fogged-LOD trim, near shadow caching, a chunk draw-distance cap; F48 landed: shadow casters nearest the light first; F49-F50 opened, the solid-first caster split ruled out; F47 landed: an opaque-only chunk program; F46 landed: a third Hi-Z split; F45 landed: fire lights culled to the view; F43 landed: no anisotropy in the leaf shadow alpha test below High Shadow Quality; F44 landed: Render Scale with Auto; F28 closed: the fence wait is no stall; F38 landed: face buckets; F39-F41 ruled out: real-block mid-LOD, sun-facing caster buckets, a cross-plant distance; F37 landed: thin wood wall merge; F36 landed: Leaf Fringe Distance; F30 landed: sparse geometry pools; F31 ruled out: the GC suspension is other programs starving the workers; G16 landed: sky column shapes; F32 landed: 64 KB upload pieces; F34 landed: the depth-only shadow caster range; F26 closed: its items 3-5 ruled out; F28 and F29 landed: instanced mob draws, GPU-built heart rows); 2026-12-04 (F33 landed: Shadow Quality; F34 opened from the render-pass toggle pass; F27 landed: the real-block far LOD); 2026-12-03 (F24-F25 from the first perf-lab run on a Quadro T1000 Max-Q); before that 2026-12-01: F15-F23 and G11-G15 come from the 2026-12-01 profiling pass
 (`VOXEL_TRACE` timelines plus `dotnet-trace` sampling on the two `perf-explore-*` scenarios, RTX 3070); the
 sampled shares are per thread group and only rank the work.
@@ -27,20 +27,11 @@ always GPU-bound. On the desktop there are two regimes, and an entry only gives 
 - **Flying and caves are CPU-bound** (the GPU held 1-25% of the frames), and so are nearly all the slow frames. Main-thread
   entries pay there directly.
 
-Take them in this order: the last measured CPU win (F22), then the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
+Take them in this order: the GPU geometry work (F62, F18), whose size the `worldPass` split below supports. Everything P3 waits for a new capture.
 
 ### A. Frame time (FPS)
 
 #### Main thread
-
-- [ ] **`F22` Map scanning off the frame** - P1, S. (Was P3.)
-  - **Files**: `Map/MapTracker.cs` (`ScanDue`), `MapColumnScanner.cs`, `Rendering/WorldRenderer.cs` (the hook passes no Y). Every
-    meshed chunk marks its whole map column, however deep it is; each frame copies and sorts all dirty columns, then rescans up to
-    12 of them cell by cell. Skip chunks below the column's known surface, budget in microseconds, walk by chunk palette, or scan
-    on a worker and only upload on the main thread.
-  - **Win**: measured (`map.scan` zone and an arm without it): 0.41-0.44 ms a frame while flying, p99 1.3; 0.8 ms (p99 5.0) while a
-    world loads; it is 90% of `uiPass` when moving. Nothing at rest. *Estimated* 80-90% of that.
-  - **Verify**: the zone; the map after a flight against a full rescan. **Invariant**: no stale tile in any layer (cave, hell, sky).
 
 - [ ] **`F63` LOD regions rebuilt while real chunks hide them** - P2, M.
   - **Files**: `Lod/LodRegionClaims.cs` (`MarkColumnChanged`), `Lod/Cells/LodFarScanner.cs`, `LodManager.cs`. Any changed column
@@ -800,6 +791,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Map scan by what the tile can show (F22)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): a meshed chunk below the
+  lowest one its column's tile looked into no longer rescans it (`MapTile.LowestChunk`), a scan reads whole chunks instead of cells, the
+  nearest due columns are picked without a sort, and sRGB bytes come from a table. `map.scan` 329 -> 136 us a frame streaming (p99 1.03 ->
+  0.51 ms), 41 -> 3 in caves; `uiPass` streaming 0.39 -> 0.20 ms. *Left*: columns whose surface chunk really changed; a worker scan would
+  take the rest.
 
 - **One pose per mob per frame (F60)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): `RigSkeleton` poses a whole rig in one
   pass, the shadow, entity and mirror passes share it, and a mob whose reach misses the view or the sun's box is not posed at all.

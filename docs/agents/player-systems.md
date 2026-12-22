@@ -60,7 +60,8 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   scans) keeps a `MapTile` (16x16 packed sRGB texels, alpha 0 unexplored, plus each column's height) per (layer, chunk
   column) and rescans `MapConfig.TilesPerFrame` due ones a frame, nearest first. A column comes due when a chunk in it
   takes a mesh (`ChunkManager.ChunkMeshed`, raised by `ChunkMeshScheduler.ApplyMesh`): every block edit ends in a
-  remesh, so placing, mining, blasts, fluids and a server's mirrored cells reach the map with no edit-path hook. Entering
+  remesh, so placing, mining, blasts, fluids and a server's mirrored cells reach the map with no edit-path hook. A chunk deeper than
+  the lowest one the tile looked into (`MapTile.LowestChunk`) cannot show, so its remesh costs no rescan. Entering
   a new chunk column or switching layers queues every column within `ScanRadiusChunks` that has no tile yet. A scan that
   found nothing (its chunks unloaded) never replaces a tile, so the surface and sky tiles are the session's explored map
   (capped at `MaxTiles`, farthest dropped); a cave slice's tiles are dropped on leaving it. A singleplayer world saves

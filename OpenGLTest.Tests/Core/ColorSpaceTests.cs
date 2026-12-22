@@ -119,4 +119,15 @@ public sealed class TonemapTests
         var v = new Vector3(0.2f, 0.1f, 0.05f);
         Assert.Equal(Tonemap.Apply(v * 2f, 1f), Tonemap.Apply(v, 2f));
     }
+
+    [Fact]
+    public void TheByteEncodingIsTheRoundedExactOneForEveryValue()
+    {
+        for (var i = -200; i <= 200_200; i++)
+        {
+            var c = i / 200_000f;
+            var exact = MathF.Round(Math.Clamp(ColorSpace.LinearToSrgb(c), 0f, 1f) * 255f);
+            Assert.Equal(exact, ColorSpace.LinearToSrgbByte(c));
+        }
+    }
 }

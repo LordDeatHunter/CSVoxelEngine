@@ -233,8 +233,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellSparks.cs           # GL-free: the shared spell sparks (the element's color, the trail, the impact, the cast
                                #   burst, a beam or chain line, an aura or burst ring)
     Map/                       # the map's GL-free data (see "Map and minimap"): tiles, layers, the scan, colors, pins
-      ChunkMapCells.cs         # IMapCells over the live chunks (keeps the last chunk looked up within one scan)
-      IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), a cell, a column's tint fields
+      ChunkMapCells.cs         # IMapCells over the live chunks
+      IMapCells.cs             # what the scanner reads: a chunk's state (unloaded, empty, blocks), its blocks, a cell, a column's tint fields
       MapColors.cs             # a block's map color (its top tile's alpha-weighted mean, its tint palette) and kind (clear, solid, fluid)
       MapColumnScanner.cs      # one chunk column into a MapTile for a layer: the first visible cell, fluid and cave depth, relief
       MapLayer.cs              # the scan window (surface, sky band, cave slice at the eye) and the rule that picks it
