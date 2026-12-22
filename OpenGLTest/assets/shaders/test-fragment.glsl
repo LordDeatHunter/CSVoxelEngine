@@ -258,6 +258,7 @@ uniform float uWaterCausticStrength;
 uniform float uWetDarken;
 uniform float uWaterFancyNear;
 uniform float uWaterFancyFar;
+uniform float uWaterSceneStale;   // 1 while the scene copy is not this frame's: water keeps to its far look, which reads none
 uniform float uWaterFlowStretch;  // fraction of the along-flow slope damped at full strength
 uniform float uWaterFlowScroll;   // blocks/s the ripples travel at full strength
 uniform float uWaterFlowPeriod;   // seconds per flow-map phase; 0 turns the flow map off
@@ -1221,7 +1222,7 @@ void main() {
         // saturated scatter and the sky mirror reads the same for no texture fetches. The
         // Near->Far band blends the two so the switch never pops; lava keeps its glow path
         // above regardless of distance.
-        float fancy = 1.0 - smoothstep(uWaterFancyNear, uWaterFancyFar, dist);
+        float fancy = (1.0 - smoothstep(uWaterFancyNear, uWaterFancyFar, dist)) * (1.0 - uWaterSceneStale);
         vec3 waterLightCheap = uAmbient * SkyGate(fSun) + uSunColor * (uSunIntensity * fSun * shadow * 0.6)
                      + (torch + pl) * 0.6;
         float skyDim = SkyGate(fSun);

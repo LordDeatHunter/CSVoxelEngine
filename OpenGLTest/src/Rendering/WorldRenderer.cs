@@ -198,7 +198,7 @@ internal sealed class WorldRenderer
             // A fading chunk blends with what lies behind it, so back to front
             RenderSky(renderManager);
             SetGlow(renderManager, true);
-            RenderLod(renderManager, afterChunks: false);
+            RenderLod(renderManager);
             RenderChunks(renderManager);
         }
         else
@@ -208,11 +208,11 @@ internal sealed class WorldRenderer
             var skyFirst = _lodManager.AnyFading;
             SetGlow(renderManager, true);
             RenderChunks(renderManager);
-            if (!skyFirst) RenderLod(renderManager, afterChunks: true);
+            if (!skyFirst) RenderLod(renderManager);
             SetGlow(renderManager, false);
             RenderSky(renderManager);
             SetGlow(renderManager, true);
-            if (skyFirst) RenderLod(renderManager, afterChunks: true);
+            if (skyFirst) RenderLod(renderManager);
         }
 
         // The frustum test inside RenderWorld has just counted what is on screen
@@ -543,12 +543,12 @@ internal sealed class WorldRenderer
 
     // The far terrain, timed. A sealed cave (the walk never left the drawn chunks) cannot see it, nor can a view that
     // reaches nothing sky-lit, since the far terrain draws only its sky-facing shell
-    private void RenderLod(RenderManager renderManager, bool afterChunks)
+    private void RenderLod(RenderManager renderManager)
     {
         FrameProfiler.Begin(ProfileSection.LodPass);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.LodPass);
         if (_chunkManager.CaveCull.SeesBeyondLoaded && _chunkManager.CaveCull.SeesSky)
-            renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList, afterChunks);
+            renderManager.Terrain.RenderLod(Camera, _lodManager.RegionList);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.LodPass);
         FrameProfiler.End(ProfileSection.LodPass);
     }

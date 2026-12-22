@@ -300,11 +300,16 @@ internal sealed class TerrainPasses : IDisposable
 
         // The refraction reads the frame as it stands right now: everything opaque plus the
         // entities, and nothing translucent yet. Depth comes along for the thickness measure.
-        // Skipped for far-only water: the cheap shader path samples neither copy.
-        if (_nearWaterVisible) Targets.CopyScene(color: true);
+        // Skipped for far-only water, whose cheap shader path samples neither copy, and for near water no pixel of has
+        // shown lately (0.08 ms GPU, and water behind a hill is in most views of the land): it draws the cheap path too,
+        // for the frames its first pixels show before the query says so. Never from under water, where the surface is
+        // seen through the copy.
+        var copiesScene = _nearWaterVisible && (WaterSight.MayBeVisible || camera.IsEyeInWater);
+        if (copiesScene) Targets.CopyScene(color: true);
 
         // No cutout in this program: glass's faint interior must blend instead of discarding away.
         _owner.TranslucentChunks.Use(camera.GetViewProjection());
+        _owner.TranslucentChunks.SetSceneStale(!copiesScene);
         _owner.BindWorldTextures();
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
@@ -352,10 +357,9 @@ internal sealed class TerrainPasses : IDisposable
     /// <summary>
     /// Draws the far-LOD regions' visible groups (<see cref="LodRegion.OpaqueRuns"/>), front to back with back faces
     /// culled. The groups exclude every chunk volume a real chunk or a finer level draws, so the LOD never overlaps
-    /// them. <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region. The chunks win where
-    /// the two lie at the same depth: with <paramref name="afterChunks"/> the LOD must be strictly nearer to draw.
+    /// them. <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region.
     /// </summary>
-    internal void RenderLod(Camera camera, IReadOnlyList<LodRegion> regions, bool afterChunks)
+    internal void RenderLod(Camera camera, IReadOnlyList<LodRegion> regions)
     {
         if (camera == null) return;
 
@@ -392,9 +396,7 @@ internal sealed class TerrainPasses : IDisposable
         // The opaque chunk program's uAlphaCutoff is LightingConfig.AlphaCutoff for good (RenderManager.InitChunkProgram)
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
-        if (afterChunks) _gl.DepthFunc(DepthFunction.Less);
         _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
-        if (afterChunks) _gl.DepthFunc(DepthFunction.Lequal);
         _gl.Disable(EnableCap.CullFace);
     }
 

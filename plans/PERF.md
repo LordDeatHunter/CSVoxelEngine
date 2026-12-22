@@ -47,11 +47,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### GPU
 
-- [ ] **`F67` Copy the scene for refraction only when water shows** - P2, S. `TerrainPasses.RenderWorldTranslucent`,
-  `RenderTargets.CopyScene`, `WaterSight.cs`: the copy runs when near water is in the view cone, also behind a hill; the mirror
-  already checks. **Win**: *estimated* 0.03-0.08 ms GPU on those frames; `waterPass` is 0.10 in all. **Invariant**: right on the very
-  frame water appears; the depth copy has other readers.
-
 - [ ] **`F68` FXAA and tone mapping as a compute pass** - P2, M. `post-fragment.glsl`, `PostProcessRenderer.cs`: an edge pixel converts
   25 texels to display color, its neighbors the same ones again. Tiles in shared memory convert each once. **Win**: *estimated*
   0.05-0.12 ms GPU of `postPass`'s 0.27 in foliage, more at higher resolutions. Unlike the ruled-out two-pass version it writes no
@@ -739,6 +734,12 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **No scene copy while no water shows (F67)** (2026-12-22, RTX 3070, arms in one process): water behind a hill passed the frustum test in
+  every phase of `perf-bench`, and the copy was 0.086 of `waterPass`'s 0.097 ms GPU: settled frame -0.078 +-0.029 ms, cave GPU -0.080
+  +-0.026. It now follows `WaterSight`, so water that comes into view draws its far look (no refraction) for the frames until the query lands.
+- *Trap (F65)*: the far LOD must keep the `LEQUAL` depth test. `LESS` dropped the grass overlay of far side faces (brown strips on the
+  horizon), which a whole-frame pixel percentage did not show; look at the horizon itself.
 
 - **The bloom chain is skipped while nothing glows (F66)** (2026-12-22, RTX 3070, arms in one process): with no emitter in view
   (`perf-lab/flat`) frame 1.130 -> 1.023 ms (-9.5%, `bloomPass` 0.162 -> 0.058); with one in view no change. The query is last frame's,

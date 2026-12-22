@@ -205,10 +205,9 @@ internal sealed class ReflectionPass
         if (reflectionsOff || nothingToReflect || mirrorInvalid || waterHidden || _reflFbo == 0)
         {
             // SSR follows the reflection setting (off costs nothing), and takes over entirely
-            // where the mirror is wrong for eye reasons; with no near water or no target the
-            // fancy water branch would not reach it anyway. Hidden water takes SSR too: its answer
-            // lands a few frames late, and water coming into view meanwhile still reflects something.
-            _owner.SetWorldUniform("uWaterSsrMode", mirrorInvalid || waterHidden ? 2f : 0f);
+            // where the mirror is wrong for eye reasons; with no near water, hidden water or no target
+            // the fancy water branch would not reach it anyway.
+            _owner.SetWorldUniform("uWaterSsrMode", mirrorInvalid ? 2f : 0f);
             // A frame that fell through here must never be reused from: however old the
             // texture is, it no longer stands in any known relation to the current camera.
             _reflMirrorValid = false;

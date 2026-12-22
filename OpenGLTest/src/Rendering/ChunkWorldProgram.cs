@@ -17,6 +17,7 @@ internal sealed class ChunkWorldProgram(Shader shader)
 {
     private readonly int _locViewProj = shader.GetUniformLocation("uViewProj");
     private readonly int _locDrawBase = shader.GetUniformLocation("uDrawBase");
+    private readonly int _locSceneStale = shader.GetUniformLocation("uWaterSceneStale");
 
     internal Shader Shader => shader;
     internal int[] LocPointPos { get; } = shader.GetUniformArrayLocations("uPointPos", LightingConfig.MaxPointLights);
@@ -30,6 +31,10 @@ internal sealed class ChunkWorldProgram(Shader shader)
         shader.Use();
         shader.SetUniform(_locViewProj, viewProj);
     }
+
+    /// <summary>Whether the scene copy is not this frame's, so near water draws its far look, which reads none. The
+    /// program has to be bound.</summary>
+    internal void SetSceneStale(bool stale) => shader.SetUniform(_locSceneStale, stale ? 1f : 0f);
 
     /// <summary>Issues the pass <paramref name="draws"/> has gathered since its last <c>BeginPass</c>.</summary>
     internal void Draw(ChunkDrawBatch draws, uint vao) => draws.Draw(vao, shader, _locDrawBase);
