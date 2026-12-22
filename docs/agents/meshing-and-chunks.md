@@ -504,6 +504,12 @@ sun shadow pass and the LOD pass, which runs after the cull now. The shadow casc
 and the LOD cover still counts every meshed chunk. `PostProcessConfig.ChunkCaveCullEnabled` switches it off;
 `ChunkVisibilityGraphTests`.
 
+**Draw order of the opaque scene.** `WorldRenderer.Render` draws the chunks, then the far LOD (`RenderLod(afterChunks)`, strictly
+nearer than the chunks, so they win equal depths), then the sky (`SkyPasses.RenderSceneSky`, depth-tested at the far plane), so
+hidden far terrain and sky cost no shading. Only a stream-in fade blends with what lies behind it: with a chunk fading
+(`ChunkManager.AnyFading`) the order is sky, LOD, chunks, and with only a LOD region fading (`LodManager.AnyFading`) chunks, sky,
+LOD. A new blend in the opaque pass has to join those conditions.
+
 **Opaque occlusion cull (PERF_TODO F9).** The camera's opaque pass (`TerrainPasses.RenderWorld`)
 adds its whole front-to-back run in one `BeginPass` but draws it as consecutive
 `ChunkDrawBatch.DrawRange` segments, split at the shares of the run in

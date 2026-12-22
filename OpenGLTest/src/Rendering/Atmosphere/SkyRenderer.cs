@@ -97,7 +97,6 @@ public sealed class SkyRenderer : IDisposable
     public void Render(Matrix4x4 invViewRotProj, in SkyPalette sky, Vector3 sunDir, Vector3 tint, float tintAmount,
         Vector4 waterBelow, in SkyDomeFrame frame)
     {
-        _gl.Disable(EnableCap.DepthTest);
         _gl.DepthMask(false);
         _gl.Disable(EnableCap.Blend);
 
@@ -132,7 +131,6 @@ public sealed class SkyRenderer : IDisposable
         _gl.BindVertexArray(0);
 
         _gl.DepthMask(true);
-        _gl.Enable(EnableCap.DepthTest);
     }
 
     public void Dispose()

@@ -47,13 +47,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### GPU
 
-- [ ] **`F65` Draw chunks, then the far LOD, then the sky** - P2, M.
-  - **Files**: `WorldRenderer.cs`, `TerrainPasses.RenderLod`, `RenderManager.BeginFrame`, `SkyRenderer.cs`, `ChunkOcclusionCuller.cs`.
-    Today the sky fills the screen, the LOD paints over it and the chunks over both. With nothing fading in view the reverse order
-    lets depth reject the hidden parts, and one more Hi-Z pass can drop whole LOD groups behind hills.
-  - **Win**: *estimated* 0.04-0.12 ms GPU at ground level (`lodPass` 0.14-0.16 and the sky's 0.08 are the ceiling).
-  - **Invariant**: today's order whenever a chunk or region fades; a pixel diff at the LOD border, where equal depths would flip.
-
 - [ ] **`F66` Skip bloom when nothing glows** - P2, S. `ScreenSpace/BloomRenderer.cs`: the whole chain runs with an empty glow buffer.
   Put the first downsample in an any-samples query and the rest under conditional rendering. **Win**: measured ceiling (bloom=0 arm)
   0.17 ms GPU at 720p, only on frames with no emitter in view (0 at the bench pose). It grows with resolution.
@@ -751,9 +744,14 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
 
+- **Chunks, then the far LOD, then the sky (F65)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): settled GPU -0.063 +-0.031 ms
+  (`lodPass` 0.131 -> 0.084, the sky 0.076 -> 0.049), stream and cave within noise. The old order stays while a chunk fades in; a fading
+  LOD region only moves the sky ahead of the LOD, since the far LOD keeps loading regions for a minute after the chunks settle.
+
 - **The occlusion cull tests only the boxes that hold geometry (F62)** (2026-12-22, RTX 3070, `perf-bench` arms in one process): each
   chunk carries the tight bounds of its camera geometry and, per face bucket, a 64-bit mask of the 4^3 boxes of those bounds that hold
-  any (`ChunkOccupancy`). Settled: `worldPass` 1.254 -> 1.160 ms GPU (-7.5%), frame -0.100 +-0.038 ms, for +0.02 ms CPU. *Ruled out*
+  any (`ChunkOccupancy`). Checked by redrawing every command unculled under a strict depth test: 0 samples passed in 9,500 frames of
+  `perf-bench` (a deliberately broken mask passed millions). Settled: `worldPass` 1.254 -> 1.160 ms GPU (-7.5%), frame -0.100 +-0.038 ms, for +0.02 ms CPU. *Ruled out*
   with it: splits at 1/16 and 1/4 (no change settled, -0.065 ms `worldPass` in the cave, stream unclear), a third split (+0.08 ms settled).
 
 - **Station draws outside the view are skipped (F75)** (2026-12-22, RTX 3070, `perf-lab/workshop.json`, 1,600 drive shafts, one run each

@@ -347,6 +347,9 @@ public class LodManager
         AddRegion(key, region);
     }
 
+    /// <inheritdoc cref="LodRegionSet.AnyFading"/>
+    internal bool AnyFading => _regionSet.AnyFading;
+
     /// <inheritdoc cref="LodRegionSet.AddRegion"/>
     internal void AddRegion((int Level, int X, int Z) key, LodRegion region) => _regionSet.AddRegion(key, region);
 

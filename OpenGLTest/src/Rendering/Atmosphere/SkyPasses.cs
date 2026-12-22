@@ -8,8 +8,8 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Rendering.Atmosphere;
 
 /// <summary>
-/// The sky passes: the dome and the sun and moon discs, painted onto the cleared scene target
-/// (and into the water mirror) before any terrain, and the translucent cloud layer drawn after
+/// The sky passes: the dome and the sun and moon discs, painted into the scene target (and into the
+/// water mirror) wherever no terrain lies in front, and the translucent cloud layer drawn after
 /// the water. Owns no GL resource: the programs, the sprites, the quad, the dome and the clouds
 /// are <see cref="RenderManager"/>'s, read live through it. Render thread only.
 /// </summary>
@@ -36,30 +36,47 @@ internal sealed class SkyPasses
     /// (<see cref="RenderSun"/>). Follows RenderSun's parameter shape so the reflection pass can
     /// pass its own mirrored view. <paramref name="viewRotation"/> must be translation-free and
     /// keep the camera's roll, since the world is drawn with that roll too. <paramref name="frame"/>
-    /// is the frame's night sky, seen from the pass's own eye.
+    /// is the frame's night sky, seen from the pass's own eye. Every draw is depth-tested pinned to the far plane, so it
+    /// lands exactly where the target's depth is still clear, whether the terrain is drawn already or not.
     /// </summary>
     internal void RenderSky(Matrix4x4 viewRotation, Matrix4x4 projection, in SkyDomeFrame frame)
     {
         if (!Matrix4x4.Invert(viewRotation * projection, out var inv))
             inv = Matrix4x4.Identity;
+        _gl.DepthRange(1.0, 1.0);
         // The dome reads the true sun, never the key light: its glow, stars and moon mask follow it
         _owner.SkyDome?.Render(inv, Lighting.Sky, Lighting.SkySunDir, Lighting.SkyTint, Lighting.SkyTintAmount, Lighting.SkyWaterBelow, frame);
         RenderSun(viewRotation, projection);
         RenderMoon(viewRotation, projection);
+        _gl.DepthRange(0.0, 1.0);
+    }
+
+    /// <summary>
+    /// Paints the camera's sky into the scene target (<see cref="RenderSky"/>) and leaves the world textures bound and
+    /// the straight alpha blending the world passes expect. The rotation is the camera's own view with the translation dropped, so it keeps the sprint and
+    /// shake roll the world is drawn with and the dome's horizon stays level with the terrain's.
+    /// </summary>
+    internal void RenderSceneSky(Camera camera)
+    {
+        var rotation = camera.GetViewMatrix();
+        rotation.M41 = rotation.M42 = rotation.M43 = 0f;
+        RenderSky(rotation, camera.GetProjectionMatrix(), Lighting.SkyFrame);
+        _gl.Enable(EnableCap.Blend);
+        _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        _owner.BindWorldTextures();
     }
 
     /// <summary>
     /// Draws the moon: <see cref="RenderSun"/>'s quad and vertex shader placed opposite the sun, with
     /// the moon sprite and moon-fragment.glsl, which shades this day's phase (<see cref="MoonPhase"/>)
     /// over the full disc and adds a faint halo that grows with how much of it is lit. Additive and
-    /// depth-free like the sun, so the terrain drawn after it occludes it; RenderSky draws it for the
+    /// at the far plane like the sun, so the terrain occludes it; RenderSky draws it for the
     /// mirror as well, and the Snell window shows it through the scene copy.
     /// </summary>
     private void RenderMoon(Matrix4x4 viewRotation, Matrix4x4 projection)
     {
         if (Lighting.MoonVisibility <= 0f) return;
 
-        _gl.Disable(EnableCap.DepthTest);
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.One, BlendingFactor.One);
@@ -85,7 +102,6 @@ internal sealed class SkyPasses
 
         _gl.BindVertexArray(0);
         _gl.DepthMask(true);
-        _gl.Enable(EnableCap.DepthTest);
     }
 
     // The moon's cool white tint, authored in sRGB like every palette color and decoded once
@@ -93,8 +109,8 @@ internal sealed class SkyPasses
 
     /// <summary>
     /// Draws the sun: a textured disc surrounded by a radial glow, on one screen-facing quad.
-    /// Three things make it cheap. It is drawn first, with the depth test and depth writes
-    /// off, so everything drawn afterwards occludes it for free; the dome under it is
+    /// Three things make it cheap. It is drawn at the far plane without depth writes, so whatever
+    /// is drawn before or after it occludes it for free; the dome under it is
     /// <see cref="SkyRenderer"/>'s.
     /// The quad is placed 100 blocks along <see cref="FrameLighting.SkySunDir"/> under a view matrix with the
     /// translation removed, so it effectively sits at infinity and never parallaxes as the
@@ -108,7 +124,6 @@ internal sealed class SkyPasses
     {
         if (Lighting.SunVisibility <= 0f) return;
 
-        _gl.Disable(EnableCap.DepthTest);
         _gl.DepthMask(false);
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.One, BlendingFactor.One);
@@ -137,7 +152,6 @@ internal sealed class SkyPasses
 
         _gl.BindVertexArray(0);
         _gl.DepthMask(true);
-        _gl.Enable(EnableCap.DepthTest);
     }
 
     /// <summary>

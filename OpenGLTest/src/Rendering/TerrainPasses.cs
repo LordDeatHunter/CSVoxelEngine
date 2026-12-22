@@ -352,9 +352,10 @@ internal sealed class TerrainPasses : IDisposable
     /// <summary>
     /// Draws the far-LOD regions' visible groups (<see cref="LodRegion.OpaqueRuns"/>), front to back with back faces
     /// culled. The groups exclude every chunk volume a real chunk or a finer level draws, so the LOD never overlaps
-    /// them. <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region.
+    /// them. <paramref name="regions"/> is <see cref="LodManager.RegionList"/>, every loaded region. The chunks win where
+    /// the two lie at the same depth: with <paramref name="afterChunks"/> the LOD must be strictly nearer to draw.
     /// </summary>
-    internal void RenderLod(Camera camera, IReadOnlyList<LodRegion> regions)
+    internal void RenderLod(Camera camera, IReadOnlyList<LodRegion> regions, bool afterChunks)
     {
         if (camera == null) return;
 
@@ -391,7 +392,9 @@ internal sealed class TerrainPasses : IDisposable
         // The opaque chunk program's uAlphaCutoff is LightingConfig.AlphaCutoff for good (RenderManager.InitChunkProgram)
         _gl.Enable(EnableCap.CullFace);
         _gl.CullFace(TriangleFace.Back);
+        if (afterChunks) _gl.DepthFunc(DepthFunction.Less);
         _owner.OpaqueChunks.Draw(_owner.ChunkDraws, _owner.LodGeometry.Vao);
+        if (afterChunks) _gl.DepthFunc(DepthFunction.Lequal);
         _gl.Disable(EnableCap.CullFace);
     }
 

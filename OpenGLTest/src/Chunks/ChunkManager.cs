@@ -72,6 +72,9 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkRenderLists.CullTable"/>
     internal ChunkCullTable CullTable => _renderLists.CullTable;
 
+    /// <inheritdoc cref="ChunkRenderLists.AnyFading"/>
+    internal bool AnyFading => _renderLists.AnyFading;
+
     /// <inheritdoc cref="ChunkRenderLists.AdvanceFades"/>
     internal void AdvanceFades(double seconds) => _renderLists.AdvanceFades(seconds);
 

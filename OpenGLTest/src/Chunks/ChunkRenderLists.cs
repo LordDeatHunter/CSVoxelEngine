@@ -25,6 +25,9 @@ internal sealed class ChunkRenderLists
     // The renderable chunks still fading in (Chunk.IsFading), whose lifetime AdvanceFades moves
     private readonly List<Chunk> _fading = new(256);
 
+    /// <summary>Whether any renderable chunk is still fading in, so blends with what lies behind it.</summary>
+    internal bool AnyFading => _fading.Count > 0;
+
     /// <summary>
     /// Advances the fade-in of every renderable chunk by <paramref name="seconds"/> of real time, so the fade
     /// (<see cref="Chunk.MAX_LIFETIME"/>) takes as long at any frame rate. Whether a chunk is on screen does not matter: one

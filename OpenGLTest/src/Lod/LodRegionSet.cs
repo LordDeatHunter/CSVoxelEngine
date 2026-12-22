@@ -21,13 +21,19 @@ internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z
     /// <summary>Whether any region's <see cref="LodRegion.CoverDue"/> is set.</summary>
     internal bool HasCoverDue { get; set; }
 
+    /// <summary>Whether any region was still fading in at the last <see cref="AdvanceFades"/> or came since, so blends
+    /// with what lies behind it.</summary>
+    internal bool AnyFading { get; private set; }
+
     /// <summary>Advances every region's fade-in by <paramref name="seconds"/>, on screen or not: the main, mirror and
     /// shadow passes share one fade and one cover.</summary>
     internal void AdvanceFades(double seconds)
     {
+        AnyFading = false;
         foreach (var region in RegionList)
         {
             if (region.IsFadedIn) continue;
+            AnyFading = true;
             region.Lifetime = Math.Min(LodRegion.MAX_LIFETIME, region.Lifetime + seconds);
             if (region.IsFadedIn) MarkParentDue(region);
         }
@@ -57,6 +63,7 @@ internal sealed class LodRegionSet(ConcurrentDictionary<(int Level, int X, int Z
     internal void AddRegion((int Level, int X, int Z) key, LodRegion region)
     {
         Regions[key] = region;
+        AnyFading |= !region.IsFadedIn;
         region.ListIndex = RegionList.Count;
         RegionList.Add(region);
         region.CoverDue = true;

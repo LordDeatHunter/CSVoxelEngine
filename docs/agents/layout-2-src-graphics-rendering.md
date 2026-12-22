@@ -687,11 +687,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   RGBA16F/Depth24 target under both cull faces, every state restored)
         CloudShadowTexture.cs  # the cloud-shadow coverage map: one R8 GL_TEXTURE_2D of CloudField.Cells texels per side
         SkyDomeFrame.cs        # what the sky dome needs each frame beyond its SkyPalette: the night sky's stars
-        SkyPasses.cs           # the sky dome is drawn first, right after the clear (RenderSky,
-                               #   called by RenderManager.BeginFrame: SkyRenderer, then the additive sun
+        SkyPasses.cs           # the sky wherever the depth is still clear (RenderSceneSky/RenderSky, called by
+                               #   WorldRenderer after the terrain when nothing fades: SkyRenderer, then the additive sun
                                #   disc from assets/textures/environment/sun.png via RenderSun and the
-                               #   moon via RenderMoon), depth off, so the terrain that follows occludes
-                               #   it; RenderClouds draws the cloud layer
+                               #   moon via RenderMoon), pinned to the far plane; RenderClouds draws the cloud
+                               #   layer
         SkyRenderer.cs         # the full-screen sky dome pass (sky-fragment.glsl)
         PrecipitationRenderer.cs # falling rain, snow and dust generated from the vertex id in a world-anchored box around
                                #   the eye (precipitation-*.glsl), kept from under cover by a RoofMap texture
