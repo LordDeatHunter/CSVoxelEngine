@@ -40,10 +40,12 @@ public sealed class PlayerStamina
         _ => 0f,
     };
 
-    /// <summary>What a body is doing for stamina's sake: sprinting first, then boost-swimming, then in the air, then
-    /// moving.</summary>
-    public static StaminaActivity Classify(bool sprinting, bool airborne, bool moving, bool swimBoosting = false) =>
-        sprinting ? StaminaActivity.Sprinting
+    /// <summary>What a body is doing for stamina's sake: on a ledge first, then sprinting, then boost-swimming, then in
+    /// the air, then moving.</summary>
+    public static StaminaActivity Classify(bool sprinting, bool airborne, bool moving, bool swimBoosting = false,
+        bool clinging = false) =>
+        clinging ? StaminaActivity.Clinging
+        : sprinting ? StaminaActivity.Sprinting
         : swimBoosting ? StaminaActivity.SwimBoosting
         : airborne ? StaminaActivity.Airborne
         : moving ? StaminaActivity.Walking

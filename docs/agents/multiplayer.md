@@ -261,13 +261,13 @@ table (`BlockTables.RequireAssigned`, `AllInRange` over a decoded chunk's `Stora
 content throws `InvalidDataException`, which disconnects with "The server sent bad data" instead of crashing.
 `NetFraming.ProtocolVersion` must match in both hellos. Messages: `ClientHello` (version, name), `ServerHello`
 (version, player id, world name, seed, day clock, spawn, the id name tables), `KeepAlive`, `ChatSend`/`ChatMessage` (kind, sender, text, optional link; `ChatMessageCodec`),
-`PlayerState` (eye, yaw, pitch, flags, the newest correction it acks), `PlayerStatus` (the
+`PlayerState` (eye, yaw, pitch, flags, the newest correction it acks, the ledge byte), `PlayerStatus` (the
 player's server-owned status, `PlayerStatusCodec`: the creative/flight flags the server actually
 granted, health, a dead flag, the knockback impulse and lift of the mob hits since the last
 one, the air, the mana, the effect mask and the cave biome at the eye; sent at join, whenever it changed,
 and once when a mode request was refused),
 `PlayerCorrection` (a numbered eye the client must snap to: an illegal move undone, or a
-respawn), `PlayerList` (id, name, eye, yaw, pitch, flags), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
+respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
@@ -716,6 +716,8 @@ resets its fall tracking and sends a numbered `PlayerCorrection(seq, eye)`
 echoes the number in every following `PlayerState`, and the server ignores state positions until
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
+
+**Ledge holds (version 145).** `PlayerState` ends with the ledge byte (`LedgeClimb.ToWire`: 0 for none, else 1 plus the held wall's axis, a quarter turn each, times 63 plus the climb's progress in 62 steps), sent at once whenever the hold starts or ends (`ClientSession`), so the server knows it before any intent sent after the grab. The server takes the report as a claim only from a glove wearer who is not flying (`ServerPlayer.LedgeReport`, `LedgeClaimed`: the worn gear grants `ledge_climb`). `MovementRules.Judge(..., ledge:)` counts a claimed body as supported where the cells really make a ledge at its eye (`LedgeRules.HoldsBody`: on one of the four sides, a top edge with the hands' room above it lies within `NetContactSlack` of the body face, between the feet and the eye), so an honest hang is no hover and an honest climb spends no rise budget; a hold is no ground to jump from, though: a body supported only by the claim leaves it with a ground jump's apex already spent (`AirRiseBlocks`), so a modified client cannot chain unclimbable ledges up a wall a fresh jump at a time; once the feet are over the top the ordinary ground probe holds the body. A claim without the gloves, in the open, against a wall with no edge near the head, or rising past the top is judged like any other body. `StaleStateGravity` leaves a body that `HoldsLedge` where it is (a frozen client hangs on), and `ObserveAcceptedState` ends the fall only at a hang (`LedgeRules.HangsBody`: the top no further under the eye than a catch puts it), never for a body standing beside a step. While claimed, `IntentReplay` refuses the world intents that need a hand (`NeedsAHand`: break, place, use and its charge, throw, attack, cast, hammer, stump hit, reap, fish cast and reel, a charged shoot, a raised heavy blow), so a click sent before the grab or after the climb, when the byte is 0, is judged normally. `PlayerList` ends every entry with the claimed byte (0 when the claim does not stand); `RemotePlayer` poses the hang and climb from it, facing the wall it names (never guessed from the look) and `ClientMirror` plays the grip sound once when a hold starts in view (`TakeLedgeCatch`). `LedgeMovementRulesTests`, `GameServerTests.AGlovedClimberHangsAndClimbsUncorrectedAndTheWatcherSeesTheClimb`.
 
 **Groups (protocol 99).** Players form groups on a server (`ServerSide/PlayerGroups`, saved as the world folder's
 `groups.json` by `ServerSide/GroupSessions`): anyone may create one, which gets a 6-character invite code

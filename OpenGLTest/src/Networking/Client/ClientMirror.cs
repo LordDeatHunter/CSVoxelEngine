@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities;
@@ -741,9 +742,11 @@ internal sealed class ClientMirror
             }
             var started = remote.SetTarget(entry.Eye, entry.Yaw, entry.Pitch, entry.Flags, entry.Action, entry.ActionSeq,
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
-                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting);
+                entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
             if (RemotePlayer.SoundOf(started) is { } sound)
                 _world.Sounds.PlayAt(sound, entry.Eye);
+            if (remote.TakeLedgeCatch())
+                _world.Sounds.PlayAt(SfxLibrary.EquipGroup, entry.Eye, volume: LedgeConfig.GrabVolume);
             if (started == NetPlayerAction.AirJump)
                 _world.Ambient.AirJumpPoof(entry.Eye - new Vector3(0f, Camera.EyeHeight, 0f), own: false);
         }

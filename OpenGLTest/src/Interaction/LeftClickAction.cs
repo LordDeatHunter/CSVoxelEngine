@@ -358,6 +358,19 @@ internal sealed class LeftClickAction
     /// Call after Update so the selection is current. Does nothing unless the world is playing:
     /// nothing may edit an unloaded world.
     /// </summary>
+    /// <summary>
+    /// Both hands went to a ledge (<see cref="Player.Ledge.LedgeClimb"/>): the swing in flight and any buffered behind it,
+    /// a charging heavy blow, an axe's split blow and a break in progress are all given up, as for a downed player.
+    /// </summary>
+    internal void StandDown()
+    {
+        ResetCombos();
+        StopBreaking();
+        Player.CancelBladeSwing();
+        _strikeCell = null;
+        _splitCell = null;
+    }
+
     internal void UpdateBlockBreaking(double deltaTime, bool isHolding)
     {
         if (!IsPlaying) return;

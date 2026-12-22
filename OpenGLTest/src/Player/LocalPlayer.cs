@@ -276,6 +276,8 @@ internal sealed class LocalPlayer
         _health.ApplyGear(Inventory.Equipment, simulatesMana);
         Camera.GearMoveFactor = Inventory.Equipment.Stats.MoveFactor;
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
+        // A dead body lets go of any ledge and falls (singleplayer, and a client from its mirrored health)
+        Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
@@ -381,7 +383,15 @@ internal sealed class LocalPlayer
         // surface takes the upright float pose and only an eye under water swims
         var waterPhase = Camera.IsFlying ? WaterPhase.Dry : Camera.WaterPhase;
         var climbing = Camera.IsClimbing && !Camera.IsFlying;
-        var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing;
+        // A ledge holds the body as the ground does: the hang and climb pose is the whole of it
+        var ledge = Camera.Ledge;
+        var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing
+                        || ledge.IsActive;
+        Player.SetLedge(ledge.IsActive ? ledge.Progress : null, ledge.Grip.WallYaw);
+        // A ledge caught grips it with a leathery creak (the others hear it from the hold's report, ClientMirror)
+        if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
+            _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);
+        _lastLedgeGrabs = ledge.GrabCount;
         // A swim stroke the physics just started thrusts the arms out on the same frame.
         var strokes = Camera.SwimStrokeCount;
         if (strokes != _lastSwimStrokes) Player.TriggerSwimStroke();
@@ -422,6 +432,7 @@ internal sealed class LocalPlayer
     private int _lastSwimStrokes;
     private int _lastDodges;
     private int _lastAirJumps;
+    private int _lastLedgeGrabs;
 
     private bool _equipTracked;
 
@@ -632,7 +643,7 @@ internal sealed class LocalPlayer
             FallTracker.DefaultMaxStepBlocks,
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
             fallImmune: _health.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager));
+            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive);
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);

@@ -6,6 +6,7 @@ using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Ledge;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
@@ -455,5 +456,34 @@ public sealed class RemotePlayerAnimationTests
         Assert.Equal(NetPlayerAction.Punch, player.LastAction);
         Assert.NotEqual(seq0, seq1);
         Assert.NotEqual(seq1, player.ActionSeq);
+    }
+
+    [Fact]
+    public void AListedLedgeHoldPosesTheRemoteAndItsCatchSoundsOnce()
+    {
+        var remote = NewRemote();
+        var eye = remote.Eye;
+        Assert.False(remote.Model.Ledge.Holds);
+
+        // The hold begins in view: one catch for the mirror's grip sound, and the pose follows the listed progress.
+        // The look is turned away from the wall: the body faces the listed wall all the same
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.Airborne, ledge: LedgeClimb.ToWire(true, 0f, 90f));
+        Assert.True(remote.TakeLedgeCatch());
+        Assert.False(remote.TakeLedgeCatch());
+        for (var i = 0; i < 30; i++) remote.Update(Dt);
+        Assert.True(remote.Model.Ledge.Holds);
+        Assert.True(remote.Model.Ledge.HidesHeld, "both hands are on the edge");
+        Assert.Equal(90f, remote.Model.Ledge.WallYaw);
+        var hang = remote.Model.Ledge.Progress;
+
+        remote.SetTarget(eye, -90f, 0f, NetPlayerFlags.Airborne, ledge: LedgeClimb.ToWire(true, 0.5f, 90f));
+        for (var i = 0; i < 30; i++) remote.Update(Dt);
+        Assert.False(remote.TakeLedgeCatch(), "a climb on the same hold is no new catch");
+        Assert.True(remote.Model.Ledge.Progress > hang);
+
+        // Let go: the pose blends out
+        remote.SetTarget(eye, -90f, 0f);
+        for (var i = 0; i < 60; i++) remote.Update(Dt);
+        Assert.False(remote.Model.Ledge.Holds);
     }
 }

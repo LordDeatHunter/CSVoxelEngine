@@ -5,6 +5,7 @@ using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Player.Swimming;
 
 namespace VoxelEngine.Player;
@@ -82,6 +83,8 @@ internal sealed class PlayerPhysics
     private bool _spaceWasDown;
     // The one air jump this airtime still has: spent in the air, back on landing (and in water or flight).
     private bool _airJumpReady;
+    // A climb over a ledge ended with Space still held: no ground jump until it is let go
+    private bool _jumpAwaitsRelease;
     internal const float SinkSpeed = -2f;
     // Pushing into a bank while holding Space lifts the player over it, so getting out of
     // water never needs a ramp
@@ -193,6 +196,7 @@ internal sealed class PlayerPhysics
         var spaceDown = keyboard.IsKeyPressed(Key.Space);
         var spaceEdge = spaceDown && !_spaceWasDown;
         _spaceWasDown = spaceDown;
+        if (!spaceDown) _jumpAwaitsRelease = false;
         // A creative double tap may turn flight on or off this frame; that tap is never an air jump
         var flyingAtStart = camera.IsFlying;
 
@@ -295,7 +299,10 @@ internal sealed class PlayerPhysics
                             && (staminaFree || camera.Stamina?.CanSprint != false);
         camera.Stamina?.Tick(deltaTime,
             PlayerStamina.Classify(camera.IsSprinting, !camera.IsGrounded && !camera.IsInWater, moving,
-                swimBoosting: swimBoostHeld && moving), staminaFree);
+                swimBoosting: swimBoostHeld && moving, clinging: camera.Ledge.IsActive), staminaFree);
+        // Worn ledge_climb gear: a ledge caught at head height holds the body, and the frame is the hold's alone
+        if (StepLedge(camera, deltaTime, keyboard, chunkManager, spaceDown, swimming || wading, dodging, staminaFree))
+            return;
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
         if (sneaking) moveSpeed = BaseSpeed * SneakSpeedFactor;
@@ -445,7 +452,7 @@ internal sealed class PlayerPhysics
         else
         {
             // A dodge stays down in its slide: no jump of either kind starts until it is over
-            if (!dodging && camera.IsGrounded && spaceDown && PayJump(camera, staminaFree))
+            if (!dodging && camera.IsGrounded && spaceDown && !_jumpAwaitsRelease && PayJump(camera, staminaFree))
             {
                 _verticalVelocity = JumpSpeed;
                 JumpCount++;
@@ -563,6 +570,38 @@ internal sealed class PlayerPhysics
 
         camera.UpdateShoulderOffset(chunkManager, deltaTime);
         camera.RefreshEyeWaterState(chunkManager);
+    }
+
+    /// <summary>
+    /// The ledge hold's frame (<see cref="LedgeClimb"/>, <see cref="LedgeRules"/>): an airborne body with Space held
+    /// catches a ledge in reach, then rides the hold instead of the walk and the fall, held still, pulled up with W or
+    /// slid back without it. Flight, water, a rope or a dodge wins over a ledge and lets go of one. A climb that ends on
+    /// top stands the body there with no ground jump until Space is let go. Returns whether the hold took the frame.
+    /// </summary>
+    private bool StepLedge(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks, bool spaceDown,
+        bool inWater, bool dodging, bool free)
+    {
+        var ledge = camera.Ledge;
+        var allowed = camera.GearLedgeClimb && !camera.IsFlying && !inWater && !dodging
+                      && !PlayerBodyProbe.OnClimbable(camera.Position, chunks);
+        var yaw = MathUtils.ToRadians(camera.PlayerYaw);
+        var step = ledge.Update(deltaTime, camera.Position, new Vector3(MathF.Cos(yaw), 0f, MathF.Sin(yaw)),
+            _verticalVelocity, camera.IsGrounded, allowed, spaceDown, keyboard.IsKeyPressed(Key.W), chunks,
+            camera.Stamina, free);
+        if (step == LedgeStep.Released) return false;
+
+        ResetMotion();
+        IsClimbing = false;
+        _platform = null;
+        camera.SetSneaking(false);
+        camera.SetPosition(ledge.Eye);
+        camera.SetGrounded(step == LedgeStep.Finished);
+        _jumpAwaitsRelease |= step == LedgeStep.Finished;
+        camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
+        Shake.Update(deltaTime);
+        camera.UpdateShoulderOffset(chunks, deltaTime);
+        camera.RefreshEyeWaterState(chunks);
+        return true;
     }
 
     // The platform mob the body stood on at the end of the last update, or null

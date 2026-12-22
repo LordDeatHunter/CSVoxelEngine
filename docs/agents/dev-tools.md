@@ -22,7 +22,7 @@ The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same 
 rule) previews held items, entities and trees and edits the quest graphs. Its left panel has four tabs. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**
 (`OpenGLTest.DevStudio/PlayerPreviewState.cs`, GL-free and tested): the poses IDLE WALK RUN SNEAK JUMP
-S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
+S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
 which replay on their own after a short rest. Each only feeds the real `PlayerModel` the inputs and
 triggers the game does, so what shows is exactly what the game poses (a jump loop with the landing, a
 swim that strokes as long as forward is held, a throw that charges, holds and releases, a death that

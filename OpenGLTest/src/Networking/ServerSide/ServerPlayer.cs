@@ -11,6 +11,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -456,7 +457,7 @@ public sealed class ServerPlayer : IMobTarget
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
             fallImmune: Status.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Position, chunks));
+            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks));
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))
@@ -616,6 +617,26 @@ public sealed class ServerPlayer : IMobTarget
 
     /// <summary>The state flags the client last reported, rebroadcast in the player list.</summary>
     public byte Flags { get; set; }
+
+    /// <summary>The ledge hold the client last reported (<see cref="LedgeClimb.ToWire"/>: 0 for none, else the climb's
+    /// progress), rebroadcast in the player list while <see cref="LedgeClaimed"/>.</summary>
+    public byte LedgeReport { get; set; }
+
+    /// <summary>
+    /// Whether this player may be on a ledge as the server sees it: its client reports a hold, its worn gear grants
+    /// <see cref="GearAbility.LedgeClimb"/> and it is not flying. The movement rules take such a body as held only where
+    /// the cells really make a ledge (<see cref="LedgeRules.HoldsBody"/>, <see cref="HoldsLedge"/>); its world intents
+    /// that need a hand are refused meanwhile (<see cref="IntentReplay"/>).
+    /// </summary>
+    public bool LedgeClaimed => LedgeReport != 0 && !Flying && Inventory.Equipment.Has(GearAbility.LedgeClimb);
+
+    /// <summary>Whether the accepted body hangs from (or climbs) a ledge: <see cref="LedgeClaimed"/> and at one in
+    /// <paramref name="chunks"/>. Like ground under the feet, it holds the fall and keeps the server's own gravity off.</summary>
+    public bool HoldsLedge(ChunkManager chunks) => LedgeClaimed && LedgeRules.HoldsBody(Position, chunks);
+
+    // Whether the accepted body hangs from a ledge (LedgeRules.HangsBody), which is what ends a fall: standing beside a
+    // step, or high up a climb, it does not
+    private bool HangsOnLedge(ChunkManager chunks) => LedgeClaimed && LedgeRules.HangsBody(Position, chunks);
 
     /// <summary>The swing this player last made (a <see cref="NetPlayerAction"/>), rebroadcast so
     /// other clients can play it on this player's model.</summary>

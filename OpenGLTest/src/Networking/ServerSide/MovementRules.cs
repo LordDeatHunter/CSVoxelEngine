@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Ledge;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -72,10 +73,14 @@ public static class MovementRules
     /// its rise budget while the mob lifts it.
     /// <paramref name="slowFactor"/> is the player's status-effect move factor and <paramref name="gearFactor"/> its worn
     /// gear's; below 1 the first holds the body to its slowed pace.
+    /// <paramref name="ledge"/> is the player's ledge claim (<see cref="ServerPlayer.LedgeClaimed"/>): a claimed body the
+    /// cells hold on a ledge (<see cref="LedgeRules.HoldsBody"/>) is supported, so it neither hovers nor spends its rise
+    /// budget while it hangs and pulls up, but a hold is no ground to jump from: the airtime that follows it has only the
+    /// slack and the air jumps to rise by. Anywhere else the claim is worth nothing.
     /// </summary>
     public static MoveVerdict Judge(Vector3 from, Vector3 to, double delta, bool flying, ChunkManager chunks,
         MovementState state, out Vector3 accepted, int airJumps = 0, IReadOnlyList<Mob>? platforms = null,
-        float slowFactor = 1f, float gearFactor = 1f)
+        float slowFactor = 1f, float gearFactor = 1f, bool ledge = false)
     {
         state.TickLiftCredit(delta);
         var verdict = NetValidation.AcceptMove(from, to, delta, NetworkConfig.NetMaxMoveBlocksPerSecond,
@@ -122,8 +127,10 @@ public static class MovementRules
             return MoveVerdict.Rejected;
         }
 
-        var grounded = PlayerBodyProbe.Grounded(bounded, chunks)
+        var standing = PlayerBodyProbe.Grounded(bounded, chunks)
                        || (platforms != null && MobPlatforms.Supports(platforms, bounded));
+        var held = !standing && ledge && LedgeRules.HoldsBody(bounded, chunks);
+        var grounded = standing || held;
         var inWater = PlayerBodyProbe.InWater(bounded, chunks);
         var hovering = !grounded && !inWater && bounded.Y >= from.Y - HoverSinkToleranceBlocks;
         state.AirborneStillSeconds = hovering ? state.AirborneStillSeconds + delta : 0;
@@ -139,6 +146,8 @@ public static class MovementRules
             accepted = from;
             return MoveVerdict.Rejected;
         }
+        // A hold spends the ground jump, so a claim cannot chain unclimbable ledges up a wall a fresh jump at a time
+        if (held && !inWater) state.AirRiseBlocks = JumpApexBlocks;
 
         return verdict;
     }

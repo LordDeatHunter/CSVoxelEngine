@@ -10,6 +10,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Chests;
@@ -71,6 +72,8 @@ internal sealed class ClientSession
     private float netRespawnTimer;
     // The local camera's dodge count the server has been told up to (PlayerDodge.Count)
     private int netDodgesSent;
+    // The ledge hold as the last PlayerState told it (Camera.Ledge): a change is told at once
+    private bool netLedgeSent;
     // The local camera's air jump count the server has been told up to (PlayerPhysics.AirJumpCount)
     private int netAirJumpsSent;
     // The client's death screen: it asks the server to respawn only once the player chooses to
@@ -242,6 +245,10 @@ internal sealed class ClientSession
             SendWorldIntent(WorldIntent.AirJump(w.Camera.Position, w.Camera.LastAimDirection));
         }
         netStateTimer += deltaTime;
+        // A ledge caught or let go is told at once, before any click the hands make after it, so the server refuses
+        // only the clicks made while the hands were on the ledge (IntentReplay)
+        if (w.Camera.Ledge.IsActive != netLedgeSent)
+            netStateTimer = NetworkConfig.NetPlayerStateSeconds;
         if (netStateTimer >= NetworkConfig.NetPlayerStateSeconds)
         {
             netStateTimer = 0;
@@ -266,6 +273,9 @@ internal sealed class ClientSession
                 | (camera.Guard?.RaisedAndAffordable(camera.Stamina, camera.IsCreative || camera.IsFlying) == true
                     ? NetPlayerFlags.Guarding : NetPlayerFlags.None)));
             writer.Write(netCorrectionAck);
+            // The ledge hold and how far up it the body is, which the server judges the move by and the others pose it by
+            netLedgeSent = camera.Ledge.IsActive;
+            writer.Write(LedgeClimb.ToWire(camera.Ledge.IsActive, camera.Ledge.Progress, camera.Ledge.Grip.WallYaw));
             client.Send(writer.ToArray());
         }
 
@@ -353,9 +363,10 @@ internal sealed class ClientSession
                     var heldMolten = reader.ReadMaterial();
                     var heldFill = reader.ReadByte() / (float)byte.MaxValue;
                     (int X, int Y, int Z)? pourCell = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
+                    var ledge = reader.ReadByte();
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait, heldMolten, heldFill, pourCell));
+                        heldBait, heldMolten, heldFill, pourCell, ledge));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;

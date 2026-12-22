@@ -349,7 +349,8 @@ public sealed class DebugSceneRenderer : IDisposable
     private void DrawHeldItem(Matrix4x4 viewProj, Vector3 eyePos, float bodyYaw, float bodyPitch,
         PlayerModel player, ItemDisplayEditor editor, float time, float backOffset)
     {
-        if (!editor.HasSelection) return;
+        // Both hands on a ledge hold nothing, as in the game (PlayerPasses)
+        if (!editor.HasSelection || player.Ledge.HidesHeld) return;
 
         player.HoldingLantern = BlockType.ById[editor.SelectedId]?.Lantern == true;
         player.HoldingBow = editor.IsPureItem && ItemRegistry.TryGet(editor.SelectedId)?.Bow is not null;

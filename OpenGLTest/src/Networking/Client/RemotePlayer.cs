@@ -6,6 +6,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.Status;
 
@@ -16,12 +17,13 @@ namespace VoxelEngine.Networking.Client;
 /// (<paramref name="Action"/>, counted by <paramref name="ActionSeq"/> so a repeat is noticed), the armor they wear and the
 /// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none), the molten metal in a held crucible
 /// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
-/// (<paramref name="PourCell"/>, null when it pours into none).</summary>
+/// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
+/// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, byte Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
-    (int X, int Y, int Z)? PourCell = null);
+    (int X, int Y, int Z)? PourCell = null, byte Ledge = 0);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -39,6 +41,10 @@ public sealed class RemotePlayer
     private float _targetYaw;
     private float _targetPitch;
     private NetPlayerFlags _flags;
+    // The ledge hold the server reports: climb progress and the wall's yaw (null for none)
+    private (float Progress, float WallYaw)? _ledge;
+    // Whether a ledge hold started since the last TakeLedgeCatch
+    private bool _ledgeCaught;
     private bool _hasTarget;
     private Vector3 _prev;
     private bool _hasPrev;
@@ -99,12 +105,24 @@ public sealed class RemotePlayer
     /// like an affected mob, never ticked here).</summary>
     public StatusEffectSet Effects { get; } = new();
 
+    /// <summary>Whether this player caught a ledge since the last call, clearing it: the mirror plays the grip once.</summary>
+    public bool TakeLedgeCatch()
+    {
+        var caught = _ledgeCaught;
+        _ledgeCaught = false;
+        return caught;
+    }
+
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
         bool dead = false, byte effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
-        (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null)
+        (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null, byte ledge = 0)
     {
+        var caught = LedgeClimb.FromWire(ledge);
+        // A hold that starts in view is a catch the watchers hear; one already under way at the first sighting is not
+        _ledgeCaught |= _hasTarget && _ledge == null && caught != null;
+        _ledge = caught;
         HeldBait = heldBait;
         HeldMolten = heldMolten;
         HeldFill = heldFill;
@@ -325,10 +343,12 @@ public sealed class RemotePlayer
         // No flag bit is left for a climb: the mirrored cells say whether an airborne body hangs on a rope
         var climbing = !flying && _flags.HasFlag(NetPlayerFlags.Airborne) && chunks != null
                        && PlayerBodyProbe.OnClimbable(Eye, chunks);
-        var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing;
+        // A ledge hold holds the body as the ground does: the hang and climb pose is the whole of it
+        var airborne = _flags.HasFlag(NetPlayerFlags.Airborne) && !climbing && _ledge == null;
         AdvanceUseCharge(dt);
         AdvanceMining(dt);
         Model.SetLook(Yaw, Pitch);
+        Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;
         var guard = shield ?? ItemRegistry.TryGet(HeldId)?.Guard;

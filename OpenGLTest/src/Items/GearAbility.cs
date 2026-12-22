@@ -11,7 +11,9 @@ namespace VoxelEngine.Items;
 /// <see cref="Magnet"/> in <c>DropCollector.Range</c> from <c>DropPickup</c> (<c>GearConfig.MagnetRangeFactor</c>);
 /// <see cref="BoneShrapnel"/> in <c>ShrapnelProfile.Resolve</c>, read by <c>LeftClickAction</c>'s strike sites;
 /// <see cref="ClearWaterSight"/> in <c>Camera.GearWaterSight</c>, read by <c>FrameLighting</c> through <c>WaterGoggles</c>;
-/// <see cref="WispFriend"/> in <c>IMobTarget.IsWispFriend</c> (<c>Camera</c>, <c>ServerPlayer</c>), read by <c>FireWisp</c>.
+/// <see cref="WispFriend"/> in <c>IMobTarget.IsWispFriend</c> (<c>Camera</c>, <c>ServerPlayer</c>), read by <c>FireWisp</c>;
+/// <see cref="LedgeClimb"/> in <c>Camera.GearLedgeClimb</c>, read by <c>PlayerPhysics</c> (<c>Player/Ledge</c>), and in
+/// <c>ServerPlayer.LedgeHeld</c>, read by the server's movement rules, fall tracker and intent replay. The byte is full.
 /// </summary>
 [Flags]
 public enum GearAbility : byte
@@ -39,4 +41,7 @@ public enum GearAbility : byte
 
     /// <summary>Fire wisps take the wearer for one of their own and leave it be, unless it hurts one.</summary>
     WispFriend = 64,
+
+    /// <summary>A ledge at head height can be caught, hung from and climbed over (<c>Player/Ledge</c>).</summary>
+    LedgeClimb = 128,
 }

@@ -154,6 +154,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear grants the one free air jump per airtime (<see cref="GearAbility.AirJump"/>,
     /// the cloud boots); set once a frame by the local player, like <see cref="GearMoveFactor"/>.</summary>
     public bool GearAirJump { get; internal set; }
+    /// <summary>Whether worn gear lets the body catch and climb ledges (<see cref="GearAbility.LedgeClimb"/>, the grippy
+    /// gloves); set once a frame by the local player.</summary>
+    public bool GearLedgeClimb { get; internal set; }
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }
@@ -371,6 +374,9 @@ public class Camera : IMobTarget
     /// </summary>
     public void TestTeleport(Vector3 position, float yaw, float pitch)
     {
+        // A move lets go of any ledge, or the hold would carry the body straight back to it; a turn on the spot (a
+        // scenario's look step) keeps it
+        if (position != Position) Ledge.Release();
         Position = position;
         Yaw = yaw;
         Pitch = MathUtils.ClampPitch(pitch);
@@ -620,6 +626,10 @@ public class Camera : IMobTarget
     /// <summary>The local player's dodge clock, which the physics starts (a sprinting jump press to a side or back) and moves
     /// the body by, and through which no hit lands (<see cref="TakeHit"/>).</summary>
     public Dodge.PlayerDodge Dodge { get; } = new();
+
+    /// <summary>The local player's hold on a ledge, which the physics catches and moves the body by; while it is active both
+    /// hands are on the ledge, so nothing is clicked (<see cref="Ledge.LedgeClimb"/>).</summary>
+    public Ledge.LedgeClimb Ledge { get; } = new();
 
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction

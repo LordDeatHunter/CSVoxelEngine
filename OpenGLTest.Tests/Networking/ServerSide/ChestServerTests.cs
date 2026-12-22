@@ -98,6 +98,7 @@ public sealed class ChestServerTests : IDisposable
                         reader.ReadId(); // the held rod's bait
                         reader.ReadMaterial(); reader.ReadByte(); // the held crucible's metal and fill
                         if (reader.ReadBool()) StationNetCodec.ReadCell(reader); // the mold being poured into
+                        reader.ReadByte(); // the ledge hold
                     }
                 }
                 if (message == NetMessage.SoundEvents)

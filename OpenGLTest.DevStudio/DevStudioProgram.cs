@@ -69,7 +69,7 @@ public static class DevStudioProgram
     private const float FarPlane = 200f;
     private static Vector3 _pan;
     private static Vector3 _modelOffset;
-    private const float BodyYaw = -90f;
+    internal const float BodyYaw = -90f;
     // Orbit targets: the player's chest, and roughly the middle of a goblin-sized entity.
     private static readonly Vector3 PlayerOrbitTarget = new(0f, 0.95f, 0f);
     private static readonly Vector3 EntityOrbitTarget = new(0f, 0.65f, 0f);

@@ -7,6 +7,7 @@ using VoxelEngine.Magic;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
+using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
@@ -41,6 +42,8 @@ internal sealed class GameplayInput
     private bool qWasPressed;
     private bool fWasPressed;
     private bool rightWasDown;
+    // No click on a ledge, and a button held there stays spent until it is let go
+    private readonly LedgeHands ledgeHands = new();
     private bool middleWasPressed;
     private bool eWasPressed;
     private bool enterWasPressed;
@@ -145,6 +148,7 @@ internal sealed class GameplayInput
         escWasPressed = eWasPressed = qWasPressed = fWasPressed = rightWasDown = middleWasPressed = false;
         deathScreenWasUp = chatCursorFree = false;
         placeTimer = MAX_PLACE_TIMER;
+        ledgeHands.Reset();
         QuestBook.View.ResetForNewWorld();
         Map.View.ResetForNewWorld();
     }
@@ -439,11 +443,13 @@ internal sealed class GameplayInput
         if (reeling)
         {
             var free = !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
+            free &= !w.Camera.Ledge.IsActive;
             Fishing.UpdateReel(w, free && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true, free && rightDown);
         }
         else
             Fishing.ResetReel();
-        var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed;
+        var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
+                        && ledgeHands.MayRightAct(w.Camera.Ledge.IsActive);
         var rightPressed = rightHeld && !rightWasDown;
         // A crucible pours into a mold only while the button is held (CastingManager)
         w.RightClick.SetUseHeld(rightHeld);
@@ -581,6 +587,7 @@ internal sealed class GameplayInput
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);
+            LetHandsGoToLedge(w);
 
             // The chat log fades its old lines while closed; its clock runs every playing frame
             chatView.Update((float)deltaTime);
@@ -591,6 +598,7 @@ internal sealed class GameplayInput
             FrameProfiler.Begin(ProfileSection.Breaking);
             w.LeftClick.UpdateBlockBreaking(deltaTime,
                 !PanelOpen && !chatView.IsOpen && !downed && !pauseMenuView.IsOpen && !FishingInput.Reeling(w)
+                && ledgeHands.MayLeftAct(w.Camera.Ledge.IsActive)
                 && inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true);
             FrameProfiler.End(ProfileSection.Breaking);
 
@@ -613,5 +621,25 @@ internal sealed class GameplayInput
             // A quest card and its chime play on while the world holds still (World.Update, which steps them, is skipped)
             w.LocalPlayer.UpdateQuestToasts((float)deltaTime);
         }
+    }
+
+    /// <summary>
+    /// Both hands on a ledge (hanging or climbing, <see cref="LedgeClimb"/>) do nothing else: whatever was
+    /// under way is given up (a use, bow, throw or cast being charged, a raised guard, a swing, a heavy blow, a break),
+    /// and a button held meanwhile stays spent until it is let go (<see cref="LedgeHands"/>). Run right after the physics
+    /// that caught the ledge.
+    /// </summary>
+    private void LetHandsGoToLedge(World w)
+    {
+        var onLedge = w.Camera.Ledge.IsActive;
+        ledgeHands.Update(onLedge, inputManager.Mouse?.IsButtonPressed(MouseButton.Left) == true,
+            inputManager.Mouse?.IsButtonPressed(MouseButton.Right) == true);
+        if (!onLedge) return;
+        if (w.Throws.IsThrowCharging) w.Throws.CancelThrowCharge();
+        if (Fishing.IsCharging) Fishing.CancelCharge(w);
+        if (w.RightClick.IsUseCharging) w.RightClick.CancelUseCharge();
+        if (w.LocalPlayer.Guard.Held) w.LocalPlayer.Guard.End();
+        w.RightClick.SetUseHeld(false);
+        w.LeftClick.StandDown();
     }
 }
