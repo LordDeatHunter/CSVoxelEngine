@@ -147,7 +147,7 @@ armor set (`sets/lead.json`, `sets/silver.json`, bronze's ring counts) between n
 bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
 no armor, and a `gold_block` cast in the basin (400 ml). Their utility: the goggles take a silver ring, the
 `focus_ring` and `reserve_charm` sterling rings, the `crystal_staff` an electrum ring, the `lantern` and `clock` pewter
-rings. Every sprite and the ore tiles are placeholders from `tools/generate-progression-sprites.py` (USER_TODO.md).
+rings. The ore sprites and ore tiles are placeholders from `tools/generate-progression-sprites.py` (USER_TODO.md).
 
 **Iron** is smelted solid-state, never molten (see "The bloomery and the anvil" below). `hematite_ore` needs a
 lead pickaxe or better (`tools: {"pickaxe": 2.25}`, so the primitive, tin and copper pickaxes whiff and lead, bronze
@@ -187,7 +187,7 @@ the quern's schema plus an optional `sfx`, the sound group played in place of th
 kind, `ContentRegistry.QuenchRecipes`, `QuenchInteraction`; flour is wetted into dough the same way, see "Bread" in
 `content-blocks-items.md`). The steel tools are hafted like iron's
 (power 3.5, under vulcanite's 4), the `steel` set is between iron and magmasteel per piece, and nothing in the chain is
-looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). Placeholder sprites from
+looted (`SteelChainTests`, `ProgressionLadderTests`, `SmelteryWorldTests`). The bloom and tool head placeholders come from
 `tools/generate-progression-sprites.py`. Not yet drawn: the furnace has no tuyere nozzles in its model and no lumps for
 the packed blooms (its bars show them).
 
@@ -216,7 +216,7 @@ It forges into the five pieces of the `magmasteel` set (`sets/magmasteel.json`: 
 every piece more armor than iron's, the tunic immune to burning) and into `magmasteel_sword_head`, `_axe_head` and
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
 faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges every piece; each piece, the sword and the
-tools outclass iron's and vulcanite's). Every sprite is a placeholder from `tools/generate-magmasteel-sprites.py`
+tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`
 (USER_TODO.md).
 
 **The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each, which drop

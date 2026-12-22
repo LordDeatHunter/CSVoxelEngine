@@ -284,11 +284,9 @@ slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an ite
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`
-consumers are under "Armor, modifiers and sets", `bone_shrapnel` under "Bone shrapnel"). Every gear
-sprite is 32x32 committed pixel art (the same width every item sprite is authored at; the iron, tin
-and bronze swords are the 42x42 exception; several are still placeholders, listed in `USER_TODO.md`): the five-piece silhouette
-of each set is drawn once, shaded by a shared bevel and recolored per material, then dressed per material (stitching on
-leather, rivets on metal), and the rings, charms and belt are drawn the same way. **Cloud boots** (`cloud_boots`, feet, from iron boots and cloud shards) carry `air_jump`: one free air jump per airtime
+consumers are under "Armor, modifiers and sets", `bone_shrapnel` under "Bone shrapnel"). Armor icons are 32×32 pixel art with material-specific silhouettes and palettes.
+Hot steel icons represent unquenched parts, which cannot be equipped. Remaining placeholder accessories are listed in
+`USER_TODO.md`. **Cloud boots** (`cloud_boots`, feet, from iron boots and cloud shards) carry `air_jump`: one free air jump per airtime
 (`PlayerPhysics`), on a fresh Space press while airborne, never in water or flight nor on the frame a creative double tap toggles
 flight; it rises as high as a ground jump, keeps the horizontal speed (sprint momentum), refills on the ground, in water and in
 flight, and has its own `AirJumpCount`, never moving `JumpCount`. `LocalPlayer.ApplyGear`
@@ -324,17 +322,13 @@ world pickup still lands in the first empty slot. A hotbar slot drags the same w
 and a feather-charm fall; both `VOXEL_TIME=147`).
 **Worn armor (I-3).** A body is drawn wearing its visible armor (`equip.visible`, slots head, chest, legs, feet, gloves):
 `ArmorLook` (GL-free) is the item id per armor slot, `ArmorLook.From(Equipment)` for the local player and `FromWire` for a
-peer (a piece in the wrong slot or not visible armor is dropped). Each slot has a Blockbench armor model
-(`assets/models/armor/{helmet,chestplate,leggings,boots,gloves}.bbmodel`, `ArmorModels`, GL-free, loaded once): authored in
-the player model's space, one group per rig part the slot covers (`ArmorLook.PartsOf`), named and pivoted like the player's
-part so it rides that part's matrix, over a grayscale plate texture. `PlayerPasses.DrawPart` draws a covered part's mesh and
-then each piece over it (`PlayerRig.BuildTintedMesh`: the armor part's cuboids textured from its model and vertex-colored by
-`ArmorLook.ColorOf`, the mean of the item sprite, so one model serves every material), built on first use per (part,
-piece); a slot whose model cannot be loaded falls back to the flat shell (`PlayerRig.BuildArmorMesh`, the part's cuboids
-grown `ArmorInflate` over a white texture), which mobs still wear (`MobPasses`); the
-local look is set once a frame from `Equipment.Version` (`PlayerPasses.LocalArmor`, also read by the mirror), a remote's
-rides `PlayerList` (protocol 21, one byte per armor slot at the end of each entry, `RemotePlayer.Armor`). The shadow pass
-draws no armor. `ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
+peer (a piece in the wrong slot or not visible armor is dropped). Each visible piece uses `assets/models/armor/<item JSON stem>.bbmodel`
+(`ArmorModels`), with a full-color skin and exactly the groups in `ArmorLook.PartsOf(slot)`. Match each group's name
+and pivot to the player so it follows the same pose. `PlayerPasses.DrawPart` draws the skin and then the equipped
+groups. `ArmorMeshes` uploads the meshes and texture on first use per item id. A failed load logs once and skips the
+piece. Inventory art is independent. `Equipment.Version` refreshes `PlayerPasses.LocalArmor` before shadows, reflections
+and the main draw. Remote players use the worn ids in `PlayerList` (`RemotePlayer.Armor`).
+`ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
 
 **Armor, modifiers and sets (I-2).** `PlayerHealth.TakeDamage(amount, source, ...)` runs the blow through
 `ArmorRules.Reduce` (`max(min(hit, minDamage(source)), hit - armor)`, minimums in `PlayerConfig.ArmorMinDamage*`; drowning,

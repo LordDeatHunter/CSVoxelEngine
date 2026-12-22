@@ -1,7 +1,4 @@
 using System;
-using System.Collections.Concurrent;
-using System.IO;
-using StbImageSharp;
 using VoxelEngine.Config;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
@@ -11,7 +8,7 @@ namespace VoxelEngine.Player;
 /// <summary>
 /// What armor a body wears, as the renderer and the wire see it: the item id of each visible armor piece (head, chest, legs,
 /// feet, gloves; 0 for none or for a piece whose <c>equip.visible</c> is off). Accessories are never drawn. Immutable and
-/// GL-free; the color a piece is drawn in is the average of its item sprite (<see cref="ColorOf"/>).
+/// GL-free.
 /// </summary>
 public sealed class ArmorLook : IEquatable<ArmorLook>
 {
@@ -24,8 +21,6 @@ public sealed class ArmorLook : IEquatable<ArmorLook>
         ["ShinL", "ShinR"],
         ["ForearmL", "ForearmR"],
     ];
-
-    private static readonly ConcurrentDictionary<ushort, (byte R, byte G, byte B)> Colors = new();
 
     private readonly ushort[] _pieces;
 
@@ -68,36 +63,6 @@ public sealed class ArmorLook : IEquatable<ArmorLook>
 
     /// <summary>The body parts armor slot <paramref name="slot"/> covers.</summary>
     public static string[] PartsOf(int slot) => Covered[slot];
-
-    /// <summary>The color item <paramref name="itemId"/> is drawn in: the mean of its opaque sprite pixels, darkened by half, since entity light brightens a vertex color, so
-    /// armor reads as material rather than as a glow. Gray when the sprite cannot be read.</summary>
-    public static (byte R, byte G, byte B) ColorOf(ushort itemId) => Colors.GetOrAdd(itemId, Average);
-
-    private static (byte, byte, byte) Average(ushort itemId)
-    {
-        try
-        {
-            var path = ItemRegistry.TryGet(itemId)?.TexturePath;
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return (140, 140, 140);
-            using var stream = File.OpenRead(path);
-            var image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
-            long r = 0, g = 0, b = 0, n = 0;
-            for (var i = 0; i + 3 < image.Data.Length; i += 4)
-            {
-                if (image.Data[i + 3] < 128) continue;
-                r += image.Data[i];
-                g += image.Data[i + 1];
-                b += image.Data[i + 2];
-                n++;
-            }
-            if (n == 0) return (140, 140, 140);
-            return ((byte)(r * 0.5 / n), (byte)(g * 0.5 / n), (byte)(b * 0.5 / n));
-        }
-        catch (Exception e) when (e is IOException or InvalidOperationException)
-        {
-            return (140, 140, 140);
-        }
-    }
 
     /// <inheritdoc />
     public bool Equals(ArmorLook? other) => other != null && _pieces.AsSpan().SequenceEqual(other._pieces);

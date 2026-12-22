@@ -2,7 +2,7 @@
 > Guide: plans/README.md
 
 ## Status
-Last updated 2026-12-21. Design settled with the user on 2026-11-07; `I-1` (gear core), `I-2` (armor, modifiers, rarity, sets), `I-4` (chests) and `I-5` (ruins) are done; `I-3` is partly done. Tracks gear (armor and accessories with rarity and
+Last updated 2026-12-22. Design settled with the user on 2026-11-07; `I-1` (gear core), `I-2` (armor, modifiers, rarity, sets), `I-4` (chests) and `I-5` (ruins) are done; `I-3` is partly done. Tracks gear (armor and accessories with rarity and
 rolled modifiers), chests and ruins that hold loot. One phase per prompt: implement it, update this file, stop.
 The gear tab, equipment panel and chest panel build on the list-based UI kit (see "List-based UIs" in `docs/agents/rendering.md`).
 
@@ -12,11 +12,9 @@ Nothing.
 ## Open
 
 ### Phase 3: visuals and wire
-- [ ] **`I-3` Armor and visible accessories on the player model** - P1, M. Done: Blockbench armor models per slot tinted by
-  the piece (`ArmorModels`, `PlayerPasses.DrawPart`, player-systems.md "Worn armor") and the worn pieces on the wire
-  (protocol 21), for the local player, the mirror and remote players. Left: accessories flagged `visible` (a trinket is
-  never drawn today), armor in the shadow pass, a DevStudio equipment mode, and per-material models (an `equip.model`).
-  **Hook:** `PlayerPasses.DrawPart`, `PlayerRig.BuildArmorMesh`, `ShadowPass`, `EntityPreviewState`/`PlayerPreviewState`.
+- [ ] **`I-3` Visible accessories and equipment preview** - P1, M. Draw accessories flagged `visible` and add a
+  DevStudio equipment mode. Follow the wearable model conventions in docs/agents/player-systems.md.
+  **Hook:** `PlayerPasses.DrawPart`, `ShadowPass`, `EntityPreviewState`/`PlayerPreviewState`.
 
 Accessory abilities, the ring ladder and the set rule change are done (docs/agents/player-systems.md "Gear and equipment"); `I-3` and `I-6` stay here.
 

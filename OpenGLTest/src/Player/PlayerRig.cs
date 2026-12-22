@@ -218,20 +218,6 @@ public sealed class PlayerRig
         return meshes;
     }
 
-    /// <summary>
-    /// The armor shell of one part: its cuboids grown by <paramref name="inflate"/> blocks on every side, colored
-    /// <paramref name="tint"/> through the vertex color and sampling the center of a 1x1 white texture (every UV is 0.5, 0.5).
-    /// <paramref name="openFace"/> (a <see cref="Chunk.CubeFaces"/> index, or -1) is left off every cuboid: a mob's
-    /// helmet leaves its front open, so the face it covers still shows.
-    /// </summary>
-    public static Mesh BuildArmorMesh(GL gl, RigPart part, float inflate, (byte R, byte G, byte B) tint, int openFace = -1) =>
-        BuildPartMesh(gl, part, inflate, tint, openFace);
-
-    /// <summary>One part of an authored armor model (<see cref="ArmorModels"/>): its cuboids textured from the model's own
-    /// texture and colored <paramref name="tint"/> through the vertex color, so one grayscale model serves every material.</summary>
-    public static Mesh BuildTintedMesh(GL gl, RigPart part, (byte R, byte G, byte B) tint) =>
-        BuildPartMesh(gl, part, tint: tint, textured: true);
-
     /// <summary>One part's textured mesh with every vertex and normal carried through <paramref name="transform"/>
     /// (a rotation): a rigid shape baked into another space, like an item's <c>HeldModel</c> into its sprite's.</summary>
     public static Mesh BuildTransformedMesh(GL gl, RigPart part, in Matrix4x4 transform) =>
@@ -244,15 +230,13 @@ public sealed class PlayerRig
         return flat;
     }
 
-    private static Mesh BuildPartMesh(GL gl, PlayerRig.RigPart part, float inflate = 0f, (byte R, byte G, byte B)? tint = null,
-        int openFace = -1, Matrix4x4? transform = null, bool textured = false)
+    private static Mesh BuildPartMesh(GL gl, RigPart part, Matrix4x4? transform = null)
     {
-        var (vertices, indices) = Bake(part, transform ?? Matrix4x4.Identity, inflate, tint, openFace, textured);
+        var (vertices, indices) = Bake(part, transform ?? Matrix4x4.Identity);
         return new Mesh(gl, CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices));
     }
 
-    internal static (List<Vertex>, List<ushort>) Bake(RigPart part, Matrix4x4 bake, float inflate = 0f,
-        (byte R, byte G, byte B)? tint = null, int openFace = -1, bool textured = false)
+    internal static (List<Vertex>, List<ushort>) Bake(RigPart part, Matrix4x4 bake)
     {
         var vertices = new List<Vertex>();
         var indices = new List<ushort>();
@@ -262,16 +246,15 @@ public sealed class PlayerRig
             if (cube.Polygons != null)
             {
                 foreach (var face in cube.Polygons)
-                    if (openFace < 0 || face.Side != openFace) AddPolygon(face, cube.Offset);
+                    AddPolygon(face, cube.Offset);
                 continue;
             }
 
-            var grow = new Vector3(inflate);
-            var min = cube.Min - grow;
-            var size = cube.Max - cube.Min + grow * 2f;
+            var min = cube.Min;
+            var size = cube.Max - min;
             for (var face = 0; face < 6; face++)
             {
-                if (face == openFace || cube.Faces[face] is not { } rect) continue;
+                if (cube.Faces[face] is not { } rect) continue;
                 rect.CornersTo(corners);
                 var (normal, positions) = Chunk.CubeFaces[face];
                 var start = vertices.Count;
@@ -295,11 +278,10 @@ public sealed class PlayerRig
                 var n = Vector3.Cross(points[i - 1] - points[0], points[i] - points[0]);
                 if (n.LengthSquared() == 0) continue;
                 n = Vector3.Normalize(n);
-                var delta = offset + n * inflate;
                 var start = vertices.Count;
-                Add(points[0] + delta, uv[0], n);
-                Add(points[i - 1] + delta, uv[i - 1], n);
-                Add(points[i] + delta, uv[i], n);
+                Add(points[0] + offset, uv[0], n);
+                Add(points[i - 1] + offset, uv[i - 1], n);
+                Add(points[i] + offset, uv[i], n);
                 checked { indices.AddRange([(ushort)start, (ushort)(start + 1), (ushort)(start + 2)]); }
             }
         }
@@ -307,8 +289,7 @@ public sealed class PlayerRig
         void Add(Vector3 position, Vector2 uv, Vector3 normal)
         {
             var vertex = new Vertex(Vector3.Transform(position, bake),
-                tint?.R ?? 255, tint?.G ?? 255, tint?.B ?? 255, 255,
-                tint == null || textured ? uv : new Vector2(0.5f), 0, 1f, 0f);
+                255, 255, 255, 255, uv, 0, 1f, 0f);
             vertex.SetModelNormal(Vector3.TransformNormal(normal, bake));
             vertices.Add(vertex);
         }

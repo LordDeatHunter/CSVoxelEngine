@@ -359,7 +359,6 @@ tools/                                # asset generators: models, animation clip
                                       #   tower_altar_top tiles, stdlib PNG writer, small palettes; listed in USER_TODO.md; --check
   generate-furnace-textures.py        # native 32px kiln masonry, iron and copper fittings, tuyere, dial and stamp mill tiles, --check
   generate-bellows-textures.py        # 32px machine fittings, bellows, steel, sailcloth and washer bath, --check
-  generate-game-meat-sprites.py       # raw/cooked camel item sprites: the venison sprites palette-swapped
   generate-small-critter-models.py    # deterministic firefly, butterfly, beetle and frog .bbmodels (authored 4x, drawn at the
                                       #   entity file's scale), clips, skins and the firefly's emissive mask, on the critter and
                                       #   hell scripts' machinery; listed in USER_TODO.md; --check
@@ -382,7 +381,7 @@ tools/                                # asset generators: models, animation clip
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
                                       #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check
-  generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, armor, tools and heads: palette swaps of the
+  generate-magmasteel-sprites.py      # deterministic placeholder magmasteel ingot, tools and heads: palette swaps of the
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md

@@ -167,6 +167,14 @@ internal sealed class WorldRenderer
         using (TraceRecorder.Zone("caves.walk"))
             _chunkManager.UpdateCaveCull(Camera.RenderEye);
 
+        var armorVersion = Inventory.Equipment.Version;
+        if (armorVersion != _armorVersion || !_armorSeen)
+        {
+            renderManager.Players.LocalArmor = ArmorLook.From(Inventory.Equipment);
+            _armorVersion = armorVersion;
+            _armorSeen = true;
+        }
+
         // Depth-only sun pass first: every world draw below samples the shadow map it fills. It
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
         // cave or the hell): the sun's shadows would fall on nothing in view
@@ -278,13 +286,6 @@ internal sealed class WorldRenderer
         renderManager.Objects.RenderGroundHeave(Camera, _world.Ambient.Heave);
         foreach (var tree in _toppling)
             renderManager.Objects.RenderTopplingTree(Camera, tree);
-        var armorVersion = Inventory.Equipment.Version;
-        if (armorVersion != _armorVersion || !_armorSeen)
-        {
-            renderManager.Players.LocalArmor = ArmorLook.From(Inventory.Equipment);
-            _armorVersion = armorVersion;
-            _armorSeen = true;
-        }
         renderManager.Players.LocalAnglerId = _world.LocalAnglerId;
         renderManager.Players.LocalBait = RodBait.Of(RodBait.HeldRod(Inventory)).BaitId;
         CrucibleInventory.TryHeld(Inventory, out var heldCrucible, out var heldMolten01);

@@ -366,7 +366,12 @@ internal sealed class ShadowPass
     {
         var parts = mob.PoseFor(rig.Skeleton, Mobs.Frame);
         for (var i = 0; i < rig.Meshes.Length; i++)
-            AddCaster(rig.Meshes[i], rig.Texture, rig.PartMatrix(mob, parts, i, _owner.LightSource), frustum);
+        {
+            var model = rig.PartMatrix(mob, parts, i, _owner.LightSource);
+            AddCaster(rig.Meshes[i], rig.Texture, model, frustum);
+            if (Mobs.ArmorOn(mob, rig.PartNames[i]) is { } armor)
+                AddCaster(armor.Mesh, armor.Texture, model, frustum);
+        }
 
         foreach (var item in mob.Type.Held)
         {
@@ -514,6 +519,6 @@ internal sealed class ShadowPass
         var model = player.GetPartMatrix(part, camera.Position, camera.PlayerYaw, camera.Pitch);
         _owner.ShadowShader.SetUniform("uModel", model);
         _owner.ShadowShader.SetUniform("uLightMVP", model * _owner.NearShadow.ViewProj);
-        Players.PlayerMeshes[part].Render();
+        Players.DrawPart(part, Players.LocalArmor);
     }
 }

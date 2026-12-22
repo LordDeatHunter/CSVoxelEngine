@@ -408,7 +408,7 @@ world at the entity's cell by `EntityLight.Sample` (each chunk keeps its mesh-ti
 for that) and passed through `SetDrawUniforms`'s required `EntityLightSample` argument. Per-draw fade alpha reaches the fragment stage as the `flat` varying
 `fAlpha`, because a uniform cannot vary between the sub-draws of one multi-draw. The mobs (`MobPasses.RenderMobs`
 and the mirror's `DrawMirrorMobs`) and their near shadow casters skip the per-draw uniforms: each pass gathers
-every visible part, armor shell and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
+every visible part, armor piece and held item into an `EntityInstanceBatch` keyed by (mesh, unit-0 texture, self-lit)
 and draws each group with one `glDrawElementsInstancedBaseInstance` (`Mesh.RenderInstanced`) whose `EntityInstance`
 records (the model and MVP matrices computed on the CPU exactly as the uniform path did, the light, alpha and the
 look: hit flash, status tint, champion aura) sit in `EntityInstanceRing`'s SSBO at binding 3. The plain programs'

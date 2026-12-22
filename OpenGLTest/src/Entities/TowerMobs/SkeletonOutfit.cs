@@ -1,11 +1,10 @@
 using System;
-using VoxelEngine.Content;
 
 namespace VoxelEngine.Entities.TowerMobs;
 
 /// <summary>
-/// The armor a tower skeleton wears, fixed at its spawn: leather or copper over its head, chest or legs, drawn as tinted
-/// shells over those parts (<see cref="RiggedMob.ArmorPieceOn"/>) and softening every blow it takes by a share per piece
+/// The armor a tower skeleton wears, fixed at its spawn: leather or copper over its head, chest or legs, drawn as fitted
+/// armor and softening every blow it takes by a share per piece
 /// (<see cref="DamageReduction"/>). One of <see cref="Count"/> outfits, so its <see cref="Code"/> fits four bits of the
 /// skeleton's wire byte (<see cref="Skeleton.PackLook"/>) and its save. A warrior often rolls leather and rarely a copper
 /// piece, an archer now and then a single leather piece (<see cref="Roll"/>). The pieces are a look, not items: they
@@ -30,9 +29,6 @@ public readonly record struct SkeletonOutfit
         [N, N, N], [L, N, N], [N, L, N], [N, N, L], [L, L, N], [N, L, L], [L, N, L], [L, L, L],
         [C, N, N], [N, C, N], [N, N, C], [C, L, N], [L, C, N], [N, C, L], [C, L, L], [L, C, L],
     ];
-
-    // The items whose sprite colors tint the shells: the leather piece of each slot, then the copper ingot
-    private static ushort[]? _tintItems;
 
     private SkeletonOutfit(int code) => Code = code;
 
@@ -93,24 +89,6 @@ public readonly record struct SkeletonOutfit
         "LegL" or "LegR" => 2,
         _ => -1,
     };
-
-    /// <summary>The item whose sprite color tints the shell over rig part <paramref name="part"/>, or 0 when no piece
-    /// covers it.</summary>
-    public ushort TintItemOn(string part)
-    {
-        var slot = SlotOf(part);
-        var tints = _tintItems ??=
-        [
-            ContentRegistry.RequireItem("leather_cap").Id, ContentRegistry.RequireItem("leather_tunic").Id,
-            ContentRegistry.RequireItem("leather_pants").Id, ContentRegistry.RequireItem("copper_ingot").Id,
-        ];
-        return At(slot) switch
-        {
-            SkeletonArmor.Leather => tints[slot],
-            SkeletonArmor.Copper => tints[SlotCount],
-            _ => 0,
-        };
-    }
 
     private static int Pick(float unit, int count) => Math.Min(count - 1, (int)(unit * count));
 }

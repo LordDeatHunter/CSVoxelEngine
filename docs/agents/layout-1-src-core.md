@@ -840,7 +840,7 @@ OpenGLTest/
         KingWindup.cs          # the Skeleton King attack winding up as it was aimed (variant, feet, facing, length, rise lines)
         SkeletonArmor.cs       # None / Leather / Copper: one piece of a skeleton's outfit
         SkeletonOutfit.cs      # GL-free: a skeleton's armor (one of 16 head/chest/legs outfits), its roll by role, its
-                               #   damage share and the item colors its shells are tinted by
+                               #   damage share and the rig parts covered by each slot
         SkeletonRattle.cs      # the skeletons' ambient bone rattle: a randomized timer plays a skeleton_rattle clip when a
                                #   skeleton is in earshot of the camera (World ticks it; injected play and random, GL-free)
         SkeletonKing.cs        # the tower boss (a RealmMob, IsBoss, IsUndead): slam, volley, summon, eruption and rain over one count,

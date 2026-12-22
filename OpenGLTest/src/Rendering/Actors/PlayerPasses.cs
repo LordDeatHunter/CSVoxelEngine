@@ -41,14 +41,7 @@ internal sealed class PlayerPasses : IDisposable
     private Mesh? _bobberMesh;
     private uint _bobberTexture;
 
-    // Armor shells, built on first use per (part, piece): the part's cuboids grown a little and tinted by the piece
-    private readonly Dictionary<(string Part, ushort Piece), Mesh> _armorMeshes = new();
-
-    // Each armor slot's authored model texture, uploaded on first use (0 for a slot whose model is missing)
-    private readonly uint[] _armorTextures = new uint[GearConfig.ArmorSlotCount];
-
-    /// <summary>How far an armor shell stands off the body, in blocks (a mob's shells too, <see cref="MobPasses"/>).</summary>
-    internal const float ArmorInflate = 0.03f;
+    private readonly Dictionary<ushort, ArmorMeshes?> _armor = [];
 
     /// <summary>The armor the local player wears, set once a frame by the world renderer; the mirror pass reads it too.</summary>
     internal ArmorLook LocalArmor { get; set; } = ArmorLook.None;
@@ -80,12 +73,8 @@ internal sealed class PlayerPasses : IDisposable
     /// <summary>The player shape being drawn: the Blockbench file when it loads, built-in Steve otherwise.</summary>
     internal PlayerRig PlayerRig { get; private set; } = PlayerRig.BuiltIn();
 
-    // Live views of the palette and the part meshes, for the shadow pass.
+    // Player skin, for the shadow pass.
     internal uint PlayerPaletteTex => _playerPaletteTex;
-
-    /// <summary>The 1x1 white texture an armor shell samples, so its vertex color alone tints it (a mob's shells too).</summary>
-    internal uint WhiteTexture => _whiteTex;
-    internal Dictionary<string, Mesh> PlayerMeshes => _playerMeshes;
 
     private TextureUnits Units => _owner.Units;
 
@@ -107,10 +96,8 @@ internal sealed class PlayerPasses : IDisposable
         _whiteTex = TextureLoader.Upload(gl, [255, 255, 255, 255], 1, 1, srgb: true);
     }
 
-    /// <summary>Draws one body part's mesh and then, when <paramref name="armor"/> covers it, each covering piece over it with
-    /// the same uniforms already set: its slot's authored armor model (<see cref="ArmorModels"/>) in the piece's color, or the
-    /// flat tinted shell when that model is missing. Puts the skin texture back after a piece.</summary>
-    private void DrawPart(string part, ArmorLook armor)
+    /// <summary>Wearable groups inherit the skin's current bone matrix in every view.</summary>
+    internal void DrawPart(string part, ArmorLook armor)
     {
         _playerMeshes[part].Render();
         if (armor.IsNone) return;
@@ -119,30 +106,16 @@ internal sealed class PlayerPasses : IDisposable
         {
             var piece = armor.PieceAt(slot);
             if (piece == 0 || Array.IndexOf(ArmorLook.PartsOf(slot), part) < 0) continue;
-            var model = ArmorModels.RigOf(slot);
-            if (!_armorMeshes.TryGetValue((part, piece), out var mesh))
+            if (!_armor.TryGetValue(piece, out var model))
             {
-                if (model != null && model.Parts.TryGetValue(part, out var armorPart))
-                    mesh = PlayerRig.BuildTintedMesh(_gl, armorPart, ArmorLook.ColorOf(piece));
-                else if (PlayerRig.Parts.TryGetValue(part, out var rigPart))
-                    mesh = PlayerRig.BuildArmorMesh(_gl, rigPart, ArmorInflate, ArmorLook.ColorOf(piece));
-                else
-                    return;
-                _armorMeshes[(part, piece)] = mesh;
+                if (ItemRegistry.TryGet(piece) is not GearItem gear) continue;
+                model = _armor[piece] = ArmorMeshes.Load(_gl, ArmorModels.PathOf(gear), ArmorLook.PartsOf(slot));
             }
-            Units.BindUnit(0, TextureTarget.Texture2DArray, model != null ? ArmorTexture(slot, model) : _whiteTex);
+            if (model == null || !model.Parts.TryGetValue(part, out var mesh)) continue;
+            Units.BindUnit(0, TextureTarget.Texture2DArray, model.Texture);
             mesh.Render();
             Units.BindUnit(0, TextureTarget.Texture2DArray, _playerPaletteTex);
         }
-    }
-
-    // The slot's armor model texture, uploaded once
-    private uint ArmorTexture(int slot, PlayerRig model)
-    {
-        if (_armorTextures[slot] == 0)
-            _armorTextures[slot] = TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight,
-                srgb: true);
-        return _armorTextures[slot];
     }
 
     /// <summary>
@@ -533,11 +506,9 @@ internal sealed class PlayerPasses : IDisposable
         foreach (var mesh in _playerMeshes.Values)
             mesh.Dispose();
         _playerMeshes.Clear();
-        foreach (var mesh in _armorMeshes.Values)
-            mesh.Dispose();
-        _armorMeshes.Clear();
-        foreach (var texture in _armorTextures)
-            if (texture != 0) _gl.DeleteTexture(texture);
+        foreach (var model in _armor.Values) model?.Dispose();
+        _armor.Clear();
+        _gl.DeleteTexture(_whiteTex);
         _gl.DeleteTexture(_playerPaletteTex);
     }
 }

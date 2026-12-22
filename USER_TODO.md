@@ -23,10 +23,6 @@
 - [ ] **Leaf fringe tiles** — `blocks/<species>_leaves_fringe_textureless.png` (oak, spruce, baobab, stone pine, mahogany) and `blocks/sky_oak_leaves_fringe.png` are cut from the leaf tiles by `tools/generate-leaf-fringe-textures.py` (the leaf texels kept inside ~26 seeded jagged clumps). Draw real sparse leaf-clump tiles (32x32, seamless, roughly a third covered, the tinted ones gray at a mean near 98), then delete the generator.
 - [ ] **Sawdust** — `items/sawdust.png` is a generated placeholder (`tools/generate-sawdust-sprite.py`, four colors);
   delete the script once it is replaced.
-- [ ] **Armor models** — `models/armor/{helmet,chestplate,leggings,boots,gloves}.bbmodel` were built through the Blockbench
-  MCP with a generated 32x32 grayscale plate texture (plate, chain, trim and visor tiles) that each piece's color tints.
-  Restyle in Blockbench as wanted: keep each group named and pivoted like the player model's part, every cube over its
-  part, and the texture grayscale (the piece color multiplies it).
 - [ ] **Steel spring** — `items/steel_spring.png` and `hot_steel_spring.png` are generated 32x32 five-color stand-ins
   (`tools/generate-steel-part-sprites.py`; delete it once they are replaced). Keep the hot one in the glowing ramp the
   other hot steel parts use.
@@ -38,20 +34,6 @@
 
 Paths are under `OpenGLTest/assets/textures/items/`. All sprites are 32x32 RGBA unless noted, with
 transparency around the shape.
-
-### Armor (all pieces)
-
-- [ ] **Leather set** — `leather_cap.png`, `leather_tunic.png`, `leather_pants.png`,
-  `leather_boots.png`, `leather_gloves.png`.
-- [ ] **Bronze set** — `bronze_cap.png`, `bronze_tunic.png`, `bronze_pants.png`,
-  `bronze_boots.png`, `bronze_gloves.png`.
-- [ ] **Iron set** — `iron_cap.png`, `iron_tunic.png`, `iron_pants.png`, `iron_boots.png`,
-  `iron_gloves.png`.
-
-A set's five pieces share one silhouette and bevel, dressed per material (stitching on leather,
-rivets on metal), so keep a replacement consistent with its set. A worn piece's shell is tinted by
-the **mean color of its sprite** (`ArmorLook.ColorOf`), so replacing one also changes the color the
-body wears.
 
 ### Accessories
 
@@ -158,12 +140,9 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 Made by `tools/generate-magmasteel-sprites.py` as palette swaps of the iron sprites (the gray metal repainted with a
 fixed six-shade ramp from black steel to an ember glow, the wooden haft kept): re-running puts the placeholders back
 (`--check` compares), so remove or repoint that generator with the replacement. All 32x32 but the sword, which keeps
-the iron sword's canvas. Worn armor is drawn in the mean color of its sprite (`ArmorLook.ColorOf`), so keep the
-pieces dark red-black.
+the iron sword's canvas.
 
 - [ ] **Magmasteel ingot** — `magmasteel_ingot.png`.
-- [ ] **Magmasteel armor** — `magmasteel_cap.png`, `magmasteel_tunic.png`, `magmasteel_pants.png`,
-  `magmasteel_boots.png`, `magmasteel_gloves.png`.
 - [ ] **Magmasteel tools and heads** — `magmasteel_sword.png`, `magmasteel_axe.png`, `magmasteel_pickaxe.png`,
   `magmasteel_sword_head.png`, `magmasteel_axe_head.png`, `magmasteel_pickaxe_head.png`.
 
@@ -180,16 +159,13 @@ replaced entry from its `SPRITES` list with the replacement.
 - [ ] **Lead, silver and gold tools** — `items/<metal>_pickaxe.png`, `_axe.png`, `_sword.png` and their `_head` sprites
   for lead, silver and gold (tin's, the metal recolored, the haft kept).
 - [ ] **Ingot and ring icons** — `items/<metal>_ingot.png` and `items/<metal>_ring.png` for lead, silver, gold, pewter, sterling and electrum (tin’s, recolored). The decorative gold block still uses the placeholder gold tile.
-- [ ] **Lead and silver armor** — `items/<metal>_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
-  (bronze's, recolored). Worn armor is drawn in the mean color of its sprite.
 - [ ] **Steel** — `items/steel_bloom.png`, the finished parts `items/steel_pickaxe_head.png`, `_axe_head`, `_sword_head`,
-  `_cap`, `_tunic`, `_pants`, `_boots`, `_gloves`, the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
+  the tools `steel_pickaxe.png`, `_axe`, `_sword`, and the glowing hot
   parts `items/hot_steel_<part>.png` (iron's, recolored blue-gray and ember-red).
 - [ ] **Hammers above bronze** — `items/{iron,steel,vulcanite,magmasteel}_hammer.png`, their `_hammer_head.png` and
   `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
-- [ ] **Sandworm uniques** — `items/wormscale_tunic.png` (the bronze tunic in sandy brown scale) and
-  `items/fang_dagger.png` (the copper dagger in bone ivory).
+- [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
 
 ## Blocks
 
@@ -355,8 +331,6 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   repaint freely; keep the groups `Torso` (root) > `Neck` > `Head`, `Tail`, `ArmR/ArmL/LegR/LegL` (+X is right, the head
   faces -Z) each with its `...Low` shin child (the `sleep` clip folds the legs at both joints), the deer kin clip names
   (`Deer.ValidateContent`), and the hump top near 2.1 blocks (`WildlifeConfig.CamelTuning` height).
-- [ ] **Camel drops** — `raw_camel.png`, `cooked_camel.png`: the venison sprites palette-swapped by
-  `tools/generate-game-meat-sprites.py camel`.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.

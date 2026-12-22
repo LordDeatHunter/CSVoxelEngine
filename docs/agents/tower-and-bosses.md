@@ -61,9 +61,9 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
   head/chest/legs combinations of `SkeletonArmor` None/Leather/Copper): a warrior wears leather with
   `SkeletonWarriorLeatherChance` and a copper piece with `SkeletonWarriorCopperChance`, an archer a single leather piece
   with `SkeletonArcherLeatherChance`. Each piece takes `SkeletonLeatherArmorShare`/`SkeletonCopperArmorShare` off every
-  blow (`Skeleton.ScaleDamage`, never below 1) and is drawn as a tinted shell over its rig part (`RiggedMob.ArmorPieceOn`,
-  `MobPasses.ArmorShell` on `PlayerRig.BuildArmorMesh`, the player's own shells: leather in the leather piece's
-  sprite color, copper in the copper ingot's; a helmet leaves its front open so the skull shows; the arms stay bare). The
+  blow (`Skeleton.ScaleDamage`, never below 1) and uses the matching group from `models/armor/<entity>_<material>.bbmodel`.
+  `MobPasses.ArmorOn` selects the leather or copper group per outfit slot. Both color and shadow draws use the
+  bone matrix, including during a fall. The skull stays visible through the helmet and the arms stay bare. The
   pieces are a look, not items (no copper armor exists): they never drop. The outfit is saved
   (`MobData.Outfit`) and rides the wire with the role in the item byte (`Skeleton.PackLook`, protocol 43), so a mirror
   draws the same skeleton. A scenario's `spawn` names the kind (`skeleton` or `skeleton_warrior`) and rolls the outfit.

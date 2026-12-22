@@ -54,10 +54,7 @@ internal sealed class MobPasses : IDisposable
     // The pass's mob draws, gathered and then drawn instanced, and the view-projection they are gathered through
     private readonly EntityInstanceBatch _batch = new();
     private Matrix4x4 _viewProj;
-    // The Chunk.CubeFaces index of the -Z face, the side a rig faces
-    private const int FrontFace = 0;
-    // Armor shells over realm mob parts (a tower skeleton's outfit), built on first use per (kind, part, tint item)
-    private readonly Dictionary<(EntityType Type, int Part, ushort Piece), Mesh> _armorShells = [];
+    private readonly Dictionary<(EntityType Type, SkeletonArmor Material), ArmorMeshes?> _outfits = [];
     // The flint item: the stone a goblin holds while it still has ammo.
     private ushort _flintId;
     private ushort _torchId;
@@ -308,7 +305,7 @@ internal sealed class MobPasses : IDisposable
         max = mob.Position + radius;
     }
 
-    // The kind's reach with its armor shells and all it can hold; kept once every held mesh it needs is there
+    // The kind's reach with its armor and all it can hold; kept once every held mesh it needs is there
     private float ReachOf(EntityType type, RigMeshes rig) => float.IsNaN(rig.Reach) ? MeasureReach(type, rig) : rig.Reach;
 
     // Apart from ReachOf because its closure is allocated on entry, for every mob a pass looks at
@@ -342,7 +339,20 @@ internal sealed class MobPasses : IDisposable
 
         for (var i = 0; i < held.Length; i++)
             held[i] = MathF.Max(held[i], Vector3.Max(Vector3.Abs(rig.Meshes[i].BoundsMin),
-                Vector3.Abs(rig.Meshes[i].BoundsMax)).Length() + 2f * PlayerPasses.ArmorInflate);
+                Vector3.Abs(rig.Meshes[i].BoundsMax)).Length());
+        // Reach is shared by all spawns of the kind, including mixed outfits.
+        if (type.Name is Skeleton.EntityName or Skeleton.WarriorEntityName)
+            foreach (var material in Enum.GetValues<SkeletonArmor>())
+            {
+                if (material == SkeletonArmor.None || Outfit(type, material) is not { } outfit) continue;
+                foreach (var (part, mesh) in outfit.Parts)
+                {
+                    var index = rig.Skeleton.IndexOf(part);
+                    if (index >= 0)
+                        held[index] = MathF.Max(held[index], Vector3.Max(Vector3.Abs(mesh.BoundsMin),
+                            Vector3.Abs(mesh.BoundsMax)).Length());
+                }
+            }
         var reach = rig.Skeleton.Reach(type.Model.Animations, i => held[i]);
         if (complete) rig.Reach = reach;
         return reach;
@@ -352,7 +362,7 @@ internal sealed class MobPasses : IDisposable
     internal static Matrix4x4 HeldStone(RigMeshes rig, ReadOnlySpan<Matrix4x4> parts) =>
         Matrix4x4.CreateScale(Goblin.HeldStoneScale) * rig.Skeleton.HandAnchor(Goblin.HandPart, parts);
 
-    // Every part of one rigged mob that may reach a pixel of the frustum, with its armor shells, then the items its
+    // Every part of one rigged mob that may reach a pixel of the frustum, with its armor, then the items its
     // kind holds
     private void GatherRigParts(RiggedMob mob, RigMeshes rig, ReadOnlySpan<Matrix4x4> parts, in Frustum frustum,
         EntityLightSample light, in Matrix4x4 effect, in EntityInstance look)
@@ -361,15 +371,10 @@ internal sealed class MobPasses : IDisposable
         {
             var model = rig.PartMatrix(mob, parts, i, _owner.LightSource) * effect;
             var mesh = rig.Meshes[i];
-            var piece = mob.ArmorPieceOn(rig.PartNames[i]);
-            var shell = piece != 0 ? ArmorShell(mob.Type, rig, i, piece) : null;
-            // A shell is the part grown a little, so it may reach a pixel the part does not
-            if (!frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax)
-                && (shell == null || !frustum.MayDraw(model, shell.BoundsMin, shell.BoundsMax)))
-                continue;
-            Add(mesh, rig.Texture, model, light, look);
-            // The shell is tinted by the piece's item color over the white texture
-            if (shell != null) Add(shell, _owner.Players.WhiteTexture, model, light, look);
+            if (ArmorOn(mob, rig.PartNames[i]) is { } armor && frustum.MayDraw(model, armor.Mesh.BoundsMin, armor.Mesh.BoundsMax))
+                Add(armor.Mesh, armor.Texture, model, light, look);
+            if (frustum.MayDraw(model, mesh.BoundsMin, mesh.BoundsMax))
+                Add(mesh, rig.Texture, model, light, look);
         }
         GatherHeldItems(mob, rig, parts, frustum, light, effect, look);
     }
@@ -397,17 +402,21 @@ internal sealed class MobPasses : IDisposable
         _batch.Add(mesh, texture, light.Glows, look);
     }
 
-    // The armor shell of one part: the part's cuboids grown a little and tinted by the piece's item color over the white
-    // texture (the player's own shells, PlayerPasses.DrawPart), built on first use; null when the rig lacks the part
-    private Mesh? ArmorShell(EntityType type, RigMeshes rig, int part, ushort piece)
+    /// <summary>The same fitted piece follows the bone in the color, reflection and shadow passes.</summary>
+    internal (Mesh Mesh, uint Texture)? ArmorOn(RiggedMob mob, string part)
     {
-        if (_armorShells.TryGetValue((type, part, piece), out var shell)) return shell;
-        if (!rig.Rig.Parts.TryGetValue(rig.PartNames[part], out var rigPart)) return null;
-        // A helmet leaves the front (-Z, the model's facing) open, so the skull's face shows through it
-        shell = PlayerRig.BuildArmorMesh(_gl, rigPart, PlayerPasses.ArmorInflate, ArmorLook.ColorOf(piece),
-            rig.PartNames[part] == "Head" ? FrontFace : -1);
-        _armorShells[(type, part, piece)] = shell;
-        return shell;
+        if (mob is not Skeleton skeleton) return null;
+        var material = skeleton.Outfit.At(SkeletonOutfit.SlotOf(part));
+        if (material == SkeletonArmor.None || Outfit(mob.Type, material) is not { } outfit) return null;
+        return (outfit.Parts[part], outfit.Texture);
+    }
+
+    private ArmorMeshes? Outfit(EntityType type, SkeletonArmor material)
+    {
+        if (!_outfits.TryGetValue((type, material), out var model))
+            _outfits[(type, material)] = model = ArmorMeshes.Load(_gl, ArmorModels.OutfitPath(type.Name, material),
+                ArmorModels.OutfitParts);
+        return model;
     }
 
     // One mob's look (its hit flash, its status tint and a champion's aura) as the record its draws start from
@@ -453,8 +462,7 @@ internal sealed class MobPasses : IDisposable
         foreach (var rig in _rigs.Values)
             rig.Dispose();
         _rigs.Clear();
-        foreach (var shell in _armorShells.Values)
-            shell.Dispose();
-        _armorShells.Clear();
+        foreach (var outfit in _outfits.Values) outfit?.Dispose();
+        _outfits.Clear();
     }
 }

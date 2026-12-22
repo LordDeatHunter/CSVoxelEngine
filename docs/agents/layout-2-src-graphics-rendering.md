@@ -526,8 +526,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerPhysics.cs         # walk/fly/swim input -> body position (moved through BodyCollision),
                                #   knockback, water state, pass-through and ground-friction probes; owns and ticks the ViewShake
       PlayerRig.cs             # the posed shape: pivots, cuboids, skin palette, mesh building (Blockbench or Steve)
-      ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers, a piece's color
-      ArmorModels.cs           # the Blockbench armor model per slot (models/armor), loaded once, the rig each piece draws from
+      ArmorLook.cs             # what armor a body wears (an item id per slot), the parts each slot covers
+      ArmorModels.cs           # loads textured Blockbench rigs per wearable item or skeleton outfit
       ShoulderRig.cs           # the F5 rig (mode cycle, shoulder offset march, tilted view direction, orbit body facing)
                                #   and the crosshair raycast along it
       SinkLayer.cs             # GL-free sink-block rule: the solid part of a sink block, feet in its soft layer,
@@ -649,8 +649,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   sandworm gathered into an EntityInstanceBatch, one instanced draw per part mesh;
                                #   the slime mesh and skin, one RigMeshes per clip-animated kind, SlimeTransform,
                                #   a rigged kind's held items (EntityType.Held) at their hands; every part, armor
-                               #   shell and held item is skipped when Frustum.MayDraw says it cannot reach a
+                               #   piece and held item is skipped when Frustum.MayDraw says it cannot reach a
                                #   pixel of the pass's view (entity pass and water mirror alike)
+        ArmorMeshes.cs         # wearable project meshes and skin shared across color and shadow draws
         BoneFall.cs            # detached skeleton bones and equipment, shared by color and shadow passes
         RigMeshes.cs           # one clip-animated kind's rig, part meshes (in its RigSkeleton's order), skin and reach, and
                                #   each part's and held item's matrix (posed, or fallen off: BoneFall)
