@@ -421,10 +421,10 @@ internal static class LodVoxelMesher
             BiomeTintPalette? palette, ushort waterSurface)
         {
             var submerged = waterSurface != 0;
-            // A region's indices travel 16-bit (LodNetCodec); a region this dense is far beyond any real one, so stop
-            if (vertices.Count > ushort.MaxValue - 3)
+            var most = ReferenceEquals(vertices, _waterVertices) ? LodRegion.MaxWaterVertices : LodRegion.MaxVertices;
+            if (vertices.Count >= most)
             {
-                if (!_full) Log.WriteLine($"[lod] region L{_level} ({_rx}, {_rz}) passed {ushort.MaxValue} vertices");
+                if (!_full) Log.WriteLine($"[lod] region L{_level} ({_rx}, {_rz}) passed {most} vertices");
                 _full = true;
                 return;
             }

@@ -51,8 +51,15 @@ public class LodRegion : IDisposable
         return dx * dx + dz * dz <= reach * reach;
     }
 
-    // Rent sizes for a region build's output lists; a list grows past them when a region needs it and the mesher
-    // stops at the 16-bit index limit of the wire (LodNetCodec), so these only decide how often the pooled lists grow.
+    /// <summary>The most vertices the mesher gives a region's opaque mesh, which with <see cref="MaxWaterVertices"/>
+    /// keeps it inside one transfer (<c>LodNetCodec.MaxLogicalBytes</c>). Cave country near the surface reaches 140,000.</summary>
+    public const int MaxVertices = 3 << 16;
+
+    /// <summary>The most vertices of a region's fluid sheets.</summary>
+    public const int MaxWaterVertices = 3 << 14;
+
+    // Rent sizes for a region build's output lists; a list grows past them when a region needs it, so these only decide
+    // how often the pooled lists grow.
     public const int MeshVertexCapacity = 24576;
     public const int MeshIndexCapacity = 36864;
     public const int WaterVertexCapacity = 4096;

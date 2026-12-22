@@ -517,8 +517,10 @@ public static class NetFraming
     /// they had grown into, and the camel (<see cref="NetEntityKind.Camel"/>) joins them; an older peer would build
     /// the wrong entity from every animal.
     /// 143: the <see cref="NetMessage.PickupFx"/> message, every drop collected near a player (its sparkle and sound);
-    /// an older client would not know the message.</summary>
-    public const int ProtocolVersion = 143;
+    /// an older client would not know the message.
+    /// 144: a far-LOD region travels without its indices and may hold more than 65,536 vertices (<see cref="LodNetCodec"/>);
+    /// an older peer would refuse it.</summary>
+    public const int ProtocolVersion = 144;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

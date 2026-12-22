@@ -219,6 +219,10 @@ public class LodManager
 
     public void Update(ChunkManager chunkManager, double deltaTime = 0)
     {
+        if (_camera != null)
+            _claims.AdvanceHolds((MathUtils.FloorToInt(_camera.Position.X / Chunk.Size),
+                MathUtils.FloorToInt(_camera.Position.Z / Chunk.Size)), deltaTime);
+
         // Every column the scanner recorded or an edit re-read since the last frame rebuilds its regions; drained
         // without a camera too, so a server (which builds regions on request) still hears of every change
         while (Cells.TryDequeueChanged(out var cx, out var cz, out var levels))
@@ -262,6 +266,7 @@ public class LodManager
         // A region added above draws nothing until this pass gives it its runs, in the very frame it appears
         using (TraceRecorder.Zone("lod.cover"))
             _coverPass.UpdateCoverFlags(chunkManager, camChunk);
+        _claims.ReleaseHeld();
     }
 
     /// <summary>

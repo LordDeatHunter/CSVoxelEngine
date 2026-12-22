@@ -826,7 +826,7 @@ regions (protocol 69 `LodRegionBegin`/`Page`/`Complete`, at most `NetLodInFlight
 outstanding). The server holds at most one 12 MiB logical region serialization at a time and
 sends at most eight 64 KiB pages per Pump. A checked nonce, ordered page count and SHA-256 guard
 the client's one active assembly; its ACK or cancellation returns one client credit. The
-`LodNetCodec` payload carries the server's region mesh (its opaque and water lists) and its chunk-volume group table
+`LodNetCodec` payload carries the server's region mesh (its opaque and water vertices; the client writes the indices, every quad's being the same) and its chunk-volume group table
 (`LodGroup`, refused unless every group addresses whole quads inside its lists and a column inside the region); the
 vertex layers are remapped to the client's atlas before upload, and the client never reads `ColumnCache`
 or `TreeGenerator`. A narrowly internal apply callback lets headless component tests inspect

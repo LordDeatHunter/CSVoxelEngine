@@ -33,15 +33,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### Main thread
 
-- [ ] **`F63` LOD regions rebuilt while real chunks hide them** - P2, M.
-  - **Files**: `Lod/LodRegionClaims.cs` (`MarkColumnChanged`), `Lod/Cells/LodFarScanner.cs`, `LodManager.cs`. Any changed column
-    rebuilds and re-uploads its region, covered or not. In the captures one region next to the player logged its vertex cap 78
-    times in 57 s. Hold the rebuild until the region is about to show, and find what keeps dirtying it.
-  - **Win**: *estimated* 0.01-0.03 ms, plus fewer 1-3 ms `lod` frames. **Invariant**: a held region is rebuilt before it shows.
-  - [ ] **A bug in the same place**: `LodVoxelMesher.AddQuad` stops at 65,535 vertices and silently drops the rest of the region, on
-    the assumption that no real region gets there. The captures log it 50-510 times each, so parts of the far terrain can be missing.
-    Split such a region or send 32-bit indices (`LodNetCodec`, a protocol bump).
-
 - [ ] **`F64` Per-frame walks for torches and steam** - P2, S.
   - **Files**: `Particles/AmbientEffects.cs`. Both loop over all of `Renderable` testing a field that is null almost everywhere;
     `ChunkRenderLists.ChestChunks` already shows the pattern for a short list.
@@ -791,6 +782,13 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **LOD regions wait for their rebuild (F63)** (2026-12-22, RTX 3070, one `perf-bench` run each side): water running through the caves near
+  spawn changed ~7,200 chunks a run and rebuilt the same few regions over and over. A region real chunks hide now waits until it may show, and
+  one that draws is rebuilt at most every 2 s (`LodRebuildHold`): 1,784 -> 662 builds, 61 -> 15 M vertices built and uploaded, `lodBuild`
+  10.3 -> 3.4 s of worker time. The frame did not move (settled is GPU-bound). **The bug beside it is fixed too**: regions near spawn reach
+  139,000 vertices and the 16-bit stop dropped everything past 65,535 (225 of 1,398 level-0 builds). The wire no longer carries indices
+  (protocol 144), the stop is 196,608, and `lodPass` GPU stayed at 0.14 / 0.22 / 0.11 ms.
 
 - **Map scan by what the tile can show (F22)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): a meshed chunk below the
   lowest one its column's tile looked into no longer rescans it (`MapTile.LowestChunk`), a scan reads whole chunks instead of cells, the

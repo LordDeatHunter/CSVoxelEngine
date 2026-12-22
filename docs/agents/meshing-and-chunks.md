@@ -230,8 +230,8 @@ spruce forest with Fancy Leaves (open leaf faces, fringe fins, snow on the leave
 old `ushort` lists stopped emitting there, which dropped the chunk's last-built quads (the per-cell logs and snow
 layers, built after the greedy faces) while the cells stayed solid. The meshes that reuse the emitters (the mining pop's
 `BlockPopGeometry`, `CellMesher`, `BlockCubeCache`'s debris and drop cubes, a felled tree) go through `Mesh`'s `uint`
-constructor. The far LOD shares the pool's lists but keeps a per-region 65,536-vertex stop, because `LodNetCodec`
-sends a region's indices 16-bit. `GreedyMeshingTests` (`AFullLeafChunkDrawsEveryFaceOnBothPaths`,
+constructor. The far LOD shares the pool's lists but stops a region at `LodRegion.MaxVertices` (196,608), so it fits one `LodNetCodec`
+transfer. `GreedyMeshingTests` (`AFullLeafChunkDrawsEveryFaceOnBothPaths`,
 `AChunkOfManyQuadShapesDrawsEveryCell`).
 
 **Chests are not meshed.** A chest block (`BlockType.Chest`) emits no quads: `GenerateMeshDataFromSnapshot` records its

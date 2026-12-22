@@ -181,6 +181,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   BuildMeshData forwards to LodVoxelMesher
       LodRegionClaims.cs       # the LodGen claim and build protocol: queued/dirty/building/waiting sets, the closest-first
                                #   scan, the in-flight cap, the finished-build queue, MarkColumnChanged
+      LodRebuildHold.cs        # which changed regions wait for their rebuild: hidden behind real chunks, or rebuilt a moment ago
       LodRegionSet.cs          # the main-thread region set: RegionList swap-removes and the region-set version
       LodVoxelMesher.cs        # the region mesher: recorded cells into culled, direction-shaded, greedy-merged faces per chunk-volume
                                #   group in Z order, water as sheets at their real surface, faces under it wet like a chunk's,
