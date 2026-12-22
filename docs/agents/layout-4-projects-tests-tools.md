@@ -419,7 +419,6 @@ tools/                                # asset generators: models, animation clip
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
-  generate-shield-sprites.py          # deterministic placeholder sprites of the five shields and the hot steel shield; USER_TODO.md
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from

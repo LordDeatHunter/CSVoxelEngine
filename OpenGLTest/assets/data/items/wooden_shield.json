@@ -1,5 +1,5 @@
 {
-  // A plank shield: the first guard that turns a heavy blow. Crafted from planks and a branch. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
+  // A plank shield: the first guard that turns a heavy blow. Crafted from planks and a branch. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
   "name": "Wooden Shield",
   "texture": "assets/textures/items/wooden_shield.png",

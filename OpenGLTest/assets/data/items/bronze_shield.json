@@ -1,5 +1,5 @@
 {
-  // The wooden shield trimmed with bronze rings. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
+  // The wooden shield trimmed with bronze rings. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
   "name": "Bronze Shield",
   "texture": "assets/textures/items/bronze_shield.png",

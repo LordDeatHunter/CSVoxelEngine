@@ -1,5 +1,5 @@
 {
-  // The wooden shield rimmed and bossed with copper rings: sturdier, and a block costs less stamina. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
+  // The wooden shield rimmed and bossed with copper rings: sturdier, and a block costs less stamina. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
   "name": "Copper Shield",
   "texture": "assets/textures/items/copper_shield.png",

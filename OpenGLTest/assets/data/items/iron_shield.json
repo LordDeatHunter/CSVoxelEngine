@@ -1,5 +1,5 @@
 {
-  // The wooden shield bound in iron rings. Placeholder sprite (tools/generate-shield-sprites.py, USER_TODO.md). Held in the offhand it guards with a
+  // The wooden shield bound in iron rings. Held in the offhand it guards with a
   // held right-click (CB-4); a block wears one point of durability.
   "name": "Iron Shield",
   "texture": "assets/textures/items/iron_shield.png",
