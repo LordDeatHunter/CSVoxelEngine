@@ -23,7 +23,7 @@ SKIP_PHASES = {'', 'travel'}
 
 def run_one(root, scenario, log, graphics, arms, extra, time_of_day, timeout):
     game = root / 'OpenGLTest'
-    exe = game / 'bin/Release/net9.0' / ('VoxelEngine.exe' if os.name == 'nt' else 'VoxelEngine')
+    exe = game / 'bin/Release/net10.0' / ('VoxelEngine.exe' if os.name == 'nt' else 'VoxelEngine')
     if not exe.exists():
         sys.exit(f'No Release build at {exe}; run: dotnet build OpenGLTest/VoxelEngine.csproj -c Release')
     script = Path(scenario)

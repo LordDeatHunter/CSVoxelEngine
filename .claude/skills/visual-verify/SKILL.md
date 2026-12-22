@@ -19,7 +19,7 @@ Build/test cannot prove a rendering or feel change. Use a scripted scenario, not
 dotnet build VoxelEngine.sln -c Release
 $env:VOXEL_SCRIPT = "<abs path to scenario.json>"   # e.g. OpenGLTest/visual-examples/water.json
 $env:VOXEL_TIME = "147"                              # optional, see table
-Start-Process OpenGLTest/bin/Release/net9.0/VoxelEngine.exe -WorkingDirectory OpenGLTest `
+Start-Process OpenGLTest/bin/Release/net10.0/VoxelEngine.exe -WorkingDirectory OpenGLTest `
   -RedirectStandardOutput <scratchpad>/run.log
 ```
 - The working directory MUST contain `assets/` (`OpenGLTest/` or the output dir). Shaders load from `OpenGLTest/assets/shaders` source, not bin.

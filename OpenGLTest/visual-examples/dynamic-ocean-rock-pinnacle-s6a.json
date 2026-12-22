@@ -1,6 +1,6 @@
 {
   // S6a natural views. From OpenGLTest/ use the storeless VOXEL_SCRIPT path:
-  // DOTNET_ROLL_FORWARD=LatestMajor VOXEL_TIME=147 \
+  // VOXEL_TIME=147 \
   // VOXEL_SPAWN=-1174.5,-116.5,-2994.5 VOXEL_LOOK=180,-26.565 \
   // VOXEL_SCRIPT=visual-examples/dynamic-ocean-rock-pinnacle-s6a.json dotnet run --no-build -c Release
   // Program applies WorldSeed.Default (1337) + Dynamic before creating this storeless world.

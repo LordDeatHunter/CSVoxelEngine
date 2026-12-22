@@ -1,6 +1,6 @@
 {
   // Dynamic seed 1337 storeless visual scenario. From OpenGLTest/:
-  // DOTNET_ROLL_FORWARD=LatestMajor VOXEL_TIME=690 VOXEL_SPAWN=-8016.5,30.5,2437.5 \
+  // VOXEL_TIME=690 VOXEL_SPAWN=-8016.5,30.5,2437.5 \
   // VOXEL_LOOK=37.9,-38.3 VOXEL_SCRIPT=visual-examples/dynamic-dunes.json \
   // dotnet run -c Release --no-build
   // Face views include natural foreground sand; the lifted view shows player hands.

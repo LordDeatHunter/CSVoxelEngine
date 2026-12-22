@@ -211,7 +211,7 @@ split of the `lighting` row, and `gc0/1/2` pauses) and writes a Chrome trace at 
 https://ui.perfetto.dev or `tools/profiling/analyze-trace.py <log> <trace>` (per-call percentiles, worst
 frames with their sections, worker busy time); off it costs one bool test. For method-level hotspots on
 every thread, run the game under `dotnet-trace collect --profile dotnet-sampled-thread-time,gc-collect -o
-x.nettrace -- ./bin/Release/net9.0/VoxelEngine.exe` (a global tool), `dotnet-trace convert --format
+x.nettrace -- ./bin/Release/net10.0/VoxelEngine.exe` (a global tool), `dotnet-trace convert --format
 speedscope` it (pass absolute paths; it appends `.speedscope.json`), then
 `tools/profiling/speedscope-hotspots.py <file> [focus...]` (per thread group: exclusive and inclusive share of
 busy time, children of each focus method) and `speedscope-callers.py <file> <thread-signature> <method>`

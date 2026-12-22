@@ -163,10 +163,6 @@ What streaming still pays is upload bytes (F18). Everything P3 waits for a new c
 
 #### Builds
 
-- [ ] **`F78` Ship the runtime that is measured** - P2, S. Local runs roll forward to .NET 10, but the release publishes net9.0 with its own
-  .NET 9. Retarget all projects to net10.0. No speed difference was found; the point is that measurements match what players run.
-  **Invariant**: the worldgen hashes, since float code may differ between JIT versions.
-
 ### B. Worldgen, meshing and streaming
 
 Ranked by the G1 split (`WorldgenCostProbe`, medians of 3).
@@ -260,7 +256,7 @@ Follow `.claude/skills/perf-capture/SKILL.md`: Release only, interleaved before/
 worktree, `// TEMP-DIAG` counters stripped before commit. The fly, run from `OpenGLTest/`:
 
 ```powershell
-$env:DOTNET_ROLL_FORWARD='LatestMajor'; $env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; & "$HOME\.dotnet\dotnet.exe" run --project VoxelEngine.csproj -c Release --no-build
+$env:VOXEL_DEBUG='1'; $env:VOXEL_TIME='60'; $env:VOXEL_SCRIPT='visual-examples/perf-fly.json'; dotnet run --project VoxelEngine.csproj -c Release --no-build
 ```
 
 Scenarios: `perf-fly` (10 s settle at spawn, sprint legs over land, the bay near (228,-138), a far
@@ -268,7 +264,7 @@ teleport to (-120,100)), `tree-perf`, `lod-horizon`. Headless probes, one per in
 filter run in parallel collections and inflate the mesh probe by ~25%), from the repo root:
 
 ```powershell
-$env:DOTNET_ROLL_FORWARD='LatestMajor'; & "$HOME\.dotnet\dotnet.exe" test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
+dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release --filter "FullyQualifiedName~<Probe>" --logger "console;verbosity=detailed"
 ```
 
 The probes assert no timing and print through `ITestOutputHelper`:
@@ -653,6 +649,9 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **The projects target .NET 10 (F78)** (2026-12-22): local runs already rolled forward to it while releases shipped .NET 9, so measurements now
+  match what players run, and no `DOTNET_ROLL_FORWARD` is needed. Same worldgen hash (`RingFillProbe`); no speed difference expected.
 
 - **The tower collapse no longer wakes the leaf decay for bare stone (F14)** (2026-12-22, i5-12600KF, `TowerCollapseCostProbe`, server GC, one run
   each): scheduling the decay around every written cell was 82-87% of the step. A write that no leaf, wood or trunk ground is part of now

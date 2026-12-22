@@ -10,7 +10,7 @@ This skill is the procedure for applying them without breaking the world.
 
 ## Non-negotiables
 
-- **Release only.** `DOTNET_ROLL_FORWARD=LatestMajor dotnet build VoxelEngine.sln -c Release` and
+- **Release only.** `dotnet build VoxelEngine.sln -c Release` and
   `dotnet test OpenGLTest.Tests/VoxelEngine.Tests.csproj -c Release` (~50 s, 2400+ tests).
   Never verify in Debug; the game's behavior claims are Release measurements.
 - **The build and tests stay green between commits.** A cleanup commit that leaves the tree
@@ -35,8 +35,8 @@ Prefer `rg`/Grep over guesswork. Useful recon commands (PowerShell):
   `Color`-legit hits like `oncologist`; check each). The stems are British on purpose: never
   convert this list. Substring false positives to skip: `TranslucentRenderable`,
   `ModelLoader`/`BbmodelLoader`, `FuelLocal`, `Silk.NET.Maths`, `optimistic`.
-- Dead code: the plain build reports none of it. Measure with `DOTNET_ROLL_FORWARD=LatestMajor
-  dotnet build VoxelEngine.sln -c Release -p:GenerateDocumentationFile=true
+- Dead code: the plain build reports none of it. Measure with `dotnet
+  build VoxelEngine.sln -c Release -p:GenerateDocumentationFile=true
   -p:EnforceCodeStyleInBuild=true -p:AnalysisModeStyle=All -p:NoWarn=CS1591 --no-incremental
   -clp:NoSummary > <scratchpad>/stylebuild.log 2>&1`, on the command line only (never in a
   csproj, Directory.Build.props, .editorconfig or .globalconfig). Grep only IDE0005 (unused

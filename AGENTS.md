@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project overview
 
-A Minecraft-style voxel engine written in C# on .NET 9, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
+A Minecraft-style voxel engine written in C# on .NET 10, using **Silk.NET** (windowing, input, OpenGL bindings) and StbImageSharp for texture loading. It renders an infinite, procedurally generated world (FastNoiseLite OpenSimplex2 noise) with chunk streaming, an underground of 3D-noise caves, worm-carved tunnels and heightmap ravines, a hell of endless cavern layers below a barrier band and floating sky islands above the clouds (see "Layers: hell below, sky above"), binary greedy chunk meshing with ambient occlusion (plain cubes are culled by bitmask and merged into larger quads wherever the result is pixel-identical; procedural blocks and fluids keep per-quad emitters — see "Chunk meshing"), frustum culling, block breaking/placement via raycast, and simple player physics (gravity, jumping, collision). The player spawns standing on the terrain at the origin (`SpawnOverrides.SpawnPosition`), or where they left a saved world; worlds are created, listed and opened from a main menu and saved to disk (see "Launch flow" and "Saves").
 
 The renderer requires an **OpenGL 4.6 core** context: `WindowManager` requests `APIVersion(4, 6)`
 with `ContextProfile.Core`, and every shader under `assets/shaders/` declares `#version 460 core`.
@@ -35,11 +35,9 @@ explicit `-c Release`, and Rider's run configuration follows the solution config
 dropdown, which must be set to `Release | Any CPU`. Use `-c Debug` only when you need
 breakpoints. The startup line `Build: Release | debugger ...` confirms which one is running.
 
-All csprojs target **net9.0**, but the code uses C# 14 (null-conditional assignment such as
-`mouse?.MouseUp += ...`, first-class span conversions), so building needs the **.NET 10 SDK**: an
-older SDK (e.g. the 9.0.100 in `~/.dotnet`) fails with CS0079/CS0131/CS0411. Use the SDK 10 launcher
-and, on a machine that only has the 10 runtime, prefix every `dotnet` command with
-`DOTNET_ROLL_FORWARD=LatestMajor` or the build and the tests refuse to run at all.
+All csprojs target **net10.0** and the code uses C# 14 (null-conditional assignment such as
+`mouse?.MouseUp += ...`, first-class span conversions), so building needs the **.NET 10 SDK**; an
+older one (e.g. the 9.0.100 in `~/.dotnet`) cannot build it. Use the SDK 10 launcher.
 
 ## Where things are documented
 

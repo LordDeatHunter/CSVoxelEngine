@@ -4,7 +4,7 @@ File tree of `OpenGLTest/` (part 1 of 4): the src root, App, Audio, Chunks, Conf
 
 ```
 OpenGLTest/
-  VoxelEngine.csproj           # the game (net9.0); <None Update> rules copy assets/ to the output directory
+  VoxelEngine.csproj           # the game (net10.0); <None Update> rules copy assets/ to the output directory
   GlobalUsings.cs              # project-wide usings: VoxelEngine.Core and the Shader alias (see "Code organization")
   src/                         # the app entry and the core types only (Program, World and its phase/seed/load gate, BlockType)
     Program.cs                 # entry point and composition root: window callbacks, the components, the AppScreen

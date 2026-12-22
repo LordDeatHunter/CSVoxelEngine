@@ -2,13 +2,12 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>default</LangVersion>
         <Nullable>annotations</Nullable>
         <AssemblyName>VoxelEngine.Server</AssemblyName>
         <RootNamespace>VoxelEngine.Server</RootNamespace>
-        <RollForward>LatestMajor</RollForward>
         <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
         <TieredPGO>true</TieredPGO>
     </PropertyGroup>

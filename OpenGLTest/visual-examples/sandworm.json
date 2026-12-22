@@ -1,7 +1,7 @@
 {
   // Sandworm check (plans/SANDWORM.md): run from OpenGLTest/ at noon
   //   $env:VOXEL_SCRIPT='visual-examples/sandworm.json'; $env:VOXEL_TIME='147'
-  //   bin/Release/net9.0/VoxelEngine.exe
+  //   bin/Release/net10.0/VoxelEngine.exe
   // The deep desert of biome-grade.json at (256, 0), ground 9. A flying (so immune, but still hunted) camera
   // hovers 6 blocks over the sand looking east; the worm spawns burrowed 20 blocks ahead and is filmed every 0.6 s:
   // the thump (sand and a rumble), the dig with sand churning at its surfacing point, the breach, the air,
