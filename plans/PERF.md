@@ -105,29 +105,6 @@ costs 49-145 ms, of which 69% is tree batch growth, 24% worm cells and 6% neighb
 targets the first two: they amortize over a 64x64 cell in game, and only a cold-start measurement in game would
 justify one.
 
-- [ ] **`G5` Hoist per-chunk-column work out of `TerrainGenerator.Compute`** (bit-identical).
-  - **Files**: `WorldGen/TerrainGenerator.cs`, `BiomeClassifier.cs`, `TerrainSites.cs`, `TerrainPeaks.cs`,
-    `TerrainIslands.cs`, `GreatLakes.cs`. Count noise and site reads per `Compute` first (`// TEMP-DIAG`,
-    `WorldgenReads`-style); then gather the sites reaching the 16x16 column once, iterate them in the same order, and
-    dedupe same-(x, z) re-reads such as repeated `BiomeWeights` calls. Late, optional: a `Vector256` 2D OpenSimplex2
-    in a separate file, only if bit-identical (same operation order, no FMA).
-  - **Win**: measured (G1): `Compute` costs 0.24-0.33 ms per column warm in every category and about the same cold,
-    except a great lake at 0.88 cold / 0.23 warm (its site verdict build; 4 columns). In a chunk fill it is the
-    `Columns` stage: 3-6% of a cold fill (13% sea floor), all 6.5 ms of a cold sky chunk (the tree-reach neighbor
-    columns), ~0.1% warm. So it matters for cold column fills and every LOD prefetch (the ~41 s cold far sweep), not
-    for a warm fill. **Verify**: G1 pairs, identity recipe, `LodBuildCostProbe`. **Invariant**: pure in position and
-    seed; summation order kept.
-
-- [ ] **`G8` LOD region build** (bit-identical; after G5; L2 median 80 ms on 2026-10-31).
-  - **Files**: `Lod/LodMeshBuilder.cs`, `LodRegionClaims.TryBuildOneRegion`. Candidates: a prefetch order that hits
-    already-cached columns; a heights-only column path for levels >= 1 skipping the carver-only fields
-    (`EntranceWeight`, `CaveIntensity`), only if a split of `Compute` shows they cost, with no double caching.
-  - **Win**: estimated, the cold far sweep. G1 timed whole `Compute` only: at 0.25-0.33 ms a column, a level-2
-    region's 324 prefetched columns come to 81-107 ms against the 80 ms L2 median, so `Compute` dominates a cold
-    build. Whether `EntranceWeight`/`CaveIntensity` cost anything inside it is still open. **Verify**:
-    `LodBuildCostProbe` pairs. **Invariant**: LOD nesting and burial; identical region meshes (`LodBuildPoolTests`);
-    no more LodGen threads.
-
 - [ ] **`G9` Saved-world restore IO** (measure only).
   - **Files**: `Saves/ChunkSaveStore.cs` (one Deflate file per modified chunk), `Chunk.RestoreFrom` (on the generation
     worker), `WorldLoadGate`. Time a large save's loading phase before proposing region files (a save-format change).
@@ -137,19 +114,6 @@ justify one.
     stores 2-byte indices per cell), so any restore IO number taken before then predates the format. Palette chunk
     storage (also 2026-11-10) kept the v3 bytes identical; a restore now ends in `ChunkBlocks.FromDense` (or a clone
     of an already compact snapshot), a few us a chunk on the worker.
-
-- [ ] **`G10` A/B the per-id tables now that they are not `static readonly`** (measure first).
-  - **Files**: `BlockType.cs` (the per-id tables, sized at load by `Content/Blocks/BlockTables.Allocate`), and their
-    hot readers: `ChunkMesher`/`ChunkMeshBuilder`, `ChunkLighting`, `ChunkTerrainFill` and the feature stamps,
-    `Simulation/Fluids`. Widening ids to `ushort` dropped `readonly` from the tables, so the JIT can no longer fold
-    them as constants. The memory side is settled: palette chunk storage (`Chunks/ChunkBlocks`) holds the 17,077-chunk
-    rest ring's ids in ~49.6 MB against 136.6 MB dense (RTX 3070 machine, 2026-11-10; see "Palette chunk storage"
-    under Landed results); the light flood's dense id snapshot is still ~195 KB per mesh build.
-  - **Win**: unknown; the palette-storage capture compared against d29c0735 (already widened), so the table A/B
-    itself is still unmeasured. Hoist a table into a local in any hot
-    loop that still reads it per cell (`ChunkLighting.SpreadLight` already does). **Verify**: perf-fly fps pairs,
-    `MeshBuildCostProbe` and `WorldgenCostProbe` pairs against the pre-widening commit. **Invariant**: tables are
-    never reallocated while workers run.
 
 - [ ] **`G11` Block light flood: what is left after the read-box pruning** - P3, M. The pruning (see Landed results)
   took the cave build from 0.89 to 0.52 ms headless. The re-processing a bucket queue would remove is now small:
@@ -580,6 +544,16 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **Site lookups asked once per chunk column, hot springs cached (G5)** (2026-12-22, i5-12600KF, optimized code, seven 32x32 regions of a Dynamic
+  world, 3 interleaved pairs): `TerrainGenerator.Compute` 2.05 -> 1.64 ms a column cold, 1.92 -> 1.52 warm (-20%), every array identical and the
+  ring hash unchanged. `HotSpringGenerator` was the one site family without a cache: a cell that passed its roll measured its climate and land
+  height again for each of 256 columns and for every canyon water check. Oases, springs, cliff falls, earth pillars and the erg core are now
+  asked once a chunk column (`Meets`, `MayReachChunk`). A radius-8 ring is mostly other work, 0-8% faster, within its noise.
+  **Column costs today**: G1's 0.24-0.33 ms was a Legacy world; a Dynamic column costs 0.8-2.2 ms, 4.3 s of worker time while a world loads. Half is
+  `LandHeightCore` (six swell and hill noises 0.09, climate 0.06-0.17, river valley 0.07, coast 0.05-0.22 ms), and no single term stands out. What
+  would be next is the volcano roll (asked twice a column, 0.07 ms) and the canyons' water checks (`TerrainCanyons.CutDepth`, up to 0.4 ms
+  where they cut, measured before the springs were cached).
 
 - **The map's scans are paced per second (F92)** (2026-12-22, RTX 3070, 1080p High, 3 pairs): up to 12 columns were rescanned every frame, so a
   high framerate scanned a column streaming in once for nearly every chunk meshed in it. At 720 a second, what 60 fps always did, `uiPass`
@@ -1518,6 +1492,10 @@ and steps the far key light by under half a texel between renders).
   1,721 of 1,872 chunks come back empty. That is mostly work done once (island plans, trees): filled again with warm caches the band costs
   179 ms, so a perfect "no island here" gate saves at most 11% of a thread whose pause moves no frame time. Skipping the block packing and the
   fluid frontier saves 1.4%.
+- Per-id tables as `static readonly` (G10, 2026-12-22, i5-12600KF): a build with all 47 tables fixed at 2,048 entries and `readonly`. Warm radius-8
+  ring 5.8 vs 6.0 s CPU (3 pairs), mesh build surface 889 vs 885 us, caves 1,223 vs 1,172, hell 700 vs 691 (4 pairs; run to run +-10%).
+- LOD region build (G8, 2026-12-22, `perf-bench` play): the entry's 80 ms level-2 build with its column prefetch is gone. Regions build from the far
+  scanner's recorded cells and compute no column: level 0 6.0 ms (438 builds), level 1 2.8, level 2 1.6, on worker threads.
 - Rebalancing the generation and mesh threads (G7, 2026-12-22, i5-12600KF, `RingFillProbe`, radius 14): a warm ring takes 15.4, 8.8, 5.7, 5.6
   and 5.6 s on 1, 2, 4, 6 and 8 threads, so more than the present four gain nothing, and a full ring comes 1.2-1.6 s after a teleport.
 - Bigger, more finely striped worldgen cache maps (G13, 2026-12-22, `RingFillProbe`, 3 interleaved pairs): twice the capacity and 64 lock

@@ -601,9 +601,15 @@ public static class TerrainGenerator
         // The worldgen anomalies reaching this chunk column (none in a Legacy world, and none in the waterfall probe's
         // columns, which the verdicts of the features the anomalies keep clear of measure)
         var anomalies = waterfalls ? AnomalyColumns.Gather(chunkX, chunkZ) : null;
-        // Asked once for the chunk column: few hold a spire's fall, and the lookup is not free
-        var spireFalls = waterfalls && SpireFalls.Meets((int)baseX, (int)baseZ, (int)baseX + Chunk.Size - 1,
-            (int)baseZ + Chunk.Size - 1);
+        // Asked once for the chunk column: few hold any of these sites, and no lookup is free
+        var (minX, minZ) = ((int)baseX, (int)baseZ);
+        var (maxX, maxZ) = (minX + Chunk.Size - 1, minZ + Chunk.Size - 1);
+        var spireFalls = waterfalls && SpireFalls.Meets(minX, minZ, maxX, maxZ);
+        var cliffFalls = waterfalls && WaterfallSites.Meets(minX, minZ, maxX, maxZ);
+        var oases = OasisGenerator.Meets(minX, minZ, maxX, maxZ);
+        var springs = WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ);
+        var earthPillars = EarthPillars.MayReachChunk(chunkX, chunkZ);
+        var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
 
         for (var x = 0; x < Chunk.Size; x++)
         {
@@ -680,7 +686,7 @@ public static class TerrainGenerator
                 // An oasis: a hashed deep-desert site levels its basin round its irregular pond and floods the
                 // pond at its one surface; its green ring's columns are marked (the fill and the far LOD wear grass)
                 var oasisLush = 0f;
-                if (OasisGenerator.TryGetSite((int)worldX, (int)worldZ, out var oasisSite))
+                if (oases && OasisGenerator.TryGetSite((int)worldX, (int)worldZ, out var oasisSite))
                 {
                     oasisLush = OasisGenerator.Lushness(oasisSite, (int)worldX, (int)worldZ);
                     heightF = OasisGenerator.ShapeColumn(oasisSite, (int)worldX, (int)worldZ, heightF, out var pond);
@@ -691,7 +697,7 @@ public static class TerrainGenerator
 
                 // A hot spring: a cold, hashed site carves its small pond and holds its own warm
                 // surface, which SnowGenerator never freezes and whose vents steam
-                if (WorldFeatureConfig.HotSpringsEnabled
+                if (springs
                     && HotSpringGenerator.TryGetSite((int)worldX, (int)worldZ, out var springLevel)
                     && springLevel < heightF)
                 {
@@ -797,7 +803,7 @@ public static class TerrainGenerator
                     ref bed[i], ref heights[i], waterLevel[i]);
 
                 // A waterfall cuts its slot into the final column and walls its spring in (WaterfallSites)
-                var waterfall = waterfalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
+                var waterfall = cliffFalls && WaterfallSites.ShapeColumn((int)worldX, (int)worldZ, ref bed[i], ref heights[i],
                     ref waterLevel[i]);
                 // A spire's fall joins its sheet to the water the same way (SpireFalls)
                 if (spireFalls && !waterfall)
@@ -827,7 +833,7 @@ public static class TerrainGenerator
                 // A mesa wall or a tableland riser is bare rock (the arid strata stamp onto it)
                 if (bareRock && !oasis[i] && heights[i] >= waterLevel[i]) soil = 0;
                 // The entire accepted erg column owns its sand cover, including canyon cuts.
-                if (TerrainErg.IsCore(chunkX, chunkZ)) soil = Math.Max(soil, 1);
+                if (ergCore) soil = Math.Max(soil, 1);
                 if (biome == Biome.Charred && VolcanoShape.InCrater(volcano, worldX, worldZ)) soil = 0;
 
                 // The shattered scorchlands (ScorchRelief): fissures, broken plateaus, craters, ridges, sinkholes and
@@ -858,7 +864,7 @@ public static class TerrainGenerator
 
                 // An earth pillar (Uplands) raises the column into its spire, which the funk never reshapes; the
                 // identity off every pillar
-                if (EarthPillars.Raise((int)worldX, (int)worldZ, ref heights[i], ref bed[i], ref soil))
+                if (earthPillars && EarthPillars.Raise((int)worldX, (int)worldZ, ref heights[i], ref bed[i], ref soil))
                 {
                     dirtDepth[i] = (byte)soil;
                     if (funkWeight is not null) funkWeight[i] = 0f;
