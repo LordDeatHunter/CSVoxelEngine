@@ -14,7 +14,11 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
   EntityPreviewState.cs               # GL-free state of the ENTITIES tab
   DevStudioProgram.cs                 # standalone DevStudio entry point: a window showing the player model holding the selected item
-  DevStudioUi.cs                      # immediate-mode UI for DevStudio: an item grid on the left
+  DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the tab chips and grid on the left,
+                                      #   the tab's right panel, the animation dock (mode chips over the timeline)
+  StudioWidgets.cs                    # the draw primitives every DevStudio page shares: buttons, chips, slots, sliders
+                                      #   and text that shrinks, cuts or wraps by the game's overflow rule
+  DebugButton.cs, DebugSlider.cs      # what a DevStudioUi button does, and one editable number (a labeled track)
   ItemDisplayEditor.cs                # editable copy of the selected item's display block plus the preview-only renderer tweaks
   ItemJsonDisplayWriter.cs            # writes an item's display block back into its JSON file
   PlayerPreviewState.cs               # GL-free state behind DevStudio's player animations (the ITEMS tab)

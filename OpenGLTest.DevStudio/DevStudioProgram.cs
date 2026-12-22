@@ -12,6 +12,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
+using VoxelEngine.UI;
 using VoxelEngine.VisualTest;
 
 namespace VoxelEngine.DevStudio;
@@ -87,6 +88,10 @@ public static class DevStudioProgram
 
     private static double _time;
 
+    // The window the studio's layout was authored against: the UI is drawn on a canvas scaled to fit it
+    // (UiCanvas.ScaleFor, the game's Auto GUI scale), so a larger window gets a larger UI instead of a lost one.
+    private static readonly Vector2 ReferenceSize = new(1600f, 900f);
+
     // Set to a PNG path to render a few frames, save one screenshot and quit. Used for
     // scripted verification of the tool without a human at the window.
     private const string ScreenshotVariable = "DEV_STUDIO_SHOT";
@@ -138,7 +143,7 @@ public static class DevStudioProgram
         var icons = QuestIconPicker.FromContent(_ui.Entries);
         _quests = new QuestEditorPage(QuestEditorState.Load(Path.Combine("assets", "data", "quests")),
             new TextFieldKeys(_input), icons);
-        _quests.Frame(new Vector2(_window.Size.X, _window.Size.Y));
+        _quests.Frame(CanvasSize);
         _entities = new EntityPreviewState();
         _trees = new TreePreviewState();
         _playerAnim = new PlayerPreviewState(new PlayerModel { Rig = _scene.Rig, HoldingItem = true });
@@ -152,11 +157,14 @@ public static class DevStudioProgram
         if (select?.StartsWith(QuestPrefix, StringComparison.OrdinalIgnoreCase) == true)
         {
             var id = select[QuestPrefix.Length..];
-            if (_quests.State.Find(id) != null)
+            // A bare "quest/" opens the tab with nothing selected (the whole graph framed, the hints shown).
+            if (id.Length == 0)
+                _tab = StudioTab.Quests;
+            else if (_quests.State.Find(id) != null)
             {
                 _tab = StudioTab.Quests;
                 _quests.State.Select(id);
-                _quests.Frame(new Vector2(_window.Size.X, _window.Size.Y), id);
+                _quests.Frame(CanvasSize, id);
             }
             else
                 Log.Warn($"DEV_STUDIO_SELECT: no quest with id '{id}'.");
@@ -297,6 +305,18 @@ public static class DevStudioProgram
         ActiveClock.Paused = !ActiveClock.Paused;
     }
 
+    private static Vector2 WindowSize => new(_window.Size.X, _window.Size.Y);
+
+    private static float UiScale => UiCanvas.ScaleFor(WindowSize, ReferenceSize);
+
+    // Window pixels -> the canvas units every studio layout and hit-test is in
+    private static Vector2 ToCanvas(Vector2 windowPoint) => UiCanvas.WindowToCanvas(windowPoint, UiScale);
+
+    private static Vector2 CanvasSize => UiCanvas.CanvasSizeFor(WindowSize, UiScale);
+
+    // The pointer for hover looks: none while a camera drag has the cursor captured
+    private static Vector2? CanvasPointer => _haveMouse && !_captured ? ToCanvas(_lastMouse) : null;
+
     private static bool TrySelectByName(string name)
     {
         foreach (var entry in _ui.Entries)
@@ -360,7 +380,7 @@ public static class DevStudioProgram
             {
                 var slider = _ui.Slider(label);
                 if (slider != null && mouse.IsButtonPressed(MouseButton.Left))
-                    slider.Set(DevStudioUi.ValueAt(slider, mouse.Position.X));
+                    slider.Set(DevStudioUi.ValueAt(slider, ToCanvas(mouse.Position).X));
                 else
                     _dragSlider = null;
             }
@@ -412,14 +432,17 @@ public static class DevStudioProgram
                 break;
         }
 
-        _scene.Ui.Begin(size);
+        var pointer = CanvasPointer;
+        _scene.Ui.Pointer = pointer;
+        _scene.Ui.PointerDown = _input.Mouse?.IsButtonPressed(MouseButton.Left) == true;
+        _scene.Ui.Begin(size, _window.FramebufferSize, UiScale);
         if (_tab == StudioTab.Quests)
-            _quests.DrawCanvas(_scene.Ui, _haveMouse ? _lastMouse : null, (float)_time);
-        _ui.Draw(_scene.Ui, Editor, _entities, _trees, _tab, _playerAnim, new Vector2(size.X, size.Y), _status,
+            _quests.DrawCanvas(_scene.Ui, pointer, (float)_time);
+        _ui.Draw(_scene.Ui, Editor, _entities, _trees, _tab, _playerAnim, _status,
             _firstPerson && _tab == StudioTab.Items, _tab is StudioTab.Items or StudioTab.Entities ? ActiveClock : null,
             _quests.Icons, _quests.HighlightedIcon);
         if (_tab == StudioTab.Quests)
-            _quests.DrawPanels(_scene.Ui, _haveMouse ? _lastMouse : null, (float)_time);
+            _quests.DrawPanels(_scene.Ui, pointer, (float)_time);
         _scene.Ui.End();
         _gl.BindVertexArray(0);
 
@@ -589,7 +612,7 @@ public static class DevStudioProgram
 
     private static void OnMouseDown(IMouse mouse, MouseButton button)
     {
-        var position = new Vector2(mouse.Position.X, mouse.Position.Y);
+        var position = ToCanvas(mouse.Position);
 
         if (button == MouseButton.Left)
         {
@@ -651,26 +674,26 @@ public static class DevStudioProgram
     {
         if (button == MouseButton.Left)
         {
-            _quests.MouseUp(new Vector2(mouse.Position.X, mouse.Position.Y));
+            _quests.MouseUp(ToCanvas(mouse.Position));
             _leftDrag = false;
             _dragSlider = null;
             SetCursorCaptured(false);
         }
         else if (button == MouseButton.Right)
         {
-            _quests.RightUp(new Vector2(mouse.Position.X, mouse.Position.Y));
+            _quests.RightUp(ToCanvas(mouse.Position));
             _rightDrag = false;
         }
         else if (button == MouseButton.Middle)
         {
-            _quests.MouseUp(new Vector2(mouse.Position.X, mouse.Position.Y));
+            _quests.MouseUp(ToCanvas(mouse.Position));
             _middleDrag = false;
         }
     }
 
     private static void OnMouseMove(IMouse mouse, Vector2 position)
     {
-        if (_tab == StudioTab.Quests) _quests.MouseMove(position, Held(Key.AltLeft, Key.AltRight));
+        if (_tab == StudioTab.Quests) _quests.MouseMove(ToCanvas(position), Held(Key.AltLeft, Key.AltRight));
         if (!_haveMouse)
         {
             _lastMouse = position;
@@ -694,10 +717,11 @@ public static class DevStudioProgram
 
     private static void OnScroll(IMouse mouse, ScrollWheel wheel)
     {
-        if (_ui.OverGrid(new Vector2(mouse.Position.X, mouse.Position.Y)))
+        var position = ToCanvas(mouse.Position);
+        if (_ui.OverGrid(position))
             _ui.ScrollBy(wheel.Y > 0 ? -1 : 1);
         else if (_tab == StudioTab.Quests)
-            _quests.Scroll(new Vector2(mouse.Position.X, mouse.Position.Y), wheel.Y);
+            _quests.Scroll(position, wheel.Y);
         else if (_tab == StudioTab.Trees)
             _treeZoom = Math.Clamp(_treeZoom * (wheel.Y > 0 ? 0.9f : 1.1f), 0.3f, 3f);
         else
