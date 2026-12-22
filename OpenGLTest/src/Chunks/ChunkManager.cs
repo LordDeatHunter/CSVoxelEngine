@@ -81,6 +81,9 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkRenderLists.ChestChunks"/>
     public List<Chunk> ChestChunks => _renderLists.ChestChunks;
 
+    /// <inheritdoc cref="ChunkRenderLists.EmitterChunks"/>
+    public List<Chunk> EmitterChunks => _renderLists.EmitterChunks;
+
     /// <summary>Recycled opaque mesh buffers; see <see cref="MeshBufferPool"/>.</summary>
     public MeshBufferPool MeshBuffers { get; } = new();
 
@@ -387,6 +390,7 @@ public class ChunkManager
         Renderable.Clear();
         TranslucentRenderable.Clear();
         ChestChunks.Clear();
+        EmitterChunks.Clear();
 
         _meshScheduler.Release();
         _placedIndex.Release();

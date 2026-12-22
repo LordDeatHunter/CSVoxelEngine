@@ -135,7 +135,7 @@ OpenGLTest/
                                #   composes ChunkMeshScheduler, ChunkRenderLists and PlayerPlacedIndex and forwards their public members;
                                #   owns the world's CellWrites hook
       ChunkMap.cs              # the loaded-chunk table (ChunkManager.Chunks): a ConcurrentDictionary keyed on a packed ChunkKey long
-      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks swap-remove bookkeeping, the fade-in list, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
+      ChunkRenderLists.cs      # Renderable / TranslucentRenderable / ChestChunks / EmitterChunks swap-remove bookkeeping, the fade-in list, MeshVersion and VisibilityVersion (behind ChunkManager's forwarders)
       ChunkRestore.cs          # rebuilds a chunk from a ChunkSnapshot (a save, a world source's map, a streamed chunk):
                                #   shares a Uniform storage, clones a compact one or recompacts an edited one, copies
                                #   state, recounts, surface floor, fluid frontier, publishes (behind Chunk.RestoreFrom)

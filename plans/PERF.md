@@ -33,12 +33,6 @@ Take them in this order: the GPU geometry work (F62, F18), whose size the `world
 
 #### Main thread
 
-- [ ] **`F64` Per-frame walks for torches and steam** - P2, S.
-  - **Files**: `Particles/AmbientEffects.cs`. Both loop over all of `Renderable` testing a field that is null almost everywhere;
-    `ChunkRenderLists.ChestChunks` already shows the pattern for a short list.
-  - **Win**: `fires.torches` measured 0.034 ms settled, 0.069 streaming, 0.136 in caves; the steam walk should cost about the same
-    (*estimated*). **Invariant**: the same particles.
-
 - [ ] **`F70` Smaller main-thread hitches** - P2, each S-M. None moves the mean; each takes a kind of slow frame away.
   - [ ] Chunk unloads in slices (`ChunkManager`): 1-3 ms at each border crossing, 12-14 ms worst (measured).
   - [ ] Mesh uploads by time and bytes instead of 32 a frame (`ChunkMeshScheduler.ApplyCompletedMeshes`): `chunkApply` is up to
@@ -782,6 +776,10 @@ processes. Absolute cost drifts between sessions (0.18-0.40 ms per chunk column)
   outside the intended footprint.
 
 ### Landed results (kept for the numbers and the traps; the designs live in `docs/agents/`)
+
+- **A short list for torches, spring steam and lava vents (F64)** (2026-12-22, RTX 3070, `perf-bench` zones, one run each side): the three
+  walks went over every renderable chunk each frame to find the few that burn or steam. `ChunkRenderLists.EmitterChunks` holds just those,
+  kept in step like the chest list. `fires.torches` 34 -> 0.2 us settled, 69 -> 0.4 streaming, 136 -> 1.8 in caves.
 
 - **LOD regions wait for their rebuild (F63)** (2026-12-22, RTX 3070, one `perf-bench` run each side): water running through the caves near
   spawn changed ~7,200 chunks a run and rebuilt the same few regions over and over. A region real chunks hide now waits until it may show, and
