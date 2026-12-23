@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
@@ -50,8 +51,8 @@ internal sealed class EatingPose
             scale * (1f - 0.32f * Weight), Vector3.Lerp(restGrip, grip, Weight));
     }
 
-    internal void EmitCrumbs(PlayerModel player, ushort main, ushort off, Vector3 eye, float yaw, float pitch,
-        float back, BlockDebrisSystem debris)
+    internal void EmitBites(PlayerModel player, ushort main, ushort off, Vector3 eye, float yaw, float pitch,
+        float back, BlockDebrisSystem debris, WorldSounds sounds, bool local)
     {
         if (_emitted >= Bites || player.UsePoseActive != UsePose.Eat || player.UseCharge is not { } progress
             || progress < FirstContact + _emitted * Interval) return;
@@ -63,6 +64,11 @@ internal sealed class EatingPose
         while (_emitted < Bites && progress >= FirstContact + _emitted * Interval)
         {
             debris.Crumbs(origin, color);
+            if (food.UseSfx is { } group)
+            {
+                if (local) sounds.Play(group);
+                else sounds.PlayAt(group, origin);
+            }
             _emitted++;
         }
     }

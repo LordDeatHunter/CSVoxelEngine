@@ -353,6 +353,7 @@ tools/                                # asset generators: models, animation clip
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
                                       #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares
+  generate-bite-sfx.py               # seeded bite clips for fruit, bread, meat and seafood
   sfx-patches/                        # the synthesized sound effects' sources: one sfxer patch JSON per clip in
                                       #   assets/sfx, make_patches.py (authors the patches), render.py (renders them to
                                       #   16-bit stereo 44100 Hz wavs; --check compares) and a README with the loudness targets

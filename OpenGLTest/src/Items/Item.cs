@@ -269,7 +269,7 @@ public abstract class Item
     /// <summary>The pose held while the timed use charges (<see cref="UseSeconds"/>).</summary>
     public UsePose UsePose { get; internal init; }
 
-    /// <summary>Sound group played at the player when the right-click use takes effect (the item's <c>use.sfx</c>, else
+    /// <summary>Sound group for each bite or other right-click use effect (the item's <c>use.sfx</c>, else
     /// its action's default, <see cref="Audio.ItemUseSounds.DefaultFor"/>); null for silence.</summary>
     public string? UseSfx { get; internal init; }
 
