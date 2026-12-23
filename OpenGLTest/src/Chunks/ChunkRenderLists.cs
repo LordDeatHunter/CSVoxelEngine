@@ -68,6 +68,13 @@ internal sealed class ChunkRenderLists
     public readonly List<Chunk> ChestChunks = new(64);
 
     /// <summary>
+    /// Every loaded chunk whose mesh recorded a cell with moving parts (<see cref="Chunk.PartCells"/>), which the part
+    /// pass walks. Kept apart from <see cref="Renderable"/> like <see cref="ChestChunks"/>: a chunk holding nothing
+    /// but a shaft has no mesh. Same swap-remove contract (<see cref="Chunk.PartRenderIndex"/>), same thread.
+    /// </summary>
+    public readonly List<Chunk> PartChunks = new(64);
+
+    /// <summary>
     /// The <see cref="Renderable"/> subset whose mesh recorded something that gives off particles (<see cref="Chunk.FlamePoints"/>,
     /// <see cref="Chunk.SpringVents"/>, <see cref="Chunk.HotFluidVents"/>), which <c>AmbientEffects</c> walks. Same
     /// swap-remove contract (<see cref="Chunk.EmitterRenderIndex"/>), same thread.
@@ -95,6 +102,7 @@ internal sealed class ChunkRenderLists
     internal void SyncRenderable(Chunk chunk)
     {
         Sync(ChestChunks, chunk, ChestSlot, chunk.ChestCells != null);
+        Sync(PartChunks, chunk, PartSlot, chunk.PartCells != null);
         var wants = chunk.HasMesh || chunk.HasTranslucentMesh;
 
         if (!wants)
@@ -127,6 +135,7 @@ internal sealed class ChunkRenderLists
 
     private static readonly Slot TranslucentSlot = chunk => ref chunk.TranslucentRenderIndex;
     private static readonly Slot ChestSlot = chunk => ref chunk.ChestRenderIndex;
+    private static readonly Slot PartSlot = chunk => ref chunk.PartRenderIndex;
     private static readonly Slot EmitterSlot = chunk => ref chunk.EmitterRenderIndex;
 
     // Adds the chunk to a subset list or drops it, to match whether it belongs there
@@ -171,6 +180,7 @@ internal sealed class ChunkRenderLists
         // subset memberships are dropped here too rather than trusting the caller.
         Remove(TranslucentRenderable, chunk, TranslucentSlot);
         Remove(ChestChunks, chunk, ChestSlot);
+        Remove(PartChunks, chunk, PartSlot);
         Remove(EmitterChunks, chunk, EmitterSlot);
 
         var index = chunk.RenderIndex;

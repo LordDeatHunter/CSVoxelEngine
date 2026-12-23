@@ -42,6 +42,13 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// </summary>
     public ushort[]? ChestCells { get; init; }
 
+    /// <summary>
+    /// Local <see cref="Chunk.Idx"/> indices of the chunk's cells whose model has moving parts (a power block, a
+    /// machine structure's anchor), or null when there are none. The chunk mesh holds only the elements that stand
+    /// still; the part pass draws the rest posed.
+    /// </summary>
+    public ushort[]? PartCells { get; init; }
+
     /// <summary>Which of the chunk's faces see each other through its open cells (<see cref="ChunkVisibility"/>):
     /// every pair for an all-air chunk, none for a solid one.</summary>
     public ulong Visibility { get; init; } = ChunkVisibility.All;

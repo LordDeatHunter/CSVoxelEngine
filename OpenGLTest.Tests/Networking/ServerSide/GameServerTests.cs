@@ -1339,6 +1339,55 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ATurningBellowsStrokeReachesEveryClientSoItsBagMovesWithTheServers()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        // A mechanical bellows at eye height ahead on the end of a west-east shaft, a crank behind it
+        const byte alongX = 2;
+        var bellows = ContentRegistry.RequireBlock("mechanical_bellows");
+        SetCell(arena.Front, bellows.Id, alongX);
+        SetCell(arena.Front + Vector3.UnitX, ContentRegistry.RequireBlock("shaft").Id, alongX);
+        SetCell(arena.Front + 2 * Vector3.UnitX, ContentRegistry.RequireBlock("hand_crank").Id, alongX);
+        Tick(PowerConfig.SweepSeconds + 0.1);
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        var crankKey = (key.Item1 + 2, key.Item2, key.Item3);
+
+        // The stroke a client's mirror reads out of the station snapshot: what its bellows' bag is posed by
+        var inbox = InboxOf(watcher);
+        float? MirroredStroke()
+        {
+            if (inbox.Stations is not { } stations) return null;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Machines.WorkCycle(key, bellows.Power!, mirror.GetChunkManager());
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+
+        var sw = Stopwatch.StartNew();
+        while (MirroredStroke() is not > 0f && sw.Elapsed.TotalSeconds < 10)
+        {
+            _world.Power.Crank(_world.GetChunkManager(), crankKey);
+            Tick(0.1);
+        }
+        var mirrored = MirroredStroke();
+        Assert.True(mirrored is > 0f, "the watcher never got the bellows' stroke");
+        // The snapshot is at most a broadcast old: the client is on the server's stroke, not one of its own
+        var ahead = _world.Machines.WorkCycle(key, bellows.Power!, _world.GetChunkManager())!.Value - mirrored.Value;
+        ahead -= MathF.Round(ahead);
+        Assert.True(MathF.Abs(ahead) < 0.25f, $"the watcher's stroke is {ahead} of a stroke off the server's");
+    }
+
+    [Fact]
     public void ARemotePlayerDisengagesAClutchAndEveryClientSeesTheRunCut()
     {
         using var fitter = Connect("Fitter");

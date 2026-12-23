@@ -16,6 +16,7 @@ using VoxelEngine.Particles;
 using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Saves;
 using VoxelEngine.Player;
+using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
@@ -93,6 +94,7 @@ internal sealed class WorldRenderer
     private HudToast Toast => _world.Toast;
     private IReadOnlyList<Slime> Slimes => _world.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Goblins;
+    private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
 
     // Every clip-animated kind's list, for the entity pass and the water mirror alike
     private List<IReadOnlyList<RiggedMob>> RiggedKinds()
@@ -185,7 +187,7 @@ internal sealed class WorldRenderer
                 skyMobs: _world.SkyMobs, sandworms: _world.Sandworms, skeletons: _world.Skeletons,
                 skeletonKings: _world.SkeletonKings, caveMobs: _world.CaveMobs, wildlife: _world.Wildlife,
                 chestChunks: _chunkManager.ChestChunks, chestLids: _world.ChestLids,
-                doorSwings: _world.DoorSwings.Active);
+                doorSwings: _world.DoorSwings.Active, parts: PartScene);
 
         FrameProfiler.Begin(ProfileSection.Reflection);
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Reflection);
@@ -250,7 +252,7 @@ internal sealed class WorldRenderer
         renderManager.Objects.RenderTempWebs(Camera, _world.TempWebs.Visible);
         renderManager.Stations.RenderCampfireCooking(Camera, _campfires);
         renderManager.Stations.RenderQuerns(Camera, _querns);
-        renderManager.Stations.RenderPower(Camera, _world.Power, _chunkManager);
+        renderManager.Stations.PowerParts.Render(Camera, PartScene);
         renderManager.Stations.StumpLogs.Render(Camera, _world.Stumps);
         renderManager.Stations.RenderIngotPiles(Camera, _world.IngotPiles);
         renderManager.Stations.RenderBonePiles(Camera, _world.Towers);

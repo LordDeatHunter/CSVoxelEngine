@@ -38,4 +38,8 @@ public static class MachineKinds
     /// <summary>Whether a <paramref name="kind"/> machine works recipes its player picks with the wrench and has side roles
     /// (the machines that hold a stack, and the assembler, which crafts from the chests against it).</summary>
     public static bool HasRecipes(MachineKind kind) => HoldsInput(kind) || kind == MachineKind.Assemble;
+
+    /// <summary>Whether a <paramref name="kind"/> machine works in strokes on a clock of its own (a bellows, a trip
+    /// hammer, an assembler) rather than through the units of a stack it holds.</summary>
+    public static bool Strokes(MachineKind kind) => kind is MachineKind.Bellows or MachineKind.Hammer or MachineKind.Assemble;
 }

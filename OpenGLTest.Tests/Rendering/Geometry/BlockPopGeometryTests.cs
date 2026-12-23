@@ -33,6 +33,8 @@ public sealed class BlockPopGeometryTests
         foreach (var type in BlockType.ById)
         {
             if (type == null || type.Id == BlockType.Air || !BlockPopGeometry.CanPop(type, placing: false)) continue;
+            // A block with moving parts is ABlockAnotherPassDrawsPopsAsItsStaticModel's: its chunk mesh lacks them
+            if (type.BakedModel is { Parts.Length: > 0 }) continue;
             foreach (var state in StatesOf(type))
                 cells.Add((type.Id, state));
         }
@@ -127,12 +129,20 @@ public sealed class BlockPopGeometryTests
     [Fact]
     public void ABlockAnotherPassDrawsPopsAsItsStaticModel()
     {
-        var chest = BlockType.ById.First(t => t?.Chest != null)!;
+        // A chest, which its chunk leaves out whole, and a machine, whose chunk draws only what stands still
+        PopsAsItsStaticModel(BlockType.ById.First(t => t?.Chest != null)!, meshesNothing: true);
+        PopsAsItsStaticModel(ContentRegistry.RequireBlock("trip_hammer"), meshesNothing: false);
+    }
+
+    private static void PopsAsItsStaticModel(BlockType chest, bool meshesNothing)
+    {
         var (manager, center) = MeshTestWorld.WalledArea();
         for (byte facing = 0; facing < 4; facing++)
         {
             center.SetBlockRaw(4, 4, 4, chest.Id, facing);
-            Assert.Empty(center.GenerateMeshData(manager, greedy: false)!.Vertices);
+            var meshed = center.GenerateMeshData(manager, greedy: false)!.Vertices.Count;
+            Assert.Equal(meshesNothing, meshed == 0);
+            Assert.True(meshed < chest.ModelForState(facing)!.Quads.Length * 4);
 
             var pop = new BlockPopGeometry();
             Assert.True(pop.TryBuild(manager, new Vector3(4, 4, 4), chest.Id, 0f));

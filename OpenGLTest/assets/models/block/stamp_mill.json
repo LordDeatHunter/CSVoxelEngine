@@ -11,6 +11,13 @@
     "anvil": "anvil",
     "brass": "alloy_band"
   },
+  "parts": {
+    "wheel": { "axis": "x", "origin": [16, 21.5, 16.5] },
+    "cams": { "axis": "x", "origin": [16, 21.5, 16.5], "ratio": 0.5, "drive": "work" },
+    "stamp_a": { "motion": "slide", "axis": "y", "travel": 4.5, "drive": "work", "curve": "stamp" },
+    "stamp_b": { "motion": "slide", "axis": "y", "travel": 4.5, "drive": "work", "curve": "stamp", "offset": 0.6667 },
+    "stamp_c": { "motion": "slide", "axis": "y", "travel": 4.5, "drive": "work", "curve": "stamp", "offset": 0.3333 }
+  },
   "elements": [
     {
       "from": [1, 0, 1], "to": [31, 3, 31],
@@ -257,6 +264,7 @@
     },
     {
       "from": [1, 20, 15], "to": [31, 23, 18],
+      "part": "cams",
       "faces": {
         "west": { "texture": "#anvil" },
         "down": { "texture": "#anvil" },
@@ -266,7 +274,8 @@
       }
     },
     {
-      "from": [8.5, 11, 10], "to": [11.5, 30, 13],
+      "from": [8.5, 11, 10], "to": [11.5, 27.5, 13],
+      "part": "stamp_a",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -277,6 +286,7 @@
     },
     {
       "from": [7.5, 7, 9], "to": [12.5, 12, 14],
+      "part": "stamp_a",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -287,6 +297,7 @@
     },
     {
       "from": [8, 12, 9.5], "to": [12, 14, 13.5],
+      "part": "stamp_a",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 1, 4, 3] },
         "east": { "texture": "#brass", "uv": [0, 1, 4, 3] },
@@ -297,17 +308,19 @@
     },
     {
       "from": [8, 24, 11], "to": [12, 27, 14],
+      "part": "stamp_a",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "east": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "down": { "texture": "#band" },
         "up": { "texture": "#band" },
-        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] }
+        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] },
+        "north": { "texture": "#band" }
       }
     },
     {
       "from": [8, 18, 14], "to": [12, 25, 19],
-      "rotation": { "origin": [10, 21.5, 16.5], "axis": "x", "angle": -45 },
+      "part": "cams",
       "faces": {
         "west": { "texture": "#dark" },
         "east": { "texture": "#dark" },
@@ -318,7 +331,8 @@
       }
     },
     {
-      "from": [14.5, 15, 10], "to": [17.5, 30, 13],
+      "from": [14.5, 15, 10], "to": [17.5, 31.5, 13],
+      "part": "stamp_b",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -329,6 +343,7 @@
     },
     {
       "from": [13.5, 11, 9], "to": [18.5, 16, 14],
+      "part": "stamp_b",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -340,6 +355,7 @@
     },
     {
       "from": [14, 16, 9.5], "to": [18, 18, 13.5],
+      "part": "stamp_b",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 1, 4, 3] },
         "east": { "texture": "#brass", "uv": [0, 1, 4, 3] },
@@ -349,17 +365,21 @@
       }
     },
     {
-      "from": [14, 24, 11], "to": [18, 27, 14],
+      "from": [14, 28, 11], "to": [18, 31, 14],
+      "part": "stamp_b",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "east": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "down": { "texture": "#band" },
         "up": { "texture": "#band" },
-        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] }
+        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] },
+        "north": { "texture": "#band" }
       }
     },
     {
       "from": [14, 18, 14], "to": [18, 25, 19],
+      "part": "cams",
+      "rotation": { "origin": [16, 21.5, 16.5], "axis": "x", "angle": -60 },
       "faces": {
         "west": { "texture": "#dark" },
         "east": { "texture": "#dark" },
@@ -370,7 +390,8 @@
       }
     },
     {
-      "from": [20.5, 12, 10], "to": [23.5, 30, 13],
+      "from": [20.5, 13, 10], "to": [23.5, 29.5, 13],
+      "part": "stamp_c",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -380,7 +401,8 @@
       }
     },
     {
-      "from": [19.5, 8, 9], "to": [24.5, 13, 14],
+      "from": [19.5, 9, 9], "to": [24.5, 14, 14],
+      "part": "stamp_c",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -391,7 +413,8 @@
       }
     },
     {
-      "from": [20, 13, 9.5], "to": [24, 15, 13.5],
+      "from": [20, 14, 9.5], "to": [24, 16, 13.5],
+      "part": "stamp_c",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 1, 4, 3] },
         "east": { "texture": "#brass", "uv": [0, 1, 4, 3] },
@@ -401,18 +424,21 @@
       }
     },
     {
-      "from": [20, 24, 11], "to": [24, 27, 14],
+      "from": [20, 26, 11], "to": [24, 29, 14],
+      "part": "stamp_c",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "east": { "texture": "#band", "uv": [0, 0.5, 3, 3.5] },
         "down": { "texture": "#band" },
         "up": { "texture": "#band" },
-        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] }
+        "south": { "texture": "#band", "uv": [0, 0.5, 4, 3.5] },
+        "north": { "texture": "#band" }
       }
     },
     {
       "from": [20, 18, 14], "to": [24, 25, 19],
-      "rotation": { "origin": [22, 21.5, 16.5], "axis": "x", "angle": 45 },
+      "part": "cams",
+      "rotation": { "origin": [22, 21.5, 16.5], "axis": "x", "angle": 60 },
       "faces": {
         "west": { "texture": "#dark" },
         "east": { "texture": "#dark" },
@@ -424,6 +450,7 @@
     },
     {
       "from": [29.125, 28, 13.2], "to": [31, 31, 19.8],
+      "part": "wheel",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -435,6 +462,7 @@
     },
     {
       "from": [29.25, 25.6569, 18.8569], "to": [30.875, 28.6569, 25.4569],
+      "part": "wheel",
       "rotation": { "origin": [30, 27.1569, 22.1569], "axis": "x", "angle": 45 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -447,6 +475,7 @@
     },
     {
       "from": [29.125, 20, 21.2], "to": [31, 23, 27.8],
+      "part": "wheel",
       "rotation": { "origin": [30, 21.5, 24.5], "axis": "x", "angle": 90 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -459,6 +488,7 @@
     },
     {
       "from": [29.25, 14.3431, 18.8569], "to": [30.875, 17.3431, 25.4569],
+      "part": "wheel",
       "rotation": { "origin": [30, 15.8431, 22.1569], "axis": "x", "angle": -45 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -471,6 +501,7 @@
     },
     {
       "from": [29.125, 12, 13.2], "to": [31, 15, 19.8],
+      "part": "wheel",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -482,6 +513,7 @@
     },
     {
       "from": [29.25, 14.3431, 7.5431], "to": [30.875, 17.3431, 14.1431],
+      "part": "wheel",
       "rotation": { "origin": [30, 15.8431, 10.8431], "axis": "x", "angle": 45 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -494,6 +526,7 @@
     },
     {
       "from": [29.125, 20, 5.2], "to": [31, 23, 11.8],
+      "part": "wheel",
       "rotation": { "origin": [30, 21.5, 8.5], "axis": "x", "angle": 90 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -506,6 +539,7 @@
     },
     {
       "from": [29.25, 25.6569, 7.5431], "to": [30.875, 28.6569, 14.1431],
+      "part": "wheel",
       "rotation": { "origin": [30, 27.1569, 10.8431], "axis": "x", "angle": -45 },
       "faces": {
         "west": { "texture": "#iron" },
@@ -518,6 +552,7 @@
     },
     {
       "from": [29.25, 14, 15.5], "to": [30.75, 29, 17.5],
+      "part": "wheel",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -529,6 +564,7 @@
     },
     {
       "from": [29.5, 20.5, 10], "to": [30.5, 22.5, 23],
+      "part": "wheel",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 1, 13, 3] },
         "east": { "texture": "#brass", "uv": [0, 1, 13, 3] },
@@ -540,6 +576,7 @@
     },
     {
       "from": [28.5, 19, 14], "to": [31.5, 24, 19],
+      "part": "wheel",
       "faces": {
         "east": { "texture": "#port", "uv": [1, 6, 6, 11] },
         "down": { "texture": "#iron" },

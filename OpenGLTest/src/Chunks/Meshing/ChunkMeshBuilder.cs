@@ -341,6 +341,7 @@ internal static class ChunkMeshBuilder
                 indices.Count - casterIndexCount, solidFaceEnds),
             HotFluidVents = emitter.Vents?.ToArray(), SpringVents = emitter.SpringVents?.ToArray(),
             FlamePoints = emitter.Flames?.ToArray(), ChestCells = emitter.Chests?.ToArray(),
+            PartCells = emitter.PartCells?.ToArray(),
         };
     }
 }

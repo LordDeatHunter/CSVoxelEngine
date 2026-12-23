@@ -147,9 +147,9 @@ public static class HorizontalFacing
         return rotated;
     }
 
-    // A quarter turn about the X axis through the cell's middle that stands a shape authored along Z upright:
-    // (x, y, z) -> (x, z, 1 - y), a proper rotation, so a quad keeps its winding and UVs ride along
-    private static Vector3 UprightPoint(Vector3 p) => new(p.X, p.Z, 1f - p.Y);
+    /// <summary>A quarter turn about the X axis through the cell's middle that stands a shape authored along Z upright:
+    /// (x, y, z) -> (x, z, 1 - y), a proper rotation, so a quad keeps its winding and UVs ride along.</summary>
+    internal static Vector3 UprightPoint(Vector3 p) => new(p.X, p.Z, 1f - p.Y);
 
     private static Vector3 UprightDirection(Vector3 v) => new(v.X, v.Z, -v.Y);
 

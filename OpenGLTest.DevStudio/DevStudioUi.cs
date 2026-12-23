@@ -155,7 +155,7 @@ public sealed class DevStudioUi
         slider.Min + Fraction(slider, x) * (slider.Max - slider.Min);
 
     public void Draw(UIRenderer ui, ItemDisplayEditor editor, EntityPreviewState entities, TreePreviewState trees,
-        StudioTab tab, PlayerPreviewState player, string status, bool firstPerson,
+        MachinePreviewState machines, StudioTab tab, PlayerPreviewState player, string status, bool firstPerson,
         AnimationClock? timeline = null, QuestIconPicker? questIcons = null, QuestType? questIcon = null)
     {
         var screen = ui.ScreenSize;
@@ -170,10 +170,11 @@ public sealed class DevStudioUi
         {
             StudioTab.Entities => entities.Entries.Count,
             StudioTab.Trees => trees.Entries.Count,
+            StudioTab.Machines => machines.Entries.Count,
             StudioTab.Quests => questIcons?.Visible.Count ?? 0,
             _ => Entries.Count,
         };
-        BuildGrid(screen, count, tab, tab is StudioTab.Entities or StudioTab.Trees);
+        BuildGrid(screen, count, tab, tab is StudioTab.Entities or StudioTab.Trees or StudioTab.Machines);
 
         // The right panel ends under what its tab put in it; the quest page fills the whole height itself.
         var right = screen.X - Pad - PanelWidth + Inner;
@@ -181,6 +182,7 @@ public sealed class DevStudioUi
         {
             StudioTab.Entities => SubtitleY + TextSize.Body * 0.5f,
             StudioTab.Trees => BuildTreeControls(trees, right),
+            StudioTab.Machines => BuildMachineControls(machines, right),
             StudioTab.Quests => screen.Y - Pad - Inner,
             _ => BuildItemControls(editor, right, firstPerson),
         };
@@ -188,6 +190,9 @@ public sealed class DevStudioUi
             BuildDock(screen, timeline, DebugButton.EntityMode, entities.Modes.Count,
                 i => entities.Modes[i].ToUpperInvariant(),
                 i => string.Equals(entities.Modes[i], entities.Mode, StringComparison.OrdinalIgnoreCase));
+        else if (timeline != null && tab == StudioTab.Machines)
+            BuildDock(screen, timeline, DebugButton.MachineMode, machines.Modes.Count,
+                i => machines.Modes[i].ToUpperInvariant(), i => machines.Modes[i] == machines.Mode);
         else if (timeline != null && tab == StudioTab.Items)
             BuildDock(screen, timeline, DebugButton.PlayerMode, PlayerPreviewState.AllModes.Count,
                 i => PlayerPreviewState.LabelOf(PlayerPreviewState.AllModes[i]),
@@ -213,6 +218,13 @@ public sealed class DevStudioUi
                 DrawNameGrid(ui, trees.SelectedIndex, i => TreePreviewState.DisplayNameOf(trees.Entries[i]));
                 DrawTreeTitle(ui, trees, right);
                 break;
+            case StudioTab.Machines:
+                DrawGridHeader(ui, $"MACHINES ({machines.Entries.Count})");
+                DrawNameGrid(ui, machines.SelectedIndex, i => machines.Entries[i].DisplayName);
+                StudioWidgets.Title(ui, machines.Selected?.DisplayName ?? "No machines", right, TitleY, ContentWidth);
+                StudioWidgets.Caption(ui, $"{machines.Selected?.BakedModel?.Parts.Length ?? 0} moving parts", right,
+                    SubtitleY, ContentWidth);
+                break;
             case StudioTab.Quests when questIcons != null:
                 DrawQuestIcons(ui, questIcons, questIcon);
                 break;
@@ -231,6 +243,7 @@ public sealed class DevStudioUi
         (DebugButton.TabItems, StudioTab.Items, "ITEMS"),
         (DebugButton.TabEntities, StudioTab.Entities, "ENTITIES"),
         (DebugButton.TabTrees, StudioTab.Trees, "TREES"),
+        (DebugButton.TabMachines, StudioTab.Machines, "MACHINES"),
         (DebugButton.TabQuests, StudioTab.Quests, "QUESTS"),
     ];
 
@@ -284,6 +297,14 @@ public sealed class DevStudioUi
                     new Vector2(gridLeft + col * strideX, _gridTop + row * _rowStride), slotSize), index));
             }
         }
+    }
+
+    // The facing button: every shape the block can be placed in, in turn. Returns where the content ends.
+    private float BuildMachineControls(MachinePreviewState machines, float left)
+    {
+        AddButton(Row(left, ControlsTop, ContentWidth, ButtonH), DebugButton.MachineFacing,
+            $"FACING: {machines.ShapeName}", machines.ShapeCount > 1, false);
+        return ControlsTop + ButtonH;
     }
 
     // STEP -/STEP +/MATURE, REGROW, the growth step slider and what the shown tree is made of. Returns where the

@@ -50,8 +50,15 @@ internal sealed class BlockPopGeometry
         int x = (int)MathF.Floor(cell.X), y = (int)MathF.Floor(cell.Y), z = (int)MathF.Floor(cell.Z);
         if (chunks.GetBlockGlobal(x, y, z) != blockId || !_mesher.TryMesh(chunks, x, y, z, Vertices, Indices))
             return false;
-        if (Vertices.Count == 0 && !TryStaticModel(blockId, chunks.GetStateGlobal(x, y, z)))
-            return false;
+        // A cell another pass draws, wholly (a chest, a shaft) or in part (a machine's moving parts, which its chunk
+        // leaves out), pops as its whole static model instead
+        var state = chunks.GetStateGlobal(x, y, z);
+        if (Vertices.Count == 0 || BlockType.ById[blockId]?.BakedModel is { Parts.Length: > 0 })
+        {
+            Vertices.Clear();
+            Indices.Clear();
+            if (!TryStaticModel(blockId, state)) return false;
+        }
         Grow(Vertices, grow, new Vector3(x, y, z), BlockShape.BoxesAt(blockId, chunks, x, y, z));
         return true;
     }

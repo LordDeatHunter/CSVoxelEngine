@@ -21,7 +21,6 @@ using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
-using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Rendering.Actors;
 
@@ -67,6 +66,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The logs standing on tree stumps, whole or split in two halves.</summary>
     internal StumpLogPass StumpLogs { get; }
 
+    /// <summary>The moving parts of the power blocks and machines.</summary>
+    internal PowerPartPasses PowerParts { get; }
+
     /// <summary>Whether anything a station at <paramref name="cell"/> draws can reach into the view:
     /// <paramref name="reach"/> is how far its props stand out of that cell.</summary>
     internal static bool InView(in Frustum frustum, Vector3 cell, float reach = StationDisplayConfig.CellReach) =>
@@ -106,6 +108,7 @@ internal sealed class StationPasses : IDisposable
         _quernTop = BuildQuernTopMesh();
         _crucibleMesh = BuildCrucibleMesh();
         StumpLogs = new StumpLogPass(gl, owner, this);
+        PowerParts = new PowerPartPasses(gl, owner);
     }
 
     /// <summary>
@@ -212,38 +215,6 @@ internal sealed class StationPasses : IDisposable
                         * Matrix4x4.CreateTranslation(_quernSeat.Surface - new Vector3(0.5f) + new Vector3(0f, lift, 0f))
                         * model;
             _owner.SetDrawUniforms(placed, placed * viewProj, 1f, light);
-            mesh.Render();
-        }
-    }
-
-    /// <summary>
-    /// Draws each rotor at its network angle and its optional housing at rest:
-    /// the model is authored along Z, spun about Z, then laid along the cell's axis (west-east for a facing of west or east,
-    /// upright for an upright one) at the cell's center. The chunk draws none of it (see <c>VoxelEmitter</c>).
-    /// </summary>
-    internal void RenderPower(Camera camera, PowerManager power, ChunkManager chunks)
-    {
-        if (camera == null || power == null || !power.HasAny) return;
-        _owner.WorldShader.Use();
-        _owner.BindWorldTextures();
-        var viewProj = camera.GetViewProjection();
-        var frustum = new Frustum(viewProj);
-        foreach (var (cell, id, state, angle) in power.PowerView(chunks))
-        {
-            if (!InView(frustum, cell, StationDisplayConfig.RotorReach)) continue;
-            var (mesh, housing) = _owner.BlockCubes.GetPower(id);
-            var center = cell + new Vector3(0.5f);
-            var lay = (state & 4) != 0 ? Matrix4x4.CreateRotationX(-MathF.PI / 2f)
-                : (state & 3) >= 2 ? Matrix4x4.CreateRotationY(MathF.PI / 2f) : Matrix4x4.Identity;
-            var mount = lay * Matrix4x4.CreateTranslation(center);
-            var light = _owner.LightAt(center);
-            if (housing != null)
-            {
-                _owner.SetDrawUniforms(mount, mount * viewProj, 1f, light);
-                housing.Render();
-            }
-            var model = Matrix4x4.CreateRotationZ(angle) * mount;
-            _owner.SetDrawUniforms(model, model * viewProj, 1f, light);
             mesh.Render();
         }
     }
@@ -712,5 +683,6 @@ internal sealed class StationPasses : IDisposable
             quad.Dispose();
         _moltenQuads.Clear();
         StumpLogs.Dispose();
+        PowerParts.Dispose();
     }
 }

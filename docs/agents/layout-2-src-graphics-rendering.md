@@ -664,6 +664,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Actors/                  # the entity and station draws: mobs, loose objects, the player, the stations
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,
                                #   one mesh per door block and hinge; the entity and near-shadow passes
+        PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per
+                               #   part mesh; the entity and shadow passes. PowerPartScene.cs: what one frame of it reads
         ChestPasses.cs         # the chest draws: the shared chest model's base and lid for every chest cell
                                #   (Chunk.ChestCells), posed by ChestLids, one texture per chest.skin; the entity and
                                #   near-shadow passes

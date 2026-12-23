@@ -59,6 +59,7 @@ public sealed class ModelLoader(string modelsRoot, JsonSerializerOptions jsonOpt
         }
 
         var textures = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, ModelDefinition.PartDefinition>? parts = null;
         IReadOnlyList<ModelDefinition.ElementDefinition>? elements = null;
         for (var i = chain.Count - 1; i >= 0; i--)
         {
@@ -66,6 +67,9 @@ public sealed class ModelLoader(string modelsRoot, JsonSerializerOptions jsonOpt
             if (model.Textures != null)
                 foreach (var (name, value) in model.Textures)
                     textures[name] = value;
+            if (model.Parts != null)
+                foreach (var (name, part) in model.Parts)
+                    (parts ??= new Dictionary<string, ModelDefinition.PartDefinition>(StringComparer.Ordinal))[name] = part;
             // Minecraft lets any level replace the element list wholesale
             if (model.Elements is { Count: > 0 }) elements = model.Elements;
         }
@@ -73,7 +77,7 @@ public sealed class ModelLoader(string modelsRoot, JsonSerializerOptions jsonOpt
         if (elements == null)
             throw new InvalidOperationException($"Model '{source}' declares no elements.");
 
-        return new BlockModel(source, textures, elements);
+        return new BlockModel(source, textures, elements) { Parts = parts };
     }
 
     private ModelDefinition Read(string key)

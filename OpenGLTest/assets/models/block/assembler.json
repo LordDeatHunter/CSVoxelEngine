@@ -9,6 +9,10 @@
     "dark": "kiln_soot",
     "gear": "machine_pinions"
   },
+  "parts": {
+    "gear": { "origin": [8, 12.5, 8] },
+    "press": { "motion": "slide", "axis": "y", "travel": -2.75, "drive": "work", "curve": "press" }
+  },
   "elements": [
     {
       "from": [1, 0, 1], "to": [15, 3, 15],
@@ -141,7 +145,8 @@
       }
     },
     {
-      "from": [6, 9, 5], "to": [10, 11.5, 11],
+      "from": [6, 9, 5], "to": [10, 14.5, 11],
+      "part": "press",
       "faces": {
         "west": { "texture": "#steel" },
         "east": { "texture": "#steel" },
@@ -151,6 +156,7 @@
     },
     {
       "from": [5, 8, 4], "to": [11, 9, 12],
+      "part": "press",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 1.5, 8, 2.5] },
         "east": { "texture": "#brass", "uv": [0, 1.5, 8, 2.5] },
@@ -205,13 +211,14 @@
       }
     },
     {
-      "from": [5, 10, 1], "to": [11, 15, 2],
+      "from": [5.25, 9.75, 1], "to": [10.75, 15.25, 2],
+      "part": "gear",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
         "down": { "texture": "#iron" },
         "up": { "texture": "#iron" },
-        "north": { "texture": "#gear", "uv": [10, 8.5, 16, 13.5] },
+        "north": { "texture": "#gear", "uv": [10.25, 8.25, 15.75, 13.75] },
         "south": { "texture": "#iron" }
       }
     }

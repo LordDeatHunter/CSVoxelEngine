@@ -1,6 +1,6 @@
 # Entity animation and animation juice
 
-Blockbench clips and the `EntityAnimator`, springs, mob life cycle, player secondary motion, camera and HUD feedback.
+Blockbench clips and the `EntityAnimator`, the powered machines' moving parts, springs, mob life cycle, player secondary motion, camera and HUD feedback.
 
 ### Entity animation
 
@@ -78,6 +78,35 @@ A missing piece throws, naming the model file. The clips' keyframes may be retun
 Blockbench; the clip and event names may not change. The hurt clip overlays the current action.
 The generator writes each goblin rig with a 192x192 skin and two texels per model unit.
 The shared UV packer reads `texels_per_unit` before rounding each face size (default 1).
+
+### Machine motion (the powered blocks' moving parts)
+
+A power block's model names its moving parts ("Models" in `content-blocks-items.md`); `PartPose` (GL-free,
+`Content/Models/`, `PartPoseTests`) turns one part, the cell's turn and the machine's work cycle into the part's
+matrix in the model's own space (`Local`), and `Placement` lays that into the cell for any facing or upright shape
+with `Senses` giving the way each authored axis turns there, so a mirrored or upended machine turns with its shaft.
+Two drives:
+- **network**: the cell's angle, `PowerNetwork.Angle` times the cell's ratio (`PowerManager`, a gearbox's slow side
+  included). It advances only while the network turns, so a stalled, jammed, declutched or unpowered run stops where
+  it is and goes on from there; axle stubs, the saw blade, the washer's reel, the engine's flywheel, beam, piston and
+  valve rod and the gear plates use it.
+- **work**: the machine's work cycle 0..1, `MachineMotion` (`Simulation/Power/`, one per `MachineManager`, both on
+  the server and in a client's mirror; `MachineMotionTests`). `MachineManager.WorkCycle` is the real cycle when the
+  machine really works, the same rule on both sides from mirrored state: a bellows always (its stroke clock), a trip
+  hammer while the station under it has work its stack pays for, an assembler while a recipe is picked (a client
+  cannot see the chests, so it strokes whether or not they hold the ingredients), a stamp mill, sawmill or washer
+  while it holds something its recipes take (`Progress / Seconds`). `MachineMotion.Step` follows that target at the
+  machine's own pace (its cell speed over `MachineManager.CycleSeconds`) with a clamped correction
+  (`MachineMotionConfig.MinCatchUpRate`..`MaxCatchUpRate`), never backward and frozen at speed 0, so starting,
+  stopping, a speed change or a late snapshot never snaps a part; without work the stroke runs out to its rest and
+  stays there. The cycle wraps when the real action lands, so the hammer's head meets the work as the hit does.
+The curves are `PartPose.Curve`, picked by a part's `curve` and built from the `MathUtils` easings with their shares
+in `MachineMotionConfig`: `hammer` is a slow eased lift, a hang and a fall that accelerates into the hit, `stamp` a
+cam's lift and a drop, `puff` a quick squeeze, a hold and a slower refill, `press` a ram driven down, a dwell and a
+return; `crank` and `sine` are a connecting rod's. `PowerPartPasses` only gathers and draws: frustum-culled
+part chunks (`ChunkManager.PartChunks`), one instanced draw per part mesh, no per-frame allocation. DevStudio's
+MACHINES tab plays every one on the timeline (`MachinePreviewState`), and `visual-examples/machine-anims.json` films
+them in the world, running and stopped, in two facings.
 
 ### Animation juice (springs, mob life-cycle, player secondary motion)
 

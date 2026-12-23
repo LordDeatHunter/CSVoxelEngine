@@ -7,9 +7,13 @@
     "gear": "machine_pinions",
     "band": "bloomery_band"
   },
+  "parts": {
+    "rotor": {}
+  },
   "elements": [
     {
       "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -21,6 +25,7 @@
     },
     {
       "from": [5.25, 5.25, 9], "to": [10.75, 10.75, 12],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -32,6 +37,7 @@
     },
     {
       "from": [7, 7, 10], "to": [12, 9, 11.5],
+      "part": "rotor",
       "faces": {
         "down": { "texture": "#band" },
         "up": { "texture": "#band" },
@@ -41,6 +47,7 @@
     },
     {
       "from": [12, 6.75, 8.5], "to": [14.5, 9.25, 11.75],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 0.75, 3.25, 3.25] },
         "east": { "texture": "#brass", "uv": [0, 0.75, 3.25, 3.25] },
@@ -52,6 +59,7 @@
     },
     {
       "from": [12.25, 7, 3], "to": [14.25, 9, 8.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -61,6 +69,7 @@
     },
     {
       "from": [12, 6.75, 2], "to": [14.5, 9.25, 3],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.75, 1, 3.25] },
         "east": { "texture": "#band", "uv": [0, 0.75, 1, 3.25] },

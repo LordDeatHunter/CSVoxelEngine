@@ -29,7 +29,7 @@ saddle going on, a camel ridden in first person and from the shoulder, getting o
 tamed camel without a saddle.
 
 The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same working-directory
-rule) previews held items, entities and trees and edits the quest graphs. Its left panel has four tabs. **ITEMS** is the item grid with the
+rule) previews held items, entities, trees and machines and edits the quest graphs. Its left panel has five tabs. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**
 (`OpenGLTest.DevStudio/PlayerPreviewState.cs`, GL-free and tested): the poses IDLE WALK RUN SNEAK JUMP
 S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), RIDE and FLY RIDE (seated on a ground mount and on a flyer, `RidePose`), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
@@ -83,6 +83,14 @@ held flint and the entity file's `held` item, the skeleton warrior's dagger) and
 a hidden floor toward the camera and restarts). One-shot clips replay after a short rest, and the
 preview consumes their events itself. The GL-free, tested state behind the tab is
 `OpenGLTest.DevStudio/EntityPreviewState.cs`.
+
+**MACHINES** lists every block whose model has moving parts (the shafts, wheels and powered machines;
+`MachinePreviewState`, GL-free and tested) and draws the selected one as the world does: its housing still and each
+part posed by `PartPose`. Its modes are RUN (the network turns and the machine works), IDLE (it turns with nothing to
+work, so a working stroke runs out to its rest) and STOPPED (the network stands, from mid-stroke: every part holds),
+on the shared timeline (one work cycle, or one turn of a block without one), and FACING steps through the block's
+placed shapes. `DEV_STUDIO_SELECT=machine/<block>` opens it (`DEV_STUDIO_ANIM=run|idle|stopped`,
+`DEV_STUDIO_FACING=<shape state>`).
 
 **TREES** lists every `TreeSpeciesRegistry` species and grows the selected one pulse by pulse over a
 flat grass plane, at a fixed seed (`WorldSeed.Default` at first; DevStudio never calls
