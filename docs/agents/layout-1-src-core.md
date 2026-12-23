@@ -410,6 +410,7 @@ OpenGLTest/
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
+      BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table
