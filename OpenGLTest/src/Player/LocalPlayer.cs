@@ -363,6 +363,8 @@ internal sealed class LocalPlayer
         Player.HoldingLantern = _hasHeld && Simulation.Lanterns.LanternState.IsLantern(_heldId);
         var heldBow = _hasHeld ? ItemRegistry.TryGet(_heldId)?.Bow : null;
         Player.HoldingBow = heldBow != null;
+        Player.Book.Holding = _hasHeld && Magic.Book.HeldBook.Is(_heldId) && !Inventory.OffhandActive;
+        _world.Scans.Hold.Update((float)deltaTime);
         Player.NockedAmmoId = heldBow != null ? BowShot.AmmoIn(heldBow, Inventory) : (ushort)0;
         // A held right-click pouring a crucible into a mold brings it down and tips it there (PourPose)
         var pouring = Simulation.Crucibles.PourView.LocalPouring(_world.RightClick.PourHoldCell,

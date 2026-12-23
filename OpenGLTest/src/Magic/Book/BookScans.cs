@@ -12,8 +12,39 @@ namespace VoxelEngine.Magic.Book;
 /// </summary>
 internal sealed class BookScans(World world)
 {
-    /// <summary>The local player's hold.</summary>
+    /// <summary>The local player's hold, as the judge times it.</summary>
     internal ScanProgress Local { get; } = new();
+
+    /// <summary>The local player's use of the held book (never run on a server).</summary>
+    internal BookHold Hold { get; } = new(world);
+
+    /// <summary>The aspects the local player just learned, for the HUD's cards.</summary>
+    internal LearnedToasts Learned { get; } = new();
+
+    /// <summary>Raised when a scan of the local player's stood (a hold or an item from the menu).</summary>
+    internal event System.Action<ScanTarget, ScanOutcome>? LocalScanned;
+
+    /// <summary>A scan of the local player's stood: its learned aspects get their cards.</summary>
+    internal void NoteLocal(in ScanTarget target, ScanOutcome outcome)
+    {
+        foreach (var orb in outcome.Learned) Learned.Push(orb);
+        LocalScanned?.Invoke(target, outcome);
+    }
+
+    /// <summary>
+    /// The local player studies inventory item <paramref name="itemId"/> through the book's menu: judged here (and
+    /// predicted, on a client, which also sends it for its server to judge). The item is kept. Null when refused.
+    /// </summary>
+    internal ScanOutcome? StudyItem(ushort itemId)
+    {
+        if (ScanTarget.Item(itemId) is not { } target) return null;
+        var player = world.LocalPlayer.LocalContext();
+        if (Complete(player, Local, target, 0, out var outcome) != BookScanVerdict.Scanned || outcome == null) return null;
+        if (world.IsClientMode)
+            world.RaiseIntent(Networking.WorldIntent.Scan(player.Eye, player.Forward, target, complete: true));
+        NoteLocal(target, outcome);
+        return outcome;
+    }
 
     /// <summary>What a moment is read from in this world, now.</summary>
     internal MomentScene Scene => new(world.GetChunkManager(), world.LightingTime, world.WeatherNow);

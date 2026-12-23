@@ -107,6 +107,7 @@ internal sealed class BodyPartMatrices
                     target, new Vector3(0.7f, -1f, -0.2f), _model.HandDepth(), _model.Eating.Weight, ref upper, ref fore);
             }
             LedgeArm(pivot, side, ref upper, ref fore);
+            BookArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
             // is taken back out of the arm's yaw and its hand path stays where it was; an idle arm simply follows
@@ -165,6 +166,23 @@ internal sealed class BodyPartMatrices
                 -_model.HandDepth());
             LimbFrames.Blend(ref upper, solvedUpper, ledge.Blend);
             LimbFrames.Blend(ref fore, solvedFore, ledge.Blend);
+        }
+
+        // The open book's hold: each fist is put under its cover (BookPose.HandPoint), worked out in the world from the
+        // book's place before the eye and brought into the torso's space like the bow's
+        void BookArm(Vector3 pivot, float side, ref Quaternion upper, ref Quaternion fore)
+        {
+            var book = _model.Book;
+            if (book.Held <= 0.001f || !Matrix4x4.Invert(torsoFrame, out var toTorso)) return;
+            var mirrored = _model.ArmsSwapped;
+            var mirror = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
+            var world = Vector3.Transform(BookPose.HandPoint(mirrored ? -side : side), book.Frame(eyePos, yawDeg, pitchDeg));
+            var shoulder = pivot - Pivot("Torso") + _model.ShoulderPull(side > 0f);
+            var (solvedUpper, solvedFore) = ArmSolver.Reach(Vector3.Transform(world, toTorso) * mirror - shoulder,
+                new Vector3(side * 0.6f, -1f, 0.35f), -_model.HandDepth());
+            var weight = MathUtils.SmoothStep(book.Held);
+            LimbFrames.Blend(ref upper, solvedUpper, weight);
+            LimbFrames.Blend(ref fore, solvedFore, weight);
         }
 
         // A shoulder sits where it rests on the torso, slid in toward the body as the arm lifts (the socket), plus its

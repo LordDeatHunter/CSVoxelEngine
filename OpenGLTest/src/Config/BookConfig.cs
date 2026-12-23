@@ -78,6 +78,9 @@ public static class BookConfig
     public const float CornerLiftEverySeconds = 5.5f;
     public const float CornerLiftSeconds = 1.6f;
 
+    /// <summary>The burst's color on another player's book (sRGB): whose aspect it was is their own study's.</summary>
+    public static readonly System.Numerics.Vector3 InkGlowSrgb = new(0.93f, 0.78f, 0.42f);
+
     /// <summary>Seconds a finished scan's page (the picture and its aspects, or "already studied") stays up.</summary>
     public const float ResultSeconds = 2.2f;
 }

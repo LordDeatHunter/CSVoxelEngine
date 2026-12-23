@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Meshing;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Entities.Guarding;
@@ -218,7 +219,10 @@ internal sealed class LeftClickAction
         {
             if (EntityLookLabel.Pick(_mobs, Camera.AimEye, _selectedAimDirection, World.InteractionReach, _chunkManager)
                 is { } mob)
-                return EntityLookLabel.For(mob, _chunkManager);
+                return EntityLookLabel.For(mob, _chunkManager) with
+                {
+                    Aspects = LookAspects.For(Inventory, ArcanaThings.Mob(mob.Type.Name)),
+                };
             if (!_hasSelectedBlock) return null;
             var (x, y, z) = _selectedBlockPosition.BlockCell();
             // Any cell of a multi-cell block shows the whole object, not the one cell under the crosshair
@@ -230,7 +234,8 @@ internal sealed class LeftClickAction
                 blockId, _chunkManager.GetStateGlobal(x, y, z),
                 EntityLight.Sample(_chunkManager, _selectedBlockPosition),
                 IronWorksDetail(blockId, anchorPos, x, y, z) ?? _world.Towers.Detail(blockId, x, y, z),
-                StationBarsAt(blockId, anchorPos, x, y, z), DetailIconAt(blockId, x, y, z));
+                StationBarsAt(blockId, anchorPos, x, y, z), DetailIconAt(blockId, x, y, z),
+                Aspects: LookAspects.For(Inventory, ArcanaThings.Of(blockId)));
         }
     }
 

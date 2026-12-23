@@ -502,6 +502,7 @@ public sealed class VisualScenario
             "waystone" => ReadWaystone(element, index),
             "forge" => ReadForge(element, index),
             "fish" => ReadFish(element, index),
+            "book" => ReadBook(element, index),
             "sideconfig" => ReadSideConfig(element, index),
             "chat" => ReadChat(element, index),
             "quests" => ReadQuests(element, index),
@@ -705,6 +706,35 @@ public sealed class VisualScenario
         if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != 2)
             throw new InvalidOperationException($"Step {index} needs '{field}' as [x, y].");
         return new Vector2((float)value[0].GetDouble(), (float)value[1].GetDouble());
+    }
+
+    // book drives the Arcanum in hand: "action" hold (the scan button held from now on), release (let go), menu (with
+    // "page" aspects, study or spells: the book's menu opened on it), close, aspect (with "item", an aspect's id: chosen
+    // on the aspects page), study (with "item", an item or block name: studied on the study page), rename (with "row",
+    // 1-based, and "text": that spell of the spells page given the name) or discover (with "text", a spell circle's
+    // text form: written into the study as a cast would, so the spells page has something to show).
+    private static VisualStep ReadBook(JsonElement element, int index)
+    {
+        var action = ReadChoice(element, index, "book", "action",
+            ["hold", "release", "menu", "close", "aspect", "study", "rename", "discover"]);
+        string Need(string field) =>
+            element.TryGetProperty(field, out var value) && value.GetString() is { Length: > 0 } text
+                ? text
+                : throw new InvalidOperationException($"Step {index} (book {action}) needs '{field}'.");
+        return action switch
+        {
+            "menu" => new VisualStep { Op = "book", Action = action, Text = ReadChoice(element, index, "book menu", "page", ["aspects", "study", "spells"]) },
+            "aspect" or "study" => new VisualStep { Op = "book", Action = action, Text = Need("item") },
+            "discover" => new VisualStep { Op = "book", Action = action, Text = Need("text") },
+            "rename" => new VisualStep
+            {
+                Op = "book",
+                Action = action,
+                Text = Need("text"),
+                Row = element.TryGetProperty("row", out var rowElement) && rowElement.TryGetInt32(out var row) && row >= 1 ? row : 1,
+            },
+            _ => new VisualStep { Op = "book", Action = action },
+        };
     }
 
     // fish drives the fishing rod in hand: "action" menu (the bait menu a crouched right-click opens), bait (with "item",

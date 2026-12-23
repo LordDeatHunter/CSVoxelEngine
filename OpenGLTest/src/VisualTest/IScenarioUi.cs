@@ -78,6 +78,14 @@ public interface IScenarioUi
     void Fish(string action, string? item);
 
     /// <summary>
+    /// Drives the Arcanum in hand: <c>hold</c> and <c>release</c> are its scan button, <c>menu</c> opens its menu on
+    /// the page named <paramref name="text"/> and <c>close</c> closes it, <c>aspect</c> chooses the aspect with that id,
+    /// <c>study</c> studies the inventory item of that name, <c>rename</c> names the spell at <paramref name="row"/>
+    /// (1-based) and <c>discover</c> writes the spell circle with that text form into the study.
+    /// </summary>
+    void Book(string action, string? text, int row);
+
+    /// <summary>
     /// Drives the wrench's side configuration: <c>open</c> opens it on the pipe or machine at <paramref name="cell"/> (a
     /// wrench in hand, as a right-click needs), <c>set</c> gives side <paramref name="face"/> (0-based,
     /// <c>SideRoles.Faces</c> order) the role named <paramref name="role"/> (pull, push, both or none) and the connection

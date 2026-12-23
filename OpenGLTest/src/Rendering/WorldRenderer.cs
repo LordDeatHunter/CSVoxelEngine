@@ -71,6 +71,7 @@ internal sealed class WorldRenderer
     private readonly SliceTrailSystem _sliceTrails;
     // This frame's boss ground marks, refilled every frame
     private readonly List<GroundMark> _groundMarks = [];
+    private readonly List<BookHolder> _bookHolders = [];
     private readonly PlayerHealth _health;
     private readonly HotbarNameFade _hotbarName;
     private readonly HotbarPickupPop _hotbarPops;
@@ -99,6 +100,18 @@ internal sealed class WorldRenderer
     private IReadOnlyList<Slime> Slimes => _world.Slimes;
     private IReadOnlyList<Goblin> Goblins => _world.Goblins;
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
+
+    // Everyone holding the open Arcanum in view: the local player, then the remote ones
+    private List<BookHolder> BookHolders()
+    {
+        _bookHolders.Clear();
+        if (Player.Book.Held > 0.01f && LocalPlayer.HasHeld && !Player.Ledge.HidesHeld)
+            _bookHolders.Add(new BookHolder(Player, Camera.Position, Camera.PlayerYaw, Camera.Pitch));
+        foreach (var remote in _remotePlayers)
+            if (remote.Model.Book.Holding && !remote.IsDead && !remote.Model.Ledge.HidesHeld)
+                _bookHolders.Add(new BookHolder(remote.Model, remote.Eye, remote.Yaw, remote.Pitch));
+        return _bookHolders;
+    }
 
     // Every clip-animated kind's list, for the entity pass and the water mirror alike
     private List<IReadOnlyList<RiggedMob>> RiggedKinds()
@@ -304,6 +317,7 @@ internal sealed class WorldRenderer
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw));
         renderManager.Players.RenderHeldItem(Camera, Player, LocalPlayer.OffhandId, LocalPlayer.HasOffhand,
             (float)Now, Compass.HeadingFromYaw(Camera.Yaw), offhand: true);
+        renderManager.Players.BookPages.Render(Camera, BookHolders(), (float)Now);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);
 

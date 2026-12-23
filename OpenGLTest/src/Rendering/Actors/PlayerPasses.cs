@@ -78,10 +78,14 @@ internal sealed class PlayerPasses : IDisposable
 
     private TextureUnits Units => _owner.Units;
 
+    /// <summary>What happens on the pages of every held Arcanum.</summary>
+    internal BookPagePass BookPages { get; }
+
     internal PlayerPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
         _owner = owner;
+        BookPages = new BookPagePass(gl, owner);
         try
         {
             PlayerRig = PlayerRig.FromBbmodel(BbmodelLoader.Load(PlayerModelPath));
@@ -498,6 +502,7 @@ internal sealed class PlayerPasses : IDisposable
     /// freed them.</summary>
     public void Dispose()
     {
+        BookPages.Dispose();
         foreach (var rod in _stringRods.Values)
             rod.Dispose();
         _stringRods.Clear();

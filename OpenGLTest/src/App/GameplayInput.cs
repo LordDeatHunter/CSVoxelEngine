@@ -74,6 +74,7 @@ internal sealed class GameplayInput
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
         Fishing = new FishingInput(inputManager, renderManager, session);
+        Book = new BookInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
         QuestBook = new QuestBookInput(inputManager, renderManager, session, Group);
         Map = new MapInput(inputManager, renderManager, Group);
@@ -93,6 +94,9 @@ internal sealed class GameplayInput
     /// <summary>The fishing rod in hand: its bait menu, the cast and the reel minigame's buttons.</summary>
     internal FishingInput Fishing { get; }
 
+    /// <summary>The Arcanum in hand: its scans and its menu.</summary>
+    internal BookInput Book { get; }
+
     /// <summary>The [P] quest book.</summary>
     internal QuestBookInput QuestBook { get; }
 
@@ -103,8 +107,9 @@ internal sealed class GameplayInput
 
     /// <summary>A panel owns the mouse: the [E] panel, the spell builder, the waystone screen, the anvil's recipe list,
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
-    private bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || Fishing.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+    /// <summary>Whether a screen that owns the mouse is up.</summary>
+    internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
+                              || SideConfig.IsOpen || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     /// <summary>Whether the world holds still this frame (singleplayer only: a server keeps ticking, so a connected
     /// client's body keeps falling, swimming and being hit behind any menu): the pause menu is up, or (with
@@ -175,6 +180,7 @@ internal sealed class GameplayInput
             Forge.Close();
             SideConfig.Close();
             Fishing.CloseMenu();
+            Book.CloseMenu();
             QuestBook.Close();
             Map.Close();
             menuInput.SetPauseMenu(PauseMenuPage.Closed);
@@ -283,7 +289,7 @@ internal sealed class GameplayInput
 
         var xPressed = inputManager.Keyboard?.IsKeyPressed(Key.X) == true;
         if (xPressed && !xWasPressed && !chatView.IsOpen && inventoryView.Focus == InventoryFocus.None
-            && !waystoneInput.HasFocusedField)
+            && !waystoneInput.HasFocusedField && !Book.Renaming)
         {
             diagnostics.DebugEnabled = !diagnostics.DebugEnabled;
             Log.WriteLine($"Debug {(diagnostics.DebugEnabled ? "ON" : "OFF")}");
@@ -325,6 +331,8 @@ internal sealed class GameplayInput
                 SideConfig.Close();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
+            else if (Book.MenuOpen)
+                Book.CloseMenu();
             // An open group card closes before the screen under it
             else if (Group.IsOpen && (QuestBook.IsOpen || Map.IsOpen))
                 Group.View.Close();
@@ -370,7 +378,8 @@ internal sealed class GameplayInput
         // While a text field has focus, E is typing, not a close.
         var ePressed = inputManager.Keyboard?.IsKeyPressed(Key.E) == true;
         if (ePressed && !eWasPressed && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
-            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !Group.View.CodeFocused)
+            && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !Group.View.CodeFocused
+            && !Book.Renaming)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
             if (arcanaInput.IsOpen)
@@ -383,6 +392,8 @@ internal sealed class GameplayInput
                 SideConfig.Close();
             else if (Fishing.MenuOpen)
                 Fishing.CloseMenu();
+            else if (Book.MenuOpen)
+                Book.CloseMenu();
             else if (QuestBook.IsOpen)
                 QuestBook.Close();
             else if (Map.IsOpen)
@@ -453,6 +464,7 @@ internal sealed class GameplayInput
         var rightPressed = rightHeld && !rightWasDown;
         // A crucible pours into a mold only while the button is held (CastingManager)
         w.RightClick.SetUseHeld(rightHeld);
+        Book.Update(w, rightHeld);
         switch (rightHeld)
         {
             // A raised guard holds for as long as the button does: no repeated use or placement under it
@@ -482,6 +494,8 @@ internal sealed class GameplayInput
                     if (rightPressed) Fishing.Press(w);
                     break;
                 }
+                // So does the open book: its hold scans, its click opens its menu (BookInput)
+                if (BookInput.HoldsBook(w)) break;
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click
@@ -559,6 +573,7 @@ internal sealed class GameplayInput
             Forge.Close(recapture: false);
             SideConfig.Close(recapture: false);
             Fishing.CloseMenu(recapture: false);
+            Book.CloseMenu(recapture: false);
         }
         Forge.Update(w);
         SideConfig.Update(w);
@@ -583,7 +598,7 @@ internal sealed class GameplayInput
             // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
                 || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
-                || Group.View.CodeFocused
+                || Group.View.CodeFocused || Book.Renaming
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

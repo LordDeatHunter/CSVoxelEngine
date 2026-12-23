@@ -107,6 +107,8 @@ internal sealed class TopStripRenderer
         if (label.Bars != null)
             detailTop = DrawStationBars(label.Bars, center.X, detailTop);
         detailTop = _ui.Hud.DrawEffectRow(label.Effects, center.X, detailTop);
+        if (label.Aspects is { } aspects)
+            detailTop = _ui.BookHud.DrawLookAspects(aspects, center.X, detailTop);
         if (!debug) return;
 
         var chunkPos = VoxelCoords.ChunkPosOf(label.Cell);

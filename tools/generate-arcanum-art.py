@@ -5,6 +5,7 @@ Writes, under OpenGLTest/assets:
   models/item/arcanum.bbmodel + arcanum.png   the open book in the hand, thrown and dropped (Item.HeldModel)
   textures/items/arcanum.png                  the 32x32 inventory icon
   textures/arcana/book/page.png               one written page (36x48 in a 64x64 sheet), the turning page's two sides
+  textures/arcana/book/menu.png               the menu's open book (240x156 in a 256x256 sheet), drawn behind its pages
 
 The UV, PNG and JSON machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py), loaded from that
 file: no randomness and no image library, so re-running reproduces every file byte for byte. Run from the repo root:
@@ -219,6 +220,51 @@ def page_sheet(x, y):
     return right_page(x, y) + (255,)
 
 
+MENU_W, MENU_H = 240, 156
+
+
+def menu_sheet(x, y):
+    """The menu's open book, the held one seen from straight above: the leather cover round two bare pages, the
+    page block's edges at the sides and the foot, the gutter down the middle and the ribbon over it."""
+    if x >= MENU_W or y >= MENU_H:
+        return (0, 0, 0, 0)
+    edge = min(x, y, MENU_W - 1 - x, MENU_H - 1 - y)
+    corner = min(x, MENU_W - 1 - x) + min(y, MENU_H - 1 - y)
+    if corner < 2:
+        return (0, 0, 0, 0)
+    # The ribbon down the gutter, its forked tail hanging out at the foot
+    if 118 <= x <= 121:
+        if y >= 154 and x in (119, 120):
+            return (0, 0, 0, 0)
+        return RIBBON[1 if x in (118, 121) else 2 + (hash2(x, y, 71) % 6 == 0)] + (255,)
+    inside = 6 <= x <= 233 and 5 <= y <= 150
+    if not inside:
+        if edge == 0:
+            return LEATHER[0] + (255,)
+        if edge == 3 and (x + y) % 3 != 0:
+            return LEATHER[0] + (255,)
+        if edge == 1 and hash2(x, y, 73) % 3 == 0:
+            return LEATHER[4] + (255,)
+        if edge <= 2 and hash2(x, y, 74) % 5 == 0:
+            return LEATHER[3] + (255,)
+        return LEATHER[2 + (hash2(x // 2, y // 2, 75) % 5 == 0) - (hash2(x, y, 76) % 7 == 0)] + (255,)
+    # The page block's cut edges: the sheets seen end on
+    if x <= 9 or x >= 230:
+        return PAPER[(x % 2) if 7 <= x <= 232 else 0] + (255,)
+    if y >= 147:
+        return PAPER[y % 2 if y < 150 else 0] + (255,)
+    gutter = abs(x - 119.5)
+    if gutter < 1:
+        return LEATHER[0] + (255,)
+    if gutter < 3:
+        return PAPER[0] + (255,)
+    if gutter < 6:
+        return PAPER[1] + (255,)
+    if y == 5 or x in (10, 229):
+        return PAPER[1] + (255,)
+    return paper(x, y, 9) + (255,)
+
+
 # The icon at half resolution, one string per row; each character covers 2x2 texels of the 32x32 sprite, like the
 # hand-made item sprites. L leather (l its light scuff, d its shadow), P paper (p its shade, q the gutter), i ink,
 # R ribbon (r its shadow).
@@ -272,6 +318,7 @@ def outputs():
         (os.path.join(ASSETS, "models", "item", "arcanum.png"), hell.skin(cubes_rig(BOOK)), False),
         (os.path.join(ASSETS, "textures", "items", "arcanum.png"), hell.png_bytes(32, icon_texel), False),
         (os.path.join(ASSETS, "textures", "arcana", "book", "page.png"), hell.png_bytes(64, page_sheet), False),
+        (os.path.join(ASSETS, "textures", "arcana", "book", "menu.png"), hell.png_bytes(256, menu_sheet), False),
     ]
 
 

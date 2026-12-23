@@ -239,7 +239,7 @@ public static class Program
     {
         scenarioMenus = new ScenarioMenus(menuInput, menu.View, loadingView);
         visualDirector = new VisualDirector(scenario, world!, new ScenarioUi(panelInput, arcanaInput, waystoneInput, gameplay.Forge, chatInput, gameplay.QuestBook, gameplay.Map,
-            gameplay.SideConfig, gameplay.Fishing, scenarioMenus));
+            gameplay.SideConfig, gameplay.Fishing, gameplay.Book, scenarioMenus));
     }
 
     /// <summary>Shows the main menu's first page with a free cursor.</summary>
@@ -695,6 +695,8 @@ public static class Program
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, builder: spellBuilderView, waystone: waystoneView, forge: gameplay.Forge.View,
                 mapScreen: gameplay.Map.View, codex: codexView, sideConfig: gameplay.SideConfig.View,
                 baitMenu: gameplay.Fishing.Menu);
+        renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
+            !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner
         if (!hideHud)
             renderManager.UiPasses.RenderQuests(windowManager.Window, gameplay.QuestBook.View, world.LocalPlayer.Quests,

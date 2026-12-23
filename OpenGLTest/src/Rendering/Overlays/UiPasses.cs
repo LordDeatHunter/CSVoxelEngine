@@ -17,6 +17,8 @@ using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.SpellBuilder;
+using VoxelEngine.Magic.Book;
+using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
@@ -260,6 +262,35 @@ internal sealed class UiPasses
             _owner.Ui.Menu.DrawPauseMenu(menu, settings);
         _owner.Ui.End();
         // The font and the item icons take unit 0, and this pass sits across the frame boundary.
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>
+    /// The Arcanum's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
+    /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the prompt under the crosshair
+    /// (<paramref name="showPrompt"/>: no screen is up) and the open menu.
+    /// </summary>
+    internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, bool drawHud,
+        bool showPrompt, double time)
+    {
+        var sketches = _owner.Players.BookPages.Sketches;
+        var wanted = sketches.TryTakeRequest(out var target);
+        if (!wanted && (!drawHud || (!menu.IsOpen && scans.Learned.Current == null && scans.Hold.Candidate == null))) return;
+        var windowSize = new Vector2(window.Size.X, window.Size.Y);
+        _owner.Ui.Begin(window.Size, window.FramebufferSize,
+            UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
+        if (wanted)
+        {
+            var sketch = InkSketch.From(_owner.Ui.Icons.Capture(target));
+            sketches.Store(target.Thing, sketch.Texels > 0 ? sketch : null);
+        }
+        if (drawHud)
+        {
+            if (showPrompt && !menu.IsOpen) _owner.Ui.BookHud.DrawPrompt(scans.Hold);
+            if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, (float)time);
+            _owner.Ui.BookHud.DrawLearned(scans.Learned);
+        }
+        _owner.Ui.End();
         Units.InvalidateTextureUnits();
     }
 

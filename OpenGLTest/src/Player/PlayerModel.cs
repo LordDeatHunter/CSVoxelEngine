@@ -221,6 +221,9 @@ public class PlayerModel
     /// <summary>The hang and climb on a ledge.</summary>
     internal LedgePose Ledge { get; } = new();
 
+    /// <summary>The Arcanum held open in both hands.</summary>
+    internal BookPose Book { get; } = new();
+
     /// <summary>A rider's seat on a mount.</summary>
     internal RidePose Ride { get; } = new();
 
@@ -693,6 +696,7 @@ public class PlayerModel
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
         Ledge.Step(deltaTime);
         Ride.Step(deltaTime);
+        Book.Step(deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an
         // extra kick while running so the cadence lifts beyond a sped-up walk.

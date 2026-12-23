@@ -19,5 +19,5 @@ public static class HeldBook
 
     /// <summary>Whether the book is in <paramref name="inventory"/>'s main hand.</summary>
     public static bool IsHeld(Inventory inventory) =>
-        Is(inventory.SelectedBlockId) && inventory.SelectedCount > 0;
+        Is(inventory.SelectedBlockId) && (inventory.SelectedCount > 0 || inventory.SelectedToolInstance > 0);
 }

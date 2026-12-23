@@ -136,6 +136,7 @@ public class UIRenderer : IDisposable
     // Alpha multiplier DrawText applies to both the face and the shadow; the loading overlay, the
     // HUD toast and the hotbar item name lower it and restore 1 afterwards, and Begin resets it to 1.
     private float _textFade = 1f;
+    private bool _offscreenDepthCleared;
 
     // The fade and slide of the panel being drawn (SetOverlay); Begin resets them to none.
     private Vector2 _overlayOffset;
@@ -182,6 +183,14 @@ public class UIRenderer : IDisposable
     internal GroupRenderer Groups { get; }
     /// <summary>Entities drawn as icons (a quest whose icon is an entity).</summary>
     internal EntityIconRenderer EntityIcons { get; }
+    /// <summary>The arcana aspects' icons.</summary>
+    internal AspectIconTextures AspectIcons { get; }
+    /// <summary>The Arcanum's prompt, learned card and look-label line.</summary>
+    internal BookHudRenderer BookHud { get; }
+    /// <summary>The Arcanum's menu, the open book over the screen.</summary>
+    internal BookMenuRenderer BookMenu { get; }
+    /// <summary>A thing's icon read back as texels (the Arcanum's ink sketches).</summary>
+    internal IconCapture Icons { get; }
     /// <summary>The rarity chrome over list rows and the hover tooltip.</summary>
     internal RarityChromeRenderer Chrome { get; }
     /// <summary>The pixel-bevel panels, buttons, chips, fields and scrollbars every page is framed with.</summary>
@@ -307,6 +316,10 @@ public class UIRenderer : IDisposable
         Map = new MapRenderer(gl, this);
         Groups = new GroupRenderer(this);
         EntityIcons = new EntityIconRenderer(gl, this);
+        AspectIcons = new AspectIconTextures(gl);
+        Icons = new IconCapture(gl, this);
+        BookHud = new BookHudRenderer(this);
+        BookMenu = new BookMenuRenderer(gl, this);
     }
 
     /// <summary>Starts a UI pass at scale 1, the canvas being the window itself. Must be paired
@@ -344,6 +357,7 @@ public class UIRenderer : IDisposable
         _gl.Enable(EnableCap.Blend);
         _gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         _depthCleared = false;
+        TextShadowed = true;
 
         _shader.Use();
         _shader.SetUniform("uProjection", _projection);
@@ -362,6 +376,27 @@ public class UIRenderer : IDisposable
         _shader.SetUniform("uProjection", Matrix4x4.CreateTranslation(offset.X, offset.Y, 0f) * _projection);
         _shader.SetUniform(_locFade, alpha);
     }
+
+    /// <summary>Draws everything until <see cref="EndOffscreen"/> onto a square canvas of <paramref name="size"/>
+    /// units (an offscreen target bound by the caller, <see cref="IconCapture"/>), with its own depth clear.</summary>
+    internal void BeginOffscreen(float size)
+    {
+        _offscreenDepthCleared = _depthCleared;
+        _depthCleared = true;
+        _shader.Use();
+        _shader.SetUniform("uProjection", Matrix4x4.CreateOrthographicOffCenter(0f, size, size, 0f, -DepthRange, DepthRange));
+    }
+
+    /// <summary>Ends <see cref="BeginOffscreen"/>: the pass's own canvas and depth state again.</summary>
+    internal void EndOffscreen()
+    {
+        _depthCleared = _offscreenDepthCleared;
+        SetOverlay(_overlayOffset, 1f);
+    }
+
+    /// <summary>Whether text draws its one-pixel shadow (off for ink on paper); <see cref="Begin(Vector2D{int}, Vector2D{int}, float)"/>
+    /// turns it back on.</summary>
+    internal bool TextShadowed { get; set; } = true;
 
     /// <summary>Ends <see cref="SetOverlay"/>: no shift, full alpha.</summary>
     internal void ClearOverlay() => SetOverlay(Vector2.Zero, 1f);
@@ -633,6 +668,13 @@ public class UIRenderer : IDisposable
         // _textFade is 1 outside the fading draws, so ordinary text keeps its exact colors.
         var shadow = _textFade >= 1f ? TextShadow : Faded(TextShadow, _textFade);
         var face = _textFade >= 1f ? color : Faded(color, _textFade);
+        if (!TextShadowed)
+        {
+            for (var i = 0; i < n; i++)
+                WriteGlyphQuad(_textVerts.AsSpan(i * 4, 4), instances[i], instances[i].Center, face);
+            DrawTextBatch(n);
+            return;
+        }
         for (var i = 0; i < n; i++)
             WriteGlyphQuad(_textVerts.AsSpan(i * 4, 4), instances[i],
                 instances[i].Center + new Vector2(1f, 1f), shadow);
@@ -978,6 +1020,9 @@ public class UIRenderer : IDisposable
         LoadingScreen.Dispose();
         Map.Dispose();
         EntityIcons.Dispose();
+        AspectIcons.Dispose();
+        Icons.Dispose();
+        BookMenu.Dispose();
         foreach (var icon in _itemIcons.Values)
             _gl.DeleteTexture(icon);
         foreach (var frames in _itemFrames.Values)
