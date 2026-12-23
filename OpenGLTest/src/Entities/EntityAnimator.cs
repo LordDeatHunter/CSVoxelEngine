@@ -65,6 +65,8 @@ public sealed class EntityAnimator : IBonePose
     // The running action plays at 1 / _windupFactor of its authored rate until _windupEnd (its first event), then at it
     private float _windupFactor = 1f;
     private float _windupEnd;
+    // The running action is held: at its end it stays on its last frame at full weight (a death)
+    private bool _held;
     private AnimationClip? _overlay;
     private float _overlayTime;
 
@@ -122,7 +124,7 @@ public sealed class EntityAnimator : IBonePose
     /// </summary>
     public void CutAction()
     {
-        if (_action == null) return;
+        if (_action == null || _held) return;
         _actionTime = MathF.Max(_actionTime, _action.Length - ActionBlendSeconds);
         _lastActionTime = _actionTime;
     }
@@ -141,14 +143,15 @@ public sealed class EntityAnimator : IBonePose
     /// <summary>
     /// How strongly the running action overrides locomotion on the bones it keys: eased up from 0
     /// over the first <see cref="ActionBlendSeconds"/> and back to 0 over the last, so the action
-    /// reproduces the base pose exactly at both ends. 0 with no action or a zero-length clip.
+    /// reproduces the base pose exactly at both ends; a held action (<see cref="PlayHeld"/>) never eases back.
+    /// 0 with no action or a zero-length clip.
     /// </summary>
     public float ActionWeight
     {
         get
         {
             if (_action == null || _action.Length <= 0f) return 0f;
-            var edge = MathF.Min(_actionTime, _action.Length - _actionTime) / ActionBlendSeconds;
+            var edge = (_held ? _actionTime : MathF.Min(_actionTime, _action.Length - _actionTime)) / ActionBlendSeconds;
             return MathUtils.SmoothStep(MathF.Min(edge, 1f));
         }
     }
@@ -225,7 +228,7 @@ public sealed class EntityAnimator : IBonePose
                 _pendingEvents.Add(e.Name);
         }
         _lastActionTime = _actionTime;
-        if (_actionTime >= _action.Length)
+        if (_actionTime >= _action.Length && !_held)
             _action = null;
     }
 
@@ -252,7 +255,7 @@ public sealed class EntityAnimator : IBonePose
     /// </summary>
     public bool Play(string clipName, float windupFactor = 1f)
     {
-        if (IsPlaying(clipName)) return false;
+        if (_held || IsPlaying(clipName)) return false;
         var clip = Find(clipName);
         if (clip == null) return false;
         _action = clip;
@@ -262,6 +265,20 @@ public sealed class EntityAnimator : IBonePose
         // Below zero so an event authored at t = 0 still fires on the first Update.
         _lastActionTime = -1f;
         _pendingEvents.Clear();
+        return true;
+    }
+
+    /// <summary>
+    /// Starts <paramref name="clipName"/> as the body's last action (its death): it plays once and then holds its
+    /// last frame at full weight for good, never easing back to the locomotion pose, and no later
+    /// <see cref="Play"/> or <see cref="CutAction"/> replaces or ends it. False when no such clip exists.
+    /// </summary>
+    public bool PlayHeld(string clipName)
+    {
+        _held = false;
+        if (IsPlaying(clipName)) _action = null;
+        if (!Play(clipName)) return false;
+        _held = true;
         return true;
     }
 

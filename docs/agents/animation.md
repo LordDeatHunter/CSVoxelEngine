@@ -139,7 +139,9 @@ overshoot or jiggle.
   `sleep` a dungeon sleeper lies in (`RiggedMob.Doze`, taken as its whole gait; torso and legs are separate roots, so
   both lean back flat and share one drop). `EntityAnimator.PlayOverlay` plays `hurt` as
   an **additive overlay** (translation added, rotation composed) so a hit never cancels a throw or
-  swing; `death` and `spawn` are ordinary actions.
+  swing; `spawn` is an ordinary action; `death` is a **held** one (`EntityAnimator.PlayHeld` from
+  `RiggedMob.PlayDeathOnce`, on the authoritative side and on mirrors): it plays once, then keeps its last frame at
+  full weight until the body is removed, never easing back to the idle pose, and no later `Play` replaces it.
   Skeletons and their king set `ShedsBones`. On death the animator freezes and `BoneFall` releases each rig
   group and held item about its mesh center. Each piece sweeps its rotated bounds against the loaded
   terrain with `BoxSweep`, rebounds and slides off edges before shrinking. `RigMeshes` shares each

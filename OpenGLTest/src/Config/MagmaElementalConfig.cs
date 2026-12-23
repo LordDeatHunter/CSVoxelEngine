@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class MagmaElementalConfig
 {
     // --- The body ---
-    // Up it stands on a stem of magma StandRise over the lava it rose from (the arena's deck hangs that high, so its
+    // Up it stands on a foot of melt StandRise over the lava it rose from (the arena's deck hangs that high, so its
     // arms work at the deck's level), Height tall from the lava to its crest; down it is under the lava, a body
     // SubmergedHeight tall at the surface that takes no damage. Its bar shows within BossBarRangeBlocks.
     public const float StandRise = WorldGenerationConfig.VolcanoArenaDeckRise;

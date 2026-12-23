@@ -186,6 +186,37 @@ public sealed class EntityAnimatorTests
         AssertNear(Vector3.One, arm.Scale, 1e-3f);
     }
 
+    [Theory]
+    [InlineData(1f / 60f)]
+    [InlineData(0.037f)]
+    [InlineData(0.4f)]
+    public void AHeldActionKeepsItsLastFrameAtAndPastItsEndWhateverTheFrameTime(float step)
+    {
+        var fall = Clip("fall", 1f, AnimationClip.LoopMode.Hold, new Dictionary<string, AnimationClip.BoneTrack>
+        {
+            ["Torso"] = new()
+            {
+                Scale = Keys(AnimationClip.Interpolation.Linear, (0f, Vector3.One), (1f, new Vector3(2f, 0.1f, 2f))),
+            },
+        });
+        var animator = new EntityAnimator([IdleRampClip(), SwingClip("swing"), fall], RefSpeed);
+        Assert.True(animator.PlayHeld("fall"));
+
+        var last = fall.Sample("Torso", fall.Length);
+        for (var time = 0f; time < 3f; time += step)
+        {
+            animator.Update(step, 0f);
+            if (time + step < fall.Length) continue;
+            // At its end and for as long as the body is still drawn: the last frame, never the locomotion pose
+            Assert.Equal(1f, animator.ActionWeight);
+            AssertNear(last.Scale, animator.LocalTransform("Torso").Scale, 1e-4f);
+            // And nothing takes its place
+            Assert.False(animator.Play("swing"));
+            animator.CutAction();
+        }
+        Assert.True(animator.IsPlaying("fall"));
+    }
+
     [Fact]
     public void EventFiresExactlyOncePerPlay()
     {

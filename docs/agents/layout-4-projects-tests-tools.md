@@ -412,7 +412,7 @@ tools/                                # asset generators: models, animation clip
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
-  add-magma-elemental-stem.py         # adds the stem cube under its foot and paints its side (runs once)
+  build-magma-elemental-foot.py       # builds the tiers of melt under its skirt and the waist's core, from the skirt's own plates (re-runnable)
   generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);

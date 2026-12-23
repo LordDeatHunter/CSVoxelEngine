@@ -392,9 +392,10 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
-- [ ] **Magma Elemental stem** — the `stem` cube under `magma_elemental.bbmodel`'s foot and its side (44x46 px at 64,190 in the
-  skin and in `entities_emissive/magma_elemental.png`): a plain square column of running magma written by
-  `tools/add-magma-elemental-stem.py` (runs once). A modeled, rounder stem that widens into the lava would read better.
+- [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
+  `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
+  cut from the skirt's own plates by `tools/build-magma-elemental-foot.py` (re-runnable; it clears and repaints that corner).
+  A sculpted, rounder foot with drips and rock plates of its own would read better than stepped squares.
 - [ ] **Breaking deck tiles** — `blocks/cracking_basalt.png`, `blocks/breaking_basalt.png` and
   `blocks_emissive/breaking_basalt.png`: the cobbled basalt tile with drawn cracks (dull red, then wide and glowing), by
   `tools/generate-breaking-basalt-art.py`.

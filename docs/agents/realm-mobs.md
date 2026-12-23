@@ -290,7 +290,7 @@ shardling's cast with a wider wind-up to clear its hood.
     is the entrance's), the stations it rises at (the well and the lake's eight bays), which walk or which sector of
     the deck's round part a point is on, the breakable piece over a point, the ground height there and where a
     boulder leaves the wall. Outside any volcano (a scenario's or DevStudio's spawn) it is the same plan laid flat
-    round the body (`Flat`). The body stands on a stem `StandRise` (the deck's rise) over the lava its feet are in
+    round the body (`Flat`). The body stands on its foot `StandRise` (the deck's rise) over the lava its feet are in
     (`MagmaElemental.PoseParts`), so its arms work at the deck's level; from the well the core ring is in its arms'
     reach, from a bay hardly anything is, so there it plays its ranged set.
   - **The fight** (`MagmaFight`, authoritative only, built on the body's first frame and ticked by

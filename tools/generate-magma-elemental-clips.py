@@ -369,7 +369,7 @@ def entrance():
     return c.event(0.9, "surface").event(3.0, "roar")
 
 
-# The lava's surface under the rig's origin: the body stands this far over it on its stem (StandRise blocks)
+# The lava's surface under the rig's origin: the body stands this far over it on its foot (StandRise blocks)
 LAVA = -48
 
 

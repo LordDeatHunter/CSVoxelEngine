@@ -141,7 +141,7 @@ public sealed class MagmaElemental : CaveMob
     protected override float BaseBodyHalfWidth => MagmaElementalConfig.HalfExtent;
 
     /// <summary>The rig stands <see cref="MagmaElementalConfig.StandRise"/> over the lava the body's feet are on: its
-    /// stem reaches down into it.</summary>
+    /// foot reaches down into it.</summary>
     public override void PoseParts(RigSkeleton skeleton, Span<Matrix4x4> parts) =>
         PosePartsAt(skeleton, Matrix4x4.CreateRotationY(Facing)
                               * Matrix4x4.CreateTranslation(Feet + new Vector3(0f, MagmaElementalConfig.StandRise, 0f)), parts);
