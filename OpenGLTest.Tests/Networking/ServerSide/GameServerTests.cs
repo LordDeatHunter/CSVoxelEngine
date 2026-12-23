@@ -117,7 +117,7 @@ public sealed class GameServerTests : IDisposable
         public bool Operator;
         public int? Health;
         public bool Dead;
-        public byte EffectMask;
+        public ushort EffectMask;
         public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public readonly List<(int Seq, Vector3 Eye)> PlayerCorrections = [];
 

@@ -23,7 +23,7 @@ namespace VoxelEngine.Networking.Client;
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
-    bool Dead = false, byte Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
+    bool Dead = false, ushort Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default);
 
 /// <summary>
@@ -127,7 +127,7 @@ public sealed class RemotePlayer
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false, byte effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
+        bool dead = false, ushort effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
         (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null, byte ledge = 0)
     {
         var caught = LedgeClimb.FromWire(ledge);

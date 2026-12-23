@@ -22,8 +22,8 @@ public sealed class StatusEffectSet
     // Set by SetMirrorMask: a mirror has no timers, so Tick must leave it alone
     private bool _isMirror;
 
-    /// <summary>The active effects as a one-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
-    public byte Mask { get; private set; }
+    /// <summary>The active effects as a two-byte mask of their <see cref="StatusEffect.Bit"/>s.</summary>
+    public ushort Mask { get; private set; }
 
     /// <summary>The movement speed factor: the lowest of the active effects', 1 when none slows.</summary>
     public float MoveFactor { get; private set; } = 1f;
@@ -149,7 +149,7 @@ public sealed class StatusEffectSet
     /// <paramref name="mask"/> (an unknown bit is dropped). No timer runs on a mirror: <see cref="Tick"/>
     /// leaves it alone until an <see cref="Apply"/> makes it authoritative again.
     /// </summary>
-    public void SetMirrorMask(byte mask)
+    public void SetMirrorMask(ushort mask)
     {
         _isMirror = true;
         mask &= StatusEffectRegistry.KnownMask;
@@ -200,7 +200,7 @@ public sealed class StatusEffectSet
 
     private void Recompute()
     {
-        byte mask = 0;
+        ushort mask = 0;
         var move = 1f;
         var attack = 1f;
         var fallImmune = false;

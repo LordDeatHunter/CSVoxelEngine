@@ -525,7 +525,7 @@ public sealed class ServerPlayer : IMobTarget
     }
 
     // The effect mask the client was last told about (or is about to be, once StatusDirty is answered)
-    private byte _reportedEffectMask;
+    private ushort _reportedEffectMask;
 
     // Marks the status dirty when the active effects differ from the last reported mask
     private void NoteEffectMask()

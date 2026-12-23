@@ -23,12 +23,12 @@ namespace VoxelEngine.Networking;
 /// unless stated).
 /// </summary>
 public readonly record struct PlayerStatusData(NetPlayerFlags Modes, int Health, bool Dead, Vector3 Knockback, float Lift,
-    byte Air = Breath.NetSteps, int Mana = ManaConfig.StartMax, int MaxMana = ManaConfig.StartMax, byte EffectMask = 0,
+    byte Air = Breath.NetSteps, int Mana = ManaConfig.StartMax, int MaxMana = ManaConfig.StartMax, ushort EffectMask = 0,
     CaveBiome CaveBiome = CaveBiome.Plain, bool Operator = false, byte GuardBlocks = 0, Biome SurfaceBiome = Biome.Forest);
 
 /// <summary>
 /// The wire form of a <see cref="PlayerStatusData"/>: <c>(byte flags, int health, bool dead,
-/// Vector3 knockbackImpulse, float lift, byte air, int mana, int maxMana, byte effectMask, byte caveBiome, bool operator,
+/// Vector3 knockbackImpulse, float lift, byte air, int mana, int maxMana, ushort effectMask, byte caveBiome, bool operator,
 /// byte guardBlocks, byte surfaceBiome)</c>. The reader is bounds-checked: mode bits other than
 /// creative and flight are dropped, the health is clamped to 0..<see cref="PlayerHealth.MaxHealth"/> plus the most gear can add, the air to 0..<see cref="Breath.NetSteps"/>,
 /// the mana max to 1..<see cref="PlayerMana.WireMaxCap"/> and the mana into that max,

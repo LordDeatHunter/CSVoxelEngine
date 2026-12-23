@@ -11,7 +11,7 @@ namespace VoxelEngine.Content.StatusEffects;
 public sealed class StatusEffect
 {
     /// <summary>How many effect kinds may exist: the entity and player status wire masks are one byte.</summary>
-    public const int MaxKinds = 8;
+    public const int MaxKinds = 16;
 
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
@@ -74,6 +74,6 @@ public sealed class StatusEffect
     /// <summary>The death phrase after the player's name, or null for the generic magic line.</summary>
     public string? DeathMessage { get; }
 
-    /// <summary>This effect's bit in a one-byte effect mask.</summary>
-    public byte Bit => (byte)(1 << Id);
+    /// <summary>This effect's bit in a two-byte effect mask.</summary>
+    public ushort Bit => (ushort)(1 << Id);
 }

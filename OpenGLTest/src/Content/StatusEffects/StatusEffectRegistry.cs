@@ -17,7 +17,7 @@ public static class StatusEffectRegistry
     public static IReadOnlyList<StatusEffect> All => _byId;
 
     /// <summary>The OR of every registered effect's <see cref="StatusEffect.Bit"/>.</summary>
-    public static byte KnownMask { get; private set; }
+    public static ushort KnownMask { get; private set; }
 
     /// <summary>The effect registered under that file name, if any.</summary>
     public static bool TryGet(string name, out StatusEffect effect) => _byName.TryGetValue(name, out effect!);
@@ -39,7 +39,7 @@ public static class StatusEffectRegistry
     {
         var byId = new StatusEffect[effects.Count];
         var byName = new Dictionary<string, StatusEffect>(StringComparer.Ordinal);
-        byte mask = 0;
+        ushort mask = 0;
         foreach (var effect in effects)
         {
             byId[effect.Id] = effect;
