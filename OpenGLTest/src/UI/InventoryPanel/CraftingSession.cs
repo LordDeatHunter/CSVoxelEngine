@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Interaction;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -152,9 +153,6 @@ public sealed class CraftingSession
                 available += inventory.CountFor(id);
             max = Math.Min(max, available / Math.Max(1, ingredient.Count));
         }
-        // One tool works the whole batch, so the batch is capped by the most durability any one carries
-        if (Recipe.NeedsTool)
-            max = Math.Min(max, InventoryCrafting.MostToolUsesLeft(inventory, Recipe));
         var category = Inventory.CategoryOf(Recipe.ResultId);
         if (category.HasValue)
         {
@@ -172,7 +170,6 @@ public sealed class CraftingSession
     {
         if (Recipe == null || Batch < 1) return false;
         if (!InventoryCrafting.HasStation(inventory, Recipe)) return false;
-        if (Recipe.NeedsTool && InventoryCrafting.ToolFor(inventory, Recipe, Batch) == 0) return false;
         for (var i = 0; i < Recipe.Ingredients.Length; i++)
         {
             if (FedAt(i).Count < NeedAt(i)) return false;
@@ -191,6 +188,7 @@ public sealed class CraftingSession
     public string StatusLine(Inventory inventory)
     {
         if (Recipe == null) return "Pick a recipe on the left";
+        if (!InventoryCrafting.HasStation(inventory, Recipe)) return $"Craft {CraftingStations.Where(Recipe)}";
         for (var i = 0; i < Recipe.Ingredients.Length; i++)
         {
             var need = NeedAt(i);

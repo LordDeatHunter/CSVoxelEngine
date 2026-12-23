@@ -1,12 +1,19 @@
 // The Skeleton King's boss table: its unique reward, the bone-breaker blade, always (PR-9; one king
-// per tower, so every tower's first kill drops one), half the time one of the other uniques (the bone charm, the
-// crystal staff), then bones, metal and a scroll.
+// per tower, so every tower's first kill drops one), its jaw always (the workbench upgrade the equipment recipes need,
+// dropped by nothing else), half the time one of the other uniques (the bone charm, the crystal staff), then bones,
+// metal and a scroll.
 {
   "pools": [
     {
       "rolls": 1,
       "entries": [
         { "item": "item/bone_breaker_blade", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/kings_jaw", "weight": 1 }
       ]
     },
     {

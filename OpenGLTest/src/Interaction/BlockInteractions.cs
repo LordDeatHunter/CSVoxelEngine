@@ -6,6 +6,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Farming;
+using VoxelEngine.Interaction.Upgrades;
 using VoxelEngine.Items;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Player;
@@ -58,6 +59,8 @@ internal sealed class BlockInteractions
         _leafDecay = leafDecay;
         Smeltery = new SmelteryInteractions(world, chunkManager, kilns, casting);
         Quench = new QuenchInteraction(world, chunkManager);
+        Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
+            (inventory, item, cell) => Give(inventory, item, 1, cell));
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
             (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
@@ -71,6 +74,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Quenching a hot forged part in water.</summary>
     internal QuenchInteraction Quench { get; }
+
+    /// <summary>Setting and taking back a crafting station's upgrades (a saw on a workbench).</summary>
+    internal StationUpgradeInteraction Upgrades { get; }
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
@@ -849,8 +855,9 @@ internal sealed class BlockInteractions
                || (BlockType.ById[id]?.Renderer == BlockRenderer.BranchPile && _campfires.IsLit(x, y, z));
     }
 
-    // Station acceptance transfers one input; stack-only consumption cannot remove an instance.
-    private static void SpendStationInput(Inventory inventory)
+    /// <summary>Takes the one held input a station accepted out of the hand: the held instance itself, or one of the held
+    /// stack (stack-only consumption cannot remove an instance).</summary>
+    internal static void SpendStationInput(Inventory inventory)
     {
         var instance = inventory.SelectedToolInstance;
         if (instance > 0)

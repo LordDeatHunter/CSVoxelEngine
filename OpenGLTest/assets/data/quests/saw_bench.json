@@ -1,0 +1,10 @@
+{
+  "title": "Saw Bench",
+  "description": "Right-click your workbench with the handsaw to lay it on the bench, then saw a log into sixteen planks there. Slabs, stairs, doors, fences, shafts, gears and the wooden shield are all cut at a workbench with a saw. Crouch and right-click with an empty hand to take it back.",
+  "icon": "item/bronze_handsaw",
+  "pos": [6, 4],
+  "parents": ["handsaw"],
+  "requirements": [
+    { "type": "craft", "item": "item/plank" }
+  ]
+}

@@ -1,5 +1,7 @@
 {
   "result": "block/shaft",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 4,
   "ingredients": [
     { "item": "block/oak_planks", "count": 2 }

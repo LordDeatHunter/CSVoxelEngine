@@ -7,7 +7,8 @@ using Xunit;
 
 namespace VoxelEngine.Tests.Content;
 
-/// <summary>The Skeleton King always drops exactly one unique from its pool, and never armor.</summary>
+/// <summary>The Skeleton King always drops exactly one unique from its pool, and never armor; and always its jaw (the
+/// workbench upgrade the equipment recipes need), which no other loot table holds.</summary>
 public sealed class SkeletonKingLootTests
 {
     public SkeletonKingLootTests() => TestContent.EnsureLoaded();
@@ -32,5 +33,25 @@ public sealed class SkeletonKingLootTests
             withAnother += others;
         }
         Assert.InRange(withAnother, 1, 199);
+    }
+
+    [Fact]
+    public void EveryKillYieldsTheKingsJawWhichNothingElseDrops()
+    {
+        var king = EntityRegistry.Require("skeleton_king").LootTable!;
+        var jaw = ContentRegistry.RequireItem("kings_jaw").Id;
+        var random = new Random(11);
+        for (var i = 0; i < 200; i++)
+        {
+            var into = new List<ushort>();
+            king.Roll(new LootContext(0, 0, 0), into, random);
+            Assert.Equal(1, into.Count(id => id == jaw));
+        }
+
+        foreach (var (name, table) in ContentRegistry.LootTables)
+        {
+            if (ReferenceEquals(table, king) || name == "skeleton_king") continue;
+            Assert.DoesNotContain(table.AllEntries(), e => e.Nested == null && !e.IsEmpty && e.Item == jaw);
+        }
     }
 }

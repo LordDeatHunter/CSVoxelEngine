@@ -166,7 +166,7 @@ internal sealed class BlockEditor
         // Either half of a door takes the other down with it and drops the door once (see
         // RemoveTallBlock)
         else if (TallBlock.TryGetPartner(brokenId, brokenState, blockPos, out var partnerCell, out var partnerId))
-            RemoveTallBlock(blockPos, brokenId, partnerCell, partnerId, chunk, dropsLoot, player);
+            RemoveTallBlock(blockPos, brokenId, brokenState, partnerCell, partnerId, chunk, dropsLoot, player);
         // Everything else rolls its loot table, but only once a block was actually cleared
         else if (Simulation.Lanterns.LanternState.IsLantern(brokenId))
         {
@@ -525,17 +525,18 @@ internal sealed class BlockEditor
 
     /// <summary>
     /// Mining either half of a two-cell block (a door, <see cref="TallBlock"/>): the mined cell is
-    /// cleared and drops the lower half once when <paramref name="dropsLoot"/>, and the other half,
+    /// cleared and drops the lower half once when <paramref name="dropsLoot"/> (with the upgrades the shared
+    /// <paramref name="brokenState"/> says a workbench carries), and the other half,
     /// if it is still there, goes through the hooks a mined cell does (fluid and leaf-decay
     /// schedules, the blocks it held up, a falls block above it, the client's
     /// prediction report) without dropping anything of its own.
     /// </summary>
-    private void RemoveTallBlock(Vector3 blockPos, ushort brokenId, Vector3 partnerCell, ushort partnerId, Chunk chunk,
-        bool dropsLoot, PlayerContext player)
+    private void RemoveTallBlock(Vector3 blockPos, ushort brokenId, byte brokenState, Vector3 partnerCell, ushort partnerId,
+        Chunk chunk, bool dropsLoot, PlayerContext player)
     {
         if (!chunk.RemoveBlockAt(blockPos, _chunkManager)) return;
         if (dropsLoot)
-            _dropManager.SpawnLoot(TallBlock.LowerOf(brokenId), blockPos);
+            _dropManager.SpawnLoot(TallBlock.LowerOf(brokenId), blockPos, state: brokenState);
 
         int px = (int)partnerCell.X, py = (int)partnerCell.Y, pz = (int)partnerCell.Z;
         if (!_chunkManager.TryGetCell(px, py, pz, out var id, out _) || id != partnerId) return;

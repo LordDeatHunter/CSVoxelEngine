@@ -1,5 +1,7 @@
 {
   "result": "item/bone_charm",
+  "station": "block/workbench",
+  "upgrade": "jaw",
   "count": 1,
   "ingredients": [
     { "item": "item/bone", "count": 5 },

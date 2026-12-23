@@ -6,7 +6,7 @@ stations and leatherworking, hell and the barrier.
 ### Recipes, cast molds and metalworks
 
 Crafting recipes live in `assets/data/recipes/<name>.json` as `{ "result", "count", "ingredients":
-[ { "item" | "tag", "count" } ], "tool", "station" }` (DTO `RecipeDefinition.cs`, compiled by
+[ { "item" | "tag", "count" } ], "station", "upgrade" }` (DTO `RecipeDefinition.cs`, compiled by
 `RecipeLoader.CompileRecipe` into a `CraftingRecipe`). The optional `station` names the block the crafter must stand near
 (`CraftingRecipe.StationId`, the block a player holds, never a pair's other half; plans/TODO.md P-2): the craft needs it
 within `PlayerConfig.CraftingStationReachBlocks` of the eye, either half of a two-cell station counting
@@ -16,15 +16,41 @@ card and the craft; the card adds "at a <station>"). The local player rescans ev
 its world right before it judges a `Craft` intent (`IntentReplay`), so the gate is the server's. The **workbench**
 (`workbench`, six oak planks and two logs; a pair two cells wide, see `sideHalf` in content-blocks-items.md) is the one
 station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the
-bows, the metal chests, the clock and the goggles need it; flint, copper and wooden things stay hand-made. `WorkbenchTests`,
-the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`). The optional `tool` names a tag whose members must all be items
-with durability (`RecipeLoader.CompileTool`): the craft needs one carried, which is not spent but loses one durability per
-craft, so a batch is capped by what one tool has left and the most worn tool that covers it works it, breaking on its
-last use (`InventoryCrafting.ToolFor`, `CraftingSession.MaxAffordable`, the card's "with any <tag>" line;
-`SawingTests`). The one tool tag is `saw` (`bronze_handsaw`): **sawing** (`recipes/plank.json`, any `log` tag member
-into the sixteen `plank` items its stump split gives; `plank_from_hollow_log.json`, the eight of a hollow log) cuts a log
-into planks anywhere, without the bark; every block-to-slab and block-to-stairs recipe and the door and trapdoor
-recipes need a saw too. Campfire recipes in
+bows, the metal chests and the clock need it; flint, copper and most wooden things stay hand-made. `WorkbenchTests`,
+the workbench case in `GameServerTests`; `visual-examples/workbench.json` (`VOXEL_TIME=147`).
+
+**Workbench upgrades.** A station's block lists the `upgrades` it can carry (`BlockDefinition.Upgrades`, compiled by
+`StationUpgradeParser` into `BlockType.Upgrades`, one `StationUpgrade` each: `name`, the `item` that sets it and comes
+back, an optional `tag` whose members set it too, the card's `label`, and the `model` / `sideModel` it shows on the main
+or side half); a recipe's optional `upgrade` names one (`CraftingRecipe.UpgradeIndex`, `RecipeLoader.CompileUpgrade`,
+only with a `station` that lists it). Whether a placed station carries an upgrade is one state bit beside the facing
+(`StationUpgrade.StateBit`, bits 2..7, so at most six; both halves of a two-cell station share the byte, which is
+already saved and sent, and an old bench's bits are clear, so it loads plain). `CraftingStations.Refresh` puts each near
+station's id and a `StationUpgrade.Key` per upgrade it carries itself into `Inventory.NearStations`, and
+`InventoryCrafting.HasStation` checks the recipe's `StationKey`, so two benches with one upgrade each work one recipe
+each but never pool them; the card says "at a Workbench with a saw" (`CraftingStations.Where`) and the status line asks
+for it while it is missing. **Setting one** (`Interaction/Upgrades/StationUpgradeInteraction`, in the right-click chain
+before the work stations): a right-click on either half with an item an upgrade takes writes the bit to both halves
+through `BlockInteractions.WriteCellState` (the edit hooks: saved, journaled to every client, remeshed at once) and spends
+one (`BlockInteractions.SpendStationInput`; creative spends nothing); one already set is claimed, spends nothing and
+toasts on the clicker's own screen. A crouched empty hand takes back the upgrade listed last of those set
+(`StationUpgrades.LastSet`), the bare-handed work stations' gesture; anything else falls through, so a plain click with a
+block still places against the bench. Breaking the station drops what it carries with its loot (`DropManager.SpawnLoot`
+reads the state byte, so a hand break of either half, a blast or a pop all return them; the side half drops nothing of
+its own; a creative break drops neither the bench nor its upgrades). Looks: `StationUpgradeModels` bakes `4 * 2^n`
+facing shapes, each upgrade combination drawing the last listed upgrade in it that shows on that half.
+The workbench lists two: **`saw`** (`item/bronze_handsaw` or any `tags/saw.json` member, lying on the main half,
+`models/block/workbench_saw.json`), which the woodworking recipes name: **sawing** (`recipes/plank.json`, any `log` tag
+member into the sixteen `plank` items its stump split gives; `plank_from_hollow_log.json`, the eight of a hollow log, no
+bark), every block-to-slab and block-to-stairs recipe, the door, trapdoor, fence, support beams, shaft, wooden gear and
+wooden shield; and **`jaw`** (`item/kings_jaw`, the Skeleton King's guaranteed drop, clamped to the side half,
+`models/block/workbench_side_jaw.json`), which the equipment and accessories name: cloud boots, grippy gloves, goggles,
+the focus ring, the reserve, wisp and bone charms. The handsaw has no durability (nothing wears it now; a worn one in an
+old save loads, its uses ignored). `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
+`ProgressionLadderTests` (the bench, the handsaw and the kit up to the King need no upgrade);
+`visual-examples/workbench-upgrades.json`.
+
+Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
 `recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, thrown out by the shared `DropManager.SpawnCrushed`) and work-station recipes in
@@ -66,7 +92,7 @@ to the same ml) and no crafting recipe takes one (`MetalworksRecipeTests.NoCraft
 Metal reaches an item by being cast (iron, never molten, by being forged on the anvil instead): the heads (pickaxe, axe, sword), the ring (`copper_ring`, `tin_ring`, `bronze_ring`,
 200 ml each, one `mold_ring` for all three metals) `copper_dagger` (`mold_dagger`, 200 ml) and `bronze_hammer_head` (`mold_hammer`, bronze only, 400 ml; the `bronze_hammer` is that head + branch + 2 vines) and
 `bronze_saw_blade` (`mold_saw`, bronze only, 300 ml, its silhouette `mold_saw.png` from `tools/generate-handsaw-sprites.py`;
-the `bronze_handsaw` is that blade + branch + 2 vines, 128 durability). The ring doubles as the
+the `bronze_handsaw` is that blade + branch + 2 vines, no durability: it is set on a workbench, see "Workbench upgrades"). The ring doubles as the
 generic metal part for everything else made of copper, tin or bronze: the bronze armor (cap 5, tunic 8, pants 7, boots 4,
 gloves 4 rings), `bronze_chest` (8 rings and 4 planks), `clock` (4 copper rings and a mud brick), `lantern`,
 the `focus_ring` and `reserve_charm` (2 sterling rings and a vine; see "Lead, silver and gold").
@@ -538,8 +564,8 @@ mirrored cells and takes only each network's speed, capacity and stall, by key, 
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each
 network's angle at `RevolutionsPerSecond` per unit of speed, within `PowerNetworks.AnglePeriod` so every ratio's angle runs
 on without a jump. The `shaft` (four from two oak planks), the
-`hand_crank` and the `water_wheel` (a shaft, planks and one or two `wooden_gear`, four planks sawn into a cog with the
-`saw` tool, at the workbench) are the first blocks, so power needs the bronze handsaw and is useless until a machine
+`hand_crank` and the `water_wheel` (a shaft, planks and one or two `wooden_gear`, four planks sawn into a cog; the shaft and
+the gear at a workbench with a saw) are the first blocks, so power needs the bronze handsaw and is useless until a machine
 stands on it; machines come with P-21 (below). A **quern** with the end of a power block that spins (not a machine) against it, from above, below or any side
 (the block lies along the axis toward the quern), turns by itself while that block's network turns
 (`PowerManager.TurnsQuern`, `QuernManager.Update`): each rotation starts as the
@@ -556,8 +582,9 @@ Each kind's recipes are `MachineRecipes.For` (GL-free, a fixed order, so an inde
 `MachineRecipe`: accepted inputs, an input count a unit, the result and byproducts): a `stamp_mill`'s are the quern's
 `recipes/crush` (every unit), a `sawmill`'s are all woodworking: its own `recipes/saw` (the quern's schema with byproducts:
 a log into 16 planks and 2 `sawdust`, a quick fuel) followed by every crafting recipe of one ingredient that needs the
-`saw` tool (planks from a hollow log, the slabs, stairs, doors and trapdoors, the wooden gear; the stone slabs and stairs
-the hand saw cuts too), less the inputs a saw recipe of the same result already covers. A machine works the recipe its
+workbench's `saw` upgrade (planks from a hollow log, the slabs, stairs, doors and trapdoors, the wooden gear, shafts and
+support beams; the stone slabs and stairs a saw bench cuts too; the fence and the wooden shield take two ingredients, so
+no machine works them), less the inputs a saw recipe of the same result already covers. A machine works the recipe its
 player **picked** with the wrench (`MachineManager.Pick`/`PickAt`, below), or on auto the first that takes what it holds
 (`MachineRecipes.Resolve`). On the authoritative side only, a machine holds a stack of one input up to `InputCap`: a
 right-click with an input its pick takes puts as much of the stack in as fits, anything else takes it back
@@ -581,7 +608,7 @@ through the hand's own `BlockInteractions.WorkStationHit` (handed to `MachineMan
 recipe picked on the station or the only one its stack offers and the last hit drops the result; pipes feed the
 station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`). An **assembler** (`assembler`, kind
 `assemble`, a workbench, two steel gears, two steel springs and a shaft) holds nothing of its own: its recipes are every
-workbench recipe a hand crafts without a tool (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
+workbench recipe a plain workbench crafts, none that needs an upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
 (`seconds` at speed 1) it crafts that recipe out of the chests on its pulling sides when they hold every ingredient
 (tools with their own wear left aside), pushing the result out like a stamp mill (`MachineManager.Assemble`; the label says

@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Loot;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Interaction;
@@ -8,7 +11,9 @@ namespace VoxelEngine.Tests.Interaction;
 /// <summary>
 /// The metal ladder as relations over the shipped items: each tool metal mines at least as
 /// hard and hits at least as hard as the one below it, each widens the gate of the one below, the ring-made armor
-/// sets rise with it, gold is the weak, fast exception, and each ore asks for the tier the ladder puts it at.
+/// sets rise with it, gold is the weak, fast exception, and each ore asks for the tier the ladder puts it at; and the
+/// workbench upgrades never lock a rung below them: the bench, the handsaw and the kit that reaches the Skeleton King
+/// are all made without one.
 /// </summary>
 public sealed class ProgressionLadderTests
 {
@@ -91,5 +96,38 @@ public sealed class ProgressionLadderTests
         Assert.True(Mining.CanMine(BlockOf("hematite_ore"), ItemOf("lead_pickaxe")));
         Assert.False(Mining.CanMine(BlockOf("argentite_ore"), ItemOf("lead_pickaxe")));
         Assert.True(Mining.CanMine(BlockOf("argentite_ore"), ItemOf("bronze_pickaxe")));
+    }
+
+    [Fact]
+    public void TheBenchTheSawAndTheKitThatReachesTheKingNeedNoUpgrade()
+    {
+        // What a stump split gives (planks) comes before any saw
+        var split = new List<ushort>();
+        foreach (var block in BlockType.ById)
+            block?.SplitLoot?.Roll(new LootContext(0, 0, 0), split);
+        var memo = new Dictionary<ushort, bool>();
+
+        // Made without an upgrade: no crafting recipe makes it (it is cast, worked, mined or looted), a stump split
+        // gives it, or one recipe needing no upgrade takes only such things
+        bool Ungated(ushort id, HashSet<ushort> visiting)
+        {
+            if (memo.TryGetValue(id, out var known)) return known;
+            var recipes = ContentRegistry.CraftingRecipes.Where(r => r.ResultId == id).ToList();
+            if (recipes.Count == 0 || split.Contains(id)) return true;
+            if (!visiting.Add(id)) return false;
+            var ok = recipes.Any(r => !r.NeedsUpgrade
+                                      && r.Ingredients.All(i => i.AcceptedIds.Any(m => Ungated(m, visiting))));
+            visiting.Remove(id);
+            return memo[id] = ok;
+        }
+
+        var kit = new List<ushort> { BlockOf("workbench"), ItemOf("bronze_handsaw").Id };
+        foreach (var metal in Ladder.TakeWhile(m => m != "silver"))
+            kit.AddRange(new[] { $"{metal}_pickaxe", $"{metal}_sword" }
+                .Where(n => ContentRegistry.ItemIds.ContainsKey(n)).Select(n => ItemOf(n).Id));
+        foreach (var metal in ArmorLadder.TakeWhile(m => m != "iron"))
+            kit.AddRange(Pieces.Select(piece => ItemOf($"{metal}_{piece}").Id));
+        foreach (var id in kit)
+            Assert.True(Ungated(id, []), $"{Inventory.DisplayName(id)} needs a workbench upgrade somewhere down its chain");
     }
 }

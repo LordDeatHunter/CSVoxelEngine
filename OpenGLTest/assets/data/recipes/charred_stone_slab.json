@@ -1,7 +1,8 @@
 {
   "result": "block/charred_stone_slab",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 2,
-  "tool": "saw",
   "ingredients": [
     { "item": "block/charred_stone", "count": 1 }
   ]

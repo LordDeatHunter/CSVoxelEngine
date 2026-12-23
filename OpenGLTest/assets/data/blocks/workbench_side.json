@@ -1,7 +1,7 @@
 {
   // The side half of a workbench (workbench.json names it as its sideHalf): never held, picked as the workbench, and
-  // dropping nothing of its own, since breaking either half drops the one workbench. Its state byte (the facing) is
-  // always written together with the main half's.
+  // dropping nothing of its own, since breaking either half drops the one workbench. Its state byte (the facing and the
+  // upgrade bits) is always written together with the main half's; it shows the jaw upgrade (workbench.json).
   "name": "Workbench",
   "model": "block/workbench_side",
   "facing": "horizontal",

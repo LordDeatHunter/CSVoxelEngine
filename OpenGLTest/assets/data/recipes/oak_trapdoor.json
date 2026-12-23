@@ -1,7 +1,8 @@
 {
   "result": "block/oak_trapdoor",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 2,
-  "tool": "saw",
   "ingredients": [
     { "item": "block/oak_planks", "count": 6 }
   ]

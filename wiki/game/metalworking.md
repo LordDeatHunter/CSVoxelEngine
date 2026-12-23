@@ -105,6 +105,12 @@ Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head, which the an
 armor. From bronze on, tools, shields, bows and metal chests are put together at a [workbench](/game/blocks/workbench)
 (*quest: Workbench*: six planks and two logs, two cells wide); stand at one while you craft them.
 
+A workbench grows with what you set on it. Right-click it with the [bronze handsaw](/game/items/bronze_handsaw) and the saw
+lies on the bench: from then on that bench saws logs into planks and cuts the slabs, stairs, doors, trapdoors, fences,
+shafts, wooden gears and the wooden shield (*quest: Saw Bench*); until then, planks come from splitting logs on a stump.
+The Skeleton King's jaw clamped to a bench lets it make fine gear (see [the battle tower](/game/battle-tower)). Crouch
+and right-click with an empty hand to take the last thing back; breaking the bench drops everything on it.
+
 ## 6. The bloomery and iron
 
 *Quests: Bloomery, Hot Air, Iron Will*

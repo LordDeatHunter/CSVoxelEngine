@@ -54,7 +54,9 @@ for a while it heals. It is meant to be beaten in bronze by a player who reads i
 - **Bone rain** (third phase): circles marked on the roof, and a second later bones fall on each of them.
 
 The king always drops the [Bone-breaker Blade](/game/items/bone_breaker_blade), a quick slicing blade whose shards stick
-in the ground as bone spikes that hurt any mob walking through them. Half the time it adds the
+in the ground as bone spikes that hurt any mob walking through them, and its own [King's Jaw](/game/items/kings_jaw):
+right-click a [workbench](/game/blocks/workbench) with it to clamp it on as a vise, and that bench can make the rings,
+charms, goggles, grippy gloves and cloud boots (*quest: The King's Jaw*). Half the time it adds the
 [Bone Charm](/game/items/bone_charm) or the [Crystal Staff](/game/items/crystal_staff), together with bones, iron blooms,
 bronze ingots and sometimes a scroll or a mana draught.
 

@@ -333,6 +333,11 @@ public static class ContentRegistry
                 }
             }
 
+            // A station's upgrades (a saw on a workbench) show in the shapes after its four facings, picked by the
+            // upgrade bits beside the facing (StationUpgrade.StateBit)
+            if (type.HasHorizontalFacing)
+                StationUpgradeModels.Bake(type);
+
             // A staged block (a crop, farmland) draws the model of the stage its state byte names
             if (StageModels.TryGetValue(id, out var stages))
                 type.StageModels = Array.ConvertAll(stages, stage => ModelBakeSteps.BakeExtraModel(type, stage, "stage"));

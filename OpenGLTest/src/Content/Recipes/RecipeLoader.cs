@@ -14,6 +14,7 @@ internal static class RecipeLoader
 {
     internal static void LoadRecipes(string folder)
     {
+        StationUpgradeParser.ValidateTags();
         if (!Directory.Exists(folder)) return;
         foreach (var (name, path) in ContentFiles.JsonFilesIn(folder))
             ContentRegistry.Recipes.Add(CompileRecipe(name, ContentFiles.ReadJson<RecipeDefinition>(path), path));
@@ -399,9 +400,22 @@ internal static class RecipeLoader
         if (ingredients.Count == 0)
             throw new InvalidOperationException($"Recipe '{path}' has no ingredients.");
 
-        var toolIds = CompileTool(definition.Tool, path);
-        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), definition.Tool, toolIds,
-            CompileStation(definition.Station, path));
+        var stationId = CompileStation(definition.Station, path);
+        return new CraftingRecipe(name, resultId, resultCount, ingredients.ToArray(), stationId,
+            CompileUpgrade(definition.Upgrade, stationId, path));
+    }
+
+    // The row of the station's upgrades a recipe names, or -1 for none; only a station that lists it may be named
+    private static int CompileUpgrade(string? upgrade, ushort stationId, string path)
+    {
+        if (upgrade == null) return -1;
+        if (stationId == 0)
+            throw new InvalidOperationException($"Recipe '{path}' names upgrade '{upgrade}' but no station to carry it.");
+        var station = BlockType.ById[stationId]!;
+        foreach (var row in station.Upgrades)
+            if (row.Name == upgrade) return row.Index;
+        throw new InvalidOperationException(
+            $"Recipe '{path}' names upgrade '{upgrade}', which station '{station.Name}' does not list.");
     }
 
     // The station a recipe names: a registered, placeable block (never the side half of a pair), or 0 for none
@@ -414,21 +428,5 @@ internal static class RecipeLoader
             throw new InvalidOperationException(
                 $"Recipe '{path}' names station '{station}', which is never placed by itself; name the block a player holds.");
         return id;
-    }
-
-    /// <summary>
-    /// The members of a recipe's <c>tool</c> tag, or null without one. Every member must be a durable tool item: the
-    /// craft spends its durability rather than the item, so a member without durability would work it forever.
-    /// </summary>
-    private static ushort[]? CompileTool(string? tag, string path)
-    {
-        if (tag == null) return null;
-        if (!ContentRegistry.Tags.TryGetValue(tag, out var members) || members.Count == 0)
-            throw new InvalidOperationException($"Recipe '{path}' names tool tag '{tag}', which has no loaded members.");
-        foreach (var id in members)
-            if (ItemRegistry.TryGet(id) is not { MaxDurability: > 0 })
-                throw new InvalidOperationException(
-                    $"Recipe '{path}' names tool tag '{tag}', whose member {id} is not an item with durability.");
-        return members.OrderBy(id => id).ToArray();
     }
 }

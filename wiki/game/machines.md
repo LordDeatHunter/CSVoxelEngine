@@ -12,14 +12,14 @@ Each machine sits on a rung of the [metal ladder](/game/progression), by the gea
 
 | Gear | Made by | Unlocks |
 |---|---|---|
-| [Wooden gear](/game/items/wooden_gear) | four planks sawn with a [bronze handsaw](/game/items/bronze_handsaw) | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch) |
+| [Wooden gear](/game/items/wooden_gear) | four planks sawn at a workbench with a [bronze handsaw](/game/items/bronze_handsaw) on it | [hand crank](/game/blocks/hand_crank), [water wheel](/game/blocks/water_wheel), [gearbox](/game/blocks/gearbox), [clutch](/game/blocks/clutch) |
 | [Bronze gear](/game/items/bronze_gear) | bronze cast in a fired gear mold | [windmill](/game/blocks/windmill), [ore washer](/game/blocks/ore_washer) |
 | Forged iron | an iron ring from the [anvil](/game/blocks/anvil) | [stamp mill](/game/structures/stamp_mill), [boiler](/game/structures/boiler) |
 | [Steel gear](/game/items/steel_gear) and [spring](/game/items/steel_spring) | forged from a steel bloom and quenched | [sawmill](/game/blocks/sawmill), [trip hammer](/game/blocks/trip_hammer), [assembler](/game/blocks/assembler), [mechanical bellows](/game/blocks/mechanical_bellows), [steam engine](/game/blocks/steam_engine), the [wrench](/game/items/wrench) |
 
 ## 1. Shafts and the first turn
 
-*Quests: Saw Teeth, Turning Point, Running Water, Shifting Gears*
+*Quests: Saw Teeth, Saw Bench, Turning Point, Running Water, Shifting Gears*
 
 Two oak planks make four [shafts](/game/blocks/shaft). A power block turns about one axis: placed on a floor or a ceiling
 it stands upright, placed against a wall it lies out of it. Shafts join end to end along that axis, never side by side, so
@@ -77,7 +77,8 @@ Steel gears and springs come off the [anvil](/game/blocks/anvil) hot, like the s
 water.
 
 - The [sawmill](/game/blocks/sawmill) does every woodworking job: a log into sixteen planks and sawdust (a quick fuel), or
-  any recipe that needs a saw (slabs, stairs, doors, trapdoors, the wooden gear) once you pick it with the wrench.
+  any one-ingredient recipe of a workbench with a saw (slabs, stairs, doors, trapdoors, shafts, support beams, the wooden
+  gear) once you pick it with the wrench.
 - A [trip hammer](/game/blocks/trip_hammer) set on a work station (the anvil, the fleshing beam, the leather table) lands
   the station's hits by itself: pick the recipe on the station as usual, or let it work the only one its stack offers.
   Fed by a pipe, a line of blooms forges unattended.
@@ -124,7 +125,8 @@ fits what it holds.
 [tanning vat](/game/blocks/tanning_vat) fills it. A fluid pipe pulling from a smeltery pours its molten metal straight into
 the molds at its other ends, no faucet needed.
 
-The [assembler](/game/blocks/assembler) holds nothing of its own: pick a workbench recipe for it with the wrench and, once
+The [assembler](/game/blocks/assembler) holds nothing of its own: pick a plain workbench recipe for it with the wrench
+(none that needs a saw or the King's Jaw on the bench) and, once
 a stroke, it crafts it from the chests on its pulling sides, pushing the result out like a stamp mill.
 
 <RecipeCard kind="craft" id="item_pipe" />

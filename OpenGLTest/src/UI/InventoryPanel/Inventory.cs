@@ -616,9 +616,10 @@ public class Inventory
     public IReadOnlyList<CraftingRecipe> Craftable() => InventoryCrafting.Craftable(this);
 
     /// <summary>The crafting stations (a workbench) standing within reach of whoever crafts from this inventory, refreshed
-    /// by its owner (<c>CraftingStations.Refresh</c>): a recipe that names a station crafts only with it here. Never saved
-    /// or sent; each side scans its own world.</summary>
-    public HashSet<ushort> NearStations { get; } = [];
+    /// by its owner (<c>CraftingStations.Refresh</c>): each station's id, and a <c>StationUpgrade.Key</c> for every
+    /// upgrade one of them carries itself. A recipe that names a station (and an upgrade) crafts only with its key here.
+    /// Never saved or sent; each side scans its own world.</summary>
+    public HashSet<int> NearStations { get; } = [];
 
     /// <summary>The recipes the Craft tab lists: all of them in creative, only the affordable ones in survival.</summary>
     public IReadOnlyList<CraftingRecipe> ListedRecipes(bool creative) =>

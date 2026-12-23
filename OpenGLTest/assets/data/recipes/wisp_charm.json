@@ -1,5 +1,7 @@
 {
   "result": "item/wisp_charm",
+  "station": "block/workbench",
+  "upgrade": "jaw",
   "count": 1,
   "ingredients": [
     { "item": "item/wisp_ember", "count": 3 },

@@ -1110,7 +1110,7 @@ public sealed class GameServerTests : IDisposable
         var arena = PrepareArena(smith.Server!.Value.Spawn);
         AwaitInventory(smith);
         var bench = ContentRegistry.RequireBlock("workbench");
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == bench.Id && !r.NeedsTool
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == bench.Id && !r.NeedsUpgrade
             && r.Ingredients.All(i => !i.IsTag));
         var members = recipe.Ingredients.Select(i => i.Id).ToArray();
         var player = PlayerOf(smith);
@@ -1124,6 +1124,58 @@ public sealed class GameServerTests : IDisposable
 
         // One beside the player (either half counts): crafted
         SetCell(arena.Front, bench.SideHalfId);
+        SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
+        AwaitInventory(smith);
+        Assert.Equal(recipe.ResultCount, player.Inventory.CountFor(recipe.ResultId));
+    }
+
+    [Fact]
+    public void AnUpgradeIsSetOnTheServerSeenByEveryClientAndGatesItsRecipesThere()
+    {
+        using var smith = Connect("Smith");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        AwaitInventory(smith);
+        var bench = ContentRegistry.RequireBlock("workbench");
+        var upgrade = bench.Upgrades[0];
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == bench.Id
+            && r.UpgradeIndex == upgrade.Index && r.Ingredients.All(i => !i.IsTag));
+        GrantAsSurvival(smith, upgrade.ItemId, 1);
+        var members = recipe.Ingredients.Select(i => i.Id).ToArray();
+        var player = PlayerOf(smith);
+        foreach (var ingredient in recipe.Ingredients)
+            player.Inventory.Add(ingredient.Id, ingredient.Count * 2);
+
+        // A plain bench in reach (facing south, its side half one cell further along +X): the server refuses
+        const byte south = 1;
+        var side = arena.Front + TallBlock.SideOffset(south);
+        SetCell(arena.Front, bench.Id, south);
+        SetCell(side, bench.SideHalfId, south);
+        SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
+        AwaitInventory(smith);
+        Assert.Equal(0, player.Inventory.CountFor(recipe.ResultId));
+
+        // A right-click with the upgrade's item sets it on both halves and spends the item
+        var watched = InboxOf(watcher).Broadcast.Count;
+        // Aimed at the bench top, which its hitbox covers wall to wall
+        var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.9f, 0.5f) - arena.Eye);
+        var seq = SendWorld(smith, WorldIntent.Use(arena.Eye, aim, arena.Front));
+        Assert.True(AwaitResult(smith, seq), "setting the upgrade was refused");
+        Assert.True(upgrade.IsSet(CellAt(arena.Front).State) && upgrade.IsSet(CellAt(side).State));
+        Assert.Equal(0, player.Inventory.CountFor(upgrade.ItemId));
+
+        // The other client is told at once
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.Skip(watched).Any(c => c.X == (int)arena.Front.X && c.Y == (int)arena.Front.Y
+            && c.Z == (int)arena.Front.Z && c.Id == bench.Id && upgrade.IsSet(c.State));
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 10)
+            Tick(0.01);
+        Assert.True(Seen(), "the other client never saw the upgrade");
+
+        // Now the server crafts it (the Use's own snapshot already came; wait for the craft's)
+        inbox = InboxOf(smith);
+        inbox.FreshInventory = false;
         SendIntent(smith, InventoryIntent.Craft(recipe.Name, 1, members));
         AwaitInventory(smith);
         Assert.Equal(recipe.ResultCount, player.Inventory.CountFor(recipe.ResultId));
