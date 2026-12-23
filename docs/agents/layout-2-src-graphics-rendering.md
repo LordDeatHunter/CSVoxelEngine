@@ -594,6 +594,19 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   PlayerPhysics.Update into the view offset and roll the view matrix and its cache key read
       WaterImmersion.cs, WaterPhase.cs  # GL-free water depth states: the submerged share of the body and
                                         #   its phase (Dry / Wade / Float / Swim)
+      Climate/                 # the climate's heat and cold on a player (see "Climate: heat and cold"), GL-free
+        ClimateConditions.cs   # what the climate does to one body now: heat and cold level, water, fire, night, snow
+        ClimateExposure.cs     # the two gauges: fill, thaw, the hurt threshold, heat drain, cold hits, slowdown, wire steps
+        ClimateProbe.cs        # reads a player's ClimateConditions off an authoritative world (column, fires, roof)
+        ClimateProtection.cs   # worn warmth, cooling and deep cooling shares, summed and clamped
+        ClimateSky.cs          # the sky's part in the cold: night and precipitation
+        ClimateStep.cs         # one step's heat and cold damage
+        ClimateSurroundings.cs # what an authoritative World hands every probe: the sky and the lit fire cells
+        ClimateTint.cs         # the heat haze's strength and the frost curve the crystals and the slowdown follow
+        ClimateWarnings.cs     # the HUD line on the frame a gauge reaches its hurt threshold
+        ClimateZones.cs        # the pure where-rule: deep heat, scorch, frozen, taiga, sheltered
+        ColdLevel.cs, HeatLevel.cs # the cold and heat kinds a place has
+        FrostVignette.cs       # the frost crystals' shown strength: eased, melting capped, the red hit flash
     Quests/                    # GL-free quest progress (see "Quests (U-15)")
       QuestLog.cs              # one player's progress: the unlock rule, the event methods, Completed, Export/Import by id
       QuestToastQueue.cs       # the quest-complete cards, one at a time: slide in, hold, slide out
@@ -799,7 +812,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         DropdownRenderer.cs    # draws a DropdownState: the box with the chosen option and a "v" marker, and the open list
                                #   (hovered row lit, chosen one gold); used by DevStudio's quest editor
         DamageVignetteRenderer.cs # full-screen damage vignette: one oversized triangle with
-                                  #   a radial fragment gradient, drawn inside the UI pass
+                                  #   a radial fragment gradient, drawn inside the UI pass (and the heat's edge haze)
         EntityHealthbarRenderer.cs # five hearts floating above every live mob, always facing the camera: one draw, the
                                #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
                                #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
@@ -826,6 +839,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                 #   scrolled to the caret) and its caret hit-test; Ui.InputFields
           TextBlockRenderer.cs # wrapped text fitted to a box by TextBlock's rule (wrap, shrink, cut last), cached; Ui.TextBlocks
           FontScope.cs         # what UIRenderer.UseFont returns: disposing it puts the previous font back
+        Climate/               # the climate's overlays (namespace VoxelEngine.Rendering.Overlays.Climate)
+          ClimateGaugeRenderer.cs # the heat and cold bars with their icons beside the hearts, a notch at the hurt threshold
+          FrostLayout.cs       # GL-free: the frost crystals as geometry, faceted ice blades and frost ferns laid out once
+                               #   per aspect, each with its growth window (Growth/WidthShare twin the vertex shader)
+          FrostVignetteRenderer.cs # uploads FrostLayout and draws it grown to FrostVignette's strength, one draw in the UI pass
         Fishing/               # fishing's overlays (namespace VoxelEngine.Rendering.Overlays.Fishing)
           BaitMenuRenderer.cs  # draws the bait menu (BaitMenuView at BaitMenuLayout): bait cards with their counts
           FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,

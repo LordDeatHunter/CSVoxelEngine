@@ -1041,6 +1041,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
           BandedOre.cs         # one ore in an absolute world-Y band of stone on the OreNoiseLattice field of its own noise,
                                #   cave-biome richness; HasOre equals Stamp (tin and the LayeredOres use it)
           LayeredOres.cs       # the progression deposits (fireclay, seed offset 190), each a BandedOre, Dynamic worlds only
+          FrostburnGenerator.cs # frostburn ore: stone under a taiga or frozen wasteland column only, Dynamic only, richer under
+                               #   the frozen wasteland (it replaced tin's FrozenEcho extra; see "Frostburn and rimesteel")
           TinGenerator.cs      # cassiterite ore veins: commoner than malachite, in the TinMinY..TinMaxY world-Y band, a BandedOre (seed offset 144)
           VulcaniteGenerator.cs # vulcanite ore veins over basalt only (the barrier band, the Magma Caverns), denser by the lava
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)

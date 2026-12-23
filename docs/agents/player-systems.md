@@ -221,6 +221,51 @@ full pool are left alone. Singleplayer ticks it in `LocalPlayer.UpdateHealth`, a
 `ServerPlayer.TickStatus` (the sprint bit is the client's claim and only slows its own healing),
 and the heal reaches a client through the usual `PlayerStatus` health. `RegenTests`.
 
+**Climate: heat and cold.** Every player carries two gauges, 0..1 (`PlayerHealth.Exposure`, a `ClimateExposure`,
+GL-free, tuning in `ClimateConfig`), stepped where the world is authoritative: singleplayer's `LocalPlayer` and the
+server's `ServerPlayer.TickStatus`, each from one `ClimateProbe` per player (the column under the eye, a fire scan every
+`ProbeSeconds`, the roof above, the sky's night and precipitation from `ClimateSurroundings`). `ClimateZones` is the pure
+rule of where: hell (at or under `BarrierTopY`) and a volcano's footprint are the **deep heat** at any depth, Charred land
+the **scorch** (Dynamic worlds only), the frozen wasteland the **frozen** cold and the taiga or any snowy peak the **taiga**
+cold; an eye more than `ShelterDepthBlocks` under its column's top, or in the sky layer, is sheltered from the surface
+climate. Creative empties both gauges. **Heat** fills over `ScorchFillSeconds`/`DeepHeatFillSeconds` (stretched by the
+worn cooling share), empties away from it (`HeatCoolSeconds`) and fast in water. **Cold** fills over `TaigaFillSeconds`/
+`FrozenFillSeconds`, faster at night, under falling snow or rain with no roof, and in water (the factors multiply), and
+thaws away from it or, faster, by a fire: a lit campfire, kiln or bloomery cell within `CampfireWarmRadius`, or a block
+whose JSON `warms` (`{ "radius": n, "sheltered"?: bool }`, `BlockType.WarmRadius`) reaches the eye (brazier, magma,
+lava; a torch only under a roof). Neither gauge hurts below `HurtThreshold`: under it the gauge only shows. From it the
+heat drains a point every `ScorchDrainSeconds`/`DeepHeatDrainSeconds` (`DamageSource.Heat`) and the cold lands separate
+hits of `ColdHitDamage` (`DamageSource.Cold`, "froze to death"), one every `ColdHitSecondsAtThreshold` at the threshold
+closing to `ColdHitSecondsAtFull` at a full gauge, counted in `ColdHits`; both bypass armor (`ArmorRules`). The weather's
+cold never sets the frostburn effect, so frostburn magic and the climate never stack. The cold also slows the body along
+the frost curve (`ClimateExposure.MoveFactor`, down to `ColdMoveFactorAtFull`, combined with the effects' factor by min in
+`PlayerPhysics` and the server's `MovementRules.Judge`). A client mirrors both gauges in `NetSteps` steps and the hit count
+from `PlayerStatus` (`ClientMirror.ApplyNetworkClimate`, applied before the health so a hit's drop is billed as the
+cold's), and reads the same `MoveFactor` from the stepped gauge as the server.
+
+**Climate protection.** Worn gear carries shares on `equip` (`GearInfo`, `ClimateProtection`, summed and clamped per
+share): `warmth` against the cold, `cooling` against the scorch, `deepCooling` against hell and the volcano (defaults to
+the piece's `cooling`). A share stretches the gauge's fill (1 = it never fills). The leather set sums to full warmth (tunic
+0.3, cap and pants 0.25, boots and gloves 0.1); metal armor protects from neither. The charms' decision: the fire
+charm (burning immunity) adds `cooling` 0.25 and the frost charm (frostburn immunity) `warmth` 0.25, a quarter each, so a
+charm helps but never replaces the set. The rime amulet is full cooling in the scorch and half of it in the deep heat;
+the rimesteel set sums to full cooling. Tooltips list the shares (`GearText`).
+
+**Climate on screen.** `ClimateGaugeRenderer` draws a small bar with an icon (`ui/climate_cold.png`,
+`ui/climate_heat.png`) beside the hearts while a gauge is above 0, with a notch at `HurtThreshold`. `ClimateWarnings`
+shows one line on the frame a gauge reaches the threshold. The heat is an orange edge haze (`vignette-fragment.glsl`,
+`ClimateTint.Heat`). The cold is **frost crystals** growing in from the screen's border (`FrostVignette`, GL-free; drawn by
+`FrostVignetteRenderer` inside the UI pass, before the HUD): `ClimateTint.Frost` starts them at `FrostVisibleFrom` of the
+gauge along `pow(t, FrostCurveExponent)`; the shown gauge eases over `FrostSmoothSeconds` (the client's wire steps never
+jump) and melts back at most `FrostMeltPerSecond`; each cold hit (a moved `ColdHits`) flashes the crystals red over
+`FrostFlashSeconds` instead of the screen's damage flash; a frostburned body shows them at `FrostEffectGauge`. The look is
+geometry, not a fragment effect: `FrostLayout` lays out, once per aspect ratio, clusters of faceted ice blades rooted
+past the border (a ridge, flat facets lit from the top left in a five-color icy palette, bright ridge and lit edge lines,
+dark far edges, fracture lines, glints) and 60-degree frost ferns between them, the corners longest (at most
+`CornerReach` of the way to the center) and the middle `ClearCenter` of the screen always free; each element grows at
+its own moment (`FrostLayout.Growth`, twin of `frost-crystals-vertex.glsl`), long first and thick after, and melts back
+the same way. About a thousand thin triangles, one draw, ~0.003 ms of GPU at 1080p.
+
 **Mana (MG-1).** The magic pool is `PlayerHealth.Mana` (`PlayerMana`, GL-free, tuning in
 `ManaConfig`): it regenerates at `Max / ManaConfig.RegenFullSeconds` per second
 (`PlayerHealth.UpdateMana`), never while dead, and refills on a respawn. `TrySpend(cost, creative)`
@@ -319,7 +364,8 @@ ending just left of the hearts, hidden while dead. `StatusEffectSetTests`, `Stat
 **Gear and equipment (I-1).** A player wears up to `GearConfig.EquipmentSlotCount` pieces (`Inventory.Equipment`, an
 `Equipment`: one instance id per slot, 5 armor slots in head/chest/legs/feet/gloves order, then 4 accessory slots; a
 slot takes a `GearItem` of its own `GearSlot`, `GearSlots.Fits`). Gear is an item with an `equip` object in its JSON
-(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`; `rarity` beside it),
+(`slot`, `armor`, `modifiers` by `GearStat` name, `set`, `visible`, `immune`, `passives`, `abilities`, the climate shares
+`warmth`, `cooling` and `deepCooling` (see "Climate protection"); `rarity` beside it),
 compiled by `ItemLoader.ParseEquip` into a `GearInfo`. `equip.abilities` (`air_jump`, `no_fall_damage`, `extra_air`,
 `magnet`, `bone_shrapnel`, `clear_water_sight`, `wisp_friend`, `ledge_climb`; an unknown name refuses the item) compiles into `GearInfo.Abilities` (`GearAbility` flags), and
 `Equipment.Abilities`/`Has` caches their union with the stats on `Version` (the `no_fall_damage`, `extra_air` and `magnet`

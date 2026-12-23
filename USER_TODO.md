@@ -256,6 +256,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Rimesteel armor** — `items/rimesteel_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png` (same
   generator: the steel icons repainted pale, their rivets glowing as gems, with a few cracks spreading from each gem,
   an icy core inside a violet-blue rim). Keep the steel set's silhouettes and stay paler than the silver set.
+- [ ] **Rimesteel ingot and climate HUD icons** — `items/rimesteel_ingot.png` (the steel ingot recolored to the
+  frostburn ramp) and `ui/climate_cold.png`, `ui/climate_heat.png` (the HUD gauge icons beside the hearts: a snowflake and
+  a flame, 16x16 on transparency) from `tools/generate-climate-gear-art.py`. Then delete the script.
 - [ ] **Centipede hide, leather and armor** — `items/centipede_hide.png`, `salted_centipede_hide.png`,
   `centipede_leather.png`, `centipede_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
   (`tools/generate-centipede-gear-sprites.py`: the armor is the leather armor's outlines filled with overlapping

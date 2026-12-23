@@ -245,6 +245,17 @@ faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges ever
 tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`
 (USER_TODO.md).
 
+**Frostburn and rimesteel** (the climate's cooling metal, see "Climate protection" in player-systems.md). `frostburn_ore`
+(`FrostburnGenerator`, Dynamic worlds only) lies only in stone under a taiga or frozen wasteland column, scarce under the
+taiga and clearly more under the frozen wasteland, from near the surface down past the iron depths (`Frostburn*` in
+`WorldGenerationConfig`); it replaced tin's extra share in the FrozenEcho caves. It needs an iron pickaxe (power 3) and
+drops `frostburn_shard`; 3 shards hammer into `refined_frostburn` on the anvil (a plain item). At the workbench 4
+`steel_bloom` and 1 `refined_frostburn` make 4 `rimesteel_ingot`, which forge into the five `rimesteel_*` pieces
+(`sets/rimesteel.json`, between steel and magmasteel in armor and health, full cooling as a set,
+`ClimateProtectionTests.RimesteelSitsAboveSteelAndUnderMagmasteel`); 4 `refined_frostburn` and a leather make the
+`rime_amulet` (accessory, full cooling in the scorch, half in the deep heat). `FrostburnGeneratorTests` hold where the
+ore may lie.
+
 **The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each, which drop
 themselves: `amethyst_ore` in crystal caves and `jade_ore` in fungal caves (copper pickaxe and up) and `cinnabar_ore` in the
 magma-touched deep (iron pickaxe; `MiningTests.TheCaveOresGateByTheirDepth`). They have no use yet.

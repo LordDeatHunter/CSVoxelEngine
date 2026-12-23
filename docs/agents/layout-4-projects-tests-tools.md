@@ -193,12 +193,14 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
                                #   the bow string's geometry (BowStringTests), pick grip and recovery (PickaxeMotionTests),
                                #   eating reach and once-per-bite crumbs (EatingPoseTests)
+    Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe, protection, the frost
+                               #   crystals' easing, melt and flash (FrostVignetteTests)
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
     Geometry/                  # the geometry allocator and the LOD pool; every block meshes to quads in order (QuadIndicesTests); the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
-    Overlays/                  # healthbars, text batching, the HUD text cache
+    Overlays/                  # healthbars, text batching, the HUD text cache; Climate/: the frost layout's clear center, reach and growth (FrostLayoutTests)
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity
                                #   and server saves, names, seed parsing, world sources; the explored map's save
@@ -315,7 +317,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Features/                  # every feature generator (mirrors src/WorldGen/Features); TablelandTests cover the
                                #   tableland stair, mask zeros, real treads and the desert risers' strata; BigBoulderTests
                                #   the Legacy gate, firm ground, cross-border identity, trunk clearance and purity
-      Underground/             # coal, malachite, hematite, tin, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
+      Underground/             # coal, malachite, hematite, tin, frostburn, vulcanite, the barrier, gravel pockets, cave life (mirrors src/WorldGen/Features/Underground)
     Caves/                     # the cave biomes: point query equals stamp, the map, bands, determinism, safe palettes,
                                #   the desert sinkholes (DesertSinkholeTests: desert only, open shaft, no hanging sand, seams),
                                #   the cave shape and worm factor, the ore richness, the exclusive ores, and the spot
