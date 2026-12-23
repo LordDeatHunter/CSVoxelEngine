@@ -331,7 +331,11 @@ without a staff or for an unbound slot). The reader is
 bounds-checked: an unknown action, an overlong recipe name, more than
 `InventoryIntentCodec.MaxCraftMembers` members, more than `MaxSpellParts` part keys or a key
 longer than `MaxPartKeyLength` is an `InvalidDataException` (the sender is
-dropped like any malformed frame), while merely out-of-range values parse and are refused.
+dropped like any malformed frame), while merely out-of-range values parse and are refused. Version 153 ends `PlayerStatus` with the climate (`PlayerStatusData.Heat`, `Cold`, `ColdHits`): each gauge in
+`ClimateConfig.NetSteps` steps and a wrapping count of the cold's hits, which the client mirrors
+(`ClientMirror.ApplyNetworkClimate`, before the health, so a moved count bills that status's health drop as the cold's
+and flashes the frost crystals instead of the screen); its slowdown, haze, crystals and warning line are derived from
+them (see "Climate: heat and cold" in player-systems.md), and the server judges moves with the same slowdown.
 
 **The server** (`OpenGLTest/src/Networking/ServerSide/GameServer.cs`, the composition root over `ServerTransport`, `PlayerSessions`, `IntentReplay`, `StreamRequests`, `ServerBroadcasts` and `ServerChat`, which share a `ServerState`) is a dual-mode `TcpListener.Create(port)`
 (IPv6 any with IPv4 mapped, so `[::1]:port` works like `127.0.0.1:port`) with one reader thread per

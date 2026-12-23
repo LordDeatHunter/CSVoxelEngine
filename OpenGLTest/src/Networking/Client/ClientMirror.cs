@@ -18,6 +18,7 @@ using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
@@ -522,9 +523,11 @@ internal sealed class ClientMirror
     /// A client mirrors the health the server's <see cref="NetMessage.PlayerStatus"/> reports: the
     /// server alone bills falls, lava and mob hits, so a lower value is taken as damage (the flash
     /// and a shake sized like singleplayer's) and a higher one (a respawn) is restored outright.
-    /// Only a client calls this; anywhere else the world owns its own pool.
+    /// A drop that came with a cold hit (<paramref name="coldHit"/>) is billed as the cold's, which flashes the frost
+    /// crystals instead of the screen, as in singleplayer. Only a client calls this; anywhere else the world owns its own
+    /// pool.
     /// </summary>
-    internal void ApplyNetworkHealth(int health)
+    internal void ApplyNetworkHealth(int health, bool coldHit = false)
     {
         if (!_clientMode)
             return;
@@ -534,7 +537,10 @@ internal sealed class ClientMirror
         if (health < current)
         {
             var damage = current - health;
-            _health.TakeDamage(damage);
+            if (coldHit)
+                _health.TakeDamage(damage, DamageSource.Cold);
+            else
+                _health.TakeDamage(damage);
             Camera.AddShake(Math.Clamp(damage / 40f, 0.2f, 1f));
             LocalPlayer.NotifyPlayerHurt(fromMob: true);
         }
@@ -576,6 +582,14 @@ internal sealed class ClientMirror
         if (_clientMode)
             _world.LocalPlayer.MirrorCaveBiome(biome);
     }
+
+    /// <summary>A client shows the climate's gauges and cold hits the server's status reports; the server alone steps
+    /// them (and bills their harm), so the mirror only feeds the HUD gauge, the haze and frost crystals with their hit
+    /// flash, the cold's slowdown (<see cref="ClimateExposure.MoveFactor"/>) and the warning line.
+    /// True when the hit count moved: the health drop in the same status is the cold's, which
+    /// <see cref="ApplyNetworkHealth"/> then bills as such.</summary>
+    internal bool ApplyNetworkClimate(byte heat, byte cold, byte coldHits) =>
+        _clientMode && _health.Exposure.SetNet(heat, cold, coldHits);
 
     /// <summary>A client takes the surface biome under its eye from the server's status, for the same reason.</summary>
     internal void ApplyNetworkSurfaceBiome(Biome biome)

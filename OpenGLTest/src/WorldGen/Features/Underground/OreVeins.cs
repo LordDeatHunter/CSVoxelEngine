@@ -6,7 +6,7 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 
 /// <summary>
 /// The overworld's ore veins, stamped back to back over the carved stone by <see cref="ChunkTerrainFill"/>:
-/// malachite, coal, hematite, tin and the <see cref="LayeredOres"/>, in that order, each over the stone the ones
+/// malachite, coal, hematite, tin, the <see cref="LayeredOres"/> and the frostburn, in that order, each over the stone the ones
 /// before it left. They share one <see cref="OreHostScan"/> of the chunk (PERF G14) instead of each scanning all
 /// its cells for hosts; the output is bit for bit what each deposit's own <c>Stamp</c> writes in the same order.
 /// </summary>
@@ -15,11 +15,12 @@ internal static class OreVeins
     /// <summary>
     /// Stamps every enabled vein ore into the chunk at world origin (<paramref name="worldX0"/>,
     /// <paramref name="lowerBoundY"/>, <paramref name="worldZ0"/>). Each ore's richness follows
-    /// <paramref name="caves"/>, the chunk's cave biome map (a per-cell threshold shift; null keeps the plain field).
-    /// <paramref name="timer"/> charges the scan and each ore to its stage.
+    /// <paramref name="caves"/>, the chunk's cave biome map (a per-cell threshold shift; null keeps the plain field);
+    /// the frostburn follows the surface biomes of <paramref name="column"/>. <paramref name="timer"/> charges the scan
+    /// and each ore to its stage.
     /// </summary>
     public static void Stamp(ushort[] blocks, int worldX0, int lowerBoundY, int worldZ0, CaveBiomeMap? caves,
-        WorldgenStageTimer? timer)
+        ColumnData column, WorldgenStageTimer? timer)
     {
         Span<uint> rows = stackalloc uint[OreHostScan.RowCount];
         var hosts = new OreHostScan(blocks, rows);
@@ -49,5 +50,10 @@ internal static class OreVeins
         if (WorldSeed.Profile == WorldGenProfile.Dynamic)
             LayeredOres.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves, hosts);
         timer?.Mark(Stage.LayeredOres);
+
+        // The cooling metal under the cold lands, the same Dynamic-only gate
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && FrostburnGenerator.Overlaps(lowerBoundY))
+            FrostburnGenerator.Stamp(blocks, worldX0, lowerBoundY, worldZ0, column.Biomes, hosts);
+        timer?.Mark(Stage.Frostburn);
     }
 }

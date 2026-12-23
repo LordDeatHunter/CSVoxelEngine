@@ -1,0 +1,21 @@
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Effects.Sky;
+
+namespace VoxelEngine.Player.Climate;
+
+/// <summary>
+/// What an authoritative <see cref="World"/> hands every player's <see cref="ClimateProbe"/> (singleplayer's
+/// <c>LocalPlayer</c> and the server's <c>PlayerSessions</c> read the same rule): the sky (night is the sun under the
+/// horizon, the precipitation the weather's) and the lit fire cells (campfires, kilns and alloy furnaces, bloomeries).
+/// </summary>
+public static class ClimateSurroundings
+{
+    /// <summary>The night and precipitation of <paramref name="world"/>'s clock and weather now.</summary>
+    public static ClimateSky SkyOf(World world) =>
+        new(DayCycle.SunDirection(world.LightingTime).Y < 0f, world.WeatherNow.Precipitation);
+
+    /// <summary>The lit fire cells of <paramref name="world"/>, each list live (read, never kept).</summary>
+    public static IReadOnlyList<IReadOnlyList<Vector3>> FiresOf(World world) =>
+        [world.Campfires.LitCells, world.Kilns.LitCells, world.Smithing.Bloomeries.LitCells];
+}

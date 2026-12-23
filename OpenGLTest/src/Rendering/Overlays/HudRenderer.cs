@@ -324,6 +324,15 @@ internal sealed class HudRenderer : IDisposable
         }
     }
 
+    /// <summary>The hearts row's right edge and vertical center on the canvas, where the climate gauge
+    /// (<see cref="Climate.ClimateGaugeRenderer"/>) starts.</summary>
+    internal (float Right, float CenterY) HeartsRowEdge()
+    {
+        var rowWidth = HeartDrawWidth + (PlayerHealth.HeartCount - 1) * HeartStride;
+        var hotbarTop = _ui.ScreenSize.Y - BottomMargin - SlotSize;
+        return ((_ui.ScreenSize.X + rowWidth) * 0.5f, hotbarTop - HeartGap - HeartDrawHeight * 0.5f);
+    }
+
     /// <summary>
     /// The air meter: <see cref="PlayerHealth.HeartCount"/> bubbles in a row over the hearts, right-aligned
     /// with them, one per tenth of a lung. A bubble fades with the air in it and an empty slot draws

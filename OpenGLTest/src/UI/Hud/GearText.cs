@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using VoxelEngine.Items;
+using VoxelEngine.Player.Climate;
 
 namespace VoxelEngine.UI.Hud;
 
@@ -48,6 +50,22 @@ public static class GearText
         var chance = passive.Chance < 1f ? $" ({passive.Chance * 100f:0}%)" : "";
         return $"{trigger}: {passive.Effect}{chance}";
     }
+
+    /// <summary>What a piece or the worn set holds off of the climate, as lines: "Warmth 25%", "Cooling 100%", and the
+    /// deep heat's share in brackets where it differs ("Cooling 100% (50% in hell and the volcano)"); none when it
+    /// protects against nothing.</summary>
+    public static List<string> ClimateLines(in ClimateProtection climate)
+    {
+        var lines = new List<string>();
+        if (climate.Warmth > 0f) lines.Add($"Warmth {Percent(climate.Warmth)}");
+        if (climate.Cooling <= 0f && climate.DeepCooling <= 0f) return lines;
+        lines.Add(MathF.Abs(climate.Cooling - climate.DeepCooling) < 1e-3f
+            ? $"Cooling {Percent(climate.Cooling)}"
+            : $"Cooling {Percent(climate.Cooling)} ({Percent(climate.DeepCooling)} in hell and the volcano)");
+        return lines;
+    }
+
+    private static string Percent(float share) => $"{(share * 100f).ToString("0", CultureInfo.InvariantCulture)}%";
 
     /// <summary>The non-zero stats of a sum as lines, armor first.</summary>
     public static List<string> Lines(in GearStats stats)

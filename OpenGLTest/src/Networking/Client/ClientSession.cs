@@ -424,7 +424,9 @@ internal sealed class ClientSession
                     status.Modes.HasFlag(NetPlayerFlags.Flying));
                 IsOperator = status.Operator;
                 var healthBefore = w.Health;
-                w.ClientMirror.ApplyNetworkHealth(status.Health);
+                // The climate first: a moved cold-hit count names the cold as this status's damage
+                var coldHit = w.ClientMirror.ApplyNetworkClimate(status.Heat, status.Cold, status.ColdHits);
+                w.ClientMirror.ApplyNetworkHealth(status.Health, coldHit);
                 w.ClientMirror.ApplyNetworkAir(status.Air);
                 w.ClientMirror.ApplyNetworkMana(status.Mana, status.MaxMana);
                 w.ClientMirror.ApplyNetworkEffects(status.EffectMask);

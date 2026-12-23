@@ -1,0 +1,9 @@
+{
+  // The rimesteel set: wear more of it for more, between steel's and magmasteel's bonuses. Counts head, chest and legs pieces only.
+  // Members are the items whose equip.set is "rimesteel".
+  "name": "Rimesteel",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "armor": 6 } },
+    { "pieces": 3, "modifiers": { "maxHealth": 55, "attackDamage": 0.25 } }
+  ]
+}

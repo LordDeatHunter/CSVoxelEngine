@@ -548,8 +548,11 @@ public static class NetFraming
     /// held channel's let-go. An older peer would misread both frames.
     /// 152: the arcana works. <see cref="NetMessage.StationState"/> ends with the alembics (input, progress, steam and
     /// full flags, stir count, gas layers), the orb tables (aspect, empty orbs, the orb being filled, the filled tray) and
-    /// the gas pipes' side roles (<c>ArcanaWorks.WriteNet</c>); an older peer would misread the frame's end.</summary>
-    public const int ProtocolVersion = 152;
+    /// the gas pipes' side roles (<c>ArcanaWorks.WriteNet</c>); an older peer would misread the frame's end.
+    /// 153: the climate. <see cref="NetMessage.PlayerStatus"/> ends with the heat and cold gauges and the count of the
+    /// cold's hits (<c>PlayerStatusCodec</c>), which a client mirrors for its HUD gauge, heat haze, frost crystals, their
+    /// hit flash, the cold's slowdown and the warning line; an older peer would misread the frame.</summary>
+    public const int ProtocolVersion = 153;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

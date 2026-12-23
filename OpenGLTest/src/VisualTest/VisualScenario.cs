@@ -75,15 +75,17 @@ public sealed class VisualStep
     public int Amount { get; init; }
 
     /// <summary>Who a <c>damage</c> or <c>effect</c> step reaches: <c>mobs</c> (the default, every
-    /// live mob) or <c>player</c> (the local player's health pool).</summary>
+    /// live mob) or <c>player</c> (the local player's health pool), and the gauge a <c>climate</c> step sets
+    /// (<c>cold</c> or <c>heat</c>).</summary>
     public string Target { get; init; } = "mobs";
 
     /// <summary>The status effect an <c>effect</c> step applies (resolved at run time).</summary>
     public string? Effect { get; init; }
 
     /// <summary>The duration scale an <c>effect</c> step applies its effect with (1 when the step
-    /// names none), the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>), and the share of gravity a
-    /// <c>launch</c> step's projectile falls under (its <c>gravity</c>).</summary>
+    /// names none), the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>), the share of gravity a
+    /// <c>launch</c> step's projectile falls under (its <c>gravity</c>), and the 0..1 level a <c>climate</c> step sets
+    /// its gauge to (its <c>level</c>).</summary>
     public float Scale { get; init; } = 1f;
 
     /// <summary>The velocity, in blocks per second, a <c>launch</c> step's projectile leaves <see cref="Pos"/> at.</summary>
@@ -359,6 +361,15 @@ public sealed class VisualScenario
                     : "mobs",
             },
             "effect" => ReadEffect(element, index),
+            "climate" => new VisualStep
+            {
+                Op = "climate",
+                Target = ReadChoice(element, index, "climate", "gauge", ["cold", "heat"]),
+                Scale = element.TryGetProperty("level", out var level) && level.ValueKind == JsonValueKind.Number
+                        && level.GetDouble() is >= 0.0 and <= 1.0
+                    ? (float)level.GetDouble()
+                    : throw new InvalidOperationException($"Step {index} (climate) needs 'level' in 0..1."),
+            },
             "cast" => ReadCast(element, index),
             "view" => new VisualStep { Op = "view", Mode = ReadChoice(element, index, "view", "mode", ["first", "shoulder", "orbit"]) },
             "player" => new VisualStep

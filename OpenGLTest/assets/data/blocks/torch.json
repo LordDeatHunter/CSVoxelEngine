@@ -10,6 +10,8 @@
   "cutout": true,
   // The default warm block-light color, so the torch costs no palette slot
   "light": { "emission": 14 },
+  // A torch-lit shelter: a torch warms a body against the cold only under a roof (ClimateProbe)
+  "warms": { "radius": 3, "sheltered": true },
   // The flame flickers half a pixel above the head of the stick (block/torch tops out at y 10)
   "flame": [8, 10.5, 8],
   // Pops (dropping itself) when the block it stands on goes, and a flow washes it away

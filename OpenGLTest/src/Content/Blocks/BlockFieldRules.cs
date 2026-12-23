@@ -414,6 +414,17 @@ internal static class BlockFieldRules
         return kind;
     }
 
+    /// <summary>The <c>warms.radius</c>: 0 when the block names no <c>warms</c>, else 1..<see cref="ClimateConfig.MaxWarmRadius"/>
+    /// (the climate probe scans no farther).</summary>
+    internal static int ParseWarmRadius(BlockDefinition definition, string path)
+    {
+        if (definition.Warms is not { } warms) return 0;
+        if (warms.Radius is not { } radius || radius < 1 || radius > ClimateConfig.MaxWarmRadius)
+            throw new InvalidOperationException(
+                $"Block '{path}' has warms.radius {warms.Radius}; expected 1..{ClimateConfig.MaxWarmRadius}.");
+        return radius;
+    }
+
     /// <summary>The block's <c>climbable</c> flag: only a block the body can be inside (not solid, not a fluid) is climbed.</summary>
     internal static bool ParseClimbable(BlockDefinition definition, bool solid, bool fluid, string path)
     {

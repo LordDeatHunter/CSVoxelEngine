@@ -135,6 +135,7 @@ public static class WorldSeed
         HematiteGenerator.Reseed();
         TinGenerator.Reseed();
         LayeredOres.Reseed();
+        FrostburnGenerator.Reseed();
         RockSaltGenerator.Reseed();
         VulcaniteGenerator.Reseed();
         BarrierGenerator.Reseed();

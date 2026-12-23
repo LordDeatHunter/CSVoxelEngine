@@ -148,6 +148,11 @@ public class Camera : IMobTarget
     /// player. Flight ignores it like every other speed modifier.</summary>
     public float GearMoveFactor { get; internal set; } = 1f;
 
+    /// <summary>The walk and swim speed multiplier the cold leaves (<see cref="Climate.ClimateExposure.MoveFactor"/>,
+    /// 1 = none); set once a frame by the local player from its own or its mirrored gauge. It combines with the status
+    /// effects' slowdown as effects combine: the slower one holds.</summary>
+    public float ClimateMoveFactor { get; internal set; } = 1f;
+
     /// <summary>Whether a heavy blow is charging (the blade held up overhead): the walk slows and no sprint starts. Set
     /// once a frame by the attack loop.</summary>
     public bool ChargingHeavy { get; internal set; }

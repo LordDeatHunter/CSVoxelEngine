@@ -1,8 +1,11 @@
 {
   // Frostward Charm: a loot-only accessory (never crafted; ruin chests and mob drops, see AGENTS.md "Gear and equipment") that makes its wearer immune to frostburn (equip.immune).
+  // The weather's frostburn is not warded (the climate applies it past worn immunity): against the cold it is a quarter
+  // share of warmth, so it helps a partial leather set but never replaces it.
   // Committed placeholder sprite.
   "name": "Frostward Charm",
   "texture": "assets/textures/items/frost_charm.png",
   "rarity": "rare",
-  "equip": { "slot": "accessory", "immune": ["frostburn"] }
+  "description": "Wards off frost magic, not the weather.",
+  "equip": { "slot": "accessory", "immune": ["frostburn"], "warmth": 0.25 }
 }

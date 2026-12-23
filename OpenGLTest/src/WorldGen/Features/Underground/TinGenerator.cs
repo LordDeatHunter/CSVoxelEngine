@@ -5,15 +5,14 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// <summary>
 /// Tin ore veins: commoner than malachite, in a shallower and wider world-Y band
 /// (<see cref="WorldGenerationConfig.TinMinY"/>..<see cref="WorldGenerationConfig.TinMaxY"/>),
-/// a <see cref="BandedOre"/> on a noise of its own over stone only, richer in the frozen and desert echoes.
+/// a <see cref="BandedOre"/> on a noise of its own over stone only, richer in the desert echo (the frozen echo lost its
+/// extra tin to the frostburn ore, <see cref="FrostburnGenerator"/>).
 /// </summary>
 public static class TinGenerator
 {
     private static readonly BandedOre Ore = new("cassiterite_ore", 144, WorldGenerationConfig.TinFrequency,
         WorldGenerationConfig.TinThreshold, WorldGenerationConfig.TinMinY, WorldGenerationConfig.TinMaxY,
-        new CaveRichness(
-            (CaveBiome.FrozenEcho, WorldGenerationConfig.TinFrozenEchoShift),
-            (CaveBiome.DesertEcho, WorldGenerationConfig.TinDesertEchoShift)));
+        new CaveRichness((CaveBiome.DesertEcho, WorldGenerationConfig.TinDesertEchoShift)));
 
     /// <summary>Block this generator stamps.</summary>
     public static ushort OreBlock => Ore.OreBlock;

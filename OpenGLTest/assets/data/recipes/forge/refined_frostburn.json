@@ -1,0 +1,8 @@
+{
+  // Frostburn shards (the frostburn_ore drop) refined on the anvil, exactly as vulcanite is.
+  "input": "item/frostburn_shard",
+  "inputCount": 3,
+  "result": "item/refined_frostburn",
+  "count": 1,
+  "hits": 5
+}

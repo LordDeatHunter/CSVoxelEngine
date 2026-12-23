@@ -8,5 +8,7 @@
   "hardness": 8,
   "requiresTool": true,
   "tools": { "pickaxe": 1 },
-  "light": { "emission": 9, "color": [255, 90, 40], "natural": true }
+  "light": { "emission": 9, "color": [255, 90, 40], "natural": true },
+  // Warms a body right beside it against the cold (ClimateProbe)
+  "warms": { "radius": 2 }
 }

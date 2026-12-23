@@ -1,0 +1,8 @@
+{
+  // A rimesteel pants, hammered out of rimesteel ingots on the anvil (provisional amounts: chain pieces come later).
+  "input": "item/rimesteel_ingot",
+  "inputCount": 14,
+  "result": "item/rimesteel_pants",
+  "count": 1,
+  "hits": 12
+}

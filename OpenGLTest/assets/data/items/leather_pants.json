@@ -4,5 +4,5 @@
   "name": "Leather Pants",
   "texture": "assets/textures/items/leather_pants.png",
   "rarity": "common",
-  "equip": { "slot": "legs", "armor": 2, "set": "leather", "visible": true }
+  "equip": { "slot": "legs", "armor": 2, "set": "leather", "visible": true, "warmth": 0.25 }
 }

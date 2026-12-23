@@ -103,7 +103,7 @@ public static class ItemTooltip
 
     /// <summary>
     /// The rarity and slot (replacing the kind line), what the piece changes (fixed, then rolled in the rarity's
-    /// color), the effects it blocks, its passives and its set's progress with each bonus.
+    /// color), the effects it blocks, its climate protection, its passives and its set's progress with each bonus.
     /// </summary>
     private static void AddGearLines(List<string> lines, Dictionary<int, Rgba> colors, GearItem gear, ItemStack? stack,
         Equipment? worn, Rarity rarity, RarityStyle style)
@@ -119,6 +119,7 @@ public static class ItemTooltip
             }
         if (gear.Info.Immune.Count > 0)
             lines.Add("Immune: " + string.Join(", ", gear.Info.Immune));
+        lines.AddRange(GearText.ClimateLines(gear.Info.Climate));
         foreach (var passive in gear.Info.Passives)
             lines.Add(GearText.Passive(passive));
         foreach (var ability in GearAbilities.All)

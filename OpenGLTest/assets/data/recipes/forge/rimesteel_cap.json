@@ -1,0 +1,8 @@
+{
+  // A rimesteel cap, hammered out of rimesteel ingots on the anvil (provisional amounts: chain pieces come later).
+  "input": "item/rimesteel_ingot",
+  "inputCount": 10,
+  "result": "item/rimesteel_cap",
+  "count": 1,
+  "hits": 10
+}

@@ -1,0 +1,9 @@
+{
+  // Rimesteel Pants: steel hardened with frostburn, a little above steel and under magmasteel, forged on the anvil from rimesteel
+  // ingots (recipes/forge/rimesteel_pants.json). Its cooling share adds up with the other pieces: the full set holds off
+  // the heat of the scorchlands, hell and the volcano alike. Sprite from tools/generate-frostburn-sprites.py, worn model from tools/generate-frost-centipede-armor.py.
+  "name": "Rimesteel Pants",
+  "texture": "assets/textures/items/rimesteel_pants.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "legs", "armor": 11, "set": "rimesteel", "visible": true, "cooling": 0.25 }
+}

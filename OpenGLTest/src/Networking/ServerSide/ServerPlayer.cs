@@ -9,6 +9,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Player.Ledge;
@@ -483,9 +484,12 @@ public sealed class ServerPlayer : IMobTarget
     /// mana regenerate. A dead player is left as it is until <see cref="Respawn"/>, but for its status
     /// effects, which are cleared. A change of the active effects (an expiry here, or an application
     /// since the last tick) marks the status dirty too. The cave biome at the eye is read here as well
-    /// (<see cref="EyeCaveBiome"/>, kept as it was while dead) and marks the status dirty only when it changes.
+    /// (<see cref="EyeCaveBiome"/>, kept as it was while dead) and marks the status dirty only when it changes. The
+    /// climate's gauges step under the conditions at the body (<see cref="ClimateProbe"/>, with the world's
+    /// <paramref name="sky"/> and lit <paramref name="fires"/>) and mark the status dirty when a gauge crosses a wire step.
     /// </summary>
-    public void TickStatus(float dt, ChunkManager chunks, CampfireManager? campfires = null)
+    public void TickStatus(float dt, ChunkManager chunks, CampfireManager? campfires = null, ClimateSky sky = default,
+        IReadOnlyList<IReadOnlyList<Vector3>>? fires = null)
     {
         if (IsDead)
         {
@@ -509,6 +513,15 @@ public sealed class ServerPlayer : IMobTarget
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
         var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeInLava) && !eyeInLava;
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
+        // An unloaded body is mild; a hit changes the health, which marks the status itself
+        var heatBefore = Status.Exposure.NetHeat;
+        var coldBefore = Status.Exposure.NetCold;
+        var climate = known
+            ? _climateProbe.Sample(dt, chunks, Position, PlayerBodyProbe.InWater(Position, chunks), sky, fires ?? [])
+            : ClimateConditions.Mild;
+        Status.UpdateClimate(dt, climate, Creative || Flying);
+        if (Status.Exposure.NetHeat != heatBefore || Status.Exposure.NetCold != coldBefore)
+            StatusDirty = true;
         Status.UpdateEffects(dt, Creative || Flying);
         NoteEffectMask();
         UpdateCactusContact(dt, chunks);
@@ -523,6 +536,9 @@ public sealed class ServerPlayer : IMobTarget
             || Status.Mana.NetMana != manaBefore || Status.Mana.Max != maxManaBefore)
             StatusDirty = true;
     }
+
+    // The climate read at this player's body
+    private readonly ClimateProbe _climateProbe = new();
 
     // The effect mask the client was last told about (or is about to be, once StatusDirty is answered)
     private byte _reportedEffectMask;

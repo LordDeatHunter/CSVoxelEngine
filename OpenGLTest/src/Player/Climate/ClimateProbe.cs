@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Volcanoes;
+
+namespace VoxelEngine.Player.Climate;
+
+/// <summary>
+/// Reads one player's <see cref="ClimateConditions"/> off the world, where the world is authoritative (singleplayer
+/// and the server, one per player, main thread; a client has no seed and only mirrors the gauges). Every tick it reads
+/// the column under the eye (its biome and terrain top, <see cref="ClimateZones"/>; a generated column also its
+/// volcano footprint and snowy-peak altitude); every <see cref="ClimateConfig.ProbeSeconds"/> it scans the cells around
+/// the eye for warmth: a lit fire cell (a campfire, kiln or bloomery, given as <c>fires</c>) within
+/// <see cref="ClimateConfig.CampfireWarmRadius"/>, or a block whose JSON <c>warms</c> it within that block's own radius
+/// (a <c>sheltered</c> one, a torch, only under a roof), and whether a roof covers the eye (which keeps falling snow
+/// off it).
+/// </summary>
+public sealed class ClimateProbe
+{
+    private float _scanTimer;
+    private bool _warmed;
+    private bool _roofed;
+
+    /// <summary>Whether the last scan found the body warmed by a fire (for tests and the debug overlay).</summary>
+    public bool Warmed => _warmed;
+
+    /// <summary>
+    /// The conditions at <paramref name="eye"/>: <paramref name="inWater"/> is the body's water test,
+    /// <paramref name="sky"/> the night and precipitation of the world's clock and weather, <paramref name="fires"/> the
+    /// lit fire cells to warm by. An eye over a chunk that is not loaded is mild (nothing is judged blind).
+    /// </summary>
+    public ClimateConditions Sample(float deltaTime, ChunkManager chunks, Vector3 eye, bool inWater, ClimateSky sky,
+        IReadOnlyList<IReadOnlyList<Vector3>> fires)
+    {
+        var x = MathUtils.FloorToInt(eye.X);
+        var y = MathUtils.FloorToInt(eye.Y);
+        var z = MathUtils.FloorToInt(eye.Z);
+        if (chunks.ChunkAt(x, y, z) == null)
+            return ClimateConditions.Mild;
+
+        _scanTimer -= Math.Max(0f, deltaTime);
+        if (_scanTimer <= 0f)
+        {
+            _scanTimer = ClimateConfig.ProbeSeconds;
+            _roofed = RoofOver(chunks, x, y, z);
+            _warmed = NearFire(eye, fires) || NearWarmingBlock(chunks, eye, x, y, z, _roofed);
+        }
+
+        var (heat, cold) = ZoneAt(chunks, x, y, z);
+        return new ClimateConditions(heat, cold, inWater, _warmed, sky.Night, _roofed ? 0f : sky.Precipitation);
+    }
+
+    /// <summary>The heat and cold of the cell (x, y, z) over <paramref name="chunks"/>' world source.</summary>
+    public static (HeatLevel Heat, ColdLevel Cold) ZoneAt(ChunkManager chunks, int x, int y, int z)
+    {
+        var source = chunks.WorldSource;
+        var chunkX = x >> Chunk.SizeShift;
+        var chunkZ = z >> Chunk.SizeShift;
+        var column = source.GetColumn(chunkX, chunkZ);
+        var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
+        var biome = column.Biomes[i];
+        var height = column.Heights[i];
+        // A supplied map carries no volcanoes and no altitude snow of its own
+        var generated = !source.Supplies(chunkX, chunkZ);
+        var volcano = generated && VolcanoSites.InGuard(x + 0.5f, z + 0.5f);
+        var snowyPeak = generated && biome is not (Biome.Charred or Biome.Frozen or Biome.Taiga)
+                        && SnowGenerator.ColdWeightAt(x, z, height) >= WorldGenerationConfig.SnowFullColdThreshold;
+        return ClimateZones.At(y, biome, height, volcano, snowyPeak);
+    }
+
+    // A solid block in the RoofScanBlocks cells over the eye
+    private static bool RoofOver(ChunkManager chunks, int x, int y, int z)
+    {
+        for (var dy = 1; dy <= ClimateConfig.RoofScanBlocks; dy++)
+            if (BlockType.IsSolid(chunks.GetBlockGlobal(x, y + dy, z)))
+                return true;
+        return false;
+    }
+
+    // A lit fire cell within the campfire reach of the eye (cell centers, straight-line distance)
+    private static bool NearFire(Vector3 eye, IReadOnlyList<IReadOnlyList<Vector3>> fires)
+    {
+        const float reach = ClimateConfig.CampfireWarmRadius;
+        foreach (var cells in fires)
+            foreach (var cell in cells)
+                if (Vector3.DistanceSquared(cell + new Vector3(0.5f), eye) <= reach * reach)
+                    return true;
+        return false;
+    }
+
+    // A warming block within its own reach of the eye; a sheltered one (a torch) counts only under a roof
+    private static bool NearWarmingBlock(ChunkManager chunks, Vector3 eye, int x, int y, int z, bool roofed)
+    {
+        const int scan = ClimateConfig.MaxWarmRadius;
+        for (var dx = -scan; dx <= scan; dx++)
+        for (var dy = -scan; dy <= scan; dy++)
+        for (var dz = -scan; dz <= scan; dz++)
+        {
+            var type = BlockType.ById[chunks.GetBlockGlobal(x + dx, y + dy, z + dz)];
+            if (type is not { WarmRadius: > 0 } || (type.WarmsSheltered && !roofed)) continue;
+            var center = new Vector3(x + dx + 0.5f, y + dy + 0.5f, z + dz + 0.5f);
+            if (Vector3.DistanceSquared(center, eye) <= type.WarmRadius * type.WarmRadius)
+                return true;
+        }
+        return false;
+    }
+}

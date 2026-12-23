@@ -16,6 +16,9 @@ uniform vec2 uHitArcDir;
 uniform float uDroplets;
 uniform float uDropletTime;
 uniform float uDropletSeed;
+// The climate's heat haze, 0..1 (ClimateTint.Heat): a shimmering orange haze as the heat gauge fills. 0 draws nothing.
+// (The cold's frost crystals are their own pass, frost-vignette-fragment.glsl.)
+uniform float uHeat;
 uniform float uTime;
 
 out vec4 FragColor;
@@ -87,6 +90,16 @@ vec4 Droplets(vec2 p)
     return vec4(color, min(alpha, 1.0));
 }
 
+// The heat haze as (color, alpha): a broad orange glow hugging the frame, wavering in slow horizontal bands
+vec4 HeatHaze(float radius, vec2 uv)
+{
+    float edge = smoothstep(0.30, 1.50, radius);
+    edge *= edge;
+    float shimmer = 0.72 + 0.28 * sin(uv.y * 38.0 + uTime * 4.5 + 1.7 * sin(uv.x * 19.0 + uTime * 2.3));
+    vec3 color = mix(vec3(1.0, 0.66, 0.20), vec3(0.86, 0.26, 0.05), edge);
+    return vec4(color, uHeat * edge * shimmer * 1.25);
+}
+
 void main()
 {
     // Screen coords normalized to the viewport, deliberately NOT aspect-corrected: all four
@@ -142,6 +155,14 @@ void main()
     color = mix(color, vec3(0.95, 0.10, 0.06), arc / max(red, 1e-4));
     // ...and the drops their own pale colors, by theirs
     color = mix(color, drops.rgb, drops.a / max(red + drops.a, 1e-4));
-    FragColor = vec4(color, alpha);
+
+    // The heat haze lies under the red: the hit and the low health still read through it
+    vec4 climate = vec4(0.0);
+    if (uHeat > 0.0)
+        climate = HeatHaze(radius, uv);
+    climate.a = clamp(climate.a, 0.0, 1.0);
+    float outA = alpha + climate.a * (1.0 - alpha);
+    vec3 outColor = (color * alpha + climate.rgb * climate.a * (1.0 - alpha)) / max(outA, 1e-4);
+    FragColor = vec4(outColor, outA);
 }
 

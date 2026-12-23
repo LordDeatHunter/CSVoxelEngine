@@ -1,0 +1,6 @@
+{
+  // The cooling metal: forged from three frostburn shards on the anvil, as vulcanite is. It goes into the rime amulet and,
+  // alloyed with steel blooms, the rimesteel ingot. Sprite from tools/generate-frostburn-sprites.py.
+  "name": "Refined Frostburn",
+  "texture": "assets/textures/items/refined_frostburn.png"
+}

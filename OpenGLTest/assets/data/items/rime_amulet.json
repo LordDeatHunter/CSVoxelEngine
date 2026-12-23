@@ -1,0 +1,8 @@
+{
+  // Rime Amulet: a frostburn charm against the heat. Full cooling in the scorchlands, half of it in hell and the volcano,
+  // where the rimesteel set is what holds the heat off. Crafted (recipes/rime_amulet.json). Sprite from tools/generate-frostburn-sprites.py.
+  "name": "Rime Amulet",
+  "texture": "assets/textures/items/rime_amulet.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "accessory", "cooling": 1, "deepCooling": 0.5 }
+}

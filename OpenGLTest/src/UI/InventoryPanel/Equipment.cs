@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using VoxelEngine.Config;
 using VoxelEngine.Items;
+using VoxelEngine.Player.Climate;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
@@ -17,6 +18,7 @@ public sealed class Equipment
     private int _statsVersion = -1;
     private GearStats _stats;
     private GearAbility _abilities;
+    private ClimateProtection _climate;
 
     internal Equipment(Inventory inventory) => _inventory = inventory;
 
@@ -114,10 +116,20 @@ public sealed class Equipment
         }
     }
 
-    /// <summary>Whether what is worn grants <paramref name="ability"/>.</summary>
+    /// <summary>What everything worn holds off of the climate, rebuilt only when what is worn changes.</summary>
+    public ClimateProtection Climate
+    {
+        get
+        {
+            Refresh();
+            return _climate;
+        }
+    }
+
     /// <summary>Whether anything is worn in <paramref name="slot"/>.</summary>
     public bool Wears(GearSlot slot) => InstanceAt((int)slot) != 0;
 
+    /// <summary>Whether what is worn grants <paramref name="ability"/>.</summary>
     public bool Has(GearAbility ability) => ability != GearAbility.None && (Abilities & ability) == ability;
 
     private void Refresh()
@@ -125,6 +137,7 @@ public sealed class Equipment
         if (_statsVersion == Version) return;
         _stats = GearStatsCalculator.Compute(Worn());
         _abilities = GearStatsCalculator.Abilities(Worn());
+        _climate = GearStatsCalculator.Climate(Worn());
         _statsVersion = Version;
     }
 

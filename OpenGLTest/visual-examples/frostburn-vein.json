@@ -1,0 +1,18 @@
+{
+  // A frostburn vein (frostburn_ore, FrostburnGenerator) in a cave under the frozen wasteland, seed 1337 Dynamic: run from
+  // OpenGLTest/ with VOXEL_TIME=147. The ore cell (-1129, -14, 655) faces open cave to its -x side (a headless probe);
+  // the camera hovers there with a torch in hand, looking +x at it, then from a step back.
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "give", "block": "torch", "count": 4 },
+    { "op": "teleport", "pos": [-1131.5, -13.4, 655.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [-1131.5, -13.4, 655.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "frostburn_vein_close", "hideHud": true },
+    { "op": "teleport", "pos": [-1133.5, -13.2, 655.5], "yaw": 0, "pitch": -8 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "frostburn_vein_back", "hideHud": true }
+  ]
+}

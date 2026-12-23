@@ -14,6 +14,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Content;
@@ -561,7 +562,19 @@ internal static class ItemLoader
                 $"Item '{path}' has equip.abilities '{name}'; expected one of {string.Join(", ", GearAbilities.All.Select(GearAbilities.Name))}.");
             abilities |= ability;
         }
-        return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities);
+        var cooling = ParseShare(equip.Cooling, "cooling", path);
+        var climate = new ClimateProtection(ParseShare(equip.Warmth, "warmth", path), cooling,
+            equip.DeepCooling is null ? cooling : ParseShare(equip.DeepCooling, "deepCooling", path));
+        return new GearInfo(slot, modifiers, equip.Set?.Trim(), equip.Visible ?? false, immune, passives, abilities, climate);
+    }
+
+    // One climate share of an equip object (warmth, cooling, deepCooling): omitted is 0, else 0..1
+    private static float ParseShare(float? share, string field, string path)
+    {
+        if (share is not { } value) return 0f;
+        if (!float.IsFinite(value) || value < 0f || value > 1f)
+            throw new InvalidOperationException($"Item '{path}' has equip.{field} {value}; expected 0..1.");
+        return value;
     }
 
     /// <summary>

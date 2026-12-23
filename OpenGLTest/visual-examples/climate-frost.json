@@ -1,0 +1,49 @@
+{
+  // The cold's frost crystals (FrostVignette, FrostLayout, frost-crystals-*.glsl) on the frozen wasteland, seed 1337 Dynamic
+  // (the storeless VOXEL_SCRIPT world): run from OpenGLTest/ with VOXEL_TIME=147 (snow by day) or VOXEL_TIME=1494 (night).
+  // The `climate` op sets the cold gauge outright, so each shot shows an exact level: 40 % (the first needles and ferns),
+  // 70 % (the hurt threshold: the warning line) and full, then the first hit's red flash (2 s after a full gauge
+  // is set, the full gauge's hit interval), then a brazier placed beside the player, and the gauge emptied outright (a
+  // fire thaws it over minutes) so the shots catch the crystals melting back at their capped rate. The two `mark` phases
+  // (a full gauge, then none) let VOXEL_FRAMELOG measure the pass. Dry frozen ground at (-1136, 36, 655) is from a
+  // headless probe; the frostburn vein shot is visual-examples/frostburn-vein.json.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-1135.5, 62.5, 655.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [-1135.5, 42.5, 655.5], "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 4 },
+    // Creative empties the gauges every frame: off, so the climate runs
+    { "op": "creative", "on": false },
+    { "op": "climate", "gauge": "cold", "level": 0.4 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "frost_40" },
+    { "op": "climate", "gauge": "cold", "level": 0.7 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "frost_70" },
+    { "op": "climate", "gauge": "cold", "level": 1.0 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "frost_100" },
+    { "op": "wait", "seconds": 0.62 },
+    { "op": "screenshot", "name": "frost_hit_flash" },
+    { "op": "mark", "name": "frost_full" },
+    { "op": "wait", "seconds": 6 },
+    // A brazier beside the player; then the gauge emptied at once, so the crystals melt back at their own capped rate
+    { "op": "give", "block": "brazier", "count": 1 },
+    { "op": "look", "yaw": 90, "pitch": -70 },
+    { "op": "place" },
+    { "op": "look", "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "frost_melt_0" },
+    { "op": "climate", "gauge": "cold", "level": 0.0 },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "frost_melt_1" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "frost_melt_2" },
+    { "op": "wait", "seconds": 0.7 },
+    { "op": "screenshot", "name": "frost_melt_3" },
+    { "op": "wait", "seconds": 4 },
+    { "op": "mark", "name": "frost_none" },
+    { "op": "wait", "seconds": 6 }
+  ]
+}

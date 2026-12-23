@@ -628,10 +628,20 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float TinThreshold = 0.8f;
     // Cave biome richness (CB-2): added to the threshold in that cave biome's cells, so
     // negative means richer and positive poorer; every biome not listed keeps the plain field. First guesses.
-    public const float TinFrozenEchoShift = -0.02f;
     public const float TinDesertEchoShift = -0.02f;
     public const int TinMinY = -96;
     public const int TinMaxY = 64;
+
+    // --- Frostburn ore (FrostburnGenerator) ---
+    // The cooling metal, the one resource the cold lands keep underground (it replaced tin's richer frozen echo): stone
+    // under a taiga or frozen wasteland column only, Dynamic worlds only. Scarce under the taiga (the plain threshold),
+    // clearly more under the frozen wasteland (the shift). From near the surface down past the iron depths. First
+    // guesses, measured relationally in FrostburnGeneratorTests.
+    public const float FrostburnFrequency = 1f / 16f;
+    public const float FrostburnThreshold = 0.88f;
+    public const float FrostburnFrozenShift = -0.04f;
+    public const int FrostburnMinY = -160;
+    public const int FrostburnMaxY = 40;
 
     // --- Fireclay (LayeredOres.Fireclay) ---
     // The kiln's refractory clay: common blobs from a few blocks under sea level down to the iron depths, so it turns

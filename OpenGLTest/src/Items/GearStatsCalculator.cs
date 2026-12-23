@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Items;
@@ -85,6 +86,17 @@ public static class GearStatsCalculator
             if (stack.Item is GearItem gear)
                 abilities |= gear.Info.Abilities;
         return abilities;
+    }
+
+    /// <summary>What the given worn stacks hold off of the climate together: each share summed over the pieces, clamped
+    /// to 0..1 (rolled modifiers and sets add none).</summary>
+    public static ClimateProtection Climate(IEnumerable<ItemStack> worn)
+    {
+        var total = ClimateProtection.None;
+        foreach (var stack in worn)
+            if (stack.Item is GearItem { Info.Climate: var c })
+                total = total.Plus(c.Warmth, c.Cooling, c.DeepCooling);
+        return total;
     }
 
     /// <summary>The rarity of one gear instance: what it rolled, else its item's own.</summary>
