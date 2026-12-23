@@ -4,7 +4,7 @@
   "name": "Basalt",
   "model": { "parent": "block/cube_all", "textures": { "all": "basalt" } },
   "sfx": "hit_rock",
-  "hardness": 40,
+  "hardness": 52,
   "requiresTool": true,
   "tools": { "pickaxe": 3 },
   "pebbles": { "pile": "block/basalt_pebble_pile" }

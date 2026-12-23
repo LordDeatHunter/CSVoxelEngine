@@ -4,6 +4,7 @@
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,
   "name": "Grass",
+  "hardness": 2.5,
   "model": {
     "parent": "block/cube_bottom_top",
     "textures": { "top": "grass_top", "bottom": "dirt", "side": "grass_side" }

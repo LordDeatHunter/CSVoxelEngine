@@ -2,7 +2,7 @@
   "name": "Hellrock",
   "model": { "parent": "block/cube_all", "textures": { "all": "hellrock" } },
   "sfx": "hit_rock",
-  "hardness": 24,
+  "hardness": 30,
   "requiresTool": true,
   "tools": { "pickaxe": 3 },
   "pebbles": { "pile": "block/hellrock_pebble_pile" }
