@@ -1,0 +1,11 @@
+{
+  // The volcano dungeon's masonry (VolcanoHalls): its halls' walls and ceilings. A decorative building block too: four
+  // from four charred stone (recipes/charred_bricks.json). Placeholder tile from tools/generate-charred-bricks-tile.py
+  // (USER_TODO.md).
+  "name": "Charred Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "charred_bricks" } },
+  "sfx": "hit_rock",
+  "hardness": 6,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 }
+}

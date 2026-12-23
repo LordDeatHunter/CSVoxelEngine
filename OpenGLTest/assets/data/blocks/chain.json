@@ -1,0 +1,23 @@
+{
+  // A hanging iron chain: each cell hangs from the cell above it (support "above"), a solid block or the chain over
+  // it (hangsFromItself), like a rope, and a body in its strand climbs instead of falling (climbable). Iron, so
+  // nothing burns it: the decks of a volcano's boss arena hang on chains from the chamber's roof (VolcanoArena), and
+  // the same strands reach down through the decks to just over the lava as the way back up. Generated only: it has
+  // no recipe yet. Placeholder art (USER_TODO.md).
+  "name": "Chain",
+  "description": "Hangs under a block. Climb it with Space and crouch to slide down. Use a chain on a chain to lengthen it.",
+  "model": { "parent": "block/cross", "textures": { "cross": "chain" } },
+  "hardness": 3,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "needsSupport": true,
+  "support": "above",
+  "hangsFromItself": true,
+  "climbable": true,
+  "blocksSight": false,
+  "sfx": "hit_metal",
+  "hitbox": { "min": [0.375, 0, 0.375], "max": [0.625, 1, 0.625] }
+}

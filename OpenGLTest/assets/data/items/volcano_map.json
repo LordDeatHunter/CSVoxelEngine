@@ -1,0 +1,11 @@
+{
+  // A volcano map: right-click to mark the nearest volcano you have not marked yet on your map (the [M] screen and the
+  // minimap), on its axis, the way down into its dungeon, spending one map once it is found (the read searches in the
+  // background). Each use reveals the next volcano out; the marks stay, since a volcano's guardian can be woken again.
+  // Refused and kept when no volcano lies within /locate's range (and always in a world that raises none). Found only in
+  // underground chests: cave outposts, spider dens, buried ruins and the buried dungeons.
+  "name": "Volcano Map",
+  "description": "Right-click to mark the nearest volcano you have not yet found on your map.",
+  "texture": "assets/textures/items/volcano_map.png",
+  "use": { "action": "mark_place", "place": "volcano" }
+}

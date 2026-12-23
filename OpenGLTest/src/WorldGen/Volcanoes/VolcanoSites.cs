@@ -269,7 +269,9 @@ internal static class VolcanoSites
             WorldGenerationConfig.VolcanoMaxRadius, out var gz0, out _);
         TerrainSites.CellRange(maxZ, WorldGenerationConfig.VolcanoCellBlocks,
             WorldGenerationConfig.VolcanoMaxRadius, out _, out var gz1);
-        var reach = WorldGenerationConfig.VolcanoMaxCraterRadius + WorldGenerationConfig.VolcanoGuard;
+        // A deep box reaches VolcanoShape.DeepReach from the axis per horizontal axis, the axis under a block from the
+        // rolled center: no candidate farther than its diagonal can own a cell of the query
+        var reach = (VolcanoShape.DeepReach + 1) * 1.5f;
         for (var gx = gx0; gx <= gx1; gx++)
         for (var gz = gz0; gz <= gz1; gz++)
         {

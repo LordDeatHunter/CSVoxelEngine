@@ -6,7 +6,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.Hud;
 
@@ -25,22 +25,23 @@ public enum MapPinKind : byte
     Tamed,
     Waystone,
 
-    /// <summary>A battle tower the player marked with a tower map.</summary>
-    Tower,
+    /// <summary>A place the player marked with a map (<see cref="PlaceMarks"/>: a battle tower, a volcano), drawn with its
+    /// kind's own icon.</summary>
+    Marked,
 
     /// <summary>A dungeon the player came near (<see cref="DungeonMarks"/>), drawn with its kind's own icon.</summary>
     Dungeon,
 }
 
 /// <summary>One pin: its kind, world XZ, compass heading in degrees (0 north, clockwise; arrows only), the name an
-/// icon shows under the pointer, for a dungeon the map icon it is drawn with
+/// icon shows under the pointer, for a marked place or a dungeon the map icon it is drawn with
 /// (<c>assets/textures/ui/map/&lt;Icon&gt;.png</c>), and whether a tamed animal is the local player's own.</summary>
 public readonly record struct MapPin(MapPinKind Kind, Vector2 Position, float Heading, string? Label = null,
     string? Icon = null, bool Own = false)
 {
-    /// <summary>Whether it is drawn upright with its own icon and names itself under the pointer (a waystone, a tower, a
-    /// dungeon, a tamed animal), not an arrow.</summary>
-    public bool IsIcon => Kind is MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon or MapPinKind.Tamed;
+    /// <summary>Whether it is drawn upright with its own icon and names itself under the pointer (a waystone, a marked
+    /// place, a dungeon, a tamed animal), not an arrow.</summary>
+    public bool IsIcon => Kind is MapPinKind.Waystone or MapPinKind.Marked or MapPinKind.Dungeon or MapPinKind.Tamed;
 
     /// <summary>Whether the minimap holds it to its rim when it is farther off, pointing the way: players, places and the
     /// player's own tamed animals, never another mob.</summary>
@@ -49,8 +50,8 @@ public readonly record struct MapPin(MapPinKind Kind, Vector2 Position, float He
 
 /// <summary>
 /// Builds the frame's map pins: the local player, every other player, every live mob (hostile or neutral by its kind's
-/// <see cref="EntityType.Attitude"/>, or an icon of its own once tamed), every waystone the player has discovered, every battle tower they marked with
-/// a tower map (<see cref="TowerMarks"/>) and every mapped dungeon they came near (<see cref="DungeonMarks"/>, its kind's
+/// <see cref="EntityType.Attitude"/>, or an icon of its own once tamed), every waystone the player has discovered, every place they marked with
+/// a map (<see cref="PlaceMarks"/>: battle towers and volcanoes, each kind's icon and label) and every mapped dungeon they came near (<see cref="DungeonMarks"/>, its kind's
 /// icon and label). On a cave slice only the mobs in the
 /// slice's height band show (<see cref="ShowsMobAt"/>), so the surface's animals never crowd a cave. The place pins are
 /// rebuilt only when one of their lists' versions moves. GL-free; main thread only.
@@ -61,15 +62,12 @@ public sealed class MapPins
     private readonly List<MapPin> _places = [];
     private DiscoveredWaystones? _waystoneSource;
     private int _waystoneVersion = -1;
-    private TowerMarks? _towerSource;
-    private int _towerVersion = -1;
+    private readonly PlaceMarks?[] _placeSources = new PlaceMarks?[MapPlaces.All.Count];
+    private readonly int[] _placeVersions = new int[MapPlaces.All.Count];
     private DungeonMarks? _dungeonSource;
     private int _dungeonVersion = -1;
 
-    /// <summary>The name a tower pin shows under the pointer.</summary>
-    public const string TowerLabel = "Battle tower";
-
-    /// <summary>The pins of the last <see cref="Collect"/>: the waystones and towers first, then the mobs, the other players and
+    /// <summary>The pins of the last <see cref="Collect"/>: the waystones and marked places first, then the mobs, the other players and
     /// the local player last, so the arrows draw over the icons and the player's own over everything.</summary>
     public IReadOnlyList<MapPin> Pins => _pins;
 
@@ -87,14 +85,15 @@ public sealed class MapPins
         layer.Kind != MapLayerKind.Cave || (y >= layer.BottomY && y <= layer.TopY + MapConfig.CaveSliceStep);
 
     /// <summary>Rebuilds <see cref="Pins"/> for this frame. <paramref name="ownerKey"/> is the key the local player's tamed
-    /// animals know it by (<see cref="Entities.Taming.TameBond.IsOwnedBy"/>). A ridden animal has no pin: its rider's arrow
-    /// is there.</summary>
+    /// animals know it by (<see cref="Entities.Taming.TameBond.IsOwnedBy"/>), and <paramref name="marks"/> gives the
+    /// player's marks of each kind of place (<see cref="UI.InventoryPanel.Inventory.MarksOf"/>). A ridden animal has no
+    /// pin: its rider's arrow is there.</summary>
     public void Collect(MapLayer layer, Vector3 eye, float yaw, IReadOnlyList<RemotePlayer> players,
-        IReadOnlyList<Mob> mobs, DiscoveredWaystones waystones, TowerMarks towers, DungeonMarks dungeons,
-        string ownerKey = "")
+        IReadOnlyList<Mob> mobs, DiscoveredWaystones waystones, System.Func<MapPlace, PlaceMarks> marks,
+        DungeonMarks dungeons, string ownerKey = "")
     {
         _pins.Clear();
-        RefreshPlaces(waystones, towers, dungeons);
+        RefreshPlaces(waystones, marks, dungeons);
         _pins.AddRange(_places);
         foreach (var mob in mobs)
         {
@@ -114,24 +113,33 @@ public sealed class MapPins
         _pins.Add(new MapPin(MapPinKind.Self, new Vector2(eye.X, eye.Z), Compass.HeadingFromYaw(yaw)));
     }
 
-    // The pins that only move when a list does: the discovered waystones, the marked towers and the discovered dungeons
-    private void RefreshPlaces(DiscoveredWaystones waystones, TowerMarks towers, DungeonMarks dungeons)
+    // The pins that only move when a list does: the discovered waystones, the marked places and the discovered dungeons
+    private void RefreshPlaces(DiscoveredWaystones waystones, System.Func<MapPlace, PlaceMarks> marks, DungeonMarks dungeons)
     {
-        if (ReferenceEquals(waystones, _waystoneSource) && waystones.Version == _waystoneVersion
-            && ReferenceEquals(towers, _towerSource) && towers.Version == _towerVersion
+        var placesMoved = false;
+        foreach (var place in MapPlaces.All)
+        {
+            var set = marks(place);
+            var i = (int)place;
+            if (ReferenceEquals(set, _placeSources[i]) && set.Version == _placeVersions[i]) continue;
+            _placeSources[i] = set;
+            _placeVersions[i] = set.Version;
+            placesMoved = true;
+        }
+        if (!placesMoved && ReferenceEquals(waystones, _waystoneSource) && waystones.Version == _waystoneVersion
             && ReferenceEquals(dungeons, _dungeonSource) && dungeons.Version == _dungeonVersion) return;
         _waystoneSource = waystones;
         _waystoneVersion = waystones.Version;
-        _towerSource = towers;
-        _towerVersion = towers.Version;
         _dungeonSource = dungeons;
         _dungeonVersion = dungeons.Version;
         _places.Clear();
-        // A pin sits on the middle of the stone's cell, or of the tower's center column
+        // A pin sits on the middle of the stone's cell, or of the marked place's column
         _places.AddRange(waystones.Entries.Select(e =>
             new MapPin(MapPinKind.Waystone, new Vector2(e.X + 0.5f, e.Z + 0.5f), 0f, e.Name)));
-        foreach (var (x, z) in towers.Towers)
-            _places.Add(new MapPin(MapPinKind.Tower, new Vector2(x + 0.5f, z + 0.5f), 0f, TowerLabel));
+        foreach (var place in MapPlaces.All)
+        foreach (var (x, z) in marks(place).Places)
+            _places.Add(new MapPin(MapPinKind.Marked, new Vector2(x + 0.5f, z + 0.5f), 0f, MapPlaces.LabelOf(place),
+                MapPlaces.NameOf(place)));
         // A dungeon of a kind no longer loaded (or no longer mapped) has no icon to show
         foreach (var mark in dungeons.Items)
             if (DungeonRegistry.All.FirstOrDefault(s => s.Name == mark.Dungeon) is { MapIcon: { } icon } spec)

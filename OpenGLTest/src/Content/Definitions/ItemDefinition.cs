@@ -581,5 +581,9 @@ public sealed class ItemDefinition
         /// <c>assets/data/entities/</c>, checked when the use runs.
         /// </summary>
         public string? Entity { get; set; }
+
+        /// <summary>The kind of place a <c>mark_place</c> map marks: <c>tower</c> or <c>volcano</c>
+        /// (<see cref="Simulation.Maps.MapPlaces.NameOf"/>); required with that action and refused with any other.</summary>
+        public string? Place { get; set; }
     }
 }

@@ -97,7 +97,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Content/                     # the registry and its baked tables: blocks, models, shapes (panes,
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
-                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins) (flat);
+                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins), the volcano
+                               #   map's underground-only chests (VolcanoMapLootTests) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
@@ -143,7 +144,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   preview states (the machines' among them), the display editor and its JSON writer, the quest editor
                                #   and the quest writer
   Items/                       # item uses (acorn, firestarter, heal, grow-tree,
-                               #   timed use), the staff slot binding and the hierarchy; its own helper StubItemUseWorld
+                               #   timed use, a map's read: PlaceMapItemTests), the staff slot binding and the hierarchy;
+                               #   its own helper StubItemUseWorld
   Juice/                       # game-feel rules: blast shake, damage direction and fringe,
                                #   hit-stop, the vignette, pops, FOV and tilt, droplets, tool shatter
   Lod/                         # (Cells/: the real-block cell rules, the store's disk round trip, the scanner, a re-read
@@ -169,7 +171,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   locked, a hosted world serves its host over loopback and releases the world on Stop,
                                #   the LAN address pick (HostingTests); the hosted world's 60 Hz pacing (HostTickPacerTests)
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
-                               #   movement and intent rules, operators, the loopback GameServer and the server-mode World;
+                               #   movement and intent rules, operators, the loopback GameServer and the server-mode World
+                               #   (a client's volcano map read, marked and spent on the server: MapServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -223,8 +226,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
                                #   altar and the king (TowerAltarTests, TowerAltarWorldTests, SkeletonKingManagerTests);
-                               #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe); the tower
-                               #   map's marks (TowerMarkingTests: the next tower out, conquered skipped and forgotten, the save)
+                               #   the collapse (TowerCollapseTests) and its cost probe (TowerCollapseCostProbe)
+    Maps/                      # the tower and volcano maps' marks (PlaceMarkingTests: the next place out, conquered towers
+                               #   skipped and forgotten, a read in a world spends on success, refused and kept, the save)
     Waystones/                 # waystone names, the registry's discovery, rename, lost and save rules; the teleport rule,
                                #   the arrival search, the realm tag and a trip in a headless world
   Status/                      # the status effect set, the Apply API, the speed factors and the block rule and writer
@@ -382,7 +386,7 @@ tools/                                # asset generators: models, animation clip
                                       #   models only, no mob class yet; --check
   generate-jungle-mob-models.py       # deterministic jungle stalker and venom spitter .bbmodels, clips and skins, on the
                                       #   critter script's machinery; USER_TODO.md; --check
-  generate-map-icons.py               # deterministic placeholder map icons (the pin arrow, the waystone, the battle tower) and the tower map item
+  generate-volcano-map-art.py         # placeholder volcano map item (the tower map's parchment, scorched, a cone) and its map pin; --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
@@ -422,6 +426,8 @@ tools/                                # asset generators: models, animation clip
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
+  generate-chain-texture.py           # placeholder chain tile: a strand of links in five iron shades (cutout)
+  generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic

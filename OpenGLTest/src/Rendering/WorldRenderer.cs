@@ -21,6 +21,7 @@ using VoxelEngine.Rendering.Actors;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fishing;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
@@ -75,6 +76,8 @@ internal sealed class WorldRenderer
     private readonly HotbarPickupPop _hotbarPops;
     private readonly StaffSlotIndicator _staffSlot = new();
     private readonly MapPins _mapPins = new();
+    // The local player's marks of each kind of place, as the map pins read them (one delegate, not one a frame)
+    private System.Func<MapPlace, PlaceMarks>? _marksOf;
     // The mining and placement pop's geometry, rebuilt each frame a pop is drawn
     private readonly BlockPopGeometry _pop = new();
     // Built on the first HUD frame, so a server's world (which never draws one) scans nothing
@@ -526,7 +529,7 @@ internal sealed class WorldRenderer
         var eye = Camera.Position;
         using (TraceRecorder.Zone("map.scan"))
             tracker.Update(eye, deltaTime);
-        _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, Inventory.TowerMarks,
+        _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, _marksOf ??= Inventory.MarksOf,
             Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "");
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);

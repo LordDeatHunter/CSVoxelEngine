@@ -80,12 +80,23 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             var offset = new Vector2(boss.Position.X, boss.Position.Z) - arena.Center;
             var heading = offset.LengthSquared() > 1f ? Vector2.Normalize(offset) : -arena.ArmDirection(0);
             var at = arena.Center + heading * RingMiddle;
-            return new Vector3(at.X, arena.LavaTop + 1f, at.Y);
+            return new Vector3(at.X, arena.HeightAt(at) + 1f, at.Y);
         }
     }
 
-    private const float RingMiddle =
-        (WorldGenerationConfig.VolcanoArenaOpeningRadius + WorldGenerationConfig.VolcanoArenaRingRadius) * 0.5f;
+    private const float RingMiddle = (MagmaArena.WellRadius + MagmaArena.RimRadius) * 0.5f;
+
+    /// <summary>Which breakable pieces of the deck its heavy blows have cracked or brought down.</summary>
+    public MagmaBreaks Breaks { get; } = new(MagmaArena.PieceCount);
+
+    private void LaySurge(float impact) =>
+        MagmaGroundAttacks.LaySurge(boss, arena, _fighters, _focus ?? _fighters[0], impact);
+
+    private void LayEruption(float impact)
+    {
+        MagmaGroundAttacks.LayEruption(boss, arena, _focus ?? _fighters[0], _clockwise, impact);
+        _clockwise = !_clockwise;
+    }
 
     /// <summary>One frame of the fight against <paramref name="targets"/>.</summary>
     public void Update(float deltaTime, IReadOnlyList<IMobTarget> targets)
@@ -94,6 +105,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         Falls.Clear();
         LandedFalls.Clear();
         FallsCanceled = false;
+        Breaks.Update(deltaTime);
         Gather(targets);
 
         _struck.Clear();
@@ -143,6 +155,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         boss.ClearMarks();
         FallsCanceled = true;
         _geysers = 0;
+        Breaks.MendAll();
         boss.Restore();
         if (!boss.IsSubmerged) boss.Begin(MagmaMove.Submerge);
         boss.Destination = arena.Center;
@@ -444,60 +457,6 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         boss.Lay(MagmaMark.Disc(kind, arena.OnGround(center), radius, boss.EventSeconds(move, MagmaElemental.ImpactEvent)));
     }
 
-    // The arm holding the most fighters (the focus' nearest with nobody on one), and from phase 2 the arm opposite:
-    // each marked in segments from its tip to the ring, the front reaching one after another from the impact on
-    private void LaySurge(float impact)
-    {
-        Span<int> onArm = stackalloc int[4];
-        foreach (var fighter in _fighters)
-            if (arena.TryArm(Flat(fighter.Eye), MagmaElementalConfig.SurgeMargin, out var held, out _)) onArm[held]++;
-        var arm = arena.NearestArm(Flat((_focus ?? _fighters[0]).Eye));
-        for (var a = 0; a < 4; a++)
-            if (onArm[a] > onArm[arm]) arm = a;
-        LaySurgeArm(arm, impact);
-        if (boss.Phase >= 2) LaySurgeArm((arm + 2) % 4, impact);
-    }
-
-    private void LaySurgeArm(int arm, float impact)
-    {
-        const float tip = WorldGenerationConfig.VolcanoArenaRadius;
-        // It stops where the ring's own bursts begin, so the two never mark the same ground
-        const float ring = WorldGenerationConfig.VolcanoArenaRingRadius + MagmaElementalConfig.EruptOuterMargin;
-        const float length = MagmaElementalConfig.SurgeSegmentBlocks;
-        var direction = arena.ArmDirection(arm);
-        var inward = arena.ArmYaw(arm) + MathF.PI;
-        var segments = (int)MathF.Ceiling((tip - ring) / length);
-        for (var s = 0; s < segments; s++)
-        {
-            var outer = tip - s * length;
-            var span = MathF.Min(length, outer - ring);
-            var start = arena.Center + direction * outer;
-            var height = arena.HeightAt(arena.Center + direction * (outer - span * 0.5f));
-            boss.Lay(MagmaMark.Strip(MagmaMarkKind.Surge, new Vector3(start.X, height, start.Y), inward, span,
-                (float)WorldGenerationConfig.VolcanoArenaArmHalfWidth + MagmaElementalConfig.SurgeMargin,
-                impact + (s + 1) * MagmaElementalConfig.SurgeSegmentSeconds, MagmaElementalConfig.SurgeSegmentSeconds));
-        }
-    }
-
-    // The ring's sectors, bursting one after another from the focus' own, the way round changing every time
-    private void LayEruption(float impact)
-    {
-        var first = arena.SectorOf(Flat((_focus ?? _fighters[0]).Eye));
-        var way = _clockwise ? 1 : -1;
-        _clockwise = !_clockwise;
-        var gap = MagmaElementalConfig.EruptGapSeconds[MagmaElementalConfig.PhaseIndex(boss.Phase)];
-        var center = new Vector3(arena.Center.X, arena.LavaTop, arena.Center.Y);
-        const int sectors = MagmaElementalConfig.EruptSectors;
-        for (var k = 0; k < sectors; k++)
-        {
-            var sector = ((first + way * k) % sectors + sectors) % sectors;
-            boss.Lay(MagmaMark.Sector(MagmaMarkKind.Eruption, center, arena.SectorYaw(sector),
-                WorldGenerationConfig.VolcanoArenaOpeningRadius,
-                WorldGenerationConfig.VolcanoArenaRingRadius + MagmaElementalConfig.EruptOuterMargin,
-                MagmaArena.SectorSpan * 0.5f, impact + k * gap, MagmaElementalConfig.EruptFillSeconds));
-        }
-    }
-
     // Each release of the spit clip lobs one bomb at where a far fighter stands right now, the far ones in turn
     private void LobBombs()
     {
@@ -596,6 +555,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             case MagmaMarkKind.Smash:
                 Bill(mark, MagmaElementalConfig.SmashDamage, HitKind.Heavy, from, MagmaElementalConfig.StrikeKnockbackSpeed,
                     MagmaElementalConfig.StrikeKnockbackLift, MagmaElementalConfig.StrikeBurnScale);
+                Crack(mark.Origin);
                 ShakeBoulders();
                 return;
             case MagmaMarkKind.Sweep:
@@ -604,6 +564,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 return;
             case MagmaMarkKind.Boulder:
                 LandedFalls.Add(mark.Id);
+                Crack(mark.Origin);
                 Bill(mark, MagmaElementalConfig.BoulderDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.BoulderKnockbackSpeed,
                     MagmaElementalConfig.BoulderKnockbackLift, 0f);
                 return;
@@ -625,6 +586,11 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 // The front runs toward the ring and carries whoever it catches that way
                 Bill(mark, MagmaElementalConfig.SurgeDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.SurgeKnockbackSpeed,
                     MagmaElementalConfig.SurgeKnockbackLift, MagmaElementalConfig.SurgeBurnScale, groundedOnly: true, once: true);
+                // The wave tears at the wings either side of the walk it runs down
+                var middle = mark.Origin + mark.Forward * (mark.Outer * 0.5f);
+                var aside = new Vector3(-mark.Forward.Z, 0f, mark.Forward.X) * (mark.Inner - 1f);
+                Crack(middle + aside);
+                Crack(middle - aside);
                 return;
             case MagmaMarkKind.Eruption:
                 Bill(mark, MagmaElementalConfig.EruptDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.EruptKnockbackSpeed,
@@ -632,6 +598,10 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 return;
         }
     }
+
+    // A heavy blow cracks the breakable piece of deck it lands on, if the phase's cap leaves room: the piece shows its
+    // cracks and falls later (MagmaBreaks)
+    private void Crack(Vector3 at) => Breaks.TryCrack(arena.PieceAt(Flat(at)), boss.Phase);
 
     // How far under and over a mark's ground a body's feet may be for the strike to reach it
     private const float BandBelow = 1.5f;

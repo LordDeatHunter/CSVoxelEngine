@@ -137,6 +137,9 @@ public enum NetMessage : byte
     /// item, its rarity and where it was (<see cref="PickupFxCodec"/>), which the client plays as the pickup's sparkle
     /// and sound. Sent only when there is one.</summary>
     PickupFx = 97,
+    /// <summary>Server to one client: <c>(string text)</c>, a line the server shows that player as its toast (a map's
+    /// read: <c>MapReadings</c>), the way singleplayer shows its own. One message per toast, oldest first.</summary>
+    Toast = 98,
 }
 
 /// <summary>
@@ -530,13 +533,14 @@ public static class NetFraming
     /// 148: the machines' stroke clocks (<c>MachineManager.WriteNet</c>: a count, then a cell and a float each) follow the
     /// picked recipes in the station snapshot, so a client's trip hammer comes down with the real hit; an older peer would
     /// misread the side roles after them.
-    /// 149: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
-    /// spent, shielded, dormant), its attack count names fourteen clips, and each of its live ground marks follows it as a
+    /// 149: volcano maps. The inventory snapshot carries the volcanoes the player marked (<c>InventoryData.VolcanoMarks</c>),
+    /// a map's read is searched on the server and spent there only once it found a place (a client no longer predicts the
+    /// spend), and <see cref="NetMessage.Toast"/> brings the read's toasts; an older client would never show a volcano mark
+    /// nor hear how a read went.
+    /// 150: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
+    /// spent, shielded, dormant), its attack count names seventeen clips, and each of its live ground marks follows it as a
     /// <see cref="NetEntityKind.MagmaMark"/> entry (<see cref="NetMagmaMark"/>); an older peer would misplay its clips
-    /// and show no telegraphs.
-    /// 150: the Magma Elemental's ranged set: three more clips in its attack count (lance, barrage, geyser) and two more
-    /// mark kinds (<c>MagmaMarkKind.Lance</c>, <c>Geyser</c>); an older peer would play no clip for them and draw their
-    /// marks as the surfacing ring.</summary>
+    /// and show no telegraphs.</summary>
     public const int ProtocolVersion = 150;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>

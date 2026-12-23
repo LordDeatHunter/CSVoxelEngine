@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Weather;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Commands;
 
@@ -52,6 +53,10 @@ public interface ICommandHost
     /// <summary>Where the world's terrain comes from, so <c>/locate</c> skips a structure an imported map covers (the
     /// map holds its own terrain there); null, the default, reads every column as generated.</summary>
     IWorldSource? WorldSource => null;
+
+    /// <summary>Where a slow <c>/locate</c> search runs off the main thread and answers once done
+    /// (<c>/locate volcano</c>, whose cold site verdicts take tens of milliseconds); null, the default, searches at once.</summary>
+    StructureSearches? Searches => null;
 
     /// <summary>A system line every player sees.</summary>
     void Announce(string text);

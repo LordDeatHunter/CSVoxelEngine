@@ -8,7 +8,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
-using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -51,7 +51,7 @@ internal sealed class PlayerSessions
         // A returning player gets back their inventory and modes, and starts where they left
         var restored = player.Restore(ServerPlayerSaves.Load(_state.World.SaveStore, client.Name), _state.IsOperator(client.Name));
         // A tower conquered while this player was away leaves their map
-        TowerMarking.ForgetConquered(player.Inventory.TowerMarks, _state.World.Towers);
+        PlaceMarking.ForgetConquered(player.Inventory.TowerMarks, _state.World.Towers);
         var spawn = restored ? player.Position : joinSpawn;
         // A player with no saved respawn eye comes back where it first stood, like singleplayer's
         // first settled position; the teleport starts its fall tracking there
@@ -289,6 +289,26 @@ internal sealed class PlayerSessions
         {
             if (player.InventoryChanged && _state.Clients.TryGetValue(player.Id, out var client))
                 SendInventory(client, player);
+        }
+    }
+
+    // The toasts the world raised for a player since the last pump (a map's read), each its own message
+    internal void SendToasts()
+    {
+        foreach (var player in _state.PlayerList)
+        {
+            if (player.Toasts.Count == 0) continue;
+            if (!_state.Clients.TryGetValue(player.Id, out var client))
+            {
+                player.Toasts.Clear();
+                continue;
+            }
+            while (player.Toasts.TryDequeue(out var text))
+            {
+                using var writer = new PacketWriter(NetMessage.Toast);
+                writer.Write(text);
+                client.Send(writer.ToArray());
+            }
         }
     }
 

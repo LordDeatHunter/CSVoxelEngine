@@ -26,6 +26,8 @@
         { "item": "item/miners_belt", "weight": 2, "rarity": { "min": "uncommon", "max": "rare" } },
         { "item": "item/bone_charm", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // A volcano map: underground chests are its only source, the shallow outposts the least likely
+    { "chance": 0.12, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
   ]
 }

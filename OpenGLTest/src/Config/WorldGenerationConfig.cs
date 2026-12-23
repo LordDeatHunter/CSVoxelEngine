@@ -480,54 +480,59 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // The crater floor is a funnel: it falls VolcanoFunnelDepth blocks from the crater's edge to the shaft's throat.
     public const int VolcanoFunnelDepth = 10;
     // The volcano dungeon (VolcanoShaft): an open shaft on the deep axis from the funnel's bottom into the chamber.
-    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftRampRadius (the
-    // throat's radius) is a helical groove that drops VolcanoShaftPitch blocks per turn in half-block steps (a
-    // slab on every other one) with VolcanoShaftHeadroom air cells over its floor; VolcanoShaftLining seals the
-    // tube against caves.
+    // A void of VolcanoShaftVoidRadius stays open the whole way; the band out to VolcanoShaftStairRadius holds the two
+    // helical stairs (VolcanoShaftSteps half-block steps a turn, VolcanoShaftHeadroom air cells over their floor) and
+    // every floor's balcony; VolcanoShaftLining seals the tube and every room against caves. The crater floor is flat
+    // out to VolcanoThroatRadius.
     public const int VolcanoShaftVoidRadius = 12;
-    public const int VolcanoShaftRampRadius = 24;
+    public const int VolcanoShaftStairRadius = 16;
+    public const int VolcanoThroatRadius = 24;
     public const int VolcanoShaftLining = 2;
-    public const int VolcanoShaftPitch = 24;
+    public const int VolcanoShaftSteps = 64;
     public const int VolcanoShaftHeadroom = 5;
-    // The cave mini-dungeons (VolcanoDungeons): one every VolcanoDungeonTurnSpacing turns of the ramp, whose groove is
-    // filled solid for VolcanoDungeonSpanSteps half-steps; the way on is a cave passage centered about
-    // VolcanoDungeonRadius from the axis, reached and left by corridors VolcanoDungeonCorridorHeight tall.
-    public const int VolcanoDungeonTurnSpacing = 2;
-    public const int VolcanoDungeonSpanSteps = 24;
-    public const int VolcanoDungeonRadius = 36;
-    public const int VolcanoDungeonCorridorHeight = 4;
-    // The share of the passages' 2x2 floor clumps that are glowing magma.
-    public const float VolcanoDungeonMagmaShare = 0.12f;
-    // The waystone room on the ramp's first turn: VolcanoWaystoneRoomDepth deep past the throat, 2 * HalfWidth + 1 wide.
-    public const int VolcanoWaystoneRoomDepth = 5;
-    public const int VolcanoWaystoneRoomHalfWidth = 2;
-    public const int VolcanoWaystoneRoomHeight = 4;
+    // The dungeon's floors (VolcanoLayout), standing heights counted up from the arena's gate: the vault
+    // VolcanoVaultRise over it, the foundry VolcanoFoundryRise over the vault (the second helix's drop), and the gate
+    // hall one to three stairwell loops of VolcanoStairwellLoopDrop over the foundry, as many as leave the first helix
+    // at least VolcanoHelixMinDrop under the throat.
+    public const int VolcanoVaultRise = 32;
+    public const int VolcanoFoundryRise = 27;
+    public const int VolcanoStairwellLoopDrop = 8;
+    public const int VolcanoStairwellMinLoops = 2;
+    public const int VolcanoStairwellMaxLoops = 4;
+    public const int VolcanoHelixMinDrop = 20;
+    // The halls (VolcanoHalls) run out from the void along the site's entrance side, VolcanoHallHalfWidth either side of
+    // its line: the gate hall and the foundry to VolcanoUpperHallEnd, the vault to VolcanoVaultEnd; a stairwell stands
+    // past each end. The antechamber lies between the chamber's wall and the last stairwell.
+    public const int VolcanoHallHalfWidth = 6;
+    public const int VolcanoUpperHallEnd = 46;
+    public const int VolcanoVaultEnd = 60;
+    public const int VolcanoAntechamberStart = 53;
+    // The share of a room's brick shell that has fallen away to raw rock (2x2x2 clumps), and of those the glowing ones.
+    public const float VolcanoMasonryBreakShare = 0.16f;
+    public const float VolcanoMasonryMagmaShare = 0.18f;
     // How many depth tiers the dungeon chests split the descent into (volcanic_chest's chest.tiers: upper, mid, deep,
     // then the same three again for the one chest per volcano that guarantees the boss's summoning item).
     public const int VolcanoChestTiers = 3;
-    // The boss platform (VolcanoArena): an X of arms VolcanoArenaArmHalfWidth either side of their lines reaching
-    // VolcanoArenaRadius out, rising VolcanoArenaArmRise blocks from the center ring (VolcanoArenaRingRadius, sunk into the
-    // lava's surface layer) to their tips; the ring's middle is a lava opening of VolcanoArenaOpeningRadius.
+    // The boss arena (VolcanoArena), every radius a PixelCircle's round the axis: the lava well in the deck's middle
+    // (VolcanoArenaWellRadius), the unbreakable core ring out to VolcanoArenaCoreRadius, the breakable outer ring out
+    // to VolcanoArenaDeckRadius, the lake out to VolcanoArenaPoolRadius and the shore at the lava's level out to
+    // VolcanoArenaRadius, where the gallery begins. The deck hangs VolcanoArenaDeckRise blocks over the lava's top
+    // (which puts it at the gate's level). The four walks from the core to the gallery are a span
+    // VolcanoArenaSpanHalfWidth cells either side of their line with a breakable wing VolcanoArenaWingWidth wide along
+    // each side. The boss rises in the well or in a bay of the lake VolcanoArenaBayRadius out.
     public const int VolcanoArenaRadius = 34;
-    public const int VolcanoArenaRingRadius = 7;
-    public const int VolcanoArenaOpeningRadius = 3;
-    public const double VolcanoArenaArmHalfWidth = 2.5;
-    public const int VolcanoArenaArmRise = 4;
-    // The arena's stepping stones (VolcanoArena.Stones): pillars VolcanoArenaStoneRadius round rising out of the lava to
-    // the arms' height at their distance, in rows off both sides of every arm at VolcanoArenaInnerSpur and
-    // VolcanoArenaOuterSpur blocks out (each row hashed up to VolcanoArenaStoneJitter along its arm), the first
-    // VolcanoArenaStoneGap blocks of lava off the arm's edge and each next one the same gap past the last, up to
-    // VolcanoArenaStonesPerRow per row while they keep clear of the stones of the next arm over.
-    public const double VolcanoArenaStoneRadius = 1.6;
-    public const double VolcanoArenaStoneGap = 2;
-    public const double VolcanoArenaInnerSpur = 14;
-    public const double VolcanoArenaOuterSpur = 27;
-    public const double VolcanoArenaStoneJitter = 1;
-    public const int VolcanoArenaStonesPerRow = 3;
-    public const int VolcanoChamberCenterY = -208;
+    public const int VolcanoArenaPoolRadius = 30;
+    public const int VolcanoArenaWellRadius = 4;
+    public const int VolcanoArenaCoreRadius = 11;
+    public const int VolcanoArenaDeckRadius = 15;
+    public const int VolcanoArenaDeckRise = 3;
+    public const int VolcanoArenaSpanHalfWidth = 1;
+    public const int VolcanoArenaWingWidth = 2;
+    public const double VolcanoArenaBayRadius = 22;
+    public const int VolcanoChamberCenterY = 19;
     public const int VolcanoChamberRadius = 48;
     public const int VolcanoChamberHalfHeight = 24;
-    public const int VolcanoChamberLavaSurfaceY = -214;
+    public const int VolcanoChamberLavaSurfaceY = 14;
     public const int VolcanoChamberLining = 3;
     public const int VolcanoSiteCacheCapacity = 128;
     public const int VolcanoSiteCacheGenerations = 4;

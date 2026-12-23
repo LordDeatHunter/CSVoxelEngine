@@ -81,11 +81,12 @@ public enum ItemUseAction
     Summon,
 
     /// <summary>
-    /// Marks the nearest battle tower the player has neither marked nor conquered on their map (a tower map,
-    /// <see cref="TowerMapItem"/>, through <c>TowerMarking.TryMarkNearest</c>), spending one unit. Refused, and not spent,
-    /// when no such tower lies within the locate range.
+    /// Marks on the player's map the nearest place of the item's <c>use.place</c> kind they have not marked yet (a tower
+    /// map's battle tower, never a conquered one, or a volcano map's volcano; <see cref="PlaceMapItem"/>), searched in
+    /// the background and spending one unit once it is found. Refused, and not spent, when none lies within the locate
+    /// range.
     /// </summary>
-    MarkTower,
+    MarkPlace,
 
     /// <summary>
     /// Opens the side configuration of the pipe, stamp mill or sawmill under the crosshair (a wrench, plans/TODO.md P-20,

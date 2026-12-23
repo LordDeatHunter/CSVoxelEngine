@@ -22,12 +22,9 @@ public static class MagmaElementalConfig
     public const float FaceTimeoutSeconds = 0.6f;
 
     // --- Stations and travel ---
-    // It surfaces in the center opening or in one of four bays: open lava BayRadius out on the bisector between two
-    // arms, a station being usable only where its body clears every footing by BayClearance. Down, it glides
+    // It surfaces in the well or in one of the lake's bays (MagmaArena.Stations). Down, it glides
     // TravelSpeed toward the next station, whose surfacing ring (SurfaceMarkRadius) fills as it nears; it is down at
     // least MinSubmergedSeconds, so the ring is always read first.
-    public const float BayRadius = 11f;
-    public const float BayClearance = 0.6f;
     public const float TravelSpeed = 9f;
     public const float MinSubmergedSeconds = 1.1f;
     public const float SurfaceMarkRadius = 2.6f;
@@ -50,12 +47,14 @@ public static class MagmaElementalConfig
     public static readonly float[] SpentSeconds = [3.6f, 3.1f, 2.6f];
 
     // --- The fight's bounds ---
-    // A target is in the fight inside ArenaRadius of the axis, between ArenaBelow under and ArenaAbove over the lava.
+    // A target is in the fight inside ArenaRadius of the axis, between ArenaBelow under the lava and ArenaAbove over it (the
+    // chamber's roof: the shaft over it is outside).
     // With nobody in the fight for ResetSeconds it heals, returns to phase 1 and sleeps in the opening; it wakes (the
     // entrance) when a target comes within WakeRadius.
     public const float ArenaRadius = WorldGenerationConfig.VolcanoChamberRadius;
     public const float ArenaBelow = 3f;
-    public const float ArenaAbove = 2f * WorldGenerationConfig.VolcanoChamberHalfHeight;
+    public const float ArenaAbove = WorldGenerationConfig.VolcanoChamberCenterY + WorldGenerationConfig.VolcanoChamberHalfHeight
+                                    - (WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1);
     public const float ResetSeconds = 8f;
     public const float WakeRadius = WorldGenerationConfig.VolcanoArenaRadius + 2f;
 

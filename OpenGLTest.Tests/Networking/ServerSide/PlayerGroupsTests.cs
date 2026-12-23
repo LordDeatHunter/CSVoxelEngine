@@ -64,6 +64,7 @@ public sealed class PlayerGroupsTests
         var group = groups.Create("Alice");
         groups.TryJoin(group.Code, "Bob", out _);
         group.Towers.Add(100, -200);
+        group.Volcanoes.Add(-7000, 900);
         group.Dungeons.Add(HideoutMark(-300, 40));
         group.Quests.OnKilled(KillQuest().Requirements[0].Entity!);
 
@@ -73,6 +74,8 @@ public sealed class PlayerGroupsTests
         Assert.Equal(group.Code, restored!.Code);
         Assert.Equal(["Alice", "Bob"], restored.Members);
         Assert.True(restored.Towers.Contains(100, -200));
+        Assert.True(restored.Volcanoes.Contains(-7000, 900));
+        Assert.False(restored.Towers.Contains(-7000, 900));
         Assert.True(restored.Dungeons.Contains(HideoutMark(-300, 40)));
         Assert.Equal(1, restored.Quests.ProgressOf(KillQuest(), 0));
 
@@ -121,12 +124,16 @@ public sealed class PlayerGroupsTests
         for (var i = 0; i < quest.Requirements[0].Count; i++) alice.Quests.OnKilled(entity);
         groups.Sync([alice], null);
 
-        // Bob comes back with a tower of his own marked: he gets the quest, Alice gets the tower
+        // Bob comes back with a tower and a volcano of his own marked: he gets the quest, Alice gets both marks, each on
+        // its own kind's list
         var bob = Player(2, "Bob");
         bob.Inventory.TowerMarks.Add(64, 128);
+        bob.Inventory.VolcanoMarks.Add(-5000, 7000);
         groups.Sync([alice, bob], null);
         Assert.True(bob.Quests.IsComplete(quest));
         Assert.True(alice.Inventory.TowerMarks.Contains(64, 128));
+        Assert.True(alice.Inventory.VolcanoMarks.Contains(-5000, 7000));
+        Assert.False(alice.Inventory.TowerMarks.Contains(-5000, 7000));
         Assert.True(alice.InventoryChanged);
         Assert.True(groups.Dirty);
     }

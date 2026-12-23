@@ -17,7 +17,9 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
+using VoxelEngine.Simulation.Caves;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
@@ -291,6 +293,30 @@ public sealed class NetworkEntitySyncTests : IDisposable
             new NetEntity(NetEntityKind.Magmaborn, 8, pos, 1f, 20, 0, 255, Vector3.Zero),
         ]);
         Assert.False(clamped.IsDying);
+    }
+
+    [Fact]
+    public void AVolcanoHallsGuardsMirrorByKindAtTheHallsTierAndAClientRaisesNoneItself()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+
+        // The server raised the deepest hall's garrison: the client sees a knight and a caster of that hall's tier,
+        // with the pools the server gave them, far from where the caves' depth would grant it
+        var tier = VolcanoShaftSpawns.TierOf(VolcanoRooms.Floors - 1);
+        var pos = new Vector3(4f, 60f, 4f);
+        Assert.True(tier > CaveDifficulty.TierAt(pos.Y));
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.CinderKnight, 11, pos, 1f, 20, 0, (ushort)tier, Vector3.Zero),
+            new NetEntity(NetEntityKind.Ashcaller, 12, pos + Vector3.UnitX * 3f, 1f, 20, 0, (ushort)tier, Vector3.Zero),
+        ]);
+        Assert.Equal(2, _world.CaveMobs.Count);
+        var knight = Assert.IsType<CinderKnight>(Assert.Single(_world.CaveMobs, m => m is CinderKnight));
+        var caller = Assert.IsType<Ashcaller>(Assert.Single(_world.CaveMobs, m => m is Ashcaller));
+        Assert.Equal(tier, knight.Tier);
+        Assert.Equal(tier, caller.Tier);
+        Assert.Equal(new CinderKnight(EntityRegistry.Require(CinderKnight.EntityName), pos, tier).MaxHealth, knight.MaxHealth);
+        Assert.True(knight.MaxHealth > EntityRegistry.Require(CinderKnight.EntityName).MaxHealth);
     }
 
     [Fact]

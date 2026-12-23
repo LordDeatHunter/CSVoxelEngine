@@ -717,7 +717,7 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
-**The Magma Elemental's fight (version 149, its ranged set 150).** Its `EntityList` entry carries its fight state in the item field
+**The Magma Elemental's fight (version 150).** Its `EntityList` entry carries its fight state in the item field
 (`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
 ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and
 the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
@@ -745,8 +745,9 @@ towers and the discovered dungeons); waystone discoveries and the waystone pins 
 build, kill) of a member also advances the other members online (`QuestLog.SetPartners`), so counts add up; whenever a
 member changed or who is online changed, every member's progress merges into the group's share and back
 (`QuestLog.MergeFrom`: completions and the higher count, never lowering), which also hands an offline member the
-group's progress when they return; and every member's tower marks join the group's and go back to each member (a
-fallen king's tower leaves the share through `TowerMarking.ForgetConquered`), and so do the discovered dungeons
+group's progress when they return; and every member's tower and volcano marks join the group's, kind by kind, and go
+back to each member (`SyncPlaces`; a fallen king's tower leaves the share through `PlaceMarking.ForgetConquered`), and so
+do the discovered dungeons
 (`SyncDungeons`), so a member's discovery reaches the others and joining merges what each knew. Both shares are saved in
 `groups.json` for members offline and reach a client in its inventory snapshot (no frame of their own). On the client one `GroupView` (owned by
 `ClientSession.Group`) is the card both the quest book and the map screen open with their GROUP button (top center,
@@ -1132,6 +1133,7 @@ which `SpawnOverrides.SpawnPosition` still places on the generated origin surfac
 under the map's terrain until the spawn settle lifts it. From the status effects (MG-4b): the server's attack pacing checks a minimum gap only, so a slowed client
 stays legal but an unslowed one is not caught. From
 `/locate`: it skips a tower or volcano whose footprint an imported map covers (`StructureLocator.Covers` over the host's
-`ICommandHost.WorldSource`; a tower map's mark, `TowerMarking.TryMarkNearest`, does the same); its teleport lands on the generated heightmap ground beside the tower,
-where a tree, a boulder or a ruin wall may stand; and a cold search builds the site verdicts of the candidates nearer
-than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is near.
+`ICommandHost.WorldSource`; a map's read, `PlaceMarking.TryFindNearest`, does the same); its teleport lands on the generated heightmap ground beside the tower,
+where a tree, a boulder or a ruin wall may stand; and a cold `/locate tower` builds the site verdicts of the candidates
+nearer than the answer synchronously on the server's main thread, which can take a noticeable moment where no tower is
+near (`/locate volcano` and the maps' reads search in the background, `ICommandHost.Searches`, `World.Searches`).

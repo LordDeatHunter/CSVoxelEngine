@@ -13,6 +13,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
+using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Content;
 
@@ -43,12 +44,12 @@ internal static class ItemLoader
                 "open_codex" => ItemUseAction.OpenCodex,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
-                "mark_tower" => ItemUseAction.MarkTower,
+                "mark_place" => ItemUseAction.MarkPlace,
                 "configure_sides" => ItemUseAction.ConfigureSides,
                 "till" => ItemUseAction.Till,
                 "plant_crop" => ItemUseAction.PlantCrop,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_tower, configure_sides, till or plant_crop."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_place, configure_sides, till or plant_crop."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -280,7 +281,8 @@ internal static class ItemLoader
                 Rod: rod,
                 Bait: RodParser.ParseBait(definition.Bait, path),
                 MineDelayMs: mineDelay,
-                Description: definition.Description));
+                Description: definition.Description,
+                Place: ParsePlace(use, action, path)));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -827,8 +829,8 @@ internal static class ItemLoader
                 case ItemUseAction.Summon:
                     ValidateSummon(item, path);
                     break;
-                case ItemUseAction.MarkTower:
-                    ValidateMarkTower(item, path);
+                case ItemUseAction.MarkPlace:
+                    ValidateMarkPlace(item, path);
                     break;
                 case ItemUseAction.Till:
                     ValidateHeal(item, path, "till");
@@ -930,14 +932,29 @@ internal static class ItemLoader
                 $"Item '{path}' has use.action 'summon' with a use.result, use.fluid or use.block: summoning spends from its stack, it never morphs.");
     }
 
-    private static void ValidateMarkTower(Item item, string path)
+    private static void ValidateMarkPlace(Item item, string path)
     {
         if (item.UseResultId != 0 || item.UseFluidId != 0 || item.UseBlockId != 0 || item.UseEntityName != null)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'mark_tower' with a use.result, use.fluid, use.block or use.entity: a tower map spends from its stack and targets nothing.");
-        if (item is not TowerMapItem)
+                $"Item '{path}' has use.action 'mark_place' with a use.result, use.fluid, use.block or use.entity: a map spends from its stack and targets nothing.");
+        if (item is not PlaceMapItem)
             throw new InvalidOperationException(
-                $"Item '{path}' has use.action 'mark_tower' but is not built as a tower map (gear or a tool cannot mark towers).");
+                $"Item '{path}' has use.action 'mark_place' but is not built as a map (gear or a tool cannot mark places).");
+    }
+
+    // The kind of place a mark_place map marks (use.place), which it alone names
+    private static MapPlace? ParsePlace(ItemDefinition.UseDefinition? use, ItemUseAction action, string path)
+    {
+        if (action != ItemUseAction.MarkPlace)
+        {
+            if (use?.Place != null)
+                throw new InvalidOperationException($"Item '{path}' has a use.place but its use.action is not mark_place.");
+            return null;
+        }
+        if (!MapPlaces.TryParse(use?.Place, out var place))
+            throw new InvalidOperationException(
+                $"Item '{path}' has use.action 'mark_place' with use.place '{use?.Place}'; expected {string.Join(" or ", MapPlaces.All.Select(MapPlaces.NameOf))}.");
+        return place;
     }
 
     private static void ValidatePlantCrop(Item item, string path)

@@ -10,7 +10,7 @@
       ]
     },
     {
-      "chance": 0.08,
+      "chance": 0.4,
       "rolls": 1,
       "entries": [ { "item": "item/volcanic_key" } ]
     }

@@ -23,9 +23,10 @@ public sealed class LogPlacementTests
 
     private static readonly Vector3[] Flat = [-Vector3.UnitZ, Vector3.UnitZ, -Vector3.UnitX, Vector3.UnitX];
 
+    // A trunk, or a hollow log: the other model blocks that lie along an axis (a shaft, a gearbox) are no logs
     private static BlockType[] Logs(bool hollow) =>
         BlockType.Types.Values.Where(t => t.AxisFromFace
-            && t.Renderer == (hollow ? BlockRenderer.Model : BlockRenderer.TreeWood)).ToArray();
+            && (hollow ? t is { Renderer: BlockRenderer.Model, StandsOnStump: true } : t.Renderer == BlockRenderer.TreeWood)).ToArray();
 
     // Whichever way the player is turned or tilted, placement must give the same answer for a face
     private static readonly Vector3[] Looks =

@@ -248,18 +248,20 @@ shardling's cast with a wider wind-up to clear its hood.
   missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
 - **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
   (I-4)"), so the dungeon pays its own way.
-- **Spawning** (`Simulation/Caves/VolcanoShaftSpawns`): a cave spawn turn whose target stands anywhere in the dungeon
-  (`TargetInDungeon` over `InComplex`: `VolcanoShaft.InShaft`, the shaft, waystone room and mini-dungeons, or `InArena`)
-  rings `VolcanoSpawn*` columns for a floor in a cave mini-dungeon's passage (`InDungeon`: `VolcanoDungeons.InPassage`;
-  never the spiral, the waystone room or the arena) that is not torch-lit (the lava, the magma studs and patches are
-  natural light), picks the kind by `VolcanoAshcallerShare` (`KindFor`) and packs up to `VolcanoPackMaxSize` at the floor's
-  tier. The whole complex is theirs alone: `MobSpawner.TryFindCaveSpawn` refuses a floor anywhere in it (`InComplex`), so
-  cave slimes, goblins and the cave kinds keep out. A boss's own calls spawn directly and are not this rule's.
+- **Garrisons** (`Simulation/Caves/VolcanoGarrisons`, rules in `VolcanoShaftSpawns`): encounters belong to rooms.
+  Each hall has fixed posts (`VolcanoRooms.Posts`, a kind per post); when a target comes within `VolcanoGarrisonWakeRange`
+  blocks above a hall's floor (`TryRousedHall`) `CaveMobManager` raises that hall's guards at their posts, once, at the
+  hall's tier (`TierOf`: 0 gate hall, 1 foundry, 2 vault), and the hall then stays quiet for `VolcanoGarrisonQuietSeconds`
+  (in memory only, so a reload re-arms it). Nothing spawns at random anywhere in the complex: not on the stairs, in the
+  waystone court, the antechamber or the arena. The whole complex is theirs alone: `MobSpawner.TryFindCaveSpawn` refuses
+  a floor anywhere in it (`InComplex`: `VolcanoShaft.InShaft` or `InArena`), so cave slimes, goblins and the cave kinds
+  keep out. A boss's own calls spawn directly and are not this rule's. Raising runs on the authoritative side only; a
+  client mirrors the guards as entities (`NetworkEntitySyncTests`).
 - **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
   `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
-  Tests: `VolcanoDungeonMobTests`, `CaveMobTests` (the shared bases). `visual-examples/volcano-shaft.json` films both on the
-  arena.
+  Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
+  `visual-examples/volcano-shaft.json` films the guards in their halls.
 - **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`; never scaled:
   `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
   walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
@@ -320,7 +322,7 @@ shardling's cast with a wider wind-up to clear its hood.
     are cracked or gone at once, and `MendAll` makes every one whole when the fight resets; each stage change is
     listed in `Changed` for the writer of the cells. The pieces themselves come with the redesigned arena
     (`VolcanoArena.PieceAt`/`PieceCells`, `VolcanoStamp.OriginalAt`); until then no cell is edited.
-  - **The wire** (protocol 150; 149 before the ranged set's three clips and two mark kinds): the attack count plays every clip on a mirror, the item field is the state, and each
+  - **The wire** (protocol 150): the attack count plays every clip on a mirror, the item field is the state, and each
     live mark follows the boss as a `NetEntityKind.MagmaMark` entry sharing its id (`NetMagmaMark`); a mirror holds
     exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
     out as struck. A client joining mid-fight gets all of it from its first snapshot.

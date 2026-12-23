@@ -11,6 +11,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.Simulation.Caves;
 
@@ -59,6 +60,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly MobMissiles _webs = new();
     private readonly MobMissiles _spits = new();
     private readonly MobMissiles _bolts = new();
+    // The volcano dungeons' halls: when each one's garrison is raised
+    private readonly VolcanoGarrisons _garrisons = new();
+    private readonly Func<VolcanoSite, int, bool> _hallGuarded;
+    private readonly Func<int, int, int, string, int, bool> _raiseGuard;
+    private ChunkManager? _garrisonChunks;
     // The boulders and bombs falling on a Magma Elemental's marks; null without the elemental
     private readonly VolcanoRockfall? _rockfall;
     private readonly ushort _shardItemId;
@@ -103,6 +109,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         EntityType? elementalType = null, EntityType? spiderlingType = null) : base(caps)
     {
         _boostLiving = (rule, target) => LivingOfRuleWithin(rule, target.Eye);
+        _hallGuarded = HallGuarded;
+        _raiseGuard = RaiseGuard;
         _judgePlace = target => Places?.Invoke(target) ?? SpawnPlaces.Judge(_boostChunks!, target.Eye, InDen);
         if (spiderlingType != null) Spider.ValidateContent(spiderlingType);
         _spiderlingType = spiderlingType;
@@ -439,21 +447,23 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // Each turn of the shared timer tries the ring round the next target in turn. A target in a volcano's dungeon
-    // gets the dungeon's own kinds; otherwise only a target standing underground outside hell is searched around, the
-    // floor's cave biome picking the kind and its depth the tier.
+    // The volcano dungeons' halls first (VolcanoGarrisons, their own rule and no ring). Then each turn of the shared
+    // timer tries the ring round the next target in turn: nothing round a target in a volcano's dungeon; otherwise only
+    // a target standing underground outside hell is searched around, the floor's cave biome picking the kind and its
+    // depth the tier.
     private void UpdateSpawning(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
     {
+        if (Caps.NaturalSpawns && (_cinderKnightType != null || _ashcallerType != null))
+        {
+            _garrisonChunks = chunks;
+            _garrisons.Update(deltaTime, targets, _hallGuarded, _raiseGuard);
+        }
         if (_shardlingType == null && _sporelingType == null && _magmabornType == null && _spiderType == null
             && _scorpionType == null && _cinderKnightType == null && _ashcallerType == null) return;
         if (!TryTakeSpawnTurn(deltaTime, targets, MobConfig.CaveMobSpawnIntervalSeconds, out var target)) return;
 
         var eye = target.Eye;
-        if (VolcanoShaftSpawns.TargetInDungeon(eye))
-        {
-            SpawnInDungeon(chunks, target);
-            return;
-        }
+        if (VolcanoShaftSpawns.TargetInDungeon(eye)) return;
         if (HellGenerator.InHell(MathUtils.FloorToInt(eye.Y - Camera.EyeHeight))) return;
         if (!MobSpawner.TargetUnderground(chunks, eye)) return;
 
@@ -486,23 +496,21 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // A dungeon pack round a target standing in a volcano's dungeon: the roll picks the leader's kind, every mate shares
-    // it and the leader's depth tier
-    private void SpawnInDungeon(ChunkManager chunks, IMobTarget target)
+    // Whether a volcano dungeon's hall still holds one of its guards
+    private bool HallGuarded(VolcanoSite site, int floor)
     {
-        if (_cinderKnightType == null && _ashcallerType == null) return;
-        if (!VolcanoShaftSpawns.TryFindSpawn(chunks, SpawnOrigin.Of(target), out var x, out var groundY, out var z)) return;
-        var kind = VolcanoShaftSpawns.KindFor(Random.Shared.NextSingle());
-        var tier = CaveDifficulty.TierAt(groundY + 1);
-        if (SpawnOnFloor(kind, x, groundY, z, tier) == null) return;
+        foreach (var mob in Mobs)
+            if (mob is CinderKnight or Ashcaller && !mob.IsDying && VolcanoShaftSpawns.InHall(site, floor, mob.Position))
+                return true;
+        return false;
+    }
 
-        var pack = 1 + Random.Shared.Next(MobConfig.VolcanoPackMaxSize);
-        var leaderEye = new Vector3(x + 0.5f, groundY + 1 + Camera.EyeHeight, z + 0.5f);
-        for (var member = 1; member < pack && Caps.AllowsNaturalSpawn; member++)
-        {
-            if (VolcanoShaftSpawns.TryFindSpawn(chunks, leaderEye, out var mx, out var my, out var mz))
-                SpawnOnFloor(kind, mx, my, mz, tier);
-        }
+    // One guard of a hall's garrison on its post's floor cell: past the natural caps (a garrison is a fixed handful,
+    // not a ring spawn) but never the hard cap, and only once the post's chunk is loaded
+    private bool RaiseGuard(int x, int groundY, int z, string kind, int tier)
+    {
+        if (!_garrisonChunks!.TryGetCell(x, groundY, z, out var id, out _) || !BlockType.IsSolid(id)) return false;
+        return Spawn(kind, new Vector3(x + 0.5f, groundY + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier) != null;
     }
 
     // The crawlers of the surface, each on its own timer under the shared natural cap: the odd spider at night, and
