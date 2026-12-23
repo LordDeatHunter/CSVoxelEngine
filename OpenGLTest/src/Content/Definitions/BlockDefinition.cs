@@ -246,6 +246,21 @@ public sealed class BlockDefinition
     /// hand that is under water it gives no light. Omitted is false.</summary>
     public bool? Douses { get; set; }
 
+    /// <summary>The warmth this block gives off against the cold (a brazier, lava, a torch): a body whose eye is within
+    /// <see cref="WarmsDefinition.Radius"/> blocks of it thaws (<see cref="Player.Climate.ClimateProbe"/>). Omitted warms
+    /// nothing.</summary>
+    public WarmsDefinition? Warms { get; set; }
+
+    /// <summary>A block's <c>warms</c> object: how far its warmth reaches and whether it needs a roof over the body.</summary>
+    public sealed class WarmsDefinition
+    {
+        /// <summary>The reach in blocks, 1..<see cref="ClimateConfig.MaxWarmRadius"/>.</summary>
+        public int? Radius { get; set; }
+
+        /// <summary>Whether it warms only a body under a roof (a torch-lit shelter). Omitted is false.</summary>
+        public bool? Sheltered { get; set; }
+    }
+
     /// <summary>Whether a blade's swing (a slice or sword attack) breaks this block in its arc, the way a swing cuts a
     /// cobweb or bursts an egg sac. Omitted is false.</summary>
     public bool? CutBySwings { get; set; }

@@ -11,6 +11,8 @@
   "castsAO": false,
   "cutout": true,
   "light": { "emission": 14 },
+  // Warms like the standing torch: only under a roof (ClimateProbe)
+  "warms": { "radius": 3, "sheltered": true },
   // Half a pixel past the head of the leaning stick, facing north like the model: block/wall_torch's
   // post tops out at (8, 12.74, 12.17) once its 22.5 degree lean is applied, and the flame continues
   // along it. The facing turns it with the model.

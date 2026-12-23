@@ -11,6 +11,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Guard;
 using VoxelEngine.Quests;
@@ -85,12 +86,21 @@ internal sealed class LocalPlayer
             Quests.Bind(Inventory);
     }
 
-    /// <summary>Advances the toast card on screen, playing the quest sound as each card slides in.</summary>
+    /// <summary>Advances the toast card on screen, playing the quest sound as each card slides in, and shows the climate's
+    /// line (<see cref="ClimateWarnings"/>) the frame a gauge fills.</summary>
     internal void UpdateQuestToasts(float deltaTime)
     {
         if (QuestToasts.Step(deltaTime) != null)
             _world.Sounds.Play(SfxLibrary.QuestCompleteGroup);
+        // The climate's line rides the same per-frame hook: the gauges are stepped in singleplayer and mirrored on a
+        // client, so both toast the same moment
+        if (_climateWarnings.Observe(_health.Exposure) is { } line)
+            Toast.Show(line);
     }
+
+    private readonly ClimateWarnings _climateWarnings = new();
+    // The climate read at the body (singleplayer only; a client mirrors the server's gauges)
+    private readonly ClimateProbe _climateProbe = new();
 
     /// <summary>
     /// A client mirrors the server's quest snapshot, toasting each quest it newly completes; the first
@@ -677,6 +687,11 @@ internal sealed class LocalPlayer
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only: a client mirrors its server's mana and a server ticks ServerPlayer.TickStatus
         _health.UpdateMana(deltaTime);
+        // Singleplayer only, like the mana: a client's gauges are the server's mirror. Before the effects, so a renewed
+        // frostburn ticks this frame
+        var climate = _climateProbe.Sample(deltaTime, chunkManager, Camera.Position, Camera.IsInWater,
+            ClimateSurroundings.SkyOf(_world), ClimateSurroundings.FiresOf(_world));
+        _health.UpdateClimate(deltaTime, climate, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only, like the mana: a client's effects are the server's mirror
         _health.UpdateEffects(deltaTime, Camera.IsCreative || Camera.IsFlying);
 

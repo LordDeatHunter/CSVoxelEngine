@@ -682,6 +682,13 @@ public sealed record BlockType
     /// See <see cref="IsClimbable"/>.</summary>
     public bool Climbable { get; init; }
 
+    /// <summary>How far, in blocks, the block's warmth reaches against the cold (its <c>warms.radius</c>; 0 warms
+    /// nothing, <see cref="Player.Climate.ClimateProbe"/>).</summary>
+    public int WarmRadius { get; init; }
+
+    /// <summary>Whether the block warms only a body under a roof (its <c>warms.sheltered</c>, a torch).</summary>
+    public bool WarmsSheltered { get; init; }
+
     /// <summary>Whether <paramref name="blockId"/> is a flame water puts out (<see cref="Douses"/>).</summary>
     public static bool IsDoused(ushort blockId) => ById[blockId]?.Douses == true;
 

@@ -6,14 +6,14 @@ namespace VoxelEngine.Player;
 /// <summary>
 /// How worn armor changes a blow (GL-free): <c>damage = max(min(hit, minDamage(source)), hit - armor)</c>, so armor
 /// takes points off every blow but a blow never drops below its source's minimum (nor below itself: a 1-point hit
-/// stays 1). Drowning and magic damage over time bypass armor, and a blow with no named source is raw, which is what
+/// stays 1). Drowning, magic damage over time and the climate's heat bypass armor, and a blow with no named source is raw, which is what
 /// the save restore and the client's health mirror use.
 /// </summary>
 public static class ArmorRules
 {
     /// <summary>Whether armor never applies to blows from <paramref name="source"/>.</summary>
     public static bool Bypasses(DamageSource source) =>
-        source is DamageSource.None or DamageSource.Drowning or DamageSource.Magic;
+        source is DamageSource.None or DamageSource.Drowning or DamageSource.Magic or DamageSource.Heat;
 
     /// <summary>The least a blow from <paramref name="source"/> keeps through armor.</summary>
     public static int MinDamage(DamageSource source) => source switch

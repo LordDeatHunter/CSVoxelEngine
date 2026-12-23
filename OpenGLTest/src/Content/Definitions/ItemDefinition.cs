@@ -418,6 +418,16 @@ public sealed class ItemDefinition
 
         /// <summary>Ability names this piece grants its wearer: air_jump, no_fall_damage, extra_air, magnet, bone_shrapnel, clear_water_sight or wisp_friend.</summary>
         public string[]? Abilities { get; set; }
+
+        /// <summary>The piece's share of warmth against the cold, 0..1 (worn pieces sum; 1 is full protection).</summary>
+        public float? Warmth { get; set; }
+
+        /// <summary>The piece's share of cooling against the scorchlands' heat, 0..1 (worn pieces sum).</summary>
+        public float? Cooling { get; set; }
+
+        /// <summary>The piece's share of cooling against hell's and the volcano's heat, 0..1; omitted is its
+        /// <see cref="Cooling"/>.</summary>
+        public float? DeepCooling { get; set; }
     }
 
     /// <summary>One passive trigger of a piece of gear: when it fires and what it does.</summary>

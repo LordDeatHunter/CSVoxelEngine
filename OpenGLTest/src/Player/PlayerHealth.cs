@@ -1,6 +1,8 @@
 using System;
 using VoxelEngine.Config;
+using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Items;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Status;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -141,6 +143,7 @@ public sealed class PlayerHealth
         _lavaTimer = 0f;
         Breath.Refill();
         Effects.Clear();
+        Exposure.Clear();
     }
 
     public void TakeDamage(int amount)
@@ -308,6 +311,33 @@ public sealed class PlayerHealth
             TakeDamage(damage, DamageSource.Magic, Effects.LastDamageEffect?.DeathMessage);
     }
 
+    /// <summary>The climate's heat and cold gauges; <see cref="UpdateClimate"/> steps them in the authoritative
+    /// simulation, and a client's copy is the server's mirror.</summary>
+    public ClimateExposure Exposure { get; } = new();
+
+    /// <summary>
+    /// Steps the climate's gauges under <paramref name="conditions"/> against what worn gear holds off; call every
+    /// frame in the authoritative simulation only. A full heat gauge bills <see cref="DamageSource.Heat"/> blows (no
+    /// armor), a full cold gauge keeps the <c>frostburn</c> effect up (the weather's: worn immunity does not ward it
+    /// off). A dead or <paramref name="immune"/> player (creative, flight) has both gauges emptied.
+    /// </summary>
+    public void UpdateClimate(float deltaTime, in ClimateConditions conditions, bool immune)
+    {
+        if (IsDead || immune)
+        {
+            Exposure.Clear();
+            return;
+        }
+        var step = Exposure.Step(deltaTime, conditions, Gear?.Climate ?? ClimateProtection.None);
+        if (step.HeatDamage > 0)
+            TakeDamage(step.HeatDamage, DamageSource.Heat);
+        if (step.RenewFrostburn)
+            Effects.Apply(StatusEffectRegistry.Require(FrostburnEffect), 1f, ignoreImmunity: true);
+    }
+
+    /// <summary>The status effect a full cold gauge keeps up.</summary>
+    public const string FrostburnEffect = "frostburn";
+
     /// <summary>Decays <see cref="DamageFlash"/>; call every frame.</summary>
     public void Update(float deltaTime) =>
         DamageFlash = Math.Max(0f, DamageFlash - Math.Max(0f, deltaTime) / DamageFlashSeconds);
@@ -323,5 +353,6 @@ public sealed class PlayerHealth
         Stamina.Refill();
         Guard.Lower();
         Effects.Clear();
+        Exposure.Clear();
     }
 }

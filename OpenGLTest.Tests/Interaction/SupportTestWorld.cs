@@ -23,7 +23,8 @@ internal sealed class SupportTestWorld : IDisposable
     // How far above worldgen's tallest column the plateau stands, so no cave or tree reaches it
     private const int PlateauLift = 24;
 
-    public SupportTestWorld()
+    /// <param name="biome">The biome of the plateau's columns (the climate tests stand on a cold one).</param>
+    public SupportTestWorld(Biome biome = Biome.Desert)
     {
         Stone = ContentRegistry.RequireBlock("stone").Id;
         var tallest = int.MinValue;
@@ -32,7 +33,7 @@ internal sealed class SupportTestWorld : IDisposable
             tallest = Math.Max(tallest, ColumnCache.Get(cx, cz).MaxHeight);
         Top = tallest + PlateauLift;
 
-        var source = new FlatWorldSource(-1, 1, -1, 1, Top, Stone, Biome.Desert, warmth: 0.95f, wetness: 0.05f);
+        var source = new FlatWorldSource(-1, 1, -1, 1, Top, Stone, biome, warmth: 0.95f, wetness: 0.05f);
         var eye = new Vector3(8.5f, Top + 1 + Camera.EyeHeight, 8.5f);
         World = new World(null!, null!, null!, null!, null!, null!, null, null, serverMode: true,
             spawn: eye, worldSource: source);

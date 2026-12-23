@@ -253,6 +253,8 @@ internal static class BlockLoader
             BreaksHolder = definition.BreaksHolder ?? false,
             FlowResistant = support.FlowResistant,
             Douses = definition.Douses ?? false,
+            WarmRadius = BlockFieldRules.ParseWarmRadius(definition, path),
+            WarmsSheltered = definition.Warms?.Sheltered ?? false,
             CutBySwings = definition.CutBySwings ?? false,
             Climbable = BlockFieldRules.ParseClimbable(definition, solid, fluid, path),
             SupportFullFace = support.FullFace,

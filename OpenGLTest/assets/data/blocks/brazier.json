@@ -8,5 +8,7 @@
   "emissive": 1.1,
   "sfx": "hit_metal",
   "hardness": 3,
-  "light": { "emission": 15, "color": [255, 204, 136], "natural": true }
+  "light": { "emission": 15, "color": [255, 204, 136], "natural": true },
+  // Coals that never burn down warm a body nearby against the cold (ClimateProbe)
+  "warms": { "radius": 5 }
 }

@@ -10,6 +10,8 @@
   "occludes": false,
   "castsAO": false,
   "light": { "emission": 15, "passes": true, "natural": true },
+  // Warms a body nearby against the cold (ClimateProbe)
+  "warms": { "radius": 4 },
   "hasItem": false,
   "loot": "none",
   "freezesTo": "cobblestone",

@@ -4,5 +4,5 @@
   "name": "Leather Tunic",
   "texture": "assets/textures/items/leather_tunic.png",
   "rarity": "common",
-  "equip": { "slot": "chest", "armor": 2, "set": "leather", "visible": true }
+  "equip": { "slot": "chest", "armor": 2, "set": "leather", "visible": true, "warmth": 0.3 }
 }

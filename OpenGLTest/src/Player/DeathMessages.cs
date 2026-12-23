@@ -24,6 +24,9 @@ public enum DamageSource : byte
     /// <summary>A status effect's damage over time (burning, frostburn); the killer argument of
     /// <see cref="DeathMessages.For"/> carries the effect's death phrase.</summary>
     Magic,
+
+    /// <summary>A full heat gauge's drain (<see cref="Climate.ClimateExposure"/>): the scorchlands, hell, the volcano.</summary>
+    Heat,
 }
 
 /// <summary>
@@ -46,6 +49,7 @@ public static class DeathMessages
         DamageSource.Lava => $"{player} burned in lava",
         DamageSource.Cactus => $"{player} was pricked to death",
         DamageSource.Drowning => $"{player} drowned",
+        DamageSource.Heat => $"{player} succumbed to the heat",
         _ => $"{player} died",
     };
 }

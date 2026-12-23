@@ -577,6 +577,14 @@ internal sealed class ClientMirror
             _world.LocalPlayer.MirrorCaveBiome(biome);
     }
 
+    /// <summary>A client shows the climate's gauges the server's status reports; the server alone steps them (and bills
+    /// their harm), so the mirror only feeds the HUD gauge, the edge tint and the warning line.</summary>
+    internal void ApplyNetworkClimate(byte heat, byte cold)
+    {
+        if (_clientMode)
+            _health.Exposure.SetNet(heat, cold);
+    }
+
     /// <summary>A client takes the surface biome under its eye from the server's status, for the same reason.</summary>
     internal void ApplyNetworkSurfaceBiome(Biome biome)
     {

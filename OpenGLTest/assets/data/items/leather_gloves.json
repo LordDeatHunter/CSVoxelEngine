@@ -4,5 +4,5 @@
   "name": "Leather Gloves",
   "texture": "assets/textures/items/leather_gloves.png",
   "rarity": "common",
-  "equip": { "slot": "gloves", "armor": 1, "modifiers": { "miningSpeed": 0.05 }, "set": "leather", "visible": true }
+  "equip": { "slot": "gloves", "armor": 1, "modifiers": { "miningSpeed": 0.05 }, "set": "leather", "visible": true, "warmth": 0.1 }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Player.Climate;
 
 namespace VoxelEngine.Items;
 
@@ -14,6 +15,8 @@ namespace VoxelEngine.Items;
 /// <param name="Immune">Status effect names it blocks.</param>
 /// <param name="Passives">Its passive triggers.</param>
 /// <param name="Abilities">The abilities it grants its wearer.</param>
+/// <param name="Climate">Its share of protection against the cold, the scorchlands' heat and the deep heat (hell, the
+/// volcano), each 0..1; worn pieces sum (<see cref="GearStatsCalculator.Climate"/>).</param>
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -21,4 +24,5 @@ public sealed record GearInfo(
     bool Visible,
     IReadOnlySet<string> Immune,
     IReadOnlyList<GearPassive> Passives,
-    GearAbility Abilities = GearAbility.None);
+    GearAbility Abilities = GearAbility.None,
+    ClimateProtection Climate = default);

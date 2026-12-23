@@ -545,8 +545,10 @@ public static class NetFraming
     /// the spell it has ready and the channel it holds), which the others draw a held beam from every frame instead of
     /// receiving a beam effect per tick; a <see cref="NetMessage.SpellFx"/> effect ends with its caster's player id, so a
     /// bolt and a cast burst leave that player's drawn staff; and a <see cref="NetIntentKind.UseRelease"/> also follows a
-    /// held channel's let-go. An older peer would misread both frames.</summary>
-    public const int ProtocolVersion = 151;
+    /// held channel's let-go. An older peer would misread both frames.
+    /// 152: the climate. <see cref="NetMessage.PlayerStatus"/> ends with the heat and cold gauges (<c>PlayerStatusCodec</c>),
+    /// which a client mirrors for its HUD gauge, edge tint and warning line; an older peer would misread the frame.</summary>
+    public const int ProtocolVersion = 152;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
