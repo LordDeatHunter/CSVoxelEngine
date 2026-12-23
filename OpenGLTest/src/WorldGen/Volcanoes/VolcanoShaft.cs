@@ -107,9 +107,10 @@ internal static class VolcanoShaft
     /// A cell of the helix whose surface starts at <paramref name="top2"/> (half blocks) and falls
     /// <paramref name="total"/> half-steps to end on <see cref="ArrivalStep"/>, a few flat steps joining it on at either
     /// end: its air (a headroom over the surface), its floor (a slab on the half steps, two blocks of body under it; on
-    /// the lip a full block, now and then an ember crystal) or the lip's railing; <see cref="VolcanoCell.None"/> for the rest.
+    /// the lip a full block, now and then an ember crystal) or the lip's railing, in which a brazier stands as a post every
+    /// few steps, so every step shows from the one before; <see cref="VolcanoCell.None"/> for the rest.
     /// </summary>
-    private const int StudDrop = 4;
+    private const int StudDrop = 4, PostEvery = 4;
 
     private static VolcanoCell Helix(int top2, int total, int phase, bool lip, int y)
     {
@@ -121,9 +122,11 @@ internal static class VolcanoShaft
             var rel = 2 * y - (top2 - fallen);
             if (rel < -Body || rel >= 2 * Headroom) continue;
             if (!lip) return rel >= 0 ? VolcanoCell.Air : rel == -1 ? VolcanoCell.Slab : VolcanoCell.Lining;
-            if (rel >= 2) return VolcanoCell.Air;
-            if (rel >= 0) return VolcanoCell.Wall;
-            // An ember crystal every few blocks of the fall lights the steps
+            // A brazier post carries a piece of railing as its cap, so nobody stands on it
+            var post = along % PostEvery == 0;
+            if (rel >= 2) return post && rel < 4 ? VolcanoCell.Wall : VolcanoCell.Air;
+            if (rel >= 0) return post ? VolcanoCell.Brazier : VolcanoCell.Wall;
+            // An ember crystal every few blocks of the fall glows red under the railing
             return rel >= -2 && (fallen >> 1) % StudDrop == 0 ? VolcanoCell.Ember : VolcanoCell.Lining;
         }
         return VolcanoCell.None;

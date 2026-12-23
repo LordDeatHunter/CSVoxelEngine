@@ -17,7 +17,9 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// and nothing that matters stands on one. The spans' chains run on down through a hatch in the deck to just over the
 /// lava, and the core (which lies under the shaft's open void, so no roof is over it) carries eight gallows whose chain
 /// drops through a hatch the same way: a body in the lake climbs back up. The shore has a stair up to the gallery
-/// either side of every span. Every round edge is a <see cref="PixelCircle"/> round the axis' cell. Offsets are
+/// either side of every span. Light comes from above and from the rims, since the deck shades its own top from the
+/// lava: every chain carries a brazier a little over the deck, the gallows' arms and the pylons are braziers, and
+/// braziers are set into the spans and the core. Every round edge is a <see cref="PixelCircle"/> round the axis' cell. Offsets are
 /// measured from the middle of that cell, bearings from the site's entrance side (<see cref="VolcanoLayout.Forward"/>).
 /// </summary>
 internal static class VolcanoArena
@@ -51,6 +53,8 @@ internal static class VolcanoArena
     private const int ChestAlong = -(Shore + 6);
     // The gallery's pylons: basalt with an ember on top, on the diagonals and beside the spans
     private const int PylonHeight = 3;
+    // How far over the deck a chain carries its brazier: clear of a body, near enough to light the deck's top
+    private const int BrazierRise = 3;
     // A gallows on the core: a post this tall whose top block reaches over the hatch beside it
     private const int GallowsHeight = 3;
 
@@ -67,6 +71,10 @@ internal static class VolcanoArena
     // Where the chains from the roof run through a span, as blocks out along the entrance's walk, repeated on all four:
     // the first just clear of the shaft's void overhead
     private static readonly int[] Hatches = [WorldGenerationConfig.VolcanoShaftVoidRadius + 1, 20, 27];
+
+    // The chains that hang just off the outer ring's rim, over the lake, down to the lava: a way up onto the ring while
+    // it stands, and a brazier over its edge. Two to a quarter, between a walk and the diagonal
+    private static readonly (int Along, int Across)[] RimChains = [(Rim, 6), (6, Rim)];
 
     private static readonly (int Along, int Across)[] Pylons = [(Shore + 2, RampNear - 2), (Shore + 2, 2 - RampNear), (27, 27)];
 
@@ -93,6 +101,7 @@ internal static class VolcanoArena
         for (var quarter = 0; quarter < 4; quarter++)
         {
             foreach (var along in Hatches) Fit(plan, quarter, along, 0, Fitting.Hatch);
+            foreach (var (along, across) in RimChains) Fit(plan, quarter, along, across, Fitting.Hatch);
             foreach (var (along, across) in Pylons) Fit(plan, quarter, along, across, Fitting.Pylon);
             foreach (var (along, across) in Lamps) Fit(plan, quarter, along, across, Fitting.Lamp);
             // The outer ring hangs on a chain on each diagonal; the core's gallows stand between the walks, one at
@@ -108,6 +117,9 @@ internal static class VolcanoArena
             Fit(plan, 0, ChestAlong + a, b, a == 0 && b == 0 ? Fitting.Chest : Fitting.Dais);
         return plan;
     }
+
+    private static bool IsDeck(VolcanoArenaZone zone) => zone is VolcanoArenaZone.Core or VolcanoArenaZone.Span
+        or VolcanoArenaZone.Ring or VolcanoArenaZone.Wing;
 
     private static int Index(int a, int b) => (a + Extent) * Side + b + Extent;
 
@@ -189,17 +201,21 @@ internal static class VolcanoArena
         var column = ColumnAt(a, b);
         switch (column.Fitting)
         {
+            case Fitting.Hatch or Fitting.Hanger when y == DeckLevel + BrazierRise:
+            case Fitting.Pylon when y == DeckLevel + PylonHeight:
+            case Fitting.Drop when y == DeckLevel + GallowsHeight - 1:
+                return VolcanoCell.Brazier;
             case Fitting.Hatch when y >= LavaTop:
             case Fitting.Hanger when y >= DeckLevel:
             case Fitting.Drop when y >= LavaTop && y < DeckLevel + GallowsHeight - 1:
                 return VolcanoCell.Chain;
-            case Fitting.Drop when y == DeckLevel + GallowsHeight - 1:
             case Fitting.Post when y >= DeckLevel && y < DeckLevel + GallowsHeight:
                 return VolcanoCell.Basalt;
-            case Fitting.Pylon when y >= DeckLevel && y <= DeckLevel + PylonHeight:
-                return y < DeckLevel + PylonHeight ? VolcanoCell.Basalt : VolcanoCell.Ember;
+            case Fitting.Pylon when y >= DeckLevel && y < DeckLevel + PylonHeight:
+                return VolcanoCell.Basalt;
             case Fitting.Lamp when y == Deck:
-                return VolcanoCell.Ember;
+                // Braziers in the deck, embers in the gallery's rock
+                return IsDeck(column.Zone) ? VolcanoCell.Brazier : VolcanoCell.Ember;
             case Fitting.Dais when y == Deck:
             case Fitting.Chest when y == Deck:
                 return VolcanoCell.Obsidian;

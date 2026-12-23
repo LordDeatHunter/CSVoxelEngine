@@ -24,6 +24,7 @@ internal static class VolcanoStamp
     private static readonly ushort Obsidian = ContentRegistry.RequireBlock("obsidian").Id;
     private static readonly ushort Lantern = ContentRegistry.RequireBlock("lantern").Id;
     private static readonly ushort Ember = ContentRegistry.RequireBlock("ember_crystal").Id;
+    private static readonly ushort Brazier = ContentRegistry.RequireBlock("brazier").Id;
     private static readonly ushort Chain = ContentRegistry.RequireBlock("chain").Id;
     private static readonly ushort Cracked = ContentRegistry.RequireBlock("cobbled_basalt").Id;
 
@@ -49,6 +50,7 @@ internal static class VolcanoStamp
         VolcanoCell.Lantern => Lantern,
         VolcanoCell.Ember => Ember,
         VolcanoCell.Chain => Chain,
+        VolcanoCell.Brazier => Brazier,
         VolcanoCell.Cracked => Cracked,
         _ => Lining
     };

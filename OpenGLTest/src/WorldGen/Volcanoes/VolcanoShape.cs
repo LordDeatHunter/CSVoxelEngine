@@ -9,6 +9,7 @@ internal static class VolcanoShape
     private const int Radius = WorldGenerationConfig.VolcanoChamberRadius;
     private const int HalfHeight = WorldGenerationConfig.VolcanoChamberHalfHeight;
     private const int Shell = WorldGenerationConfig.VolcanoChamberLining;
+    private const int VeinSalt = 0x7D3;
     private static readonly int[] ShellRadii = BuildShellRadii();
     private static readonly int[] InteriorRadii = BuildInteriorRadii();
 
@@ -153,7 +154,10 @@ internal static class VolcanoShape
         var caldera = ClassifyCaldera(site, x, y, z, finalHeight);
         if (caldera != VolcanoCell.None) return caldera;
         var shellRadius = ShellRadiusAt(y);
-        return shellRadius > 0 && PixelCircle.Contains(shellRadius, dx, dz) ? VolcanoCell.Lining : VolcanoCell.None;
+        if (shellRadius <= 0 || !PixelCircle.Contains(shellRadius, dx, dz)) return VolcanoCell.None;
+        // Clumps of glowing magma in the chamber's shell hint at its far wall and roof
+        return SplitMix64.Unit(SplitMix64.Hash((x >> 1) + VeinSalt, y >> 1, z >> 1), 0) < WorldGenerationConfig.VolcanoChamberVeinShare
+            ? VolcanoCell.Magma : VolcanoCell.Lining;
     }
 
     private static VolcanoCell ClassifyCaldera(VolcanoSite site, int x, int y, int z, int finalHeight)
