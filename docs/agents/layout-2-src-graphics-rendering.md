@@ -212,13 +212,20 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
                                #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
                                #   or writes anything)
-      Beams/                   # a beam's laser: SpellBeams (GL-free: the lasers on screen, a held channel continuing
-                               #   one, the hold-then-fade alpha, the hand point), SpellBeamRibbon (GL-free: its camera-facing
-                               #   quad), SpellBeamRenderer (draws them additively, each blooming by its element's glow)
+      Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
+                               #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
+                               #   narrowed at the camera), SpellFlare and SpellFlareKind (GL-free: the tip and contact
+                               #   flares' quad), SpellBeamRenderer (draws beams and flares additively, blooming by glow)
+      Channels/                # a caster's held channel, apart from how it is drawn: HeldChannel (held, renewed, ended),
+                               #   ChannelLook and ChannelForm (what it is drawn as), StaffLook and StaffLookCodec (what a
+                               #   staff shows, on the player list), ChannelBeams (one followed beam per caster)
+      Tip/                     # where magic leaves a staff: StaffTip (GL-free: the drawn tip and the rest-pose twin),
+                               #   StaffTips (the local, a remote and a context's tip), SpellAim (the aim rule: crosshair
+                               #   target, from the tip unless shut), TipGlows (the ready glow at every staff's tip)
       SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact / Cast / Beam, its color, and
                                #   the player whose own client already predicted it
       WorldSpellFx.cs          # where a world's spell visuals go: played at once, or queued for a server's broadcast
-      SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye and aim
+      SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye, aim and staff tip
       SpellBlockImpact.cs      # what an element's impact flags do to a landed-on cell (prime, light, grow, and
                                #   ignite/freeze/thaw through StatusEffectBlockWriter.ApplyAt), every write hooked
       SpellCaster.cs           # World component: the one cast seam (playing gate, CastRules, the Effect hook and the
@@ -283,7 +290,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       ServerAddress.cs         # host[:port] parsing and formatting (the default port)
       SoundEventCodec.cs       # the SoundEvents frame (group, position per sound), bounds-checked, and which
                                #   queued sounds one player is sent (in earshot, not its own)
-      SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color per effect), bounds-checked,
+      SpellFxCodec.cs          # the SpellFx frame (kind, two points, size, speed, color, caster per effect), bounds-checked,
                                #   and which queued effects one player is sent (near, not its own prediction)
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
                                #   queued pickups one player is sent (near)

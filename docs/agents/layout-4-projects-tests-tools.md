@@ -161,7 +161,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
                                #   the codex study rule, the sparks, the cast
-                               #   feedback and a client's preview bolt; its own helper StaffFixture
+                               #   feedback and a client's preview bolt; Beams/ (flash, ribbon, flare), Tip/ (the staff
+                               #   tip and its twin, the aim rule), Channels/ (the held channel, the staff look's wire
+                               #   form, the followed beam of a client); its own helper StaffFixture
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
                                #   slice, the roof probe) and the pins (attitude, a mob's heading); FakeMapCells is their world
@@ -429,6 +431,8 @@ tools/                                # asset generators: models, animation clip
   generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
                                       #   independently drawn wavy beds and mineral seams), listed in USER_TODO.md
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
+  generate-staff-sprites.py           # deterministic icons and glow masks of the two staffs, drawn to match their 3D models
+                                      #   (--check compares without writing); USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
   generate-brazier-tile.py            # placeholder brazier tile: coals in four fire shades behind a black iron cage

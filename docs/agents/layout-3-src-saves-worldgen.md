@@ -519,6 +519,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
+      ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot
                                #   steps loaded from JSON (VOXEL_SCRIPT)
@@ -1134,7 +1135,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                       #   cube, cube_all, cube_column, cube_bottom_top
   assets/models/entity/<name>.bbmodel # Blockbench entity projects (slime, goblin with its four
                                       #   clips) + <name>.png skins
-  assets/models/item/<name>.bbmodel   # 3D items (an item's `heldModel`), skin embedded: javelin, arrow (a sprite in the hand, `spriteInHand`);
+  assets/models/item/<name>.bbmodel   # 3D items (an item's `heldModel`), skin embedded: javelin, arrow (a sprite in the hand, `spriteInHand`),
+                                      #   wooden_staff and crystal_staff (each with a `tip` locator);
                                       #   and the flight-only models (an item's `throwModel`): ember_shard, bone
   assets/models/player/               # the player rig (player.bbmodel) and its skin
   visual-examples/                    # the VOXEL_SCRIPT scenario JSONs (see `VOXEL_SCRIPT`)
