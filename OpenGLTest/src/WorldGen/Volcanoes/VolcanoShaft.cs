@@ -53,41 +53,41 @@ internal static class VolcanoShaft
         return Math.Min((int)(angle * Steps / (2 * Math.PI)), Steps - 1);
     }
 
-    /// <summary>Whether a squared axis distance lies on the band's lip over the void, where the railings stand.</summary>
-    internal static bool OnLip(long squared) =>
-        squared > (long)VoidRadius * VoidRadius && squared <= (long)(VoidRadius + 1) * (VoidRadius + 1);
+    /// <summary>Whether an axis-relative column lies on the band's lip over the void, where the railings stand.</summary>
+    internal static bool OnLip(long a, long b) =>
+        !PixelCircle.Contains(VoidRadius, a, b) && PixelCircle.Contains(VoidRadius + 1, a, b);
 
-    private static bool InBand(long squared) =>
-        squared > (long)VoidRadius * VoidRadius && squared <= (long)StairRadius * StairRadius;
+    private static bool InBand(long a, long b) =>
+        !PixelCircle.Contains(VoidRadius, a, b) && PixelCircle.Contains(StairRadius, a, b);
 
     /// <summary>A dungeon cell outside the chamber's open ellipsoid: the void, a stair, a room
     /// (<see cref="VolcanoHalls.Cell"/>), the crater's ring and pylons, the lining round them, or
     /// <see cref="VolcanoCell.None"/>.</summary>
-    internal static VolcanoCell Cell(VolcanoSite site, long dx, int y, long dz, long squared)
+    internal static VolcanoCell Cell(VolcanoSite site, long dx, int y, long dz)
     {
         var layout = VolcanoLayout.Of(site);
         if (y > layout.Top + PylonHeight) return VolcanoCell.None;
         var (a, b) = layout.ToLocal(dx, dz);
-        if (y > layout.Top) return CraterCell(layout, a, b, y, squared);
-        var tube = TubeCell(layout, a, b, y, squared, out var open);
+        if (y > layout.Top) return CraterCell(layout, a, b, y);
+        var tube = TubeCell(layout, a, b, y, out var open);
         if (open) return tube;
-        var room = VolcanoHalls.Cell(site, layout, a, b, y, squared, out _);
+        var room = VolcanoHalls.Cell(site, layout, a, b, y, out _);
         return room != VolcanoCell.None ? room : tube;
     }
 
     // The void, a stair cell (both open: they win over a room's shell), or the band's and the tube's lining
-    private static VolcanoCell TubeCell(VolcanoLayout layout, long a, long b, int y, long squared, out bool open)
+    private static VolcanoCell TubeCell(VolcanoLayout layout, long a, long b, int y, out bool open)
     {
         open = true;
-        if (squared <= (long)VoidRadius * VoidRadius) return VolcanoCell.Air;
-        if (InBand(squared))
+        if (PixelCircle.Contains(VoidRadius, a, b)) return VolcanoCell.Air;
+        if (InBand(a, b))
         {
-            var stair = StairCell(layout, Phase(a, b), OnLip(squared), y);
+            var stair = StairCell(layout, Phase(a, b), OnLip(a, b), y);
             if (stair != VolcanoCell.None) return stair;
         }
         open = false;
         const int lined = StairRadius + TubeLining;
-        if (squared > (long)lined * lined || y <= VolcanoShape.ChamberTop) return VolcanoCell.None;
+        if (!PixelCircle.Contains(lined, a, b) || y <= VolcanoShape.ChamberTop) return VolcanoCell.None;
         // The crater floor is cobbled round the hole
         return y == layout.Top ? VolcanoCell.Paving : VolcanoCell.Lining;
     }
@@ -107,8 +107,10 @@ internal static class VolcanoShaft
     /// A cell of the helix whose surface starts at <paramref name="top2"/> (half blocks) and falls
     /// <paramref name="total"/> half-steps to end on <see cref="ArrivalStep"/>, a few flat steps joining it on at either
     /// end: its air (a headroom over the surface), its floor (a slab on the half steps, two blocks of body under it; on
-    /// the lip a full block, now and then a magma stud) or the lip's railing; <see cref="VolcanoCell.None"/> for the rest.
+    /// the lip a full block, now and then an ember crystal) or the lip's railing; <see cref="VolcanoCell.None"/> for the rest.
     /// </summary>
+    private const int StudDrop = 4;
+
     private static VolcanoCell Helix(int top2, int total, int phase, bool lip, int y)
     {
         var along = Mod(phase - (ArrivalStep - total), Steps) - Steps;
@@ -121,18 +123,19 @@ internal static class VolcanoShaft
             if (!lip) return rel >= 0 ? VolcanoCell.Air : rel == -1 ? VolcanoCell.Slab : VolcanoCell.Lining;
             if (rel >= 2) return VolcanoCell.Air;
             if (rel >= 0) return VolcanoCell.Wall;
-            return rel >= -2 && (fallen >> 1) % 4 == 0 ? VolcanoCell.Magma : VolcanoCell.Lining;
+            // An ember crystal every few blocks of the fall lights the steps
+            return rel >= -2 && (fallen >> 1) % StudDrop == 0 ? VolcanoCell.Ember : VolcanoCell.Lining;
         }
         return VolcanoCell.None;
     }
 
     // Over the crater floor: the railing round the hole (but where the first helix's slot opens under it) and the two
     // basalt pylons, capped with magma, that flank the stair's top step
-    private static VolcanoCell CraterCell(VolcanoLayout layout, long a, long b, int y, long squared)
+    private static VolcanoCell CraterCell(VolcanoLayout layout, long a, long b, int y)
     {
         const int outer = StairRadius + TubeLining;
-        var lip = OnLip(squared);
-        if (!lip && (squared <= (long)StairRadius * StairRadius || squared > (long)outer * outer)) return VolcanoCell.None;
+        var lip = OnLip(a, b);
+        if (!lip && (PixelCircle.Contains(StairRadius, a, b) || !PixelCircle.Contains(outer, a, b))) return VolcanoCell.None;
         var phase = Phase(a, b);
         if (phase == Mod(FirstStep(layout) - FlatSteps - 1, Steps))
             return y == layout.Top + PylonHeight ? VolcanoCell.Magma : VolcanoCell.Basalt;
@@ -141,8 +144,8 @@ internal static class VolcanoShaft
         return under is VolcanoCell.Air or VolcanoCell.Wall ? VolcanoCell.None : VolcanoCell.Wall;
     }
 
-    /// <summary>Whether a standing cell lies on the boss platform (<see cref="VolcanoArena.OnPlatform"/>).</summary>
-    internal static bool InArena(VolcanoSite site, int x, int y, int z) => VolcanoArena.OnPlatform(site, x, y, z);
+    /// <summary>Whether a standing cell lies in the boss arena (<see cref="VolcanoArena.InArena"/>).</summary>
+    internal static bool InArena(VolcanoSite site, int x, int y, int z) => VolcanoArena.InArena(site, x, y, z);
 
     /// <summary>Whether a cell lies in the volcano dungeon's volume (the shaft, its halls, stairwells and antechamber,
     /// from the throat down to the gate's level): where a target is in the dungeon and other spawners keep out.</summary>

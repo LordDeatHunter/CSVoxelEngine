@@ -70,6 +70,7 @@ internal static class VolcanoHalls
     private const int AlcoveStart = 34, AlcoveEnd = 36, AlcoveHeight = 4;
 
     private const int AntechamberWaystoneA = 57;
+    private const int LightB = 3, LightSpacing = 6, LightHeight = 3;
     private const int BreakSalt = 0x7D1, RubbleSalt = 0x7D2;
 
     private enum Where { Outside, Shell, Inside }
@@ -84,7 +85,7 @@ internal static class VolcanoHalls
     /// A room cell: what stands inside a room (<paramref name="open"/>, which wins over any shell), a room's shell, or
     /// <see cref="VolcanoCell.None"/> outside them all.
     /// </summary>
-    internal static VolcanoCell Cell(VolcanoSite site, VolcanoLayout layout, long a, long b, int y, long squared, out bool open)
+    internal static VolcanoCell Cell(VolcanoSite site, VolcanoLayout layout, long a, long b, int y, out bool open)
     {
         open = false;
         if (a < HallStart - Lining || a > Reach || Math.Abs(b) > SideRoomFar + Lining) return VolcanoCell.None;
@@ -97,9 +98,9 @@ internal static class VolcanoHalls
         if (Take(VolcanoStairwell.Cell(la - LowerWell, lb - WellSide, y, layout.Vault,
                     WorldGenerationConfig.VolcanoVaultRise / WorldGenerationConfig.VolcanoStairwellLoopDrop, out open),
                 open, ref best)) return best;
-        if (Take(GateHall(site, la, lb, y - layout.GateHall, y, squared, out open), open, ref best)) return best;
-        if (Take(Foundry(site, la, lb, y - layout.Foundry, y, squared, out open), open, ref best)) return best;
-        if (Take(Vault(site, la, lb, y - layout.Vault, y, squared, out open), open, ref best)) return best;
+        if (Take(GateHall(site, la, lb, y - layout.GateHall, y, out open), open, ref best)) return best;
+        if (Take(Foundry(site, la, lb, y - layout.Foundry, y, out open), open, ref best)) return best;
+        if (Take(Vault(site, la, lb, y - layout.Vault, y, out open), open, ref best)) return best;
         if (Take(GateLevel(la, lb, y - layout.Gate, out open), open, ref best)) return best;
         open = false;
         return best;
@@ -139,7 +140,9 @@ internal static class VolcanoHalls
         open = where == Where.Inside;
         if (open) return VolcanoRooms.IsChest(floor, a, b, h) ? VolcanoCell.Chest : VolcanoCell.Air;
         if (where == Where.Outside) return VolcanoCell.None;
-        if (h == -1 && a == (start + end) / 2 && side * b == (SideRoomNear + SideRoomFar) / 2) return VolcanoCell.Magma;
+        var middle = a == (start + end) / 2 && side * b == (SideRoomNear + SideRoomFar) / 2;
+        if (middle && h == -1) return VolcanoCell.Magma;
+        if (middle && h == SideRoomHeight) return VolcanoCell.Ember;
         return Shell(site, a, b, h, y, a >= start && a <= end && side * b >= SideRoomNear && side * b <= SideRoomFar);
     }
 
@@ -155,10 +158,19 @@ internal static class VolcanoHalls
             ? VolcanoCell.Magma : VolcanoCell.Lining;
     }
 
+    // An ember crystal set into a hall's ceiling: two rows along it, one every few blocks
+    private static bool CeilingLight(int a, int b, int h, int height) =>
+        h == height && Math.Abs(b) == LightB && a > HallStart + Lining && a % LightSpacing == 0;
+
+    // An ember crystal set into a hall's side wall at head height, between the ceiling's
+    private static bool WallLight(int a, int b, int h, int end) =>
+        h == LightHeight && Math.Abs(b) == HalfWidth + 1 && a > HallStart + Lining && a <= end
+        && a % LightSpacing == LightSpacing / 2;
+
     // A balcony's railing on the void's lip, or air
     private static VolcanoCell Balcony(int h) => h == 0 ? VolcanoCell.Wall : VolcanoCell.Air;
 
-    private static VolcanoCell GateHall(VolcanoSite site, int a, int b, int h, int y, long squared, out bool open)
+    private static VolcanoCell GateHall(VolcanoSite site, int a, int b, int h, int y, out bool open)
     {
         open = false;
         if (h < -FloorDepth || h >= GateHallHeight + Lining) return VolcanoCell.None;
@@ -168,7 +180,7 @@ internal static class VolcanoHalls
         if (open) return armory;
         var hall = Box(a, b, h, HallStart, UpperEnd, -HalfWidth, HalfWidth, GateHallHeight);
         open = hall == Where.Inside;
-        if (open) return GateHallInside(site, a, b, h, squared);
+        if (open) return GateHallInside(site, a, b, h);
         if (hall == Where.Outside) return armory;
         var under = a <= UpperEnd && Math.Abs(b) <= HalfWidth;
         if (h == -1 && under)
@@ -177,12 +189,13 @@ internal static class VolcanoHalls
             if (Math.Abs(a - GateHallWaystoneA) <= 1 && Math.Abs(b - WaystoneB) <= 1) return VolcanoCell.Obsidian;
             if (Math.Abs(b) == HalfWidth - 1 && (a == RuinEnd + 3 || a == UpperEnd - 3)) return VolcanoCell.Magma;
         }
+        if (CeilingLight(a, b, h, GateHallHeight) || WallLight(a, b, h, UpperEnd)) return VolcanoCell.Ember;
         return Shell(site, a, b, h, y, under);
     }
 
-    private static VolcanoCell GateHallInside(VolcanoSite site, int a, int b, int h, long squared)
+    private static VolcanoCell GateHallInside(VolcanoSite site, int a, int b, int h)
     {
-        if (VolcanoShaft.OnLip(squared)) return Balcony(h);
+        if (VolcanoShaft.OnLip(a, b)) return Balcony(h);
         if (a is >= RuinStart and <= RuinEnd)
         {
             if (Math.Abs(b) <= ArchHalfWidth && h < ArchHeight) return VolcanoCell.Air;
@@ -201,7 +214,7 @@ internal static class VolcanoHalls
         return VolcanoCell.Air;
     }
 
-    private static VolcanoCell Foundry(VolcanoSite site, int a, int b, int h, int y, long squared, out bool open)
+    private static VolcanoCell Foundry(VolcanoSite site, int a, int b, int h, int y, out bool open)
     {
         open = false;
         if (h < -FloorDepth || h >= FoundryHeight + Lining) return VolcanoCell.None;
@@ -211,7 +224,7 @@ internal static class VolcanoHalls
         if (open) return store;
         var hall = Box(a, b, h, HallStart, UpperEnd, -HalfWidth, HalfWidth, FoundryHeight);
         open = hall == Where.Inside;
-        if (open) return FoundryInside(a, b, h, squared);
+        if (open) return FoundryInside(a, b, h);
         if (hall == Where.Outside) return store;
         var under = a <= UpperEnd && Math.Abs(b) <= HalfWidth;
         if (h == -1 && under && (InGutter(a, b) || InPit(a, b, 1)))
@@ -222,9 +235,9 @@ internal static class VolcanoHalls
         return Shell(site, a, b, h, y, under);
     }
 
-    private static VolcanoCell FoundryInside(int a, int b, int h, long squared)
+    private static VolcanoCell FoundryInside(int a, int b, int h)
     {
-        if (VolcanoShaft.OnLip(squared)) return Balcony(h);
+        if (VolcanoShaft.OnLip(a, b)) return Balcony(h);
         var ring = InPit(a, b, 2) && !InPit(a, b, 1);
         // A hood hangs over each pit
         if (ring && h >= FoundryHeight - 4) return VolcanoCell.Basalt;
@@ -248,7 +261,7 @@ internal static class VolcanoHalls
     private static bool InPit(int a, int b, int reach) =>
         Math.Abs(b) <= reach && (Math.Abs(a - FirstPit) <= reach || Math.Abs(a - SecondPit) <= reach);
 
-    private static VolcanoCell Vault(VolcanoSite site, int a, int b, int h, int y, long squared, out bool open)
+    private static VolcanoCell Vault(VolcanoSite site, int a, int b, int h, int y, out bool open)
     {
         open = false;
         if (h < -FloorDepth || h >= VaultHeight + Lining) return VolcanoCell.None;
@@ -257,7 +270,7 @@ internal static class VolcanoHalls
         var alcove = Box(a, Math.Abs(b), h, AlcoveStart, AlcoveEnd, HalfWidth + 1, HalfWidth + 3, AlcoveHeight);
         if (alcove == Where.Inside) return VolcanoRooms.IsChest(2, a, b, h) ? VolcanoCell.Chest : VolcanoCell.Air;
         var hall = Box(a, b, h, HallStart, VaultEnd, -HalfWidth, HalfWidth, VaultHeight);
-        if (hall == Where.Inside) return VaultInside(a, b, h, squared);
+        if (hall == Where.Inside) return VaultInside(a, b, h);
         open = false;
         if (alcove == Where.Shell) return VolcanoCell.Obsidian;
         if (hall == Where.Outside) return VolcanoCell.None;
@@ -267,11 +280,11 @@ internal static class VolcanoHalls
         return Shell(site, a, b, h, y, under);
     }
 
-    private static VolcanoCell VaultInside(int a, int b, int h, long squared)
+    private static VolcanoCell VaultInside(int a, int b, int h)
     {
-        if (VolcanoShaft.OnLip(squared)) return Balcony(h);
+        if (VolcanoShaft.OnLip(a, b)) return Balcony(h);
         if (Math.Abs(b) == PillarB && a is >= PillarStart and <= PillarEnd && (a - PillarStart) % PillarSpacing == 0)
-            return h == VaultHeight - 2 ? VolcanoCell.Magma : VolcanoCell.Basalt;
+            return h == VaultHeight - 2 ? VolcanoCell.Ember : VolcanoCell.Basalt;
         // The dais: an obsidian block ringed by a slab step, the heart chest on top
         var along = Math.Abs(a - VolcanoRooms.VaultDaisA);
         if (h == 0 && along <= 2 && Math.Abs(b) <= 2)

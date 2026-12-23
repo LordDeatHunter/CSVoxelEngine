@@ -74,7 +74,7 @@ internal static class VolcanoStairwell
         };
         if (corner < 0) return VolcanoCell.Brick;
         return VolcanoShaft.Mod(top + 1 - corner * Run / 2 - y, WorldGenerationConfig.VolcanoStairwellLoopDrop) == 0
-            ? VolcanoCell.Magma : VolcanoCell.Brick;
+            ? VolcanoCell.Ember : VolcanoCell.Brick;
     }
 
     private static int FloorDiv(int value, int divisor) => (value - VolcanoShaft.Mod(value, divisor)) / divisor;

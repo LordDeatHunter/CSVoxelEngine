@@ -6,5 +6,5 @@ namespace VoxelEngine.WorldGen.Volcanoes;
 /// railing, a lantern one hanging from a ceiling and the two waystone cells the halves of a waystone.</summary>
 internal enum VolcanoCell : byte
 {
-    None, Lining, Lava, Air, Magma, Chest, Slab, Wall, Waystone, WaystoneUpper, Brick, Paving, Basalt, Obsidian, Lantern
+    None, Lining, Lava, Air, Magma, Chest, Slab, Wall, Waystone, WaystoneUpper, Brick, Paving, Basalt, Obsidian, Lantern, Ember, Chain, Cracked
 }

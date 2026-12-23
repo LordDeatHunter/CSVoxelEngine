@@ -10,6 +10,7 @@ internal static class VolcanoShape
     private const int HalfHeight = WorldGenerationConfig.VolcanoChamberHalfHeight;
     private const int Shell = WorldGenerationConfig.VolcanoChamberLining;
     private static readonly int[] ShellRadii = BuildShellRadii();
+    private static readonly int[] InteriorRadii = BuildInteriorRadii();
 
     internal static int ChamberBottom => CenterY - (HalfHeight - 1) - Shell;
     internal static int ChamberTop => CenterY + (HalfHeight - 1) + Shell;
@@ -42,12 +43,29 @@ internal static class VolcanoShape
             for (var k = -Shell; k <= Shell; k++)
                 limit = Math.Max(limit, InteriorLimit(dy + k));
             if (limit < 0) continue;
-            var radius = (long)Math.Sqrt(limit);
-            while ((radius + 1) * (radius + 1) <= limit) radius++;
-            while (radius * radius > limit) radius--;
-            radii[dy + HalfHeight + Shell] = checked((int)radius) + Shell;
+            radii[dy + HalfHeight + Shell] = WholeRoot(limit) + Shell;
         }
         return radii;
+    }
+
+    // The chamber's outline at each height: a PixelCircle of this radius (-1 where the chamber is closed)
+    private static int[] BuildInteriorRadii()
+    {
+        var radii = new int[2 * HalfHeight + 1];
+        for (var dy = -HalfHeight; dy <= HalfHeight; dy++)
+        {
+            var limit = InteriorLimit(dy);
+            radii[dy + HalfHeight] = limit < 0 ? -1 : WholeRoot(limit);
+        }
+        return radii;
+    }
+
+    private static int WholeRoot(long limit)
+    {
+        var radius = (long)Math.Sqrt(limit);
+        while ((radius + 1) * (radius + 1) <= limit) radius++;
+        while (radius * radius > limit) radius--;
+        return checked((int)radius);
     }
 
     private static int ShellRadiusAt(int y)
@@ -124,19 +142,18 @@ internal static class VolcanoShape
         var reach = DeepReach;
         if (dx < -reach || dx > reach || dz < -reach || dz > reach)
             return ClassifyCaldera(site, x, y, z, finalHeight);
-        var squared = dx * dx + dz * dz;
         var dy = (long)y - CenterY;
-        if (dy > -HalfHeight && dy < HalfHeight && squared <= InteriorLimit((int)dy))
-            return VolcanoArena.ChamberCell(site, dx, y, dz, squared);
+        if (dy > -HalfHeight && dy < HalfHeight && PixelCircle.Contains(InteriorRadii[dy + HalfHeight], dx, dz))
+            return VolcanoArena.ChamberCell(site, dx, y, dz);
         if (y >= ShaftBottom)
         {
-            var shaft = VolcanoShaft.Cell(site, dx, y, dz, squared);
+            var shaft = VolcanoShaft.Cell(site, dx, y, dz);
             if (shaft != VolcanoCell.None) return shaft;
         }
         var caldera = ClassifyCaldera(site, x, y, z, finalHeight);
         if (caldera != VolcanoCell.None) return caldera;
         var shellRadius = ShellRadiusAt(y);
-        return shellRadius > 0 && squared <= (long)shellRadius * shellRadius ? VolcanoCell.Lining : VolcanoCell.None;
+        return shellRadius > 0 && PixelCircle.Contains(shellRadius, dx, dz) ? VolcanoCell.Lining : VolcanoCell.None;
     }
 
     private static VolcanoCell ClassifyCaldera(VolcanoSite site, int x, int y, int z, int finalHeight)

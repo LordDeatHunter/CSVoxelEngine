@@ -1015,13 +1015,12 @@ floor. Owning doc: `docs/agents/biomes.md`.
 (24) per turn in half-block steps (`charred_stone_slab`) behind a `charred_stone_wall` railing on its void edge.
 Owning doc: `docs/agents/biomes.md`.
 
-**Volcano mini-dungeons and waystone room (2026-11-21).** The treasure alcoves are gone: every two turns the ramp's
-groove is blocked and the way on is a cave passage outside the throat (`VolcanoDungeons`), two chest rooms each, the
-dungeon mobs spawning there alone; a waystone room opens off the first turn. Owning doc: `docs/agents/biomes.md`.
-
-**Volcano boss platform (2026-11-21).** The arena disc and its heart block are gone: an X of one-thick arms rises outward
-over the lava round a sunken ring and a lava opening (`VolcanoArena`), where an ember heart thrown in summons the boss.
-Owning doc: `docs/agents/biomes.md`.
+**Volcano dungeon rework (2026-12-23).** The long spiral and its cave mini-dungeons are gone (`VolcanoDungeons`
+deleted): the shaft is 95 to 128 blocks deep (was 324 to 351) with three authored halls round it (`VolcanoLayout`,
+`VolcanoHalls`, `VolcanoRooms`, `VolcanoStairwell`), garrisons instead of ring spawns, and an antechamber with a second
+waystone before the boss gate. The arena is a hanging deck over a round lava lake with breakable pieces
+(`VolcanoArena`), and every round edge is a `PixelCircle`. The chamber sits at a constant height above the caves' lava.
+A chunk a player changed in an old save keeps the old layout. Owning doc: `docs/agents/biomes.md`.
 
 Grep `Biome\.` to confirm; at time of writing:
 

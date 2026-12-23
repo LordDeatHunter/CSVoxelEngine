@@ -20,7 +20,7 @@ internal readonly record struct VolcanoLayout(int Facing, int Top, int GateHall,
 
     /// <summary>The standing height of the arena's arm tips, its gate and the antechamber: a constant of the chamber.</summary>
     internal const int GateLevel = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1
-        + WorldGenerationConfig.VolcanoArenaArmRise;
+        + WorldGenerationConfig.VolcanoArenaDeckRise;
 
     internal const int VaultLevel = GateLevel + WorldGenerationConfig.VolcanoVaultRise;
     internal const int FoundryLevel = VaultLevel + WorldGenerationConfig.VolcanoFoundryRise;
