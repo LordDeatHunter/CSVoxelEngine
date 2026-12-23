@@ -449,6 +449,8 @@ tools/                                # asset generators: models, animation clip
   generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
   generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
+  generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): numpy shapes on the
+                                      #   texel grid, periodic noise, no randomness
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check

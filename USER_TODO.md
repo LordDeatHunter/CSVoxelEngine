@@ -441,6 +441,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   delete the map from the generator. Keep: 32x32, the shared glass shell at the same place (22-texel disc centered
   on the sprite; two texels higher on the greater orbs, in their brass setting), a mask per filled orb that is
   white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
+- [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
+  `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py`. Replace a strip with
+  drawn frames and take it out of the generator's tables. Keep: equal square frames side by side, hard alpha, the
+  JSON beside it in step with the PNG, loops that close, one-shots that end on an empty frame, `gas` seamless in
+  x, y and time and in grays, `tip_glow` in grays.
 
 Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts

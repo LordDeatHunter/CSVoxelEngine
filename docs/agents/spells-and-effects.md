@@ -330,3 +330,38 @@ at `(i + 1) / 5` of the interior's height, in four flat grays with hard alpha. I
 the empty orb, then the frame over it multiplied by the aspect's color; the glint texels are left clear so the glass
 still shines through. It does not register on the greater orb, whose glass sits two texels higher: offset it by
 that much there.
+
+**Effect strips.** `assets/textures/arcana/fx/<name>.png` with `<name>.json` beside it, written by
+`tools/generate-arcana-fx.py` (shapes on the texel grid in the aspect's five swatches plus ink, periodic noise and
+whole turns for motion, an integer hash for variation, so a re-run is byte-identical). A strip is equal square
+frames side by side, frame 0 on the left, hard alpha (0 or 255), at most six colors. The JSON is
+`{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame `frames` would equal
+frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: fire, storm, light, echo,
+time, gravity, the tip glow) or `alpha` (solid things). The files:
+
+- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (a flame
+  tongue, ice spikes with a passing glint, a jet segment, a rolling boulder, gust streaks, a vine, a bolt segment,
+  a singularity, a beam segment, a lance, a dial bubble, falling chevrons over a ring, a pane, a chewing maw, rings,
+  a spinning shard, a wisp). `water_body`, `light_body`, `air_body`, `growth_body` and `storm_body` run left to
+  right and tile along x, so a jet, beam or chain is the frame repeated along its length.
+- `<aspect>_impact` for the 17, 48x48 frames, 9 frames, a one-shot.
+- `gas`: 32x32, 16 frames, four grays, opaque, seamless in x and y and in time: the alembic's gas, multiplied by
+  the aspect color.
+- `tip_glow`: 32x32, 8 frames, grays, additive, multiplied by the color of the bound spell.
+- `scan`: 48x48, 14 frames, two sepia inks, a one-shot: brackets stroke in, a line sweeps, the marks break up.
+
+A fused aspect has no strips of its own: it uses its first parent's form, so draw the parent's strip (recolor it
+through the fused aspect's ramp if it should differ; the swatch order of both ramps is the same).
+
+**What a reader of the strips needs (not built).** Nothing loads `arcana/fx/` yet. A loader reads the JSON, crops
+the PNG into `frames` cells with `TextureLoader.CropFrame(rgba, width, height, cols: frames, rows: 1, frame)` and
+uploads them with `TextureLoader.UploadArray(..., sampleMips: false, srgb: true)` (one array layer per frame,
+`Nearest` both ways, like the bubble sprite), `srgb: false` only if it is drawn by the ui program. The frame at
+age `a` seconds is `floor(a / secondsPerFrame)`, wrapped by `frames` when `loop`, and the effect is over at
+`frames * secondsPerFrame` when not. The bubble billboard path (`BubbleParticleRenderer`,
+`bubble-particle-fragment.glsl`: a `sampler2DArray`, a per-vertex layer and tint, alpha discard) already draws
+exactly this with alpha blending; `additive` strips need the same quad drawn with `BlendFunc(One, One)` and depth
+writes off, as the fire particles' additive pass does, and the tint multiplied in before the add. World size: the
+art is drawn at the block density, 32 texels a block, so a 32x32 frame is one block across and a 48x48 one a block
+and a half. The wire needs nothing new for the strips themselves: which strip and when follow from the spell's
+aspect and the cast and hit events the server already sends.
