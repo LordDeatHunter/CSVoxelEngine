@@ -47,6 +47,9 @@ internal sealed class LocalPlayer
     private HudToast Toast => _world.Toast;
     private double LightingTime => _world.LightingTime;
 
+    /// <summary>This player's climate gauges (a scenario's <c>climate</c> step sets them).</summary>
+    internal ClimateExposure Climate => _health.Exposure;
+
     internal LocalPlayer(World world, PlayerHealth health, GroundDust dust, BlockDebrisSystem debris, List<Mob> mobs,
         bool serverMode, bool clientMode)
     {
@@ -279,13 +282,14 @@ internal sealed class LocalPlayer
     /// <summary>
     /// Applies what the worn gear changes to this player: the health pool (every mode, so a client's hearts
     /// scale), the mana pool where it is simulated (<paramref name="simulatesMana"/>; a client mirrors its server's),
-    /// the walk speed and the air jump. Called every frame, cheap: the stats and abilities are cached until the
+    /// the walk speed (the cold's slowdown too, off the own or mirrored gauge) and the air jump. Called every frame, cheap: the stats and abilities are cached until the
     /// worn set changes.
     /// </summary>
     internal void ApplyGear(bool simulatesMana)
     {
         _health.ApplyGear(Inventory.Equipment, simulatesMana);
         Camera.GearMoveFactor = Inventory.Equipment.Stats.MoveFactor;
+        Camera.ClimateMoveFactor = _health.Exposure.MoveFactor;
         Camera.GearAirJump = Inventory.Equipment.Has(GearAbility.AirJump);
         // A dead body lets go of any ledge and falls (singleplayer, and a client from its mirrored health)
         Camera.GearLedgeClimb = !_health.IsDead && Inventory.Equipment.Has(GearAbility.LedgeClimb);
@@ -687,8 +691,7 @@ internal sealed class LocalPlayer
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only: a client mirrors its server's mana and a server ticks ServerPlayer.TickStatus
         _health.UpdateMana(deltaTime);
-        // Singleplayer only, like the mana: a client's gauges are the server's mirror. Before the effects, so a renewed
-        // frostburn ticks this frame
+        // Singleplayer only, like the mana: a client's gauges are the server's mirror
         var climate = _climateProbe.Sample(deltaTime, chunkManager, Camera.Position, Camera.IsInWater,
             ClimateSurroundings.SkyOf(_world), ClimateSurroundings.FiresOf(_world));
         _health.UpdateClimate(deltaTime, climate, Camera.IsCreative || Camera.IsFlying);

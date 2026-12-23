@@ -25,8 +25,13 @@ public enum DamageSource : byte
     /// <see cref="DeathMessages.For"/> carries the effect's death phrase.</summary>
     Magic,
 
-    /// <summary>A full heat gauge's drain (<see cref="Climate.ClimateExposure"/>): the scorchlands, hell, the volcano.</summary>
+    /// <summary>The heat gauge's drain past its threshold (<see cref="Climate.ClimateExposure"/>): the scorchlands, hell,
+    /// the volcano.</summary>
     Heat,
+
+    /// <summary>The cold gauge's hits past its threshold (<see cref="Climate.ClimateExposure"/>): the taiga, the frozen
+    /// wasteland, a snowy peak.</summary>
+    Cold,
 }
 
 /// <summary>
@@ -50,6 +55,7 @@ public static class DeathMessages
         DamageSource.Cactus => $"{player} was pricked to death",
         DamageSource.Drowning => $"{player} drowned",
         DamageSource.Heat => $"{player} succumbed to the heat",
+        DamageSource.Cold => $"{player} froze to death",
         _ => $"{player} died",
     };
 }

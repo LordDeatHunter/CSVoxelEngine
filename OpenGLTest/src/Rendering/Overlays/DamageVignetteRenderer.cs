@@ -54,13 +54,13 @@ public sealed class DamageVignetteRenderer : IDisposable
     /// on the screen edge along <paramref name="hitArcDirection"/> (a unit screen direction, x right,
     /// y up). <paramref name="droplets"/> is the 0..1 strength of the surfacing droplets
     /// (<see cref="SurfacingDroplets"/>), slid by <paramref name="dropletSeconds"/> since surfacing in
-    /// the pattern <paramref name="dropletSeed"/> picks. <paramref name="frost"/> and <paramref name="heat"/> are the
-    /// climate's 0..1 edge tints (<see cref="ClimateTint.Strength"/>): a frost rim of ice creeping in from the edges, and
-    /// a shimmering orange haze. When every term is zero the draw is skipped entirely.
+    /// the pattern <paramref name="dropletSeed"/> picks. <paramref name="heat"/> is the climate's 0..1 heat haze
+    /// (<see cref="ClimateTint.Heat"/>), a shimmering orange glow hugging the frame. When every term is zero the draw is
+    /// skipped entirely.
     /// </summary>
     public void Render(Vector2D<int> size, float strength, float lowHealth, float time,
         float hitArc = 0f, Vector2 hitArcDirection = default,
-        float droplets = 0f, float dropletSeconds = 0f, int dropletSeed = 0, float frost = 0f, float heat = 0f)
+        float droplets = 0f, float dropletSeconds = 0f, int dropletSeed = 0, float heat = 0f)
     {
         var s = MathUtils.Clamp01(strength);
         var low = MathUtils.Clamp01(lowHealth);
@@ -68,9 +68,8 @@ public sealed class DamageVignetteRenderer : IDisposable
         var arcDirection = hitArcDirection.LengthSquared() > 1e-6f ? Vector2.Normalize(hitArcDirection) : Vector2.Zero;
         var arc = arcDirection == Vector2.Zero ? 0f : MathUtils.Clamp01(hitArc);
         var drops = MathUtils.Clamp01(droplets);
-        var frostRim = MathUtils.Clamp01(frost);
         var haze = MathUtils.Clamp01(heat);
-        if ((s <= 0.001f && low <= 0.001f && arc <= 0.001f && drops <= 0.001f && frostRim <= 0.001f && haze <= 0.001f)
+        if ((s <= 0.001f && low <= 0.001f && arc <= 0.001f && drops <= 0.001f && haze <= 0.001f)
             || size.X <= 0 || size.Y <= 0)
             return;
 
@@ -83,7 +82,6 @@ public sealed class DamageVignetteRenderer : IDisposable
         _shader.SetUniform("uDroplets", drops);
         _shader.SetUniform("uDropletTime", MathF.Max(0f, dropletSeconds));
         _shader.SetUniform("uDropletSeed", (float)dropletSeed);
-        _shader.SetUniform("uFrost", frostRim);
         _shader.SetUniform("uHeat", haze);
         _shader.SetUniform("uTime", time);
         _gl.BindVertexArray(_vao);

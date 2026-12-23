@@ -1,6 +1,5 @@
 using System;
 using VoxelEngine.Config;
-using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Items;
 using VoxelEngine.Player.Climate;
 using VoxelEngine.Status;
@@ -146,12 +145,16 @@ public sealed class PlayerHealth
         Exposure.Clear();
     }
 
-    public void TakeDamage(int amount)
+    public void TakeDamage(int amount) => Hurt(amount, flash: true);
+
+    // A cold hit flashes the frost crystals red instead of the whole screen (FrostVignette.Flash)
+    private void Hurt(int amount, bool flash)
     {
         if (amount <= 0)
             return;
         Health = Math.Max(0, Health - amount);
-        DamageFlash = 1f;
+        if (flash)
+            DamageFlash = 1f;
         _secondsSinceCombat = 0f;
     }
 
@@ -198,7 +201,8 @@ public sealed class PlayerHealth
     public string? LastKiller { get; private set; }
 
     /// <summary>Like <see cref="TakeDamage(int)"/>, but names what dealt the blow so the death
-    /// message can say it, and worn armor reduces it (<see cref="ArmorRules"/>; the source-less overload is raw).</summary>
+    /// message can say it, and worn armor reduces it (<see cref="ArmorRules"/>; the source-less overload is raw). The
+    /// cold's hits leave <see cref="DamageFlash"/> alone: the frost crystals flash for them.</summary>
     public void TakeDamage(int amount, DamageSource source, string? killer = null)
     {
         if (source == DamageSource.Fall && NegatesFallDamage)
@@ -214,7 +218,7 @@ public sealed class PlayerHealth
             LastSource = source;
             LastKiller = killer;
         }
-        TakeDamage(amount);
+        Hurt(amount, flash: source != DamageSource.Cold);
     }
 
     /// <summary>
@@ -317,9 +321,10 @@ public sealed class PlayerHealth
 
     /// <summary>
     /// Steps the climate's gauges under <paramref name="conditions"/> against what worn gear holds off; call every
-    /// frame in the authoritative simulation only. A full heat gauge bills <see cref="DamageSource.Heat"/> blows (no
-    /// armor), a full cold gauge keeps the <c>frostburn</c> effect up (the weather's: worn immunity does not ward it
-    /// off). A dead or <paramref name="immune"/> player (creative, flight) has both gauges emptied.
+    /// frame in the authoritative simulation only. Past their threshold the heat bills <see cref="DamageSource.Heat"/>
+    /// blows and the cold <see cref="DamageSource.Cold"/> hits (no armor; no status effect, so a frost spell's
+    /// frostburn never stacks on the weather's damage). A dead or <paramref name="immune"/> player (creative, flight)
+    /// has both gauges emptied.
     /// </summary>
     public void UpdateClimate(float deltaTime, in ClimateConditions conditions, bool immune)
     {
@@ -331,12 +336,9 @@ public sealed class PlayerHealth
         var step = Exposure.Step(deltaTime, conditions, Gear?.Climate ?? ClimateProtection.None);
         if (step.HeatDamage > 0)
             TakeDamage(step.HeatDamage, DamageSource.Heat);
-        if (step.RenewFrostburn)
-            Effects.Apply(StatusEffectRegistry.Require(FrostburnEffect), 1f, ignoreImmunity: true);
+        if (step.ColdDamage > 0)
+            TakeDamage(step.ColdDamage, DamageSource.Cold);
     }
-
-    /// <summary>The status effect a full cold gauge keeps up.</summary>
-    public const string FrostburnEffect = "frostburn";
 
     /// <summary>Decays <see cref="DamageFlash"/>; call every frame.</summary>
     public void Update(float deltaTime) =>

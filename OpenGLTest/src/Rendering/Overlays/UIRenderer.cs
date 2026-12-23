@@ -177,6 +177,9 @@ public class UIRenderer : IDisposable
 
     /// <summary>The climate gauge right of the hearts.</summary>
     internal ClimateGaugeRenderer ClimateGauge { get; }
+
+    /// <summary>The frost crystals growing in from the screen's border as the cold gauge fills.</summary>
+    internal FrostVignetteRenderer Frost { get; }
     /// <summary>The top-right minimap and the [M] map screen.</summary>
     internal MapRenderer Map { get; }
     /// <summary>The GROUP button and card over the quest book and the map screen.</summary>
@@ -220,6 +223,7 @@ public class UIRenderer : IDisposable
         // The HUD loads its crosshair and heart textures and meshes here, exactly where they always loaded.
         Hud = new HudRenderer(gl, this);
         ClimateGauge = new ClimateGaugeRenderer(gl, this);
+        Frost = new FrostVignetteRenderer(gl);
         foreach (var (id, type) in ItemRegistry.ById)
         {
             if (type is BlockItem) continue;
@@ -974,6 +978,7 @@ public class UIRenderer : IDisposable
         _gl.DeleteVertexArray(_textVao);
         Hud.Dispose();
         ClimateGauge.Dispose();
+        Frost.Dispose();
         Quests.Dispose();
         Menu.Dispose();
         Map.Dispose();

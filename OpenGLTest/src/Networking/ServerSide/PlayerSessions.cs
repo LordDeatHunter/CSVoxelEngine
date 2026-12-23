@@ -125,7 +125,7 @@ internal sealed class PlayerSessions
                     ? _state.World.Rides.JudgeState(current, position, yaw, (float)gap, chunks, out accepted)
                     : MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                         current.Movement, out accepted, airJumps: current.AirJumps, platforms,
-                        slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
+                        slowFactor: Math.Min(current.Effects.MoveFactor, current.Status.Exposure.MoveFactor), gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
                         ledge: current.LedgeClaimed);
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
@@ -196,7 +196,7 @@ internal sealed class PlayerSessions
             new PlayerStatusData(player.GrantedModes, player.Status.Health, player.IsDead, knockback, lift, player.Status.Breath.NetStep,
                 player.Status.Mana.NetMana, player.Status.Mana.Max, player.Status.Effects.Mask, player.EyeCaveBiome,
                 player.IsOperator, player.TakePendingGuardBlocks(), player.EyeSurfaceBiome, player.Status.Exposure.NetHeat,
-                player.Status.Exposure.NetCold));
+                player.Status.Exposure.NetCold, player.Status.Exposure.ColdHits));
         client.Send(writer.ToArray());
         player.StatusDirty = false;
     }

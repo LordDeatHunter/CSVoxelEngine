@@ -206,6 +206,16 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "climate":
+            {
+                // Sets one climate gauge outright (the other kept); the climate steps on from there
+                var exposure = world.LocalPlayer.Climate;
+                exposure.Set(step.Target == "heat" ? step.Scale : exposure.Heat, step.Target == "cold" ? step.Scale : exposure.Cold);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} climate {step.Target} {step.Scale:0.00}");
+                Advance();
+                break;
+            }
+
             case "cast":
                 Cast(step);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cast {string.Join(" + ", step.Parts)}");

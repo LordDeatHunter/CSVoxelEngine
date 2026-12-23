@@ -3,11 +3,15 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// Climate exposure tuning (<see cref="VoxelEngine.Player.Climate.ClimateExposure"/>, read where the world is
 /// authoritative by <see cref="VoxelEngine.Player.Climate.ClimateProbe"/>): how fast the heat and cold gauges fill and
-/// empty, what a full heat gauge drains and how often a full cold gauge renews the frostburn, and the shelter
-/// and warmth reaches. A gauge is 0..1; "seconds" below are the time to cross it once at the base rate.
+/// empty, where they start to hurt and how hard, how the cold slows a body, the shelter and warmth reaches, and how the
+/// frost crystals grow on screen. A gauge is 0..1; "seconds" below are the time to cross it once at the base rate.
 /// </summary>
 public static class ClimateConfig
 {
+    /// <summary>The gauge from which the heat drains and the cold hits; below it a gauge only shows (the haze, the
+    /// crystals). The gauges keep filling past it to full, where the cold hits hardest.</summary>
+    public const float HurtThreshold = 0.7f;
+
     // --- Heat (the scorchlands and charred land; hell and the volcano are the deep heat) ---
 
     /// <summary>Seconds an unprotected body takes to fill the heat gauge in the scorchlands.</summary>
@@ -22,12 +26,12 @@ public static class ClimateConfig
     /// <summary>Seconds a full heat gauge takes to empty while the body is in water.</summary>
     public const float HeatWaterCoolSeconds = 3f;
 
-    /// <summary>Seconds between the heat's one-point blows once the gauge is full, in the scorchlands: about four
-    /// minutes from a full pool to none, so it pushes a player out rather than killing on the spot.</summary>
+    /// <summary>Seconds between the heat's one-point blows from <see cref="HurtThreshold"/> on, in the scorchlands:
+    /// about four minutes from a full pool to none, so it pushes a player out rather than killing on the spot.</summary>
     public const float ScorchDrainSeconds = 2.5f;
 
-    /// <summary>Seconds between the heat's one-point blows once the gauge is full, in hell or the volcano: about two
-    /// minutes from a full pool.</summary>
+    /// <summary>Seconds between the heat's one-point blows from <see cref="HurtThreshold"/> on, in hell or the
+    /// volcano: about two minutes from a full pool.</summary>
     public const float DeepHeatDrainSeconds = 1.2f;
 
     // --- Cold (the taiga, the frozen wasteland and snowy peaks) ---
@@ -53,9 +57,18 @@ public static class ClimateConfig
     /// <summary>How much faster the cold fills with the body in water.</summary>
     public const float WaterColdFactor = 3f;
 
-    /// <summary>Seconds between renewals of the frostburn effect while the cold gauge is full; its own duration is
-    /// longer, so it never lapses while the cold holds and lingers a few seconds once it lets go.</summary>
-    public const float FrostburnRenewSeconds = 1f;
+    /// <summary>Health one of the cold's hits takes (armor does not soften it).</summary>
+    public const int ColdHitDamage = 2;
+
+    /// <summary>Seconds between the cold's hits with the gauge at <see cref="HurtThreshold"/>: rare at first.</summary>
+    public const float ColdHitSecondsAtThreshold = 6f;
+
+    /// <summary>Seconds between the cold's hits with the gauge full: about a point a second.</summary>
+    public const float ColdHitSecondsAtFull = 2f;
+
+    /// <summary>The walk-speed factor of a full cold gauge; it eases in from 1 as the crystals grow
+    /// (<see cref="VoxelEngine.Player.Climate.ClimateTint.Frost"/>), so the body stiffens gradually.</summary>
+    public const float ColdMoveFactorAtFull = 0.55f;
 
     // --- Where the climate reaches ---
 
@@ -84,6 +97,27 @@ public static class ClimateConfig
 
     // --- How it looks ---
 
-    /// <summary>The strongest the frost rim or heat haze gets, at a full gauge (0..1 of the vignette's alpha).</summary>
+    /// <summary>The strongest the heat haze gets, at a full gauge (0..1 of the vignette's alpha).</summary>
     public const float EdgeTintStrength = 0.8f;
+
+    /// <summary>The cold gauge at which the frost crystals start to grow in from the screen's border.</summary>
+    public const float FrostVisibleFrom = 0.25f;
+
+    /// <summary>The exponent of the crystals' growth over the rest of the gauge: slow at first, faster near the end.</summary>
+    public const float FrostCurveExponent = 1.4f;
+
+    /// <summary>Seconds the shown gauge takes to settle on the real one (the client's comes in
+    /// <see cref="NetSteps"/> steps; this smooths them).</summary>
+    public const float FrostSmoothSeconds = 0.35f;
+
+    /// <summary>The most the shown cold gauge falls per second, so the crystals always melt back rather than vanish
+    /// (a respawn, a teleport out of the cold).</summary>
+    public const float FrostMeltPerSecond = 0.3f;
+
+    /// <summary>Seconds a cold hit's red flash on the crystals takes to fade.</summary>
+    public const float FrostFlashSeconds = 0.45f;
+
+    /// <summary>The cold gauge the crystals show for the frostburn effect (a frost spell or a frost mob's bite) with
+    /// no cold around: a faint rim.</summary>
+    public const float FrostEffectGauge = 0.5f;
 }

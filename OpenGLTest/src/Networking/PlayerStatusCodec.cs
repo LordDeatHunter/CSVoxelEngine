@@ -21,17 +21,18 @@ namespace VoxelEngine.Networking;
 /// (<see cref="GuardBlocks"/>, which the client mirrors into its own guard and stamina; none unless stated), and the
 /// surface biome under its eye (<see cref="SurfaceBiome"/>, whose own air the client's sky, fog and mist take; forest
 /// unless stated), and the climate's heat and cold gauges in <see cref="ClimateConfig.NetSteps"/> steps
-/// (<see cref="Heat"/>, <see cref="Cold"/>; empty unless stated).
+/// (<see cref="Heat"/>, <see cref="Cold"/>; empty unless stated) with the count of the cold's hits, wrapping
+/// (<see cref="ColdHits"/>, whose change flashes the client's frost crystals; 0 unless stated).
 /// </summary>
 public readonly record struct PlayerStatusData(NetPlayerFlags Modes, int Health, bool Dead, Vector3 Knockback, float Lift,
     byte Air = Breath.NetSteps, int Mana = ManaConfig.StartMax, int MaxMana = ManaConfig.StartMax, byte EffectMask = 0,
     CaveBiome CaveBiome = CaveBiome.Plain, bool Operator = false, byte GuardBlocks = 0, Biome SurfaceBiome = Biome.Forest,
-    byte Heat = 0, byte Cold = 0);
+    byte Heat = 0, byte Cold = 0, byte ColdHits = 0);
 
 /// <summary>
 /// The wire form of a <see cref="PlayerStatusData"/>: <c>(byte flags, int health, bool dead,
 /// Vector3 knockbackImpulse, float lift, byte air, int mana, int maxMana, byte effectMask, byte caveBiome, bool operator,
-/// byte guardBlocks, byte surfaceBiome, byte heat, byte cold)</c>. The reader is bounds-checked: mode bits other than
+/// byte guardBlocks, byte surfaceBiome, byte heat, byte cold, byte coldHits)</c>. The reader is bounds-checked: mode bits other than
 /// creative and flight are dropped, the health is clamped to 0..<see cref="PlayerHealth.MaxHealth"/> plus the most gear can add, the air to 0..<see cref="Breath.NetSteps"/>,
 /// the mana max to 1..<see cref="PlayerMana.WireMaxCap"/> and the mana into that max, the gauges to
 /// 0..<see cref="ClimateConfig.NetSteps"/>,
@@ -60,6 +61,7 @@ public static class PlayerStatusCodec
         writer.Write((byte)status.SurfaceBiome);
         writer.Write(status.Heat);
         writer.Write(status.Cold);
+        writer.Write(status.ColdHits);
     }
 
     /// <summary>Reads one status written by <see cref="Write"/>, starting after the message id.</summary>
@@ -87,7 +89,8 @@ public static class PlayerStatusCodec
         var surface = Enum.IsDefined(rawSurface) ? rawSurface : Biome.Forest;
         var heat = Math.Min(reader.ReadByte(), (byte)ClimateConfig.NetSteps);
         var cold = Math.Min(reader.ReadByte(), (byte)ClimateConfig.NetSteps);
+        var coldHits = reader.ReadByte();
         return new PlayerStatusData(modes, health, dead, knockback, lift, air, mana, maxMana, effectMask, cave, isOperator,
-            guardBlocks, surface, heat, cold);
+            guardBlocks, surface, heat, cold, coldHits);
     }
 }

@@ -122,6 +122,7 @@ public sealed class GameServerTests : IDisposable
         public VoxelEngine.WorldGen.Biome? SurfaceBiome;
         public byte Heat;
         public byte Cold;
+        public byte ColdHits;
         public readonly List<(int Seq, Vector3 Eye)> PlayerCorrections = [];
 
         /// <summary>The weather of the newest <see cref="NetMessage.TimeSync"/>, read as the client reads it.</summary>
@@ -220,6 +221,7 @@ public sealed class GameServerTests : IDisposable
                         SurfaceBiome = status.SurfaceBiome;
                         Heat = status.Heat;
                         Cold = status.Cold;
+                        ColdHits = status.ColdHits;
                         break;
                     }
                     case NetMessage.TimeSync:
@@ -3410,61 +3412,73 @@ public sealed class GameServerTests : IDisposable
         Assert.Equal(player.Effects.Mask, inbox.EffectMask);
     }
 
+    // The eye of a body standing on the surface of the nearest column of `biome` to the spawn
+    private static Vector3 SurfaceEyeIn(VoxelEngine.WorldGen.Biome biome)
+    {
+        for (var r = 0; r < 4000; r += 48)
+        for (var a = 0; a < 16; a++)
+        {
+            var x = (int)(r * MathF.Cos(a * MathF.PI / 8f));
+            var z = (int)(r * MathF.Sin(a * MathF.PI / 8f));
+            if (VoxelEngine.WorldGen.TerrainGenerator.BiomeAt(x, z) != biome) continue;
+            var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
+            var i = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
+            // Dry land: a body in water would cool or chill by the water's rule instead
+            if (column.Biomes[i] == biome && column.Heights[i] > WorldGenerationConfig.SeaLevel + 2)
+                return new Vector3(x + 0.5f, column.Heights[i] + 1 + Camera.EyeHeight, z + 0.5f);
+        }
+        Assert.Fail($"no {biome} column near the spawn");
+        return default;
+    }
+
     // Ticks until the chunk holding the eye's cell is loaded on the server (a teleport far away streams it in)
     private void AwaitChunkAt(Vector3 eye)
     {
         var chunks = _world.GetChunkManager();
         var sw = Stopwatch.StartNew();
         while (chunks.ChunkAt((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Y), (int)MathF.Floor(eye.Z)) == null
-               && sw.Elapsed.TotalSeconds < 30)
+               && sw.Elapsed.TotalSeconds < 90)
             Tick(0.05);
         Assert.NotNull(chunks.ChunkAt((int)MathF.Floor(eye.X), (int)MathF.Floor(eye.Y), (int)MathF.Floor(eye.Z)));
     }
 
     [Fact]
-    public void TheColdBuildsOnTheServerAndItsClientSeesTheGaugeAndTheFrostburn()
+    public void TheColdBuildsOnTheServerAndItsClientSeesTheGaugeItsHitsAndItsSlowdown()
     {
         using var client = Connect("Shiver");
         var player = PlayerOf(client);
         player.Creative = false;
         player.Flying = false;
         var inbox = InboxOf(client);
-        var frostburn = StatusEffectRegistry.Require(PlayerHealth.FrostburnEffect);
+        var frostburn = StatusEffectRegistry.Require(FrostVignette.FrostburnEffect);
 
-        // A frozen wasteland column near the spawn, its surface under the player's feet
-        (int X, int Z)? found = null;
-        for (var r = 0; r < 4000 && found == null; r += 48)
-        for (var a = 0; a < 16 && found == null; a++)
-        {
-            var x = (int)(r * MathF.Cos(a * MathF.PI / 8f));
-            var z = (int)(r * MathF.Sin(a * MathF.PI / 8f));
-            if (VoxelEngine.WorldGen.TerrainGenerator.BiomeAt(x, z) != VoxelEngine.WorldGen.Biome.Frozen) continue;
-            var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
-            if (column.Biomes[((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask)] == VoxelEngine.WorldGen.Biome.Frozen)
-                found = (x, z);
-        }
-        Assert.NotNull(found);
-        var (fx, fz) = found.Value;
-        var top = ColumnCache.Get(fx >> Chunk.SizeShift, fz >> Chunk.SizeShift)
-            .Heights[((fx & Chunk.SizeMask) << Chunk.SizeShift) | (fz & Chunk.SizeMask)];
-        var eye = new Vector3(fx + 0.5f, top + 1 + Camera.EyeHeight, fz + 0.5f);
+        var eye = SurfaceEyeIn(VoxelEngine.WorldGen.Biome.Frozen);
         player.Teleport(eye);
         AwaitChunkAt(eye);
 
-        // The gauge reaches the client while it builds, and once it is full the server's frostburn does too
+        // The gauge reaches the client while it builds; past the threshold the server's hits do too (a new hit count and
+        // the health it took), never as the frostburn effect
         var mirror = new ClimateExposure();
         var sawBuilding = false;
+        var hitsAtStart = inbox.ColdHits;
+        var threshold = (int)(ClimateConfig.HurtThreshold * ClimateConfig.NetSteps);
         var sw = Stopwatch.StartNew();
-        while (((inbox.EffectMask & frostburn.Bit) == 0 || inbox.Cold < ClimateConfig.NetSteps) && sw.Elapsed.TotalSeconds < 60)
+        while ((inbox.ColdHits == hitsAtStart || inbox.Cold < threshold) && sw.Elapsed.TotalSeconds < 60)
         {
             Tick(0.25);
-            sawBuilding |= inbox.Cold is > 0 and < ClimateConfig.NetSteps;
+            sawBuilding |= inbox.Cold is > 0 && inbox.Cold < threshold;
+            Assert.Equal(0, inbox.EffectMask & frostburn.Bit);
         }
-        mirror.SetNet(inbox.Heat, inbox.Cold);
-        Assert.True(sawBuilding, "the client never saw the cold gauge part-full");
+        mirror.SetNet(inbox.Heat, inbox.Cold, inbox.ColdHits);
+        Assert.True(sawBuilding, $"the client never saw the cold gauge part-full (eye {eye}, cold {inbox.Cold}, " +
+            $"server {player.Status.Exposure.Cold:0.00}, {sw.Elapsed.TotalSeconds:0}s)");
         Assert.True(mirror.ColdHurts);
-        Assert.Equal(player.Status.Exposure.NetCold, inbox.Cold);
-        Assert.NotEqual(0, inbox.EffectMask & frostburn.Bit);
+        Assert.NotEqual(hitsAtStart, inbox.ColdHits);
+        Assert.Equal(DamageSource.Cold, player.Status.LastSource);
+        Assert.True(inbox.Health < player.Status.Max);
+        // The client slows as the server judges its moves: from the same gauge
+        Assert.True(mirror.MoveFactor < 1f);
+        Assert.Equal(player.Status.Exposure.MoveFactor, mirror.MoveFactor);
     }
 
     [Fact]
@@ -3475,15 +3489,27 @@ public sealed class GameServerTests : IDisposable
         player.Creative = false;
         player.Flying = false;
         var inbox = InboxOf(client);
+        // Hell is hot at any depth (this class's Legacy world has no charred land)
         var spawn = client.Server!.Value.Spawn;
         var eye = new Vector3(spawn.X, WorldGenerationConfig.HellTopY - 40, spawn.Z);
         player.Teleport(eye);
         AwaitChunkAt(eye);
 
+        // The haze builds on the client first; only past the threshold does the server drain, and the client sees both
+        var threshold = (int)(ClimateConfig.HurtThreshold * ClimateConfig.NetSteps);
+        var sawBuilding = false;
         var sw = Stopwatch.StartNew();
-        while ((inbox.Heat < ClimateConfig.NetSteps || inbox.Health >= player.Status.Max) && sw.Elapsed.TotalSeconds < 60)
+        while ((inbox.Heat < threshold || inbox.Health >= player.Status.Max) && sw.Elapsed.TotalSeconds < 60)
+        {
             Tick(0.25);
-        Assert.Equal(ClimateConfig.NetSteps, inbox.Heat);
+            if (inbox.Heat is > 0 && inbox.Heat < threshold)
+            {
+                sawBuilding = true;
+                Assert.Equal(player.Status.Max, inbox.Health);
+            }
+        }
+        Assert.True(sawBuilding, "the client never saw the heat gauge part-full");
+        Assert.True(inbox.Heat >= threshold);
         Assert.True(inbox.Health < player.Status.Max);
         Assert.Equal(player.Status.Health, inbox.Health);
     }

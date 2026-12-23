@@ -513,7 +513,7 @@ public sealed class ServerPlayer : IMobTarget
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
         var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeInLava) && !eyeInLava;
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
-        // Before the effects, so a renewed frostburn ticks this frame; an unloaded body is mild
+        // An unloaded body is mild; a hit changes the health, which marks the status itself
         var heatBefore = Status.Exposure.NetHeat;
         var coldBefore = Status.Exposure.NetCold;
         var climate = known

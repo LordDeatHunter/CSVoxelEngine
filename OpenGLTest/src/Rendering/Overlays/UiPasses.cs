@@ -47,6 +47,10 @@ internal sealed class UiPasses
     // Space between the boss bar block and the look-at label pushed below it
     private const float BossBarLabelGap = 8f;
 
+    // What the frost crystals show, eased frame to frame, and the time of the frame it last advanced
+    private readonly FrostVignette _frost = new();
+    private float? _frostTime;
+
     internal UiPasses(GL gl, RenderManager owner)
     {
         _gl = gl;
@@ -90,14 +94,19 @@ internal sealed class UiPasses
         // droplets streaking down after the eye surfaced (SurfacingDroplets)
         var hitArc = camera?.DamageArcStrength ?? 0f;
         var droplets = camera?.Droplets.Intensity ?? 0f;
-        // ...and so do the climate's frost rim and heat haze, growing with its gauges (none while dead)
-        var frost = health > 0 ? ClimateTint.Strength(climate?.Cold ?? 0f) : 0f;
-        var heat = health > 0 ? ClimateTint.Strength(climate?.Heat ?? 0f) : 0f;
-        if (damageFlash > 0.001f || lowHealth > 0.001f || hitArc > 0.001f || droplets > 0.001f || frost > 0.001f
-            || heat > 0.001f)
+        // ...and so does the climate's heat haze, growing with its gauge (none while dead)
+        var heat = health > 0 ? ClimateTint.Heat(climate?.Heat ?? 0f) : 0f;
+        if (damageFlash > 0.001f || lowHealth > 0.001f || hitArc > 0.001f || droplets > 0.001f || heat > 0.001f)
             _owner.Vignette?.Render(window.Size, damageFlash, lowHealth, time, hitArc,
                 camera?.DamageArcScreenDirection ?? Vector2.Zero,
-                droplets, camera?.Droplets.Seconds ?? 0f, camera?.Droplets.Seed ?? 0, frost, heat);
+                droplets, camera?.Droplets.Seconds ?? 0f, camera?.Droplets.Seed ?? 0, heat);
+
+        // The frost crystals are their own pass over it (they melt away after a death rather than vanish)
+        var frameSeconds = _frostTime is { } last ? Math.Clamp(time - last, 0f, 0.25f) : 0f;
+        _frostTime = time;
+        _frost.Update(frameSeconds, health > 0 ? climate?.Cold ?? 0f : 0f, climate?.ColdHits ?? 0,
+            health > 0 && FrostVignette.IsFrostburned(effectMask));
+        _owner.Ui.Frost.Render(window.Size, _frost);
 
         // The compass and the clock share the top-center strip; the look-at label rides below it
         var hasCompass = camera != null && HasCompassEquipped(inventory);

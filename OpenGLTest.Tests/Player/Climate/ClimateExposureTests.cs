@@ -1,13 +1,15 @@
+using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
 using Xunit;
 
 namespace VoxelEngine.Tests.Player.Climate;
 
 /// <summary>
-/// The climate's gauges (<see cref="ClimateExposure"/>): a hot place fills the heat gauge and only a full gauge drains
-/// health, faster in the deep heat than the scorchlands, water cools quicker than leaving the heat; a cold place fills
-/// the cold gauge, faster in the frozen wasteland and under night, snow and water, a fire thaws it quicker than leaving
-/// the cold, and a full gauge renews the frostburn; worn protection slows both by its share and stops them at full.
+/// The climate's gauges (<see cref="ClimateExposure"/>): a hot place fills the heat gauge and only past its threshold
+/// does it drain health, faster in the deep heat than the scorchlands, water cools quicker than leaving the heat; a cold
+/// place fills the cold gauge, faster in the frozen wasteland and under night, snow and water, a fire thaws it quicker
+/// than leaving the cold; past the threshold the cold lands separate hits, closer together toward full, and it slows the
+/// body more the fuller it is; worn protection slows both by its share and stops them at full.
 /// </summary>
 public sealed class ClimateExposureTests
 {
@@ -31,30 +33,41 @@ public sealed class ClimateExposureTests
         return t;
     }
 
-    // Steps for `seconds`, summing the heat's damage and counting the frostburn renewals
-    private static (int Damage, int Renewals) Run(ClimateExposure exposure, ClimateConditions conditions,
+    // Steps for `seconds`, summing the heat's and the cold's damage
+    private static (int Damage, int Cold) Run(ClimateExposure exposure, ClimateConditions conditions,
         ClimateProtection protection, float seconds)
     {
         var damage = 0;
-        var renewals = 0;
+        var cold = 0;
         for (var t = 0f; t < seconds; t += Dt)
         {
             var step = exposure.Step(Dt, conditions, protection);
             damage += step.HeatDamage;
-            if (step.RenewFrostburn) renewals++;
+            cold += step.ColdDamage;
         }
-        return (damage, renewals);
+        return (damage, cold);
+    }
+
+    // Steps until the gauge read by `gauge` reaches the hurt threshold; false if it never does within the cap
+    private static bool StepToThreshold(ClimateExposure exposure, ClimateConditions conditions,
+        System.Func<ClimateExposure, float> gauge, out int damage)
+    {
+        damage = 0;
+        for (var t = 0f; t < 2000f && gauge(exposure) < ClimateConfig.HurtThreshold; t += Dt)
+        {
+            var step = exposure.Step(Dt, conditions, ClimateProtection.None);
+            damage += step.HeatDamage + step.ColdDamage;
+        }
+        return gauge(exposure) >= ClimateConfig.HurtThreshold;
     }
 
     [Fact]
-    public void TheHeatHurtsOnlyOnceItsGaugeIsFull()
+    public void TheHeatShowsBeforeItHurtsAndDrainsOnlyPastItsThreshold()
     {
         var exposure = new ClimateExposure();
-        var fill = SecondsToFill(exposure, Scorch, ClimateProtection.None, e => e.Heat);
-        Assert.True(fill > 1f, "the heat gauge filled at once");
-
-        var fresh = new ClimateExposure();
-        Assert.Equal(0, Run(fresh, Scorch, ClimateProtection.None, fill * 0.9f).Damage);
+        Assert.True(StepToThreshold(exposure, Scorch, e => e.Heat, out var before));
+        Assert.Equal(0, before);
+        Assert.True(exposure.HeatHurts);
         Assert.True(Run(exposure, Scorch, ClimateProtection.None, 30f).Damage > 0);
     }
 
@@ -141,21 +154,76 @@ public sealed class ClimateExposureTests
     }
 
     [Fact]
-    public void AFullColdGaugeRenewsTheFrostburnAndAFireThawsItFasterThanLeaving()
+    public void BelowItsThresholdTheColdNeverHits()
     {
         var exposure = new ClimateExposure();
-        SecondsToFill(exposure, Frozen, ClimateProtection.None, e => e.Cold);
-        Assert.True(Run(exposure, Frozen, ClimateProtection.None, 5f).Renewals >= 2);
+        Assert.True(StepToThreshold(exposure, Frozen with { Night = true }, e => e.Cold, out var before));
+        Assert.Equal(0, before);
+        Assert.Equal(0, exposure.ColdHits);
+    }
 
+    [Fact]
+    public void PastItsThresholdTheColdLandsSeparateHitsThatComeCloserTogetherTowardFull()
+    {
+        var exposure = new ClimateExposure();
+        Assert.True(StepToThreshold(exposure, Frozen, e => e.Cold, out _));
+
+        // From the threshold to well past full: every hit is its own step, the gaps between them shrink
+        var hitTimes = new System.Collections.Generic.List<float>();
+        var lastStepHit = false;
+        for (var t = 0f; t < 40f; t += Dt)
+        {
+            var hits = exposure.ColdHits;
+            var step = exposure.Step(Dt, Frozen, ClimateProtection.None);
+            var hit = step.ColdDamage > 0;
+            Assert.Equal(hit, exposure.ColdHits != hits);
+            Assert.False(hit && lastStepHit, "two hits in a row: a drain, not separate hits");
+            lastStepHit = hit;
+            if (hit) hitTimes.Add(t);
+        }
+        Assert.True(hitTimes.Count >= 4);
+        var firstGap = hitTimes[1] - hitTimes[0];
+        var lastGap = hitTimes[^1] - hitTimes[^2];
+        Assert.True(lastGap < firstGap, $"the hits did not come closer: {firstGap:0.00}s then {lastGap:0.00}s");
+        // Never further apart than the hit before (a step's rounding aside)
+        for (var i = 2; i < hitTimes.Count; i++)
+            Assert.True(hitTimes[i] - hitTimes[i - 1] <= hitTimes[i - 1] - hitTimes[i - 2] + Dt * 1.5f);
+        Assert.True(ClimateExposure.HitInterval(ClimateConfig.HurtThreshold) > ClimateExposure.HitInterval(1f));
+    }
+
+    [Fact]
+    public void AFireThawsTheColdFasterThanLeavingAndStopsTheHits()
+    {
         var byFire = new ClimateExposure();
         var leaving = new ClimateExposure();
         SecondsToFill(byFire, Frozen, ClimateProtection.None, e => e.Cold);
         SecondsToFill(leaving, Frozen, ClimateProtection.None, e => e.Cold);
         // A fire in the middle of the cold still beats walking out of it
-        var (_, renewals) = Run(byFire, Frozen with { Warmed = true }, ClimateProtection.None, 3f);
+        var (_, hits) = Run(byFire, Frozen with { Warmed = true }, ClimateProtection.None, 3f);
         Run(leaving, ClimateConditions.Mild, ClimateProtection.None, 3f);
-        Assert.Equal(0, renewals);
         Assert.True(byFire.Cold < leaving.Cold);
+        Assert.True(byFire.Cold < ClimateConfig.HurtThreshold);
+        Assert.True(hits <= ClimateConfig.ColdHitDamage, "the hits went on by the fire");
+    }
+
+    [Fact]
+    public void TheColdSlowsTheBodyMoreTheFullerItIs()
+    {
+        var exposure = new ClimateExposure();
+        var factors = new System.Collections.Generic.List<float>();
+        for (var t = 0f; t < 200f && exposure.Cold < 1f; t += Dt)
+        {
+            exposure.Step(Dt, Frozen, ClimateProtection.None);
+            factors.Add(exposure.MoveFactor);
+        }
+        Assert.Equal(1f, factors[0]);
+        for (var i = 1; i < factors.Count; i++)
+            Assert.True(factors[i] <= factors[i - 1]);
+        // No sudden drop: no one step takes off more than a small slice of the walk
+        for (var i = 1; i < factors.Count; i++)
+            Assert.True(factors[i - 1] - factors[i] < 0.05f);
+        Assert.True(factors[^1] < 1f);
+        Assert.True(factors[^1] > 0f);
     }
 
     [Fact]
@@ -172,19 +240,48 @@ public sealed class ClimateExposureTests
     }
 
     [Fact]
-    public void AMirrorShowsAFullGaugeOnlyWhenTheServersIsFull()
+    public void AColdHitFlashesOnlyTheCrystalsWhileEveryOtherBlowFlashesTheScreen()
+    {
+        var cold = new PlayerHealth();
+        cold.TakeDamage(2, DamageSource.Cold);
+        Assert.True(cold.Health < cold.Max);
+        Assert.Equal(0f, cold.DamageFlash);
+
+        var lava = new PlayerHealth();
+        lava.TakeDamage(2, DamageSource.Lava);
+        Assert.True(lava.DamageFlash > 0f);
+    }
+
+    [Fact]
+    public void AMirrorTellsWhenAStatusBroughtANewColdHit()
+    {
+        // The client bills a status's health drop as the cold's exactly when the hit count moved with it
+        var mirror = new ClimateExposure();
+        Assert.True(mirror.SetNet(0, 255, 1));
+        Assert.False(mirror.SetNet(0, 255, 1));
+        Assert.True(mirror.SetNet(0, 255, 2));
+        // The count wraps: a wrapped step is still a new hit
+        mirror.SetNet(0, 255, 255);
+        Assert.True(mirror.SetNet(0, 255, 0));
+    }
+
+    [Fact]
+    public void AMirrorShowsTheHurtOnlyWhenTheServersGaugeHurtsAndSlowsTheSame()
     {
         var server = new ClimateExposure();
         var mirror = new ClimateExposure();
-        // Just short of full: the client must not see it hurt yet
-        while (server.Cold < 0.99f)
+        // Just short of the threshold: the client must not see it hurt yet
+        while (server.Cold < ClimateConfig.HurtThreshold - 0.005f)
             server.Step(Dt, Frozen, ClimateProtection.None);
-        mirror.SetNet(server.NetHeat, server.NetCold);
+        mirror.SetNet(server.NetHeat, server.NetCold, server.ColdHits);
         Assert.False(mirror.ColdHurts);
         Assert.True(mirror.Cold > 0f);
+        Assert.Equal(server.MoveFactor, mirror.MoveFactor);
 
-        SecondsToFill(server, Frozen, ClimateProtection.None, e => e.Cold);
-        mirror.SetNet(server.NetHeat, server.NetCold);
+        Run(server, Frozen, ClimateProtection.None, 20f);
+        mirror.SetNet(server.NetHeat, server.NetCold, server.ColdHits);
         Assert.True(mirror.ColdHurts);
+        Assert.Equal(server.ColdHits, mirror.ColdHits);
+        Assert.Equal(server.MoveFactor, mirror.MoveFactor);
     }
 }

@@ -11,8 +11,8 @@ namespace VoxelEngine.Rendering.Overlays.Climate;
 /// <summary>
 /// The climate gauge on the HUD: while the heat or cold gauge (<see cref="ClimateExposure"/>, stepped in singleplayer,
 /// mirrored on a client) is above zero, a thermometer icon sits just right of the hearts, the cold one blue and the
-/// heat one red, with a small liquid bar under it filling with the gauge; at a full gauge (when it hurts) the icon
-/// throbs. Both show side by side in the rare place that is both. Owns the two icon textures; draws through the
+/// heat one red, with a small liquid bar under it filling with the gauge and a notch where it starts to hurt
+/// (<see cref="ClimateConfig.HurtThreshold"/>); past the notch the icon throbs. Both show side by side in the rare place that is both. Owns the two icon textures; draws through the
 /// <see cref="UIRenderer"/> primitives. Render thread only.
 /// </summary>
 internal sealed class ClimateGaugeRenderer : IDisposable
@@ -26,6 +26,7 @@ internal sealed class ClimateGaugeRenderer : IDisposable
     private const float IconLift = 5f;
 
     private static readonly Rgba Track = Rgba.Gray(0.04f, 0.6f);
+    private static readonly Rgba Notch = Rgba.Gray(0.95f, 0.85f);
     private static readonly LiquidBarStyle ColdLiquid = new(new Rgba(40, 96, 170), new Rgba(176, 232, 255), 0.12f, 2.4f);
     private static readonly LiquidBarStyle HeatLiquid = new(new Rgba(150, 40, 14), new Rgba(255, 178, 64), 0.18f, 1.6f);
 
@@ -73,7 +74,10 @@ internal sealed class ClimateGaugeRenderer : IDisposable
         _ui.DrawTexture(iconCenter, new Vector2(IconSize * throb), icon);
         ghost = LiquidBar.StepGhost(ghost, share, dt);
         var barCenter = new Vector2(rowCenter.X, iconCenter.Y + IconSize * 0.5f + BarGap + BarHeight * 0.5f);
-        _ui.LiquidBars.Draw(barCenter, LiquidBar.For(style, Track, new Vector2(IconSize + 4f, BarHeight), share, ghost, time));
+        var barSize = new Vector2(IconSize + 4f, BarHeight);
+        _ui.LiquidBars.Draw(barCenter, LiquidBar.For(style, Track, barSize, share, ghost, time));
+        var notchX = barCenter.X - barSize.X * 0.5f + barSize.X * ClimateConfig.HurtThreshold;
+        _ui.DrawRect(new Vector2(notchX, barCenter.Y), new Vector2(2f, BarHeight + 4f), Notch);
     }
 
     public void Dispose()

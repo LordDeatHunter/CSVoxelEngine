@@ -48,12 +48,11 @@ public sealed class StatusEffectSet
     /// Applies <paramref name="effect"/> for its duration times <paramref name="durationScale"/> (clamped
     /// to 0..<see cref="StatusEffectConfig.MaxDurationScale"/>). An effect already active keeps its tick
     /// clock and takes the longer of the two remaining times, so re-applying refreshes rather than stacks.
-    /// False when the scaled duration is not positive. Worn immunity (<see cref="ImmunityCheck"/>) refuses it unless
-    /// <paramref name="ignoreImmunity"/>: the weather's frostburn, which the Frostward charm does not ward off.
+    /// False when the scaled duration is not positive.
     /// </summary>
-    public bool Apply(StatusEffect effect, float durationScale, bool ignoreImmunity = false)
+    public bool Apply(StatusEffect effect, float durationScale)
     {
-        if (!ignoreImmunity && ImmunityCheck?.Invoke(effect.Name) == true)
+        if (ImmunityCheck?.Invoke(effect.Name) == true)
             return false;
         var duration = effect.DurationSeconds * Math.Clamp(durationScale, 0f, StatusEffectConfig.MaxDurationScale);
         if (!(duration > 0f))

@@ -12,7 +12,8 @@ namespace VoxelEngine.Tests.Player.Climate;
 /// Climate protection is data on <c>equip</c> (<see cref="GearStatsCalculator.Climate"/>): worn shares sum and clamp;
 /// the leather set worn whole is full warmth and any piece short of it is not; no other armor set is warm and only the
 /// rimesteel set cools, fully, in every heat; the rime amulet cools fully in the scorchlands and only partly deep; and
-/// the Frostward charm wards off frost magic but not the weather's frostburn.
+/// the Frostward charm wards off frost magic but not the weather's cold, which hits on its own and never sets the
+/// frostburn effect; the heat and the cold both bypass armor and spare a creative player.
 /// </summary>
 public sealed class ClimateProtectionTests
 {
@@ -97,25 +98,46 @@ public sealed class ClimateProtectionTests
     {
         var health = new PlayerHealth();
         health.ApplyGear(Wearing("frost_charm").Equipment, simulatesMana: true);
-        var frostburn = StatusEffectRegistry.Require(PlayerHealth.FrostburnEffect);
+        var frostburn = StatusEffectRegistry.Require(FrostVignette.FrostburnEffect);
 
         // A spell's or a mob's frostburn is refused
         Assert.False(health.Effects.Apply(frostburn, 1f));
 
-        // The weather's is not: a full cold gauge in the frozen wasteland sets it in
+        // The weather still bites through it: its own cold hits, never the frostburn effect
         var frozen = new ClimateConditions(HeatLevel.None, ColdLevel.Frozen);
-        for (var t = 0f; t < 600f && !health.Effects.IsActive(frostburn); t += 0.05f)
+        for (var t = 0f; t < 600f && health.LastSource != DamageSource.Cold; t += 0.05f)
             health.UpdateClimate(0.05f, frozen, immune: false);
-        Assert.True(health.Effects.IsActive(frostburn));
+        Assert.Equal(DamageSource.Cold, health.LastSource);
+        Assert.False(health.Effects.IsActive(frostburn));
     }
 
     [Fact]
-    public void TheHeatBypassesArmorAndCreativeIsSpared()
+    public void TheWeathersColdNeverSetsTheFrostburnEffectSoItsDamageNeverStacks()
+    {
+        var health = new PlayerHealth();
+        var frostburn = StatusEffectRegistry.Require(FrostVignette.FrostburnEffect);
+        var frozen = new ClimateConditions(HeatLevel.None, ColdLevel.Frozen, Night: true);
+        for (var t = 0f; t < 120f && !health.IsDead; t += 0.05f)
+        {
+            health.UpdateClimate(0.05f, frozen, immune: false);
+            Assert.False(health.Effects.IsActive(frostburn));
+        }
+        Assert.True(health.Health < health.Max);
+    }
+
+    [Fact]
+    public void TheHeatBypassesArmorAndCreativeIsSpared() => ClimateBypassesArmor(new ClimateConditions(HeatLevel.Deep, ColdLevel.None),
+        DamageSource.Heat);
+
+    [Fact]
+    public void TheColdBypassesArmorAndCreativeIsSpared() => ClimateBypassesArmor(new ClimateConditions(HeatLevel.None, ColdLevel.Frozen),
+        DamageSource.Cold);
+
+    private static void ClimateBypassesArmor(ClimateConditions deep, DamageSource source)
     {
         var armored = new PlayerHealth();
         armored.ApplyGear(Wearing(Set("steel")).Equipment, simulatesMana: true);
         var bare = new PlayerHealth();
-        var deep = new ClimateConditions(HeatLevel.Deep, ColdLevel.None);
         var creative = new PlayerHealth();
         var (armoredStart, bareStart) = (armored.Health, bare.Health);
         // Until the bare body has lost some health but is still alive, so both took the same blows
@@ -127,8 +149,8 @@ public sealed class ClimateProtectionTests
         }
         Assert.False(bare.IsDead);
         Assert.Equal(bareStart - bare.Health, armoredStart - armored.Health);
-        Assert.Equal(DamageSource.Heat, bare.LastSource);
+        Assert.Equal(source, bare.LastSource);
         Assert.Equal(PlayerHealth.MaxHealth, creative.Health);
-        Assert.Equal(0f, creative.Exposure.Heat);
+        Assert.Equal(0f, creative.Exposure.Heat + creative.Exposure.Cold);
     }
 }

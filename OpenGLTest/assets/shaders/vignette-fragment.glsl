@@ -16,9 +16,8 @@ uniform vec2 uHitArcDir;
 uniform float uDroplets;
 uniform float uDropletTime;
 uniform float uDropletSeed;
-// The climate's edge tints, 0..1 (ClimateTint.Strength): uFrost a rim of ice creeping in from the frame's edges as the
-// cold gauge fills, uHeat a shimmering orange haze as the heat gauge fills. 0 draws nothing.
-uniform float uFrost;
+// The climate's heat haze, 0..1 (ClimateTint.Heat): a shimmering orange haze as the heat gauge fills. 0 draws nothing.
+// (The cold's frost crystals are their own pass, frost-vignette-fragment.glsl.)
 uniform float uHeat;
 uniform float uTime;
 
@@ -91,30 +90,6 @@ vec4 Droplets(vec2 p)
     return vec4(color, min(alpha, 1.0));
 }
 
-// Smooth value noise over hashed lattice corners, for the frost's ragged reach
-float ValueNoise(vec2 p)
-{
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(Hash(i), Hash(i + vec2(1.0, 0.0)), f.x), mix(Hash(i + vec2(0.0, 1.0)), Hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
-// The frost rim as (color, alpha): ice reaching in from the nearest edge (aspect-corrected, so it is as thick on every
-// side), its reach ragged in fingers, its body crystalline in small blocky cells with darker veins between them.
-vec4 FrostRim(vec2 uv)
-{
-    vec2 halfExtent = vec2(uResolution.x / uResolution.y, 1.0);
-    vec2 p = (uv - 0.5) * 2.0 * halfExtent;
-    float inset = min(halfExtent.x - abs(p.x), halfExtent.y - abs(p.y));
-    float fingers = ValueNoise(p * 4.0 + 7.3) * 0.65 + ValueNoise(p * 11.0 - 3.1) * 0.35;
-    float reach = uFrost * (0.12 + 0.38 * fingers);
-    float rim = 1.0 - smoothstep(reach * 0.55, reach, inset);
-    float crystal = Hash(floor(gl_FragCoord.xy / 5.0) + 17.0);
-    vec3 color = mix(vec3(0.42, 0.64, 0.90), vec3(0.84, 0.94, 1.0), step(0.32, crystal));
-    return vec4(color, rim * (0.55 + 0.30 * crystal) * min(1.0, uFrost * 1.6));
-}
-
 // The heat haze as (color, alpha): a broad orange glow hugging the frame, wavering in slow horizontal bands
 vec4 HeatHaze(float radius, vec2 uv)
 {
@@ -181,16 +156,10 @@ void main()
     // ...and the drops their own pale colors, by theirs
     color = mix(color, drops.rgb, drops.a / max(red + drops.a, 1e-4));
 
-    // The climate's tints lie under the red: the hit and the low health still read through them
+    // The heat haze lies under the red: the hit and the low health still read through it
     vec4 climate = vec4(0.0);
-    if (uFrost > 0.0)
-        climate = FrostRim(uv);
     if (uHeat > 0.0)
-    {
-        vec4 haze = HeatHaze(radius, uv);
-        float a = climate.a + haze.a * (1.0 - climate.a);
-        climate = vec4((climate.rgb * climate.a + haze.rgb * haze.a * (1.0 - climate.a)) / max(a, 1e-4), a);
-    }
+        climate = HeatHaze(radius, uv);
     climate.a = clamp(climate.a, 0.0, 1.0);
     float outA = alpha + climate.a * (1.0 - alpha);
     vec3 outColor = (color * alpha + climate.rgb * climate.a * (1.0 - alpha)) / max(outA, 1e-4);

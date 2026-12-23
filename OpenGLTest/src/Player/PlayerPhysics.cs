@@ -315,9 +315,9 @@ internal sealed class PlayerPhysics
             moveSpeed *= camera.ChargingHeavy ? CombatConfig.HeavyChargeMoveFactor : CombatConfig.GuardMoveFactor;
         if (aimingCharge) moveSpeed *= PlayerConfig.ChargeMoveFactor;
         // Pass-through blocks scale the walk instead of blocking it; flight is noclip.
-        // A slowing status effect (frostburn) scales the same way; flight ignores both.
+        // A slowing status effect (frostburn) or the cold scales the same way, the slower of the two; flight ignores them.
         camera.SetMovementFactor(BlockMoveFactor(camera, chunkManager));
-        var statusFactor = camera.Effects?.MoveFactor ?? 1f;
+        var statusFactor = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor);
         if (!camera.IsFlying) moveSpeed *= camera.MovementFactor * statusFactor * camera.GearMoveFactor;
         // Lava is denser than water: body contact drags the walk (and the stroke below) to a crawl,
         // so a sprint cannot carry through a shallow dip.
