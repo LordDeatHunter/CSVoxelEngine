@@ -1,0 +1,9 @@
+{
+  // Old linen unwound from a mummy (loot "mummy"): a weak bandage. Heals less than a cotton bandage (use.heals).
+  // Committed placeholder sprite.
+  "name": "Mummy Wrap",
+  "description": "Hold right-click to bind a wound. Old linen: it heals a little.",
+  "texture": "assets/textures/items/mummy_wrap.png",
+  "use": { "action": "heal", "seconds": 1.2, "sfx": "heal" },
+  "heals": 8
+}

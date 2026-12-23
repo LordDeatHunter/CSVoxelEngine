@@ -1,0 +1,18 @@
+{
+  // A painted sarcophagus lying north-south, its head end (the painted front) on north, a little narrower and lower
+  // than a cell so it reads as a coffin and its facing can turn it (no face spans a whole cell side).
+  "textures": { "particle": "#side" },
+  "elements": [
+    {
+      "from": [1.5, 0, 0.5], "to": [14.5, 13, 15.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#top" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#bottom" }
+      }
+    }
+  ]
+}

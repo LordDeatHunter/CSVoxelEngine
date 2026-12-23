@@ -1,0 +1,9 @@
+{
+  // A fluted sandstone pillar: the portico's colonnade, the halls' columns, the spiral stairs' cores. Site-locked.
+  "name": "Pyramid Pillar",
+  "model": { "parent": "block/cube_column", "textures": { "end": "pyramid_pillar_top", "side": "pyramid_pillar" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

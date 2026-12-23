@@ -1,0 +1,19 @@
+{
+  // Bronze-gray spikes standing in a cell: sprung out of a spike trap's tile for a moment, or set for good in the
+  // floor of a crumbling floor's pit. Walk-through, but a body among them is pricked every half second (contactDamage,
+  // players; PyramidTraps bills the mobs).
+  "name": "Spikes",
+  "model": { "parent": "block/cross", "textures": { "cross": "spike_trap_spikes" } },
+  "hardness": 3,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "loot": "none",
+  "blocksSight": false,
+  "contactDamage": 8,
+  "sfx": "hit_metal",
+  "siteLocked": true
+}

@@ -1,0 +1,18 @@
+{
+  // A painted sarcophagus, lying along the facing: its painted end looks out of the facing side. A mummy sleeps in each
+  // one a pyramid's tombs, sand room, false burial chamber and burial chamber hold, and rises out of it when a player
+  // comes near (PyramidManager); the sarcophagus stays. Site-locked.
+  "name": "Sarcophagus",
+  "model": {
+    "parent": "block/sarcophagus",
+    "textures": { "front": "sarcophagus_front", "side": "sarcophagus_side", "top": "sarcophagus_top", "bottom": "sarcophagus_bottom" }
+  },
+  "facing": "horizontal",
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.09375, 0, 0.03125], "max": [0.90625, 0.8125, 0.96875] },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

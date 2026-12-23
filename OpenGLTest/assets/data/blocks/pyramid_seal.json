@@ -1,0 +1,10 @@
+{
+  // The treasury's sealed door: gold on a blue band, across the passage from the burial chamber. It opens (PyramidManager
+  // clears it) the moment the pharaoh falls. Site-locked, so nothing opens it sooner.
+  "name": "Pharaoh's Seal",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_seal" } },
+  "sfx": "hit_rock",
+  "hasItem": false,
+  "loot": "none",
+  "siteLocked": true
+}

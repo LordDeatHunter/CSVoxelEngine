@@ -1,0 +1,10 @@
+{
+  // A pressure plate in a pyramid floor, marked with a carved eye: stepping on one sets off its room's trap (the dart
+  // hall's darts, the boulder lane's boulder). Readable on purpose: a careful walker steps round them. Site-locked.
+  "name": "Pressure Tile",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "pyramid_pressure_tile", "bottom": "pyramid_bricks", "side": "pyramid_bricks" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

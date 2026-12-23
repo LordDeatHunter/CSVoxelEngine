@@ -454,6 +454,12 @@ public sealed class BlockDefinition
     /// (<c>Chunk.CollapseWriteAt</c>) may replace it. Default false; never on a fluid.</summary>
     public bool? Unbreakable { get; set; }
 
+    /// <summary>Whether the block is unbreakable while the structure holding it stands unconquered (a desert pyramid's
+    /// bricks until its pharaoh falls): every gameplay path that refuses an <see cref="Unbreakable"/> block refuses this
+    /// one too where the world's site lock (<c>ChunkManager.SiteLock</c>) holds its cell, and treats it as an ordinary
+    /// block everywhere else. Default false; the same field rules as <see cref="Unbreakable"/>.</summary>
+    public bool? SiteLocked { get; set; }
+
     /// <summary>Whether the block hides the sky from every cell under it inside a chunk's light
     /// volume: the battle tower's interior darkness (see <c>ChunkLighting.ComputeLight</c>).
     /// Default false; only on a solid, opaque, plain model block that does not pass light.</summary>

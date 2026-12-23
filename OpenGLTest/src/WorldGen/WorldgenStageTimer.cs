@@ -159,6 +159,8 @@ internal sealed class WorldgenStageTimer
         WaterSeal,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
+        /// <summary>PyramidPlacement.Stamp, the desert pyramids (Dynamic only).</summary>
+        Pyramids,
         /// <summary>CloudPatchGenerator.Stamp.</summary>
         Clouds,
         /// <summary>CloudSeaGenerator.Stamp.</summary>

@@ -1,0 +1,14 @@
+{
+  // The pyramid's ring pool, nested by pyramid_reward and pyramid_treasury: the place the chest-only rings join when
+  // they land (another change owns them); until then the plain precious rings stand in.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/gold_ring", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/silver_ring", "rarity": { "min": "rare", "max": "legendary" } },
+        { "item": "item/electrum_ring", "rarity": { "min": "rare", "max": "legendary" } }
+      ]
+    }
+  ]
+}

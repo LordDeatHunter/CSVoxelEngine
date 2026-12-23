@@ -1,0 +1,19 @@
+{
+  // The pharaoh's treasury chest, one per pyramid behind the seal that opens when the pharaoh falls: the sealed retort
+  // always, the pharaoh's khopesh always, iron blooms, an epic to legendary trinket and a roll on the ring pool.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "pyramid_supplies" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/sealed_retort" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/pharaohs_khopesh" } ] },
+    { "rolls": 1, "entries": [ { "item": "item/bloom", "count": { "min": 3, "max": 5 } } ] },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/gold_ring", "rarity": { "min": "epic", "max": "legendary" } },
+        { "item": "item/feather_charm", "rarity": { "min": "epic", "max": "legendary" } }
+      ]
+    },
+    { "rolls": 1, "entries": [ { "table": "pyramid_rings" } ] }
+  ]
+}

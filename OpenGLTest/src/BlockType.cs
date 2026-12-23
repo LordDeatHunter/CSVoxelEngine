@@ -177,6 +177,9 @@ public sealed record BlockType
     // Blocks no gameplay path may remove (IsUnbreakable); only Chunk.CollapseWriteAt replaces one
     internal static bool[] UnbreakableById = new bool[256];
 
+    // Blocks unbreakable while their structure stands (IsSiteLocked, ChunkManager.IsUnbreakableAt)
+    internal static bool[] SiteLockedById = new bool[256];
+
     // Legacy authored marker on battle-tower bricks. Sky cover itself follows !PassesLightById.
     internal static bool[] CoversSkyById = new bool[256];
 
@@ -833,6 +836,9 @@ public sealed record BlockType
     /// <summary>Whether no gameplay path may remove this block (see <see cref="IsUnbreakable"/>).</summary>
     public bool Unbreakable { get; init; }
 
+    /// <summary>Whether the block is unbreakable while its structure stands (see <see cref="IsSiteLocked"/>).</summary>
+    public bool SiteLocked { get; init; }
+
     /// <summary>Whether the block hides the sky from every cell under it in a light volume (see
     /// <see cref="CoversSkyById"/>).</summary>
     public bool CoversSky { get; init; }
@@ -1092,6 +1098,11 @@ public sealed record BlockType
     /// all leave it. The one sanctioned write over it is <c>Chunk.CollapseWriteAt</c>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsUnbreakable(ushort blockId) => UnbreakableById[blockId];
+
+    /// <summary>Whether the block is unbreakable while the structure holding it stands (its <c>siteLocked</c> JSON flag).
+    /// Positional: ask <c>ChunkManager.IsUnbreakableAt</c>, which reads the world's site lock.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsSiteLocked(ushort blockId) => SiteLockedById[blockId];
 
     /// <summary>Whether a fluid or a placement may overwrite the cell without destroying
     /// anything worth keeping: air, plus the fragile <see cref="NeedsSupport"/> blocks, which

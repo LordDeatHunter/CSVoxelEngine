@@ -1,0 +1,9 @@
+{
+  // A station part found only in a desert pyramid's treasury (loot "pyramid_treasury", one per pyramid) and, rarely,
+  // in the deep forge hall's vault. It does nothing on its own yet: the smeltery it gates is another change.
+  // Committed placeholder sprite.
+  "name": "Sealed Retort",
+  "description": "A glass-and-bronze vessel sealed with the pharaoh's wax. Some smeltery could use it.",
+  "texture": "assets/textures/items/sealed_retort.png",
+  "rarity": "epic"
+}

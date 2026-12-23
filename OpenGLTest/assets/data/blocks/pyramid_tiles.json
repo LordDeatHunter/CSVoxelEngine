@@ -1,0 +1,9 @@
+{
+  // The pyramid's floor tile: every room and passage floor, the porch and the tops of its steps. Site-locked.
+  "name": "Pyramid Tiles",
+  "model": { "parent": "block/cube_all", "textures": { "all": "pyramid_tiles" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

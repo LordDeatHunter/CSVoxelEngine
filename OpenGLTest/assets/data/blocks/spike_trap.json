@@ -1,0 +1,10 @@
+{
+  // A spike trap's floor tile, holed for the spikes under it. A body stepping on it arms it: the tips show
+  // (spike_trap_armed), then the spikes spring up through the cell above and sink again (PyramidTraps). Site-locked.
+  "name": "Spike Trap",
+  "model": { "parent": "block/cube_bottom_top", "textures": { "top": "spike_trap", "bottom": "pyramid_bricks", "side": "pyramid_bricks" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

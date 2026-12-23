@@ -1,0 +1,11 @@
+{
+  // A dart trap: a brick with a dart's mouth on every face, set into a dart hall's side wall (only its room face shows).
+  // A step on a pressure tile of its row clicks it and it spits a dart across the hall a moment later (PyramidTraps,
+  // which knows the wall it stands in). Site-locked.
+  "name": "Dart Trap",
+  "model": { "parent": "block/cube_all", "textures": { "all": "dart_trap" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "siteLocked": true
+}

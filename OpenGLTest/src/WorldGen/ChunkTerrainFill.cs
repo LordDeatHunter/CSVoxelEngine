@@ -14,6 +14,7 @@ using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Sky;
 using VoxelEngine.WorldGen.Uplands;
@@ -627,6 +628,17 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Towers);
+
+        // The desert pyramids: their bricks into the mass the heightmap raised (so the far LOD and the sun already see
+        // it), their rooms, stairs and crypt carved through it, after the scatter so they clear what stood on the steps.
+        // A site rejects a chunk outside its rows itself; most chunk columns pay a few hash and box rejects.
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic)
+        {
+            var state = chunk.StateArray;
+            PyramidPlacement.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Pyramids);
 
         // The sky layers, into air only: a chunk straddling the cloud slab under a tall tree's reach
         StampSky(chunk, blocks, worldX0, lowerBoundY, worldZ0, stampGates, timer);

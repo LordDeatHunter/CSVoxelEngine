@@ -94,7 +94,7 @@ internal sealed class BlockEditor
         if (!IsPlaying) return false;
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
         if (!_chunkManager.TryGetCell(x, y, z, out var id, out _) || id == 0 || BlockType.IsFluid(id)
-            || BlockType.IsUnbreakable(id))
+            || _chunkManager.IsUnbreakableAt(id, x, y, z))
             return false;
         RemoveBlock(cell, player);
         // A broken trunk root stays behind as its stump, so the cell need not end as air, only as something else
@@ -138,7 +138,7 @@ internal sealed class BlockEditor
 
         // Nothing removes an unbreakable block, creative and a client's prediction included: no
         // debris, no hooks, no BlockEdited
-        if (BlockType.IsUnbreakable(brokenId)) return;
+        if (_chunkManager.IsUnbreakableAt(brokenId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z)) return;
 
         _debris.Burst(blockPos, brokenId, ParticleConfig.BlockDebrisOnBreak,
             columns: _chunkManager.ColumnSource);
