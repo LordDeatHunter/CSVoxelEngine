@@ -439,7 +439,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   `items/greater_orb_<name>.png` (17), their masks under `items_emissive/` and `arcana/orb_fill.png` (5 frames of
   32x32), all from `tools/generate-arcana-orbs.py` (interiors are pixel maps in the script). Redraw by hand and
   delete the map from the generator. Keep: 32x32, the shared glass shell at the same place (22-texel disc centered
-  on the sprite; two texels higher on the greater orbs, in their brass setting), a mask per filled orb that is
+  on the sprite; two texels higher on the greater orbs, in a brass setting that leaves the interior clear), a mask per filled orb that is
   white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
   `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py`. Replace a strip with

@@ -8,8 +8,9 @@ Writes, under OpenGLTest/assets/textures:
 
 An orb is one shared glass shell (a 22-texel disc in a one-texel ink contour, a lit rim, a glint) around a 20x20
 interior that is a hand-placed pixel map per aspect, never a recolor: fire licks, void swallows a ring of light, time
-has a hand going round. A greater orb is the same shell held in a brass claw setting, with the interior's ground
-lifted, a glowing band inside the glass and a bright heart.
+has a hand going round. A greater orb is the same shell in a brass setting that holds it by the rim (a cradle arm,
+four short claws, a cap, a stepped foot) so the whole interior shows, and its interior is a second, fuller map of
+its own (GREATER): an inferno with a white heart, a snow crystal, a thunderhead with three bolts.
 
 Interior map keys: '.' the orb's ground color, k/d/m/l/w the aspect's ramp, 'o' ink, other letters the orb's own
 extra swatches. Only the 20-texel disc of a map is used; its corners are cut by the glass.
@@ -43,7 +44,6 @@ ORBS = {}    # name -> 20 rows
 GROUND = {}  # name -> hex of the '.' color
 EXTRA = {}   # name -> {key: hex}
 GLOW_EXTRA = {}  # name -> extra keys that glow
-HEART = {}   # name -> (x, y) of a greater orb's 2x2 heart, or None for no heart
 
 ORBS["empty"] = [
     "....................",
@@ -93,7 +93,6 @@ ORBS["fire"] = [  # flames licking up the glass
     ".......mmmmmm.......",
 ]
 GROUND["fire"] = "3A0E0A"
-HEART["fire"] = (9, 14)
 
 ORBS["frost"] = [  # ice growing in from the glass
     "....................",
@@ -118,7 +117,6 @@ ORBS["frost"] = [  # ice growing in from the glass
     ".......mmmmmm.......",
 ]
 GROUND["frost"] = "123A6E"
-HEART["frost"] = (9, 7)
 
 ORBS["water"] = [  # a swell with a bubble above it
     "....................",
@@ -143,7 +141,6 @@ ORBS["water"] = [  # a swell with a bubble above it
     ".......dddddd.......",
 ]
 GROUND["water"] = "0C1E4A"
-HEART["water"] = (9, 14)
 
 ORBS["earth"] = [  # strata below, stones adrift above
     "....................",
@@ -168,7 +165,6 @@ ORBS["earth"] = [  # strata below, stones adrift above
     ".......kkkkkk.......",
 ]
 GROUND["earth"] = "2A1A16"
-HEART["earth"] = (9, 9)
 
 ORBS["air"] = [  # two gusts coiling
     "....................",
@@ -193,7 +189,6 @@ ORBS["air"] = [  # two gusts coiling
     "....................",
 ]
 GROUND["air"] = "3E6E68"
-HEART["air"] = (10, 12)
 
 ORBS["growth"] = [  # a shoot unfolding four leaves
     "....................",
@@ -219,7 +214,6 @@ ORBS["growth"] = [  # a shoot unfolding four leaves
 ]
 GROUND["growth"] = "0E2A12"
 EXTRA["growth"] = {"s": "6A4A2A", "t": "4A3020"}
-HEART["growth"] = (9, 9)
 
 ORBS["storm"] = [  # a thunderhead and its bolt
     "....................",
@@ -245,7 +239,6 @@ ORBS["storm"] = [  # a thunderhead and its bolt
 ]
 GROUND["storm"] = "1E1A38"
 EXTRA["storm"] = {"c": "4A4668", "C": "6E6A90"}
-HEART["storm"] = (8, 12)
 
 ORBS["void"] = [  # a hole swallowing a ring of light
     "....................",
@@ -270,7 +263,6 @@ ORBS["void"] = [  # a hole swallowing a ring of light
     "....................",
 ]
 GROUND["void"] = "0C0612"
-HEART["void"] = None
 
 ORBS["light"] = [  # a core that rays out to the glass
     "....................",
@@ -295,7 +287,6 @@ ORBS["light"] = [  # a core that rays out to the glass
     "....................",
 ]
 GROUND["light"] = "C89A3A"
-HEART["light"] = None
 
 ORBS["blood"] = [  # a pool, and runs down the inside of the glass
     "....................",
@@ -320,7 +311,6 @@ ORBS["blood"] = [  # a pool, and runs down the inside of the glass
     ".......dddddd.......",
 ]
 GROUND["blood"] = "24060E"
-HEART["blood"] = (9, 15)
 
 ORBS["time"] = [  # a dial: twelve marks, a hand and where it just was
     "....................",
@@ -345,7 +335,6 @@ ORBS["time"] = [  # a dial: twelve marks, a hand and where it just was
     "....................",
 ]
 GROUND["time"] = "2A1C0C"
-HEART["time"] = (9, 9)
 
 ORBS["gravity"] = [  # motes falling onto a dense body in its well
     "....................",
@@ -370,7 +359,6 @@ ORBS["gravity"] = [  # motes falling onto a dense body in its well
     ".......llllll.......",
 ]
 GROUND["gravity"] = "14102E"
-HEART["gravity"] = (9, 14)
 
 ORBS["mirror"] = [  # panes that each catch a different light
     "dddddddddlllllllllll",
@@ -395,7 +383,6 @@ ORBS["mirror"] = [  # panes that each catch a different light
     "dddddddddddkmmmmmmmm",
 ]
 GROUND["mirror"] = "4A5A72"
-HEART["mirror"] = (9, 8)
 
 ORBS["hunger"] = [  # jaws closing on the dark
     "....................",
@@ -420,7 +407,6 @@ ORBS["hunger"] = [  # jaws closing on the dark
     "....................",
 ]
 GROUND["hunger"] = "141A06"
-HEART["hunger"] = (9, 9)
 
 ORBS["echo"] = [  # rings leaving a struck point
     "....................",
@@ -445,7 +431,6 @@ ORBS["echo"] = [  # rings leaving a struck point
     "....................",
 ]
 GROUND["echo"] = "06241E"
-HEART["echo"] = None
 
 ORBS["metal"] = [  # shards crossed in a heap
     "....................",
@@ -470,7 +455,6 @@ ORBS["metal"] = [  # shards crossed in a heap
     "....................",
 ]
 GROUND["metal"] = "161A22"
-HEART["metal"] = (9, 10)
 
 ORBS["soul"] = [  # a wisp looking out
     "....................",
@@ -495,7 +479,6 @@ ORBS["soul"] = [  # a wisp looking out
     "....................",
 ]
 GROUND["soul"] = "2A1030"
-HEART["soul"] = (8, 7)
 
 ORBS["steam"] = [  # puffs breaking off a roil
     "....................",
@@ -740,6 +723,405 @@ GROUND["prism"] = "2A1238"
 EXTRA["prism"] = {"a": "FFE36A", "b": "6FE0C8", "c": "6FA8FF"}
 GLOW_EXTRA["prism"] = "abc"
 
+# ---- greater interiors: each its own, fuller picture, not the plain orb's with more light -----------------------------
+
+GREATER = {}
+GREATER_EXTRA = {}  # name -> {key: hex}; every extra key of a greater interior glows
+
+GREATER["fire"] = [  # an inferno to the top of the glass with a white heart
+    ".........m..........",
+    "........mm....m.....",
+    "....m...mlm..mm.....",
+    "....mm..mlm..mlm....",
+    "...mmlm.mllmmmlm....",
+    "...mlllmmllmmllm.m..",
+    "..mmllymlyllmlymmm..",
+    "..mllyyllyyllyylmm..",
+    ".mmlyyylyyyylyyylm..",
+    ".mllyyyyywwyyyyylmm.",
+    ".mlyyyywwwwwwyyyylm.",
+    "mmlyyywwwwwwwwyyylmm",
+    "mllyywwwwwwwwwwyyllm",
+    "mlyyywwwwwwwwwwyyylm",
+    "mlyyywwwwwwwwwwyyylm",
+    "mllyyywwwwwwwwyyyllm",
+    ".mllyyyywwwwyyyyllm.",
+    "..mllyyyyyyyyyyllm..",
+    "....mmllllllllmm....",
+    ".......mmmmmm.......",
+]
+GREATER_EXTRA["fire"] = {"y": "FFD75A"}
+
+GREATER["frost"] = [  # a great snow crystal over rime
+    ".........w..........",
+    ".......l.w.l........",
+    "........lwl.........",
+    "...l.....w.....l....",
+    "...ll..l.w.l..ll....",
+    "....lw..lwl..wl.....",
+    ".....lw..w..wl......",
+    "..l...lw.w.wl...l...",
+    "...l...lwwwl...l....",
+    ".wwwwwwwwwwwwwwwww..",
+    "...l...lwwwl...l....",
+    "..l...lw.w.wl...l...",
+    ".....lw..w..wl......",
+    ".l..lw..lwl..wl..l..",
+    ".ll.l..l.w.l..l.ll..",
+    ".lwl.....w.....lwl..",
+    ".lwwl...lwl...lwwl..",
+    "..lwwl.l.w.l.lwwl...",
+    "....lwwl.w.lwwl.....",
+    ".......llwll........",
+]
+
+GREATER["water"] = [  # a whirl standing on the swell
+    "....................",
+    ".......lll..........",
+    ".....llwwwll....ll..",
+    "....lwwlllwwl..lwwl.",
+    "...lwllmmmllwl.lwwl.",
+    "...lwlmm.mmlwl..ll..",
+    "...lwlm.w.mlwl......",
+    "...lwllmwmllwl......",
+    "....lwwlmllwwl......",
+    "..ll.llwwwwll..ll...",
+    "llwwll.llll..llwwll.",
+    "wwllwwll..llwwllwwll",
+    "wllmmllwwwwllmmllwww",
+    "lmmmmmmllllmmmmmmlll",
+    "mmmmlmmmmmmmmmlmmmmm",
+    "mmmlwlmmmmmmmlwlmmmm",
+    ".mmmlmmmmwmmmmlmmmm.",
+    "..mmmmmmwwwmmmmmmd..",
+    "....mmmmmwmmmmmd....",
+    ".......dddddd.......",
+]
+
+GREATER["earth"] = [  # a veined boulder with stones in orbit
+    "....................",
+    "......m.......m.....",
+    ".....mld.....mld....",
+    "......d..llll.d.....",
+    ".......llwwllll.....",
+    ".....lllwwllllmm....",
+    "....llllllllmmmmm...",
+    "...llllmmmmmmmmmdd..",
+    ".m.lllmmmwmmmmmddd..",
+    "mld.lmmmwwmmdmmddd..",
+    ".d..mmmmmwmmmddddd..",
+    "....mmdmmmwmmdddkk..",
+    "....mmmmmmwwmddkkk..",
+    ".....mmmmdmwdddkk.m.",
+    "......dmmdddwdkk.mld",
+    ".......ddddkkkk...d.",
+    "llllll...kkkk.llllll",
+    "mmmmmmlllllllllmmmmm",
+    "ddmmmddmmmmddmmmdddd",
+    "....dddddddddddd....",
+]
+
+GREATER["air"] = [  # a cyclone wound to its eye
+    "....................",
+    "......wwwwwww.......",
+    "....wwlllllllww.....",
+    "...wll.......llw....",
+    "..wl...wwwww...lw...",
+    "..wl..wlllllw...lw..",
+    ".wl..wl.....lw..lw..",
+    ".wl..wl.www..lw..l..",
+    ".wl..wl.w..w.lw.....",
+    ".wl..wl.w.ww.lw.....",
+    ".wl...wl....lw..ll..",
+    "..wl...wllllw..lw...",
+    "..wll...wwww..lw....",
+    "...wll.......lw.....",
+    "....wwlllllllw......",
+    "......wwwwwww...ww..",
+    "..ww...........wl...",
+    "...wwlll....lllw....",
+    "......llwwwwll......",
+    "....................",
+]
+
+GREATER["growth"] = [  # the shoot in flower
+    "....................",
+    ".......ppp..........",
+    "......pwwpp...mm....",
+    "....pppwppwp.mllm...",
+    "...pwwpqqpwwpmlwlm..",
+    "...pwppqqppwp.mllm..",
+    "....ppwppwpp.mmm....",
+    "......pwwpp.dd......",
+    "..mm...ppp.dd.......",
+    ".mllm...dddd....mm..",
+    ".mlwlm.dd......mllm.",
+    ".mllwmdd..mmm.mlwlm.",
+    "..mmmddd.mlllmmllm..",
+    "....dd.ddmlwllmmm...",
+    "...mmd..dmllwm......",
+    "..mllmd.ddmmm.......",
+    "..mlwlmdd...........",
+    "...mmm.ssssss.......",
+    "......sstssstt......",
+    ".......tttttt.......",
+]
+GREATER_EXTRA["growth"] = {"p": "FF9AD0", "q": "FFE36A", "s": "6A4A2A", "t": "4A3020"}
+
+GREATER["storm"] = [  # a full thunderhead throwing three bolts
+    "....................",
+    ".....CCCCC...CCC....",
+    "...CCCCCCCCCCCCCCC..",
+    "..CCcCCCCCCCCCcCCCC.",
+    ".CCccCCCcCCCCCccCCC.",
+    ".CcccccCcccCCcccccC.",
+    ".cccccccccccccccccc.",
+    "..cccwwlcccccwlccc..",
+    "....wwl......wl.....",
+    "...wwl......wwl..m..",
+    "..wwl.......wl..mm..",
+    ".wwwwwwl...wwwl.ml..",
+    "...wwwl......wl.m...",
+    "..wwwl......wl..mm..",
+    "..wwl.......l....m..",
+    ".wwl....m...........",
+    ".wl....mm...........",
+    ".l.....ml...........",
+    "........m...........",
+    "....................",
+]
+GREATER_EXTRA["storm"] = {"c": "4A4668", "C": "6E6A90"}
+
+GREATER["void"] = [  # a wider hole, a doubled ring, more light falling in
+    ".......d......m.....",
+    "..m.....d....m......",
+    "...m....mmmmmm...d..",
+    "....m.mmlllllmm.d...",
+    ".....mllwwwwwllm....",
+    "....mlwwoooowwlm....",
+    "...mlwwoooooowwlm...",
+    "..mmlwoooooooowlmm..",
+    "d.mlwwoooooooowwlm..",
+    ".dmlwoooooooooowlm.m",
+    "..mlwoooooooooowlmm.",
+    "..mlwwoooooooowwlm..",
+    "m.mmlwoooooooowlmm..",
+    ".m.mlwwoooooowwlm...",
+    "....mlwwoooowwlm..d.",
+    ".....mllwwwwllm..d..",
+    "...d..mmllllmm......",
+    "..d.....mmmm...m....",
+    ".d..............m...",
+    "....................",
+]
+
+GREATER["light"] = [  # a star that fills the glass
+    ".........ww.........",
+    "....l....ww....l....",
+    ".....l...ww...l.....",
+    "..l...l..ww..l...l..",
+    "...l...llwwll...l...",
+    "....l.lwwwwwwl.l....",
+    ".....lwwwwwwwwl.....",
+    "....lwwwwwwwwwwl....",
+    "...llwwwwwwwwwwll...",
+    "wwwwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwwww",
+    "...llwwwwwwwwwwll...",
+    "....lwwwwwwwwwwl....",
+    ".....lwwwwwwwwl.....",
+    "....l.lwwwwwwl.l....",
+    "...l...llwwll...l...",
+    "..l...l..ww..l...l..",
+    ".....l...ww...l.....",
+    "....l....ww....l....",
+    ".........ww.........",
+]
+
+GREATER["blood"] = [  # a bright drop falling into the pool
+    "....................",
+    "......mmmmmmm.......",
+    "....mmmlmmmmmmm.....",
+    "...mmlmmm.mmmdmm....",
+    "..mm.ml.m.m.md.mm...",
+    "..m..ml...m.md..m...",
+    ".....ml..lll.d..m...",
+    ".....mm.lwwll...d...",
+    "......m.lwwwl.......",
+    "........llwll.......",
+    "..ll.....lll....ll..",
+    "llwwllll..l.llllwwll",
+    "mllllwwlllllwwlllllm",
+    "mmmmmlllwwwllllmmmmm",
+    "mmlmmmmllwllmmmmmdmm",
+    "mlwlmmmmmlmmmmmdddmm",
+    ".mlmmmmmmmmmmmmdddd.",
+    "..mmmmmmmdddddddd...",
+    "....mmdddddddddd....",
+    ".......dddddd.......",
+]
+
+GREATER["time"] = [  # a ringed dial with two hands
+    "....................",
+    ".........ww.........",
+    ".....l...ww...l.....",
+    "......l.mmmm.l......",
+    ".....mmm....mmm.....",
+    "..l.mm......d.mm.l..",
+    "...lm......dd..ml...",
+    "...m......dd.ww.m...",
+    "..m......dd.wwl..m..",
+    ".ww.m...lwwwl...mww.",
+    ".ww.m...lwwl....mww.",
+    "..m......lwl.....m..",
+    "...m.....lwl....m...",
+    "...lm....lwl...ml...",
+    "..l.mm...lw...mm.l..",
+    ".....mmm.l..mmm.....",
+    "......l.mmmm.l......",
+    ".....l...ww...l.....",
+    ".........ww.........",
+    "....................",
+]
+
+GREATER["gravity"] = [  # a heavier body ringed by what it has caught
+    "....................",
+    "...d....m.....d.....",
+    "...d....m.....d..d..",
+    "...m....l..d..m..d..",
+    ".d.m....l..d..m..m..",
+    ".d.l.......m..l..m..",
+    ".m....d....m.....l..",
+    ".m....d....l........",
+    ".l....m.............",
+    "......l..wwww.......",
+    ".......wwwwwwww.....",
+    "......wwwwllllww....",
+    ".llll.wwllllmmmm.lll",
+    "l....wwlllllmmmmd...",
+    "l.lllwlllllmmmmmdll.",
+    ".l...wllllmmmmmdd..l",
+    "..lllwlllmmmmmdddll.",
+    ".....lmmmmmmdddd....",
+    "......mmmmdddd......",
+    ".......llllll.......",
+]
+
+GREATER["mirror"] = [  # the panes, each throwing a star
+    "dddddddddlllllllllll",
+    "ddddddddlllllwlllllm",
+    "dddwwddllllllwllllmm",
+    "ddwwdddlllllwwwllmmm",
+    "dwwdddllllwwwwwwwmmm",
+    "dddddkkkkklllwwwkkmm",
+    "mmmmkllllkkkkwkmmmmm",
+    "mmmklllllllkmwmmmmww",
+    "mmkwwlllllkmmmmmmwwm",
+    "mmkwwllllkmmmmmmmwmm",
+    "mkllwlllkdddddmmmmmm",
+    "kkkkwwlkdddddddkkkkk",
+    "dddwwwwdddddddkmmmmm",
+    "ddddwwddddwwdkmmmmmm",
+    "dddddwkdddwwkmmmmmlm",
+    "dddddddkdddkmmmmwllm",
+    "ddddddddkkkmmmmwwwmm",
+    "dddddddddkmmmmmmwmmm",
+    "ddddddddddkmmmmmmmmm",
+    "dddddddddddkmmmmmmmm",
+]
+
+GREATER["hunger"] = [  # longer teeth around a glowing gullet
+    "....mmmmmmmmmmmm....",
+    "..mmmlllmmmmmmmmmm..",
+    ".mmllmmmmmmmmmmmmdd.",
+    ".mwwmwwmwwmwwmwwmdd.",
+    ".mwwmwwmwwmwwmwwmdd.",
+    "..ww.ww.ww.ww.ww....",
+    "..w..w..w..w..w.....",
+    "......dmmllmmd......",
+    ".....dmllwwllmd.....",
+    ".....dmlwwwwlmd.....",
+    ".....dmllwwllmd.....",
+    "......dmmllmmd......",
+    "....w..w..w..w..w...",
+    "...ww.ww.ww.ww.ww...",
+    ".mmwwmwwmwwmwwmwwmd.",
+    ".mmwwmwwmwwmwwmwwmd.",
+    ".mmlmmmmmmmmmmmdddd.",
+    "..mmmmmmmmmmdddddd..",
+    "....ddddddddddddd...",
+    ".......dddddd.......",
+]
+
+GREATER["echo"] = [  # three rings and a struck star
+    "......mmmmmmmm......",
+    "....mmm......mmm....",
+    "...mm..llllll..mm...",
+    "..mm.lll....lll.mm..",
+    ".mm.ll...ww...ll.mm.",
+    ".m.ll..wwwwww..ll.m.",
+    "mm.l..ww....ww..l.mm",
+    "m.ll.ww..ll..ww.ll.m",
+    "m.l..w..lwwl..w..l.m",
+    "m.l.ww.lwwwwl.ww.l.m",
+    "m.l.ww.lwwwwl.ww.l.m",
+    "m.l..w..lwwl..w..l.m",
+    "m.ll.ww..ll..ww.ll.m",
+    "mm.l..ww....ww..l.mm",
+    ".m.ll..wwwwww..ll.m.",
+    ".mm.ll...ww...ll.mm.",
+    "..mm.lll....lll.mm..",
+    "...mm..llllll..mm...",
+    "....mmm......mmm....",
+    "......mmmmmmmm......",
+]
+
+GREATER["metal"] = [  # blades thrown out from one bright point
+    ".........w..........",
+    ".........wl.........",
+    "..w......wl......w..",
+    "..wl.....wlm....wl..",
+    "...wl....wlm...wlm..",
+    "....wl...wlm..wlm...",
+    ".....wl..wlm.wlm....",
+    "......wllwlmwlm.....",
+    ".......wwwwwlm......",
+    "wwwwwwwwwwwwwwwwwww.",
+    ".lllllllwwwwlllllll.",
+    "..mmmmmmlwwwlmmmmm..",
+    "......wlmwlmwl......",
+    ".....wlm.wlm.wl.....",
+    "....wlm..wlm..wl....",
+    "...wlm...wlm...wl...",
+    "..wlm....wlm....wl..",
+    "..lm.....wlm.....l..",
+    ".........lm.........",
+    "..........m.........",
+]
+
+GREATER["soul"] = [  # the wisp haloed, two lesser ones beside it
+    ".......mmmmmm.......",
+    ".....mm......mm.....",
+    "....m..llllll..m....",
+    "...m..lwwwwwwl..m...",
+    "...m.lwwwwwwwwl.m...",
+    "..m..lwwowwowwl..m..",
+    "..m..lwwowwowwl..m..",
+    "..m..lwwwwwwwwl..m..",
+    "...m..lwwwwwwwl.m...",
+    "...m..llwwwwwll.m...",
+    "....m..lllwwwlmm....",
+    ".....mm.mllwwlm.....",
+    ".ll....mmmlwwlm..ll.",
+    "lwwl......mlwlm.lwwl",
+    "lwwl.......mlm..lwwl",
+    ".ll.l......mm..l.ll.",
+    "....l..........l....",
+    "...l...mm.....l.....",
+    ".......mm...........",
+    "....................",
+]
+
 GLOW_KEYS = "mlw"
 
 
@@ -749,84 +1131,70 @@ def in_disc(x, y, cx, cy, diameter):
     return dx * dx + dy * dy <= (diameter / 2) ** 2 - diameter * 0.18
 
 
-def swatches_of(name):
+def swatches_of(name, greater=False):
     table = {} if name == "empty" else art.ramp(name)
     for key, value in EXTRA.get(name, {}).items():
         table[key] = art.rgb(value) + (255,)
+    ground = art.rgb(GROUND[name])
+    if greater and name != "empty":
+        for key, value in GREATER_EXTRA.get(name, {}).items():
+            table[key] = art.rgb(value) + (255,)
+        deep = art.ramp(name)["k"]
+        ground = tuple((g * 2 + k) // 3 for g, k in zip(ground, deep))  # the greater ground: a step toward the ramp
     table["o"] = art.INK
-    table["."] = art.rgb(GROUND[name]) + (255,)
+    table["."] = ground + (255,)
     return table
 
 
-def greater_interior(name):
-    """The greater orb's interior: the ground lifted to the deep shade, a band of the main color against the glass
-    and a 2x2 glint heart ringed by the light swatch."""
-    if name == "empty":
-        return ORBS[name]
-    rows = [list(row) for row in ORBS[name]]
-    center = INNER / 2
-    for y in range(INNER):
-        for x in range(INNER):
-            dx, dy = x + 0.5 - center, y + 0.5 - center
-            dist2 = dx * dx + dy * dy
-            if rows[y][x] == "." and dist2 > 8.4 ** 2:
-                rows[y][x] = "l" if dx + dy < -6 else "m"
-    heart = HEART[name]
-    if heart:
-        hx, hy = heart
-        for y in range(hy - 1, hy + 3):
-            for x in range(hx - 1, hx + 3):
-                corner = x in (hx - 1, hx + 2) and y in (hy - 1, hy + 2)
-                if corner:
-                    continue
-                inner = x in (hx, hx + 1) and y in (hy, hy + 1)
-                rows[y][x] = "w" if inner else ("l" if rows[y][x] != "w" else "w")
-    return ["".join(row) for row in rows]
-
-
-def claw_setting():
-    """The brass setting of a greater orb as {(x, y): key}: two side claws that hug the glass and hook over it, a
-    front claw and a tapering socket. Keys are BRASS swatches or 'o' for an ink edge on the glass."""
+def setting():
+    """The brass setting of a greater orb as {(x, y): key}: a cradle arm round the lower half of the glass, four
+    short claws that hook over the rim (two at the sides, two below), a cap with a finial on top and a stepped
+    foot. Nothing crosses the middle of the glass. Keys are BRASS swatches or 'o' for an ink edge on the glass."""
     cells = {}
-    left = [(24, 9), (23, 8), (22, 7), (21, 6), (20, 5), (19, 4), (18, 4), (17, 3), (16, 3), (15, 3), (14, 4),
-            (13, 5), (12, 6)]
-    for y, x in left:
-        cells[(x, y)] = "L"
-        cells[(x + 1, y)] = "M"
-        cells[(SIZE - 1 - x, y)] = "D"
-        cells[(SIZE - 2 - x, y)] = "M"
-        if y <= 15:  # the hooked tip lies on the glass: edge it
-            cells[(x + 2, y)] = "o"
-            cells[(SIZE - 3 - x, y)] = "o"
-    cells[(6, 11)] = cells[(7, 11)] = cells[(8, 12)] = "o"
-    cells[(25, 11)] = cells[(24, 11)] = cells[(23, 12)] = "o"
-    cells[(6, 12)] = "W"
-    for y in range(18, 25):
-        cells[(14, y)] = cells[(17, y)] = "o"
-        cells[(15, y)] = "L"
-        cells[(16, y)] = "D"
-    cells[(15, 17)] = cells[(16, 17)] = "o"
-    cells[(15, 18)] = "W"
-    socket = {25: (10, 21, "L"), 26: (9, 22, "M"), 27: (10, 21, "D"), 28: (12, 19, "M"), 29: (13, 18, "D")}
-    for y, (x0, x1, key) in socket.items():
+    cx, cy = SIZE / 2, SIZE / 2 - 2
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            dist = (dx * dx + dy * dy) ** 0.5
+            if 12.0 < dist <= 13.3 and dy > -1.5:
+                cells[(x, y)] = "L" if dx < -4 else "D" if dx > 4 else "M"
+            side = abs(dy) < 2.0 and abs(dx) > 8
+            below = dy > 0 and abs(abs(dx) - dy) < 2.2
+            if (side or below) and 9.3 < dist <= 12.0:
+                cells[(x, y)] = ("W" if dist > 11 else "L") if dx < 0 else ("M" if dist > 11 else "D")
+            elif (side or below) and 8.4 < dist <= 9.3:
+                cells[(x, y)] = "o"
+    for x in range(13, 19):
+        cells[(x, 1)] = "L" if x < 16 else "M"
+        cells[(x, 2)] = "M" if x < 17 else "D"
+    for x in range(14, 18):
+        cells[(x, 3)] = "o"
+    cells[(15, 0)], cells[(16, 0)] = "W", "L"
+    foot = {27: (13, 18), 28: (12, 19), 29: (10, 21), 30: (8, 23)}
+    for y, (x0, x1) in foot.items():
         for x in range(x0, x1 + 1):
-            cells[(x, y)] = key
-        cells[(x0, y)] = "L" if key != "D" else "M"
+            cells[(x, y)] = ("L", "M", "L", "D")[y - 27]
+        cells[(x0, y)] = "W" if y in (27, 29) else "L"
         cells[(x1, y)] = "K"
-    cells[(11, 25)] = cells[(12, 25)] = "W"
+        cells[(x1 - 1, y)] = "D"
+    for x in (12, 15, 16, 19):
+        cells[(x, 30)] = "K"
+    cells[(15, 28)] = cells[(16, 28)] = "W"
     return cells
 
 
 def build(name, greater=False):
     """Returns (sprite, emissive mask or None)."""
-    rows = art.parse(greater_interior(name) if greater else ORBS[name], INNER)
-    table = swatches_of(name)
+    rows = art.parse(GREATER[name] if greater and name != "empty" else ORBS[name], INNER)
+    table = swatches_of(name, greater)
     cx, cy = SIZE / 2, SIZE / 2 - (2 if greater else 0)
     ox, oy = int(cx - INNER / 2), int(cy - INNER / 2)
     sprite = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     mask = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 255))
     px, mk = sprite.load(), mask.load()
     glow = GLOW_KEYS + GLOW_EXTRA.get(name, "")
+    if greater:
+        glow += "".join(key for key in GREATER_EXTRA.get(name, {}) if key not in "cCst")
     for y in range(SIZE):
         for x in range(SIZE):
             if not in_disc(x, y, cx, cy, INNER + 2):
@@ -843,7 +1211,7 @@ def build(name, greater=False):
         px[ox + gx, oy + gy] = GLASS[key]
         mk[ox + gx, oy + gy] = (0, 0, 0, 255)
     if greater:
-        for (x, y), key in claw_setting().items():
+        for (x, y), key in setting().items():
             px[x, y] = art.INK if key == "o" else BRASS[key]
             mk[x, y] = (0, 0, 0, 255)
     outlined = sprite.copy()

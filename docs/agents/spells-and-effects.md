@@ -320,8 +320,8 @@ columns unevenly. They are not tinted: the color is in the file.
 `greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the
 same glass shell (a 22-texel disc in the ink contour, a rim lit from the top left, a stepped glint) around a 20x20
 interior that is a hand-placed map per aspect, not a recolor: flames, a dial with a hand, a hole inside a ring of
-light. A greater orb sits two texels higher in a brass claw setting and has a band of its main color against the
-glass and a bright heart. Each filled orb has an emissive mask of the same name under `items_emissive/` (white on
+light. A greater orb sits two texels higher in a brass setting that holds the glass by its rim (a cradle arm, four
+short claws, a cap and a stepped foot; nothing crosses the middle) and has a second, fuller interior map of its own. Each filled orb has an emissive mask of the same name under `items_emissive/` (white on
 the interior's main, light and glint swatches, black on the ground, the glass and the brass), ready for an item
 JSON that sets `emissive`; the empty orbs have none. The older `items/orb.png` is not part of the set.
 
