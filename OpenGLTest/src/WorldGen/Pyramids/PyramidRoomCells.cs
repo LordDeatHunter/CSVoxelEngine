@@ -215,7 +215,8 @@ internal static class PyramidRoomCells
         }
         if (r.Kind == PyramidRoomKind.FalseBurial && (a == 0 || a == length - 1) && (b == 0 || b == width - 1))
             return PyramidPalette.Pillar;
-        if (h == 1 && (a + 2 * b) % 11 == 5 && !InLane(r, a, b)) return StructureCell.Pack(PyramidPalette.Skull, 0);
+        if (h == 1 && (a + 2 * b) % 11 == 5 && !InLane(r, a, b) && !IsSarcophagusStand(r, a, b))
+            return StructureCell.Pack(PyramidPalette.Skull, 0);
         return BlockType.Air;
     }
 
@@ -232,6 +233,18 @@ internal static class PyramidRoomCells
         PyramidRoomKind.BurialChamber => [(5, -1), (5, 1), (13, -1), (13, 1)],
         _ => [],
     };
+
+    /// <summary>The cell (a, b) a pair's mummy stands up on: past the pair's end toward the room's middle (two past the head
+    /// of a pair in the room's near half, one short of the head in its far half).</summary>
+    internal static int SarcophagusStandA(PyramidRoom r, int head) => head < r.Length / 2 ? head + 2 : head - 1;
+
+    // Whether a pair's mummy stands up on (a, b): nothing is strewn there
+    private static bool IsSarcophagusStand(PyramidRoom r, int a, int b)
+    {
+        foreach (var (head, side) in SarcophagusPairs(r))
+            if (b == (side < 0 ? 0 : r.Width - 1) && a == SarcophagusStandA(r, head)) return true;
+        return false;
+    }
 
     // A sarcophagus of a pair: the head looks out along -a, the foot along +a
     private static int SarcophagusAt(PyramidSite s, PyramidRoom r, int a, int b, int h)

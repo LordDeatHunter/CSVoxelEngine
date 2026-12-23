@@ -1,0 +1,126 @@
+using System;
+using VoxelEngine.Networking;
+using VoxelEngine.Saves;
+using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Fluids;
+using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.Simulation.Pyramids;
+using VoxelEngine.Simulation.Tower;
+using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Pyramids;
+using Xunit;
+
+namespace VoxelEngine.Tests.Simulation.Pyramids;
+
+/// <summary>
+/// A pyramid's conquest, the way the world keeps it: its site-locked bricks are unbreakable until its pharaoh falls and
+/// mineable after, the conquest and what it woke survive a save, and a client mirrors the conquest from the wire.
+/// </summary>
+[Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
+public sealed class PyramidManagerTests
+{
+    private static void InDynamicWorld(Action<PyramidSite> test)
+    {
+        var previousSeed = WorldSeed.Value;
+        var previousProfile = WorldSeed.Profile;
+        try
+        {
+            TestContent.EnsureLoaded();
+            WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+            test(FirstSite());
+        }
+        finally
+        {
+            WorldSeed.Apply(previousSeed, previousProfile);
+        }
+    }
+
+    // The nearest real pyramid of the default seed, found the way the world finds them
+    private static PyramidSite FirstSite()
+    {
+        for (var r = 0; r <= 12; r++)
+        for (var cx = -r; cx <= r; cx++)
+        for (var cz = -r; cz <= r; cz++)
+            if (Math.Max(Math.Abs(cx), Math.Abs(cz)) == r && PyramidPlacement.TryGetSite(cx, cz, out var site))
+                return site;
+        throw new InvalidOperationException("no pyramid near the origin of the default seed");
+    }
+
+    private static PyramidManager Authoritative(out ChunkManager chunks)
+    {
+        chunks = new ChunkManager(null!);
+        var writer = new TowerBlockWriter(chunks, new FluidManager(), new LeafDecayManager(), new FallingBlockManager(),
+            null);
+        var pyramids = new PyramidManager(writer, null);
+        chunks.SiteLock = pyramids.IsLocked;
+        return pyramids;
+    }
+
+    [Fact]
+    public void Its_bricks_are_unbreakable_until_its_pharaoh_falls_and_plain_blocks_never_are() => InDynamicWorld(site =>
+    {
+        var pyramids = Authoritative(out var chunks);
+        var bricks = ContentRegistry.RequireBlock("pyramid_bricks").Id;
+        var sand = ContentRegistry.RequireBlock("sand").Id;
+        var (x, y, z) = (site.CenterX, site.BaseY + 1, site.CenterZ);
+        var record = pyramids.Track(site);
+
+        Assert.True(chunks.IsUnbreakableAt(bricks, x, y, z));
+        Assert.False(chunks.IsUnbreakableAt(sand, x, y, z));
+        // Outside every pyramid a stray brick (one a player carried off a conquered pyramid) is ordinary
+        Assert.False(chunks.IsUnbreakableAt(bricks, site.CenterX + site.Reach + 40, y, z));
+
+        pyramids.Conquer(record);
+        Assert.False(chunks.IsUnbreakableAt(bricks, x, y, z));
+    });
+
+    [Fact]
+    public void A_save_keeps_the_conquest_and_the_risen_and_the_sprung() => InDynamicWorld(site =>
+    {
+        var pyramids = Authoritative(out _);
+        var record = pyramids.Track(site);
+        record.Risen.Add(0);
+        record.Sprung.Add(site.Layout.Rooms.Count - 1);
+        pyramids.Conquer(record);
+
+        var reloaded = Authoritative(out _);
+        Assert.Equal(0, reloaded.Restore(pyramids.Capture()));
+        Assert.True(reloaded.IsConquered(site.Key));
+        Assert.False(reloaded.IsLocked(site.CenterX, site.BaseY + 1, site.CenterZ));
+        var again = Assert.Single(reloaded.Records);
+        Assert.Equal(record.Risen, again.Risen);
+        Assert.Equal(record.Sprung, again.Sprung);
+
+        // A save naming a cell with no pyramid is skipped, not fatal
+        Assert.Equal(1, reloaded.Restore([new StationSaveData.PyramidData { Cell = [9999, 9999] }]));
+    });
+
+    [Fact]
+    public void A_client_mirrors_the_conquest_and_refuses_a_malformed_box() => InDynamicWorld(site =>
+    {
+        var server = Authoritative(out _);
+        var client = new PyramidManager(null, null);
+        var (x, y, z) = (site.CenterX, site.BaseY + 1, site.CenterZ);
+        Assert.True(client.IsLocked(x, y, z));
+
+        server.Conquer(server.Track(site));
+        using (var writer = new PacketWriter(NetMessage.StationState))
+        {
+            server.WriteNet(writer);
+            using var reader = new PacketReader(writer.ToArray());
+            Assert.Equal(NetMessage.StationState, reader.Message);
+            client.ReadNet(reader);
+        }
+        Assert.False(client.IsLocked(x, y, z));
+        Assert.True(client.IsLocked(site.CenterX + site.Reach + 40, y, z));
+
+        using var bad = new PacketWriter(NetMessage.StationState);
+        bad.Write(1);
+        StationNetCodec.WriteCell(bad, 10, 10, 10);
+        StationNetCodec.WriteCell(bad, 0, 0, 0);
+        using var badReader = new PacketReader(bad.ToArray());
+        Assert.Equal(NetMessage.StationState, badReader.Message);
+        Assert.Throws<System.IO.InvalidDataException>(() => client.ReadNet(badReader));
+    });
+}

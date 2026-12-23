@@ -94,10 +94,9 @@ public sealed class PyramidFeatures
             var (hu, hv) = room.FromRoom(head, b);
             var cell = PyramidCells.CellAtLocal(site, hu, room.FloorY + 1, hv);
             if (cell < 0 || StructureCell.BlockOf(cell) != PyramidPalette.Sarcophagus) continue;
-            var near = head < room.Length / 2;
-            var standA = near ? head + 2 : head - 1;
+            var standA = PyramidRoomCells.SarcophagusStandA(room, head);
             _sarcophagi.Add(new PyramidSarcophagus(room.Index, FeetAt(site, room, standA, b, 1),
-                YawAlong(site, room, near ? 1 : -1, 0), room.Kind == PyramidRoomKind.BurialChamber));
+                YawAlong(site, room, standA > head ? 1 : -1, 0), room.Kind == PyramidRoomKind.BurialChamber));
         }
     }
 
