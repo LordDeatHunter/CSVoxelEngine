@@ -286,6 +286,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   ramp), `yeti_claw_dagger.png` (the fang dagger repainted bone) and `hearth_stone.png` (a dark river stone with a
   flame rune), all from `tools/generate-frost-lands-art.py`. The fur gear has no worn model yet (it draws as the
   generic worn piece). Then delete the script.
+- [ ] **Frost stalker and frost wisp** — `models/entity/frost_stalker.png` (the jungle stalker's skin with its ranks
+  reversed onto a gray winter pelt, ice-blue eyes), the skin embedded in `models/entity/frost_wisp.bbmodel` and its
+  glow mask `entities_emissive/frost_wisp.png` (the fire wisp's, on the frostburn ramp) and `items/frost_bolt.png` (the
+  firebolt on that ramp), all repaints from `tools/generate-frost-lands-art.py`: both mobs want a skin drawn for them
+  (the stalker's coat is noisy where the jungle's leaf dapple was), and better a shape of their own.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `_side.png`,

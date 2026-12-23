@@ -71,6 +71,8 @@ public enum WildlifeKind : byte
     Catfish = 60,
     KingCrab = 61,
     Yeti = 62,
+    FrostStalker = 63,
+    FrostWisp = 64,
 }
 
 /// <summary>
@@ -182,6 +184,12 @@ public static class WildlifeSpecies
             KingCrabConfig.Height, KingCrabConfig.HalfExtent),
         new(Yeti.EntityName, (t, p, s) => new Yeti(t, p, s), Yeti.ValidateContent,
             YetiConfig.Height, YetiConfig.HalfExtent, GroupMin: YetiConfig.GroupMin, GroupMax: YetiConfig.GroupMax),
+        new(JungleStalker.FrostEntityName, (t, p, s) => new JungleStalker(t, p, s, WildlifeKind.FrostStalker),
+            JungleStalker.ValidateContent, FrostMobConfig.StalkerHeight, FrostMobConfig.StalkerHalfExtent,
+            GroupMin: FrostMobConfig.StalkerGroupMin, GroupMax: FrostMobConfig.StalkerGroupMax),
+        new(FrostWisp.EntityName, (t, p, s) => new FrostWisp(t, p, s), FrostWisp.ValidateContent,
+            FrostMobConfig.WispHeight, FrostMobConfig.WispHalfExtent, Flies: true,
+            GroupMin: FrostMobConfig.WispGroupMin, GroupMax: FrostMobConfig.WispGroupMax),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,

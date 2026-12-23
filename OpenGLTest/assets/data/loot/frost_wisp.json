@@ -1,0 +1,6 @@
+{
+  // What a frost wisp leaves: a shard of the frostburn it was made of, more often than not
+  "pools": [
+    { "rolls": 1, "chance": 0.6, "entries": [ { "item": "item/frostburn_shard", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

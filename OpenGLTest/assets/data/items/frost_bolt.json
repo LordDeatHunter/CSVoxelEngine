@@ -1,0 +1,9 @@
+{
+  // The bolt a frost wisp casts (FrostWisp.BoltItemName): never held or dropped, only flown as a mob missile, where
+  // it glows and sheds pale steam along its path (flightTrail, ProjectileTrails).
+  // Placeholder sprite, the firebolt repainted (tools/generate-frost-lands-art.py, USER_TODO.md).
+  "name": "Frost Bolt",
+  "emissive": 2,
+  "texture": "assets/textures/items/frost_bolt.png",
+  "flightTrail": ["steam"]
+}

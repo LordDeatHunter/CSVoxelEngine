@@ -141,6 +141,10 @@ public static class WildlifeSpawnRules
         // The frost lands' hunters: many on the frozen wasteland, few in the taiga
         new(WildlifeKind.Yeti, YetiConfig.FrozenSpawnWeight, [Biome.Frozen], Highland: true),
         new(WildlifeKind.Yeti, YetiConfig.TaigaSpawnWeight, [Biome.Taiga], Highland: true),
+        new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerFrozenSpawnWeight, [Biome.Frozen], Highland: true),
+        new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerTaigaSpawnWeight, [Biome.Taiga], Highland: true),
+        new(WildlifeKind.FrostWisp, FrostMobConfig.WispFrozenSpawnWeight, [Biome.Frozen], Highland: true),
+        new(WildlifeKind.FrostWisp, FrostMobConfig.WispTaigaSpawnWeight, [Biome.Taiga], Highland: true),
     ];
 
     /// <summary>Whether a column whose ground is at <paramref name="groundY"/> is a mountain one: at or above the

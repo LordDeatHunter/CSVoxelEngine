@@ -1,0 +1,13 @@
+{
+  "name": "Frost Stalker",
+  // The frost lands' pale cat: hunts in a pack in the open, crouches, pounces, and its bite leaves frostburn
+  // (JungleStalker on StalkerTuning.Frost, FrostMobConfig). The jungle stalker's rig with a skin of its own from
+  // tools/generate-frost-lands-art.py (USER_TODO.md).
+  "blood": { "color": [150, 20, 20] },
+  "hitSfx": "dire_boar_hit",
+  // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
+  "homeTier": 3,
+  "hp": 110,
+  "loot": "frost_stalker",
+  "model": "assets/models/entity/frost_stalker.bbmodel"
+}

@@ -1,6 +1,6 @@
 {
   // A yeti always leaves fur, and often a claw: the frost lands' crafting goods (the leather table's fur gear, the
-  // anvil's claws).
+  // claw dagger).
   "pools": [
     {
       "rolls": 1,

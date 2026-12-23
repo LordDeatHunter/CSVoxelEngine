@@ -1,0 +1,7 @@
+{
+  // A frost stalker's hide, and now and then a bone
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/hide", "count": { "min": 1, "max": 2 } } ] },
+    { "rolls": 1, "chance": 0.35, "entries": [ { "item": "item/bone", "count": { "min": 1, "max": 2 } } ] }
+  ]
+}

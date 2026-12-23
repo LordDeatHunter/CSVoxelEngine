@@ -90,6 +90,8 @@ public enum NetEntityKind : byte
     Catfish = 188,
     KingCrab = 189,
     Yeti = 190,
+    FrostStalker = 191,
+    FrostWisp = 192,
 
     // The crawlers
     Spider = 64,

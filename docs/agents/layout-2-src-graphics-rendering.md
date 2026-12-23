@@ -411,6 +411,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       AmbientEffects.cs        # World component: the fire cells (campfires, lit kilns, goblin torches), cosmetic
                                #   world effects (steam puffs, lava vents, spring steam, torch flames, bubbles,
                                #   water splashes, blast shake)
+      FrostMobEffects.cs       # the yeti's cosmetics off its mirrored attacks: slam chips and shake, roar breath, boulder burst
       FurnaceEffects.cs        # flue smoke and embers of lit kilns and bloomeries, and the spark burst out of a
                                #   bloomery's throat when its heat jumps (BlastSparks); run by AmbientEffects
       BlockDebris.cs           # one chunk of mining debris: a small cube textured as the block it broke off from
@@ -429,6 +430,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
         MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
+        YetiGroundMarks.cs     # GL-free: a yeti's slam ring while it winds up and the frost ring that runs out after
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with

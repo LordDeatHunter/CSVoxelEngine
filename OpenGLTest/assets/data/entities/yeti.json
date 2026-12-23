@@ -1,6 +1,6 @@
 {
   "name": "Yeti",
-  // The dire boar's voice until it has its own (see the wanted sounds in docs/agents/realm-mobs.md)
+  // The dire boar's voice until it has its own (see the wanted sounds in docs/agents/entities.md, "Frost mobs")
   "hitSfx": "dire_boar_hit",
   "deathSfx": "dire_boar_death",
   // The frost lands' three-meter brute, zone 5's common hostile mob (Yeti, YetiConfig): it roars (which builds the

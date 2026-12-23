@@ -4,17 +4,26 @@ small fixed ramp (separated steps, no blends), plus the hearth stone, drawn here
 
 Run from the repository root: python tools/generate-frost-lands-art.py
 """
+import base64
+import io
+import json
 import os
 
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OpenGLTest", "assets", "textures")
+MODELS = os.path.join(ROOT, "..", "models", "entity")
 
 # Dark to light. The yeti's coat (tools/generate-yeti-model.py), with a darker first step for outlines
 FUR = [(26, 34, 52), (47, 63, 90), (70, 92, 124), (98, 124, 156), (130, 155, 184), (165, 186, 208), (201, 215, 228)]
 CLAW = [(38, 30, 40), (86, 70, 74), (138, 120, 112), (184, 170, 150), (221, 211, 191), (244, 238, 222)]
 STONE = [(30, 30, 40), (52, 54, 68), (78, 82, 98), (108, 114, 130)]
 EMBER = [(150, 52, 22), (226, 110, 30), (255, 190, 80)]
+# The frostburn ramp (tools/generate-frostburn-sprites.py): violet-black to a cold white
+COLD = [(26, 24, 48), (36, 62, 120), (52, 110, 190), (88, 170, 236), (160, 222, 255), (232, 248, 255)]
+# The frost stalker's coat: a gray winter pelt with slate markings, a step off the yeti's bluer fur and dark enough
+# to stand out on sunlit snow
+PELT = [(30, 36, 52), (54, 64, 88), (82, 96, 122), (108, 124, 150), (136, 152, 176), (166, 180, 202)]
 
 
 def luma(c):
@@ -33,6 +42,59 @@ def recolor(source, ramp, target):
         r, g, b = ramp[min(step, len(ramp) - 1)]
         pixels[x, y] = (r, g, b, pixels[x, y][3])
     image.save(os.path.join(ROOT, "items", target + ".png"))
+
+
+def repaint(image, ramp, invert=False, keep=None, keep_ramp=None):
+    """Maps every opaque pixel of `image` onto `ramp` by luminance rank (reversed with `invert`, so a dark coat
+    with light flecks becomes a light coat with dark flecks). Pixels `keep` picks go onto `keep_ramp` instead."""
+    pixels = image.load()
+    w, h = image.size
+    cells = [(x, y) for y in range(h) for x in range(w) if pixels[x, y][3] > 0]
+    kept = [c for c in cells if keep and keep(pixels[c])]
+    rest = [c for c in cells if not (keep and keep(pixels[c]))]
+    for group, target, flip in ((rest, ramp, invert), (kept, keep_ramp, False)):
+        levels = sorted({round(luma(pixels[c])) for c in group})
+        for c in group:
+            step = levels.index(round(luma(pixels[c]))) * len(target) // len(levels)
+            step = min(step, len(target) - 1)
+            r, g, b = target[len(target) - 1 - step if flip else step]
+            pixels[c] = (r, g, b, pixels[c][3])
+    return image
+
+
+def is_warm(c):
+    return c[0] > 180 and c[0] > c[2] * 1.6
+
+
+def frost_stalker_model():
+    """models/entity/frost_stalker.bbmodel + .png: the jungle stalker's rig and clips with a pale winter coat (its
+    dark coat's ranks reversed onto the pelt ramp) and ice-blue eyes in place of the amber ones."""
+    skin = Image.open(os.path.join(MODELS, "jungle_stalker.png")).convert("RGBA")
+    repaint(skin, PELT, invert=True, keep=is_warm, keep_ramp=COLD[3:]).save(os.path.join(MODELS, "frost_stalker.png"))
+    with open(os.path.join(MODELS, "jungle_stalker.bbmodel"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(MODELS, "frost_stalker.bbmodel"), "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("jungle_stalker", "frost_stalker"))
+
+
+def frost_wisp_model():
+    """models/entity/frost_wisp.bbmodel (embedded skin) and entities_emissive/frost_wisp.png: the fire wisp's rig,
+    clips and glow mask with its flame ramp swapped for the frostburn ramp."""
+    with open(os.path.join(MODELS, "fire_wisp.bbmodel"), encoding="utf-8") as f:
+        model = json.load(f)
+    texture = model["textures"][0]
+    skin = Image.open(io.BytesIO(base64.b64decode(texture["source"].split(",")[1]))).convert("RGBA")
+    out = io.BytesIO()
+    repaint(skin, COLD).save(out, format="PNG")
+    texture["source"] = "data:image/png;base64," + base64.b64encode(out.getvalue()).decode("ascii")
+    texture["name"] = "frost_wisp.png"
+    model["name"] = "frost_wisp"
+    if "model_identifier" in model:
+        model["model_identifier"] = "frost_wisp"
+    with open(os.path.join(MODELS, "frost_wisp.bbmodel"), "w", encoding="utf-8", newline="") as f:
+        json.dump(model, f, separators=(",", ":"))
+    mask = Image.open(os.path.join(ROOT, "entities_emissive", "fire_wisp.png"))
+    mask.save(os.path.join(ROOT, "entities_emissive", "frost_wisp.png"))
 
 
 def hash2(a, b, seed=0):
@@ -100,6 +162,9 @@ def main():
     recolor("leather_boots", FUR, "snow_boots")
     recolor("fang_dagger", CLAW, "yeti_claw_dagger")
     hearth_stone_sprite()
+    recolor("firebolt", COLD[1:], "frost_bolt")
+    frost_stalker_model()
+    frost_wisp_model()
 
 
 if __name__ == "__main__":

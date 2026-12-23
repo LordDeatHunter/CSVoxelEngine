@@ -198,6 +198,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,
                                #   the drain of status-effect block actions into the StatusEffectBlockWriter)
+      FrostAttacks.cs          # GL-free WildlifeManager component: the yeti's boulders and roar chill, the frost wisp's
+                               #   bolts and warmth drain, billed through the manager's hit and IMobTarget.Chill
       MobMissiles.cs           # GL-free: the shared mob missile flight (hell bolts, skeleton arrows, the king's bones and
                                #   shards): launch (gravity share and life per missile), fly, the touch test (targets only,
                                #   never a mob), an immune target spared, the hits of the frame for the owning manager to bill

@@ -335,6 +335,8 @@ OpenGLTest/
                                #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
                                #   the deer's and the boars' bodies, speeds and temper
+      YetiConfig.cs            # the yeti: spawn weights, body, temper, the swipe, slam, boulder and roar, its effects
+      FrostMobConfig.cs        # the frost stalker and the frost wisp: spawn weights, packs, pounce, bolt and warmth drain
       FreshwaterFishConfig.cs  # the trout and the catfish: spawn weight, body, cruise, hover band, water depth, school
       KingCrabConfig.cs        # the King Crab miniboss: spawn weight, body, gait, notice, pinch, slam, guard
       TamingConfig.cs          # taming and riding: the feeding calm and the grudge, the lure distance, following, parking,
@@ -866,7 +868,8 @@ OpenGLTest/
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
-                               #   retreats), VenomSpitter (keeps its distance, spits venom globs),
+                               #   retreats; also the frost stalker, by StalkerTuning: one record of numbers per kind),
+                               #   Yeti (swipe, ground slam, lobbed boulder, chilling roar), FrostWisp (follows, casts chilling bolts, drains warmth), VenomSpitter (keeps its distance, spits venom globs),
                                #   Scorchback (Charred plated beast: hurt it curls into a ball that takes less, rolls, and lunges; only the lunge hurts),
                                #   FireSalamander (Charred lizard: neutral until hurt, then hisses, runs its attacker down, a burning bite),
                                #   FireWisp (flame spirit leashed to the lava it rose from: casts firebolts at trespassers, friendly to the wisp charm's wearer),

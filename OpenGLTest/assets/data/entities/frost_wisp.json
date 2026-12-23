@@ -1,0 +1,16 @@
+{
+  "name": "Frost Wisp",
+  // A cold spirit of the frost lands that floats after a player, drains their warmth from close by and casts
+  // chilling bolts (FrostWisp, FrostMobConfig). Cold itself: frostburn does nothing to it. The fire wisp's rig with
+  // a skin and glow mask of its own from tools/generate-frost-lands-art.py (USER_TODO.md).
+  "hitSfx": "fire_mob_hit",
+  "deathSfx": "fire_mob_death",
+  // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
+  "homeTier": 3,
+  "hp": 105,
+  "immune": ["frostburn"],
+  "blood": { "color": [150, 205, 255] },
+  "loot": "frost_wisp",
+  "emissive": 1.5,
+  "model": "assets/models/entity/frost_wisp.bbmodel"
+}

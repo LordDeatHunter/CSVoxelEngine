@@ -63,7 +63,12 @@ public sealed class ZoneLadderTests
         [1] = [Foe.Of("scorpion", ScorpionConfig.PinchDamage, ScorpionConfig.PinchCooldownSeconds)],
         [2] = [Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds)],
         [3] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
-        [5] = [Foe.Of("yeti", YetiConfig.SwipeDamage, YetiConfig.SwipeCooldownSeconds)],
+        [5] =
+        [
+            Foe.Of("yeti", YetiConfig.SwipeDamage, YetiConfig.SwipeCooldownSeconds),
+            Foe.Of("frost_stalker", FrostMobConfig.StalkerPounceDamage, FrostMobConfig.StalkerPounceCooldownSeconds),
+            Foe.Of("frost_wisp", FrostMobConfig.WispBoltDamage, FrostMobConfig.WispCastCooldownSeconds),
+        ],
         [6] =
         [
             Foe.Of("hellbrute", MobConfig.HellbruteMeleeDamage, MobConfig.HellbruteMeleeCooldownSeconds),

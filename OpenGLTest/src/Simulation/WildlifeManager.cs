@@ -226,7 +226,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         DropAcorns(drops);
         UpdateGlobs(deltaTime, chunks, targets);
         UpdateFirebolts(deltaTime, chunks, targets);
-        _frost.Update(deltaTime, chunks, targets, _types[(int)WildlifeKind.Yeti]?.DisplayName);
+        _frost.Update(deltaTime, chunks, targets, Mobs, _types[(int)WildlifeKind.Yeti]?.DisplayName,
+            _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -390,6 +391,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     /// <summary>The yetis' boulders in flight; drawn and mirrored like every mob missile.</summary>
     public IReadOnlyList<ThrownProjectile> Boulders => _frost.Boulders;
+
+    /// <summary>The frost wisps' bolts in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> FrostBolts => _frost.Bolts;
 
     // The fire wisps' firebolts in flight
     private readonly MobMissiles _firebolts = new();
