@@ -441,6 +441,8 @@ tools/                                # asset generators: models, animation clip
                                       #   texel, packed into one skin and saved as a .bbmodel with its clips; writes nothing
   generate-fish-art.py                # deterministic trout and catfish .bbmodels (the salmon's rig and clips; the catfish
                                       #   adds whisker bones) and their raw and cooked item sprites; USER_TODO.md
+  generate-king-crab-model.py         # deterministic king_crab .bbmodel (the crab's rig, three blocks across, with its clips
+                                      #   plus slam and guard), legs posed by two-bone IK; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md

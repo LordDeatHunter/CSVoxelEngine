@@ -140,6 +140,7 @@ transparency around the shape.
 - [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`, `cooked_tuna.png`, `shark_tooth.png`.
 - [ ] **Trout and catfish** — `models/entity/trout.bbmodel`, `models/entity/catfish.bbmodel` and `items/raw_trout.png`, `cooked_trout.png`, `raw_catfish.png`, `cooked_catfish.png` (32x32), all from `tools/generate-fish-art.py`. A replacement model keeps the salmon's groups (`Body` > `Head` > `Jaw`, `DorsalFin`, `FinR`, `FinL`, `Tail` > `TailFin`) and clips (`idle`, `swim`, `dart`, `flop`, `hurt`, `death`); the catfish's `WhiskerR`, `WhiskerL` and `WhiskerC` are its own. Delete the script once all six are redrawn.
 - [ ] **Crab drops** — `crab_claw.png`, `cooked_crab_claw.png`.
+- [ ] **King crab** — `models/entity/king_crab.bbmodel` (embedded 256 px skin), from `tools/generate-king-crab-model.py`. A replacement keeps the crab's groups (`Body` > `EyeL/R`, `ArmL/R` > `ClawL/R` > `PincerL/R`; `LegL1..4`, `LegR1..4` and their `Lower` halves) and the clips `idle`, `walk`, `scuttle` (toward +X), `threaten`, `pinch` (event `impact`), `hurt`, `slam` (event `impact`), `guard` (loop) and `death` (1.7 s: the mob's `DeathSeconds` has to be at least that long to show it). Then delete the script.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
 - [ ] **Duck drops** — `raw_duck.png`, `cooked_duck.png`.
