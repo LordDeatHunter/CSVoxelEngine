@@ -992,6 +992,9 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     // Entrances fade out over this width of ocean weight before the shore band, so a cave never
     // breaches a beach or the sea floor into a water-filled hole.
     public const float EntranceShoreFade = 0.1f;
+    // A Dynamic ravine's, canyon's or crack's cut fades out over this width of ocean weight before the ocean line
+    // (TerrainGenerator.RavineCutFade), so it never ends in a dry trench against the sea
+    public const float RavineShoreFade = 0.1f;
     // Slow 2D variation added to the cave thresholds: riddled regions vs nearly solid ones
     public const float CaveIntensityFrequency = 1f / 512f;
     public const float CaveIntensityRange = 0.1f;

@@ -635,6 +635,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         OceanSediments.cs      # the pure cover rule (depth zones, patches, slope, outcrop regions), its blocks
         OceanSeamount.cs       # one hashed seamount: ellipse, roughened outline, peak/guyot/terraced profile
         OceanSeamountKind.cs   # the seamount profile family
+        SeaReach.cs            # whether a column, or any column of a disc, is sea: the coast verdict of the oasis and the meteor crater
         OceanFormationCaps.cs  # habitat floor material (or gravel) on formation tops that face open water
         OceanFormations.cs     # the 3D ocean rock in regional patches: lattice-sampled shelves and arches added into source water
       Coast/                   # the Dynamic sea shore and its small offshore features; namespace VoxelEngine.WorldGen.Coast

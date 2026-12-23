@@ -1605,7 +1605,9 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   rising out of the sea near a shore, and steaming water bodies in caves.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
-  site, clear of the `FeatureExclusion` footprints and the volcanoes. A site (`OasisGenerator.Site`, cached per cell,
+  site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose
+  footprint, grown by one column, holds a sea column (`Ocean/SeaReach.Meets`) is refused, since its basin is kept dry and
+  would stand as a dry bowl in the sea (`SeaEdgeTests`). A site (`OasisGenerator.Site`, cached per cell,
   reset in `WorldSeed.Apply`) is three nested rings measured from the pond's rim (`Edge`: below 0 is water): an
   irregular pond (a `LobedOutline` of radius `OasisPondRadius`, lobing `OasisPondLobing`, plus a fine rim jitter),
   its floor stepping down to `OasisMaxDepth` toward the middle and its water at the site's surface (the lowest
@@ -1647,7 +1649,9 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
 - **Geodes** (`GeodeGenerator`) and **meteor craters** (`MeteorGenerator`): a hollow, crystal-lined
   sphere deep in solid stone (its `crystal_block` is the one non-ore block on the reflective
   material path), and a blast crater with scattered meteor rock, its bowl lined with obsidian
-  (`MeteorCharredChanceFactor` times as common in Charred land).
+  (`MeteorCharredChanceFactor` times as common in Charred land). The bowl is cut dry, so in a Dynamic world a crater
+  whose disc, grown by one column, holds a sea column (`SeaReach.Meets`, verdict cached per rolled crater) is refused:
+  it would stand as a dry pit beside the sea or an air pocket under it.
 - **Gravel and sand pockets** (`GravelPocketGenerator`): blobs of loose rock buried in stone, both
   `falls` blocks, so mining into one can bring a small collapse down.
 - **Underground pools** (`UndergroundPoolGenerator`): still water on carved cave floors.

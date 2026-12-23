@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Ocean;
 
 namespace VoxelEngine.WorldGen.Features;
 
@@ -18,6 +19,17 @@ public static class MeteorGenerator
     public static readonly ushort ObsidianBlock;
 
     static MeteorGenerator() => ObsidianBlock = ContentRegistry.RequireBlock("obsidian").Id;
+
+    // Whether a rolled crater's disc, or a column beside its edge, is sea (SeaReach), cached: Stamp asks every chunk of
+    // the column
+    private static readonly GenerationalCache<(int X, int Z, int Radius), bool> SeaCache =
+        new(WorldGenerationConfig.CellCacheCapacity, WorldGenerationConfig.CellCacheGenerations);
+
+    private static readonly Func<(int X, int Z, int Radius), bool> SeaFor =
+        static key => SeaReach.Meets(key.X, key.Z, key.Radius + 1);
+
+    /// <summary>Drops every cached sea verdict (<see cref="WorldSeed.Apply"/>): they depend on the seed.</summary>
+    internal static void ResetCache() => SeaCache.Clear();
 
     /// <summary>
     /// The crater a cell holds: its center column (jittered inside the cell) and radius, or false
@@ -44,7 +56,9 @@ public static class MeteorGenerator
         var radii = WorldFeatureConfig.MeteorMaxRadius - WorldFeatureConfig.MeteorMinRadius + 1;
         radius = WorldFeatureConfig.MeteorMinRadius + (int)(SplitMix64.Mix(h + 3) % (ulong)radii);
         if (FeatureExclusion.IntersectsDisc(x, z, radius)) return false;
-        return true;
+        // Never on the coast (Dynamic; a Legacy world keeps its craters): the bowl is cut dry, so one meeting the sea
+        // would stand as a dry pit beside its water, or an air pocket under it
+        return WorldSeed.Profile != WorldGenProfile.Dynamic || !SeaCache.GetOrAdd((x, z, radius), SeaFor);
     }
 
     /// <summary>
