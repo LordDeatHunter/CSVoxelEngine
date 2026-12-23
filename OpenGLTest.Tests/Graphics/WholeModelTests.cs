@@ -43,24 +43,28 @@ public sealed class WholeModelTests
     }
 
     [Fact]
-    public void FixedFacesStayOnTheHousingAndOversizedRotorsFitTheirIcons()
+    public void OnlyANamedPartLeavesTheHousingAndOversizedRotorsFitTheirIcons()
     {
         var model = ModelBaker.Bake(new BlockModel("test rotor", new Dictionary<string, string>(),
         [
             new ModelDefinition.ElementDefinition
             {
-                From = [0, 0, 0], To = [16, 16, 0], Stationary = true,
+                From = [0, 0, 0], To = [16, 16, 0],
                 Faces = new() { ["north"] = new() { Texture = "oak_planks" } },
             },
             new ModelDefinition.ElementDefinition
             {
-                From = [6, -24, 8], To = [10, 40, 9],
+                From = [6, -24, 8], To = [10, 40, 9], Part = "rotor",
                 Faces = new() { ["south"] = new() { Texture = "oak_planks" } },
             },
-        ]));
-        // Both windings of the flat housing stay fixed. The rotor keeps its full span in world space.
-        Assert.All(model.Quads.Where(q => q.Positions[0].Z == 0), q => Assert.True(q.Stationary));
-        var rotor = Assert.Single(model.Quads, q => !q.Stationary);
+        ])
+        {
+            Parts = new Dictionary<string, ModelDefinition.PartDefinition> { ["rotor"] = new() },
+        });
+        // Both windings of the flat housing stay in the chunk. The rotor keeps its full span in world space.
+        Assert.All(model.Quads.Where(q => q.Positions[0].Z == 0), q => Assert.Equal(-1, q.Part));
+        var rotor = Assert.Single(model.Quads, q => q.Part >= 0);
+        Assert.Equal("rotor", model.Parts[rotor.Part].Name);
         var span = rotor.Positions.Max(p => p.Y) - rotor.Positions.Min(p => p.Y);
         Assert.True(span > 1f);
         Assert.Equal(1f, span * BlockCubeCache.PowerDisplayScale(model.Quads), 5);

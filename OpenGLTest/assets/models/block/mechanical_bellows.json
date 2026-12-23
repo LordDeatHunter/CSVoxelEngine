@@ -12,6 +12,11 @@
     "port": "bloomery_tuyere",
     "gear": "machine_pinions"
   },
+  "parts": {
+    "axle": {},
+    "bag": { "motion": "squeeze", "axis": "y", "origin": [8, 3, 8], "travel": 0.3, "drive": "work", "curve": "puff" },
+    "pad": { "motion": "slide", "axis": "y", "travel": -2.4, "drive": "work", "curve": "puff" }
+  },
   "elements": [
     {
       "from": [1, 0, 1], "to": [15, 2, 15],
@@ -36,6 +41,7 @@
     },
     {
       "from": [3, 3, 3], "to": [13, 3.75, 13],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
         "east": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
@@ -45,6 +51,7 @@
     },
     {
       "from": [2, 3.75, 2], "to": [14, 5, 14],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
         "east": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
@@ -56,6 +63,7 @@
     },
     {
       "from": [3, 5, 3], "to": [13, 5.75, 13],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
         "east": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
@@ -65,6 +73,7 @@
     },
     {
       "from": [2, 5.75, 2], "to": [14, 7, 14],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
         "east": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
@@ -76,6 +85,7 @@
     },
     {
       "from": [3, 7, 3], "to": [13, 7.75, 13],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
         "east": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
@@ -85,6 +95,7 @@
     },
     {
       "from": [2, 7.75, 2], "to": [14, 9, 14],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
         "east": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
@@ -96,6 +107,7 @@
     },
     {
       "from": [3, 9, 3], "to": [13, 9.75, 13],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
         "east": { "texture": "#bag", "uv": [0, 2, 10, 2.75] },
@@ -105,6 +117,7 @@
     },
     {
       "from": [2, 9.75, 2], "to": [14, 11, 14],
+      "part": "bag",
       "faces": {
         "west": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
         "east": { "texture": "#bag", "uv": [0, 2, 12, 3.25] },
@@ -114,7 +127,8 @@
       }
     },
     {
-      "from": [1.5, 11, 1.5], "to": [14.5, 12.5, 14.5],
+      "from": [1.5, 11, 1.75], "to": [14.5, 12.5, 14.25],
+      "part": "pad",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -196,10 +210,11 @@
       }
     },
     {
-      "from": [6, 12.5, 6], "to": [10, 15.5, 10],
+      "from": [6, 12.5, 5.75], "to": [10, 15.5, 10.25],
+      "part": "pad",
       "faces": {
-        "west": { "texture": "#brass", "uv": [0, 0.5, 4, 3.5] },
-        "east": { "texture": "#brass", "uv": [0, 0.5, 4, 3.5] },
+        "west": { "texture": "#brass", "uv": [0, 0.5, 4.5, 3.5] },
+        "east": { "texture": "#brass", "uv": [0, 0.5, 4.5, 3.5] },
         "up": { "texture": "#brass" },
         "north": { "texture": "#brass", "uv": [0, 0.5, 4, 3.5] },
         "south": { "texture": "#brass", "uv": [0, 0.5, 4, 3.5] }
@@ -218,6 +233,7 @@
     },
     {
       "from": [5, 5, 14], "to": [11, 11, 16],
+      "part": "axle",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },

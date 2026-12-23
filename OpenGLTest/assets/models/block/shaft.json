@@ -5,9 +5,13 @@
     "port": "bloomery_tuyere",
     "band": "bloomery_band"
   },
+  "parts": {
+    "rotor": {}
+  },
   "elements": [
     {
       "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -19,6 +23,7 @@
     },
     {
       "from": [5.625, 5.625, 1], "to": [10.375, 10.375, 3],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band" },
         "east": { "texture": "#band" },
@@ -30,6 +35,7 @@
     },
     {
       "from": [5.625, 5.625, 13], "to": [10.375, 10.375, 15],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band" },
         "east": { "texture": "#band" },

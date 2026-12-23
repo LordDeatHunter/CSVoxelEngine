@@ -15,4 +15,8 @@ namespace VoxelEngine.Content.Models;
 public sealed record BlockModel(
     string Source,
     IReadOnlyDictionary<string, string> Textures,
-    IReadOnlyList<ModelDefinition.ElementDefinition> Elements);
+    IReadOnlyList<ModelDefinition.ElementDefinition> Elements)
+{
+    /// <summary>The moving parts the elements may name, merged child-over-parent like the textures; null for none.</summary>
+    public IReadOnlyDictionary<string, ModelDefinition.PartDefinition>? Parts { get; init; }
+}

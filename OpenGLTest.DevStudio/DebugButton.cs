@@ -10,6 +10,7 @@ public enum DebugButton
     TabItems,
     TabEntities,
     TabTrees,
+    TabMachines,
     TabQuests,
     TreeStepDown,
     TreeStepUp,
@@ -19,6 +20,10 @@ public enum DebugButton
     EntityMode,
     // The button's Arg is the index into PlayerPreviewState.AllModes.
     PlayerMode,
+    // The button's Arg is the index into MachinePreviewState.Modes.
+    MachineMode,
+    // Shows the selected machine's next facing.
+    MachineFacing,
     // Toggles AnimationClock.Loop of the timeline.
     Loop,
 }

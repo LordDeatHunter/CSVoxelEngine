@@ -8,9 +8,13 @@
     "oak": "oak_planks",
     "frame": "stamp_mill_frame"
   },
+  "parts": {
+    "rotor": {}
+  },
   "elements": [
     {
       "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -22,6 +26,7 @@
     },
     {
       "from": [5.25, 5.25, 4], "to": [10.75, 10.75, 12],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -33,6 +38,7 @@
     },
     {
       "from": [7, 10, 6], "to": [9, 15, 10],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -42,6 +48,7 @@
     },
     {
       "from": [1, 7, 6], "to": [6, 9, 10],
+      "part": "rotor",
       "faces": {
         "down": { "texture": "#wood" },
         "up": { "texture": "#wood" },
@@ -51,6 +58,7 @@
     },
     {
       "from": [7, 1, 6], "to": [9, 6, 10],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -60,6 +68,7 @@
     },
     {
       "from": [10, 7, 6], "to": [15, 9, 10],
+      "part": "rotor",
       "faces": {
         "down": { "texture": "#wood" },
         "up": { "texture": "#wood" },
@@ -69,6 +78,7 @@
     },
     {
       "from": [5.5, 14.5, 3.5], "to": [10.5, 15.5, 12.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -80,6 +90,7 @@
     },
     {
       "from": [0.5, 5.5, 3.5], "to": [1.5, 10.5, 12.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -91,6 +102,7 @@
     },
     {
       "from": [5.5, 0.5, 3.5], "to": [10.5, 1.5, 12.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -102,6 +114,7 @@
     },
     {
       "from": [14.5, 5.5, 3.5], "to": [15.5, 10.5, 12.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -113,6 +126,7 @@
     },
     {
       "from": [7.25, 10, 6.25], "to": [8.75, 15, 9.75],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
       "faces": {
         "west": { "texture": "#wood" },
@@ -125,6 +139,7 @@
     },
     {
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 45 },
       "faces": {
         "west": { "texture": "#frame" },
@@ -137,6 +152,7 @@
     },
     {
       "from": [7.25, 10, 6.25], "to": [8.75, 15, 9.75],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
       "faces": {
         "west": { "texture": "#wood" },
@@ -149,6 +165,7 @@
     },
     {
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 135 },
       "faces": {
         "west": { "texture": "#frame" },
@@ -161,6 +178,7 @@
     },
     {
       "from": [7.25, 10, 6.25], "to": [8.75, 15, 9.75],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 225 },
       "faces": {
         "west": { "texture": "#wood" },
@@ -173,6 +191,7 @@
     },
     {
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 225 },
       "faces": {
         "west": { "texture": "#frame" },
@@ -185,6 +204,7 @@
     },
     {
       "from": [7.25, 10, 6.25], "to": [8.75, 15, 9.75],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 315 },
       "faces": {
         "west": { "texture": "#wood" },
@@ -197,6 +217,7 @@
     },
     {
       "from": [5.75, 14.5, 3.75], "to": [10.25, 15.5, 12.25],
+      "part": "rotor",
       "rotation": { "origin": [8, 8, 8], "axis": "z", "angle": 315 },
       "faces": {
         "west": { "texture": "#frame" },

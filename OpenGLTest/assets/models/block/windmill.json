@@ -9,9 +9,13 @@
     "oak": "oak_planks",
     "band": "bloomery_band"
   },
+  "parts": {
+    "rotor": {}
+  },
   "elements": [
     {
       "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -23,6 +27,7 @@
     },
     {
       "from": [4.75, 4.75, 4], "to": [11.25, 11.25, 12],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -34,6 +39,7 @@
     },
     {
       "from": [7, 10, 7], "to": [9, 40, 9],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -44,6 +50,7 @@
     },
     {
       "from": [-24, 7, 7], "to": [6, 9, 9],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "down": { "texture": "#wood" },
@@ -54,6 +61,7 @@
     },
     {
       "from": [7, -24, 7], "to": [9, 6, 9],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -64,6 +72,7 @@
     },
     {
       "from": [10, 7, 7], "to": [40, 9, 9],
+      "part": "rotor",
       "faces": {
         "east": { "texture": "#wood" },
         "down": { "texture": "#wood" },
@@ -74,6 +83,7 @@
     },
     {
       "from": [9, 16, 7.75], "to": [17, 39, 8.5],
+      "part": "rotor",
       "faces": {
         "east": { "texture": "#sail" },
         "down": { "texture": "#sail" },
@@ -83,6 +93,7 @@
     },
     {
       "from": [-23, 9, 7.75], "to": [0, 17, 8.5],
+      "part": "rotor",
       "faces": {
         "east": { "texture": "#sail" },
         "up": { "texture": "#sail" },
@@ -92,6 +103,7 @@
     },
     {
       "from": [-1, -23, 7.75], "to": [7, 0, 8.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#sail" },
         "up": { "texture": "#sail" },
@@ -101,6 +113,7 @@
     },
     {
       "from": [16, -1, 7.75], "to": [39, 7, 8.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#sail" },
         "down": { "texture": "#sail" },
@@ -110,6 +123,7 @@
     },
     {
       "from": [8.75, 15, 7.25], "to": [17.5, 15.75, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -121,6 +135,7 @@
     },
     {
       "from": [0.25, 8.75, 7.25], "to": [1, 17.5, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -132,6 +147,7 @@
     },
     {
       "from": [-1.5, 0.25, 7.25], "to": [7.25, 1, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -143,6 +159,7 @@
     },
     {
       "from": [15, -1.5, 7.25], "to": [15.75, 7.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -154,6 +171,7 @@
     },
     {
       "from": [8.75, 23, 7.25], "to": [17.5, 23.75, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -165,6 +183,7 @@
     },
     {
       "from": [-7.75, 8.75, 7.25], "to": [-7, 17.5, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -176,6 +195,7 @@
     },
     {
       "from": [-1.5, -7.75, 7.25], "to": [7.25, -7, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -187,6 +207,7 @@
     },
     {
       "from": [23, -1.5, 7.25], "to": [23.75, 7.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -198,6 +219,7 @@
     },
     {
       "from": [8.75, 31, 7.25], "to": [17.5, 31.75, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -209,6 +231,7 @@
     },
     {
       "from": [-15.75, 8.75, 7.25], "to": [-15, 17.5, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -220,6 +243,7 @@
     },
     {
       "from": [-1.5, -15.75, 7.25], "to": [7.25, -15, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -231,6 +255,7 @@
     },
     {
       "from": [31, -1.5, 7.25], "to": [31.75, 7.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -242,6 +267,7 @@
     },
     {
       "from": [8.75, 39, 7.25], "to": [17.5, 39.75, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -253,6 +279,7 @@
     },
     {
       "from": [-23.75, 8.75, 7.25], "to": [-23, 17.5, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -264,6 +291,7 @@
     },
     {
       "from": [-1.5, -23.75, 7.25], "to": [7.25, -23, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -275,6 +303,7 @@
     },
     {
       "from": [39, -1.5, 7.25], "to": [39.75, 7.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -286,6 +315,7 @@
     },
     {
       "from": [6.75, 12, 6.75], "to": [9.25, 14, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 1, 2.5, 3] },
         "east": { "texture": "#band", "uv": [0, 1, 2.5, 3] },
@@ -297,6 +327,7 @@
     },
     {
       "from": [2, 6.75, 6.75], "to": [4, 9.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.75, 2.5, 3.25] },
         "east": { "texture": "#band", "uv": [0, 0.75, 2.5, 3.25] },
@@ -308,6 +339,7 @@
     },
     {
       "from": [6.75, 2, 6.75], "to": [9.25, 4, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 1, 2.5, 3] },
         "east": { "texture": "#band", "uv": [0, 1, 2.5, 3] },
@@ -319,6 +351,7 @@
     },
     {
       "from": [12, 6.75, 6.75], "to": [14, 9.25, 9.25],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 0.75, 2.5, 3.25] },
         "east": { "texture": "#band", "uv": [0, 0.75, 2.5, 3.25] },

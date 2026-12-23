@@ -42,8 +42,9 @@ public enum PowerKind : byte
 /// <c>PowerConfig.RevolutionsPerSecond</c>) and the load it carries while it runs (<see cref="Capacity"/>); for a machine,
 /// what it does (<see cref="Machine"/>), the seconds one unit takes at speed 1 (<see cref="Seconds"/>, a stamp mill's or a
 /// sawmill's) and the load it puts on its network (<see cref="Draw"/>). Every power block lies along the axis its state
-/// byte names (it is placed with <c>axisFromFace</c>); all but a machine, a gearbox and a hub have a rotor spinning about it,
-/// drawn by the power pass rather than the chunk (<see cref="Spins"/>), and those three stand still in the chunk.
+/// byte names (it is placed with <c>axisFromFace</c>); all but a machine, a gearbox and a hub are one rotor spinning about
+/// it (<see cref="Spins"/>). What moves on any of them is its model's to say (its <c>parts</c>,
+/// <see cref="VoxelEngine.Content.Models.ModelPart"/>): the part pass draws those elements and the chunk the rest.
 /// </summary>
 public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Machine = MachineKind.None, float Seconds = 0f,
     float Capacity = 0f, float Draw = 0f)
@@ -51,8 +52,8 @@ public sealed record PowerProfile(PowerKind Kind, float Output, MachineKind Mach
     /// <summary>Whether it drives its network on its own (a crank, a water wheel, a windmill).</summary>
     public bool IsSource => Kind is PowerKind.Crank or PowerKind.WaterWheel or PowerKind.Windmill or PowerKind.SteamEngine;
 
-    /// <summary>Whether the power pass draws it turning (everything but a machine, a gearbox and a hub, which the chunk
-    /// draws).</summary>
+    /// <summary>Whether the whole block is a rotor (everything but a machine, a gearbox and a hub): its end drives a
+    /// quern, and its icon is fitted to a slot about its axle.</summary>
     public bool Spins => Kind is not (PowerKind.Machine or PowerKind.Gearbox or PowerKind.Hub);
 
     /// <summary>The largest output a source may give.</summary>

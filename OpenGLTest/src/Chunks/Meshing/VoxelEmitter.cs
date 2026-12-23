@@ -62,9 +62,9 @@ internal ref struct VoxelEmitter
     internal uint TIndexOffset;
 
     /// <summary>Whether a fluid was emitted, and the cells and points the chunk records for its passes (hot fluid
-    /// vents, hot-spring vents, flame points, chest cells), each allocated at its first entry.</summary>
+    /// vents, hot-spring vents, flame points, chest cells, cells with moving parts), each allocated at its first entry.</summary>
     internal bool HasWater;
-    internal List<ushort>? Vents, SpringVents, Chests;
+    internal List<ushort>? Vents, SpringVents, Chests, PartCells;
     internal List<Vector3>? Flames;
 
     /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
@@ -264,10 +264,6 @@ internal ref struct VoxelEmitter
         // model already covers the whole volume it belongs to.
         if (type.Renderer == BlockRenderer.MultiblockPart) return;
 
-        // A power block spins as a whole, so the power pass draws it turning (PowerManager) and the chunk none of it; a
-        // machine, a gearbox or a hub stands still and is the chunk's
-        if (type.Power is { Spins: true }) return;
-
         // A chest's lid swings, so it is drawn from the shared chest model by the chest pass (ChestPasses):
         // the chunk draws none of its static model and only records where it stands
         if (type.Chest != null)
@@ -289,6 +285,11 @@ internal ref struct VoxelEmitter
         // A placed log lying on its side draws its lying shape instead of the upright cube (BlockType.ModelForState)
         var model = type.ModelForState(paddedState[pIdx]);
         if (model == null) return;
+
+        // A model's moving parts (a shaft, a saw blade, a hammer's helve) are drawn posed by the part pass
+        // (PowerPartPasses): the chunk draws the elements that stand still and records where the block stands
+        if (model.Parts.Length > 0)
+            (PartCells ??= []).Add((ushort)Idx(x, y, z));
 
         // A block with a flame (a torch) records the flame's exact chunk-local point, turned with
         // its facing like the model, for the world's flame particles
@@ -315,6 +316,7 @@ internal ref struct VoxelEmitter
             // The quern's plate and handle spin as a dynamic entity (see QuernManager):
             // the chunk keeps only the base quads below the model's air gap.
             if (type.Renderer == BlockRenderer.Quern && QuernRenderer.IsTopQuad(quad)) continue;
+            if (quad.Part >= 0) continue;
             var cullFace = quad.CullFace;
             int lightCell;
             // Bit 3 of the packed normal: this face looks into water, so the fragment

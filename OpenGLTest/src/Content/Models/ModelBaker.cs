@@ -63,9 +63,11 @@ public static class ModelBaker
     public static BakedModel Bake(BlockModel model)
     {
         var quads = new List<BakedQuad>(6);
+        var parts = ModelPartParser.Parse(model);
 
         foreach (var element in model.Elements)
         {
+            var part = ModelPartParser.IndexOf(parts, element.Part, model.Source);
             var from = ReadVector(element.From, "from", model.Source) / 16f;
             var to = ReadVector(element.To, "to", model.Source) / 16f;
             var shade = element.Shade ?? true;
@@ -78,7 +80,7 @@ public static class ModelBaker
                     throw new InvalidOperationException(
                         $"Model '{model.Source}' has an unknown face '{name}'; expected north/south/west/east/up/down.");
 
-                var quad = BakeFace(model, element, face, faceIndex, from, to, shade);
+                var quad = BakeFace(model, element, face, faceIndex, from, to, shade) with { Part = part };
                 quads.Add(quad);
                 // The chunk pass culls back faces, so a flat element (a plant's cross plane) is
                 // given its other side too, or it would vanish from behind
@@ -115,7 +117,7 @@ public static class ModelBaker
         var isFullCube = true;
         foreach (var full in hasFullFace) isFullCube &= full;
 
-        return new BakedModel(quads.ToArray(), isFullCube, hasFullFace, faceTiles);
+        return new BakedModel(quads.ToArray(), isFullCube, hasFullFace, faceTiles) { Parts = parts };
     }
 
     private static BakedQuad BakeFace(BlockModel model, ModelDefinition.ElementDefinition element,
@@ -175,7 +177,7 @@ public static class ModelBaker
         }
 
         return new BakedQuad(positions, uvs, normal, dominantFace, cullFace,
-            IsFullFace(positions, dominantFace), shade, tile) { Stationary = element.Stationary };
+            IsFullFace(positions, dominantFace), shade, tile);
     }
 
     // Whether the element has no thickness along the axis face faceIndex looks down

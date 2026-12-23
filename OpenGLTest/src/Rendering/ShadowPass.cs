@@ -131,7 +131,7 @@ internal sealed class ShadowPass
         IReadOnlyList<RiggedMob>? skeletons = null, IReadOnlyList<RiggedMob>? skeletonKings = null,
         IReadOnlyList<RiggedMob>? caveMobs = null, IReadOnlyList<RiggedMob>? wildlife = null,
         IReadOnlyList<Chunk>? chestChunks = null, ChestLids? chestLids = null,
-        IReadOnlyList<DoorSwing>? doorSwings = null)
+        IReadOnlyList<DoorSwing>? doorSwings = null, PowerPartScene? parts = null)
     {
         // The dry strength, not the wet-faded one: submerged, the caustics and the sun shafts
         // still sample this map even though the world diffuse has stopped using it.
@@ -233,6 +233,10 @@ internal sealed class ShadowPass
         AddRealmCasters(caveMobs, frustum);
         AddRealmCasters(wildlife, frustum);
         AddSandwormCasters(sandworms, frustum);
+        // The moving parts of the power blocks, which their chunks leave out, on the atlas like the chunk casters
+        if (parts is { } scene)
+            foreach (var (mesh, model, _) in _owner.Stations.PowerParts.Gather(scene, frustum, lit: false))
+                AddCaster(mesh, _owner.AtlasTexture, model, frustum);
         DrawMobCasters();
         mobZone.Dispose();
 

@@ -83,6 +83,10 @@ public sealed class DebugSceneRenderer : IDisposable
     // The TREES tab's meshes (one per touched scratch chunk, in world cell coordinates) and the
     // TreePreviewState.Version they were built for; -1 forces the first build.
     private readonly List<Mesh> _treeMeshes = new();
+    // The MACHINES tab's meshes of the shown block and shape: what stands still, and one mesh a moving part
+    private (BlockType Type, int Shape)? _machineShown;
+    private Mesh? _machineBody;
+    private Mesh?[] _machineParts = [];
     private int _treeVersion = -1;
 
     public PlayerRig Rig { get; }
@@ -261,6 +265,50 @@ public sealed class DebugSceneRenderer : IDisposable
         BindWorldTextures();
         foreach (var mesh in _treeMeshes)
             Draw(mesh, Matrix4x4.Identity, viewProj);
+    }
+
+    /// <summary>
+    /// Draws the MACHINES tab: the standing part of <paramref name="state"/>'s block as its chunk meshes it (the
+    /// shape's pre-turned model) and each moving part posed by <see cref="MachinePreviewState.PartMatrix"/>, the block
+    /// standing on the origin. Same frame setup as <see cref="RenderEntity"/>.
+    /// </summary>
+    public void RenderMachine(Matrix4x4 viewProj, Vector3 eyePos, MachinePreviewState state, float time,
+        Vector2D<int> size)
+    {
+        BeginScene(viewProj, eyePos, time, size);
+        if (state.Selected is not { BakedModel: { } authored } type || state.ShownModel is not { } shown) return;
+
+        if (_machineShown != (type, state.Shape))
+        {
+            DisposeMachineMeshes();
+            _machineShown = (type, state.Shape);
+            _machineBody = PartMesh(shown.Quads, -1);
+            _machineParts = new Mesh?[authored.Parts.Length];
+            for (var i = 0; i < _machineParts.Length; i++)
+                _machineParts[i] = PartMesh(authored.Quads, i);
+        }
+
+        BindWorldTextures();
+        var stand = Matrix4x4.CreateTranslation(-state.Size * 0.5f, 0f, -state.Size * 0.5f);
+        if (_machineBody != null) Draw(_machineBody, stand, viewProj);
+        for (var i = 0; i < _machineParts.Length; i++)
+            if (_machineParts[i] is { } part)
+                Draw(part, state.PartMatrix(i) * stand, viewProj);
+    }
+
+    // The quads of one part (-1: the standing ones) as a mesh in the model's own space, or null for none
+    private Mesh? PartMesh(BakedQuad[] quads, int part)
+    {
+        var own = Array.FindAll(quads, q => q.Part == part);
+        return own.Length == 0 ? null : Primitives.CreateBlockModel(_gl, own, center: Vector3.Zero);
+    }
+
+    private void DisposeMachineMeshes()
+    {
+        _machineBody?.Dispose();
+        _machineBody = null;
+        foreach (var mesh in _machineParts) mesh?.Dispose();
+        _machineParts = [];
     }
 
     private void RebuildTreeMeshes(IReadOnlyList<TreeCell> cells)
@@ -577,6 +625,7 @@ public sealed class DebugSceneRenderer : IDisposable
         _entityPreviews.Clear();
         foreach (var mesh in _treeMeshes) mesh.Dispose();
         _treeMeshes.Clear();
+        DisposeMachineMeshes();
         _world.Dispose();
         _gl.DeleteTexture(_paletteTex);
         _gl.DeleteTexture(_dummyColor);

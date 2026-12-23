@@ -10,6 +10,10 @@
     "port": "bloomery_tuyere",
     "wood": "mill_beam"
   },
+  "parts": {
+    "fast": { "ratio": 2 },
+    "slow": {}
+  },
   "elements": [
     {
       "from": [1.75, 1.75, 1.75], "to": [14.25, 14.25, 14.25],
@@ -46,6 +50,7 @@
     },
     {
       "from": [4, 4, 0.75], "to": [12, 12, 1.75],
+      "part": "fast",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -56,6 +61,7 @@
     },
     {
       "from": [4.5, 4.5, 14.25], "to": [11.5, 11.5, 15.25],
+      "part": "slow",
       "faces": {
         "west": { "texture": "#band" },
         "east": { "texture": "#band" },
@@ -76,6 +82,7 @@
     },
     {
       "from": [6, 6, 0], "to": [10, 10, 1.75],
+      "part": "fast",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -86,6 +93,7 @@
     },
     {
       "from": [6, 6, 14.25], "to": [10, 10, 16],
+      "part": "slow",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },

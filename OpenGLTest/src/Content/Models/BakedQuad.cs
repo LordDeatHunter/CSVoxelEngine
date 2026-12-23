@@ -29,6 +29,7 @@ public sealed record BakedQuad(
     bool Shade,
     ushort Tile)
 {
-    /// <summary>Whether this face stays fixed when a power block spins.</summary>
-    public bool Stationary { get; init; }
+    /// <summary>The moving part this face belongs to, an index into <see cref="BakedModel.Parts"/>, or -1 for a face
+    /// that stands still. The chunk mesh leaves a part's faces out; the part pass draws them posed.</summary>
+    public int Part { get; init; } = -1;
 }

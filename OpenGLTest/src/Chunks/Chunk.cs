@@ -277,6 +277,12 @@ public class Chunk : IDisposable
     public int ChestRenderIndex = -1;
 
     /// <summary>
+    /// This chunk's index in <see cref="ChunkManager.PartChunks"/>, or -1 while it is not in that list (no cell with
+    /// moving parts in its last mesh, or unloaded). Same contract as <see cref="RenderIndex"/>.
+    /// </summary>
+    public int PartRenderIndex = -1;
+
+    /// <summary>
     /// This chunk's index in <see cref="ChunkManager.EmitterChunks"/>, or -1 while it is not in that list. Same contract
     /// as <see cref="RenderIndex"/>.
     /// </summary>
@@ -759,6 +765,13 @@ public class Chunk : IDisposable
     public ushort[]? ChestCells { get; private set; }
 
     /// <summary>
+    /// Local <see cref="Idx"/> indices of the cells of the last applied mesh whose model has moving parts, or null
+    /// when there are none. The chunk mesh holds their standing elements only; the part pass draws the parts. Main
+    /// thread only. A headless server never sets it, since it draws nothing.
+    /// </summary>
+    public ushort[]? PartCells { get; private set; }
+
+    /// <summary>
     /// Uploads a finished mesh into the shared chunk geometry pools, releasing whatever this
     /// chunk held before. The upload is a synchronous <c>glBufferSubData</c>, so the caller may
     /// recycle <paramref name="meshData"/>'s lists the moment this returns. An empty list never
@@ -795,6 +808,7 @@ public class Chunk : IDisposable
         SpringVents = meshData.SpringVents;
         FlamePoints = meshData.FlamePoints;
         ChestCells = meshData.ChestCells;
+        PartCells = meshData.PartCells;
         _meshedIndex?.Set(this);
     }
 

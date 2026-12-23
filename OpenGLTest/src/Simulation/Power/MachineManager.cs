@@ -27,13 +27,15 @@ namespace VoxelEngine.Simulation.Power;
 /// plans/TODO.md P-20): every <see cref="MachineConfig.PortSeconds"/> it pulls an input it has a recipe for from a chest
 /// on a pulling side, and what it makes goes into a chest or an item pipe (<see cref="PipeManager.Deliver"/>) on a pushing
 /// side, or out on top of it when none takes it.
-/// Everything here is the authoritative side's (singleplayer, the server); a client mirrors what each machine holds and
-/// its progress from the station snapshot (<see cref="WriteNet"/>), for the look-at label. A machine whose block is gone
-/// drops what it held. Main thread only.
+/// Everything here is the authoritative side's (singleplayer, the server); a client mirrors what each machine holds, its
+/// progress and its stroke clock from the station snapshot (<see cref="WriteNet"/>), for the look-at label and the
+/// moving parts (<see cref="Motion"/>), and carries them on between snapshots (<see cref="UpdateMirror"/>). A machine
+/// whose block is gone drops what it held. Main thread only.
 /// </summary>
 public sealed class MachineManager(
     Func<(int X, int Y, int Z), bool>? pipedWater = null,
-    Action<(int X, int Y, int Z), float>? strike = null)
+    Action<(int X, int Y, int Z), float>? strike = null,
+    Func<(int X, int Y, int Z), bool>? hammerHasWork = null)
 {
     /// <summary>What one stamp mill or sawmill holds: its input, how many, and how far the unit being worked is.</summary>
     public sealed class MachineState
@@ -50,6 +52,71 @@ public sealed class MachineManager(
     private readonly Dictionary<(int X, int Y, int Z), float> _strokeClocks = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
     private float _portClock;
+
+    /// <summary>Where each machine's working parts stand in their cycle, for the part pass.</summary>
+    public MachineMotion Motion { get; } = new();
+
+    /// <summary>The seconds one work cycle of a machine takes at speed 1: a stroke, or a unit of what it holds.</summary>
+    public static float CycleSeconds(PowerProfile profile) =>
+        profile.Machine == MachineKind.Bellows ? MachineConfig.BellowsStrokeSeconds : profile.Seconds;
+
+    /// <summary>
+    /// How far the machine at <paramref name="cell"/> is through the work cycle it is really working, 0..1, or null
+    /// while it has no work: a bellows always strokes, a trip hammer while the station under it has something to hit
+    /// (the world's <c>hammerHasWork</c>), an assembler once a recipe is picked (whether its chests hold the
+    /// ingredients is the server's to know), and a machine that holds a stack while it works a unit of it. Reads only
+    /// what a client mirrors, so both sides answer alike.
+    /// </summary>
+    public float? WorkCycle((int X, int Y, int Z) cell, PowerProfile profile, ChunkManager chunks)
+    {
+        var seconds = CycleSeconds(profile);
+        if (seconds <= 0f) return null;
+        if (!MachineKinds.Strokes(profile.Machine))
+            return _machines.TryGetValue(cell, out var state) && Working(cell, profile.Machine, state, chunks) != null
+                ? state.Progress / seconds
+                : null;
+        var works = profile.Machine switch
+        {
+            MachineKind.Hammer => hammerHasWork?.Invoke(cell) ?? false,
+            MachineKind.Assemble => PickAt(cell, MachineKind.Assemble) != MachineRecipes.Auto,
+            _ => true,
+        };
+        return works && _strokeClocks.TryGetValue(cell, out var clock) ? clock / seconds : null;
+    }
+
+    /// <summary>
+    /// One frame of a client's mirror: every stroke clock and every unit under way runs on at its machine's speed until
+    /// the next snapshot sets it right, and the working parts follow (<see cref="Motion"/>). Nothing is worked: a clock
+    /// that runs out only starts over.
+    /// </summary>
+    public void UpdateMirror(float deltaTime, ChunkManager chunks, PowerManager power)
+    {
+        if (deltaTime <= 0f) return;
+        var networks = power.Networks;
+        for (var n = 0; n < networks.Count; n++)
+        foreach (var cell in networks[n].Cells)
+        {
+            var seconds = CycleSeconds(cell.Profile);
+            var turned = deltaTime * networks[n].SpeedOf(cell.Cell);
+            if (!cell.Works || seconds <= 0f || turned <= 0f) continue;
+            if (MachineKinds.Strokes(cell.Profile.Machine))
+            {
+                if (_strokeClocks.TryGetValue(cell.Cell, out var clock)) _strokeClocks[cell.Cell] = (clock + turned) % seconds;
+            }
+            else if (_machines.TryGetValue(cell.Cell, out var state)
+                     && Working(cell.Cell, cell.Profile.Machine, state, chunks) != null)
+                state.Progress = (state.Progress + turned) % seconds;
+        }
+        Motion.Update(deltaTime, this, chunks, power);
+    }
+
+    // The recipe the machine is working a unit of now, or null while what it holds waits: an ore washer without water,
+    // a stack its picked recipe does not take, or too few for one unit
+    private MachineRecipe? Working((int X, int Y, int Z) cell, MachineKind kind, MachineState state, ChunkManager chunks)
+    {
+        if (state.Count <= 0 || (kind == MachineKind.Wash && !Watered(cell, chunks))) return null;
+        return RecipeFor(cell, kind, state.InputId) is { } recipe && state.Count >= recipe.InputCount ? recipe : null;
+    }
 
     /// <summary>Each machine's side roles: which sides pull input from a chest and which push output into one.</summary>
     public SideRoles Ports { get; } = new(SideRoles.MachineDefault);
@@ -161,11 +228,8 @@ public sealed class MachineManager(
                 continue;
             }
             if (pull) PullInput(cell, profile.Machine, chunks, chests);
-            if (speed <= 0f || !_machines.TryGetValue(cell, out var state) || state.Count <= 0) continue;
-            // An ore washer works only with water at it
-            if (profile.Machine == MachineKind.Wash && !Watered(cell, chunks)) continue;
-            // A stack its picked recipe does not take, or too few for one unit, waits
-            if (RecipeFor(cell, profile.Machine, state.InputId) is not { } recipe || state.Count < recipe.InputCount) continue;
+            if (speed <= 0f || !_machines.TryGetValue(cell, out var state)) continue;
+            if (Working(cell, profile.Machine, state, chunks) is not { } recipe) continue;
             state.Progress += deltaTime * speed;
             if (state.Progress < profile.Seconds) continue;
             state.Progress = 0f;
@@ -173,6 +237,7 @@ public sealed class MachineManager(
             ThrowOut(cell, recipe, chunks, chests, pipes, drops);
             if (state.Count == 0) _machines.Remove(cell);
         }
+        Motion.Update(deltaTime, this, chunks, power);
     }
 
     // Takes one stack's worth (up to the room left) of an input the machine has a recipe for, and that matches what it
@@ -285,15 +350,12 @@ public sealed class MachineManager(
         return pipedWater?.Invoke(cell) ?? false;
     }
 
-    // A bellows strokes once its clock has run a stroke's length at its network's speed; a still one starts over
+    // A bellows strokes once its clock has run a stroke's length at its network's speed; a still one keeps its place,
+    // as its parts do, and goes on from there
     private void Stroke((int X, int Y, int Z) cell, float speed, float deltaTime, float seconds,
         Action<(int X, int Y, int Z)> act)
     {
-        if (speed <= 0f)
-        {
-            _strokeClocks.Remove(cell);
-            return;
-        }
+        if (speed <= 0f) return;
         var clock = _strokeClocks.GetValueOrDefault(cell) + deltaTime * speed;
         if (clock >= seconds)
         {
@@ -323,7 +385,7 @@ public sealed class MachineManager(
         _stale.Clear();
         foreach (var cell in _strokeClocks.Keys)
             if (chunks.ChunkAt(cell.X, cell.Y, cell.Z) != null
-                && KindAt(chunks, cell) is not (MachineKind.Bellows or MachineKind.Hammer or MachineKind.Assemble))
+                && !MachineKinds.Strokes(KindAt(chunks, cell)))
                 _stale.Add(cell);
         foreach (var cell in _stale) _strokeClocks.Remove(cell);
 
@@ -339,8 +401,8 @@ public sealed class MachineManager(
     }
 
     /// <summary>Writes every machine holding something (at most <see cref="StationNetCodec.MaxEntries"/>), the picked
-    /// recipes and then the side roles, for the station snapshot: what a client's look-at label shows and its wrench panel
-    /// reads.</summary>
+    /// recipes, the stroke clocks and then the side roles, for the station snapshot: what a client's look-at label
+    /// shows, its wrench panel reads and its machines' parts move by.</summary>
     internal void WriteNet(PacketWriter writer)
     {
         var count = Math.Min(_machines.Count, StationNetCodec.MaxEntries);
@@ -359,6 +421,13 @@ public sealed class MachineManager(
             StationNetCodec.WriteCell(writer, x, y, z);
             writer.Write((byte)pick.Kind);
             writer.Write(pick.Index);
+        }
+        var clocks = Math.Min(_strokeClocks.Count, StationNetCodec.MaxEntries);
+        writer.Write(clocks);
+        foreach (var ((x, y, z), clock) in _strokeClocks.Take(clocks))
+        {
+            StationNetCodec.WriteCell(writer, x, y, z);
+            writer.Write(clock);
         }
         Ports.WriteNet(writer);
     }
@@ -388,6 +457,13 @@ public sealed class MachineManager(
             var index = reader.ReadInt();
             if (index == MachineRecipes.Auto || !Pick(cell, kind, index))
                 throw new System.IO.InvalidDataException($"machine pick {kind}/{index}");
+        }
+        var clocks = StationNetCodec.ReadCount(reader);
+        _strokeClocks.Clear();
+        for (var i = 0; i < clocks; i++)
+        {
+            var cell = StationNetCodec.ReadCell(reader);
+            _strokeClocks[cell] = Math.Max(0f, StationNetCodec.ReadFinite(reader));
         }
         Ports.ReadNet(reader);
     }

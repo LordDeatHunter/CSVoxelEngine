@@ -9,6 +9,9 @@
     "iron": "boiler_plating",
     "gear": "machine_pinions"
   },
+  "parts": {
+    "reel": {}
+  },
   "elements": [
     {
       "from": [1, 0, 1], "to": [15, 3, 15],
@@ -145,6 +148,7 @@
     },
     {
       "from": [7, 7, 1.25], "to": [9, 9, 14.75],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#steel" },
         "east": { "texture": "#steel" },
@@ -154,6 +158,7 @@
     },
     {
       "from": [5, 5, 0.375], "to": [11, 11, 1.25],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -165,6 +170,7 @@
     },
     {
       "from": [5, 5, 14.75], "to": [11, 11, 16],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -175,25 +181,28 @@
       }
     },
     {
-      "from": [7.125, 8.75, 4], "to": [8.875, 12, 6],
+      "from": [7.125, 8.75, 4], "to": [8.875, 11, 6],
+      "part": "reel",
       "faces": {
-        "west": { "texture": "#brass", "uv": [0, 0.375, 2, 3.625] },
-        "east": { "texture": "#brass", "uv": [0, 0.375, 2, 3.625] },
-        "north": { "texture": "#brass", "uv": [0, 0.375, 1.75, 3.625] },
-        "south": { "texture": "#brass", "uv": [0, 0.375, 1.75, 3.625] }
+        "west": { "texture": "#brass", "uv": [0, 0.375, 2, 2.625] },
+        "east": { "texture": "#brass", "uv": [0, 0.375, 2, 2.625] },
+        "north": { "texture": "#brass", "uv": [0, 0.375, 1.75, 2.625] },
+        "south": { "texture": "#brass", "uv": [0, 0.375, 1.75, 2.625] }
       }
     },
     {
-      "from": [7.125, 8.75, 10], "to": [8.875, 12, 12],
+      "from": [7.125, 8.75, 10], "to": [8.875, 11, 12],
+      "part": "reel",
       "faces": {
-        "west": { "texture": "#brass", "uv": [0, 0.375, 2, 3.625] },
-        "east": { "texture": "#brass", "uv": [0, 0.375, 2, 3.625] },
-        "north": { "texture": "#brass", "uv": [0, 0.375, 1.75, 3.625] },
-        "south": { "texture": "#brass", "uv": [0, 0.375, 1.75, 3.625] }
+        "west": { "texture": "#brass", "uv": [0, 0.375, 2, 2.625] },
+        "east": { "texture": "#brass", "uv": [0, 0.375, 2, 2.625] },
+        "north": { "texture": "#brass", "uv": [0, 0.375, 1.75, 2.625] },
+        "south": { "texture": "#brass", "uv": [0, 0.375, 1.75, 2.625] }
       }
     },
     {
-      "from": [6.5, 12, 4], "to": [9.5, 13.5, 12],
+      "from": [6.5, 11, 4], "to": [9.5, 12.5, 12],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -205,6 +214,7 @@
     },
     {
       "from": [3.75, 8, 4], "to": [4.75, 10, 12],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -215,6 +225,7 @@
     },
     {
       "from": [11.25, 8, 4], "to": [12.25, 10, 12],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#oak" },
         "east": { "texture": "#oak" },
@@ -225,6 +236,7 @@
     },
     {
       "from": [4, 7.25, 7], "to": [12, 9.875, 9],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -235,6 +247,7 @@
     },
     {
       "from": [6.5, 6.5, 0], "to": [9.5, 9.5, 0.375],
+      "part": "reel",
       "faces": {
         "west": { "texture": "#brass", "uv": [0, 0.5, 0.375, 3.5] },
         "east": { "texture": "#brass", "uv": [0, 0.5, 0.375, 3.5] },

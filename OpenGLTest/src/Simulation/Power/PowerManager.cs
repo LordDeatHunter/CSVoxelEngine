@@ -126,20 +126,6 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
                 yield return (cell.Cell, cell.Profile, network.SpeedOf(cell.Cell));
     }
 
-    /// <summary>Every power block that spins (<see cref="PowerProfile.Spins"/>: not the machines and gearboxes, which the
-    /// chunk draws) with the angle it has turned to, for the power pass.</summary>
-    public IEnumerable<(Vector3 Cell, ushort Id, byte State, float Angle)> PowerView(ChunkManager chunks)
-    {
-        foreach (var network in _networks)
-        foreach (var cell in network.Cells)
-        {
-            if (!cell.Profile.Spins) continue;
-            if (!chunks.TryGetCell(cell.Cell.X, cell.Cell.Y, cell.Cell.Z, out var id, out var state) || id != cell.Id) continue;
-            var angle = network.Angle * network.RatioOf(cell.Cell) % MathF.Tau;
-            yield return (new Vector3(cell.Cell.X, cell.Cell.Y, cell.Cell.Z), id, state, angle);
-        }
-    }
-
     /// <summary>Writes each network's key, speed (in 255ths of <see cref="PowerProfile.MaxOutput"/>), capacity and
     /// stall.</summary>
     public void WriteNet(PacketWriter writer)

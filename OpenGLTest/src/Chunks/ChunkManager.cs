@@ -84,6 +84,9 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkRenderLists.ChestChunks"/>
     public List<Chunk> ChestChunks => _renderLists.ChestChunks;
 
+    /// <inheritdoc cref="ChunkRenderLists.PartChunks"/>
+    public List<Chunk> PartChunks => _renderLists.PartChunks;
+
     /// <inheritdoc cref="ChunkRenderLists.EmitterChunks"/>
     public List<Chunk> EmitterChunks => _renderLists.EmitterChunks;
 
@@ -430,6 +433,7 @@ public class ChunkManager
         Renderable.Clear();
         TranslucentRenderable.Clear();
         ChestChunks.Clear();
+        PartChunks.Clear();
         EmitterChunks.Clear();
 
         _unloadScan = null;

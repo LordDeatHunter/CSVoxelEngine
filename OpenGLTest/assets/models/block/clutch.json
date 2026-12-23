@@ -7,9 +7,13 @@
     "brass": "alloy_band",
     "band": "bloomery_band"
   },
+  "parts": {
+    "rotor": {}
+  },
   "elements": [
     {
       "from": [6, 6, 0], "to": [10, 10, 16],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#wood" },
         "east": { "texture": "#wood" },
@@ -21,6 +25,7 @@
     },
     {
       "from": [3.5, 3.5, 4], "to": [12.5, 12.5, 6.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -32,6 +37,7 @@
     },
     {
       "from": [3.5, 3.5, 9.5], "to": [12.5, 12.5, 12],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#iron" },
         "east": { "texture": "#iron" },
@@ -43,6 +49,7 @@
     },
     {
       "from": [4, 5, 6.5], "to": [6, 11, 8.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -53,6 +60,7 @@
     },
     {
       "from": [10, 5, 6.5], "to": [12, 11, 8.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#brass" },
         "east": { "texture": "#brass" },
@@ -63,6 +71,7 @@
     },
     {
       "from": [6.25, 4, 7.5], "to": [9.75, 6, 9.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 1, 2, 3] },
         "east": { "texture": "#band", "uv": [0, 1, 2, 3] },
@@ -72,6 +81,7 @@
     },
     {
       "from": [6.25, 10, 7.5], "to": [9.75, 12, 9.5],
+      "part": "rotor",
       "faces": {
         "west": { "texture": "#band", "uv": [0, 1, 2, 3] },
         "east": { "texture": "#band", "uv": [0, 1, 2, 3] },

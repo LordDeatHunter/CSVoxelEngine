@@ -16,4 +16,9 @@ public sealed record BakedModel(
     BakedQuad[] Quads,
     bool IsFullCube,
     bool[] HasFullFace,
-    ushort[] FaceTiles);
+    ushort[] FaceTiles)
+{
+    /// <summary>The model's moving parts, which <see cref="BakedQuad.Part"/> indexes; empty for a model that stands
+    /// still. Always in the authored model's space, whichever way a copy of the model was turned.</summary>
+    public ModelPart[] Parts { get; init; } = [];
+}
