@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Tower;
@@ -19,6 +20,9 @@ public enum MapPinKind : byte
     Player,
     Hostile,
     Neutral,
+
+    /// <summary>A tamed animal, anybody's (<see cref="Animal.IsTamed"/>).</summary>
+    Tamed,
     Waystone,
 
     /// <summary>A battle tower the player marked with a tower map.</summary>
@@ -28,19 +32,24 @@ public enum MapPinKind : byte
     Dungeon,
 }
 
-/// <summary>One pin: its kind, world XZ, compass heading in degrees (0 north, clockwise; arrows only), the name a place
-/// shows under the pointer and, for a dungeon, the map icon it is drawn with
-/// (<c>assets/textures/ui/map/&lt;Icon&gt;.png</c>).</summary>
+/// <summary>One pin: its kind, world XZ, compass heading in degrees (0 north, clockwise; arrows only), the name an
+/// icon shows under the pointer, for a dungeon the map icon it is drawn with
+/// (<c>assets/textures/ui/map/&lt;Icon&gt;.png</c>), and whether a tamed animal is the local player's own.</summary>
 public readonly record struct MapPin(MapPinKind Kind, Vector2 Position, float Heading, string? Label = null,
-    string? Icon = null)
+    string? Icon = null, bool Own = false)
 {
-    /// <summary>Whether it is a place drawn upright with its own icon (a waystone, a tower, a dungeon), not an arrow.</summary>
-    public bool IsPlace => Kind is MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon;
+    /// <summary>Whether it is drawn upright with its own icon and names itself under the pointer (a waystone, a tower, a
+    /// dungeon, a tamed animal), not an arrow.</summary>
+    public bool IsIcon => Kind is MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon or MapPinKind.Tamed;
+
+    /// <summary>Whether the minimap holds it to its rim when it is farther off, pointing the way: players, places and the
+    /// player's own tamed animals, never another mob.</summary>
+    public bool HoldsToRim => Own || Kind is not (MapPinKind.Hostile or MapPinKind.Neutral or MapPinKind.Tamed);
 }
 
 /// <summary>
 /// Builds the frame's map pins: the local player, every other player, every live mob (hostile or neutral by its kind's
-/// <see cref="EntityType.Attitude"/>), every waystone the player has discovered, every battle tower they marked with
+/// <see cref="EntityType.Attitude"/>, or an icon of its own once tamed), every waystone the player has discovered, every battle tower they marked with
 /// a tower map (<see cref="TowerMarks"/>) and every mapped dungeon they came near (<see cref="DungeonMarks"/>, its kind's
 /// icon and label). On a cave slice only the mobs in the
 /// slice's height band show (<see cref="ShowsMobAt"/>), so the surface's animals never crowd a cave. The place pins are
@@ -77,8 +86,12 @@ public sealed class MapPins
     public static bool ShowsMobAt(MapLayer layer, float y) =>
         layer.Kind != MapLayerKind.Cave || (y >= layer.BottomY && y <= layer.TopY + MapConfig.CaveSliceStep);
 
+    /// <summary>Rebuilds <see cref="Pins"/> for this frame. <paramref name="ownerKey"/> is the key the local player's tamed
+    /// animals know it by (<see cref="Entities.Taming.TameBond.IsOwnedBy"/>). A ridden animal has no pin: its rider's arrow
+    /// is there.</summary>
     public void Collect(MapLayer layer, Vector3 eye, float yaw, IReadOnlyList<RemotePlayer> players,
-        IReadOnlyList<Mob> mobs, DiscoveredWaystones waystones, TowerMarks towers, DungeonMarks dungeons)
+        IReadOnlyList<Mob> mobs, DiscoveredWaystones waystones, TowerMarks towers, DungeonMarks dungeons,
+        string ownerKey = "")
     {
         _pins.Clear();
         RefreshPlaces(waystones, towers, dungeons);
@@ -86,8 +99,14 @@ public sealed class MapPins
         foreach (var mob in mobs)
         {
             if (mob.IsDead || !ShowsMobAt(layer, mob.Position.Y)) continue;
-            _pins.Add(new MapPin(KindOf(mob.Type), new Vector2(mob.Position.X, mob.Position.Z),
-                HeadingOfFacing(mob.Facing)));
+            var at = new Vector2(mob.Position.X, mob.Position.Z);
+            if (mob is Animal { Bond: { } bond })
+            {
+                if (!bond.Ridden)
+                    _pins.Add(new MapPin(MapPinKind.Tamed, at, 0f, mob.LabelName, Own: bond.IsOwnedBy(ownerKey)));
+                continue;
+            }
+            _pins.Add(new MapPin(KindOf(mob.Type), at, HeadingOfFacing(mob.Facing)));
         }
         foreach (var player in players)
             _pins.Add(new MapPin(MapPinKind.Player, new Vector2(player.Eye.X, player.Eye.Z),

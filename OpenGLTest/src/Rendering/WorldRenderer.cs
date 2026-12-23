@@ -6,6 +6,7 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Lod;
@@ -521,7 +522,7 @@ internal sealed class WorldRenderer
         using (TraceRecorder.Zone("map.scan"))
             tracker.Update(eye, deltaTime);
         _mapPins.Collect(tracker.Layer, eye, Camera.Yaw, _remotePlayers, Mobs, Inventory.Waystones, Inventory.TowerMarks,
-            Inventory.DungeonMarks);
+            Inventory.DungeonMarks, _world.ClientMirror?.SelfId is > 0 and var self ? TameBond.MirrorKey(self) : "");
         var focus = new Vector2(eye.X, eye.Z);
         screen.Follow(focus);
         return new MapFrame(tracker, _mapPins.Pins, focus, screen);

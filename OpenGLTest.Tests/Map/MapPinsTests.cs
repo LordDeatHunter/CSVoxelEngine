@@ -3,6 +3,8 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Taming;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
@@ -69,7 +71,41 @@ public sealed class MapPinsTests
         Assert.Equal(new Vector2(96.5f, -31.5f), pin.Position);
         Assert.Equal(mapped.MapIcon, pin.Icon);
         Assert.Equal(mapped.MapLabel, pin.Label);
-        Assert.True(pin.IsPlace);
+        Assert.True(pin.IsIcon);
+    }
+
+    [Fact]
+    public void ATamedAnimalIsANamedIconAndOnlyItsOwnersMinimapHoldsItToTheRim()
+    {
+        TestContent.EnsureLoaded();
+        var camel = Assert.IsAssignableFrom<Animal>(WildlifeSpecies.Create(EntityRegistry.Require("camel"),
+            new Vector3(40f, 10f, -8f), spawnIn: false));
+        var pins = new MapPins();
+        MapPin[] MobPins(string key)
+        {
+            pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), new Mob[] { camel },
+                new DiscoveredWaystones(), new TowerMarks(), new DungeonMarks(), key);
+            return pins.Pins.Where(p => p.Kind != MapPinKind.Self).ToArray();
+        }
+
+        var wild = Assert.Single(MobPins(TameBond.MirrorKey(1)));
+        Assert.False(wild.IsIcon);
+        Assert.False(wild.HoldsToRim);
+
+        camel.MirrorBond(TameBond.TamedBit, ownerId: 1, riderId: 0);
+        var own = Assert.Single(MobPins(TameBond.MirrorKey(1)));
+        Assert.Equal(MapPinKind.Tamed, own.Kind);
+        Assert.True(own.IsIcon);
+        Assert.Equal(camel.LabelName, own.Label);
+        Assert.True(own.HoldsToRim);
+        // Somebody else's pet shows as tamed too, but is not worth the rim
+        var other = Assert.Single(MobPins(TameBond.MirrorKey(2)));
+        Assert.Equal(MapPinKind.Tamed, other.Kind);
+        Assert.False(other.HoldsToRim);
+
+        // Ridden, its rider's arrow stands for it
+        camel.MirrorBond(TameBond.TamedBit | TameBond.SaddledBit | TameBond.RiddenBit, ownerId: 1, riderId: 1);
+        Assert.Empty(MobPins(TameBond.MirrorKey(1)));
     }
 
     [Fact]

@@ -6,19 +6,22 @@ using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Map;
 
-/// <summary>How the map treats a block: seen through, a solid top, or a fluid it looks down into.</summary>
+/// <summary>How the map treats a block: seen through, a solid top, a fluid it looks down into, or a thin cover lying on
+/// the ground (snow), painted like a top but never taken for rock.</summary>
 public enum MapCellKind : byte
 {
     Clear,
     Solid,
     Fluid,
+    Cover,
 }
 
 /// <summary>
 /// Each block's map color: the mean of its top face's atlas tile (<see cref="TextureAtlas.TileMeanLinear"/>), in
 /// linear RGB. A block whose top is biome tinted (grass, leaves) keeps its tinted tile's mean and the palette, and
 /// the scanner multiplies in the column's tint as the mesh does. Air and everything neither solid nor fluid (plants,
-/// torches) is <see cref="MapCellKind.Clear"/>: the map shows the ground under it. Rebuilt whenever the block
+/// torches) is <see cref="MapCellKind.Clear"/>: the map shows the ground under it. A block that piles up in layers until
+/// it is solid (<see cref="BlockType.StackSolidStateById"/>, snow) is a <see cref="MapCellKind.Cover"/> at any depth. Rebuilt whenever the block
 /// registry or the atlas is replaced (a new content load), so tests and the game always read the live content. GL-free.
 /// </summary>
 public static class MapColors
@@ -74,6 +77,7 @@ public static class MapColors
             if (blocks[id] is not { } type || id == BlockType.Air) continue;
             kind[id] = BlockType.IsFluid((ushort)id) ? MapCellKind.Fluid
                 : BlockType.IsSolid((ushort)id) ? MapCellKind.Solid
+                : BlockType.StackSolidStateById[id] != 0 ? MapCellKind.Cover
                 : MapCellKind.Clear;
             if (kind[id] == MapCellKind.Clear) continue;
 

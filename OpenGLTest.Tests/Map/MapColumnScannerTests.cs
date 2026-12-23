@@ -49,6 +49,27 @@ public sealed class MapColumnScannerTests
     }
 
     [Fact]
+    public void SnowCoversTheGroundUnderItButIsNeverTakenForRock()
+    {
+        var snow = ContentRegistry.RequireBlock("snow").Id;
+        var cells = LoadedColumn();
+        cells.Column(3, 0, 0, 10, _stone);
+        cells.Column(4, 0, 0, 10, _stone);
+        cells.Set(4, 11, 0, snow);
+
+        var tile = Scan(cells, MapLayer.Surface);
+
+        Assert.Equal(11, tile.Heights[MapTile.IndexOf(4, 0)]);
+        Assert.True(Brightness(tile.Texels[MapTile.IndexOf(4, 0)]) > Brightness(tile.Texels[MapTile.IndexOf(3, 0)]));
+
+        // At the very top of a cave slice a snow layer is still a floor, not the rock the slice starts in
+        var slice = MapLayer.CaveAt(20f);
+        cells.Column(5, 0, slice.BottomY, slice.TopY - 1, _stone);
+        cells.Set(5, slice.TopY, 0, snow);
+        Assert.NotEqual(MapColors.Pack(MapConfig.RockColor), Scan(cells, slice).Texels[MapTile.IndexOf(5, 0)]);
+    }
+
+    [Fact]
     public void DeeperWaterIsDarker()
     {
         var cells = LoadedColumn();

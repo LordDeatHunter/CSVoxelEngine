@@ -870,7 +870,7 @@ be fed until it is tame. A blow sours it for `ProvokedSeconds` (`Animal.IsSoured
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`
 `Critter*`/`Firefly*`/`Butterfly*`/`Beetle*`/`Frog*`/`Moth*`): wildlife species like any other (`WildlifeSpecies`, `NetEntityKind`
-36-39 and 41-58, protocols 108 and 119-122), with three rules of their own. The tiny ones that drop nothing are **`ambient`** (every critter file but the mouse, squirrel, bats, earthworm and tumbleweed): they keep their visuals, movement and idle sounds but take no damage (`Mob.TakeDamage` and `MobStrikes.StrikeMob` refuse), show no healthbar (`BillboardPasses`), and every aim test skips them (`Mob.AimPointFrom` is null, so the punch, the sweep and the look label pass through; `ThrownProjectile.FindMobHit`, which thrown items and spell projectiles share, and `SpellTargeting.Within`), so a swing hits what is behind. The flag is read from the entity file on both sides, so nothing rides the wire. A step still squashes one (`Mob.Slay`). Their `hp` 1 stays only because a `Mob` needs a pool. They have **one hit point** and are **harmless**: by default `Heeds` is
+36-39 and 41-58, protocols 108 and 119-122), with three rules of their own. The tiny ones that drop nothing are **`ambient`** (every critter file but the mouse, lizard, squirrel, bats, earthworm and tumbleweed): they keep their visuals, movement and idle sounds but take no damage (`Mob.TakeDamage` and `MobStrikes.StrikeMob` refuse), show no healthbar (`BillboardPasses`), and every aim test skips them (`Mob.AimPointFrom` is null, so the punch, the sweep and the look label pass through; `ThrownProjectile.FindMobHit`, which thrown items and spell projectiles share, and `SpellTargeting.Within`), so a swing hits what is behind. The flag is read from the entity file on both sides, so nothing rides the wire. A step still squashes one (`Mob.Slay`). Their `hp` 1 stays only because a `Mob` needs a pool. They have **one hit point** and are **harmless**: by default `Heeds` is
 false and `Ignores` true for everybody, so they only wander (a flyer between wander points low over the ground at its
 `FlightTuning`, a walker on the ground), and a natural spawn never rolls them a champion (`WildlifeSpecies.IsCritter`).
 They keep **their hours** (`WildlifeSpecies.HoursOf`, `CritterHours`, `CritterHoursRule.Admits` against the night factor):
@@ -927,7 +927,7 @@ hit point, and the snails and crabs are small enough to squash. `CritterTests`; 
 **Skittish critters** (`SkittishCritter`, one class over four species, each with a `SkittishTuning` in
 `WildlifeConfig`; Blockbench models, `USER_TODO.md`): the **mouse** (forest, taiga, steppe, savanna, any hour), the
 **lizard** (desert and savanna days), the **grasshopper** (steppe, savanna and forest days) and the **jerboa**
-(desert nights). The mouse is the size of a small mob (too big to squash), still of one hit point. The last two are
+(desert nights). The mouse and the lizard are the size of a small mob (too big to squash), still of one hit point. The last two are
 **hoppers** (`SkittishTuning.HopSpeed` above 0, `SkittishCritter.Hops`): one never walks, it stands still on the
 ground and covers ground only in leaps (`Locomote`: a take-off at the hop speed up and the walk or dart speed along,
 never off a ledge, the jump speed after a leap a step stopped; it stops dead where it lands and rests
