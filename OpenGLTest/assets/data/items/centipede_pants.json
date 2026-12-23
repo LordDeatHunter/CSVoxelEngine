@@ -1,0 +1,8 @@
+{
+  // Centipede Pants: cut from centipede leather on the leather table (recipes/cut/centipede_pants.json). Armor about
+  // iron's as a set, but light: the set keeps leather's small speed bonus.
+  "name": "Centipede Pants",
+  "texture": "assets/textures/items/centipede_pants.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "legs", "armor": 8, "set": "centipede", "visible": true, "warmth": 0.25 }
+}

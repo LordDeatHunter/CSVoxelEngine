@@ -1,0 +1,9 @@
+{
+  // Sealed Retort: the closed vessel steel is carburized in (blocks/alloy_furnace.json "kiln.carburize.fitting"):
+  // right-click an alloy furnace with it and the furnace takes iron blooms and coke; breaking the furnace gives it back.
+  // Found in the pharaoh's treasury, rarely in a deep forge hall's vault.
+  "name": "Sealed Retort",
+  "description": "Fit it into an alloy furnace so it can carburize iron blooms into steel. Breaking the furnace returns it.",
+  "texture": "assets/textures/items/sealed_retort.png",
+  "rarity": "rare"
+}

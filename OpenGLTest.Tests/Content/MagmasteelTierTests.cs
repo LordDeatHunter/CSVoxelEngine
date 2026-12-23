@@ -24,14 +24,17 @@ public sealed class MagmasteelTierTests
     {
         var pieces = SetPieces("magmasteel");
         Assert.NotEmpty(pieces);
-        var metals = pieces.Select(p => ContentRegistry.WorkRecipeForResult(p.Id)?.InputId).Distinct().ToArray();
-        var metal = Assert.Single(metals);
+        // Every piece is hammered from one chain, and the chain is forged from one metal nothing crafts or forges
+        var chains = pieces.Select(p => ContentRegistry.WorkRecipeForResult(p.Id)?.InputId).Distinct().ToArray();
+        var chain = Assert.Single(chains);
+        Assert.NotNull(chain);
+        var metal = ContentRegistry.WorkRecipeForResult(chain!.Value)?.InputId;
         Assert.NotNull(metal);
         Assert.Null(ContentRegistry.RecipeForResult(metal!.Value));
         Assert.Null(ContentRegistry.WorkRecipeForResult(metal.Value));
         // The tool heads are forged from it too
         var heads = ContentRegistry.WorkRecipes.Where(r => r.InputId == metal.Value).Select(r => r.ResultId)
-            .Where(id => pieces.All(p => p.Id != id)).ToArray();
+            .Where(id => id != chain.Value).ToArray();
         Assert.NotEmpty(heads);
     }
 

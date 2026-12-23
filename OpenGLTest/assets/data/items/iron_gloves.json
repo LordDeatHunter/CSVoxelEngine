@@ -1,4 +1,5 @@
 {
+  // Iron Gloves: hammered on the anvil from iron chain and iron plates forged from blooms (recipes/forge/iron_gloves.json).
   "name": "Iron Gloves",
   "texture": "assets/textures/items/iron_gloves.png",
   "rarity": "uncommon",

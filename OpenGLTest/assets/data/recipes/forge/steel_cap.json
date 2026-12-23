@@ -1,0 +1,10 @@
+{
+  // The steel cap: 20 lengths of steel chain stacked on the anvil with a centipede leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/steel_chain",
+  "inputCount": 20,
+  "extra": { "item": "item/centipede_leather", "count": 1 },
+  "result": "item/steel_cap",
+  "count": 1,
+  "hits": 10
+}

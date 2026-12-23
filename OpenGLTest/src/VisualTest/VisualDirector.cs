@@ -775,10 +775,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
         var state = vats.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
         var profile = type.Tanning!;
         state.Water = step.On;
-        state.Bark = Math.Clamp(step.Ore, 0, profile.Capacity);
+        state.Bark = Math.Clamp(step.Ore, 0, profile.BarkCap);
         state.Hides = Math.Clamp(step.Count, 0, profile.Capacity);
-        state.Progress = Math.Clamp(step.Heat, 0f, 0.99f) * profile.Seconds;
-        state.Leather = Math.Clamp(step.Fuel, 0, profile.Capacity * profile.ResultPerInput);
+        state.Leather = Math.Clamp(step.Fuel, 0, profile.ResultCap);
+        state.InputId = state.Hides + state.Leather > 0 ? profile.First.InputId : (ushort)0;
+        state.Progress = Math.Clamp(step.Heat, 0f, 0.99f) * profile.First.Seconds;
     }
 
     private void ApplyEffect(VisualStep step)

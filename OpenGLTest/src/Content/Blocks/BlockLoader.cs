@@ -223,6 +223,7 @@ internal static class BlockLoader
             Pipe = pipeKind,
             MultiblockSize = multiblockSize,
             MultiblockCellBoxes = BlockSchemaParser.ParseMultiblockBoxes(definition.Multiblock, multiblockSize, path),
+            MultiblockFitting = BlockSchemaParser.ParseFitting(definition.Multiblock?.Fitting, "multiblock.fitting", path),
             Kiln = BlockSchemaParser.ParseKiln(definition.Kiln, path, multiblockSize),
             // A multiblock anchor turns about the axis across its opening, which its facing already names
             Power = BlockSchemaParser.ParsePower(definition.Power, axisFromFace || renderer == BlockRenderer.Multiblock, path),

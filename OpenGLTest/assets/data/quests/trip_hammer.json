@@ -1,9 +1,9 @@
 {
   "title": "Tireless Smith",
-  "description": "Set a trip hammer on a work station and turn it: it lands the station's hits by itself.",
+  "description": "Set a trip hammer over a work station and turn it with a water wheel: it lands the station's hits by itself, three times as fast as a bronze hammer, and keeps making what it last made while a pipe feeds the stack.",
   "icon": "trip_hammer",
-  "pos": [6, 11],
-  "parents": ["steel_parts"],
+  "pos": [2, 8.5],
+  "parents": ["water_wheel", "anvil"],
   "requirements": [
     { "type": "craft", "item": "trip_hammer" }
   ]

@@ -274,7 +274,7 @@ internal sealed class RightClickAction
                                                   || Interactions.Smeltery.TryFaucet(maxDistance, player)
                                                   || Interactions.Quench.TryQuench(maxDistance, player)
                                                   || Interactions.TryStandCrucible(maxDistance, player)
-                                                  || Interactions.TryConvertMultiblockByHand(maxDistance, player)
+                                                  || Interactions.Fittings.TryBuild(maxDistance, player)
                                                   || Interactions.Harvest.TryHarvest(maxDistance, player)
                                                   || Interactions.TryToggleOpenable(maxDistance, player))
         {

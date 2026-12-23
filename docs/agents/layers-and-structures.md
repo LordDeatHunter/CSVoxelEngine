@@ -370,7 +370,8 @@ tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, ingot
 `_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (the
 bronze chest's skin, `loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
 the smithies and stores, and the vault's `forge_vault_chest` (`loot/forge_vault`) always holds the **Forgefather's Signet**,
-an epic-to-legendary ring (more damage and mining speed) found nowhere else. Every room is webbed (cobwebs in the ceiling
+an epic-to-legendary ring (more damage and mining speed) found nowhere else, and now and then a `sealed_retort` (the
+smeltery's steel part, see "Steel" in `recipes-and-metalworks.md`). Every room is webbed (cobwebs in the ceiling
 corners and along the top row) and holds spider egg sacs on the floor corners (`spider_egg_sac`, which hatch spiderlings
 when broken, landed on or lingered beside, see "Spider dens"). The nearest stands at (94, 554); `visual-examples/forge-hall.json` (`VOXEL_TIME=147`) films its gate, the room its rope drops into and
 the vault.
@@ -382,7 +383,7 @@ cobblestone, plank floors, corner posts, lanterns overhead) reached through a th
 oak door in the slope (`oak_planks_slab` steps). Its bedrolls are sleeper beds
 (see "Sleepers" in `entities.md`): bunks and the den hold `goblin_bedroll`s (a goblin each), the stash three
 `chieftain_bedroll`s (a chieftain each) round the `hideout_stash_chest` (`loot/hideout_stash`: two hideout hauls,
-copper and gold, half the time a chieftain's piece); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
+copper and gold, half the time a chieftain's piece, one in ten an `alloy_crucible`); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting
 `ruin_surface`). About a third of its rolled cells hold one on the default seed, the nearest some 250 blocks out;
 It is mapped (`mapIcon` `hideout`, a mound with a door, `tools/generate-dungeon-map-icons.py`).
 

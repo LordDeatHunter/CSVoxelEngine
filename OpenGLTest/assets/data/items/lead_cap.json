@@ -1,5 +1,5 @@
 {
-  // Lead Cap: ring-made gear (recipes/lead_cap.json).
+  // Lead Cap: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_cap.json).
   "name": "Lead Cap",
   "texture": "assets/textures/items/lead_cap.png",
   "rarity": "common",

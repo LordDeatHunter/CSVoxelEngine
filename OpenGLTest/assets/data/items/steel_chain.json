@@ -1,0 +1,6 @@
+{
+  // Steel Chain: a hot coil forged from steel blooms and quenched (recipes/forge/hot_steel_chain.json), what the steel
+  // armor is hammered from. No crafting recipe takes it.
+  "name": "Steel Chain",
+  "texture": "assets/textures/items/steel_chain.png"
+}

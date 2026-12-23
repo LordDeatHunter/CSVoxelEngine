@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using VoxelEngine.Content.Loot;
+using VoxelEngine.Content.Recipes;
+using VoxelEngine.Items;
+using Xunit;
+
+namespace VoxelEngine.Tests.Content;
+
+/// <summary>
+/// No dead ends, walked from an empty pack: every way the shipped content makes an item (crafting at its station and
+/// upgrade, the work stations with their tool, second input and collect item, quenching, the quern, the kiln's bake,
+/// melting and alloying, casting, the bloomery, the smeltery's carburizer, the tanning vat's baths) and every loot table
+/// that drops one, each table at the zone of the ladder it is found in (0 spawn ... 8 the sky, as
+/// <see cref="ZoneLadderTests"/> counts them). A furnace built around a found part (the multiblock and carburizer
+/// fittings) opens only once that part is reached. Every item a recipe makes is reachable; copper, tin and lead are
+/// open from the start; the furnace that alloys bronze waits for the tower along the intended road (bronze found
+/// ready-made in a ruin is loot, and melting it down is fair); and each gated metal is reachable by the zone its kit is
+/// made for.
+/// </summary>
+public sealed class ProgressionReachabilityTests
+{
+    public ProgressionReachabilityTests() => TestContent.EnsureLoaded();
+
+    private const int Unreached = int.MaxValue;
+
+    // The zone each table that matters to the ladder is found in; any other table counts as spawn's (zone 0). Every table
+    // that drops a station fitting must be listed (EveryFittingIsFoundOnlyInAZonedTable).
+    private static readonly Dictionary<string, int> TableZones = new(StringComparer.Ordinal)
+    {
+        ["hideout_stash"] = 0,
+        ["tower_treasure"] = 2,
+        ["skeleton_king"] = 2,
+        ["ruin_underground_jungle"] = 3,
+        ["jungle_stalker"] = 3,
+        ["centipede"] = 3,
+        ["forge_vault"] = 4,
+        ["pharaoh_treasury"] = 4,
+    };
+
+    // A lucky find off the intended road: an early crucible from a goblin stash
+    private static readonly string[] Luck = ["hideout_stash"];
+
+    private const int TowerZone = 2;
+
+    // The zone each gated metal's kit is made for (ZoneLadderTests.Kits): bronze the jungle, iron the frost lands
+    // (with the centipede set), steel hell
+    private static readonly (string Metal, int Zone)[] KitZones = [("bronze_ingot", 3), ("bloom", 5), ("steel_bloom", 6)];
+
+    [Fact]
+    public void EveryItemARecipeMakesIsReachableFromAnEmptyPack()
+    {
+        var (zones, _) = Walk(skip: []);
+        var unreached = Made().Where(id => zones.GetValueOrDefault(id, Unreached) == Unreached)
+            .Select(id => ItemRegistry.TryGet(id)?.Name ?? BlockType.ById[id]?.Name ?? id.ToString()).ToList();
+        Assert.True(unreached.Count == 0, "unreachable: " + string.Join(", ", unreached));
+    }
+
+    [Fact]
+    public void EveryFittingIsFoundOnlyInAZonedTable()
+    {
+        var fittings = Fittings().ToList();
+        Assert.NotEmpty(fittings);
+        foreach (var part in fittings)
+        {
+            Assert.Null(ContentRegistry.RecipeForResult(part));
+            Assert.Null(ContentRegistry.WorkRecipeForResult(part));
+            var tables = ContentRegistry.LootTables.Values.Where(t => Drops(t, part)).ToList();
+            Assert.NotEmpty(tables);
+            Assert.All(tables, t => Assert.True(TableZones.ContainsKey(t.Name), $"{t.Name} drops a station part but has no zone"));
+        }
+    }
+
+    [Fact]
+    public void CopperTinAndLeadAreOpenFromTheStartAndBronzeWaitsForTheTower()
+    {
+        var (road, molten) = Walk(skip: Luck);
+        foreach (var name in new[] { "copper", "tin", "lead" })
+            Assert.Equal(0, molten[ContentRegistry.MoltenMaterialByName(name)!.Id]);
+        // Bronze is alloyed only in a furnace that can alloy, and none stands before the tower (melting down found
+        // bronze is fair)
+        var alloyers = BlockType.Types.Values.Where(t => t.Kiln is { CanAlloy: true }).ToList();
+        Assert.NotEmpty(alloyers);
+        Assert.All(alloyers, t => Assert.True(road.GetValueOrDefault(t.Id, Unreached) >= TowerZone, $"{t.Name} before the tower"));
+        // The kit the tower is made for needs no bronze
+        foreach (var name in new[] { "leather_cap", "leather_tunic", "leather_pants", "leather_boots", "leather_gloves", "obsidian_dagger" })
+            Assert.True(road[ContentRegistry.RequireItem(name).Id] < TowerZone, $"{name} waits for the tower");
+    }
+
+    [Fact]
+    public void EachGatedMetalIsReachableByItsKitsZoneAndInLadderOrder()
+    {
+        var (road, _) = Walk(skip: Luck);
+        var previous = 0;
+        foreach (var (metal, zone) in KitZones)
+        {
+            var reached = road[ContentRegistry.RequireItem(metal).Id];
+            Assert.True(reached <= zone, $"{metal} first at zone {reached}, its kit is for zone {zone}");
+            Assert.True(reached >= previous, $"{metal} comes before the metal below it");
+            previous = reached;
+        }
+        // Every part is found by the zone of the metal it opens: the metal is never reachable before its part
+        foreach (var part in Fittings())
+            Assert.True(road.GetValueOrDefault(part, Unreached) <= KitZones.Max(k => k.Zone),
+                $"{ItemRegistry.TryGet(part)?.Name} is found past every gated metal's zone");
+    }
+
+    private static IEnumerable<ushort> Fittings() => BlockType.Types.Values
+        .SelectMany(t => new[] { t.MultiblockFitting?.ItemId ?? 0, t.Kiln?.Carburize?.Fitting?.ItemId ?? 0 })
+        .Where(id => id != 0).Distinct();
+
+    private static bool Drops(LootTable table, ushort id) =>
+        table.AllEntries().Any(e => e.Item == id || (e.Nested != null && Drops(e.Nested, id)));
+
+    private static IEnumerable<ushort> Entries(LootTable table) =>
+        table.AllEntries().SelectMany(e => e.Nested != null ? Entries(e.Nested) : e.IsEmpty ? [] : [e.Item]);
+
+    // Everything a modelled process makes
+    private static HashSet<ushort> Made()
+    {
+        var made = new HashSet<ushort>();
+        made.UnionWith(ContentRegistry.CraftingRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.WorkRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.WorkRecipes.Where(r => r.ByproductId != 0).Select(r => r.ByproductId));
+        made.UnionWith(ContentRegistry.QuenchRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.CrushRecipes.SelectMany(r => r.Outputs.Select(o => o.Id)));
+        made.UnionWith(ContentRegistry.BakeRecipes.Select(r => r.ResultId));
+        made.UnionWith(ContentRegistry.CastRecipesList.Select(r => r.ResultId));
+        foreach (var type in BlockType.Types.Values)
+        {
+            if (type.Bloomery is { } bloomery) made.Add(bloomery.BloomId);
+            if (type.Kiln?.Carburize is { } carburize) made.Add(carburize.ResultId);
+            if (type.Tanning is { } tanning) made.UnionWith(tanning.Baths.Select(b => b.ResultId));
+            if (type.MultiblockSourceId != 0) made.Add(type.Id);
+        }
+        return made;
+    }
+
+    /// <summary>The first zone each item and each molten metal is reached at (absent: never), skipping the named
+    /// tables.</summary>
+    private static (Dictionary<ushort, int> Items, Dictionary<byte, int> Molten) Walk(string[] skip)
+    {
+        var zone = new Dictionary<ushort, int>();
+        var molten = new Dictionary<byte, int>();
+        int Z(ushort id) => id == 0 ? 0 : zone.GetValueOrDefault(id, Unreached);
+        int M(byte material) => molten.GetValueOrDefault(material, Unreached);
+        int Max(params int[] values) => values.Max();
+        int AnyOf(IEnumerable<ushort> ids) => ids.Select(Z).DefaultIfEmpty(Unreached).Min();
+        bool grew;
+        bool Offer(ushort id, int at)
+        {
+            if (at == Unreached || at >= Z(id)) return false;
+            zone[id] = at;
+            return true;
+        }
+        bool OfferMolten(byte material, int at)
+        {
+            if (at == Unreached || at >= M(material)) return false;
+            molten[material] = at;
+            return true;
+        }
+
+        // Raw: what no modelled process makes and no table drops (wood, stone, food, a machine's output) is at hand
+        var made = Made();
+        var dropped = ContentRegistry.LootTables.Values.SelectMany(Entries).ToHashSet();
+        foreach (var id in ContentRegistry.ItemIds.Values.Concat(ContentRegistry.BlockIds.Values))
+            if (!made.Contains(id) && !dropped.Contains(id)) zone[id] = 0;
+        foreach (var table in ContentRegistry.LootTables.Values.Where(t => !skip.Contains(t.Name)))
+        foreach (var id in Entries(table))
+            Offer(id, TableZones.GetValueOrDefault(table.Name, 0));
+
+        var blocks = BlockType.Types.Values.ToList();
+        var fuel = ItemRegistry.All.Where(i => i.FuelSeconds > 0f).Select(i => i.Id).ToList();
+        var bellows = ContentRegistry.RequireBlock("bellows").Id;
+        do
+        {
+            grew = false;
+            // A furnace built around a found part stands once its bricks and its part are both reached
+            foreach (var type in blocks.Where(t => t.MultiblockSourceId != 0))
+                grew |= Offer(type.Id, Max(Z(type.MultiblockSourceId), Z(type.MultiblockFitting?.ItemId ?? 0)));
+
+            var melter = AnyOf(blocks.Where(t => t.Kiln is { Boiler: false } k && (k.IsVessel || k.HoldsCrucible)).Select(t => t.Id));
+            var alloyer = AnyOf(blocks.Where(t => t.Kiln is { CanAlloy: true }).Select(t => t.Id));
+            var baker = AnyOf(blocks.Where(t => t.Kiln is { BakeCap: > 0 }).Select(t => t.Id));
+
+            foreach (var recipe in ContentRegistry.CraftingRecipes)
+            {
+                var at = recipe.Ingredients.Select(i => AnyOf(i.AcceptedIds)).DefaultIfEmpty(0).Max();
+                if (recipe.NeedsStation) at = Max(at, Z(recipe.StationId));
+                if (recipe.Upgrade is { } upgrade)
+                    at = Max(at, upgrade.ItemId != 0 ? Z(upgrade.ItemId) : AnyOf(ContentRegistry.Tags.GetValueOrDefault(upgrade.Tag!) ?? []));
+                grew |= Offer(recipe.ResultId, at);
+            }
+            foreach (var recipe in ContentRegistry.WorkRecipes)
+            {
+                var station = blocks.Where(t => t.WorkStation?.Recipes == recipe.Station)
+                    .Select(t => Max(Z(t.Id), t.WorkStation!.ToolTag is { } tag ? AnyOf(ContentRegistry.Tags[tag]) : 0))
+                    .DefaultIfEmpty(Unreached).Min();
+                var at = Max(station, Z(recipe.InputId), Z(recipe.ExtraId), Z(recipe.CollectWithId));
+                grew |= Offer(recipe.ResultId, at);
+                if (recipe.ByproductId != 0) grew |= Offer(recipe.ByproductId, at);
+            }
+            foreach (var recipe in ContentRegistry.QuenchRecipes)
+                grew |= Offer(recipe.ResultId, Z(recipe.InputId));
+            foreach (var recipe in ContentRegistry.CrushRecipes)
+            foreach (var (id, _) in recipe.Outputs)
+                grew |= Offer(id, Z(recipe.InputId));
+            foreach (var recipe in ContentRegistry.BakeRecipes)
+                grew |= Offer(recipe.ResultId, Max(baker, Z(recipe.InputId)));
+            foreach (var recipe in ContentRegistry.MeltRecipes)
+                grew |= OfferMolten(recipe.MaterialId, Max(melter, Z(recipe.InputId)));
+            foreach (var alloy in ContentRegistry.AlloyRecipes)
+                grew |= OfferMolten(alloy.ResultId, alloy.Parts.Select(p => M(p.MaterialId)).Append(alloyer).Max());
+            foreach (var cast in ContentRegistry.CastRecipesList)
+                grew |= Offer(cast.ResultId, Max(Z(cast.MoldId), M(cast.MaterialId)));
+            foreach (var type in blocks)
+            {
+                if (type.Bloomery is { } bloomery)
+                    grew |= Offer(bloomery.BloomId, Max(Z(type.Id), Z(bloomery.OreId), Z(bellows), AnyOf(fuel)));
+                if (type.Kiln?.Carburize is { } carburize)
+                    grew |= Offer(carburize.ResultId, Max(Z(type.Id), Z(carburize.InputId), Z(carburize.CarburizerId),
+                        Z(carburize.Fitting?.ItemId ?? 0), Z(bellows), AnyOf(fuel)));
+                if (type.Tanning is { } tanning)
+                    foreach (var bath in tanning.Baths)
+                        grew |= Offer(bath.ResultId, Max(Z(type.Id), Z(bath.InputId), Z(tanning.TanninId), Z(tanning.WaterId)));
+            }
+        } while (grew);
+        return (zone, molten);
+    }
+}

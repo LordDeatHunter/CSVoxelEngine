@@ -1,7 +1,9 @@
 {
-  // A rimesteel boots, hammered out of rimesteel ingots on the anvil (provisional amounts: chain pieces come later).
-  "input": "item/rimesteel_ingot",
-  "inputCount": 8,
+  // The rimesteel boots: 16 lengths of rimesteel chain stacked on the anvil with a centipede leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/rimesteel_chain",
+  "inputCount": 16,
+  "extra": { "item": "item/centipede_leather", "count": 1 },
   "result": "item/rimesteel_boots",
   "count": 1,
   "hits": 9

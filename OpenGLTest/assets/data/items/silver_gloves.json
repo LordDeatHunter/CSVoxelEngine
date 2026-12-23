@@ -1,5 +1,5 @@
 {
-  // Silver Gloves: ring-made gear (recipes/silver_gloves.json).
+  // Silver Gloves: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_gloves.json).
   "name": "Silver Gloves",
   "texture": "assets/textures/items/silver_gloves.png",
   "rarity": "uncommon",

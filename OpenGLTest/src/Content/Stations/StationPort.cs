@@ -68,4 +68,8 @@ public enum StationPort : byte
 
     /// <summary>An orb table's tray of filled orbs (out).</summary>
     Filled,
+
+    /// <summary>A work station's second input, stacked beside its stack (in; a chain piece's lining or plates, see
+    /// <c>WorkRecipe.ExtraId</c>): what arrives here never starts the stack itself.</summary>
+    Extra,
 }

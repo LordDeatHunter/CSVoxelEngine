@@ -49,6 +49,7 @@ internal static class KilnSnapshots
                     : null,
                 CarburizeProgress = state.Carburizer.Progress,
                 CarburizeHeat = state.Carburizer.Heat,
+                Retort = state.Carburizer.Fitted,
             });
         }
         return result;
@@ -121,6 +122,8 @@ internal static class KilnSnapshots
                 }
             }
             skipped += RestoreBake(state, data);
+            // A save from before furnaces took parts never says: its smeltery keeps carburizing as it did
+            state.Carburizer.Fitted = data.Retort ?? true;
             if (data.Carburize is { Length: 3 } carburize)
             {
                 state.Carburizer.Blooms = carburize[0];
@@ -191,6 +194,7 @@ internal static class KilnSnapshots
             writer.Write((byte)state.Carburizer.Done);
             writer.Write(state.Carburizer.Progress);
             writer.Write(state.Carburizer.Heat);
+            writer.Write(state.Carburizer.Fitted);
         }
     }
 
@@ -228,6 +232,7 @@ internal static class KilnSnapshots
             state.Carburizer.Done = reader.ReadByte();
             state.Carburizer.Progress = StationNetCodec.ReadFinite(reader);
             state.Carburizer.Heat = StationNetCodec.ReadFinite(reader);
+            state.Carburizer.Fitted = reader.ReadBool();
             state.Profile = KilnManager.ProfileOf(state.AnchorId);
             state.Bake.Clamp(state.Profile.BakeCap);
             state.Carburizer.Clamp(state.Profile.Carburize);

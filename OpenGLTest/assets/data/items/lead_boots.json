@@ -1,5 +1,5 @@
 {
-  // Lead Boots: ring-made gear (recipes/lead_boots.json).
+  // Lead Boots: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_boots.json).
   "name": "Lead Boots",
   "texture": "assets/textures/items/lead_boots.png",
   "rarity": "common",

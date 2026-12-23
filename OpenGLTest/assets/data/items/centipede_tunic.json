@@ -1,0 +1,8 @@
+{
+  // Centipede Tunic: cut from centipede leather on the leather table (recipes/cut/centipede_tunic.json). Armor about
+  // iron's as a set, but light: the set keeps leather's small speed bonus.
+  "name": "Centipede Tunic",
+  "texture": "assets/textures/items/centipede_tunic.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "chest", "armor": 9, "set": "centipede", "visible": true, "warmth": 0.3 }
+}

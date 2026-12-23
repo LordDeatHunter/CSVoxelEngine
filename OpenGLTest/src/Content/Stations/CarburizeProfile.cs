@@ -14,6 +14,10 @@ public sealed record CarburizeProfile(ushort InputId, ushort CarburizerId, ushor
     /// <summary>Largest legal cap.</summary>
     public const int MaxCap = 64;
 
+    /// <summary>The found part the carburizer needs fitted before anything packs into it (the sealed retort), or null
+    /// when it works as built.</summary>
+    public StationFitting? Fitting { get; init; }
+
     /// <summary>A validated profile: seconds above 0 and at most 600, a cap in 1..<see cref="MaxCap"/>, three distinct
     /// items and tuyeres a <paramref name="size"/>-cell volume allows (<see cref="TuyereCells.Validate"/>); anything else
     /// throws an <see cref="ArgumentException"/> saying which.</summary>

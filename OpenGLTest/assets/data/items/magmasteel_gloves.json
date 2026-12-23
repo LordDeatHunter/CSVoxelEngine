@@ -1,6 +1,5 @@
 {
-  // Magmasteel Gloves: the volcano dungeon's gear tier, above iron. Looted from the locked volcanic chests and the
-  // Magma Tyrant, or forged on the anvil from magmasteel ingots (recipes/forge/magmasteel_gloves.json).
+  // Magmasteel Gloves: hammered on the anvil from magmasteel chain and magmasteel plates (recipes/forge/magmasteel_gloves.json).
   "name": "Magmasteel Gloves",
   "texture": "assets/textures/items/magmasteel_gloves.png",
   "rarity": "rare",

@@ -1,0 +1,9 @@
+{
+  // Two cast bronze ingots hammered and drawn into three lengths of chain. The only anvil recipe an ingot has, so a stack
+  // of ingots needs no pick, and a trip hammer over a piped anvil keeps drawing chain unattended.
+  "input": "item/bronze_ingot",
+  "inputCount": 2,
+  "result": "item/bronze_chain",
+  "count": 3,
+  "hits": 6
+}

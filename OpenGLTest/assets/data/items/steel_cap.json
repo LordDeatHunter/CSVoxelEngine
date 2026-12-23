@@ -1,6 +1,5 @@
 {
-  // Steel Cap: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel.
+  // Steel Cap: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_cap.json).
   "name": "Steel Cap",
   "texture": "assets/textures/items/steel_cap.png",
   "rarity": "uncommon",

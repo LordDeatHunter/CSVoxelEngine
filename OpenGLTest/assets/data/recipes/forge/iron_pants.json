@@ -1,10 +1,11 @@
 {
-  // The iron pants: as much ore as bronze's (a bloom per chunk, two per ring).
-  // Picked on an anvil holding blooms, then hammered out with a smithing hammer (see AnvilManager).
-  "input": "item/bloom",
-  "inputCount": 14,
+  // The iron pants: 28 lengths of iron chain stacked on the anvil with iron plates forged from blooms beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/iron_chain",
+  "inputCount": 28,
+  "extra": { "item": "item/bloom", "count": 4 },
   "result": "item/iron_pants",
   "count": 1,
-  "hits": 9,
-  "byproduct": { "item": "item/slag", "count": 14 }
+  "hits": 12,
+  "byproduct": { "item": "item/slag", "count": 4 }
 }

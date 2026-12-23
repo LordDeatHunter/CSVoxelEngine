@@ -262,6 +262,7 @@ public sealed class BloomeryManager
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
             RevertStructure(chunks, state.AnchorId, anchor);
+            drops.SpawnFitting(state.AnchorId, anchor);
             SpawnContents(state, anchor, drops);
         }
 

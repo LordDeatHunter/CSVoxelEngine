@@ -1,0 +1,10 @@
+{
+  // The centipede set: tanned centipede leather, armor about iron's in total but light, so it keeps leather's speed and
+  // swings quicker than any metal.
+  // Counts head, chest and legs pieces only. Members are the items whose equip.set is "centipede".
+  "name": "Centipede",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "moveSpeed": 0.05 } },
+    { "pieces": 3, "modifiers": { "armor": 4, "attackSpeed": 0.15 } }
+  ]
+}

@@ -61,6 +61,7 @@ internal sealed class BlockInteractions
         Quench = new QuenchInteraction(world, chunkManager);
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
             (inventory, item, cell) => Give(inventory, item, 1, cell));
+        Fittings = new StationFittingInteraction(world, chunkManager, kilns, () => Edits);
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
         Arcana = new ArcanaWorksInteraction(world, chunkManager);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
@@ -81,6 +82,9 @@ internal sealed class BlockInteractions
 
     /// <summary>Setting and taking back a crafting station's upgrades (a saw on a workbench).</summary>
     internal StationUpgradeInteraction Upgrades { get; }
+
+    /// <summary>Building a structure by hand and fitting the found parts the furnaces need.</summary>
+    internal StationFittingInteraction Fittings { get; }
 
     /// <summary>The smeltery's metal list and faucet clicks.</summary>
     internal SmelteryInteractions Smeltery { get; }
@@ -374,7 +378,8 @@ internal sealed class BlockInteractions
             }
         }
 
-        // A smeltery's carburizer takes iron blooms and coke
+        // A smeltery's carburizer takes its part, then iron blooms and coke
+        if (Fittings.TryFitCarburizer(anchor, held, player)) return true;
         if (_kilns.TryLoadCarburize(anchor, held.Id))
         {
             SoundInsert(held, new Vector3(hx, hy, hz), player);
@@ -448,29 +453,6 @@ internal sealed class BlockInteractions
     /// is spent. Returns whether the click belonged
     /// to the bloomery.
     /// </summary>
-    /// <summary>
-    /// A bare-hand right-click on a hand-built cube of a structure's source block presses it into that
-    /// structure, opening toward the player: 2x2x2 mud bricks into a mud brick kiln, 3x3x3 alloy bricks
-    /// into an alloy furnace. Every multiblock anchor is tried in id order with its own source block and
-    /// size, and the first whose volume the aimed cell belongs to is converted. False with anything in hand.
-    /// </summary>
-    internal bool TryConvertMultiblockByHand(float maxDistance, PlayerContext player)
-    {
-        if (player.Inventory.HeldItem != null) return false;
-        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out var normal)) return false;
-        var cell = new Vector3((int)hit.X, (int)hit.Y, (int)hit.Z);
-        foreach (var type in BlockType.ById)
-        {
-            if (type is not { Renderer: BlockRenderer.Multiblock }) continue;
-            if (!Edits.TryConvertMultiblock(cell, normal, type.MultiblockSourceId, type.Id, player.ViewDirection)) continue;
-            // The bricks lock into one structure: heard by everyone near, the builder's own client having played it
-            _world.Sounds.PlayAt(SfxLibrary.MultiblockFormGroup, cell + new Vector3(0.5f), player.PlayerId);
-            player.Quests?.OnBuilt(type.Id);
-            return true;
-        }
-        return false;
-    }
-
     internal bool TryBloomeryInteract(float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;
@@ -542,7 +524,9 @@ internal sealed class BlockInteractions
             Give(inventory, result, 1, cell);
             return true;
         }
-        var input = held != null && ContentRegistry.IsWorkInput(profile.Recipes, held.Id);
+        // A first input or a second one (a chain piece's lining) stacks; what does not fit takes nothing back
+        var input = held != null && (ContentRegistry.IsWorkInput(profile.Recipes, held.Id)
+                                     || ContentRegistry.IsWorkExtra(profile.Recipes, 0, held.Id));
         if (input && stations.TryStack(cell, held!.Id))
         {
             SoundInsert(held, cell, player);
@@ -683,12 +667,14 @@ internal sealed class BlockInteractions
     /// (unless it waits on the station for its collect item) and byproduct out: into the item pipes against the station
     /// first (<see cref="World.StationOutput"/>), what they leave dropped on top of it. It also counts the result
     /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
-    /// Returns what the hit did; the caller supplies the tool's own pace.
+    /// Returns what the hit did; the caller supplies the tool's own pace. A <paramref name="machine"/>'s hit (a trip
+    /// hammer's) picks the station's last result again when nothing is picked (<see cref="WorkStationManager.TryHit"/>).
     /// </summary>
-    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests)
+    internal WorkHit WorkStationHit(Vector3 cell, float gapSeconds, float slackSeconds, QuestLog? quests,
+        bool machine = false)
     {
         if (!TryTrackWorkStationAt(cell, out var profile)) return default;
-        var hit = _world.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds);
+        var hit = _world.Smithing.WorkStations.TryHit(cell, gapSeconds, slackSeconds, machine);
         if (hit.Kind != WorkHitKind.Finished || _world.IsClientMode) return hit;
 
         quests?.OnCrafted(hit.ResultId, hit.ResultCount);

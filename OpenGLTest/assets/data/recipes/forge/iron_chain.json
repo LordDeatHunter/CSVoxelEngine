@@ -1,0 +1,9 @@
+{
+  // Two iron blooms forged into three lengths of chain, leaving their slag.
+  "input": "item/bloom",
+  "inputCount": 2,
+  "result": "item/iron_chain",
+  "count": 3,
+  "hits": 6,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}

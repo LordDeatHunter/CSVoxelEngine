@@ -633,8 +633,10 @@ OpenGLTest/
         StationFuel.cs         # the shared fuel rule: burns, and belongs to the structure's fuels tag if it names one
         CarburizeProfile.cs    # a smeltery's compiled kiln.carburize object: input, carburizer, result, seconds, cap, tuyeres
         TuyereCells.cs         # the shared tuyere rule: validate the cells against a volume, and match a turned bellows cell
-        TanningProfile.cs      # a tanning vat's compiled `tanning` object: input, result per input, tannin, water item,
-                               #   capacity, seconds, liquid height
+        TanningProfile.cs      # a tanning vat's compiled `tanning` object: its baths, tannin and water items, capacity,
+                               #   liquid height; the first bath, a hide's bath, the bark cap
+        TanningBath.cs         # one bath of a tanning vat: the salted hide, its leather and count, tannin share, seconds
+        StationFitting.cs      # a found part a structure is built around or a furnace's slot needs: item, where-to-look hint
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
                                #   folder, surface height, stack, pool
         StationUpgrade.cs      # one upgrade a crafting station carries: name, item, tag, label, models, its state bit,

@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Networking;
 using VoxelEngine.Particles;
 using VoxelEngine.Rendering;
 using VoxelEngine.Simulation;
@@ -178,8 +180,12 @@ public sealed class KilnManagerTests
         }
 
         Assert.Null(kilns.StateAt(2, 2, 2));
-        Assert.Equal(2, drops.Drops.Count);
-        Assert.All(drops.Drops, d => Assert.Equal(Coal.Id, d.BlockId));
+        // The found part a structure was built around comes back with what it held
+        var part = kiln.MultiblockFitting?.ItemId ?? 0;
+        Assert.Equal(part == 0 ? 0 : 1, drops.Drops.Count(d => d.BlockId == part));
+        var held = drops.Drops.Where(d => d.BlockId != part).ToList();
+        Assert.Equal(2, held.Count);
+        Assert.All(held, d => Assert.Equal(Coal.Id, d.BlockId));
     }
 
     [Fact]
@@ -264,5 +270,32 @@ public sealed class KilnManagerTests
             var light = flame + (RenderManager.FireLightOffset - FireParticleSystem.SpawnOffset);
             Assert.True(light.Y < layout.OpeningCeilingY);
         }
+    }
+    [Fact]
+    public void AFittedRetortSurvivesASaveAndTheWireAndASmelteryFromBeforeRetortsCountsAsFitted()
+    {
+        var smeltery = BlockType.Types.Values.First(t => t.Kiln?.Carburize?.Fitting != null);
+        var anchor = new Vector3(2, 2, 2);
+        var (_, kilns, _) = ConvertedKiln(anchor, kiln: smeltery);
+        Assert.True(kilns.TryFitCarburizer(anchor, smeltery.Kiln!.Carburize!.Fitting!.ItemId));
+
+        var saved = kilns.Capture();
+        var restored = new KilnManager();
+        Assert.Equal(0, restored.Restore(saved));
+        Assert.True(restored.StateAt(2, 2, 2)!.Carburizer.Fitted);
+
+        using var writer = new PacketWriter(NetMessage.StationState);
+        kilns.WriteNet(writer);
+        using var reader = new PacketReader(writer.ToArray());
+        _ = reader.Message;
+        var mirror = new KilnManager();
+        mirror.ReadNet(reader);
+        Assert.True(mirror.StateAt(2, 2, 2)!.Carburizer.Fitted);
+
+        // A save written before furnaces took parts names no retort: its smeltery keeps working
+        saved[0].Retort = null;
+        var old = new KilnManager();
+        Assert.Equal(0, old.Restore(saved));
+        Assert.True(old.StateAt(2, 2, 2)!.Carburizer.Fitted);
     }
 }

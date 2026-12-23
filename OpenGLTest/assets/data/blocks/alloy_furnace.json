@@ -12,6 +12,12 @@
     "part": "block/alloy_furnace_part",
     "source": "block/alloy_bricks",
     "size": 3,
+    // The finished shell becomes the furnace only around a found crucible (StationFittingInteraction); breaking it
+    // hands the crucible back.
+    "fitting": {
+      "item": "item/alloy_crucible",
+      "hint": "An alloy furnace needs an Alloy Crucible fitted: the battle tower's roof treasure holds one."
+    },
     // Jacketed refractory furnace with a lift gate, twin air inlets and a capped stack.
     "boxes": [
       { "min": [0, 0, 0], "max": [3, 0.3125, 3] },
@@ -39,7 +45,13 @@
     "fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel",
     "carburize": {
       "input": "item/bloom", "carburizer": "item/coke", "result": "item/steel_bloom",
-      "seconds": 15, "cap": 8, "tuyeres": [[-1, 0, 1], [3, 0, 1]]
+      "seconds": 15, "cap": 8, "tuyeres": [[-1, 0, 1], [3, 0, 1]],
+      // Steel is carburized only in a found retort fitted into the furnace (a right-click with it); breaking the
+      // furnace hands it back
+      "fitting": {
+        "item": "item/sealed_retort",
+        "hint": "Steel needs a Sealed Retort fitted: look in the pharaoh's treasury under a desert pyramid, or a deep forge hall's vault."
+      }
     }
   },
   // A structure is built from its source block, never held in the inventory.

@@ -375,6 +375,36 @@
       "growth": 4,
       "time": 4
     },
+    "centipede_hide": {
+      "blood": 8,
+      "earth": 8,
+      "hunger": 4
+    },
+    "salted_centipede_hide": {
+      "blood": 8,
+      "earth": 8,
+      "water": 4
+    },
+    "centipede_leather": {
+      "blood": 8,
+      "earth": 8,
+      "time": 8
+    },
+    "alloy_crucible": {
+      "metal": 16,
+      "fire": 16,
+      "earth": 8
+    },
+    "masters_tuyere": {
+      "metal": 16,
+      "air": 16,
+      "fire": 8
+    },
+    "sealed_retort": {
+      "metal": 16,
+      "fire": 16,
+      "void": 8
+    },
     "copper_ingot": {
       "metal": 12,
       "storm": 4

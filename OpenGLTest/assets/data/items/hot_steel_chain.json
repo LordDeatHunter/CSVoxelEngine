@@ -1,0 +1,6 @@
+{
+  // A coil of steel chain straight off the anvil, still glowing: right-click water with it to quench it into two
+  // lengths of steel chain (recipes/quench/hot_steel_chain.json). No crafting recipe takes it.
+  "name": "Hot Steel Chain",
+  "texture": "assets/textures/items/hot_steel_chain.png"
+}

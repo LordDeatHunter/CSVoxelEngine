@@ -49,7 +49,9 @@ internal sealed class ForgeRenderer
         var station = view.Title.ToLowerInvariant();
         _ui.TextBlocks.Draw(view.Pool
                 ? $"{metal} x{view.InputCount} in the {station}: pick one, then hold the left button to shape it"
-                : $"{metal} x{view.InputCount} on the {station}", line, _ui.CountScale, TextDim, middle: true);
+                : view.ExtraCount > 0
+                    ? $"{metal} x{view.InputCount} and {Inventory.DisplayName(view.ExtraId)} x{view.ExtraCount} on the {station}"
+                    : $"{metal} x{view.InputCount} on the {station}", line, _ui.CountScale, TextDim, middle: true);
 
         var recipes = view.Recipes;
         if (recipes.Count == 0)
@@ -106,7 +108,7 @@ internal sealed class ForgeRenderer
         }
     }
 
-    // A card whose recipe the stack cannot pay for (only ever listed on a pool station) prices it in red
+    // A card whose recipe the stack cannot pay for (a pool station's, or one whose second input is short) prices it in red
     private void DrawCard(UiRect card, int index, WorkRecipe recipe, string metal, bool picked, bool affordable,
         Vector2? hover, float time, float headingDegrees)
     {
@@ -125,10 +127,27 @@ internal sealed class ForgeRenderer
         var textWidth = card.Right - Margin - textLeft;
         var name = Inventory.DisplayName(recipe.ResultId);
         if (recipe.ResultCount > 1) name += $" x{recipe.ResultCount}";
-        _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth), textLeft, card.Center.Y - 11f,
-            _ui.CountScale, style.Color);
-        _ui.DrawTextCenteredY(_ui.FittedText($"{recipe.Hits} hits, {recipe.InputCount} {metal}", _ui.CountScale, textWidth), textLeft,
-            card.Center.Y + 11f, _ui.CountScale, affordable ? TextDim : DangerRed);
+        var costColor = affordable ? TextDim : DangerRed;
+        if (recipe.ExtraId == 0)
+        {
+            _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth), textLeft, card.Center.Y - 11f,
+                _ui.CountScale, style.Color);
+            _ui.DrawTextCenteredY(_ui.FittedText($"{recipe.Hits} hits, {recipe.InputCount} {metal}", _ui.CountScale, textWidth),
+                textLeft, card.Center.Y + 11f, _ui.CountScale, costColor);
+            return;
+        }
+
+        // A second input takes a third line: the hits move to the right of the name, so each input keeps its whole name
+        var hits = $"{recipe.Hits} hits";
+        var hitsWidth = _ui.MeasureTextWidth(hits, _ui.CountScale);
+        _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth - hitsWidth - Margin), textLeft,
+            card.Center.Y - 16f, _ui.CountScale, style.Color);
+        _ui.DrawTextCenteredY(hits, card.Right - Margin - hitsWidth, card.Center.Y - 16f, _ui.CountScale, TextDim);
+        _ui.DrawTextCenteredY(_ui.FittedText($"{recipe.InputCount} {metal}", _ui.CountScale, textWidth), textLeft,
+            card.Center.Y, _ui.CountScale, costColor);
+        _ui.DrawTextCenteredY(
+            _ui.FittedText($"+ {recipe.ExtraCount} {Inventory.DisplayName(recipe.ExtraId)}", _ui.CountScale, textWidth),
+            textLeft, card.Center.Y + 16f, _ui.CountScale, costColor);
     }
 
     private void DrawCloseButton(UiRect rect) => _ui.Bevel.Button(rect, "CLOSE", true, SlotBorderColor);

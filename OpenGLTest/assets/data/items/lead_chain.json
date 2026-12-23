@@ -1,0 +1,6 @@
+{
+  // Lead Chain: links drawn from cast lead ingots on the anvil (recipes/forge/lead_chain.json), the stuff every
+  // lead armor piece is hammered from. No crafting recipe takes it.
+  "name": "Lead Chain",
+  "texture": "assets/textures/items/lead_chain.png"
+}

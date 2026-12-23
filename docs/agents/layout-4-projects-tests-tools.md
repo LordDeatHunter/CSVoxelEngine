@@ -102,7 +102,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
-                               #   zone's mobs against its kit, the kit below and two below), the volcano
+                               #   zone's mobs against its kit, the kit below and two below; ProgressionReachabilityTests:
+                               #   every recipe, drop and furnace part walked from an empty pack by zone; ChainArmorTests:
+                               #   armor from chain with a second input, each set's blows), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
@@ -144,7 +146,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
                                #   (CobwebTests), the rope's climb, chain and flags (RopeTests), the potter's table
-                               #   (PotteryWorldTests), a blade's on-hit
+                               #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
                                #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
@@ -423,6 +425,8 @@ tools/                                # asset generators: models, animation clip
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
+  generate-gear-recipes-sprites.py    # deterministic placeholder hot_steel_chain, copper_hammer and copper_hammer_head:
+                                      #   palette swaps of steel_chain and the bronze hammer onto fixed ramps; USER_TODO.md
   generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay,
                                       #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,

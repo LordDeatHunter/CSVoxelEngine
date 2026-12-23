@@ -1,8 +1,10 @@
 {
-  // A rimesteel tunic, hammered out of rimesteel ingots on the anvil (provisional amounts: chain pieces come later).
-  "input": "item/rimesteel_ingot",
-  "inputCount": 16,
+  // The rimesteel tunic: 32 lengths of rimesteel chain stacked on the anvil with a centipede leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/rimesteel_chain",
+  "inputCount": 32,
+  "extra": { "item": "item/centipede_leather", "count": 2 },
   "result": "item/rimesteel_tunic",
   "count": 1,
-  "hits": 13
+  "hits": 14
 }

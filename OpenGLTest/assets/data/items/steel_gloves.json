@@ -1,6 +1,5 @@
 {
-  // Steel Gloves: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel.
+  // Steel Gloves: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_gloves.json).
   "name": "Steel Gloves",
   "texture": "assets/textures/items/steel_gloves.png",
   "rarity": "uncommon",

@@ -58,13 +58,14 @@ public sealed class ClimateProtectionTests
     }
 
     [Fact]
-    public void MetalArmorIsNotWarmAndOnlyRimesteelCools()
+    public void OnlyTheLeathersAreWarmAndOnlyRimesteelCools()
     {
-        foreach (var gear in ItemRegistry.All.OfType<GearItem>().Where(g => g.Info.Visible && g.Info.SetName is { } s && s != "leather"))
+        foreach (var gear in ItemRegistry.All.OfType<GearItem>().Where(g => g.Info.Visible && g.Info.SetName is { } s && s is not ("leather" or "centipede")))
             Assert.True(gear.Info.Climate.Warmth == 0f, $"{gear.Name} is warm");
         foreach (var gear in ItemRegistry.All.OfType<GearItem>().Where(g => g.Info.Visible && g.Info.SetName != "rimesteel"))
             Assert.True(gear.Info.Climate.Cooling == 0f && gear.Info.Climate.DeepCooling == 0f, $"{gear.Name} cools");
 
+        Assert.Equal(1f, Wearing(Set("centipede")).Equipment.Climate.Warmth, 3);
         var rimesteel = Wearing(Set("rimesteel")).Equipment.Climate;
         Assert.Equal(1f, rimesteel.CoolingAgainst(HeatLevel.Scorch), 3);
         Assert.Equal(1f, rimesteel.CoolingAgainst(HeatLevel.Deep), 3);

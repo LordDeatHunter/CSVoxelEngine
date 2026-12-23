@@ -1,0 +1,10 @@
+{
+  // Four steel blooms hammered together with a refined frostburn beside them ("extra"): the rimesteel armor's metal.
+  // On the anvil like every solid metal, never crafted.
+  "input": "item/steel_bloom",
+  "inputCount": 4,
+  "extra": { "item": "item/refined_frostburn", "count": 1 },
+  "result": "item/rimesteel_ingot",
+  "count": 4,
+  "hits": 8
+}

@@ -1785,7 +1785,7 @@ first closed row, so the sun lights the shaft to its floor; the verdict measures
 nearest lie far from spawn ((1752, 2417) on bare desert rock, (2877, -2387) in sand). `DesertSinkholeTests`;
 `visual-examples/desert-sinkholes.json` (`VOXEL_TIME=294`: the rims, down the shaft, its banded wall, the cavern, up the shaft).
 The jungle echo has its own fog and ambient (`SkyConfig.CaveFogJungleEcho`/`CaveAmbientJungleEcho`), mist motes and Miner's
-Chest table (`ruin_underground_jungle`). The four Y-band ores shift
+Chest table (`ruin_underground_jungle`, more often than not a `masters_tuyere`, the bloomery's part). The four Y-band ores shift
 their thresholds per cell by biome (`CaveRichness`: malachite richer in crystal, coal in fungal and desert echo caves but leaner
 in the magma deep, hematite richer there, tin in both echoes), and three exclusive ores (`CaveOres`, seeds 183-185, its own
 `Stage.CaveOres` right after `Tin` with a `CaveOres.WriteBand` and a `StampGateTests` row) grow only in plain stone of their own

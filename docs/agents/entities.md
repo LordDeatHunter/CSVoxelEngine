@@ -507,7 +507,9 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   shut, the bulb swells, the burst is the `impact`), `hurt` and `death`. The bulb's swelling is a scale track.
 - **Giant Centipede** (`Centipede`, `centipede.json`, hp 100): a wildlife species that runs a player within
   `CentipedeNoticeRangeBlocks` down on `walk` and bites, with their chest within `CentipedeBiteReach` of its head
-  (from any side), at the `bite` clip's `impact` for `CentipedeBiteDamage` and `venom`. **The one simulated body is
+  (from any side), at the `bite` clip's `impact` for `CentipedeBiteDamage` and `venom`. It always leaves 1-3
+  `centipede_hide` (`loot/centipede.json`, a champion more), tanned into the centipede set (see "Leatherworking" in
+  `recipes-and-metalworks.md`). **The one simulated body is
   its head**, a cube of `CentipedeBodySize` that **crawls like the spiders** through the shared `CrawlDrive` (see
   "Spiders" in `realm-mobs.md`): it climbs what it walks into instead of jumping, rounds ledges, walks walls and
   ceilings, leaps and plans a path when the chase stalls, is knocked off a wall by a blow and never takes fall
@@ -537,7 +539,8 @@ no rest rotations, so parts the clips fold lie flat along an axis.
     hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
     `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
     and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
-    `StalkerRetreatSeconds` before it stalks again. Drops hides.
+    `StalkerRetreatSeconds` before it stalks again. Drops hides, and about one in eight a `masters_tuyere` (the bloomery's
+    part; the jungle's camps hold one but lie too far apart to count on).
   - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 60, immune to venom and poison, `WildlifeConfig.Spitter*`):
     a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
     spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)

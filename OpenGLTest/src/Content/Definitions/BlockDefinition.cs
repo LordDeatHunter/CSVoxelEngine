@@ -632,6 +632,29 @@ public sealed class BlockDefinition
 
         /// <summary>Height of the liquid's surface in the cell, 0..1; default 0.75.</summary>
         public float? Liquid { get; set; }
+
+        /// <summary>Further kinds of batch the vat tans besides its own input (a tougher hide that soaks up more bark
+        /// for longer); optional.</summary>
+        public List<TanningBathDefinition>? Baths { get; set; }
+    }
+
+    /// <summary>One entry of <c>tanning.baths</c>: <c>{"input", "result", "count", "tannin", "seconds"}</c>.</summary>
+    public sealed class TanningBathDefinition
+    {
+        /// <summary>The item it tans; required, not the vat's own input or another bath's.</summary>
+        public string? Input { get; set; }
+
+        /// <summary>What a tanned input becomes; required.</summary>
+        public string? Result { get; set; }
+
+        /// <summary>How many of the result one input makes; default 1.</summary>
+        public int? Count { get; set; }
+
+        /// <summary>Tannin units one input needs and spends, 1..4; default 1.</summary>
+        public int? Tannin { get; set; }
+
+        /// <summary>Seconds a batch takes; required, above 0.</summary>
+        public float? Seconds { get; set; }
     }
 
     /// <summary>The <c>"workstation"</c> object: <c>{"tool": "hammer", "recipes": "forge", "surface": 0.9375}</c>.</summary>
@@ -895,6 +918,20 @@ public sealed class BlockDefinition
         /// array of them in volume cell space (0..size), authored with the front on north like the model. Every
         /// cell of the volume must hold a piece of it. Omitted, every cell is a full cube.</summary>
         public JsonElement Boxes { get; set; }
+
+        /// <summary>A found part the structure needs: the source blocks only become it when a right-click fits this
+        /// item into the finished shell, and breaking it hands the item back. Omitted, a bare hand builds it.</summary>
+        public FittingDefinition? Fitting { get; set; }
+    }
+
+    /// <summary>A <c>"fitting"</c> object: <c>{"item": "item/alloy_crucible", "hint": "..."}</c>, both required.</summary>
+    public sealed class FittingDefinition
+    {
+        /// <summary>The part's item.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>The one line a player is shown while the part is missing, naming where to look.</summary>
+        public string? Hint { get; set; }
     }
 
     /// <summary>The <c>"open"</c> object: what an openable block looks like and is hit as while
@@ -956,6 +993,10 @@ public sealed class BlockDefinition
         public float? Seconds { get; set; }
         public int? Cap { get; set; }
         public int[][]? Tuyeres { get; set; }
+
+        /// <summary>A found part the carburizer needs fitted (a right-click with it on the smeltery) before anything
+        /// packs into it; optional.</summary>
+        public FittingDefinition? Fitting { get; set; }
     }
 
     /// <summary>The <c>"bloomery"</c> object of a bloomery anchor: <c>{"oreCap": 4, "fuelCap": 4}</c>, both

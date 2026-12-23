@@ -82,10 +82,13 @@ Collect what is baked with an empty hand.
 
 ## 5. The alloy furnace
 
-*Quests: The Smeltery, On Tap, Bronze Age, Fine Alloys, Keeping Time, Lamplighter*
+*Quests: The Alloy Crucible, The Smeltery, On Tap, Bronze Age, Fine Alloys, Keeping Time, Lamplighter*
 
-Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a 3×3×3 shell of them and press it with
-an empty hand into an [alloy furnace](/game/structures/alloy_furnace), the smeltery. It burns coal only and is its own
+Two fire bricks make an [alloy bricks](/game/blocks/alloy_bricks) block. Build a 3×3×3 shell of them, then right-click
+it with an [alloy crucible](/game/items/alloy_crucible) to set the crucible in and finish the
+[alloy furnace](/game/structures/alloy_furnace), the smeltery. Nobody can make the crucible: the
+[battle tower](/game/battle-tower)'s roof treasure always holds one, and a goblin hideout's stash sometimes does. Breaking
+the furnace gives the crucible back. It burns coal only and is its own
 vessel: right-click any metal straight in, no crucible needed.
 
 The smeltery alloys on its own. Whenever its molten metals make a full set of an alloy's parts, they become that alloy:
@@ -101,8 +104,7 @@ To get metal out, set a [faucet](/game/blocks/faucet) (two fire bricks and a cop
 or basin right under its spout. Right-click the furnace with an empty hand to pick the metal to pour, then right-click
 the faucet; it pours until the mold is full or the metal runs out.
 
-Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head, which the anvil needs, and the bronze tools and
-armor. From bronze on, tools, shields, bows and metal chests are put together at a [workbench](/game/blocks/workbench)
+Bronze casts the [bronze hammer](/game/items/bronze_hammer)'s head and the bronze tools. From bronze on, tools, shields, bows and metal chests are put together at a [workbench](/game/blocks/workbench)
 (*quest: Workbench*: six planks and two logs, two cells wide); stand at one while you craft them.
 
 A workbench grows with what you set on it. Right-click it with the [bronze handsaw](/game/items/bronze_handsaw) and the saw
@@ -113,12 +115,14 @@ and right-click with an empty hand to take the last thing back; breaking the ben
 
 ## 6. The bloomery and iron
 
-*Quests: Bloomery, Hot Air, Iron Will*
+*Quests: Master's Tuyere, Bloomery, Hot Air, Iron Will*
 
 Iron never melts; it is smelted solid into a bloom.
 
 1. Two fire bricks and two cobblestone make two [bloomery bricks](/game/blocks/bloomery_bricks). Stack eight into a 2×2×2
-   cube and press it into a [bloomery](/game/structures/bloomery).
+   cube and right-click it with a [master's tuyere](/game/items/masters_tuyere) to finish the
+   [bloomery](/game/structures/bloomery). The jungle's stalkers carry one in about eight, and the mining camps in jungle
+   caves often keep one in their chests.
 2. Mine [hematite](/game/blocks/hematite_ore) (at or below y −40, lead pickaxe or better) and crush it in the quern into
    [crushed iron](/game/items/crushed_iron).
 3. Craft a [bellows](/game/blocks/bellows) from two oak planks and two [leather](/game/items/leather) (see
@@ -129,24 +133,34 @@ Iron never melts; it is smelted solid into a bloom.
 
 ## 7. The anvil
 
-*Quests: Hammer Time, Forged in Fire, Heavy Hitter, Strike a Light*
+*Quests: Hammer Time, Chain Mail, Forged in Fire, Heavy Hitter, Strike a Light*
 
-The [anvil](/game/blocks/anvil) is six cobblestone. Right-click blooms onto it to stack them, right-click it with the
-bronze hammer to pick what to forge, then strike it with the hammer until the piece is done. Every bloom leaves a
-[slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The iron heads become tools like the
-others, and the iron pickaxe is the one that breaks through the [barrier](/game/layers) into hell.
+The [anvil](/game/blocks/anvil) is six cobblestone, and it comes right after bronze. Right-click metal onto it to stack
+it, right-click it with a hammer to pick what to forge, then strike it with the hammer until the piece is done. The
+first hammer is the [copper hammer](/game/items/copper_hammer) (a head cast in the hammer mold, slow); the bronze one
+strikes faster. Every bloom leaves a [slag](/game/items/slag), which makes [slag bricks](/game/blocks/slag_bricks). The
+iron heads become tools like the others, and the iron pickaxe is the one that breaks through the
+[barrier](/game/layers) into hell.
+
+**Armor is chain.** Every metal armor piece is hammered from its metal's chain: two ingots (or blooms) hammer into three
+lengths of [chain](/game/items/bronze_chain) at a time, and a piece takes a stack of chain with a little lining laid
+beside it on the anvil (right-click the lining on once chain is stacked): leather for lead, bronze and silver, blooms
+for iron, centipede leather for steel, ingots for magmasteel. A tunic is 32 chain, a full set 112, so a set is real
+work by hand. A [trip hammer](/game/blocks/trip_hammer) on a water wheel strikes for you, three times as fast, and once
+it has finished one chain it keeps making chain from whatever a pipe feeds the anvil.
 
 ## 8. Steel
 
-*Quests: Carbon and Iron, Tempered, Nerves of Steel*
+*Quests: Sealed Retort, Carbon and Iron, Tempered, Nerves of Steel*
 
 Steel is iron carburized in the smeltery:
 
-1. Right-click blooms and coke into the lit alloy furnace.
+1. Right-click a [sealed retort](/game/items/sealed_retort) into the alloy furnace (the pharaoh's treasury under a desert
+   pyramid holds one, and a deep forge hall's vault rarely does), then blooms and coke.
 2. Set a bellows at one of its **tuyeres**, the cell beside the middle of either side wall at the floor, and keep the
    fire in the heat band by jumping on it. Each bloom-and-coke pair becomes a [steel bloom](/game/items/steel_bloom); a
    cold fire runs the work back but never loses a bloom.
-3. Forge the steel blooms on the anvil into a hot part, a head or a piece of armor.
+3. Forge the steel blooms on the anvil into a hot part: a head, or a coil of steel chain for the armor.
 4. Right-click water with the hot part to quench it into the finished piece, then haft the heads into tools.
 
 Steel also makes the gears and springs of the later [machines](/game/machines), which take over the crushing, sawing,

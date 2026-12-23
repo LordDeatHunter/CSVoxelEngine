@@ -94,9 +94,17 @@ public sealed class SmelteryWorldTests : IDisposable
         var inventory = player.Inventory;
         Assert.True(inventory.Add(profile.InputId));
         Assert.True(inventory.Add(profile.CarburizerId));
+        Assert.True(inventory.Add(profile.Fitting!.ItemId));
         var front = anchor + new Vector3(1.5f, 1.5f, Smeltery.MultiblockSize);
         var eye = front + new Vector3(0f, 0f, 2.5f);
         player.Aim(eye, Vector3.Normalize(front - eye));
+        // A bloom is refused until the retort is fitted
+        Assert.True(inventory.PickBlock(profile.InputId));
+        Assert.True(Use(out _));
+        Assert.Equal(0, state.Carburizer.Blooms);
+        Assert.True(inventory.PickBlock(profile.Fitting.ItemId));
+        Assert.True(Use(out _));
+        Assert.True(state.Carburizer.Fitted);
         Assert.True(inventory.PickBlock(profile.InputId));
         Assert.True(Use(out _));
         Assert.True(inventory.PickBlock(profile.CarburizerId));

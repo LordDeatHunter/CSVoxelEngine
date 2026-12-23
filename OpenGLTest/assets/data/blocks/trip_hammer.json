@@ -2,13 +2,16 @@
   // A trip hammer (plans/TODO.md P-21): set it on top of a work station (an anvil, a fleshing beam, a leather table) and
   // while its power network turns it lands a hit there every "seconds" at speed 1, as a hand's hammer would
   // (BlockInteractions.WorkStationHit): it works the recipe picked on the station, or the only one its stack offers, and
-  // the last hit drops the result. Pipes feed the station's stack. Placed like a shaft.
+  // the last hit drops the result; with nothing picked it picks again what the station last finished, so pipes feeding
+  // the station's stack keep it making chain unattended. Placed like a shaft.
   "name": "Trip Hammer",
   "description": "Set it on top of an anvil, fleshing beam or leather table. While powered, it does the hammering or cutting there for you.",
   "model": "block/trip_hammer",
   "facing": "horizontal",
   "axisFromFace": true,
-  "power": { "kind": "machine", "machine": "hammer", "seconds": 1.5, "draw": 6 },
+  // A blow every 0.8 s at speed 1, three times a bronze hammer's pace by hand; built at the bronze stage (two bronze
+  // gears and a bronze hammer head), its draw within a water wheel's give
+  "power": { "kind": "machine", "machine": "hammer", "seconds": 0.8, "draw": 6 },
   "occludes": false,
   "castsAO": false,
   "collidesByHitbox": true,

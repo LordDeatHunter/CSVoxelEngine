@@ -1,6 +1,5 @@
 {
-  // Steel Pants: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel.
+  // Steel Pants: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_pants.json).
   "name": "Steel Pants",
   "texture": "assets/textures/items/steel_pants.png",
   "rarity": "uncommon",

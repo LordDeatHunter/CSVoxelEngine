@@ -1,8 +1,10 @@
 {
-  // A magmasteel gloves, hammered out of magmasteel ingots on the anvil.
-  "input": "item/magmasteel_ingot",
-  "inputCount": 4,
+  // The magmasteel gloves: 16 lengths of magmasteel chain stacked on the anvil with magmasteel plates beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/magmasteel_chain",
+  "inputCount": 16,
+  "extra": { "item": "item/magmasteel_ingot", "count": 1 },
   "result": "item/magmasteel_gloves",
   "count": 1,
-  "hits": 6
+  "hits": 9
 }

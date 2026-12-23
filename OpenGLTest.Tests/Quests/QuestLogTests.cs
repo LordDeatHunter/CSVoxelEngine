@@ -156,7 +156,7 @@ public class QuestLogTests
     public void ACraftThroughTheBoundInventoryCountsItsResults()
     {
         TestContent.EnsureLoaded();
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Ingredients.All(i => !i.IsTag));
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == 0 && r.Ingredients.All(i => !i.IsTag));
         var result = SaveNames.NameOf(recipe.ResultId)!;
         var book = Book(Quest("q", null, Craft(result, recipe.ResultCount)));
         var inventory = Inventory.Empty();

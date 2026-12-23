@@ -1,0 +1,8 @@
+{
+  // One rimesteel ingot drawn into two lengths of chain, a little slower a length than steel and quicker than magmasteel.
+  "input": "item/rimesteel_ingot",
+  "inputCount": 1,
+  "result": "item/rimesteel_chain",
+  "count": 2,
+  "hits": 8
+}

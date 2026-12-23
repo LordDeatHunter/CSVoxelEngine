@@ -1,0 +1,8 @@
+{
+  // One magmasteel ingot drawn into two lengths of chain: the hardest metal draws slowest.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 1,
+  "result": "item/magmasteel_chain",
+  "count": 2,
+  "hits": 9
+}

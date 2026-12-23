@@ -196,6 +196,16 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 
 - [ ] **Vulcanite tool heads** — `vulcanite_pickaxe_head.png`, `vulcanite_axe_head.png`.
 
+### Chain armor and the copper hammer
+
+Made by `tools/generate-gear-recipes-sprites.py` as palette swaps (re-running puts them back, so remove or repoint that
+generator with the replacement). All 32x32.
+
+- [ ] **Hot steel chain** — `hot_steel_chain.png`: `steel_chain.png` repainted on the hot-steel glow ramp. Keep it
+  reading as the same coil, glowing.
+- [ ] **Copper hammer** — `copper_hammer.png` and `copper_hammer_head.png`: the bronze hammer and head with the metal
+  repainted in the copper ingot's shades. Keep them distinct from bronze at a glance.
+
 ### Magmasteel (the volcano dungeon's tier)
 
 Made by `tools/generate-magmasteel-sprites.py` as palette swaps of the iron sprites (the gray metal repainted with a
@@ -266,8 +276,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   hide is the hide icon in drooping segments). Keep the centipede skin's swatches (dark red-brown plates, amber only
   on some lit plate edges, near-black gaps) and plates that read as overlapping armor at 1x, never as plain leather.
 - [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
-  `steel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape, five shades from each
-  metal's ingot, steel's from the steel armor).
+  `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape,
+  five shades from each metal's ingot, steel's and rimesteel's from their armor).
 - [ ] **Station parts** — `items/alloy_crucible.png` (the crucible icon repainted), `masters_tuyere.png`,
   `sealed_retort.png` (`tools/generate-progression-loot-sprites.py`). Keep the one look: aged bronze, verdigris in the
   low places and the same maker's mark (a spoked wheel) on all three.

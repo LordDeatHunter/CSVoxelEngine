@@ -95,7 +95,8 @@ internal sealed class ForgeInput
             Close();
             return;
         }
-        View.Show(profile, block.DisplayName, station.InputId, station.InputCount, station.SelectedResultId);
+        View.Show(profile, block.DisplayName, station.InputId, station.InputCount, station.SelectedResultId,
+            station.ExtraId, station.ExtraCount);
         View.Hover = inputManager.Mouse is { } mouse ? renderManager.Ui.ToCanvas(mouse.Position) : null;
     }
 

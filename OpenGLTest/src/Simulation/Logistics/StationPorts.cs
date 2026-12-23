@@ -111,8 +111,8 @@ public sealed class StationPorts(
             {
                 // Only the one item the port names: anything else would collect or take the batch back out
                 if (smithing.Vats.StateAt(x, y, z)?.Profile is not { } profile) return false;
-                var wanted = port == StationPort.Hides ? profile.InputId : profile.TanninId;
-                return id == wanted && smithing.Vats.TryUse(anchor, id, 0, out _);
+                var wanted = port == StationPort.Hides ? profile.BathFor(id) != null : id == profile.TanninId;
+                return wanted && smithing.Vats.TryUse(anchor, id, 0, out _);
             }
             case StationPort.Stack:
                 return smithing.WorkStations.TryStack(anchor, id);
@@ -120,6 +120,8 @@ public sealed class StationPorts(
                 return works?.Alembics.StateAt((x, y, z)) is { } alembic && works.Alembics.TryInsert((x, y, z), alembic.BlockId, id, 1) == 1;
             case StationPort.Orbs:
                 return works?.OrbTables.StateAt((x, y, z)) is { } table && works.OrbTables.TryLoad((x, y, z), table.BlockId, id, 1) == 1;
+            case StationPort.Extra:
+                return smithing.WorkStations.TryStack(anchor, id, asExtra: true);
             default:
                 return false;
         }

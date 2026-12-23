@@ -1,0 +1,7 @@
+{
+  // Centipede Leather: tough, light leather tanned from salted centipede hides. A leather table cuts it into the
+  // centipede set (recipes/cut/), and it lines the steel armor and goes into the finer work at a King's Jaw bench.
+  "name": "Centipede Leather",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/centipede_leather.png"
+}

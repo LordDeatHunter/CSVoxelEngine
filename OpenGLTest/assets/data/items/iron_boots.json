@@ -1,4 +1,5 @@
 {
+  // Iron Boots: hammered on the anvil from iron chain and iron plates forged from blooms (recipes/forge/iron_boots.json).
   "name": "Iron Boots",
   "texture": "assets/textures/items/iron_boots.png",
   "rarity": "uncommon",

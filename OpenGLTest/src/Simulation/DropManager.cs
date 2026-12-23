@@ -217,6 +217,15 @@ public class DropManager
             harvest.Loot.Roll(context, into);
     }
 
+    /// <summary>Drops the found part fitted into the structure whose anchor is <paramref name="anchorId"/> (an alloy
+    /// furnace's crucible, a bloomery's tuyere, <see cref="BlockType.MultiblockFitting"/>), as it comes down; nothing for
+    /// a structure that takes none.</summary>
+    public void SpawnFitting(ushort anchorId, Vector3 at)
+    {
+        if (BlockType.ById[anchorId]?.MultiblockFitting is { } fitting)
+            Spawn(fitting.ItemId, at);
+    }
+
     /// <summary>
     /// Rolls a destroyed block's loot and drops every rolled id at the center of the cell the
     /// block occupied. The cell doubles as the loot context, so position-dependent rolls (the
@@ -230,6 +239,7 @@ public class DropManager
     /// A crafting station also drops the item of every upgrade its state byte says it carries (a saw on a workbench), so
     /// every break path (a hand, a blast, a support or fluid pop) hands them back with it.
     /// </summary>
+    /// <remarks>A structure's fitted part comes back through <see cref="SpawnFitting"/>, which its break paths call.</remarks>
     public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0,
         bool crush = false)
     {

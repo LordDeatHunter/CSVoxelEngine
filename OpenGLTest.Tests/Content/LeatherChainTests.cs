@@ -20,8 +20,11 @@ public sealed class LeatherChainTests
 
     private static TanningProfile Vat => BlockType.Types.Values.Select(b => b.Tanning).OfType<TanningProfile>().Single();
 
-    // The recipe that takes a raw hide: the scrape that keeps its result waiting for salt
-    private static WorkRecipe Scrape => ContentRegistry.WorkRecipes.Single(r => r.CollectWithId != 0);
+    // The recipes that take a raw hide: the scrapes that keep their result waiting for salt
+    private static WorkRecipe[] Scrapes => ContentRegistry.WorkRecipes.Where(r => r.CollectWithId != 0).ToArray();
+
+    // A hunted animal's hide is the first scrape; a giant centipede's is the second
+    private static WorkRecipe Scrape => Scrapes.Single(s => s.InputId == Vat.First.InputId || s.ResultId == Vat.First.InputId);
 
     [Fact]
     public void TheBeamScrapesWhatHuntingDropsAndSaltFromRockSaltTakesItOff()
@@ -29,9 +32,30 @@ public sealed class LeatherChainTests
         var hunted = WildlifeSpecies.Names.SelectMany(n => EntityRegistry.Require(n).LootTable!.AllEntries())
             .Select(e => e.Item);
         Assert.Contains(Scrape.InputId, hunted);
-        var salted = BlockType.Types.Values.Any(b => b.LootTable != null
-            && b.LootTable.AllEntries().Any(e => e.Item == Scrape.CollectWithId));
-        Assert.True(salted, "no block drops what takes a scraped hide off the beam");
+        foreach (var scrape in Scrapes)
+        {
+            var salted = BlockType.Types.Values.Any(b => b.LootTable != null
+                && b.LootTable.AllEntries().Any(e => e.Item == scrape.CollectWithId));
+            Assert.True(salted, $"no block drops what takes a scraped {ItemRegistry.TryGet(scrape.InputId)?.Name} off the beam");
+        }
+    }
+
+    [Fact]
+    public void EveryHideTheBeamTakesComesFromSomethingKilledAndEveryScrapedHideHasABath()
+    {
+        var killed = EntityRegistry.ByName.Values.Where(e => e.LootTable != null).SelectMany(e => e.LootTable!.AllEntries())
+            .Select(e => e.Item).ToHashSet();
+        foreach (var scrape in Scrapes)
+        {
+            Assert.Contains(scrape.InputId, killed);
+            Assert.NotNull(Vat.BathFor(scrape.ResultId));
+        }
+        // A tougher hide never tans on less bark or in less time than the plain one
+        foreach (var bath in Vat.Baths)
+        {
+            Assert.True(bath.TanninPerInput >= Vat.First.TanninPerInput);
+            Assert.True(bath.Seconds >= Vat.First.Seconds);
+        }
     }
 
     [Fact]
@@ -46,7 +70,7 @@ public sealed class LeatherChainTests
     [Fact]
     public void TheVatTansWhatTheBeamMakesWithWhatSplittingALogDrops()
     {
-        Assert.Equal(Scrape.ResultId, Vat.InputId);
+        Assert.Equal(Scrape.ResultId, Vat.First.InputId);
         var split = BlockType.Types.Values.Where(b => b.SplitLoot != null)
             .SelectMany(b => b.SplitLoot!.AllEntries()).Select(e => e.Item);
         Assert.Contains(Vat.TanninId, split);
@@ -62,15 +86,16 @@ public sealed class LeatherChainTests
             Assert.Null(ContentRegistry.RecipeForResult(piece.Id));
             var cut = ContentRegistry.WorkRecipeForResult(piece.Id);
             Assert.NotNull(cut);
-            Assert.Equal(Vat.ResultId, cut!.InputId);
+            Assert.Equal(Vat.First.ResultId, cut!.InputId);
         }
     }
 
     [Fact]
     public void NoCraftingRecipeTakesAHideAtAnyStage()
     {
-        Assert.DoesNotContain(ContentRegistry.CraftingRecipes, r => r.Ingredients.Any(
-            i => i.Accepts(Scrape.InputId) || i.Accepts(Scrape.ResultId)));
+        foreach (var scrape in Scrapes)
+            Assert.DoesNotContain(ContentRegistry.CraftingRecipes, r => r.Ingredients.Any(
+                i => i.Accepts(scrape.InputId) || i.Accepts(scrape.ResultId)));
     }
 
     [Fact]

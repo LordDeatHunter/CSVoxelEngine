@@ -1,7 +1,9 @@
 {
   // The battle tower's roof chest beside the altar, reachable only once every floor is cleared: iron blooms, two or
-  // three epic trinkets (now and then a legendary one), mana draughts and often a modifier scroll.
+  // three epic trinkets (now and then a legendary one), mana draughts and often a modifier scroll; and always the
+  // Alloy Crucible an alloy furnace is built around, the way to bronze.
   "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/alloy_crucible" } ] },
     { "rolls": 1, "entries": [ { "table": "tower_supplies" } ] },
     { "rolls": 1, "entries": [ { "item": "item/bloom", "count": { "min": 3, "max": 6 } } ] },
     {

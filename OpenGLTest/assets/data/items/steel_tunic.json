@@ -1,6 +1,5 @@
 {
-  // Steel Tunic: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel.
+  // Steel Tunic: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_tunic.json).
   "name": "Steel Tunic",
   "texture": "assets/textures/items/steel_tunic.png",
   "rarity": "uncommon",

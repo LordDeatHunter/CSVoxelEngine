@@ -1,0 +1,6 @@
+{
+  // Silver Chain: links drawn from cast silver ingots on the anvil (recipes/forge/silver_chain.json), the stuff every
+  // silver armor piece is hammered from. No crafting recipe takes it.
+  "name": "Silver Chain",
+  "texture": "assets/textures/items/silver_chain.png"
+}

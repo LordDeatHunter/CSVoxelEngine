@@ -1,8 +1,8 @@
 """Deterministic generator of the metal chain sprites (placeholder art, listed in USER_TODO.md).
 
-Writes items/<metal>_chain.png for lead, bronze, silver, iron, steel and magmasteel: one short diagonal length of
+Writes items/<metal>_chain.png for lead, bronze, silver, iron, steel, rimesteel and magmasteel: one short diagonal length of
 chain, three links seen face-on joined by two seen edge-on, each a capsule lit from the top-left with five shades
-taken from that metal's ingot icon (steel has no ingot: its shades are the steel armor's).
+taken from that metal's ingot icon (steel has no ingot: its shades are the steel armor's, as rimesteel's are).
 
 Run from the repo root:
     python -I tools/generate-metal-chain-sprites.py           (writes the sprites)
@@ -21,6 +21,7 @@ METALS = {
     "silver": "5a606c 8c94a0 bac0ca dce0e8 f8faff",
     "iron": "202020 4c4c4c 7d7d7d a1a1a1 eaeaea",
     "steel": "151c27 344456 647d90 88a0ae d9e3de",
+    "rimesteel": "1c2236 3a475e 5c6e86 86e4fa e4fcff",
     "magmasteel": "181014 4e221e 802e1c c45424 faa048",
 }
 

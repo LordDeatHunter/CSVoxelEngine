@@ -517,6 +517,11 @@ public sealed record BlockType
     /// rotation center read; 0 when the block is not a multiblock anchor.</summary>
     public int MultiblockSize { get; init; }
 
+    /// <summary>The found part this multiblock anchor needs fitted before its source blocks become it (the alloy
+    /// furnace's crucible, the bloomery's tuyere): conversion takes it from the hand and a revert hands it back. Null when
+    /// a bare hand builds it.</summary>
+    public StationFitting? MultiblockFitting { get; init; }
+
     /// <summary>The anchor this <see cref="BlockRenderer.MultiblockPart"/> block fills the volume of, or 0 for
     /// every other block. Resolved with <see cref="MultiblockPartId"/>.</summary>
     public ushort MultiblockAnchorId { get; internal set; }

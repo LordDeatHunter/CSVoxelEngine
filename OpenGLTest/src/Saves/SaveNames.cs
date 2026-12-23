@@ -37,6 +37,12 @@ public static class SaveNames
     private static readonly Dictionary<string, string> RenamedItems = new(StringComparer.Ordinal)
     {
         ["crow_feather"] = "feather",
+        // The steel armor is hammered cold from quenched chain now: a hot piece still held loads as the finished one
+        ["hot_steel_cap"] = "steel_cap",
+        ["hot_steel_tunic"] = "steel_tunic",
+        ["hot_steel_pants"] = "steel_pants",
+        ["hot_steel_boots"] = "steel_boots",
+        ["hot_steel_gloves"] = "steel_gloves",
     };
 
     /// <summary>

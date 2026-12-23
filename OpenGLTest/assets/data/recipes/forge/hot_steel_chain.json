@@ -1,0 +1,9 @@
+{
+  // Two steel blooms drawn into a coil of chain that comes off the anvil hot (recipes/quench), leaving their slag.
+  "input": "item/steel_bloom",
+  "inputCount": 2,
+  "result": "item/hot_steel_chain",
+  "count": 1,
+  "hits": 8,
+  "byproduct": { "item": "item/slag", "count": 2 }
+}
