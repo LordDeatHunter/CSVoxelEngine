@@ -30,7 +30,7 @@ public sealed class OreVeinsTests
             AfterMark = s =>
             {
                 if (s == Stage.SeaCliffs) before = (ushort[])ChunkBlocks.DenseScratch.Clone();
-                else if (s == Stage.LayeredOres) after = (ushort[])ChunkBlocks.DenseScratch.Clone();
+                else if (s == Stage.Frostburn) after = (ushort[])ChunkBlocks.DenseScratch.Clone();
             },
         };
 
@@ -84,5 +84,7 @@ public sealed class OreVeinsTests
         foreach (var ore in LayeredOres.All)
             if (ore.Overlaps(y0))
                 ore.Stamp(blocks, x0, y0, z0, caves);
+        if (FrostburnGenerator.Overlaps(y0))
+            FrostburnGenerator.Stamp(blocks, x0, y0, z0, column.Biomes);
     }
 }

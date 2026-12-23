@@ -51,6 +51,8 @@ internal sealed class WorldgenStageTimer
         Tin,
         /// <summary>LayeredOres.Stamp.</summary>
         LayeredOres,
+        /// <summary>FrostburnGenerator.Stamp.</summary>
+        Frostburn,
         /// <summary>CaveOres.Stamp.</summary>
         CaveOres,
         /// <summary>RockSaltGenerator.Stamp.</summary>

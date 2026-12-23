@@ -193,7 +193,7 @@ internal static class ChunkTerrainFill
 
         // After the carvers, so veins rim cave walls instead of being eaten by them: malachite, coal, hematite, tin and
         // the layered ores over one shared host scan, each ore's richness following the cave biome map
-        OreVeins.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves, timer);
+        OreVeins.Stamp(blocks, worldX0, lowerBoundY, worldZ0, caves, column, timer);
 
         // The cave biome exclusive ores host plain stone of their own biome, so they sit before the palette pass
         // (Stage.CaveBiomes), which rewrites only exact stone: an ore stamped here survives even in the
