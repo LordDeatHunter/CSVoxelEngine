@@ -13,7 +13,8 @@
   `tools/generate-lava-texture.py`, after the Magma Elemental's old puddle. A replacement keeps: the frame size and
   count `lava.json`'s `spritesheet` declares (or changes them there), every frame tiling on all four sides and the
   loop closing; `lava.png` in *stored* colors (the shader brightens red-dominant texels, see `LavaGlow`: paint in
-  the generator's stored palette, or the lake turns yellow; `LavaGlowTests` catches it); `lava_still.png` 32x32,
+  the generator's stored palette, or the lake turns yellow; `LavaGlowTests` catches it); `lava.png`'s alpha as the key the shader reads (`LavaPatches`: 255 on veins, a band and rank per plate and per rock;
+  not opacity; `LavaPatchesTests` checks it) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
   tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
 
 ## Items

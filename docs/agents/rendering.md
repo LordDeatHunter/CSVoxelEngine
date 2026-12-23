@@ -824,6 +824,18 @@ as `LavaGlow.ShownLinear` of its first frame's mean. `tools/generate-lava-textur
 and `lava_still.png` (one block of melt in display colors, which the molten metals tint and draw without the
 glow); it draws in display colors and solves the glow backwards for the stored ones. `LavaGlowTests`: the twin,
 every frame shown orange and never a yellow sheet, no jump between frames or at the loop's end, the map color.
+**Lava patches.** A 4-block repeat still lines up into a grid from high above, so `LavaLookup` varies the lake over
+many blocks: a still heat field (`LavaHeatField`, value noise a dozen blocks across) cools the higher-ranked bright
+plates one palette step in a cool patch and heats the lower-ranked dark ones in a hot patch, and `LavaRockShare`
+sinks the higher-ranked rocks in a bare patch (the melt of another block of the pattern shows in their place). Whole
+plates and rocks change, never a wash: the sheet's alpha is not opacity but a key the generator writes (255 a vein,
+which never changes; then a band each for bright plates, dark plates and rocks, the rank counted up from the band's
+first value), read unfiltered with `texelFetch`, and the change is added to the filtered color so far lava keeps its
+mips. `LavaLookup` returns alpha 1. The ramp the plates step along is the generator's stored palette (`LAVA_RAMP`).
+`LavaPatches` is the GL-free twin (`LavaPatchesTests`: an even lake changes nothing, veins and rocks never change
+color, more plates change the further from even, every texel carries a key and all crust is a rock's). No extra
+atlas layers; two texel reads per lava fragment, up to two more on a sunk rock; no measurable frame cost on the
+48x48 lake. The wiki plays the exporter's copy of the sheet in display colors (`SheetExporter`).
 `visual-examples/lava-lake.json` (`VOXEL_TIME=147` or `1494`: a 48x48 lake, a fall and the boss in it) and
 `lava-realms.json` (`VOXEL_TIME=294`: hell, the Magma Caverns, the volcano chamber).
 

@@ -718,6 +718,7 @@ OpenGLTest/
         SandRipple.cs          # GL-free twin of the sand wind ripples: texel-snapped asymmetric stripes, sun tilt, fade, the windRipples tile slots
         IceGlint.cs            # GL-free twin of the ice tile term: fresnel sky sheen weight, gated sun highlight
         LavaGlow.cs            # GL-free twin of the lava glow: how molten a stored texel is and the color the shader shows it in
+        LavaPatches.cs         # GL-free twin of the lava patches: the key in the lava tile's alpha, the heat and rock fields, which plates and rocks change
         LavaPulse.cs           # GL-free twin of the lava glow pulse: the slow noise field and the brightness factor
         LeafBacklight.cs       # GL-free twin of the leaf backlight: lobe around the sun, sun and light-through gates
         OreGlint.cs            # GL-free twin of the ore glint: grain mask, sparkle cycle, dot/plus/ring frames, sun/distance gate

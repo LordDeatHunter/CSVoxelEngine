@@ -55,6 +55,14 @@ PALETTE = [rgb(c) for c in ("#9d3320", "#c75624", "#f98a14", "#ffc928", "#241f28
 EMBER, DARK, BRIGHT, YELLOW, ROCK_CORE, ROCK_BODY, ROCK_LIT, ROCK_EDGE = range(8)
 CLEAR = 255
 
+# The sheet's alpha is not opacity (lava is opaque) but a key the world shader reads to vary the lake over many
+# blocks (LavaLookup; LavaPatches is its GL-free twin): what a texel belongs to and that thing's rank, so a whole
+# plate or a whole rock changes at once. A bright plate may cool one palette step where the lake runs cool, a dark
+# one heat a step where it runs hot, a rock sink; veins never change.
+KEY_VEIN = 255
+KEY_BRIGHT, KEY_DARK, KEY_ROCK = 160, 190, 220      # first value of each band
+KEY_PLATE_STEPS, KEY_ROCK_STEPS = 29, 34            # the rank is spread over this many values above it
+
 # test-fragment.glsl, lava branch (LavaGlow.Shown): col = mix(a, a * 2 + GLOW_FLOOR, molten) * shimmer,
 # with molten = clamp((a.r - max(a.g, a.b)) * 4, 0, 1) and the shimmer swinging over 0.8..1.
 GLOW_FLOOR = (0.55, 0.13, 0.01)
@@ -173,11 +181,15 @@ class Melt:
         # Some of the larger plates have a cooler heart: dark orange in a bright plate, and the
         # ember red (kept a small accent) in a dark one
         self.heart = np.array([random.random() < 0.45 for _ in range(count)])
+        # Each plate's rank in the key (its own generator: the art must not move when the key changes)
+        ranks = Random(layout_seed * 31 + 7)
+        self.rank = np.array([ranks.random() for _ in range(count)])
+        self.key = None
         ys, xs = np.mgrid[0:size, 0:size]
         self.x, self.y = xs + 0.5, ys + 0.5
 
     def draw(self, frame):
-        """One frame as palette indices."""
+        """One frame as palette indices; the frame's key is left in self.key."""
         size, turn = self.size, frame / FRAMES
         angle = math.tau * (turn + self.phase)
         seeds_x = self.rest[:, 0] + self.orbit * np.cos(angle)
@@ -225,6 +237,9 @@ class Melt:
         other = self.body[order[1]]
         yellow = (heat > 0.55) | ((body == BRIGHT) & (other == BRIGHT))
         picture[vein] = np.where(yellow[vein], YELLOW, BRIGHT)
+        key = np.where(body == BRIGHT, KEY_BRIGHT, KEY_DARK) + np.round(self.rank[plate] * KEY_PLATE_STEPS)
+        key[vein] = KEY_VEIN
+        self.key = key.astype(np.uint8)
         return picture.astype(np.uint8)
 
 
@@ -268,6 +283,10 @@ class Rocks:
                     "drift": random.uniform(*self.DRIFT), "phase": random.random(),
                     "sway": random.uniform(0.03, 0.07) * random.choice((-1, 1)), "open": random.random(),
                 })
+        ranks = Random(layout_seed * 31 + 8)
+        for rock in self.rocks:
+            rock["key"] = KEY_ROCK + round(ranks.random() * KEY_ROCK_STEPS)
+        self.key = None
         ys, xs = np.mgrid[0:size, 0:size]
         self.x, self.y = xs + 0.5, ys + 0.5
 
@@ -285,9 +304,10 @@ class Rocks:
 
     def draw(self, frame):
         """One frame of the rock layer as palette indices, CLEAR where no rock lies. The glowing rim
-        round each rock belongs to this layer too."""
+        round each rock belongs to this layer too. The frame's key is left in self.key (0 off the rocks)."""
         size, turn = self.size, frame / FRAMES
         picture = np.full((size, size), CLEAR, dtype=np.uint8)
+        key = np.zeros((size, size), dtype=np.uint8)
         for rock in self.rocks:
             angle = math.tau * (turn + rock["phase"])
             cx = rock["center"][0] + rock["drift"] * math.cos(angle)
@@ -341,6 +361,8 @@ class Rocks:
             picture[free] = glow[free]
             picture[near & crack] = YELLOW if gap > 1.0 else BRIGHT
             picture[inside] = shade[inside]
+            key[free | (near & crack) | inside] = rock["key"]
+        self.key = key
         return picture
 
 
@@ -419,14 +441,19 @@ def main():
     size = TILE * SPAN
     melt = Melt(size, layout_seed=11)
     rocks = Rocks(size, layout_seed=11, heat=melt.heat)
-    melt_frames = [melt.draw(frame) for frame in range(FRAMES)]
-    rock_frames = [rocks.draw(frame) for frame in range(FRAMES)]
+    melt_frames, rock_frames, keys = [], [], []
+    for frame in range(FRAMES):
+        melt_frames.append(melt.draw(frame))
+        rock_frames.append(rocks.draw(frame))
+        keys.append(np.where(rock_frames[-1] == CLEAR, melt.key, rocks.key))
     cover = np.mean([np.isin(frame, (ROCK_CORE, ROCK_BODY, ROCK_LIT, ROCK_EDGE)).mean() for frame in rock_frames])
     print("rocks cover %.1f%% of the surface" % (cover * 100.0))
 
     sheet = Image.new("RGBA", (size * COLS, size * ROWS), (0, 0, 0, 0))
-    for number, (m, r) in enumerate(zip(melt_frames, rock_frames)):
-        sheet.paste(to_image(composite(m, r), stored), ((number % COLS) * size, (number // COLS) * size))
+    for number, (m, r, key) in enumerate(zip(melt_frames, rock_frames, keys)):
+        cell = to_image(composite(m, r), stored)
+        cell.putalpha(Image.fromarray(key, "L"))
+        sheet.paste(cell, ((number % COLS) * size, (number // COLS) * size))
     sheet.save(BLOCKS / "lava.png", optimize=True)
     rock_cels = []
     for picture in rock_frames:
