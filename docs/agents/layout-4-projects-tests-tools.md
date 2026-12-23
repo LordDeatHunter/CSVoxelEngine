@@ -487,8 +487,20 @@ tools/                                # asset generators: models, animation clip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
-  lowpoly_kit.py                      # shared by the fish, king crab, saddle and projectile model generators: lofts, boxes and plates painted texel by
-                                      #   texel, packed into one skin and saved as a .bbmodel with its clips; writes nothing
+  lowpoly_kit.py                      # shared by the fish, king crab, saddle, projectile, yeti, mummy, pharaoh and worn armor model generators:
+                                      #   lofts, boxes and plates painted texel by texel, packed into one skin and saved as a .bbmodel with its
+                                      #   clips and locators; writes nothing
+  mob_rig_kit.py                      # on top of lowpoly_kit for the humanoid mob generators: ring shapes, mirrored limb parts, a keyframe
+                                      #   Clip builder with events, planted-leg IK and the save that also writes the emissive mask; writes nothing
+  desert_undead_art.py                # palettes and painters (bandages, husk, gold) shared by the mummy and pharaoh generators; writes nothing
+  generate-yeti-model.py              # deterministic yeti .bbmodel (three blocks tall, fur slabs, hand and boulder locators, ten clips)
+                                      #   and its emissive mask; USER_TODO.md
+  generate-mummy-model.py             # deterministic mummy .bbmodel (hanging linen strip bones, one glowing eye, eight clips) and its
+                                      #   emissive mask; USER_TODO.md
+  generate-pharaoh-model.py           # deterministic pharaoh .bbmodel (khopesh, crook, a mask shard that breaks off, eleven clips with
+                                      #   the throne pair) and its emissive mask; USER_TODO.md
+  generate-frost-centipede-armor.py   # the ten worn rimesteel_* and centipede_* models under models/armor, pivoted like the player's parts;
+                                      #   --preview also writes a dressed body to look at in DevStudio (never commit it); USER_TODO.md
   generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and
                                       #   bone.bbmodel, skins embedded, in the item sprites' own swatches; USER_TODO.md
   generate-saddle-art.py              # adds the placeholder saddle group to camel.bbmodel and dragonfly.bbmodel and its texels
