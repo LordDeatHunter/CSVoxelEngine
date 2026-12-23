@@ -376,7 +376,15 @@ item's `equip.immune` blocks effects at `StatusEffectSet.ImmunityCheck`, and `eq
 `on_damaged`, `low_health`) fire through `GearPassives`: on-hit from `MobStrikes.StrikeMob`, the other two on the mobs
 near the wearer from `MobDirector.FireWearerPassives`, authoritative side only. Loot gear rolls `ModifiersComponent`
 (rarity plus modifiers, saved as `ToolData.Rolled`) from the pure `GearRoller.Roll(gear, rarity, seed)`
-(`Inventory.AddRolledGear`), crafted gear never; a piece's rarity is its roll's or its item's. Sets are
+(`Inventory.AddRolledGear`), crafted gear never; a piece's rarity is its roll's or its item's. Rolls stay small next to
+a piece's own stats (`GearConfig` rolls): a stat's range (`GearRoller.ValueFor`) scales with rarity, every roll after the
+first takes `SecondaryRollShare` of it and an accessory `AccessoryRollShare` of armor's (`MaxModifierValue(stat, slot)` is
+the top a slot can roll), and percent attack damage and attack speed are both the least likely picks
+(`DamageRollWeight` against `CommonStatRollWeight`) and the smallest ranges. Worn pieces rolling the same stat stack with
+falloff, the largest whole and each next one `RollStackFalloff` of the one before, and the sum stops at the stat's cap
+(`GearStatsCalculator.StackRolls`, `GearRoller.RolledCap`; set bonuses and a piece's own stats are not capped this way).
+An old save's roll is clamped to its slot's top on load and on a client's import (`InventorySaveCodec.RestoreRolled`), and
+the tooltip prints the clamped value (`GearRulesTests`). Sets are
 `assets/data/sets/<name>.json` (`GearSetLoader`), bonuses by piece count summed in `GearStatsCalculator`; only head, chest and
 legs count toward a set (`GearSlots.CountsForSets`; boots and gloves are free-standing armor). The
 `undeadDamage` stat is a fraction applied in `MobStrikes.StrikeMob` through `Combat.VersusUndead` to a mob whose
@@ -414,7 +422,7 @@ render them; `World.Shrapnel.AppendTo` adds them to the frame's projectile list 
 `bone_breaker_blade` (a dagger-like `slice` with `shrapnel: { count: 6, damage: 3 }`, the Skeleton King's guaranteed drop)
 and the `bone_charm` (accessory: `bone_shrapnel`, slight `manaRegen`, +10 % `undeadDamage`) are crafted; `BoneShrapnelTests`,
 and `visual-examples/bone-shrapnel.json` (`VOXEL_TIME=147`) films the sharpened burst. The blade's `entityDamage` is set so
-its damage per second matches the iron sword's while each swing hits less (`WeaponPace`, the slice combo's and the sword
+its damage per second matches the silver sword's (one step above the bronze the next zone is made for) while each swing hits less (`WeaponPace`, the slice combo's and the sword
 chain's real swing lengths and powers; `BoneBreakerTests`). **Bone spikes** (PR-8): a fragment that
 hits no one comes down where it struck the terrain, or on the ground under it when it ran out of life in the air, as a
 stuck `bone` drop (`BoneSpikes`, owned by `BoneShrapnel`, authoritative only; the drop renderer, saves and the wire show

@@ -258,7 +258,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   bound skeleton's despawn, leash release or idle crumble back to its piles (TakeReleased,
                                #   with where it stood) so its floor owes it a pile there
         TowerManager.cs        # the floor locks (see "Battle tower"): records materialized near a player, the recount, owed
-                               #   and leash, the door judgement, the capped sweep, ClearFloor, Detail, stations.json and the wire;
+                               #   and leash, the door judgement and the living room it leaves (TakeSummonRoom), the capped sweep,
+                               #   ClearFloor, Detail, stations.json and the wire;
                                #   the roof altar: JudgeAltar, BeginRitual, UpdateAltars/SettleAltars, the BossDefeated event;
                                #   a defeated tower's collapse (TowerRules.CollapseDue, saved with the tower)
         TowerCollapse.cs       # the staged, capped, resumable collapse of a defeated tower into its TowerRuin: a top-down
@@ -279,6 +280,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SkeletonPileManager.cs # a floor's piles: each raises its one skeleton for a non-immune target in range, then is
                                #   gone; owed piles (where skeletons despawned) rise the same way; never writes blocks
         TowerRules.cs          # GL-free: the pile trigger, floor awake, the door rule, spawn points round a pile, the leash,
+                               #   the tower's living limit and who counts as near it (LivingLimit, PlayerNear),
                                #   the altar verdict (AltarVerdictOf), the collapse gate (CollapseDue)
         TowerBlockWriter.cs    # the capped writer past `unbreakable` (Chunk.CollapseWriteAt plus every edit-path hook): the
                                #   BT-4 doors and depleted piles (TryClear), BT-8's collapse (TryReplace, which spills a replaced
