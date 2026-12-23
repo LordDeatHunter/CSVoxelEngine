@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Audio;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
@@ -254,6 +255,7 @@ internal static class ItemLoader
                 StaffStages: staff?.Stages ?? 1,
                 StaffReagents: staff?.Reagents ?? 0,
                 StaffTags: staff?.Tags,
+                StaffArcana: StaffArcanaParser.Parse(definition.Staff?.Arcana, path),
                 RestoresMana: restoresMana,
                 Heals: heals,
                 Rarity: rarity,

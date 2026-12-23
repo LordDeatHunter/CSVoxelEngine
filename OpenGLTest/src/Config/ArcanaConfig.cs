@@ -16,8 +16,12 @@ public static class ArcanaConfig
     /// <summary>The most aspects a thing's derived list keeps, strongest first (a long recipe chain stays readable).</summary>
     public const int MaxAspectsPerThing = 5;
 
-    /// <summary>How many gas units fill one orb, normal or greater.</summary>
+    /// <summary>How many gas units fill one normal orb.</summary>
     public const int OrbCapacity = 100;
+
+    /// <summary>How many gas units of a greater aspect fill one greater orb: less, since greater gas is rare (bosses,
+    /// rare things) and comes in small amounts.</summary>
+    public const int GreaterOrbCapacity = 25;
 
     /// <summary>The most ring places a circle has (positions 0..3 in order round the heart).</summary>
     public const int RingPlaces = 4;
