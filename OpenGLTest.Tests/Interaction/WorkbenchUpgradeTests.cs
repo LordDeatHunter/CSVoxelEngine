@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// carries it itself.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WorkbenchUpgradeTests : IDisposable
 {
     private readonly SupportTestWorld _world;

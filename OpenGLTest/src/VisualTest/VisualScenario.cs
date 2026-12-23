@@ -374,6 +374,7 @@ public sealed class VisualScenario
                 Text = element.TryGetProperty("text", out var searchText) && searchText.ValueKind == JsonValueKind.String
                     ? searchText.GetString()!
                     : throw new InvalidOperationException($"Step {index} (search) needs a 'text' string."),
+                On = element.TryGetProperty("clear", out var clear) && clear.GetBoolean(),
             },
             "row" => new VisualStep
             {

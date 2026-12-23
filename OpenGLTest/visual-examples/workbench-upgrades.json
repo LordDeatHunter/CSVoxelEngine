@@ -4,7 +4,8 @@
   // plain, opens the Wooden Gear's craft card (it asks for a workbench with a saw), lays the handsaw on the bench with a
   // right-click (the main half shows it), films the card again (the saw line is gone), clamps the King's Jaw on (the side
   // half shows it), films the bench with both from the front and the side and the Goggles card, then takes the jaw back
-  // with a crouched empty hand. Creative, so the clicks spend nothing; the art is the batch's (stand-ins until it lands).
+  // with a crouched empty hand. Creative, so the clicks spend nothing. Every click after the first aims from the plain
+  // shot's pose, whose ray meets the main half (the first click replaced tall grass, so the bench sits a cell past it).
   "steps": [
     { "op": "creative", "on": true },
     { "op": "fly", "on": true },
@@ -24,7 +25,7 @@
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.3 },
     { "op": "tab", "tab": "crafting" },
-    { "op": "search", "text": "wooden gear" },
+    { "op": "search", "text": "wooden gear", "clear": true },
     { "op": "wait", "seconds": 0.2 },
     { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
@@ -35,7 +36,7 @@
     // The saw goes on
     { "op": "select", "slot": 2 },
     { "op": "give", "block": "item/bronze_handsaw", "count": 1 },
-    { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },
     { "op": "wait", "seconds": 0.5 },
@@ -46,12 +47,12 @@
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.3 },
     { "op": "tab", "tab": "crafting" },
-    { "op": "search", "text": "wooden gear" },
+    { "op": "search", "text": "wooden gear", "clear": true },
     { "op": "wait", "seconds": 0.2 },
     { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
     { "op": "screenshot", "name": "card-with-saw" },
-    { "op": "search", "text": "goggles" },
+    { "op": "search", "text": "goggles", "clear": true },
     { "op": "wait", "seconds": 0.2 },
     { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
@@ -62,7 +63,7 @@
     // The jaw goes on: both
     { "op": "select", "slot": 3 },
     { "op": "give", "block": "item/kings_jaw", "count": 1 },
-    { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "place" },
     { "op": "wait", "seconds": 0.5 },
@@ -76,7 +77,7 @@
     { "op": "panel", "open": true },
     { "op": "wait", "seconds": 0.3 },
     { "op": "tab", "tab": "crafting" },
-    { "op": "search", "text": "goggles" },
+    { "op": "search", "text": "goggles", "clear": true },
     { "op": "wait", "seconds": 0.2 },
     { "op": "row", "row": 1 },
     { "op": "wait", "seconds": 0.3 },
@@ -85,7 +86,7 @@
     { "op": "wait", "seconds": 0.3 },
 
     // A crouched empty hand takes the last one (the jaw) back
-    { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
     { "op": "wait", "seconds": 0.5 },
     { "op": "select", "slot": 9 },
     { "op": "place", "sneak": true },
