@@ -277,22 +277,22 @@ GLYPHS["mirror"] = [  # a framed pane with a glint across it
     "................",
 ]
 
-GLYPHS["hunger"] = [  # a maw with teeth, open to the right
+GLYPHS["hunger"] = [  # a ragged maw from the front: two rows of teeth around the dark
     "................",
-    ".....mmmmmm.....",
-    "...mmllllmmmm...",
-    "..mllwlllmmmmm..",
-    ".mllloommmmmmmd.",
-    ".mllmoommmwmwmw.",
-    ".mlmmmmmwmw.....",
-    ".mmmmmmw........",
-    ".mmmmmmw........",
-    ".mmmmmmmwmw.....",
-    ".dmmmmmmmmwmwmw.",
-    ".ddmmmmmmmmmddd.",
-    "..dddmmmmmdddd..",
-    "...dddddddddd...",
-    ".....dddddd.....",
+    "...mm...mm..m...",
+    ".mmllmmmllmmmm..",
+    ".mllmmmmmmmmmmd.",
+    ".mmmmmmmmmmmmdd.",
+    ".mwwmwwmwwmwwmd.",
+    ".owwowwowwowwod.",
+    ".oowoowoowoowoo.",
+    ".oooooooooooooo.",
+    ".owoowoowoowooo.",
+    ".mwwowwowwowwod.",
+    ".mwwmwwmwwmwwdd.",
+    ".mmmmmmmmmmdddd.",
+    "..dmmddmmdddd.d.",
+    "...dd..dd..d....",
     "................",
 ]
 
