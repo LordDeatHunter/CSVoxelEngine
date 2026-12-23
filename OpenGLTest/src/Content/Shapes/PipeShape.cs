@@ -41,22 +41,24 @@ public static class PipeShape
 
     /// <summary>Whether block <paramref name="id"/> is a container a <paramref name="kind"/> pipe reaches into: for an item
     /// pipe a chest, a stamp mill, a sawmill or any station with a port (<see cref="StationPortCatalog"/>); for a fluid pipe a
-    /// fluid, a fluid outlet, a tanning vat, a smeltery (a kiln that is its own vessel, any of its cells) or a cast mold or
-    /// basin.</summary>
+    /// fluid, a fluid outlet, a tanning vat, an ore washer, a smeltery (a kiln that is its own vessel) or a boiler (any of
+    /// either's cells), or a cast mold or basin.</summary>
     public static bool IsPort(PipeKind kind, ushort id) => BlockType.ById[id] is { } type && kind switch
     {
         PipeKind.Item => type.Chest != null || MachineKinds.HasRecipes(MachineOf(type))
                          || StationPortCatalog.PortsOf(id).Count > 0,
         PipeKind.Fluid => type.Fluid || type.FluidOutlet || type.Tanning != null || ContentRegistry.IsCastMold(id)
                           || type.Power?.Machine == MachineKind.Wash
-                          || (type.MultiblockAnchorId != 0 ? BlockType.ById[type.MultiblockAnchorId] : type)?.Kiln is
-                          { IsVessel: true },
+                          || AnchorOf(type)?.Kiln is { IsVessel: true } or { Boiler: true },
         _ => false,
     };
 
     // What machine a block is, a machine structure's part its anchor's
-    private static MachineKind MachineOf(BlockType type) =>
-        (type.MultiblockAnchorId != 0 ? BlockType.ById[type.MultiblockAnchorId] : type)?.Power?.Machine ?? MachineKind.None;
+    private static MachineKind MachineOf(BlockType type) => AnchorOf(type)?.Power?.Machine ?? MachineKind.None;
+
+    // The block a structure's part stands for (its anchor), any other block itself
+    private static BlockType? AnchorOf(BlockType type) =>
+        type.MultiblockAnchorId != 0 ? BlockType.ById[type.MultiblockAnchorId] : type;
 
     /// <summary>
     /// Whether a pipe of <paramref name="kind"/> with <paramref name="state"/> connects toward <paramref name="dir"/>, whose

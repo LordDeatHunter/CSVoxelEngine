@@ -1,10 +1,12 @@
 {
   // A fluid pipe (plans/TODO.md P-20): a pipe kind of its own that never joins an item pipe. It reaches into fluid cells,
-  // fluid outlets and tanning vats (PipeShape); an arm set to pull (or both) with the wrench scoops the fluid source it
-  // sits in, and a delivering arm hands it on, into an outlet that pours it out below or a dry vat that takes it as its
-  // water (FluidPipeManager), one source a transfer. The tile is placeholder art (tools/generate-pipe-sprites.py).
+  // fluid outlets, tanning vats, ore washers, boilers, smelteries and cast molds (PipeShape); an arm set to pull (or both)
+  // with the wrench scoops the fluid source it sits in, and a delivering arm hands it on, into an outlet that pours it out
+  // below or a dry vat that takes it as its water (FluidPipeManager), one source a transfer; a washer or boiler on a
+  // network pulling from water counts as watered without using it up. The tile is placeholder art
+  // (tools/generate-pipe-sprites.py).
   "name": "Fluid Pipe",
-  "description": "Carries fluid from a source it reaches into to a fluid outlet or a tanning vat. Use a wrench to set each end to pull or push.",
+  "description": "Carries fluid from a source it reaches into to a fluid outlet or a tanning vat, and waters an ore washer or a boiler. Use a wrench to set each end to pull or push.",
   "renderer": "pipe",
   "pipe": { "kind": "fluid" },
   "model": { "parent": "block/pipe_inventory", "textures": { "texture": "fluid_pipe" } },

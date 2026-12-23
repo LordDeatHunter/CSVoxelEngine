@@ -1,6 +1,7 @@
 using System.Numerics;
 using Silk.NET.Input;
 using System.Linq;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
@@ -86,7 +87,10 @@ internal sealed class SideConfigInput(InputManager inputManager, RenderManager r
             var (dx, dy, dz) = SideRoles.Faces[face];
             var against = chunks.GetBlockGlobal(cell.X + dx, cell.Y + dy, cell.Z + dz);
             View.Neighbors[face] = against != 0 && !BlockType.IsFluid(against) ? BlockType.ById[against]?.DisplayName : null;
-            var ports = View.IsPipe ? StationPorts.PortsAt(chunks, (cell.X + dx, cell.Y + dy, cell.Z + dz), out _) : [];
+            // Only an item pipe works a station's named ports; a fluid pipe into a boiler or smeltery names the block alone
+            var ports = PipeShape.KindOf(id) == PipeKind.Item
+                ? StationPorts.PortsAt(chunks, (cell.X + dx, cell.Y + dy, cell.Z + dz), out _)
+                : [];
             View.PortNames[face] = ports.Count > 0 ? ports.Select(StationPortCatalog.NameOf).ToArray() : null;
             View.Ports[face] = roles.PortOf(cell, face);
         }
