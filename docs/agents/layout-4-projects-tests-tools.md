@@ -414,11 +414,11 @@ tools/                                # asset generators: models, animation clip
   generate-bone-pile-texture.py       # deterministic placeholder bone_pile tile (the pebble renderer's chips): ivory, 4 colors
   generate-bleached-skull-art.py      # bone tile and 16 x 14 skull portrait in a 32 x 32 tile; --check
   generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
-                                      #   wavy laminae); listed in USER_TODO.md
+                                      #   independently drawn wavy beds and mineral seams), listed in USER_TODO.md
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
-  generate-poi-ruin-tiles.py          # deterministic placeholder bone_block (5 colors), tattered_canvas (8), goblin_bedroll
+  generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic
                                       #   (10 colors); USER_TODO.md
@@ -473,7 +473,7 @@ tools/                                # asset generators: models, animation clip
   generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
-  generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, untinted cutout frond leaflets; USER_TODO.md
+  generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, overlapping cutout palm fans; USER_TODO.md
   generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
                                       #   onto a fixed four-gray ramp (the tinted plants' shading)
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions

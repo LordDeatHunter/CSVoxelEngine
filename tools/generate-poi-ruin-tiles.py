@@ -12,7 +12,7 @@ SIZE = 32
 OUT = "OpenGLTest/assets/textures/blocks/"
 
 # Old bone: shadow to highlight, five steps
-BONE = [(92, 78, 58), (148, 132, 100), (194, 180, 146), (222, 212, 182), (244, 238, 216)]
+BONE = [(139, 115, 91), (174, 151, 123), (201, 184, 157), (224, 212, 187), (240, 231, 209)]
 # Weathered canvas: five steps of tan, plus a faded rust patch (three steps)
 CANVAS = [(92, 70, 44), (138, 108, 70), (176, 146, 102), (206, 180, 132), (230, 210, 164)]
 RUST = [(104, 50, 36), (148, 74, 52), (182, 104, 74)]
@@ -24,40 +24,34 @@ def save(img, name):
 
 
 def bone():
-    """Two bone shafts lying across the face, each shaded round (lit top, shadowed bottom), split by a dark seam,
-    with lengthwise grain, a few hairline cracks and worn pits."""
-    rng = random.Random(0xB0E5)
-    img = Image.new("RGB", (SIZE, SIZE))
-    # Row shade of one 16-row shaft: seam, shadowed underside, body, lit top
-    shaft = [0, 2, 4, 4, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1]
-    for y in range(SIZE):
-        for x in range(SIZE):
-            img.putpixel((x, y), BONE[shaft[y % 16]])
-    # Grain: short runs one shade down inside the bodies
-    for _ in range(46):
-        y = rng.randrange(SIZE)
-        base = shaft[y % 16]
-        if base < 2:
-            continue
-        x = rng.randrange(SIZE)
-        for dx in range(rng.randint(3, 7)):
-            img.putpixel(((x + dx) % SIZE, y), BONE[base - 1])
-    # Highlight flecks on the lit rows
-    for _ in range(18):
-        y = rng.choice([r for r in range(SIZE) if shaft[r % 16] == 3])
-        img.putpixel((rng.randrange(SIZE), y), BONE[4])
-    # Hairline cracks: a stepped dark line a few texels long
-    for _ in range(4):
-        x, y = rng.randrange(SIZE), rng.choice([4, 6, 8, 20, 22, 24])
-        for _ in range(rng.randint(4, 7)):
-            img.putpixel((x % SIZE, y), BONE[0])
-            x += 1
-            y += rng.choice([-1, 0, 0, 1])
-            y = max(2, min(SIZE - 3, y))
-    # Worn pits
-    for _ in range(8):
-        y = rng.choice([r for r in range(SIZE) if shaft[r % 16] in (3, 4)])
-        img.putpixel((rng.randrange(SIZE), y), BONE[1])
+    """Continuous ivory cortex with worn recesses, small exposed pores and branching checks."""
+    img = Image.new("RGB", (SIZE, SIZE), BONE[3])
+
+    def paint(x, y, rows):
+        for v, row in enumerate(rows):
+            for u, c in enumerate(row):
+                if c != ".":
+                    img.putpixel(((x + u) % SIZE, (y + v) % SIZE), BONE[int(c)])
+
+    # Clouded ivory and shallow, slightly curved grooves in the outer shell.
+    for x, y, direction in [(1, 3, 1), (7, 26, -1), (13, 9, 1), (23, 2, -1),
+                            (29, 19, 1), (17, 22, -1), (5, 14, -1), (24, 13, 1)]:
+        for v, (shift, width) in enumerate([(2, 1), (1, 3), (1, 4), (0, 5), (0, 4), (0, 3), (1, 1)]):
+            paint(x + direction * shift, y + v, ["4" * width])
+        paint(x + 1, y + 7, ["44", ".4"])
+    paint(28, 28, ["..22", ".2222", "2221222", "22111222", ".21222122", "..222122", "...222", "...44"])
+    paint(6, 9, ["...2", "..22", "22222", "221222", "21112222", ".2221122", "44.222", "...44"])
+    paint(19, 19, ["....22", "..22222", ".2222122", "2210..212", "221422.22", ".2442212", ".44..22", "....44"])
+    paint(9, 20, ["...4", "..44", ".444", "44", "4"])
+    paint(24, 24, ["...2", "...2", "..22", "..2", ".22", ".2", "2", "2"])
+    paint(8, 3, ["..22", "..2", ".22", "22", "2"])
+    paint(18, 10, ["..2", ".212", ".122", "224", "24", "2"])
+    # Pores have a dark inner wall and a lip facing the light.
+    for x, y in [(1, 6), (4, 11), (12, 16), (19, 4), (22, 6), (29, 26), (6, 25), (15, 29), (18, 24), (26, 8), (12, 12), (30, 18)]:
+        paint(x, y, ["12", "24"])
+    paint(15, 0, ["..2", "..2", ".12", ".1", "21", "2.2", "...2", "...2"])
+    paint(27, 12, ["...2", "..2", ".12", ".2", "2"])
+    paint(1, 18, ["..2", ".22", ".2", "21", "2", "2"])
     save(img, "bone_block.png")
 
 

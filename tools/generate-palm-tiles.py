@@ -1,7 +1,7 @@
 """Placeholder tiles of the oasis palm (trees/palm.json): blocks/palm_log_side.png (a tan trunk scaled in rows of
 leaf-base scars, the rows offset by half a scale, each scar a downward chevron lit under its edge), blocks/palm_log_top.png
 (the fibrous cross-section: pale rings speckled with fiber ends inside a dark bark rim) and blocks/palm_leaves.png (a
-cutout frond tile: two rachises with slanted leaflets in a herringbone, about half the tile open, untinted green).
+cutout frond tile: overlapping fans with small gaps between the blades, untinted green).
 
 Small fixed palettes with separated ramps, no blends; the patterns wrap so the faces tile. Deterministic. Run from the
 repo root: python tools/generate-palm-tiles.py. Replace with hand-drawn art, then delete this script (USER_TODO.md).
@@ -58,28 +58,62 @@ def bark_top():
     return img
 
 
-# Frond ramp: shadow, body, lit, tip; and the rachis
-SHADE, BODY, LIT, TIP, RACHIS = (46, 92, 31), (72, 128, 42), (112, 168, 58), (158, 198, 84), (176, 170, 86)
+# Overlapping fans of leaflets, painted back to front and wrapped across the cutout.
+GREENS = [(34, 65, 42), (43, 82, 43), (58, 101, 46), (77, 120, 50),
+          (98, 140, 57), (123, 158, 68), (148, 176, 84)]
 
 
 def frond():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    img = Image.new("RGBA", (32, 32))
+    # Each blade curls away from the fan. The broken ridge catches the light on one side.
+    wide = [
+        " 233",
+        "124443",
+        " 1234543",
+        "  1123443",
+        "    112343",
+        "       1233",
+        "         122",
+        "           1",
+    ]
+    narrow = [
+        " 234",
+        "12354",
+        " 12343",
+        "  12343",
+        "   1234",
+        "    1233",
+        "     123",
+        "      122",
+        "        1",
+    ]
 
-    def put(x, y, c):
-        img.putpixel((x % 32, y % 32), c + (255,))
+    def blade(x, y, direction, pattern, light):
+        for v, row in enumerate(pattern):
+            for u, c in enumerate(row):
+                if c == " ":
+                    continue
+                shade = max(0, int(c) + light)
+                img.putpixel(((x + direction * u) % 32, (y + v) % 32), GREENS[shade] + (255,))
 
-    for rachis_x, phase in ((7, 0), (23, 8)):
-        for y in range(32):
-            put(rachis_x, y, RACHIS)
-        for start in range(phase, phase + 32, 4):
-            for side in (-1, 1):
-                # A leaflet: out from the rachis and down, its upper edge lit, its lower edge shaded, a pale tip
-                for k in range(1, 8):
-                    x = rachis_x + side * k
-                    y = start + k // 2
-                    put(x, y, TIP if k == 7 else LIT if k < 3 else BODY)
-                    if k < 7:
-                        put(x, y + 1, SHADE if k > 2 else BODY)
+    # Short blades peeking through the gaps in the canopy.
+    for x, y, side in [(8, 12, 1), (30, 26, -1), (27, 4, -1), (6, 22, -1)]:
+        blade(x, y, side, narrow, -2)
+
+    # Shadow between the larger fronds, with skylight left in small irregular gaps.
+    for x, y, side in [(1, 0, 1), (12, 2, 1), (21, 1, 1), (4, 10, -1), (11, 10, -1),
+                       (13, 14, 1), (24, 10, -1), (16, 22, -1), (28, 23, -1), (2, 21, 1)]:
+        blade(x, y, side, wide, -2)
+        blade(x + side * 3, y - 3, side, narrow, -1)
+
+    for x, y, side, light in [(12, 4, -1, 0), (26, 15, 1, 0), (7, 20, 1, 0), (26, 28, -1, 1)]:
+        blade(x - side * 3, y + 2, side, narrow, -1)
+        blade(x, y + 1, side, narrow, light)
+        blade(x + side * 2, y - 1, side, wide, light - 1)
+        blade(x + side * 6, y - 2, side, wide, light)
+    blade(23, 6, 1, narrow, 0)
+    blade(10, 15, 1, wide, 1)
+    blade(3, 24, -1, narrow, 1)
     return img
 
 
