@@ -57,6 +57,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Cast = "cast";
     public const string Channel = "channel";
     public const string Pour = "pour";
+    /// <summary>The open Arcanum held on both hands, raised for a scan and lowered again (select the Arcanum).</summary>
+    public const string Book = "book";
     public const string Hurt = "hurt";
     public const string Equip = "equip";
     public const string Death = "death";
@@ -73,7 +75,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Channel, Pour, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Channel, Pour, Book, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -133,6 +135,10 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float ChannelHoldSeconds = 2f;
     private const float ChannelCycleSeconds = 3f;
     private const float PourCycleSeconds = 3f;
+    // The book mode's cycle: read, raised for a scan from BookScanFrom, read again
+    private const float BookCycleSeconds = 4f;
+    private const float BookScanFrom = 1.5f;
+    private const float BookScanUntil = 3f;
     private const float DeathFallSeconds = 0.9f;
     // A guard comes up over a sword's raise time, holds, then drops for the rest of the cycle
     private const float GuardRaiseSeconds = 0.15f;
@@ -180,7 +186,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Channel;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Book or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -216,6 +222,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Death => DeathFallSeconds + DeathHoldSeconds,
         Guard or ShieldGuard => GuardCycleSeconds,
         Pour => PourCycleSeconds,
+        Book => BookCycleSeconds,
         Channel => ChannelCycleSeconds,
         Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
         _ => 2f,
@@ -271,6 +278,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.DeathFall = 0f;
         _model.SetGuard(0f, offhand: false);
         _model.SetPour(false);
+        _model.Book.Scanning = false;
         _model.Channeling = false;
         _model.CancelSwordCharge();
         Trail.Clear();
@@ -286,6 +294,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Duration of a meal when the selected item is food.</summary>
     public float? EatingSeconds { get; set; }
 
+    /// <summary>Whether the selected item is the Arcanum, which every mode then carries open on both hands.</summary>
+    public bool HoldsBook { get; set; }
+
     /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>
     public Vector3 PourTarget { get; set; }
 
@@ -296,6 +307,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _clock += deltaTime;
         _model.HoldingOffhand = Mode == ShieldGuard;
         _model.HoldingItem = !_model.HoldingOffhand;
+        _model.Book.Holding = HoldsBook;
         // The wall is the one the preview's body is drawn facing
         _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
             DevStudioProgram.BodyYaw);
@@ -411,6 +423,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 _model.Update(deltaTime, 0f);
                 break;
             }
+            case Book:
+                // The book as a held right-click on a new thing raises it, and as letting go lowers it
+                _model.Book.Holding = true;
+                _model.Book.Scanning = _clock % BookCycleSeconds is >= BookScanFrom and < BookScanUntil;
+                _model.Update(deltaTime, 0f);
+                break;
             case Pour:
                 // The pour as a held right-click feeds it: on for the hold, then let go, so it lowers, tips and rights
                 _model.SetPour(_clock % PourCycleSeconds < PourHoldSeconds, PourTarget);

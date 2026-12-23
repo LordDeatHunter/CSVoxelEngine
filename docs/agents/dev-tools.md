@@ -29,6 +29,14 @@ Skeleton King's bone volley from the orbit camera.
 (`ChestLids.Wobble`; ignored while its lid is open or moving), which nothing in play triggers yet;
 `visual-examples/chests.json` films it with the lid's open and close.
 
+`book` (`{ "op": "book", "action": "hold" }`) drives the held Arcanum (it must be in hand: give it last, into the
+selected slot): `hold` and `release` press and let go of right-click as `BookHold` reads it (the hold runs from
+`LocalPlayer.UpdatePlayerModel`, so the scan fills in a scenario); `menu` opens the menu on `"page"` `aspects`, `study`
+or `spells`; `close` shuts it; `aspect` chooses the aspect `"item"` names; `study` studies the carried item `"item"`;
+`discover` records the spell circle in `"text"` (`heart:a,b,c,d`, `_` for an empty seat) as cast; `rename` names the
+spell in `"row"` with `"text"`. `visual-examples/arcana-book.json` (`VOXEL_TIME=147`) films the book in the hand, a
+block scan frame by frame, a learned aspect, a mob scan, every menu page and the Deep Cave moment.
+
 `tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
 kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer
 player, puts a saddle on it with `"saddle"` and moves it to the body center `pos` when given, so a ride can be filmed
@@ -40,7 +48,7 @@ The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same 
 rule) previews held items, entities, trees and machines and edits the quest graphs. Its left panel has five tabs. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**
 (`OpenGLTest.DevStudio/PlayerPreviewState.cs`, GL-free and tested): the poses IDLE WALK RUN SNEAK JUMP
-S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), RIDE and FLY RIDE (seated on a ground mount and on a flyer, `RidePose`), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
+S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), RIDE and FLY RIDE (seated on a ground mount and on a flyer, `RidePose`), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again), BOOK (the Arcanum held open, raised for a scan in the middle of the cycle; the book is posed in every mode while the Arcanum is the selected item, its page ink is not drawn here) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
 which replay on their own after a short rest. Each only feeds the real `PlayerModel` the inputs and
 triggers the game does, so what shows is exactly what the game poses (a jump loop with the landing, a
 swim that strokes as long as forward is held, a throw that charges, holds and releases, a death that
@@ -173,7 +181,7 @@ Environment variables for scripted captures:
   warning listing the valid ones.
 - `DEV_STUDIO_PLAYER_ANIM=<mode>` picks the player animation (`idle`, `walk`, `run`, `sneak`, `jump`,
   `sprint jump`, `land`, `swim`, `swim idle`, `surface`, `fly`, `punch`, `heavy punch`, `slice`, `slice back`, `cut`, `back cut`, `chop`, `axe`, `axe split`, `hammer`, `throw`,
-  `hurt`, `equip`, `death`, `cast`, `channel` (a cast into a held channel's pose and out), `guard`, `shield guard`, `heavy`, `slide left`, `slide right`, `slide back`, `slide back left`, `slide back right`) and selects the ITEMS tab. An unknown mode logs a warning listing them.
+  `hurt`, `equip`, `death`, `cast`, `book`, `channel` (a cast into a held channel's pose and out), `guard`, `shield guard`, `heavy`, `slide left`, `slide right`, `slide back`, `slide back left`, `slide back right`) and selects the ITEMS tab. An unknown mode logs a warning listing them.
   With a pickaxe selected, `punch` previews its mining arc at its own hit interval.
 - `DEV_STUDIO_SPEED=<0..4>` and `DEV_STUDIO_LOOP=<0|1>` set the timeline's speed and loop at startup.
 - `DEV_STUDIO_SHOT=<png path>` saves one screenshot and closes. Without `DEV_STUDIO_SHOT_AT` it

@@ -198,6 +198,27 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
+      Book/                    # the Arcanum, GL-free (see "The Arcanum" in arcana.md), namespace VoxelEngine.Magic.Book
+        BookHold.cs            # the local player's per-frame hold: candidate, fill and undo, short click to the menu,
+                               #   the scan intents a client sends, what the page shows
+        BookPage.cs            # what a book's left page shows (thing, note, fill) and the ink and rise shares of a fill
+        BookPageNote.cs        # Scanning, Studied or Nothing
+        BookPrompt.cs          # the prompt line for a candidate and its verdict
+        BookScanRules.cs       # the one scan judgement both sides run, and what a ray rests on (Aimed)
+        BookScanVerdict.cs     # Scanned or why not
+        BookScans.cs           # a world's scans (World.Scans): Begin/Complete over the rules, the local hold, item
+                               #   studies, the offered moment, the learned cards
+        BookSketches.cs        # the ink sketches by thing, built from captured icons
+        HeldBook.cs            # which items are the book and whether one is in the hand
+        InkSketch.cs           # an icon turned into ink tones and the order they are laid down (Reveal)
+        LearnedToasts.cs       # the queue of learned-aspect cards, one at a time
+        MomentProbe.cs         # what a moment's rule reads at an eye: sky, weather, depth, layer, place
+        MomentScene.cs         # the chunks, clock and weather a probe is taken from
+        Moments.cs             # each moment id's detection rule, CanDetect, the wire order, the one offered
+        ScanProgress.cs        # one player's hold clock: a completion counts for the thing it began on, once it lasted
+        ScanTarget.cs          # what is scanned: kind, thing key, cell or id
+        ScanTargetKind.cs      # Block, Mob, Moment, Item
+        ScanTargetNames.cs     # a target's display name
       CastRisk.cs              # the pure fizzle roll and backfire damage, with the gear resistance hook
       CastPacing.cs            # one caster's pace (the spell's interval: cast cooldown or channel tick; network slack
                                #   passed in) and whether the last delivery continued a held channel
@@ -284,6 +305,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   range, nearest first a few a frame; the roof probe
     Networking/                # the GL-free multiplayer protocol and codecs both sides share
                                #   (see "Multiple players and chat"); the client and the server side below
+      ArcanaStudyCodec.cs      # a player's study snapshot (ArcanaSaveData) and a spell rename on the wire
       ChatMessageCodec.cs      # one ChatMessage frame (kind, sender, text, optional link), its one writer and reader;
                                #   a link that does not fit its text is a malformed frame
       ChunkNetCodec.cs         # the chunk payload (mode byte, then one id | id palette + index bytes | ushort per
@@ -358,6 +380,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   TCP on the server port under a per-session description, lease renewal, deletes only its own
       ServerSide/              # the server's side of a session: GameServer and its components, the connected player
                                #   and the rules its intents and moves are judged by (the dedicated CLI is OpenGLTest.Server)
+        BookScanReplay.cs      # a client's scan intents judged on the server: start, complete, cancel, and the
+                               #   gesture the others are shown
         AttackPacing.cs        # GL-free: the shortest gap from one attack to the next (a punch's pace, a
                                #   slice's swing, the sword swing before the one asked for)
         BreakProgress.cs       # GL-free: a player's mining on the server, judged against the held item's hits
@@ -550,6 +574,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
                                #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
+        BookPose.cs            # the held Arcanum: its frame in front of the chest, the hand grips, held/raise/turn/burst
+                               #   and its page
         BowPose.cs             # a bow's two-handed draw: side-on body, both fists solved onto the arrow's line (bow hand out, string
                                #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
         BowString.cs           # GL-free bow string: the tips and the nock, the rod segments, the nocked arrow and the
@@ -715,6 +741,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterSight.cs            # GL-free: whether a water pixel showed lately (the mirror's pixel gate rules)
       WorldRenderer.cs         # World component: the world's frame (Render, every pass in order) and its UI (RenderUI)
       Actors/                  # the entity and station draws: mobs, loose objects, the player, the stations
+        BookHolder.cs          # one drawn book: its pose, mesh matrix and light
+        BookPagePass.cs        # the ink over a held Arcanum: the sketch, rising aspect icons, the turning page, the
+                               #   idle corner and the learned burst
+        SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass)
         ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
                                #   on each orb table with its fill, drawn before the blended glass
         GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
@@ -811,6 +841,11 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   moved half a stack at a time; a class's idle lists capped on all threads together
       Overlays/                # drawn over the scene: the UI pass (UiPasses, UIRenderer and its page renderers, the text cache), the damage vignette, the
                                #   selection outline and mining pop, and the world-space healthbars, damage numbers, notice pips and particles
+        AspectIconTextures.cs  # the aspect icons as UI textures, by aspect id
+        BookHudRenderer.cs     # the Arcanum's HUD: prompt and fill bar, moment hint, learned card, the look label's
+                               #   aspects line
+        BookMenuRenderer.cs    # draws the Arcanum's menu (BookMenuView at BookMenuLayout): aspects, study, spells
+        IconCapture.cs         # renders one item, block or mob icon into 32x32 pixels inside a UI pass
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the

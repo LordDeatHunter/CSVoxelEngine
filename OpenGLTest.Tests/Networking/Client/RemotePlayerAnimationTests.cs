@@ -501,4 +501,41 @@ public sealed class RemotePlayerAnimationTests
         for (var i = 0; i < 60; i++) remote.Update(Dt);
         Assert.False(remote.Model.Ledge.Holds);
     }
+
+    [Fact]
+    public void AnotherPlayersBookIsHeldOpenRaisedForTheirScanAndTurnsItsPageWhenTheyLearn()
+    {
+        var eye = new Vector3(0f, 1.62f, 0f);
+        var book = ContentRegistry.ItemIds["arcanum"];
+        var remote = NewRemote();
+        Assert.False(remote.Model.Book.Holding);
+
+        byte seq = 1;
+        void Feed(NetPlayerAction action, ushort held)
+        {
+            remote.SetTarget(eye, -90f, 0f, action: action, actionSeq: seq++, heldId: held);
+            for (var i = 0; i < 40; i++) remote.Update(Dt);
+        }
+
+        Feed(NetPlayerAction.None, book);
+        Assert.True(remote.Model.Book.Holding);
+        Assert.True(remote.Model.Book.Held > 0.9f);
+        Assert.True(remote.Model.Book.Raise < 0.1f);
+
+        Feed(NetPlayerAction.BookScan, book);
+        Assert.True(remote.Model.Book.Raise > 0.5f);
+
+        // Something learned: the scan ends, the page turns and the flourish plays
+        remote.SetTarget(eye, -90f, 0f, action: NetPlayerAction.BookLearned, actionSeq: seq++, heldId: book);
+        remote.Update(Dt);
+        Assert.True(remote.Model.Book.Turn >= 0f);
+        Assert.True(remote.Model.Book.Burst >= 0f);
+        Assert.False(remote.Model.Book.Scanning);
+
+        // Putting the book away ends all of it
+        Feed(NetPlayerAction.BookScan, book);
+        Feed(NetPlayerAction.None, 0);
+        Assert.False(remote.Model.Book.Scanning);
+        Assert.True(remote.Model.Book.Held < 0.1f);
+    }
 }

@@ -140,6 +140,13 @@ public enum NetMessage : byte
     /// <summary>Server to one client: <c>(string text)</c>, a line the server shows that player as its toast (a map's
     /// read: <c>MapReadings</c>), the way singleplayer shows its own. One message per toast, oldest first.</summary>
     Toast = 98,
+    /// <summary>Server to one client: that player's whole study of the new magic (<see cref="ArcanaStudyCodec"/>: the
+    /// things scanned, the aspects learned, the spells discovered and named), on join and after every change, and after
+    /// every scan or rename the client asked for, so a refused prediction snaps back.</summary>
+    ArcanaStudy = 99,
+    /// <summary>Client to server: <c>(string key, string name)</c>, the player's own name for a discovered spell
+    /// (<see cref="ArcanaStudyCodec.ReadRename"/>; a blank name clears it). Answered with a fresh <see cref="ArcanaStudy"/>.</summary>
+    ArcanaRename = 100,
 }
 
 /// <summary>
@@ -555,8 +562,12 @@ public static class NetFraming
     /// 154: chain armor and furnace parts. Every work station record ends with its second input (id and count) and the
     /// result it last finished (which a trip hammer repeats), every kiln record with whether its retort is fitted, and
     /// every tanning vat record carries the hide its batch holds (a vat tans one bath kind at a time). An older peer
-    /// would misread the station snapshot.</summary>
-    public const int ProtocolVersion = 154;
+    /// would misread the station snapshot.
+    /// 155: the Arcanum. The scan intents (<see cref="NetIntentKind.ScanStart"/>, <see cref="NetIntentKind.ScanComplete"/>,
+    /// <see cref="NetIntentKind.ScanCancel"/>), a player's study as <see cref="NetMessage.ArcanaStudy"/>, a spell's name
+    /// as <see cref="NetMessage.ArcanaRename"/>, and the book's gestures among the player actions
+    /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.</summary>
+    public const int ProtocolVersion = 155;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

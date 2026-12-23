@@ -165,6 +165,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
   Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
+                               #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
+                               #   cards and codecs, BookScanRulesTests)
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
                                #   the codex study rule, the sparks, the cast
@@ -186,7 +188,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
-                               #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests);
+                               #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
+                               #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -260,6 +263,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
+    BookMenuTests.cs           # the Arcanum's menu: every control hit at its middle, scroll clamps, what an aspect's page
+                               #   may tell at each stage
     Codex/                     # the codex's study strip rows and layout hit-tests
     SpellBuilder/              # the workbench's stage and socket rules, live stats, shelves and layout hit-tests
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
@@ -377,6 +382,8 @@ tools/                                # asset generators: models, animation clip
                                       #   re-run byte-identical; most pixel art is committed art now, but the generators
                                       #   below still write the entity models/skins and a few placeholder sprites (listed
                                       #   in USER_TODO.md)
+  generate-arcanum-art.py             # the held Arcanum's model and skin, its page texture and the menu's book art, in the
+                                      #   hand-drawn sprite's palette (never the sprite itself)
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
                                       #   player-made iron pickaxe sprite); the .exe's ApplicationIcon; --check compares

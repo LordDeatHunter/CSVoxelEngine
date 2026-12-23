@@ -23,6 +23,17 @@ public static class Lightning
         return SplitMix64.Unit(SplitMix64.Hash((int)slot, (int)(slot >> 32), 0x7A11), 0) < chance;
     }
 
+    /// <summary>Whether a strike started within the last <paramref name="seconds"/> before clock
+    /// <paramref name="time"/> under a storm of <paramref name="storm"/> (the book's lightning moment).</summary>
+    public static bool StruckWithin(double time, double seconds, float storm)
+    {
+        if (storm <= 0f || !double.IsFinite(time)) return false;
+        var last = (long)Math.Floor(time / SlotSeconds);
+        for (var slot = (long)Math.Floor((time - seconds) / SlotSeconds); slot <= last; slot++)
+            if (Strikes(slot, storm)) return true;
+        return false;
+    }
+
     /// <summary>The flash at clock <paramref name="time"/> under a storm of <paramref name="storm"/>, 0..1: 0 between
     /// strikes, peaking right after one starts and flickering out over its slot.</summary>
     public static float Flash(double time, float storm)

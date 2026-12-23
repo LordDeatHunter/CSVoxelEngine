@@ -485,6 +485,12 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "book":
+                RunUi("book", u => u.Book(step.Action!, step.Text, step.Row));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} book {step.Action} {step.Text}");
+                Advance();
+                break;
+
             case "fish":
                 Fish(step);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} fish {step.Action} {step.Text}");

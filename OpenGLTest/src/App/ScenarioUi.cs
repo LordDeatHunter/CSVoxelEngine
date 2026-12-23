@@ -1,10 +1,14 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Content;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
+using VoxelEngine.UI.Book;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
@@ -22,7 +26,7 @@ namespace VoxelEngine.App;
 /// </summary>
 internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arcanaInput, WaystoneInput waystoneInput,
     ForgeInput forgeInput, ChatInput chatInput, QuestBookInput questBook, MapInput map, SideConfigInput sideConfig,
-    FishingInput fishing, ScenarioMenus menus)
+    FishingInput fishing, BookInput book, ScenarioMenus menus)
     : IScenarioUi
 {
     public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress) =>
@@ -350,6 +354,47 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
             throw new InvalidOperationException($"'{item}' is no bait item.");
         if (!fishing.PickBait(world, bait.Id))
             throw new InvalidOperationException($"'{item}' could not go on the hook (none in the pack?).");
+    }
+
+    public void Book(string action, string? text, int row)
+    {
+        var world = RequirePlaying("book");
+        if (!BookInput.HoldsBook(world))
+            throw new InvalidOperationException("the Arcanum must be in hand (give and select item/arcanum first).");
+        switch (action)
+        {
+            case "hold" or "release":
+                // The input's per-frame pass runs in GameplayInput, which a scenario bypasses
+                book.Update(world, rightHeld: action == "hold");
+                return;
+            case "menu":
+                book.OpenMenu(world, Enum.Parse<BookMenuTab>(text!, ignoreCase: true));
+                break;
+            case "close":
+                book.CloseMenu();
+                return;
+            case "aspect":
+                book.Menu.Aspect = ArcanaRegistry.Catalog.TryGet(text!)?.Id
+                                   ?? throw new InvalidOperationException($"'{text}' is no aspect.");
+                break;
+            case "study":
+                if (!book.StudyItem(world, ContentRegistry.Require(text!)))
+                    throw new InvalidOperationException($"'{text}' could not be studied (not in the pack?).");
+                break;
+            case "discover":
+                if (!SpellCircle.TryParse(text, out var circle) || !CircleCompiler.TryCompile(circle, out var reading, out _))
+                    throw new InvalidOperationException($"'{text}' is no spell circle.");
+                world.Inventory.Arcana.Discover(reading);
+                break;
+            case "rename":
+                if (!book.BeginRename(world, row - 1))
+                    throw new InvalidOperationException($"the spells page lists no row {row}.");
+                book.Menu.RenameField.Clear();
+                book.TypeText(text!);
+                book.SubmitRename(world);
+                break;
+        }
+        book.Update(world, rightHeld: false);
     }
 
     // The work station profile of the block at the cell, null when it is none

@@ -160,6 +160,8 @@ public sealed class RemotePlayer
         Model.HoldingItem = heldId != 0;
         Model.HoldingLantern = Simulation.Lanterns.LanternState.IsLantern(heldId);
         Model.HoldingBow = ItemRegistry.TryGet(heldId)?.Bow is not null;
+        Model.Book.Holding = Magic.Book.HeldBook.Is(heldId);
+        if (!Model.Book.Holding) Model.Book.Scanning = false;
         if (!_hasTarget)
         {
             Eye = eye;
@@ -223,8 +225,15 @@ public sealed class RemotePlayer
             }
             Model.CancelSwordCharge();
         }
+        // The book is raised for a scan until any other action
+        Model.Book.Scanning = action == NetPlayerAction.BookScan;
         switch (action)
         {
+            case NetPlayerAction.BookPage: Model.Book.TurnPage(); break;
+            case NetPlayerAction.BookLearned:
+                Model.Book.TurnPage();
+                Model.Book.Flourish(BookConfig.InkGlowSrgb);
+                break;
             case NetPlayerAction.Punch: SwingHand(ItemRegistry.TryGet(HeldId)); break;
             case NetPlayerAction.Slice: Model.StartSlice(1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;
             case NetPlayerAction.SliceReturn: Model.StartSlice(-1, Combat.SliceSeconds(ItemRegistry.TryGet(HeldId))); break;

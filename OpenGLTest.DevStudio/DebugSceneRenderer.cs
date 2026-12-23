@@ -16,6 +16,7 @@ using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Book;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Posing;
@@ -436,6 +437,9 @@ public sealed class DebugSceneRenderer : IDisposable
             // A crucible is carried level and tipped by its pour, as the game draws it (no stream without a world)
             if (!offhand && type is CrucibleItem)
                 model = PourPose.Tipped(model, player.PourTarget, player.Pour.Tip(), out _);
+            // The open book floats before the reader on both hands, as the game draws it (its page ink needs a world)
+            if (!offhand && HeldBook.Is(type))
+                model = BookPose.MeshMatrix(player.Book.Frame(eyePos, bodyYaw, bodyPitch));
             Draw(mesh, model, viewProj);
             if (type.Bow is { } strung)
                 DrawBowString(viewProj, eyePos, bodyYaw, bodyPitch, player, strung, model, backOffset);

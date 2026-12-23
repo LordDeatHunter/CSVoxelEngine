@@ -68,6 +68,13 @@ public enum ItemUseAction
     OpenCodex,
 
     /// <summary>
+    /// The Arcanum, the open book of the new magic: held, its right-click scans what the holder looks at or opens the
+    /// book's menu (<see cref="VoxelEngine.Magic.Book.HeldBook"/>). The local player's input owns the button; the click
+    /// itself changes nothing, so a server's Use replay claims nothing.
+    /// </summary>
+    Arcanum,
+
+    /// <summary>
     /// Restores the item's <c>restoresMana</c> share of the mana pool to the player the use runs for (a
     /// mana draught, <see cref="RestoreManaItem"/>), spending one unit. Refused, and not spent, at a full pool.
     /// </summary>

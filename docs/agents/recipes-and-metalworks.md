@@ -242,7 +242,7 @@ bloomery) adds to it at most once per pump cooldown (`World.PressBellows` -> `Ki
 progresses in the band and runs back under it, never losing a bloom. An empty hand collects the finished steel blooms
 (before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
 `KilnData.Carburize` and sent at the end of each kiln record (protocol 78; the retort as `KilnData.Retort`, absent in a
-save from before parts and then counted fitted, and the record's last byte, protocol 152); the furnace's bars show the heat, the pair
+save from before parts and then counted fitted, and the record's last byte, protocol 154); the furnace's bars show the heat, the pair
 under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
 iron's bloom counts, more hits) into a **hot** part: the three heads, a coil of `hot_steel_chain` (two blooms, quenched into
 two `steel_chain`, the steel armor's chain, see "Chain armor"), and the Arc B material,
@@ -904,7 +904,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `BlockType.Tanning`, `BlockSchemaParser.ParseTanning`): the top-level input is the first bath, and `baths` adds more,
   each `{"input", "result", "count", "tannin", "seconds"}` (`TanningBath`, a tannin share 1-4 a hide; the salted centipede
   hide's is two bark and twice the time into `centipede_leather`). A batch is one bath kind (`VatState.InputId`, saved as
-  `VatData.Input`, an older save's batch the first bath, and sent after the bark, protocol 152). Right-click (`BlockInteractions.TryVatInteract` ->
+  `VatData.Input`, an older save's batch the first bath, and sent after the bark, protocol 154). Right-click (`BlockInteractions.TryVatInteract` ->
   `TanningVatManager.TryUse`): a water bucket fills a dry vat and turns back into a bucket, **bark** adds a tannin unit up
   to the capacity (a full batch of the thirstiest bath's share, `BarkCap`), salted hides of the batch's kind join it while
   nothing tans or waits, and anything else collects the leather or

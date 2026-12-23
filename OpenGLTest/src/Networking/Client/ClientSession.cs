@@ -573,6 +573,10 @@ internal sealed class ClientSession
             case NetMessage.QuestState:
                 w.LocalPlayer.ApplyQuestSnapshot(QuestStateCodec.Decode(reader.ReadBytes()));
                 break;
+            // The server's study replaces the mirror's, a predicted scan included
+            case NetMessage.ArcanaStudy:
+                w.Inventory.Arcana.Import(ArcanaStudyCodec.Decode(reader.ReadBytes()));
+                break;
             case NetMessage.GroupState:
                 Group.Apply(GroupNetCodec.ReadState(reader));
                 break;
@@ -772,6 +776,17 @@ internal sealed class ClientSession
         if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
         using var writer = new PacketWriter(NetMessage.WaystoneRename, netClient?.Wire);
         WaystoneNetCodec.WriteRename(writer, cell, name);
+        client.Send(writer.ToArray());
+        return true;
+    }
+
+    /// <summary>Asks the server to name a discovered spell (a blank name clears it); false when not connected. The
+    /// answer is a fresh <see cref="NetMessage.ArcanaStudy"/>.</summary>
+    internal bool SendSpellRename(string key, string name)
+    {
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
+        using var writer = new PacketWriter(NetMessage.ArcanaRename, netClient?.Wire);
+        ArcanaStudyCodec.WriteRename(writer, key, name);
         client.Send(writer.ToArray());
         return true;
     }

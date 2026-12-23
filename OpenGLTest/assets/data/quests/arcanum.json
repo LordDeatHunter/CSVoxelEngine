@@ -1,0 +1,10 @@
+{
+  "title": "The Open Book",
+  "description": "Bind leather covers, bark leaves and a feather into an Arcanum. Hold it and keep right-click on blocks, plants and creatures: enough different things teach you your first aspect.",
+  "icon": "item/arcanum",
+  "pos": [14, 5],
+  "parents": ["leather"],
+  "requirements": [
+    { "type": "craft", "item": "item/arcanum" }
+  ]
+}

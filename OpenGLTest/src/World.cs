@@ -255,6 +255,9 @@ public class World
     /// <see cref="Update"/>; the teardown waits for them before the seed may change.</summary>
     internal StructureSearches Searches { get; } = new();
 
+    /// <summary>The book scans: a held Arcanum studying what its holder looks at (see <see cref="Magic.Book.BookScans"/>).</summary>
+    internal Magic.Book.BookScans Scans { get; }
+
     /// <summary>The right-click action: the station, item-use and placement chain and the timed use charge.</summary>
     internal RightClickAction RightClick { get; }
 
@@ -703,6 +706,7 @@ public class World
                 _casting, _fluidManager, _leafDecay);
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
                 _tntManager, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
+            Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;

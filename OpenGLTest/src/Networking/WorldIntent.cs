@@ -132,6 +132,23 @@ public enum NetIntentKind : byte
     /// <summary>The rider gets off its mount (protocol 147): the server unseats it and stands it on a free spot beside
     /// the mount (<see cref="Player.Riding.Rides.Dismount"/>). Carries nothing beyond the eye and aim; edits no cell.</summary>
     Dismount = 28,
+
+    /// <summary>The player began holding the Arcanum on a thing (protocol 153, like the two after it):
+    /// <see cref="WorldIntent.Slot"/> is its <see cref="Magic.Book.ScanTargetKind"/>, a block's cell is named, a moment
+    /// is <see cref="WorldIntent.Recipe"/> (its place in <see cref="Magic.Book.Moments.Order"/>) and a mob is whatever
+    /// the server's own ray finds. The server judges the book in hand, reach and sight (or the moment) and starts its own
+    /// clock for the hold; the others see the scanning pose. Edits no cell.</summary>
+    ScanStart = 29,
+
+    /// <summary>The hold completed on the thing named as in <see cref="ScanStart"/>; an inventory item studied through
+    /// the book's menu (<see cref="WorldIntent.Recipe"/>, its id) needs no hold. The server judges it again, with the
+    /// hold's length on its own clock, and its study answers; the player's <see cref="NetMessage.ArcanaStudy"/> follows
+    /// either way. Nothing is spent. Edits no cell.</summary>
+    ScanComplete = 30,
+
+    /// <summary>The hold was let go or the look left: the server drops its clock and the others see the book lowered.
+    /// Carries nothing beyond the eye and aim.</summary>
+    ScanCancel = 31,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -186,6 +203,9 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.PickRecipe"/>: the machine's cell and the recipe's index (<see cref="Slot"/>, -1 auto).</item>
 /// <item><see cref="NetIntentKind.UseRelease"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.Dismount"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.ScanStart"/> / <see cref="NetIntentKind.ScanComplete"/>: the target's kind
+/// (<see cref="Slot"/>), a block's cell, a moment's index or an item's id (<see cref="Recipe"/>).</item>
+/// <item><see cref="NetIntentKind.ScanCancel"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -232,7 +252,8 @@ public readonly record struct WorldIntent(
             or NetIntentKind.Cast or NetIntentKind.Hammer or NetIntentKind.Waystone or NetIntentKind.Forge
             or NetIntentKind.StumpHit or NetIntentKind.SelectMetal or NetIntentKind.UseCharge or NetIntentKind.HeavyCharge
             or NetIntentKind.Shoot or NetIntentKind.SideConfig or NetIntentKind.AirJump or NetIntentKind.PickRecipe
-            or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait;
+            or NetIntentKind.FishCast or NetIntentKind.FishReel or NetIntentKind.FishBait
+            or NetIntentKind.ScanComplete;
 
     public static WorldIntent BreakStart(Vector3 eye, Vector3 direction, Vector3 cell) =>
         new(NetIntentKind.BreakStart, eye, direction, (int)cell.X, (int)cell.Y, (int)cell.Z, HasCell: true);
@@ -263,6 +284,16 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent Dismount(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.Dismount, eye, direction);
+
+    /// <summary>A <see cref="NetIntentKind.ScanStart"/> (or, when <paramref name="complete"/>, a
+    /// <see cref="NetIntentKind.ScanComplete"/>) on <paramref name="target"/>.</summary>
+    public static WorldIntent Scan(Vector3 eye, Vector3 direction, in Magic.Book.ScanTarget target, bool complete) =>
+        new(complete ? NetIntentKind.ScanComplete : NetIntentKind.ScanStart, eye, direction, target.X, target.Y, target.Z,
+            HasCell: target.Kind == Magic.Book.ScanTargetKind.Block, Slot: (int)target.Kind,
+            Recipe: target.Kind is Magic.Book.ScanTargetKind.Moment or Magic.Book.ScanTargetKind.Item ? target.Id : (ushort)0);
+
+    public static WorldIntent ScanCancel(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.ScanCancel, eye, direction);
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);

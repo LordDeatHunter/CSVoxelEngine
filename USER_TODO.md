@@ -509,6 +509,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 
 ## UI
 
+- [ ] **Arcanum in the hand and its menu** - `models/item/arcanum.bbmodel` with its skin `models/item/arcanum.png`
+  (the open 3D book: plain leather covers in the Codex Arcana sprite's four browns, the sprite's emblem straightened on
+  the front cover, checkered page edges), `textures/arcana/book/page.png` (the two open pages with dashes for writing)
+  and `textures/arcana/book/menu.png` (the menu's open book), all written by `tools/generate-arcanum-art.py` in the
+  sprite's palette. The inventory sprite is the hand-drawn `items/codex_arcana.png` and is final. Redraw the skin, the
+  page or the menu sheet by hand and take it out of the generator.
 - [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
   `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
   delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour
@@ -554,6 +560,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
+- [ ] **Arcanum** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
+  the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
+  soft chime for a learned aspect and a leathery thump for opening and closing the book.
 - [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, `poof` when a partial orb's gas is let
   out and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
   for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.

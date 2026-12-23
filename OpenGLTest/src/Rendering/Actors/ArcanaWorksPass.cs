@@ -20,7 +20,7 @@ namespace VoxelEngine.Rendering.Actors;
 /// each multiplied by its aspect's color and turned by a stir's swirl), and on every orb table the orb it shows (the
 /// orb's own item mesh, and while one fills the <c>orb_fill</c> level in its aspect's color over both faces of the
 /// empty orb). The gas glows a little of its own, so it reads in a dark room. Owns the strips' array texture and its
-/// dynamic quads, drawn with the bubble program (an array sprite, a per-vertex layer and tint, alpha discard, fog);
+/// dynamic quads (a <see cref="SpriteQuadBatch"/>: an array sprite, a per-vertex layer and tint, alpha discard, fog);
 /// the world program and the item meshes stay <see cref="RenderManager"/>'s. Render thread only.
 /// </summary>
 internal sealed class ArcanaWorksPass : IDisposable
@@ -50,15 +50,8 @@ internal sealed class ArcanaWorksPass : IDisposable
 
     private readonly GL _gl;
     private readonly RenderManager _owner;
-    private readonly Shader _shader;
+    private readonly SpriteQuadBatch _batch;
     private readonly uint _texture;
-    private readonly uint _vao;
-    private readonly uint _vbo;
-    private readonly uint _ebo;
-    private readonly List<Vertex> _vertices = new(1024);
-    private readonly List<uint> _indices = new(1536);
-    private int _vertexCapacity;
-    private int _indexCapacity;
 
     // The stir count each alembic showed last, and when its newest swirl began (render-side only)
     private readonly Dictionary<(int X, int Y, int Z), (int Stirs, float Start)> _swirls = new();
@@ -72,20 +65,8 @@ internal sealed class ArcanaWorksPass : IDisposable
     {
         _gl = gl;
         _owner = owner;
-        _shader = new Shader(gl,
-            FileUtils.ReadFile("assets/shaders/bubble-particle-vertex.glsl"),
-            FileUtils.ReadFile("assets/shaders/bubble-particle-fragment.glsl"));
-        _shader.Use();
-        _shader.SetUniform("uSprite", 0);
+        _batch = new SpriteQuadBatch(gl, owner);
         _texture = LoadStrips(gl);
-        _vao = gl.GenVertexArray();
-        gl.BindVertexArray(_vao);
-        _vbo = gl.GenBuffer();
-        _ebo = gl.GenBuffer();
-        gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
-        Mesh.ConfigureVertexAttribs(gl);
-        gl.BindVertexArray(0);
     }
 
     private static uint LoadStrips(GL gl)
@@ -130,8 +111,7 @@ internal sealed class ArcanaWorksPass : IDisposable
         var frame = (int)(timeSeconds / SecondsPerFrame) % GasFrames;
         var seconds = float.IsNaN(_lastTime) ? 0f : Math.Clamp(timeSeconds - _lastTime, 0f, 0.25f);
         _lastTime = timeSeconds;
-        _vertices.Clear();
-        _indices.Clear();
+        _batch.Clear();
         Forget(works.Alembics.All);
         foreach (var (cell, state) in works.Alembics.All)
         {
@@ -141,7 +121,7 @@ internal sealed class ArcanaWorksPass : IDisposable
             AddColumn(origin, ease.Layers, Swirl(cell, state.Stirs, timeSeconds), frame);
         }
         DrawOrbs(works.OrbTables, frustum, viewProj, camera.RenderEye);
-        Flush(viewProj, camera.RenderEye);
+        _batch.Flush(viewProj, camera.RenderEye, _texture);
     }
 
     // The column's turn now, starting a swirl when the alembic's stir count moved on since it was last seen
@@ -230,7 +210,7 @@ internal sealed class ArcanaWorksPass : IDisposable
             var u1 = u0 + (hi - lo) * UvPerBlock;
             var v0 = vShift - top * UvPerBlock;
             var v1 = vShift - bottom * UvPerBlock;
-            Quad(turn, a with { Y = bottom }, a with { Y = top }, b with { Y = top }, b with { Y = bottom },
+            _batch.Quad(turn, a with { Y = bottom }, a with { Y = top }, b with { Y = top }, b with { Y = bottom },
                 new Vector2(u0, v1), new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), color, layer);
         }
     }
@@ -240,26 +220,13 @@ internal sealed class ArcanaWorksPass : IDisposable
         float lo = GasLayout.Min, hi = GasLayout.Max;
         var spin = Matrix3x2.CreateRotation(angle, new Vector2(0.5f));
         Vector2 Uv(float x, float z) => Vector2.Transform(new Vector2(x, z), spin) * UvPerBlock;
-        Quad(turn, new Vector3(lo, top, hi), new Vector3(lo, top, lo), new Vector3(hi, top, lo), new Vector3(hi, top, hi),
+        _batch.Quad(turn, new Vector3(lo, top, hi), new Vector3(lo, top, lo), new Vector3(hi, top, lo), new Vector3(hi, top, hi),
             Uv(lo, hi), Uv(lo, lo), Uv(hi, lo), Uv(hi, hi), color, layer);
     }
 
     // The gas_top strip's surface row lies on the layer's top; the rows above it (the rim and the wisps) stand over it
     private void AddSurface(in Matrix4x4 turn, float top, float band, Rgba color, ushort layer, float uShift) =>
         AddBoxSides(turn, top, top + band, 0.002f, color, layer, SurfaceRow + top * UvPerBlock, uShift);
-
-    private void Quad(in Matrix4x4 m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc,
-        Vector2 ud, Rgba color, ushort layer)
-    {
-        var start = (uint)_vertices.Count;
-        _vertices.Add(new Vertex(Vector3.Transform(a, m), color, ua, layer));
-        _vertices.Add(new Vertex(Vector3.Transform(b, m), color, ub, layer));
-        _vertices.Add(new Vertex(Vector3.Transform(c, m), color, uc, layer));
-        _vertices.Add(new Vertex(Vector3.Transform(d, m), color, ud, layer));
-        // Both windings: the glass is seen from every side
-        _indices.AddRange([start, start + 1, start + 2, start, start + 2, start + 3,
-            start, start + 2, start + 1, start, start + 3, start + 2]);
-    }
 
     // The orb each table shows: its item mesh with the world program, and its fill level as quads for the flush
     private void DrawOrbs(OrbTableManager tables, in Frustum frustum, in Matrix4x4 viewProj, Vector3 eye)
@@ -301,59 +268,17 @@ internal sealed class ArcanaWorksPass : IDisposable
         var z = SpritePose.HalfThickness(1f, 32) + 0.004f;
         var layer = (ushort)(FillBase + frame);
         var color = Tint(aspect);
-        Quad(model, new Vector3(-0.5f, -0.5f + lift, z), new Vector3(-0.5f, 0.5f + lift, z),
+        _batch.Quad(model, new Vector3(-0.5f, -0.5f + lift, z), new Vector3(-0.5f, 0.5f + lift, z),
             new Vector3(0.5f, 0.5f + lift, z), new Vector3(0.5f, -0.5f + lift, z),
             new Vector2(0f, 1f), Vector2.Zero, new Vector2(1f, 0f), Vector2.One, color, layer);
-        Quad(model, new Vector3(-0.5f, -0.5f + lift, -z), new Vector3(-0.5f, 0.5f + lift, -z),
+        _batch.Quad(model, new Vector3(-0.5f, -0.5f + lift, -z), new Vector3(-0.5f, 0.5f + lift, -z),
             new Vector3(0.5f, 0.5f + lift, -z), new Vector3(0.5f, -0.5f + lift, -z),
             new Vector2(0f, 1f), Vector2.Zero, new Vector2(1f, 0f), Vector2.One, color, layer);
     }
 
-    private void Flush(in Matrix4x4 viewProj, Vector3 eye)
-    {
-        if (_indices.Count == 0) return;
-        _shader.Use();
-        _shader.SetUniform("uVP", viewProj);
-        _shader.SetUniform("uCameraPos", eye);
-        var lighting = _owner.Lighting;
-        _shader.SetUniform("uFogColor", lighting.FogColor);
-        _shader.SetUniform("uFogNear", lighting.FogNear);
-        _shader.SetUniform("uFogFar", lighting.FogFar);
-        _gl.ActiveTexture(TextureUnit.Texture0);
-        _gl.BindTexture(TextureTarget.Texture2DArray, _texture);
-        _gl.BindVertexArray(_vao);
-        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, _vbo);
-        _gl.BindBuffer(BufferTargetARB.ElementArrayBuffer, _ebo);
-        var vertices = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_vertices);
-        var indices = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_indices);
-        if (vertices.Length > _vertexCapacity)
-        {
-            _vertexCapacity = vertices.Length * 2;
-            _gl.BufferData(BufferTargetARB.ArrayBuffer, (nuint)(_vertexCapacity * Vertex.Size), ReadOnlySpan<Vertex>.Empty,
-                BufferUsageARB.DynamicDraw);
-        }
-        if (indices.Length > _indexCapacity)
-        {
-            _indexCapacity = indices.Length * 2;
-            _gl.BufferData(BufferTargetARB.ElementArrayBuffer, (nuint)(_indexCapacity * sizeof(uint)), ReadOnlySpan<uint>.Empty,
-                BufferUsageARB.DynamicDraw);
-        }
-        _gl.BufferSubData<Vertex>(BufferTargetARB.ArrayBuffer, 0, vertices);
-        _gl.BufferSubData<uint>(BufferTargetARB.ElementArrayBuffer, 0, indices);
-        unsafe
-        {
-            _gl.DrawElements(PrimitiveType.Triangles, (uint)indices.Length, DrawElementsType.UnsignedInt, null);
-        }
-        _gl.BindVertexArray(0);
-        _owner.Units.InvalidateTextureUnits();
-    }
-
     public void Dispose()
     {
-        _shader.Dispose();
+        _batch.Dispose();
         _gl.DeleteTexture(_texture);
-        _gl.DeleteBuffer(_vbo);
-        _gl.DeleteBuffer(_ebo);
-        _gl.DeleteVertexArray(_vao);
     }
 }
