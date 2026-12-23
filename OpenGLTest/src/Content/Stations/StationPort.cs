@@ -59,4 +59,8 @@ public enum StationPort : byte
     /// <summary>What a quern, a work station or a stump throws out the moment it is made (out): nothing waits there, it is
     /// handed to the pipes against the station as it comes (<c>StationOutput</c>), a pulling side's first.</summary>
     Product,
+
+    /// <summary>A work station's second input, stacked beside its stack (in; a chain piece's lining or plates, see
+    /// <c>WorkRecipe.ExtraId</c>): what arrives here never starts the stack itself.</summary>
+    Extra,
 }

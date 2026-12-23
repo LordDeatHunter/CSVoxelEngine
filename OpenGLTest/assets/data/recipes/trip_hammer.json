@@ -3,8 +3,8 @@
   "station": "block/workbench",
   "count": 1,
   "ingredients": [
-    { "item": "item/steel_gear", "count": 2 },
-    { "item": "item/steel_spring", "count": 1 },
+    { "item": "item/bronze_gear", "count": 2 },
+    { "item": "item/bronze_hammer_head", "count": 1 },
     { "item": "block/shaft", "count": 1 },
     { "item": "block/oak_planks", "count": 4 }
   ]

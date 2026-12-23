@@ -168,8 +168,8 @@ public static class StationBars
 
     /// <summary>The bar of a tanning vat whose batch has started: how far it has tanned.</summary>
     public static List<StationBar>? Vat(TanningVatManager.VatState? state) =>
-        state is { Progress: > 0f, Profile: { } profile }
-            ? [new StationBar("Tanning", TanningRules.Progress01(state, profile), StationBarKind.Progress)]
+        state is { Progress: > 0f, Bath: { } bath }
+            ? [new StationBar("Tanning", TanningRules.Progress01(state, bath), StationBarKind.Progress)]
             : null;
 
     /// <summary>The bar of a work station with a recipe picked: how far it has been worked.</summary>

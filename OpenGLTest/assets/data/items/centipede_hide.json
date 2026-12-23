@@ -1,0 +1,7 @@
+{
+  // Centipede Hide: the jointed plates and skin of a giant centipede (loot/centipede.json), scraped on a fleshing beam
+  // and salted like a raw hide (recipes/scrape/salted_centipede_hide.json).
+  "name": "Centipede Hide",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/centipede_hide.png"
+}

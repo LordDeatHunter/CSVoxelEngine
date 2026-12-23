@@ -1,0 +1,6 @@
+{
+  // Iron Chain: links forged from iron blooms on the anvil (recipes/forge/iron_chain.json), what the iron armor is
+  // hammered from. No crafting recipe takes it.
+  "name": "Iron Chain",
+  "texture": "assets/textures/items/iron_chain.png"
+}

@@ -1,5 +1,5 @@
 {
-  // Silver Cap: ring-made gear (recipes/silver_cap.json).
+  // Silver Cap: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_cap.json).
   "name": "Silver Cap",
   "texture": "assets/textures/items/silver_cap.png",
   "rarity": "uncommon",

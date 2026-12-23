@@ -55,6 +55,8 @@ public sealed class WorkStationManagerTests
         var stations = Ready(StationOf(recipe));
         for (var i = 0; i < recipe.InputCount; i++)
             Assert.True(stations.TryStack(Cell, recipe.InputId));
+        for (var i = 0; i < recipe.ExtraCount; i++)
+            Assert.True(stations.TryStack(Cell, recipe.ExtraId));
         return stations;
     }
 
@@ -344,6 +346,7 @@ public sealed class WorkStationManagerTests
             Assert.Equal(recipe.Hits, HammerOut(stations).Hits);
             var state = stations.StateAt(4, 2, 4)!;
             Assert.Equal(0, state.InputCount);
+            Assert.Equal(0, state.ExtraCount);
             Assert.Equal(recipe.CollectWithId == 0 ? 0 : recipe.ResultCount, state.FinishedCount);
         }
     }

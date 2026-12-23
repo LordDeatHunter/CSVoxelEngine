@@ -120,9 +120,10 @@ internal static class RecipeLoader
         {
             if (recipe.Station != station) continue;
             if (input == 0) input = recipe.InputId;
-            if (recipe.InputId != input || recipe.ResultCount != 1 || recipe.ByproductId != 0 || recipe.CollectWithId != 0)
+            if (recipe.InputId != input || recipe.ResultCount != 1 || recipe.ByproductId != 0 || recipe.CollectWithId != 0
+                || recipe.ExtraId != 0)
                 throw new InvalidOperationException(
-                    $"Work recipe '{recipe.Name}' of pool station '{station}' must take the folder's one input and make one result, with no byproduct or collect item.");
+                    $"Work recipe '{recipe.Name}' of pool station '{station}' must take the folder's one input and make one result, with no byproduct, extra or collect item.");
         }
     }
 
@@ -172,8 +173,22 @@ internal static class RecipeLoader
         if (definition.CollectWith != null && !ContentFiles.TryResolve(definition.CollectWith, out collectWithId))
             throw new InvalidOperationException(
                 $"Work recipe '{path}' names collectWith '{definition.CollectWith}', which is not a registered block or item.");
+        ushort extraId = 0;
+        var extraCount = 0;
+        if (definition.Extra is { } extra)
+        {
+            if (extra.Item == null || !ContentFiles.TryResolve(extra.Item, out extraId))
+                throw new InvalidOperationException(
+                    $"Work recipe '{path}' names extra '{extra.Item}', which is not a registered block or item.");
+            extraCount = extra.Count ?? 1;
+            if (extraCount is < 1 or > MaxWorkInputCount)
+                throw new InvalidOperationException(
+                    $"Work recipe '{path}' has extra count {extraCount}; expected 1..{MaxWorkInputCount}.");
+            if (extraId == inputId || extraId == resultId)
+                throw new InvalidOperationException($"Work recipe '{path}' takes its input or its result as its extra.");
+        }
         return new WorkRecipe(name, station, inputId, inputCount, resultId, resultCount, hits, byproductId,
-            byproductCount, collectWithId);
+            byproductCount, collectWithId, extraId, extraCount);
     }
 
     /// <summary>The most input one work recipe may take: a station's stack is capped by its input's largest recipe,

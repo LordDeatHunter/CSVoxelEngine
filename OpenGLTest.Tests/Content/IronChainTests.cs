@@ -153,14 +153,14 @@ public sealed class IronChainTests
     [Fact]
     public void ThePiecesOfIronGearTheGameShipsAreAllForgedFromBlooms()
     {
-        // Every gear piece of the iron set is forged on the anvil straight from the bloomery's blooms
+        // Every gear piece of the iron set is hammered on the anvil from chain forged from the bloomery's blooms
         var iron = ItemRegistry.All.OfType<GearItem>().Where(i => i.Info.SetName == "iron").ToList();
         Assert.NotEmpty(iron);
         foreach (var piece in iron)
         {
             var recipe = ContentRegistry.WorkRecipeForResult(piece.Id);
             Assert.NotNull(recipe);
-            Assert.Equal(Bloom, recipe!.InputId);
+            Assert.Equal(Bloom, ContentRegistry.WorkRecipeForResult(recipe!.InputId)?.InputId);
         }
     }
 }

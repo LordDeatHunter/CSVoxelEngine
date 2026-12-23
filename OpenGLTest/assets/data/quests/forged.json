@@ -3,7 +3,7 @@
   "description": "Forge an iron sword head on the anvil.",
   "icon": "item/iron_sword_head",
   "pos": [-3, 9],
-  "parents": ["anvil"],
+  "parents": ["anvil", "iron"],
   "requirements": [
     { "type": "craft", "item": "item/iron_sword_head" }
   ]

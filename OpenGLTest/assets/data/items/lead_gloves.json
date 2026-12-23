@@ -1,5 +1,5 @@
 {
-  // Lead Gloves: ring-made gear (recipes/lead_gloves.json).
+  // Lead Gloves: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_gloves.json).
   "name": "Lead Gloves",
   "texture": "assets/textures/items/lead_gloves.png",
   "rarity": "common",

@@ -75,6 +75,7 @@ public sealed class SteelChainTests
     {
         var profile = Profile;
         var carb = new KilnCarburizer();
+        Assert.True(carb.TryFit(profile));
         Assert.True(carb.TryLoad(profile.InputId, profile));
         Assert.True(carb.TryLoad(profile.CarburizerId, profile));
         Assert.False(carb.TryLoad(profile.ResultId, profile));
@@ -113,6 +114,7 @@ public sealed class SteelChainTests
     {
         var profile = Profile;
         var carb = new KilnCarburizer();
+        Assert.True(carb.TryFit(profile));
         for (var i = 0; i < 3; i++) Assert.True(carb.TryLoad(profile.InputId, profile));
         for (var i = 0; i < 2; i++) Assert.True(carb.TryLoad(profile.CarburizerId, profile));
         carb.Done = 1;
@@ -121,6 +123,24 @@ public sealed class SteelChainTests
         Assert.Equal(3, spilled.Count(id => id == profile.InputId));
         Assert.Equal(2, spilled.Count(id => id == profile.CarburizerId));
         Assert.Equal(1, spilled.Count(id => id == profile.ResultId));
+        Assert.Equal(1, spilled.Count(id => id == profile.Fitting!.ItemId));
         Assert.True(carb.IsEmpty);
+        Assert.False(carb.Fitted);
+    }
+
+    [Fact]
+    public void TheSmelteryTakesNothingToCarburizeUntilItsFoundPartIsFittedAndTakesThePartOnce()
+    {
+        var profile = Profile;
+        Assert.NotNull(profile.Fitting);
+        // The part is found, never made
+        Assert.Null(ContentRegistry.RecipeForResult(profile.Fitting!.ItemId));
+        Assert.Null(ContentRegistry.WorkRecipeForResult(profile.Fitting.ItemId));
+        var carb = new KilnCarburizer();
+        Assert.False(carb.TryLoad(profile.InputId, profile));
+        Assert.False(carb.TryLoad(profile.CarburizerId, profile));
+        Assert.True(carb.TryFit(profile));
+        Assert.False(carb.TryFit(profile));
+        Assert.True(carb.TryLoad(profile.InputId, profile));
     }
 }

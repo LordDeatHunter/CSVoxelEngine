@@ -1,6 +1,5 @@
 {
-  // Bronze Tunic: wearable in the chest slot; its
-  // fixed stats are the equip object, and a piece found in loot may also roll modifiers on its stack.
+  // Bronze Tunic: hammered on the anvil from bronze chain and a leather lining (recipes/forge/bronze_tunic.json).
   "name": "Bronze Tunic",
   "texture": "assets/textures/items/bronze_tunic.png",
   "rarity": "uncommon",

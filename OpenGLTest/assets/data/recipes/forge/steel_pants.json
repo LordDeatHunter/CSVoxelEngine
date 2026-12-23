@@ -1,0 +1,10 @@
+{
+  // The steel pants: 28 lengths of steel chain stacked on the anvil with a centipede leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/steel_chain",
+  "inputCount": 28,
+  "extra": { "item": "item/centipede_leather", "count": 2 },
+  "result": "item/steel_pants",
+  "count": 1,
+  "hits": 13
+}

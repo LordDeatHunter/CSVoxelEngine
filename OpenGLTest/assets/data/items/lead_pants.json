@@ -1,5 +1,5 @@
 {
-  // Lead Pants: ring-made gear (recipes/lead_pants.json).
+  // Lead Pants: hammered on the anvil from lead chain and a leather lining (recipes/forge/lead_pants.json).
   "name": "Lead Pants",
   "texture": "assets/textures/items/lead_pants.png",
   "rarity": "common",

@@ -1,0 +1,10 @@
+{
+  // The bronze pants: 28 lengths of bronze chain stacked on the anvil with a leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/bronze_chain",
+  "inputCount": 28,
+  "extra": { "item": "item/leather", "count": 2 },
+  "result": "item/bronze_pants",
+  "count": 1,
+  "hits": 11
+}

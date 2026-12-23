@@ -1,5 +1,5 @@
 {
-  // Silver Pants: ring-made gear (recipes/silver_pants.json).
+  // Silver Pants: hammered on the anvil from silver chain and a leather lining (recipes/forge/silver_pants.json).
   "name": "Silver Pants",
   "texture": "assets/textures/items/silver_pants.png",
   "rarity": "uncommon",

@@ -65,6 +65,17 @@ public sealed class WorkStationManager
         /// <summary>How many of <see cref="InputId"/> are stacked; 0 when there is no stack.</summary>
         public int InputCount;
 
+        /// <summary>The second input stacked beside the first (a chain tunic's leather lining,
+        /// <see cref="WorkRecipe.ExtraId"/>), 0 when there is none.</summary>
+        public ushort ExtraId;
+
+        /// <summary>How many of <see cref="ExtraId"/> are stacked; 0 when there are none.</summary>
+        public int ExtraCount;
+
+        /// <summary>The result the station last finished, 0 for none: what a trip hammer set on it picks again once the
+        /// stack is refilled (<see cref="MachineWorkable"/>), so a fed station keeps making it unattended.</summary>
+        public ushort RepeatResultId;
+
         /// <summary>The result of the recipe picked for the stack, 0 when none is.</summary>
         public ushort SelectedResultId;
 
@@ -84,7 +95,10 @@ public sealed class WorkStationManager
         public string? Station => BlockType.ById[BlockId]?.WorkStation?.Recipes;
 
         /// <summary>Whether nothing lies on the station.</summary>
-        public bool IsEmpty => InputCount == 0 && FinishedCount == 0;
+        public bool IsEmpty => InputCount == 0 && ExtraCount == 0 && FinishedCount == 0;
+
+        /// <summary>Whether the station holds nothing worth saving: nothing on it and no last result to work again.</summary>
+        public bool IsBlank => IsEmpty && RepeatResultId == 0;
 
         /// <summary>Whether the station keeps its input as a pool of material (a potter's table's clay).</summary>
         public bool Pool => ContentRegistry.IsPoolStation(Station);
@@ -101,8 +115,17 @@ public sealed class WorkStationManager
         /// short of clay for its pick works nothing. On a station without a pool every recipe offered is paid for.</summary>
         public WorkRecipe? Workable => Working is { } recipe && Affords(recipe) ? recipe : null;
 
-        /// <summary>Whether the stack holds <paramref name="recipe"/>'s input, at least as many as it takes.</summary>
-        public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount;
+        /// <summary>Whether the stack holds <paramref name="recipe"/>'s input, at least as many as it takes, and its
+        /// second input beside it when it takes one.</summary>
+        public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount
+                                                  && (recipe.ExtraId == 0
+                                                      || (ExtraId == recipe.ExtraId && ExtraCount >= recipe.ExtraCount));
+
+        /// <summary>The recipe a machine's hit works (a trip hammer's): <see cref="Workable"/>, or with nothing picked the
+        /// one the station last finished (<see cref="RepeatResultId"/>) when it is offered again and paid for. Null when
+        /// there is nothing to work.</summary>
+        public WorkRecipe? MachineWorkable =>
+            Workable ?? (SelectedResultId == 0 && Offers(RepeatResultId) is { } again && Affords(again) ? again : null);
 
         /// <summary>The recipes offered for this station's stack.</summary>
         public IReadOnlyList<WorkRecipe> OfferedHere => Offered(Station, InputId, InputCount);
@@ -173,6 +196,17 @@ public sealed class WorkStationManager
             yield return (new Vector3(key.X, key.Y, key.Z), state);
     }
 
+    /// <summary>The most of <paramref name="extraId"/> a <paramref name="station"/> stacks beside its stack as a second
+    /// input: the most any of its recipes takes. 0 for an id that is no second input there.</summary>
+    public static int ExtraCap(string? station, ushort extraId)
+    {
+        var cap = 0;
+        foreach (var recipe in ContentRegistry.WorkRecipes)
+            if (recipe.ExtraId == extraId && recipe.Station == station)
+                cap = Math.Max(cap, recipe.ExtraCount);
+        return cap;
+    }
+
     /// <summary>The most of <paramref name="inputId"/> this station stacks: its folder's <see cref="StackCap"/>, raised to
     /// its block's own <see cref="WorkStationProfile.Stack"/>; 0 for an id that is no input there.</summary>
     public static int CapOf(State state, ushort inputId)
@@ -181,15 +215,30 @@ public sealed class WorkStationManager
         return cap == 0 ? 0 : Math.Max(cap, BlockType.ById[state.BlockId]?.WorkStation?.Stack ?? 0);
     }
 
-    /// <summary>Stacks one <paramref name="input"/> on the station. Refuses an id none of its recipes takes, a stack of
-    /// another input, and a stack already at its <see cref="CapOf"/>. The pick, if any, stands.</summary>
-    public bool TryStack(Vector3 cell, ushort input)
+    /// <summary>
+    /// Stacks one <paramref name="input"/> on the station: onto its stack when that is empty or holds the same input
+    /// (up to its <see cref="CapOf"/>), else beside it as the second input (<see cref="State.ExtraId"/>) when a recipe of
+    /// the stack's input takes it as one, or an empty stack's recipes do and it is no first input there, up to its
+    /// <see cref="ExtraCap"/>. With <paramref name="asExtra"/> (a pipe at the station's second port) it goes only beside
+    /// the stack. Refuses anything else. The pick, if any, stands.
+    /// </summary>
+    public bool TryStack(Vector3 cell, ushort input, bool asExtra = false)
     {
-        if (!_stations.TryGetValue(KeyOf(cell), out var state)) return false;
-        if (state.InputCount > 0 && state.InputId != input) return false;
-        if (state.InputCount >= CapOf(state, input)) return false;
-        state.InputId = input;
-        state.InputCount++;
+        if (!_stations.TryGetValue(KeyOf(cell), out var state) || state.Station is not { } station) return false;
+        var first = !asExtra && ContentRegistry.IsWorkInput(station, input)
+                             && (state.InputCount == 0 || state.InputId == input);
+        if (first)
+        {
+            if (state.InputCount >= CapOf(state, input)) return false;
+            state.InputId = input;
+            state.InputCount++;
+            return true;
+        }
+        if (!ContentRegistry.IsWorkExtra(station, state.InputId, input)) return false;
+        if (state.ExtraCount > 0 && state.ExtraId != input) return false;
+        if (state.ExtraCount >= ExtraCap(station, input)) return false;
+        state.ExtraId = input;
+        state.ExtraCount++;
         return true;
     }
 
@@ -210,15 +259,24 @@ public sealed class WorkStationManager
     }
 
     /// <summary>
-    /// Takes back one of the stack, or the whole stack when <paramref name="all"/>. A pick the smaller stack can no
-    /// longer pay for is forgotten with its hits, except on a pool station, whose pick waits for more clay. False with no
-    /// stack (a finished result waiting is not the stack).
+    /// Takes back one of the second input stacked beside the stack while there is one, else of the stack; the whole of
+    /// it when <paramref name="all"/>. A pick the smaller stack can no longer pay for is forgotten with its hits, except
+    /// on a pool station, whose pick waits for more clay. False with nothing stacked (a finished result waiting is not
+    /// the stack).
     /// </summary>
     public bool TryTake(Vector3 cell, bool all, out ushort item, out int count)
     {
         item = 0;
         count = 0;
-        if (!_stations.TryGetValue(KeyOf(cell), out var state) || state.InputCount == 0) return false;
+        if (!_stations.TryGetValue(KeyOf(cell), out var state)) return false;
+        if (state.ExtraCount > 0)
+        {
+            item = state.ExtraId;
+            count = all ? state.ExtraCount : 1;
+            TakeExtra(state, count);
+            return true;
+        }
+        if (state.InputCount == 0) return false;
         item = state.InputId;
         count = all ? state.InputCount : 1;
         TakeInput(state, count);
@@ -255,6 +313,14 @@ public sealed class WorkStationManager
         return true;
     }
 
+    private static void TakeExtra(State state, int count)
+    {
+        state.ExtraCount -= count;
+        if (state.ExtraCount > 0) return;
+        state.ExtraCount = 0;
+        state.ExtraId = 0;
+    }
+
     private static void TakeInput(State state, int count)
     {
         state.InputCount -= count;
@@ -273,12 +339,16 @@ public sealed class WorkStationManager
     /// <paramref name="slackSeconds"/> (network jitter on a server; 0 in singleplayer). A result that would wait on the
     /// station is refused while another result waits there or the waiting pile is full. A hit that lands starts a new
     /// gap of <paramref name="gapSeconds"/> (the tool's own pace); the one that reaches the recipe's hit count takes
-    /// its input off the stack, clears the pick (a pool station keeps it, its hits back at 0, to make another) and reports
-    /// the result to drop (or keeps it waiting) and the byproduct.
+    /// its input (and second input) off the stack, clears the pick (a pool station keeps it, its hits back at 0, to make
+    /// another), remembers the result for a machine to repeat and reports the result to drop (or keeps it waiting) and the
+    /// byproduct. A <paramref name="machine"/>'s hit (a trip hammer's) works <see cref="State.MachineWorkable"/>, so with
+    /// nothing picked it picks the station's last result again.
     /// </summary>
-    public WorkHit TryHit(Vector3 cell, float gapSeconds, float slackSeconds)
+    public WorkHit TryHit(Vector3 cell, float gapSeconds, float slackSeconds, bool machine = false)
     {
-        if (!_stations.TryGetValue(KeyOf(cell), out var state) || state.Workable is not { } recipe) return default;
+        if (!_stations.TryGetValue(KeyOf(cell), out var state)
+            || (machine ? state.MachineWorkable : state.Workable) is not { } recipe)
+            return default;
         if (state.CooldownLeft > slackSeconds) return default;
         if (recipe.CollectWithId != 0
             && ((state.FinishedCount > 0 && state.FinishedId != recipe.ResultId)
@@ -291,9 +361,11 @@ public sealed class WorkStationManager
         if (state.Hits < recipe.Hits)
             return new WorkHit(WorkHitKind.Struck);
 
+        TakeExtra(state, recipe.ExtraCount);
         TakeInput(state, recipe.InputCount);
         if (state.Pool) state.Hits = 0;
         else state.ClearSelection();
+        state.RepeatResultId = recipe.ResultId;
         var dropped = recipe.ResultCount;
         if (recipe.CollectWithId != 0)
         {
@@ -327,6 +399,8 @@ public sealed class WorkStationManager
             var at = new Vector3(key.X, key.Y, key.Z);
             for (var i = 0; i < state.InputCount; i++)
                 drops.Spawn(state.InputId, at);
+            for (var i = 0; i < state.ExtraCount; i++)
+                drops.Spawn(state.ExtraId, at);
             if (ContentRegistry.WorkRecipeForResult(state.FinishedId) is not { } recipe) continue;
             var back = state.FinishedCount * recipe.InputCount / recipe.ResultCount;
             for (var i = 0; i < back; i++)
@@ -343,7 +417,7 @@ public sealed class WorkStationManager
         foreach (var ((x, y, z), state) in _stations)
         {
             if (result.Count >= StationNetCodec.MaxEntries) break;
-            if (state.IsEmpty || SaveNames.NameOf(state.BlockId) is not { } block) continue;
+            if (state.IsBlank || SaveNames.NameOf(state.BlockId) is not { } block) continue;
             result.Add(new StationSaveData.AnvilData
             {
                 Cell = [x, y, z],
@@ -355,6 +429,9 @@ public sealed class WorkStationManager
                 Cooldown = state.CooldownLeft,
                 Finished = state.FinishedCount == 0 ? null : SaveNames.NameOf(state.FinishedId),
                 FinishedCount = state.FinishedCount,
+                Extra = state.ExtraCount == 0 ? null : SaveNames.NameOf(state.ExtraId),
+                ExtraCount = state.ExtraCount,
+                Repeat = state.RepeatResultId == 0 ? null : SaveNames.NameOf(state.RepeatResultId),
             });
         }
         return result;
@@ -395,13 +472,21 @@ public sealed class WorkStationManager
             state.InputId = input;
             state.InputCount = Math.Min(data.Count, cap);
         }
+        if (data.Extra != null && SaveNames.TryResolve(data.Extra, out var extra)
+            && ExtraCap(state.Station, extra) is var extraCap and > 0 && data.ExtraCount >= 1)
+        {
+            state.ExtraId = extra;
+            state.ExtraCount = Math.Min(data.ExtraCount, extraCap);
+        }
+        if (data.Repeat != null && SaveNames.TryResolve(data.Repeat, out var repeat) && IsStationResult(state.Station, repeat))
+            state.RepeatResultId = repeat;
         if (data.Finished != null && SaveNames.TryResolve(data.Finished, out var finished)
             && IsWaitingResult(state.Station, finished) && data.FinishedCount >= 1)
         {
             state.FinishedId = finished;
             state.FinishedCount = Math.Min(data.FinishedCount, FinishedCap);
         }
-        if (state.IsEmpty) return null;
+        if (state.IsBlank) return null;
 
         if (data.Selected != null && SaveNames.TryResolve(data.Selected, out var selected)
             && state.Offers(selected) is { } recipe && data.Hits >= 0 && data.Hits < recipe.Hits)
@@ -411,6 +496,10 @@ public sealed class WorkStationManager
         }
         return state;
     }
+
+    // Whether a recipe of this station makes the result
+    private static bool IsStationResult(string? station, ushort resultId) =>
+        ContentRegistry.WorkRecipeForResult(resultId)?.Station is { } folder && folder == station;
 
     // Whether a result of this station's recipes waits on it for a collect item
     private static bool IsWaitingResult(string? station, ushort resultId) =>
@@ -433,6 +522,9 @@ public sealed class WorkStationManager
             writer.Write(state.CooldownLeft);
             writer.WriteId(state.FinishedId);
             writer.Write((byte)state.FinishedCount);
+            writer.WriteId(state.ExtraId);
+            writer.Write((byte)state.ExtraCount);
+            writer.WriteId(state.RepeatResultId);
         }
     }
 
@@ -455,9 +547,15 @@ public sealed class WorkStationManager
                 CooldownLeft = StationNetCodec.ReadFinite(reader),
                 FinishedId = BlockTables.RequireAssigned(reader.ReadId()),
                 FinishedCount = reader.ReadByte(),
+                ExtraId = BlockTables.RequireAssigned(reader.ReadId()),
+                ExtraCount = reader.ReadByte(),
+                RepeatResultId = BlockTables.RequireAssigned(reader.ReadId()),
             };
             if (state.Station == null
                 || (state.InputId == 0) != (state.InputCount == 0)
+                || (state.ExtraId == 0) != (state.ExtraCount == 0)
+                || (state.ExtraId != 0 && ExtraCap(state.Station, state.ExtraId) == 0)
+                || (state.RepeatResultId != 0 && !IsStationResult(state.Station, state.RepeatResultId))
                 || (state.FinishedId == 0) != (state.FinishedCount == 0)
                 || (state.FinishedId != 0 && !IsWaitingResult(state.Station, state.FinishedId))
                 || (state.SelectedResultId != 0 && (state.Offers(state.SelectedResultId) is not { } recipe

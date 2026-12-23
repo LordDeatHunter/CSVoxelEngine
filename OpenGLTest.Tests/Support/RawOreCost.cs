@@ -7,7 +7,7 @@ namespace VoxelEngine.Tests.Support;
 
 /// <summary>
 /// How many mined ore chunks an item costs, by ore, walked back through the shipped recipes: crafting, the anvil, the
-/// quench, the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts) and the
+/// quench (an anvil recipe's second input too), the smeltery's carburizer, the bloomery, casting (molten metal by the ml, an alloy by its parts) and the
 /// quern, with the steps the chain takes. A raw ore is any quern input; anything that comes from no ore (wood, leather,
 /// coke) costs nothing. A test fixture for the pacing relations (PR-13).
 /// </summary>
@@ -66,7 +66,9 @@ public sealed class RawOreCost
         if (ContentRegistry.QuenchRecipes.FirstOrDefault(r => r.ResultId == id) is { } quench)
             return Of(quench.InputId).Times(1.0 / quench.ResultCount).Via("quench");
         if (ContentRegistry.WorkRecipeForResult(id) is { } work)
-            return Of(work.InputId).Times((double)work.InputCount / work.ResultCount).Via(work.Station);
+            return Of(work.InputId).Times((double)work.InputCount / work.ResultCount)
+                .Plus(work.ExtraId == 0 ? Cost.None : Of(work.ExtraId).Times((double)work.ExtraCount / work.ResultCount))
+                .Via(work.Station);
         foreach (var type in BlockType.Types.Values)
         {
             if (type.Kiln?.Carburize is { } carburize && carburize.ResultId == id)

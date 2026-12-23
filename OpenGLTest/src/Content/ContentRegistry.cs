@@ -584,6 +584,18 @@ public static class ContentRegistry
         return false;
     }
 
+    /// <summary>Whether this id is the second input (<see cref="WorkRecipe.ExtraId"/>) of a <paramref name="station"/>
+    /// recipe whose first input is <paramref name="inputId"/> (any recipe of the folder when that is 0), so it stacks
+    /// beside such a stack.</summary>
+    public static bool IsWorkExtra(string station, ushort inputId, ushort id)
+    {
+        if (id == BlockType.Air) return false;
+        foreach (var recipe in WorkRecipesList)
+            if (recipe.ExtraId == id && recipe.Station == station && (inputId == 0 || recipe.InputId == inputId))
+                return true;
+        return false;
+    }
+
     /// <summary>Whether any cast recipe pours into this block, i.e. whether it is a usable mold.</summary>
     public static bool IsCastMold(ushort id)
     {

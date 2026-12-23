@@ -510,7 +510,10 @@ internal sealed class BlockEditor
         }
 
         if (dropsLoot)
+        {
             _dropManager.SpawnLoot(brokenId, blockPos);
+            _dropManager.SpawnFitting(anchorType.Id, blockPos);
+        }
 
         OnMultiblockBroken(anchor, anchorType, blockPos);
         // The other cells went back to the source block: a client forwards them too, or

@@ -433,12 +433,24 @@ internal static class BlockSchemaParser
             return CarburizeProfile.Create(ResolveItemName(definition.Input, "kiln.carburize.input", path),
                 ResolveItemName(definition.Carburizer, "kiln.carburize.carburizer", path),
                 ResolveItemName(definition.Result, "kiln.carburize.result", path),
-                definition.Seconds ?? 0f, definition.Cap ?? 0, ParseTuyeres(definition.Tuyeres, path), multiblockSize);
+                definition.Seconds ?? 0f, definition.Cap ?? 0, ParseTuyeres(definition.Tuyeres, path), multiblockSize)
+                with { Fitting = ParseFitting(definition.Fitting, "kiln.carburize.fitting", path) };
         }
         catch (ArgumentException e)
         {
             throw new InvalidOperationException($"Block '{path}' has a kiln.carburize object with {e.Message}", e);
         }
+    }
+
+    /// <summary>Reads a <c>fitting</c> object (<paramref name="field"/> names it in errors): a registered item and a
+    /// hint that is not blank. Null for none.</summary>
+    internal static StationFitting? ParseFitting(BlockDefinition.FittingDefinition? definition, string field, string path)
+    {
+        if (definition == null) return null;
+        var item = ResolveItemName(definition.Item, field + ".item", path);
+        if (string.IsNullOrWhiteSpace(definition.Hint))
+            throw new InvalidOperationException($"Block '{path}' has a {field} with no hint; say where the part is found.");
+        return new StationFitting(item, definition.Hint);
     }
 
     // A tuyeres list: every entry an [x, y, z] cell
@@ -512,23 +524,47 @@ internal static class BlockSchemaParser
         if (renderer is not BlockRenderer.Model)
             throw new InvalidOperationException(
                 $"Block '{path}' declares tanning with renderer \"{renderer}\"; a tanning vat is a plain model block.");
-        var input = RequireItem(definition.Input, "input", path);
-        var result = RequireItem(definition.Result, "result", path);
         var tannin = RequireItem(definition.Tannin, "tannin", path);
         var water = RequireItem(definition.Water, "water", path);
-        var count = definition.Count ?? 1;
-        if (count is < 1 or > 8)
-            throw new InvalidOperationException($"Block '{path}' has tanning count {count}; expected 1..8.");
         var capacity = definition.Capacity ?? 4;
         if (capacity is < 1 or > 16)
             throw new InvalidOperationException($"Block '{path}' has tanning capacity {capacity}; expected 1..16.");
-        var seconds = definition.Seconds ?? 0f;
-        if (!(seconds > 0f) || !float.IsFinite(seconds))
-            throw new InvalidOperationException($"Block '{path}' has tanning seconds {definition.Seconds}; expected above 0.");
         var liquid = definition.Liquid ?? 0.75f;
         if (liquid is < 0f or > 1f || !float.IsFinite(liquid))
             throw new InvalidOperationException($"Block '{path}' has tanning liquid {liquid}; expected 0..1.");
-        return new TanningProfile(input, result, count, tannin, water, capacity, seconds, liquid);
+        var baths = new List<TanningBath>
+        {
+            ParseBath(definition.Input, definition.Result, definition.Count, 1, definition.Seconds, "tanning", path),
+        };
+        foreach (var bath in definition.Baths ?? [])
+        {
+            var parsed = ParseBath(bath.Input, bath.Result, bath.Count, bath.Tannin, bath.Seconds, "tanning bath", path);
+            if (baths.Any(b => b.InputId == parsed.InputId))
+                throw new InvalidOperationException($"Block '{path}' tans input '{bath.Input}' in two baths.");
+            baths.Add(parsed);
+        }
+        // A finished batch's results ride the wire and the save in a byte
+        if (capacity * baths.Max(b => b.ResultPerInput) > byte.MaxValue || capacity * baths.Max(b => b.TanninPerInput) > byte.MaxValue)
+            throw new InvalidOperationException($"Block '{path}' tans more in one batch than a vat can hold.");
+        return new TanningProfile(baths, tannin, water, capacity, liquid);
+    }
+
+    // One bath of a vat: an input, its result 1..8 at a time, 1..4 tannin units an input and its seconds
+    private static TanningBath ParseBath(string? inputName, string? resultName, int? countValue, int? tanninValue,
+        float? secondsValue, string what, string path)
+    {
+        var input = RequireItem(inputName, "input", path);
+        var result = RequireItem(resultName, "result", path);
+        var count = countValue ?? 1;
+        if (count is < 1 or > 8)
+            throw new InvalidOperationException($"Block '{path}' has {what} count {count}; expected 1..8.");
+        var tanninPerInput = tanninValue ?? 1;
+        if (tanninPerInput is < 1 or > 4)
+            throw new InvalidOperationException($"Block '{path}' has {what} tannin {tanninPerInput}; expected 1..4.");
+        var seconds = secondsValue ?? 0f;
+        if (!(seconds > 0f) || !float.IsFinite(seconds))
+            throw new InvalidOperationException($"Block '{path}' has {what} seconds {secondsValue}; expected above 0.");
+        return new TanningBath(input, result, count, tanninPerInput, seconds);
     }
 
     // An item name of a tanning field resolved to its id; a missing or unknown name throws naming the file

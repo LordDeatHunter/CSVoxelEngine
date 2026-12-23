@@ -1,8 +1,10 @@
 {
-  // A magmasteel cap, hammered out of magmasteel ingots on the anvil.
-  "input": "item/magmasteel_ingot",
-  "inputCount": 5,
+  // The magmasteel cap: 20 lengths of magmasteel chain stacked on the anvil with magmasteel plates beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/magmasteel_chain",
+  "inputCount": 20,
+  "extra": { "item": "item/magmasteel_ingot", "count": 1 },
   "result": "item/magmasteel_cap",
   "count": 1,
-  "hits": 7
+  "hits": 10
 }

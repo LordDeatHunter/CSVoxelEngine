@@ -1,0 +1,8 @@
+{
+  // One magmasteel ingot drawn into four lengths of chain.
+  "input": "item/magmasteel_ingot",
+  "inputCount": 1,
+  "result": "item/magmasteel_chain",
+  "count": 4,
+  "hits": 6
+}

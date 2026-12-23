@@ -1,0 +1,9 @@
+{
+  // Master's Tuyere: the blast nozzle a bloomery is built around (blocks/bloomery.json "multiblock.fitting"):
+  // right-click a finished 2x2x2 cube of bloomery bricks with it and the bricks become the bloomery; breaking the
+  // bloomery gives it back. Found in the jungle: its underground mining camps' chests, now and then on a stalker.
+  "name": "Master's Tuyere",
+  "description": "Fit it into a finished 2x2x2 cube of bloomery bricks to build a bloomery. Breaking the bloomery returns it.",
+  "texture": "assets/textures/items/masters_tuyere.png",
+  "rarity": "rare"
+}

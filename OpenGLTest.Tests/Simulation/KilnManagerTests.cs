@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
@@ -178,8 +179,12 @@ public sealed class KilnManagerTests
         }
 
         Assert.Null(kilns.StateAt(2, 2, 2));
-        Assert.Equal(2, drops.Drops.Count);
-        Assert.All(drops.Drops, d => Assert.Equal(Coal.Id, d.BlockId));
+        // The found part a structure was built around comes back with what it held
+        var part = kiln.MultiblockFitting?.ItemId ?? 0;
+        Assert.Equal(part == 0 ? 0 : 1, drops.Drops.Count(d => d.BlockId == part));
+        var held = drops.Drops.Where(d => d.BlockId != part).ToList();
+        Assert.Equal(2, held.Count);
+        Assert.All(held, d => Assert.Equal(Coal.Id, d.BlockId));
     }
 
     [Fact]

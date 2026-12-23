@@ -545,8 +545,12 @@ public static class NetFraming
     /// the spell it has ready and the channel it holds), which the others draw a held beam from every frame instead of
     /// receiving a beam effect per tick; a <see cref="NetMessage.SpellFx"/> effect ends with its caster's player id, so a
     /// bolt and a cast burst leave that player's drawn staff; and a <see cref="NetIntentKind.UseRelease"/> also follows a
-    /// held channel's let-go. An older peer would misread both frames.</summary>
-    public const int ProtocolVersion = 151;
+    /// held channel's let-go. An older peer would misread both frames.
+    /// 152: chain armor and furnace parts. Every work station record ends with its second input (id and count) and the
+    /// result it last finished (which a trip hammer repeats), every kiln record with whether its retort is fitted, and
+    /// every tanning vat record carries the hide its batch holds (a vat tans one bath kind at a time). An older peer
+    /// would misread the station snapshot.</summary>
+    public const int ProtocolVersion = 152;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

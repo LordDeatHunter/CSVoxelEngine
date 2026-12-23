@@ -1,0 +1,10 @@
+{
+  "title": "Sealed Retort",
+  "description": "Steel is carburized in a Sealed Retort fitted into the alloy furnace. The pharaoh's treasury under a desert pyramid keeps one; a deep forge hall's vault rarely does.",
+  "icon": "item/sealed_retort",
+  "pos": [-9, 10.5],
+  "parents": ["iron"],
+  "requirements": [
+    { "type": "obtain", "item": "item/sealed_retort" }
+  ]
+}

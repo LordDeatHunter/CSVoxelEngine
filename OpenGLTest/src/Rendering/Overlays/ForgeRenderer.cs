@@ -49,7 +49,9 @@ internal sealed class ForgeRenderer
         var station = view.Title.ToLowerInvariant();
         _ui.TextBlocks.Draw(view.Pool
                 ? $"{metal} x{view.InputCount} in the {station}: pick one, then hold the left button to shape it"
-                : $"{metal} x{view.InputCount} on the {station}", line, _ui.CountScale, TextDim, middle: true);
+                : view.ExtraCount > 0
+                    ? $"{metal} x{view.InputCount} and {Inventory.DisplayName(view.ExtraId)} x{view.ExtraCount} on the {station}"
+                    : $"{metal} x{view.InputCount} on the {station}", line, _ui.CountScale, TextDim, middle: true);
 
         var recipes = view.Recipes;
         if (recipes.Count == 0)
@@ -106,7 +108,7 @@ internal sealed class ForgeRenderer
         }
     }
 
-    // A card whose recipe the stack cannot pay for (only ever listed on a pool station) prices it in red
+    // A card whose recipe the stack cannot pay for (a pool station's, or one whose second input is short) prices it in red
     private void DrawCard(UiRect card, int index, WorkRecipe recipe, string metal, bool picked, bool affordable,
         Vector2? hover, float time, float headingDegrees)
     {
@@ -127,7 +129,9 @@ internal sealed class ForgeRenderer
         if (recipe.ResultCount > 1) name += $" x{recipe.ResultCount}";
         _ui.DrawTextCenteredY(_ui.FittedText(name, _ui.CountScale, textWidth), textLeft, card.Center.Y - 11f,
             _ui.CountScale, style.Color);
-        _ui.DrawTextCenteredY(_ui.FittedText($"{recipe.Hits} hits, {recipe.InputCount} {metal}", _ui.CountScale, textWidth), textLeft,
+        var cost = $"{recipe.Hits} hits, {recipe.InputCount} {metal}";
+        if (recipe.ExtraId != 0) cost += $" + {recipe.ExtraCount} {Inventory.DisplayName(recipe.ExtraId)}";
+        _ui.DrawTextCenteredY(_ui.FittedText(cost, _ui.CountScale, textWidth), textLeft,
             card.Center.Y + 11f, _ui.CountScale, affordable ? TextDim : DangerRed);
     }
 

@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Config;
 using VoxelEngine.Content;
+using VoxelEngine.Content.Recipes;
 using VoxelEngine.Simulation.Leatherwork;
 using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.UI.InventoryPanel;
@@ -36,18 +37,18 @@ public static class SmithingReadout
     /// it holds while no batch is in; null when it holds nothing.</summary>
     public static string? Vat(TanningVatManager.VatState state)
     {
-        if (state.Profile is not { } profile || state.IsEmpty) return null;
+        if (state.Profile is not { } profile || state.Bath is not { } bath || state.IsEmpty) return null;
         if (state.Leather > 0)
-            return $"{Inventory.DisplayName(profile.ResultId)} x{state.Leather} - empty hand collects";
+            return $"{Inventory.DisplayName(bath.ResultId)} x{state.Leather} - empty hand collects";
         var water = state.Water ? "water" : "no water";
         var stock = $"{Inventory.DisplayName(profile.TanninId)} {state.Bark}   {water}";
-        if (state.Hides == 0) return $"{stock}   (add {Inventory.DisplayName(profile.InputId)})";
-        var batch = $"{Inventory.DisplayName(profile.InputId)} x{state.Hides}";
+        if (state.Hides == 0) return $"{stock}   (add {Inventory.DisplayName(profile.First.InputId)})";
+        var batch = $"{Inventory.DisplayName(bath.InputId)} x{state.Hides}";
         if (TanningRules.CanTan(state))
-            return $"Tanning {batch} {(int)(TanningRules.Progress01(state, profile) * 100f)}%";
+            return $"Tanning {batch} {(int)(TanningRules.Progress01(state, bath) * 100f)}%";
         var lacking = !state.Water
             ? "needs water"
-            : $"needs {Inventory.DisplayName(profile.TanninId)} {state.Bark}/{state.Hides}";
+            : $"needs {Inventory.DisplayName(profile.TanninId)} {state.Bark}/{TanningRules.TanninNeeded(state, bath)}";
         return $"{batch}   {lacking}";
     }
 
@@ -61,15 +62,25 @@ public static class SmithingReadout
                       && ContentRegistry.WorkRecipeForResult(state.FinishedId) is { } done
             ? $"{Inventory.DisplayName(done.ResultId)} x{state.FinishedCount} (right-click with {Inventory.DisplayName(done.CollectWithId)})"
             : null;
-        if (state.InputCount <= 0) return waiting;
+        var extra = state.ExtraCount > 0 ? $"   + {Inventory.DisplayName(state.ExtraId)} x{state.ExtraCount}" : "";
+        if (state.InputCount <= 0)
+            return extra.Length == 0 ? waiting : extra.TrimStart(' ', '+') + (waiting == null ? "" : $"   {waiting}");
 
+        var stack = $"{Inventory.DisplayName(state.InputId)} x{state.InputCount}{extra}";
         var work = state.Selected is { } recipe
-            ? $"Working {Inventory.DisplayName(recipe.ResultId)} {state.Hits}/{recipe.Hits}"
-            : state.Working != null
-                ? $"{Inventory.DisplayName(state.InputId)} x{state.InputCount}   (strike to work)"
-                : $"{Inventory.DisplayName(state.InputId)} x{state.InputCount}   (right-click with the tool to pick)";
+            ? $"Working {Inventory.DisplayName(recipe.ResultId)} {state.Hits}/{recipe.Hits}{Lacking(state, recipe)}"
+            : state.Working is { } only
+                ? $"{stack}   (strike to work){Lacking(state, only)}"
+                : $"{stack}   (right-click with the tool to pick)";
         return waiting == null ? work : $"{work}   {waiting}";
     }
+
+    // What the recipe still needs stacked beside the stack before a hit counts (a chain tunic's leather), or nothing
+    private static string Lacking(WorkStationManager.State state, WorkRecipe recipe) =>
+        recipe.ExtraId == 0 || state.Affords(recipe)
+            ? ""
+            : $"   needs {recipe.ExtraCount} {Inventory.DisplayName(recipe.ExtraId)} beside it"
+              + (state.ExtraId == recipe.ExtraId ? $" ({state.ExtraCount} there)" : "");
 
     // A pool station (a potter's table): the pick with its hits and its cost against the pool, else what the pool holds
     // and how to pick, or how to fill it while it is empty

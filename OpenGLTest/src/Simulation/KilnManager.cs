@@ -367,6 +367,12 @@ public sealed class KilnManager
         _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
         && state.Carburizer.TryLoad(itemId, profile);
 
+    /// <summary>Fits the smeltery's carburizer part (<see cref="KilnCarburizer.TryFit"/>) when <paramref name="itemId"/> is
+    /// that part; false when it is not, the smeltery needs none or has it already.</summary>
+    public bool TryFitCarburizer(Vector3 anchor, ushort itemId) =>
+        _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { Fitting: { } fitting } profile
+        && fitting.ItemId == itemId && state.Carburizer.TryFit(profile);
+
     /// <summary>Hands the finished steel blooms to <paramref name="output"/>; false when none wait.</summary>
     public bool TryCollectCarburized(Vector3 anchor, List<ushort> output) =>
         _kilns.TryGetValue(KeyOf(anchor), out var state) && state.Profile.Carburize is { } profile
@@ -506,6 +512,7 @@ public sealed class KilnManager
 
             var anchor = new Vector3(key.X, key.Y, key.Z);
             RevertStructure(chunks, state.AnchorId, anchor);
+            drops.SpawnFitting(state.AnchorId, anchor);
             SpawnFuel(state, anchor, drops);
             SpawnCrucible(state, anchor, drops);
             SpawnBake(state, anchor, drops);

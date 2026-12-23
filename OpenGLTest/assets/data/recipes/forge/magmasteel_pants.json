@@ -1,8 +1,10 @@
 {
-  // A magmasteel pants, hammered out of magmasteel ingots on the anvil.
-  "input": "item/magmasteel_ingot",
-  "inputCount": 7,
+  // The magmasteel pants: 28 lengths of magmasteel chain stacked on the anvil with magmasteel plates beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/magmasteel_chain",
+  "inputCount": 28,
+  "extra": { "item": "item/magmasteel_ingot", "count": 2 },
   "result": "item/magmasteel_pants",
   "count": 1,
-  "hits": 9
+  "hits": 13
 }

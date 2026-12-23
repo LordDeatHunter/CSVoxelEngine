@@ -150,7 +150,8 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
     // A pile of `count` pieces of `id` standing on `foot`: each rests on the one below and is turned a little
     // against it, and the top one is drawn at `topScale` of its size (the unit a bloomery is smelting away). An
     // item is a face-up sprite, a block a cube.
-    // A work station's stack on its surface, and beside it the finished results waiting for their collect item
+    // A work station's stack on its surface, beside it the second input stacked with it (a chain piece's lining) and the
+    // finished results waiting for their collect item
     private void DrawWorkStation(Vector3 cell, WorkStationManager.State state, float now, in Frustum frustum,
         Matrix4x4 viewProj, ref bool atlasBound)
     {
@@ -159,7 +160,7 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         var sinceHit = _hitPulses.Observe(cell, state, now);
         if (!StationPasses.InView(frustum, cell)) return;
         var light = owner.LightAt(cell + new Vector3(0.5f, 1.2f, 0.5f));
-        var spread = state.InputCount > 0 && state.FinishedCount > 0 ? WorkPileSpread : 0f;
+        var spread = state.InputCount > 0 && (state.FinishedCount > 0 || state.ExtraCount > 0) ? WorkPileSpread : 0f;
         var surface = cell + new Vector3(0.5f, profile.SurfaceY, 0.5f);
         if (profile.Pool)
         {
@@ -169,9 +170,14 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
         if (state.InputCount > 0)
             DrawPile(state.InputId, state.InputCount, 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
                 viewProj, ref atlasBound, sinceHit);
+        if (state.ExtraCount > 0)
+            DrawPile(state.ExtraId, state.ExtraCount, 1f, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
+                viewProj, ref atlasBound, sinceHit);
+        // Beside the second input when there is one too, else where it would lie
         if (state.FinishedCount > 0)
-            DrawPile(state.FinishedId, state.FinishedCount, 1f, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize,
-                light, viewProj, ref atlasBound);
+            DrawPile(state.FinishedId, state.FinishedCount, 1f,
+                surface - (state.ExtraCount > 0 ? new Vector3(0f, 0f, WorkPileSpread) : new Vector3(spread, 0f, 0f)), 0f,
+                WorkPieceSize, light, viewProj, ref atlasBound);
     }
 
     // A pool station's material as a low heap of pieces. Once a piece is picked, one lump of it is set out to be shaped
@@ -280,9 +286,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             stations.VatLiquid(TanningRules.CanTan(state) || state.Progress > 0f).Render();
         }
         if (state.Hides > 0)
-            DrawPile(profile.InputId, state.Hides, 1f, surface, 0f, WorkPieceSize, light, viewProj, ref atlasBound);
+            DrawPile(state.InputId, state.Hides, 1f, surface, 0f, WorkPieceSize, light, viewProj, ref atlasBound);
         if (state.Leather > 0)
-            DrawPile(profile.ResultId, state.Leather, 1f, cell + new Vector3(0.5f, VatFloorY, 0.5f), 0f, WorkPieceSize,
+            DrawPile(state.Bath!.ResultId, state.Leather, 1f, cell + new Vector3(0.5f, VatFloorY, 0.5f), 0f, WorkPieceSize,
                 light, viewProj, ref atlasBound);
     }
 

@@ -1,7 +1,0 @@
-{
-  "result": "item/silver_cap",
-  "count": 1,
-  "ingredients": [
-    { "item": "item/silver_ring", "count": 5 }
-  ]
-}

@@ -1,0 +1,7 @@
+{
+  // Quenched in water, the hot coil hardens into two lengths of steel chain: a steel bloom per length, the dearest chain
+  // short of magmasteel.
+  "input": "item/hot_steel_chain",
+  "result": "item/steel_chain",
+  "count": 2
+}

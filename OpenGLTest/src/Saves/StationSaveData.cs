@@ -308,6 +308,10 @@ public sealed class StationSaveData
         public int[]? Carburize { get; set; }
         public float CarburizeProgress { get; set; }
         public float CarburizeHeat { get; set; }
+
+        /// <summary>Whether a carburizing smeltery's part (the sealed retort) is fitted; absent in a save from before
+        /// furnaces took parts, whose smeltery counts as fitted so it keeps working.</summary>
+        public bool? Retort { get; set; }
     }
 
     /// <summary>One bloomery structure, keyed by its anchor cell.</summary>
@@ -349,6 +353,17 @@ public sealed class StationSaveData
         /// <summary>How many of <see cref="Finished"/> wait.</summary>
         public int FinishedCount { get; set; }
 
+        /// <summary>The second input stacked beside the stack (a chain piece's lining), by content name; absent when
+        /// none is.</summary>
+        public string? Extra { get; set; }
+
+        /// <summary>How many of <see cref="Extra"/> are stacked.</summary>
+        public int ExtraCount { get; set; }
+
+        /// <summary>The result the station last finished, by content name, which a trip hammer on it picks again; absent
+        /// when none.</summary>
+        public string? Repeat { get; set; }
+
         /// <summary>The result of the recipe picked for the stack, by content name; absent when none is.</summary>
         public string? Selected { get; set; }
 
@@ -370,6 +385,10 @@ public sealed class StationSaveData
 
         /// <summary>Tannin units in it.</summary>
         public int Bark { get; set; }
+
+        /// <summary>The batch's input, which names its bath, by content name; absent in a save from before the vat had
+        /// baths (its batch is the vat's own) and while it holds neither a batch nor a result.</summary>
+        public string? Input { get; set; }
 
         /// <summary>Inputs in the batch.</summary>
         public int Hides { get; set; }

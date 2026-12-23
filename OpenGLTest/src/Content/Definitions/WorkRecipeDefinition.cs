@@ -24,6 +24,11 @@ public sealed class WorkRecipeDefinition
     /// <summary>What the work leaves besides the result (a bloom's slag); optional.</summary>
     public ByproductDefinition? Byproduct { get; set; }
 
+    /// <summary>A second input the work takes besides <see cref="Input"/>, stacked beside it on the station (the leather
+    /// lining or the plates of a chain armor piece): <c>{"item": "item/leather", "count": 2}</c>, the byproduct's shape.
+    /// Optional; not on a pool station.</summary>
+    public ByproductDefinition? Extra { get; set; }
+
     /// <summary>An item the finished result waits on the station for (<c>item/salt</c>): a right-click with it spends
     /// one and hands one result over. Optional; without it the result drops at once.</summary>
     public string? CollectWith { get; set; }

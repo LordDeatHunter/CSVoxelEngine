@@ -1,6 +1,5 @@
 {
-  // Steel Boots: forged hot from steel blooms and quenched (PR-6), between iron and
-  // magmasteel.
+  // Steel Boots: hammered on the anvil from steel chain and a centipede leather lining (recipes/forge/steel_boots.json).
   "name": "Steel Boots",
   "texture": "assets/textures/items/steel_boots.png",
   "rarity": "uncommon",

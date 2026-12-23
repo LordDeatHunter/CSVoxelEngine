@@ -1,0 +1,10 @@
+{
+  // The silver gloves: 16 lengths of silver chain stacked on the anvil with a leather lining beside them ("extra"), picked
+  // with a smithing hammer's right-click and hammered out.
+  "input": "item/silver_chain",
+  "inputCount": 16,
+  "extra": { "item": "item/leather", "count": 1 },
+  "result": "item/silver_gloves",
+  "count": 1,
+  "hits": 7
+}

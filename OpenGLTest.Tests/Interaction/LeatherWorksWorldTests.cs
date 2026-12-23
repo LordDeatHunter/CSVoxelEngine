@@ -142,7 +142,7 @@ public sealed class LeatherWorksWorldTests : IDisposable
         Assert.Equal(profile.WaterId, bucket.Id);
         Assert.True(inventory.Add(bucket.Id));
         Assert.True(inventory.Add(profile.TanninId, 2));
-        Assert.True(inventory.Add(profile.InputId, 2));
+        Assert.True(inventory.Add(profile.First.InputId, 2));
         var eye = player.Context.Eye;
         player.Aim(eye, Vector3.Normalize(cell + new Vector3(0.5f, 0.6f, 0.5f) - eye));
         bool Click() => _world.World.Interactions.TryVatInteract(World.InteractionReach, player.Context);
@@ -157,22 +157,22 @@ public sealed class LeatherWorksWorldTests : IDisposable
         Assert.True(Hold(profile.TanninId));
         Assert.True(Click());
         Assert.True(Click());
-        Assert.True(Hold(profile.InputId));
+        Assert.True(Hold(profile.First.InputId));
         Assert.True(Click());
         Assert.True(Click());
         var state = _world.World.Smithing.Vats.StateAt(x, y, z)!;
         Assert.True(TanningRules.CanTan(state));
 
         // The world's own frame tans it
-        for (var t = 0f; t <= profile.Seconds + 1f; t += 0.5f)
+        for (var t = 0f; t <= profile.First.Seconds + 1f; t += 0.5f)
             _world.World.Smithing.Update(0.5f, _world.World.GetChunkManager(), _world.World.DropSpawner);
-        Assert.Equal(2 * profile.ResultPerInput, state.Leather);
+        Assert.Equal(2 * profile.First.ResultPerInput, state.Leather);
 
         var coal = ContentRegistry.RequireItem("coal").Id;
         Assert.True(inventory.Add(coal));
         Assert.True(Hold(coal));
         Assert.True(Click());
-        Assert.Equal(2 * profile.ResultPerInput, inventory.CountFor(profile.ResultId));
+        Assert.Equal(2 * profile.First.ResultPerInput, inventory.CountFor(profile.First.ResultId));
         Assert.True(state.IsEmpty);
     }
 }

@@ -1,7 +1,8 @@
 {
   // A tanning vat: an open plank tub (models/block/tanning_vat.json) that tans salted hides into leather
-  // (TanningVatManager). Fill it with a water bucket, add bark (one unit per hide) and up to four salted hides; it tans
-  // the batch while it has water and bark enough, and an empty hand collects the leather.
+  // (TanningVatManager). Fill it with a water bucket, add bark (one unit per hide, two per centipede hide) and up to
+  // four salted hides of one kind; it tans the batch while it has water and bark enough, and an empty hand collects the
+  // leather.
   "name": "Tanning Vat",
   "description": "Fill it with water, add bark and salted hides, and it tans them into leather. Collect the leather with an empty hand.",
   "model": "block/tanning_vat",
@@ -15,7 +16,11 @@
     "water": "item/water_bucket",
     "capacity": 4,
     "seconds": 75,
-    "liquid": 0.75
+    "liquid": 0.75,
+    // A salted centipede hide is tougher: twice the bark and a longer bath for the higher-grade leather
+    "baths": [
+      { "input": "item/salted_centipede_hide", "result": "item/centipede_leather", "count": 2, "tannin": 2, "seconds": 150 }
+    ]
   },
   "castsAO": false,
   "collidesByHitbox": true,

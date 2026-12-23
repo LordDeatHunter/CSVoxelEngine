@@ -11,7 +11,8 @@ namespace VoxelEngine.Simulation;
 /// heat band. It runs the bloomery's heat model (<see cref="BloomeryRules"/>): the heat decays, a landing on a bellows
 /// at a tuyere adds to it at most once per <see cref="BloomeryConfig.PumpCooldownSeconds"/>, the unit progresses in the
 /// band and runs back under it, never losing a bloom. Finished steel blooms wait until an empty hand collects them.
-/// GL-free.
+/// A profile with a <see cref="CarburizeProfile.Fitting"/> (the sealed retort) packs nothing until that part is fitted
+/// (<see cref="Fitted"/>), and a broken smeltery hands the part back with what it held. GL-free.
 /// </summary>
 public sealed class KilnCarburizer
 {
@@ -33,6 +34,20 @@ public sealed class KilnCarburizer
     /// <summary>Seconds until a bellows landing counts again.</summary>
     public float PumpCooldown;
 
+    /// <summary>Whether the profile's part (<see cref="CarburizeProfile.Fitting"/>) is fitted.</summary>
+    public bool Fitted;
+
+    /// <summary>Whether it works under <paramref name="profile"/>: its part is fitted, or it needs none.</summary>
+    public bool Works(CarburizeProfile profile) => Fitted || profile.Fitting == null;
+
+    /// <summary>Fits the profile's part; false when it needs none or has it already.</summary>
+    public bool TryFit(CarburizeProfile profile)
+    {
+        if (profile.Fitting == null || Fitted) return false;
+        Fitted = true;
+        return true;
+    }
+
     /// <summary>Whether nothing is packed in or waiting.</summary>
     public bool IsEmpty => Blooms == 0 && Coke == 0 && Done == 0;
 
@@ -42,6 +57,7 @@ public sealed class KilnCarburizer
     /// <summary>Packs one <paramref name="itemId"/> in: the profile's input or carburizer, up to its cap.</summary>
     public bool TryLoad(ushort itemId, CarburizeProfile profile)
     {
+        if (!Works(profile)) return false;
         if (itemId == profile.InputId && Blooms < profile.Cap)
         {
             Blooms++;
@@ -104,9 +120,12 @@ public sealed class KilnCarburizer
         return true;
     }
 
-    /// <summary>Everything packed in or waiting, one id per unit: what a broken smeltery drops. Empties it.</summary>
+    /// <summary>Everything packed in or waiting, one id per unit, and its fitted part: what a broken smeltery drops.
+    /// Empties it.</summary>
     public void Spill(List<ushort> output, CarburizeProfile profile)
     {
+        if (Fitted && profile.Fitting is { } fitting) output.Add(fitting.ItemId);
+        Fitted = false;
         for (var i = 0; i < Blooms; i++) output.Add(profile.InputId);
         for (var i = 0; i < Coke; i++) output.Add(profile.CarburizerId);
         TryCollect(output, profile);

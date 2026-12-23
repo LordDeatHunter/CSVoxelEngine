@@ -10,6 +10,12 @@
   "multiblock": {
     "part": "block/bloomery_part",
     "source": "block/bloomery_bricks",
+    // The finished cube becomes the bloomery only around a found tuyere (StationFittingInteraction); breaking it hands
+    // the tuyere back.
+    "fitting": {
+      "item": "item/masters_tuyere",
+      "hint": "A bloomery needs a Master's Tuyere fitted: search the jungle's underground mining camps."
+    },
     // Iron-bound shaft bloomery with a tapping arch, twin tuyeres and an open charging throat.
     "boxes": [
       { "min": [0, 0, 0], "max": [2, 0.3125, 2] },

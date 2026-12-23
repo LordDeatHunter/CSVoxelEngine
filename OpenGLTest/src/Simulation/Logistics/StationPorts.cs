@@ -103,11 +103,13 @@ public sealed class StationPorts(
             {
                 // Only the one item the port names: anything else would collect or take the batch back out
                 if (smithing.Vats.StateAt(x, y, z)?.Profile is not { } profile) return false;
-                var wanted = port == StationPort.Hides ? profile.InputId : profile.TanninId;
-                return id == wanted && smithing.Vats.TryUse(anchor, id, 0, out _);
+                var wanted = port == StationPort.Hides ? profile.BathFor(id) != null : id == profile.TanninId;
+                return wanted && smithing.Vats.TryUse(anchor, id, 0, out _);
             }
             case StationPort.Stack:
                 return smithing.WorkStations.TryStack(anchor, id);
+            case StationPort.Extra:
+                return smithing.WorkStations.TryStack(anchor, id, asExtra: true);
             default:
                 return false;
         }

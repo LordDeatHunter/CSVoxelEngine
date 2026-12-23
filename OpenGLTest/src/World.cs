@@ -652,10 +652,12 @@ public class World
             FluidPipes = new FluidPipeManager(_kilns, _casting);
             Power = new PowerManager(cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
                 at => FluidPipes.SuppliesWater(_chunkManager, at)));
-            // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length
+            // A trip hammer's stroke is a hand's hammer hit on the work station under it, its gap the stroke's own length;
+            // with nothing picked it works the station's last result again, so a piped station keeps making it
             Machines = new MachineManager(cell => FluidPipes.SuppliesWater(_chunkManager, cell),
-                (cell, gap) => Interactions?.WorkStationHit(new Vector3(cell.X, cell.Y - 1, cell.Z), gap, gap, null),
-                cell => _smithing.WorkStations.StateAt(cell.X, cell.Y - 1, cell.Z)?.Workable != null);
+                (cell, gap) => Interactions?.WorkStationHit(new Vector3(cell.X, cell.Y - 1, cell.Z), gap, gap, null,
+                    machine: true),
+                cell => _smithing.WorkStations.StateAt(cell.X, cell.Y - 1, cell.Z)?.MachineWorkable != null);
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));

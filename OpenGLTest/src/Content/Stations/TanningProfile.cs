@@ -1,17 +1,30 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace VoxelEngine.Content.Stations;
 
 /// <summary>
 /// How one kind of tanning vat behaves, compiled from its block's <c>tanning</c> object (<see cref="BlockType.Tanning"/>):
-/// what it tans into what, what keeps it working and how long a batch takes. The rules every vat shares live in
-/// <see cref="Simulation.Leatherwork.TanningRules"/>.
+/// the baths it tans (its own input first, then any listed under <c>baths</c>), what keeps it working and how much it
+/// holds. The rules every vat shares live in <see cref="Simulation.Leatherwork.TanningRules"/>.
 /// </summary>
-/// <param name="InputId">The item it tans (<c>input</c>: the salted hide).</param>
-/// <param name="ResultId">What a tanned input becomes (<c>result</c>: leather).</param>
-/// <param name="ResultPerInput">How many of the result one input makes (<c>count</c>).</param>
-/// <param name="TanninId">The item that tans (<c>tannin</c>: bark); one unit is spent per input tanned.</param>
+/// <param name="Baths">The kinds of batch it tans, the block's own <c>input</c> first; never empty, no input twice.</param>
+/// <param name="TanninId">The item that tans (<c>tannin</c>: bark).</param>
 /// <param name="WaterId">The item that fills it (<c>water</c>: a water bucket, which hands back its emptied self).</param>
-/// <param name="Capacity">How many inputs one batch holds, and how many tannin units the vat holds (<c>capacity</c>).</param>
-/// <param name="Seconds">Seconds a batch takes while it has water and tannin enough (<c>seconds</c>).</param>
+/// <param name="Capacity">How many inputs one batch holds (<c>capacity</c>).</param>
 /// <param name="LiquidY">Height of the liquid's surface in the cell, 0..1 (<c>liquid</c>).</param>
-public sealed record TanningProfile(ushort InputId, ushort ResultId, int ResultPerInput, ushort TanninId, ushort WaterId,
-    int Capacity, float Seconds, float LiquidY);
+public sealed record TanningProfile(IReadOnlyList<TanningBath> Baths, ushort TanninId, ushort WaterId, int Capacity,
+    float LiquidY)
+{
+    /// <summary>The vat's own bath, which an empty vat names.</summary>
+    public TanningBath First => Baths[0];
+
+    /// <summary>The bath that tans <paramref name="inputId"/>, or null when the vat takes no such input.</summary>
+    public TanningBath? BathFor(ushort inputId) => Baths.FirstOrDefault(b => b.InputId == inputId);
+
+    /// <summary>The most tannin units the vat holds: enough for a full batch of its thirstiest bath.</summary>
+    public int BarkCap => Capacity * Baths.Max(b => b.TanninPerInput);
+
+    /// <summary>The most finished results that can wait in it: a full batch of its most generous bath.</summary>
+    public int ResultCap => Capacity * Baths.Max(b => b.ResultPerInput);
+}

@@ -1,0 +1,9 @@
+{
+  // The first smithing hammer's head, poured in the fired hammer mold, so the anvil works before bronze.
+  "mold": "block/fired_mold_hammer",
+  "fluid": "copper",
+  "amountMl": 400,
+  "coolSeconds": 2,
+  "result": "item/copper_hammer_head",
+  "count": 1
+}

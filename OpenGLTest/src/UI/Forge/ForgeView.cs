@@ -66,8 +66,16 @@ public sealed class ForgeView
     /// the pool is empty. 0 when there is neither.</summary>
     public ushort PricedInputId => InputId != 0 ? InputId : Recipes.Count > 0 ? Recipes[0].InputId : (ushort)0;
 
-    /// <summary>Whether the stack shown pays for <paramref name="recipe"/>.</summary>
-    public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount;
+    /// <summary>The second input stacked beside the stack (a chain piece's lining), 0 for none.</summary>
+    public ushort ExtraId { get; private set; }
+
+    /// <summary>How many of <see cref="ExtraId"/> are stacked.</summary>
+    public int ExtraCount { get; private set; }
+
+    /// <summary>Whether the stack shown pays for <paramref name="recipe"/>, its second input included.</summary>
+    public bool Affords(WorkRecipe recipe) => InputId == recipe.InputId && InputCount >= recipe.InputCount
+                                              && (recipe.ExtraId == 0
+                                                  || (ExtraId == recipe.ExtraId && ExtraCount >= recipe.ExtraCount));
 
     /// <summary>The pointer in canvas units, for the hover look; null when there is none.</summary>
     public Vector2? Hover { get; set; }
@@ -85,6 +93,8 @@ public sealed class ForgeView
         Cell = cell;
         InputId = 0;
         InputCount = 0;
+        ExtraId = 0;
+        ExtraCount = 0;
         Station = null;
         Pool = false;
         BareHanded = false;
@@ -94,11 +104,15 @@ public sealed class ForgeView
         _shown = false;
     }
 
-    /// <summary>Shows the station's current stack and pick; the cards are rebuilt only when the stack changed.</summary>
-    public void Show(WorkStationProfile profile, string title, ushort inputId, int count, ushort selectedResultId)
+    /// <summary>Shows the station's current stack, its second input and its pick; the cards are rebuilt only when the
+    /// stack changed.</summary>
+    public void Show(WorkStationProfile profile, string title, ushort inputId, int count, ushort selectedResultId,
+        ushort extraId = 0, int extraCount = 0)
     {
         SelectedResultId = selectedResultId;
         Title = title;
+        ExtraId = extraId;
+        ExtraCount = extraCount;
         var station = profile.Recipes;
         if (_shown && station == Station && inputId == InputId && count == InputCount) return;
         _shown = true;

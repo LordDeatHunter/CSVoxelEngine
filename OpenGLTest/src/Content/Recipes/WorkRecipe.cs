@@ -7,8 +7,11 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class WorkRecipe
 {
     public WorkRecipe(string name, string station, ushort inputId, int inputCount, ushort resultId, int resultCount,
-        int hits, ushort byproductId = 0, int byproductCount = 0, ushort collectWithId = 0)
+        int hits, ushort byproductId = 0, int byproductCount = 0, ushort collectWithId = 0, ushort extraId = 0,
+        int extraCount = 0)
     {
+        ExtraId = extraId;
+        ExtraCount = extraCount;
         Name = name;
         Station = station;
         InputId = inputId;
@@ -33,6 +36,13 @@ public sealed class WorkRecipe
 
     /// <summary>How many of the input the work takes off the station.</summary>
     public int InputCount { get; }
+
+    /// <summary>The second input the work takes, stacked beside the first (a chain tunic's leather lining), 0 for
+    /// none.</summary>
+    public ushort ExtraId { get; }
+
+    /// <summary>How many of <see cref="ExtraId"/> the work takes off the station.</summary>
+    public int ExtraCount { get; }
 
     /// <summary>What the work makes.</summary>
     public ushort ResultId { get; }
