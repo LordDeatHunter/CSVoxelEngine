@@ -375,6 +375,54 @@
       "growth": 4,
       "time": 4
     },
+    "copper_ingot": {
+      "metal": 12,
+      "storm": 4
+    },
+    "tin_ingot": {
+      "metal": 12,
+      "echo": 4
+    },
+    "bronze_ingot": {
+      "metal": 16,
+      "earth": 4
+    },
+    "lead_ingot": {
+      "metal": 12,
+      "gravity": 4
+    },
+    "silver_ingot": {
+      "metal": 12,
+      "light": 4,
+      "soul": 4
+    },
+    "gold_ingot": {
+      "metal": 12,
+      "light": 4
+    },
+    "electrum_ingot": {
+      "metal": 12,
+      "light": 4,
+      "storm": 4
+    },
+    "pewter_ingot": {
+      "metal": 12,
+      "earth": 4
+    },
+    "sterling_ingot": {
+      "metal": 12,
+      "light": 4,
+      "soul": 4
+    },
+    "magmasteel_ingot": {
+      "metal": 16,
+      "fire": 12
+    },
+    "refined_vulcanite": {
+      "metal": 16,
+      "fire": 12,
+      "earth": 4
+    },
     "fireclay_ball": {
       "earth": 8,
       "fire": 4
@@ -409,6 +457,53 @@
       "earth": 12,
       "fire": 8,
       "mirror": 12
+    },
+    "crushed_copper": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_copper": {
+      "metal": 12
+    },
+    "copper_flecks": {
+      "metal": 4
+    },
+    "crushed_tin": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_tin": {
+      "metal": 12
+    },
+    "tin_flecks": {
+      "metal": 4
+    },
+    "crushed_lead": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_lead": {
+      "metal": 12
+    },
+    "lead_flecks": {
+      "metal": 4
+    },
+    "crushed_silver": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_silver": {
+      "metal": 12
+    },
+    "silver_flecks": {
+      "metal": 4
+    },
+    "crushed_gold": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_gold": {
+      "metal": 12
     }
   }
 }

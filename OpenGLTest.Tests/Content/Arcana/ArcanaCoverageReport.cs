@@ -56,8 +56,21 @@ internal static class ArcanaCoverageReport
         foreach (var aspect in ArcanaRegistry.Catalog.Base)
             text.AppendLine($"  {aspect.Id,-8} {carriers.GetValueOrDefault(aspect.Id),4} / {carriers.GetValueOrDefault(aspect.Id + "+"),3}"
                             + $"   ({aspect.Studies} / {aspect.Greater.Studies})");
+        text.AppendLine("Samples:");
+        foreach (var name in Samples)
+            if (SaveNames.TryResolve(name, out var id))
+                text.AppendLine($"  {name,-24} {table.OriginOf(id),-7} "
+                                + string.Join(", ", table.For(id).Select(a => $"{a.Key} {a.Amount}")));
         return text.ToString();
     }
+
+    // A few well-known things across the origins, to eyeball the numbers
+    private static readonly string[] Samples =
+    [
+        "block/stone", "block/cobblestone", "block/oak_log", "item/plank", "block/oak_planks", "block/torch", "block/glass_pane",
+        "item/bread", "item/copper_ingot", "item/bronze_pickaxe", "item/iron_sword", "item/steel_tunic", "block/workbench",
+        "item/clock", "item/ember_heart", "block/boiler",
+    ];
 
     private static string Name(ushort id) => SaveNames.NameOf(id) ?? $"id {id}";
 }

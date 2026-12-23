@@ -37,7 +37,7 @@ internal static class ArcanaSourceLoader
         var seeds = new Dictionary<int, double[]>(listed);
         for (var id = 0; id < idCount; id++)
             if (family[id] is { } value && !made.Contains(id) && !seeds.ContainsKey(id)) seeds[id] = value;
-        var derived = RecipeAspects.Derive(seeds, makings, width);
+        var derived = RecipeAspects.Derive(seeds, makings, width, Settle);
 
         var byId = new AspectAmount[]?[idCount];
         var origins = new SourceOrigin[idCount];
@@ -131,6 +131,20 @@ internal static class ArcanaSourceLoader
         var value = new double[width];
         foreach (var a in amounts) value[a.Aspect.Index * 2 + a.Tier - 1] += a.Amount;
         return value;
+    }
+
+    // An offer as the whole amounts a thing shows: floored, only the strongest MaxAspectsPerThing kept
+    private static double[] Settle(double[] value)
+    {
+        var settled = new double[value.Length];
+        for (var k = 0; k < value.Length; k++)
+            // A hair over the floor keeps 2.9999999 from a chain of 0.8s at 2
+            settled[k] = Math.Floor(value[k] + 1e-9);
+        var kept = Enumerable.Range(0, value.Length).Where(k => settled[k] > 0)
+            .OrderByDescending(k => settled[k]).ThenBy(k => k).Take(ArcanaConfig.MaxAspectsPerThing).ToHashSet();
+        for (var k = 0; k < value.Length; k++)
+            if (!kept.Contains(k)) settled[k] = 0;
+        return settled;
     }
 
     // A value vector as amounts: floored, zeros dropped, the strongest MaxAspectsPerThing kept, in Order

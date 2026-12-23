@@ -4,6 +4,9 @@
     "stone": {
       "earth": 16
     },
+    "cobblestone": {
+      "earth": 16
+    },
     "dirt": {
       "earth": 12,
       "growth": 4

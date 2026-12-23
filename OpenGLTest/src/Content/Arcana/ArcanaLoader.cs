@@ -188,6 +188,11 @@ internal static class ArcanaLoader
     private static void LinkOpposites(List<ArcanaAspect> aspects, Dictionary<string, ArcanaAspect> byId,
         Dictionary<string, (ArcanaAspectDefinition Definition, string Path)> definitions)
     {
+        // Unknown ids first, so the error names the file that holds the bad id
+        foreach (var (definition, path) in definitions.Values)
+            if (definition.Opposite != null && !byId.ContainsKey(definition.Opposite))
+                throw new InvalidOperationException(
+                    $"Arcana aspect '{path}' names opposite '{definition.Opposite}', which is not a base aspect.");
         foreach (var aspect in aspects)
         {
             var (definition, path) = definitions[aspect.Id];
@@ -198,9 +203,7 @@ internal static class ArcanaLoader
                         $"Arcana aspect '{other}' names opposite '{aspect.Id}', whose file '{path}' names none back: opposites must be mutual.");
                 continue;
             }
-            if (!byId.TryGetValue(definition.Opposite!, out var opposite))
-                throw new InvalidOperationException(
-                    $"Arcana aspect '{path}' names opposite '{definition.Opposite}', which is not a base aspect.");
+            var opposite = byId[definition.Opposite];
             if (opposite == aspect)
                 throw new InvalidOperationException($"Arcana aspect '{path}' is its own opposite.");
             if (definitions[opposite.Id].Definition.Opposite != aspect.Id)
