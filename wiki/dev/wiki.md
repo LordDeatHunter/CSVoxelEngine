@@ -50,7 +50,7 @@ To refresh them, from `OpenGLTest/` run each scenario in a Release build (`VOXEL
 cd wiki
 npm install
 npm run dev      # regenerates the data, then serves with hot reload
-npm run trees    # export tree growth data (needs the .NET 10 SDK)
+npm run trees    # export tree growth data and the lava sheet as the game shows it (needs the .NET 10 SDK)
 npm test         # generator, animation and tree-shape tests
 npm run build    # the full production build
 ```

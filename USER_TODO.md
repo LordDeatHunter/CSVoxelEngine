@@ -6,6 +6,17 @@
 > Current list as of 2026-11-14. Sound features still missing wait in `plans/TODO.md` (`M-26`); synthesized
 > stand-in clips are listed under "Sounds".
 
+## Blocks
+
+- [ ] **Lava** — `blocks/lava.png` (6x6 sheet of 128x128 frames, 32 used: each frame is a 4x4-block pattern),
+  `blocks/lava.aseprite` (layers `melt` and `rocks`) and `blocks/lava_still.png`, all from
+  `tools/generate-lava-texture.py`, after the Magma Elemental's old puddle. A replacement keeps: the frame size and
+  count `lava.json`'s `spritesheet` declares (or changes them there), every frame tiling on all four sides and the
+  loop closing; `lava.png` in *stored* colors (the shader brightens red-dominant texels, see `LavaGlow`: paint in
+  the generator's stored palette, or the lake turns yellow; `LavaGlowTests` catches it); `lava.png`'s alpha as the key the shader reads (`LavaPatches`: 255 on veins, a band and rank per plate and per rock;
+  not opacity; `LavaPatchesTests` checks it) and the four melt colors of `LAVA_RAMP`; `lava_still.png` 32x32,
+  tiling alone, in display colors. Hand edits are lost on a re-run of the generator: retire it then.
+
 ## Items
 
 - [ ] **Arid strata** — `blocks/ochre_clay.png`.

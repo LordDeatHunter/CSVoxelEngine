@@ -296,7 +296,10 @@ uniform float uRippleLevel;
 uniform vec3 uLodLeafColor;
 // Atlas slice of the lava tile: fluid fragments on this layer glow instead of refracting.
 uniform float uLavaLayer;
-// The lava spritesheet: uLavaFrames animation frames in consecutive layers from uLavaLayer, cycled at uLavaFps.
+// The lava spritesheet: uLavaFrames animation frames from uLavaLayer, cycled at uLavaFps. One frame is a pattern
+// uLavaSpan blocks wide and high, one layer per block (row by row), so a frame takes uLavaSpan * uLavaSpan
+// consecutive layers (TextureSheet.LayerOf); 0, the DevStudio's default, counts as 1.
+uniform float uLavaSpan;
 // One frame (the DevStudio's default) is the plain tile.
 uniform float uLavaFrames;
 uniform float uLavaFps;
@@ -594,6 +597,96 @@ float FoamField(vec2 p, float t) {
          + 0.4 * ValueNoise(p * 4.3 + vec2(-t * 0.13, t * 0.27));
 }
 
+// The lava tile's key (its alpha; tools/generate-lava-texture.py writes it, LavaPatches is the GL-free twin): 255 is a
+// vein, which never changes; below it three bands, each a first value plus a rank: a bright plate, a dark plate, a rock.
+const float LAVA_KEY_BRIGHT = 160.0;
+const float LAVA_KEY_DARK = 190.0;
+const float LAVA_KEY_ROCK = 220.0;
+const float LAVA_KEY_PLATE_STEPS = 29.0;
+const float LAVA_KEY_ROCK_STEPS = 34.0;
+// The melt's four stored colors, coolest first (ember, dark plate, bright plate, vein yellow), as the atlas returns
+// them (linear): the generator's stored palette.
+const vec3 LAVA_RAMP[4] = vec3[4](
+    vec3(0.045186, 0.009134, 0.008023), vec3(0.093059, 0.028426, 0.009134),
+    vec3(0.194618, 0.088656, 0.004025), vec3(0.467784, 0.361307, 0.015209));
+
+// How hot the lake runs at a point of the face's plane (one unit per block), 0..1 around 0.5: broad patches a dozen
+// blocks across. Still: a plate that changed while one watched would pop. GL-free twin: LavaPatches.Heat.
+float LavaHeatField(vec2 p) {
+    float n = 0.65 * ValueNoise(p * 0.085 + vec2(31.7, 12.3)) + 0.35 * ValueNoise(p * 0.21 + vec2(5.1, 47.9));
+    return clamp((n - 0.5) * 2.2 + 0.5, 0.0, 1.0);
+}
+
+// The share of the rocks that float at a point: all of them over most of the lake, down to a third in a bare patch.
+// GL-free twin: LavaPatches.RockShare.
+float LavaRockShare(vec2 p) {
+    float n = 0.6 * ValueNoise(p * 0.12 + vec2(71.3, 8.9)) + 0.4 * ValueNoise(p * 0.29 + vec2(19.4, 63.2));
+    return clamp(0.3 + (n - 0.2) * 2.4, 0.0, 1.0);
+}
+
+// A plate's texel as the patch shows it: in a cool patch the higher-ranked bright plates cool one step down the
+// ramp (body, heart and lit edge alike, so each becomes exactly a dark plate), in a hot one the lower-ranked dark
+// plates heat a step up; at most seven in ten change, and at heat 0.5 none. GL-free twin: LavaPatches.Step.
+vec3 LavaPlateAt(vec4 texel, float heat) {
+    float key = texel.a * 255.0;
+    bool bright = key < LAVA_KEY_DARK - 0.5;
+    float rank = (key - (bright ? LAVA_KEY_BRIGHT : LAVA_KEY_DARK)) / LAVA_KEY_PLATE_STEPS;
+    int move = bright ? (rank > 0.3 + heat * 1.4 ? -1 : 0) : (rank < (heat - 0.5) * 1.4 ? 1 : 0);
+    if (move == 0) return texel.rgb;
+    int index = 0;
+    float nearest = 1e9;
+    for (int i = 0; i < 4; i++) {
+        vec3 d = texel.rgb - LAVA_RAMP[i];
+        float distance2 = dot(d, d);
+        if (distance2 < nearest) { nearest = distance2; index = i; }
+    }
+    return LAVA_RAMP[clamp(index + move, 0, 3)];
+}
+
+// The lava's texel at a world position, which need not be the fragment's own (a caller may pass a position and a tile
+// coordinate carried along by the same offset to look the pattern up elsewhere). The pattern spans uLavaSpan blocks
+// each way, one atlas layer per block: frameLayer is the first layer of the frame to show, uv the tile coordinate the
+// mesh carries (one unit per block along the face's tangent and bitangent, which is also how the pattern is laid
+// out, on tops and sides alike) and worldPos says which block of the pattern that is. The block is taken from uv's
+// own whole part plus the face's constant offset between uv and position, so it turns over exactly where the tile
+// coordinate wraps, never a texel early. gradX/gradY are the undisplaced screen gradients of uv: fract() jumps at a
+// block edge, and the implicit ones would pick the coarsest mip there.
+vec4 LavaLookup(vec3 worldPos, vec2 uv, float frameLayer, vec2 gradX, vec2 gradY) {
+    float span = max(uLavaSpan, 1.0);
+    vec2 along = vec2(dot(worldPos, fTangent), dot(worldPos, fBitangent));
+    vec2 cell = floor(along - uv + 0.5) + floor(uv);
+    vec2 block = mod(cell, span);
+    vec3 at = vec3(fract(uv), frameLayer + block.y * span + block.x);
+    vec3 shown = textureGrad(uTextureAtlas, at, gradX, gradY).rgb;
+
+    // The patches: over many blocks the lake runs cooler here and hotter there, and carries more rock in one place
+    // than another, so the pattern's repeat does not line up into a grid from above. Whole plates and whole rocks
+    // change, never a wash: the tile's alpha is a key that names what each texel belongs to and that thing's rank
+    // (see LavaKey*), read unfiltered, and the change is added to the filtered color so far lava keeps its mips.
+    ivec2 size = textureSize(uTextureAtlas, 0).xy;
+    ivec2 texel = min(ivec2(fract(uv) * vec2(size)), size - 1);
+    vec4 own = texelFetch(uTextureAtlas, ivec3(texel, int(at.z + 0.5)), 0);
+    float key = own.a * 255.0;
+    if (key > 254.5 || key < LAVA_KEY_BRIGHT - 0.5) return vec4(shown, 1.0);
+    vec2 p = cell + (vec2(texel) + 0.5) / vec2(size);
+    float heat = LavaHeatField(p);
+    if (key < LAVA_KEY_ROCK - 0.5) return vec4(shown + LavaPlateAt(own, heat) - own.rgb, 1.0);
+
+    // A rock: in a bare patch the lower ranks sink, and the melt of another block of the pattern shows in its place
+    float rank = (key - LAVA_KEY_ROCK) / LAVA_KEY_ROCK_STEPS;
+    if (rank <= LavaRockShare(p)) return vec4(shown, 1.0);
+    vec3 under = LAVA_RAMP[1];
+    for (int i = 0; i < 2; i++) {
+        vec2 other = mod(block + (i == 0 ? vec2(2.0, 1.0) : vec2(1.0, 3.0)), span);
+        vec4 there = texelFetch(uTextureAtlas, ivec3(texel, int(frameLayer + other.y * span + other.x + 0.5)), 0);
+        float thereKey = there.a * 255.0;
+        if (thereKey > LAVA_KEY_ROCK - 0.5 && thereKey < 254.5) continue;
+        under = thereKey > 254.5 ? there.rgb : LavaPlateAt(there, heat);
+        break;
+    }
+    return vec4(shown + under - own.rgb, 1.0);
+}
+
 // The lava glow pulse's field: two octaves of value noise drifting slowly against each other, so
 // broad patches of the surface brighten and dim over seconds. 0..1. GL-free twin: LavaPulse.Field.
 float LavaPulseField(vec2 p, float t) {
@@ -844,13 +937,17 @@ void main() {
         wob1 = sin(fWorldPos.x * 2.1 + uTime * 1.6 + sin(fWorldPos.z * 1.7 + uTime * 1.1));
         wob2 = sin(fWorldPos.z * 2.7 - uTime * 1.9 + sin(fWorldPos.x * 1.3 - uTime * 0.8));
     }
-    // Lava frames are consecutive layers after the lava tile, so the layer a lava fragment samples
-    // is picked by the clock (the frame at the current fps), never by the mesh.
+    // The lava's layers follow the lava tile (uLavaFrames frames of uLavaSpan * uLavaSpan layers each), so the
+    // layer a lava fragment samples is picked by the clock (the frame at the current fps) and by where it lies in
+    // the world (LavaLookup), never by the mesh. sampleLayer is the first layer of the frame to show.
+    float lavaSpan = max(uLavaSpan, 1.0);
     float lavaFrame = float(fLayer) - uLavaLayer;
-    bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) - 0.5;
+    bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) * lavaSpan * lavaSpan - 0.5;
     float sampleLayer = float(fLayer);
-    if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0));
-    vec4 texColor = texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
+    if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0)) * lavaSpan * lavaSpan;
+    vec4 texColor = isLava
+        ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
+        : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
     // Leaf tiles have transparent holes; cut them out so the canopy sees through instead of
     // blending ghosts. The cutoff is a uniform: the opaque pass uses 0.5 for the leaf holes,
     // the translucent pass uses 0 so glass's faint interior blends instead of vanishing.

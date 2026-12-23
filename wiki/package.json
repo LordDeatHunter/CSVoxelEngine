@@ -8,7 +8,7 @@
     "build": "npm run data && vitepress build",
     "preview": "vitepress preview",
     "test": "node --test scripts/*.test.mjs",
-    "trees": "dotnet run --project ../OpenGLTest.WikiExport -c Release -- public/data/trees",
+    "trees": "dotnet run --project ../OpenGLTest.WikiExport -c Release -- public/data/trees public/data/sheets",
     "shots": "node scripts/optimize-screenshots.mjs"
   },
   "devDependencies": {

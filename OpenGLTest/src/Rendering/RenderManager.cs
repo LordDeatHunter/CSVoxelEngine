@@ -800,6 +800,7 @@ public class RenderManager : IDisposable
         var lavaSheet = TextureSheetRegistry.TryGet("lava");
         program.SetUniform("uLavaFrames", (float)(lavaSheet?.Frames ?? 1));
         program.SetUniform("uLavaFps", lavaSheet?.Fps ?? 0f);
+        program.SetUniform("uLavaSpan", (float)(lavaSheet?.Span ?? 1));
         program.SetUniform("uLavaNormalScale", SurfaceShadingConfig.LavaNormalScale);
         program.SetUniform("uLavaCatchLight", SurfaceShadingConfig.LavaCatchLightStrength);
         program.SetUniform("uLavaCatchPower", SurfaceShadingConfig.LavaCatchLightPower);

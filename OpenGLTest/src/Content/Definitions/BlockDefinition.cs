@@ -644,11 +644,12 @@ public sealed class BlockDefinition
 
     /// <summary>
     /// Marks <c>texture</c> as a spritesheet of animation frames (the lava). The atlas slices each frame into its
-    /// own layer and the fluid shader cycles through them at <c>fps</c>; see <see cref="VoxelEngine.Content.TextureSheet"/>.
+    /// own layers (one per block of its <c>span</c>) and the fluid shader cycles through them at <c>fps</c>; see
+    /// <see cref="VoxelEngine.Content.TextureSheet"/>.
     /// </summary>
     public SpritesheetDefinition? Spritesheet { get; set; }
 
-    /// <summary>The <c>spritesheet</c> object: the texture and its grid, the frame count and the playback rate.</summary>
+    /// <summary>The <c>spritesheet</c> object: the texture and its grid, the frame count, the playback rate and the span.</summary>
     public sealed class SpritesheetDefinition
     {
         /// <summary>The block texture file name, without extension, under <c>assets/textures/blocks</c>.</summary>
@@ -665,6 +666,9 @@ public sealed class BlockDefinition
 
         /// <summary>Frames per second; defaults to 8.</summary>
         public float? Fps { get; set; }
+
+        /// <summary>Blocks one frame's pattern spans each way; defaults to 1 (the frame is one tile).</summary>
+        public int? Span { get; set; }
     }
 
     /// <summary>Marks the block as a chest: a right-click opens it and it holds `slots` stacks, kept by the chest

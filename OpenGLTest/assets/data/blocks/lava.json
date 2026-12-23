@@ -2,7 +2,8 @@
   "name": "Lava",
   "model": { "parent": "block/cube_all", "textures": { "all": "lava" } },
   "fluid": true,
-  "spritesheet": { "texture": "lava", "cols": 6, "rows": 6, "frames": 32, "fps": 8 },
+  // One frame is a pattern 4x4 blocks wide (span), laid out by world position; tools/generate-lava-texture.py draws it
+  "spritesheet": { "texture": "lava", "cols": 6, "rows": 6, "frames": 32, "fps": 8, "span": 4 },
   "renderer": "fluid",
   "hardness": 0,
   "solid": false,

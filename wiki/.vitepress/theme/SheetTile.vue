@@ -17,7 +17,8 @@ async function load() {
   const b = (await loadData('blocks'))[props.block]
   if (!b?.sheet || !b.sheetTexture) return
   const sheet: Sheet = b.sheet
-  const url = withBase(`/assets/textures/blocks/${b.sheetTexture}.png`)
+  // The lava's file holds the colors the shader brightens: the exporter's copy shows it as the game does
+  const url = withBase(b.sheetShown ? `/data/sheets/${b.sheetTexture}.png` : `/assets/textures/blocks/${b.sheetTexture}.png`)
   const t0 = performance.now()
   const show = () => { style.value = sheetStyle(url, sheet, sheetFrame(sheet, (performance.now() - t0) / 1000)) }
   show()

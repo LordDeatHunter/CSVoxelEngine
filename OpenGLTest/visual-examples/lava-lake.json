@@ -1,0 +1,57 @@
+{
+  // The lava tile judged where it repeats most: a 48x48 lava lake dug into a flat test world, a lava fall off a
+  // stone block beside it and the Magma Elemental standing in the lake. Run from OpenGLTest/ with
+  // VOXEL_SCRIPT=visual-examples/lava-lake.json and VOXEL_TIME=147 (day) or 1494 (night). Shots land in
+  // visual/lava-lake/. The tile comes from tools/generate-lava-texture.py.
+  "testWorld": {
+    "floor": { "thickness": 16, "block": "basalt", "fill": "basalt" },
+    "shapes": [
+      { "shape": "box", "block": "lava", "min": [-24, -3, -70], "max": [23, 0, -23] },
+      { "shape": "box", "block": "stone", "min": [30, 1, -52], "max": [38, 12, -42] }
+    ]
+  },
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [0.5, 4, -19.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "lake_near", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 3.2, -22.5], "yaw": -90, "pitch": -38 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lake_at_feet", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 2.6, -21.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lake_grazing", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 16, 2.5], "yaw": -90, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lake_far", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 40, -14.5], "yaw": -90, "pitch": -52 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lake_above", "hideHud": true },
+    // Two frames a second apart: the plates drift and the veins pulse, nothing jumps
+    { "op": "teleport", "pos": [0.5, 5, -36.5], "yaw": -90, "pitch": -42 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "motion_a", "hideHud": true },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "motion_b", "hideHud": true },
+    // The fall: a bucket poured on the stone block's west edge, then its flowing top, the falling sheet and its foot
+    { "op": "teleport", "pos": [30.5, 15.5, -46.5], "yaw": -90, "pitch": -89 },
+    { "op": "give", "block": "item/lava_bucket" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "place" },
+    { "op": "teleport", "pos": [20.5, 8, -47.5], "yaw": 0, "pitch": -12 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "fall", "hideHud": true },
+    { "op": "teleport", "pos": [26.5, 4, -40.5], "yaw": -60, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "fall_close", "hideHud": true },
+    // The boss in the lake, its flares against the tile it was matched to
+    { "op": "spawn", "entity": "magma_elemental", "pos": [0.5, 1, -40.5] },
+    { "op": "teleport", "pos": [0.5, 5, -27.5], "yaw": -90, "pitch": -18 },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "boss", "hideHud": true },
+    { "op": "teleport", "pos": [0.5, 12, -28.5], "yaw": -90, "pitch": -42 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "boss_above", "hideHud": true }
+  ]
+}
