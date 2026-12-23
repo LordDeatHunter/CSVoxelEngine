@@ -1,0 +1,28 @@
+{
+  // The hoard a yeti guards at the back of its igloo: everything a plain igloo chest may hold, more frostburn and
+  // furs, a better chance of fur gear rolled a rarity higher, and the hearth stone more often than anywhere else.
+  // Rolled lazily when the chest is first opened or broken.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "igloo" } ] },
+    {
+      "rolls": 2,
+      "entries": [
+        { "item": "item/frostburn_shard", "weight": 4, "count": { "min": 2, "max": 5 } },
+        { "item": "item/yeti_fur", "weight": 3, "count": { "min": 2, "max": 4 } },
+        { "item": "item/yeti_claw", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/silver_ingot", "weight": 2, "count": { "min": 1, "max": 3 } }
+      ]
+    },
+    {
+      "chance": 0.6,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/yeti_fur_cloak", "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/yeti_fur_hood", "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/snow_boots", "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/yeti_claw_dagger" }
+      ]
+    },
+    { "chance": 0.45, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] }
+  ]
+}

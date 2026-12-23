@@ -182,6 +182,7 @@ public static class WorldSeed
         SkyCitadels.ResetCache();
         SkyTrees.ResetCache();
         TowerPlacement.ResetCache();
+        WorldGen.Igloos.IglooSites.ResetCache();
         WaystonePlacement.ResetCache();
         TerrainPeaks.ResetCaches();
         EarthPillars.ResetCache();

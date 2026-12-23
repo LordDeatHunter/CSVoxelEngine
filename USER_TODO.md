@@ -277,7 +277,15 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   blade that bulges outward and hooks at the tip, gold on its outer cutting edge.
 - [ ] **Frost tiles** — `blocks/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
   `igloo_lamp.png` (`tools/generate-progression-block-tiles.py`). Opaque and seamless; the igloo tiles keep the snow
-  tile's whites, the lamp's flame the frostburn ramp. No emissive mask was made for the lamp or the ore.
+  tile's whites, the lamp's flame the frostburn ramp. Their glow masks, `blocks_emissive/igloo_lamp.png` (the flame)
+  and `blocks_emissive/frostburn_ore.png` (the crystals), come from `tools/generate-emissive-masks.py`: redraw them
+  with the tiles.
+- [ ] **Frost lands finds** — `blocks/fur_pelt.png` (shaggy fur combed one way, in the yeti's gray-blue ramp; the
+  floor pelt and the drying rack's hide both use it, and the rack's posts borrow `oak_planks`), and the item sprites
+  `yeti_fur_hood.png`, `yeti_fur_cloak.png`, `snow_boots.png` (the leather cap, tunic and boots repainted in that
+  ramp), `yeti_claw_dagger.png` (the fang dagger repainted bone) and `hearth_stone.png` (a dark river stone with a
+  flame rune), all from `tools/generate-frost-lands-art.py`. The fur gear has no worn model yet (it draws as the
+  generic worn piece). Then delete the script.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
   on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `_side.png`,

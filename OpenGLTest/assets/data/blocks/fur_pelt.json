@@ -1,0 +1,16 @@
+{
+  // A yeti pelt spread on an igloo's floor (WorldGen/Igloos). Generated only; breaking it gives back a yeti fur.
+  // Placeholder tile from tools/generate-frost-lands-art.py (USER_TODO.md).
+  "name": "Fur Pelt",
+  "model": { "parent": "block/fur_pelt", "textures": { "texture": "fur_pelt" } },
+  "hardness": 1,
+  "sfx": "hit_grass",
+  "flammable": true,
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hasItem": false,
+  "needsSupport": true,
+  "loot": "fur_pelt",
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.0625, 0.9375] }
+}

@@ -237,6 +237,8 @@ public sealed class Yeti(EntityType type, Vector3 position, bool spawnIn = true)
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
         _charging = false;
+        // Somebody it cannot hurt (creative, flying) is only watched: no attack, and its anger runs out
+        if (target.IsImmune) return Vector3.Zero;
         var sees = SeesTarget(EyePoint, target, chunks);
         if (sees) _anger = YetiConfig.AngerSeconds;
 

@@ -15,8 +15,14 @@ namespace VoxelEngine.WorldGen.Structures;
 /// </summary>
 internal static class SurfaceStructureFootprints
 {
-    /// <summary>Whether any of those footprints overlaps the box [minX, maxX] x [minZ, maxZ].</summary>
+    /// <summary>Whether any of those footprints, or an igloo's (<see cref="Igloos.IglooSites"/>), overlaps the box
+    /// [minX, maxX] x [minZ, maxZ].</summary>
     internal static bool Meets(int minX, int minZ, int maxX, int maxZ) =>
+        MeetsOthers(minX, minZ, maxX, maxZ) || Igloos.IglooSites.Meets(minX, minZ, maxX, maxZ);
+
+    /// <summary><see cref="Meets"/> without the igloos, which ask it for their own sites: an igloo stands clear of
+    /// every other surface structure, and none of those reads an igloo.</summary>
+    internal static bool MeetsOthers(int minX, int minZ, int maxX, int maxZ) =>
         WaystonePlacement.SpawnIntersects(minX, minZ, maxX, maxZ)
         || WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(minX, minZ, maxX, maxZ)
         || RuinsMeet(minX, minZ, maxX, maxZ)

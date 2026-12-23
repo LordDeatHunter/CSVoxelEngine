@@ -226,6 +226,8 @@ internal sealed class MobDirector
             _wildlife.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_wildlife.DamageDealtThisFrame);
+            // A lived-in igloo's yeti stands by its fire once someone comes near
+            _world.Igloos?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime);
         }
 
         // The sky's galeraptors dive and its golems slam a shockwave into the ground

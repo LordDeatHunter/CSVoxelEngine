@@ -128,6 +128,19 @@ public sealed class StationSaveData
         public double BroodmotherKilledAt { get; set; }
     }
 
+    /// <summary>The igloos whose yeti has died (an igloo whose dweller never died has none).</summary>
+    public List<IglooData>? Igloos { get; set; }
+
+    /// <summary>One igloo's memory, keyed by its igloo cell (see <see cref="Simulation.Igloos.IglooDwellers"/>).</summary>
+    public sealed class IglooData
+    {
+        /// <summary>The igloo's cell as <c>int[2]</c> (cellX, cellZ).</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>When its yeti last died, on the lighting clock.</summary>
+        public double DwellerKilledAt { get; set; }
+    }
+
     /// <summary>One battle tower's lock state, keyed by its placement cell (see
     /// <see cref="Simulation.Tower.TowerManager"/>).</summary>
     public sealed class TowerData

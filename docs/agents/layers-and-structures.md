@@ -158,6 +158,50 @@ rope and lantern held, the cracks opening off the hall and never crossing a gall
 outpost lantern case in `ChestServerTests` (its hanging and standing lanterns reach a client lit);
 `visual-examples/outposts.json` (`VOXEL_TIME=147`).
 
+### Igloos
+
+An **igloo** is a domed hall of `igloo_bricks` on the snow of the frozen wasteland, and now and then on the taiga's
+(`WorldGen/Igloos/`, tuning `IglooConfig`, switch `Igloos`). `IglooSites` decides where, a pure function of (cell, seed):
+one hashed 176-block cell holds at most one, its single chance roll set by the biome of the tried center
+(`FrozenChance`, `TaigaChance`; a taiga site also needs snow on it), and up to `SiteAttempts` hashed centers are tried
+until one fits: dry, under the clouds (`SurfaceClearance`), every sampled column of the hall's disc within `MaxStep` of
+its center (which keeps it off water, steep ground and the frost cracks, whose cuts `RuinPlacement.HeightAt` already
+holds), a tunnel mouth at the hall's level on one of the four sides, clear of `FeatureExclusion`, of every hot
+spring's bowl (`HotSpringGenerator.Meets` over the whole footprint box) and of every other
+surface structure (`SurfaceStructureFootprints.MeetsOthers`; `SurfaceStructureFootprints.Meets` counts igloos in turn,
+so trees stand clear of them). A center keeps `Reach` from its cell's edges, so a chunk reads only its own cells'
+sites. An `IglooSite` records the hall's radius (7..10, so 15..21 across), the tunnel's way and length, a side dome on
+either hand (each needs its own level ground), a cellar (halls of radius 8 up) and whether it is **lived in**.
+
+`IglooBlueprint` builds a site's cells once, in a local volume round the center (`Keep` where it writes nothing): the
+dome is a one-brick shell on the pixel-circle rule `d² <= r² + r` over a brick floor and foundation, with a smoke hole
+over the fire; a side dome is the same shape raised against the hall, its cleared room cutting its own doorway, with a
+lamp, a plain chest and a pot; the **crawl tunnel** is one wide and two high, walled and roofed, with the ground beyond
+its mouth cleared; the cellar is a brick room under the back of the hall down three steps through the floor, with a
+lamp, a chest, an urn and a pot; four `igloo_lamp`s sit in the hall's wall, one per quarter (`MountLamp` takes the
+brick beside the diagonal where the round wall steps past it); the **fire pit** is a `brazier` on a 3x3 hearth of
+`cobbled_frost_stone`, which is what keeps a player warm (the brazier's `warms`; the lamps give light only). A lived-in
+hall holds the **hoard** (`igloo_hoard_chest`) at the back between a pot and an urn, `fur_pelt`s round the fire, two
+`drying_rack`s and bone piles by the door; an abandoned one keeps a plain `igloo_chest` among bones and a skull, bricks
+fallen out of its upper dome and snow drifted over the floor. Both chests are the Weathered Chest with their own loot
+tables (`igloo`, `igloo_hoard`; sealed by `LootChestSeal`); the hearth stone drops from them only.
+`IglooSites.Stamp` (stage `Igloos`, right after the towers, band `IglooSites.Band`) copies the part of each blueprint
+that lies in the chunk and nothing else, so no igloo writes across a chunk border. `/locate igloo`
+(`StructureLocator.TryFindIgloo`) lands on the doorstep.
+
+**The dweller** (`Simulation/Igloos/IglooDwellers`, built by `World` as `World.Igloos` on authoritative worlds, ticked
+by `MobDirector` after the wildlife): every `DwellerCheckSeconds`, a player who can be hunted within
+`DwellerWakeBlocks` of a lived-in hall gets its one yeti stood behind the fire (a yeti already in the hall is adopted
+instead). The yeti is an ordinary wildlife yeti, so clients see it as any other; it cannot follow through the tunnel,
+but its boulder and roar reach down it. Its death is remembered per igloo for `DwellerRespawnSeconds`
+(`StationSaveData.Igloos`, `Capture`/`Restore` with the stations).
+
+Measured over seeds 1337, 7, 42 and 2024 (Dynamic): 36..46% of frozen cells hold an igloo against 8..12% of taiga
+cells, and from a random point of the wasteland the nearest is a median 110..126 blocks away (90th percentile
+230..326), well under a few minutes' walk. `IglooTests` (determinism, level dry ground, each chunk generating its part
+of the one blueprint, the fire, lamps, chest and open way in, frozen against taiga), `IglooDwellersTests`, a
+`StampGateTests` row; `visual-examples/igloo.json` (`VOXEL_TIME=147` and `1494`).
+
 ### Structure templates and ruins
 
 A structure is a hand-authored template under `assets/data/structures/<name>.json`, loaded after the blocks by

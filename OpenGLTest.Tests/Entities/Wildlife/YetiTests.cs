@@ -85,6 +85,26 @@ public sealed class YetiTests
     }
 
     [Fact]
+    public void AnAngryYetiStandsDownOnceThePlayerItHuntedCanNoLongerBeHurt()
+    {
+        var chunks = Snowfield();
+        var manager = NewManager();
+        var yeti = Standing(manager, 8f, 8f);
+        var player = InFront(yeti, 3f);
+        Run(manager, chunks, [player], 3f);
+        Assert.True(yeti.IsProvoked);
+        Assert.True(yeti.AttackCount > 0);
+
+        // The player turns creative and stays put: no further attack starts, and the anger runs out
+        player.IsFlying = true;
+        Run(manager, chunks, [player], 2f);
+        var attacks = yeti.AttackCount;
+        Run(manager, chunks, [player], YetiConfig.AngerSeconds + 2f);
+        Assert.Equal(attacks, yeti.AttackCount);
+        Assert.False(yeti.IsProvoked);
+    }
+
+    [Fact]
     public void ItRoarsBeforeItStrikesAndTheRoarChillsEverybodyNearWithoutHurtingThem()
     {
         var chunks = Snowfield();

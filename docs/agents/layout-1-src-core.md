@@ -380,6 +380,8 @@ OpenGLTest/
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
       SpiderDenConfig.cs       # the spider dens: cell and chance, cavern size, cover, warp, cracks, web and bone density
+      IglooConfig.cs           # the igloos: cell and biome chances, hall, tunnel, side dome and cellar sizes, the fit
+                               #   rules, decay shares, the dweller's wake range and respawn
       StatusEffectConfig.cs    # status effects: the duration scale cap, the block writer's reach and write caps,
                                #   the mob tint strength, the particle emitter cap and rate
       SkyConfig.cs             # day length, sun and glare, sky dome, stars, moon, moonlight, aurora, clouds, wind,

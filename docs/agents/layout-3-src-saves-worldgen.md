@@ -242,6 +242,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   client's mirror from cells, the drawn spread pose
         SpiderDenManager.cs    # hatches a broken sac, bursts trampled and nearby sacs, raises each den's broodmother
                                #   with her saved respawn cooldown
+      Igloos/                  # the living igloos (see "Igloos")
+        IglooDwellers.cs       # stands a lived-in hall's yeti behind its fire when a player nears, with its saved
+                               #   respawn cooldown
       Caves/                   # cave spawning by cave biome, namespace VoxelEngine.Simulation.Caves (see "Cave mobs")
         CaveSpawnSearch.cs     # the cave spawn search's parameters: ring radii, tries, heights, light limits, allowed biomes
         CaveBiomeResolver.cs   # the delegate the search asks a standing cell's cave biome through (a test seam)
@@ -936,6 +939,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         Wetland.cs             # the wetland weights (province 411, wet, not cold, lowland; mangrove also warm and coastal),
                                #   the sea-level hummock profile (412) and the surface mud (413)
         WetlandFlora.cs        # the wetlands' flora stage: pool lily pads and reeds, bank ferns and grass, mangrove root tangles
+      Igloos/                  # the igloos of the frost lands (see "Igloos")
+        IglooSite.cs           # one igloo: its cell, center, floor, radius, tunnel way and length, side domes, cellar,
+                               #   lived-in flag and hash; Doorstep, its lazily built Blueprint
+        IglooBlueprint.cs      # an igloo's cells in a local volume: dome, side domes, crawl tunnel, cellar, lamps, the
+                               #   fire pit, the dressing and an abandoned hall's decay
+        IglooSites.cs          # where igloos stand (a hashed 176-block cell, the fit rules); TryGetSite (cached),
+                               #   TryFindAt, TryFindNearest, Meets, TopReaching, Band, Stamp
       Dens/                    # the spider dens (see "Spider dens")
         DenSite.cs             # one den: its cell, center, oval radii, flat floor, hash and cracks; Holds, Encloses, Heart
         SpiderDenSites.cs      # where dens sit (a hashed 256-block cell, a hashed depth), the warped shell distance, the

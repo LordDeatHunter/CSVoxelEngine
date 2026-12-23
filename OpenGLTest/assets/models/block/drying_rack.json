@@ -1,0 +1,10 @@
+{
+  // Two posts, a pole across them and a pelt hung from it. Authored facing north: the pelt is seen from -Z and +Z.
+  "textures": {"particle": "#wood"},
+  "elements": [
+    { "from": [1, 0, 7], "to": [3, 16, 9], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}} },
+    { "from": [13, 0, 7], "to": [15, 16, 9], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}} },
+    { "from": [1, 13, 7.25], "to": [15, 15, 8.75], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}} },
+    { "from": [4, 3, 7.5], "to": [12, 13, 8.5], "faces": {"north": {"texture": "#pelt"}, "south": {"texture": "#pelt"}, "west": {"texture": "#pelt"}, "east": {"texture": "#pelt"}, "up": {"texture": "#pelt"}, "down": {"texture": "#pelt"}} }
+  ]
+}
