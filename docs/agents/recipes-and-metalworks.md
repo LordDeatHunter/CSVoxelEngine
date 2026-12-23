@@ -53,7 +53,7 @@ old save loads, its uses ignored). `WorkbenchUpgradeTests`, `SawingTests`, the u
 Campfire recipes in
 `recipes/cook/<name>.json` as `{ "input", "result", "count", "cookSeconds" }`
 (`CookRecipeDefinition.cs` -> `CookRecipe`, one recipe per input, enforced) and quern recipes in
-`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, thrown out by the shared `DropManager.SpawnCrushed`) and work-station recipes in
+`recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, listed by `CrushRecipe.Outputs`, which a hammer's break drops through `DropManager.SpawnCrushed` and a quern hands to its pipes first) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table,
 `shape` for the potter's table) as
 `{ "input", "inputCount", "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
@@ -654,14 +654,25 @@ of the first stack in its chest that another end takes, and hands them to the de
 Items move at once, nothing travels inside a pipe. **Stations** are containers too: every station with an inventory has
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
-Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind, a tanning vat Hides, Tannin
-and Leather, a work station Stack (what its hits make waits for the hand its recipe names), a cast mold or basin Cast.
+Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
+Hides, Tannin and Leather, a work station Stack and Output, a stump Output, a cast mold or basin Cast.
 `Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
 rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStationAt`). Each pipe side also names a
 **port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into
 the first in-port that takes it (so fuel finds a kiln's hearth and ore a bloomery's charge); a pulling end takes
 everything waiting at that out-port, or on auto at each out-port in turn, hands it on, and what no end takes falls out
-on top of the station, like a machine's output. The port rides with the side's role on the station snapshot and in the
+on top of the station, like a machine's output. **Output** (`StationPort.Product`) is the port of the stations that
+throw their product out the moment it is made instead of holding it: a quern's crush (hand turned or shaft driven), a
+work station's finished work (by hand, or a trip hammer's stroke through `BlockInteractions.WorkStationHit`; work whose
+recipe names a `collectWith` hand still waits on the station) and a stump's split. They all go through one helper,
+`Simulation/Logistics/StationOutput` (`World.StationOutput`, authoritative only): `PipeManager.DeliverFromStation` hands
+the result, then each byproduct, to the item pipes against any cell of the station, first the sides that pull from it
+(on auto or on Output, the wrench's PULL), then every other linked side that is not NONE, each to the delivering ends of
+its network that are not the station itself; what none takes drops where it always did, with the same toss. So an
+unconfigured pipe from an anvil to a chest carries its work, while a pipe that only feeds the station (its chest side
+PULL) has no other delivering end and leaves the output to drop, never back into the feeding chest. A tool or gear
+piece (`Inventory.IsInstanceKind`) never goes into a pipe. Nothing waits at Output, so a pulling transfer finds it empty
+(`StationOutputTests`, the forge case in `GameServerTests`; `visual-examples/station-outputs.json`). The port rides with the side's role on the station snapshot and in the
 save (`SideRoles.WriteNet`, a byte after each role; `StationSaveData.SideRoleData.Ports`; protocol 132)
 (`StationPortTests`, the port case in `GameServerTests`; `visual-examples/station-pipes.json`). The `wrench` (`use.action: "configure_sides"`, `ItemUseAction.
 ConfigureSides`) right-clicked on a pipe, a stamp mill or a sawmill opens its side configuration (`SideConfigInteraction.
@@ -731,7 +742,8 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   `TryHit` needs a recipe to work (`State.Working`: the pick, or the only recipe offered, which the first hit picks, so a
   fleshing beam needs no list) and the gap since the last hit run down (`State.CooldownLeft`, ticked in `Update`, with
   `BloomeryConfig.HammerSlackSeconds` of jitter allowed on a server); the hit that reaches `hits` takes the input off the
-  stack and drops the result and byproduct on top (`BlockInteractions.WorkStationHit`, `World.WorkStationHitFor`).
+  stack and throws the result and byproduct out, into the pipes against the station first and on top of it what they
+  leave (`BlockInteractions.WorkStationHit`, `World.WorkStationHitFor`, `StationOutput`; see "Item pipes and the wrench").
 - **Waiting results.** A recipe with `collectWith` keeps its result on the station (`FinishedId`/`FinishedCount`, up to
   `FinishedCap`; a hit that would mix two results or overflow is refused) until a right-click with that item spends one and
   hands one over (`TryCollect`); nothing else takes it, and a station whose block is gone drops it back as its input.

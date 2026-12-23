@@ -2291,6 +2291,53 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteSmithsFinishedForgeGoesThroughAPipeIntoAChestAndNoClientSeesADrop()
+    {
+        using var client = Connect("Smith");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var anvil = ContentRegistry.RequireBlock("anvil");
+        var cell = arena.Front;
+        // The anvil, a plain pipe south of it and a chest south of that
+        SetCell(cell, anvil.Id);
+        SetCell(cell + Vector3.UnitZ, ContentRegistry.RequireBlock("item_pipe").Id);
+        SetCell(cell + 2 * Vector3.UnitZ, ContentRegistry.RequireBlock("wooden_chest").Id);
+        Assert.True(_world.Interactions.TryTrackWorkStationAt(cell, out var profile));
+        var recipe = ContentRegistry.WorkRecipes.First(r => r.Station == anvil.WorkStation!.Recipes && r.CollectWithId == 0
+                                                            && !Inventory.IsInstanceKind(r.ResultId));
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+        Assert.True(_world.Smithing.Select(cell, recipe.ResultId));
+        var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+
+        var hammer = ContentRegistry.RequireItem("bronze_hammer");
+        GrantAsSurvival(client, hammer.Id, 1);
+        var gap = Mining.HitGapSeconds(hammer);
+        var sw = Stopwatch.StartNew();
+        while (station.InputCount > 0 && sw.Elapsed.TotalSeconds < 60)
+        {
+            AwaitResult(client, SendWorld(client, WorldIntent.Hammer(arena.Eye, arena.AimAtFront, cell)));
+            for (var waited = 0.0; waited < gap + 0.1; waited += 0.25)
+                Tick(0.25);
+        }
+        Assert.Equal(0, station.InputCount);
+
+        var chest = _world.Chests.Open(_world.GetChunkManager(), (int)cell.X, (int)cell.Y, (int)cell.Z + 2)!;
+        Assert.Equal(recipe.ResultCount, chest.CountOf(recipe.ResultId));
+        Assert.DoesNotContain(_world.Drops, d => d.BlockId == recipe.ResultId);
+        // The finishing blow still sounds for everyone near; the entity lists that follow carry no drop of the result
+        var inbox = InboxOf(watcher);
+        sw.Restart();
+        while (!inbox.Sounds.Any(s => s.Group == profile.DoneSfx) && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.Contains(inbox.Sounds, s => s.Group == profile.DoneSfx);
+        inbox.Entities = null;
+        sw.Restart();
+        while (inbox.Entities == null && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.NotNull(inbox.Entities);
+        Assert.DoesNotContain(inbox.Entities!, e => e.Kind == NetEntityKind.Drop && e.ItemId == recipe.ResultId);
+    }
+
+    [Fact]
     public void APottersTableIsFilledPickedAndShapedBareHandedOnTheServerAndItsPoolReachesTheClient()
     {
         using var client = Connect("Potter");

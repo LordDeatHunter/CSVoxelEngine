@@ -1,0 +1,83 @@
+{
+  // Stations that throw their product out hand it to their pipes first (plans/TODO.md P-20): run with
+  // VOXEL_SCRIPT=visual-examples/station-outputs.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // visual/station-outputs/. On the grass of power.json (ground 13), two lines run west to east, each a water wheel in
+  // water driving a shaft: at z 262 the shaft turns a quern, at z 266 it drives a trip hammer standing on an anvil
+  // stacked with three blooms and the iron axe head picked. West of the quern and of the anvil a plain item pipe (no
+  // wrench) leads into a chest. North of the quern a feed chest holds wheat, its pipe's chest side set to pull with the
+  // wrench, so the pipe feeds the quern and is no way out for the flour. The player puts the wheat in the feed chest as a
+  // survival player would. With the wrench it points the quern's output pipe at the quern's Output port as an explicit
+  // output ("wrench-output": the east row reads PULL, "Output: Quern"), which a plain pipe needs no wrench for
+  // ("working": both lines mid-work), then looks at the ground around both ("no-litter": no drops
+  // on the grass) and opens the chests ("quern-chest": the flour; "feed-chest": what wheat is left, no flour;
+  // "anvil-chest": the axe head and its slag).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 15.6, 279.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [151, 13, 262], "block": "water" },
+    { "op": "setblock", "pos": [151, 14, 262], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [150, 14, 262], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [149, 14, 262], "block": "quern" },
+    { "op": "setblock", "pos": [148, 14, 262], "block": "item_pipe" },
+    { "op": "setblock", "pos": [147, 14, 262], "block": "wooden_chest" },
+    { "op": "setblock", "pos": [149, 14, 261], "block": "item_pipe" },
+    { "op": "setblock", "pos": [149, 14, 260], "block": "wooden_chest" },
+    { "op": "anvil", "pos": [149, 14, 266], "metal": "bloom", "count": 3, "select": "iron_axe_head" },
+    { "op": "setblock", "pos": [148, 14, 266], "block": "item_pipe" },
+    { "op": "setblock", "pos": [147, 14, 266], "block": "wooden_chest" },
+    { "op": "setblock", "pos": [151, 14, 266], "block": "water" },
+    { "op": "setblock", "pos": [151, 15, 266], "block": "water_wheel", "state": 2 },
+    { "op": "setblock", "pos": [150, 15, 266], "block": "shaft", "state": 2 },
+    { "op": "setblock", "pos": [149, 15, 266], "block": "trip_hammer", "state": 2 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "give", "block": "item/wrench", "count": 1 },
+    { "op": "teleport", "pos": [150.5, 15.6, 259.5], "yaw": 180, "pitch": -25 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "sideconfig", "action": "open", "pos": [149, 14, 261] },
+    { "op": "sideconfig", "action": "set", "side": "north", "role": "pull" },
+    { "op": "sideconfig", "action": "close" },
+    { "op": "sideconfig", "action": "open", "pos": [148, 14, 262] },
+    { "op": "sideconfig", "action": "set", "side": "east", "role": "pull", "port": "output" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "wrench-output" },
+    { "op": "sideconfig", "action": "close" },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/wheat", "count": 6 },
+    { "op": "chest", "pos": [149, 14, 260], "on": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "search", "text": "wheat" },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 1 },
+    { "op": "row", "row": 1 },
+    { "op": "chest", "pos": [149, 14, 260], "on": false },
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "select", "slot": 8 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "teleport", "pos": [153.5, 17.5, 270.5], "yaw": -125, "pitch": -28 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "working", "hideHud": true },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [143.5, 19.5, 271.5], "yaw": -55, "pitch": -42 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "no-litter", "hideHud": true },
+    { "op": "teleport", "pos": [146.5, 15.6, 264.0], "yaw": -90, "pitch": -30 },
+    { "op": "chest", "pos": [147, 14, 262], "on": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "quern-chest" },
+    { "op": "chest", "pos": [147, 14, 262], "on": false },
+    { "op": "chest", "pos": [149, 14, 260], "on": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "feed-chest" },
+    { "op": "chest", "pos": [149, 14, 260], "on": false },
+    { "op": "chest", "pos": [147, 14, 266], "on": true },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "anvil-chest" },
+    { "op": "chest", "pos": [147, 14, 266], "on": false }
+  ]
+}

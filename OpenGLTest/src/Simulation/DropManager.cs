@@ -245,14 +245,12 @@ public class DropManager
             Spawn(id, blockPosition);
     }
 
-    /// <summary>What one crush of <paramref name="recipe"/> throws out at <paramref name="position"/>: the result
-    /// <see cref="CrushRecipe.ResultCount"/> times, then every byproduct as many times as it names. The one rule a
-    /// hammer's break and the quern share.</summary>
+    /// <summary>What one crush of <paramref name="recipe"/> throws out at <paramref name="position"/>: its
+    /// <see cref="CrushRecipe.Outputs"/>, each as many times as it names, the rule a hammer's break and the quern share
+    /// (a quern hands them to its pipes first).</summary>
     public void SpawnCrushed(CrushRecipe recipe, Vector3 position)
     {
-        for (var i = 0; i < recipe.ResultCount; i++)
-            Spawn(recipe.ResultId, position);
-        foreach (var (id, count) in recipe.Byproducts)
+        foreach (var (id, count) in recipe.Outputs)
             for (var i = 0; i < count; i++)
                 Spawn(id, position);
     }

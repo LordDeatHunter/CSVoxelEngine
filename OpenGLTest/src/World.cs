@@ -650,6 +650,9 @@ public class World
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
                 cell => Interactions?.TrackStationAt(cell)));
+            // What a quern, a work station or a stump throws out as it finishes goes into the pipes against it first
+            StationOutput = new StationOutput(_chunkManager, _chests, Pipes, Machines);
+            if (!clientMode) _querns.Output = StationOutput;
             Shrapnel = new BoneShrapnel(this, _chunkManager, _debris, serverMode);
             Ambient = new AmbientEffects(this, _chunkManager, _fire, _torchFire, _bubbles, _debris, _dropManager,
                 _falling, _tntManager, _mobs, _projectiles, serverMode, _campfires, _kilns, _goblins);
@@ -1308,6 +1311,9 @@ public class World
 
     /// <summary>The item pipes (plans/TODO.md P-20) that carry items between chests and machines.</summary>
     public PipeManager Pipes { get; }
+
+    /// <summary>Where a station that throws its product out as it finishes sends it: its pipes first, then the ground.</summary>
+    public StationOutput StationOutput { get; }
 
     /// <summary>The fluid pipes (plans/TODO.md P-20) that carry fluid sources to outlets and vats.</summary>
     public FluidPipeManager FluidPipes { get; }

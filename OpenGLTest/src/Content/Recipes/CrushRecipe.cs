@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -35,4 +36,7 @@ public sealed class CrushRecipe
 
     /// <summary>How many of the result one crush makes.</summary>
     public int ResultCount { get; }
+
+    /// <summary>Everything one crush throws out: the result first, then each byproduct, each with its count.</summary>
+    public IEnumerable<(ushort Id, int Count)> Outputs => Byproducts.Prepend((ResultId, ResultCount));
 }

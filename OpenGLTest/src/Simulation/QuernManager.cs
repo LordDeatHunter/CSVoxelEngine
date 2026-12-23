@@ -9,6 +9,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Networking;
 using VoxelEngine.Saves;
+using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 
 namespace VoxelEngine.Simulation;
@@ -19,7 +20,8 @@ namespace VoxelEngine.Simulation;
 /// otherwise spins the plate and handle through exactly one full rotation
 /// (<see cref="FullRotationSeconds"/>), ignoring further clicks while it turns. Each
 /// completed rotation rolls <see cref="SuccessChance"/>: on success the input is consumed
-/// and its crush recipe's result is thrown out as drops, on failure the input stays for
+/// and its crush recipe's result is thrown out (into the pipes against it first, <see cref="Output"/>, else as
+/// drops), on failure the input stays for
 /// the next rotation. Main thread only, like the other managers.
 /// </summary>
 public sealed class QuernManager
@@ -52,6 +54,10 @@ public sealed class QuernManager
     /// it starts and the crumble of a crush that came out. Set only where the querns are simulated, so a client's
     /// mirrors, which turn by <see cref="Animate"/>, never sound twice.</summary>
     public Action<string, Vector3>? PlaySound { get; set; }
+
+    /// <summary>Where a crush goes before it drops: the item pipes against the quern (<see cref="StationOutput"/>). Set
+    /// only where the querns are simulated; without it a crush simply drops.</summary>
+    public StationOutput? Output { get; set; }
 
     private readonly Dictionary<(int X, int Y, int Z), QuernState> _querns = new();
     private readonly List<(int X, int Y, int Z)> _stale = new();
@@ -309,7 +315,9 @@ public sealed class QuernManager
             return;
         }
         if (Random.Shared.NextSingle() >= SuccessChance) return;
-        drops.SpawnCrushed(recipe, new Vector3(key.X, key.Y, key.Z));
+        var at = new Vector3(key.X, key.Y, key.Z);
+        if (Output != null) Output.ThrowOut(key, recipe.Outputs, id => drops.Spawn(id, at));
+        else drops.SpawnCrushed(recipe, at);
         state.InputId = 0;
         SoundAt(SfxLibrary.QuernDoneGroup, key);
     }

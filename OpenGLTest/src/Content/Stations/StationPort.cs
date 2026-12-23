@@ -37,7 +37,7 @@ public enum StationPort : byte
     /// <summary>What a campfire cooked (out).</summary>
     Cooked,
 
-    /// <summary>A quern's crushable (in; the quern throws its result out on top of itself).</summary>
+    /// <summary>A quern's crushable (in; what it grinds comes out of its <see cref="Product"/>).</summary>
     Grind,
 
     /// <summary>A tanning vat's batch (in).</summary>
@@ -52,6 +52,11 @@ public enum StationPort : byte
     /// <summary>A finished cast in a mold or basin (out).</summary>
     Cast,
 
-    /// <summary>A work station's stack (in; what its hits make waits for the hand that collects it).</summary>
+    /// <summary>A work station's stack (in; what its hits make comes out of its <see cref="Product"/>, unless it waits
+    /// for the hand that collects it).</summary>
     Stack,
+
+    /// <summary>What a quern, a work station or a stump throws out the moment it is made (out): nothing waits there, it is
+    /// handed to the pipes against the station as it comes (<c>StationOutput</c>), a pulling side's first.</summary>
+    Product,
 }
