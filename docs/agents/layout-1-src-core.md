@@ -332,6 +332,7 @@ OpenGLTest/
       TamingConfig.cs          # taming and riding: the feeding calm and the grudge, the lure distance, following, parking,
                                #   the mount reach, the ride's accelerations and gravity, the server's ride slack
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
+      MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
                                #   pip, cave weights), the cave mobs and their depth tier, healthbars, damage numbers, the realm layer
                                #   difficulty step
@@ -858,7 +859,21 @@ OpenGLTest/
         Magmaborn.cs           # the magma deep's brute (a MeleeBrute): a burning blow
         CinderKnight.cs        # the volcano dungeon's armored brute (a MeleeBrute)
         Ashcaller.cs           # the volcano dungeon's caster (a CaveCaster): burning magma bolts
-        MagmaElemental.cs      # the volcano dungeon's boss in the lava: down and up round the pool, strikes and spit
+        MagmaElemental.cs      # the volcano dungeon's boss, the body on both sides: clips by attack count, state, marks, damage rules
+        MagmaFight.cs          # its fight (authoritative): stations, phrases, attacks laid as marks, strikes, phases, reset
+        MagmaArena.cs          # the chamber as the fight reads it: center, lava height, arms, stations, sectors, footing
+        MagmaBreaks.cs         # GL-free: which breakable arena pieces are cracked or gone: the cap, the crack warning, mending
+        MagmaBreakStage.cs     # Whole / Cracked / Glowing / Gone
+        MagmaGroundAttacks.cs  # GL-free: the surge down a walk and the eruption round the deck, laid as marks
+        MagmaPhrases.cs        # the phrase book per phase and the rule that picks the next phrase
+        MagmaRanged.cs         # GL-free: where its ranged attacks land (the lance's fan, the barrage's row, the ground under a fighter)
+        MagmaMark.cs           # one ground mark of an attack: kind, outline, clock; Covers and its GroundMark
+        MagmaMarkKind.cs       # what a mark announces (surfacing, slam, crush, smash, sweep, boulder, surge, eruption, bomb)
+        MagmaMove.cs           # its clips in attack-count order
+        MagmaAttack.cs         # the attacks a phrase is made of
+        MagmaBlow.cs           # a blow the fight landed, for the manager to bill
+        MagmaFall.cs           # a boulder or bomb the fight set flying
+        MagmaCue.cs            # the clip moments the show answers (surface, roar, death burst)
       TowerMobs/               # the battle tower's mobs (see "Skeleton" and "Battle tower"): the skeleton, the Skeleton
                                #   King and the floor-tier pile waves and limits
         Skeleton.cs            # the undead archer or warrior (a RealmMob, Role by kind): melee stab or punch at its impact

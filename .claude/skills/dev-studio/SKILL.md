@@ -65,7 +65,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 | `DEV_STUDIO_SHOT=<png>` | capture and quit (an early frame unless SHOT_AT) |
 | `DEV_STUDIO_SHOT_AT=<seconds>` | fixed-step the simulation and capture at that instant (deterministic) |
 | `DEV_STUDIO_SPEED=<0..4>`, `DEV_STUDIO_LOOP=<0\|1>` | timeline playback options |
-| `DEV_STUDIO_ORBIT=yaw,pitch` | orbit camera (default 30,12): yaw 0 behind the model, 90 its right side, 180 the front, 200-ish front-left |
+| `DEV_STUDIO_ORBIT=yaw,pitch[,distance]` | orbit camera (default 30,12; optional distance in blocks, default 4.5, a boss needs ~13): yaw 0 behind the model, 90 its right side, 180 the front, 200-ish front-left |
 | `DEV_STUDIO_VIEW=first`, `DEV_STUDIO_LOOK=yaw,pitch` | first-person ITEMS view and its look |
 
 ## Tuning a pose from the sliders

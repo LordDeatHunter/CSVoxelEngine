@@ -392,6 +392,17 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
+- [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
+  `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
+  cut from the skirt's own plates by `tools/build-magma-elemental-foot.py` (re-runnable; it clears and repaints that corner).
+  A sculpted, rounder foot with drips and rock plates of its own would read better than stepped squares.
+- [ ] **Breaking deck tiles** — `blocks/cracking_basalt.png`, `blocks/breaking_basalt.png` and
+  `blocks_emissive/breaking_basalt.png`: the cobbled basalt tile with drawn cracks (dull red, then wide and glowing), by
+  `tools/generate-breaking-basalt-art.py`.
+- [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `under`, `entrance`, `emerge`, `submerge`, `slam_r/l`,
+  `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `lance`, `barrage`, `geyser`, `slump`, `spent`, `enrage` and `death` are keyed by
+  `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each
+  strike's `impact` event time is the moment its ground mark lands, so keep it where the fists land. The model's puddle (`Pool`, `Bubble1..4`) is gone: its foot was sunk 8 px under y = 0 and its puddle texels blanked in the skin and the mask by a one-off script, so the base of the column is worth a look by hand.
 - [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,
@@ -445,6 +456,9 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
+  boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
+  molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

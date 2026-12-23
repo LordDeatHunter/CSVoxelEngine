@@ -545,13 +545,13 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
         foreach (var (x, z) in spots)
         {
             Assert.Equal(VolcanoArenaZone.Lava, VolcanoArena.ZoneAt(site, x, z));
-            Assert.True(VolcanoArena.IsOpenLava(site, x, z, MobConfig.MagmaElementalHalfExtent), $"no room to rise at {x},{z}");
-            Assert.True(VolcanoArena.FootingDistance(site, x, z) <= MobConfig.MagmaElementalMeleeReach,
+            Assert.True(VolcanoArena.IsOpenLava(site, x, z, MagmaElementalConfig.HalfExtent), $"no room to rise at {x},{z}");
+            Assert.True(VolcanoArena.FootingDistance(site, x, z) <= MagmaElementalConfig.MeleeReach,
                 $"no footing in reach of {x},{z}");
         }
         for (var i = 0; i < spots.Count; i++)
         for (var j = i + 1; j < spots.Count; j++)
-            Assert.True(Math.Abs(spots[i].X - spots[j].X) + Math.Abs(spots[i].Z - spots[j].Z) > 2 * MobConfig.MagmaElementalHalfExtent);
+            Assert.True(Math.Abs(spots[i].X - spots[j].X) + Math.Abs(spots[i].Z - spots[j].Z) > 2 * MagmaElementalConfig.HalfExtent);
     }
 
     [Theory]

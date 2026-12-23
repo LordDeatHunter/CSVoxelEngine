@@ -536,8 +536,12 @@ public static class NetFraming
     /// 149: volcano maps. The inventory snapshot carries the volcanoes the player marked (<c>InventoryData.VolcanoMarks</c>),
     /// a map's read is searched on the server and spent there only once it found a place (a client no longer predicts the
     /// spend), and <see cref="NetMessage.Toast"/> brings the read's toasts; an older client would never show a volcano mark
-    /// nor hear how a read went.</summary>
-    public const int ProtocolVersion = 149;
+    /// nor hear how a read went.
+    /// 150: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
+    /// spent, shielded, dormant), its attack count names seventeen clips, and each of its live ground marks follows it as a
+    /// <see cref="NetEntityKind.MagmaMark"/> entry (<see cref="NetMagmaMark"/>); an older peer would misplay its clips
+    /// and show no telegraphs.</summary>
+    public const int ProtocolVersion = 150;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

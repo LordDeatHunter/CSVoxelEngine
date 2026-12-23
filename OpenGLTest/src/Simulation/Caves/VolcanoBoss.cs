@@ -8,9 +8,11 @@ namespace VoxelEngine.Simulation.Caves;
 /// <summary>
 /// Summons the volcano dungeon's boss, on the authoritative side only (singleplayer and the server). It keeps no state of
 /// its own: an <c>ember_heart</c> drop that comes to rest in a volcano arena's lava opening
-/// (<see cref="VolcanoArena.InOpening"/>, thrown or dropped there) is taken and a <see cref="MagmaElemental"/> rises from
-/// the opening, unless one already lives in that chamber (a summoned one or a save's restored one), when the heart is left
-/// where it lies; another heart summons it again after a kill. The fight itself is the elemental's own. Main thread only.
+/// (<see cref="VolcanoArena.InOpening"/>, thrown or dropped there) is taken and a <see cref="MagmaElemental"/> is put
+/// down in the opening, asleep, from which it makes its entrance by itself, unless one already lives in that chamber (a
+/// summoned one, one sleeping after its fighters died or left, or a save's restored one), when the heart is left where
+/// it lies; another heart summons it again after a kill. The fight itself is the elemental's own
+/// (<see cref="MagmaFight"/>). Main thread only.
 /// </summary>
 public sealed class VolcanoBoss(CaveMobManager caveMobs, DropManager drops)
 {
@@ -25,10 +27,9 @@ public sealed class VolcanoBoss(CaveMobManager caveMobs, DropManager drops)
             var drop = lying[i];
             if (drop.BlockId != Summoner || !TryOpeningOf(drop.Position, out var site) || LivesIn(site)) continue;
             drops.Remove(drop);
-            // It rises down, a puddle on the opening's lava, and emerges by itself
             var (x, y, z) = VolcanoArena.OpeningCell(site);
             caveMobs.Spawn(MagmaElemental.EntityName,
-                new Vector3(x + 0.5f, y + 1 + MobConfig.MagmaElementalSubmergedHeight * 0.5f, z + 0.5f), tier: 0);
+                new Vector3(x + 0.5f, y + 1 + MagmaElementalConfig.SubmergedHeight * 0.5f, z + 0.5f), tier: 0);
         }
     }
 
@@ -40,15 +41,16 @@ public sealed class VolcanoBoss(CaveMobManager caveMobs, DropManager drops)
             MathUtils.FloorToInt(position.Y), MathUtils.FloorToInt(position.Z));
     }
 
-    // Whether an elemental still lives in this volcano's chamber (one summoned earlier or restored from a save)
+    // Whether an elemental still lives in this volcano's chamber (awake, asleep or restored from a save); one spawned
+    // this very frame has not looked its arena up yet
     private bool LivesIn(VolcanoSite site)
     {
         var mobs = caveMobs.Mobs;
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is not MagmaElemental { Health: > 0 } boss) continue;
-            var its = VolcanoSites.At(boss.Position.X, boss.Position.Z);
-            if (its.Exists && its.Deep == site.Deep && boss.Position.Y < VolcanoShape.ChamberTop) return true;
+            var arena = boss.Arena ?? MagmaArena.At(boss.Position, boss.Feet.Y);
+            if (arena.TryGetSite(out var its) && its.Deep == site.Deep) return true;
         }
         return false;
     }

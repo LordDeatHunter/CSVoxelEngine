@@ -258,6 +258,8 @@ internal sealed class ClientMirror
                 else existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
                 existing.MirrorGuard(entry.Guard);
                 existing.Effects.SetMirrorMask(entry.Effects);
+                // Its phase stretches its wind-ups, so it is taken before the attack count
+                if (existing is MagmaElemental elemental) elemental.MirrorNet(entry.ItemId, entry.Position.Y);
                 // A realm mob's attack count moving means the server started an attack: play its clip
                 if (existing is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
                 if (existing is Animal animal)
@@ -298,6 +300,7 @@ internal sealed class ClientMirror
         }
 
         ApplySandwormTargets(entities);
+        ApplyMagmaMarks(entities);
 
         ApplyNetworkDrops(entities);
 
@@ -602,6 +605,22 @@ internal sealed class ClientMirror
         }
     }
 
+    private readonly List<MagmaMark> _magmaMarks = [];
+
+    // The live ground marks of each Magma Elemental, entries sharing its id: a mirror holds exactly the ones this
+    // snapshot lists (none when it lists none)
+    private void ApplyMagmaMarks(IReadOnlyList<NetEntity> entities)
+    {
+        foreach (var (id, mob) in _netMobs)
+        {
+            if (mob is not MagmaElemental boss) continue;
+            _magmaMarks.Clear();
+            foreach (var entry in entities)
+                if (entry.Kind == NetEntityKind.MagmaMark && entry.Id == id) _magmaMarks.Add(NetMagmaMark.Unpack(entry));
+            boss.MirrorMarks(_magmaMarks);
+        }
+    }
+
     // A slime mirror also has to be the reported size (the ammo field) and a skeleton its reported look or a cave mob
     // its reported tier (the item id), since each is fixed for life
     private static bool IsSpider(Mob mob, SpiderKind kind, NetEntity entry) =>
@@ -682,6 +701,7 @@ internal sealed class ClientMirror
         mob?.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
         mob?.MirrorGuard(entry.Guard);
         mob?.Effects.SetMirrorMask(entry.Effects);
+        if (mob is MagmaElemental elemental) elemental.MirrorNet(entry.ItemId, entry.Position.Y);
         // The first count only sets it: an attack already under way when first seen is not replayed
         if (mob is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
         if (mob is Animal spawned)

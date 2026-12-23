@@ -428,7 +428,7 @@ public abstract class RiggedMob : Mob
     {
         if (ShedsBones || !IsDying || _deathPlayed) return;
         _deathPlayed = true;
-        Animation.Play(DeathClip);
+        Animation.PlayHeld(DeathClip);
     }
 
     /// <summary>Turns the facing toward <paramref name="yaw"/> over a few frames, or at once on the

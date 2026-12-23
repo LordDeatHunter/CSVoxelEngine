@@ -84,6 +84,31 @@ public sealed class RealmMobMirrorTests
         Assert.False(mirror.Animation.IsPlaying(mirror.AttackClip));
     }
 
+    /// <summary>A dying body keeps its death clip's last pose at full weight until it is removed: at the clip's end
+    /// and past it, whatever the frame time, it never eases back to its standing pose.</summary>
+    [Theory]
+    [InlineData(Hellbrute.EntityName, 1f / 60f)]
+    [InlineData(Hellbrute.EntityName, 0.043f)]
+    [InlineData(Magmaborn.EntityName, 1f / 144f)]
+    [InlineData(Deer.EntityName, 0.11f)]
+    public void ADyingBodyHoldsItsDeathClipsLastPoseAtAndPastTheClipsEnd(string kind, float step)
+    {
+        var mirror = Create(kind, new Vector3(0.5f, 40f, 0.5f));
+        Assert.True(mirror.Animation.HasClip(RiggedMob.DeathClip));
+        mirror.AnimateMirror(step);
+        mirror.BeginDying();
+
+        var settled = false;
+        for (var time = 0f; time < mirror.DeathSeconds + 2f; time += step)
+        {
+            mirror.AnimateMirror(step);
+            Assert.True(mirror.Animation.IsPlaying(RiggedMob.DeathClip));
+            settled |= mirror.Animation.ActionWeight >= 1f;
+            if (settled) Assert.Equal(1f, mirror.Animation.ActionWeight);
+        }
+        Assert.True(settled);
+    }
+
     [Fact]
     public void ASkeletonMirrorPlaysTheClipItsCountsRemainderNames()
     {

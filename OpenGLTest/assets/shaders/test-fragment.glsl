@@ -569,6 +569,57 @@ vec2 RippleGradient(vec3 p) {
     return g;
 }
 
+// Lava stirs (LavaStirField, the same uniforms as test-vertex.glsl): uLavaStirShape = center x, surface y, center z,
+// radius; uLavaStirFlow = drag x, drag z, swirl, heave; uLavaStirHeat = heat, ring radius, ring half width.
+// uLavaStirDrag = the drag's cycles per second and the slope-to-tilt gain; uLavaStirHot = the
+// tears' sRGB glow, uLavaStirCrust and uLavaStirCrustDark = the shoved plates' two sRGB shades
+// (all three from the lava tile's own palette, so no texel is a color the tile lacks).
+const int MaxLavaStirs = 16;
+uniform int uLavaStirCount;
+uniform vec4 uLavaStirShape[MaxLavaStirs];
+uniform vec4 uLavaStirFlow[MaxLavaStirs];
+uniform vec4 uLavaStirHeat[MaxLavaStirs];
+uniform float uLavaStirLevel;
+uniform vec2 uLavaStirDrag;
+uniform vec3 uLavaStirHot;
+uniform vec3 uLavaStirCrust;
+uniform vec3 uLavaStirCrustDark;
+
+// A stir's weight 0..1 at dist blocks from its center. Twin: LavaStir.Weight, and the copy in test-vertex.glsl.
+float LavaStirWeight(float dist, vec4 shape, vec4 heat) {
+    if (heat.y > 0.0) {
+        float t = clamp(1.0 - abs(dist - heat.y) / heat.z, 0.0, 1.0);
+        return t * t * (3.0 - 2.0 * t);
+    }
+    float t = clamp(1.0 - dist * dist / (shape.w * shape.w), 0.0, 1.0);
+    return t * t;
+}
+
+// What every stir does at world point p, summed: xy = the drag of the lava's texture in blocks (along each stir's
+// flow, and round its center by its swirl), z = the heat that tears the crust, and in slope the tilt of the heaved
+// surface (pointing uphill), which the catch-light reads.
+vec3 LavaStirAt(vec3 p, out vec2 slope) {
+    vec3 sum = vec3(0.0);
+    slope = vec2(0.0);
+    for (int i = 0; i < uLavaStirCount; i++) {
+        vec4 shape = uLavaStirShape[i];
+        vec4 heat = uLavaStirHeat[i];
+        vec2 d = p.xz - shape.xz;
+        float reach = heat.y > 0.0 ? heat.y + heat.z : shape.w;
+        float d2 = dot(d, d);
+        if (d2 > reach * reach || abs(p.y - shape.y) > uLavaStirLevel) continue;
+        float dist = sqrt(d2);
+        vec2 dir = d / max(dist, 1e-4);
+        float w = LavaStirWeight(dist, shape, heat);
+        vec4 flow = uLavaStirFlow[i];
+        sum.xy += (flow.xy + vec2(-dir.y, dir.x) * (flow.z * smoothstep(0.0, 0.6, dist))) * w;
+        sum.z += heat.x * w;
+        // The weight a little farther out, for the slope: one extra evaluation instead of two derivative forms
+        slope += dir * (flow.w * (LavaStirWeight(dist + 0.1, shape, heat) - w) * 10.0);
+    }
+    return sum;
+}
+
 vec2 Hash2(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     q += dot(q, q.yzx + 33.33);
@@ -948,6 +999,25 @@ void main() {
     vec4 texColor = isLava
         ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
         : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
+    // A stirred lava surface: its texture is dragged along the flow, snapped to the texel grid like every surface
+    // effect. Two copies of the drag half a cycle apart, each texel showing one of them (never a blend of both), so
+    // the pattern keeps moving without ever stretching for good.
+    vec3 lavaStir = vec3(0.0);
+    vec2 lavaStirSlope = vec2(0.0);
+    float lavaStirPhase = 0.0;
+    if (isLava && uLavaStirCount > 0 && fNormal.y > 0.5) {
+        vec2 stirTexel = floor(fWorldPos.xz * SnowTexels);
+        lavaStir = LavaStirAt(vec3((stirTexel.x + 0.5) / SnowTexels, fWorldPos.y, (stirTexel.y + 0.5) / SnowTexels),
+            lavaStirSlope);
+        if (dot(lavaStir.xy, lavaStir.xy) > 1e-5) {
+            float ph = fract(uTime * uLavaStirDrag.x);
+            lavaStirPhase = Hash12(stirTexel) < 1.0 - abs(2.0 * ph - 1.0) ? ph : fract(ph + 0.5);
+            // A whole number of texels, so the dragged pattern stays on the grid
+            vec3 drag = floor(vec3(lavaStir.x, 0.0, lavaStir.y) * (lavaStirPhase * SnowTexels) + 0.5) / SnowTexels;
+            texColor = LavaLookup(fWorldPos - drag, fTexCoord - vec2(dot(drag, fTangent), dot(drag, fBitangent)),
+                sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord));
+        }
+    }
     // Leaf tiles have transparent holes; cut them out so the canopy sees through instead of
     // blending ghosts. The cutoff is a uniform: the opaque pass uses 0.5 for the leaf holes,
     // the translucent pass uses 0 so glass's faint interior blends instead of vanishing.
@@ -1282,6 +1352,20 @@ void main() {
         // saturated red instead of the old orange-yellow.
         vec3 albedoS = LinearToSrgb(albedo);
         float molten = clamp((albedoS.r - max(albedoS.g, albedoS.b)) * 4.0, 0.0, 1.0);
+        // Where the lava is stirred its skin breaks up, in ragged clumps that ride the drag: plates of dark crust
+        // shoved together, and between them tears down to the hot glow. The harder the stir, the more of both and
+        // the less of the calm surface is left, so the churn reads against the bright lava round it.
+        if (lavaStir.z > 0.0) {
+            vec2 stirTexel = floor(fWorldPos.xz * SnowTexels);
+            float clump = 0.75 * ValueNoise((stirTexel - lavaStir.xy * (lavaStirPhase * SnowTexels)) * 0.17)
+                        + 0.25 * Hash12(stirTexel);
+            float churn = min(lavaStir.z, 1.0);
+            float tear = step(1.0 - churn * 0.4, clump);
+            float plate = step(clump, churn * 0.4);
+            albedoS = mix(albedoS, uLavaStirHot, tear);
+            albedoS = mix(albedoS, Hash12(stirTexel + 7.0) < 0.5 ? uLavaStirCrust : uLavaStirCrustDark, plate);
+            molten = mix(max(molten, tear), 0.12, plate);
+        }
         float pulse = 0.9 + 0.1 * sin(uTime * 2.0 + fWorldPos.x * 1.3 + fWorldPos.z * 1.7);
         col = SrgbToLinear(min(mix(albedoS, albedoS * 2.0 + vec3(0.55, 0.13, 0.01), molten) * pulse, vec3(1.0)));
         // Glow pulse: the whole surface breathes in brightness on a slow noise field, in linear
@@ -1294,7 +1378,7 @@ void main() {
         // A glossy crust catches the nearby fires, kilns and TNT as small highlights riding the
         // swell, plus a faint fresnel sheen of the sky. The torch/block channel is excluded:
         // lava's own emission saturates fBlock on every lava fragment, so it carries no direction.
-        vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime);
+        vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime) + lavaStirSlope * uLavaStirDrag.y;
         vec3 nL = N.y > 0.5 ? normalize(vec3(-lg.x * uLavaNormalScale, 1.0, -lg.y * uLavaNormalScale)) : N;
         vec3 Vl = normalize(uCameraPos - fWorldPos);
         vec3 spec = vec3(0.0);

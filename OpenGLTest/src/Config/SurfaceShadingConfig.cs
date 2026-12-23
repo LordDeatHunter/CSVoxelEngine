@@ -21,6 +21,28 @@ public static class SurfaceShadingConfig
     // and below itself on a slow noise field, as a fraction (0.2 = 80..120 %); 0 switches it off
     public const float LavaPulseStrength = 0.2f;
 
+    // --- Lava stirs (LavaStir, LavaStirSystem, LavaStirField; uLavaStir* in test-vertex.glsl and test-fragment.glsl):
+    // what moves in the lava (the Magma Elemental) heaves its surface, drags its texture and tears its crust. At most
+    // LavaStirMax at once (const MaxLavaStirs in both shaders); only lava within LavaStirLevelBlocks of a stir's own
+    // height takes it, and one farther than LavaStirViewBlocks from the eye is not uploaded. A lifted surface stops
+    // LavaStirCeiling short of its cell's top (the vertex shader's clamp), so it never stands over footing level with
+    // the cell and no seam opens there (ReflectionCull need not count the lift: it stays under the cell top its chunk
+    // already records). The dragged texture cycles
+    // LavaStirDragCyclesPerSecond times a second between two copies, each texel showing one of them, so nothing
+    // blends; LavaStirGradientScale turns a stir's slope into the tilt the catch-light sees; the skin breaks into
+    // plates of LavaStirCrustColor and LavaStirCrustDarkColor with tears of LavaStirHotColor between them: sRGB, the
+    // lava tile's own palette as the tile stores it (the glow shows #b6a221 as #ffc928, #3d3540 as #37303a and
+    // #28222c as #241f28: LavaGlow), because they are mixed in before the glow. ---
+    public const int LavaStirMax = 16;
+    public const float LavaStirLevelBlocks = 1.5f;
+    public const float LavaStirViewBlocks = 96f;
+    public const float LavaStirCeiling = 0.005f;
+    public const float LavaStirDragCyclesPerSecond = 0.45f;
+    public const float LavaStirGradientScale = 1.5f;
+    public static readonly System.Numerics.Vector3 LavaStirHotColor = new(0xb6 / 255f, 0xa2 / 255f, 0x21 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustColor = new(0x3d / 255f, 0x35 / 255f, 0x40 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustDarkColor = new(0x28 / 255f, 0x22 / 255f, 0x2c / 255f);
+
     // --- Ore highlight (test-fragment.glsl) ---
     /// <summary>
     /// Scale on the ore sun highlight (uOreSpecScale). The highlight is added in linear light,

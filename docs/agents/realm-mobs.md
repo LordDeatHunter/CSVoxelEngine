@@ -265,54 +265,121 @@ shardling's cast with a wider wind-up to clear its hood.
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
   `visual-examples/volcano-shaft.json` films the guards in their halls.
-- **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`, a boss: `IsBoss`, its bar
-  within `MagmaElementalBossBarRangeBlocks`, never scaled: `CaveMobManager` builds it at tier 0 whatever it is handed) is a
-  `CaveMob` that lives in the chamber's lava pool and never walks: `Locomote` holds its feet on the lava's surface (the
-  model's y = 0; the chamber's lava top inside a volcano, else its spawn feet) and advances its animator itself. Its life
-  cycle runs in `TickCooldowns`, with or without a target: **down** (`IsSubmerged`) it is a puddle
-  `MagmaElementalSubmergedHeight` tall that takes no damage (`TakeDamage` ignores it) and glides at
-  `MagmaElementalTravelSpeed` to its next spot; there, down at least `MagmaElementalMinSubmergedSeconds`, it **emerges**
-  (`emerge`) and stays up `MagmaElementalSurfacedMin..MaxSeconds` (times `MagmaElementalCenterStayFactor` at the center),
-  then **submerges** (`submerge`, whose end pose is the `pool` loop it rests on down) and picks the next spot:
-  `MagmaElementalCenterChance` of the time (never twice running) the platform's center opening, where players on the ring
-  reach it with melee, otherwise a random spot of open lava (`MagmaElemental.IsFightingSpot`: `VolcanoArena.IsOpenLava`,
-  clear of the ring, the arms and the stepping stones by `MagmaElementalArmClearance` plus its half width, yet with some
-  footing within `MagmaElementalFootingReach` of its body's edge, so a player who hops out over the stones can strike it). Up, a target within `MagmaElementalMeleeReach` and its height band
-  over the lava is struck off `MagmaElementalMeleeCooldownSeconds`: a one-armed **slam** (`slam_r`/`slam_l`, the arm on the
-  target's side) or **sweep** (`sweep_r`/`sweep_l`, `MagmaElementalSweepShare` of those), or `MagmaElementalSmashShare` of
-  the time a two-fisted **smash**; at the clip's `impact` the manager lands the blow (`TryTakeStrike`) on every target
-  `StrikeCatches` (the slam and smash round a point ahead, the sweep across its whole side) with its damage, a shove and
-  `burning`. A smash also shakes **boulders** loose (`Simulation/Caves/VolcanoRockfall`, authoritative only):
-  `MagmaElementalRockfallRocks` of them, one onto the feet of every non-immune player in the arena (up to
-  `MagmaElementalRockfallAimJitter` off) and the rest onto random footing, each leaving the chamber's wall
-  `MagmaElementalRockfallLaunchHeight` over the lava near its landing's bearing (`LaunchPoint`) within
-  `MagmaElementalRockfallSpreadSeconds`, on an arc solved to come down there in `MagmaElementalRockfallFlightSeconds`
-  (`LaunchVelocity`, short of terminal speed). They fly as `volcanic_boulder` projectiles (a big magma cube, its item's
-  `throwSize`; `CaveMobManager.Boulders`, so a client mirrors them like any missile); one that touches a player, or comes
-  down (on footing or into the lava) within `MagmaElementalRockfallImpactRadius` of one, deals
-  `MagmaElementalRockfallDamage` and a shove. The show (`Particles/Collapse/VolcanoBossEffects`, from
-  `AmbientEffects.UpdateBossEffects`, never on a server): where a smash's fists strike (`TryTakeSmashLanded`, set by the
-  manager's impact or a mirror's own smash clip) molten sparks fly and the camera shakes by distance
-  (`JuiceConfig.MagmaSmash*`), and each boulder bursts into chips with a small jolt when it leaves the draw list. A farther target with a clear line is **spat** at (`spit`; at its `release` `MagmaElementalSpitBolts`
-  ashcaller bolts fanned round the aimed one, `CaveMobManager.LaunchSpit`). The emerge and the melt are counted with the
-  attacks (`AttackVariants` 8, the melt variant 0, so a fresh count is down): a client's mirror plays every one from the
-  broadcast count and knows from it alone whether the body is down (its height, its gait). Nothing shoves it. Its model
-  and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops two
-  epic-or-better magmasteel pieces, ingots and volcanic keys.
-- **The fight** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` only where the world is authoritative, ticked right
-  after the cave mobs) keeps no state of its own: it is summoned by its item, the `ember_heart` (a rare find in the dungeon's
-  volcanic chests, guaranteed in one per volcano; see "Charred" under "Biomes"). A heart drop lying in an arena's lava
-  opening (`VolcanoArena.InOpening`: thrown in with Q, or dropped there) is taken and one elemental is spawned down in the
-  opening (`VolcanoArena.OpeningCell`), from which it emerges by itself, unless one already lives in that chamber (a
-  summoned one or a save's restored one: it is saved like any cave mob, and restores down), when the heart is left lying;
-  every target leaving lets the cave manager's distance despawn take it, and after a kill another heart summons it again.
-  The boss spawns directly, so the platform's no-spawn rule is the spawner's alone. The platform's own locked chest
-  (`VolcanoArena.ChestCellOf`, the deepest tier) stands at an arm's tip facing the center. Plumbing as for the dungeon
-  kinds (the `EntityList` kind `MagmaElemental`, protocol 73, the `spawn` op name `magma_elemental`, DevStudio). Tests:
-  `VolcanoBossTests`, `MagmaElementalTests`, `VolcanoRockfallTests`; `visual-examples/volcano-shaft.json` throws a heart
-  in (the `throw` op) and films it rising with its bar, and `visual-examples/volcano-rockfall.json` (`VOXEL_TIME=294`)
-  films the stepping stones and a burst of the fight's boulders from over the ring.
-- Known gaps: the molten parts do not glow (the entity pass has no emissive path); the numbers are first guesses.
+- **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`; never scaled:
+  `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
+  walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
+  - **The body** (`MagmaElemental`, the same on both sides): its seventeen clips are all counted with the attacks
+    (`MagmaMove`, the melt variant 0, so a fresh count is down and the count alone says whether it is: `IsSubmerged`,
+    its height, its `under` gait); its state (`Phase` 1..3, `Spent`, `Shielded`, `Dormant`) packs into the wire's item
+    field (`PackNet`/`MirrorNet`); it holds the live ground marks of its attacks (`Marks`, `MagmaMark`: a kind, an
+    outline and a clock) and reports each one that struck (`TryTakeStruck`) and each clip moment (`TryTakeCue`:
+    `surface`, `roar`, `melt`, `sink`) for the show. Its **death** is its `death` clip alone (4 s, `ShapeEffect` drops
+    the shared topple and shrink while it dies): it melts as a slime does, slower and in parts (the jaw falls and the
+    head lolls, the arms hang, stretch and run down, head and shoulders sag into the torso, the body slumps flat and
+    wide down onto the lava, the mound sinks and draws in to nothing; nothing is left on the lake). `Locomote` keeps its feet on the lava's surface and, down, glides it to
+    `Destination` at `TravelSpeed`. Damage: none while down, asleep or shielded; `CrustDamageShare` of a blow through
+    its crust, all of it while spent; and never past the phase's threshold (`Phase2Share`, `Phase3Share`): there its
+    health stops, it is shielded at once and `PhaseDue` asks for the transition. `BodyTint` (the new `Mob.BodyTint`,
+    read by `MobPasses.StatusTintOf`) shows it: a glow that grows with a wind-up, a pulse while shielded, a dark crust
+    while spent. It is a boss (bar within `BossBarRangeBlocks`) only while awake.
+  - **The arena** (`MagmaArena`): the one place that reads the chamber (`VolcanoArena.OpeningCell`, `RisingSpots`,
+    `GroundHeight`, `FootingDistance`, `PieceAt`, `PieceCells`, `VolcanoLayout.Forward`): a round lava lake with a deck
+    hanging `VolcanoArenaDeckRise` over it (the well in its middle, the core ring, the outer ring's eighths, four walks
+    on the cardinals out to the gallery, each a span with a breakable wing either side), a shore at the lava's level
+    and a gallery at the deck's. It answers the center and the lava's and deck's heights, the walks' bearing (walk 0
+    is the entrance's), the stations it rises at (the well and the lake's eight bays), which walk or which sector of
+    the deck's round part a point is on, the breakable piece over a point, the ground height there and where a
+    boulder leaves the wall. Outside any volcano (a scenario's or DevStudio's spawn) it is the same plan laid flat
+    round the body (`Flat`). The body stands on its foot `StandRise` (the deck's rise) over the lava its feet are in
+    (`MagmaElemental.PoseParts`), so its arms work at the deck's level; from the well the core ring is in its arms'
+    reach, from a bay hardly anything is, so there it plays its ranged set.
+  - **The fight** (`MagmaFight`, authoritative only, built on the body's first frame and ticked by
+    `CaveMobManager.RunFight` against every target): a loop with a beat. It sleeps in the opening until a fighter comes
+    within `WakeRadius`, makes its **entrance** (shielded), then: rise at a station, play a **phrase**
+    (`MagmaPhrases`: a phase's first phrase first, then a random other one, never the one just played; each ends on its
+    one heavy attack), **slump** spent for `SpentSeconds`, **dive** under a ring that marks where it will rise
+    (dark ember red, clear over the glowing lava; the lava itself shows the body gliding there) to the station nearest the next phrase's fighter. Each attack
+    squares up to its target, starts its clip and lays its marks; a mark strikes whoever stands in it when its clock
+    runs out, the clock being the clip's `impact` time, so the blow lands when it looks like it lands. The attacks and
+    their answers: **slam** (one fist, a disc: step out), **crush** (both fists after a feint, phase 2 on: wait it
+    out), **sweep** (a wide low arc: jump or back off), **smash** (both fists, then a **boulder** on every fighter's
+    spot and spare ones near them, each under its own disc: keep moving), **surge** (lava running down the walk with
+    the most fighters, gallery to the deck's rim in segments, from phase 2 the opposite walk too: jump it, or leave the
+    walk for the ring or the gallery), **erupt** (the eight sectors of the deck's round part, core and outer ring,
+    bursting in order from the focus' own, the way round alternating: walk ahead of it or step out onto a walk;
+    `MagmaGroundAttacks` lays both, on disjoint ground), **spit** (three bombs lobbed at the far fighters in turn) and phase 3's **cataclysm** (the
+    eruption and the surge together, on disjoint ground). **Standing off is no shelter** (the ranged set,
+    `MagmaRanged`, aimed at the fighters farthest off, in every phase's book): the **lance** (a jet along a strip from
+    the body to the wall, as tall as the chamber, three in a fan in phase 3: step aside), the **barrage** (five bombs
+    in a row along the line to the target, from short of it to past it: step aside, not back) and the **geysers**
+    (three to five bursts, a disc under each of the three farthest fighters where they stand at that moment: keep
+    moving). A bomb or a geyser aimed at a fighter lands at that fighter's own height (`MagmaRanged.GroundUnder`), so
+    a ledge or a tower of placed blocks is no cover, and none of the three asks for a line of sight. A close attack
+    with nobody in the arms' reach is played as its stand-in (`MagmaPhrases.AtRange`: slam to lance, sweep to barrage,
+    crush to geysers), and after `FarPatienceSeconds` with nobody in reach geysers come before the phrase goes on.
+    **No free kill from outside**: a blow struck from outside the arena's volume (`MagmaArena.InFight`: the gate's
+    tunnel, the shaft over the chamber's roof) deals nothing (`MagmaElemental.ScaleDamage`), since nothing of its reaches
+    there; inside, every spot is in reach of the ranged set. Leaving the arena to breathe is still possible, at the
+    price of the reset below. Fairness rules, each tested: no attack is launched while another's
+    marks are live, no mark strikes sooner than `MinAnnounceSeconds` after it is laid (wind-ups stretch by
+    `WindupFactor` in the early phases), and the fighters share it (the focus moves on every phrase, the arms take
+    those in reach in turn, bombs go round the far ones). A threshold reached calls everything off and plays the
+    **enrage** roar, untouchable, into the next phase. With no living fighter in the arena for `ResetSeconds` it heals,
+    melts and sleeps again (it never distance-despawns: `StaysForever`). It bills nothing itself: each frame leaves
+    `Blows` and the boulders and bombs to fly (`Falls`, flown by `Simulation/Caves/VolcanoRockfall` as
+    `volcanic_boulder`/`ember_shard` projectiles in `CaveMobManager.Boulders`, which only show the fall: the mark
+    decides where and when it lands). Its loot falls on the ring (`LootPointOf`).
+  - **Breaking platforms**: its heavy blows break the deck. `MagmaBreaks` (in the fight, GL-free) holds the rules per
+    breakable piece (`MagmaBreakStage` Whole, Cracked, Glowing, Gone; the 16 pieces are the outer ring's eighths and
+    the walks' wings, never the core or the spans, so everything stays connected): a smash's fists and each of its
+    boulders crack the piece they land on and a surge the wings of its walk (`MagmaFight.Crack`), the cracks show for
+    `BreakCrackSeconds` (glowing for the last `BreakGlowSeconds`) before the piece falls, and at most
+    `BreakCap[phase - 1]` pieces are cracked or gone at once. `Simulation/Caves/VolcanoDeck` (authoritative, ticked by
+    `MobDirector` after the summoning) writes the cells through `RandomTickCells.Replace`, the full edit path (saved,
+    journaled to clients, remeshed, fluid, gravity and support hooks): a cracked piece's cells become
+    `cracking_basalt`, then `breaking_basalt` (emissive, lit), then air; the arena's blocks drop nothing
+    (`"loot": "none"`), a block a player put in a piece's cell (the player-placed mark, or any other id) drops as its
+    item. It keeps no record: with no awake boss in a chamber somebody stands in, every missing or cracked cell is
+    written back as generated (`VolcanoStamp.OriginalAt`), `DeckMendCells` every `DeckMendSeconds` so it is seen to
+    grow, never over another block and never into a cell a body is in; an unloaded cell waits for a later pass. A
+    fight that begins (again, or from a save) surveys the deck as the world holds it (`MagmaBreaks.Adopt`: a piece
+    mostly missing is gone and counts under the cap; a crack frozen by a save is closed).
+  - **The wire** (protocol 150): the attack count plays every clip on a mirror, the item field is the state, and each
+    live mark follows the boss as a `NetEntityKind.MagmaMark` entry sharing its id (`NetMagmaMark`); a mirror holds
+    exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
+    out as struck. A client joining mid-fight gets all of it from its first snapshot.
+  - **The show** (`Particles/Collapse/VolcanoBossEffects`, from `AmbientEffects.UpdateBossEffects`, never on a server):
+    a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and an existing sound per struck mark and per cue, sparks
+    over it while it glides, chips where a boulder ends. Its **lava** is real lava, stirred (`VolcanoBossEffects.Stir`
+    into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
+    and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
+    glides, a slow turning over it while it sleeps, a swelling hot spot under the filling ring, a bulge and a slow
+    ring where it breaks the surface, a turning round its waist that quickens with a wind-up, the surface sagging
+    under a ring that closes in where it dives, and, as it dies, a swell under the melting body that widens and calms,
+    with a ring rolling out, a few thick gouts at each `melt` event and heavy drops between them
+    (`JuiceConfig.MagmaStir*`, `MagmaMelt*`). Marks are drawn by `WorldRenderer` through
+    `Particles/Telegraphs/MagmaGroundMarks`.
+  Its model and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops
+  two epic-or-better magmasteel pieces, ingots and volcanic keys.
+- **The summoning** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` only where the world is authoritative, ticked
+  right after the cave mobs) keeps no state of its own: the boss is summoned by its item, the `ember_heart` (a rare find
+  in the dungeon's volcanic chests, guaranteed in one per volcano; see "Charred" under "Biomes"). A heart drop lying in
+  an arena's lava opening (`VolcanoArena.InOpening`: thrown in with Q, or dropped there) is taken and one elemental is
+  spawned asleep in the opening, unless one already lives in that chamber (a summoned one or a save's restored one: it is
+  saved like any cave mob, position and health, and wakes in the phase its health says), when the heart is left lying;
+  after a kill another heart summons it again. The boss spawns directly, so the platform's no-spawn rule is the
+  spawner's alone. Plumbing as for the dungeon kinds (the `EntityList` kind `MagmaElemental`, the `spawn` op name
+  `magma_elemental`, DevStudio, which drives it through the mirror path so every clip shows with its wind-up stretch
+  and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
+  `MagmaFightRig`), `MagmaRangedTests` (the ranged set strikes whoever stands still far off or on a ledge, goes for the
+  far fighter in a group, and a blow from outside the arena does nothing), `MagmaBreaksTests` (the breaking rules), `VolcanoDeckTests` (the deck's cells in the real chamber: crack, glow, fall,
+  the cap, drops, the journal and the save flag, regrowth round a player's block and a body, a fight on a broken deck,
+  an unloaded chunk), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
+  `NetworkEntitySyncTests` and a `GameServerTests` loopback case (the mirror). `visual-examples/volcano-boss-fight.json`
+  (`VOXEL_TIME=294`) films the whole fight twice a second (phase 1 from over the outer ring, phase 2 from the gallery, phase 3 and the
+  deck growing back from high over the lake) and `volcano-boss-lava.json` its lava from the core ring's edge and from above.
+- Known gaps: the fight's sounds are borrowed (see `USER_TODO.md`); the numbers are first guesses; a falling piece
+  has no burst or sound of its own (the cells just go); blocks a player stacked on top of a piece are left hanging.
 
 ### Spiders
 

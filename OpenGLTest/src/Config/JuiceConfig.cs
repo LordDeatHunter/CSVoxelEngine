@@ -285,15 +285,77 @@ public static class JuiceConfig
     public const float TowerDebrisBurstShake = 0.15f;
     public const float TowerDebrisBurstShakeNearBlocks = 3f;
     public const float TowerDebrisBurstShakeRangeBlocks = 20f;
-    // --- The Magma Elemental's smash (VolcanoBossEffects): where its fists strike the lava, MagmaSmashSparks molten sparks
-    // fly and the camera jolts by its distance (ShakeFalloff); each boulder the smash shook loose (VolcanoRockfall) bursts,
-    // where it struck or sank, into BoulderBurstChips chips of itself and jolts a camera close by. Cosmetic: singleplayer
-    // and a client (from its mirror's own clip and the boulders it mirrors), never a server. ---
-    public const float MagmaSmashShakeStrength = 0.8f;
-    public const float MagmaSmashShakeNearBlocks = 10f;
-    public const float MagmaSmashShakeRangeBlocks = 64f;
-    public const int MagmaSmashSparks = 24;
-    public static readonly System.Numerics.Vector3 MagmaSmashSparkColor = new(1f, 0.45f, 0.1f);
+    // --- The Magma Elemental's show (VolcanoBossEffects, MagmaGroundMarks). Its telegraphs are ground marks in the
+    // blow color (TelegraphBlowColor); the ring where it will surface is MagmaSurfacingColor, dark against the lava.
+    // Its body is tinted (MagmaElemental.BodyTint): toward MagmaHotColor as a wind-up runs (up to MagmaWindupTint),
+    // pulsing with it while shielded (MagmaShieldTint), toward MagmaCrustColor while spent (MagmaSpentTint). Where a
+    // mark strikes, molten sparks (MagmaSparkColor) fly and the camera jolts by its distance (ShakeFalloff, within
+    // MagmaShakeNearBlocks at full strength, out to MagmaShakeRangeBlocks), each kind by its own strength; gliding
+    // under the lava it throws MagmaWakeSparks sparks every MagmaWakeSeconds. Each boulder (VolcanoRockfall) bursts, where its
+    // mark struck, into BoulderBurstChips chips of itself and jolts a camera close by. Cosmetic: singleplayer and a
+    // client (from its mirror's own clips and the marks and boulders it mirrors), never a server. ---
+    public static readonly System.Numerics.Vector3 MagmaSparkColor = new(1f, 0.45f, 0.1f);
+    public static readonly System.Numerics.Vector3 MagmaHotColor = new(1f, 0.78f, 0.28f);
+    public static readonly System.Numerics.Vector3 MagmaCrustColor = new(0.1f, 0.07f, 0.07f);
+    public const float MagmaWindupTint = 0.45f;
+    public const float MagmaShieldTint = 0.4f;
+    public const float MagmaSpentTint = 0.6f;
+    public const float MagmaShakeNearBlocks = 10f;
+    public const float MagmaShakeRangeBlocks = 48f;
+    public const float MagmaSlamShake = 0.3f;
+    public const float MagmaCrushShake = 0.42f;
+    public const float MagmaSmashShake = 0.55f;
+    public const float MagmaSweepShake = 0.15f;
+    public const float MagmaSurgeShake = 0.12f;
+    public const float MagmaEruptShake = 0.22f;
+    public const float MagmaBombShake = 0.15f;
+    public const float MagmaSurfaceShake = 0.22f;
+    public const float MagmaRoarShake = 0.5f;
+    // Dying it melts (the death clip's melt events): each throws MagmaMeltGouts thick, slow gouts and a ring
+    // MagmaMeltRing as strong as a roar's with a low rumble (MagmaDeathShake), and a heavy drop falls off the sagging
+    // body every MagmaMeltDripSeconds.
+    public const float MagmaDeathShake = 0.2f;
+    public const int MagmaMeltGouts = 7;
+    public const float MagmaMeltGoutSpeed = 4f;
+    public const float MagmaMeltGoutSize = 0.26f;
+    public const float MagmaMeltRing = 0.8f;
+    public const float MagmaMeltDripSeconds = 0.14f;
+    public const float MagmaWakeSeconds = 0.07f;
+    public const int MagmaWakeSparks = 3;
+    // Its lava (VolcanoBossEffects into LavaStirSystem; the lava shader does the rest). Each line is one disturbance:
+    // radius, heave (blocks), heat (0..1), then drag or swirl (blocks of texture drag). Gliding it pushes a mound with
+    // the lava dragged along, and every MagmaStirWakeGapSeconds leaves a patch that widens by MagmaStirWakeSpread and
+    // settles over MagmaStirWakeSeconds. Asleep the lava turns slowly over it; waiting under its surfacing ring the spot
+    // swells and heats as the ring fills; up, the lava turns in a band
+    // MagmaStirWaistWidth either side of a line that far out from its foot, faster as a wind-up runs. Rising throws
+    // a bulge and then a ring out to MagmaStirBurstRadius over MagmaStirBurstSeconds (a roar and each melt of its death throw
+    // one too); sinking pulls the surface down and a ring closes in over it.
+    public const float MagmaStirRadius = 4.2f;
+    public const float MagmaStirGlideHeave = 0.11f;
+    public const float MagmaStirGlideHeat = 1f;
+    public const float MagmaStirGlideDrag = 1.1f;
+    public const float MagmaStirWakeGapSeconds = 0.22f;
+    public const float MagmaStirWakeSeconds = 3.6f;
+    public const float MagmaStirWakeSpread = 2.6f;
+    public const float MagmaStirWakeRadius = 2.6f;
+    public const float MagmaStirWakeHeat = 0.85f;
+    public const float MagmaStirWakeDrag = 0.6f;
+    public const float MagmaStirSleepSwirl = 0.35f;
+    public const float MagmaStirSleepHeat = 0.5f;
+    public const float MagmaStirWaitHeat = 1f;
+    public const float MagmaStirWaitHeave = 0.1f;
+    public const float MagmaStirWaistSwirl = 0.45f;
+    public const float MagmaStirSwingSwirl = 1.1f;
+    public const float MagmaStirWaistHeat = 0.6f;
+    public const float MagmaStirWaistWidth = 2.2f;
+    public const float MagmaStirBulgeSeconds = 0.9f;
+    public const float MagmaStirBurstRadius = 7.5f;
+    public const float MagmaStirBurstSeconds = 2.6f;
+    public const float MagmaStirBurstWidth = 1.6f;
+    public const float MagmaStirBurstHeat = 1f;
+    public const float MagmaStirSinkDip = 0.28f;
+    public const float MagmaStirSinkSeconds = 1.6f;
+    public static readonly System.Numerics.Vector3 MagmaSurfacingColor = new(0.5f, 0.03f, 0.02f);
     public const int BoulderBurstChips = 16;
     public const float BoulderBurstSpeed = 5f;
     public const float BoulderBurstChipSize = 0.22f;

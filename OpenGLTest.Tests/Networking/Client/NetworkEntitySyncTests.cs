@@ -834,30 +834,98 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
-    public void TheMagmaElementalMirrorsDownOrUpFromItsAttackCount()
+    public void TheMagmaElementalMirrorsItsStanceItsStateAndItsMarksFromTheWire()
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
         _world.GetChunkManager().Headless = true;
         var at = new Vector3(4f, 60f, 4f);
+        NetEntity Boss(int count, ushort state, int health = 900) =>
+            new(NetEntityKind.MagmaElemental, 7, at, 0f, health, count, state, Vector3.Zero);
+        ushort State(int phase, bool spent = false, bool shielded = false, bool dormant = false)
+        {
+            var source = new MagmaElemental(EntityRegistry.Require(MagmaElemental.EntityName), at, tier: 0)
+            {
+                Phase = phase, Spent = spent, Shielded = shielded, Dormant = dormant,
+            };
+            return source.PackNet();
+        }
 
-        // A fresh count is down: the boss is a short puddle
-        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 900, 0, 0, Vector3.Zero)]);
+        // A fresh count is down: under the lava, asleep, no boss bar
+        _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Submerge, State(1, dormant: true))]);
         var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
         Assert.True(boss.IsSubmerged);
-        Assert.True(boss.IsBoss);
+        Assert.True(boss.Dormant);
+        Assert.False(boss.IsBoss);
+        var down = boss.BodyHeight;
 
-        // The count moving to the emerge rises it and plays the clip; to a strike, it stays up; to the melt, it is down
-        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 900, 1, 0, Vector3.Zero)]);
+        // The count moving to the entrance rises it and plays the clip, shielded; to a strike, it stays up
+        _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Entrance, State(1, shielded: true))]);
         Assert.False(boss.IsSubmerged);
-        Assert.True(boss.Animation.IsPlaying(MagmaElemental.EmergeClip));
-        Assert.True(boss.BodyHeight > MobConfig.MagmaElementalSubmergedHeight);
-        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 880, 2, 0, Vector3.Zero)]);
-        Assert.False(boss.IsSubmerged);
-        Assert.Equal(880, boss.Health);
-        _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 880, 8, 0, Vector3.Zero)]);
+        Assert.True(boss.IsBoss);
+        Assert.True(boss.Shielded);
+        Assert.True(boss.Animation.IsPlaying(MagmaElemental.ClipOf(MagmaMove.Entrance)));
+        Assert.True(boss.BodyHeight > down);
+
+        // A strike arrives with its mark, which the mirror holds and runs down by itself between snapshots
+        var mark = MagmaMark.Disc(MagmaMarkKind.Crush, at + new Vector3(3f, -3f, 0f), 3f, 1.2f) with { Id = 5 };
+        _world.ClientMirror.ApplyNetworkEntities([
+            Boss((int)MagmaMove.Crush, State(2), 600), NetMagmaMark.Pack(7, mark),
+        ]);
+        Assert.Equal(2, boss.Phase);
+        Assert.False(boss.Shielded);
+        Assert.Equal(600, boss.Health);
+        Assert.True(boss.Animation.IsPlaying(MagmaElemental.ClipOf(MagmaMove.Crush)));
+        var held = Assert.Single(boss.Marks);
+        Assert.Equal(mark.Kind, held.Kind);
+        Assert.Equal(mark.Origin, held.Origin);
+        Assert.Equal(mark.Outer, held.Outer, 3);
+        Assert.Equal(mark.Left, held.Left, 2);
+        boss.AnimateMirror(0.25f);
+        Assert.Equal(mark.Left - 0.25f, Assert.Single(boss.Marks).Left, 2);
+        Assert.False(boss.TryTakeStruck(out _));
+
+        // The mark leaving the list when its clock had all but run out is its strike, reported once for the burst;
+        // one called off early is not
+        boss.AnimateMirror(0.8f);
+        var early = MagmaMark.Disc(MagmaMarkKind.Slam, at, 2f, 1.5f) with { Id = 6 };
+        _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Crush, State(2, spent: true), 600), NetMagmaMark.Pack(7, early)]);
+        Assert.True(boss.Spent);
+        Assert.True(boss.TryTakeStruck(out var struck));
+        Assert.Equal(MagmaMarkKind.Crush, struck.Kind);
+        Assert.False(boss.TryTakeStruck(out _));
+        _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Submerge, State(2), 600)]);
+        Assert.Empty(boss.Marks);
+        Assert.False(boss.TryTakeStruck(out _));
         Assert.True(boss.IsSubmerged);
         Assert.Same(boss, Assert.Single(_world.CaveMobs));
+    }
+
+    [Fact]
+    public void AClientJoiningMidFightSeesTheMagmaElementalUpInItsPhaseWithItsMarks()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var at = new Vector3(4f, 60f, 4f);
+        var source = new MagmaElemental(EntityRegistry.Require(MagmaElemental.EntityName), at, tier: 0)
+        {
+            Phase = 3, Dormant = false,
+        };
+        var mark = MagmaMark.Disc(MagmaMarkKind.Smash, at, 3f, 1f) with { Id = 9 };
+
+        // Its very first snapshot: the count's remainder says it is up, mid-smash, and nothing is replayed
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.MagmaElemental, 7, at, 0f, 200, Enum.GetValues<MagmaMove>().Length * 3 + (int)MagmaMove.Smash, source.PackNet(), Vector3.Zero),
+            NetMagmaMark.Pack(7, mark),
+        ]);
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+        Assert.False(boss.IsSubmerged);
+        Assert.False(boss.Dormant);
+        Assert.Equal(3, boss.Phase);
+        Assert.Equal(MagmaMove.Smash, boss.Move);
+        Assert.False(boss.Animation.IsActionPlaying);
+        Assert.Single(boss.Marks);
     }
 
     [Fact]

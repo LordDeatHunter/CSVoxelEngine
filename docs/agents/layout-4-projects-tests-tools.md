@@ -180,6 +180,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Particles/                   # every particle system and the dust, splash and pop emitters
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
+    LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
+                               #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,
@@ -409,6 +411,9 @@ tools/                                # asset generators: models, animation clip
                                       #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
+  generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
+  build-magma-elemental-foot.py       # builds the tiers of melt under its skirt and the waist's core, from the skirt's own plates (re-runnable)
+  generate-breaking-basalt-art.py     # placeholder tiles of the arena deck's two warning stages
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);
                                       #   USER_TODO.md; --check

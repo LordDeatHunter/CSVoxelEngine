@@ -1,0 +1,13 @@
+{
+  // Breaking Basalt: a cracked piece of the volcano arena's deck in its last moments, its cracks glowing
+  // (Simulation/Caves/VolcanoDeck): it falls into the lava next. Never generated, never dropped. Tile and emissive
+  // mask are placeholder art (tools/generate-breaking-basalt-art.py, USER_TODO.md).
+  "name": "Breaking Basalt",
+  "model": { "parent": "block/cube_all", "textures": { "all": "breaking_basalt" } },
+  "emissive": 1.5,
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "loot": "none",
+  "light": { "emission": 7, "color": [255, 90, 40], "natural": true }
+}

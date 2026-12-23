@@ -839,6 +839,26 @@ atlas layers; two texel reads per lava fragment, up to two more on a sunk rock; 
 `visual-examples/lava-lake.json` (`VOXEL_TIME=147` or `1494`: a 48x48 lake, a fall and the boss in it) and
 `lava-realms.json` (`VOXEL_TIME=294`: hell, the Magma Caverns, the volcano chamber).
 
+**Lava stirs.** What moves in the lava (today the Magma Elemental) disturbs the real lava surface instead of drawing a
+decal over it. A `LavaStir` (`Particles/LavaStirs`, GL-free) is a disc, or a ring band, with a drag (blocks along a flow), a
+swirl (round its center), a heave (blocks, negative sags) and a heat (0..1); its weight falls from 1 in the middle to 0 at
+its edge (`LavaStir.Weight`, the twin of `LavaStirWeight` in both world shader stages). `LavaStirSystem` holds the ones
+their maker holds for a frame (`Hold`) and the ones left behind (`Leave`: they widen or close in and fade by themselves);
+`LavaStirField` packs those within `LavaStirViewBlocks` of the eye, at most `LavaStirMax`, into `uLavaStirShape`/`Flow`/`Heat`
+(`LavaStirUniforms`, from `RenderManager.LavaStirs`, packed in `Program.OnUpdate` beside the ripples). With the count at 0
+(no boss near) neither stage does any work. `test-vertex.glsl` adds the summed heave to a lava surface vertex after
+`LavaWaveHeight`: a pure function of world XZ, so chunk borders and shared corners cannot crack, applied only within
+`LavaStirLevelBlocks` of the stir's height, and a lift is clamped `LavaStirCeiling` under the cell's top so it never stands
+over footing level with the cell. `test-fragment.glsl` (up faces of lava only) evaluates the stirs at the texel center
+(`SnowTexels` grid): the lava texture is sampled shifted by the drag (through `LavaLookup(worldPos, uv, ...)`, the one place
+that turns a dragged world position into a texel, so a pattern chosen by world position plugs in there), a whole number of texels, cycling `LavaStirDragCyclesPerSecond`
+with two copies half a cycle apart of which each texel shows one (no blending); the summed heat breaks the skin into
+value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`LavaStirCrustDarkColor`) and tears of
+`LavaStirHotColor` that glow and bloom, all three from the lava tile's own palette, stored as the tile stores them (they are mixed in before the glow); and the heave's slope joins
+`LavaWaveSlope` for the catch-light. Constants: `SurfaceShadingConfig.LavaStir*`; what the boss feeds it:
+`JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `LavaStirTests` covers the weight, the store,
+the packing and the array size both stages declare; `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.
+
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
 translucent pass; at a graze they mirror the sky. The weight is `GlassSheenStrength` times the
 Schlick fresnel of `|V.N|` (a face seen from inside the cube reads the same), the sky is `SkySample`

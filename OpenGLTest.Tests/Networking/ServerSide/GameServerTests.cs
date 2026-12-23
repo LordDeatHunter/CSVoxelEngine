@@ -2904,6 +2904,58 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AMagmaElementalsFightReachesTheClientWhoseMirrorShowsTheSameStateClipAndMarks()
+    {
+        using var client = Connect("Challenger");
+        var spawn = client.Server!.Value.Spawn;
+        var feet = spawn - new Vector3(0f, Camera.EyeHeight, 0f);
+        // Outside any volcano it fights in a flat arena round where it is: the player stands on its ring
+        Assert.True(_world.SpawnEntity(MagmaElemental.EntityName, feet + new Vector3(5f, 0f, 0f)));
+        var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
+
+        var inbox = InboxOf(client);
+        var sw = Stopwatch.StartNew();
+        bool Marked() => boss.Marks.Count > 0 && inbox.Entities?.Exists(e => e.Kind == NetEntityKind.MagmaMark) == true;
+        while (sw.Elapsed.TotalSeconds < 60 && !Marked())
+        {
+            _world.Update(0.05, null);
+            _server.Pump(0.05);
+            DrainAll();
+        }
+        Assert.True(Marked(), "the client never heard of a mark");
+
+        var carried = Assert.Single(inbox.Entities!, e => e.Kind == NetEntityKind.MagmaElemental);
+        var marks = inbox.Entities!.FindAll(e => e.Kind == NetEntityKind.MagmaMark);
+        Assert.All(marks, m => Assert.Equal(carried.Id, m.Id));
+
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var copy = Assert.IsType<MagmaElemental>(Assert.Single(mirror.CaveMobs));
+            // The snapshot's own state: awake, up, in its phase, doing the move the count names, over the same marks
+            Assert.Equal(carried.ItemId, copy.PackNet());
+            Assert.False(copy.Dormant);
+            Assert.False(copy.IsSubmerged);
+            Assert.Equal(carried.Ammo, copy.AttackCount);
+            Assert.Equal(marks.Count, copy.Marks.Count);
+            foreach (var entry in marks)
+            {
+                var sent = NetMagmaMark.Unpack(entry);
+                var held = Assert.Single(copy.Marks, m => m.Id == sent.Id);
+                Assert.Equal(sent, held);
+                // What the client draws covers the ground the server will strike
+                Assert.Equal(held.Covers(held.Center), sent.Covers(held.Center));
+            }
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void ASandwormsRingReachesTheClientWhoseMirrorEruptsTheSameRing()
     {
         using var client = Connect("Prey");

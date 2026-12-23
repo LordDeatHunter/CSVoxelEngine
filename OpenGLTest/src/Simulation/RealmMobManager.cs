@@ -219,7 +219,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
             }
 
             // Out of every target's play, idle long and far off, or out of its hours: fades out, dropping nothing
-            if (targets.Count > 0 && (MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
+            if (targets.Count > 0 && !StaysForever(mob) && (MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
                                       || (DespawnsWhenIdle && mob.ShouldIdleDespawn(targets))
                                       || IsOutOfHours(mob)))
             {
@@ -255,6 +255,14 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     /// when a player is near again): true when it was, and it leaves the list without a death. False by default, which
     /// keeps it simulated where it is.</summary>
     protected virtual bool Park(TMob mob) => false;
+
+    /// <summary>Whether a living <paramref name="mob"/> never fades out, however far every target is or however long
+    /// it idles (a boss asleep in its arena). False by default.</summary>
+    protected virtual bool StaysForever(TMob mob) => false;
+
+    /// <summary>Where a dying <paramref name="mob"/>'s loot is dropped: where it is by default; a boss that dies over
+    /// lava hands it to solid ground.</summary>
+    protected virtual Vector3 LootPointOf(TMob mob) => mob.Position;
 
     /// <summary>Drops what a dying <paramref name="mob"/> wore (a saddle), before its loot. Nothing by default.</summary>
     protected virtual void DropWorn(TMob mob, DropManager drops) { }
@@ -333,7 +341,8 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         var context = new LootContext(x, y, z, 0);
         mob.Type.LootTable.Roll(context, _loot);
         MobLoot.ChampionExtra(mob, mob.Type.LootTable, context, _loot);
+        var at = LootPointOf(mob);
         foreach (var id in _loot)
-            drops.SpawnAt(id, mob.Position, MobLoot.RandomToss());
+            drops.SpawnAt(id, at, MobLoot.RandomToss());
     }
 }
