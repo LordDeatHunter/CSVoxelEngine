@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Farming;
 /// cotton plant leaves it in its picked stage.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class FarmingTests : IDisposable
 {
     private readonly SupportTestWorld _world;

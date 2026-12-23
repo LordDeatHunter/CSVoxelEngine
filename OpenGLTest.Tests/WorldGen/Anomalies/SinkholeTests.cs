@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Anomalies;
 /// the stamped cells are a function of the position alone.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SinkholeTests : IDisposable
 {
     private const int Seed = 1337;

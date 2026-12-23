@@ -73,6 +73,7 @@ namespace VoxelEngine.Tests.Chunks;
 /// <c>StreamingConfig.ChunkRadius</c> would silently change shape when an unrelated round
 /// retunes a ring, and the table in PERF_TODO would stop describing the run it claims to.</para>
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class ColumnCacheReplayProbe
 {
     private readonly ITestOutputHelper _output;

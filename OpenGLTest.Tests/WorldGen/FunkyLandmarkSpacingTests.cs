@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// spread over the world instead of piling up on one hill.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class FunkyLandmarkSpacingTests
 {
     private const int Half = 3072;

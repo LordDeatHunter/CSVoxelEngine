@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.Entities;
 /// damage, and a client deriving the amount from the health drop between two server snapshots.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DamageNumberTests : IDisposable
 {
     private const float Dt = 1f / 60f;

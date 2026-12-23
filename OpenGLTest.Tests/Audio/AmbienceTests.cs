@@ -108,7 +108,8 @@ public sealed class AmbienceTests
         Assert.NotEmpty(paths);
         foreach (var path in paths)
         {
-            var samples = AmbienceManager.Decode(path);
+            // A few seconds prove the format and the decoder; the whole clip only costs time
+            var samples = AmbienceManager.Decode(path, maxSamples: 4 * SfxMixer.SampleRate * SfxMixer.Channels);
             Assert.True(samples.Length % 2 == 0, path);
             Assert.Contains(samples, s => s != 0);
         }

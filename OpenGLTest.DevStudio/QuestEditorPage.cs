@@ -11,9 +11,11 @@ using VoxelEngine.Data;
 using VoxelEngine.Entities;
 using VoxelEngine.Rendering.Overlays;
 using VoxelEngine.Saves;
+using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Quests;
 using VoxelEngine.UI.Widgets;
+using static VoxelEngine.UI.UiTheme;
 
 namespace VoxelEngine.DevStudio;
 
@@ -56,11 +58,15 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private const float Gap = 6f;
     private const float FieldH = 28f;
     private const float LabelH = 18f;
-    private const float TopBarH = DevStudioUi.ButtonH;
+    // The top bar's panel, its buttons centered in it
+    private const float TopBarH = ButtonH + Space.Sm * 2f;
+    // Where the right panel's content starts, under its title
+    private const float DetailsTop = DevStudioUi.TitleY + TextSize.Head * 0.5f + Space.Sm;
+    // The caption column beside a dropdown or a one-button row
+    private const float CaptionWidth = 86f;
     private const double DoubleClickSeconds = 0.35;
     // How near a line a click has to land to select that link, in canvas units
     private const float LinkTolerance = 6f;
-    private static readonly Rgba ErrorColor = new(230, 110, 110);
 
     private readonly TextFieldState _field = new(400);
     private readonly Dictionary<(Field, int), TextFieldState> _shown = new();
@@ -162,8 +168,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private float CanvasLeft => Pad * 2f + PanelWidth;
     private float CanvasRight => _screen.X - Pad * 2f - PanelWidth;
     private static float CanvasTop => Pad + TopBarH + Gap;
-    private float PanelLeft => _screen.X - Pad - PanelWidth + Pad;
-    private float PanelRight => _screen.X - Pad * 2f;
+    private float PanelLeft => _screen.X - Pad - PanelWidth + DevStudioUi.Inner;
+    private float PanelRight => _screen.X - Pad - DevStudioUi.Inner;
 
     private bool OverCanvas(Vector2 point) => point.X > CanvasLeft && point.X < CanvasRight && point.Y > CanvasTop;
 
@@ -182,14 +188,14 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         if (_drag == Drag.Marquee)
         {
             var box = MarqueeBox();
-            ui.DrawRect(box.Center, box.Size, DevStudioUi.Accent.WithAlpha((byte)40));
-            ui.DrawBorder(box.Center, box.Size, 1.5f, DevStudioUi.Accent);
+            ui.DrawRect(box.Center, box.Size, AccentAmber.WithAlpha((byte)40));
+            ui.DrawBorder(box.Center, box.Size, 1.5f, AccentAmber);
         }
 
         // The link being right-dragged: a gold line from its parent to the pointer
         if (_drag == Drag.Link && _dragQuest != null && book.TryGet(_dragQuest, out var from) && pointer is { } tip)
             ui.Quests.DrawLine(QuestBookLayout.ToCanvas(from.Position, Camera, _screen), tip,
-                QuestConfig.EdgeThickness * Camera.Zoom, DevStudioUi.Accent);
+                QuestConfig.EdgeThickness * Camera.Zoom, AccentAmber);
 
         // A gold corner mark on every quest with unsaved edits
         var mark = QuestBookLayout.NodeSize(Camera) * 0.16f;
@@ -198,7 +204,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             if (!State.IsQuestDirty(quest.Id)) continue;
             var corner = QuestBookLayout.ToCanvas(quest.Position, Camera, _screen)
                          - new Vector2(QuestBookLayout.NodeSize(Camera) * 0.36f);
-            ui.DrawRect(corner, new Vector2(mark), DevStudioUi.Accent);
+            ui.DrawRect(corner, new Vector2(mark), AccentAmber);
         }
 
         // The selected link, drawn again in gold over the graph, between the node rims so it never covers an icon
@@ -208,20 +214,20 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             var end = QuestBookLayout.ToCanvas(child.Position, Camera, _screen);
             var rim = Vector2.Normalize(end - start) * QuestBookLayout.NodeSize(Camera) * 0.5f;
             if (Vector2.Distance(start, end) > rim.Length() * 2f)
-                ui.Quests.DrawLine(start + rim, end - rim, QuestConfig.EdgeThickness * Camera.Zoom * 1.5f, DevStudioUi.Accent);
+                ui.Quests.DrawLine(start + rim, end - rim, QuestConfig.EdgeThickness * Camera.Zoom * 1.5f, AccentAmber);
         }
 
         // The selected label, outlined in gold
         if (State.SelectedLabel is { } name && book.Labels.FirstOrDefault(l => l.Id == name) is { } selectedLabel)
         {
             var bounds = ui.Quests.LabelBounds(selectedLabel, Camera, _screen);
-            ui.DrawBorder(bounds.Center, bounds.Size, 1.5f, DevStudioUi.Accent);
+            ui.DrawBorder(bounds.Center, bounds.Size, 1.5f, AccentAmber);
         }
 
         if (State.ErrorQuestId is { } bad && book.TryGet(bad, out var broken))
         {
             var size = QuestBookLayout.NodeSize(Camera) * 1.3f;
-            ui.DrawBorder(QuestBookLayout.ToCanvas(broken.Position, Camera, _screen), new Vector2(size), 3f, ErrorColor);
+            ui.DrawBorder(QuestBookLayout.ToCanvas(broken.Position, Camera, _screen), new Vector2(size), 3f, DangerRed);
         }
     }
 
@@ -238,16 +244,19 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         BuildIconHeader();
         BuildDetails();
 
-        // An opaque strip under the top bar, so nodes panned under it do not show through its fields
-        ui.DrawRect(new Vector2((CanvasLeft + CanvasRight) * 0.5f, Pad + TopBarH * 0.5f),
-            new Vector2(CanvasRight - CanvasLeft + Pad * 2f, TopBarH + Pad), Rgba.Gray(0.05f, 0.92f));
+        // An opaque panel under the top bar, so nodes panned under it do not show through its buttons
+        ui.DrawPanelFrame(Rect(CanvasLeft, Pad, CanvasRight - CanvasLeft, TopBarH), opaque: true);
         foreach (var (rect, field, arg, placeholder) in _fields)
         {
             var focused = _focus == (field, arg);
             ui.DrawInputField(rect.Center, rect.Size, focused ? _field : Shown(field, arg), focused, placeholder, time);
         }
-        foreach (var (rect, _, _, label, enabled, active) in _buttons)
-            DevStudioUi.DrawButton(ui, rect.Center, rect.Size, label, enabled, active);
+        foreach (var (rect, action, _, label, enabled, active) in _buttons)
+        {
+            // The grid's kind filters are chips, like the tabs over them
+            if (action == Action.ToggleKind) StudioWidgets.Chip(ui, rect, label, active);
+            else StudioWidgets.Button(ui, rect, label, enabled, active);
+        }
         _pointer = pointer;
         DrawDetailsText(ui);
         DrawStatus(ui);
@@ -261,7 +270,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     {
         if (_iconDrag is not { } entry || pointer is not { } p || !IconDragging(p)) return;
         if (DropTargetAt(p, entry) is not { } target) return;
-        ui.DrawBorder(target.Rect.Center, target.Rect.Size + new Vector2(4f), 2f, target.Fits ? DevStudioUi.Accent : ErrorColor);
+        ui.DrawBorder(target.Rect.Center, target.Rect.Size + new Vector2(4f), 2f, target.Fits ? AccentAmber : DangerRed);
     }
 
     // The panel target under the point for a dragged entry: a requirement row (fits when its type takes the kind), the
@@ -293,19 +302,19 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     // The closed boxes first, then the open list over everything it covers
     private void DrawDropdowns(UIRenderer ui, Vector2? pointer)
     {
-        var scale = ui.CapHeightScale(DevStudioUi.TextCap);
+        using var _ = ui.UseFont(UiFont.Body);
         foreach (var open in new[] { false, true })
             foreach (var (dropdown, selected, _, enabled) in _dropdowns)
                 if (dropdown.IsOpen == open)
-                    DropdownRenderer.Draw(ui, dropdown, selected, pointer, scale, enabled);
+                    DropdownRenderer.Draw(ui, dropdown, selected, pointer, ui.CountScale, enabled);
     }
 
     private void BuildTopBar()
     {
         var y = Pad + TopBarH * 0.5f;
-        var x = CanvasLeft;
-        const float wide = 100f;
-        const float narrow = 64f;
+        var x = CanvasLeft + Space.Md;
+        const float wide = 132f;
+        const float narrow = 76f;
         x = AddButtonAt(x, y, wide, Action.AddQuest, "ADD QUEST", true);
         x = AddButtonAt(x, y, wide, Action.AddLabel, "ADD LABEL", true);
         x = AddButtonAt(x + Gap * 2f, y, narrow, Action.Undo, "UNDO", State.CanUndo);
@@ -317,15 +326,14 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     // The icon grid's header in the left panel: the search field, then one toggle per kind
     private void BuildIconHeader()
     {
-        var left = Pad * 2f;
-        var width = PanelWidth - Pad * 2f;
-        var top = Pad + DevStudioUi.TabRowH + 6f;
-        _fields.Add((Rect(left, top, width, FieldH), Field.IconSearch, 0, $"search ({Icons.Visible.Count})"));
-        var third = (width - Gap * 2f) / 3f;
+        var left = Pad + DevStudioUi.Inner;
+        var top = DevStudioUi.GridHeaderTop;
+        _fields.Add((Rect(left, top, DevStudioUi.ContentWidth, FieldH), Field.IconSearch, 0, $"search ({Icons.Visible.Count})"));
         string[] labels = ["ITEMS", "BLOCKS", "ENTITIES"];
+        var chips = new TabStripLayout(Rect(left, top + FieldH + Space.Xs, DevStudioUi.ContentWidth, DevStudioUi.ChipH),
+            labels.Length, Space.Xs);
         for (var k = 0; k < labels.Length; k++)
-            AddButton(Rect(left + (third + Gap) * k, top + FieldH + Gap, third, ButtonH), Action.ToggleKind, labels[k], true,
-                Icons.Shows((IconKind)k), k);
+            AddButton(chips.Tab(k), Action.ToggleKind, labels[k], true, Icons.Shows((IconKind)k), k);
     }
 
     private void BuildDetails()
@@ -359,25 +367,26 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         if (State.SelectedQuest is not { } quest) return;
         var left = PanelLeft;
         var width = PanelRight - left;
-        var y = Pad + 40f;
+        var y = DetailsTop;
 
         y = AddField(Field.Id, 0, "id", left, y, width);
         y = AddField(Field.Title, 0, "title", left, y, width);
         y = AddField(Field.Description, 0, "description", left, y, width);
 
-        var third = (width - Gap * 2f) / 3f;
-        var shape = quest.Shape?.ToUpperInvariant() ?? "AUTO";
-        AddButton(Rect(left, y, third, ButtonH), Action.Shape, "SHAPE: " + shape, true, quest.Shape != null);
-        AddButton(Rect(left + third + Gap, y, third, ButtonH), Action.Readable,
+        // SHAPE: the node's outline (its caption, like the dropdowns', is drawn in DrawDetailsText)
+        AddButton(Rect(left + CaptionWidth, y, width - CaptionWidth, ButtonH), Action.Shape,
+            quest.Shape?.ToUpperInvariant() ?? "AUTO", true, quest.Shape != null);
+        y += ButtonH + Gap;
+        var half = (width - Gap) * 0.5f;
+        AddButton(Rect(left, y, half, ButtonH), Action.Readable,
             quest.Readable == false ? "HIDDEN REQS" : "READABLE", true, quest.Readable == false);
-        AddButton(Rect(left + (third + Gap) * 2f, y, third, ButtonH), Action.AnyOf,
+        AddButton(Rect(left + half + Gap, y, half, ButtonH), Action.AnyOf,
             quest.AnyOf == true ? "ANY OF" : "ALL OF", true, quest.AnyOf == true);
         y += ButtonH + Gap;
 
         // UNLOCK: when the quest shows its details and can be earned (the captions are drawn in DrawDetailsText)
         var questId = quest.Id!;
-        const float showLabel = 86f;
-        _unlockDropdown.Box = Rect(left + showLabel, y, width - showLabel, FieldH);
+        _unlockDropdown.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
         // A root is always unlocked and shown: both read ALWAYS and stay put (QuestEditorState keeps a root's fields empty)
         var root = QuestEditorState.IsRoot(quest);
         AddDropdown(_unlockDropdown, root ? (int)QuestUnlock.Always : QuestEditorState.UnlockOf(quest),
@@ -385,13 +394,13 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         y += FieldH + Gap;
 
         // SHOW: when the quest appears as a locked preview before it unlocks
-        _revealDropdown.Box = Rect(left + showLabel, y, width - showLabel, FieldH);
+        _revealDropdown.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
         AddDropdown(_revealDropdown, root ? (int)QuestReveal.Always : QuestEditorState.RevealOf(quest),
             mode => State.SetReveal(questId, mode), !root);
         y += FieldH + Gap + LabelH;
 
         // The icon row: the icon is drawn in DrawDetailsText, the button arms the grid for it
-        AddButton(Rect(PanelRight - 110f, y, 110f, ButtonH), Action.PickIcon, "PICK ICON", true, State.PickRequirement < 0);
+        AddButton(Rect(PanelRight - 124f, y, 124f, ButtonH), Action.PickIcon, "PICK ICON", true, State.PickRequirement < 0);
         _iconRow = Rect(left, y, width, ButtonH);
         y += ButtonH + Gap + LabelH;
         var areaTop = y - LabelH;
@@ -420,7 +429,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             AddButton(Rect(left, y, 30f, ButtonH), Action.CountDown, "-", counted && count > 1, false, i);
             AddButton(Rect(left + 30f + 60f, y, 30f, ButtonH), Action.CountUp, "+", counted, false, i);
             var pickLabel = requirement.Type == "kill" ? "NEXT MOB" : QuestEditorState.TakesAspect(requirement) ? "NEXT" : "PICK";
-            AddButton(Rect(left + 130f, y, 90f, ButtonH), Action.Pick, pickLabel, true, State.PickRequirement == i, i);
+            AddButton(Rect(left + 130f, y, 110f, ButtonH), Action.Pick, pickLabel, true, State.PickRequirement == i, i);
             AddButton(Rect(PanelRight - 60f, y, 60f, ButtonH), Action.Remove, "X", requirements.Count > 1, false, i);
             y += ButtonH + Gap;
             _requirementRows.Add((Rect(left, rowTop, width, y - Gap - rowTop), i));
@@ -435,9 +444,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         AddButton(Rect(left, y, width, ButtonH), Action.AddRequirement, "+ REQUIREMENT", true, false);
         _requirementsArea = Rect(left, areaTop, width, y + ButtonH - areaTop);
 
-        var bottom = _screen.Y - Pad * 2f - ButtonH;
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
         var dirty = State.IsQuestDirty(quest.Id!);
-        var half = (width - Gap) * 0.5f;
         AddButton(Rect(left, bottom - ButtonH - Gap, half, ButtonH), Action.SaveQuest, "SAVE QUEST", dirty, false);
         AddButton(Rect(left + half + Gap, bottom - ButtonH - Gap, half, ButtonH), Action.RevertQuest, "REVERT QUEST", dirty, false);
         AddButton(Rect(left, bottom, width, ButtonH), Action.DeleteQuest, "DELETE QUEST", true, false);
@@ -447,8 +455,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private void BuildSelectionList()
     {
         var width = PanelRight - PanelLeft;
-        var bottom = _screen.Y - Pad * 2f - ButtonH;
-        var view = UiRect.FromTopLeft(new Vector2(PanelLeft, Pad + 44f), new Vector2(width, bottom - Gap - (Pad + 44f)));
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
+        var view = UiRect.FromTopLeft(new Vector2(PanelLeft, DetailsTop), new Vector2(width, bottom - Gap - DetailsTop));
         var list = new ScrollViewLayout(view, ListRowHeight, State.SelectedQuestIds.Count);
         _listOffset = list.Clamp(_listOffset);
         _list = list;
@@ -462,9 +470,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     {
         if (_list is not { } list) return;
         var ids = State.SelectedQuestIds;
-        var heading = $"{ids.Count} quests selected";
-        ui.DrawText(heading, new Vector2(PanelLeft, Pad + 8f), DevStudioUi.FitText(ui, heading, 18f, list.View.Size.X).Scale,
-            Rgba.White);
+        StudioWidgets.Title(ui, $"{ids.Count} quests selected", PanelLeft, DevStudioUi.TitleY, list.View.Size.X);
         ui.ClearDepthForOverlay();
         var scrollbar = list.Overflows ? 6f : 0f;
         var (first, end) = list.VisibleRows(_listOffset);
@@ -474,24 +480,14 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             if (rect.Top < list.View.Top - 0.5f || rect.Bottom > list.View.Bottom + 0.5f) continue;
             var inner = rect with { Size = rect.Size - new Vector2(scrollbar + 4f, 4f) };
             inner = inner with { Center = new Vector2(rect.Left + inner.Size.X * 0.5f, rect.Center.Y) };
-            var hovered = _pointer is { } p && inner.Contains(p);
-            ui.DrawRect(inner.Center, inner.Size, hovered ? Rgba.Gray(0.24f, 0.9f) : Rgba.Gray(0.1f, 0.85f));
+            ui.Bevel.Tile(inner, hovered: _pointer is { } p && inner.Contains(p));
             if (!State.Preview.TryGet(ids[row], out var quest)) continue;
-            ui.DrawQuestIcon(new Vector2(inner.Left + 16f, inner.Center.Y), 24f, quest, 0f);
+            ui.DrawQuestIcon(new Vector2(inner.Left + 18f, inner.Center.Y), 24f, quest, 0f);
             var title = quest.Title == quest.Id ? quest.Id : $"{quest.Title} ({quest.Id})";
-            // One smaller size for every row, shrunk further only for a title that still does not fit
-            const float rowCap = 10f;
-            ui.DrawText(title, new Vector2(inner.Left + 34f, inner.Center.Y - rowCap * 0.5f),
-                DevStudioUi.FitText(ui, title, rowCap, inner.Size.X - 40f).Scale, Rgba.White);
+            StudioWidgets.Body(ui, title, inner.Left + 36f, inner.Center.Y, inner.Size.X - 44f, Paint);
         }
-        if (!list.Overflows) return;
         var track = UiRect.FromTopLeft(new Vector2(list.View.Right - scrollbar, list.View.Top), new Vector2(scrollbar, list.View.Size.Y));
-        ui.DrawRect(track.Center, track.Size, Rgba.Gray(0.12f, 0.9f));
-        var thumbHeight = track.Size.Y * list.View.Size.Y / list.ContentHeight;
-        var travel = list.ContentHeight - list.View.Size.Y;
-        var thumbTop = track.Top + (track.Size.Y - thumbHeight) * (travel > 0f ? _listOffset / travel : 0f);
-        ui.DrawRect(new Vector2(track.Center.X, thumbTop + thumbHeight * 0.5f), new Vector2(scrollbar, thumbHeight),
-            DevStudioUi.Accent);
+        ui.Bevel.Scrollbar(track, list.ContentHeight, list.View.Size.Y, _listOffset);
     }
 
     private void AddDropdown(DropdownState dropdown, int selected, Action<int> choose, bool enabled = true)
@@ -513,15 +509,14 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
         var left = PanelLeft;
         var width = PanelRight - left;
-        var y = AddField(Field.LabelText, 0, "text (\\n: new line)", left, Pad + 40f, width);
-        const float labelWidth = 86f;
-        _labelSize.Box = Rect(left + labelWidth, y, width - labelWidth, FieldH);
+        var y = AddField(Field.LabelText, 0, "text (\\n: new line)", left, DetailsTop, width);
+        _labelSize.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
         AddDropdown(_labelSize, QuestEditorState.SizeOf(document.Label), size => State.SetLabelSize(name, size));
         y += FieldH + Gap;
-        _labelColor.Box = Rect(left + labelWidth, y, width - labelWidth, FieldH);
+        _labelColor.Box = Rect(left + CaptionWidth, y, width - CaptionWidth, FieldH);
         AddDropdown(_labelColor, QuestEditorState.ColorOf(document.Label), color => State.SetLabelColor(name, color));
 
-        var bottom = _screen.Y - Pad * 2f - ButtonH;
+        var bottom = _screen.Y - Pad - DevStudioUi.Inner - ButtonH;
         var half = (width - Gap) * 0.5f;
         AddButton(Rect(left, bottom - ButtonH - Gap, half, ButtonH), Action.SaveLabel, "SAVE LABEL", document.Dirty, false);
         AddButton(Rect(left + half + Gap, bottom - ButtonH - Gap, half, ButtonH), Action.RevertLabel, "REVERT LABEL",
@@ -531,39 +526,39 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
 
     private void DrawLabelText(UIRenderer ui, string name)
     {
-        var scale = ui.CapHeightScale(DevStudioUi.TextCap);
-        var heading = "Label " + name + (State.IsLabelDirty(name) ? " *" : "");
-        ui.DrawText(heading, new Vector2(PanelLeft, Pad + 8f), DevStudioUi.FitText(ui, heading, 18f, PanelRight - PanelLeft).Scale,
-            Rgba.White);
-        foreach (var (rect, field, _, placeholder) in _fields)
+        StudioWidgets.Title(ui, "Label " + name + (State.IsLabelDirty(name) ? " *" : ""), PanelLeft, DevStudioUi.TitleY,
+            PanelRight - PanelLeft);
+        foreach (var (rect, field, _, _) in _fields)
             if (field == Field.LabelText)
-                ui.DrawText("TEXT", new Vector2(rect.Left, rect.Top - LabelH + 2f), scale, DevStudioUi.TextDim);
-        ui.DrawText("SIZE", new Vector2(PanelLeft, _labelSize.Box.Center.Y - DevStudioUi.TextCap * 0.5f), scale, DevStudioUi.TextDim);
-        ui.DrawText("COLOR", new Vector2(PanelLeft, _labelColor.Box.Center.Y - DevStudioUi.TextCap * 0.5f), scale, DevStudioUi.TextDim);
+                StudioWidgets.Caption(ui, "TEXT", rect.Left, rect.Top - LabelH * 0.5f, rect.Size.X);
+        StudioWidgets.Caption(ui, "SIZE", PanelLeft, _labelSize.Box.Center.Y, CaptionWidth - Space.Xs);
+        StudioWidgets.Caption(ui, "COLOR", PanelLeft, _labelColor.Box.Center.Y, CaptionWidth - Space.Xs);
     }
 
     // A selected link: which quest depends on which (drawn in DrawLinkText), SWAP and DELETE LINK
     private void BuildLinkPanel()
     {
         var width = PanelRight - PanelLeft;
-        AddButton(Rect(PanelLeft, Pad + 150f, width, ButtonH), Action.SwapLink, "SWAP DIRECTION", true, false);
-        AddButton(Rect(PanelLeft, Pad + 150f + ButtonH + Gap, width, ButtonH), Action.DeleteLink, "DELETE LINK  [DEL]", true, false);
+        var top = DetailsTop + LinkRowH * 2f + Space.Sm;
+        AddButton(Rect(PanelLeft, top, width, ButtonH), Action.SwapLink, "SWAP DIRECTION", true, false);
+        AddButton(Rect(PanelLeft, top + ButtonH + Gap, width, ButtonH), Action.DeleteLink, "DELETE LINK  [DEL]", true, false);
     }
+
+    // One row of the link panel: a caption over the quest it names
+    private const float LinkRowH = 46f;
 
     private void DrawLinkText(UIRenderer ui, (string Child, string Parent) link)
     {
         var left = PanelLeft;
         var width = PanelRight - left;
-        var scale = ui.CapHeightScale(DevStudioUi.TextCap);
-        ui.DrawText("Link", new Vector2(left, Pad + 8f), ui.CapHeightScale(18f), Rgba.White);
-        var y = Pad + 44f;
+        StudioWidgets.Title(ui, "Link", left, DevStudioUi.TitleY, width);
+        var y = DetailsTop;
         foreach (var (label, id) in new[] { ("QUEST", link.Child), ("DEPENDS ON", link.Parent) })
         {
-            ui.DrawText(label, new Vector2(left, y), scale, DevStudioUi.TextDim);
+            StudioWidgets.Caption(ui, label, left, y + LabelH * 0.5f, width);
             var title = State.Find(id)?.Quest.Title is { Length: > 0 } t ? $"{t} ({id})" : id;
-            ui.DrawText(title, new Vector2(left, y + 18f), DevStudioUi.FitText(ui, title, DevStudioUi.TextCap, width).Scale,
-                Rgba.White);
-            y += 46f;
+            StudioWidgets.Body(ui, title, left, y + LabelH + TextSize.Body * 0.5f + Space.Xs, width, Paint);
+            y += LinkRowH;
         }
     }
 
@@ -575,8 +570,8 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
 
     private void DrawDetailsText(UIRenderer ui)
     {
-        var scale = ui.CapHeightScale(DevStudioUi.TextCap);
         var left = PanelLeft;
+        var width = PanelRight - left;
         if (State.SelectedLink is { } selectedLink)
         {
             DrawLinkText(ui, selectedLink);
@@ -594,99 +589,69 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
         if (State.SelectedQuest is not { } quest)
         {
-            const string none = "No quest selected";
-            ui.DrawText(none, new Vector2(left, Pad + 8f), DevStudioUi.FitText(ui, none, 18f, PanelRight - left).Scale, Rgba.White);
-            string[] hints =
-            [
-                "Click a node to select it; click empty canvas to clear the selection.",
-                "Drag a node to move it (Alt: no snap); shift-drag moves every quest linked to it.",
-                "Right-drag from a quest to another to make the second depend on the first; drop on empty canvas to add a quest that depends on it.",
-                "Ctrl+click a node to add it to the selection; shift-drag on empty canvas selects every quest in the box.",
-                "Click a line to select that link: swap its direction or delete it.",
-                "Double-click empty canvas, or drag an icon from the grid onto it, to add a quest.",
-                "Drag empty canvas or middle-drag anywhere to pan; the wheel zooms.",
-                "Delete deletes the selected quest or link; Ctrl+S saves; Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes.",
-            ];
-            // Smaller than the panel's text, so every hint fits the panel's height
-            const float hintCap = 9f;
-            var hintScale = ui.CapHeightScale(hintCap);
-            var y = Pad + 44f;
-            foreach (var hint in hints)
-            {
-                foreach (var line in Wrap(ui, hint, hintScale, PanelRight - left))
-                {
-                    ui.DrawText(line, new Vector2(left, y), hintScale, DevStudioUi.TextDim);
-                    y += hintCap + 6f;
-                }
-                y += 6f;
-            }
+            StudioWidgets.Title(ui, "No quest selected", left, DevStudioUi.TitleY, width);
+            var y = DetailsTop;
+            foreach (var hint in Hints)
+                y += StudioWidgets.Paragraph(ui, hint, new Vector2(left, y), width, TextDim) + Space.Sm;
             return;
         }
 
         // The heading ends in * while the quest has unsaved edits
         var heading = (quest.Title is { Length: > 0 } title ? title : quest.Id ?? "")
                       + (State.IsQuestDirty(quest.Id!) ? " *" : "");
-        ui.DrawText(heading, new Vector2(left, Pad + 8f), DevStudioUi.FitText(ui, heading, 18f, PanelRight - left).Scale,
-            Rgba.White);
+        StudioWidgets.Title(ui, heading, left, DevStudioUi.TitleY, width);
         foreach (var (rect, field, _, placeholder) in _fields)
             if (field is Field.Id or Field.Title or Field.Description)
-                ui.DrawText(placeholder.ToUpperInvariant(), new Vector2(rect.Left, rect.Top - LabelH + 2f), scale, DevStudioUi.TextDim);
+                StudioWidgets.Caption(ui, placeholder.ToUpperInvariant(), rect.Left, rect.Top - LabelH * 0.5f, rect.Size.X);
 
         // The icon row and the requirements heading sit over the PICK ICON button
         var pick = _buttons.First(b => b.Action == Action.PickIcon).Rect;
-        ui.DrawText("ICON", new Vector2(left, pick.Top - LabelH + 2f), scale, DevStudioUi.TextDim);
+        StudioWidgets.Caption(ui, "ICON", left, pick.Top - LabelH * 0.5f, width);
         if (State.Preview.TryGet(quest.Id!, out var compiled) && (compiled.IconId != 0 || compiled.IconEntity != null))
             ui.DrawQuestIcon(new Vector2(left + 14f, pick.Center.Y), 26f, compiled, 0f);
-        ui.DrawText(quest.Icon ?? "", new Vector2(left + 34f, pick.Center.Y - DevStudioUi.TextCap * 0.5f),
-            DevStudioUi.FitText(ui, quest.Icon ?? "", DevStudioUi.TextCap, pick.Left - left - 40f).Scale, Rgba.White);
-        ui.DrawText("REQUIREMENTS", new Vector2(left, pick.Bottom + Gap + 2f), scale, DevStudioUi.TextDim);
-        ui.DrawText("SHOW", new Vector2(left, _revealDropdown.Box.Center.Y - DevStudioUi.TextCap * 0.5f), scale,
-            DevStudioUi.TextDim);
-        ui.DrawText("UNLOCK", new Vector2(left, _unlockDropdown.Box.Center.Y - DevStudioUi.TextCap * 0.5f),
-            DevStudioUi.FitText(ui, "UNLOCK", DevStudioUi.TextCap, _unlockDropdown.Box.Left - left - 4f).Scale, DevStudioUi.TextDim);
+        StudioWidgets.Body(ui, quest.Icon ?? "", left + 34f, pick.Center.Y, pick.Left - left - 40f, Paint);
+        StudioWidgets.Caption(ui, "REQUIREMENTS", left, pick.Bottom + Gap + LabelH * 0.5f, width);
+        var captionWidth = CaptionWidth - Space.Xs;
+        StudioWidgets.Caption(ui, "SHAPE", left, _buttons.First(b => b.Action == Action.Shape).Rect.Center.Y, captionWidth);
+        StudioWidgets.Caption(ui, "UNLOCK", left, _unlockDropdown.Box.Center.Y, captionWidth);
+        StudioWidgets.Caption(ui, "SHOW", left, _revealDropdown.Box.Center.Y, captionWidth);
 
+        // Each requirement's count, between its - and + buttons
         foreach (var (rect, action, arg, _, _, _) in _buttons)
         {
             if (action != Action.CountDown) continue;
             var count = (quest.Requirements![arg].Count ?? 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            var width = ui.MeasureTextWidth(count, scale);
-            ui.DrawText(count, new Vector2(rect.Right + 30f - width * 0.5f, rect.Center.Y - DevStudioUi.TextCap * 0.5f),
-                scale, Rgba.White);
+            StudioWidgets.BodyMiddle(ui, count, new UiRect(new Vector2(rect.Right + 30f, rect.Center.Y), new Vector2(52f, rect.Size.Y)), Paint);
         }
     }
 
-    // The error (red) and the last action's outcome under the canvas, wrapped to its width
+    // What the right panel says while nothing is selected
+    private static readonly string[] Hints =
+    [
+        "Click a node to select it; click empty canvas to clear the selection.",
+        "Drag a node to move it (Alt: no snap); shift-drag moves every quest linked to it.",
+        "Right-drag from a quest to another to make the second depend on the first; drop on empty canvas to add a quest that depends on it.",
+        "Ctrl+click a node to add it to the selection; shift-drag on empty canvas selects every quest in the box.",
+        "Click a line to select that link: swap its direction or delete it.",
+        "Double-click empty canvas, or drag an icon from the grid onto it, to add a quest.",
+        "Drag empty canvas or middle-drag anywhere to pan; the wheel zooms.",
+        "Delete deletes the selected quest or link; Ctrl+S saves; Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes.",
+    ];
+
+    // The error (red) and the last action's outcome on a strip along the bottom of the canvas, wrapped to its width
     private void DrawStatus(UIRenderer ui)
     {
-        var scale = ui.CapHeightScale(DevStudioUi.TextCap);
-        var width = CanvasRight - CanvasLeft - Pad * 2f;
-        var lines = new List<(string Text, Rgba Color)>();
-        if (State.Error is { } error)
-            lines.AddRange(Wrap(ui, "Does not compile: " + error, scale, width).Select(l => (l, ErrorColor)));
-        if (Status.Length > 0) lines.Add((Status, DevStudioUi.Accent));
-        if (lines.Count == 0) return;
+        var error = State.Error is { } message ? "Does not compile: " + message : "";
+        if (error.Length == 0 && Status.Length == 0) return;
 
-        var top = _screen.Y - Pad - lines.Count * 18f - 8f;
-        ui.DrawRect(new Vector2((CanvasLeft + CanvasRight) * 0.5f, (top + _screen.Y - Pad) * 0.5f),
-            new Vector2(CanvasRight - CanvasLeft, _screen.Y - Pad - top), Rgba.Gray(0.03f, 0.85f));
-        for (var i = 0; i < lines.Count; i++)
-            ui.DrawText(lines[i].Text, new Vector2(CanvasLeft + Pad, top + 4f + i * 18f), scale, lines[i].Color);
-    }
-
-    private static IEnumerable<string> Wrap(UIRenderer ui, string text, float scale, float width)
-    {
-        var line = "";
-        foreach (var word in text.Split(' '))
-        {
-            var next = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && ui.MeasureTextWidth(next, scale) > width)
-            {
-                yield return line;
-                line = word;
-            }
-            else line = next;
-        }
-        if (line.Length > 0) yield return line;
+        var width = CanvasRight - CanvasLeft - DevStudioUi.Inner * 2f;
+        var height = StudioWidgets.ParagraphHeight(ui, error, width) + StudioWidgets.ParagraphHeight(ui, Status, width)
+                     + Space.Sm * 2f;
+        var top = _screen.Y - Pad - height;
+        ui.DrawPanelFrame(Rect(CanvasLeft, top, CanvasRight - CanvasLeft, height), opaque: true);
+        var at = new Vector2(CanvasLeft + DevStudioUi.Inner, top + Space.Sm);
+        at.Y += StudioWidgets.Paragraph(ui, error, at, width, DangerRed);
+        StudioWidgets.Paragraph(ui, Status, at, width, AccentAmber);
     }
 
     private TextFieldState Shown(Field field, int arg)

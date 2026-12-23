@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>Formation tops take a cap only where rock faces open source water from below it.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OceanFormationCapTests
 {
     private const int FloorY = -40;

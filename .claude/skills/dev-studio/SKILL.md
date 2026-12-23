@@ -29,11 +29,11 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
   ("Ash"), so pass `DEV_STUDIO_SELECT` or you are judging the wrong item.
 
 ## Tabs and modes
-- **ITEMS**: the held item on the player body (third person, or `VIEW: FIRST PERSON`) plus a button per
-  player animation (`PlayerPreviewState.AllModes`): `idle walk run sneak jump "sprint jump" land swim
+- **ITEMS**: the held item on the player body (third person, or `VIEW: FIRST PERSON`) plus a chip per
+  player animation in the dock along the bottom of the viewport (`PlayerPreviewState.AllModes`): `idle walk run sneak jump "sprint jump" land swim
   "swim idle" punch "heavy punch" slice "slice back" throw hurt equip death`. The right panel's sliders are
-  the item's `display` block (Rot pitch/yaw/roll, Trans, Display scale - what SAVE TO JSON writes) and the
-  preview-only Held scale / Grip. RESET PREVIEW resets all sliders, RELOAD FROM JSON only the display ones;
+  the item's `display` block (Rot pitch/yaw/roll, Trans, Display scale - what SAVE writes) and the
+  preview-only Held scale / Grip. RESET resets all sliders, RELOAD only the display ones;
   neither re-reads the file (display values are fixed at load).
 - **ENTITIES**: one button per clip of the selected `.bbmodel` in file order plus the life-cycle modes.
   Goblin: `idle walk throw melee hurt death spawn`; slime (clipless, code-driven squash): `idle hop hurt
@@ -46,7 +46,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
   fields, requirements, icon from the grid, SAVE / Ctrl+S, refused while it does not compile). Prefer it
   over hand-editing quest JSON when the user wants to lay out or restructure graphs; controls in
   `docs/agents/dev-tools.md`.
-- **Timeline** (ITEMS and ENTITIES, bottom strip): Progress slider (seconds; dragging scrubs and stops the
+- **Timeline** (ITEMS and ENTITIES, the dock's bottom row under the mode chips): Progress slider (seconds; dragging scrubs and stops the
   clock), Speed (x0..x4 in 0.1 steps, 0 pauses), LOOP ON/OFF (off = play once and hold the last frame).
   `AnimationClock` steps the state in fixed 1/60 s slices and a scrub restarts the state and steps up to
   the time, so a scrubbed frame is exactly the played one. A one-shot's first play starts at once, so
@@ -55,7 +55,7 @@ dotnet run --project ../OpenGLTest.DevStudio -c Release --no-build
 ## Env vars (scripted captures)
 | var | meaning |
 |---|---|
-| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species); `quest/<id>` opens QUESTS on that quest |
+| `DEV_STUDIO_SELECT=<item\|entity\|species>` | item grid first, then entity by name/display name (switches to ENTITIES), then tree species (`tree/<name>` forces a species); `quest/<id>` opens QUESTS on that quest, a bare `quest/` with nothing selected |
 | `DEV_STUDIO_PLAYER_ANIM=<mode>` | a player animation (selects ITEMS); unknown logs the list |
 | `DEV_STUDIO_ANIM=<clip\|hurt\|hop\|spawn\|death\|landing>` | the entity mode |
 | `DEV_STUDIO_TREE_STEP=<n\|mature>` | the TREES step |

@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// looking, and a server replaying a placement faces it by that player's own look.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StairTests : IDisposable
 {
     private SupportTestWorld? _world;

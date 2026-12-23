@@ -44,6 +44,7 @@ namespace VoxelEngine.Tests.Core;
 /// <see cref="World.LoadTimedOut"/> is asserted false so a load is proven by readiness.
 /// </remarks>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed partial class WorldLifecycleTests : IDisposable
 {
     private const float High = 1e6f;

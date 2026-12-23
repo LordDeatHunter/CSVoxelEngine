@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Outposts;
 /// Legacy world builds none.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OutpostTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

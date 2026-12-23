@@ -7,6 +7,7 @@ using static VoxelEngine.Chunks.Chunk;
 namespace VoxelEngine.Tests.Chunks;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ColumnCacheGenerationTests
 {
     private static readonly Biome[] Biomes =

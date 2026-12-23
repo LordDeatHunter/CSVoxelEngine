@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// and water quenches a hot forged part in hand.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SmelteryWorldTests : IDisposable
 {
     private SupportTestWorld? _world;

@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Real-fill follow-up for the fixed Forest and Steppe classifier observations.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GroundCoverFrozenFillTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

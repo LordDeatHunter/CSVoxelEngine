@@ -117,19 +117,20 @@ public sealed class AmbienceManager : IDisposable
 
     /// <summary>
     /// Decodes one .mp3 into interleaved 16-bit samples for <see cref="SfxMixer"/>; throws when it is not
-    /// 44100 Hz stereo. Internal as a test seam, so the shipped clips can be proven playable.
+    /// 44100 Hz stereo. Internal as a test seam, so the shipped clips can be proven playable; the tests pass
+    /// <paramref name=maxSamples/> to decode only a prefix of each clip.
     /// </summary>
-    internal static short[] Decode(string path)
+    internal static short[] Decode(string path, int maxSamples = int.MaxValue)
     {
         using var stream = new ManagedMpegStream(path);
         if (stream.WaveFormat.SampleRate != SfxMixer.SampleRate || stream.WaveFormat.Channels != SfxMixer.Channels)
             throw new InvalidDataException($"expected {SfxMixer.SampleRate} Hz stereo, not {stream.WaveFormat}");
 
         var provider = stream.ToSampleProvider();
-        var samples = new List<short>(checked((int)(stream.Length / sizeof(float))));
+        var samples = new List<short>((int)Math.Min(maxSamples, stream.Length / sizeof(float)));
         var buffer = new float[8192];
         int read;
-        while ((read = provider.Read(buffer, 0, buffer.Length)) > 0)
+        while (samples.Count < maxSamples && (read = provider.Read(buffer, 0, buffer.Length)) > 0)
             for (var i = 0; i < read; i++)
                 samples.Add((short)Math.Clamp(buffer[i] * short.MaxValue, short.MinValue, short.MaxValue));
         return samples.ToArray();

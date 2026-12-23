@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Water;
 /// river's braid islands stand dry over its water.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WindingLakeTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

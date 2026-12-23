@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Coast;
 /// source water above a column's floor.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CoastFeatureTests
 {
     private const int CellRange = 220;

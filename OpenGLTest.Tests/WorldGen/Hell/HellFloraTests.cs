@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 /// whole when the cell holding it goes, mined or blasted.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HellFloraTests : IDisposable
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

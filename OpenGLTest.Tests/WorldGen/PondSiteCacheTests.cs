@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// previous seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class PondSiteCacheTests
 {
     public PondSiteCacheTests() => TestContent.EnsureLoaded();

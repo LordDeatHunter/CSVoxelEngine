@@ -21,6 +21,7 @@ namespace VoxelEngine.Tests.Simulation.Dens;
 /// alone, life included; and a drawn web springs open, then draws shut at its end.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TempWebsTests : IDisposable
 {
     private readonly SupportTestWorld _world;

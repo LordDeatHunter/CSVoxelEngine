@@ -23,6 +23,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// class runs in the serialized Worldgen seed collection.
 /// </remarks>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ClientWorldgenIsolationTests
 {
     private const int PoisonSeed = WorldSeed.Default ^ 0x5bd1e995;

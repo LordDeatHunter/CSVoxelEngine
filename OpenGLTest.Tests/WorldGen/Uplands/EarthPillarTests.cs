@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 /// their narrow upper ledges, and now and then hide a sealed loot chest under cobwebs in an alcove at their foot.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class EarthPillarTests(ITestOutputHelper output)
 {
     private const int SearchCells = 160;

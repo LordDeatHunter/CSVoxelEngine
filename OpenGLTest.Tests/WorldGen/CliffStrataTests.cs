@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// <summary>The wavy rock bands of cliff faces (<see cref="CliffStrata"/>): deterministic, only on exposed plain
 /// rock, never on flat soiled ground, and never over an ore, air or any other cell.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CliffStrataTests(ITestOutputHelper output)
 {
     private static (int cx, int cz, int x, int z)? FindCliffColumn(Func<ColumnData, int, int, bool> wanted)

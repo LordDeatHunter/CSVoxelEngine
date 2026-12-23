@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// stamps them and across a cache reset; and every flora block pops when what holds it goes.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SkyBiomeTests : IDisposable
 {
     private static readonly SkyBiome[] AllBiomes = Enum.GetValues<SkyBiome>();

@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Frost;
 /// stepped, the cracks cut the plains but never open beside water, and all of it is a function of the seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class FrostTerrainTests : IDisposable
 {
     private const int Seed = 1337;

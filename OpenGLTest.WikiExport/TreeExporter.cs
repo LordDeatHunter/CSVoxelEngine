@@ -44,8 +44,10 @@ public static class TreeExporter
         return pulses;
     }
 
-    /// <summary>The species' cells at every exported step (<paramref name="pulses"/>), as diffs.</summary>
-    public static List<TreeStepDiff.Step> GrowSteps(TreeSpecies species, int seed, out int maturity, out List<int> pulses)
+    /// <summary>The species' cells at every exported step (<paramref name="pulses"/>), as diffs; each step's
+    /// whole cell map is also added to <paramref name="grown"/> when one is given.</summary>
+    public static List<TreeStepDiff.Step> GrowSteps(TreeSpecies species, int seed, out int maturity, out List<int> pulses,
+        List<Dictionary<(int X, int Y, int Z), TreeStepDiff.Cell>>? grown = null)
     {
         maturity = TreeGrower.MaturityStepsAt(species, 0, GroundY + 1, 0, seed);
         pulses = PulsesOf(species, seed);
@@ -54,6 +56,7 @@ public static class TreeExporter
         foreach (var p in pulses)
         {
             var current = CellsAt(species, seed, p, maturity);
+            grown?.Add(current);
             steps.Add(TreeStepDiff.Between(previous, current));
             previous = current;
         }

@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// query across chunk seams.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CenoteTests
 {
     public CenoteTests()

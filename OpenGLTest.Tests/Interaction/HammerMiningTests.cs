@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// anvil blow, and what it breaks drops crushed, each drop a quern recipe takes turned into that recipe's result.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HammerMiningTests : IDisposable
 {
     private SupportTestWorld? _world;

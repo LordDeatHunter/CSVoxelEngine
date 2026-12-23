@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// collection because it generates chunks under the shared seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveBiomeSpotTests
 {
     // Ring scan of chunk columns: echo biomes in steps of this many chunk columns (a frozen or desert

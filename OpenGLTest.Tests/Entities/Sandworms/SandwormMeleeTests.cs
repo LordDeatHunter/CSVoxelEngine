@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Entities.Sandworms;
 /// right beside the player (its head center is the position every other mob is aimed at).
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SandwormMeleeTests : IDisposable
 {
     private const float Dt = 1f / 60f;

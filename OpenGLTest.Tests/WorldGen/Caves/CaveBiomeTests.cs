@@ -20,6 +20,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// In the "Worldgen seed" collection because one fact reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveBiomeTests
 {
     private const int ColumnRange = 1250;

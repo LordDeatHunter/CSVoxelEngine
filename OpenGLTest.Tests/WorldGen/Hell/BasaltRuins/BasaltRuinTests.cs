@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell.BasaltRuins;
 /// and the collapse takes more of each floor up, so the top floor keeps the least.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BasaltRuinTests
 {
     public BasaltRuinTests()

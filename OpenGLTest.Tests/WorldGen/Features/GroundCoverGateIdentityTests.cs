@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Real filled Forest column proving the Dynamic foliage gate preserves a natural tall fern.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GroundCoverGateIdentityTests(ITestOutputHelper output) : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Spires;
 /// already settled, and the forms folded into the columns the same way from every chunk.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpireTests : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

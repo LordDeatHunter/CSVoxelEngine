@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Simulation.Chests;
 /// biome table.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveChestTests
 {
     public CaveChestTests() => TestContent.EnsureLoaded();

@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// underside, the cleanup leaves no small floating mass and no deep hollow, drips keep the walk-under headroom and
 /// cave stamps stay out of the hollows.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class FunkyTerrainTests
 {
     private const int Count = Chunk.Size * Chunk.Size;

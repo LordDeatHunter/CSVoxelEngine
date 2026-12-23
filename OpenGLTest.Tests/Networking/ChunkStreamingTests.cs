@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Networking;
 /// a multiplayer client uses instead of worldgen.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ChunkStreamingTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

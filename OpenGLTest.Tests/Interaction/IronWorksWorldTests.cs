@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// anvil, and right-clicks stack blooms on the anvil and take them back.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class IronWorksWorldTests : IDisposable
 {
     private SupportTestWorld? _world;

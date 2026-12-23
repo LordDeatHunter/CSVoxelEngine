@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// ice only in the frozen caves, one cell deep.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveDressingTests
 {
     private const int Size = Chunk.Size;

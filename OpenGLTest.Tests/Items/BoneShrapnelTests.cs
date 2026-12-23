@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Items;
 /// and that a fragment wounds a nearby enemy but never the mob it burst out of.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BoneShrapnelTests : IDisposable
 {
     private SupportTestWorld? _world;

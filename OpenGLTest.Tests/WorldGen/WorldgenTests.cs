@@ -236,23 +236,31 @@ public sealed class WorldgenTests
         // The temperate band: desert lives on the warm ramp and snow on the cold ramp, and the two
         // ramps never overlap, so a desert column sits off the cold ramp entirely and never under
         // snow. Scans the dithered column biomes (what the mesher and LOD actually wear), not just
-        // BiomeAt, since the border dither must never push sand back toward the cold side.
-        const int radius = 2048;
-        const int step = 8;
+        // BiomeAt, since the border dither must never push sand back toward the cold side. Every third chunk
+        // column each way within 2048 blocks, on a 4-block lattice inside it: the climate bands are hundreds of
+        // blocks wide, so that crosses every desert and cold region of the area, and the dither inside the
+        // columns it reads, at a ninth of the column generations.
+        const int radiusChunks = 2048 / Chunk.Size;
+        const int chunkStride = 3;
+        const int step = 4;
         var foundDesert = false;
         var foundCold = false;
-        for (var z = -radius; z <= radius; z += step)
-        for (var x = -radius; x <= radius; x += step)
+        for (var cz = -radiusChunks; cz <= radiusChunks; cz += chunkStride)
+        for (var cx = -radiusChunks; cx <= radiusChunks; cx += chunkStride)
+        for (var lx = 0; lx < Chunk.Size; lx += step)
+        for (var lz = 0; lz < Chunk.Size; lz += step)
         {
-            var local = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
-            var biome = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift).Biomes[local];
+            var x = cx * Chunk.Size + lx;
+            var z = cz * Chunk.Size + lz;
+            var biome = ColumnCache.Get(cx, cz).Biomes[(lx << Chunk.SizeShift) | lz];
             foundCold |= biome is Biome.Taiga or Biome.Frozen || SnowGenerator.DepthAt(x, z, 0) > 0;
             if (biome != Biome.Desert) continue;
             foundDesert = true;
 
-            Assert.True(TerrainGenerator.ColdWeight(x, z) == 0f,
-                $"desert at ({x},{z}) is on the cold ramp (cold {TerrainGenerator.ColdWeight(x, z)})");
-            Assert.True(SnowGenerator.DepthAt(x, z, 0) == 0, $"desert at ({x},{z}) lies under snow");
+            // The messages are formatted only on a failure
+            var cold = TerrainGenerator.ColdWeight(x, z);
+            if (cold != 0f) Assert.Fail($"desert at ({x},{z}) is on the cold ramp (cold {cold})");
+            if (SnowGenerator.DepthAt(x, z, 0) != 0) Assert.Fail($"desert at ({x},{z}) lies under snow");
         }
 
         Assert.True(foundDesert, "scan area holds no desert");

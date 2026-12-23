@@ -14,7 +14,11 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
   EntityPreviewState.cs               # GL-free state of the ENTITIES tab
   DevStudioProgram.cs                 # standalone DevStudio entry point: a window showing the player model holding the selected item
-  DevStudioUi.cs                      # immediate-mode UI for DevStudio: an item grid on the left
+  DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the tab chips and grid on the left,
+                                      #   the tab's right panel, the animation dock (mode chips over the timeline)
+  StudioWidgets.cs                    # the draw primitives every DevStudio page shares: buttons, chips, slots, sliders
+                                      #   and text that shrinks, cuts or wraps by the game's overflow rule
+  DebugButton.cs, DebugSlider.cs      # what a DevStudioUi button does, and one editable number (a labeled track)
   ItemDisplayEditor.cs                # editable copy of the selected item's display block plus the preview-only renderer tweaks
   ItemJsonDisplayWriter.cs            # writes an item's display block back into its JSON file
   PlayerPreviewState.cs               # GL-free state behind DevStudio's player animations (the ITEMS tab)
@@ -63,6 +67,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
+                               #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
                                #   (synthetic tower sites of any radius, floor count and turn), CaveTestWorld,
                                #   UiFonts (the two UI fonts baked headlessly, for label-fit tests)
@@ -331,9 +336,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
-                               #   opt-in frozen S5a fill retains off-axis bed and asserts the S5b pierce;
-                               #   opt-in frozen S5b deep pipeline compares bounded normal/probe owned chunks;
-                               #   real cave-lake fluid rejection/cache lifecycle and opt-in single deep normal Plan control
+                               #   real cave-lake fluid rejection/cache lifecycle
     Ocean/                     # the archipelago shelf; S6a pure/natural rock controls; sediments, formation stamps and caps;
                                #   habitat classifier, floor materials and coral mound rules; habitat floor and
                                #   mound stamps on registered blocks; kelp and seagrass
@@ -438,6 +441,14 @@ tools/                                # asset generators: models, animation clip
   generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
                                       #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
+  generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
+                                      #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
+  lowpoly_kit.py                      # shared by the fish and king crab generators: lofts, boxes and plates painted texel by
+                                      #   texel, packed into one skin and saved as a .bbmodel with its clips; writes nothing
+  generate-fish-art.py                # deterministic trout and catfish .bbmodels (the salmon's rig and clips; the catfish
+                                      #   adds whisker bones) and their raw and cooked item sprites; USER_TODO.md
+  generate-king-crab-model.py         # deterministic king_crab .bbmodel (the crab's rig, three blocks across, with its clips
+                                      #   plus slam and guard), legs posed by two-bone IK; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
@@ -461,6 +472,9 @@ tools/                                # asset generators: models, animation clip
   perf-lab.ps1                        # runs visual-examples/perf-lab/*.json (one feature per test world) and tabulates
                                       #   frame/CPU/GPU and the costliest sections per marked phase, plus results.csv;
                                       #   -Graphics runs each scenario once per VOXEL_GRAPHICS variant, -Repeat interleaves rounds
+  test.py                             # runs the xUnit suite in tiers: fast (no Category=Slow/Probe), --changed (the test
+                                      #   areas the diff maps to), --full; the Isolation=Seed classes run in their own
+                                      #   sharded processes beside the parallel rest (functional-tests skill)
   scroll-sprite.py                    # utility: lays one sprite out as a scrolling animation sheet (frames wrapped toward a direction,
                                       #   N px/frame, vertical/horizontal/square), PNG in and out, stdlib only
   generate-farming-textures.py        # deterministic placeholder farming art: farmland dry/wet, wheat and barley stages, wild

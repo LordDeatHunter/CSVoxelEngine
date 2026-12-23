@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// stays full, through the same right-click chain a server replays.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BucketPourTests : IDisposable
 {
     private readonly SupportTestWorld _world;

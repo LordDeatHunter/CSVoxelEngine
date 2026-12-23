@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// <summary>Finds real generated fixtures for the issue #10 visual scenario and checks that a
 /// lake is reproducible and a modified chunk restores its full snapshot despite procedural changes.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveRevampSceneTests(ITestOutputHelper output)
 {
     [Theory]

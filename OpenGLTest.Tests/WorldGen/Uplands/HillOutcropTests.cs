@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 /// logs and structures kept off it and no plant left floating beside it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HillOutcropTests(ITestOutputHelper output)
 {
     private const int SearchCells = 220;

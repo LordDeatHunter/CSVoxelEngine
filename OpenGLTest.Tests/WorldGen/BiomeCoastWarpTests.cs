@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// Legacy world, never for climate, and it makes coastlines more ragged than the smooth contour.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BiomeCoastWarpTests(ITestOutputHelper output)
 {
     private static readonly int[] Seeds = [WorldSeed.Default, WorldSeed.Default + 7, WorldSeed.Default + 7919];

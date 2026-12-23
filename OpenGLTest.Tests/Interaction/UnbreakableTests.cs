@@ -219,7 +219,8 @@ public sealed class UnbreakableTests
         var oak = TreeSpeciesRegistry.Require("oak");
         int x = 8, y = world.Top + 1, z = 8;
         world.Load(x, y + 2, z);
-        world.Set(x, y, z, oak.WoodId, WoodState.Encode(3, WoodState.ParentRoot, false));
+        // Thick enough to leave a stump: a slimmer trunk leaves none
+        world.Set(x, y, z, oak.WoodId, WoodState.Encode(StumpConfig.MinRootThickness, WoodState.ParentRoot, false));
         for (var dy = 1; dy <= 3; dy++)
             world.Set(x, y + dy, z, oak.WoodId, WoodState.Encode(3, TreeDirections.Down, false));
         world.Set(x + 1, y + 3, z, oak.LeavesId, LeafState.Encode(LeafState.MaxHydration, false));

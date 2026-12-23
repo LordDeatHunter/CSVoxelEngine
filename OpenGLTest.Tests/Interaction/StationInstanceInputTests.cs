@@ -12,6 +12,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Interaction;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StationInstanceInputTests
 {
     public StationInstanceInputTests()

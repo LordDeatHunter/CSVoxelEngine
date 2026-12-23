@@ -22,6 +22,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// it sends meanwhile, and lands it beside the destination with a correction.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WaystoneServerTests : IDisposable
 {
     private const int FloorY = 10;

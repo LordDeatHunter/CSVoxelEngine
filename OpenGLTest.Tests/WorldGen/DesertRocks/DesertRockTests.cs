@@ -24,6 +24,7 @@ namespace VoxelEngine.Tests.WorldGen.DesertRocks;
 /// several sandstone strata; and all of it is a function of the seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DesertRockTests : IDisposable
 {
     private const int Seed = 1337;

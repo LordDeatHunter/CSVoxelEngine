@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// click uncrouched never does.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CrouchBridgePlacementTests : IDisposable
 {
     private readonly SupportTestWorld _world;

@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// included, by the chunks it crosses.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WaystonePlacementTests
 {
     private delegate bool CellFinder(int cellX, int cellZ, out PlacedStructure ruin, out PlacedStructure waystone);

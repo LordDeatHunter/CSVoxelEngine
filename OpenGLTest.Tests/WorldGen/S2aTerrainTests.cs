@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Bounded final-column controls for Dynamic shelves and open canyons.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class S2aTerrainTests(ITestOutputHelper output)
 {
     private const int CanyonX = -4000;

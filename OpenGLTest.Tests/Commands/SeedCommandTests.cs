@@ -6,6 +6,7 @@ namespace VoxelEngine.Tests.Commands;
 
 /// <summary>/seed tells any player, operator or not, the seed the world generates from.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SeedCommandTests
 {
     [Fact]

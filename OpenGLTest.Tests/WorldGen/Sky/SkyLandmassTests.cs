@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// their land, and read like any island through the shared point query and the stamp, stacked columns included.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SkyLandmassTests
 {
     public SkyLandmassTests() => TestContent.EnsureLoaded();

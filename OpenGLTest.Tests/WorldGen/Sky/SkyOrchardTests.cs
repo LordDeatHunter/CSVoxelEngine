@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// a curb at least as high; and a lake island is always a meadow, whatever the climate, and always a big island.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SkyOrchardTests
 {
     public SkyOrchardTests()

@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// fades out inside its ice edge, so the fringe of the frozen sea is bare ice. Read on the default Dynamic world.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class FrozenWaterTests : IDisposable
 {
     public FrozenWaterTests()

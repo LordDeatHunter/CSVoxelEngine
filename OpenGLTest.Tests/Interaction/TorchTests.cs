@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// from its own cell, and it pops with its loot when that block goes.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TorchTests : IDisposable
 {
     private const int FloorY = 4;

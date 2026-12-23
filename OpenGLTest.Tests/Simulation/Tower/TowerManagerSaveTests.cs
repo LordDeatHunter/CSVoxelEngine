@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// class runs in the seed collection.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerManagerSaveTests
 {
     private const int Window = 4;

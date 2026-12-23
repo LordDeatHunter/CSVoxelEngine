@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// in the world, whatever is in hand, swapping what the block is drawn and hit as.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OpenableTests : IDisposable
 {
     private SupportTestWorld? _world;
