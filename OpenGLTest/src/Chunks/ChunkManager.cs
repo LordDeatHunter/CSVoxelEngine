@@ -712,6 +712,9 @@ public class ChunkManager
     /// <inheritdoc cref="ChunkFluidQueries.GetFluidFlowGlobal"/>
     public Vector3 GetFluidFlowGlobal(int x, int y, int z) => ChunkFluidQueries.GetFluidFlowGlobal(this, x, y, z);
 
+    /// <inheritdoc cref="ChunkFluidQueries.IsHotWaterGlobal"/>
+    public bool IsHotWater(int x, int y, int z) => ChunkFluidQueries.IsHotWaterGlobal(this, x, y, z);
+
     /// <inheritdoc cref="ChunkFluidQueries.GetFluidFlowRawGlobal"/>
     internal Vector3 GetFluidFlowRawGlobal(int x, int y, int z) => ChunkFluidQueries.GetFluidFlowRawGlobal(this, x, y, z);
 

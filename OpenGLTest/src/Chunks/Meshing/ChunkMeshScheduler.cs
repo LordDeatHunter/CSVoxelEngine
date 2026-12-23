@@ -458,10 +458,22 @@ internal sealed class ChunkMeshScheduler(ChunkManager manager, ChunkRenderLists 
     /// radius when the swap changes light or shadow (<see cref="ChunkCellCache.ChangesLightOrShadow"/>), otherwise
     /// only the chunks the cell touches (<see cref="ChunkCellCache.AddTouchedChunks"/>), since nothing farther can
     /// mesh differently. Breaking a flower or growing a rock pile then rebuilds up to three chunks instead of the
-    /// ~26 of the light radius.
+    /// ~26 of the light radius. A <c>heatsWater</c> block placed or removed also rebuilds the chunks its reach climbs
+    /// into, whose water tops it starts or stops steaming.
     /// </summary>
     public void MarkEditDirty(Vector3 cell, ushort previous, ushort id, Vector3 own)
     {
+        var heat = Math.Max(BlockType.HeatsWaterReachOf(previous), BlockType.HeatsWaterReachOf(id));
+        if (heat > 0)
+        {
+            var heatOwn = ChunkKey.Pack(own);
+            for (var dy = 1; dy <= heat; dy++)
+            {
+                var key = ChunkKey.Pack(VoxelCoords.ChunkPosOf((int)cell.X, (int)cell.Y + dy, (int)cell.Z));
+                if (key != heatOwn && manager.Chunks.ContainsPacked(key)) _dirtyInbox.Enqueue(key);
+            }
+        }
+
         if (ChunkCellCache.ChangesLightOrShadow(previous, id))
         {
             MarkLightDirty(cell, cell, skip: own);

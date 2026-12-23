@@ -256,6 +256,7 @@ internal static class BlockLoader
             Douses = definition.Douses ?? false,
             WarmRadius = BlockFieldRules.ParseWarmRadius(definition, path),
             WarmsSheltered = definition.Warms?.Sheltered ?? false,
+            HeatsWaterReach = BlockFieldRules.ParseHeatsWater(definition, solid, fluid, path),
             CutBySwings = definition.CutBySwings ?? false,
             Climbable = BlockFieldRules.ParseClimbable(definition, solid, fluid, path),
             SupportFullFace = support.FullFace,
@@ -351,6 +352,8 @@ internal static class BlockLoader
         BlockType.CoversSkyById[id] = type.CoversSky;
         BlockType.FreezesToById[id] = type.FreezesToId;
         BlockType.MeltsToById[id] = type.MeltsToId;
+        BlockType.HeatsWaterById[id] = type.HeatsWaterReach;
+        BlockType.MaxHeatsWaterReach = Math.Max(BlockType.MaxHeatsWaterReach, type.HeatsWaterReach);
         BlockType.FallsById[id] = type.Falls;
         // Fragile blocks are washed away by a flow instead of stopping it; a flow-resistant
         // one (a cave formation) is rock and stays standing

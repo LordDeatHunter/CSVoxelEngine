@@ -9,8 +9,8 @@ using VoxelEngine.Effects.Climate;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Interaction;
 using VoxelEngine.Rendering.Geometry;
+using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
-using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Trees;
 using static VoxelEngine.Chunks.Chunk;
 using static VoxelEngine.Chunks.Meshing.ChunkLighting;
@@ -67,6 +67,9 @@ internal ref struct VoxelEmitter
     internal List<ushort>? Vents, SpringVents, Chests, PartCells;
     internal List<Vector3>? Flames;
 
+    // The cells the hot water rule reads, over this snapshot and the chunk below's heaters
+    private readonly HotWaterCells _hotCells;
+
     /// <summary>A pass over the snapshot with fresh outputs; the inputs not passed here are set by the caller.</summary>
     internal VoxelEmitter(ushort[] paddedIds, byte[] paddedStates, byte[] sunLight, byte[] blockLight,
         ColumnTerrain[] columns, int worldX0, int worldY0, int worldZ0, MeshBufferPool pool, WoodDamage chopDamage,
@@ -89,6 +92,7 @@ internal ref struct VoxelEmitter
         CornerSun = scratch.CornerSun;
         CornerBlock = scratch.CornerBlock;
         CornerTint = scratch.CornerTint;
+        _hotCells = new HotWaterCells(paddedIds, scratch.HeatersBelow, scratch.AnyHeatersBelow);
         Vertices = vertices;
         Indices = indices;
     }
@@ -217,12 +221,9 @@ internal ref struct VoxelEmitter
             HasWater = true;
             if (IsHotFluidVent(padded[pIdx], padded[pIdx + FaceNeighborDelta[4]]))
                 (Vents ??= []).Add((ushort)Idx(x, y, z));
-            // A water top inside a hot spring steams (its site is the same pure hash the
-            // carve read, so the vents match the pond)
-            else if (WorldFeatureConfig.HotSpringsEnabled
-                     && padded[pIdx] == TerrainGenerator.SeaBlock
-                     && padded[pIdx + FaceNeighborDelta[4]] == BlockType.Air
-                     && HotSpringGenerator.IsSite(worldX0 + x, worldZ0 + z))
+            // A water top a heater (a hot spring's sulfur) keeps hot steams, wherever it stands
+            else if (padded[pIdx + FaceNeighborDelta[4]] == BlockType.Air && HotWater.CanHeat(padded[pIdx])
+                     && HotWater.IsHeated(_hotCells, x, y, z))
                 (SpringVents ??= []).Add((ushort)Idx(x, y, z));
             return;
         }

@@ -176,6 +176,23 @@ public static class PlayerBodyProbe
     }
 
     /// <summary>
+    /// Whether any cell of the body from its feet to its eye holds hot water (<see cref="ChunkManager.IsHotWater"/>: water
+    /// a <c>heatsWater</c> block, a hot spring's sulfur, keeps hot), so a body wading or soaking in a spring is warmed.
+    /// </summary>
+    public static bool InHotWater(Vector3 eye, ChunkManager chunks)
+    {
+        var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, eye.Y - Camera.EyeHeight, eye.Z - PlayerPhysics.PlayerRadius);
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, eye.Y, eye.Z + PlayerPhysics.PlayerRadius);
+        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
+        for (var x = minX; x <= maxX; x++)
+        for (var y = minY; y <= maxY; y++)
+        for (var z = minZ; z <= maxZ; z++)
+            if (chunks.IsHotWater(x, y, z))
+                return true;
+        return false;
+    }
+
+    /// <summary>
     /// Whether the body swims: a fluid surface over its footprint reaches above the feet, within
     /// <see cref="PlayerPhysics.SwimDepth"/> of them. The same test as the swim half of
     /// <see cref="PlayerPhysics.UpdateWaterState"/>; keep the two together.

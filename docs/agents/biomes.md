@@ -1479,7 +1479,7 @@ a wavelength of tens of blocks) decides ice or open water per column against a s
 cold, so the edge breaks into floes and open leads whose ice share rises with the cold until they
 close into the sheet. `SnowGenerator.IsFrozenWater(x, z, cold)` is that band rule, a pure function of
 (x, z, seed) that `SurfaceFreezes` feeds the sea's or the lake's cold; hot springs never freeze (tested last, so
-`HotSpringGenerator.IsSite` is paid only for water that would otherwise freeze), and open water gets no
+`HotSpringGenerator.IsSite` is paid only for water that would otherwise freeze) and a spring's bank wears no snow, and open water gets no
 snow (`PackIceTests`). A snow cell's depth is drawn from `SnowGenerator.DepthAt` when its state
 byte is 0 and from the state byte when a player stacks it (`SnowShape`); each layer is 1/16 of a
 block, so a full stack is solid and partial layers are walked through (`BlockType.IsSolidCell`).
@@ -1644,8 +1644,27 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
 - **Ruined pillars** (`RuinedPillarGenerator`) and the **desert well** (`DesertWellGenerator`):
   broken stone columns on the surface, and the desert's ring-and-roof well dug into sand over
   sandstone.
-- **Sea stacks** (`SeaStackGenerator`) and **hot springs** (`HotSpringGenerator`): stone stacks
-  rising out of the sea near a shore, and steaming water bodies in caves.
+- **Sea stacks** (`SeaStackGenerator`): stone stacks rising out of the sea near a shore.
+- **Hot springs** (`HotSpringGenerator`, `HotSpringSite`, tuning `WorldFeatureConfig.Spring*`): steaming pools on cold
+  dry land, at most one per 2^`SpringCellShift`-block cell (chance `SpringChance`, salt 0x5F1D, cold weight at least
+  `SpringMinCold`, never on Charred, desert or ocean columns), cached per cell and reset in `WorldSeed.Apply`. A site is
+  a bowl, or two overlapping ones (`SpringTwinChance`), each a `LobedOutline` of a radius rolled from `SpringMinRadius`
+  to `SpringMaxRadius` with skew `SpringSizeSkew` (most are pools of 2-3 blocks, a few reach 7-9), plus a rim jitter,
+  so no outline is a circle. Its floor is a sphere cut by the surface: `SpringDepthBase + SpringDepthPerRadius` times
+  the radius deep in the middle (at most `SpringMaxDepth`), falling as 1 - t^2 to nothing at the outline. The water
+  stands at the lowest rim (the lowest ground of the dry columns beside the water), so it meets the shore there and
+  stands under it everywhere else; a bank `BankWidth` wide (`SpringBankWidth` plus `SpringBankPerRadius` per block of
+  radius) rises from the water's jittered edge one block per block, cutting only ground over it, so no column beside
+  the water is more than a step over it. A site whose footprint holds ground higher over the water than its bank is
+  wide is tried again `SpringShrinkStep` smaller, and refused below `SpringMinRadius`; one whose footprint meets a
+  `FeatureExclusion` footprint, a volcano cone, the sea (Dynamic), or any lake, river, swamp, tarn or ravine guard
+  column is refused outright. `TerrainGenerator.Compute` shapes the footprint (`ShapeColumn`), floods the water to the
+  level and suppresses its cave entrances; `HotSpringGenerator.StampFloor` turns the floor of every water column to
+  `sulfur_block` (two cells where the water is two or more deep), which is what keeps the water hot (see "Hot water"
+  in `architecture-and-worldgen.md`). Every reader asks the same site: `IsSite` (the footprint: no freezing, no snow on
+  the bank, no canyon water), `IsPond` (the water), and `Meets` (one box test for any feature that must keep off a
+  spring: anomalies, desert rocks, frost cracks, igloos). The far LOD shows the real blocks. `HotSpringTests` locks the
+  shore, sizes, sulfur floor, determinism and `Meets`.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
   site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose

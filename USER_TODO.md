@@ -8,6 +8,15 @@
 
 ## Blocks
 
+- [ ] **Black-powder minerals** — `blocks/sulfur_block.png`, `blocks/saltpeter_crust.png`, `blocks/magnetite.png` and
+  `items/sulfur.png`, `items/saltpeter.png`, `items/magnetite_pebble.png`, all from
+  `tools/generate-mineral-placeholder-art.py` (lump tiles on a wrapping Voronoi, 6-shade ramps; the items recolor
+  `coal.png`, `salt.png` and `stone_pebble.png`). `desert-fauna` draws the final art. A replacement keeps: the three
+  tiles 32x32, fully opaque and tileable on both axes (`sulfur_block` and `saltpeter_crust` are `cube_all` blocks seen
+  on every face, the crust on cave walls, floors and ceilings alike); `magnetite.png` is the pebble renderer's stone
+  tile (its stones crop small squares of it, so keep it busy at the 4-8 texel scale); the item sprites 32x32 on
+  transparent. Retire the generator (or its tile list) once any of them is drawn, or a re-run puts the stand-in back.
+
 - [ ] **Lava** — `blocks/lava.png` (6x6 sheet of 128x128 frames, 32 used: each frame is a 4x4-block pattern),
   `blocks/lava.aseprite` (layers `melt` and `rocks`) and `blocks/lava_still.png`, all from
   `tools/generate-lava-texture.py`, after the Magma Elemental's old puddle. A replacement keeps: the frame size and

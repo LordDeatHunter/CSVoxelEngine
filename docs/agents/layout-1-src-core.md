@@ -192,6 +192,7 @@ OpenGLTest/
         LeafFringe.cs          # the bushy canopy outline: the sparse quad in front of a fringe leaf block's outward faces, shared by both mesh paths
         FringeDistance.cs      # the Leaf Fringe Distance option's levels and rule: a chunk draws its fins while its box is within reach of the eye
         GreedyKey.cs           # the greedy pass's packed face key (id 0-15, AO 16-23, submerged 24, water surface 25-31): Pack, WithSurface and the decoders
+        HotWaterCells.cs       # the mesher's hot-water reader: the padded snapshot plus the heaters (heatsWater blocks) within reach in the chunk below
         MeshScratch.cs         # per-thread scratch buffers of a mesh build: the greedy pass, the neighborhood, the columns, the face corners
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
                                #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins laid out as the camera range's tail
@@ -341,6 +342,8 @@ OpenGLTest/
                                #   the mount reach, the ride's accelerations and gravity, the server's ride slack
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MagmaElementalConfig.cs  # the Magma Elemental's body, stations, phases, timings and every attack's reach and damage
+      MineralConfig.cs         # the black-powder minerals: saltpeter patches (dry caves), magnetite batches (deep caves), sulfur crusts,
+                               #   mounds and hell pockets
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
                                #   pip, cave weights), the cave mobs and their depth tier, healthbars, damage numbers, the realm layer
                                #   difficulty step
@@ -357,7 +360,7 @@ OpenGLTest/
       SandwormConfig.cs        # the sandworm boss: chain, burrow, breach, air and dash numbers, contact, the sand and quake effects
       ShrapnelConfig.cs        # the bone shrapnel: the charm's weaker default burst, the factor a worn charm raises a
                                #   blade's own by, the fragments' life, speed, gravity and launch spread, the live cap
-      SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings
+      SimulationConfig.cs      # fluid tick, tree felling, reactive growth, leaf decay, ash, saplings, the heatsWater reach limit
       SkyIslandConfig.cs       # the sky layer's worldgen (L-12): island zones (Zone*: cells, sizes, tiers, gap),
                                #   islands (Island*: cells, radii, dome, taper, stalactites, the flora headroom),
                                #   the sky biomes and their flora (L-13: SkyBiome*, Meadow*/Frost* rates, vines,

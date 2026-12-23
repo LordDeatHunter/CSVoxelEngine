@@ -1,0 +1,13 @@
+{
+  // Sulfur: a natural deposit, the floor of every hot spring (HotSpringGenerator), crusts and mounds in the scorchlands
+  // and small pockets in hell (SulfurDeposits). Water touching it, or standing up to "heatsWater" cells over it, is hot:
+  // it steams, never freezes and warms a body in it (HotWater), so sulfur laid under water makes a hot spring anywhere.
+  // Soft: any pickaxe mines it, for two or three sulfur (loot/sulfur_block.json). Tile is placeholder art (USER_TODO.md).
+  "name": "Sulfur",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sulfur_block" } },
+  "sfx": "hit_rock",
+  "hardness": 4,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "heatsWater": 4
+}

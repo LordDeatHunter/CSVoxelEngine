@@ -382,14 +382,39 @@ public static class WorldFeatureConfig
     // Bowl depth per block inside the rim: the center is radius * this deep
     public const float MeteorBowlSlope = 0.6f;
 
-    // --- Hot springs (HotSpringGenerator): a small pond in cold biomes that never freezes ---
+    // --- Hot springs (HotSpringGenerator): a sulfur-floored bowl in cold biomes whose water never freezes ---
     public static readonly bool HotSpringsEnabled = WorldgenSwitches.IsOn("HotSprings");
     public const int SpringCellShift = 7;
     public const float SpringChance = 0.3f;
     public const float SpringMinCold = 0.5f;
-    public const int SpringRadius = 3;
-    // Blocks under the spring's surface its flat floor is carved to
-    public const int SpringDepth = 2;
+    // A bowl's nominal radius runs from the min to the max along u^SpringSizeSkew of a hashed u, so most springs are
+    // small pools and a few are wide
+    public const float SpringMinRadius = 2f;
+    public const float SpringMaxRadius = 9.5f;
+    public const float SpringSizeSkew = 3f;
+    // The farthest share of the radius the lobed outline moves in or out, and the per-column rim jitter in blocks
+    public const float SpringLobing = 0.3f;
+    public const float SpringRimJitter = 0.6f;
+    // A bowl's depth at its center: SpringDepthBase + radius * SpringDepthPerRadius, at most SpringMaxDepth (never past
+    // the reach of the sulfur under it, its heatsWater, so all of a spring's water is hot)
+    public const float SpringDepthBase = 1f;
+    public const float SpringDepthPerRadius = 0.33f;
+    public const float SpringMaxDepth = 4f;
+    // The chance of a second, smaller bowl overlapping the first, its radius as a share of the first's, and its
+    // center's distance from the first's as a share of the first's radius
+    public const float SpringTwinChance = 0.35f;
+    public const float SpringTwinMinShare = 0.45f;
+    public const float SpringTwinShareSpan = 0.3f;
+    public const float SpringTwinMinOffset = 0.6f;
+    public const float SpringTwinOffsetSpan = 0.3f;
+    // The bank round the water: it rises SpringBankSlope blocks per block past the outline for SpringBankWidth blocks
+    // plus SpringBankPerRadius per block of radius, cutting any ground over it, so a spring never stands in a pit walled
+    // by its own carve; a site whose footprint holds ground higher over the water than its bank is wide is too steep,
+    // and is tried again smaller (down to SpringMinRadius, SpringShrinkStep of the radius at a time) before it is refused
+    public const int SpringBankWidth = 3;
+    public const float SpringBankPerRadius = 0.4f;
+    public const float SpringBankSlope = 1f;
+    public const float SpringShrinkStep = 0.75f;
 
     // --- Sea stacks (SeaStackGenerator): rock pillars in the shallow ocean ---
     public static readonly bool SeaStacksEnabled = WorldgenSwitches.IsOn("SeaStacks");

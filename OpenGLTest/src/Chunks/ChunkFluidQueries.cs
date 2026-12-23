@@ -92,6 +92,11 @@ internal static class ChunkFluidQueries
     public static Vector3 GetFluidFlowGlobal(ChunkManager manager, int x, int y, int z) =>
         FluidFlow.Raw(new LiveCells(manager), x, y, z).NormalizeSafe();
 
+    /// <summary>Whether the loaded cell (x, y, z) holds hot water (<see cref="HotWater"/>): water a <c>heatsWater</c>
+    /// block such as sulfur keeps hot.</summary>
+    public static bool IsHotWaterGlobal(ChunkManager manager, int x, int y, int z) =>
+        HotWater.IsHot(new LiveCells(manager), x, y, z);
+
     /// <summary>The un-normalized <see cref="FluidFlow.Raw"/> flow at (x, y, z).</summary>
     internal static Vector3 GetFluidFlowRawGlobal(ChunkManager manager, int x, int y, int z) =>
         FluidFlow.Raw(new LiveCells(manager), x, y, z);

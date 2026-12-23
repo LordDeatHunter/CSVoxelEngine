@@ -233,7 +233,10 @@ worn cooling share), empties away from it (`HeatCoolSeconds`) and fast in water.
 `FrozenFillSeconds`, faster at night, under falling snow or rain with no roof, and in water (the factors multiply), and
 thaws away from it or, faster, by a fire: a lit campfire, kiln or bloomery cell within `CampfireWarmRadius`, or a block
 whose JSON `warms` (`{ "radius": n, "sheltered"?: bool }`, `BlockType.WarmRadius`) reaches the eye (brazier, magma,
-lava; a torch only under a roof). Neither gauge hurts below `HurtThreshold`: under it the gauge only shows. From it the
+lava; a torch only under a roof), or a soak in hot water (any body cell in water a `heatsWater` block keeps hot, a hot
+spring's sulfur, `PlayerBodyProbe.InHotWater`; see "Hot water" in `architecture-and-worldgen.md`), which warms like a
+fire with no worn warmth, even in the frozen wasteland at night, and keeps warming for `HotWaterAfterglowSeconds` after
+the body climbs out (`ClimateProbe.HotWaterWarmed`), then the cold takes over again. Neither gauge hurts below `HurtThreshold`: under it the gauge only shows. From it the
 heat drains a point every `ScorchDrainSeconds`/`DeepHeatDrainSeconds` (`DamageSource.Heat`) and the cold lands separate
 hits of `ColdHitDamage` (`DamageSource.Cold`, "froze to death"), one every `ColdHitSecondsAtThreshold` at the threshold
 closing to `ColdHitSecondsAtFull` at a full gauge, counted in `ColdHits`; both bypass armor (`ArmorRules`). The weather's

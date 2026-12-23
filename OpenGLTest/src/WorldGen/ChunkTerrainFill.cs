@@ -217,6 +217,9 @@ internal static class ChunkTerrainFill
             FillWater(blocks, column, worldX0, lowerBoundY, worldZ0);
             timer?.Mark(Stage.Water);
             StampMud(blocks, column, worldX0, lowerBoundY, worldZ0);
+            // A hot spring's water stands on sulfur, the block that keeps it hot
+            if (WorldFeatureConfig.HotSpringsEnabled && lowerBoundY <= column.MaxWaterLevel)
+                HotSpringGenerator.StampFloor(blocks, column, worldX0, lowerBoundY, worldZ0);
             // A Charred lava lake's bed and banks cool to obsidian
             if (lowerBoundY <= column.MaxHeight && lowerBoundY + Size > column.MinHeight)
                 LavaPoolCrust.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
@@ -229,6 +232,11 @@ internal static class ChunkTerrainFill
             LavaGenerator.Stamp(blocks, column, worldX0, lowerBoundY, worldZ0);
         }
         timer?.Mark(Stage.Lava);
+
+        // The scorchlands' sulfur crusts and mounds, over the finished ground and by its lava; Dynamic only
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SulfurDeposits.ScorchWriteBand(column), lowerBoundY))
+            SulfurDeposits.StampScorch(blocks, column, worldX0, lowerBoundY, worldZ0);
+        timer?.Mark(Stage.Sulfur);
 
         // Every species (cacti included) stamps here, wood and leaves with their state bytes.
         // Through a local: a ref to the volatile field is refused, and nothing else can see the
@@ -420,6 +428,16 @@ internal static class ChunkTerrainFill
         if (generateLakes && CaveLifeConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, CaveDressing.WriteBand(column), lowerBoundY))
             CaveDressing.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
         timer?.Mark(Stage.CaveDressing);
+
+        // The caves' black-powder minerals (saltpeter crust under the dry biomes, magnetite piles in the deep), after
+        // the dressing and before the dens and rooms, which own their cells; a lake plan's probe skips them like cave life
+        if (generateLakes && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, CaveMinerals.WriteBand(column), lowerBoundY))
+        {
+            var mineralState = chunk.StateArray;
+            CaveMinerals.Stamp(blocks, ref mineralState, column, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = mineralState;
+        }
+        timer?.Mark(Stage.CaveMinerals);
 
         // The desert sinkholes, after the cave palette, the strata and the cave dressing, so their banded walls keep
         // their blocks and no web hangs in a sunlit shaft
@@ -728,6 +746,9 @@ internal static class ChunkTerrainFill
     {
         if (WorldGenerationConfig.VulcaniteEnabled && Admits(stampGates, VulcaniteGenerator.WriteBand(), worldY0))
             VulcaniteGenerator.Stamp(blocks, worldX0, worldY0, worldZ0);
+        // Hell's sulfur pockets on the faces of its rock, after the ore (vulcanite keeps its basalt); Dynamic only
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, SulfurDeposits.HellWriteBand(), worldY0))
+            SulfurDeposits.StampHell(blocks, worldX0, worldY0, worldZ0);
     }
 
     /// <summary>The hell trees crossing the chunk (<see cref="HellTrees.Stamp"/>), after the hell stamp,

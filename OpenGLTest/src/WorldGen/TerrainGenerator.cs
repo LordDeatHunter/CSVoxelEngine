@@ -696,15 +696,18 @@ public static class TerrainGenerator
                     lavaPool[i] = false;
                 }
 
-                // A hot spring: a cold, hashed site carves its small pond and holds its own warm
-                // surface, which SnowGenerator never freezes and whose vents steam
-                if (springs
-                    && HotSpringGenerator.TryGetSite((int)worldX, (int)worldZ, out var springLevel)
-                    && springLevel < heightF)
+                // A hot spring: a cold, hashed site carves its bowl (and the bank round it) and floods the bowl to its
+                // own level, which SnowGenerator never freezes; ravines, canyons and cave mouths keep off the footprint
+                var springGuard = false;
+                if (springs && HotSpringGenerator.TryGetSite((int)worldX, (int)worldZ, out var spring))
                 {
-                    heightF = MathF.Min(heightF, springLevel - WorldFeatureConfig.SpringDepth);
-                    waterLevel[i] = springLevel;
-                    lavaPool[i] = false;
+                    springGuard = true;
+                    heightF = spring.ShapeColumn((int)worldX, (int)worldZ, heightF, out var springWater);
+                    if (springWater)
+                    {
+                        waterLevel[i] = spring.Level;
+                        lavaPool[i] = false;
+                    }
                 }
 
                 // A wild massif's tarn (WildMassifs): the height term already dug its bowl and raised its moraine lip, so
@@ -776,7 +779,7 @@ public static class TerrainGenerator
                 var surfaceWater = MathF.Max(lakeWeight, riverWeight) * gate;
                 var guarded = ravineGuard * WorldGenerationConfig.WaterBodyThreshold;
                 if (guarded > surfaceWater) surfaceWater = guarded;
-                if (calderaGuard || tarnGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
+                if (calderaGuard || tarnGuard || springGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
                 // A ravine or canyon never cuts a wetland's marsh (it would drain its pools into a gorge)
                 if (wetland > 0f) surfaceWater = MathF.Max(surfaceWater, WorldGenerationConfig.WaterBodyThreshold);
 
@@ -893,6 +896,8 @@ public static class TerrainGenerator
                 if (scorch > 0f && lavaPool[i]) entrance[i] = 0f;
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
                 entrance[i] *= 1f - oasisLush;
+                // Nor in a hot spring's footprint, where it would drain the bowl or breach its bank
+                if (springGuard) entrance[i] = 0f;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);

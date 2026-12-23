@@ -1,0 +1,9 @@
+{
+  // A pile drops the pebbles it holds: a natural pile its generated count, a player one its packed count
+  "pools": [
+    {
+      "rolls": { "provider": "pebble_count" },
+      "entries": [ { "item": "item/magnetite_pebble" } ]
+    }
+  ]
+}

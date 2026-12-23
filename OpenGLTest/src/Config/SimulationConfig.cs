@@ -170,4 +170,8 @@ public static class SimulationConfig
     // The longest a hanging plant (randomTick "growDown", the vines) grows itself by random ticks:
     // a strand already this many cells long stops, so a vine over a chasm never reaches the floor
     public const int VineMaxHangLength = 16;
+
+    // The farthest over itself a block may heat water (its JSON "heatsWater", HotWater): the mesher sees one chunk under
+    // its own, so it must stay under a chunk's height
+    public const int HeatsWaterReachLimit = 8;
 }

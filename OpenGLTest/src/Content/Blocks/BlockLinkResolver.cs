@@ -209,6 +209,10 @@ internal sealed class BlockLinkResolver
             var owner = types[pendingId];
             if (owner.Renderer != BlockRenderer.Pebbles)
                 throw new InvalidOperationException($"Block '{pendingPath}' sets pileSecondary but is not a \"pebbles\" pile.");
+            // A pile bigger than the packed state's three stones spends its whole state byte on its count
+            if (owner.StackMax > WorldGen.Features.PebbleGenerator.PackedMax)
+                throw new InvalidOperationException(
+                    $"Block '{pendingPath}' sets pileSecondary with a stackMax over {WorldGen.Features.PebbleGenerator.PackedMax}: a pile that big packs no second rock.");
             if (!ContentFiles.TryResolve(item ?? "", out var itemId) || itemId == BlockType.Air || types.ContainsKey(itemId))
                 throw new InvalidOperationException(
                     $"Block '{pendingPath}' names '{item}' in pileSecondary.item, which is not an item.");

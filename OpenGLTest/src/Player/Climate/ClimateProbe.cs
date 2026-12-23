@@ -15,17 +15,24 @@ namespace VoxelEngine.Player.Climate;
 /// volcano footprint and snowy-peak altitude); every <see cref="ClimateConfig.ProbeSeconds"/> it scans the cells around
 /// the eye for warmth: a lit fire cell (a campfire, kiln or bloomery, given as <c>fires</c>) within
 /// <see cref="ClimateConfig.CampfireWarmRadius"/>, or a block whose JSON <c>warms</c> it within that block's own radius
-/// (a <c>sheltered</c> one, a torch, only under a roof), and whether a roof covers the eye (which keeps falling snow
-/// off it).
+/// (a <c>sheltered</c> one, a torch, only under a roof), whether a roof covers the eye (which keeps falling snow
+/// off it), and whether the body is in hot water (<see cref="PlayerBodyProbe.InHotWater"/>, water a hot spring's sulfur
+/// keeps hot), which warms it like a fire with no worn warmth at all, and keeps it warm for
+/// <see cref="ClimateConfig.HotWaterAfterglowSeconds"/> after it climbs out.
 /// </summary>
 public sealed class ClimateProbe
 {
     private float _scanTimer;
     private bool _warmed;
     private bool _roofed;
+    private float _afterglow;
 
     /// <summary>Whether the last scan found the body warmed by a fire (for tests and the debug overlay).</summary>
     public bool Warmed => _warmed;
+
+    /// <summary>Whether the body is still warm from hot water: in it at the last scan, or out of it for less than
+    /// <see cref="ClimateConfig.HotWaterAfterglowSeconds"/>.</summary>
+    public bool HotWaterWarmed => _afterglow > 0f;
 
     /// <summary>
     /// The conditions at <paramref name="eye"/>: <paramref name="inWater"/> is the body's water test,
@@ -41,16 +48,21 @@ public sealed class ClimateProbe
         if (chunks.ChunkAt(x, y, z) == null)
             return ClimateConditions.Mild;
 
-        _scanTimer -= Math.Max(0f, deltaTime);
+        var dt = Math.Max(0f, deltaTime);
+        _scanTimer -= dt;
+        _afterglow = Math.Max(0f, _afterglow - dt);
         if (_scanTimer <= 0f)
         {
             _scanTimer = ClimateConfig.ProbeSeconds;
             _roofed = RoofOver(chunks, x, y, z);
             _warmed = NearFire(eye, fires) || NearWarmingBlock(chunks, eye, x, y, z, _roofed);
+            if (inWater && PlayerBodyProbe.InHotWater(eye, chunks))
+                _afterglow = ClimateConfig.HotWaterAfterglowSeconds;
         }
 
         var (heat, cold) = ZoneAt(chunks, x, y, z);
-        return new ClimateConditions(heat, cold, inWater, _warmed, sky.Night, _roofed ? 0f : sky.Precipitation);
+        return new ClimateConditions(heat, cold, inWater, _warmed || HotWaterWarmed, sky.Night,
+            _roofed ? 0f : sky.Precipitation);
     }
 
     /// <summary>The heat and cold of the cell (x, y, z) over <paramref name="chunks"/>' world source.</summary>

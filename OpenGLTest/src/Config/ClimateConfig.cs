@@ -48,6 +48,12 @@ public static class ClimateConfig
     /// <summary>Seconds a full cold gauge takes to empty by a fire (a lit campfire or a warming block).</summary>
     public const float ColdWarmSeconds = 6f;
 
+    /// <summary>How long a body that climbs out of hot water (water a <c>heatsWater</c> block keeps hot, a hot spring's
+    /// sulfur; in it the body is warmed as by a fire, worn warmth or none) stays warm: for this many seconds after the dip
+    /// the cold gauge keeps thawing, so a soak carries a player a little way across the frozen wasteland, then the cold
+    /// takes over again (and fills faster while the body is wet in falling snow, as ever).</summary>
+    public const float HotWaterAfterglowSeconds = 15f;
+
     /// <summary>How much faster the cold fills at night.</summary>
     public const float NightColdFactor = 1.5f;
 

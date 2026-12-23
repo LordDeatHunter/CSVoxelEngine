@@ -104,6 +104,54 @@ public sealed class ClimateProbeTests : IClassFixture<ClimateProbeTests.FrozenPl
     }
 
     [Fact]
+    public void HotWaterWarmsABodyInItAtAFrozenNightAndForAWhileAfterItClimbsOut()
+    {
+        // A pit on the plateau, sulfur at its bottom and water over it to the chest
+        var eye = StandAt(-12, 26);
+        var (x, z) = (-12, 26);
+        var water = ContentRegistry.RequireBlock("water").Id;
+        _world.Set(x, _world.Top - 1, z, ContentRegistry.RequireBlock("sulfur_block").Id);
+        _world.Set(x, _world.Top, z, water);
+        _world.Set(x, _world.Top + 1, z, water);
+        var soak = eye with { Y = eye.Y - 1f };
+        var night = new ClimateSky(Night: true, Precipitation: 0f);
+        var probe = new ClimateProbe();
+        var exposure = new ClimateExposure();
+        exposure.Set(0f, 1f);
+
+        // In the water, with no worn warmth, the frozen night's cold drains away
+        var inSpring = probe.Sample(0.05f, _world.Manager, soak, inWater: true, night, NoFires);
+        Assert.Equal(ColdLevel.Frozen, inSpring.Cold);
+        Assert.True(inSpring.Warmed);
+        for (var t = 0f; t < 5f; t += 0.05f)
+            exposure.Step(0.05f, inSpring, ClimateProtection.None);
+        Assert.True(exposure.Cold < 1f);
+
+        // Plain water in the same cold does not warm
+        _world.Set(x, _world.Top - 1, z, _world.Stone);
+        Assert.False(new ClimateProbe().Sample(0.05f, _world.Manager, soak, inWater: true, night, NoFires).Warmed);
+        _world.Set(x, _world.Top - 1, z, ContentRegistry.RequireBlock("sulfur_block").Id);
+
+        // Out of the water the warmth lasts a while, then the cold takes over
+        var dry = StandAt(-12, 12);
+        var dt = ClimateConfig.ProbeSeconds;
+        var elapsed = 0f;
+        while (elapsed + dt < ClimateConfig.HotWaterAfterglowSeconds)
+        {
+            Assert.True(probe.Sample(dt, _world.Manager, dry, inWater: false, night, NoFires).Warmed,
+                $"the warmth ran out {elapsed:0.0}s after the soak");
+            elapsed += dt;
+        }
+        for (var i = 0; i < 4; i++)
+            probe.Sample(dt, _world.Manager, dry, inWater: false, night, NoFires);
+        Assert.False(probe.Sample(dt, _world.Manager, dry, inWater: false, night, NoFires).Warmed);
+
+        _world.Set(x, _world.Top - 1, z, _world.Stone);
+        _world.Set(x, _world.Top, z, _world.Stone);
+        _world.Set(x, _world.Top + 1, z, 0);
+    }
+
+    [Fact]
     public void AnEyeOverAnUnloadedChunkIsMild()
     {
         var far = new Vector3(Chunk.Size * 40 + 0.5f, _world.Top + 1 + Camera.EyeHeight, 0.5f);

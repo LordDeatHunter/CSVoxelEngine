@@ -82,6 +82,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   into a FallingBlock entity when its support goes away
       Fluids/                  # the fluid simulation, namespace VoxelEngine.Simulation.Fluids
         FluidCells.cs          # the tick's cell access: its own ChunkCellCache and the Write hooks
+        HotWater.cs            # the hot-water rule: a freezing fluid touching a heatsWater block or within its reach over it
         FluidFlow.cs           # the one definition of which way a fluid flows
         IFluidCellReader.cs    # the cell read seam FluidFlow is generic over (the live world, the mesher's padded snapshot)
         FluidManager.cs        # the fluid tick's composition root and facade: the tick and its slicing, SetCellImmediate,
@@ -700,6 +701,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         CaveDressing.cs        # the scattered dressing after the palette (Dynamic only): batched cobwebs in corners,
                                #   vines near the surface, loam faces and plants under grassy land, ice regions in the
                                #   frozen caves; its band
+        CaveMinerals.cs        # saltpeter crust on the dry biomes' cave faces in patches and magnetite pebble piles on the deep
+                               #   caves' floors (Dynamic only); its band
         ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the caverns' shell warp and the
                                #   dressing's clusters
         WarpedOval.cs          # a carved cavern's shell distance (a den, an outpost's hall): an oval warped by the
@@ -1043,6 +1046,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SeaStackGenerator.cs   # stone stacks rising out of the sea near a shore (none on the archipelago shelf)
         SnowGenerator.cs       # cold weather: freezes surface water to ice (IsFrozenWater, the pack-ice band), lays one layered-snow cell per cold column (StampGround)
                                #   and dusts cold canopy tops (StampCanopy)
+        SulfurDeposits.cs      # sulfur crusts and mounds on the scorchlands, denser by their lava, and pockets on hell's cave faces
         SurfaceClearance.cs    # Dynamic surface-writer top-Y admission below the cloud slab; Legacy unchanged
         StampBand.cs           # the world-y band a feature stamp can write (WriteBand); ChunkTerrainFill skips a
                                #   stamp whose band misses the chunk
@@ -1067,7 +1071,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)
         HematiteGenerator.cs # hematite (iron) ore veins: deep stone only, at or below HematiteMaxY (the lava
                                #   band), rarer than malachite, on the OreNoiseLattice field of its own noise
-          HotSpringGenerator.cs # steaming cave water bodies
+          HotSpringGenerator.cs # hot springs on cold dry land: the cached site per cell, Meets/IsSite/IsPond, the sulfur floor
+          HotSpringSite.cs     # one spring: its lobed bowl (or two), level, bank, footprint and ShapeColumn
           IOreLatticeRule.cs   # an OreNoiseLattice stamp's host test and replacement block (a struct generic argument)
           LavaGenerator.cs     # deep lava pockets: cave floors at/below LavaMaxY pond over inside patch mask + pool roll
           MalachiteGenerator.cs # malachite ore veins: sparse large blobs where the OreNoiseLattice field of a
