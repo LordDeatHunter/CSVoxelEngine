@@ -239,6 +239,7 @@ internal sealed class LeftClickAction
     {
         var type = BlockType.ById[blockId];
         if (type == null) return null;
+        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Bars(_world.Works, _chunkManager, blockId, (x, y, z));
         var (ax, ay, az) = ((int)anchor.X, (int)anchor.Y, (int)anchor.Z);
         if (type.Renderer == BlockRenderer.BranchPile)
             return StationBars.Campfire(_world.Campfires, x, y, z, _chunkManager.GetStateGlobal(x, y, z), type.StackMax);
@@ -268,10 +269,11 @@ internal sealed class LeftClickAction
         return 0;
     }
 
-    // The status line of the bloomery, work station, tanning vat, machine or quern under the crosshair, null for anything else
+    // The status line of the arcana work, bloomery, work station, tanning vat, machine or quern under the crosshair, null for anything else
     private string? IronWorksDetail(ushort blockId, Vector3 anchor, int x, int y, int z)
     {
         var type = BlockType.ById[blockId];
+        if (ArcanaWorkProfile.Of(blockId) != null) return ArcanaWorksReadout.Detail(_world.Works, _chunkManager, blockId, (x, y, z));
         if (type?.Bloomery != null && _world.Smithing.Bloomeries.StateAt((int)anchor.X, (int)anchor.Y, (int)anchor.Z) is { } bloomery)
             return SmithingReadout.Bloomery(bloomery);
         if (type?.WorkStation != null && _world.Smithing.WorkStations.StateAt(x, y, z) is { } station)
