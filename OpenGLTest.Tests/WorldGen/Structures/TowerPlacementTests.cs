@@ -22,6 +22,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// stops bodies but lets the sun through.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerPlacementTests
 {
     private const int Window = 4;

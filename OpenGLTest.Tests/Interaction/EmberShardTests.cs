@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// it, a plain click loads only a cold empty hearth and strikes any other while a crouched one always loads.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class EmberShardTests : IDisposable
 {
     private const int Stack = 5;

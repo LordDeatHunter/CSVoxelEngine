@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// function of the world seed. In the "Worldgen seed" collection because one fact reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HematiteTests
 {
     private const int MaxY = WorldGenerationConfig.HematiteMaxY;

@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen.Karst;
 /// undercut at the waterline, are the same whichever way the verdict is reached, and a Legacy world has none.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class KarstIsletTests(ITestOutputHelper output)
 {
     private const int Span = 24; // cluster cells each way from the origin

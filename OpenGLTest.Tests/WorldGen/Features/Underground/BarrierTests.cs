@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// only the iron pickaxe mines.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BarrierTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

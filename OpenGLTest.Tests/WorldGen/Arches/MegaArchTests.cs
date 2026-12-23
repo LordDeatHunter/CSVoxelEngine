@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Arches;
 /// and all of it is a function of the seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class MegaArchTests : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

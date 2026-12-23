@@ -7,6 +7,7 @@ using Xunit.Abstractions;
 namespace VoxelEngine.Tests.WorldGen;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DesertMesaTests(ITestOutputHelper output)
 {
     [Fact]

@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// ground, hurts a mob walking through it at most once per cooldown, breaks once worn out and crumbles in time.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class BoneBreakerTests : IDisposable
 {
     private SupportTestWorld? _world;

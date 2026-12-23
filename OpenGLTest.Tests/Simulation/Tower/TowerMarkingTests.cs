@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// it (the live <see cref="TowerManager.BossDefeated"/> hook and the join prune), and the marks survive the save.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerMarkingTests : IDisposable
 {
     private World? _world;

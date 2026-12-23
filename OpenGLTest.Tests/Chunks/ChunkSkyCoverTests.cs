@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.Chunks;
 /// client's streamed copy agrees with the server), and worldgen raises it in a tower chunk but never in a plain one.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ChunkSkyCoverTests
 {
     private static readonly Vector3 Somewhere = new(3, 5, -2);

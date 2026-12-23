@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// and its hashed archipelagos follow the seed the same way.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TerrainReliefSeedTests
 {
     public TerrainReliefSeedTests() => TestContent.EnsureLoaded();

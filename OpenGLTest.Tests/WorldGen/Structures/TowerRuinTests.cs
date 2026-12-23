@@ -15,6 +15,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// higher chest goes, and rubble that falls always rests on solid ground.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerRuinTests
 {
     public TowerRuinTests()

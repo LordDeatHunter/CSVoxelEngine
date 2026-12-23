@@ -55,6 +55,7 @@ namespace VoxelEngine.Tests.Rendering.Geometry;
 /// that seeds itself off production stops being a fixed workload the moment production retunes. No
 /// wall clock is read anywhere in this file and no assertion anywhere in it is a timing.</para>
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class GeometryLayoutReplayProbe
 {
     private readonly ITestOutputHelper _output;

@@ -10,6 +10,7 @@ namespace VoxelEngine.Tests.WorldGen;
 /// terrain at the same time.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WorldgenStatsTests
 {
     [Fact]

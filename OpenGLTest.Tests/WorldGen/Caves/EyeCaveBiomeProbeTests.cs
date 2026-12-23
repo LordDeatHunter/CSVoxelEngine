@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// collection because it reseeds.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class EyeCaveBiomeProbeTests
 {
     private const int Cx = 0, Cz = 0, Lx = 8, Lz = 8;

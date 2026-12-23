@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// the block collision meanwhile and it moves the bodies in its way.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DoorTests : IDisposable
 {
     private SupportTestWorld? _world;

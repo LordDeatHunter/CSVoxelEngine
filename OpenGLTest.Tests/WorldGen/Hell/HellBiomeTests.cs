@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Hell;
 /// the stamp still equals the point query in every biome.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class HellBiomeTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

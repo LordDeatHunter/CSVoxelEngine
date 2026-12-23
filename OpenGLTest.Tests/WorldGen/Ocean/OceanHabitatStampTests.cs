@@ -7,6 +7,7 @@ namespace VoxelEngine.Tests.WorldGen.Ocean;
 
 /// <summary>Controlled registered-block stamp facts; no generated columns or chunk fills.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class OceanHabitatStampTests
 {
     [Fact]

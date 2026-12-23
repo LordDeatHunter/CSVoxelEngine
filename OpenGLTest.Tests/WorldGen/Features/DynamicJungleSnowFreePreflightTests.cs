@@ -8,6 +8,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 
 /// <summary>Two frozen snow-free Jungle columns for later real ground-cover fill controls.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleSnowFreePreflightTests(ITestOutputHelper output)
 {
     private static readonly (int Cx, int Cz)[] Columns = [(250, 50), (-550, 650)];

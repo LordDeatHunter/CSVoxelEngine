@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// lands none.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TripHammerWorldTests : IDisposable
 {
     private readonly SupportTestWorld _world;

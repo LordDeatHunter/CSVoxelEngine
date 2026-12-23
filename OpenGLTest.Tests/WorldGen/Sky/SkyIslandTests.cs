@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.WorldGen.Sky;
 /// included.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SkyIslandTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

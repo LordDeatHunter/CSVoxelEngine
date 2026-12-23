@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// back into exactly one of that cobble; a pile of them drops what it holds, and the stone scatter lays the surface's own pile, commoner than flint, in Dynamic worlds only.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class StonePebbleTests : IDisposable
 {
     public StonePebbleTests() => TestContent.EnsureLoaded();

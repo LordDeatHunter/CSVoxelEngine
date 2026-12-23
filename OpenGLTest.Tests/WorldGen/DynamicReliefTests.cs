@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Bounded behavioral checks of the Dynamic range, valley and knoll stage.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicReliefTests(ITestOutputHelper output)
 {
     private static readonly int[] Seeds = [WorldSeed.Default, WorldSeed.Default + 7, WorldSeed.Default + 7919];

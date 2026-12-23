@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.WorldGen.Water;
 /// fluid simulation settles it into, so it never floods the world or keeps the simulation busy.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WaterfallTests : IDisposable
 {
     public void Dispose() => WorldSeed.Apply(WorldSeed.Default);

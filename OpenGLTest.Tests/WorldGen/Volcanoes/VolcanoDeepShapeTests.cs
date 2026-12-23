@@ -56,9 +56,14 @@ public sealed class VolcanoDeepShapeTests
         {
             for (var x = -45; x <= 45; x++)
             for (var z = -45; z <= 45; z++)
-            for (var y = VolcanoShape.ChamberTop + 1; y <= site.Floor; y++)
-                Assert.True(At(site, x, y, z) is not (VolcanoCell.Lava or VolcanoCell.Magma)
-                    || y <= VolcanoShaft.ThroatTop(site), $"lava or magma on the crater at {x},{y},{z}");
+            {
+                // Above the chamber and the throat; the message is formatted only on a failure, since this loop
+                // classifies over a million cells
+                var craterFloor = VolcanoShape.CraterFloorAt(site, x, z);
+                for (var y = Math.Max(VolcanoShape.ChamberTop, VolcanoShaft.ThroatTop(site)) + 1; y <= site.Floor; y++)
+                    if (VolcanoShape.Classify(site, x, y, z, craterFloor) is VolcanoCell.Lava or VolcanoCell.Magma)
+                        Assert.Fail($"lava or magma on the crater at {x},{y},{z}");
+            }
             // Open all the way down to the platform's lava opening on the axis
             for (var y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1; y <= site.Floor; y++)
                 Assert.True(Open(site, site.Deep.AxisX, y, site.Deep.AxisZ), $"axis closed at {y}");
@@ -80,8 +85,9 @@ public sealed class VolcanoDeepShapeTests
     }
 
     /// <summary>Every standing place a body reaches from the ramp's top step walking one column at a time and rising or
-    /// falling at most half a block per step (no jumps, no drops): (x, z, surface in half blocks).</summary>
-    private static HashSet<(int X, int Z, int S)> Walk(VolcanoSite site)
+    /// falling at most half a block per step (no jumps, no drops): (x, z, surface in half blocks). Walked once per
+    /// site (<see cref="Walks"/>), since it is a pure function of the site and several tests read it.</summary>
+    private static HashSet<(int X, int Z, int S)> BuildWalk(VolcanoSite site)
     {
         var start = (site.Deep.AxisX + 18, site.Deep.AxisZ, 2 * (VolcanoShaft.ThroatTop(site) + 1));
         Assert.True(Stands(site, start.Item1, start.Item2, start.Item3), "the ramp's top step is no floor");
@@ -108,6 +114,10 @@ public sealed class VolcanoDeepShapeTests
         return seen;
     }
 
+    // The walks of Deep (0) and Offset (1), the sites the theories pick by index
+    private static readonly Lazy<HashSet<(int X, int Z, int S)>>[] Walks =
+        [new(() => BuildWalk(Deep)), new(() => BuildWalk(Offset))];
+
     // Whether a walk stands beside (or on top of the floor under) a cell at its feet's level
     private static bool Beside(HashSet<(int X, int Z, int S)> walk, int x, int y, int z) =>
         walk.Any(p => (p.S + 1) >> 1 == y && Math.Abs(p.X - x) + Math.Abs(p.Z - z) == 1);
@@ -118,7 +128,7 @@ public sealed class VolcanoDeepShapeTests
     public void TheRampWalksHalfABlockAtATimeThroughEveryDungeonToTheArenaReachingEveryChestAndTheWaystone(int which)
     {
         var site = which == 0 ? Deep : Offset;
-        var walk = Walk(site);
+        var walk = Walks[which].Value;
         Assert.Contains(walk, p => VolcanoShaft.InArena(site, p.X, (p.S + 1) >> 1, p.Z));
         // The groove is blocked across every dungeon's span, so the walk only goes on through each passage
         var count = VolcanoDungeons.Count(site);
@@ -322,7 +332,7 @@ public sealed class VolcanoDeepShapeTests
         }
         Assert.True(armColumns > 0);
         // Going out along the landing arm the surface never falls, and the tip stands above the lava
-        var walk = Walk(site);
+        var walk = Walks[which].Value;
         var platform = walk.Where(p => VolcanoArena.Cell(site, p.X - site.Deep.AxisX, ((p.S + 1) >> 1) - 1,
             p.Z - site.Deep.AxisZ, (long)(p.X - site.Deep.AxisX) * (p.X - site.Deep.AxisX)
                 + (long)(p.Z - site.Deep.AxisZ) * (p.Z - site.Deep.AxisZ)) != VolcanoCell.None).ToList();

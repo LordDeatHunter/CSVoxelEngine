@@ -19,6 +19,7 @@ namespace VoxelEngine.Tests.Entities.CaveMobs;
 /// attack count alone whether it is down.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class MagmaElementalTests
 {
     public MagmaElementalTests() => TestContent.EnsureLoaded();

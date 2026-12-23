@@ -22,6 +22,7 @@ namespace VoxelEngine.Tests.Chunks.Sources;
 /// a supplied column by the source's own terrain, never by worldgen's.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WorldSourceTests : IDisposable
 {
     private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(10);

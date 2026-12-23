@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -12,40 +11,25 @@ using Xunit.Abstractions;
 namespace VoxelEngine.Tests.Chunks;
 
 /// <summary>
-/// Item D2's output-preservation fact, and the cross-tree hash that is its authority.
+/// Item D2's output-preservation fact: a cache is a cache, so the same column must generate the same
+/// blocks whether it was served as a hit, a miss or after an eviction. The gate looks for ZERO
+/// difference: one FNV-1a fold over a lattice of probe columns and two generated surface chunks
+/// (which run the composed path: the carvers, <c>WormCarver.Carve</c>, the water fill and the
+/// trees) must be bit-identical before and after every column is dropped and regenerated.
 ///
-/// <para><b>The gate rule, stated once and applied identically to both trees.</b> <em>D2 is
-/// output-preserving by construction - a cache is a cache, so the same column must generate the
-/// same blocks whether it was served as a hit, a miss or an eviction. The gate looks for ZERO
-/// difference: the hash must be bit-identical in-run on each tree AND identical between the
-/// pristine baseline and the work tree. Any difference is a bug to diagnose, not noise to
-/// accept.</em></para>
-///
-/// <para><b>This hash, not the pixel gate, is the authority for output preservation.</b> The
-/// scripted visual scenarios are a smoke check on top: they run a real renderer, so they carry
-/// streaming-depth and fade-phase residue that a cache-policy change moves by construction (see
-/// PERF_TODO's gate traps). The bytes folded here carry none of that - they are the generator's
-/// own output, compared exactly, with no tolerance anywhere.</para>
-///
-/// <para><b>How the same file runs on both trees.</b> This file must compile and run UNCHANGED
-/// against a pristine <c>git archive HEAD</c> export, so it touches only API that exists on both:
-/// <see cref="ColumnCache.Get"/>, <see cref="ColumnCache.GetHeights"/>, a generated
-/// <see cref="Chunk"/> read through <see cref="Chunk.GetLocalBlock"/> and <c>TestContent</c>.
-/// It never names
-/// <c>GenerationalCache</c> and never reads a rotation counter, because the baseline has neither.
-/// Anti-vacuity is proved instead by REFERENCE IDENTITY: a <see cref="ColumnData"/> captured
-/// before the sweep and re-fetched after must be a DIFFERENT instance. That is a stronger check
-/// than a global counter - it proves that <em>this specific column</em> was evicted, not merely
-/// that some eviction happened somewhere - and it holds on the baseline (wholesale
-/// <c>Clear()</c>) and on the work tree (rotated out of the oldest generation) alike.</para>
+/// <para><b>How the eviction is forced.</b> <see cref="ColumnCache.Reset"/> drops every cached
+/// column at once, as <c>WorldSeed.Apply</c> and <c>WorldSeed.EndWorld</c> do. Sweeping more
+/// columns than the cache holds would also age the probe out, but at a cost of twice the capacity
+/// in column generations, and the generational eviction policy itself (rotation, promotion,
+/// concurrent admission) is <c>GenerationalCacheTests</c>' job; what this fact owns is that a
+/// regenerated column, and every chunk built from it, is the one that was dropped. The lattice and
+/// the chunks are regenerated on <see cref="RegenThreads"/> threads at once, so the recompute runs
+/// under the concurrency production has. Anti-vacuity is REFERENCE IDENTITY: the probe column
+/// re-fetched after the reset must be a different instance.</para>
 ///
 /// <para><b>A CellCache eviction test is deliberately absent.</b> <c>WormCarver.CellCache</c>'s
-/// cap is 4096 cells of 64 blocks each; forcing it would mean carving across 256x256 chunk
-/// columns, roughly 65k column generations - an order of magnitude beyond what this suite should
-/// spend, and on a cache whose cap essentially never fires in play (the whole chunk load sphere
-/// spans on the order of 150 cells). Its policy coverage is <c>GenerationalCacheTests</c>; its
-/// output coverage is the two generated chunks folded into the hash below, which run
-/// <c>WormCarver.Carve</c> for real. The next round should not re-derive this.</para>
+/// policy coverage is <c>GenerationalCacheTests</c>; its output coverage is the two generated
+/// chunks folded into the hash below, which run <c>WormCarver.Carve</c> for real.</para>
 /// </summary>
 public sealed class ColumnCacheEvictionTests
 {
@@ -57,44 +41,18 @@ public sealed class ColumnCacheEvictionTests
         TestContent.EnsureLoaded();
     }
 
-    /// <summary>
-    /// Distinct chunk columns the sweep generates, FIXED rather than read from production: a gate
-    /// constant sized off the very
-    /// constant it guards defuses itself silently when that constant moves. 32768 is 2x
-    /// max(work-tree <c>WorldGenerationConfig.ColumnCacheCapacity</c>, baseline
-    /// <c>Chunk.ColumnCacheLimit</c>), both 16384 as of 2026-09-19. Twice the larger capacity
-    /// guarantees the probe entry ages out on the work tree whatever <c>ColumnCacheGenerations</c>
-    /// ships at (a generational cache needs capacity + capacity/G distinct inserts to drop an
-    /// untouched entry, and 2x capacity covers every G &gt;= 2) and trips the baseline's wholesale
-    /// <c>Clear()</c> at least twice. LOWERING THIS BELOW 2 * 16384 MAKES THE GATE VACUOUS on one
-    /// tree or the other: the probe survives, the ReferenceEquals check passes, and the fact goes
-    /// green while proving nothing about eviction at all.
-    /// </summary>
-    private const int SweepColumns = 32768;
+    /// <summary>The threads the regeneration after the reset runs on, the game's chunk-generation
+    /// worker count as of 2026-09-19 (fixed, not read from <c>StreamingConfig</c>).</summary>
+    private const int RegenThreads = 4;
 
-    /// <summary>
-    /// Sweep width, also fixed. It matches
-    /// <c>StreamingConfig.MaxConcurrentBlockDataGenerations</c> (4 as of 2026-09-19) so
-    /// eviction is exercised under the concurrency production actually has, but it is NOT read
-    /// from it - see <see cref="SweepColumns"/> for why.
-    /// </summary>
-    private const int SweepThreads = 4;
-
-    /// <summary>Width of the sweep rectangle in chunk columns. Columns are taken row-major from
-    /// it by linear index, so the swept set is exactly <see cref="SweepColumns"/> distinct columns
-    /// however the rectangle is shaped.</summary>
-    private const int SweepWidth = 182;
-
-    private const int SweepBaseX = 3600;
-    private const int SweepBaseZ = 3600;
-
-    // The probe area: disjoint from the sweep rectangle and from every other test class's
-    // coordinates. The lattice is 8x8 columns on a stride of 3 (64
-    // columns), anchored on the probe column itself.
+    // The probe area, disjoint from every other test class's coordinates. The lattice is 8x8
+    // columns on a stride of 3 (64 columns), anchored on the probe column itself.
     private const int ProbeX = 3100;
     private const int ProbeZ = -3100;
     private const int LatticeSide = 8;
     private const int LatticeStride = 3;
+
+    private static readonly (int X, int Z)[] ChunkColumns = [(ProbeX, ProbeZ), (ProbeX + 5, ProbeZ + 7)];
 
     [Fact]
     public void WorldgenSurvivesForcedCacheEviction()
@@ -119,38 +77,85 @@ public sealed class ColumnCacheEvictionTests
             "cannot show a generation difference");
 
         // 2. BEFORE: one fold over the whole composed worldgen path.
-        var preHash = FoldEverything();
+        var preHash = FoldEverything(SurfaceChunks());
 
-        // 3. SWEEP: drive the cache well past its cap on four threads, so the work tree's rotation
-        //    and the baseline's wholesale clear both happen under real concurrency.
-        var elapsed = RunSweep();
+        // 3. EVICT every column, then regenerate the lattice and the chunks concurrently.
+        ColumnCache.Reset();
+        var chunks = RegenerateConcurrently();
 
-        // 4. AFTER: the eviction really happened - on either tree...
+        // 4. AFTER: the eviction really happened...
         var probeAfter = ColumnCache.Get(ProbeX, ProbeZ);
         Assert.False(ReferenceEquals(probeBefore, probeAfter),
-            $"the probe column survived a {SweepColumns}-column sweep, so nothing was evicted and " +
-            "this gate proved nothing - see SweepColumns' doc comment");
+            "the probe column survived the reset, so nothing was evicted and this gate proved nothing");
 
         // ...and the regenerated column is element-wise identical, so a failure names the array
         // that moved instead of only reporting that a 64-bit fold moved.
         AssertColumnsIdentical(probeBefore, probeAfter);
 
-        var postHash = FoldEverything();
+        var postHash = FoldEverything(chunks);
         Assert.Equal(preHash, postHash);
+        _out.WriteLine($"[hash] pre=0x{preHash:x16} post=0x{postHash:x16} threads={RegenThreads}");
+    }
 
-        // 5. The grep-able cross-tree fact a human compares between the pristine baseline and the
-        //    work tree.
-        _out.WriteLine($"[hash] pre=0x{preHash:x16} post=0x{postHash:x16} sweep={SweepColumns} " +
-                       $"threads={SweepThreads} elapsed={elapsed.TotalMilliseconds:F0}ms");
+    private static Chunk[] SurfaceChunks() =>
+        Array.ConvertAll(ChunkColumns, c => SurfaceChunk(c.X * Chunk.Size + 8, c.Z * Chunk.Size + 8));
+
+    /// <summary>
+    /// Regenerates the lattice columns and the surface chunks on <see cref="RegenThreads"/>
+    /// dedicated threads pulling work from one shared counter, and returns the chunks. Failures are
+    /// funneled into a <see cref="ConcurrentBag{T}"/> because an xUnit assertion thrown on a worker
+    /// thread is swallowed and would let this fact pass silently, and every thread is joined before
+    /// anything is asserted.
+    /// </summary>
+    private static Chunk[] RegenerateConcurrently()
+    {
+        var failures = new ConcurrentBag<string>();
+        var chunks = new Chunk[ChunkColumns.Length];
+        var jobs = LatticeSide * LatticeSide + ChunkColumns.Length;
+        var next = -1;
+        var threads = new Thread[RegenThreads];
+        for (var t = 0; t < RegenThreads; t++)
+        {
+            threads[t] = new Thread(() =>
+            {
+                try
+                {
+                    for (var i = Interlocked.Increment(ref next); i < jobs; i = Interlocked.Increment(ref next))
+                    {
+                        if (i < ChunkColumns.Length)
+                        {
+                            var (cx, cz) = ChunkColumns[i];
+                            chunks[i] = SurfaceChunk(cx * Chunk.Size + 8, cz * Chunk.Size + 8);
+                            continue;
+                        }
+
+                        var cell = i - ChunkColumns.Length;
+                        ColumnCache.Get(ProbeX + cell / LatticeSide * LatticeStride, ProbeZ + cell % LatticeSide * LatticeStride);
+                    }
+                }
+                catch (Exception e)
+                {
+                    failures.Add(e.ToString());
+                }
+            })
+            {
+                IsBackground = true,
+                Name = $"ColumnCacheRegen-{t}",
+            };
+            threads[t].Start();
+        }
+
+        foreach (var thread in threads) thread.Join();
+        Assert.Empty(failures);
+        return chunks;
     }
 
     /// <summary>
     /// Folds every generated byte this gate covers into one FNV-1a 64: the full
-    /// <see cref="ColumnData"/> of a fixed lattice of probe columns, the 4096 block ids of each
-    /// of two generated chunks at the probe surface (which runs the composed path - the carvers,
-    /// <c>WormCarver.Carve</c>, the water fill and the trees).
+    /// <see cref="ColumnData"/> of a fixed lattice of probe columns and the block ids of the
+    /// generated surface <paramref name="chunks"/>.
     /// </summary>
-    private static ulong FoldEverything()
+    private static ulong FoldEverything(Chunk[] chunks)
     {
         var h = Fnv.Init;
 
@@ -158,11 +163,8 @@ public sealed class ColumnCacheEvictionTests
         for (var j = 0; j < LatticeSide; j++)
             h = FoldColumn(h, ColumnCache.Get(ProbeX + i * LatticeStride, ProbeZ + j * LatticeStride));
 
-        foreach (var (cx, cz) in new[] { (ProbeX, ProbeZ), (ProbeX + 5, ProbeZ + 7) })
-        {
-            var chunk = SurfaceChunk(cx * Chunk.Size + 8, cz * Chunk.Size + 8);
+        foreach (var chunk in chunks)
             h = Fnv.Add(h, MemoryMarshal.AsBytes(new ReadOnlySpan<ushort>(chunk.Storage.ToDense())));
-        }
 
         return h;
     }
@@ -207,58 +209,6 @@ public sealed class ColumnCacheEvictionTests
         for (var i = 0; i < before.Length; i++)
             Assert.True(before[i].Equals(after[i]),
                 $"probe {name}[{i}] changed across eviction: {before[i]} -> {after[i]}");
-    }
-
-    /// <summary>
-    /// Generates <see cref="SweepColumns"/> distinct chunk columns on <see cref="SweepThreads"/>
-    /// dedicated threads and returns the wall clock it took. Conventions: a fixed
-    /// <see cref="Thread"/> array rather than the ThreadPool
-    /// (which would silently serialize the stripes or inject threads of its own), background and
-    /// named, disjoint contiguous stripes, failures funneled into a <see cref="ConcurrentBag{T}"/>
-    /// because an xUnit assertion thrown on a worker thread is swallowed and would let this fact
-    /// pass silently, and <c>Join()</c> on every thread before anything is asserted.
-    /// </summary>
-    private TimeSpan RunSweep()
-    {
-        var failures = new ConcurrentBag<string>();
-        var threads = new Thread[SweepThreads];
-        var per = (SweepColumns + SweepThreads - 1) / SweepThreads;
-        var sw = Stopwatch.StartNew();
-
-        for (var t = 0; t < SweepThreads; t++)
-        {
-            var from = t * per;
-            var to = Math.Min(SweepColumns, from + per);
-            threads[t] = new Thread(() =>
-            {
-                try
-                {
-                    for (var i = from; i < to; i++)
-                    {
-                        var heights = ColumnCache.GetHeights(
-                            SweepBaseX + i % SweepWidth, SweepBaseZ + i / SweepWidth);
-                        if (heights.Length != Chunk.Size * Chunk.Size)
-                            failures.Add($"swept column {i} returned {heights.Length} heights");
-                    }
-                }
-                catch (Exception e)
-                {
-                    failures.Add($"sweep stripe [{from}, {to}) threw: {e}");
-                }
-            })
-            {
-                IsBackground = true,
-                Name = $"ColumnCacheSweep-{t}",
-            };
-            threads[t].Start();
-        }
-
-        foreach (var thread in threads) thread.Join();
-        sw.Stop();
-        Assert.Empty(failures);
-        _out.WriteLine($"[sweep] {SweepColumns} columns on {SweepThreads} threads in " +
-                       $"{sw.Elapsed.TotalMilliseconds:F0}ms");
-        return sw.Elapsed;
     }
 
     /// <summary>The surface chunk of a world column - the <c>BiomeTests</c> idiom, copied rather

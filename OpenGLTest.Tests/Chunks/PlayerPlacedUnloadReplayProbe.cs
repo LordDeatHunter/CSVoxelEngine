@@ -43,6 +43,7 @@ namespace VoxelEngine.Tests.Chunks;
 /// value of the cross-tree hash is that the two runs marked the identical list. No wall clock is
 /// read anywhere in this file and no assertion anywhere in it is a timing.</para>
 /// </summary>
+[Trait("Category", "Probe")]
 public sealed class PlayerPlacedUnloadReplayProbe
 {
     private readonly ITestOutputHelper _output;

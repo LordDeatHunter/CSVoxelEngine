@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Uplands;
 /// slopes walkable, and every column outside the temperate mask keeps its height exactly.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DoubleHillTests
 {
     private static readonly DoubleHillClimate Temperate = new(0f, 0f, 0f, 0f, 0f, 0f);

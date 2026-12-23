@@ -36,6 +36,8 @@ namespace VoxelEngine.Tests.WorldGen;
 /// and take the median of the runs rather than raising the constants.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Category", "Probe")]
+[Trait("Isolation", "Seed")]
 public sealed class WorldgenCostProbe
 {
     private readonly ITestOutputHelper _output;

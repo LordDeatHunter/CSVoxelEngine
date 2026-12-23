@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.Simulation.Tower;
 /// the server to replay (the replay itself is covered by the loopback <c>GameServerTests</c>).
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TowerAltarWorldTests : IDisposable
 {
     private World? _world;

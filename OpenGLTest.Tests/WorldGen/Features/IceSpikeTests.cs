@@ -13,6 +13,7 @@ namespace VoxelEngine.Tests.WorldGen.Features;
 /// the foot and narrows to a point, it stands on the ground it was rooted on, and it is the same cluster every time.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class IceSpikeTests
 {
     public IceSpikeTests()

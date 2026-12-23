@@ -21,6 +21,7 @@ namespace VoxelEngine.Tests.Networking.ServerSide;
 /// connected player rather than around one point.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class ServerWorldTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

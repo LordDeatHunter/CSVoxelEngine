@@ -17,6 +17,7 @@ namespace VoxelEngine.Tests.WorldGen.Caves;
 /// same after their cache is dropped. In the "Worldgen seed" collection because two facts reseed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class CaveShapeTests
 {
     // Synthetic all-stone chunks deep in the sub-band, around two chunk columns

@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// only while the boiler is lit and water stands against it, and carries a bigger load than any other source.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SteamEngineWorldTests : IDisposable
 {
     private readonly SupportTestWorld _world;

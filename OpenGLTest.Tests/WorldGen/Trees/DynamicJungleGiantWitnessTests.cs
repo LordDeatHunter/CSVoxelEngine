@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 
 /// <summary>Opt-in normal fill observation at a frozen batch-grown giant.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class DynamicJungleGiantWitnessTests
 {
     private const string OptInVariable = "VOXEL_S4B_GIANT_WITNESS";

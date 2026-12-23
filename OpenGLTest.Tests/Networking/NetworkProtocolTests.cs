@@ -18,6 +18,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Networking;
 
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class NetFramingTests
 {
     private readonly Xunit.Abstractions.ITestOutputHelper _output;
@@ -401,6 +402,7 @@ public sealed class NetworkProtocolTests
 /// delivers the world seed, and a chat line goes out and comes back to the sender.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class NetworkLoopbackTests : IDisposable
 {
     public NetworkLoopbackTests() => TestContent.EnsureLoaded();

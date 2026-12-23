@@ -29,6 +29,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// land or detonate there, and a world that is not a client never takes them.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class NetworkEntitySyncTests : IDisposable
 {
     private const double Dt = 1.0 / 30.0;

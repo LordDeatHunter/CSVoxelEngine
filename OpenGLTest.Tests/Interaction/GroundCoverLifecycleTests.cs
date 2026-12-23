@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 
 /// <summary>The named two-cell fern and independently grounded bush use real edit rules.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class GroundCoverLifecycleTests : IDisposable
 {
     private readonly ITestOutputHelper _output;

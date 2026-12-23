@@ -102,8 +102,8 @@ public sealed class LakeTests
             foreach (var cell in cells)
             {
                 elevated++;
-                Assert.True(WaterBodies.RiverWeight(cell.X, cell.Z) == 0f,
-                    $"a river crosses the pond at ({cell.X}, {cell.Z}), surface {level}");
+                if (WaterBodies.RiverWeight(cell.X, cell.Z) != 0f)
+                    Assert.Fail($"a river crosses the pond at ({cell.X}, {cell.Z}), surface {level}");
             }
         }
 

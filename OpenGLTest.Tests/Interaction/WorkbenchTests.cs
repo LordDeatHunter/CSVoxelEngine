@@ -12,6 +12,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// names it as its station crafts only within reach of either half.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WorkbenchTests : IDisposable
 {
     private SupportTestWorld? _world;

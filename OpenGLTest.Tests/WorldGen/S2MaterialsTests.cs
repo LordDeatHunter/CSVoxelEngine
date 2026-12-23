@@ -9,6 +9,7 @@ namespace VoxelEngine.Tests.WorldGen;
 
 /// <summary>Actual generated canyon material controls for Dynamic strata.</summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class S2MaterialsTests(ITestOutputHelper output)
 {
     [Fact]

@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 /// and the veins follow the world seed.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VulcaniteTests
 {
     private const int Volume = Chunk.Size * Chunk.Size * Chunk.Size;

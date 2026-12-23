@@ -11,6 +11,7 @@ namespace VoxelEngine.Tests.WorldGen.Structures;
 /// carries <see cref="ChestProfile.SealedBit"/> over its tier, so it rolls its loot, while a placed chest never does.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class LootChestSealTests
 {
     public LootChestSealTests()

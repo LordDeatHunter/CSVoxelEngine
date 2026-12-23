@@ -16,6 +16,7 @@ namespace VoxelEngine.Tests.WorldGen.Trees;
 /// and stand on solid ground, whatever order their chunks generate in. In the seed collection because it switches the process to the Dynamic profile.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class TreeFootingTests
 {
     public TreeFootingTests() => TestContent.EnsureLoaded();

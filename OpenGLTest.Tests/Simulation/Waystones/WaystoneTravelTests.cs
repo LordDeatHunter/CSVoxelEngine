@@ -18,6 +18,7 @@ namespace VoxelEngine.Tests.Simulation.Waystones;
 /// traveler goes free.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WaystoneTravelTests : IDisposable
 {
     private const double Dt = 1.0 / 30.0;

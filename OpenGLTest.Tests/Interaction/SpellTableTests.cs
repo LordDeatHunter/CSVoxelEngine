@@ -14,6 +14,7 @@ namespace VoxelEngine.Tests.Interaction;
 /// block in hand opens it too instead of placing against it.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class SpellTableTests : IDisposable
 {
     private SupportTestWorld? _world;
