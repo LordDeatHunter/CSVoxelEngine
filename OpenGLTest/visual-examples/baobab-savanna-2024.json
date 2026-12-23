@@ -1,0 +1,30 @@
+{
+  // Baobabs on a second seed (see baobab-savanna.json): run from OpenGLTest/ with
+  //   VOXEL_SEED=2024 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/baobab-savanna-2024.json
+  // Dynamic. Shots land in visual/baobab-savanna-2024/. The natural baobabs at (270, 15, -224) and (315, 12, -275), from
+  // afar, beside the player and near.
+  "steps": [
+    {"op": "fly"},
+    {"op": "creative"},
+    {"op": "teleport", "pos": [292.5, 48, -190.5], "yaw": -120, "pitch": -28},
+    {"op": "wait", "seconds": 16},
+    {"op": "teleport", "pos": [292.5, 48, -190.5], "yaw": -120, "pitch": -28},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "far_overview", "hideHud": true},
+    {"op": "teleport", "pos": [250.5, 18.5, -230.5], "yaw": 15, "pitch": 2},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "far_ground", "hideHud": true},
+    {"op": "view", "mode": "shoulder"},
+    {"op": "teleport", "pos": [262.5, 16.62, -232.5], "yaw": 45, "pitch": 12},
+    {"op": "wait", "seconds": 2},
+    {"op": "teleport", "pos": [262.5, 16.62, -232.5], "yaw": 45, "pitch": 12},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "close_player", "hideHud": true},
+    {"op": "view", "mode": "first"},
+    {"op": "teleport", "pos": [300.5, 16.5, -262.5], "yaw": -40, "pitch": 4},
+    {"op": "wait", "seconds": 2},
+    {"op": "teleport", "pos": [300.5, 16.5, -262.5], "yaw": -40, "pitch": 4},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "second_baobab", "hideHud": true}
+  ]
+}

@@ -264,6 +264,10 @@ public sealed class TreeSpeciesDefinition
         /// <summary>Minimum gap to another trunk in blocks, at least 0. Required.</summary>
         public int? Spacing { get; set; }
 
+        /// <summary>Minimum gap in blocks to another tree of the same species (a landmark tree), at least 0; 0 or
+        /// absent keeps only <see cref="Spacing"/>.</summary>
+        public int? LandmarkSpacing { get; set; }
+
         /// <summary>Largest height step across the footprint, at least 0. Required.</summary>
         public int? MaxSlope { get; set; }
 

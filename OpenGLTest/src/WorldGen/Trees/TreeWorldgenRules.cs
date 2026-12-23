@@ -31,6 +31,13 @@ public sealed class TreeWorldgenRules
     /// <summary>Minimum gap to another trunk in blocks.</summary>
     public required int Spacing { get; init; }
 
+    /// <summary>
+    /// Minimum Chebyshev gap in blocks to another tree of the same species, 0 for none: a landmark species
+    /// (the baobab) stands alone among the biome's common trees. A column yields to any lower-hash column in
+    /// that range whose species roll would pick this species too (<see cref="TreeGenerator"/>).
+    /// </summary>
+    public int LandmarkSpacing { get; init; }
+
     /// <summary>Largest height step across the footprint.</summary>
     public required int MaxSlope { get; init; }
 

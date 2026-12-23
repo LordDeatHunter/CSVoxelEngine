@@ -188,7 +188,8 @@ public class DropManager
     /// or the block itself when it declares none (<see cref="LootTable.None"/> yields nothing).
     /// Every destruction path — mining, TNT, felling — rolls through here, so the yield never
     /// depends on how the block came down. Unknown ids (air, items) roll nothing. Tree wood
-    /// rolls the band its thickness (read from <see cref="LootContext.State"/>) falls in. A block broken in its
+    /// rolls the band its thickness (read from <see cref="LootContext.State"/>) falls in, a wide trunk's girth shell its
+    /// wood's <see cref="BlockType.ShellLoot"/> when it has one. A block broken in its
     /// harvest's ripe stage (a ripe crop) rolls its harvest table too, so breaking it never yields less than picking it.
     /// </summary>
     public static void RollLoot(ushort blockId, LootContext context, List<ushort> into)
@@ -198,6 +199,11 @@ public class DropManager
 
         if (type.Renderer == BlockRenderer.TreeWood)
         {
+            if (type.ShellLoot is { } shell && WoodState.IsShell(context.State))
+            {
+                shell.Roll(context, into);
+                return;
+            }
             var band = WoodLootBand.Select(type.WoodLootBands, WoodState.Thickness(context.State));
             if (band.Self) into.Add(blockId);
             else band.Table?.Roll(context, into);

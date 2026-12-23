@@ -210,7 +210,7 @@ public sealed class TreeGraphFromWorldTests
             Assert.NotNull(graph);
 
             var rebuilt = CellsOf(graph);
-            Assert.True(rebuilt.SetEquals(tree.Wood.Keys.Where(c => !subtree.Contains(c))),
+            Assert.True(rebuilt.SetEquals(tree.NodeWood.Where(c => !subtree.Contains(c))),
                 $"{species.Name}: the rebuilt graph is not the stamp minus the cut subtree");
         }
 

@@ -1048,6 +1048,12 @@ public sealed class BlockDefinition
         public LootBandDefinition[]? Loot { get; set; }
 
         /// <summary>
+        /// <c>tree_wood</c> only: the loot table a girth shell of a wide trunk rolls in place of its thickness band, so a
+        /// trunk several blocks wide need not yield a log per cell. Omitted means a shell rolls its band like any cell.
+        /// </summary>
+        public string? ShellLoot { get; set; }
+
+        /// <summary>
         /// <c>tree_wood</c> only: the stump block (one with <c>stump: true</c>) a natural trunk of this wood leaves
         /// at its root when it is cut above the root. Omitted means this wood leaves no stump (a cactus).
         /// </summary>

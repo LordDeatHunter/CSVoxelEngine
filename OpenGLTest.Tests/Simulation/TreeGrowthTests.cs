@@ -430,10 +430,10 @@ public sealed class TreeGrowthTests
         foreach (var species in LeafySpecies)
         {
             var rootX = RootXOf(test++);
-            // A half-grown tree, which has room to grow whatever the species (a tiered spruce
-            // finishes its shape at maturity and then has none)
+            // A young tree, which has room to grow whatever the species (a tiered spruce can
+            // finish its shape well before maturity and then has none)
             var tree = StampedTree.Stamp(species, Seed, rootX, RootY, RootZ,
-                TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 2);
+                TreeGrower.MaturityStepsAt(species, rootX, RootY, RootZ, Seed) / 3);
             tree.LoadAround(2 * TreeRasterizer.ReachOf(species).Horizontal);
             var before = SnapshotReach(tree, rootX);
             var fluids = new FluidManager();

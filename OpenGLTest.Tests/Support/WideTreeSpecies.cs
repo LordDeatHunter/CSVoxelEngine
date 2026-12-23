@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.WorldGen.Trees;
 using VoxelEngine.WorldGen.Trees.Features;
+using VoxelEngine.WorldGen.Trees.Logics;
 using VoxelEngine.WorldGen.Trees.Shape;
 
 namespace VoxelEngine.Tests.Support;
@@ -91,8 +92,9 @@ internal static class WideTreeSpecies
         Worldgen = baseSpecies.Worldgen,
     };
 
-    /// <summary>The first leafy worldgen species (ordinal name order).</summary>
-    public static TreeSpecies LeafyBase => StampedTree.WorldgenSpecies.First(s => s.HasLeaves);
+    /// <summary>The first leafy worldgen species (ordinal name order) on the plain branching logic
+    /// (<see cref="OakGrowthLogic"/>), so a species with a shape logic of its own never reshapes the fixtures.</summary>
+    public static TreeSpecies LeafyBase => StampedTree.WorldgenSpecies.First(s => s.HasLeaves && s.Logic is OakGrowthLogic);
 
     /// <summary>A strong base girth: the trunk foot many times the pipe value, tapering to 1.</summary>
     public static readonly IReadOnlyList<(float, float)> StrongGirth = [(0f, 16f), (0.5f, 6f), (1f, 1f)];
