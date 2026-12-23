@@ -1,0 +1,80 @@
+{
+  // Desert pyramid rooms and traps: run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/pyramid-rooms.json
+  // (working directory OpenGLTest/). Shots land in visual/pyramid-rooms/.
+  // The pyramid of placement cell (-1, -7) of the default seed (center -964, -7860, base row 41, entrance on +Z). The
+  // first half flies through the room kinds in creative; the second walks a player in bronze through each trap room
+  // in survival, so every trap goes off (the sand room, the crumbling floor, the dart hall, the spike hall).
+  // Teleports give the eye, 1.62 above the feet: a room on floor row 42 is entered at eye 43.65.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-964.5, 80.5, -7790.5], "yaw": -90, "pitch": -15 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "screenshot", "name": "approach", "hideHud": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [-963.5, 44.0, -7842.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "entry-hall", "hideHud": true },
+    { "op": "teleport", "pos": [-963.5, 60.0, -7841.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "pillar-hall", "hideHud": true },
+    { "op": "teleport", "pos": [-949.5, 60.0, -7854.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "false-burial", "hideHud": true },
+    { "op": "teleport", "pos": [-955.5, 52.0, -7859.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "collapsed-passage", "hideHud": true },
+    { "op": "teleport", "pos": [-949.5, 44.0, -7841.5], "yaw": 0, "pitch": -20 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "tomb", "hideHud": true },
+    { "op": "teleport", "pos": [-977.5, 60.0, -7849.5], "yaw": 90, "pitch": -10 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "treasure-niche-wall", "hideHud": true },
+    { "op": "teleport", "pos": [-963.5, 32.0, -7856.5], "yaw": -90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "antechamber", "hideHud": true },
+
+    { "op": "give", "block": "bronze_cap", "count": 1 },
+    { "op": "give", "block": "bronze_tunic", "count": 1 },
+    { "op": "give", "block": "bronze_gloves", "count": 1 },
+    { "op": "give", "block": "bronze_boots", "count": 1 },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+
+    { "op": "teleport", "pos": [-968.5, 51.65, -7845.5], "yaw": 0, "pitch": -30 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "walk", "keys": ["W"], "seconds": 0.5 },
+    { "op": "screenshot", "name": "spikes-tell" },
+    { "op": "walk", "keys": ["S"], "seconds": 0.6 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "spikes-up" },
+
+    { "op": "teleport", "pos": [-977.5, 52.65, -7852.0], "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "darts-hall" },
+    { "op": "walk", "keys": ["W"], "seconds": 0.5 },
+    { "op": "wait", "seconds": 0.35 },
+    { "op": "screenshot", "name": "darts-fly" },
+    { "op": "wait", "seconds": 0.15 },
+    { "op": "screenshot", "name": "darts-fly2" },
+
+    { "op": "teleport", "pos": [-977.5, 43.65, -7856.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "crumble-floor" },
+    { "op": "walk", "keys": ["W"], "seconds": 0.8 },
+    { "op": "walk", "keys": ["S"], "seconds": 0.8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "crumble-falls" },
+
+    { "op": "teleport", "pos": [-973.5, 43.65, -7845.5], "yaw": 180, "pitch": -5 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "walk", "keys": ["W"], "seconds": 0.5 },
+    { "op": "teleport", "pos": [-968.5, 44.65, -7845.5], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "sand-tell" },
+    { "op": "wait", "seconds": 2.0 },
+    { "op": "screenshot", "name": "sand-pours" },
+    { "op": "wait", "seconds": 4.0 },
+    { "op": "screenshot", "name": "sand-mummies" }
+  ]
+}
