@@ -63,10 +63,14 @@ class Rig:
     def __init__(self, name, skin, density, top=0):
         """top: the first skin row the rig may paint, for parts that share another model's skin."""
         self.name, self.skin, self.density, self.top = name, skin, density, top
-        self.bones, self.parts = [], []
+        self.bones, self.parts, self.locators = [], [], []
 
     def bone(self, name, origin, parent=None):
         self.bones.append((name, list(origin), parent))
+
+    def locator(self, name, bone, point):
+        """A named point in model space that rides a bone and adds no geometry (a hand a thrown thing leaves from)."""
+        self.locators.append((name, bone, list(point)))
 
     def id(self, *key):
         return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxelengine/%s/%s" % (self.name, "/".join(map(str, key)))))
@@ -189,6 +193,11 @@ class Rig:
                 "faces": {"f%d" % f: {"vertices": [str(i) for i in ids],
                                       "uv": {str(i): [round(c, 4) for c in uv] for i, uv in zip(ids, uvs[index, f])},
                                       "texture": 0} for f, (_, ids, _) in enumerate(faces)}})
+
+        for name, bone, point in self.locators:
+            members.setdefault(bone, []).append(self.id("locator", name))
+            elements.append({"name": name, "uuid": self.id("locator", name), "type": "locator",
+                             "position": [round(c, 4) for c in point], "rotation": [0, 0, 0]})
 
         def outline(parent):
             return [{"uuid": self.id("bone", name), "isOpen": False,
