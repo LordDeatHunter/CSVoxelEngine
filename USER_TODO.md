@@ -101,6 +101,9 @@ transparency around the shape.
 - [ ] **Apple tree** — `blocks/apple_leaves.png` (the sky oak's leaf tile with three 11-texel apples set in) and
   `blocks/hanging_apple.png` (the apple at half size on a stem), made by `tools/generate-apple-tree-tiles.py` from the
   user's `items/apple.png` (committed art). Redraw both (the leaves keep the sky oak's teal), then delete the generator.
+- [ ] **Dates** — `items/date.png` (three glossy dates on an orange stalk) and `blocks/hanging_dates.png` (a cutout cross
+  tile, the cluster hanging from the top edge), 32x32, 7 date browns and 4 stalk oranges, from
+  `tools/generate-date-art.py`. Keep the stalk on the tile's top edge, then delete the generator.
 - [ ] **Windwalker's Pendant** — `items/windwalkers_pendant.png` (the sky citadel's relic, 32x32, 8 colors: a crystal
   teardrop in a silver cap on a chain), made by `tools/generate-citadel-relic-sprite.py`. Redraw, then delete the generator.
   The `citadel_chest` wears the sky ruin chest's skin and the `citadel_vault_chest` the iron chest's.
@@ -114,6 +117,8 @@ transparency around the shape.
   `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
+- [ ] **Saddle icon** — `items/saddle.png` (32x32, a side view on a red-brown cloth with a bronze buckle and stirrup, in the
+  leather armor icons' browns), from `tools/generate-saddle-icon.py`. Redraw, then delete the generator.
 - [ ] **Flint and steel** — `flint_and_steel.png`, `iron_striker.png`.
 - [ ] **Bronze handsaw** — `bronze_handsaw.png`, `bronze_saw_blade.png` and the blade's silhouette `mold_saw.png` (`tools/generate-handsaw-sprites.py`: a toothed bronze blade on a wooden loop grip, 5-9 colors). Keep `mold_saw.png` a black silhouette of the blade and re-run `tools/generate-mold-models.ps1` after changing it, then delete the generator.
 - [ ] **Workbench upgrades** — `items/kings_jaw.png` (the Skeleton King's jawbone with a gold band and a gold-capped fang, 6 bone and 5 gold shades), `models/block/workbench_saw.json` and `workbench_side_jaw.json` (the plain bench halves plus the hung handsaw and the clamped jaw) and their tiles `blocks/workbench_saw_blade.png`, `workbench_saw_grip.png`, `workbench_jaw_bone.png`, `workbench_jaw_fittings.png` (gold in the upper half, iron in the lower), all from `tools/generate-workbench-upgrade-art.py`. A replacement keeps the bench's own elements unchanged, everything inside the cell and below the table top, and each face's UV span equal to its size. Re-run the script after editing `workbench.json` or `workbench_side.json`, or delete it once the art is redrawn.
