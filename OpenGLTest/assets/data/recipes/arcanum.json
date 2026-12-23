@@ -1,0 +1,10 @@
+{
+  // The Arcanum: leather covers, bark leaves, a feather for a quill. Made by hand, before any metal.
+  "result": "item/arcanum",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/leather", "count": 2 },
+    { "item": "item/bark", "count": 4 },
+    { "item": "item/feather", "count": 1 }
+  ]
+}

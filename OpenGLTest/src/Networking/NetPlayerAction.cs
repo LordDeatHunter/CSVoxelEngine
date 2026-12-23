@@ -58,4 +58,13 @@ public enum NetPlayerAction : byte
     /// <summary>The cloud boots' air jump (protocol 118): the watchers hear the poof and see the cloud ring burst
     /// under the jumper's feet. Not a swing: it leaves whatever pose the player holds alone.</summary>
     AirJump = 26,
+    /// <summary>The held book raised to study something (protocol 153, like the three after it): the scanning pose,
+    /// held until <see cref="BookLower"/>, a page gesture or any other action.</summary>
+    BookScan = 27,
+    /// <summary>The book lowered again: the scan was let go, or ended on something already studied.</summary>
+    BookLower = 28,
+    /// <summary>A scan wrote something new: the book lowers and a page turns.</summary>
+    BookPage = 29,
+    /// <summary>A scan taught an aspect: the page turns with the learned flourish.</summary>
+    BookLearned = 30,
 }

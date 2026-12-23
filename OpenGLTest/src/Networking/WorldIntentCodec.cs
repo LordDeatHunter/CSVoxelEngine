@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Numerics;
+using VoxelEngine.Magic.Book;
 using VoxelEngine.Player.Dodge;
 
 namespace VoxelEngine.Networking;
@@ -62,6 +63,23 @@ public static class WorldIntentCodec
             case NetIntentKind.FishReel:
             case NetIntentKind.UseRelease:
             case NetIntentKind.Dismount:
+            case NetIntentKind.ScanCancel:
+                break;
+            case NetIntentKind.ScanStart:
+            case NetIntentKind.ScanComplete:
+                writer.Write((byte)intent.Slot);
+                switch ((ScanTargetKind)intent.Slot)
+                {
+                    case ScanTargetKind.Block:
+                        WriteCell(writer, intent);
+                        break;
+                    case ScanTargetKind.Moment:
+                        writer.Write((byte)intent.Recipe);
+                        break;
+                    case ScanTargetKind.Item:
+                        writer.WriteId(intent.Recipe);
+                        break;
+                }
                 break;
             case NetIntentKind.FishCast:
                 writer.Write(intent.Charge);
@@ -118,7 +136,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Dismount)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.ScanCancel)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -187,7 +205,30 @@ public static class WorldIntentCodec
             case NetIntentKind.FishReel:
             case NetIntentKind.UseRelease:
             case NetIntentKind.Dismount:
+            case NetIntentKind.ScanCancel:
                 return new WorldIntent(kind, eye, direction);
+            case NetIntentKind.ScanStart:
+            case NetIntentKind.ScanComplete:
+            {
+                var target = (ScanTargetKind)reader.ReadByte();
+                // Only a completion may name an inventory item: it needs no hold
+                if (target > ScanTargetKind.Item || (target == ScanTargetKind.Item && kind == NetIntentKind.ScanStart))
+                    throw new InvalidDataException($"bad scan target {(byte)target}");
+                switch (target)
+                {
+                    case ScanTargetKind.Block:
+                    {
+                        var (x, y, z) = ReadCell(reader);
+                        return new WorldIntent(kind, eye, direction, x, y, z, HasCell: true, Slot: (int)target);
+                    }
+                    case ScanTargetKind.Moment:
+                        return new WorldIntent(kind, eye, direction, Slot: (int)target, Recipe: reader.ReadByte());
+                    case ScanTargetKind.Item:
+                        return new WorldIntent(kind, eye, direction, Slot: (int)target, Recipe: reader.ReadId());
+                    default:
+                        return new WorldIntent(kind, eye, direction, Slot: (int)target);
+                }
+            }
             case NetIntentKind.FishCast:
             {
                 var charge = reader.ReadFloat();

@@ -43,6 +43,7 @@ internal static class ItemLoader
                 "grow" => ItemUseAction.Grow,
                 "plant_tree" => ItemUseAction.PlantTree,
                 "open_codex" => ItemUseAction.OpenCodex,
+                "arcanum" => ItemUseAction.Arcanum,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "mark_place" => ItemUseAction.MarkPlace,
@@ -825,6 +826,9 @@ internal static class ItemLoader
                     break;
                 case ItemUseAction.OpenCodex:
                     ValidateHeal(item, path, "open_codex");
+                    break;
+                case ItemUseAction.Arcanum:
+                    ValidateHeal(item, path, "arcanum");
                     break;
                 case ItemUseAction.ConfigureSides:
                     ValidateHeal(item, path, "configure_sides");

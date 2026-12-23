@@ -203,6 +203,7 @@ public sealed class GameServer : IDisposable
         _sessions.SendChangedInventories();
         _sessions.SendToasts();
         _sessions.SendChangedQuests();
+        _sessions.SendChangedStudies();
         _chests.Tick();
         _fishing.Tick();
         _waystones.Tick(deltaTime);
@@ -337,6 +338,10 @@ public sealed class GameServer : IDisposable
 
             case NetMessage.WaystoneRename:
                 _waystones.OnRename(client, reader);
+                break;
+
+            case NetMessage.ArcanaRename:
+                _sessions.OnSpellRename(client, reader);
                 break;
 
             case NetMessage.GroupAction:

@@ -249,6 +249,12 @@ internal sealed class IntentReplay
             // Off the mount, stood beside it; the client stands itself on the same spot
             case NetIntentKind.Dismount:
                 return _state.World.Rides.Dismount(player.Id);
+            case NetIntentKind.ScanStart:
+                return BookScanReplay.Start(_state.World, player, intent, _state.Elapsed);
+            case NetIntentKind.ScanComplete:
+                return BookScanReplay.Complete(_state.World, player, intent, _state.Elapsed);
+            case NetIntentKind.ScanCancel:
+                return BookScanReplay.Cancel(player);
             case NetIntentKind.PickRecipe:
                 return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f

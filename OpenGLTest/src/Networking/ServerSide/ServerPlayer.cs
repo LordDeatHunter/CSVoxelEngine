@@ -78,6 +78,16 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>This player's mining progress (see <see cref="BreakProgress"/>).</summary>
     public BreakProgress Breaking { get; } = new();
 
+    /// <summary>The player's hold of the Arcanum on a thing, timed on the server's clock (<see cref="BookScanReplay"/>).</summary>
+    public Magic.Book.ScanProgress Scanning { get; } = new();
+
+    /// <summary>Set when the player's study must go back to it whatever it holds (a scan or a rename it asked for, so
+    /// a refused prediction snaps back); a study that changed is sent anyway (<see cref="StudySentVersion"/>).</summary>
+    public bool StudyDirty { get; set; }
+
+    /// <summary>The <see cref="Magic.Arcana.ArcanaStudy.Version"/> last sent to the player's client, -1 before any.</summary>
+    public int StudySentVersion { get; set; } = -1;
+
     /// <summary>Paces this player's edits (breaks, placements, uses and throws).</summary>
     public RateLimiter EditLimiter { get; } = new(NetworkConfig.NetEditIntentsPerSecond,
         NetworkConfig.NetEditIntentBurst);

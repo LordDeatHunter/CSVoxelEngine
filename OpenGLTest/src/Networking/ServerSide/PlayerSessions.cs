@@ -64,6 +64,7 @@ internal sealed class PlayerSessions
         SendServerHello(client, spawn);
         SendInventory(client, player);
         SendQuests(client, player);
+        SendStudy(client, player);
         // Every chopped trunk cell, so its bite shows and this player's mining counts on from it
         using (var chops = new PacketWriter(NetMessage.ChopDamage))
         {
@@ -269,6 +270,37 @@ internal sealed class PlayerSessions
         using var writer = new PacketWriter(NetMessage.QuestState);
         writer.WriteBytes(QuestStateCodec.Encode(player.Quests.Export()));
         client.Send(writer.ToArray());
+    }
+
+    /// <summary>Sends <paramref name="player"/>'s whole study of the new magic to its own client, and only to it.</summary>
+    private static void SendStudy(ClientConnection client, ServerPlayer player)
+    {
+        player.StudyDirty = false;
+        player.StudySentVersion = player.Inventory.Arcana.Version;
+        using var writer = new PacketWriter(NetMessage.ArcanaStudy);
+        writer.WriteBytes(ArcanaStudyCodec.Encode(player.Inventory.Arcana.Export()));
+        client.Send(writer.ToArray());
+    }
+
+    /// <summary>A player's study changed since its last snapshot, or it asked for a scan or a rename: send it a fresh one.</summary>
+    internal void SendChangedStudies()
+    {
+        foreach (var player in _state.PlayerList)
+        {
+            if ((player.StudyDirty || player.StudySentVersion != player.Inventory.Arcana.Version)
+                && _state.Clients.TryGetValue(player.Id, out var client))
+                SendStudy(client, player);
+        }
+    }
+
+    /// <summary>A <see cref="NetMessage.ArcanaRename"/>: the player's own name for a spell its study discovered
+    /// (<see cref="Magic.Arcana.ArcanaStudy.Rename"/> refuses the rest); the study goes back either way.</summary>
+    internal void OnSpellRename(ClientConnection client, PacketReader reader)
+    {
+        var (key, name) = ArcanaStudyCodec.ReadRename(reader);
+        if (!_state.Players.TryGetValue(client.Id, out var player)) return;
+        player.Inventory.Arcana.Rename(key, name);
+        player.StudyDirty = true;
     }
 
     // A gain, craft, break, place or kill moved a player's quests since its last snapshot: send that

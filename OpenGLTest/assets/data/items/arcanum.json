@@ -1,0 +1,14 @@
+{
+  // The Arcanum, the book of the new magic (docs/agents/arcana.md, "The Arcanum"): held open in the hand, holding
+  // right-click scans the block, plant or mob looked at (or the moment the holder stands in) and a short right-click
+  // opens its menu, where inventory items are studied without being used up. Nothing is ever spent by it.
+  //
+  // 3D in the hand (heldModel, tools/generate-arcanum-art.py; Magic/Book/BookPose poses it, not `display`), a sprite
+  // in the inventory. Placeholder art (USER_TODO.md).
+  "name": "Arcanum",
+  "description": "Hold right-click on a block, a plant or a creature to study its aspects. A short right-click opens the book.",
+  "texture": "assets/textures/items/arcanum.png",
+  "heldModel": "assets/models/item/arcanum.bbmodel",
+  "display": { "scale": 0.25 },
+  "use": { "action": "arcanum" }
+}

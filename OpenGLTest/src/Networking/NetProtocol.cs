@@ -140,6 +140,13 @@ public enum NetMessage : byte
     /// <summary>Server to one client: <c>(string text)</c>, a line the server shows that player as its toast (a map's
     /// read: <c>MapReadings</c>), the way singleplayer shows its own. One message per toast, oldest first.</summary>
     Toast = 98,
+    /// <summary>Server to one client: that player's whole study of the new magic (<see cref="ArcanaStudyCodec"/>: the
+    /// things scanned, the aspects learned, the spells discovered and named), on join and after every change, and after
+    /// every scan or rename the client asked for, so a refused prediction snaps back.</summary>
+    ArcanaStudy = 99,
+    /// <summary>Client to server: <c>(string key, string name)</c>, the player's own name for a discovered spell
+    /// (<see cref="ArcanaStudyCodec.ReadRename"/>; a blank name clears it). Answered with a fresh <see cref="ArcanaStudy"/>.</summary>
+    ArcanaRename = 100,
 }
 
 /// <summary>
@@ -548,8 +555,12 @@ public static class NetFraming
     /// held channel's let-go. An older peer would misread both frames.
     /// 152: the arcana works. <see cref="NetMessage.StationState"/> ends with the alembics (input, progress, steam and
     /// full flags, stir count, gas layers), the orb tables (aspect, empty orbs, the orb being filled, the filled tray) and
-    /// the gas pipes' side roles (<c>ArcanaWorks.WriteNet</c>); an older peer would misread the frame's end.</summary>
-    public const int ProtocolVersion = 152;
+    /// the gas pipes' side roles (<c>ArcanaWorks.WriteNet</c>); an older peer would misread the frame's end.
+    /// 153: the Arcanum. The scan intents (<see cref="NetIntentKind.ScanStart"/>, <see cref="NetIntentKind.ScanComplete"/>,
+    /// <see cref="NetIntentKind.ScanCancel"/>), a player's study as <see cref="NetMessage.ArcanaStudy"/>, a spell's name
+    /// as <see cref="NetMessage.ArcanaRename"/>, and the book's gestures among the player actions
+    /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.</summary>
+    public const int ProtocolVersion = 153;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
