@@ -1060,6 +1060,7 @@ taken from the client (both are paced, neither verified); a timed use (`use.seco
 locally and the completed `Use` intent is taken on trust, so a modified client can fire one
 instantly (its start sends a cosmetic `UseCharge` intent, protocol 98, which the server rebroadcasts as
 `NetPlayerAction.UseCharge`/`UseChargeOffhand` when that hand holds a timed-use item, and
+watchers derive food bites and crumbs from the acting hand's item and charge time without particle packets.
 `RemotePlayer` holds the use pose for the item's `use.seconds` or until the next action, a bow at full draw until its
 release, `RemotePlayerAnimationTests`); a break shows the others the whole mining, not just its two ends (protocol 113):
 the server notes `BreakStart` as `NetPlayerAction.MineStart` and `BreakComplete`/`BreakAbort` as `MineEnd`, and

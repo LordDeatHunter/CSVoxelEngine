@@ -1745,6 +1745,27 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void StartingAMealShowsTheChargeToWatchersWithoutSpendingFood()
+    {
+        using var eater = Connect("Eater");
+        using var watcher = Connect("Watcher");
+        var spawn = eater.Server!.Value.Spawn;
+        var bread = ContentRegistry.RequireItem("bread");
+        var inventory = PlayerOf(eater).Inventory;
+        Assert.True(inventory.Add(bread.Id, 1, autoEquip: false));
+        Assert.True(inventory.PickBlock(bread.Id));
+        var before = inventory.CountFor(bread.Id);
+        var inbox = InboxOf(watcher);
+        var start = SendWorld(eater, WorldIntent.UseCharge(spawn, -Vector3.UnitZ, offhand: false));
+        Assert.True(AwaitResult(eater, start));
+        bool Seen() => inbox.ListedActions.TryGetValue("Eater", out var action) && action == NetPlayerAction.UseCharge;
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 10) Tick(0.05);
+        Assert.True(Seen());
+        Assert.Equal(before, inventory.CountFor(bread.Id));
+    }
+
+    [Fact]
     public void ABreakSwingsOnForTheWatchersFromItsStartUntilItCompletes()
     {
         using var miner = Connect("Miner");

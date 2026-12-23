@@ -5,6 +5,6 @@
   "name": "Date",
   "description": "Hold right-click to eat it and restore a little health.",
   "texture": "assets/textures/items/date.png",
-  "use": { "action": "heal", "seconds": 0.6 },
+  "use": { "action": "heal", "pose": "eat", "seconds": 0.6 },
   "heals": 6
 }

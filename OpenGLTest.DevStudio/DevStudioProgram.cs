@@ -359,6 +359,7 @@ public static class DevStudioProgram
         var equipped = Editor.Type;
         _playerAnim.GuardRotation = equipped?.Guard?.RaisedRotation ?? default;
         _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
+        _playerAnim.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
         _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
 
         var motion = _mouseDelta;

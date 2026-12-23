@@ -561,7 +561,7 @@ public sealed class ItemDefinition
         /// </summary>
         public float? Seconds { get; set; }
 
-        /// <summary>The pose held while the timed use charges: <c>raise</c> (default) or <c>bow</c>. See
+        /// <summary>The pose held while the timed use charges: <c>raise</c> (default), <c>eat</c> or <c>bow</c>. See
         /// <see cref="Content.Blocks.UsePose"/>; only meaningful with <see cref="Seconds"/>.</summary>
         public string? Pose { get; set; }
 

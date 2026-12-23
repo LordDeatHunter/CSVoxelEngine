@@ -104,6 +104,7 @@ public class PlayerModel
     // The pose the timed use in progress (or the last one) holds, and a bow's release: the charge it was
     // let go at and its progress (1 = no release playing)
     private UsePose _usePose;
+    internal EatingPose Eating { get; } = new();
     private float _bowReleaseT = 1f;
     private float _bowReleaseCharge;
     private float _bowCarry;
@@ -260,7 +261,7 @@ public class PlayerModel
     /// A blade swing is always the main hand's, so it ends the swap.
     /// </summary>
     internal bool ArmsSwapped => _actionOffhand && !IsSlicing && !IsSwordSwinging
-        && (_mineT < 1f || _castT < 1f || _throwT < 1f || _bowReleaseT < 1f || _useCharge01.HasValue || _throwCharge01.HasValue);
+        && (_mineT < 1f || _castT < 1f || _throwT < 1f || _bowReleaseT < 1f || _useCharge01.HasValue || Eating.Weight > 0f || _throwCharge01.HasValue);
 
     /// <summary>Whether the right hand currently holds something; eases the carrying pose in and out.</summary>
     public bool HoldingItem { get; set; }
@@ -707,6 +708,7 @@ public class PlayerModel
         if (_dodgeT < 1f)
             _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);
 
+        if (!_useCharge01.HasValue) Eating.Lower(deltaTime);
         if (_bowReleaseT < 1f)
             _bowReleaseT = Math.Min(1f, _bowReleaseT + deltaTime / BowPose.ReleaseSeconds);
     }
@@ -845,6 +847,7 @@ public class PlayerModel
     {
         _actionOffhand = offhand;
         _usePose = pose;
+        Eating.Reset();
         _useCharge01 = 0f;
         _bowReleaseT = 1f;
     }
@@ -864,8 +867,9 @@ public class PlayerModel
     /// <summary>Advances the timed-use pose; <paramref name="charge01"/> is the hold's share.</summary>
     public void UpdateUseCharge(float charge01)
     {
-        if (_useCharge01.HasValue)
-            _useCharge01 = MathUtils.Clamp01(charge01);
+        if (!_useCharge01.HasValue) return;
+        _useCharge01 = MathUtils.Clamp01(charge01);
+        if (_usePose == UsePose.Eat) Eating.SetProgress(_useCharge01.Value);
     }
 
     /// <summary>Lets the timed-use pose go; the arm eases back to whatever it was doing.</summary>

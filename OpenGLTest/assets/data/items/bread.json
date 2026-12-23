@@ -7,6 +7,6 @@
   "description": "Hold right-click to eat it and restore some health.",
   "insertSfx": "insert_soft",
   "texture": "assets/textures/items/bread.png",
-  "use": { "action": "heal", "seconds": 1.2 },
+  "use": { "action": "heal", "pose": "eat", "seconds": 1.2 },
   "heals": 28
 }

@@ -428,6 +428,11 @@ internal sealed class LocalPlayer
         // The dust a landing or a sprinting footfall kicks up: cosmetic, so a headless server spawns none
         if (!_serverMode)
         {
+            Player.Eating.EmitCrumbs(Player, _heldId, _offhandId, Camera.Position, Camera.PlayerYaw, Camera.Pitch,
+                Player.FirstPersonBack * (1f - Camera.ShoulderBlend), _debris);
+            foreach (var remote in _world.RemotePlayers)
+                remote.Model.Eating.EmitCrumbs(remote.Model, remote.HeldId, remote.OffhandId, remote.Eye, remote.Yaw,
+                    remote.Pitch, 0f, _debris);
             _dust.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _debris);
             _world.Footsteps.UpdatePlayer(Camera, Player.WalkPhase, horizontalSpeed, chunkManager, _world.Sounds);
         }

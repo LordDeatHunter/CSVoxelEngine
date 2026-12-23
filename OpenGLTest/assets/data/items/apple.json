@@ -4,6 +4,6 @@
   "name": "Apple",
   "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/apple.png",
-  "use": { "action": "heal", "seconds": 0.9 },
+  "use": { "action": "heal", "pose": "eat", "seconds": 0.9 },
   "heals": 12
 }

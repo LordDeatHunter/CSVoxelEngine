@@ -37,7 +37,7 @@ internal sealed class ThrowPose
     internal Pose WithUse(in Pose pose)
     {
         // A bow draws through BowPose, not the raised presenting pose
-        if (!_model.UseCharge.HasValue || _model.UsePoseActive == Content.Blocks.UsePose.Bow) return pose;
+        if (!_model.UseCharge.HasValue || _model.UsePoseActive != Content.Blocks.UsePose.Raise) return pose;
         var raised = MathUtils.SmoothStep(_model.UseCharge.Value);
         var fromShoulder = MathUtils.Lerp(pose.RightShoulder, UseShoulder, raised);
         var fromElbow = MathUtils.Lerp(pose.RightElbow, UseElbow, raised);

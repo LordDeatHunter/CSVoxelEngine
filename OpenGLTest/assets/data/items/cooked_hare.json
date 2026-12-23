@@ -4,6 +4,6 @@
   "name": "Roast Hare",
   "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/cooked_hare.png",
-  "use": { "action": "heal", "seconds": 1.4 },
+  "use": { "action": "heal", "pose": "eat", "seconds": 1.4 },
   "heals": 18
 }

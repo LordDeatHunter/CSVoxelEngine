@@ -68,4 +68,16 @@ internal static class ArmSolver
             z.X, z.Y, z.Z, 0f,
             0f, 0f, 0f, 1f));
     }
+
+    /// <summary>Reach a point in torso space, accounting for the moving shoulder socket.</summary>
+    internal static void BlendReach(Vector3 shoulder, Vector3 socket, Vector3 target, Vector3 pole,
+        float handDepth, float weight, ref Quaternion upper, ref Quaternion fore)
+    {
+        // The socket slides with the solved frame itself, so solve, seat the shoulder and solve again
+        var (solvedUpper, solvedFore) = Reach(target - shoulder, pole, -handDepth);
+        var seated = shoulder + socket * (LimbFrames.ShoulderSocketInward * LimbFrames.SocketWeight(solvedUpper));
+        (solvedUpper, solvedFore) = Reach(target - seated, pole, -handDepth);
+        LimbFrames.Blend(ref upper, solvedUpper, weight);
+        LimbFrames.Blend(ref fore, solvedFore, weight);
+    }
 }

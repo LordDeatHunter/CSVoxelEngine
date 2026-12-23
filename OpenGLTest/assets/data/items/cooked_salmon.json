@@ -3,6 +3,6 @@
   "name": "Cooked Salmon",
   "description": "Hold right-click to eat it and restore some health.",
   "texture": "assets/textures/items/cooked_salmon.png",
-  "use": { "action": "heal", "seconds": 1.2 },
+  "use": { "action": "heal", "pose": "eat", "seconds": 1.2 },
   "heals": 34
 }

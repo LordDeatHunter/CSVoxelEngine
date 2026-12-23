@@ -372,6 +372,9 @@ public sealed class DebugSceneRenderer : IDisposable
                     bodyYaw, bodyPitch, backOffset), editor.DisplayMatrix(), bodyYaw, bodyPitch, offhand,
                     editor.ItemHeldScale, editor.ItemGrip)
                 : sprite * RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
+            if (player.Eating.Weight > 0f && player.ArmsSwapped == offhand)
+                model = player.Eating.Held(hand, editor.DisplayMatrix(swing), bodyPitch, offhand,
+                    editor.ItemHeldScale, editor.ItemGrip);
             var guard = player.GuardRotationOffset(offhand);
             if (guard != Vector3.Zero)
                 model = HeldItemPose.Turned(model, sprite * RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),

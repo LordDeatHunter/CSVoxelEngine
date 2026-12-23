@@ -97,6 +97,11 @@ public class BlockDebrisSystem
         Spray(origin, BlockType.Air, look, BiomeTint.VertexTint(colorSrgb), count, speed, size,
             radius, lift: 0.6f, random ?? Random.Shared);
 
+    /// <summary>Small food fragments scatter sideways and immediately fall.</summary>
+    internal void Crumbs(Vector3 origin, Vector3 colorSrgb) =>
+        Spray(origin, BlockType.Air, DebrisLook.Color, BiomeTint.VertexTint(colorSrgb), ParticleConfig.CrumbsPerBite,
+            ParticleConfig.CrumbSpeed, ParticleConfig.CrumbSize, ParticleConfig.CrumbRadius, lift: -0.2f, Random.Shared);
+
     /// <summary>
     /// Throws <paramref name="count"/> droplets of one flat sRGB <paramref name="colorSrgb"/> (pale water,
     /// <see cref="DebrisLook.Color"/>) up off a water surface at <paramref name="origin"/>, from a ring

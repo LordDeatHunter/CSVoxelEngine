@@ -155,11 +155,6 @@ internal sealed class BowPose
         if (weight <= 0.001f) return;
         var p = slot > 0f ? BowElbowPole : StringElbowPole;
         var pole = bowSide * p.X + up * p.Y + forward * p.Z;
-        // The socket slides with the solved frame itself, so solve, seat the shoulder and solve again
-        var (solvedUpper, solvedFore) = ArmSolver.Reach(target - shoulder, pole, -handDepth);
-        var seated = shoulder + socket * (LimbFrames.ShoulderSocketInward * LimbFrames.SocketWeight(solvedUpper));
-        (solvedUpper, solvedFore) = ArmSolver.Reach(target - seated, pole, -handDepth);
-        LimbFrames.Blend(ref upper, solvedUpper, weight);
-        LimbFrames.Blend(ref fore, solvedFore, weight);
+        ArmSolver.BlendReach(shoulder, socket, target, pole, handDepth, weight, ref upper, ref fore);
     }
 }

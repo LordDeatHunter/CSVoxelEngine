@@ -68,6 +68,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "wait":
                 _keys.ReleaseAll();
+                if (world.RightClick.IsUseCharging) world.RightClick.UpdateUseCharge((float)deltaTime);
                 world.Update(deltaTime, _keys);
                 TickTimed(deltaTime, step, "wait");
                 break;
@@ -207,7 +208,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "player":
-                world.LocalPlayer.TestPlayerAction(step.Action!);
+                if (step.Action == "use") world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
+                else world.LocalPlayer.TestPlayerAction(step.Action!);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} player {step.Action}");
                 Advance();
                 break;

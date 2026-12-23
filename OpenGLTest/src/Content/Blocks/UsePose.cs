@@ -15,4 +15,7 @@ public enum UsePose
     /// use never runs by itself), and letting go snaps the arms back.
     /// </summary>
     Bow,
+
+    /// <summary>Bring food to the mouth for a series of bites.</summary>
+    Eat,
 }

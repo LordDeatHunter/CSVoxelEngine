@@ -204,7 +204,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Hammer => PlayerModel.SwordDuration(SwordSwing.HammerStrike) + 0.1f,
         Reap => PlayerModel.SwordDuration(SwordSwing.ScytheReap) + 0.1f,
         Throw => ThrowChargeSeconds + ThrowHoldSeconds + PlayerModel.ThrowDuration + 0.1f,
-        Use => UseChargeSeconds + UseHoldSeconds + 0.4f,
+        Use => (EatingSeconds ?? (UseChargeSeconds + UseHoldSeconds)) + 0.4f,
         Bow => UseChargeSeconds + BowHoldSeconds + BowPose.ReleaseSeconds + 0.5f,
         Cast => PlayerModel.CastDuration + 0.1f,
         Hurt => 1f,
@@ -276,6 +276,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
 
     /// <summary>In Punch mode the selected pick uses its mining stroke and hit interval.</summary>
     public float? PickaxeGap { get; set; }
+
+    /// <summary>Duration of a meal when the selected item is food.</summary>
+    public float? EatingSeconds { get; set; }
 
     /// <summary>Where the pour mode's crucible pours (the mold's surface in the scene), set by the studio.</summary>
     public Vector3 PourTarget { get; set; }
@@ -375,7 +378,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 Throwing(deltaTime);
                 break;
             case Use:
-                Using(deltaTime, UsePose.Raise, UseHoldSeconds);
+                if (EatingSeconds is { } seconds) Using(deltaTime, UsePose.Eat, 0f, seconds);
+                else Using(deltaTime, UsePose.Raise, UseHoldSeconds);
                 break;
             case Bow:
                 Using(deltaTime, UsePose.Bow, BowHoldSeconds);
@@ -629,7 +633,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     }
 
     // A timed use: raise the held item over the use time, hold the pose a beat, let it down.
-    private void Using(float dt, UsePose pose, float holdSeconds)
+    private void Using(float dt, UsePose pose, float holdSeconds, float duration = UseChargeSeconds)
     {
         _model.Update(dt, 0f);
         if (!_useCharging)
@@ -643,12 +647,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
         }
 
         _useTimer += dt;
-        if (_useTimer <= UseChargeSeconds)
+        if (_useTimer <= duration)
         {
-            _model.UpdateUseCharge(MathUtils.Clamp01(_useTimer / UseChargeSeconds));
+            _model.UpdateUseCharge(MathUtils.Clamp01(_useTimer / duration));
             return;
         }
-        if (_useTimer <= UseChargeSeconds + holdSeconds)
+        if (_useTimer <= duration + holdSeconds)
         {
             _model.UpdateUseCharge(1f);
             return;

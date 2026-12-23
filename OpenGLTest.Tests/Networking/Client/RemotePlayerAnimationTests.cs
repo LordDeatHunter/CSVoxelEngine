@@ -52,6 +52,21 @@ public sealed class RemotePlayerAnimationTests
     }
 
     [Fact]
+    public void AnOffhandMealRaisesTheRemotePlayersLeftHandAndThenLowersIt()
+    {
+        TestContent.EnsureLoaded();
+        var food = ContentRegistry.RequireItem("apple");
+        var remote = NewRemote();
+        remote.SetTarget(Vector3.Zero, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.None, 1, offhandId: food.Id);
+        remote.SetTarget(Vector3.Zero, -90f, 0f, NetPlayerFlags.None, NetPlayerAction.UseChargeOffhand, 2, offhandId: food.Id);
+        for (var t = 0f; t < food.UseSeconds * 0.5f; t += Dt) remote.Update(Dt);
+        Assert.True(remote.Model.ArmsSwapped);
+        Assert.True(remote.Model.Eating.Weight > 0f);
+        for (var t = 0f; t < food.UseSeconds; t += Dt) remote.Update(Dt);
+        Assert.Equal(0f, remote.Model.Eating.Weight);
+    }
+
+    [Fact]
     public void AWindUpHoldsTheUsePoseForTheHeldItemsUseTimeThenDrops()
     {
         TestContent.EnsureLoaded();

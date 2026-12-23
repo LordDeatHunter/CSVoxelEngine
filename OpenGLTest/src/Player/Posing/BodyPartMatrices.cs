@@ -78,7 +78,7 @@ internal sealed class BodyPartMatrices
         var ledgeBlend = _model.Ledge.Blend;
         var headPitch = MathUtils.Lerp(MathUtils.ToRadians(pitchDeg) * 0.8f, LedgePose.HeadTiltPitch(pitchDeg), ledgeBlend);
         Matrix4x4 Head() =>
-            Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch)
+            Matrix4x4.CreateFromAxisAngle(swingAxis, headPitch + mods.HeadPitch - 0.06f * _model.Eating.Bite)
             * Matrix4x4.CreateRotationY(mods.HeadYaw)
             * Matrix4x4.CreateFromAxisAngle(swingAxis, -pose.TorsoPitch * ledgeBlend)
             * Matrix4x4.CreateTranslation(Pivot("Head") - Pivot("Torso")) * torsoFrame;
@@ -99,6 +99,13 @@ internal sealed class BodyPartMatrices
             _model.Overlays.ApplyArmFrames(side, ref upper, ref fore);
             BowArm(pivot, side, ref upper, ref fore);
             PourArm(pivot, side, ref upper, ref fore);
+            if (side > 0f && _model.Eating.Weight > 0f && Matrix4x4.Invert(torsoFrame, out var toTorso))
+            {
+                var target = Vector3.Transform(_model.Eating.HandTarget(backOffset, _model.ArmsSwapped), Head() * toTorso);
+                if (_model.ArmsSwapped) target.X = -target.X;
+                ArmSolver.BlendReach(pivot - Pivot("Torso") + _model.ShoulderPull(true), -Vector3.UnitX,
+                    target, new Vector3(0.7f, -1f, -0.2f), _model.HandDepth(), _model.Eating.Weight, ref upper, ref fore);
+            }
             LedgeArm(pivot, side, ref upper, ref fore);
             // The arm now hangs off the torso, so the torso's twist turns it too. The authored poses (a blade
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist

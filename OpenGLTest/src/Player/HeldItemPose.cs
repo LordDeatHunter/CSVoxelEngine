@@ -53,6 +53,8 @@ public static class HeldItemPose
             : player.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg);
         var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
         var sprite = SpriteSpace(player, type, offhand);
+        if (type.UsePose == Content.Blocks.UsePose.Eat && player.ArmsSwapped == offhand)
+            return sprite * player.Eating.Held(hand, type.DisplayMatrix(swing), pitchDeg, offhand, HeldItemScale, HeldItemGrip);
         var held = sprite * Pose(hand, type.DisplayMatrix(swing), HeldItemScale, HeldItemGrip);
         var guard = player.GuardRotationOffset(offhand);
         if (guard != Vector3.Zero)

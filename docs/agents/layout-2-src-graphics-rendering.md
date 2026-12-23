@@ -529,6 +529,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         PoseMods.cs            # the secondary-motion values ComputeMods hands to ApplyMods
         PourPose.cs            # a crucible poured into a mold: the lower/tip/stream staging, the bow, the arm solved onto the hold
                                #   point, the bowl carried level and tipped on the palm and the stream's falling arc
+        EatingPose.cs          # head-relative food grip, bite timing and crumb emission
         PickaxeMotion.cs       # view-space mining arc, wrist timing and the palm grip used in the game and DevStudio
         PunchPose.cs           # the jab: phase weights and the two-bone IK that drives the fist along the aim
         SecondaryMotion.cs     # the body-wide mods (landing dip, crouch, flinch, sway, twist, swim tilt, death fall) and ApplyMods

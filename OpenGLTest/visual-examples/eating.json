@@ -1,0 +1,27 @@
+{
+  "testWorld": { "floor": {} },
+  "steps": [
+    {"op": "teleport", "pos": [0.5, 3, 3.5], "yaw": -90, "pitch": 0},
+    {"op": "wait", "seconds": 5},
+    {"op": "damage", "target": "player", "amount": 40},
+    {"op": "give", "block": "item/bread", "count": 1},
+    {"op": "wait", "seconds": 0.65},
+    {"op": "player", "action": "use"},
+    {"op": "wait", "seconds": 0.432},
+    {"op": "screenshot", "name": "bread-bite", "hideHud": true},
+    {"op": "wait", "seconds": 0.288},
+    {"op": "screenshot", "name": "bread-crumbs", "hideHud": true},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "bread-rest", "hideHud": true},
+    {"op": "give", "block": "item/apple", "count": 1},
+    {"op": "swaphands"},
+    {"op": "wait", "seconds": 0.65},
+    {"op": "player", "action": "use"},
+    {"op": "wait", "seconds": 0.324},
+    {"op": "screenshot", "name": "apple-bite", "hideHud": true},
+    {"op": "wait", "seconds": 0.216},
+    {"op": "screenshot", "name": "apple-crumbs", "hideHud": true},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "apple-rest", "hideHud": true}
+  ]
+}

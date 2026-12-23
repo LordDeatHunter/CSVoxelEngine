@@ -9,6 +9,11 @@ namespace VoxelEngine.Config;
 /// </summary>
 public static class ParticleConfig
 {
+    public const int CrumbsPerBite = 5;
+    public const float CrumbSpeed = 0.45f;
+    public const float CrumbSize = 0.016f;
+    public const float CrumbRadius = 0.045f;
+
     // --- Falling leaves (LeafParticleSystem + LeafParticleRenderer) ---
     // Ambient leaf fall around the camera plus a burst whenever canopy is disturbed
     // (mined, felled, blasted). One batched billboard draw covers all of them.

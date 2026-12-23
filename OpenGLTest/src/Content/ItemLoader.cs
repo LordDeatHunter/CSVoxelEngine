@@ -69,11 +69,14 @@ internal static class ItemLoader
             {
                 null or "" or "raise" => UsePose.Raise,
                 "bow" => UsePose.Bow,
+                "eat" => UsePose.Eat,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise or bow."),
+                    $"Item '{path}' has unknown use.pose '{use!.Pose}'; expected raise, bow or eat."),
             };
             if (usePose == UsePose.Bow && useSeconds <= 0f)
                 throw new InvalidOperationException($"Item '{path}' has use.pose bow but no use.seconds to draw over.");
+            if (usePose == UsePose.Eat && useSeconds <= 0f)
+                throw new InvalidOperationException($"Item '{path}' needs positive use.seconds for eating.");
             var chance = use?.Chance ?? 1f;
             if (!float.IsFinite(chance) || chance <= 0f || chance > 1f)
                 throw new InvalidOperationException(
