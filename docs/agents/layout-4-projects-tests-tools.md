@@ -423,6 +423,8 @@ tools/                                # asset generators: models, animation clip
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
+  generate-chain-texture.py           # placeholder chain tile: a strand of links in five iron shades (cutout)
+  generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic

@@ -1,188 +1,183 @@
 using System;
+using System.Collections.Generic;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
 /// <summary>
-/// Pure integer geometry of the volcano dungeon: the open shaft on a site's deep axis, from the crater funnel's bottom
-/// (the throat, <see cref="ThroatTop"/>) down into the chamber. A central void stays open the whole way; the band around
-/// it is a helical ramp groove cut into solid lining, whose surface drops half a block every 1/<see cref="Steps"/> of a
-/// turn (counter-clockwise seen from above, from +X toward +Z), so a turn descends <see cref="Pitch"/> blocks and every
-/// other step is a slab. A charred stone railing runs along the ramp's edge over the void, with glowing magma studs in
-/// the floor under it (no daylight reaches below the throat). Every turn, the top one too, is roofed once it lies a
-/// headroom under the one above it (for the top turn, the crater floor), so the stairs rise out of a sloping slot in the
-/// floor rather than an open trench, and the hole is only the void's width; a room off the first turn holds a waystone. Every few turns the groove is filled solid and the way on runs
-/// through a cave mini-dungeon outside the throat (<see cref="VolcanoDungeons"/>); inside the chamber the ramp goes on as
-/// a floating ledge down onto the boss platform over the lava (<see cref="VolcanoArena"/>). Every function is a pure
-/// function of the site and the cell, so the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
+/// Pure integer geometry of the volcano dungeon's shaft: the open void on a site's deep axis, from the crater funnel's
+/// bottom (the throat, <see cref="ThroatTop"/>) down into the chamber, and the band round it, which holds the two
+/// helical stairs and every hall's balcony (<see cref="VolcanoHalls"/>), so each floor looks down the void onto the
+/// lava. A stair is a slot cut into the void's wall, open to the void behind a charred stone railing on its lip, whose
+/// surface drops half a block every 1/<see cref="Steps"/> of a turn (counter-clockwise seen from above, a slab on every
+/// other step); a glowing magma stud lies in the lip's floor every few steps. The first helix leaves the crater floor
+/// between two basalt pylons, wherever brings it down onto the gate hall's balcony; the second joins the foundry's
+/// balcony to the vault's. Round the hole the crater floor is cobbled and railed. Every function is a pure function of
+/// the site and the cell, so the point query (<see cref="VolcanoShape.Classify"/>) equals the stamp.
 /// </summary>
 internal static class VolcanoShaft
 {
     private const int VoidRadius = WorldGenerationConfig.VolcanoShaftVoidRadius;
-    internal const int ThroatRadius = WorldGenerationConfig.VolcanoShaftRampRadius;
+    private const int StairRadius = WorldGenerationConfig.VolcanoShaftStairRadius;
+    internal const int ThroatRadius = WorldGenerationConfig.VolcanoThroatRadius;
     private const int TubeLining = WorldGenerationConfig.VolcanoShaftLining;
-    internal const int Pitch = WorldGenerationConfig.VolcanoShaftPitch;
-
-    /// <summary>Half-block steps per turn of the ramp.</summary>
-    internal const int Steps = 2 * Pitch;
-
     private const int Headroom = WorldGenerationConfig.VolcanoShaftHeadroom;
-    private const int RoomDepth = WorldGenerationConfig.VolcanoWaystoneRoomDepth;
-    private const int RoomHalfWidth = WorldGenerationConfig.VolcanoWaystoneRoomHalfWidth;
-    private const int RoomHeight = WorldGenerationConfig.VolcanoWaystoneRoomHeight;
 
-    /// <summary>The farthest any shaft cell (a dungeon passage's outer lining) lies from the axis, per horizontal axis.</summary>
-    internal const int Reach = VolcanoDungeons.Reach;
+    /// <summary>Half-block steps per turn of a helix.</summary>
+    internal const int Steps = WorldGenerationConfig.VolcanoShaftSteps;
 
-    /// <summary>Outward cardinal directions, counter-clockwise from +X: a quarter turn of the ramp each.</summary>
-    private static readonly (int X, int Z)[] Cardinals = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+    /// <summary>The step a helix comes down onto a balcony at, on the right of the halls' line, and the one the second
+    /// helix leaves the foundry's balcony at, on its left: just past a hall's side walls.</summary>
+    internal const int ArrivalStep = Steps - DepartureStep, DepartureStep = 5;
 
-    /// <summary>The top of the shaft: the floor cell under the funnel's bottom, where the ramp's first step starts.</summary>
+    // Flat steps before a helix's first and after its last, which join it to the balcony or the crater floor
+    private const int FlatSteps = 3;
+    // The stair's body under its surface, in half blocks
+    private const int Body = 4;
+    private const int PylonHeight = 4;
+
+    /// <summary>The farthest any dungeon cell lies from the axis, per horizontal axis.</summary>
+    internal const int Reach = VolcanoHalls.Reach;
+
+    /// <summary>The top of the shaft: the floor cell under the funnel's bottom, where the first helix starts.</summary>
     internal static int ThroatTop(VolcanoSite site) => site.Floor - WorldGenerationConfig.VolcanoFunnelDepth;
 
-    /// <summary>The ramp's descent over one turn at a column, in half blocks: 0 on +X, rising counter-clockwise to
-    /// <see cref="Steps"/> - 1 just before +X again.</summary>
-    internal static int Phase(long dx, long dz)
+    /// <summary>The highest cell the shaft owns: the tops of the pylons on the crater floor.</summary>
+    internal static int Top(VolcanoSite site) => ThroatTop(site) + PylonHeight;
+
+    /// <summary>The step of a local column: 0 on the entrance side's line, rising counter-clockwise to
+    /// <see cref="Steps"/> - 1 just before it again.</summary>
+    internal static int Phase(long a, long b)
     {
-        var angle = Math.Atan2(dz, dx);
+        var angle = Math.Atan2(b, a);
         if (angle < 0) angle += 2 * Math.PI;
         return Math.Min((int)(angle * Steps / (2 * Math.PI)), Steps - 1);
     }
 
-    /// <summary>How far, in half blocks, a cell's bottom lies over the ramp surface under it (modulo a turn): 0 or 1 for
-    /// the cell a body stands in, <see cref="Steps"/> - 1 for a slab floor (its surface half a block up the cell),
-    /// <see cref="Steps"/> - 2 for a full floor block, more for the rock down to the turn below.</summary>
-    internal static int Groove(VolcanoSite site, int y, int phase) => Mod(Above(site, y, phase), Steps);
+    /// <summary>Whether an axis-relative column lies on the band's lip over the void, where the railings stand.</summary>
+    internal static bool OnLip(long a, long b) =>
+        !PixelCircle.Contains(VoidRadius, a, b) && PixelCircle.Contains(VoidRadius + 1, a, b);
 
-    // The same height over the top turn's surface, unwrapped: not negative over the top turn
-    private static int Above(VolcanoSite site, int y, int phase) => 2 * (y - ThroatTop(site) - 1) + phase;
+    private static bool InBand(long a, long b) =>
+        !PixelCircle.Contains(VoidRadius, a, b) && PixelCircle.Contains(StairRadius, a, b);
 
-    /// <summary>Whether a squared axis distance lies in the ramp band (outside the void, inside the throat).</summary>
-    internal static bool InRampBand(long squared) =>
-        squared > (long)VoidRadius * VoidRadius && squared <= (long)ThroatRadius * ThroatRadius;
-
-    /// <summary>Whether a squared axis distance lies on the ramp's lip over the void, where its railing stands.</summary>
-    internal static bool OnLip(long squared) =>
-        squared > (long)VoidRadius * VoidRadius && squared <= (long)(VoidRadius + 1) * (VoidRadius + 1);
-
-    /// <summary>A cell of the shaft tube above the chamber (<paramref name="y"/> at most <see cref="ThroatTop"/>), or
-    /// <see cref="VolcanoCell.None"/> outside the tube and its alcoves.</summary>
-    internal static VolcanoCell TubeCell(VolcanoSite site, long dx, int y, long dz, long squared)
+    /// <summary>A dungeon cell outside the chamber's open ellipsoid: the void, a stair, a room
+    /// (<see cref="VolcanoHalls.Cell"/>), the crater's ring and pylons, the lining round them, or
+    /// <see cref="VolcanoCell.None"/>.</summary>
+    internal static VolcanoCell Cell(VolcanoSite site, long dx, int y, long dz)
     {
-        if (squared <= (long)VoidRadius * VoidRadius) return VolcanoCell.Air;
-        var dungeon = VolcanoDungeons.Cell(site, dx, y, dz, squared);
-        if (dungeon is VolcanoCell.Air or VolcanoCell.Chest or VolcanoCell.Slab) return dungeon;
-        var room = WaystoneRoomCell(site, dx, y, dz);
-        if (room is VolcanoCell.Air or VolcanoCell.Waystone or VolcanoCell.WaystoneUpper) return room;
-        if (InRampBand(squared)) return RampCell(site, y, squared, Phase(dx, dz));
-        if (dungeon != VolcanoCell.None) return dungeon;
-        if (room != VolcanoCell.None) return room;
-        var lined = ThroatRadius + TubeLining;
-        return squared <= (long)lined * lined ? VolcanoCell.Lining : VolcanoCell.None;
+        var layout = VolcanoLayout.Of(site);
+        if (y > layout.Top + PylonHeight) return VolcanoCell.None;
+        var (a, b) = layout.ToLocal(dx, dz);
+        if (y > layout.Top) return CraterCell(layout, a, b, y);
+        var tube = TubeCell(layout, a, b, y, out var open);
+        if (open) return tube;
+        var room = VolcanoHalls.Cell(site, layout, a, b, y, out _);
+        return room != VolcanoCell.None ? room : tube;
     }
 
-    // A ramp band cell above the chamber: the ramp's floor, railing and headroom, filled solid across a dungeon's span
-    private static VolcanoCell RampCell(VolcanoSite site, int y, long squared, int phase)
+    // The void, a stair cell (both open: they win over a room's shell), or the band's and the tube's lining
+    private static VolcanoCell TubeCell(VolcanoLayout layout, long a, long b, int y, out bool open)
     {
-        var above = Above(site, y, phase);
-        var groove = Mod(above, Steps);
-        var floor = RampFloor(groove, squared, phase);
-        // Rock over the headroom, the top turn included: its roof is the crater floor, so its stairs come up out of a
-        // slot in it instead of an open trench whose seam drops a whole turn beside the top step
-        if (floor == VolcanoCell.None && groove >= 2 * Headroom) return VolcanoCell.Lining;
-        // The ramp distance of the surface this cell belongs to: the one under it, or the one it floors
-        var surface2 = 2 * y - groove + (groove >= Steps - 2 ? Steps : 0);
-        if (VolcanoDungeons.Blocks(site, 2 * (ThroatTop(site) + 1) - surface2)) return VolcanoCell.Lining;
-        return floor != VolcanoCell.None ? floor : VolcanoCell.Air;
-    }
-
-    /// <summary>The ramp's own cells at a groove height: its slab or full floor (on the lip a full block, a magma stud
-    /// on every other pair of steps), the railing over the lip, or <see cref="VolcanoCell.None"/> for the rest.</summary>
-    private static VolcanoCell RampFloor(int groove, long squared, int phase)
-    {
-        var lip = OnLip(squared);
-        if (groove >= Steps - 2)
+        open = true;
+        if (PixelCircle.Contains(VoidRadius, a, b)) return VolcanoCell.Air;
+        if (InBand(a, b))
         {
-            if (lip) return phase % 4 < 2 ? VolcanoCell.Magma : VolcanoCell.Lining;
-            return groove == Steps - 1 ? VolcanoCell.Slab : VolcanoCell.Lining;
+            var stair = StairCell(layout, Phase(a, b), OnLip(a, b), y);
+            if (stair != VolcanoCell.None) return stair;
         }
-        return lip && groove <= 1 ? VolcanoCell.Wall : VolcanoCell.None;
+        open = false;
+        const int lined = StairRadius + TubeLining;
+        if (!PixelCircle.Contains(lined, a, b) || y <= VolcanoShape.ChamberTop) return VolcanoCell.None;
+        // The crater floor is cobbled round the hole
+        return y == layout.Top ? VolcanoCell.Paving : VolcanoCell.Lining;
     }
 
-    /// <summary>A cell inside the chamber's ellipsoid: the boss platform (<see cref="VolcanoArena.Cell"/>), lava under it
-    /// up to the lava surface, and above it air but for the ramp's floating ledge (its floor and the block under it,
-    /// railed on its lip), which stops at its last step onto the platform (<see cref="VolcanoArena.LandingU"/>).</summary>
-    internal static VolcanoCell ChamberCell(VolcanoSite site, long dx, int y, long dz, long squared)
+    private static VolcanoCell StairCell(VolcanoLayout layout, int phase, bool lip, int y)
     {
-        var arena = VolcanoArena.Cell(site, dx, y, dz, squared);
-        if (arena != VolcanoCell.None) return arena;
-        if (y <= WorldGenerationConfig.VolcanoChamberLavaSurfaceY) return VolcanoCell.Lava;
-        if (!InRampBand(squared)) return VolcanoCell.Air;
-        var phase = Phase(dx, dz);
-        var groove = Groove(site, y, phase);
-        // The ramp distance of the surface this cell belongs to, as in RampCell: none of the ledge lies past its landing
-        var surface2 = 2 * y - groove + (groove >= Steps - 2 ? Steps : 0);
-        if (2 * (ThroatTop(site) + 1) - surface2 > VolcanoArena.LandingU(site)) return VolcanoCell.Air;
-        var floor = RampFloor(groove, squared, phase);
-        if (floor != VolcanoCell.None) return floor;
-        return groove >= Steps - 4 ? VolcanoCell.Lining : VolcanoCell.Air;
+        var first = Helix(2 * (layout.Top + 1), 2 * (layout.Top + 1 - layout.GateHall), phase, lip, y);
+        return first != VolcanoCell.None ? first
+            : Helix(2 * layout.Foundry, 2 * (layout.Foundry - layout.Vault), phase, lip, y);
     }
 
-    /// <summary>Whether a standing cell lies on the boss platform (<see cref="VolcanoArena.OnPlatform"/>).</summary>
-    internal static bool InArena(VolcanoSite site, int x, int y, int z) => VolcanoArena.OnPlatform(site, x, y, z);
+    // The first helix's starting step: wherever brings its last one down onto the gate hall's balcony
+    private static int FirstStep(VolcanoLayout layout) =>
+        Mod(ArrivalStep - 2 * (layout.Top + 1 - layout.GateHall), Steps);
 
-    /// <summary>Whether a cell lies in the volcano dungeon's volume (the shaft, its waystone room and its mini-dungeons,
-    /// from the throat down to the chamber's center height): where a target is in the dungeon and other spawners keep out.</summary>
+    /// <summary>
+    /// A cell of the helix whose surface starts at <paramref name="top2"/> (half blocks) and falls
+    /// <paramref name="total"/> half-steps to end on <see cref="ArrivalStep"/>, a few flat steps joining it on at either
+    /// end: its air (a headroom over the surface), its floor (a slab on the half steps, two blocks of body under it; on
+    /// the lip a full block, now and then an ember crystal) or the lip's railing; <see cref="VolcanoCell.None"/> for the rest.
+    /// </summary>
+    private const int StudDrop = 4;
+
+    private static VolcanoCell Helix(int top2, int total, int phase, bool lip, int y)
+    {
+        var along = Mod(phase - (ArrivalStep - total), Steps) - Steps;
+        for (; along <= total + FlatSteps; along += Steps)
+        {
+            if (along < -FlatSteps) continue;
+            var fallen = Math.Clamp(along, 0, total);
+            var rel = 2 * y - (top2 - fallen);
+            if (rel < -Body || rel >= 2 * Headroom) continue;
+            if (!lip) return rel >= 0 ? VolcanoCell.Air : rel == -1 ? VolcanoCell.Slab : VolcanoCell.Lining;
+            if (rel >= 2) return VolcanoCell.Air;
+            if (rel >= 0) return VolcanoCell.Wall;
+            // An ember crystal every few blocks of the fall lights the steps
+            return rel >= -2 && (fallen >> 1) % StudDrop == 0 ? VolcanoCell.Ember : VolcanoCell.Lining;
+        }
+        return VolcanoCell.None;
+    }
+
+    // Over the crater floor: the railing round the hole (but where the first helix's slot opens under it) and the two
+    // basalt pylons, capped with magma, that flank the stair's top step
+    private static VolcanoCell CraterCell(VolcanoLayout layout, long a, long b, int y)
+    {
+        const int outer = StairRadius + TubeLining;
+        var lip = OnLip(a, b);
+        if (!lip && (PixelCircle.Contains(StairRadius, a, b) || !PixelCircle.Contains(outer, a, b))) return VolcanoCell.None;
+        var phase = Phase(a, b);
+        if (phase == Mod(FirstStep(layout) - FlatSteps - 1, Steps))
+            return y == layout.Top + PylonHeight ? VolcanoCell.Magma : VolcanoCell.Basalt;
+        if (!lip || y != layout.Top + 1) return VolcanoCell.None;
+        var under = Helix(2 * (layout.Top + 1), 2 * (layout.Top + 1 - layout.GateHall), phase, true, layout.Top);
+        return under is VolcanoCell.Air or VolcanoCell.Wall ? VolcanoCell.None : VolcanoCell.Wall;
+    }
+
+    /// <summary>Whether a standing cell lies in the boss arena (<see cref="VolcanoArena.InArena"/>).</summary>
+    internal static bool InArena(VolcanoSite site, int x, int y, int z) => VolcanoArena.InArena(site, x, y, z);
+
+    /// <summary>Whether a cell lies in the volcano dungeon's volume (the shaft, its halls, stairwells and antechamber,
+    /// from the throat down to the gate's level): where a target is in the dungeon and other spawners keep out.</summary>
     internal static bool InShaft(VolcanoSite site, int x, int y, int z)
     {
-        if (!site.Deep.Exists || y > ThroatTop(site) + Headroom || y <= WorldGenerationConfig.VolcanoChamberCenterY)
-            return false;
-        var dx = (long)x - site.Deep.AxisX;
-        var dz = (long)z - site.Deep.AxisZ;
-        return dx * dx + dz * dz <= (long)Reach * Reach;
+        if (!site.Deep.Exists || y > ThroatTop(site) + Headroom || y < VolcanoLayout.GateLevel - 1) return false;
+        return Math.Abs((long)x - site.Deep.AxisX) <= Reach && Math.Abs((long)z - site.Deep.AxisZ) <= Reach;
     }
 
     /// <summary>The state of the chest at a cell <see cref="VolcanoShape.Classify"/> calls <see cref="VolcanoCell.Chest"/>:
-    /// the arena's (<see cref="VolcanoArena.ChestState"/>) or a dungeon's (<see cref="VolcanoDungeons.ChestStateAt"/>), 0
-    /// where none stands.</summary>
+    /// the arena's (<see cref="VolcanoArena.ChestState"/>) or a hall's (<see cref="VolcanoRooms.Chests"/>), 0 where none
+    /// stands.</summary>
     internal static byte ChestStateAt(VolcanoSite site, int x, int y, int z)
     {
         if ((x, y, z) == VolcanoArena.ChestCellOf(site)) return VolcanoArena.ChestState(site);
-        return VolcanoDungeons.ChestStateAt(site, x, y, z) ?? 0;
+        foreach (var (cx, cy, cz, state) in VolcanoRooms.Chests(site))
+            if (cx == x && cy == y && cz == z) return state;
+        return 0;
     }
 
-    /// <summary>The waystone room's lower waystone cell: on the floor of its back center, off the ramp's first turn on a
-    /// hashed cardinal (+Z, -X or -Z, a quarter to three quarters of a turn down).</summary>
-    internal static (int X, int Y, int Z) WaystoneCell(VolcanoSite site)
+    /// <summary>The lower cells of the site's two waystones: the gate hall's, in its court off the first helix, and the
+    /// antechamber's, before the arena's gate.</summary>
+    internal static List<(int X, int Y, int Z)> WaystoneCells(VolcanoSite site)
     {
-        var (ox, oz) = Cardinals[RoomDirection(site)];
-        var along = ThroatRadius + RoomDepth - 1;
-        return (site.Deep.AxisX + ox * along, RoomFloor(site) + 1, site.Deep.AxisZ + oz * along);
-    }
-
-    private static int RoomDirection(VolcanoSite site) =>
-        1 + (int)(SplitMix64.Hash(site.Deep.AxisX, site.Deep.AxisZ, 0x3A7) % 3);
-
-    // The full floor block under the room: the ramp's, where the room's centerline crosses it (a cardinal's phase is a
-    // whole number of blocks down)
-    private static int RoomFloor(VolcanoSite site) => ThroatTop(site) - RoomDirection(site) * Steps / 8;
-
-    /// <summary>The waystone room's air, its waystone's two halves, the lining box round it, or
-    /// <see cref="VolcanoCell.None"/>.</summary>
-    private static VolcanoCell WaystoneRoomCell(VolcanoSite site, long dx, int y, long dz)
-    {
-        var rise = y - RoomFloor(site);
-        if (rise < 1 - TubeLining || rise > RoomHeight + TubeLining) return VolcanoCell.None;
-        var (ox, oz) = Cardinals[RoomDirection(site)];
-        var along = dx * ox + dz * oz;
-        var side = Math.Abs(dx * oz - dz * ox);
-        if (along >= ThroatRadius - 2 && along <= ThroatRadius + RoomDepth && side <= RoomHalfWidth
-            && rise >= 1 && rise <= RoomHeight)
+        var layout = VolcanoLayout.Of(site);
+        var cells = new List<(int, int, int)>();
+        foreach (var (a, b, y) in new[] { VolcanoHalls.UpperWaystone(layout), VolcanoHalls.LowerWaystone(layout) })
         {
-            if (along != ThroatRadius + RoomDepth - 1 || side != 0) return VolcanoCell.Air;
-            return rise switch { 1 => VolcanoCell.Waystone, 2 => VolcanoCell.WaystoneUpper, _ => VolcanoCell.Air };
+            var (dx, dz) = layout.ToWorld(a, b);
+            cells.Add((site.Deep.AxisX + dx, y, site.Deep.AxisZ + dz));
         }
-        return along >= ThroatRadius - 2 && along <= ThroatRadius + RoomDepth + TubeLining
-            && side <= RoomHalfWidth + TubeLining ? VolcanoCell.Lining : VolcanoCell.None;
+        return cells;
     }
 
     /// <summary>The non-negative remainder of <paramref name="value"/> by <paramref name="modulus"/>.</summary>

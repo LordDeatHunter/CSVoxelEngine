@@ -102,7 +102,7 @@ internal sealed class VolcanoRockfall
             (dx, dz) = (MathF.Cos(angle) * radius, MathF.Sin(angle) * radius);
             if (VolcanoArena.FootingDistance(site, dx, dz) <= 0) break;
         }
-        var surface = VolcanoArena.ArmSurface2(MathF.Sqrt(dx * dx + dz * dz)) * 0.5f;
+        var surface = (float)VolcanoArena.GroundHeight(site, dx, dz);
         return new Vector3(site.Deep.AxisX + 0.5f + dx, surface, site.Deep.AxisZ + 0.5f + dz);
     }
 
@@ -112,7 +112,7 @@ internal sealed class VolcanoRockfall
         var dx = feet.X - (site.Deep.AxisX + 0.5f);
         var dz = feet.Z - (site.Deep.AxisZ + 0.5f);
         return dx * dx + dz * dz <= VolcanoArena.PoolRadius * VolcanoArena.PoolRadius
-               && feet.Y >= Surface && feet.Y <= Surface + 2 + WorldGenerationConfig.VolcanoArenaArmRise
+               && feet.Y >= Surface && feet.Y <= Surface + 2 + WorldGenerationConfig.VolcanoArenaDeckRise
                + WorldGenerationConfig.VolcanoShaftHeadroom;
     }
 

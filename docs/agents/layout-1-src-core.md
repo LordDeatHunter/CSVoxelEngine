@@ -630,6 +630,7 @@ OpenGLTest/
       Log.cs                   # async console sink: every diagnostic line is enqueued and written by one background thread in order
       MathUtils.cs             # lerp/easing/pulse/sweep helpers for animation curves + shared constants; Terrace,
                                #   the one stair rule of terraced terrain
+      PixelCircle.cs           # round outlines on the block grid: half-block radius, runs that never grow to the diagonal
       OpenSimplex2Batch.cs     # the worldgen OpenSimplex2 (scalar FastNoiseLite built here, one octave or FBm) and its
                                #   bit-identical AVX2 twin, eight points a call; the ore stamps and cave lattices sample through it
       Spring.cs                # a damped spring that carries its own velocity

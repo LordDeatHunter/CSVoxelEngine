@@ -1,16 +1,15 @@
 {
-  // A volcanic chest in the last turns over the chamber and the arena (volcanic_chest's tier list): magmasteel ingots and, more often and better
-  // the deeper it lies, a piece of the magmasteel gear.
+  // A volcanic chest of the vault, the dungeon's last floor, and the arena's (volcanic_chest's tier list): magmasteel
+  // ingots and, more often and better the deeper it lies, a piece of the magmasteel gear.
   "pools": [
     { "rolls": 1, "entries": [ { "table": "volcano_supplies" } ] },
     {
       "rolls": 1,
       "entries": [
-        { "item": "item/magmasteel_ingot", "count": { "min": 3, "max": 5 } }
+        { "item": "item/magmasteel_ingot", "count": { "min": 4, "max": 6 } }
       ]
     },
     {
-      "chance": 0.9,
       "rolls": { "min": 1, "max": 2 },
       "entries": [
         { "item": "item/magmasteel_cap", "rarity": { "min": "rare", "max": "legendary" } },
@@ -24,7 +23,7 @@
       ]
     },
     {
-      "chance": 0.25,
+      "chance": 0.3,
       "rolls": 1,
       "entries": [
         { "item": "item/fire_charm", "rarity": { "min": "epic", "max": "legendary" } },
@@ -32,7 +31,7 @@
       ]
     },
     {
-      "chance": 0.5,
+      "chance": 0.6,
       "rolls": 1,
       "entries": [
         { "item": "block/crystal_block" },

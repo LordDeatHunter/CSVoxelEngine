@@ -243,8 +243,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   (spore), the magmaborn's burning blow, the spiders' venom bite, the scorpion's pinch
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
-        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, InDungeon (the mini-dungeons' passages), the
-                               #   passage floor search, the kind roll
+        VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, a hall's guards by post and tier, the hall a
+                               #   target rouses
+        VolcanoGarrisons.cs    # which halls have been roused and how long each stays quiet
         VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
         VolcanoRockfall.cs     # the boulders a smash shakes loose from the chamber walls: planned arcs, flight, crush hits
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
@@ -628,12 +629,15 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
         VolcanoSites.cs        # static cached Q0 verdict, exact crater scan and owned-box exclusion
         VolcanoShape.cs        # pure cone height and the integer crater/shaft/chamber classifier (the point query)
-        VolcanoShaft.cs        # pure dungeon geometry: open void, half-step ramp groove, railing, magma studs, waystone
-                               #   room, the groove blocked across each mini-dungeon, the chamber's ledge to its landing
-        VolcanoDungeons.cs     # the cave mini-dungeons: blocked ramp spans, corridors, noisy passages and rooms, chests
-        VolcanoArena.cs        # the boss platform: the X of rising arms over the lava, the sunken ring and its opening,
-                               #   the stepping stones, footing distance and open lava
-        VolcanoCell.cs         # none, lining, lava, magma, chest, slab, wall, waystone halves and owned air
+        VolcanoLayout.cs       # a site's entrance side and its levels: throat, gate hall, foundry, vault, boss gate
+        VolcanoShaft.cs        # the open shaft: void, the two helical stairs, railings and ember studs, the crater's ring
+        VolcanoHalls.cs        # the three authored floors and their side rooms, the antechamber and the gate tunnel
+        VolcanoRooms.cs        # each floor's chests (facing, tier, the heart chest) and guard posts
+        VolcanoStairwell.cs    # the square half-step stairwells between floors
+        VolcanoArena.cs        # the boss arena: lake, shore, gallery, the hanging deck's core, ring, spans and wings, the
+                               #   breakable pieces, chains and gallows, rising spots, footing and ground queries
+        VolcanoArenaZone.cs    # what a column of the arena is: lava, core, span, ring, wing, shore, ramp, gallery
+        VolcanoCell.cs         # what an owned cell is stamped as: rock kinds, lava, air, chest, slab, wall, lights, chain
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)

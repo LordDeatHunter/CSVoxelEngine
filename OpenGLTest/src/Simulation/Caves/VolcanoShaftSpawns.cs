@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
-using VoxelEngine.Chunks;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Player;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -8,62 +8,70 @@ using VoxelEngine.WorldGen.Volcanoes;
 namespace VoxelEngine.Simulation.Caves;
 
 /// <summary>
-/// Who spawns in a volcano's dungeon (the shaft, its mini-dungeons and the arena, <see cref="VolcanoShaft"/>): only its
-/// own kinds, the <see cref="CinderKnight"/> and the <see cref="Ashcaller"/>, around a target standing anywhere in it,
-/// and only on the floors of its cave mini-dungeons' passages (<see cref="VolcanoDungeons.InPassage"/>), never on the
-/// spiral, in the waystone room or on the boss platform; every other cave search refuses a floor anywhere in it
-/// (<see cref="MobSpawner.TryFindCaveSpawn"/>). A boss's own calls spawn directly and are not this rule's. A pure
-/// function of the world's volcano sites and the loaded cells. Main thread only.
+/// Who stands in a volcano's dungeon (<see cref="VolcanoShaft"/>): only its own kinds, the <see cref="CinderKnight"/>
+/// and the <see cref="Ashcaller"/>, and only as the garrisons of its three halls (<see cref="VolcanoRooms"/>): each
+/// guard at its own post, a caster where the hall names one, at the hall's tier. Nothing spawns at random anywhere in
+/// the complex: every other cave search refuses a floor in it (<see cref="MobSpawner.TryFindCaveSpawn"/>), so the
+/// stairs, the waystone court, the antechamber and the arena stay empty. When a garrison is raised is
+/// <see cref="VolcanoGarrisons"/>'s rule; a boss's own calls spawn directly and are not this rule's. A pure function of
+/// the world's volcano sites.
 /// </summary>
 public static class VolcanoShaftSpawns
 {
-    /// <summary>Whether a standing cell lies anywhere in a volcano's dungeon: its shaft, waystone room, mini-dungeons or
-    /// arena. Always false outside the Dynamic profile, which has no volcanoes.</summary>
+    /// <summary>Whether a standing cell lies anywhere in a volcano's dungeon: its shaft, halls, stairwells, antechamber
+    /// or arena. Always false outside the Dynamic profile, which has no volcanoes.</summary>
     public static bool InComplex(int x, int y, int z)
     {
         var site = VolcanoSites.At(x + 0.5f, z + 0.5f);
         return site.Exists && (VolcanoShaft.InShaft(site, x, y, z) || VolcanoShaft.InArena(site, x, y, z));
     }
 
-    /// <summary>Whether a standing cell lies in one of a volcano's cave mini-dungeons: where its mobs spawn.</summary>
-    public static bool InDungeon(int x, int y, int z)
-    {
-        var site = VolcanoSites.At(x + 0.5f, z + 0.5f);
-        return site.Exists && VolcanoDungeons.InPassage(site, x, y, z);
-    }
-
     /// <summary>Whether the feet under <paramref name="eye"/> stand anywhere in a volcano's dungeon.</summary>
     public static bool TargetInDungeon(Vector3 eye) =>
         InComplex(MathUtils.FloorToInt(eye.X), MathUtils.FloorToInt(eye.Y - Camera.EyeHeight), MathUtils.FloorToInt(eye.Z));
 
-    /// <summary>The kind a dungeon spawn becomes, by <paramref name="roll"/> (0..1): an ashcaller for the first
-    /// <see cref="MobConfig.VolcanoAshcallerShare"/> of the roll, else a cinder knight.</summary>
-    public static string KindFor(float roll) =>
-        roll < MobConfig.VolcanoAshcallerShare ? Ashcaller.EntityName : CinderKnight.EntityName;
+    /// <summary>The kind that stands at a post: an ashcaller at a caster's, else a cinder knight.</summary>
+    public static string KindFor(bool caster) => caster ? Ashcaller.EntityName : CinderKnight.EntityName;
+
+    /// <summary>The difficulty tier of a hall's garrison (<see cref="CaveDifficulty"/>): the hall's place in the descent,
+    /// so it never falls going down. The dungeon lies too high for the caves' depth tiers to mean anything in it.</summary>
+    public static int TierOf(int floor) => CaveDifficulty.Clamp(floor);
 
     /// <summary>
-    /// A mini-dungeon floor in the ring <see cref="MobConfig.VolcanoSpawnMinRadius"/>..<see cref="MobConfig.VolcanoSpawnMaxRadius"/>
-    /// around <paramref name="origin"/>: up to <see cref="MobConfig.VolcanoSpawnTries"/> columns, each scanned down from
-    /// within <see cref="MobConfig.VolcanoSpawnSearchHalfHeight"/> of the feet for a floor under two clear cells whose
-    /// standing cell is in a passage (<see cref="InDungeon"/>) and not torch-lit (natural light, the lava and the magma
-    /// studs, never counts).
+    /// The hall whose garrison a body with its feet at <paramref name="feet"/> rouses: the one it stands in or comes
+    /// down toward, from <see cref="MobConfig.VolcanoGarrisonRouseBlocks"/> above its floor, so the guards stand at their
+    /// posts before the stair's last steps show them. False outside every dungeon and below the vault.
     /// </summary>
-    public static bool TryFindSpawn(ChunkManager chunks, SpawnOrigin origin, out int x, out int groundY, out int z)
+    internal static bool TryRousedHall(Vector3 feet, out VolcanoSite site, out int floor)
     {
-        var feetY = MathUtils.FloorToInt(origin.Eye.Y - Camera.EyeHeight);
-        const int half = MobConfig.VolcanoSpawnSearchHalfHeight;
-        for (var attempt = 0; attempt < MobConfig.VolcanoSpawnTries; attempt++)
+        floor = 0;
+        var (x, y, z) = (MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y), MathUtils.FloorToInt(feet.Z));
+        site = VolcanoSites.At(x + 0.5f, z + 0.5f);
+        if (!site.Exists || !VolcanoShaft.InShaft(site, x, y, z)) return false;
+        var layout = VolcanoLayout.Of(site);
+        for (floor = 0; floor < VolcanoRooms.Floors; floor++)
         {
-            MobSpawner.RingColumn(origin, MobConfig.VolcanoSpawnMinRadius, MobConfig.VolcanoSpawnMaxRadius, out x, out z);
-            var top = feetY + Random.Shared.Next(-half, half + 1);
-            if (!MobSpawner.TryScanFloor(chunks, x, top, z, 2 * half, out var y)) continue;
-            if (!InDungeon(x, y + 1, z)) continue;
-            if (MobSpawner.IsLitByManMadeLight(chunks, x, y + 1, z, MobConfig.MobSpawnBlockLightLimit)) continue;
-            groundY = y;
-            return true;
+            var rise = y - VolcanoRooms.Level(layout, floor);
+            if (rise >= -1 && rise <= MobConfig.VolcanoGarrisonRouseBlocks) return true;
         }
-
-        x = groundY = z = 0;
         return false;
+    }
+
+    /// <summary>The posts of a hall: the floor cell under each guard and whether it is a caster.</summary>
+    internal static List<(int X, int GroundY, int Z, bool Caster)> Posts(VolcanoSite site, int floor)
+    {
+        var posts = new List<(int, int, int, bool)>();
+        foreach (var (x, y, z, caster) in VolcanoRooms.Posts(site, floor)) posts.Add((x, y - 1, z, caster));
+        return posts;
+    }
+
+    /// <summary>Whether a body at <paramref name="position"/> stands in a hall's story: within the dungeon's reach of
+    /// the axis, between the hall's floor and its ceiling.</summary>
+    internal static bool InHall(VolcanoSite site, int floor, Vector3 position)
+    {
+        var rise = position.Y - VolcanoRooms.Level(VolcanoLayout.Of(site), floor);
+        return rise >= -1f && rise <= MobConfig.VolcanoGarrisonRouseBlocks
+            && Math.Abs(position.X - site.Deep.AxisX) <= VolcanoShaft.Reach
+            && Math.Abs(position.Z - site.Deep.AxisZ) <= VolcanoShaft.Reach;
     }
 }

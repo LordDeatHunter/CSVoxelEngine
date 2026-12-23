@@ -5,6 +5,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.Content;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.WorldGen.Caves;
 
@@ -91,6 +92,8 @@ public static class CaveDressing
         var ice = t_ice ??= [];
         ice.Clear();
         var bottom = Math.Max(0, WorldGenerationConfig.BarrierTopY + 1 - worldY0);
+        // A volcano's dungeon owns its box: no web, vine, pot or loam inside it
+        var volcano = VolcanoStamp.DungeonOver(worldX0, worldY0, worldZ0);
 
         for (var x = 0; x < Chunk.Size; x++)
         for (var z = 0; z < Chunk.Size; z++)
@@ -116,6 +119,7 @@ public static class CaveDressing
                 var idx = Chunk.Idx(x, y, z);
                 var id = blocks[idx];
                 var wy = worldY0 + y;
+                if (volcano.Exists && VolcanoShape.InDeepBox(volcano, wx, wy, wz, wx, wy, wz)) continue;
                 var depth = height - wy;
                 var cave = cells is null ? CaveBiome.Plain : (CaveBiome)cells[idx];
 

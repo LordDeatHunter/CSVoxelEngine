@@ -136,65 +136,59 @@ overlapping writers. It holds no lava and no magma: a `VolcanoLiningThickness` c
 `VolcanoFunnelDepth` blocks from `VolcanoSite.Floor` at the crater's edge to the throat (`VolcanoShaft.ThroatRadius`,
 flat at `VolcanoShaft.ThroatTop` over it). An accepted Dynamic site also
 has an integer deep axis at the floor of its fractional center, and on it the **volcano
-dungeon** (`VolcanoShaft`, pure integer geometry): an open shaft from the throat into a
-sealed ellipsoidal chamber centered at Y=-208 (radius 48, half-height 24, a 3-block shell).
-A void of `VolcanoShaftVoidRadius` stays open the whole way down; the band out to
-`VolcanoShaftRampRadius` (the throat) is a helical ramp groove cut into lining: a column's `Phase` (its angle,
-counter-clockwise from +X, in half-block `VolcanoShaft.Steps`, two per block of `VolcanoShaftPitch`) and a cell's
-`Groove` height over the ramp surface under it (in half blocks) make each turn drop `VolcanoShaftPitch` blocks, half a
-block per step, so every other step is a `charred_stone_slab` (`VolcanoCell.Slab`), with `VolcanoShaftHeadroom` air
-over the floor; the ramp starts flush with the funnel's bottom on +X and, like every turn, its top turn is roofed (by
-the crater floor) wherever it lies a headroom deep, so the stairs rise out of a sloping slot in the floor and the hole is
-the void's width. A `VolcanoShaftLining` ring seals the tube against caves. On the ramp's lip over the void
-(`VolcanoShaft.OnLip`) the floor is a full block under a `charred_stone_wall` railing (`VolcanoCell.Wall`), and every
-other pair of lip steps is a magma stud: sun seeds start at a column's terrain height (the throat), so no daylight
-reaches down the shaft and the studs are its only light. Off the first turn, on a hashed cardinal a quarter to three
-quarters of a turn down, a flat **waystone room** holds a `waystone_volcano` (`VolcanoCell.Waystone` and `WaystoneUpper`,
-`VolcanoShaft.WaystoneCell`; the waystone registry creates its record on first use, so stamping the two halves is all).
-Every `VolcanoDungeonTurnSpacing` turns (a hashed whole-block phase past the turn) a **cave mini-dungeon**
-(`VolcanoDungeons`, pure integer-and-hash geometry) takes over: the ramp's groove is filled solid for
-`VolcanoDungeonSpanSteps` half-steps (`Blocks`, read by `VolcanoShaft.RampCell` from the ramp distance `u`, the half-steps
-descended from the top surface), so the spiral stops at an entrance corridor cut straight out through the throat's wall on
-the edge between its last open step and the first blocked one; a cave passage centered about `VolcanoDungeonRadius` from
-the axis follows the blocked span round the shaft, its floor the blocked ramp's own helix surface carried outward (half a
-block per step, slabs included, so it always walks), its centerline, width and domed ceiling wandering with hashed smooth
-noise, and it bulges into two rooms; an exit corridor brings it back in where the ramp goes on. The lining wraps each
-passage up to its highest possible ceiling and round the neighboring steps' widths, so no jump in the noise opens it to
-the terrain. Clumps of glowing magma in its floor (`VolcanoDungeonMagmaShare`) light it. Each room holds a locked
-`volcanic_chest` (`VolcanoCell.Chest`, see "Chests (I-4)") against its outer wall facing the axis, on a full block even
-over a slab step (`VolcanoDungeons.Chests`); `VolcanoShaft.ChestStateAt` stamps its facing and its depth tier
-(`VolcanoChestTiers` even shares of the chests, top down: the `volcano_upper`, `_mid` and `_deep` tables over
-`volcano_supplies`, magmasteel ingots and gear likelier and richer going down, each with a small chance at the boss's
-`ember_heart`), and the one chest per site `VolcanoDungeons.HeartChest` hashes takes its tier plus `VolcanoChestTiers`,
-the `*_heart` twin tables that guarantee the ember heart. The stamp allocates the chunk's state array for a chest. In the
-chamber the ramp goes on as a floating two-thick, railed ledge down onto the boss **platform** (`VolcanoArena`), which
-no longer reaches down through the pool: source lava fills the chamber up to its surface (Y=-214), and over it stands an X
-of two arms one block thick (`VolcanoArenaArmHalfWidth` either side of their lines, out to `VolcanoArenaRadius`), each
-rising from the center by `VolcanoArenaArmRise` blocks in half-block steps (`ArmSurface2`, slabs on the half steps), round
-a ring of `VolcanoArenaRingRadius` sunk into the lava's surface layer on a floor one block under it, whose middle is a
-lava opening of `VolcanoArenaOpeningRadius` one block deep (`InOpening`): where the boss rises and its summoning item is
-thrown (see "Volcano dungeon mobs"). The X is turned per site so one arm lies under the ledge's last step: the ledge
-stops at `VolcanoArena.LandingU`, the step level with that arm at the band's middle. The deepest-tier locked chest
-stands at the tip of the opposite arm on a full block, facing the center (`ChestCellOf`). **Stepping stones**
-(`VolcanoArena.Stones`) stand over the lava in rows off both sides of every arm (`VolcanoArenaInnerSpur` and
-`VolcanoArenaOuterSpur` out, each row hashed up to `VolcanoArenaStoneJitter` along its arm): pillars
-`VolcanoArenaStoneRadius` round from the lava's surface layer up to the arms' height at their distance (rounded down),
-the first a `VolcanoArenaStoneGap` jump off the arm's edge and each next one the same jump past the last, up to
-`VolcanoArenaStonesPerRow`, a row stopping before it nears the next arm's stones; a stone the ledge passes low over is
-left out (`ClearOfLedge`). `VolcanoArena.FootingDistance` measures a point's distance to the nearest footing (ring, arm,
-stone); `IsOpenLava` is the pool past every footing by a clearance. `VolcanoShaft.InArena` (the
-platform's standing cells, `OnPlatform`, the stones included) keeps other spawners out with the rest of the complex. Every owned cell,
+dungeon** (pure integer geometry, every level a constant but the first hall's): `VolcanoLayout` gives a site its
+entrance side (a hashed cardinal, `Forward`; rooms are authored in its local frame, `a` out along it and `b` across) and
+its levels: the crater's throat (`Top`), the **gate hall** (`VolcanoGateHallRise` plus a hashed step over the
+foundry), the **foundry**, the **vault** (`VaultLevel`) and the boss gate (`GateLevel`, the arena's deck), 95 to 128
+blocks from throat to gate over the legal crater floors (the old spiral fell 324 to 351). `VolcanoShaft` is the open
+**shaft**: a void of `VolcanoShaftVoidRadius` from the crater floor down into the chamber's roof (so the lava's glow
+shows from the top), and in the band out to `VolcanoShaftStairRadius` two short helical stairs of half-block steps
+(`charred_stone_slab` on the half steps, `VolcanoShaftHeadroom` air over them): crater to gate hall, and foundry to
+vault. The band's lip over the void carries a `charred_stone_wall` railing with ember studs, and each hall has a railed
+balcony on it. `VolcanoHalls` authors the three floors and the rooms off them, built of `charred_bricks` on
+`cobbled_charred_stone` paving with basalt trim: the gate hall (waystone court with the first `waystone_volcano`, a
+ruined gate, a guard room and an armory), the foundry (lava gutters under the floor's edge, casting pits, a slag store)
+and the vault (a colonnade with alcoves and the dais of the site's one guaranteed ember-heart chest), then the calm
+**antechamber** at the gate's level with the second waystone and lanterns, and the gate tunnel through the chamber's
+wall. `VolcanoStairwell` joins gate hall to foundry and vault to antechamber with square stairwells of half steps round
+a core. Every floor has one way down and one optional side room, never a maze. `VolcanoRooms` lists each floor's locked
+`volcanic_chest`s (`Chests`: facing and depth tier in the state byte, tier = floor, the vault's dais chest the `*_heart`
+twin table) and the guards' posts (`Posts`). Sun seeds start at a column's terrain height, so no daylight reaches down
+the shaft: `ember_crystal` blocks (`VolcanoCell.Ember`: the lip's studs, ceiling and wall lights of the halls, pillar
+capitals) and the lava light it. `CaveDressing` skips the dungeon's deep box (`VolcanoStamp.DungeonOver`), so no cobwebs
+or pots grow in it.
+The sealed ellipsoidal **chamber** (center `VolcanoChamberCenterY`, radius 48, half-height 24, a 3-block shell; its
+outline at each height a `PixelCircle`) holds the boss **arena** (`VolcanoArena`, zones in `VolcanoArenaZone`): a round
+lava lake (`PoolRadius`, source lava at `VolcanoChamberLavaSurfaceY` and below) that only the chamber's own rock meets,
+a shore at the lava's level all round it and a gallery over the shore out to the wall, with a stair of half steps up
+to the gallery either side of each walk. Everything else is a deck one block thick hanging `VolcanoArenaDeckRise`
+blocks over the lava with clear air under it, at the gate's level: an unbreakable core ring of bricks round the well
+in its middle (open lava under the shaft: `OpeningCell`/`InOpening`, where the boss sleeps, rises and its summoning
+item is thrown), a breakable outer ring of `cobbled_basalt`, and four walks on the cardinals from the core to the
+gallery, each an unbreakable 3-wide span with a breakable wing along either side; the first walk runs to the gate, the
+locked deepest-tier chest stands on the gallery opposite (`ChestCellOf`). The 16 breakable pieces are data for the
+boss fight (`PieceAt`, `PieceCells`, `PieceName`; `VolcanoStamp.OriginalAt` gives a cell's generated block and state
+back), and what never breaks still joins gate, core, chest and shore by plain walking. `chain` blocks (climbable, like
+rope) hang from the roof through hatches in the spans down to the lava, and eight basalt gallows on the core (which lies
+under the shaft's void, so no roof is over it) drop theirs the same way: the ways back up out of the lake. Embers set
+into the floor light the deck's top. `RisingSpots` (the well, then eight bays of the lake), `FootingDistance`,
+`IsOpenLava`, `GroundHeight` and `ZoneAt` are the fight's queries; `InArena` (any standing cell of the chamber) keeps
+other spawners out with the rest of the complex. Every round edge (the shaft's void and bands, the chamber, the lake,
+the deck's rings) is a `Core/PixelCircle`: a disc of a whole radius reaches half a block past it and its outline's runs
+never grow toward the diagonal. A chunk a player changed in an old save keeps the old layout; untouched chunks
+regenerate as the new one. Every owned cell,
 including air, is written and its state reset by `VolcanoStamp` after terrain strata on both
 normal and lake-probe fills; `VolcanoShape.Classify` is the one point query.
 `VolcanoSites.IntersectsOwnedBox` independently rejects underground ruin and waystone boxes
-reaching the shaft and its dungeons (`VolcanoShaft.Reach`, the passages' outer lining, round the axis) or the chamber,
+reaching the shaft and its halls (`VolcanoShaft.Reach` round the axis) or the chamber,
 even outside a small
-surface crater guard. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (a walk from the ramp's top
-step, half a block up or down at a time, reaches the arena only through every dungeon and passes every chest and the
-waystone; the void edge is railed; every chest stands floored facing the axis with one guaranteed heart; owned air,
-dungeons included, is sealed; the pool is sealed; the platform is one block thick over the lava, rising outward round
-its ring and opening, its chest at an arm's tip; every stepping stone is a pillar a jump from the arms with room to
-stand under the ledge; `FootingDistance` matches the standing cells) and
+surface crater guard. `VolcanoShapeTests` (the funnel only falls toward the throat), `VolcanoDeepShapeTests` (four synthetic sites, one
+per entrance side: a walk from the crater floor, half a block up or down at a time, reaches the arena's core past every
+chest, post and waystone in under 90 s of plain walking, 62 to 74 s measured, through every hall and both stairwells;
+the void is railed; open cells are sealed; chests, tiers and the one heart; the deck hangs on clear air over one flat
+lake; the breakable pieces and what stays without them; a way back up near anywhere a body is knocked in; the rising
+spots; the queries match the cells; round edges are pixel circles), `VolcanoDungeonSiteTests` (real sites of three
+seeds: rooms under the mountain's surface, the deep box, piece restoration), `Core/PixelCircleTests` and
 `visual-examples/volcano-shaft.json` (`VOXEL_TIME=294`). `CaveLavaLakes` plans are cleared at `WorldSeed.Apply` and quiesced
 final `EndWorld`, because its seed-only cache key does not carry the profile.
 `CaveLavaLakes.PlanCacheMisses` is a read-only, monotone factory-call diagnostic used to
