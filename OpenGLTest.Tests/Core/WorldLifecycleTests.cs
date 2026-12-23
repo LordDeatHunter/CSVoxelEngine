@@ -705,9 +705,9 @@ public sealed partial class WorldLifecycleTests : IDisposable
         Assert.True(first.SpawnEntity(Cinderwitch.EntityName, new Vector3(-3f, High - 1f, -3f)));
         Assert.True(first.SpawnEntity(Galeraptor.EntityName, new Vector3(4f, High - 1f, 4f)));
         Assert.True(first.SpawnEntity(Cloudgolem.EntityName, new Vector3(-4f, High - 1f, 4f)));
-        // One of each wild animal
+        // One of each wild animal, in rows near the player: one over a chunk that never loads would wait, not restore
         foreach (var (name, i) in WildlifeSpecies.Names.Select((name, i) => (name, i)))
-            Assert.True(first.SpawnEntity(name, new Vector3(-8f + 3f * i, High - 1f, 8f)));
+            Assert.True(first.SpawnEntity(name, new Vector3(-8f + 2f * (i % 10), High - 1f, 8f + 2f * (i / 10))));
         // A tower skeleton above the first floor
         Assert.True(first.SpawnEntity(Skeleton.EntityName, new Vector3(5f, High - 1f, -5f)));
         // A second, first-floor skeleton left unbound, beside the first one bound to a tower floor
