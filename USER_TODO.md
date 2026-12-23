@@ -222,6 +222,8 @@ fully opaque and tileable on both axes.
 
 - [ ] **Charred bricks** — `blocks/charred_bricks.png`, the brick of the volcano dungeon's halls (`tools/generate-charred-bricks-tile.py`: the tower brick's courses recolored onto the charred stone's ramp, with a few ember pixels in the joints). Replace with hand-drawn art; keep it a seamless, opaque 32x32 tile on the charred palette, then delete the generator.
 
+- [ ] **Chain** — `blocks/chain.png`, the chains the volcano arena's decks hang on (`tools/generate-chain-texture.py`: a strand of links in five iron shades). Replace with hand-drawn art; keep it a 32x32 cutout drawn on a cross model that tiles vertically, then delete the generator.
+
 ### Sea floor sediment
 
 - [ ] **Silt, shell sand, sea clay** — `blocks/silt.png`, `blocks/shell_sand.png`, `blocks/sea_clay.png`.
