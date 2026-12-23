@@ -529,8 +529,12 @@ public static class NetFraming
     /// then its owner's and rider's player ids when tamed); an older peer would misread the entries.
     /// 148: the machines' stroke clocks (<c>MachineManager.WriteNet</c>: a count, then a cell and a float each) follow the
     /// picked recipes in the station snapshot, so a client's trip hammer comes down with the real hit; an older peer would
-    /// misread the side roles after them.</summary>
-    public const int ProtocolVersion = 148;
+    /// misread the side roles after them.
+    /// 149: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
+    /// spent, shielded, dormant), its attack count names fourteen clips, and each of its live ground marks follows it as a
+    /// <see cref="NetEntityKind.MagmaMark"/> entry (<see cref="NetMagmaMark"/>); an older peer would misplay its clips
+    /// and show no telegraphs.</summary>
+    public const int ProtocolVersion = 149;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

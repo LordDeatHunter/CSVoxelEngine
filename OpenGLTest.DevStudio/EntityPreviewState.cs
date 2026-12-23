@@ -381,6 +381,14 @@ public sealed class EntityPreviewState : IPreviewDriver
         if (mob is Animal animal)
             animal.MirrorNetPosture((byte)(IsSleep ? animal.NetPosture | Animal.AsleepBit : animal.NetPosture & ~Animal.AsleepBit));
         else mob.MirrorDormant(IsSleep);
+        // The Magma Elemental's stance (down, spent, up) is state a mirror is told, and picks its loop
+        var boss = mob as MagmaElemental;
+        var move = MagmaMove.Submerge;
+        var stance = boss != null && !MagmaElemental.TryMoveOf(Mode, out move)
+                                  && !string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase) && Mode != HurtMode;
+        boss?.MirrorNet(MagmaElemental.StateShowing(Mode), 0f);
+        if (stance && boss!.IsSubmerged != (Mode == MagmaElemental.PoolClip) && !boss.Animation.IsActionPlaying)
+            boss.MirrorMove(Mode == MagmaElemental.PoolClip ? MagmaMove.Submerge : MagmaMove.Emerge);
 
         if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
         {
@@ -411,7 +419,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         {
             LandingPulse(mob, dt);
         }
-        else if (!walking && !IsSleep && Mode != SaddledMode && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
+        else if (!walking && !IsSleep && !stance && Mode != SaddledMode && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
         {
             // A one-shot (throw, melee): the rest only counts down between plays, so each play ends,
             // rests RestBetweenPlays, then starts again (the first starts at once).
@@ -420,7 +428,9 @@ public sealed class EntityPreviewState : IPreviewDriver
                 _rest -= dt;
                 if (_rest <= 0f)
                 {
-                    mob.Animation.Play(Mode);
+                    // The elemental's clips are told to it as a mirror's attack count tells them, wind-up stretch and all
+                    if (boss != null) boss.MirrorMove(move);
+                    else mob.Animation.Play(Mode);
                     _rest = RestFor(RestBetweenPlays);
                 }
             }
@@ -597,7 +607,12 @@ public sealed class EntityPreviewState : IPreviewDriver
         if (string.Equals(type.Name, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Ashcaller(type, Vector3.Zero, tier: 0, spawnIn);
         if (string.Equals(type.Name, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase))
-            return new MagmaElemental(type, Vector3.Zero, tier: 0);
+        {
+            // Up, as a mirror that first sees it risen: its first count only sets what it last did
+            var elemental = new MagmaElemental(type, Vector3.Zero, tier: 0);
+            elemental.MirrorMove(MagmaMove.Emerge);
+            return elemental;
+        }
         if (Spider.KindOf(type.Name) is { } spider)
             return new Spider(type, Vector3.Zero, tier: 0, spider, spawnIn);
         if (string.Equals(type.Name, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase))

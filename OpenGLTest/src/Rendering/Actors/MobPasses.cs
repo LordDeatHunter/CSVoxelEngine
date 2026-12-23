@@ -427,10 +427,14 @@ internal sealed class MobPasses : IDisposable
         Look = new Vector4(mob.HitFlash, 0f, 0f, 0f),
     };
 
-    // The uStatusTint value of one mob: its first tinted active effect's linear color at the
-    // configured mix weight, or zero (no tint) when none of its effects carries a tint.
-    private static Vector4 StatusTintOf(Mob mob) =>
-        mob.Effects.TryGetTint(out var tint) ? new Vector4(tint, StatusEffectConfig.MobTintStrength) : Vector4.Zero;
+    // The uStatusTint value of one mob: its own body tint when it shows one (Mob.BodyTint), else its first tinted
+    // active effect's linear color at the configured mix weight, or zero (no tint) when none of its effects carries a tint.
+    private static Vector4 StatusTintOf(Mob mob)
+    {
+        var body = mob.BodyTint;
+        if (body.W > 0f) return body;
+        return mob.Effects.TryGetTint(out var tint) ? new Vector4(tint, StatusEffectConfig.MobTintStrength) : Vector4.Zero;
+    }
 
     // The uChampionAura value of one mob: zero for an ordinary mob; a champion glows in its trait's color (iron for
     // armored, pale for swift, green for venomous, a charred red for fireproof, orange for searing, ice blue for

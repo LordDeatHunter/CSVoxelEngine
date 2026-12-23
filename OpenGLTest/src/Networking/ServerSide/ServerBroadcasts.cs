@@ -90,10 +90,11 @@ internal sealed class ServerBroadcasts
 
         using var writer = new PacketWriter(NetMessage.EntityList);
         // A sandworm also sends its body segments, and the point it will surface at (or slam, or ring) while it has one,
-        // entries sharing its id
+        // and a Magma Elemental its live ground marks: entries sharing its id
         var wormExtras = 0;
         for (var i = 0; i < mobs.Count; i++)
         {
+            if (mobs[i] is MagmaElemental marked) wormExtras += marked.Marks.Count;
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
@@ -145,6 +146,7 @@ internal sealed class ServerBroadcasts
                 Skeleton skeleton => Skeleton.PackLook(skeleton.Role, skeleton.Outfit),
                 SkeletonKing king => king.PackNet(),
                 CrawlerMob crawler => crawler.PackStance(),
+                MagmaElemental elemental => elemental.PackNet(),
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,
                 Galeraptor { Carried: ServerPlayer held } => (ushort)held.Id,
@@ -153,6 +155,9 @@ internal sealed class ServerBroadcasts
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
                 itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait),
                 Guard: mob.Guard?.NetFlags ?? 0, Bond: BondOf(mob)));
+            if (mob is MagmaElemental boss)
+                foreach (var mark in boss.Marks)
+                    NetEntityCodec.Write(writer, NetMagmaMark.Pack(IdFor(mob), mark));
             if (mob is not Sandworm sandworm) continue;
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,

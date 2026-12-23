@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Writes the Magma Elemental's fight clips into assets/models/entity/magma_elemental.bbmodel.
+
+The model's geometry, skin and its `idle`, `pool` and `hurt` clips were authored in Blockbench and are left alone;
+this script owns every other clip (the ones the fight plays, `MagmaMove` in code, plus `spent` and `death`) and
+replaces them by name, so it can be re-run. Poses are written as (Arm, ArmLower, Hand z) triples for the right arm
+and mirrored for the left; a clip's left-handed twin is the whole clip mirrored.
+
+Run from the repo root:  python -I tools/generate-magma-elemental-clips.py
+"""
+import json
+import pathlib
+import uuid
+
+MODEL = pathlib.Path(__file__).resolve().parent.parent / "OpenGLTest/assets/models/entity/magma_elemental.bbmodel"
+NAMESPACE = uuid.UUID("6f0c2a6e-3c1d-4a53-9a55-7c1f2b0e51aa")
+
+# --- Arm poses, right arm: (ArmR, ArmLowerR, HandR z). y swings the arm forward, z lifts it (negative: down).
+IDLE = ((0, 30.64, -36.33), (0, 38.98, -9.14), -22)
+IDLE_L = ((0, 32.17, -32.15), (0, 38.05, -3.49), -14)      # the left arm's idle, in right-arm form
+HIGH = ((0, -20.43, 64.8), (0, 34.07, 19.06), -25)         # one arm wound up and back
+HIGHER = ((0, -27, 68), (0, 30, 22), -38)
+DOWN = ((0, 64.76, -45), (0, 5.58, -14.61), 10)            # one fist on the ground ahead
+OVER = ((0, 5.91, 50.04), (0, 6.78, 36.47), -40)           # a fist overhead
+OVER_TOP = ((0, 2, 58), (0, 5, 40), -46)
+FEINT = ((0, 20, 34), (0, 8, 24), -30)                     # overhead, dipped as if to strike
+DOWN2 = ((0, 74.34, -48.01), (0, 2.99, -17.15), 10)        # both fists on the ground ahead
+WIDE = ((0, -30.08, -10.01), (0, 15.79, -24.97), -30)      # thrown wide
+WIDE2 = ((0, -34.28, -3.49), (0, 16.94, -26.67), -36)
+HANG = ((0, 8.68, -75.26), (0, 0.52, -20.33), 0)           # down at the side
+BACK = ((0, -23.35, -32.66), (0, 16.8, 15.75), 0)          # drawn back low for a sweep
+BACK2 = ((0, -30, -36), (0, 14, 18), 0)
+MID = ((0, 45.09, -27.3), (0, 13.03, -2.49), 0)            # a sweep passing the front
+THRU = ((0, 68.62, -105.95), (0, -6.99, -31.92), -15)      # a sweep followed through
+GUARD = ((0, -12.24, -40.6), (0, 40.28, -21.31), -20)      # the idle arm tucked in
+RAISED = ((0, -25, 42), (0, 10, 30), -30)                  # raised wide and high
+HALF_UP = ((0, 10, 35), (0, 6.78, 25), -30)
+PLUNGE = ((0, 25, -72), (0, 5, -15), 0)                    # fists driven into the lava beside the body
+TORN = ((0, -10, -60), (0, 5, -25), 10)                    # torn down to the sides
+PROP = ((0, 55, -62), (0, 5, -10), 20)                     # propped on the fists, slumped
+CLUTCH = ((0, 70, -20), (0, 40, 0), -10)                   # crossed over the chest
+BRACE = ((0, -18, -30), (0, 30, -22), -24)                 # braced for a spit
+
+
+def mirror(v):
+    """A rotation or pose mirrored left for right."""
+    if isinstance(v, tuple) and len(v) == 3 and isinstance(v[0], tuple):
+        return (mirror(v[0]), mirror(v[1]), -v[2])
+    return (v[0], -v[1], -v[2])
+
+
+class Clip:
+    def __init__(self, name, length, loop="once"):
+        self.name, self.length, self.loop = name, length, loop
+        self.tracks = {}   # (bone, channel) -> [(time, (x, y, z))]
+        self.events = []   # (time, name)
+
+    def key(self, bone, channel, time, value):
+        self.tracks.setdefault((bone, channel), []).append((round(time, 3), tuple(value)))
+        return self
+
+    def rot(self, bone, *keys):
+        for time, value in keys:
+            self.key(bone, "rotation", time, value)
+        return self
+
+    def scale(self, bone, *keys):
+        for time, value in keys:
+            self.key(bone, "scale", time, value)
+        return self
+
+    def pos(self, bone, *keys):
+        for time, value in keys:
+            self.key(bone, "position", time, value)
+        return self
+
+    def arm(self, side, *keys):
+        """Keys one arm: (time, pose) with the pose in right-arm form; side 'R' or 'L'."""
+        for time, pose in keys:
+            upper, lower, hand = pose if side == "R" else mirror(pose)
+            self.key("Arm" + side, "rotation", time, upper)
+            self.key("ArmLower" + side, "rotation", time, lower)
+            self.key("Hand" + side, "rotation", time, (0, 0, hand))
+        return self
+
+    def arms(self, *keys):
+        return self.arm("R", *keys).arm("L", *keys)
+
+    def spine(self, *keys):
+        """Keys the spine: (time, waist x, chest x, head x, jaw x) with optional (yaw, roll) of waist and head."""
+        for key in keys:
+            time, waist, chest, head, jaw = key[:5]
+            yaw = key[5] if len(key) > 5 else 0
+            roll = key[6] if len(key) > 6 else 0
+            self.key("Waist", "rotation", time, (waist, yaw, roll))
+            self.key("Chest", "rotation", time, (chest, yaw * 0.5, roll * 0.75))
+            self.key("Head", "rotation", time, (head, -yaw * 0.75, 0))
+            self.key("Jaw", "rotation", time, (jaw, 0, 0))
+        return self
+
+    def event(self, time, name):
+        self.events.append((time, name))
+        return self
+
+    def mirrored(self, name):
+        twin = Clip(name, self.length, self.loop)
+        swap = {"R": "L", "L": "R"}
+        for (bone, channel), keys in self.tracks.items():
+            other = bone[:-1] + swap[bone[-1]] if bone[-1] in swap and bone[:-1] in ("Arm", "ArmLower", "Hand") else bone
+            for time, value in keys:
+                twin.key(other, channel, time, mirror(value) if channel == "rotation" else value)
+        twin.events = list(self.events)
+        # Each arm starts and ends on its own idle, which is not the other's mirrored
+        for key in [k for k in twin.tracks if k[0][:-1] in ("Arm", "ArmLower", "Hand")]:
+            twin.tracks[key] = [(time, value) for time, value in twin.tracks[key] if 0 < time < self.length]
+        idle_arms(twin, 0)
+        idle_arms(twin, self.length)
+        return twin
+
+
+SPINE_IDLE = (-8, -12, 8, -6)
+
+
+def idle_spine(time):
+    return (time,) + SPINE_IDLE
+
+
+def idle_arms(clip, time):
+    return clip.arm("R", (time, IDLE)).arm("L", (time, IDLE_L))
+
+
+def slam_r():
+    c = Clip("slam_r", 1.7)
+    c.spine(idle_spine(0), (0.5, 6, 8, 16, -28, -16), (0.85, 9, 11, 18, -30, -19), (0.95, -18, -14, 6, -12, 12),
+            (1.2, -16, -13, 8, -10, 12), idle_spine(1.7))
+    idle_arms(c, 0)
+    c.arm("R", (0.5, HIGH), (0.85, HIGHER), (0.95, DOWN), (1.2, DOWN))
+    c.arm("L", (0.5, GUARD), (1.2, GUARD))
+    idle_arms(c, 1.7)
+    c.scale("Body", (0, (1, 1, 1)), (0.55, (0.97, 1.05, 0.97)), (0.85, (0.96, 1.06, 0.96)), (0.98, (1.07, 0.93, 1.07)),
+            (1.3, (1, 1, 1)), (1.7, (1, 1, 1)))
+    return c.event(0.95, "impact")
+
+
+def crush():
+    c = Clip("crush", 2.3)
+    c.spine(idle_spine(0), (0.6, 14, 14, 28, -40), (0.85, 8, 9, 22, -30), (1.05, 16, 16, 30, -44),
+            (1.3, 18, 18, 32, -46), (1.4, -26, -20, 2, -14), (1.75, -24, -19, 4, -12), idle_spine(2.3))
+    idle_arms(c, 0)
+    c.arms((0.6, OVER), (0.85, FEINT), (1.05, OVER), (1.3, OVER_TOP), (1.4, DOWN2), (1.75, DOWN2))
+    idle_arms(c, 2.3)
+    c.scale("Body", (0, (1, 1, 1)), (0.6, (0.95, 1.09, 0.95)), (1.3, (0.94, 1.11, 0.94)), (1.43, (1.14, 0.86, 1.14)),
+            (1.8, (1, 1, 1)), (2.3, (1, 1, 1)))
+    c.scale("Pool", (0, (1, 1, 1)), (1.4, (1, 1, 1)), (1.52, (1.3, 1, 1.3)), (2.0, (1, 1, 1)), (2.3, (1, 1, 1)))
+    return c.event(1.4, "impact")
+
+
+def smash():
+    c = Clip("smash", 2.1)
+    c.spine(idle_spine(0), (0.65, 14, 14, 28, -40), (0.95, 16, 16, 30, -44), (1.1, -24, -18, 4, -14),
+            (1.4, -22, -17, 6, -12), idle_spine(2.1))
+    idle_arms(c, 0)
+    c.arms((0.65, OVER), (0.95, OVER_TOP), (1.1, DOWN2), (1.4, DOWN2))
+    idle_arms(c, 2.1)
+    c.scale("Body", (0, (1, 1, 1)), (0.7, (0.95, 1.09, 0.95)), (0.95, (0.95, 1.1, 0.95)), (1.13, (1.12, 0.88, 1.12)),
+            (1.5, (1, 1, 1)), (2.1, (1, 1, 1)))
+    c.scale("Pool", (0, (1, 1, 1)), (1.1, (1, 1, 1)), (1.22, (1.25, 1, 1.25)), (1.7, (1, 1, 1)), (2.1, (1, 1, 1)))
+    return c.event(1.1, "impact")
+
+
+def sweep_r():
+    c = Clip("sweep_r", 1.7)
+    c.spine(idle_spine(0), (0.45, -14, -16, 10, -22, -38), (0.75, -16, -18, 10, -24, -44), (0.9, -22, -22, 8, -30, 5),
+            (1.02, -20, -20, 8, -26, 40), (1.25, -18, -18, 8, -18, 42), idle_spine(1.7))
+    idle_arms(c, 0)
+    c.arm("R", (0.45, BACK), (0.75, BACK2), (0.9, MID), (1.02, THRU), (1.25, THRU))
+    c.arm("L", (0.5, GUARD), (1.25, GUARD))
+    idle_arms(c, 1.7)
+    c.scale("Body", (0, (1, 1, 1)), (0.75, (1.03, 0.95, 1.03)), (1.02, (1.05, 0.93, 1.05)), (1.4, (1, 1, 1)),
+            (1.7, (1, 1, 1)))
+    return c.event(0.9, "impact")
+
+
+def surge():
+    c = Clip("surge", 2.2)
+    c.spine(idle_spine(0), (0.45, 10, 10, 20, -20), (0.7, -28, -22, -10, -26), (0.9, -30, -24, -12, -34),
+            (1.1, -28, -22, -10, -28), (1.2, 6, 8, 26, -46), (1.5, 4, 6, 24, -40), idle_spine(2.2))
+    idle_arms(c, 0)
+    c.arms((0.45, HALF_UP), (0.7, PLUNGE), (1.1, PLUNGE), (1.2, WIDE), (1.5, WIDE))
+    idle_arms(c, 2.2)
+    c.scale("Body", (0, (1, 1, 1)), (0.45, (0.97, 1.05, 0.97)), (0.72, (1.1, 0.88, 1.1)), (0.9, (1.07, 0.9, 1.07)),
+            (1.1, (1.12, 0.86, 1.12)), (1.22, (0.94, 1.1, 0.94)), (1.6, (1, 1, 1)), (2.2, (1, 1, 1)))
+    c.scale("Pool", (0, (1, 1, 1)), (0.7, (1.15, 1, 1.15)), (1.1, (1.1, 1, 1.1)), (1.2, (1.38, 1, 1.38)),
+            (1.7, (1, 1, 1)), (2.2, (1, 1, 1)))
+    return c.event(1.2, "impact")
+
+
+def erupt():
+    c = Clip("erupt", 2.2)
+    c.spine(idle_spine(0), (0.55, 12, 14, 30, -38), (0.8, 13, 15, 32, -44, 4), (0.98, 14, 16, 32, -46, -4),
+            (1.15, -22, -18, 0, -16), (1.5, -20, -16, 2, -12), idle_spine(2.2))
+    idle_arms(c, 0)
+    c.arms((0.55, RAISED), (0.98, RAISED), (1.15, TORN), (1.5, TORN))
+    idle_arms(c, 2.2)
+    c.scale("Body", (0, (1, 1, 1)), (0.55, (0.95, 1.08, 0.95)), (0.98, (0.94, 1.1, 0.94)), (1.18, (1.12, 0.87, 1.12)),
+            (1.6, (1, 1, 1)), (2.2, (1, 1, 1)))
+    c.scale("Pool", (0, (1, 1, 1)), (0.98, (1.1, 1, 1.1)), (1.2, (1.35, 1, 1.35)), (1.7, (1, 1, 1)), (2.2, (1, 1, 1)))
+    return c.event(1.15, "impact")
+
+
+def spit():
+    c = Clip("spit", 2.6)
+    rear = (10, 14, 30, -4)
+    heave = (-22, -20, 0, -50)
+    releases = (0.8, 1.3, 1.8)
+    c.spine(idle_spine(0))
+    idle_arms(c, 0)
+    c.scale("Chest", (0, (1, 1, 1)))
+    c.pos("Head", (0, (0, 0, 0)))
+    for release in releases:
+        c.spine((release - 0.25, *rear), (release, *heave))
+        c.arms((release - 0.25, BRACE), (release, WIDE))
+        c.scale("Chest", (release - 0.22, (1.1, 1.06, 1.12)), (release, (0.97, 0.98, 0.96)))
+        c.pos("Head", (release - 0.25, (0, 0, 3)), (release, (0, 0, -5)))
+        c.event(release, "release" if release == releases[0] else f"release{releases.index(release) + 1}")
+    c.spine((2.1, -20, -18, 2, -40), idle_spine(2.6))
+    c.arms((2.1, WIDE))
+    idle_arms(c, 2.6)
+    c.scale("Chest", (2.6, (1, 1, 1)))
+    c.pos("Head", (2.1, (0, 0, -4)), (2.6, (0, 0, 0)))
+    return c
+
+
+SPENT_SPINE = (-34, -28, -18, -24)
+
+
+def slump():
+    c = Clip("slump", 0.9)
+    c.spine(idle_spine(0), (0.35, -16, -18, -6, -14), (0.55, -36, -30, -20, -30), (0.9, *SPENT_SPINE))
+    idle_arms(c, 0)
+    c.arms((0.35, HANG), (0.55, PROP), (0.9, PROP))
+    c.scale("Body", (0, (1, 1, 1)), (0.35, (1.02, 0.97, 1.02)), (0.58, (1.1, 0.86, 1.1)), (0.9, (1.06, 0.9, 1.06)))
+    return c
+
+
+def spent():
+    c = Clip("spent", 2.4, "loop")
+    for time, deep in ((0, 0), (1.2, 1), (2.4, 0)):
+        c.spine((time, SPENT_SPINE[0] - 2 * deep, SPENT_SPINE[1] - 3 * deep, SPENT_SPINE[2] - 4 * deep,
+                 SPENT_SPINE[3] - 6 * deep))
+        c.arms((time, PROP))
+        c.scale("Body", (time, (1.06, 0.9 + 0.02 * deep, 1.06)))
+        c.scale("Chest", (time, (1 + 0.03 * deep, 1, 1 + 0.04 * deep)))
+    return c
+
+
+def enrage():
+    c = Clip("enrage", 2.6)
+    c.spine(idle_spine(0), (0.35, -26, -22, -12, -10), (0.8, -30, -25, -14, -8), (0.9, 14, 18, 36, -48),
+            (1.2, 13, 17, 34, -46, 8), (1.5, 14, 18, 36, -48, -8), (1.9, 12, 16, 34, -44), idle_spine(2.6))
+    idle_arms(c, 0)
+    c.arms((0.35, CLUTCH), (0.8, CLUTCH), (0.9, WIDE2), (1.9, WIDE2))
+    idle_arms(c, 2.6)
+    c.scale("Body", (0, (1, 1, 1)), (0.35, (1.05, 0.92, 1.05)), (0.8, (1.08, 0.88, 1.08)), (0.93, (0.94, 1.12, 0.94)),
+            (1.9, (0.97, 1.05, 0.97)), (2.6, (1, 1, 1)))
+    c.scale("Pool", (0, (1, 1, 1)), (0.8, (0.9, 1, 0.9)), (0.95, (1.4, 1, 1.4)), (1.9, (1.15, 1, 1.15)), (2.6, (1, 1, 1)))
+    return c.event(0.9, "roar")
+
+
+DOWN_SPINE = (-35, -40, -40, 0)
+FLAT = (0.35, 0.02, 0.35)
+
+
+def emerge():
+    c = Clip("emerge", 1.6)
+    c.spine((0, *DOWN_SPINE), (0.6, -30, -32, -25, -4), (1.0, 10, 12, 30, -42), idle_spine(1.6))
+    c.arms((0, HANG), (0.6, HANG), (1.0, WIDE))
+    idle_arms(c, 1.6)
+    c.pos("Body", (0, (0, -4, 0)), (0.25, (0, -4, 0)), (0.7, (0, 3, 0)), (0.95, (0, 0, 0)), (1.6, (0, 0, 0)))
+    c.scale("Body", (0, FLAT), (0.25, (0.9, 0.08, 0.9)), (0.6, (0.86, 1, 0.86)), (0.8, (0.92, 1.12, 0.92)),
+            (1.0, (1.05, 0.97, 1.05)), (1.2, (1, 1, 1)), (1.6, (1, 1, 1)))
+    c.scale("Pool", (0, (0.6, 1, 0.6)), (0.35, (1.22, 1, 1.22)), (0.8, (1, 1, 1)), (1.6, (1, 1, 1)))
+    return c.event(0.3, "surface")
+
+
+def submerge():
+    c = Clip("submerge", 1.3, "hold")
+    c.spine(idle_spine(0), (0.5, -20, -30, -30, -20), (0.95, *DOWN_SPINE), (1.3, *DOWN_SPINE))
+    idle_arms(c, 0)
+    c.arms((0.5, HANG), (1.3, HANG))
+    c.pos("Body", (0, (0, 0, 0)), (0.65, (0, 0, 0)), (1.0, (0, -4, 0)), (1.3, (0, -4, 0)))
+    c.scale("Body", (0, (1, 1, 1)), (0.2, (1.05, 0.95, 1.05)), (0.65, (1.25, 0.5, 1.25)), (0.9, (1.3, 0.1, 1.3)),
+            (1.1, FLAT), (1.3, FLAT))
+    c.scale("Pool", (0, (1, 1, 1)), (0.65, (1.25, 1, 1.25)), (1.3, (0.6, 1, 0.6)))
+    return c
+
+
+def entrance():
+    c = Clip("entrance", 4.4)
+    c.spine((0, *DOWN_SPINE), (0.9, *DOWN_SPINE), (1.5, -30, -34, -20, -20, -14), (2.1, -32, -30, -10, -26, 14),
+            (2.6, -6, -8, 6, -12), (2.85, 12, 14, 26, -20), (3.0, 12, 16, 36, -48), (3.3, 11, 15, 34, -46, 8),
+            (3.6, 12, 16, 36, -48, -8), (3.85, 10, 14, 34, -44), idle_spine(4.4))
+    # One fist breaks the surface and comes down on the ring, then the other, and the body hauls itself up on them
+    c.arm("R", (0, HANG), (0.9, HANG), (1.15, OVER), (1.5, DOWN), (2.1, DOWN), (2.6, IDLE), (2.85, HALF_UP),
+          (3.0, WIDE2), (3.85, WIDE2))
+    c.arm("L", (0, HANG), (1.5, HANG), (1.75, OVER), (2.1, DOWN), (2.3, DOWN), (2.6, IDLE_L), (2.85, HALF_UP),
+          (3.0, WIDE2), (3.85, WIDE2))
+    idle_arms(c, 4.4)
+    c.pos("Body", (0, (0, -4, 0)), (0.9, (0, -4, 0)), (1.3, (0, 0, 0)), (4.4, (0, 0, 0)))
+    c.scale("Body", (0, FLAT), (0.8, (0.6, 0.04, 0.6)), (1.15, (0.85, 0.36, 0.85)), (1.5, (0.95, 0.44, 0.95)),
+            (2.1, (1, 0.56, 1)), (2.6, (0.9, 1.12, 0.9)), (2.85, (1.04, 0.97, 1.04)), (3.02, (0.95, 1.1, 0.95)),
+            (3.85, (0.98, 1.04, 0.98)), (4.4, (1, 1, 1)))
+    c.scale("Pool", (0, (0.6, 1, 0.6)), (0.8, (1.3, 1, 1.3)), (1.5, (1.15, 1, 1.15)), (2.1, (1.2, 1, 1.2)),
+            (3.05, (1.4, 1, 1.4)), (3.85, (1.1, 1, 1.1)), (4.4, (1, 1, 1)))
+    return c.event(0.9, "surface").event(3.0, "roar")
+
+
+def death():
+    c = Clip("death", 4.0, "hold")
+    c.spine(idle_spine(0), (0.45, 14, 16, 36, -46), (0.9, -14, -16, 4, -30, 0, 8), (1.3, -18, -18, 0, -36, 0, -8),
+            (1.7, -22, -20, -4, -40), (1.9, 16, 18, 40, -50), (2.6, 8, 10, 36, -44), (3.1, -25, -30, -20, -30),
+            (3.5, -35, -40, -40, -20), (4.0, -35, -40, -40, -20))
+    idle_arms(c, 0)
+    c.arms((0.45, WIDE), (0.9, CLUTCH), (1.7, CLUTCH), (1.9, WIDE2), (2.6, WIDE), (3.5, HANG), (4.0, HANG))
+    c.pos("Body", (0, (0, 0, 0)), (3.1, (0, 0, 0)), (3.5, (0, -4, 0)), (4.0, (0, -4, 0)))
+    # It swells as its core gives out, bursts, stands rigid a moment, then melts into its puddle, which shrinks away
+    c.scale("Body", (0, (1, 1, 1)), (0.45, (0.96, 1.07, 0.96)), (0.9, (1.04, 0.98, 1.04)), (1.3, (1.08, 0.99, 1.08)),
+            (1.7, (1.14, 1, 1.14)), (1.92, (0.9, 1.12, 0.9)), (2.6, (1, 1, 1)), (3.0, (1.18, 0.65, 1.18)),
+            (3.4, (1.4, 0.08, 1.4)), (3.6, FLAT), (4.0, (0.02, 0.02, 0.02)))
+    c.scale("Pool", (0, (1, 1, 1)), (1.7, (1.1, 1, 1.1)), (1.95, (1.45, 1, 1.45)), (3.0, (1.3, 1, 1.3)),
+            (3.5, (1.1, 1, 1.1)), (4.0, (0.02, 1, 0.02)))
+    return c.event(1.9, "burst").event(3.6, "gone")
+
+
+def clips():
+    slam, sweep = slam_r(), sweep_r()
+    return [emerge(), submerge(), entrance(), slam, slam.mirrored("slam_l"), crush(), sweep, sweep.mirrored("sweep_l"),
+            smash(), surge(), erupt(), spit(), slump(), spent(), enrage(), death()]
+
+
+def number(value):
+    return format(round(float(value), 3), "g")
+
+
+def uid(*parts):
+    return str(uuid.uuid5(NAMESPACE, "/".join(str(p) for p in parts)))
+
+
+def to_blockbench(clip, bones):
+    animators = {}
+    for (bone, channel), keys in clip.tracks.items():
+        animator = animators.setdefault(bones[bone], {"name": bone, "type": "bone", "rotation_global": False,
+                                                       "quaternion_interpolation": False, "keyframes": []})
+        for time, (x, y, z) in sorted(keys):
+            frame = {"channel": channel, "data_points": [{"x": number(x), "y": number(y), "z": number(z)}],
+                     "uuid": uid(clip.name, bone, channel, time), "time": time, "color": -1}
+            if channel == "scale":
+                frame["uniform"] = x == y == z
+            frame.update({"interpolation": "catmullrom", "easing": "linear", "easingArgs": []})
+            animator["keyframes"].append(frame)
+    if clip.events:
+        animators["effects"] = {"name": "Effects", "type": "effect", "keyframes": [
+            {"channel": "timeline", "data_points": [{"script": name}], "uuid": uid(clip.name, "event", name),
+             "time": time, "color": -1, "interpolation": "linear", "easing": "linear", "easingArgs": []}
+            for time, name in sorted(clip.events)]}
+    return {"uuid": uid(clip.name), "name": clip.name, "loop": clip.loop, "override": False, "length": clip.length,
+            "snapping": 24, "selected": False, "group_name": "", "scope": 0, "anim_time_update": "", "blend_weight": "",
+            "start_delay": "", "loop_delay": "", "animators": animators}
+
+
+def main():
+    model = json.loads(MODEL.read_text(encoding="utf-8"))
+    bones = {group["name"]: group["uuid"] for group in model["groups"]}
+    written = clips()
+    names = {clip.name for clip in written}
+    kept = [animation for animation in model["animations"] if animation["name"] not in names]
+    model["animations"] = kept + [to_blockbench(clip, bones) for clip in written]
+    MODEL.write_bytes(json.dumps(model, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    print("kept", [a["name"] for a in kept], "wrote", sorted(names))
+
+
+if __name__ == "__main__":
+    main()

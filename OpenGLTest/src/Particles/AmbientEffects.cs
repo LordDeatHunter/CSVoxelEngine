@@ -406,7 +406,7 @@ internal sealed class AmbientEffects
     internal GroundHeave Heave { get; } = new();
 
     /// <summary>
-    /// The bosses' shows: the Magma Elemental's smash and boulders (<see cref="VolcanoBossEffects"/>) and the Skeleton
+    /// The bosses' shows: the Magma Elemental's fight (<see cref="VolcanoBossEffects"/>) and the Skeleton
     /// King's, the altar ritual's (<see cref="UpdateRitualEffects"/>) and each slam's, whose club,
     /// landed within <see cref="JuiceConfig.SlamHeaveEffectRangeBlocks"/> of the eye on the authoritative world or a
     /// client's mirror (<see cref="SkeletonKing.TryTakeSlamLanded"/>), heaves the ground round the strike
@@ -420,7 +420,7 @@ internal sealed class AmbientEffects
         UpdateRitualEffects(deltaTime);
 
         var eye = Camera.RenderEye;
-        _volcano?.Update(eye);
+        _volcano?.Update(eye, deltaTime);
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {

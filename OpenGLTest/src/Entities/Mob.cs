@@ -545,6 +545,10 @@ public abstract class Mob
     public virtual int ScaleDamage(int amount, Vector3 from) =>
         Trait == ChampionTrait.Armored ? Math.Max(1, (int)MathF.Round(amount * MobConfig.ChampionArmoredShare)) : amount;
 
+    /// <summary>A tint the whole body is drawn mixed toward, on top of any status effect's: a linear color and its mix
+    /// weight in w; zero (none) by default. A boss shows its state with it (a wind-up's glow, a spent crust).</summary>
+    public virtual Vector4 BodyTint => Vector4.Zero;
+
     /// <summary>Whether the floating healthbar is drawn over this mob: always, except a boss hidden under the
     /// ground (the sandworm), whose bar would hang in the sand.</summary>
     public virtual bool ShowsHealthbar => true;

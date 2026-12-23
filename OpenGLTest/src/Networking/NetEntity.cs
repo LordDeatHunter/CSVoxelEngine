@@ -112,6 +112,9 @@ public enum NetEntityKind : byte
 
     // A player's cast fishing lure (F-9)
     Lure = 79,
+
+    // One ground mark of a Magma Elemental's attack, sharing its boss's id (NetMagmaMark)
+    MagmaMark = 80,
 }
 
 /// <summary>
@@ -124,7 +127,8 @@ public enum NetEntityKind : byte
 /// <see cref="ItemId"/> is a goblin's torches or a skeleton's role and outfit (<c>Skeleton.PackLook</c>) or the Skeleton King's fight phase (1..3, clamped on read, with <c>SkeletonKing.NetWardBit</c> above it while warded;
 /// its <see cref="Ammo"/> is its attack count, naming slam, volley and summon by its remainder modulo 3) or a cave mob's
 /// depth tier (0..<c>MobConfig.CaveMaxTier</c>, clamped on read, fixed at its spawn; its <see cref="Ammo"/> is its attack
-/// count; a spider or scorpion packs the face it clings to above the tier, <c>CrawlerMob.PackStance</c>, and its <see cref="Yaw"/> is its
+/// count; the Magma Elemental puts its fight state there instead, <c>MagmaElemental.PackNet</c>, and each of its live
+/// ground marks follows it as a <see cref="NetEntityKind.MagmaMark"/> entry with its id, <see cref="NetMagmaMark"/>; a spider or scorpion packs the face it clings to above the tier, <c>CrawlerMob.PackStance</c>, and its <see cref="Yaw"/> is its
 /// heading's angle on that face) or a wild animal's posture (<c>Animal.Posture</c>: whether a flyer sits on the ground,
 /// which a mirror cannot tell from its velocity) or the id of the player a galeraptor carries (0: none); a drop uses
 /// <see cref="ItemId"/> and puts its merged stack size (<c>ItemDrop.Count</c>) in <see cref="Health"/>, and a stuck one (a landed javelin) puts what it is stuck in (<c>DropStick</c>) in

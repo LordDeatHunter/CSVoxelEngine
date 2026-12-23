@@ -4,6 +4,7 @@ using Silk.NET.Windowing;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
@@ -361,6 +362,8 @@ internal sealed class WorldRenderer
         _groundMarks.Clear();
         foreach (var king in _world.SkeletonKings)
             KingGroundMarks.Collect(king, _groundMarks);
+        foreach (var mob in _world.CaveMobs)
+            if (mob is MagmaElemental elemental) MagmaGroundMarks.Collect(elemental, _groundMarks);
         if (_groundMarks.Count > 0)
             renderManager.GroundMarks?.Render(_groundMarks, Camera.GetViewProjection(), Camera.RenderEye, (float)Now);
 

@@ -1,0 +1,150 @@
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Tuning of the Magma Elemental, the volcano dungeon's boss (<c>MagmaElemental</c>, its fight <c>MagmaFight</c>, its
+/// pattern book <c>MagmaPhrases</c> and its arena <c>MagmaArena</c>). The fight is a loop: it surfaces at a station,
+/// plays a phrase of announced attacks, is spent for a moment (the opening), dives and travels under the lava to the
+/// next station. Every damaging attack is marked on the ground for at least <see cref="MinAnnounceSeconds"/>.
+/// </summary>
+public static class MagmaElementalConfig
+{
+    // --- The body ---
+    // Up it stands Height tall; down it is a puddle SubmergedHeight tall that takes no damage. Its bar shows within
+    // BossBarRangeBlocks.
+    public const float Height = 6f;
+    public const float SubmergedHeight = 0.8f;
+    public const float HalfExtent = 1.6f;
+    public const float BossBarRangeBlocks = 64f;
+    // How fast it turns to square up to a target between attacks (degrees a second, a damped turn's rate)
+    public const float TurnRate = 9f;
+    // An attack starts once it faces its target within this (radians), or after FaceTimeoutSeconds
+    public const float FaceToleranceRadians = 0.12f;
+    public const float FaceTimeoutSeconds = 0.6f;
+
+    // --- Stations and travel ---
+    // It surfaces in the center opening or in one of four bays: open lava BayRadius out on the bisector between two
+    // arms, a station being usable only where its body clears every footing by BayClearance. Down, it glides
+    // TravelSpeed toward the next station, whose surfacing ring (SurfaceMarkRadius) fills as it nears; it is down at
+    // least MinSubmergedSeconds, so the ring is always read first.
+    public const float BayRadius = 11f;
+    public const float BayClearance = 0.6f;
+    public const float TravelSpeed = 9f;
+    public const float MinSubmergedSeconds = 1.1f;
+    public const float SurfaceMarkRadius = 2.6f;
+
+    // --- Phases ---
+    // Phase 2 starts at Phase2Share of its health and phase 3 at Phase3Share; a blow never takes it past the next
+    // threshold before the transition (the untouchable enrage clip) has played. While its crust is whole it takes
+    // CrustDamageShare of a blow; spent, the whole blow.
+    public const float Phase2Share = 0.66f;
+    public const float Phase3Share = 0.33f;
+    public const float CrustDamageShare = 0.6f;
+
+    // --- The beat ---
+    // No mark strikes sooner than MinAnnounceSeconds after it is laid. A phase's wind-ups play WindupFactor times as long
+    // as authored (phase 1 teaches), it rests RecoverSeconds between two attacks of a phrase and is spent SpentSeconds
+    // after the phrase's heavy attack. Indexed by phase - 1.
+    public const float MinAnnounceSeconds = 0.8f;
+    public static readonly float[] WindupFactor = [1.3f, 1.1f, 1f];
+    public static readonly float[] RecoverSeconds = [0.55f, 0.35f, 0.2f];
+    public static readonly float[] SpentSeconds = [3.6f, 3.1f, 2.6f];
+
+    // --- The fight's bounds ---
+    // A target is in the fight inside ArenaRadius of the axis, between ArenaBelow under and ArenaAbove over the lava.
+    // With nobody in the fight for ResetSeconds it heals, returns to phase 1 and sleeps in the opening; it wakes (the
+    // entrance) when a target comes within WakeRadius.
+    public const float ArenaRadius = WorldGenerationConfig.VolcanoChamberRadius;
+    public const float ArenaBelow = 3f;
+    public const float ArenaAbove = 2f * WorldGenerationConfig.VolcanoChamberHalfHeight;
+    public const float ResetSeconds = 8f;
+    public const float WakeRadius = WorldGenerationConfig.VolcanoArenaRadius + 2f;
+
+    // --- Reach ---
+    // A target within MeleeReach of the body, its feet between StrikeBelow under and StrikeAbove over the lava, is in
+    // reach of the arms; with nobody there a close attack becomes its ranged stand-in.
+    public const float MeleeReach = 7.5f;
+    public const float StrikeBelow = 1f;
+    public const float StrikeAbove = 7f;
+
+    // --- Slam, crush, smash: fists on a marked disc ---
+    // A one-armed slam lands SlamAhead in front and SlamSide to its arm's side, SlamRadius round; the two-fisted crush
+    // (the combo's delayed last beat, from phase 2) and smash (the heavy) land CrushAhead in front.
+    public const float SlamAhead = 4.2f;
+    public const float SlamSide = 1.3f;
+    public const float SlamRadius = 2.7f;
+    public const float CrushAhead = 4.4f;
+    public const float CrushRadius = 3.3f;
+    public const float SmashRadius = 3.8f;
+    public const int SlamDamage = 20;
+    public const int CrushDamage = 26;
+    public const int SmashDamage = 30;
+    public const float StrikeKnockbackSpeed = 7f;
+    public const float StrikeKnockbackLift = 4.5f;
+    public const float StrikeBurnScale = 0.8f;
+
+    // --- Sweep: one arm low across a cone ---
+    // From SweepInner to SweepOuter of the body, SweepHalfAngleDegrees either side of a line turned
+    // SweepTurnDegrees toward its arm; only grounded targets (a jump clears it).
+    public const float SweepInner = 1.6f;
+    public const float SweepOuter = 7.5f;
+    public const float SweepHalfAngleDegrees = 70f;
+    public const float SweepTurnDegrees = 35f;
+    public const int SweepDamage = 16;
+    public const float SweepKnockbackSpeed = 5f;
+    public const float SweepKnockbackLift = 3f;
+
+    // --- Boulders (the smash) ---
+    // A smash shakes one boulder onto every target in the fight and BoulderExtras[phase - 1] more onto footing within
+    // BoulderScatterBlocks of a target, each on a marked shadow BoulderRadius round. The first lands
+    // BoulderFirstSeconds after the smash and each next BoulderGapSeconds later; a boulder flies BoulderFlightSeconds
+    // from the chamber's wall, BoulderLaunchHeight over the lava and BoulderWallInset in from it.
+    public static readonly int[] BoulderExtras = [2, 4, 6];
+    public const float BoulderScatterBlocks = 7f;
+    public const float BoulderRadius = 1.8f;
+    public const float BoulderFirstSeconds = 1.5f;
+    public const float BoulderGapSeconds = 0.3f;
+    public const float BoulderFlightSeconds = 1.3f;
+    public const float BoulderLaunchHeight = 12f;
+    public const float BoulderWallInset = 3f;
+    public const int BoulderDamage = 16;
+    public const float BoulderKnockbackSpeed = 4f;
+    public const float BoulderKnockbackLift = 3f;
+
+    // --- Surge: a wave of magma down an arm ---
+    // The arm is marked in SurgeSegmentBlocks segments; the front starts at the tip at the clip's impact and takes
+    // SurgeSegmentSeconds a segment toward the ring. A segment's front catches grounded targets on it (SurgeMargin past
+    // the arm's edge); a jump clears it. From phase 2 the opposite arm surges too.
+    public const float SurgeSegmentBlocks = 3f;
+    public const float SurgeSegmentSeconds = 0.24f;
+    public const float SurgeMargin = 0.4f;
+    public const int SurgeDamage = 24;
+    public const float SurgeKnockbackSpeed = 4f;
+    public const float SurgeKnockbackLift = 6f;
+    public const float SurgeBurnScale = 1f;
+
+    // --- Eruption: the ring bursts in order ---
+    // The ring's EruptSectors sectors burst one after another from the focus' own, EruptGapSeconds[phase - 1] apart, the
+    // first at the clip's impact; each shows its fill for the last EruptFillSeconds. A burst throws whoever stands in it.
+    public const int EruptSectors = 8;
+    public static readonly float[] EruptGapSeconds = [0.4f, 0.34f, 0.28f];
+    public const float EruptFillSeconds = 0.7f;
+    public const float EruptOuterMargin = 0.5f;
+    public const int EruptDamage = 22;
+    public const float EruptKnockbackSpeed = 2f;
+    public const float EruptKnockbackLift = 8f;
+    public const float EruptBurnScale = 0.8f;
+
+    // --- Spit: lobbed magma bombs ---
+    // SpitBombs bombs, one at each of the spit clip's releases, each lobbed at where a far target stands then and
+    // landing SpitFlightSeconds later on a marked disc SpitRadius round.
+    public const int SpitBombs = 3;
+    public const float SpitFlightSeconds = 1.25f;
+    public const float SpitRadius = 1.9f;
+    public const int SpitDamage = 14;
+    public const float SpitKnockbackSpeed = 3f;
+    public const float SpitKnockbackLift = 3f;
+    public const float SpitBurnScale = 0.6f;
+
+    /// <summary>The index a 1-based phase reads the per-phase tables at.</summary>
+    public static int PhaseIndex(int phase) => System.Math.Clamp(phase, 1, 3) - 1;
+}

@@ -276,15 +276,19 @@ public static class DevStudioProgram
         if (!string.IsNullOrEmpty(orbit))
         {
             var parts = orbit.Split(',');
-            if (parts.Length == 2
+            var distance = _distance;
+            if (parts.Length is 2 or 3
                 && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var oy)
-                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var op))
+                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var op)
+                && (parts.Length == 2
+                    || float.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out distance)))
             {
                 _orbitYaw = oy;
                 _orbitPitch = Math.Clamp(op, -85f, 85f);
+                _distance = Math.Clamp(distance, 1.2f, 20f);
             }
             else
-                Log.Warn($"DEV_STUDIO_ORBIT: '{orbit}' is not 'yaw,pitch' in degrees.");
+                Log.Warn($"DEV_STUDIO_ORBIT: '{orbit}' is not 'yaw,pitch' in degrees, with an optional ',distance' in blocks.");
         }
 
         var look = Environment.GetEnvironmentVariable("DEV_STUDIO_LOOK")?.Trim();
