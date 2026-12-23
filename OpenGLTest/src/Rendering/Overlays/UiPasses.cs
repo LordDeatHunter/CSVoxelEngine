@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Data;
 using VoxelEngine.Juice;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Climate;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
@@ -61,7 +62,7 @@ internal sealed class UiPasses
         byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
-        FishingBarState? fishingBar = null, string[]? debugInfo = null)
+        FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null)
     {
         // Any panel (the [E] inventory, the spell builder, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
@@ -89,10 +90,14 @@ internal sealed class UiPasses
         // droplets streaking down after the eye surfaced (SurfacingDroplets)
         var hitArc = camera?.DamageArcStrength ?? 0f;
         var droplets = camera?.Droplets.Intensity ?? 0f;
-        if (damageFlash > 0.001f || lowHealth > 0.001f || hitArc > 0.001f || droplets > 0.001f)
+        // ...and so do the climate's frost rim and heat haze, growing with its gauges (none while dead)
+        var frost = health > 0 ? ClimateTint.Strength(climate?.Cold ?? 0f) : 0f;
+        var heat = health > 0 ? ClimateTint.Strength(climate?.Heat ?? 0f) : 0f;
+        if (damageFlash > 0.001f || lowHealth > 0.001f || hitArc > 0.001f || droplets > 0.001f || frost > 0.001f
+            || heat > 0.001f)
             _owner.Vignette?.Render(window.Size, damageFlash, lowHealth, time, hitArc,
                 camera?.DamageArcScreenDirection ?? Vector2.Zero,
-                droplets, camera?.Droplets.Seconds ?? 0f, camera?.Droplets.Seed ?? 0);
+                droplets, camera?.Droplets.Seconds ?? 0f, camera?.Droplets.Seed ?? 0, frost, heat);
 
         // The compass and the clock share the top-center strip; the look-at label rides below it
         var hasCompass = camera != null && HasCompassEquipped(inventory);
@@ -153,6 +158,8 @@ internal sealed class UiPasses
         if (camera?.Stamina is { } stamina)
             _owner.Ui.Hud.DrawStamina(stamina.Fraction, stamina.IsExhausted, health, camera.IsCreative);
         _owner.Ui.Hud.DrawEffects(effectMask, health);
+        if (climate != null && camera?.IsCreative != true)
+            _owner.Ui.ClimateGauge.Draw(climate, health, time);
         if (!panelUp && (menu == null || !menu.IsOpen))
         {
             if (staffSlot != null)
