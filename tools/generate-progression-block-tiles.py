@@ -1,7 +1,7 @@
 """Deterministic generator of the progression overhaul's block tiles (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/blocks (32x32, opaque and seamless unless noted):
-  frostburn_ore                      the stone tile with clusters of cold-fire crystals
+  frostburn_ore                      intergrown, full-block cold-fire crystals
   igloo_bricks, igloo_lamp           packed snow blocks; the lamp is a snow frame around an ice pane with a frostburn flame
   pyramid_bricks                     large sandstone ashlars in the sandstone tile's own shades
   pyramid_bricks_carved_1..3         one framed block each, cut with invented signs that keep traces of paint
@@ -103,25 +103,38 @@ def bricks(colors, width, height, base, joint=0, soft_corners=False):
 
 
 def frostburn_ore():
-    image = art.load(art.BLOCKS, "stone")
+    """Intergrown blades of cold fire. Both the fracture beds and crystal faces wrap."""
+    colors = art.ramp("202044 2c3264 354b87 4066a5 5089c2 69b2d9 95dbe9 d2f7f8")
+    image = tile(lambda x, y: colors[1 + int((x + 2*y) % 16 < 7)])
     px = image.load()
-    # (x, y of the tip, height, lean) of every crystal; a cluster is a tall crystal with a short one at its foot
-    crystals = ((7, 3, 8, 0), (10, 7, 4, 1), (23, 2, 6, -1), (20, 5, 3, 0), (15, 13, 9, 1), (12, 17, 5, 0),
-                (4, 21, 7, 0), (7, 24, 4, 1), (26, 18, 8, -1), (23, 23, 3, 0), (17, 26, 4, 0))
-    for tip_x, tip_y, height, lean in crystals:
-        for row in range(height):
-            half = min(2, (row + 1) // 2)
-            center = tip_x + (lean * row) // 4
-            for dx in range(-half, half + 1):
-                x, y = center + dx, tip_y + row
-                hot = row / height
-                left = FROST[5] if row == 0 else FROST[4] if hot < 0.5 else FROST[3]
-                right = FROST[3] if hot < 0.4 else FROST[2] if hot < 0.8 else FROST[1]
-                px[x, y] = left if dx <= 0 else right
-            px[center - half - 1, tip_y + row] = FROST[0] if row > height // 2 else px[center - half - 1, tip_y + row]
-            px[center + half + 1, tip_y + row] = FROST[0]
-        for dx in range(-2, 3):
-            px[tip_x + (lean * height) // 4 + dx, tip_y + height] = FROST[0]
+
+    def blade(x, y, rows, tone=0, mirror=False):
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row[::-1] if mirror else row):
+                if c != ".":
+                    px[(x+i) % SIZE, (y+j) % SIZE] = colors[max(0, int(c) + tone)]
+
+    long = (".........65", ".......6764", ".....566553", "....5555443", "...4545442.",
+            "...4454432.", "..4345432..", "..3454322..", ".2344321...", ".234321....",
+            ".23321.....", "12321......", "1221.......", "121........")
+    split = ("...54....", "..564..5.", ".4553.54.", ".4543543.", "34433542.", "34324432.",
+             "3423432..", "2323321..", "222321...", "11221....", ".111.....")
+    flake = ("....554", "..56543", ".44432.", "34321..", "2321...", "11.....")
+    # Recessed faces run against the grain of the larger, exposed fans.
+    for x, y in [(1, 0), (12, -4), (22, 4), (-4, 11), (6, 9), (14, 15), (23, 20), (3, 21)]:
+        blade(x, y, long, -2, True)
+    for x, y in [(0, 2), (18, 7), (8, 18), (24, 24)]:
+        blade(x, y, split, -1)
+    for x, y, shade in [(6, -3, 0), (21, 3, -1), (12, 12, 0), (-3, 17, 0), (20, 22, -1)]:
+        blade(x, y, long, shade)
+    for x, y, shade in [(2, -1, -1), (10, 5, 0), (23, 13, -1), (3, 19, 0), (14, 26, -1)]:
+        blade(x, y, flake, shade)
+    # Chipped tips and short secondary facets break up the long parallel cleavages.
+    blade(14, 29, ("..5", ".64", "54.", "3.."))
+    blade(20, 11, ("..46.", ".573.", "553.4", "43.53", "2.32."))
+    blade(0, 15, (".43..", "342..", "23.45", "2.34."))
+    blade(11, 23, ("..53", ".643", "453.", "32.."))
+    blade(29, 4, ("..54", ".653", "442.", "32.."))
     return image
 
 

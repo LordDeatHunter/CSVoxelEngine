@@ -3,9 +3,8 @@
 Writes, under OpenGLTest/assets/textures/blocks (CB-2):
   amethyst_ore.png   the crystal caves' ore: violet mineral
   jade_ore.png       the fungal caves' ore: pale green mineral
-  cinnabar_ore.png   the magma-touched deep's ore: red mineral
 
-Each is a palette swap of the regular ore tile, never noise, exactly as cassiterite_ore.png recolors malachite_ore.png: the
+Cinnabar is drawn separately by generate-progression-sprites.py. For these two gems the
 script decodes malachite_ore.png, keeps its brown matrix pixels (red over green) as they are, and repaints every
 green mineral pixel with a six-color hand palette, the color picked by the source shade's luminance rank (darkest
 source shade -> darkest palette color). So the tile keeps malachite's shapes and shading, and only the hue changes.
@@ -13,7 +12,7 @@ source shade -> darkest palette color). So the tile keeps malachite's shapes and
 No randomness and no image library: a small stdlib PNG reader (zlib, filters 0-4, RGB8 or RGBA8) and the same
 PNG writer the other generators use (filter 0, zlib level 9), so re-running reproduces every file byte for byte.
 Run from the repo root:
-    python -I tools/generate-cave-ore-textures.py           (writes the three tiles)
+    python -I tools/generate-cave-ore-textures.py           (writes the two tiles)
     python -I tools/generate-cave-ore-textures.py --check   (exit 1 if any file differs)
 """
 import os
@@ -30,9 +29,6 @@ AMETHYST = ((0x24, 0x14, 0x34), (0x34, 0x1C, 0x4C), (0x4A, 0x28, 0x6E), (0x68, 0
             (0xB0, 0x78, 0xE4))
 JADE = ((0x1E, 0x2E, 0x1C), (0x28, 0x40, 0x24), (0x38, 0x5C, 0x30), (0x54, 0x80, 0x42), (0x7A, 0xAA, 0x5C),
         (0xAA, 0xCE, 0x80))
-CINNABAR = ((0x30, 0x0E, 0x0E), (0x46, 0x14, 0x12), (0x68, 0x1C, 0x18), (0x92, 0x28, 0x20), (0xC0, 0x3A, 0x2A),
-            (0xE2, 0x68, 0x4E))
-
 # ---- PNG reading --------------------------------------------------------------------------------
 
 
@@ -151,7 +147,7 @@ def outputs():
         raise ValueError("malachite_ore.png must be square")
     return [
         (os.path.join(BLOCK_DIR, name + ".png"), png_bytes(width, recolor(ore, palette)))
-        for name, palette in (("amethyst_ore", AMETHYST), ("jade_ore", JADE), ("cinnabar_ore", CINNABAR))
+        for name, palette in (("amethyst_ore", AMETHYST), ("jade_ore", JADE))
     ]
 
 

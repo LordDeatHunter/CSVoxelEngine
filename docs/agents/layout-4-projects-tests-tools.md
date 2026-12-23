@@ -422,7 +422,7 @@ tools/                                # asset generators: models, animation clip
                                       #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
   generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave,
                                       #   globemallow, lupine, desert_marigold and dry_grass tiles; listed in USER_TODO.md
-  generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore, jade_ore and cinnabar_ore tiles: palette swaps
+  generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore and jade_ore tiles: palette swaps
                                       #   of malachite_ore's green shades, stdlib PNG reader and writer; listed in USER_TODO.md;
                                       #   --check
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
@@ -434,8 +434,8 @@ tools/                                # asset generators: models, animation clip
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
   generate-gear-recipes-sprites.py    # deterministic placeholder hot_steel_chain, copper_hammer and copper_hammer_head:
                                       #   palette swaps of steel_chain and the bronze hammer onto fixed ramps; USER_TODO.md
-  generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay,
-                                      #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
+  generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
+                                      #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
                                       #   the luminance-rank recolor, the ASCII painter, the one-texel outline, --check
   generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
@@ -448,7 +448,7 @@ tools/                                # asset generators: models, animation clip
                                       #   USER_TODO.md; --check
   generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
                                       #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
-  generate-progression-block-tiles.py # deterministic placeholder frostburn_ore, igloo and pyramid tiles (bricks, carved
+  generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
                                       #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
