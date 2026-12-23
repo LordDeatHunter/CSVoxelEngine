@@ -244,6 +244,63 @@ A refused bind changes nothing. `IOrbLedger` is what holds the orbs; `InventoryO
 orb items to ids through `ContentRegistry` (an orb with no item is simply missing). The bind takes before it gives,
 so a full misc pool still binds: the empties land in the room the filled orbs free.
 
+## The Arcanum
+
+The book of the new magic (`items/arcanum.json`, `use.action: "arcanum"`, crafted by hand from 2 leather, 4 bark and a
+feather; quest `quests/arcanum.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
+final art, shared with the old codex); in the hand it is the same book open in 3D (`heldModel`, painted in the
+sprite's colors by `tools/generate-arcanum-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
+`UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
+The old `codex_arcana`, `CodexStudy` and `UI/Codex` are untouched and share nothing but the sprite and `SpriteQuadBatch`.
+
+**In the hand** (`HeldBook.IsHeld`, `PlayerModel.Book`, a `BookPose`): both hands hold it in front of the chest
+(`BookPose.Frame` is the book's frame from the eye, yaw and pitch; `HandPoint` the two grips `BodyPartMatrices.BookArm`
+solves the arms to; `MeshMatrix` places the model, whose space is texels with the spine at the origin). `Held` eases in
+and out, `Raise` lifts it toward the eyes while `Scanning`, `Turn` is a page turning, `Burst` the learned flourish, and
+`Page` (`BookPage`) is what the left page shows. `BookPagePass` (`PlayerPasses.BookPages`, fed `BookHolder`s for the
+local player and every remote one) draws the ink over the model: the scanned thing's picture (`BookSketches` captures
+the thing's own icon through `IconCapture`, `InkSketch` turns it into ink tones and the order they are laid down),
+the aspects rising as their icons, the turning page, the idle corner lift and the burst (dot, plus, ring, in the
+learned aspect's color). A remote player's page shows the pose, the turn and the burst only.
+
+**Scanning** (`BookHold`, the local player's per-frame hold, run from `LocalPlayer.UpdatePlayerModel` so a scenario
+drives it too): the candidate is the block or plant under the crosshair within `World.InteractionReach`, else the mob
+on the ray within `BookConfig.MobReach` with nothing solid in between (`BookScanRules.Aimed`), and when that is
+nothing new, a moment that is there (below). Holding right-click fills for `BookConfig.ScanSeconds`
+(`BookPage.InkAt` then `RiseAt`: the picture first, then the aspects); letting go or aiming elsewhere drains it
+`UndoFactor` times faster. A thing already studied or carrying nothing says so at once (`BookPrompt`) and never
+fills. A release under `ShortClickSeconds`, or a press on nothing, opens the menu instead. While the book is held
+it claims right-click: nothing else is used or placed.
+
+- **Rule:** `BookScanRules.Judge(player, target, scene, mobs, margin)` is the one judgement both sides run
+  (`BookScanVerdict`: `Scanned`, `NoBook`, `NotAimedAt` for a thing out of reach, behind something or not on the
+  holder's own ray, `NotCarried`, `NoMoment`, plus `TooFast` from `BookScans.Complete` when the hold begun with `Begin`
+  on that same thing did not last, `ScanProgress`).
+  An item of the inventory needs no hold and is never used up. A stood scan calls `ArcanaStudy.Scan`.
+- `ScanTarget` names what is scanned (`ScanTargetKind` `Block` with its cell, `Mob`, `Moment`, `Item`), keyed by its
+  `ArcanaThings` thing.
+
+**Moments** (`Moments`, `MomentProbe`, `MomentScene`): each id of `arcana/moments.json` is tied to a GL-free rule over
+the weather, the sky and the place. Detected: `lightning_strike` (`Lightning.StruckWithin`), `thunderstorm`,
+`first_snow`, `sandstorm`, `aurora`, `full_moon`, `new_moon` (those under an open sky), `deep_hell`, `sky_island`,
+`deep_cave`, `deep_ocean`, `waterfall`, `volcano`, `meteor_crater`, `ruin`. Not yet: `boss_kill` (`CanDetect` false;
+nothing records a recent boss death). The book offers a present moment with the prompt "A moment: X. Hold right-click
+to study it" when the thing aimed at is not new, and as a hint line under the prompt otherwise.
+
+**HUD** (`BookHudRenderer`, drawn by `UiPasses.RenderBook`): the prompt and fill bar above the crosshair, the learned
+card (`LearnedToasts`, the aspect's icon and color, sound `QuestComplete`; a new thing plays `Pickup`), and with the
+book in hand the look-at label's extra line (`LookAspects.For`, `LookLabelState.Aspects`): the aspects' icons with
+amounts for a studied block or mob, a faint "Not studied yet" otherwise. Without the book the label is unchanged.
+
+**The menu** (`BookMenuView`, `BookMenuLayout.HitAt`, `BookInput`, `BookMenuRenderer`, art
+`textures/arcana/book/menu.png` drawn at a whole scale): tabs Aspects (`BookMenuLists.Aspects`, `BookAspectNotes`:
+`AspectStage` `Unknown` shows a hint only, `InProgress` its name and x of y studied, `Learned` its text, its opposite
+and fusions once the other side is learned too, and the greater version's progress), Study (the carried items in a
+grid; a click or a drag onto the facing page studies one through the same scan, nothing is spent) and Spells (the
+study's discovered spells with their circle drawn and a rename field; empty until circles are cast).
+
+**Filming:** scenario op `book` (see `dev-tools.md`), `visual-examples/arcana-book.json`, DevStudio mode `BOOK`.
+
 ## The arcana works
 
 The machines that make filled orbs (`Simulation/Arcana`, tuning in `ArcanaWorksConfig`), owned by `World.Works`
@@ -300,9 +357,19 @@ authoritative side ticks and judges every click (`ArcanaWorksInteraction`); a cl
 
 ## Multiplayer
 
-The design is server-judges, client-predicts, like the codex: the server owns `ArcanaStudy`, `CircleBinding` and
-orb fills; a client calls `Judge`, `Check` or `TryBind` against its mirror only to predict. No intents exist yet. The
-study rides `player.json` on a server (`ServerPlayer.Capture`/`Restore`) as in singleplayer; staff circles and orb
-fills ride the inventory snapshot, whose wire form is unchanged while they are absent (they are omitted when null).
-The first session that sends a scan, a bind or the study to a client adds the intent or snapshot and bumps
-`NetFraming.ProtocolVersion`. The arcana works ride the station snapshot (see "The arcana works").
+The design is server-judges, client-predicts: the server owns `ArcanaStudy`, `CircleBinding` and orb fills; a client
+calls `Judge`, `Check` or `TryBind` against its mirror only to predict. The study rides `player.json` on a server
+(`ServerPlayer.Capture`/`Restore`) as in singleplayer; staff circles and orb fills ride the inventory snapshot, whose
+wire form is unchanged while they are absent (they are omitted when null). The arcana works ride the station snapshot
+(see "The arcana works").
+
+**The Arcanum's wire** (protocol 153): a client sends `WorldIntent.Scan(eye, direction, target, complete)`
+(`NetIntentKind.ScanStart`, `ScanComplete`) and `ScanCancel`; `BookScanReplay` judges them with `BookScanRules` on the
+player's own eye and aim (a mob pick grown by `BookConfig.ServerMobSlack`, the hold forgiven
+`ServerSlackSeconds`), so a scan out of reach, out of sight, let go too soon, without the book in hand or of a moment
+that is not there changes nothing. The study goes to its owner only, as `NetMessage.ArcanaStudy`
+(`ArcanaStudyCodec`) at join, after every completion (accepted or not, which corrects a wrong prediction) and
+whenever its `Version` moved (`PlayerSessions.SendChangedStudies`); `NetMessage.ArcanaRename` carries a spell's new
+name. The others see the gesture through the player list's action (`NetPlayerAction.BookScan` raises the book,
+`BookLower` ends it, `BookPage` turns the page, `BookLearned` turns it with the flourish) and the held item id.
+A bind intent does not exist yet; the session that adds one bumps `NetFraming.ProtocolVersion`.

@@ -392,6 +392,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
+        LookAspects.cs         # the look label's aspect line for the Arcanum's holder: amounts when studied, else unstudied
         BossBarState.cs        # what one frame's boss bar draws: the boss's name and health share (BossSelection)
         Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink), ChatView (log/input/history, Suggest, the
                                #   Completion) and ChatLayout (with the completion popup's geometry)
@@ -492,6 +493,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   and selection
         TextFieldEditing.cs    # the editing keys every field shares (arrows, Home/End, Ctrl words, Shift select, Delete, Ctrl+A/C/X/V; Up/Down jump only where the owner asks), over an IClipboard
         WordBoundary.cs        # the word rule of Ctrl+arrows and Ctrl+Backspace/Delete
+      Book/                    # the Arcanum's menu, GL-free (BookMenuRenderer draws it, BookInput drives it)
+        AspectStage.cs         # Unknown, InProgress, Learned
+        BookAspectNotes.cs     # an aspect's stage and the lines its page may show at that stage
+        BookLine.cs            # one line of a page: text and style
+        BookLineStyle.cs       # Heading, Body, Faint
+        BookMenuHit.cs         # what a point of the menu hits: kind and index
+        BookMenuHitKind.cs     # None, Tab, Close, Aspect, Item, StudyPlate, Spell, Rename, RenameField, Book
+        BookMenuLayout.cs      # the book's rects on a canvas (whole art scale), HitAt, scroll clamps
+        BookMenuLists.cs       # the lists the pages show: aspects, carried items, discovered spells
+        BookMenuTab.cs         # Aspects, Study, Spells
+        BookMenuView.cs        # open flag, tab, chosen aspect and spell, scroll rows, the dragged item, the rename field
       Codex/                   # the codex screen, GL-free (CodexRenderer draws it, ArcanaInput drives it)
         CodexView.cs           # open flag, transition, the chosen aspect, the study strip's rows (held, unstudied aspect
                                #   items, ready ones first, rebuilt in place) and the dragged item

@@ -37,6 +37,8 @@ OpenGLTest/
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
+      BookInput.cs             # the Arcanum's menu input: opens it when the hold asks, tabs, aspect and spell picks, the
+                               #   study page's click and drag, the rename field, scrolling, and the scan sounds
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
                                #   frees the cursor while the chat is open (SyncChatCursor); saves a due F2 or scripted screenshot
                                #   (CaptureScreenshotIfDue)
@@ -373,6 +375,8 @@ OpenGLTest/
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
+      BookConfig.cs            # the Arcanum: scan and short-click seconds, the undo pace, mob reach and server slack, the
+                               #   moments' thresholds, the page's ink share, turn, burst and corner timings
       ArcanaWorksConfig.cs     # the arcana works: glass capacity, smelt time, input cap, gas transfer pace and units, the
                                #   orb table's caps, the stir's swirl, the drawn gas's ease
       MachineMotionConfig.cs   # the machines' moving parts: the hammer, stamp, bellows and press strokes' shares, the catch-up limits
