@@ -218,6 +218,10 @@ fully opaque and tileable on both axes.
 
 - [ ] **Fireclay** — `blocks/fireclay.png`.
 
+### Volcano dungeon masonry
+
+- [ ] **Charred bricks** — `blocks/charred_bricks.png`, the brick of the volcano dungeon's halls (`tools/generate-charred-bricks-tile.py`: the tower brick's courses recolored onto the charred stone's ramp, with a few ember pixels in the joints). Replace with hand-drawn art; keep it a seamless, opaque 32x32 tile on the charred palette, then delete the generator.
+
 ### Sea floor sediment
 
 - [ ] **Silt, shell sand, sea clay** — `blocks/silt.png`, `blocks/shell_sand.png`, `blocks/sea_clay.png`.

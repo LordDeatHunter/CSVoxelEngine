@@ -5,7 +5,7 @@ using VoxelEngine.WorldGen.Features;
 
 namespace VoxelEngine.WorldGen.Volcanoes;
 
-/// <summary>Owns the crater funnel, the open dungeon shaft and the deep chamber it descends into on both fills.
+/// <summary>Owns the crater funnel, the dungeon (its shaft and rooms) and the chamber it leads into on both fills.
 /// The ordinary fill/edit hooks do not apply to fresh chunk generation.</summary>
 internal static class VolcanoStamp
 {
@@ -18,11 +18,14 @@ internal static class VolcanoStamp
     private static readonly ushort Wall = ContentRegistry.RequireBlock("charred_stone_wall").Id;
     private static readonly ushort Waystone = ContentRegistry.RequireBlock("waystone_volcano").Id;
     private static readonly ushort WaystoneUpper = ContentRegistry.RequireBlock("waystone_volcano_upper").Id;
+    private static readonly ushort Brick = ContentRegistry.RequireBlock("charred_bricks").Id;
+    private static readonly ushort Paving = ContentRegistry.RequireBlock("cobbled_charred_stone").Id;
+    private static readonly ushort Basalt = ContentRegistry.RequireBlock("basalt").Id;
+    private static readonly ushort Obsidian = ContentRegistry.RequireBlock("obsidian").Id;
+    private static readonly ushort Lantern = ContentRegistry.RequireBlock("lantern").Id;
 
     internal static StampBand WriteBand() => new(
-        Math.Min(VolcanoShape.ChamberBottom,
-            (int)WorldGenerationConfig.VolcanoMinSummit - WorldGenerationConfig.VolcanoCraterDrop
-                - WorldGenerationConfig.VolcanoLiningThickness),
+        Math.Min(VolcanoShape.ChamberBottom, VolcanoShape.ShaftBottom),
         (int)WorldGenerationConfig.VolcanoMaxSummit - WorldGenerationConfig.VolcanoCraterDrop);
 
     /// <summary>The block an owned cell kind is stamped as.</summary>
@@ -36,13 +39,18 @@ internal static class VolcanoStamp
         VolcanoCell.Wall => Wall,
         VolcanoCell.Waystone => Waystone,
         VolcanoCell.WaystoneUpper => WaystoneUpper,
+        VolcanoCell.Brick => Brick,
+        VolcanoCell.Paving => Paving,
+        VolcanoCell.Basalt => Basalt,
+        VolcanoCell.Obsidian => Obsidian,
+        VolcanoCell.Lantern => Lantern,
         _ => Lining
     };
 
     internal static void Stamp(ushort[] blocks, ref byte[]? state, ColumnData column, int x0, int y0, int z0)
     {
         if (WorldSeed.Profile != WorldGenProfile.Dynamic) return;
-        // Every owned XZ point is within 54 blocks of its site center. The chunk-center
+        // Every owned XZ point is within VolcanoShape.DeepReach blocks of its site's axis. The chunk-center
         // offset is < 11, so one cone lookup catches it (minimum cone radius 220).
         var site = VolcanoSites.At(x0 + (Chunk.Size - 1) * 0.5f,
             z0 + (Chunk.Size - 1) * 0.5f);
@@ -68,8 +76,8 @@ internal static class VolcanoStamp
             var chamberX = (long)wx - site.Deep.AxisX;
             var chamberZ = (long)wz - site.Deep.AxisZ;
             if (!VolcanoShape.InCrater(site, wx, wz)
-                && (!site.Deep.Exists || Math.Abs(chamberX) > VolcanoShape.ChamberReach
-                    || Math.Abs(chamberZ) > VolcanoShape.ChamberReach)) continue;
+                && (!site.Deep.Exists || Math.Abs(chamberX) > VolcanoShape.DeepReach
+                    || Math.Abs(chamberZ) > VolcanoShape.DeepReach)) continue;
             var surface = column.Heights[(x << Chunk.SizeShift) | z];
             for (var wy = first; wy <= last; wy++)
             {

@@ -571,18 +571,13 @@ public static class MobConfig
     public const float CaveMagmabornBurnScale = 0.5f;
 
     // --- The volcano dungeon's mobs (CinderKnight, Ashcaller; CaveMobManager through VolcanoShaftSpawns) ---
-    // They spawn only in a volcano's shaft and arena, around a target standing there, on the ramp's floor or the arena
-    // (never in sky light, so the open void's lip counts by block light alone), on the cave mobs' shared spawn turn:
-    // VolcanoSpawnTries random columns VolcanoSpawnMinRadius..VolcanoSpawnMaxRadius from the target, each scanned from
-    // VolcanoSpawnSearchHalfHeight above its feet down twice that. VolcanoAshcallerShare of the spawns are casters, and a
-    // pack holds up to VolcanoPackMaxSize. Their tier is the cave mobs' depth tier (CaveDifficulty), and their base pools
-    // and blows sit above the battle tower's top floors, which come before the dungeon.
-    public const int VolcanoSpawnTries = 20;
-    public const float VolcanoSpawnMinRadius = 8f;
-    public const float VolcanoSpawnMaxRadius = 30f;
-    public const int VolcanoSpawnSearchHalfHeight = 10;
-    public const float VolcanoAshcallerShare = 0.35f;
-    public const int VolcanoPackMaxSize = 2;
+    // They stand only as the garrisons of a volcano dungeon's three halls (VolcanoRooms' posts, raised by
+    // VolcanoGarrisons): a hall's whole garrison rises when a target comes within VolcanoGarrisonRouseBlocks above its
+    // floor, and the hall then stays quiet for VolcanoGarrisonQuietSeconds. Their tier is the hall's place in the
+    // descent (VolcanoShaftSpawns.TierOf), and their base pools and blows sit above the battle tower's top floors,
+    // which come before the dungeon.
+    public const int VolcanoGarrisonRouseBlocks = 12;
+    public const float VolcanoGarrisonQuietSeconds = 1200f;
 
     // The cinder knight: an obsidian-armored brute. Like the magmaborn's, its blow lands at the melee clip's "impact"
     // only on a target still in reach, shoves hard and sets it burning for CinderKnightBurnScale of the effect.

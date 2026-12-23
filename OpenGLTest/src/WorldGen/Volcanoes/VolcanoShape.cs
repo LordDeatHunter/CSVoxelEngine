@@ -15,6 +15,12 @@ internal static class VolcanoShape
     internal static int ChamberTop => CenterY + (HalfHeight - 1) + Shell;
     internal static int ChamberReach => ShellRadii[HalfHeight + Shell];
 
+    /// <summary>The farthest any deep cell (the chamber's shell or a room's) lies from the axis, per horizontal axis.</summary>
+    internal static int DeepReach => Math.Max(ChamberReach, VolcanoShaft.Reach);
+
+    /// <summary>The lowest cell the dungeon's rooms own: under the antechamber's floor.</summary>
+    internal static int ShaftBottom => VolcanoLayout.GateLevel - 2 - WorldGenerationConfig.VolcanoShaftLining;
+
     // The strict ellipsoid inequality is represented exactly by an integer squared-radius
     // limit. A precomputed per-height shell radius keeps integer square roots out of fill loops.
     private static long InteriorLimit(int dy)
@@ -60,7 +66,7 @@ internal static class VolcanoShape
         var chamber = maxY >= ChamberBottom && minY <= ChamberTop
             && minX <= ax + ChamberReach && maxX >= ax - ChamberReach
             && minZ <= az + ChamberReach && maxZ >= az - ChamberReach;
-        var shaft = maxY > CenterY && minY <= VolcanoShaft.ThroatTop(site)
+        var shaft = maxY >= ShaftBottom && minY <= VolcanoShaft.Top(site)
             && minX <= ax + VolcanoShaft.Reach && maxX >= ax - VolcanoShaft.Reach
             && minZ <= az + VolcanoShaft.Reach && maxZ >= az - VolcanoShaft.Reach;
         return chamber || shaft;
@@ -77,7 +83,8 @@ internal static class VolcanoShape
 
     /// <summary>The crater floor's height at a column inside the crater: a funnel falling
     /// <see cref="WorldGenerationConfig.VolcanoFunnelDepth"/> blocks from <see cref="VolcanoSite.Floor"/> at the crater's
-    /// edge to the shaft's throat (<see cref="VolcanoShaft.ThroatTop"/>), flat over the throat itself.</summary>
+    /// edge to the shaft's throat (<see cref="VolcanoShaft.ThroatTop"/>), flat within
+    /// <see cref="VolcanoShaft.ThroatRadius"/> of the center.</summary>
     internal static int CraterFloorAt(VolcanoSite site, float x, float z)
     {
         var r = Distance(site, x, z);
@@ -104,8 +111,8 @@ internal static class VolcanoShape
         return MathUtils.Lerp(site.Floor, shoulder, MathUtils.SmoothStep(wallT));
     }
 
-    /// <summary>Classify the crater funnel, the open dungeon shaft (<see cref="VolcanoShaft"/>) and the chamber it
-    /// descends into. Deep ownership is explicit site data; no profile or column lookup enters this geometry.</summary>
+    /// <summary>Classify the crater funnel, the dungeon (<see cref="VolcanoShaft"/>, its shaft and rooms) and the
+    /// chamber it leads into. Deep ownership is explicit site data; no profile or column lookup enters this geometry.</summary>
     internal static VolcanoCell Classify(VolcanoSite site, int x, int y, int z, int finalHeight)
     {
         if (!site.Exists) return VolcanoCell.None;
@@ -114,15 +121,16 @@ internal static class VolcanoShape
         var dz = (long)z - site.Deep.AxisZ;
         // Reject distant coordinates before squaring: even int endpoints can exceed long
         // when their difference is squared, while no deep cell reaches past this bound.
-        if (dx < -ChamberReach || dx > ChamberReach || dz < -ChamberReach || dz > ChamberReach)
+        var reach = DeepReach;
+        if (dx < -reach || dx > reach || dz < -reach || dz > reach)
             return ClassifyCaldera(site, x, y, z, finalHeight);
         var squared = dx * dx + dz * dz;
         var dy = (long)y - CenterY;
         if (dy > -HalfHeight && dy < HalfHeight && squared <= InteriorLimit((int)dy))
-            return VolcanoShaft.ChamberCell(site, dx, y, dz, squared);
-        if (y > CenterY && y <= VolcanoShaft.ThroatTop(site))
+            return VolcanoArena.ChamberCell(site, dx, y, dz, squared);
+        if (y >= ShaftBottom)
         {
-            var shaft = VolcanoShaft.TubeCell(site, dx, y, dz, squared);
+            var shaft = VolcanoShaft.Cell(site, dx, y, dz, squared);
             if (shaft != VolcanoCell.None) return shaft;
         }
         var caldera = ClassifyCaldera(site, x, y, z, finalHeight);

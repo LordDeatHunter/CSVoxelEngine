@@ -25,17 +25,21 @@ public sealed class VolcanoDeepLavaConsumerTests
             Assert.Equal(-7805, site.Deep.AxisZ);
             var x = site.Deep.AxisX + WorldGenerationConfig.VolcanoArenaRadius + 6;
             var z = site.Deep.AxisZ;
-            const int y = -213;
+            const int y = WorldGenerationConfig.VolcanoChamberLavaSurfaceY + 1;
             Assert.Equal(VolcanoCell.Air, VolcanoShape.Classify(site, x, y, z, site.Floor));
             Assert.Equal(VolcanoCell.Lava, VolcanoShape.Classify(site, x, y - 1, z, site.Floor));
             var lava = ContentRegistry.RequireBlock("lava").Id;
             var lining = ContentRegistry.RequireBlock("charred_stone").Id;
             var calls = 0;
             var fluidCalls = 0;
+            // The chamber lies above the caves' lava (LavaMaxY) now, where no lake floods at all: the pool's own shape
+            // is probed lowered to a depth a lake may fill, so it is the fluid boundary that turns the flood away
+            const int lake = WorldGenerationConfig.LavaMaxY - WorldGenerationConfig.CaveLavaLakeMaxDepth;
+            const int lowered = y - lake;
             ushort Terrain(int px, int py, int pz)
             {
                 calls++;
-                var kind = VolcanoShape.Classify(site, px, py, pz, site.Floor);
+                var kind = VolcanoShape.Classify(site, px, py + lowered, pz, site.Floor);
                 if (kind == VolcanoCell.Lava) fluidCalls++;
                 return kind switch
                 {
@@ -45,9 +49,9 @@ public sealed class VolcanoDeepLavaConsumerTests
                 };
             }
 
-            var cells = CaveLavaLakes.Flood(new CaveLavaLakes.CellPosition(x, y, z), y,
+            var cells = CaveLavaLakes.Flood(new CaveLavaLakes.CellPosition(x, lake, z), lake,
                 x >> WorldGenerationConfig.CaveLavaLakeCellShift,
-                y >> WorldGenerationConfig.CaveLavaLakeCellShift,
+                lake >> WorldGenerationConfig.CaveLavaLakeCellShift,
                 z >> WorldGenerationConfig.CaveLavaLakeCellShift, 1000, Terrain);
             Assert.Empty(cells);
             Assert.Equal(1, fluidCalls);
