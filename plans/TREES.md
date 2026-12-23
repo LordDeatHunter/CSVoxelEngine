@@ -33,6 +33,14 @@ Last full capture (tree rework phase 9, median of three runs): **0.64 ms per gen
 overall, **0.295 ms to grow one tree**, the tree stamp itself ~12 ms/s on the generation workers. Gate used for tree changes: no more than 25 % worse on
 ms/chunk or grow ms/tree.
 
+Baobab landmarks (2026-12-23): the fly-through gained a fourth leg over the seed-1337 savanna (300, -130),
+heading +X. Three runs each of the parent commit and the branch, one at a time on a machine shared with other
+sessions: medians overall **0.478 -> 0.569 ms/chunk** and **1.339 -> 1.325 ms per grown tree**; the savanna leg
+alone **0.197 -> 0.249 ms/chunk** and **0.322 -> 0.348 ms/tree** (the baobab is a bigger grow than the stone pine).
+The run-to-run spread (savanna leg 0.18-0.37 ms/chunk on the parent alone) is wider than either gap, so these sit
+inside the noise; `TreeGenerator.YieldsToLandmark` only checks neighbors whose hash is below the candidate's
+own, already under the density, so its scan costs a few thousand hashes per baobab candidate.
+
 - Cell batches (64x64 XZ) are the cache unit: ~25 misses/s while flying, rotations equal misses
   divided by the 84-insert generation budget (capacity 336 / 4 generations), which is ordinary
   turnover. Forest batch ~21 trees, ~5250 cells (~82 KB); taiga ~79 trees, ~18400 cells (~288 KB);

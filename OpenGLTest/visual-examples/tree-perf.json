@@ -1,5 +1,5 @@
 {
-  // Tree worldgen perf fly-through: a fixed path over forest, taiga and desert that forces chunk
+  // Tree worldgen perf fly-through: a fixed path over forest, taiga, desert and savanna that forces chunk
   // streaming (and the far-LOD canopy sweep) through each tree species' biome.
   // Run from OpenGLTest/ with
   //   VOXEL_DEBUG=1 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tree-perf.json
@@ -13,6 +13,8 @@
   //     within 128 blocks is taiga); heading -Z stays taiga for the whole leg.
   //   desert (584, 1288), ground 14, the interior desert nearest the origin; heading +X is ~90 %
   //     desert. (biomes.json's (3, -2224) is forest since the temperature-band change.)
+  //   savanna (300, -130), ground 11, the savanna nearest the origin (stone pines and the baobab
+  //     landmarks); heading +X crosses it and the land beyond, since no savanna is 960 blocks wide.
   // Flight sprint is 80 blocks/s, so each 12 s leg covers ~960 blocks and keeps the generation
   // workers saturated. The window closes itself after the last step.
   "steps": [
@@ -24,6 +26,9 @@
     { "op": "wait", "seconds": 8 },
     { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 12 },
     { "op": "teleport", "pos": [584.5, 60.5, 1288.5], "yaw": 0, "pitch": -20 },
+    { "op": "wait", "seconds": 8 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 12 },
+    { "op": "teleport", "pos": [300.5, 60.5, -130.5], "yaw": 0, "pitch": -20 },
     { "op": "wait", "seconds": 8 },
     { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 12 },
     { "op": "screenshot", "name": "tree_perf_end" }
