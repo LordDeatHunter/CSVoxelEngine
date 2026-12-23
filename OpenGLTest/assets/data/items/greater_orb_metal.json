@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of metal (its glow from items_emissive/greater_orb_metal.png)
+  "name": "Greater Metal Orb",
+  "description": "Shards that stick and draw storms. Greater: its shards split on impact.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_metal.png"
+}

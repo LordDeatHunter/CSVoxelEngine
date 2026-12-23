@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Items;
@@ -21,7 +22,11 @@ public sealed class StaffItem : Item
         MaxStages = spec.StaffStages;
         ReagentSockets = spec.StaffReagents;
         AllowedTags = spec.StaffTags ?? new HashSet<string>(StringComparer.Ordinal);
+        Arcana = spec.StaffArcana;
     }
+
+    /// <summary>What the staff holds of the new magic's spell circles (its <c>staff.arcana</c>), or null when it holds none.</summary>
+    public StaffArcanaLimits? Arcana { get; }
 
     /// <summary>How many spell recipes the staff holds, one per slot.</summary>
     public int Slots { get; }

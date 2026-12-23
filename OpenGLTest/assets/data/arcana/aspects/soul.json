@@ -1,0 +1,30 @@
+{
+  "name": "Soul",
+  "adjective": "Willful",
+  "description": "Gives a spell a will of its own.",
+  "color": "#E58AD8",
+  "group": "worldly",
+  "opposite": "metal",
+  "studies": 5,
+  "heart": {
+    "form": "spirit",
+    "noun": "Spirit",
+    "text": "a small helper spirit",
+    "held": false,
+    "cost": 10,
+    "power": 3,
+    "reach": 16,
+    "size": 0.8,
+    "duration": 12
+  },
+  "ring": {
+    "seek": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "leech": 1
+    },
+    "text": "its spirit feeds you"
+  }
+}

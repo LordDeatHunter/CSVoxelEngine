@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of gravity, a aspect (its glow from items_emissive/orb_gravity.png)
+  "name": "Gravity Orb",
+  "description": "Lifts, slams and flips. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_gravity.png"
+}

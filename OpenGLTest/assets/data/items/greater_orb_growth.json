@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of growth (its glow from items_emissive/greater_orb_growth.png)
+  "name": "Greater Growth Orb",
+  "description": "Roots mobs and grows plants. Greater: leaves a patch of rooting vines.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_growth.png"
+}

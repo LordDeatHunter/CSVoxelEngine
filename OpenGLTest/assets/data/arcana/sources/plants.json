@@ -1,0 +1,274 @@
+{
+  // Raw aspects of plants and wood that no recipe makes.
+  "things": {
+    "flower": {
+      "growth": 8,
+      "light": 4
+    },
+    "poppy": {
+      "growth": 8,
+      "blood": 4
+    },
+    "buttercup": {
+      "growth": 8,
+      "light": 4
+    },
+    "cornflower": {
+      "growth": 8,
+      "water": 4
+    },
+    "lupine": {
+      "growth": 8,
+      "air": 4
+    },
+    "sunflower": {
+      "growth": 8,
+      "light": 8
+    },
+    "sunflower_top": {
+      "growth": 8,
+      "light": 8
+    },
+    "desert_flower": {
+      "growth": 8,
+      "fire": 4
+    },
+    "desert_marigold": {
+      "growth": 8,
+      "fire": 4
+    },
+    "globemallow": {
+      "growth": 8,
+      "fire": 4
+    },
+    "cactus_flower": {
+      "growth": 8,
+      "water": 4
+    },
+    "cactus": {
+      "growth": 8,
+      "water": 4,
+      "blood": 4
+    },
+    "small_cactus": {
+      "growth": 8,
+      "water": 4
+    },
+    "barrel_cactus": {
+      "growth": 8,
+      "water": 8
+    },
+    "agave": {
+      "growth": 8,
+      "water": 4
+    },
+    "tall_grass": {
+      "growth": 8,
+      "air": 4
+    },
+    "fern": {
+      "growth": 8,
+      "time": 4
+    },
+    "tall_fern": {
+      "growth": 12,
+      "time": 4
+    },
+    "tall_fern_top": {
+      "growth": 12,
+      "time": 4
+    },
+    "dry_grass": {
+      "growth": 4,
+      "air": 4,
+      "fire": 4
+    },
+    "frost_grass": {
+      "growth": 4,
+      "frost": 8
+    },
+    "frost_fern": {
+      "growth": 8,
+      "frost": 8
+    },
+    "glow_fern": {
+      "growth": 8,
+      "light": 8
+    },
+    "dead_shrub": {
+      "growth": 4,
+      "time": 4,
+      "hunger": 4
+    },
+    "desert_shrub": {
+      "growth": 8,
+      "air": 4
+    },
+    "bush": {
+      "growth": 12
+    },
+    "reed": {
+      "growth": 8,
+      "water": 4,
+      "echo": 4
+    },
+    "kelp": {
+      "water": 8,
+      "growth": 8
+    },
+    "seagrass": {
+      "water": 8,
+      "growth": 4
+    },
+    "sea_moss": {
+      "water": 8,
+      "growth": 8
+    },
+    "lily_pad": {
+      "water": 8,
+      "growth": 4
+    },
+    "flowering_lily_pad": {
+      "water": 8,
+      "growth": 8,
+      "light": 4
+    },
+    "hanging_moss": {
+      "growth": 8,
+      "water": 4,
+      "time": 4
+    },
+    "cliff_vine": {
+      "growth": 8,
+      "gravity": 4
+    },
+    "jungle_vine": {
+      "growth": 12,
+      "gravity": 4
+    },
+    "sky_vine": {
+      "growth": 8,
+      "air": 8,
+      "gravity": 4
+    },
+    "hell_vine": {
+      "growth": 8,
+      "fire": 8,
+      "hunger": 4
+    },
+    "glow_mushroom": {
+      "growth": 8,
+      "light": 8,
+      "void": 4
+    },
+    "fungal_cap": {
+      "growth": 12,
+      "void": 4
+    },
+    "fungal_glow": {
+      "growth": 8,
+      "light": 12
+    },
+    "glow_moss": {
+      "growth": 8,
+      "light": 8
+    },
+    "fungal_moss": {
+      "growth": 8,
+      "void": 4
+    },
+    "wild_wheat": {
+      "growth": 8,
+      "air": 4
+    },
+    "wild_barley": {
+      "growth": 8,
+      "earth": 4
+    },
+    "wheat_crop": {
+      "growth": 12,
+      "air": 4
+    },
+    "barley_crop": {
+      "growth": 12,
+      "earth": 4
+    },
+    "cotton_plant": {
+      "growth": 8,
+      "air": 8
+    },
+    "hanging_apple": {
+      "growth": 8,
+      "water": 4
+    },
+    "hanging_dates": {
+      "growth": 8,
+      "fire": 4
+    },
+    "coral_amber": {
+      "water": 12,
+      "earth": 4,
+      "light": 4
+    },
+    "coral_blue": {
+      "water": 12,
+      "earth": 4,
+      "frost": 4
+    },
+    "coral_rose": {
+      "water": 12,
+      "earth": 4,
+      "blood": 4
+    },
+    "ember_bloom": {
+      "fire": 12,
+      "growth": 8,
+      "light": 8
+    },
+    "magic_stalk_log": {
+      "growth": 20,
+      "soul": 8,
+      "gravity": 8,
+      "growth+": 4
+    },
+    "magic_stalk_leaves": {
+      "growth": 16,
+      "soul": 4,
+      "air": 4
+    },
+    "magic_stalk_pad": {
+      "growth": 16,
+      "soul": 8,
+      "gravity": 4,
+      "growth+": 4
+    },
+    "mangrove_roots": {
+      "growth": 12,
+      "water": 8
+    },
+    "branch_pile": {
+      "growth": 8,
+      "air": 4
+    },
+    "crystal_log": {
+      "growth": 8,
+      "light": 12,
+      "mirror": 8
+    },
+    "crystal_leaves": {
+      "growth": 8,
+      "light": 8,
+      "mirror": 4
+    },
+    "charred_log": {
+      "growth": 4,
+      "fire": 8,
+      "time": 4
+    },
+    "fungal_log": {
+      "growth": 12,
+      "void": 4,
+      "earth": 4
+    }
+  }
+}

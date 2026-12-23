@@ -1,0 +1,29 @@
+{
+  "name": "Storm",
+  "adjective": "Shocking",
+  "description": "Jumps from target to target.",
+  "color": "#F5E14A",
+  "group": "force",
+  "studies": 6,
+  "heart": {
+    "form": "chain",
+    "noun": "Bolt",
+    "text": "a bolt that chains from target to target",
+    "held": false,
+    "cost": 8,
+    "power": 7,
+    "reach": 18,
+    "size": 0.3,
+    "duration": 0
+  },
+  "ring": {
+    "chain": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "skyfall": 1
+    },
+    "text": "calls a bolt from the sky"
+  }
+}

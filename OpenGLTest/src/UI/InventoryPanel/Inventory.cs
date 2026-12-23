@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
@@ -819,6 +820,13 @@ public class Inventory
         if (learned) KnownPartsVersion++;
         return learned;
     }
+
+    /// <summary>
+    /// The player's study of the new magic: scanned things, learned aspects, discovered spells. Saved beside the inventory
+    /// in <c>player.json</c> (<see cref="PlayerSaveData.Arcana"/>), not in <see cref="Export"/>, so the inventory snapshot
+    /// a server sends is unchanged by it.
+    /// </summary>
+    public ArcanaStudy Arcana { get; } = new();
 
     /// <summary>Moves whenever the studied items really change, so an open codex rebuilds its pages only then.</summary>
     public int StudiedVersion { get; private set; }

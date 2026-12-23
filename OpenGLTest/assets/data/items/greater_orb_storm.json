@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of storm (its glow from items_emissive/greater_orb_storm.png)
+  "name": "Greater Storm Orb",
+  "description": "Jumps from target to target. Greater: calls a bolt from the sky.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_storm.png"
+}

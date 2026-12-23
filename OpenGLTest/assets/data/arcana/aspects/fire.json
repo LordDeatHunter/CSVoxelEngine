@@ -1,0 +1,30 @@
+{
+  "name": "Fire",
+  "adjective": "Burning",
+  "description": "Burns what it touches.",
+  "color": "#FF6A1F",
+  "group": "everyday",
+  "opposite": "frost",
+  "studies": 4,
+  "heart": {
+    "form": "spray",
+    "noun": "Spray",
+    "text": "a spray of flame",
+    "held": true,
+    "cost": 4,
+    "power": 2,
+    "reach": 6,
+    "size": 1,
+    "duration": 0
+  },
+  "ring": {
+    "burn": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "linger": 1
+    },
+    "text": "leaves burning ground"
+  }
+}

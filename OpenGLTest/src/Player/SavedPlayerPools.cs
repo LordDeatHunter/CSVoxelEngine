@@ -13,7 +13,7 @@ namespace VoxelEngine.Player;
 internal static class SavedPlayerPools
 {
     /// <summary>
-    /// Imports the inventory, sizes the mana pool for its known spell parts, then restores health and
+    /// Imports the inventory and the arcana study, sizes the mana pool for its known spell parts, then restores health and
     /// mana. The known count must size the pool before the saved mana is clamped into it, or a pool that
     /// had grown past the starting max would come back clamped down.
     /// </summary>
@@ -21,6 +21,7 @@ internal static class SavedPlayerPools
     {
         if (saved.Inventory is { } data)
             inventory.Import(data);
+        inventory.Arcana.Import(saved.Arcana);
         KnownSpellParts.SizeMana(inventory, health.Mana);
         // Worn gear sizes the pools too, before the saved health and mana are clamped into them
         health.ApplyGear(inventory.Equipment, simulatesMana: true);

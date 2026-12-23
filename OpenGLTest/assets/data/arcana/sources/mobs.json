@@ -1,0 +1,404 @@
+{
+  // Every mob, by entity file name. Bosses and rare mobs carry greater aspects (key ending in +).
+  "things": {
+    "mob/ash_moth": {
+      "fire": 8,
+      "air": 8
+    },
+    "mob/ashcaller": {
+      "fire": 12,
+      "void": 12,
+      "soul": 8,
+      "void+": 4
+    },
+    "mob/bat": {
+      "air": 8,
+      "echo": 12
+    },
+    "mob/beetle": {
+      "earth": 8,
+      "metal": 4
+    },
+    "mob/boar": {
+      "blood": 8,
+      "earth": 8
+    },
+    "mob/butterfly": {
+      "air": 8,
+      "growth": 8,
+      "light": 4
+    },
+    "mob/camel": {
+      "earth": 8,
+      "water": 8
+    },
+    "mob/catfish": {
+      "water": 12,
+      "earth": 4
+    },
+    "mob/cave_bat": {
+      "echo": 16,
+      "void": 4,
+      "air": 4
+    },
+    "mob/cave_rat": {
+      "hunger": 12,
+      "earth": 4
+    },
+    "mob/centipede": {
+      "hunger": 8,
+      "earth": 8,
+      "blood": 4
+    },
+    "mob/cinder_beetle": {
+      "fire": 12,
+      "earth": 8
+    },
+    "mob/cinder_knight": {
+      "fire": 16,
+      "metal": 12,
+      "soul": 8
+    },
+    "mob/cinderwitch": {
+      "fire": 16,
+      "soul": 12,
+      "void": 8
+    },
+    "mob/cloudgolem": {
+      "air": 20,
+      "storm": 12,
+      "gravity": 12,
+      "air+": 8,
+      "gravity+": 4
+    },
+    "mob/cod": {
+      "water": 12
+    },
+    "mob/corpse_bloom": {
+      "growth": 16,
+      "hunger": 12,
+      "soul": 8,
+      "growth+": 4
+    },
+    "mob/crab": {
+      "water": 8,
+      "earth": 4,
+      "metal": 4
+    },
+    "mob/crow": {
+      "air": 8,
+      "void": 4,
+      "echo": 4
+    },
+    "mob/crystal_snail": {
+      "light": 12,
+      "mirror": 8,
+      "earth": 4
+    },
+    "mob/dart_frog": {
+      "water": 8,
+      "blood": 8,
+      "growth": 4
+    },
+    "mob/deer": {
+      "growth": 8,
+      "blood": 8,
+      "air": 4
+    },
+    "mob/dire_boar": {
+      "blood": 16,
+      "earth": 12,
+      "blood+": 4
+    },
+    "mob/dragonfly": {
+      "air": 12,
+      "mirror": 4,
+      "water": 4
+    },
+    "mob/duck": {
+      "water": 8,
+      "air": 8
+    },
+    "mob/dung_beetle": {
+      "earth": 12,
+      "hunger": 4
+    },
+    "mob/earthworm": {
+      "earth": 12,
+      "growth": 8
+    },
+    "mob/ember_fly": {
+      "fire": 8,
+      "light": 8,
+      "air": 4
+    },
+    "mob/ember_moth": {
+      "fire": 8,
+      "light": 4,
+      "air": 8
+    },
+    "mob/fire_salamander": {
+      "fire": 16,
+      "blood": 4,
+      "time": 4
+    },
+    "mob/fire_wisp": {
+      "fire": 12,
+      "soul": 12,
+      "light": 4
+    },
+    "mob/firefly": {
+      "light": 12,
+      "air": 4
+    },
+    "mob/frog": {
+      "water": 8,
+      "growth": 8
+    },
+    "mob/frost_moth": {
+      "frost": 12,
+      "air": 8,
+      "frost+": 4
+    },
+    "mob/galeraptor": {
+      "air": 16,
+      "storm": 8,
+      "blood": 8
+    },
+    "mob/goblin": {
+      "earth": 8,
+      "metal": 4,
+      "hunger": 8
+    },
+    "mob/goblin_chieftain": {
+      "earth": 12,
+      "metal": 12,
+      "blood": 8,
+      "metal+": 4
+    },
+    "mob/grasshopper": {
+      "growth": 8,
+      "air": 8
+    },
+    "mob/hellbrute": {
+      "fire": 16,
+      "earth": 12,
+      "blood": 12
+    },
+    "mob/hermit_crab": {
+      "water": 8,
+      "earth": 8
+    },
+    "mob/hummingbird": {
+      "air": 12,
+      "growth": 8,
+      "time": 4
+    },
+    "mob/jellyfish": {
+      "water": 12,
+      "storm": 8,
+      "light": 4
+    },
+    "mob/jerboa": {
+      "earth": 8,
+      "air": 8
+    },
+    "mob/jungle_stalker": {
+      "growth": 12,
+      "blood": 12,
+      "hunger": 8
+    },
+    "mob/king_crab": {
+      "water": 20,
+      "earth": 12,
+      "metal": 12,
+      "water+": 8
+    },
+    "mob/ladybug": {
+      "growth": 8,
+      "light": 4
+    },
+    "mob/lizard": {
+      "earth": 8,
+      "fire": 4,
+      "time": 4
+    },
+    "mob/magma_elemental": {
+      "fire": 32,
+      "earth": 24,
+      "soul": 12,
+      "fire+": 12,
+      "earth+": 8
+    },
+    "mob/magmaborn": {
+      "fire": 16,
+      "earth": 12
+    },
+    "mob/moth": {
+      "air": 8,
+      "light": 4,
+      "void": 4
+    },
+    "mob/mountain_goat": {
+      "earth": 12,
+      "air": 8
+    },
+    "mob/mouse": {
+      "growth": 4,
+      "hunger": 8
+    },
+    "mob/owl": {
+      "air": 8,
+      "echo": 8,
+      "time": 4
+    },
+    "mob/parrot": {
+      "air": 8,
+      "echo": 8,
+      "growth": 4
+    },
+    "mob/penguin": {
+      "frost": 12,
+      "water": 8
+    },
+    "mob/plague_rat": {
+      "hunger": 16,
+      "blood": 8,
+      "void": 4
+    },
+    "mob/salmon": {
+      "water": 12,
+      "time": 4
+    },
+    "mob/sandworm": {
+      "hunger": 24,
+      "earth": 20,
+      "echo": 12,
+      "hunger+": 8,
+      "earth+": 8
+    },
+    "mob/scarab": {
+      "earth": 12,
+      "time": 8,
+      "soul": 4
+    },
+    "mob/scorchback": {
+      "fire": 16,
+      "earth": 8,
+      "metal": 4
+    },
+    "mob/scorpion": {
+      "blood": 12,
+      "fire": 4,
+      "earth": 8
+    },
+    "mob/seagull": {
+      "air": 12,
+      "water": 8
+    },
+    "mob/shardling": {
+      "light": 12,
+      "mirror": 12,
+      "earth": 8,
+      "mirror+": 4
+    },
+    "mob/shark": {
+      "water": 16,
+      "blood": 12,
+      "hunger": 12
+    },
+    "mob/skeleton": {
+      "soul": 12,
+      "time": 8,
+      "earth": 4
+    },
+    "mob/skeleton_king": {
+      "soul": 32,
+      "time": 20,
+      "metal": 12,
+      "soul+": 12,
+      "time+": 8
+    },
+    "mob/skeleton_warrior": {
+      "soul": 12,
+      "time": 8,
+      "metal": 8
+    },
+    "mob/skull_crab": {
+      "soul": 8,
+      "water": 8,
+      "earth": 4
+    },
+    "mob/sky_jellyfish": {
+      "air": 12,
+      "storm": 12,
+      "light": 8,
+      "storm+": 4
+    },
+    "mob/slime": {
+      "water": 12,
+      "growth": 8,
+      "gravity": 4
+    },
+    "mob/snail": {
+      "growth": 8,
+      "water": 4,
+      "time": 4
+    },
+    "mob/snow_hare": {
+      "frost": 8,
+      "air": 8
+    },
+    "mob/spider": {
+      "hunger": 12,
+      "blood": 4,
+      "air": 4
+    },
+    "mob/spider_broodmother": {
+      "hunger": 24,
+      "blood": 16,
+      "soul": 8,
+      "hunger+": 8,
+      "blood+": 8
+    },
+    "mob/spiderling": {
+      "hunger": 8,
+      "blood": 4
+    },
+    "mob/sporeling": {
+      "growth": 12,
+      "void": 8,
+      "hunger": 4
+    },
+    "mob/squirrel": {
+      "growth": 8,
+      "air": 4
+    },
+    "mob/trout": {
+      "water": 12
+    },
+    "mob/tumbleweed": {
+      "air": 12,
+      "growth": 4,
+      "earth": 4
+    },
+    "mob/tuna": {
+      "water": 16
+    },
+    "mob/venom_spitter": {
+      "blood": 12,
+      "hunger": 8,
+      "water": 4
+    },
+    "mob/water_strider": {
+      "water": 8,
+      "gravity": 8,
+      "air": 4
+    },
+    "mob/wind_seed": {
+      "air": 12,
+      "growth": 8,
+      "gravity": 4
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of fire (its glow from items_emissive/greater_orb_fire.png)
+  "name": "Greater Fire Orb",
+  "description": "Burns what it touches. Greater: leaves burning ground.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_fire.png"
+}

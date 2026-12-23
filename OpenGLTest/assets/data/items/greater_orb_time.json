@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of time (its glow from items_emissive/greater_orb_time.png)
+  "name": "Greater Time Orb",
+  "description": "Echoes spells and slows the world. Greater: leaves a slow-time bubble where it lands.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_time.png"
+}

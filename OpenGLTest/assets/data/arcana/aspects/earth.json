@@ -1,0 +1,30 @@
+{
+  "name": "Earth",
+  "adjective": "Stony",
+  "description": "Heavy and solid.",
+  "color": "#A8743F",
+  "group": "everyday",
+  "opposite": "air",
+  "studies": 4,
+  "heart": {
+    "form": "boulder",
+    "noun": "Boulder",
+    "text": "a thrown boulder",
+    "held": false,
+    "cost": 8,
+    "power": 8,
+    "reach": 16,
+    "size": 0.8,
+    "duration": 0
+  },
+  "ring": {
+    "heavy": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "split": 1
+    },
+    "text": "splits its boulder on impact"
+  }
+}

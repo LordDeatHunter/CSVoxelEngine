@@ -1,0 +1,21 @@
+{
+  "name": "Eclipse",
+  "adjective": "Eclipsed",
+  "description": "A dark that pulls and drinks.",
+  "color": "#2A1220",
+  "parents": [
+    "blood",
+    "void"
+  ],
+  "ring": {
+    "leech": 1,
+    "pull": 1,
+    "blind": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

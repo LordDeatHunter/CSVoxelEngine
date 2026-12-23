@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Particles;
 using VoxelEngine.Simulation.Maps;
 
@@ -66,6 +67,7 @@ public static class ItemFactory
         int StaffStages = 1,
         int StaffReagents = 0,
         IReadOnlySet<string>? StaffTags = null,
+        StaffArcanaLimits? StaffArcana = null,
         float RestoresMana = 0f,
         int Heals = 0,
         Rarity Rarity = Rarity.Common,

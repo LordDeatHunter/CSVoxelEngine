@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of light, a aspect (its glow from items_emissive/orb_light.png)
+  "name": "Light Orb",
+  "description": "Beams, motes and blinding. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_light.png"
+}

@@ -431,6 +431,23 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 
 ## UI
 
+- [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
+  `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
+  delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour
+  (`#18121E`), light from the top left, the aspect's main color as the dominant one, a silhouette of its own.
+- [ ] **Orbs** — `items/orb_empty.png`, `items/orb_<name>.png` (27), `items/greater_orb_empty.png`,
+  `items/greater_orb_<name>.png` (17), their masks under `items_emissive/` and `arcana/orb_fill.png` (5 frames of
+  32x32), all from `tools/generate-arcana-orbs.py` (interiors are pixel maps in the script). Redraw by hand and
+  delete the map from the generator. Keep: 32x32, the shared glass shell at the same place (22-texel disc centered
+  on the sprite; two texels higher on the greater orbs, in a brass setting that leaves the interior clear), a mask per filled orb that is
+  white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
+- [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
+  `gas_top.png`, `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py` (noise
+  fields from `tools/arcana-fx-src/`). Replace a strip with drawn frames and take it out of the generator's tables.
+  Keep: equal square frames side by side, hard alpha, the JSON beside it in step with the PNG, loops that close,
+  one-shots that end on an empty frame, the five tiling bodies seamless along x, `gas` seamless in x, y and time
+  and in grays, `gas_top` seamless in x with the gas tile's bottom row, `tip_glow` in grays.
+
 Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
 the placeholders back (`--check` compares).

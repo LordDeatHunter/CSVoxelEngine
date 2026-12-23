@@ -1,0 +1,30 @@
+{
+  "name": "Hunger",
+  "adjective": "Ravenous",
+  "description": "Grows by eating; turns on you if starved.",
+  "color": "#7E8F1E",
+  "group": "oddity",
+  "opposite": "growth",
+  "studies": 6,
+  "heart": {
+    "form": "maw",
+    "noun": "Maw",
+    "text": "a maw that seeks food",
+    "held": false,
+    "cost": 8,
+    "power": 4,
+    "reach": 14,
+    "size": 1,
+    "duration": 3
+  },
+  "ring": {
+    "devour": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "leech": 1
+    },
+    "text": "feeds the caster what it eats"
+  }
+}

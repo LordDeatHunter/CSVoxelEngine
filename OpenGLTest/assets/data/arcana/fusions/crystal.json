@@ -1,0 +1,21 @@
+{
+  "name": "Crystal",
+  "adjective": "Crystalline",
+  "description": "Glowing shards that split.",
+  "color": "#A6F0E8",
+  "parents": [
+    "earth",
+    "light"
+  ],
+  "ring": {
+    "heavy": 1,
+    "glow": 1,
+    "split": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

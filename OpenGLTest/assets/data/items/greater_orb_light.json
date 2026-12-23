@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of light (its glow from items_emissive/greater_orb_light.png)
+  "name": "Greater Light Orb",
+  "description": "Beams, motes and blinding. Greater: flashes; blinds what it reaches.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_light.png"
+}

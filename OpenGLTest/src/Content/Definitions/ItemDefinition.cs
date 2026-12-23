@@ -361,6 +361,25 @@ public sealed class ItemDefinition
 
         /// <summary>How many reagents each stage of a spell bound to it may hold, 0..<see cref="SpellConfig.MaxReagentSockets"/>; default 0.</summary>
         public int? Reagents { get; set; }
+
+        /// <summary>What the staff holds of the new magic's spell circles; omitted for a staff that holds none.</summary>
+        public StaffArcanaDefinition? Arcana { get; set; }
+    }
+
+    /// <summary>The <c>staff.arcana</c> object, compiled by <see cref="VoxelEngine.Content.Arcana.StaffArcanaParser"/>.</summary>
+    public sealed class StaffArcanaDefinition
+    {
+        /// <summary>How many spell circles it holds, one per slot; 1..<see cref="SpellConfig.StaffMaxSlots"/>.</summary>
+        public int? Spells { get; set; }
+
+        /// <summary>Ring places a circle on it may fill, 0..4.</summary>
+        public int? Ring { get; set; }
+
+        /// <summary>The aspect groups it channels (<c>everyday</c>, <c>force</c>, <c>oddity</c>, <c>worldly</c>).</summary>
+        public string[]? Groups { get; set; }
+
+        /// <summary>The highest orb tier it channels: 1 (normal only) or 2 (greater too).</summary>
+        public int? Tier { get; set; }
     }
 
     /// <summary>Rarity name (<c>common</c> to <c>legendary</c>); omitted means common.</summary>

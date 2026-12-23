@@ -1,0 +1,302 @@
+{
+  // Raw aspects of the world's blocks: stone, soils, ores, fluids, realm rock and cave details. A thing listed here wins over its recipes and families.
+  "things": {
+    "stone": {
+      "earth": 16
+    },
+    "cobblestone": {
+      "earth": 16
+    },
+    "dirt": {
+      "earth": 12,
+      "growth": 4
+    },
+    "grass": {
+      "earth": 8,
+      "growth": 12
+    },
+    "sand": {
+      "earth": 8,
+      "air": 4
+    },
+    "red_sand": {
+      "earth": 8,
+      "fire": 4,
+      "air": 4
+    },
+    "gravel": {
+      "earth": 12,
+      "echo": 4
+    },
+    "sea_clay": {
+      "earth": 8,
+      "water": 8
+    },
+    "ochre_clay": {
+      "earth": 12,
+      "fire": 4
+    },
+    "fireclay": {
+      "earth": 12,
+      "fire": 8
+    },
+    "mud": {
+      "water": 8,
+      "earth": 8
+    },
+    "jungle_mud": {
+      "water": 8,
+      "earth": 8,
+      "growth": 4
+    },
+    "silt": {
+      "water": 8,
+      "earth": 8
+    },
+    "shell_sand": {
+      "earth": 8,
+      "water": 4,
+      "echo": 4
+    },
+    "snow": {
+      "frost": 12,
+      "air": 4
+    },
+    "ice": {
+      "frost": 16,
+      "water": 8,
+      "mirror": 4
+    },
+    "permafrost": {
+      "frost": 16,
+      "earth": 12,
+      "time": 4
+    },
+    "frost_stone": {
+      "frost": 8,
+      "earth": 12
+    },
+    "basalt": {
+      "earth": 16,
+      "fire": 4
+    },
+    "obsidian": {
+      "earth": 12,
+      "fire": 8,
+      "mirror": 12,
+      "mirror+": 4
+    },
+    "limestone": {
+      "earth": 12,
+      "water": 4,
+      "time": 4
+    },
+    "rock_salt": {
+      "earth": 8,
+      "water": 4,
+      "hunger": 8
+    },
+    "hellrock": {
+      "fire": 12,
+      "earth": 8,
+      "void": 4
+    },
+    "scorched_hellrock": {
+      "fire": 16,
+      "earth": 8,
+      "void": 4
+    },
+    "charred_stone": {
+      "fire": 8,
+      "earth": 12,
+      "void": 4
+    },
+    "cinder_soil": {
+      "fire": 8,
+      "earth": 8,
+      "growth": 4
+    },
+    "magma_block": {
+      "fire": 20,
+      "earth": 12
+    },
+    "lava": {
+      "fire": 24,
+      "earth": 8
+    },
+    "water": {
+      "water": 20
+    },
+    "cloud_block": {
+      "air": 16,
+      "water": 8,
+      "gravity": 8
+    },
+    "crystal_block": {
+      "light": 16,
+      "mirror": 12,
+      "earth": 8,
+      "light+": 4
+    },
+    "ember_crystal": {
+      "fire": 16,
+      "light": 12,
+      "soul": 4
+    },
+    "fungal_soil": {
+      "growth": 12,
+      "earth": 8,
+      "void": 4
+    },
+    "farmland": {
+      "earth": 8,
+      "growth": 8,
+      "water": 4
+    },
+    "overgrown_stone": {
+      "earth": 12,
+      "growth": 8
+    },
+    "mossy_cobblestone": {
+      "earth": 12,
+      "growth": 8,
+      "time": 4
+    },
+    "bone_pile": {
+      "soul": 12,
+      "time": 8,
+      "earth": 4
+    },
+    "bleached_skull": {
+      "soul": 16,
+      "time": 8
+    },
+    "cobweb": {
+      "hunger": 8,
+      "air": 4,
+      "soul": 4
+    },
+    "temp_web": {
+      "hunger": 8,
+      "air": 4
+    },
+    "spider_egg_sac": {
+      "hunger": 12,
+      "growth": 8,
+      "blood": 4
+    },
+    "stalactite": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
+    "stalagmite": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
+    "frost_stone_stalactite": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
+    "frost_stone_stalagmite": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
+    "sandstone_stalactite": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
+    "sandstone_stalagmite": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
+    "tower_forcefield": {
+      "light": 16,
+      "void": 12,
+      "soul": 8
+    },
+    "tower_altar": {
+      "soul": 20,
+      "time": 12,
+      "blood": 8
+    },
+    "amethyst_ore": {
+      "earth": 8,
+      "light": 12,
+      "mirror": 8
+    },
+    "jade_ore": {
+      "earth": 8,
+      "growth": 8,
+      "soul": 8
+    },
+    "coal_ore": {
+      "earth": 12,
+      "fire": 12
+    },
+    "cinnabar_ore": {
+      "earth": 8,
+      "fire": 8,
+      "blood": 8
+    },
+    "malachite_ore": {
+      "earth": 12,
+      "metal": 8,
+      "storm": 4
+    },
+    "vulcanite_ore": {
+      "fire": 16,
+      "metal": 16,
+      "earth": 8,
+      "metal+": 4
+    },
+    "gold_ore": {
+      "earth": 8,
+      "metal": 12,
+      "light": 8
+    },
+    "galena_ore": {
+      "earth": 12,
+      "metal": 12,
+      "gravity": 8
+    },
+    "argentite_ore": {
+      "earth": 8,
+      "metal": 12,
+      "light": 4,
+      "soul": 4
+    },
+    "hematite_ore": {
+      "earth": 12,
+      "metal": 12,
+      "blood": 4
+    },
+    "cassiterite_ore": {
+      "earth": 12,
+      "metal": 12,
+      "echo": 4
+    },
+    "tattered_canvas": {
+      "air": 8,
+      "time": 8
+    },
+    "clay_pot": {
+      "earth": 8,
+      "time": 8
+    },
+    "clay_urn": {
+      "earth": 8,
+      "time": 8,
+      "soul": 4
+    },
+    "chain": {
+      "metal": 12,
+      "gravity": 4
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of gravity (its glow from items_emissive/greater_orb_gravity.png)
+  "name": "Greater Gravity Orb",
+  "description": "Lifts, slams and flips. Greater: draws what it lifts to its center.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_gravity.png"
+}

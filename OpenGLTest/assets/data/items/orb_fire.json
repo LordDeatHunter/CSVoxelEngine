@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of fire, a aspect (its glow from items_emissive/orb_fire.png)
+  "name": "Fire Orb",
+  "description": "Burns what it touches. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_fire.png"
+}

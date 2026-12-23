@@ -1,0 +1,736 @@
+{
+  // Raw aspects of found, dropped and looted items, and of a few crafted ones whose aspect is not in their inputs (a clock keeps time).
+  "things": {
+    "coal": {
+      "fire": 16,
+      "earth": 4
+    },
+    "flint": {
+      "earth": 8,
+      "fire": 4
+    },
+    "bone": {
+      "soul": 8,
+      "earth": 4,
+      "time": 4
+    },
+    "feather": {
+      "air": 12,
+      "growth": 4
+    },
+    "hide": {
+      "blood": 8,
+      "growth": 4
+    },
+    "slimeball": {
+      "water": 8,
+      "growth": 4,
+      "gravity": 4
+    },
+    "spider_silk": {
+      "air": 8,
+      "hunger": 8
+    },
+    "royal_silk": {
+      "air": 12,
+      "hunger": 12,
+      "soul": 8,
+      "hunger+": 4
+    },
+    "jellyfish_gel": {
+      "water": 12,
+      "light": 8,
+      "storm": 4
+    },
+    "cloud_shard": {
+      "air": 16,
+      "gravity": 12,
+      "air+": 4
+    },
+    "ember_shard": {
+      "fire": 16,
+      "light": 8
+    },
+    "ember_heart": {
+      "fire": 24,
+      "soul": 12,
+      "fire+": 8
+    },
+    "wisp_ember": {
+      "fire": 12,
+      "soul": 16,
+      "soul+": 4
+    },
+    "dragonfly_wing": {
+      "air": 12,
+      "mirror": 8
+    },
+    "boar_tusk": {
+      "earth": 8,
+      "blood": 8
+    },
+    "dire_tusk": {
+      "earth": 12,
+      "blood": 12,
+      "blood+": 4
+    },
+    "crab_claw": {
+      "water": 8,
+      "earth": 4,
+      "metal": 4
+    },
+    "sharp_crab_claw": {
+      "water": 8,
+      "earth": 4,
+      "metal": 8
+    },
+    "shark_tooth": {
+      "water": 12,
+      "blood": 12,
+      "hunger": 8
+    },
+    "broodmother_fang": {
+      "hunger": 20,
+      "blood": 12,
+      "hunger+": 8
+    },
+    "sandworm_fang": {
+      "hunger": 20,
+      "earth": 12,
+      "earth+": 4,
+      "hunger+": 4
+    },
+    "scorpion_stinger": {
+      "blood": 8,
+      "fire": 4,
+      "hunger": 4
+    },
+    "kings_jaw": {
+      "soul": 20,
+      "time": 12,
+      "echo": 12,
+      "echo+": 4,
+      "time+": 4
+    },
+    "saints_knucklebone": {
+      "soul": 16,
+      "light": 12,
+      "time": 8,
+      "time+": 4
+    },
+    "magic_bean": {
+      "growth": 20,
+      "soul": 8,
+      "growth+": 8
+    },
+    "acorn": {
+      "growth": 12,
+      "time": 4
+    },
+    "apple": {
+      "growth": 8,
+      "water": 4
+    },
+    "date": {
+      "growth": 8,
+      "fire": 4
+    },
+    "wheat": {
+      "growth": 8,
+      "air": 4
+    },
+    "barley": {
+      "growth": 8,
+      "earth": 4
+    },
+    "cotton": {
+      "growth": 8,
+      "air": 8
+    },
+    "item/kelp": {
+      "water": 8,
+      "growth": 8
+    },
+    "vine": {
+      "growth": 12
+    },
+    "bark": {
+      "growth": 8,
+      "earth": 4
+    },
+    "branch": {
+      "growth": 8,
+      "air": 4
+    },
+    "mangrove_propagule": {
+      "growth": 12,
+      "water": 8
+    },
+    "worm": {
+      "earth": 8,
+      "growth": 4,
+      "hunger": 4
+    },
+    "raw_cod": {
+      "water": 12,
+      "blood": 4
+    },
+    "raw_salmon": {
+      "water": 12,
+      "blood": 4
+    },
+    "raw_trout": {
+      "water": 12,
+      "blood": 4
+    },
+    "raw_tuna": {
+      "water": 12,
+      "blood": 8
+    },
+    "raw_catfish": {
+      "water": 12,
+      "blood": 4,
+      "earth": 4
+    },
+    "item/snow": {
+      "frost": 8
+    },
+    "item/ash": {
+      "fire": 8,
+      "earth": 4,
+      "time": 4
+    },
+    "volcanic_boulder": {
+      "fire": 16,
+      "earth": 16,
+      "earth+": 4
+    },
+    "vulcanite_shard": {
+      "fire": 12,
+      "metal": 12
+    },
+    "slag": {
+      "fire": 4,
+      "earth": 4,
+      "metal": 4
+    },
+    "everfuel": {
+      "fire": 24,
+      "time": 16,
+      "fire+": 4
+    },
+    "fragile_everfuel": {
+      "fire": 16,
+      "time": 8
+    },
+    "water_bucket": {
+      "water": 20,
+      "metal": 8
+    },
+    "lava_bucket": {
+      "fire": 24,
+      "earth": 8,
+      "metal": 8
+    },
+    "windwalkers_pendant": {
+      "air": 20,
+      "soul": 8,
+      "air+": 4
+    },
+    "forgefathers_signet": {
+      "metal": 20,
+      "fire": 12,
+      "metal+": 4
+    },
+    "gill_charm": {
+      "water": 16,
+      "soul": 4,
+      "water+": 4
+    },
+    "magnet_charm": {
+      "metal": 12,
+      "gravity": 12
+    },
+    "feather_charm": {
+      "air": 12,
+      "gravity": 8
+    },
+    "amulet_of_vigor": {
+      "blood": 12,
+      "growth": 8,
+      "soul": 4
+    },
+    "frost_charm": {
+      "frost": 16,
+      "soul": 4,
+      "frost+": 4
+    },
+    "fire_charm": {
+      "fire": 16,
+      "soul": 4
+    },
+    "ember_charm": {
+      "fire": 12,
+      "light": 8,
+      "soul": 4
+    },
+    "volcanic_key": {
+      "fire": 12,
+      "metal": 12,
+      "time": 8
+    },
+    "tower_map": {
+      "time": 8,
+      "earth": 4,
+      "echo": 4
+    },
+    "volcano_map": {
+      "fire": 8,
+      "time": 4,
+      "earth": 4
+    },
+    "clock": {
+      "time": 16,
+      "metal": 8
+    },
+    "compass": {
+      "metal": 8,
+      "gravity": 8,
+      "soul": 4
+    },
+    "glass": {
+      "light": 8,
+      "mirror": 12,
+      "earth": 4
+    },
+    "mana_draught": {
+      "soul": 8,
+      "water": 8,
+      "light": 4
+    },
+    "goggles": {
+      "water": 8,
+      "mirror": 8,
+      "light": 4
+    },
+    "miners_belt": {
+      "earth": 12,
+      "light": 4,
+      "metal": 4
+    },
+    "grippy_gloves": {
+      "earth": 8,
+      "gravity": 8
+    },
+    "cloud_boots": {
+      "air": 16,
+      "gravity": 12,
+      "gravity+": 4
+    },
+    "webshot_bow": {
+      "hunger": 8,
+      "air": 8,
+      "growth": 4
+    },
+    "wormscale_tunic": {
+      "earth": 16,
+      "hunger": 8,
+      "metal": 4
+    },
+    "brood_dagger": {
+      "hunger": 12,
+      "blood": 8,
+      "metal": 4
+    },
+    "fang_dagger": {
+      "blood": 12,
+      "hunger": 8
+    },
+    "bleeding_edge": {
+      "blood": 16,
+      "metal": 12,
+      "blood+": 4
+    },
+    "cinder_sword": {
+      "fire": 16,
+      "metal": 12
+    },
+    "codex_arcana": {
+      "soul": 12,
+      "time": 8,
+      "echo": 8
+    },
+    "bloom": {
+      "metal": 24,
+      "fire": 8,
+      "earth": 8
+    },
+    "steel_bloom": {
+      "metal": 32,
+      "fire": 12,
+      "earth": 4
+    },
+    "leather": {
+      "blood": 8,
+      "growth": 4,
+      "time": 4
+    },
+    "copper_ingot": {
+      "metal": 12,
+      "storm": 4
+    },
+    "tin_ingot": {
+      "metal": 12,
+      "echo": 4
+    },
+    "bronze_ingot": {
+      "metal": 16,
+      "earth": 4
+    },
+    "lead_ingot": {
+      "metal": 12,
+      "gravity": 4
+    },
+    "silver_ingot": {
+      "metal": 12,
+      "light": 4,
+      "soul": 4
+    },
+    "gold_ingot": {
+      "metal": 12,
+      "light": 4
+    },
+    "electrum_ingot": {
+      "metal": 12,
+      "light": 4,
+      "storm": 4
+    },
+    "pewter_ingot": {
+      "metal": 12,
+      "earth": 4
+    },
+    "sterling_ingot": {
+      "metal": 12,
+      "light": 4,
+      "soul": 4
+    },
+    "magmasteel_ingot": {
+      "metal": 16,
+      "fire": 12
+    },
+    "refined_vulcanite": {
+      "metal": 16,
+      "fire": 12,
+      "earth": 4
+    },
+    "fireclay_ball": {
+      "earth": 8,
+      "fire": 4
+    },
+    "mudball": {
+      "water": 4,
+      "earth": 4
+    },
+    "firebolt": {
+      "fire": 12,
+      "air": 4
+    },
+    "saddle": {
+      "blood": 8,
+      "growth": 8,
+      "earth": 4
+    },
+    "wheat_seeds": {
+      "growth": 8,
+      "time": 4
+    },
+    "barley_seeds": {
+      "growth": 8,
+      "earth": 4
+    },
+    "salt": {
+      "earth": 4,
+      "water": 4,
+      "hunger": 4
+    },
+    "item/obsidian": {
+      "earth": 12,
+      "fire": 8,
+      "mirror": 12
+    },
+    "crushed_copper": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_copper": {
+      "metal": 12
+    },
+    "copper_flecks": {
+      "metal": 4
+    },
+    "crushed_tin": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_tin": {
+      "metal": 12
+    },
+    "tin_flecks": {
+      "metal": 4
+    },
+    "crushed_lead": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_lead": {
+      "metal": 12
+    },
+    "lead_flecks": {
+      "metal": 4
+    },
+    "crushed_silver": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_silver": {
+      "metal": 12
+    },
+    "silver_flecks": {
+      "metal": 4
+    },
+    "crushed_gold": {
+      "metal": 8,
+      "earth": 4
+    },
+    "washed_gold": {
+      "metal": 12
+    },
+    "orb_empty": {
+      "mirror": 12,
+      "light": 8,
+      "earth": 4
+    },
+    "greater_orb_empty": {
+      "mirror": 12,
+      "light": 8,
+      "metal": 8,
+      "earth": 4
+    },
+    "orb_air": {
+      "air": 16,
+      "mirror": 4
+    },
+    "greater_orb_air": {
+      "air": 16,
+      "air+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_blood": {
+      "blood": 16,
+      "mirror": 4
+    },
+    "greater_orb_blood": {
+      "blood": 16,
+      "blood+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_earth": {
+      "earth": 16,
+      "mirror": 4
+    },
+    "greater_orb_earth": {
+      "earth": 16,
+      "earth+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_echo": {
+      "echo": 16,
+      "mirror": 4
+    },
+    "greater_orb_echo": {
+      "echo": 16,
+      "echo+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_fire": {
+      "fire": 16,
+      "mirror": 4
+    },
+    "greater_orb_fire": {
+      "fire": 16,
+      "fire+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_frost": {
+      "frost": 16,
+      "mirror": 4
+    },
+    "greater_orb_frost": {
+      "frost": 16,
+      "frost+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_gravity": {
+      "gravity": 16,
+      "mirror": 4
+    },
+    "greater_orb_gravity": {
+      "gravity": 16,
+      "gravity+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_growth": {
+      "growth": 16,
+      "mirror": 4
+    },
+    "greater_orb_growth": {
+      "growth": 16,
+      "growth+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_hunger": {
+      "hunger": 16,
+      "mirror": 4
+    },
+    "greater_orb_hunger": {
+      "hunger": 16,
+      "hunger+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_light": {
+      "light": 16,
+      "mirror": 4
+    },
+    "greater_orb_light": {
+      "light": 16,
+      "light+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_metal": {
+      "metal": 16,
+      "mirror": 4
+    },
+    "greater_orb_metal": {
+      "metal": 4,
+      "metal+": 8,
+      "mirror": 4
+    },
+    "orb_mirror": {
+      "mirror": 4
+    },
+    "greater_orb_mirror": {
+      "mirror": 4,
+      "mirror+": 8,
+      "metal": 4
+    },
+    "orb_soul": {
+      "soul": 16,
+      "mirror": 4
+    },
+    "greater_orb_soul": {
+      "soul": 16,
+      "soul+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_storm": {
+      "storm": 16,
+      "mirror": 4
+    },
+    "greater_orb_storm": {
+      "storm": 16,
+      "storm+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_time": {
+      "time": 16,
+      "mirror": 4
+    },
+    "greater_orb_time": {
+      "time": 16,
+      "time+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_void": {
+      "void": 16,
+      "mirror": 4
+    },
+    "greater_orb_void": {
+      "void": 16,
+      "void+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_water": {
+      "water": 16,
+      "mirror": 4
+    },
+    "greater_orb_water": {
+      "water": 16,
+      "water+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_blizzard": {
+      "frost": 12,
+      "air": 12,
+      "mirror": 4
+    },
+    "orb_crystal": {
+      "earth": 12,
+      "light": 12,
+      "mirror": 4
+    },
+    "orb_eclipse": {
+      "blood": 12,
+      "void": 12,
+      "mirror": 4
+    },
+    "orb_magma": {
+      "fire": 12,
+      "earth": 12,
+      "mirror": 4
+    },
+    "orb_mud": {
+      "water": 12,
+      "earth": 12,
+      "mirror": 4
+    },
+    "orb_plasma": {
+      "fire": 12,
+      "storm": 12,
+      "mirror": 4
+    },
+    "orb_prism": {
+      "light": 12,
+      "mirror": 4
+    },
+    "orb_rot": {
+      "blood": 12,
+      "growth": 12,
+      "mirror": 4
+    },
+    "orb_steam": {
+      "fire": 12,
+      "water": 12,
+      "mirror": 4
+    },
+    "orb_tempest": {
+      "storm": 12,
+      "air": 12,
+      "mirror": 4
+    }
+  }
+}

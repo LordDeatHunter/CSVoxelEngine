@@ -9,5 +9,9 @@
   "emissive": 1.5,
   "texture": "assets/textures/items/crystal_staff.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.6 },
-  "staff": { "slots": 4, "tier": 2, "tags": ["basic", "advanced"], "stages": 3, "reagents": 3 }
+  "staff": {
+    "slots": 4, "tier": 2, "tags": ["basic", "advanced"], "stages": 3, "reagents": 3,
+    // The new magic's spell circles: four spells, all five places, every group, greater orbs too
+    "arcana": { "spells": 4, "ring": 4, "groups": ["everyday", "force", "oddity", "worldly"], "tier": 2 }
+  }
 }

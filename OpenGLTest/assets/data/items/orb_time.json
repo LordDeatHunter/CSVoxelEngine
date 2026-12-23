@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of time, a aspect (its glow from items_emissive/orb_time.png)
+  "name": "Time Orb",
+  "description": "Echoes spells and slows the world. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_time.png"
+}

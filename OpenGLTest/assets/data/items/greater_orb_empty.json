@@ -1,0 +1,7 @@
+{
+  // An empty greater orb: holds the gas of a greater aspect. Its brass setting reads as greater at a glance.
+  "name": "Empty Greater Orb",
+  "description": "A brass-set orb, ready to hold one greater aspect's gas.",
+  "rarity": "rare",
+  "texture": "assets/textures/items/greater_orb_empty.png"
+}

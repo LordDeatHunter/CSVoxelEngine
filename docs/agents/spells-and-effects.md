@@ -298,3 +298,86 @@ Known gaps: effects are not saved (`player.json`, `entities.json`); other player
 (the `PlayerList` carries none); the player's slowdown is client-trusted (the server rubberband only
 caps speed from above); sword and slice swing durations are not scaled by the attack factor; a blast
 does not consult effects; a slime's split children do not inherit its effects.
+
+### Arcana art (the new magic system's sprites and effect sheets)
+
+Art only: the files below exist for the sessions that build the new circle, forms and research on them; nothing
+loads them yet unless a line here says so. The 27 names are the 17 aspects (`fire`, `frost`, `water`, `earth`, `air`,
+`growth`, `storm`, `void`, `light`, `blood`, `time`, `gravity`, `mirror`, `hunger`, `echo`, `metal`, `soul`) and the 10
+fused ones (`steam`, `magma`, `mud`, `blizzard`, `plasma`, `tempest`, `crystal`, `rot`, `eclipse`, `prism`); the main
+color of each is the table in `tools/arcana_art_common.py` (`ASPECTS`, `FUSED`, sRGB hex), the same table the code
+uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
+
+**Aspect glyphs.** `assets/textures/arcana/aspects/<name>.png`, 16x16 RGBA with hard alpha, one per name, written by
+`tools/generate-arcana-aspect-icons.py` from hand-placed pixel maps. One family: a body of at most 14x14 texels lit
+from the top left, inside a one-texel contour of one shared ink (`arcana_art_common.INK`), so a glyph reads on a dark
+panel, on parchment and over the world; each has its own silhouette and they stay apart in gray. Draw them like
+the status effect icons (the ui program, `Nearest`), at a whole multiple of 16 where the layout allows: 32 px is
+the intended HUD and circle size, 16 px still reads, and a fractional size (the effect icons' 28 px) drops texel
+columns unevenly. They are not tinted: the color is in the file.
+
+**Orb sprites.** `assets/textures/items/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
+`greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the
+same glass shell (a 22-texel disc in the ink contour, a rim lit from the top left, a stepped glint) around a 20x20
+interior that is a hand-placed map per aspect, not a recolor: flames, a dial with a hand, a hole inside a ring of
+light. A greater orb sits two texels higher in a brass setting that holds the glass by its rim (a cradle arm, four
+short claws, a cap and a stepped foot; nothing crosses the middle) and has a second, fuller interior map of its own. Each filled orb has an emissive mask of the same name under `items_emissive/` (white on
+the interior's main, light and glint swatches, black on the ground, the glass and the brass), ready for an item
+JSON that sets `emissive`; the empty orbs have none. The orb items load them (`assets/data/items/orb_*.json` and
+`greater_orb_*.json`, see `arcana.md`). The older `items/orb.png` is not part of the set.
+
+**Orb fill sheet.** `assets/textures/arcana/orb_fill.png`: 5 frames of 32x32 side by side (160x32), frame `i` the gas
+at `(i + 1) / 5` of the interior's height, in four flat grays with hard alpha. It registers on `orb_empty.png`: draw
+the empty orb, then the frame over it multiplied by the aspect's color; the glint texels are left clear so the glass
+still shines through. It does not register on the greater orb, whose glass sits two texels higher: offset it by
+that much there.
+
+**Effect strips.** `assets/textures/arcana/fx/<name>.png` with `<name>.json` beside it, written by
+`tools/generate-arcana-fx.py` (the bodies in `arcana_fx_bodies.py`, the impacts in `arcana_fx_impacts.py`, the
+shared drawing kit in `arcana_fx_kit.py`): shapes on the texel grid in the aspect's five swatches, ink and at most
+two extras (smoke, dust, bone), with whole turns and periodic noise for motion and an integer hash for variation.
+The rolling detail of flame, smoke, foam, dust and vapor is cut from two gray noise fields made in Pixel Composer
+and committed under `tools/arcana-fx-src/` (`vapor.png`, `flame.png`, 32 frames of 64x64 each; `build-fields.py`
+builds `fields.pxc` and exports, `pack-fields.py` packs the strips), so a re-run needs no Pixel Composer and is
+byte-identical. A strip is equal square frames side by side, frame 0 on the left, hard alpha (0 or 255), at most
+eight colors. The JSON is `{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame
+`frames` would equal frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: the
+fire, storm, light, echo, time and gravity bodies, the storm, light, echo and time impacts, the tip glow) or
+`alpha` (solid things, and every hit that has smoke, dust or a dark dent in it). The files:
+
+- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (flame
+  tongues that break off, ice spikes with a passing glint, a jet segment with foam, a rolling boulder, gust bands
+  that curl over, a vine, a forked bolt segment, a singularity, a beam with a core, streaks and an edge, a barbed
+  lance trailing threads, a dial bubble, falling chevrons over a ring, a pane, a ragged maw from the front that
+  gapes and snaps, rings, a spinning shard, a wisp). `water_body`, `light_body`, `air_body`, `growth_body` and
+  `storm_body` run left to right and tile along x, so a jet, beam or chain is the frame repeated along its length;
+  the generator refuses to write one that does not (it draws each frame again half a frame over and compares).
+- `<aspect>_impact` for the 17, 64x64 frames, 12 to 16 frames, a one-shot, each its own event: flame balls that
+  smoke out, a rime star and splinters, a crown splash, chunks over a dust skirt, an unwinding vortex, tendrils
+  that curl and wither, branching forks, an implosion, a flare, a splatter that drips, a dial strike, a slam with
+  a dent and lifted pebbles, spinning panes, a bite, struck rings, a fan of shards that rings, a spirit coming
+  apart. `water`, `earth` and `gravity` stand on a ground line near the bottom of the frame; the rest are centered.
+- `gas`: 64x64, 16 frames, four close grays, opaque, seamless in x and y and in time: the alembic's gas in lying
+  layers, multiplied by the aspect color.
+- `gas_top`: the same tile with alpha, cut to a rolling surface with a lit rim and wisps above it; seamless in x,
+  and its bottom row is the gas tile's, so it sits on top of a `gas` tile as the surface of a layer.
+- `tip_glow`: 32x32, 8 frames, grays, additive, multiplied by the color of the bound spell.
+- `scan`: 48x48, 14 frames, a one-shot: brackets stroke in, a glowing teal line sweeps down and leaves lines of
+  writing, the marks break up. Two sepia inks, each stroke with a one-texel pale edge, so it reads on the book's
+  page and on a dark block alike.
+
+A fused aspect has no strips of its own: it uses its first parent's form, so draw the parent's strip (recolor it
+through the fused aspect's ramp if it should differ; the swatch order of both ramps is the same).
+
+**What a reader of the strips needs (not built).** Nothing loads `arcana/fx/` yet. A loader reads the JSON, crops
+the PNG into `frames` cells with `TextureLoader.CropFrame(rgba, width, height, cols: frames, rows: 1, frame)` and
+uploads them with `TextureLoader.UploadArray(..., sampleMips: false, srgb: true)` (one array layer per frame,
+`Nearest` both ways, like the bubble sprite), `srgb: false` only if it is drawn by the ui program. The frame at
+age `a` seconds is `floor(a / secondsPerFrame)`, wrapped by `frames` when `loop`, and the effect is over at
+`frames * secondsPerFrame` when not. The bubble billboard path (`BubbleParticleRenderer`,
+`bubble-particle-fragment.glsl`: a `sampler2DArray`, a per-vertex layer and tint, alpha discard) already draws
+exactly this with alpha blending; `additive` strips need the same quad drawn with `BlendFunc(One, One)` and depth
+writes off, as the fire particles' additive pass does, and the tint multiplied in before the add. World size: the
+art is drawn at the block density, 32 texels a block, so a 32x32 frame is one block across and a 48x48 one a block
+and a half. The wire needs nothing new for the strips themselves: which strip and when follow from the spell's
+aspect and the cast and hit events the server already sends.

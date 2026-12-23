@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of hunger (its glow from items_emissive/greater_orb_hunger.png)
+  "name": "Greater Hunger Orb",
+  "description": "Grows by eating; turns on you if starved. Greater: feeds the caster what it eats.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_hunger.png"
+}

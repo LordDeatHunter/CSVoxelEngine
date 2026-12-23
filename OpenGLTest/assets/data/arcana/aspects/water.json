@@ -1,0 +1,29 @@
+{
+  "name": "Water",
+  "adjective": "Drenching",
+  "description": "Wets and pushes.",
+  "color": "#2F7BE6",
+  "group": "everyday",
+  "studies": 4,
+  "heart": {
+    "form": "jet",
+    "noun": "Jet",
+    "text": "a jet of water",
+    "held": true,
+    "cost": 3,
+    "power": 1,
+    "reach": 8,
+    "size": 0.6,
+    "duration": 0
+  },
+  "ring": {
+    "soak": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a soaking mist"
+  }
+}

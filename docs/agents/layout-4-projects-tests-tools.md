@@ -104,6 +104,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
                                #   ColumnCacheGenerationTests compares material-query gating with the legacy column fill
+    Arcana/                    # the arcana loader's refusals, the sources (every thing carries, every aspect learnable,
+                               #   no recipe loop gains), ArcanaCoverageReport (the coverage helper the report prints)
   Core/                        # the Core utilities and the src-root types (World lifecycle, WorldSeed, WorldLoadGate);
                                #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
                                #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
@@ -162,6 +164,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
                                #   the codex study rule, the sparks, the cast
                                #   feedback and a client's preview bolt; its own helper StaffFixture
+    Arcana/                    # the circle compile (turn and mirror invariance, cancel and fuse, never throws, cost
+                               #   order), the study, the bind and orb rules, the arcana saves
   Map/                         # the map's layer rule and switch hold, the column scan (plants seen through, fluid depth, unexplored,
                                #   cave rock, relief), the tracker (rescans on a remesh, keeps an explored tile, drops a left cave
                                #   slice, the roof probe) and the pins (attitude, a mob's heading); FakeMapCells is their world
@@ -444,6 +448,18 @@ tools/                                # asset generators: models, animation clip
                                       #   relic (10 colors); USER_TODO.md
   generate-citadel-relic-sprite.py    # deterministic placeholder sprite of the Windwalker's Pendant, the sky citadel's relic
                                       #   (8 colors); USER_TODO.md
+  arcana_art_common.py                # shared by the generate-arcana-* scripts: the aspect color table, the five-swatch
+                                      #   ramps, the ASCII pixel-map painter (one-texel ink contour) and the PNG writer
+  generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
+  generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
+                                      #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
+  generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
+                                      #   scan, tip glow, the tiling check; no randomness
+  arcana_fx_kit.py                    # its drawing kit: grid, hashes, periodic noise, shape masks, cleanup, the fields
+  arcana_fx_bodies.py                 # the 17 body loops (32 px), one draw function per aspect
+  arcana_fx_impacts.py                # the 17 impact one-shots (64 px), one draw function per aspect
+  arcana-fx-src/                      # Pixel Composer source of the strips' noise: build-fields.py (builds fields.pxc
+                                      #   and exports), pack-fields.py, and the packed gray fields vapor.png, flame.png
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check

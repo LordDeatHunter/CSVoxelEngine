@@ -1,0 +1,21 @@
+{
+  "name": "Prism",
+  "adjective": "Prismatic",
+  "description": "Light split into many beams.",
+  "color": "#F2B8FF",
+  "parents": [
+    "light",
+    "mirror"
+  ],
+  "ring": {
+    "glow": 1,
+    "bounce": 1,
+    "split": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

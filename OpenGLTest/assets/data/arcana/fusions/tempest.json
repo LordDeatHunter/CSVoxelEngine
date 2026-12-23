@@ -1,0 +1,21 @@
+{
+  "name": "Tempest",
+  "adjective": "Tempestuous",
+  "description": "Wind and lightning together.",
+  "color": "#6FA6C9",
+  "parents": [
+    "storm",
+    "air"
+  ],
+  "ring": {
+    "chain": 1,
+    "push": 1,
+    "lift": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

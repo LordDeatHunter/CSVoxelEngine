@@ -1,0 +1,254 @@
+# Arcana: the new magic's core
+
+The arcana is the base of the new magic: aspects as data, what every thing carries, a player's study, the spell circle
+and its compile, staff limits and orbs. It is pure and GL-free, and it is additive: the old spell system (spell parts,
+`Content/Aspects`, `Content/Spells`, the codex, `StaffComponent`) keeps working untouched beside it. Content and its
+loaders live in `src/Content/Arcana/`, the rules in `src/Magic/Arcana/`, tuning in `Config/ArcanaConfig.cs`, data in
+`assets/data/arcana/`. Nothing here is on the wire yet (see "Multiplayer").
+
+## Aspects
+
+An aspect is one file in `assets/data/arcana/aspects/<id>.json`; the file name is its id. There are 17 base aspects in
+four groups (everyday, force, oddity, worldly), and 10 fusions in `fusions/<id>.json`.
+
+```jsonc
+{
+  "name": "Fire", "adjective": "Burning",          // adjective names a spell whose ring holds it ("Burning Bolt")
+  "description": "Burns what it touches.",
+  "color": "#FF6A1F",                              // sRGB; the orb, its gas and its glyph
+  "group": "everyday",                             // everyday | force | oddity | worldly
+  "opposite": "frost",                             // optional; must be mutual
+  "studies": 4,                                    // different carriers to scan to learn it
+  "pay": "health",                                 // optional: a spell with this aspect active costs health, not mana
+  "heart": { "form": "spray", "noun": "Spray", "text": "a spray of flame", "held": true,
+             "cost": 4, "power": 2, "reach": 6, "size": 1, "duration": 0 },   // the spell's form as a heart
+  "ring": { "burn": 1 },                           // traits it adds from a ring place (and as a heart), by strength
+  "greater": { "studies": 2, "adds": { "linger": 1 }, "text": "leaves burning ground" }
+}
+```
+
+A fusion file has `name`, `adjective`, `description`, `color`, `parents: [a, b]`, `ring` and `greater` (no group,
+studies or heart: it is known when both parents are, and in the heart it takes its first parent's form with its own
+effect).
+
+`ArcanaLoader` refuses, naming the file: an unknown group, trait or id; a bad color; an id with a reserved character
+(`:`, `,`, `+`, or the bare `_`); an opposite that is not a base aspect or does not name this one back; a fusion of two
+opposites, of a fusion, of an unknown aspect, or a second fusion of the same pair.
+
+| Aspect | Group | Opposite | Color | Studies (greater) | Heart | Ring | Greater adds |
+|---|---|---|---|---|---|---|---|
+| `air` Air | everyday | earth | `#DDF3E4` | 4 (2) | Gust | push 1 | lift 1 |
+| `earth` Earth | everyday | air | `#A8743F` | 4 (2) | Boulder | heavy 1 | split 1 |
+| `fire` Fire | everyday | frost | `#FF6A1F` | 4 (2) | Spray (held) | burn 1 | linger 1 |
+| `frost` Frost | everyday | fire | `#8FD8FF` | 4 (2) | Spikes | chill 1 | encase 1 |
+| `growth` Growth | everyday | hunger | `#5FBF3A` | 4 (2) | Vines | root 1 | linger 1 |
+| `water` Water | everyday | none | `#2F7BE6` | 4 (2) | Jet (held) | soak 1 | cloud 1 |
+| `blood` Blood | force | none | `#B3122E` | 6 (3) | Lance | leech 1 | wither 1 |
+| `light` Light | force | void | `#FFF3B8` | 6 (3) | Beam (held) | glow 1 | blind 1 |
+| `storm` Storm | force | none | `#F5E14A` | 6 (3) | Bolt | chain 1 | skyfall 1 |
+| `void` Void | force | light | `#5B2A8C` | 6 (3) | Singularity | pull 1 | phase 1 |
+| `gravity` Gravity | oddity | none | `#7A6CFF` | 6 (3) | Slam | lift 1 | pull 1 |
+| `hunger` Hunger | oddity | growth | `#7E8F1E` | 6 (3) | Maw | devour 1 | leech 1 |
+| `mirror` Mirror | oddity | none | `#C7D3DE` | 6 (3) | Pane | bounce 1 | split 1 |
+| `time` Time | oddity | echo | `#C9A24B` | 6 (3) | Bubble | repeat 1 | cloud 1 |
+| `echo` Echo | worldly | time | `#3FD0B8` | 5 (2) | Pulse | phase 1 | blind 1 |
+| `metal` Metal | worldly | soul | `#7F8A96` | 5 (2) | Volley | stick 1 | split 1 |
+| `soul` Soul | worldly | metal | `#E58AD8` | 5 (2) | Spirit | seek 1 | leech 1 |
+
+Blood pays with health (`HealthPerMana` health per point of cost). The colors are the main colors of the glyphs
+and orbs (`tools/arcana_art_common.py`), so gas, orbs and chips match; a test keeps every pair apart.
+
+| Fusion | Parents | Color | Ring | Greater adds |
+|---|---|---|---|---|
+| `steam` Steam | fire + water | `#D9DEE3` | burn 1, soak 1, cloud 1 | linger 1 |
+| `magma` Magma | fire + earth | `#E0401A` | burn 2, heavy 1 | cloud 1 |
+| `mud` Mud | water + earth | `#6B5136` | soak 1, heavy 1, root 1 | cloud 1 |
+| `blizzard` Blizzard | frost + air | `#BFE3F5` | chill 2, push 1 | cloud 1 |
+| `plasma` Plasma | fire + storm | `#FF4FA0` | burn 2, chain 1 | cloud 1 |
+| `tempest` Tempest | storm + air | `#6FA6C9` | chain 1, push 1, lift 1 | cloud 1 |
+| `crystal` Crystal | earth + light | `#A6F0E8` | heavy 1, glow 1, split 1 | cloud 1 |
+| `rot` Rot | blood + growth | `#6E5A24` | wither 2, leech 1 | cloud 1 |
+| `eclipse` Eclipse | blood + void | `#2A1220` | leech 1, pull 1, blind 1 | cloud 1 |
+| `prism` Prism | light + mirror | `#F2B8FF` | glow 1, bounce 1, split 1 | cloud 1 |
+
+## Traits
+
+`assets/data/arcana/traits.json` maps a trait id to `name`, `verb` (for the description), `description` (what it does
+cast outward), `self` (what it does on a self-cast, the shape every self-targeted spell form reads) and its per-strength
+shares of `cost` (added) and `power`, `reach`, `size`, `duration` (fractions added to 1 and multiplied into the form's
+number). This is the vocabulary the spell-form session implements.
+
+| Trait | Name | Cast outward | Self-cast | Per strength |
+|---|---|---|---|---|
+| `burn` | Burn | Sets mobs on fire, burns plants and melts ice and snow it touches. | You catch fire briefly; a held burn dries you and thaws you out. | cost 1.5, power .15, duration .1 |
+| `chill` | Chill | Slows mobs; at strength 2 or more it freezes them a moment and freezes still water it touches into short-lived ice. | Puts out fire on you and cools lava you stand in to a crust for a moment. | cost 1.5, power .05, duration .15 |
+| `soak` | Soak | Wets mobs (storm jumps further through wet ones), puts out fires and pushes a little. | Wets you: puts out fire and lets storm reach you. | cost 1, size .1 |
+| `heavy` | Heavy | More impact: extra damage and knockback, and a falling form drops harder. | You sink: no knockback and faster falls for a while. | cost 2, power .25, reach -.1, size .05 |
+| `push` | Push | Knocks mobs, drops and arrows away from the spell's path or point. | A burst of wind throws you backward, away from where you look. | cost 1, reach .15, size .1 |
+| `root` | Root | Holds mobs in place for a moment; grows crops and saplings it touches by a stage. | Plants your feet: no knockback while it lasts. | cost 1.5, duration .2 |
+| `chain` | Chain | Jumps to the next mob within reach after a hit, further through water, wet mobs and metal; cast standing in water, it shocks the caster too. | A static crackle: the next mob that hits you is shocked. | cost 2, power .1, reach .1 |
+| `pull` | Pull | Draws mobs, drops and arrows toward the spell's point, then lets go. | Draws nearby drops to you. | cost 1.5, reach .1, size .15, duration .1 |
+| `glow` | Glow | Leaves glowing motes that light the area, blinds briefly and hurts the undead double. | You shine: a light around you for its duration. | cost 1, power .05, reach .1, duration .2 |
+| `leech` | Leech | Part of the damage dealt heals the caster. | Turns a little mana back into health. | cost 2, power .1 |
+| `repeat` | Echo | The spell repeats by itself from the same spot a moment later, once per strength. | The self effect fires again a moment later. | cost 3, power -.1 |
+| `lift` | Lift | Mobs float up, then drop; a falling form flips upward before it falls. | You become light: slow falls and higher jumps for a while. | cost 1.5, size .05, duration .15 |
+| `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells. | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
+| `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. | Eats a plant at your feet to feed you a little. | cost 1.5, power .2, size .1 |
+| `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
+| `stick` | Stick | Shards stick in the target: it bleeds a little, and storm and gravity spells are drawn to it. | A short-lived armor of metal on you. | cost 1.5, power .1, duration .1 |
+| `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
+| `cloud` | Cloud | Leaves a lingering cloud of the spell's element where it lands (steam scalds, frost chills). | A cloud of the element around you, which keeps mobs back. | cost 1.5, power -.05, size .2, duration .3 |
+| `linger` | Linger | Leaves a short-lived patch of the element on the ground: burning ground, ice, vines, magma. | The patch forms around your feet and does not touch you. | cost 2, size .1, duration .3 |
+| `split` | Split | On hit the spell splits into smaller copies that scatter (one more per strength). | Copies of the self effect reach your nearest ally too. | cost 2.5, power -.15 |
+| `blind` | Blind | Mobs it reaches lose their target for a moment. | Hides you: mobs lose track of you briefly. | cost 1.5, size .1, duration .1 |
+| `wither` | Wither | Damage over time that also wilts wild plants (never a player's crops). | Burns away a harmful effect on you at a small cost of health. | cost 1.5, power .05, duration .2 |
+| `encase` | Encase | Freezes a mob solid in short-lived ice for a moment. | Encases you in ice: no damage, no movement, for a moment. | cost 3, duration .2 |
+| `skyfall` | Skyfall | Where the spell lands a bolt strikes from the sky (outside only). | A bolt strikes the nearest mob around you. | cost 3, power .3 |
+
+## What carries which aspects
+
+`ArcanaSources.For(id)` (block or item id, the same for a block and its item form), `ForMob(name)`,
+`ForMoment(id)` and `ForThing(key)` return a cached `IReadOnlyList<AspectAmount>` (strongest first, at most
+`MaxAspectsPerThing`). `ArcanaThings.Of(id)`, `Mob(name)` and `Moment(id)` give the scan key a study records
+(`block/stone`, `item/coal`, `mob/goblin`, `moment/aurora`). `OriginOf(id)` says where a thing's value came from.
+
+A thing's value is decided in this order:
+
+1. **Listed** in `sources/terrain.json`, `plants.json`, `items.json` (raw things: `"things": { "coal": { "fire": 16,
+   "earth": 4 } }`, a key with `+` is the greater tier) or `mobs.json` (every mob by `mob/<entity file name>`).
+   Moments carry their own `aspects` in `moments.json` (`name`, `description`, `aspects`). A name that resolves to
+   nothing, or a thing listed twice, is refused naming the file.
+2. **Derived from recipes** (`RecipeAspects`): every recipe kind (crafting, cooking, baking, crushing, quenching,
+   sawing, washing, working, melting, casting, alloying) is one making of inputs to outputs; molten materials are
+   nodes valued per milliliter. A making offers each output its inputs (a tag input counts its cheapest member) times
+   `RecipeKeep`, shared by output count and floored to whole amounts. The recipe graph is taken one strongly connected
+   group at a time, inputs first; a thing takes the smallest offer of its recipes. Inside a loop (an ingot melted and
+   cast) values spread in layers and are never revised, so no loop gains. Deterministic: maps are walked in sorted
+   order.
+3. **Family rules** in `families.json`, first match wins: `tag`, `sfx` (sound group), `prefix`, `suffix`, `contains`
+   or `kind` (block, item, fluid, light, flammable, tool, gear), with `aspects`. A family value also seeds the
+   derivation, so things made from a family member derive from it. A multiblock part takes its anchor's value.
+
+Bosses and rare mobs, and moments like the full moon, carry greater aspects. `ArcanaCoverageReport` (test helper,
+printed by `ArcanaSourceTests.CoverageReport`) lists every obtainable thing's origin, the things without aspects, and
+each aspect's normal and greater carriers next to what learning needs.
+
+## Study
+
+`Inventory.Arcana` is the player's `ArcanaStudy`, saved top-level in `player.json` as `Arcana` (`ArcanaSaveData`:
+`Scanned`, `Learned`, `Spells` of `{Key, Name}`).
+
+- **Rule:** each new thing counts once toward every aspect it carries (a greater carrier counts toward the normal
+  aspect too). An aspect is learned at `Studies` different carriers; its greater version once the normal one is
+  learned and `Greater.Studies` greater carriers are scanned. A fusion is known at a tier when both parents are.
+  Learned aspects are sticky: a content change never unlearns one.
+- `Scan(key)` returns a `ScanOutcome` (`Verdict`: `New`, `AlreadyScanned`, `CarriesNothing`; `Learned`: the orbs it
+  taught, base aspects in catalog order, normal before greater, then fusions) and raises `Learned` per orb.
+  `Judge(key)` is the same answer without changing anything (a client's prediction).
+- `Discover(reading)` records a cast spell by its canonical key (raises `SpellDiscovered`); `Rename(key, name)`
+  gives it the player's name (`RenameVerdict`: `Renamed`, `Cleared` for a blank name, `NotDiscovered`, `Invalid` past
+  `MaxSpellNameLength` or with control characters); `NameOf(key)`.
+- `Export()`/`Import(save)`: import drops unknown things, aspects and keys and recomputes progress.
+- `Version` bumps on every change, for a UI to redraw.
+
+```csharp
+var outcome = inventory.Arcana.Scan(ArcanaThings.Of(blockId)!);
+foreach (var orb in outcome.Learned) Toast($"You learned {orb.Aspect.Name}{(orb.IsGreater ? " (greater)" : "")}");
+```
+
+## The spell circle
+
+`SpellCircle` is a heart and `RingPlaces` (4) ring places, each an `ArcanaOrb` (an aspect at tier 1 or 2) or empty;
+places 0..3 go around the heart, so 0 and 2 face each other. A ring with orbs in fewer places is a smaller ring. Text
+form: `heart:r0,r1,r2,r3`, `_` for an empty place, `+` for greater (`fire+:water,_,earth,_`).
+
+**The ring rule, in one sentence: every orb next to its opposite is cancelled; of the rest, two neighbors fuse unless
+either of them could also fuse with its other neighbor.** The heart never reacts. A fusion's tier is the weaker
+parent's. Opposites facing across the heart do not cancel. The rule reads only neighbor pairs, so it is unchanged by
+turning or mirroring the circle; `RingReactions.Resolve` returns each place's `PlaceState` (`Empty`, `Active`,
+`Cancelled`, `Fused`), the reactions (pairs that cancel or fuse, for drawing) and the active orbs.
+
+`CircleKey.Of(circle)` is the canonical key: the smallest ordinal text among the 4 rotations and their mirrors. Every
+turned or mirrored copy of a circle shares the key, and a key parses back with `SpellCircle.TryParse`.
+
+`CircleCompiler.TryCompile(circle, out reading, out verdict)` never throws; it fails only with `NoHeart`. Every
+contributor (the heart, each active ring orb, each fusion) adds its ring traits times its tier, plus its greater adds
+when greater; doubles sum. The heart's form gives the base numbers; each stat scales by 1 plus the traits'
+per-strength shares (never below `MinStatScale`); a greater heart multiplies cost and power
+(`GreaterHeartCostFactor`, `GreaterHeartPowerFactor`). The cost is the form's plus each trait's cost times strength,
+so a stronger circle never costs less. `SpellReading` has `Form`, `Traits` (strongest first), `StrengthOf`, `Cost`,
+`PaysWithHealth`, `ManaCost`/`HealthCost`, `Held` (the form is channeled) or `Chargeable`, `Power`, `Reach`, `Size`,
+`Duration`, plus `Places`, `Reactions`, `Active` and `Key`.
+
+`SpellText` generates from data: `Name` (the one or two strongest ring aspects' adjectives and the heart's noun,
+"Scalding Spray", or the heart's name and noun with an empty ring, "Fire Spray"; when the heart would fuse with the
+leading ring aspect the fusion's name stands in for its adjective, "Steam Spray"; "Greater " leads for a greater heart),
+`Description` (one sentence from the heart text and the trait verbs), `Hint` (shown until first cast: the form, how many
+ring orbs, and whether something cancels or fuses, without saying what) and `Verdict` (a refusal's text).
+
+```csharp
+var circle = SpellCircle.Of(ArcanaRegistry.Require("fire"))
+    .With(0, new ArcanaOrb(ArcanaRegistry.Require("water")))
+    .With(1, new ArcanaOrb(ArcanaRegistry.Require("earth"), 2));
+if (CircleCompiler.TryCompile(circle, out var reading, out var verdict))
+    Show(SpellText.Name(reading), SpellText.Description(reading), reading.ManaCost);
+else
+    Show(SpellText.Verdict(verdict));
+```
+
+## Staffs
+
+A staff item's `staff` object may carry `arcana` beside the old fields:
+
+```jsonc
+"arcana": { "spells": 4, "ring": 4, "groups": ["everyday", "force", "oddity", "worldly"], "tier": 2 }
+```
+
+`StaffItem.Arcana` is the parsed `StaffArcanaLimits` (null when absent: not an arcana staff). `Check(circle)` gives
+`NoHeart`, `RingTooLarge` (more ring orbs than `ring`), `GroupNotAllowed` (a fusion needs both parents' groups),
+`TierNotAllowed` or `Ok`. The wooden staff holds one spell with one everyday ring orb; the crystal staff four spells
+with a full ring of any group and greater orbs.
+
+A staff stack's circles are `StaffCirclesComponent` (one circle or none per slot), beside today's `StaffComponent`,
+saved as `StaffData.Circles` (canonical text per slot, omitted when none). A load drops a circle the staff can no
+longer hold.
+
+## Orbs
+
+The orb items ship as plain items in `assets/data/items/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
+fused), `greater_orb_empty` and `greater_orb_<aspect>` for the 17 base aspects (no greater fused orb exists: a circle
+that needs one is refused for missing orbs, outside creative). The filled ones glow (`emissive`) through their masks in
+`textures/items_emissive/`, which the loader finds by sprite name. The art comes from `tools/generate-arcana-orbs.py`
+(see "Arcana art" in `spells-and-effects.md`). `OrbItem` names them and gives the capacity (`OrbCapacity`,
+`GreaterOrbCapacity`).
+
+**Storage decision:** a full orb is its own stackable item id per kind (about 56 ids out of 65,535), so full and empty
+orbs stack by count in the misc pool, show in the inventory with no new UI, cost nothing per stack, and a bind is plain
+count arithmetic. A partly filled orb is a tool instance (`orb_partial`) carrying `OrbFillComponent` (aspect and
+amount, saved as `ToolData.Orb`), because only instances carry stack components; when a pour fills it (`OrbPour.Full`)
+the caller swaps it for the full item. `OrbFilling.Pour(fill, tier, gas, amount)` takes only its own aspect at its own
+tier, never past capacity, and returns what it took.
+
+**Left for the orb table session:** the partly filled orb's items (`orb_partial`, `greater_orb_partial`) are not added
+yet, because they need a per-stack icon: `textures/arcana/orb_fill.png` holds 5 gray fill levels (32x32 frames,
+registered on `orb_empty.png` and two texels higher on the greater one, glint left clear) to tint with the aspect's `ColorSrgb` and draw over the empty orb at
+frame `ceil(Amount * 5 / Capacity) - 1`. The icon path draws one fixed sprite per item id, so that session adds the
+items (as tool instances, so they carry `OrbFillComponent`; the save codec already round-trips it) and teaches the
+item icon to draw a stack's fill layer.
+
+**The bind:** `CircleBinding.TryBind(staff, current, slot, circle, study, ledger, creative, out result)` checks, in
+order, the staff (`NotAnArcanaStaff`, `NoSuchSlot`, its limits), that every orb is learned (`NotLearned`), that the
+ledger holds one filled orb per placed orb (`MissingOrbs`) and has room for the empties given back (`NoRoom`), then
+spends the filled orbs and gives back one empty orb of the same tier for each. Creative skips the study and the orbs.
+A refused bind changes nothing. `IOrbLedger` is what holds the orbs; `InventoryOrbLedger` is the inventory's, mapping
+orb items to ids through `ContentRegistry` (an orb with no item is simply missing). The bind takes before it gives,
+so a full misc pool still binds: the empties land in the room the filled orbs free.
+
+## Multiplayer
+
+The design is server-judges, client-predicts, like the codex: the server owns `ArcanaStudy`, `CircleBinding` and
+orb fills; a client calls `Judge`, `Check` or `TryBind` against its mirror only to predict. No intents exist yet. The
+study rides `player.json` on a server (`ServerPlayer.Capture`/`Restore`) as in singleplayer; staff circles and orb
+fills ride the inventory snapshot, whose wire form is unchanged while they are absent (they are omitted when null).
+The first session that sends a scan, a bind or the study to a client adds the intent or snapshot and bumps
+`NetFraming.ProtocolVersion`.

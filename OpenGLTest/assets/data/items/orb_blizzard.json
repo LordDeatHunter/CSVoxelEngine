@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of blizzard, a fused aspect (its glow from items_emissive/orb_blizzard.png)
+  "name": "Blizzard Orb",
+  "description": "Driving cold. Set it in a spell circle.",
+  "rarity": "uncommon",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_blizzard.png"
+}

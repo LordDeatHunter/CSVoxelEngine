@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of soul (its glow from items_emissive/greater_orb_soul.png)
+  "name": "Greater Soul Orb",
+  "description": "Gives a spell a will of its own. Greater: its spirit feeds you.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_soul.png"
+}

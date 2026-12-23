@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of air (its glow from items_emissive/greater_orb_air.png)
+  "name": "Greater Air Orb",
+  "description": "Pushes and lifts. Greater: throws what it pushes into the air.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_air.png"
+}

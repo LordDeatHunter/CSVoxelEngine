@@ -1,0 +1,29 @@
+{
+  "name": "Mirror",
+  "adjective": "Mirrored",
+  "description": "Bounces and splits spells.",
+  "color": "#C7D3DE",
+  "group": "oddity",
+  "studies": 6,
+  "heart": {
+    "form": "pane",
+    "noun": "Pane",
+    "text": "a pane that returns arrows and spells",
+    "held": false,
+    "cost": 7,
+    "power": 2,
+    "reach": 3,
+    "size": 1.5,
+    "duration": 4
+  },
+  "ring": {
+    "bounce": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "split": 1
+    },
+    "text": "splits what it bounces"
+  }
+}

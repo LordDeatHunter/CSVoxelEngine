@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of water, a aspect (its glow from items_emissive/orb_water.png)
+  "name": "Water Orb",
+  "description": "Wets and pushes. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_water.png"
+}

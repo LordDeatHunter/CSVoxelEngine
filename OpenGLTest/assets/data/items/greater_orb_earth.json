@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of earth (its glow from items_emissive/greater_orb_earth.png)
+  "name": "Greater Earth Orb",
+  "description": "Heavy and solid. Greater: splits its boulder on impact.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_earth.png"
+}

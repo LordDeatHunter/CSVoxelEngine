@@ -323,6 +323,9 @@ OpenGLTest/
                                #   budget, the tile cap, the relief and depth shading, the minimap's size and scale, the map
                                #   screen's zoom range, the pin sizes
       QuestConfig.cs           # the quest toast's timing and size; the quest book's grid step, node size, zoom range, drag threshold
+      ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
+                               #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
+                               #   a spell name's length
       SpellConfig.cs           # spell recipe rules: when complexity starts to fizzle, the chance per unit and its cap;
                                #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
@@ -538,6 +541,26 @@ OpenGLTest/
         Aspect.cs, AspectItem.cs, AspectStage.cs # one aspect: its items (count per study), stages, Studies/IsMastered
         AspectLoader.cs        # data/aspects/*.json -> aspects; ReadAspects and Compile are pure (tests)
         AspectRegistry.cs      # every aspect by name and the aspects an item carries, published once
+      Arcana/                  # the arcana's content (see arcana.md): aspects, traits, moments and what carries them
+        ArcanaAspect.cs        # one compiled aspect: name, color, group, opposite, studies, heart form, ring effect,
+                               #   greater profile, fusion parents
+        AspectGroup.cs, ArcanaTrait.cs, TraitAmount.cs, HeartForm.cs, GreaterProfile.cs # the aspect's parts
+        AspectAmount.cs        # one aspect at a tier and an amount, the shared order
+        ArcanaMoment.cs        # one moment (a lightning strike, an aurora) the book can scan
+        ArcanaKeys.cs          # the text form of an aspect at a tier (fire, fire+) and the empty place
+        ArcanaAspectDefinition.cs, ArcanaTraitDefinition.cs, ArcanaMomentDefinition.cs, ArcanaSourcesDefinition.cs # JSON shapes
+        ArcanaCatalog.cs       # every aspect, trait and moment by id, base and fused, FusionOf
+        ArcanaLoader.cs        # data/arcana/ -> the catalog; refuses inconsistencies naming the file (pure Read for tests)
+        ArcanaRegistry.cs      # the published catalog
+        ArcanaSourceLoader.cs  # data/arcana/sources/ -> what every block, item, mob and moment carries (listed, then
+                               #   derived from recipes, then family rules)
+        ArcanaSourceTable.cs, ArcanaSources.cs # the cheap lookup (ArcanaSources.For(id), ForMob, ForMoment, ForThing)
+        SourceOrigin.cs        # where a thing's aspects came from: Listed, Recipe or Family
+        ArcanaThings.cs        # the scannable thing keys: block/ or item/ names, mob/, moment/
+        FamilyRule.cs          # one family rule (by tag, sound group, name affix or kind) and its match
+        AspectMaking.cs, RecipeMakings.cs # every recipe kind as one input/output making, materials in milliliters
+        RecipeAspects.cs       # the derivation: per strongly connected recipe group, cheapest offer, loss, no loop gain
+        StaffArcanaParser.cs   # a staff's "arcana" object -> StaffArcanaLimits
       Spells/                  # spell parts, recipes and designs (MG-2): kinds, the compiled part, its registry and
                                #   loader, the recipe and design compile
         SpellPartKind.cs, SpellPart.cs  # element/shape/modifier/trigger/reagent; one compiled part keyed <kind>/<name>

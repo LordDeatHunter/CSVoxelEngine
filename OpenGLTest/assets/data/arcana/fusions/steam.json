@@ -1,0 +1,21 @@
+{
+  "name": "Steam",
+  "adjective": "Scalding",
+  "description": "Scalds and blinds in a cloud.",
+  "color": "#D9DEE3",
+  "parents": [
+    "fire",
+    "water"
+  ],
+  "ring": {
+    "burn": 1,
+    "soak": 1,
+    "cloud": 1
+  },
+  "greater": {
+    "adds": {
+      "linger": 1
+    },
+    "text": "leaves a lingering patch"
+  }
+}

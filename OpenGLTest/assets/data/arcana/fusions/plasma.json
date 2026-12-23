@@ -1,0 +1,20 @@
+{
+  "name": "Plasma",
+  "adjective": "Searing",
+  "description": "Fire that jumps between targets.",
+  "color": "#FF4FA0",
+  "parents": [
+    "fire",
+    "storm"
+  ],
+  "ring": {
+    "burn": 2,
+    "chain": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}
