@@ -14,7 +14,7 @@ public sealed class LoadingScreenTests
     public void ShownProgressEasesMonotonicallyAndNeverPassesTheTarget()
     {
         var view = new LoadingScreenView();
-        view.Begin(LoadingScreenKind.Loading, "w", "c");
+        view.Begin(LoadingScreenKind.Loading, "w", "c", null);
 
         var shown = new List<float>();
         var maxTarget = 0f;
@@ -42,61 +42,135 @@ public sealed class LoadingScreenTests
     }
 
     [Fact]
-    public void CompletionSnapsToFullThenFadesOut()
+    public void CompletionFillsTheBarThenRevealsTheGame()
     {
         var fresh = new LoadingScreenView();
         Assert.True(fresh.IsFinished);
 
         var view = new LoadingScreenView();
-        view.Begin(LoadingScreenKind.Loading, "w", "c");
+        view.Begin(LoadingScreenKind.Loading, "w", "c", "picture.png");
         Assert.False(view.IsFinished);
+        Assert.Equal("picture.png", view.BackdropPath);
 
         view.Update(0.4f, complete: true, 0f);
         Assert.Equal(1f, view.ShownProgress);
         Assert.True(view.Complete);
-        Assert.Equal(1f, view.FadeAlpha);
+        Assert.Equal(0f, view.RevealProgress);
+        Assert.Equal(1f, view.CardAlpha);
         Assert.False(view.IsFinished);
 
-        var elapsed = 0f;
-        var previousAlpha = view.FadeAlpha;
-        while (elapsed < HudConfig.LoadingFadeSeconds * 2f)
+        var previous = 0f;
+        for (var i = 0; i < 600 && !view.IsFinished; i++)
         {
             view.Update(1f, true, Dt);
-            elapsed += Dt;
-            Assert.True(view.FadeAlpha <= previousAlpha);
-            previousAlpha = view.FadeAlpha;
-            if (elapsed < HudConfig.LoadingFadeSeconds - Dt)
-                Assert.False(view.IsFinished);
+            Assert.True(view.RevealProgress >= previous);
+            previous = view.RevealProgress;
         }
-        Assert.Equal(0f, view.FadeAlpha, 1e-5f);
         Assert.True(view.IsFinished);
+        Assert.Equal(1f, view.RevealProgress);
+        Assert.Equal(0f, view.CardAlpha);
 
-        view.Begin(LoadingScreenKind.Saving, "w", "c");
+        view.Begin(LoadingScreenKind.Saving, "w", "c", null);
         Assert.False(view.IsFinished);
         Assert.False(view.Complete);
+        Assert.False(view.IsRevealing);
         Assert.Equal(0f, view.ShownProgress);
-        Assert.Equal(1f, view.FadeAlpha);
+        Assert.Equal(0f, view.RevealProgress);
+        Assert.Null(view.BackdropPath);
+
+        // A save has no reveal: it ends at once
+        view.Finish();
+        Assert.True(view.IsFinished);
+        Assert.False(view.IsRevealing);
+    }
+
+    /// <summary>The reveal starts only once the load is complete, however long that takes, and then only after the
+    /// world's first, slow frames, which the whole picture still covers.</summary>
+    [Fact]
+    public void TheRevealWaitsForACompleteLoadAndItsCoveredFrames()
+    {
+        var view = new LoadingScreenView();
+        view.Begin(LoadingScreenKind.Loading, "w", "c", null);
+
+        for (var i = 0; i < 2000; i++)
+        {
+            view.Update(1f, false, Dt);
+            Assert.False(view.IsRevealing);
+            Assert.Equal(0f, view.RevealProgress);
+            Assert.Equal(1f, view.CardAlpha);
+        }
+
+        for (var i = 0; i < HudConfig.LoadingCoveredFrames; i++)
+        {
+            view.Update(1f, true, 10f);
+            Assert.False(view.IsRevealing);
+            Assert.Equal(0f, view.RevealProgress);
+        }
+
+        view.Update(1f, true, Dt);
+        Assert.True(view.IsRevealing);
+        Assert.True(view.RevealProgress > 0f);
+    }
+
+    /// <summary>A slow frame right after loading moves the reveal no further than a short one may, so it is seen.</summary>
+    [Fact]
+    public void ASlowFrameNeverSkipsTheReveal()
+    {
+        var slow = Broken(10f, frames: 1);
+        var capped = Broken(LoadingMosaicConfig.MaxStepSeconds, frames: 1);
+
+        Assert.Equal(capped.RevealProgress, slow.RevealProgress);
+        Assert.True(slow.RevealProgress < 0.5f);
+        Assert.False(slow.IsFinished);
+    }
+
+    /// <summary>From the first broken frame to the last tile gone takes under a second at any playable frame rate.</summary>
+    [Theory]
+    [InlineData(30)]
+    [InlineData(60)]
+    [InlineData(144)]
+    [InlineData(240)]
+    public void TheRevealNeverLastsOverASecond(int framesPerSecond)
+    {
+        var step = 1f / framesPerSecond;
+        var view = Broken(step, frames: 0);
+
+        var seconds = 0f;
+        while (!view.IsFinished)
+        {
+            view.Update(1f, true, step);
+            seconds += step;
+            Assert.True(seconds <= 1f);
+        }
+    }
+
+    [Fact]
+    public void AHeldRevealStaysWhereItWasPut()
+    {
+        var view = new LoadingScreenView();
+        view.Begin(LoadingScreenKind.Loading, "w", "c", null);
+        view.HoldRevealAt(0.4f);
+
+        for (var i = 0; i < 600; i++)
+            view.Update(1f, true, Dt);
+        Assert.True(view.IsRevealing);
+        Assert.Equal(0.4f, view.RevealProgress);
+        Assert.False(view.IsFinished);
 
         view.Finish();
         Assert.True(view.IsFinished);
     }
 
-    /// <summary>The world's first frames are slow (first use of every pass): the cover stays up through them, and a
-    /// slow frame after them moves the fade no further than a short one may.</summary>
-    [Fact]
-    public void SlowFirstFramesNeverShowThroughNorSwallowTheFade()
+    // A view whose load completed and whose covered frames passed, then stepped `frames` times by `step` seconds
+    private static LoadingScreenView Broken(float step, int frames)
     {
         var view = new LoadingScreenView();
-        view.Begin(LoadingScreenKind.Loading, "w", "c");
-
+        view.Begin(LoadingScreenKind.Loading, "w", "c", null);
         for (var i = 0; i < HudConfig.LoadingCoveredFrames; i++)
-        {
-            view.Update(1f, true, HudConfig.LoadingFadeSeconds * 2f);
-            Assert.Equal(1f, view.FadeAlpha);
-        }
-
-        view.Update(1f, true, HudConfig.LoadingFadeSeconds * 2f);
-        Assert.InRange(view.FadeAlpha, 0.5f, 0.999f);
+            view.Update(1f, true, step);
+        for (var i = 0; i < frames; i++)
+            view.Update(1f, true, step);
+        return view;
     }
 
     [Fact]

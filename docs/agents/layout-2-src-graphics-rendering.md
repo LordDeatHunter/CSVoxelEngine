@@ -326,6 +326,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ClientChunkStreamer.cs # requests streamed chunks/columns and applies them, no worldgen; the
                                #   client's IColumnSource
         ClientLodStreamer.cs   # requests and applies server-built far regions
+        ClientJoinGate.cs      # GL-free: holds a joining client behind its loading screen (look held) until its nearby
+                               #   terrain has streamed in and meshed, by the WorldLoadGate rule
         ClientCommandHost.cs   # a connected client's ICommandHost, for completing a command line only (the names online)
         ClientSession.cs       # the client's session: connect, the connecting screen, the network pump and cadences,
                                #   message dispatch, every send, the disconnect
@@ -831,10 +833,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           FishingBarRenderer.cs # draws the reel minigame bar (FishingBarState): label by outcome, zone, pull side,
                                #   marker, the catch's progress and the outside timer
         Menus/                 # the menu renderers (namespace VoxelEngine.Rendering.Overlays.Menus)
-          LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) and the
-                                   #   fade over the first playing frames (through the overlay alpha)
-          MenuBackdropRenderer.cs # the main menu's backdrop: the latest world snapshot drifting under a dim, or pure
-                                  #   black; kept for the loading screen after it
+          LoadingScreenRenderer.cs # the loading/saving card (wrapped world name, spinner, caption, sunken bar) over its
+                                   #   picture, and the picture covering, then vanishing tile by tile over, the first playing frames
+          LoadingMosaicRenderer.cs # the reveal's draw: copies the loading picture off the frame, then every tile MosaicPattern
+                                   #   still shows in one instanced draw (mosaic-*.glsl); built per reveal, released after it
+          MenuBackdropRenderer.cs # the snapshot behind the menus, drifting under a dim: the main menu's (latest world, soft,
+                                  #   or black) and the loading screen's (the loaded world's, clearer, or a plain dark ground)
           MenuRenderer.cs      # the pause menu, the death screen and every main-menu page in pixel-bevel frames, with
                                #   their hit-tests; names, details and notices in the body font
           SettingsPageRenderer.cs # the shared settings page: two columns of section cards, switches, sliders, option arrows

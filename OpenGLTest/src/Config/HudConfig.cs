@@ -34,13 +34,10 @@ public static class HudConfig
     public const float BarDampRate = 9f;
     // Seconds of wall time for one revolution of the loading screen's spinner.
     public const double LoadingSpinnerPeriodSeconds = 1.2;
-    // The loading overlay fades out over this many seconds once the world plays.
-    public const float LoadingFadeSeconds = 0.5f;
-    // The world's first frames stay fully covered by the overlay: each pass pays its first use there (the driver compiles
-    // its shaders, the JIT its code: 50-160 ms a frame, desktop RTX 3070). The fade starts after them.
+    // The world's first frames stay fully covered by the loading picture: each pass pays its first use there (the driver
+    // compiles its shaders, the JIT its code: 50-160 ms a frame, desktop RTX 3070). The picture's tiles vanish after them
+    // (LoadingMosaicConfig).
     public const int LoadingCoveredFrames = 4;
-    // The longest frame the fade counts in full, so one hitch right after never swallows it.
-    public const float LoadingFadeMaxStep = 0.05f;
     // Straight segments the loading spinner's ring and its arc are each drawn from; enough that
     // neither shows a corner at the ring's radius, nor a visible overlap where two translucent segments meet.
     public const int LoadingSpinnerSegments = 96;

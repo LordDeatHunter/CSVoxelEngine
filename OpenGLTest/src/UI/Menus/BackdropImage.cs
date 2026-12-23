@@ -3,12 +3,36 @@ using System;
 namespace VoxelEngine.UI.Menus;
 
 /// <summary>
-/// The CPU work that turns a captured frame into the menu's backdrop, GL-free: shrink it by whole steps with a box
-/// average (cheap, and it already softens), then blur it with a separable box blur, so it reads as a soft, out-of-focus
-/// view behind the menu's cards. Pixels are tightly packed RGBA; row order is kept as given.
+/// The CPU work on a world's snapshot, GL-free. A captured frame is shrunk by whole steps with a box average and kept
+/// sharp (<see cref="ForSaving"/>); each screen softens it when it loads it: the main menu shrinks it further and blurs
+/// it into a soft, out-of-focus view behind its cards (<see cref="ForMenu"/>), the loading screen blurs it only a
+/// little (<see cref="ForLoading"/>). A snapshot from before that, saved small and already blurred, is shown as it is
+/// by both. Pixels are tightly packed RGBA; row order is kept as given.
 /// </summary>
 public static class BackdropImage
 {
+    /// <summary>A captured frame as a world keeps it: at most <see cref="LoadingMosaicConfig.SnapshotWidth"/> wide, not blurred.</summary>
+    public static (byte[] Pixels, int Width, int Height) ForSaving(byte[] pixels, int width, int height) =>
+        Shrink(pixels, width, height, LoadingMosaicConfig.SnapshotWidth);
+
+    /// <summary>Whether a snapshot of this width was saved already softened (the older, small kind).</summary>
+    public static bool IsPreSoftened(int width) => width <= LoadingMosaicConfig.MenuWidth;
+
+    /// <summary>The main menu's picture of a snapshot: shrunk to <see cref="LoadingMosaicConfig.MenuWidth"/> and blurred.</summary>
+    public static (byte[] Pixels, int Width, int Height) ForMenu(byte[] pixels, int width, int height)
+    {
+        if (IsPreSoftened(width))
+            return (pixels, width, height);
+        var (small, w, h) = Shrink(pixels, width, height, LoadingMosaicConfig.MenuWidth);
+        return (Blur(small, w, h, LoadingMosaicConfig.MenuBlurRadius), w, h);
+    }
+
+    /// <summary>The loading screen's picture of a snapshot: its full size, blurred a little.</summary>
+    public static (byte[] Pixels, int Width, int Height) ForLoading(byte[] pixels, int width, int height) =>
+        IsPreSoftened(width)
+            ? (pixels, width, height)
+            : (Blur(pixels, width, height, LoadingMosaicConfig.LoadingBlurRadius), width, height);
+
     /// <summary>
     /// <paramref name="pixels"/> (<paramref name="width"/> by <paramref name="height"/>) averaged down by the smallest
     /// whole factor that brings the width to <paramref name="maxWidth"/> or under; the image itself when it already fits.
