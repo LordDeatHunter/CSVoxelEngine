@@ -526,7 +526,8 @@ internal sealed class BlockEditor
     /// <summary>
     /// Mining either half of a two-cell block (a door, <see cref="TallBlock"/>): the mined cell is
     /// cleared and drops the lower half once when <paramref name="dropsLoot"/> (with the upgrades the shared
-    /// <paramref name="brokenState"/> says a workbench carries), and the other half,
+    /// <paramref name="brokenState"/> says a workbench carries; an upper or side half left alone drops nothing,
+    /// <see cref="TallBlock.DropsWhenBroken"/>), and the other half,
     /// if it is still there, goes through the hooks a mined cell does (fluid and leaf-decay
     /// schedules, the blocks it held up, a falls block above it, the client's
     /// prediction report) without dropping anything of its own.
@@ -534,12 +535,13 @@ internal sealed class BlockEditor
     private void RemoveTallBlock(Vector3 blockPos, ushort brokenId, byte brokenState, Vector3 partnerCell, ushort partnerId,
         Chunk chunk, bool dropsLoot, PlayerContext player)
     {
+        int px = (int)partnerCell.X, py = (int)partnerCell.Y, pz = (int)partnerCell.Z;
+        var partnerPresent = _chunkManager.TryGetCell(px, py, pz, out var id, out _) && id == partnerId;
         if (!chunk.RemoveBlockAt(blockPos, _chunkManager)) return;
-        if (dropsLoot)
+        if (dropsLoot && TallBlock.DropsWhenBroken(brokenId, partnerPresent))
             _dropManager.SpawnLoot(TallBlock.LowerOf(brokenId), blockPos, state: brokenState);
 
-        int px = (int)partnerCell.X, py = (int)partnerCell.Y, pz = (int)partnerCell.Z;
-        if (!_chunkManager.TryGetCell(px, py, pz, out var id, out _) || id != partnerId) return;
+        if (!partnerPresent) return;
         if (_chunkManager.ChunkAt(px, py, pz) is not { } partnerChunk
             || !partnerChunk.RemoveBlockAt(partnerCell, _chunkManager)) return;
         _fluidManager.ScheduleAround(partnerCell);

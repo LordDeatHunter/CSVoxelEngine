@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Chunks;
 
 namespace VoxelEngine.Interaction;
 
@@ -8,7 +9,9 @@ namespace VoxelEngine.Interaction;
 /// <see cref="BlockType.LowerHalfId"/>); or two wide (a workbench, <c>sideHalf</c>), a main half and a side half in the
 /// cell to the placing player's right, which the shared facing in the state byte names (<see cref="SideOffset"/>;
 /// <see cref="BlockType.SideHalfId"/> / <see cref="BlockType.SideMainId"/>). Placement writes both with one state byte,
-/// breaking either removes the other and drops the lower (main) half once, and an openable pair (<see cref="DoorState"/>)
+/// breaking either removes the other and drops the lower (main) half once (a blast or a support pop that clears one half
+/// takes the other with it, <see cref="TryClearPartner"/>, and a half whose partner is gone drops nothing of its own,
+/// <see cref="DropsWhenBroken"/>), and an openable pair (<see cref="DoorState"/>)
 /// opens and shuts together: <c>Multiblock.Revert</c> in miniature. Shared by the placement, break and toggle paths in
 /// <see cref="World"/> and the tests.
 /// </summary>
@@ -45,6 +48,30 @@ public static class TallBlock
                 return false;
         }
     }
+
+    /// <summary>
+    /// Clears the other half of the half <paramref name="id"/> (state <paramref name="state"/>) just cleared from
+    /// <paramref name="cell"/>, when it is still there, so a path that clears cells in a batch (a blast, its support pops)
+    /// never leaves half a block behind whose later break would drop the block again. The block's one drop is the
+    /// caller's, of <see cref="LowerOf"/> with that state. A raw clear (saved and journaled to every client); the caller
+    /// remeshes <paramref name="partnerCell"/>'s chunk and runs the edit hooks around it. False when there is no partner.
+    /// </summary>
+    public static bool TryClearPartner(ChunkManager chunks, ushort id, byte state, Vector3 cell, out Vector3 partnerCell)
+    {
+        if (!TryGetPartner(id, state, cell, out partnerCell, out var partnerId)) return false;
+        int x = (int)partnerCell.X, y = (int)partnerCell.Y, z = (int)partnerCell.Z;
+        if (!chunks.TryGetCell(x, y, z, out var there, out _) || there != partnerId) return false;
+        if (chunks.ChunkAt(x, y, z)?.ClearBlockAt(partnerCell) != partnerId) return false;
+        chunks.UnmarkPlayerPlaced(x, y, z);
+        return true;
+    }
+
+    /// <summary>
+    /// Whether breaking the half <paramref name="id"/> drops the block: always for a lower (main) half, and for an upper
+    /// (side) half only while its partner <paramref name="partnerPresent"/> stands. A half left alone by a save from before
+    /// <see cref="TryClearPartner"/> already gave its block back when the lower half went.
+    /// </summary>
+    public static bool DropsWhenBroken(ushort id, bool partnerPresent) => partnerPresent || LowerOf(id) == id;
 
     /// <summary>The block a half drops and is picked as: the lower (main) half, for either half.</summary>
     public static ushort LowerOf(ushort id) => BlockType.ById[id] switch

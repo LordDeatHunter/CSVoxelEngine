@@ -176,6 +176,59 @@ public sealed class WorkbenchUpgradeTests : IDisposable
     }
 
     [Fact]
+    public void ABlastOnEitherHalfTakesTheWholeBenchAndGivesItAndItsUpgradesBackOnce()
+    {
+        foreach (var sideHit in new[] { true, false })
+        {
+            var x = PlaceBench(sideHit ? 4 : 12, 6, (byte)(First.StateBit | Last.StateBit));
+            var main = new Vector3(x, _y, 6);
+            var side = SideOf(x, 6);
+            var hit = sideHit ? side : main;
+            var other = sideHit ? main : side;
+
+            // Centered just inside the blast's reach of one half and out of the other's, beyond the hit half
+            var away = Vector3.Normalize(hit - other);
+            var drops = new VoxelEngine.Simulation.DropManager();
+            var tnt = new VoxelEngine.Simulation.TntManager();
+            tnt.Spawn(hit + away * (VoxelEngine.Simulation.TntManager.BlastRadius - 0.25f), ContentRegistry.RequireBlock("tnt").Id, 0f);
+            tnt.Update(1e-4f, _world.Manager, drops, new VoxelEngine.Simulation.Fluids.FluidManager(),
+                new VoxelEngine.Simulation.FallingBlockManager());
+            Assert.Single(tnt.Blasts);
+
+            Assert.Equal(BlockType.Air, _world.IdAt((int)hit.X, _y, (int)hit.Z));
+            Assert.Equal(BlockType.Air, _world.IdAt((int)other.X, _y, (int)other.Z));
+
+            // Whatever is left there afterwards, a break cannot add a second bench or a second set of upgrades
+            var before = _world.World.Drops.Count;
+            _world.Break((int)other.X, _y, (int)other.Z);
+            var ids = drops.Drops.Select(d => d.BlockId).Concat(_world.World.Drops.Skip(before).Select(d => d.BlockId))
+                .ToList();
+            Assert.Equal(1, ids.Count(id => id == Bench.Id));
+            Assert.Equal(1, ids.Count(id => id == First.ItemId));
+            Assert.Equal(1, ids.Count(id => id == Last.ItemId));
+        }
+    }
+
+    [Fact]
+    public void ASideHalfLeftAloneDropsNothingWhileAMainHalfLeftAloneStillGivesTheBench()
+    {
+        // A pair split before blasts took both halves (an old save): the main half already gave the bench back
+        var state = (byte)(First.StateBit | Last.StateBit);
+        _world.Set(4, _y, 6, Bench.SideHalfId, state);
+        var before = _world.World.Drops.Count;
+        Assert.True(_world.Break(4, _y, 6));
+        Assert.Empty(_world.World.Drops.Skip(before));
+
+        // A main half whose side went never dropped anything, so it still owes the bench and its upgrades
+        _world.Set(12, _y, 6, Bench.Id, state);
+        before = _world.World.Drops.Count;
+        Assert.True(_world.Break(12, _y, 6));
+        var ids = _world.World.Drops.Skip(before).Select(d => d.BlockId).ToList();
+        Assert.Contains(Bench.Id, ids);
+        Assert.Contains(First.ItemId, ids);
+    }
+
+    [Fact]
     public void AnyBreakThatRollsTheBenchesLootDropsWhatItsStateSaysItCarries()
     {
         // A blast, a support pop and a hand break all hand the station's loot its state byte
