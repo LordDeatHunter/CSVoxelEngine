@@ -22,6 +22,8 @@ public class ItemMeshCache : IDisposable
     private readonly GL _gl;
     private readonly Dictionary<ushort, (Mesh Mesh, Dictionary<int, uint> Textures)> _entries = new();
     private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _models = new();
+    // The flight models of the items that fly as one (Item.ThrowModel)
+    private readonly Dictionary<ushort, (Mesh Mesh, uint Texture)> _throwModels = new();
     // The block models of the items carried as one (Item.ModelInHand), which sample the block atlas
     private readonly Dictionary<ushort, Mesh> _blockModels = new();
     private readonly uint _blockAtlas;
@@ -82,17 +84,52 @@ public class ItemMeshCache : IDisposable
             return TryGetFrame(itemId, frame, out mesh, out texture);
 
         if (!_models.TryGetValue(itemId, out var entry))
-        {
-            entry = (PlayerRig.BuildTransformedMesh(_gl, model.Part, HeldModel.ToSpriteSpace),
-                TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
-            GlStateChanged?.Invoke();
-            // A held model's skin has no mask of its own: a glowing one glows whole
-            RegisterGlow(ItemRegistry.TryGet(itemId)!, entry.Texture, WhiteTexel, 1, 1);
-            _models[itemId] = entry;
-        }
+            _models[itemId] = entry = BuildModel(item, model);
 
         (mesh, texture) = entry;
         return true;
+    }
+
+    /// <summary>
+    /// What a flying projectile of an item is drawn as: its flight model (<see cref="Item.ThrowModel"/>) with that
+    /// model's skin when it has one, built once and shared by every copy in the air, otherwise what the item is
+    /// everywhere else in the world (<see cref="TryGetShape"/>).
+    /// </summary>
+    public bool TryGetThrown(ushort itemId, out Mesh mesh, out uint texture)
+    {
+        if (ItemRegistry.TryGet(itemId) is not { ThrowModel: { } thrown } item)
+            return TryGetShape(itemId, out mesh, out texture);
+
+        if (!_throwModels.TryGetValue(itemId, out var entry))
+            _throwModels[itemId] = entry = BuildModel(item, thrown.Shape);
+
+        (mesh, texture) = entry;
+        return true;
+    }
+
+    // A model's mesh, turned into the sprite's space, and its skin
+    private (Mesh Mesh, uint Texture) BuildModel(Item item, HeldModel model)
+    {
+        var entry = (PlayerRig.BuildTransformedMesh(_gl, model.Part, HeldModel.ToSpriteSpace),
+            TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
+        GlStateChanged?.Invoke();
+        if (IsSrgb && item.Emissive > 0f)
+            RegisterGlow(item, entry.Item2, BrightnessMask(model.TexturePixels), model.TextureWidth, model.TextureHeight);
+        return entry;
+    }
+
+    // A model's skin has no mask file of its own: a glowing one glows by its skin's brightness, squared, so its
+    // bright texels (an ember shard's core) glow fully and its dark ones (the crust) stay dark
+    private static byte[] BrightnessMask(byte[] skin)
+    {
+        var mask = new byte[skin.Length];
+        for (var i = 0; i < skin.Length; i += 4)
+        {
+            var brightest = Math.Max(skin[i], Math.Max(skin[i + 1], skin[i + 2]));
+            mask[i] = mask[i + 1] = mask[i + 2] = (byte)(brightest * brightest / 255);
+            mask[i + 3] = 255;
+        }
+        return mask;
     }
 
     /// <summary>
@@ -193,13 +230,16 @@ public class ItemMeshCache : IDisposable
             }
         }
         _entries.Clear();
-        foreach (var (mesh, texture) in _models.Values)
+        foreach (var models in new[] { _models, _throwModels })
         {
-            mesh.Dispose();
-            EmissiveTextures.Forget(texture);
-            _gl.DeleteTexture(texture);
+            foreach (var (mesh, texture) in models.Values)
+            {
+                mesh.Dispose();
+                EmissiveTextures.Forget(texture);
+                _gl.DeleteTexture(texture);
+            }
+            models.Clear();
         }
-        _models.Clear();
         foreach (var mesh in _blockModels.Values)
             mesh.Dispose();
         _blockModels.Clear();

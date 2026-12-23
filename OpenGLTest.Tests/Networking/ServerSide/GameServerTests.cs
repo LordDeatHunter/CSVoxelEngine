@@ -4105,6 +4105,53 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AMobsBoneReachesAClientAsTheItemItsFlightModelAndTumbleComeFrom()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        var bone = ContentRegistry.RequireItem("bone");
+
+        // A Skeleton King's shards, launched beside the watcher (one that touches a player is spent on them) and
+        // slowly across the arena, one after another: each is spent in under a second, so one is always in the air
+        // when a snapshot goes out
+        var kings = _world.SkeletonKingManager!;
+        var from = arena.Eye + new Vector3(-2f, 0f, 2f);
+        var velocity = new Vector3(3f, 2f, 0f);
+        ThrownProjectile? launched = null;
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
+        var sw = Stopwatch.StartNew();
+        while (carried == null && sw.Elapsed.TotalSeconds < 30)
+        {
+            if (kings.Bones.Count == 0) launched = kings.TestLaunchShard(from, velocity);
+            Tick(0.02);
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.Projectile) is { Kind: NetEntityKind.Projectile } found)
+                carried = found;
+        }
+
+        Assert.NotNull(carried);
+        Assert.Equal(bone.Id, carried!.Value.ItemId);
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var mirrored = Assert.Single(mirror.ClientMirror.Projectiles);
+
+            // The client draws the same flight model, tumbling in the plane the server's bone flies in
+            Assert.Same(bone.ThrowModel, ItemRegistry.TryGet(mirrored.ItemId)!.ThrowModel);
+            Assert.Equal(launched!.Flight, mirrored.Flight);
+            var across = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, velocity));
+            var tip = Vector3.TransformNormal(Vector3.UnitY, VoxelEngine.Content.Models.HeldModel.ToSpriteSpace * mirrored.Orientation);
+            Assert.Equal(0f, Vector3.Dot(tip, across), 3);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower()
     {
         using var thrower = Connect("Thrower");

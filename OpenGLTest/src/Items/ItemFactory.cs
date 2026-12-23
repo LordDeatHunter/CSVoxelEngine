@@ -55,6 +55,7 @@ public static class ItemFactory
         bool ThrowAligned = false,
         ushort ThrowBlockId = 0,
         float? ThrowSize = null,
+        ThrowModel? ThrowModel = null,
         ushort IngotBlockId = 0,
         UsePose UsePose = UsePose.Raise,
         string? UseSfx = null,

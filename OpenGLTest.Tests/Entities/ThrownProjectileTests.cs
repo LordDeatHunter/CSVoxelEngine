@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
@@ -194,7 +195,69 @@ public sealed class ThrownProjectileTests
         var javelin = ContentRegistry.RequireItem("javelin");
         Assert.True(javelin.IsThrowable && javelin.ThrowAligned);
         Assert.False(ContentRegistry.RequireItem("flint").ThrowAligned);
-        Assert.True(new ThrownProjectile(javelin.Id, Vector3.Zero, Vector3.UnitX, 1f, 1f).Aligned);
-        Assert.False(new ThrownProjectile(ContentRegistry.RequireItem("flint").Id, Vector3.Zero, Vector3.UnitX, 1f, 1f).Aligned);
+        Assert.Equal(ThrowFlight.Point, new ThrownProjectile(javelin.Id, Vector3.Zero, Vector3.UnitX, 1f, 1f).Flight);
+        Assert.Equal(ThrowFlight.Spin,
+            new ThrownProjectile(ContentRegistry.RequireItem("flint").Id, Vector3.Zero, Vector3.UnitX, 1f, 1f).Flight);
+    }
+
+    [Theory]
+    [MemberData(nameof(Headings))]
+    public void ATumblingProjectileTurnsEndOverEndInThePlaneItFliesIn(float x, float y, float z)
+    {
+        var velocity = new Vector3(x, y, z) * 13f;
+        Vector3 TipAt(float angle) =>
+            Vector3.TransformNormal(Vector3.UnitY, HeldModel.ToSpriteSpace * ThrownProjectile.TumbleRotation(velocity, angle));
+
+        // It starts level, pointing the way it flies over the ground when it flies over any
+        var start = TipAt(0f);
+        Assert.Equal(0f, start.Y, 4);
+        var level = new Vector3(x, 0f, z);
+        if (level.LengthSquared() > 0f) Assert.True(Vector3.Dot(start, Vector3.Normalize(level)) > 0.9999f);
+
+        // The leading end dips first, and a quarter turn later it points straight down
+        Assert.True(TipAt(0.3f).Y < 0f);
+        Assert.True(Vector3.Dot(TipAt(MathF.PI / 2f), -Vector3.UnitY) > 0.9999f);
+
+        // It never leaves the vertical plane it started in, and stays a pure rotation
+        var across = Vector3.Cross(start, Vector3.UnitY);
+        for (var angle = 0f; angle < MathF.Tau; angle += 0.37f)
+        {
+            Assert.Equal(0f, Vector3.Dot(TipAt(angle), across), 4);
+            Assert.Equal(1f, ThrownProjectile.TumbleRotation(velocity, angle).GetDeterminant(), 3);
+        }
+    }
+
+    [Fact]
+    public void AFlightModelIsWhatAnItemLooksLikeInTheAirAndNowhereElse()
+    {
+        var flyers = ItemRegistry.All.Where(item => item.ThrowModel != null).ToList();
+        Assert.Contains(flyers, item => item.ThrowModel!.Flight == ThrowFlight.Tumble);
+        Assert.Contains(flyers, item => item.ThrowModel!.Flight == ThrowFlight.Point);
+        foreach (var item in flyers)
+        {
+            // The drop and the copy in a hand stay the sprite, and the projectile turns as the model says
+            Assert.False(item.DrawnAsModel(inHand: false));
+            Assert.False(item.DrawnAsModel(inHand: true));
+            Assert.Equal(item.ThrowModel!.Flight, new ThrownProjectile(item.Id, Vector3.Zero, Vector3.UnitX, 0f, 1f).Flight);
+            Assert.NotEmpty(item.ThrowModel.Shape.Part.Cubes);
+        }
+    }
+
+    [Fact]
+    public void ASnapshotCorrectsATumblingMirrorWithoutRestartingItsTurn()
+    {
+        var bone = ItemRegistry.All.First(item => item.ThrowModel?.Flight == ThrowFlight.Tumble);
+        var flying = new ThrownProjectile(bone.Id, new Vector3(0f, 200f, 0f), new Vector3(8f, 0f, 3f), 0f, 1f, gravityScale: 0f);
+        var chunks = new ChunkManager(null!) { Headless = true };
+        var launched = flying.Orientation;
+        for (var i = 0; i < 7; i++) flying.Update(1f / 60f, chunks, null, out _);
+        var turned = flying.Orientation;
+        Assert.NotEqual(launched, turned);
+
+        // The server's newest state lands on the mirror: where it is changes, how far it has turned does not
+        flying.MirrorSetState(flying.Position, flying.Velocity);
+        Assert.Equal(turned, flying.Orientation);
+        flying.Update(1f / 60f, chunks, null, out _);
+        Assert.NotEqual(turned, flying.Orientation);
     }
 }

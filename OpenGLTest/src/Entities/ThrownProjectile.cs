@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -49,12 +50,32 @@ public sealed class ThrownProjectile
     public float GravityScale => _gravityScale;
     private readonly float _lifeSeconds;
     private float _age;
+    // Seconds this copy has been flying, for its drawn turn only: unlike _age a snapshot never restarts it, so a
+    // client's mirror spins and tumbles on evenly
+    private float _flown;
+    // Where in its turn a tumbling copy starts, from where and how it was launched, so a volley's bones differ
+    private readonly float _tumblePhase;
 
     /// <summary>The projectile's velocity in blocks per second.</summary>
     public Vector3 Velocity => _velocity;
 
-    /// <summary>Whether it flies point first along its velocity (a javelin) instead of tumbling.</summary>
-    public bool Aligned => ItemRegistry.TryGet(ItemId)?.ThrowAligned == true;
+    /// <summary>How the drawn copy turns as it flies: as its item's flight model says (<see cref="Item.ThrowModel"/>),
+    /// else point first for a <see cref="Item.ThrowAligned"/> item (a javelin) and spinning about the vertical for any
+    /// other. Read off the item, so a client's mirror turns like the server's projectile.</summary>
+    public ThrowFlight Flight => ItemRegistry.TryGet(ItemId) switch
+    {
+        { ThrowModel: { } model } => model.Flight,
+        { ThrowAligned: true } => ThrowFlight.Point,
+        _ => ThrowFlight.Spin,
+    };
+
+    /// <summary>The rotation the drawn copy has now (see <see cref="Flight"/>), before its scale and position.</summary>
+    public Matrix4x4 Orientation => Flight switch
+    {
+        ThrowFlight.Point => AlignedRotation(_velocity),
+        ThrowFlight.Tumble => TumbleRotation(_velocity, _tumblePhase + _flown * PlayerConfig.ThrowTumbleRate),
+        _ => Matrix4x4.CreateRotationY(Spin),
+    };
 
     /// <summary>
     /// The rotation that points a sprite's tip, on its (1, 1) diagonal as every blade's is, along
@@ -81,6 +102,19 @@ public sealed class ThrownProjectile
             y.X, y.Y, y.Z, 0f,
             normal.X, normal.Y, normal.Z, 0f,
             0f, 0f, 0f, 1f);
+    }
+
+    /// <summary>
+    /// The rotation of a projectile tumbling end over end: its tip (a sprite's (1, 1) diagonal, a model's +Y) turned
+    /// <paramref name="angle"/> radians from the level heading of <paramref name="velocity"/> toward the ground, so the
+    /// long axis stays in the vertical plane it flies in and the leading end dips first. One with no level speed (a
+    /// bone raining straight down) tumbles in the X plane.
+    /// </summary>
+    public static Matrix4x4 TumbleRotation(Vector3 velocity, float angle)
+    {
+        var level = new Vector3(velocity.X, 0f, velocity.Z);
+        level = level.LengthSquared() < 1e-6f ? Vector3.UnitX : Vector3.Normalize(level);
+        return AlignedRotation(level) * Matrix4x4.CreateFromAxisAngle(Vector3.Cross(Vector3.UnitY, level), angle);
     }
 
     /// <summary>The projectile's water-splash memory, stepped by the world from its center each frame
@@ -161,7 +195,7 @@ public sealed class ThrownProjectile
         return false;
     }
 
-    public float Spin => _age * 9f;
+    public float Spin => _flown * 9f;
     /// <summary>The drawn size: a 3D item (<see cref="Item.HeldModel"/>) keeps the size it had in the hand, so it
     /// neither shrinks nor grows as it leaves it; a sprite or a block cube flies at its drop's size, unless its item
     /// names its own (<see cref="Item.ThrowSize"/>, a falling boulder).</summary>
@@ -189,6 +223,7 @@ public sealed class ThrownProjectile
         Charge01 = MathUtils.Clamp01(charge01);
         _gravityScale = MathF.Max(0f, gravityScale);
         _lifeSeconds = lifeSeconds;
+        _tumblePhase = Vector3.Dot(position + velocity, new Vector3(12.9898f, 78.233f, 37.719f)) % MathF.Tau;
     }
 
     /// <summary>A client's mirror of a server projectile takes the newest snapshot's position and velocity and flies on
@@ -221,6 +256,7 @@ public sealed class ThrownProjectile
     {
         hit = null;
         _age += Math.Max(0f, deltaTime);
+        _flown += Math.Max(0f, deltaTime);
         if (IsExpired) return false;
 
         _velocity.Y = BodyMotion.Fall(_velocity.Y, deltaTime * _gravityScale);
