@@ -156,8 +156,8 @@ by a dungeon or boss is gone): a station part, a mount or a cooling ore may wait
 where the ladder below puts its zone and is reachable with that zone's kit. Effort still goes into longer steps and
 structures (the leatherworking steps, the bellows) rather than single chokepoints.
 
-The ladder is the reference for every later number. The player has 100 HP and armor subtracts flat from each blow
-(`ArmorRules`). Each zone names the kit it is made for:
+The ladder is the reference for every later number. The player has 100 HP and armor subtracts flat from each mob's blow
+(`ArmorRules`; falls, lava and cacti lose only a capped share, so the surroundings stay dangerous in any armor). Each zone names the kit it is made for:
 
 | # | Zone | Kit it is made for |
 |---|---|---|

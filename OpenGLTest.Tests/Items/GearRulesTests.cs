@@ -52,7 +52,7 @@ public sealed class GearRulesTests
         var minimum = ArmorRules.MinDamage(source);
         Assert.True(minimum >= 1);
 
-        Assert.True(ArmorRules.Reduce(10, 4, source) < 10);
+        Assert.True(ArmorRules.Reduce(10, GearConfig.ArmorCap, source) < 10);
         for (var armor = 0; armor <= GearConfig.ArmorCap; armor += 5)
         {
             var dealt = ArmorRules.Reduce(30, armor, source);
@@ -60,6 +60,36 @@ public sealed class GearRulesTests
             Assert.True(dealt <= 30);
             Assert.True(ArmorRules.Reduce(30, armor + 1, source) <= dealt, "more armor never means more damage");
         }
+    }
+
+    [Theory]
+    [InlineData(DamageSource.Fall)]
+    [InlineData(DamageSource.Lava)]
+    [InlineData(DamageSource.Cactus)]
+    public void ArmorTakesOnlyAShareOfABlowFromTheSurroundingsThatRisesWithArmorToItsTop(DamageSource source)
+    {
+        var top = ArmorRules.MaxShare(source);
+        Assert.InRange(top, 0.01f, 0.5f);
+        foreach (var hit in new[] { 10, 20, 60 })
+        {
+            var leather = ArmorRules.Reduce(hit, 12, source);
+            var heaviest = ArmorRules.Reduce(hit, GearConfig.ArmorCap, source);
+            // However heavy the armor, the blow keeps most of itself, and more armor never lets more through
+            Assert.True(heaviest >= hit * (1f - top) - 0.5f, $"{source} {hit} through the cap: {heaviest}");
+            Assert.True(heaviest <= leather);
+            // A light set barely softens it, where the same points take far more off a mob's blow
+            Assert.True(hit - leather < hit - ArmorRules.Reduce(hit, 12, DamageSource.Mob));
+        }
+        // Lava stays the harshest: it keeps more of itself through the heaviest armor than a fall does
+        Assert.True(ArmorRules.MaxShare(DamageSource.Lava) < ArmorRules.MaxShare(DamageSource.Fall));
+    }
+
+    [Fact]
+    public void AMobsBlowLosesArmorsPointsFlatDownToItsMinimum()
+    {
+        Assert.Equal(0f, ArmorRules.MaxShare(DamageSource.Mob));
+        Assert.Equal(20 - 12, ArmorRules.Reduce(20, 12, DamageSource.Mob));
+        Assert.Equal(ArmorRules.MinDamage(DamageSource.Mob), ArmorRules.Reduce(20, GearConfig.ArmorCap, DamageSource.Mob));
     }
 
     [Fact]
@@ -221,7 +251,7 @@ public sealed class GearRulesTests
         var cap = Rolls(Named("bronze_cap"));
         foreach (var (stat, values) in ring.First)
             if (cap.First.TryGetValue(stat, out var armorValues) && !GearStats.IsFlat(stat))
-                Assert.True(values.Max() <= armorValues.Max() * 0.6f, $"{stat}: ring {values.Max()} vs cap {armorValues.Max()}");
+                Assert.True(values.Max() <= armorValues.Max() * 0.7f, $"{stat}: ring {values.Max()} vs cap {armorValues.Max()}");
         foreach (var piece in new[] { ring, cap })
         foreach (var (stat, values) in piece.Later)
             if (piece.First.TryGetValue(stat, out var firsts) && !GearStats.IsFlat(stat))
@@ -241,6 +271,21 @@ public sealed class GearRulesTests
             Assert.True(GearRoller.MaxModifierValue(rare, GearSlot.Accessory) <= GearRoller.MaxModifierValue(common, GearSlot.Accessory)
                         || GearStats.IsFlat(common), $"{rare} tops {common}");
         }
+    }
+
+    [Fact]
+    public void ALegendaryAccessorysDamageRollIsWorthReadingButNeverDecisive()
+    {
+        // Its top is a few percent: clearly above the smallest roll, and all worn rolls together stay far under a tier step
+        var top = GearRoller.MaxModifierValue(GearStat.AttackDamage, GearSlot.Accessory);
+        Assert.InRange(top, 0.03f, 0.08f);
+        Assert.True(GearRoller.RolledCap(GearStat.AttackDamage) >= 2 * top);
+        Assert.True(GearRoller.RolledCap(GearStat.AttackDamage) <= 0.2f);
+        // An uncommon ring rolls less than a legendary one's top
+        var ring = Named("copper_ring");
+        for (ulong seed = 0; seed < 200; seed++)
+            foreach (var mod in GearRoller.Roll(ring, Rarity.Uncommon, seed).Modifiers.Modifiers)
+                if (mod.Stat == GearStat.AttackDamage) Assert.True(mod.Value < top, $"uncommon {mod.Value}");
     }
 
     [Fact]

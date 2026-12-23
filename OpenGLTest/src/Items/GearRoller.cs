@@ -111,7 +111,7 @@ public static class GearRoller
         GearStat.MoveSpeed => (0.02f, 0.05f),
         GearStat.MiningSpeed => (0.04f, 0.1f),
         GearStat.UndeadDamage => (0.03f, 0.08f),
-        _ => (0.01f, 0.03f),
+        _ => (0.02f, 0.052f),
     };
 
     private static string NameFor(GearItem gear, List<GearModifier> rolled, Rarity rarity)

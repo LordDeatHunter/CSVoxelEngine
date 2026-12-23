@@ -209,4 +209,13 @@ public static class PlayerConfig
     public const int ArmorMinDamageFall = 3;
     public const int ArmorMinDamageLava = 3;
     public const int ArmorMinDamageCactus = 1;
+
+    // A mob's blow loses armor's points flat; the world's (a fall, lava, a cactus) loses only a share of itself, rising
+    // with armor up to the source's top at ArmorShareFullAt points, so heavy armor never makes the surroundings harmless.
+    public const float ArmorMaxShareFall = 0.4f;
+    public const float ArmorMaxShareLava = 0.25f;
+    public const float ArmorMaxShareCactus = 0.4f;
+
+    /// <summary>The armor at which a world blow loses its source's whole top share: about a full steel set.</summary>
+    public const int ArmorShareFullAt = 44;
 }

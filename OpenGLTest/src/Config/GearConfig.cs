@@ -40,17 +40,17 @@ public static class GearConfig
     // speed are picked DamageRollWeight times as often as any other stat (rarest) from the smallest ranges. Worn
     // together, the rolls of one stat stack with falloff: the biggest counts whole, the next RollStackFalloff of
     // itself, the next that squared, and their sum never passes the stat's RolledCap. ---
-    public const float AccessoryRollShare = 0.4f;
+    public const float AccessoryRollShare = 0.6f;
     public const float SecondaryRollShare = 0.6f;
     public const int CommonStatRollWeight = 4;
     public const int DamageRollWeight = 1;
     public const float RollStackFalloff = 0.5f;
     public const int RolledArmorCap = 8;
-    public const int RolledMaxHealthCap = 40;
-    public const int RolledMaxManaCap = 60;
-    public const float RolledAttackDamageCap = 0.06f;
-    public const float RolledAttackSpeedCap = 0.06f;
-    public const float RolledMoveSpeedCap = 0.12f;
+    public const int RolledMaxHealthCap = 50;
+    public const int RolledMaxManaCap = 75;
+    public const float RolledAttackDamageCap = 0.12f;
+    public const float RolledAttackSpeedCap = 0.12f;
+    public const float RolledMoveSpeedCap = 0.15f;
     public const float RolledOtherFactorCap = 0.25f;
 
     /// <summary>How far from the wearer an on-damaged or low-health passive reaches, in blocks.</summary>

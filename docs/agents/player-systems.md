@@ -370,7 +370,10 @@ and the main draw. Remote players use the worn ids in `PlayerList` (`RemotePlaye
 `ArmorLookTests`, `ArmorModelTests`; `visual-examples/gear-worn.json` (`VOXEL_TIME=147`).
 
 **Armor, modifiers and sets (I-2).** `PlayerHealth.TakeDamage(amount, source, ...)` runs the blow through
-`ArmorRules.Reduce` (`max(min(hit, minDamage(source)), hit - armor)`, minimums in `PlayerConfig.ArmorMinDamage*`; drowning,
+`ArmorRules.Reduce`: a mob's blow loses armor's points flat (`max(min(hit, minDamage(source)), hit - armor)`), a blow from
+the surroundings (fall, lava, cactus) only a share of itself, `ArmorRules.MaxShare` at most (`PlayerConfig.ArmorMaxShare*`:
+about 40% of a fall or a cactus, 25% of lava) and rising with armor up to that at `ArmorShareFullAt`, so heavy armor never
+makes the world harmless (minimums in `PlayerConfig.ArmorMinDamage*`; drowning,
 magic over time and the source-less overload, which the save restore and the client's mirror use, ignore armor). An
 item's `equip.immune` blocks effects at `StatusEffectSet.ImmunityCheck`, and `equip.passives` (`on_hit`,
 `on_damaged`, `low_health`) fire through `GearPassives`: on-hit from `MobStrikes.StrikeMob`, the other two on the mobs
@@ -378,7 +381,8 @@ near the wearer from `MobDirector.FireWearerPassives`, authoritative side only. 
 (rarity plus modifiers, saved as `ToolData.Rolled`) from the pure `GearRoller.Roll(gear, rarity, seed)`
 (`Inventory.AddRolledGear`), crafted gear never; a piece's rarity is its roll's or its item's. Rolls stay small next to
 a piece's own stats (`GearConfig` rolls): a stat's range (`GearRoller.ValueFor`) scales with rarity, every roll after the
-first takes `SecondaryRollShare` of it and an accessory `AccessoryRollShare` of armor's (`MaxModifierValue(stat, slot)` is
+first takes `SecondaryRollShare` of it and an accessory `AccessoryRollShare` of armor's (a legendary ring's damage tops
+out near +5%, an uncommon one's at 1-3%, and every worn damage roll together at +12%) (`MaxModifierValue(stat, slot)` is
 the top a slot can roll), and percent attack damage and attack speed are both the least likely picks
 (`DamageRollWeight` against `CommonStatRollWeight`) and the smallest ranges. Worn pieces rolling the same stat stack with
 falloff, the largest whole and each next one `RollStackFalloff` of the one before, and the sum stops at the stat's cap
