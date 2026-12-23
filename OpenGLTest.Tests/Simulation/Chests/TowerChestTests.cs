@@ -61,12 +61,13 @@ public sealed class TowerChestTests
         Assert.True(sequence.Count > 1, "the tiers should reach more than one table");
 
         const int samples = 600;
-        var stats = new List<(string Name, Rarity Least, double GearPerRoll)>();
+        var stats = new List<(string Name, Rarity Least, double MeanRarity, double GearPerRoll)>();
         foreach (var name in sequence)
         {
             var table = ContentRegistry.LootTableFor(name)!;
             Rarity? least = null;
             var gear = 0;
+            var rarities = 0.0;
             var rolled = new List<LootStack>();
             for (var seed = 0; seed < samples; seed++)
             {
@@ -77,18 +78,20 @@ public sealed class TowerChestTests
                     if (stack.Rarity is not { } rarity) continue;
                     Assert.IsType<GearItem>(ItemRegistry.TryGet(stack.Item));
                     gear += stack.Count;
+                    rarities += (int)rarity * stack.Count;
                     if (least == null || rarity < least) least = rarity;
                 }
             }
             Assert.True(least != null, $"{name} never rolled any gear");
-            stats.Add((name, least!.Value, gear / (double)samples));
+            stats.Add((name, least!.Value, rarities / gear, gear / (double)samples));
         }
 
         for (var i = 1; i < stats.Count; i++)
         {
-            var (prevName, prevLeast, prevGear) = stats[i - 1];
-            var (name, least, gearPerRoll) = stats[i];
-            Assert.True(least > prevLeast, $"{name}'s least gear rarity {least} should be rarer than {prevName}'s {prevLeast}");
+            var (prevName, prevLeast, prevMean, prevGear) = stats[i - 1];
+            var (name, least, mean, gearPerRoll) = stats[i];
+            Assert.True(least >= prevLeast, $"{name}'s least gear rarity {least} should be no commoner than {prevName}'s {prevLeast}");
+            Assert.True(mean > prevMean, $"{name}'s gear is no rarer on average ({mean:F2}) than {prevName}'s ({prevMean:F2})");
             Assert.True(gearPerRoll >= prevGear, $"{name} rolls {gearPerRoll:F2} gear a chest, fewer than {prevName}'s {prevGear:F2}");
         }
     }

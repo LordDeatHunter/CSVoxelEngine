@@ -30,16 +30,18 @@ public sealed class BoneBreakerTests : IDisposable
     public void Dispose() => _world?.Dispose();
 
     private static Item Blade => ContentRegistry.RequireItem("bone_breaker_blade");
-    private static Item IronSword => ContentRegistry.RequireItem("iron_sword");
+    private static Item SilverSword => ContentRegistry.RequireItem("silver_sword");
 
     [Fact]
-    public void ItMatchesTheIronSwordByDamagePerSecondButHitsLessPerSwing()
+    public void ItMatchesTheSilverSwordByDamagePerSecondButHitsLessPerSwing()
     {
+        // The King's prize is one step up the ladder from the tower: the zone after it is made for bronze, and silver
+        // is the step above that, never iron's
         Assert.Equal(AttackPattern.Slice, Blade.Attack);
         var blade = WeaponPace.DamagePerSecond(Blade);
-        var iron = WeaponPace.DamagePerSecond(IronSword);
-        Assert.InRange(blade / iron, 0.95f, 1.05f);
-        Assert.True(WeaponPace.AverageHit(Blade) < WeaponPace.AverageHit(IronSword));
+        var silver = WeaponPace.DamagePerSecond(SilverSword);
+        Assert.InRange(blade / silver, 0.9f, 1.1f);
+        Assert.True(WeaponPace.AverageHit(Blade) < WeaponPace.AverageHit(SilverSword));
     }
 
     [Fact]

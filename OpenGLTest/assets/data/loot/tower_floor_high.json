@@ -15,10 +15,10 @@
       "chance": 0.7,
       "rolls": 1,
       "entries": [
-        { "item": "item/focus_ring", "rarity": { "min": "uncommon", "max": "rare" } },
-        { "item": "item/frost_charm", "rarity": { "min": "uncommon", "max": "rare" } },
-        { "item": "item/fire_charm", "rarity": { "min": "uncommon", "max": "rare" } },
-        { "item": "item/amulet_of_vigor", "rarity": { "min": "uncommon", "max": "rare" } }
+        { "item": "item/focus_ring", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/frost_charm", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/fire_charm", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "rare", "max": "epic" } }
       ]
     },
     {

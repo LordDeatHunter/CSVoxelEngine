@@ -14,7 +14,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// frame (<see cref="RealmMobManager{TMob}"/>) it bills a melee blow at its impact to every target still in reach,
 /// launches an arrow (a <see cref="ThrownProjectile"/> of the <c>arrow</c> item, which flies point first) at each
 /// bow release and hurts the first non-immune target an arrow touches. Skeletons never spawn on their own: they
-/// appear only through <see cref="Spawn(Vector3, int, bool)"/> (which alternates archers and warriors, so a tower's
+/// appear only through <see cref="Spawn(Vector3, bool)"/> (which alternates archers and warriors, so a tower's
 /// waves are half each, and rolls each one's outfit), judged by the global <see cref="MobCaps"/> it
 /// shares with the other mob kinds. A skeleton bound to a tower floor (<see cref="Skeleton.Floor"/>) despawns like
 /// any mob, and so does one the tower leashes back (<see cref="Release"/>): each is reported once through

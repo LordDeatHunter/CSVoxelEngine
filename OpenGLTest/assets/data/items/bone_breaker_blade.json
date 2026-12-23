@@ -1,7 +1,7 @@
 {
   // Bone-Breaker Blade: the Skeleton King's bone-shrapnel blade (BT-7, PR-8).
   // Dagger-like: it slices (faster than a sword, less per hit) with its damage set so its damage per second matches
-  // the iron sword's (WeaponPace). Every landed hit sprays bone fragments that wound nearby enemies, and those that come
+  // the silver sword's (WeaponPace): the tower's prize is a step above the jungle's bronze, not a jump to iron. Every landed hit sprays bone fragments that wound nearby enemies, and those that come
   // down stay stuck in the ground as spikes that hurt mobs walking through (BoneSpikes); the bone charm sharpens the
   // burst. Sprite is committed art.
   "name": "Bone-Breaker Blade",
@@ -10,7 +10,7 @@
   "blade": { "grip": [6, 26] },
   "attack": "slice",
   "trail": { "color": [226, 216, 190] },
-  "entityDamage": 20,
+  "entityDamage": 22,
   "rarity": "rare",
   "shrapnel": { "count": 6, "damage": 3 }
 }

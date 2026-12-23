@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.Config;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen;
 

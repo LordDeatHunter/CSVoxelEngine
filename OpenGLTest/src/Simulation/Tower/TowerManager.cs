@@ -143,7 +143,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         ScanForTowers(dt, chunks, targets);
         RecountAndLeash(skeletons);
         CreditOwed(skeletons, takeDiscarded);
-        JudgeFloors(dt, chunks, skeletons, targets, pending);
+        JudgeFloors(chunks, skeletons, targets, pending);
         PurgeDefeated(skeletons.Mobs);
         Sweep(writer);
         _targets = targets;
@@ -587,7 +587,7 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
     // Runs the awake floors' piles (counting the skeletons they raise as living at once) under the tower's living limit,
     // keeps what room is left for the king's summons this frame, and opens each door whose floor is cleared, floor by
     // floor so a door that opens wakes the floor above in the same frame
-    private void JudgeFloors(float dt, ChunkManager chunks, SkeletonManager skeletons, IReadOnlyList<IMobTarget> targets,
+    private void JudgeFloors(ChunkManager chunks, SkeletonManager skeletons, IReadOnlyList<IMobTarget> targets,
         Func<TowerFloorRef, int>? pending)
     {
         foreach (var record in _records.Values)
