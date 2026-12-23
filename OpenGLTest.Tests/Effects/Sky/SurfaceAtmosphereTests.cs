@@ -10,7 +10,8 @@ namespace VoxelEngine.Tests.Effects.Sky;
 
 /// <summary>
 /// The surface air's rules: every biome has an air of its own, a hue shift keeps the color's brightness (so night stays
-/// dark), the mist is clear right at the eye, grows with distance, thins upward and never takes a whole pixel, and the
+/// dark), the mist is clear right at the eye, grows with distance, thins upward and never takes a whole pixel, a biome's
+/// ground mist leaves a valley seen from a hill no mistier than level ground while the weather's fills it, and the
 /// open air at the eye fades the biome's mist and the weather away indoors and above the clouds.
 /// </summary>
 public sealed class SurfaceAtmosphereTests
@@ -67,11 +68,72 @@ public sealed class SurfaceAtmosphereTests
     {
         var level = Mist.Amount(200f, 2f, 0f, Thick);
         var up = Mist.Amount(200f, 2f, 0.6f, Thick);
-        var down = Mist.Amount(200f, 40f, -0.6f, Thick);
         Assert.True(up < level);
-        Assert.True(down > Mist.Amount(200f, 40f, 0f, Thick));
+        // A pooling (weather) mist fills the valley below a peak
+        var pooling = Thick with { PoolShare = 1f };
+        Assert.True(Mist.Amount(200f, 40f, -0.6f, pooling) > Mist.Amount(200f, 40f, 0f, pooling));
         // A ray far above the base sees less of it than one on the ground
         Assert.True(Mist.Amount(200f, 80f, 0f, Thick) < level);
+    }
+
+    // A ray from an eye standing on a hill (the mist's base under it) down to a valley floor drop blocks lower,
+    // distance blocks away
+    private static float DownIntoValley(float distance, float drop, in MistParams p)
+    {
+        const float eyeHeight = 1.6f;
+        var dirY = -(drop + eyeHeight) / MathF.Sqrt(distance * distance + (drop + eyeHeight) * (drop + eyeHeight));
+        return Mist.Amount(distance, p.BaseY + eyeHeight, dirY, p);
+    }
+
+    [Fact]
+    public void ABiomeGroundMistDoesNotThickenAValleySeenFromAHill()
+    {
+        foreach (var biome in new[]
+                 {
+                     AtmosphereConfig.Forest, AtmosphereConfig.Steppe, AtmosphereConfig.Savanna, AtmosphereConfig.Taiga,
+                     AtmosphereConfig.Jungle, AtmosphereConfig.Swamp, AtmosphereConfig.Charred,
+                 })
+        {
+            var mist = new MistParams(biome.MistDensity, biome.MistHeightBlocks, 80f, Vector3.One,
+                AtmosphereConfig.MistMaxAmount);
+            for (var distance = 60f; distance <= 600f; distance += 60f)
+            for (var drop = 5f; drop <= 60f; drop += 5f)
+            {
+                // No mistier than ground at the eye's own level the same distance away
+                var level = Mist.Amount(distance, mist.BaseY + 1.6f, 0f, mist);
+                Assert.True(DownIntoValley(distance, drop, mist) <= level + 1e-4f);
+            }
+        }
+
+        // A faint ground mist leaves a valley a few hundred blocks off clearly visible
+        var faint = new MistParams(0.004f, 8f, 80f, Vector3.One, AtmosphereConfig.MistMaxAmount);
+        Assert.True(DownIntoValley(300f, 25f, faint) < 0.3f);
+        // ... and it is still there on the level ground at the eye
+        Assert.True(Mist.Amount(300f, faint.BaseY + 1.6f, 0f, faint) > 0.3f);
+    }
+
+    [Fact]
+    public void MistWeatherStillFillsAValleySeenFromAHill()
+    {
+        var biomeOnly = new MistParams(0.004f, 8f, 80f, Vector3.One, AtmosphereConfig.MistMaxAmount);
+        var weather = biomeOnly with { PoolShare = 1f };
+        // The pooling mist grows below its base: the valley is mistier than the level ground, and than the same
+        // density hugging the ground
+        Assert.True(DownIntoValley(300f, 25f, weather) > Mist.Amount(300f, weather.BaseY + 1.6f, 0f, weather));
+        Assert.True(DownIntoValley(300f, 25f, weather) > DownIntoValley(300f, 25f, biomeOnly));
+    }
+
+    [Fact]
+    public void OnlyTheWeathersMistPools()
+    {
+        var air = new EyeAtmosphere();
+        var mist = new WeatherState(0f, 0f, 0f, 1f);
+        air.Update(100f, 0.0, Biome.Forest, mist, true, 0.5f, 0.5f, 0f, 0f, 1f, 64f, 0f);
+        Assert.True(air.MistFor(Vector3.One, 1f).PoolShare > 0.5f);
+        air.Update(100f, 0.0, Biome.Forest, default, true, 0.5f, 0.5f, 0f, 0f, 1f, 64f, 0f);
+        var clear = air.MistFor(Vector3.One, 1f);
+        Assert.True(clear.Visible);
+        Assert.True(clear.PoolShare < 1e-3f);
     }
 
     [Fact]

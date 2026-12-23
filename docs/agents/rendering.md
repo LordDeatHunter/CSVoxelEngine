@@ -343,8 +343,12 @@ sky).
 before the mob markers (healthbars, damage numbers and notice pips: depthless billboards the mist would otherwise veil
 by the depth of whatever stands behind them), the precipitation and the godrays (so shafts show through it): it reads the HDR depth through the color-only
 FBO, reconstructs each pixel's ray and integrates an exponential height fog along it, `MistParams.Density` per block
-at `BaseY` (the terrain under the eye, eased) thinning by e every `HeightBlocks`, capped below the base
-(`MistBelowBaseCap`, a valley seen from a peak fills without going solid), clear for the first `MistStartBlocks`,
+at the ground thinning by e every `HeightBlocks`, in two parts. The pooling part (`MistParams.PoolShare`, the
+weather's: rain, snow, dust and the mist weather's ground layer) lies on `BaseY` (the terrain under the eye, eased) and
+fills the valleys below it, capped (`MistBelowBaseCap`, a valley seen from a peak fills without going solid); the rest
+(a biome's own ground mist and the overcast's) lies on the lower of `BaseY` and the ray's end, so from a hill the ray
+crosses the clear air over a valley and only its end runs through the mist on the floor, never mistier than level
+ground at the same distance (`SurfaceAtmosphereTests`). Clear for the first `MistStartBlocks`,
 never more than `MistMaxAmount` of a pixel, sky pixels read as `MistSkyDistanceBlocks` away, and glowing toward the
 sun (`MistSunScatter`). `EyeAtmosphere.MistFor` sums the biome's ground mist and the weather's (below) into one
 `MistParams`, its color the sky's decoded horizon moved toward each source's hue by its share of the density; none

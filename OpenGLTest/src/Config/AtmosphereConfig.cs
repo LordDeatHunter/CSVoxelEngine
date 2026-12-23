@@ -28,8 +28,8 @@ public static class AtmosphereConfig
     /// <summary>How far a sky pixel's ray reads as (blocks): the mist's thickness toward the horizon.</summary>
     public const float MistSkyDistanceBlocks = 900f;
 
-    /// <summary>The densest a downward ray's mist may grow below its base, as a multiple of the base density, so a
-    /// deep valley seen from a peak fills with mist without going solid.</summary>
+    /// <summary>The densest a downward ray's pooling (weather) mist may grow below its base, as a multiple of the base
+    /// density, so a deep valley seen from a peak fills with mist without going solid.</summary>
     public const float MistBelowBaseCap = 4f;
 
     /// <summary>How much of the sun's color the mist scatters toward an eye looking into the sun, and how tight that

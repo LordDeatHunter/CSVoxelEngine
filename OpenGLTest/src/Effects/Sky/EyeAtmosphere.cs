@@ -155,7 +155,9 @@ public sealed class EyeAtmosphere
         var height = (_surface.MistHeightBlocks * (biome + cover)
                       + WeatherConfig.WeatherMistHeightBlocks * (rain + snow + dust)
                       + WeatherConfig.MistGroundHeightBlocks * ground) / total;
-        return new MistParams(total * share, height, _mistBaseY, color, AtmosphereConfig.MistMaxAmount);
+        // The weather's mist pools in the valleys; the biome's own and the overcast's hug the ground the eye looks at
+        var pool = (rain + snow + dust + ground) / total;
+        return new MistParams(total * share, height, _mistBaseY, color, AtmosphereConfig.MistMaxAmount, pool);
     }
 
     /// <summary>
