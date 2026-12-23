@@ -161,4 +161,31 @@ public sealed class PyramidLayoutTests
             Assert.Equal(1, retorts);
         }
     });
+
+    [Fact]
+    public void The_chunk_stamp_writes_what_the_point_query_answers_across_every_seam() => InDynamicWorld(() =>
+    {
+        foreach (var site in Sites().Take(4))
+        {
+            var reach = site.HalfWidth + 16;
+            for (var cx = Floor(site.CenterX - reach); cx <= Floor(site.CenterX + reach); cx++)
+            for (var cz = Floor(site.CenterZ - reach); cz <= Floor(site.CenterZ + reach); cz++)
+            for (var cy = Floor(site.BottomY); cy <= Floor(site.WriteTopY); cy++)
+            {
+                var blocks = new ushort[Chunk.Size * Chunk.Size * Chunk.Size];
+                byte[]? state = null;
+                PyramidCells.StampSite(blocks, ref state, cx * Chunk.Size, cy * Chunk.Size, cz * Chunk.Size, site);
+                for (var lx = 0; lx < Chunk.Size; lx++)
+                for (var ly = 0; ly < Chunk.Size; ly++)
+                for (var lz = 0; lz < Chunk.Size; lz++)
+                {
+                    var cell = PyramidCells.CellAt(site, cx * Chunk.Size + lx, cy * Chunk.Size + ly, cz * Chunk.Size + lz);
+                    var expected = cell >= 0 ? StructureCell.BlockOf(cell) : BlockType.Air;
+                    Assert.Equal(expected, blocks[Chunk.Idx(lx, ly, lz)]);
+                }
+            }
+        }
+    });
+
+    private static int Floor(int world) => (int)Math.Floor(world / (double)Chunk.Size);
 }

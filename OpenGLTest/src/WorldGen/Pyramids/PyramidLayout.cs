@@ -10,8 +10,10 @@ public sealed class PyramidLayout
 {
     internal PyramidLayout(List<PyramidRoom> rooms, List<PyramidLink> links, List<int> mainPath)
     {
-        Rooms = rooms;
-        Links = links;
+        RoomArray = rooms.ToArray();
+        LinkArray = links.ToArray();
+        Rooms = RoomArray;
+        Links = LinkArray;
         MainPath = mainPath;
         foreach (var room in rooms)
         {
@@ -24,6 +26,10 @@ public sealed class PyramidLayout
 
     public IReadOnlyList<PyramidRoom> Rooms { get; }
     public IReadOnlyList<PyramidLink> Links { get; }
+
+    // The same rooms and links as arrays, so the per-cell lookups walk them without an enumerator
+    internal PyramidRoom[] RoomArray { get; }
+    internal PyramidLink[] LinkArray { get; }
 
     /// <summary>The rooms (indices) of the way from the entry hall to the burial chamber, in walking order.</summary>
     public IReadOnlyList<int> MainPath { get; }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Structures;
@@ -29,12 +30,17 @@ internal static class PyramidCells
         return CellAtLocal(s, u, y, v);
     }
 
-    internal static int CellAtLocal(PyramidSite s, int u, int y, int v)
+    internal static int CellAtLocal(PyramidSite s, int u, int y, int v) =>
+        CellAtLocal(s, s.Layout.LinkArray, s.Layout.RoomArray, u, y, v);
+
+    // The cell function over a subset of the links and rooms: the chunk stamp passes only those whose footprint meets
+    // the chunk, which answers the same for every column inside it
+    private static int CellAtLocal(PyramidSite s, ReadOnlySpan<PyramidLink> links, ReadOnlySpan<PyramidRoom> rooms,
+        int u, int y, int v)
     {
         if (y < s.BottomY || y > s.WriteTopY) return StructureCell.None;
-        var layout = s.Layout;
 
-        foreach (var link in layout.Links)
+        foreach (var link in links)
         {
             var cell = LinkCell(s, link, u, y, v);
             if (cell != StructureCell.None) return cell;
@@ -43,7 +49,7 @@ internal static class PyramidCells
         var tunnel = TunnelAir(s, u, y, v);
         if (tunnel != StructureCell.None) return tunnel;
 
-        foreach (var room in layout.Rooms)
+        foreach (var room in rooms)
         {
             if (u < room.U0 - PyramidRoomCells.SideReach || u > room.U1 + PyramidRoomCells.SideReach
                 || v < room.V0 - PyramidRoomCells.SideReach || v > room.V1 + PyramidRoomCells.SideReach
@@ -135,7 +141,7 @@ internal static class PyramidCells
     // Under the base: only the crypt's shell (its rooms, passages and the long stair answered before this)
     private static int CryptShellCell(PyramidSite s, int u, int y, int v)
     {
-        foreach (var room in s.Layout.Rooms)
+        foreach (var room in s.Layout.RoomArray)
         {
             if (room.Level >= 0) continue;
             if (u >= room.U0 - CryptShell && u <= room.U1 + CryptShell && v >= room.V0 - CryptShell
@@ -177,6 +183,9 @@ internal static class PyramidCells
         var yLo = Math.Max(s.BottomY, worldY0);
         var yHi = Math.Min(s.WriteTopY, worldY0 + Chunk.Size - 1);
         if (yLo > yHi) return;
+        var (u0, v0, u1, v1) = LocalBounds(s, worldX0, worldZ0);
+        var links = NearLinks(s, u0, v0, u1, v1, yLo, yHi);
+        var rooms = NearRooms(s, u0, v0, u1, v1, yLo, yHi);
         for (var lz = 0; lz < Chunk.Size; lz++)
         for (var lx = 0; lx < Chunk.Size; lx++)
         {
@@ -189,7 +198,7 @@ internal static class PyramidCells
             for (var y = yLo; y <= yHi; y++)
             {
                 var index = Chunk.Idx(lx, y - worldY0, lz);
-                var cell = CellAtLocal(s, u, y, v);
+                var cell = CellAtLocal(s, links, rooms, u, y, v);
                 if (cell >= 0)
                 {
                     StructureStamper.WriteCell(blocks, ref state, index, cell);
@@ -201,5 +210,53 @@ internal static class PyramidCells
                     StructureStamper.WriteCell(blocks, ref state, index, BlockType.Air, 0);
             }
         }
+    }
+
+    // The chunk's columns in the site's frame: the box round its four corners
+    private static (int U0, int V0, int U1, int V1) LocalBounds(PyramidSite s, int worldX0, int worldZ0)
+    {
+        int u0 = int.MaxValue, v0 = int.MaxValue, u1 = int.MinValue, v1 = int.MinValue;
+        for (var corner = 0; corner < 4; corner++)
+        {
+            var (u, v) = s.ToLocal(worldX0 + (corner & 1) * (Chunk.Size - 1), worldZ0 + (corner >> 1) * (Chunk.Size - 1));
+            u0 = Math.Min(u0, u);
+            v0 = Math.Min(v0, v);
+            u1 = Math.Max(u1, u);
+            v1 = Math.Max(v1, v);
+        }
+        return (u0, v0, u1, v1);
+    }
+
+    // The links that can write inside the box: a passage lies between its two rooms, a stair round its lower room's
+    // center, so the two rooms' boxes grown by the stair's reach hold either
+    private static PyramidLink[] NearLinks(PyramidSite s, int u0, int v0, int u1, int v1, int yLo, int yHi)
+    {
+        var rooms = s.Layout.RoomArray;
+        var reach = PyramidStair.Radius + 1;
+        var near = new List<PyramidLink>();
+        foreach (var link in s.Layout.LinkArray)
+        {
+            var a = rooms[link.A];
+            var b = rooms[link.B];
+            if (Math.Min(a.U0, b.U0) - reach > u1 || Math.Max(a.U1, b.U1) + reach < u0) continue;
+            if (Math.Min(a.V0, b.V0) - reach > v1 || Math.Max(a.V1, b.V1) + reach < v0) continue;
+            if (Math.Min(a.FloorY, b.FloorY) > yHi || Math.Max(a.CeilingY, b.CeilingY) < yLo) continue;
+            near.Add(link);
+        }
+        return near.ToArray();
+    }
+
+    // The rooms whose cells (walls, dressing and all) can fall inside the box
+    private static PyramidRoom[] NearRooms(PyramidSite s, int u0, int v0, int u1, int v1, int yLo, int yHi)
+    {
+        var near = new List<PyramidRoom>();
+        foreach (var room in s.Layout.RoomArray)
+        {
+            if (room.U0 - PyramidRoomCells.SideReach > u1 || room.U1 + PyramidRoomCells.SideReach < u0) continue;
+            if (room.V0 - PyramidRoomCells.SideReach > v1 || room.V1 + PyramidRoomCells.SideReach < v0) continue;
+            if (room.FloorY - PyramidRoomCells.BelowReach > yHi || room.CeilingY + PyramidRoomCells.AboveReach < yLo) continue;
+            near.Add(room);
+        }
+        return near.ToArray();
     }
 }
