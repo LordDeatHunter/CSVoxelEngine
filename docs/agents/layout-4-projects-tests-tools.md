@@ -173,7 +173,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   slice, the roof probe) and the pins (attitude, a mob's heading); FakeMapCells is their world
   Networking/                  # protocol and codecs (the chat line's link: ChatMessageCodecTests), end-to-end chunk and
                                #   imported-world streaming
-    Client/                    # client streaming, the mesh gate, predictions and intent flow, the entity
+    Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
                                #   mirror, remote players, worldgen isolation
     Hosting/                   # the shared server launch's refusals (locked, old format, port in use) leave nothing live or
                                #   locked, a hosted world serves its host over loopback and releases the world on Stop,
@@ -246,7 +246,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
-    Menus/                     # main and pause menus, the loading screen, text fields (digits-only), the HOST page's
+    Menus/                     # main and pause menus, the loading screen and its break (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
     Codex/                     # the codex's study strip rows and layout hit-tests
     SpellBuilder/              # the workbench's stage and socket rules, live stats, shelves and layout hit-tests

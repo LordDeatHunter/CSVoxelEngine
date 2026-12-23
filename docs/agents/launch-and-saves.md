@@ -8,9 +8,15 @@ call lives in the GL-free, tested `MainMenuController`, drawn by `MenuRenderer.D
 through `UiPasses.RenderMenuFrame`, which writes framebuffer 0 directly with no HDR pass,
 lighting or GPU timer). Behind the menu's cards is a backdrop (`MenuBackdropRenderer`): the most recently played
 world's `backdrop.png` (`WorldBackdrop.Latest`, re-read whenever the main page or the worlds list opens), drifting
-slowly under a dim gradient, or pure black when no world has one; the
-loading screen after a PLAY keeps it. A world's snapshot is taken each time its pause menu opens (`BackdropCapture`:
-the frame's world image before the UI pass, shrunk and blurred, written on a worker). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
+slowly under a dim gradient, or pure black when no world has one. The loading and saving screens show the snapshot of
+the world being loaded or saved instead (`WorldBackdrop.Of`, whichever world was played last), a little clearer: less
+blur and a lighter dim; with none (a new world, a server) a plain dark ground. A world's snapshot is taken each time
+its pause menu opens (`BackdropCapture`: the frame's world image before the UI pass, shrunk to
+`LoadingMosaicConfig.SnapshotWidth` and kept sharp, written on a worker); each screen softens it when it loads it
+(`BackdropImage.ForMenu` shrinks it to `MenuWidth` and blurs it, exactly the picture the menu always had;
+`ForLoading` only blurs it a little), and a snapshot no wider than `MenuWidth` is an older, already blurred one that
+both show as it is. SAVE & QUIT makes both forget their picture, so the next draw reads the file again
+(`MenuBackdropRenderer.Forget`). START opens the worlds page, a scrollable list from `WorldStore.TryList()`
 (most recently played first) with PLAY / EDIT (rename) / DELETE (a confirm popup, DELETE /
 CANCEL) on every row, plus CREATE and BACK; an empty list says so, while the Worlds and Host pages
 report failed root listings with the saves-folder notice instead of presenting them as empty. The
@@ -71,9 +77,27 @@ until it exits. The original exception propagates, and no fallback player snapsh
 streams in `WorldPhase.Loading` behind an animated loading screen (`LoadingScreenView` /
 `LoadingScreenRenderer.DrawLoadingScreen`: a progress bar eased monotonically toward `World.LoadProgress`, a
 wall-clock spinner, the world name and `Generating terrain...` for a new world vs `Loading
-world...` for a saved one) and is **never rendered** until `IsLoaded`; after that the overlay
-stays opaque for the first `HudConfig.LoadingCoveredFrames` world frames (each pass pays its first use there) and then
-fades out over `HudConfig.LoadingFadeSeconds` (`UiPasses.RenderLoadingOverlay`).
+world...` for a saved one) and is **never rendered** until `IsLoaded`; after that the picture
+still covers the first `HudConfig.LoadingCoveredFrames` world frames (each pass pays its first use there) and then
+**breaks apart** over `LoadingMosaicConfig.BreakSeconds` (0.9 s, never over a second; `App/LoadingCover` advances and
+draws it through `UiPasses.RenderLoadingOverlay`):
+it divides into slightly uneven tiles, their seams light up as a crack running out from the middle, and each tile
+comes loose in that wave, drifts outward, tumbles, falls and shrinks to nothing, the game showing through every gap,
+while the card fades within the first `CardShare`. The timing is the GL-free `LoadingMosaic` (the grid for a canvas,
+the shared corners, when a tile lets go, a tile's `MosaicPiece` at a progress), a pure function of the progress
+`LoadingScreenView.BreakProgress`, which advances by at most `MaxStepSeconds` a frame so a slow frame never skips
+it. `LoadingMosaicRenderer` draws it: on a covered frame it copies the loading picture off the frame
+(`TakePicture`, before the card is drawn) and builds its program and instance buffer, then draws every remaining
+tile in one instanced strip draw (`mosaic-vertex.glsl`/`mosaic-fragment.glsl`: the tile's piece of the picture, lit
+and shaded edges, the glowing seam, a plain back once it tumbled over); the picture is stretched if the window is
+resized meanwhile, and everything is released once the screen is finished (`ReleaseBreak`). A new world and a server
+break the plain ground the same way; the saving screen has no break (`Finish`). `SfxLibrary.LoadingBreakGroup` (glass
+breaking, quietly) plays as the break starts. The game has no reduced-motion setting to honor. Nothing about input or
+the simulation changes for the break: the world plays from the flip, the look is free from the same moment and the
+middle of the picture, where the crosshair is, opens first. A joined client loads the same way: its world plays at
+once by itself, so `ClientJoinGate` (the `WorldLoadGate` rule on the client's own chunks) keeps the screen on
+Loading, the look held and the keys away until its terrain has streamed in and meshed (see "The client" in
+`multiplayer.md`).
 While `!World.IsPlaying` Program runs no gameplay input, no pause menu and no inventory, and the
 cursor stays captured from the World constructor on, so the Loading -> Playing flip never jumps
 the look. A menu-launched world's lighting clock is rebased at construction, so a new world

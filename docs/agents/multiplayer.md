@@ -832,7 +832,12 @@ final `Disconnected` is unconditional, so a server that closes at once can never
 (`clientMode: true`, `spawn: server.Spawn`, so the camera starts at the server's spawn — a client
 camera never runs `SpawnOverrides.SpawnPosition`'s surface search, and stands at
 `Camera.PlaceholderSpawn` when no spawn is given) with the renderer's pools and the window — no
-worldgen, no LOD threads and no local simulation — and plays. The client derives nothing from the
+worldgen, no LOD threads and no local simulation — and plays. The loading screen stays up meanwhile:
+a `ClientJoinGate` (the singleplayer `WorldLoadGate` rule, sphere and timeout, counted on the client's
+own streamed chunks) holds `Program` on `AppScreen.Loading`, where the session's network frame and the
+world's update still run but with no keyboard, no gameplay input and the look suppressed; the bar shows
+the gate's progress, and once it opens the look is handed back, the screen flips to Playing and the
+loading picture breaks apart as in singleplayer (see "Launch flow"). The client derives nothing from the
 seed: terrain, water levels and the biome tint all stream from the server, so it never calls
 `WorldSeed.Apply` and a connect is never refused by the seed lock (the client world still calls
 `WorldSeed.BeginWorld`, so a client teardown that times out keeps the lock like a singleplayer
