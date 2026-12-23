@@ -278,7 +278,7 @@ public sealed class LeafDecayTests
                     continue;
                 }
 
-                Assert.True(id == species.LeavesId, $"{species.Name}: the leaf at {cell} still held by a tip is gone");
+                Assert.True(species.IsOwnLeaf(id), $"{species.Name}: the leaf at {cell} still held by a tip is gone");
                 Assert.False(LeafState.IsPersistent(state), $"{species.Name}: the leaf at {cell} turned persistent");
                 Assert.True(LeafState.Hydration(state) == hydration,
                     $"{species.Name}: the leaf at {cell} holds hydration {LeafState.Hydration(state)}, its tips give {hydration}");
@@ -449,8 +449,10 @@ public sealed class LeafDecayTests
                 Assert.True(IsAir(tree.Chunks, cell), $"{species.Name}: the leaf at {cell} outlived every tip");
 
             var possible = new List<ushort>();
-            for (var i = 0; i < 400; i++)
-                DropManager.RollLoot(species.LeavesId, new LootContext(0, 0, 0), possible);
+            // Any of the species' leaf blocks, and the vines a decaying crown pops
+            foreach (var id in new[] { species.LeavesId, species.FruitLeavesId, species.VineId }.Where(id => id != 0))
+                for (var i = 0; i < 400; i++)
+                    DropManager.RollLoot(id, new LootContext(0, 0, 0), possible);
             var possibleIds = possible.ToHashSet();
             foreach (var drop in drops.Drops)
                 Assert.True(possibleIds.Contains(drop.BlockId),
@@ -458,6 +460,72 @@ public sealed class LeafDecayTests
 
             if (tree.Leaves.Count > 50)
                 Assert.True(drops.Drops.Count > 0, $"{species.Name}: {tree.Leaves.Count} leaves decayed without a single drop");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BothLeavesOfAFruitingCrownDecayOnceItsWoodIsGone(bool oldSaveAllFruit)
+    {
+        var fruiting = TreeSpeciesRegistry.All.Where(s => s.FruitLeavesId != 0).ToList();
+        Assert.NotEmpty(fruiting);
+        foreach (var species in fruiting)
+        {
+            var manager = new LeafDecayManager();
+            var drops = new DropManager();
+            var tree = StampLoaded(species, manager);
+            Assert.Contains(tree.Leaves.Values, l => l.Id == species.FruitLeavesId);
+            Assert.Contains(tree.Leaves.Values, l => l.Id == species.LeavesId);
+
+            // A save from before the fruit leaves were a minority: the whole crown is fruit leaves
+            if (oldSaveAllFruit)
+                foreach (var (cell, (_, state)) in tree.Leaves)
+                    tree.Write(cell, species.FruitLeavesId, state);
+
+            foreach (var cell in tree.Wood.Keys)
+                tree.Write(cell, 0, 0);
+            var (min, max) = StampedTree.Bounds(tree.Wood.Keys.Concat(tree.Leaves.Keys));
+            manager.ScheduleBox(min, max);
+            RunTicks(manager, tree.Chunks, drops, Bound(tree.Leaves.Count));
+
+            foreach (var cell in tree.Leaves.Keys)
+                Assert.True(IsAir(tree.Chunks, cell), $"{species.Name}: the leaf at {cell} outlived its wood");
+        }
+    }
+
+    [Fact]
+    public void HangingFruitDropsWithTheCrownItHangsFrom()
+    {
+        foreach (var species in LeafySpecies.Where(s => s.VineId != 0 && s.VineTreeChance < 1f))
+        {
+            // The first spot whose tree rolled its fruit
+            StampedTree? tree = null;
+            List<(int X, int Y, int Z)> fruit = [];
+            for (var i = 0; i < 40 && fruit.Count == 0; i++)
+            {
+                tree = StampedTree.Stamp(species, Seed, RootX + i * 64, RootY, RootZ);
+                var (lo, hi) = (tree.Min, tree.Max);
+                fruit = StampedTree.Snapshot(tree.Chunks, (lo.X - 1, lo.Y - 2, lo.Z - 1), (hi.X + 1, hi.Y, hi.Z + 1))
+                    .Where(kv => kv.Value.Id == species.VineId).Select(kv => kv.Key).ToList();
+            }
+            Assert.True(fruit.Count > 0, $"{species.Name}: no tree of 40 hung its fruit");
+
+            var manager = new LeafDecayManager();
+            var drops = new DropManager();
+            tree!.LoadAround(2 * manager.ScheduleReach);
+            foreach (var cell in tree.Wood.Keys)
+                tree.Write(cell, 0, 0);
+            var (min, max) = StampedTree.Bounds(tree.Wood.Keys.Concat(tree.Leaves.Keys));
+            manager.ScheduleBox(min, max);
+            RunTicks(manager, tree.Chunks, drops, Bound(tree.Leaves.Count));
+
+            foreach (var cell in fruit)
+                Assert.True(IsAir(tree.Chunks, cell), $"{species.Name}: the fruit at {cell} outlived its crown");
+            var possible = new List<ushort>();
+            for (var i = 0; i < 50; i++)
+                DropManager.RollLoot(species.VineId, new LootContext(0, 0, 0), possible);
+            Assert.Contains(drops.Drops, d => possible.Contains(d.BlockId));
         }
     }
 

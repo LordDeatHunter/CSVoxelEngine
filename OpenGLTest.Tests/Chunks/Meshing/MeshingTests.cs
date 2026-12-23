@@ -659,7 +659,8 @@ public sealed class MeshingTests
     [Fact]
     public void LeavesAndThinWoodPassLightAndCastNoAO()
     {
-        var leafIds = TreeSpeciesRegistry.All.Where(s => s.HasLeaves).Select(s => s.LeavesId).ToList();
+        var leafIds = TreeSpeciesRegistry.All.Where(s => s.HasLeaves).SelectMany(s => new[] { s.LeavesId, s.FruitLeavesId })
+            .Where(id => id != 0).ToList();
         Assert.NotEmpty(leafIds);
         foreach (var id in leafIds)
         {

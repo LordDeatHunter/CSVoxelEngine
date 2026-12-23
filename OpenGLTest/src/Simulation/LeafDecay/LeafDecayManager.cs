@@ -133,6 +133,8 @@ public class LeafDecayManager
             _speciesByWood[species.WoodId] = species;
             if (!species.HasLeaves) continue;
             _speciesByLeaf[species.LeavesId] = species;
+            if (species.FruitLeavesId != 0)
+                _speciesByLeaf[species.FruitLeavesId] = species;
             _hydration.AddSpecies(species);
             maxRadius = Math.Max(maxRadius, species.LeafReach);
         }

@@ -22,8 +22,10 @@ public sealed class TreeVineTests
         foreach (var species in VinySpecies)
         {
             var vines = 0;
-            foreach (var (x, z) in Roots)
+            foreach (var (x, z) in Roots.Concat(Enumerable.Range(1, 40).Select(i => (i * 53, i * -29))))
             {
+                if (vines > 0 && !Roots.Contains((x, z)))
+                    break;
                 var space = new VirtualTreeSpace((_, _) => 0);
                 var graph = TreeGrower.GrowToMaturity(species, x, 1, z, space, 1337);
                 var cells = TreeRasterizer.Rasterize(graph, species, space, out var woodCount);
@@ -41,8 +43,10 @@ public sealed class TreeVineTests
                     vines++;
                     Assert.True(byCell.TryGetValue((c.X, c.Y + 1, c.Z), out var above),
                         $"{species.Name}: a vine at ({c.X}, {c.Y}, {c.Z}) hangs from nothing");
-                    Assert.True(above == species.LeavesId || above == species.VineId,
+                    Assert.True(species.IsOwnLeaf(above) || above == species.VineId,
                         $"{species.Name}: a vine hangs from block {above}, not a leaf or a vine");
+                    if (species.VineUnderFruit && above != species.VineId)
+                        Assert.True(above == species.FruitLeavesId, $"{species.Name}: a vine hangs from a plain leaf");
                     Assert.True(c.Y > graph.RootY, $"{species.Name}: a vine reached the root's level");
                 }
             }

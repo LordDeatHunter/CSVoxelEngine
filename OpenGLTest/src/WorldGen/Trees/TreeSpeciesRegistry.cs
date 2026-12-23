@@ -33,7 +33,7 @@ public static class TreeSpeciesRegistry
         TreeSpecies? leafless = null;
         foreach (var species in _byName.Values)
         {
-            if (species.WoodId != blockId && (species.LeavesId == 0 || species.LeavesId != blockId))
+            if (species.WoodId != blockId && !species.IsOwnLeaf(blockId))
                 continue;
             if (species.HasLeaves) return species;
             leafless ??= species;

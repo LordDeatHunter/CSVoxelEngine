@@ -153,6 +153,25 @@ public sealed class TreeSpecies
     /// <summary>The longest vine in blocks.</summary>
     public int VineMaxLength { get; init; }
 
+    /// <summary>The chance a tree hangs any vines at all: one roll per tree (<see cref="TreeRasterizer.HangsVines"/>).</summary>
+    public float VineTreeChance { get; init; } = 1f;
+
+    /// <summary>The farthest a vine's leaf lies sideways from the trunk's top, in blocks (Chebyshev).</summary>
+    public int VineNearTrunk { get; init; } = int.MaxValue;
+
+    /// <summary>Whether vines hang only under the <see cref="FruitLeavesId"/> leaves.</summary>
+    public bool VineUnderFruit { get; init; }
+
+    /// <summary>A second leaf block scattered through the crown (an apple tree's fruiting leaves), 0 for none. It is the
+    /// species' leaf as much as <see cref="LeavesId"/> is: it decays, fells and regrows with the crown.</summary>
+    public ushort FruitLeavesId { get; init; }
+
+    /// <summary>The share of the crown's leaf cells that are <see cref="FruitLeavesId"/>, on average.</summary>
+    public float FruitLeafShare { get; init; }
+
+    /// <summary>Whether <paramref name="id"/> is one of the species' leaf blocks (its leaves or its fruit leaves).</summary>
+    public bool IsOwnLeaf(ushort id) => id != 0 && (id == LeavesId || id == FruitLeavesId);
+
     /// <summary>Post-growth features, each type at most once.</summary>
     public required IReadOnlyList<TreeFeatureSpec> Features { get; init; }
 

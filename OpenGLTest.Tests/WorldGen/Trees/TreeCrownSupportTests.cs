@@ -39,7 +39,8 @@ public sealed class TreeCrownSupportTests
     private static int LeafCount(TreeGraph graph, TreeSpecies species)
     {
         var cells = TreeRasterizer.Rasterize(graph, species, Flat(), out var woodCount);
-        return cells.Count - woodCount;
+        // Hanging fruit is rolled per tree, not grown per trunk pixel
+        return cells.Skip(woodCount).Count(c => species.VineId == 0 || c.Block != species.VineId);
     }
 
     private static int MaturityAt(TreeSpecies species, (int X, int Y, int Z, int Seed) at) =>

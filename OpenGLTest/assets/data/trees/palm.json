@@ -26,6 +26,9 @@
   // No crown scaling: the trunk never thickens with age (it never forks), and a young palm is a full crown of
   // fronds low over the ground anyway
   "leafCluster": { "shape": "frond", "radius": 5, "hydration": 6, "tipMaxPx": 8, "fullRadiusPx": 8 },
+  // Dates: about one palm in three (treeChance, one roll per tree) hangs a few clusters under the fronds nearest the
+  // trunk's top (nearTrunk), one cell each; the others carry none
+  "vines": { "block": "block/hanging_dates", "chance": 0.5, "maxLength": 1, "treeChance": 0.35, "nearTrunk": 1 },
   "features": [ { "type": "roots", "depth": 2 } ],
   "worldgen": {
     "biomes": ["desert"],

@@ -40,7 +40,7 @@ public static class TreeStepDiff
 
     /// <summary>How the wiki draws a cell of <paramref name="block"/> grown by <paramref name="species"/>.</summary>
     public static byte KindOf(ushort block, TreeSpecies species) =>
-        block == species.WoodId ? WoodKind : species.LeavesId != 0 && block == species.LeavesId ? LeafKind : OtherKind;
+        block == species.WoodId ? WoodKind : species.IsOwnLeaf(block) ? LeafKind : OtherKind;
 
     /// <summary>The step that turns <paramref name="previous"/> into <paramref name="current"/>.</summary>
     public static Step Between(Dictionary<(int X, int Y, int Z), Cell> previous, Dictionary<(int X, int Y, int Z), Cell> current)

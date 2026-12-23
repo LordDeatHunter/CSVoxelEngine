@@ -1,0 +1,6 @@
+{
+  // A cluster of dates picked off its stalk: two or three dates
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/date", "count": { "min": 2, "max": 3 } } ] }
+  ]
+}

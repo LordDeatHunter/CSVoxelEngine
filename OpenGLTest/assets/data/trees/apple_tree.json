@@ -1,9 +1,11 @@
 {
-  // A floating orchard's apple tree (SkyOrchards): the sky oak's growth on a smaller, rounder crown, red apples among
-  // its leaves and apples hanging under them on their stems ("vines" of hanging_apple, one cell long). No worldgen block:
+  // A floating orchard's apple tree (SkyOrchards): the sky oak's growth on a smaller, rounder crown of plain leaves with
+  // a scattered minority of fruiting apple_leaves (fruitLeaves, weighted to the crown's outside and underside), and
+  // apples hanging on their stems under those only ("vines" of hanging_apple, one cell long). No worldgen block:
   // SkyTrees plants it from the orchard palette (SkyBiomes.PaletteOfColumn), one tree cell at a time.
   "wood": "block/sky_oak_log",
-  "leaves": "block/apple_leaves",
+  "leaves": "block/apple_tree_leaves",
+  "fruitLeaves": { "block": "block/apple_leaves", "share": 0.12 },
   "growth": {
     "logic": "oak",
     "signalEnergy": 7,
@@ -20,5 +22,5 @@
     "rim": "block"
   },
   "leafCluster": { "shape": "blob", "radius": 3, "hydration": 4, "tipMaxPx": 3, "minRadius": 2, "fullRadiusPx": 10 },
-  "vines": { "block": "block/hanging_apple", "chance": 0.12, "maxLength": 1 }
+  "vines": { "block": "block/hanging_apple", "chance": 0.5, "maxLength": 1, "underFruit": true }
 }

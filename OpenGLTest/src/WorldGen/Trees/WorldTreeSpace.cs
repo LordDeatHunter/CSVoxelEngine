@@ -76,7 +76,7 @@ public sealed class WorldTreeSpace : ITreeSpace
             return false;
 
         var writable = id == 0
-                       || (_species.LeavesId != 0 && id == _species.LeavesId && !LeafState.IsPersistent(state))
+                       || (_species.IsOwnLeaf(id) && !LeafState.IsPersistent(state))
                        || (_species.HelixId != 0 && id == _species.HelixId)
                        || _species.Overgrows(id, state)
                        || (allowCover && BlockType.IsReplaceableByPlacement(id, state));

@@ -389,7 +389,7 @@ public sealed class TreeGrowthWriter
                 Write(chunks, c.X, c.Y, c.Z, c.Block, c.State, log, idChanged: true, mesh: true);
                 leavesPlaced++;
             }
-            else if (id == species.LeavesId && !LeafState.IsPersistent(state))
+            else if (species.IsOwnLeaf(id) && !LeafState.IsPersistent(state))
             {
                 var hydration = LeafState.Hydration(c.State);
                 if (LeafState.Hydration(state) >= hydration)
@@ -419,7 +419,7 @@ public sealed class TreeGrowthWriter
     // Air, a non-persistent leaf of the species, a pad of its climbing spiral or a block it overgrows: the cells a new
     // node or shell may take
     private static bool IsOwnGrowable(TreeSpecies species, ushort id, byte state) =>
-        id == 0 || (species.HasLeaves && id == species.LeavesId && !LeafState.IsPersistent(state))
+        id == 0 || (species.IsOwnLeaf(id) && !LeafState.IsPersistent(state))
         || (species.HelixId != 0 && id == species.HelixId) || species.Overgrows(id, state);
 
     /// <summary>One raw cell write plus its bookkeeping.</summary>

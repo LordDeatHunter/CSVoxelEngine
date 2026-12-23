@@ -1,7 +1,9 @@
 {
-  // The crown of an apple tree (trees/apple_tree.json), red apples among the leaves: the species' leaves, so a crown cut
-  // off its trunk decays. Drops what any leaves do, and now and then an apple (loot/apple_leaves.json). Placeholder tile
-  // (tools/generate-apple-tree-tiles.py, over the sky oak's leaves; USER_TODO.md).
+  // The fruiting leaves of an apple tree (trees/apple_tree.json), red apples among the leaves: a minority scattered
+  // through the plain apple_tree_leaves (the species' fruitLeaves), and the species' leaf as much as those are, so a
+  // crown cut off its trunk decays (an old save's crown of nothing but these too). Drops what any leaves do, and an
+  // apple more often than not (loot/apple_leaves.json). Placeholder tile (tools/generate-apple-tree-tiles.py, over the
+  // sky oak's leaves; USER_TODO.md), with the sky oak's fringe like the plain leaves round it.
   "name": "Apple Leaves",
   "sfx": "hit_plant",
   "model": { "parent": "block/cube_all", "textures": { "all": "apple_leaves" } },
@@ -10,6 +12,7 @@
   "movementSpeed": 0.5,
   "cutout": true,
   "sway": true,
+  "fringe": "sky_oak_leaves_fringe",
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },
