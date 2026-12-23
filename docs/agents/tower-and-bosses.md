@@ -391,8 +391,11 @@ cave mobs) came after it.
   whirlwind's disc, a rise's lines; grave green discs on a summon's spots), plus the live hazards (each eruption line's
   unburst rest, every cage and rain spot), each filling in from its origin as its blow nears (`GroundMark.Fill01`).
   `GroundMarkMesh` tessellates them and `GroundMarkRenderer` (`ground-mark-*.glsl`, `JuiceConfig.GroundMark*`) draws them
-  alpha-blended over the ground before the water pass (`WorldRenderer`). They lie flat at the king's foot height, so a raised
-  block (the altar's dais) hides the part under it. Every attack's **wind-up** plays `SkeletonKingWindupFactor` times as
+  alpha-blended over the ground before the water pass (`WorldRenderer`). The continuous border stays on the hit
+  boundary while a bright front advances with the wind-up. Chevrons show the direction of a lane. Circular marks
+  have a segmented band with diamonds and moving dashes, with both edges outlined on a ring. The textureless
+  vertices use `Layer` for lane, closed arc and hollow center flags passed through `world-ribbon-vertex.glsl`.
+  Marks clear the peak of the cosmetic ground tremble. Full raised blocks still occlude them. Every attack's **wind-up** plays `SkeletonKingWindupFactor` times as
   long as authored (`SkeletonKing.WindupFactorOf` through `RealmMob.StartAttack`/`MirrorAttackCount` into
   `EntityAnimator.Play`'s wind-up factor, which slows a clip only up to its first event), on the server and a client's
   mirror alike, and `TelegraphLeft` stretches with it. Cosmetic marks, no wire change. Tests:

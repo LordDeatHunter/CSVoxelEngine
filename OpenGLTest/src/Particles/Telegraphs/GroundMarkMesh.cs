@@ -8,14 +8,14 @@ namespace VoxelEngine.Particles.Telegraphs;
 /// <summary>
 /// Tessellates <see cref="GroundMark"/>s into flat quads for <c>GroundMarkRenderer</c> (GL-free). Every quad lies
 /// <see cref="LiftBlocks"/> over its mark's ground; its texture coordinate x runs 0 at the origin (a sector's inner
-/// radius, a strip's start) to 1 at the far edge, y runs 0..1 across (0.5 throughout a whole disc or ring, which has no side edges), and its vertex color is the mark's sRGB with the
+/// radius, a strip's start) to 1 at the far edge, y runs 0..1 across the lane or around the arc. Its vertex color is the mark's sRGB with the
 /// mark's <see cref="GroundMark.Fill01"/> in alpha, which <c>ground-mark-fragment.glsl</c> reads for the fill and the
 /// rim.
 /// </summary>
 public static class GroundMarkMesh
 {
-    /// <summary>How far over the ground a mark is drawn, clear of the block faces it lies on.</summary>
-    public const float LiftBlocks = 0.03f;
+    /// <summary>How far over the ground a mark is drawn, clear of even the highest shaking block.</summary>
+    public const float LiftBlocks = JuiceConfig.TelegraphTrembleHeight + 0.01f;
 
     /// <summary>Arc segments of a whole circle; a sector takes its share, at least one.</summary>
     public const int CircleSegments = 48;
@@ -44,16 +44,21 @@ public static class GroundMarkMesh
         return count;
     }
 
+    // Textureless marks use Vertex.Layer as flags for ground-mark-fragment.glsl.
+    internal const ushort Lane = 1;
+    internal const ushort Closed = 2;
+    internal const ushort Hollow = 4;
+
     // One quad from the start to the far end of the strip
     private static int Strip(Vector3 origin, Vector3 forward, in GroundMark mark, Rgba color, Vertex[] into, int count)
     {
         if (count + 4 > into.Length || mark.Outer <= 0f || mark.Inner <= 0f) return count;
         var side = new Vector3(-forward.Z, 0f, forward.X) * mark.Inner;
         var end = origin + forward * mark.Outer;
-        into[count++] = Corner(origin - side, color, 0f, 0f);
-        into[count++] = Corner(origin + side, color, 0f, 1f);
-        into[count++] = Corner(end + side, color, 1f, 1f);
-        into[count++] = Corner(end - side, color, 1f, 0f);
+        into[count++] = Corner(origin - side, color, Lane, 0f, 0f);
+        into[count++] = Corner(origin + side, color, Lane, 0f, 1f);
+        into[count++] = Corner(end + side, color, Lane, 1f, 1f);
+        into[count++] = Corner(end - side, color, Lane, 1f, 0f);
         return count;
     }
 
@@ -65,23 +70,25 @@ public static class GroundMarkMesh
         var start = MathF.Atan2(forward.Z, forward.X) - mark.HalfAngle;
         var step = 2f * mark.HalfAngle / segments;
         var whole = mark.HalfAngle >= MathF.PI - 1e-4f;
+        var flags = (ushort)((whole ? Closed : 0) | (mark.Inner > 0f ? Hollow : 0));
         for (var s = 0; s < segments && count + 4 <= into.Length; s++)
         {
             var a0 = start + s * step;
             var a1 = a0 + step;
             var d0 = new Vector3(MathF.Cos(a0), 0f, MathF.Sin(a0));
             var d1 = new Vector3(MathF.Cos(a1), 0f, MathF.Sin(a1));
-            // A whole disc or ring has no side edges for the rim: its across coordinate stays mid-way
-            var v0 = whole ? 0.5f : (float)s / segments;
-            var v1 = whole ? 0.5f : (float)(s + 1) / segments;
-            into[count++] = Corner(origin + d0 * mark.Inner, color, 0f, v0);
-            into[count++] = Corner(origin + d1 * mark.Inner, color, 0f, v1);
-            into[count++] = Corner(origin + d1 * mark.Outer, color, 1f, v1);
-            into[count++] = Corner(origin + d0 * mark.Outer, color, 1f, v0);
+            var v0 = (float)s / segments;
+            var v1 = (float)(s + 1) / segments;
+            // At a fan's shared tip interpolate angle * radius, then divide in the shader.
+            // This keeps all triangles continuous along the spokes, including the wrap at a full turn.
+            into[count++] = Corner(origin + d0 * mark.Inner, color, flags, 0f, mark.Inner > 0f ? v0 : 0f);
+            into[count++] = Corner(origin + d1 * mark.Inner, color, flags, 0f, mark.Inner > 0f ? v1 : 0f);
+            into[count++] = Corner(origin + d1 * mark.Outer, color, flags, 1f, v1);
+            into[count++] = Corner(origin + d0 * mark.Outer, color, flags, 1f, v0);
         }
         return count;
     }
 
-    private static Vertex Corner(Vector3 position, Rgba color, float along, float across) =>
-        new(position, color, new Vector2(along, across));
+    private static Vertex Corner(Vector3 position, Rgba color, ushort flags, float along, float across) =>
+        new(position, color, new Vector2(along, across), flags);
 }

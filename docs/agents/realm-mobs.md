@@ -358,7 +358,8 @@ shardling's cast with a wider wind-up to clear its hood.
     under a ring that closes in where it dives, and, as it dies, a swell under the melting body that widens and calms,
     with a ring rolling out, a few thick gouts at each `melt` event and heavy drops between them
     (`JuiceConfig.MagmaStir*`, `MagmaMelt*`). Marks are drawn by `WorldRenderer` through
-    `Particles/Telegraphs/MagmaGroundMarks`.
+    `Particles/Telegraphs/MagmaGroundMarks`. They share the King's animated borders and advancing fill
+    (see `tower-and-bosses.md`) and retain the dark ember tint for surfacing over lava.
   Its model and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops
   two epic-or-better magmasteel pieces, ingots and volcanic keys.
 - **The summoning** (`Simulation/Caves/VolcanoBoss`, built by `MobDirector` only where the world is authoritative, ticked

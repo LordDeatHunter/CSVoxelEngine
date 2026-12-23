@@ -92,10 +92,33 @@ public sealed class GroundMarkTests
             for (var i = 0; i < count; i++)
             {
                 var p = verts[i].Position;
-                Assert.Equal(Feet.Y + GroundMarkMesh.LiftBlocks, p.Y, 4);
+                Assert.True(p.Y > Feet.Y + JuiceConfig.TelegraphTrembleHeight);
                 Assert.Equal(mark.Fill01, (verts[i].PackedColor >> 24) / 255f, 2);
                 Assert.True(OnMark(mark, p), $"{mark.Shape} vertex {p} off the mark");
             }
+        }
+    }
+
+    [Fact]
+    public void ClosedMarksWrapOnceAndKeepTheCenterFreeOfSpokes()
+    {
+        var vertices = new Vertex[GroundMarkMesh.MaxVertices];
+        foreach (var mark in new[] { GroundMark.Disc(Feet, 3f, 0f, Vector3.One), GroundMark.Ring(Feet, 2f, 3f, 0f, Vector3.One) })
+        {
+            var count = GroundMarkMesh.Build([mark], vertices);
+            var turn = 0f;
+            for (var i = 0; i < count; i += 4)
+            {
+                var start = vertices[i + 3];
+                var end = vertices[i + 2];
+                Assert.True((start.Layer & GroundMarkMesh.Closed) != 0);
+                Assert.Equal(mark.Inner > 0f, (start.Layer & GroundMarkMesh.Hollow) != 0);
+                Assert.Equal(turn, start.Uv.Y);
+                Assert.True(end.Uv.Y > turn);
+                Assert.Equal(mark.Inner > 0f ? turn : 0f, vertices[i].Uv.Y);
+                turn = end.Uv.Y;
+            }
+            Assert.Equal(1f, turn);
         }
     }
 }

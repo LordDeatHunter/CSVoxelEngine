@@ -29,6 +29,7 @@ internal sealed class MagmaFightRig
     /// <summary>A fight whose body a save recorded at <paramref name="savedHealth"/>.</summary>
     public MagmaFightRig(int seed, StubTarget[] fighters, int? savedHealth)
     {
+        TestContent.EnsureLoaded();
         Mobs = new CaveMobManager(null, null, null, elementalType: EntityRegistry.Require(MagmaElemental.EntityName));
         Boss = (MagmaElemental)Mobs.Spawn(MagmaElemental.EntityName,
             Center + new Vector3(0f, MagmaElementalConfig.SubmergedHeight * 0.5f, 0f), tier: 0)!;

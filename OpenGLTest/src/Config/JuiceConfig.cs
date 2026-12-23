@@ -220,7 +220,7 @@ public static class JuiceConfig
     // --- Ground marks (GroundMarkRenderer, ground-mark-fragment.glsl): a boss's telegraph is a translucent decal on the
     // ground it will strike: a faint Wash over all of it, a Fill growing from its origin as the wind-up runs out, and a
     // Rim RimWidth (a share of the mark's span) wide round its outside, each an alpha; faded out from FadeNear to FadeFar. ---
-    public const float GroundMarkWash = 0.14f;
+    public const float GroundMarkWash = 0.225f;
     public const float GroundMarkFill = 0.26f;
     public const float GroundMarkRim = 0.5f;
     public const float GroundMarkRimWidth = 0.05f;

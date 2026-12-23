@@ -18,8 +18,6 @@ namespace VoxelEngine.Tests.Entities.CaveMobs;
 /// </summary>
 public sealed class MagmaFightTests
 {
-    public MagmaFightTests() => TestContent.EnsureLoaded();
-
     private const float Step = MagmaFightRig.Step;
 
     // Fights until it is dead, striking it whenever it is spent; every tick is shown to the observer
