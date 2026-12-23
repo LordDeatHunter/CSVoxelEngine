@@ -504,7 +504,7 @@ public sealed class ChunkSaveStoreTests : IDisposable
         var acceptedBytes = Enumerable.Range(1, 64).Select(i => (byte)i).ToArray();
         var blockerBytes = Enumerable.Range(65, 64).Select(i => (byte)i).ToArray();
         var failedFile = "side-file.bin";
-        var blockerFile = Path.Combine(WorldStore.PlayersDirectoryName, "retry-blocker.bin");
+        var blockerFile = $"{WorldStore.PlayersDirectoryName}/retry-blocker.bin";
         var failedPath = Path.GetFullPath(wholeFile
             ? Path.Combine(_world, failedFile)
             : Path.Combine(ChunksDir, WorldStore.ChunkFileName(4, 1, 2)));
@@ -775,7 +775,8 @@ public sealed class ChunkSaveStoreTests : IDisposable
         var store = new ChunkSaveStore(_world);
         store.MoveFile = (source, destination) =>
         {
-            if (string.Equals(destination, backupBlocker, StringComparison.Ordinal) &&
+            // The store keeps the file name's own slash, so on Windows the two spell one path differently
+            if (string.Equals(Path.GetFullPath(destination), Path.GetFullPath(backupBlocker), StringComparison.Ordinal) &&
                 Interlocked.Increment(ref archiveMoves) == 1)
             {
                 archiveAttempt.Set();

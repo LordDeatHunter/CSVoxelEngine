@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
@@ -51,10 +52,11 @@ public static class HeldItemPose
         var hand = offhand ? player.GetOffhandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg)
             : player.GetHandAnchorMatrix(eye, yawDeg, backOffset, pitchDeg);
         var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
-        var held = Pose(hand, type.DisplayMatrix(swing), HeldItemScale, HeldItemGrip);
+        var sprite = SpriteSpace(player, type, offhand);
+        var held = sprite * Pose(hand, type.DisplayMatrix(swing), HeldItemScale, HeldItemGrip);
         var guard = player.GuardRotationOffset(offhand);
         if (guard != Vector3.Zero)
-            held = Turned(held, Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
+            held = Turned(held, sprite * Pose(hand, type.DisplayMatrix(swing + guard), HeldItemScale, HeldItemGrip), hand,
                 HeldItemGrip, GuardGrip(player, offhand, HeldItemGrip));
         if (type.Bow is { } bow)
             held = BowMatrix(player, bow, held, hand, eye, yawDeg, pitchDeg, backOffset, offhand);
@@ -64,6 +66,28 @@ public static class HeldItemPose
         return Aimed(held, hand, player.ThrowAimWeight(offhand), aim, HeldItemScale * type.DisplayScale, HeldItemGrip,
             FirstPersonAimShift(Vector3.Transform(HeldItemGrip, hand) - eye, aim, backOffset));
     }
+
+    /// <summary>
+    /// The sprite-space part of the matrix <paramref name="type"/> is drawn with in <paramref name="player"/>'s hand
+    /// (the left one when <paramref name="offhand"/>), before its display transform: for a blade
+    /// (<see cref="Item.Blade"/>) the sprite moved onto its grip and turned about its length by its hold and by the
+    /// swing's wrist turn (<see cref="EdgeTwist"/>, the main hand only); nothing for any other item. The game's held
+    /// item, the slice trail and DevStudio all take it from here.
+    /// </summary>
+    internal static Matrix4x4 SpriteSpace(PlayerModel player, Item type, bool offhand) =>
+        type.Blade is { } blade ? blade.SpriteSpace(offhand ? 0f : EdgeTwist(blade, player.Blade)) : Matrix4x4.Identity;
+
+    /// <summary>
+    /// How far the wrist turns <paramref name="blade"/> about its own length in the swing <paramref name="frame"/>, in
+    /// radians: every swing leads with one side of the sprite as it is held at rest (<see cref="BladeSwingFrame.LeadingEdge"/>),
+    /// so a single-edged blade whose sharp side (as held, <see cref="BladeHold.HeldEdge"/>) is the other one is turned
+    /// half round as the arm winds up and back as it recovers (by the swing's stroke, so it never snaps), and its edge
+    /// leads the blow. A double-edged blade, and any swing that names no leading side, is never turned.
+    /// </summary>
+    internal static float EdgeTwist(BladeHold blade, in BladeSwingFrame frame) =>
+        blade.HeldEdge != 0 && frame.LeadingEdge != 0 && blade.HeldEdge != frame.LeadingEdge
+            ? MathF.PI * frame.Stroke
+            : 0f;
 
     /// <summary>
     /// A held bow's matrix (<see cref="BowString.Held"/>) for <paramref name="held"/>, its display matrix in

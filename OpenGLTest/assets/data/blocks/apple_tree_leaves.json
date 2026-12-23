@@ -1,0 +1,19 @@
+{
+  // The plain leaves of an apple tree (trees/apple_tree.json): most of its crown, with the fruiting apple_leaves
+  // scattered among them (the species' fruitLeaves). Its own block, so the decay, felling and growth rules resolve the
+  // apple tree and never the sky oak, though it wears the sky oak's leaf tile and fringe (the apple leaves' tile is
+  // the same leaves with apples set in). Drops what any leaves do.
+  "name": "Apple Tree Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sky_oak_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "sky_oak_leaves_fringe",
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "leaves"
+}

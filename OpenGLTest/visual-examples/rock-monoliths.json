@@ -1,0 +1,369 @@
+{
+  // The rock monoliths (docs/agents/biomes.md "Rock monoliths"): six groups on seed 304621033 (a forest trio, a jungle
+  // pair, a savanna tower, a steppe pair, a forest dome and the group nearest (-6221, -2915)), each from ~130 blocks off,
+  // from the ground and over its crown. Dynamic. Run from OpenGLTest/ with
+  //   VOXEL_SEED=304621033 VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/rock-monoliths.json
+  "steps": [
+  {
+   "op": "fly"
+  },
+  {
+   "op": "creative"
+  },
+  {
+   "op": "wait",
+   "seconds": 2
+  },
+  {
+   "op": "chat",
+   "action": "type",
+   "text": "/mist clear"
+  },
+  {
+   "op": "chat",
+   "action": "send"
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    686.5,
+    107,
+    -2483.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "a-forest-trio-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    591.5,
+    52,
+    -2503.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "a-forest-trio-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    591.5,
+    106,
+    -2554.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "a-forest-trio-crown",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    2881.5,
+    118,
+    -52.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "c-jungle-pair-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    2786.5,
+    63,
+    -72.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "c-jungle-pair-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    2786.5,
+    117,
+    -123.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "c-jungle-pair-crown",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    1094.5,
+    98,
+    -1199.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "d-savanna-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    999.5,
+    41,
+    -1219.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "d-savanna-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    999.5,
+    97,
+    -1270.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "d-savanna-crown",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3746.5,
+    114,
+    -1315.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "e-steppe-pair-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3651.5,
+    78,
+    -1335.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "e-steppe-pair-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3651.5,
+    113,
+    -1386.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "e-steppe-pair-crown",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3392.5,
+    94,
+    -457.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "f-forest-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3297.5,
+    55,
+    -477.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "f-forest-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    3297.5,
+    93,
+    -528.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "f-forest-crown",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -6996.5,
+    70,
+    -3102.5
+   ],
+   "yaw": -135,
+   "pitch": -12
+  },
+  {
+   "op": "wait",
+   "seconds": 20
+  },
+  {
+   "op": "screenshot",
+   "name": "g-near-user-distance",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -7091.5,
+    40,
+    -3122.5
+   ],
+   "yaw": -90,
+   "pitch": 12
+  },
+  {
+   "op": "wait",
+   "seconds": 4
+  },
+  {
+   "op": "screenshot",
+   "name": "g-near-user-ground",
+   "hideHud": true
+  },
+  {
+   "op": "teleport",
+   "pos": [
+    -7091.5,
+    69,
+    -3173.5
+   ],
+   "yaw": -90,
+   "pitch": -40
+  },
+  {
+   "op": "wait",
+   "seconds": 3
+  },
+  {
+   "op": "screenshot",
+   "name": "g-near-user-crown",
+   "hideHud": true
+  }
+ ]
+}

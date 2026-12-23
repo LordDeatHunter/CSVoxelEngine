@@ -126,10 +126,32 @@ internal static class TreeSpeciesCompiler
                 throw Fail(path, $"leafCluster.fullRadiusPx must be 1..{fullRadiusCap} (min of thickness.maxPx and one block), got {leafFullRadiusPx}.");
         }
 
+        // Fruit leaves: a second leaf block scattered through the crown.
+        ushort fruitLeavesId = 0;
+        float fruitLeafShare = 0f;
+        if (dto.FruitLeaves is { } fruit)
+        {
+            if (leavesId == 0)
+                throw Fail(path, "has 'fruitLeaves' but no 'leaves'.");
+            if (string.IsNullOrWhiteSpace(fruit.Block))
+                throw Fail(path, "is missing 'fruitLeaves.block'.");
+            fruitLeavesId = resolveBlock(fruit.Block) ?? 0;
+            if (fruitLeavesId == 0)
+                throw Fail(path, $"fruitLeaves.block '{fruit.Block}' is not a block.");
+            if (fruitLeavesId == woodId || fruitLeavesId == leavesId || BlockType.IsFluid(fruitLeavesId))
+                throw Fail(path, $"fruitLeaves.block '{fruit.Block}' is the wood, the leaves or a fluid.");
+            fruitLeafShare = Require(path, "fruitLeaves.share", fruit.Share);
+            if (!float.IsFinite(fruitLeafShare) || fruitLeafShare < 0f || fruitLeafShare > 1f)
+                throw Fail(path, $"fruitLeaves.share must be 0..1, got {fruitLeafShare}.");
+        }
+
         // Vines: a hanging block under the crown.
         ushort vineId = 0;
         float vineChance = 0f;
         int vineMaxLength = 0;
+        float vineTreeChance = 1f;
+        int vineNearTrunk = int.MaxValue;
+        var vineUnderFruit = false;
         if (dto.Vines is { } vines)
         {
             if (leavesId == 0)
@@ -147,6 +169,15 @@ internal static class TreeSpeciesCompiler
             vineMaxLength = Require(path, "vines.maxLength", vines.MaxLength);
             if (vineMaxLength < 1 || vineMaxLength > MaxVineLength)
                 throw Fail(path, $"vines.maxLength must be 1..{MaxVineLength}, got {vineMaxLength}.");
+            vineTreeChance = vines.TreeChance ?? 1f;
+            if (!float.IsFinite(vineTreeChance) || vineTreeChance < 0f || vineTreeChance > 1f)
+                throw Fail(path, $"vines.treeChance must be 0..1, got {vineTreeChance}.");
+            vineNearTrunk = vines.NearTrunk ?? int.MaxValue;
+            if (vineNearTrunk < 0)
+                throw Fail(path, $"vines.nearTrunk must be at least 0, got {vineNearTrunk}.");
+            vineUnderFruit = vines.UnderFruit ?? false;
+            if (vineUnderFruit && fruitLeavesId == 0)
+                throw Fail(path, "has 'vines.underFruit' but no 'fruitLeaves'.");
         }
 
         // Helix: a climbing spiral of its own block round the trunk.
@@ -246,6 +277,11 @@ internal static class TreeSpeciesCompiler
             VineId = vineId,
             VineChance = vineChance,
             VineMaxLength = vineMaxLength,
+            VineTreeChance = vineTreeChance,
+            VineNearTrunk = vineNearTrunk,
+            VineUnderFruit = vineUnderFruit,
+            FruitLeavesId = fruitLeavesId,
+            FruitLeafShare = fruitLeafShare,
             Features = features.ToArray(),
             Worldgen = dto.Worldgen == null ? null : Worldgen(path, dto.Worldgen, resolveBlock,
                 growth.OvergrowsWater ?? false, features),

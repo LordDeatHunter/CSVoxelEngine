@@ -16,7 +16,7 @@ namespace VoxelEngine.Particles;
 /// </summary>
 public sealed class SliceTrailSystem
 {
-    // The blades a remote is assumed to hold while it swings: its held item is not on the wire
+    // The blades a remote whose held item is not a blade is assumed to hold while it swings
     private static Item? _assumedSlice;
     private static Item? _assumedSword;
 
@@ -29,10 +29,18 @@ public sealed class SliceTrailSystem
     public IReadOnlyList<SliceTrail> Active => _active;
 
     /// <summary>
+    /// The blade a remote <paramref name="model"/> swings: its <paramref name="held"/> item when that is a blade
+    /// (a slice or a sword), else the one it is assumed to swing (<see cref="AssumedBlade"/>); null while it swings none.
+    /// </summary>
+    public static Item? SwungBlade(PlayerModel model, Item? held) =>
+        !SliceTrail.IsBladeSwing(model) ? null
+        : held is { Attack: AttackPattern.Slice or AttackPattern.Sword } ? held
+        : AssumedBlade(model);
+
+    /// <summary>
     /// The blade <paramref name="model"/> is assumed to swing: the first registered item with the
     /// matching attack pattern (<see cref="ItemRegistry.FindByAttack"/>) while it slices or swings a
-    /// sword, null otherwise. A remote player's held item is not on the wire, so its trail and its drawn
-    /// blade both come from this item.
+    /// sword, null otherwise: what a remote whose held item is not a blade (or not known) is drawn and trailed with.
     /// </summary>
     public static Item? AssumedBlade(PlayerModel model)
     {
@@ -67,6 +75,7 @@ public sealed class SliceTrailSystem
         if (swinging)
         {
             _local.Color = held!.TrailColorOrDefault;
+            _local.Edge = held.Blade?.Edge ?? 0;
             blade = HeldItemPose.SpriteMatrix(local, held, eye, yawDeg, pitchDeg, backOffset);
         }
         var owner = SliceTrail.OwnerFrameAt(eye, local.DrawnBodyYaw(yawDeg));
@@ -83,11 +92,12 @@ public sealed class SliceTrailSystem
         }
 
         var model = remote.Model;
-        var item = AssumedBlade(model);
+        var item = SwungBlade(model, ItemRegistry.TryGet(remote.HeldId));
         var blade = Matrix4x4.Identity;
         if (item != null)
         {
             trail.Color = item.TrailColorOrDefault;
+            trail.Edge = item.Blade?.Edge ?? 0;
             blade = HeldItemPose.SpriteMatrix(model, item, remote.Eye, remote.Yaw, remote.Pitch, 0f);
         }
         var owner = SliceTrail.OwnerFrameAt(remote.Eye, model.DrawnBodyYaw(remote.Yaw));

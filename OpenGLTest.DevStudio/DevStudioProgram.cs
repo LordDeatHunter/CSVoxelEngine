@@ -511,7 +511,8 @@ public static class DevStudioProgram
 
         var eye = BodyEye();
         var back = _firstPerson ? PlayerModel.FirstPersonBodyBack : 0f;
-        blade = HeldItemPose.Pose(model.GetHandAnchorMatrix(eye, BodyYaw, back, 0f),
+        _playerAnim.Trail.Edge = item.Blade?.Edge ?? 0;
+        blade = HeldItemPose.SpriteSpace(model, item, offhand: false) * HeldItemPose.Pose(model.GetHandAnchorMatrix(eye, BodyYaw, back, 0f),
             Editor.DisplayMatrix(model.HeldItemRotationOffset), Editor.ItemHeldScale, Editor.ItemGrip);
         owner = SliceTrail.OwnerFrameAt(eye, model.DrawnBodyYaw(BodyYaw));
         _playerAnim.Trail.Color = item.TrailColorOrDefault;

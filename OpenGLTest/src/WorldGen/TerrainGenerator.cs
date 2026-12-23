@@ -13,6 +13,7 @@ using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Frost;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Ranges;
 using VoxelEngine.WorldGen.Scorch;
@@ -910,6 +911,9 @@ public static class TerrainGenerator
         if (waterfalls) funky = SpireColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the mega arches their pillars and roofs, over land or standing in the water
         if (waterfalls) funky = MegaArchColumns.Apply(chunkX, chunkZ, heights, funky);
+        // And the rock monoliths; their verdicts keep clear of the waterfalls, whose verdicts measure the probe columns
+        // (waterfalls false), which skip this step and so cannot recurse
+        if (waterfalls) funky = MonolithColumns.Apply(chunkX, chunkZ, heights, funky);
         // And the scorchlands' shards, slabs and floating rocks
         funky = ScorchColumns.Apply(chunkX, chunkZ, heights, bed, waterLevel, funky);
         // And the worldgen anomalies' islands, ledges, pillars, needles, bridges, mushroom rocks and hollow hills

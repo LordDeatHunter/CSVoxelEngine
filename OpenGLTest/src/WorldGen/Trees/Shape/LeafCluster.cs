@@ -267,8 +267,28 @@ public static class LeafCluster
         for (int i = 0; i < cells.Count; i++)
         {
             var c = cells[i];
-            output.Add(new TreeCell(c.X, c.Y, c.Z, species.LeavesId,
+            var bare = !index.ContainsKey(CellKey.Pack(c.X, c.Y - 1, c.Z)) && !graph.Occupies(c.X, c.Y - 1, c.Z);
+            output.Add(new TreeCell(c.X, c.Y, c.Z, LeafBlockAt(species, c.X, c.Y, c.Z, c.H, bare),
                 LeafState.Encode(Math.Min(c.H, LeafState.MaxHydration), false)));
         }
+    }
+
+    private const int FruitSalt = 0x46525554; // FRUT
+
+    /// <summary>
+    /// Which of the species' leaf blocks a leaf cell is: its <see cref="TreeSpecies.FruitLeavesId"/> with a chance of
+    /// <see cref="TreeSpecies.FruitLeafShare"/> weighted toward the crown's outside (a low hydration
+    /// <paramref name="h"/>, far from every tip) and its underside (<paramref name="bareBelow"/>: no leaf or wood under
+    /// it), where fruit shows, otherwise its plain leaves. A position hash with no seed, like the vines, so the same
+    /// cell picks the same block whether worldgen, a sapling or the growth engine writes it.
+    /// </summary>
+    public static ushort LeafBlockAt(TreeSpecies species, int x, int y, int z, int h, bool bareBelow)
+    {
+        if (species.FruitLeavesId == 0)
+            return species.LeavesId;
+        var inner = species.LeafHydration <= 1 ? 0f : (h - 1f) / (species.LeafHydration - 1f);
+        var weight = (1.5f - Math.Clamp(inner, 0f, 1f)) * (bareBelow ? 1.5f : 1f);
+        var roll = SplitMix64.Unit(SplitMix64.Hash(x, z, y ^ FruitSalt), 0);
+        return roll < species.FruitLeafShare * weight ? species.FruitLeavesId : species.LeavesId;
     }
 }

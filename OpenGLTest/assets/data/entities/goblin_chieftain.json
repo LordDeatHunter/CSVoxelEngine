@@ -15,7 +15,7 @@
   "held": {
     "item": "obsidian_dagger",
     "part": "ArmR",
-    "display": { "rotation": [0, 90, -45], "translation": [0, -0.065, -0.11], "scale": 0.6 }
+    "display": { "rotation": [0, 90, -45], "translation": [0, -0.065, 0.03], "scale": 0.6 }
   },
   // The shield strapped to the front of the left forearm, its face forward, so the guard's roll across the chest keeps it facing the blow
   "offhand": {

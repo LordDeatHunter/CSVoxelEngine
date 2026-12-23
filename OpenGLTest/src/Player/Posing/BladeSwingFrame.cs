@@ -66,6 +66,11 @@ internal readonly struct BladeSwingFrame
     /// ahead of the hand's travel), in the engine's yaw convention.</summary>
     public float BladeYaw { get; init; }
 
+    /// <summary>Which side of a blade sprite held at rest leads this swing's blow (+1 its right side, the sprite's
+    /// (1, -1) one, -1 its left side), or 0 for a swing whose leading side does not matter: a single-edged blade whose
+    /// sharp side is the other one is turned half round about its length for the swing (<c>HeldItemPose.EdgeTwist</c>).</summary>
+    public int LeadingEdge { get; init; }
+
     /// <summary>Degrees the pose adds to the held item's own display rotation this frame, in the item JSON's
     /// <c>[pitch, yaw, roll]</c> order (see <see cref="PlayerModel.HeldItemRotationOffset"/>).</summary>
     public Vector3 DisplayOffset { get; init; }

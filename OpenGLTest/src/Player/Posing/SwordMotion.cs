@@ -30,7 +30,7 @@ internal static class SwordMotion
         float LeanWindup, float LeanFar, float DipDepth, bool DipHeld,
         Vector3 PullWindup, Vector3 PullFar,
         float BladeRoll, float BladeCant, float BladeYaw,
-        float DisplayYaw, float DisplayRoll);
+        float DisplayYaw, float DisplayRoll, int LeadingEdge = 0);
 
     // The far poses are placed for the first-person view as much as the third: the eye sits a little
     // above and behind the shoulder, so a hand that ends more than about 50 degrees below the eye line, or
@@ -53,7 +53,7 @@ internal static class SwordMotion
         LeanWindup: 0.08f, LeanFar: -0.22f, DipDepth: 1.2f, DipHeld: false,
         PullWindup: new Vector3(0.04f, 0.03f, 0.02f), PullFar: new Vector3(-0.04f, -0.01f, -0.03f),
         BladeRoll: 0.8f, BladeCant: 0.12f, BladeYaw: 0.785f,
-        DisplayYaw: -55f, DisplayRoll: 25f);
+        DisplayYaw: -55f, DisplayRoll: 25f, LeadingEdge: 1);
 
     // The back cut: the mirror in time and side, low left rising to high right in front, a little quicker.
     private static readonly Shape BackCut = new(
@@ -66,7 +66,7 @@ internal static class SwordMotion
         LeanWindup: -0.15f, LeanFar: 0.1f, DipDepth: 0.9f, DipHeld: false,
         PullWindup: new Vector3(-0.04f, -0.01f, -0.03f), PullFar: new Vector3(0.04f, 0.03f, 0.02f),
         BladeRoll: 0.8f, BladeCant: 0.12f, BladeYaw: 0.785f,
-        DisplayYaw: -55f, DisplayRoll: 25f);
+        DisplayYaw: -55f, DisplayRoll: 25f, LeadingEdge: 1);
 
     // The chop: straight overhead and straight down. The arm reaches the top three quarters through the
     // wind-up and holds there (the anticipation), the blade cocked up behind the head by the bent elbow;
@@ -83,7 +83,7 @@ internal static class SwordMotion
         LeanWindup: 0.2f, LeanFar: -0.25f, DipDepth: 1.5f, DipHeld: true,
         PullWindup: new Vector3(0f, 0.035f, 0.025f), PullFar: new Vector3(0f, -0.015f, -0.05f),
         BladeRoll: 0f, BladeCant: 0f, BladeYaw: 0f,
-        DisplayYaw: 0f, DisplayRoll: 0f);
+        DisplayYaw: 0f, DisplayRoll: 0f, LeadingEdge: -1);
 
     // The axe's chop: a swing from the side, the way a tree is felled. The arm winds out to the right
     // at about shoulder height with the elbow bent and the body coiled toward it, then the whole body
@@ -197,6 +197,7 @@ internal static class SwordMotion
             BladeCant = s.BladeCant,
             BladeYaw = s.BladeYaw * s.Dir * main,
             DisplayOffset = new Vector3(0f, s.DisplayYaw * s.Dir, s.DisplayRoll) * main,
+            LeadingEdge = s.LeadingEdge,
         };
     }
 

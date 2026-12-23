@@ -219,6 +219,10 @@ public abstract class Item
     /// (<see cref="Interaction.BowShot"/>).</summary>
     public BowProfile? Bow { get; internal init; }
 
+    /// <summary>How a blade sits in the fist and which side is sharp (JSON <c>blade</c>), or null: drawn in a hand, the
+    /// sprite turns about its grip and the display translation places the grip (<see cref="Player.HeldItemPose.SpriteSpace"/>).</summary>
+    public BladeHold? Blade { get; internal init; }
+
     /// <summary>A fishing rod's cast and line (JSON <c>rod</c>), or null: its right-click winds up and casts a lure
     /// (<see cref="Simulation.Fishing.FishingCast"/>).</summary>
     public RodProfile? Rod { get; internal init; }
@@ -439,6 +443,7 @@ public abstract class Item
         Reach = spec.Reach;
         Sweep = spec.Sweep;
         Bow = spec.Bow;
+        Blade = spec.Blade;
         Rod = spec.Rod;
         Bait = spec.Bait;
         ThrowSticks = spec.ThrowSticks;

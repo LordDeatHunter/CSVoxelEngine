@@ -1,9 +1,10 @@
 {
-  // A date off a desert palm: food that restores a little health, one per use, and what tames a camel
-  // (entities/camel.json's tame).
+  // A date off an oasis palm (trees/palm.json), picked from a hanging cluster of dates (blocks/hanging_dates.json).
+  // A light food, less than an apple, a few to a cluster. Camels are tamed with it. Placeholder sprite
+  // (tools/generate-date-art.py, USER_TODO.md).
   "name": "Date",
-  "description": "Hold right-click to eat it. Camels love them.",
+  "description": "Hold right-click to eat it and restore a little health.",
   "texture": "assets/textures/items/date.png",
-  "use": { "action": "heal", "seconds": 0.8 },
-  "heals": 8
+  "use": { "action": "heal", "seconds": 0.6 },
+  "heals": 6
 }

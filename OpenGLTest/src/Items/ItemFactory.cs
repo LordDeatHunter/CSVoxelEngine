@@ -88,6 +88,7 @@ public static class ItemFactory
         float? Reach = null,
         SweepProfile? Sweep = null,
         BowProfile? Bow = null,
+        BladeHold? Blade = null,
         RodProfile? Rod = null,
         BaitProfile? Bait = null,
         float? MineDelayMs = null,

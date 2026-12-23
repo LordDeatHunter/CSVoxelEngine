@@ -1,0 +1,33 @@
+{
+  // Fruit on trees: run with VOXEL_SCRIPT=visual-examples/fruit-trees.json VOXEL_TIME=147 from OpenGLTest/ (default
+  // seed). Films the floating orchard at (-10, -140) from above and its apple trees close up (plain crowns with a few
+  // fruiting leaves and apples hanging under those), then the oasis at (262, 400) from above and a palm at (293, 374)
+  // that rolled its dates, among palms that did not, from a distance and from under its crown. Shots land in visual/fruit-trees/.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-10.5, 482, -112.5], "yaw": -90, "pitch": -35 },
+    { "op": "wait", "seconds": 18 },
+    { "op": "screenshot", "name": "orchard_far", "hideHud": true },
+    { "op": "chat", "action": "type", "text": "/killmobs" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-38.5, 462, -150.5], "yaw": 15, "pitch": 4 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "orchard_close", "hideHud": true },
+    { "op": "teleport", "pos": [262.5, 72.5, 440.5], "yaw": -78, "pitch": -38 },
+    { "op": "wait", "seconds": 25 },
+    { "op": "screenshot", "name": "oasis_far", "hideHud": true },
+    { "op": "teleport", "pos": [242.5, 34.5, 352.5], "yaw": 45, "pitch": -24 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "oasis_aerial", "hideHud": true },
+    { "op": "teleport", "pos": [275.5, 22.5, 382.5], "yaw": -15, "pitch": 12 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "date_palm_among_bare", "hideHud": true },
+    { "op": "teleport", "pos": [289.5, 22.5, 376.5], "yaw": -30, "pitch": 30 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "date_palm_close", "hideHud": true },
+    { "op": "teleport", "pos": [293.5, 23.5, 382.5], "yaw": -90, "pitch": 25 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "date_palm_side", "hideHud": true }
+  ]
+}

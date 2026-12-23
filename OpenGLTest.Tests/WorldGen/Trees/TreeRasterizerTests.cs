@@ -79,7 +79,10 @@ public sealed class TreeRasterizerTests
                 Assert.True(species.HasLeaves);
                 inHelix |= cells[i].Block == species.HelixId && species.HelixId != 0;
                 inVines |= cells[i].Block == species.VineId;
-                Assert.Equal(inHelix ? species.HelixId : inVines ? species.VineId : species.LeavesId, cells[i].Block);
+                if (!inHelix && !inVines)
+                    Assert.True(species.IsOwnLeaf(cells[i].Block), $"{species.Name}: block {cells[i].Block} among the leaves");
+                else
+                    Assert.Equal(inHelix ? species.HelixId : species.VineId, cells[i].Block);
             }
         }
         Assert.True(shells > 0, "no species emitted a shell, so the shell section went untested");

@@ -15,6 +15,6 @@
   "held": {
     "item": "copper_dagger",
     "part": "ArmR",
-    "display": { "rotation": [0, 90, -45], "translation": [0, -0.065, -0.11], "scale": 0.6 }
+    "display": { "rotation": [0, 90, -45], "translation": [0, -0.065, 0.03], "scale": 0.6 }
   }
 }

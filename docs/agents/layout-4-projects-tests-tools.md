@@ -267,6 +267,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     DesertRocks/               # DesertRockTests: every kind turns up, only in the desert; spawn, oases, anomalies and
                                #   towers clear; nothing floats; arches open under the crown; hollows roofed and open
                                #   to the sky; several sandstone strata and no stone; determinism; prints cost and poses
+    Monoliths/                 # MonolithTests: groups only on their land, rarer than the pillars, clear of the spawn,
+                               #   the other landmarks (and the anomalies clear of them) and towers; wide, dry, a level
+                               #   green crown; seam-free across chunk sides; a function of the seed
     Anomalies/                 # AnomalyTests: every kind turns up on its own land (desert bare, none on Charred,
                                #   wetland or Legacy), spawn and towers clear, each kind's shape on the real columns,
                                #   chunk sides keep every form cell, no small floater or sealed hollow, determinism;

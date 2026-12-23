@@ -244,6 +244,15 @@ column (the forms' band bits over their boxes, the per-column tidy and the `Funk
 Every other column pays one cached site lookup per chunk column. The cell verdict (the kind's builder over up to
 `SpotTries` spots, the other features' `Meets`) averages about 0.4 ms per 160-block cell, once.
 
+#### 2026-12-23 Rock monoliths column cost (headless, branch rock-monoliths)
+
+Release, single thread, seeds 304621033 and 1337, Dynamic, a throwaway timing test: `MonolithColumns.Apply` over every
+chunk column of a group's box, 20 repetitions, costs 0.1-0.3 ms a chunk column (the per-level tables are built once per
+monolith, the angle terms once per column), on top of the plain `Compute` (1.5-3.7 ms on the shared, loaded machine
+that day, too noisy to split further). Every other column pays one cached group lookup per chunk column. The cell
+verdict (land gates, each form's footprint sampled every 3 blocks, the other features' `Meets`, the funky sample and
+`SeaReach` over each footprint) averaged about 4 ms per 384-block cell cold, once per cell.
+
 #### 2026-12-13 Worldgen anomalies column cost (headless, branch anomalies)
 
 Release, single thread, default seed, Dynamic, `AnomalyTests.ReportCostAndPlaces`: the chunk column at the center of 60

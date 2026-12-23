@@ -5,6 +5,7 @@ using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Funky;
+using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.Spires;
 using VoxelEngine.WorldGen.Water;
 
@@ -202,7 +203,7 @@ internal static class AnomalySites
     }
 
     // The whole box misses the spawn clearing, the volcano guards and the erg, and every other big landform; the
-    // spire clusters and mega arches by LandmarkGap more, so two kinds of landmark never crowd one spot
+    // spire clusters, mega arches and rock monoliths by LandmarkGap more, so two kinds of landmark never crowd one spot
     private static bool Clear(AnomalySite site)
     {
         var (minX, minZ, maxX, maxZ) = site.Box;
@@ -215,15 +216,17 @@ internal static class AnomalySites
                && !SpireSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SpireFalls.Meets(minX, minZ, maxX, maxZ)
                && !MegaArchSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
+               && !MonolithSites.Meets(minX - gap, minZ - gap, maxX + gap, maxZ + gap)
                && !SeaCliffSites.Meets(minX, minZ, maxX, maxZ)
                && !WaterfallSites.Meets(minX, minZ, maxX, maxZ)
                && !SmallWaterMeets(minX, minZ, maxX, maxZ)
                && !FunkyTerrain.Reshapes(minX, minZ, maxX, maxZ, AnomalyConfig.FunkySampleBlocks);
     }
 
-    // Whether a hot spring or an oasis pond stands in the box: each digs its own pool and holds its own water there, which
+    /// <summary>Whether a hot spring or an oasis pond stands in the box (shared with the monoliths).</summary>
+    // Each digs its own pool and holds its own water there, which
     // the anomaly's cut and forms would split or bury (the oasis test is its raw roll, a little wider than the pond)
-    private static bool SmallWaterMeets(int minX, int minZ, int maxX, int maxZ)
+    internal static bool SmallWaterMeets(int minX, int minZ, int maxX, int maxZ)
     {
         var halfX = (maxX - minX) / 2;
         var halfZ = (maxZ - minZ) / 2;

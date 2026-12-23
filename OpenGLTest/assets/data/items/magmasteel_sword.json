@@ -3,7 +3,8 @@
   // Placeholder sprite from tools/generate-magmasteel-sprites.py (USER_TODO.md).
   "name": "Magmasteel Sword",
   "texture": "assets/textures/items/magmasteel_sword.png",
-  "display": { "rotation": [0, -90, 45], "translation": [0, 0.25, 0.1], "scale": 1.8 },
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.8 },
+  "blade": { "grip": [7.5, 34.5] },
   "attack": "sword",
   "guard": { "staminaPerBlock": 8, "blocksProjectiles": true, "raiseSeconds": 0.15, "sound": "blade_parry", "raisedRotation": [0, 90, 70] },
   "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.5, "staminaCost": 15 },

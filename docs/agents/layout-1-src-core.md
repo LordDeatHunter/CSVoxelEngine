@@ -278,6 +278,8 @@ OpenGLTest/
       AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,
                                #   and each kind's sizes (islands, ledges, pillars, needles, sinkholes, slots and
                                #   bridges, mushroom rocks, hollow hills)
+      MonolithConfig.cs        # the rock monoliths: cells, chance, spot tries, spawn clearing, landmark gap, footprint,
+                               #   ceiling and snow margin, group sizes, tower, fin and dome sizes, the sculpting
       DesertRockConfig.cs      # the desert rock formations: cells, chance, spot tries, desert weight, clearances, the
                                #   kind weights and each kind's sizes, the hollows' roof, the strata warps and region
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
@@ -416,6 +418,7 @@ OpenGLTest/
       TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
+      BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table

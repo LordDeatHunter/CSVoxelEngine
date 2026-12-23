@@ -1,0 +1,22 @@
+{
+  // A cluster of dates hanging under an oasis palm's fronds, close to the trunk (the species' "vines",
+  // TreeRasterizer.HangVines, on about one palm in three): it hangs from the frond over it (support "above"), so a
+  // crown that decays or is felled drops it. Picked by a hit, it gives two or three dates. Placeholder tile
+  // (tools/generate-date-art.py, USER_TODO.md).
+  "name": "Hanging Dates",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cross", "textures": { "cross": "hanging_dates" } },
+  "hardness": 0,
+  "solid": false,
+  "occludes": false,
+  "castsAO": false,
+  "cutout": true,
+  "sway": true,
+  "light": { "passes": true },
+  "hasItem": false,
+  "needsSupport": true,
+  "support": "above",
+  "blocksSight": false,
+  "loot": "hanging_dates",
+  "hitbox": { "min": [0.2, 0.0, 0.2], "max": [0.8, 1, 0.8] }
+}
