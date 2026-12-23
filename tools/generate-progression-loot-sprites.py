@@ -7,13 +7,14 @@ Writes, under OpenGLTest/assets/textures/items:
   yeti_fur, yeti_claw                             the fur is the hide icon repainted pale, the claw the sandworm fang
                                                   mirrored and repainted slate with an icy tip;
   mummy_wrap                                      a coil of stained linen with a loose tail;
-  pharaohs_khopesh, pharaohs_mask                 gold and lapis.
+  pharaohs_khopesh, pharaohs_mask                 gold and lapis; the khopesh's blade is bronze with a gold edge.
 Shapes are capsules, discs and polygons shaded from fixed ramps by the surface direction; nothing is blended.
 
 Run from the repo root:
     python -I tools/generate-progression-loot-sprites.py           (writes the sprites)
     python -I tools/generate-progression-loot-sprites.py --check   (exit 1 if any file differs)
 """
+import math
 import os
 import sys
 
@@ -29,6 +30,7 @@ FUR = art.ramp("2c3650 5a6a8c 8a9cb8 b4c4d8 d8e4ee f4fafc")
 CLAW = art.ramp("10141e 242c3c 3c4860 5c6c88 8c9cb4 c4e4f4")
 LINEN = art.ramp("3a2c1c 7a6644 a8946a ccb88c e6d8b0 f6eed2")
 STAIN = art.ramp("5c5a2c 8a8448")
+BRONZE = art.ramp("311309 5f3c15 906023 b37b2f cf9c49")
 GOLD = art.ramp("3c2408 6e460a 8e5e10 aa7814 dcaa28 f6d250 fff096")
 LAPIS = art.ramp("101a54 1c3aa0 2c6ee0 62b0f8")
 KOHL = art.rgba("1a1020")
@@ -164,25 +166,43 @@ def mummy_wrap():
 
 
 def pharaohs_khopesh():
+    """Grip at the bottom left, point at the top right. Measured along that diagonal: a lapis grip, a straight bronze
+    shaft, then a broad blade that swings out to the upper left in a shallow curve and hooks back at the tip. The
+    outside of the curve is the cutting edge, in gold; the body and the spine are bronze."""
     image = blank()
     px = image.load()
-    outer, inner = (17.0, 14.0, 11.0), (13.6, 10.6, 11.3)
+    origin, ux, uy = (4.5, 27.5), 0.7071, -0.7071             # along the weapon; the edge side is (-0.7071, -0.7071)
+    grip_end, shaft_end, tip = 7.0, 15.0, 33.0
     for y in range(32):
         for x in range(32):
-            to_outer = ((x - outer[0]) ** 2 + (y - outer[1]) ** 2) ** 0.5
-            to_inner = ((x - inner[0]) ** 2 + (y - inner[1]) ** 2) ** 0.5
-            if to_outer > outer[2] or to_inner <= inner[2]:
+            rx, ry = x - origin[0], y - origin[1]
+            along, out = rx * ux + ry * uy, rx * -0.7071 + ry * -0.7071
+            if grip_end <= along < shaft_end:
+                if abs(out) <= 1.3:
+                    px[x, y] = BRONZE[3] if out > 0.3 else BRONZE[2] if out > -0.6 else BRONZE[1]
                 continue
-            # the cutting edge is the outside of the curve: bright there, shaded toward the spine
-            depth = outer[2] - to_outer
-            spine = to_inner - inner[2]
-            px[x, y] = GOLD[6] if depth < 1 else GOLD[4] if depth < 2 else GOLD[2] if spine < 1 else GOLD[3]
-    cone(image, (4, 28), (12, 20), 1.7, 1.7, LAPIS)
-    for x, y in ((6, 26), (7, 25), (9, 23), (10, 22)):                          # gold bands on the grip
+            if not shaft_end <= along <= tip:
+                continue
+            s = (along - shaft_end) / (tip - shaft_end)
+            swing = 3.6 * math.sin(math.pi * s ** 1.25)       # peaks past the middle, then drops faster: the hook
+            half = 1.3 + 3.2 * math.sin(math.pi * min(1.0, s * 1.2)) if s < 0.8 else 1.6 * (1 - s) / 0.2 + 0.6
+            depth = out - swing                               # positive toward the cutting edge
+            if abs(depth) > half:
+                continue
+            if half - depth < 1.0:
+                px[x, y] = GOLD[6]
+            elif half - depth < 2.0:
+                px[x, y] = GOLD[4]
+            elif depth + half < 1.0:
+                px[x, y] = BRONZE[1]
+            else:
+                px[x, y] = BRONZE[3] if depth > -0.3 else BRONZE[2]
+    cone(image, (5, 27), (10, 22), 1.7, 1.7, LAPIS)
+    for x, y in ((6, 25), (8, 23)):                           # gold bands on the grip
         px[x, y] = GOLD[5]
         px[x + 1, y] = GOLD[3]
     ball(image, (4, 28), 2.0, GOLD)
-    cone(image, (9, 18), (14, 23), 1.2, 1.2, GOLD)                              # the guard
+    cone(image, (8, 19), (12, 23), 1.2, 1.2, GOLD)            # the guard
     return art.outline(image, GOLD[0])
 
 

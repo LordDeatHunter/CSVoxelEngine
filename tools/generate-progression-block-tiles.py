@@ -337,16 +337,17 @@ def dart_trap():
 
 
 def spike_trap():
+    centers = (5.5, 15.5, 25.5)                                # a 4x4 socket each, mirrored about the tile's middle
+
     def fill(x, y):
-        sx, sy = (x - 5) % 10, (y - 5) % 10
-        if x >= 4 and y >= 4 and x < 28 and y < 28:
-            dx, dy = sx - 1.5, sy - 1.5
-            if abs(dx) <= 1.5 and abs(dy) <= 1.5 and abs(dx) + abs(dy) < 3:
-                if abs(dx) < 1 and abs(dy) < 1:
-                    return IRON[3] if dx < 0 and dy < 0 else IRON[2]   # the waiting tip
-                return HOLE
-            if abs(dx) <= 2.5 and abs(dy) <= 2.5 and abs(dx) + abs(dy) < 4.5:
-                return SAND[1] if dx + dy < 0 else SAND[5]              # the socket's rim
+        dx = min((x - c for c in centers), key=abs)
+        dy = min((y - c for c in centers), key=abs)
+        if abs(dx) <= 1.5 and abs(dy) <= 1.5 and abs(dx) + abs(dy) < 3:
+            if abs(dx) < 1 and abs(dy) < 1:
+                return IRON[3] if dx < 0 and dy < 0 else IRON[2]   # the waiting tip
+            return HOLE
+        if abs(dx) <= 2.5 and abs(dy) <= 2.5 and abs(dx) + abs(dy) < 4.5:
+            return SAND[1] if dx + dy < 0 else SAND[5]              # the socket's rim
         return block_face(SAND, x, y, SIZE, SIZE, 3, 80)
     return tile(fill)
 

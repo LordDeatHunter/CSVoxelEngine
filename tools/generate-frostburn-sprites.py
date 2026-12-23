@@ -4,13 +4,14 @@ Writes, under OpenGLTest/assets/textures/items: frostburn_shard, refined_frostbu
 rimesteel_<piece> armor icons. Frostburn is cold fire, one six-step ramp from a violet-black through deep blue to an
 icy cyan-white. The shard and the amulet are faceted polygons banded with that ramp (hot tip, cold base); the ingot is
 the refined vulcanite ingot repainted by rank; each rimesteel piece is its steel icon repainted pale (steel by rank
-onto the pale ramp, straps and rivets by rank onto the frostburn ramp, so the rivets glow) with burning veins walked
-up the plate from fixed starts by a seeded walk.
+onto the pale ramp, straps and rivets by rank onto the frostburn ramp, so the rivets glow as gems) with a few cracks
+spreading from those gems, cold fire behind them: an icy core two texels across inside a violet-blue rim.
 
 Run from the repo root:
     python -I tools/generate-frostburn-sprites.py           (writes the sprites)
     python -I tools/generate-frostburn-sprites.py --check   (exit 1 if any file differs)
 """
+import math
 import os
 import random
 import sys
@@ -25,6 +26,7 @@ FROST = art.ramp("16103c 2a1c7a 2c4cd0 3a9cf0 86e4fa e4fcff")
 PALE_STEEL = art.ramp("1c2236 3a475e 5c6e86 8296ac a8bccc c8d8e2 e2eef2 f8fdff")
 STRAPS = art.ramp("16103c 201a5c 2a1c7a 2c4cd0 3a9cf0 86e4fa e4fcff")
 INK = FROST[0]
+RIM = art.rgba("3c2cc0")   # the violet-blue edge of a burning crack
 
 
 def facet(image, points, top, bottom, shades, wave=0):
@@ -78,33 +80,62 @@ def warm(color):
     return color[0] > color[2]
 
 
-def vein(image, plate, start, steps, rng):
-    """Walks one burning vein up the plate from start, a texel per step with a sideways lean now and then, and stops
-    where the plate ends. Blue along its length, cyan at every third texel, cyan-white at the tip."""
-    px = image.load()
+def crack(plate, start, angle, length, rng, wide):
+    """One crack walked from start along angle (degrees, 0 = right, 90 = down), turning sharply every few texels.
+    Returns its core texels; the first `wide` steps are two texels across."""
+    core = []
     x, y = start
-    lean = rng.choice((-1, 1))
-    trail = []
-    for _ in range(steps):
-        if (x, y) not in plate:
-            break
-        trail.append((x, y))
-        if rng.random() < 0.25:
-            lean = -lean
-        x, y = (x + lean, y) if rng.random() < 0.3 else (x + (lean if rng.random() < 0.55 else 0), y - 1)
-    for i, (tx, ty) in enumerate(trail):
-        px[tx, ty] = FROST[4] if i % 3 == 2 else FROST[2] if i < 2 else FROST[3]
-    if len(trail) > 2:
-        px[trail[-1]] = FROST[5]
+    heading, turn, missed = angle, rng.choice((-1, 1)), 0
+    for step in range(length):
+        if step % 3 == 2:
+            turn = -turn
+            heading = angle + turn * rng.choice((20, 35))
+        x += math.cos(math.radians(heading))
+        y += math.sin(math.radians(heading))
+        cell = (round(x), round(y))
+        if cell not in plate:             # inside the gem it starts from, or crossing a strap
+            missed += 1
+            if missed > 3:
+                break
+            continue
+        missed = 0
+        core.append(cell)
+        if step < wide:
+            flat = abs(math.cos(math.radians(angle))) > abs(math.sin(math.radians(angle)))
+            beside = (cell[0], cell[1] + 1) if flat else (cell[0] + 1, cell[1])
+            if beside in plate:
+                core.append(beside)
+    return core
 
 
-# Vein starts per piece: (x, y, steps), texels from the top-left.
-VEINS = {
-    "cap": (((8, 24), 14), ((23, 24), 14), ((15, 14), 9), ((19, 20), 7)),
-    "tunic": (((10, 26), 14), ((21, 26), 14), ((6, 13), 7), ((25, 13), 7), ((16, 20), 8)),
-    "pants": (((9, 26), 14), ((22, 26), 14), ((13, 12), 6), ((19, 14), 6)),
-    "boots": (((6, 27), 13), ((11, 22), 9), ((20, 22), 13), ((24, 14), 8)),
-    "gloves": (((7, 24), 11), ((11, 16), 7), ((19, 20), 11), ((23, 11), 7)),
+def veins(image, plate, cracks, rng):
+    """Cold fire showing through cracks that spread from a piece's gems: an icy core, two texels across where the
+    crack is young, inside a violet-blue rim. Every main crack throws one short side crack."""
+    px = image.load()
+    core, hot = [], set()
+    for start, angle, length in cracks:
+        main = crack(plate, start, angle, length, rng, wide=length // 2)
+        core += main
+        hot.update(main[:length * 2 // 3])
+        if len(main) > 4:
+            fork = main[len(main) // 2]
+            core += crack(plate, fork, angle + rng.choice((-60, 60)), max(3, length // 3), rng, wide=0)
+    cells = set(core)
+    for x, y in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) in plate and (x + dx, y + dy) not in cells:
+                px[x + dx, y + dy] = RIM
+    for cell in cells:
+        px[cell] = FROST[5] if cell in hot else FROST[4]
+
+
+# Cracks per piece: (the gem's texel, angle in degrees with 0 = right and 90 = down, length).
+CRACKS = {
+    "cap": (((15, 14), -150, 10), ((16, 14), -30, 10)),
+    "tunic": (((15, 11), 150, 11), ((16, 11), 30, 11), ((15, 11), 90, 9)),
+    "pants": (((10, 23), -100, 11), ((21, 23), -80, 11)),
+    "boots": (((12, 15), 100, 11), ((21, 10), 90, 11)),
+    "gloves": (((12, 14), 105, 10), ((21, 9), 90, 10)),
 }
 
 
@@ -124,8 +155,7 @@ def rimesteel(piece):
             elif art.luma(src[x, y]) > 40:
                 plate.add((x, y))
     rng = random.Random("rimesteel_" + piece)
-    for start, steps in VEINS[piece]:
-        vein(plates, plate, start, steps, rng)
+    veins(plates, plate, CRACKS[piece], rng)
     return plates
 
 
@@ -135,7 +165,7 @@ def outputs():
         "refined_frostburn": art.recolor(art.load(art.ITEMS, "vulcanite_ingot"), FROST),
         "rime_amulet": amulet(),
     }
-    for piece in VEINS:
+    for piece in CRACKS:
         images["rimesteel_" + piece] = rimesteel(piece)
     return [(os.path.join(art.ITEMS, name + ".png"), image) for name, image in images.items()]
 

@@ -250,13 +250,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   repainted), `rime_amulet.png` (`tools/generate-frostburn-sprites.py`). Keep the cold-fire ramp: violet-black
   through deep blue to an icy cyan-white, hot at the tip.
 - [ ] **Rimesteel armor** — `items/rimesteel_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png` (same
-  generator: the steel icons repainted pale, rivets glowing, with seeded burning veins). Keep the steel set's
-  silhouettes and stay paler than the silver set.
+  generator: the steel icons repainted pale, their rivets glowing as gems, with a few cracks spreading from each gem,
+  an icy core inside a violet-blue rim). Keep the steel set's silhouettes and stay paler than the silver set.
 - [ ] **Centipede hide, leather and armor** — `items/centipede_hide.png`, `salted_centipede_hide.png`,
   `centipede_leather.png`, `centipede_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
-  (`tools/generate-centipede-gear-sprites.py`: the hide, leather and leather-armor icons rebuilt as banded segments).
-  Keep the centipede skin's swatches (dark red-brown plates, an amber edge on every segment) and plates that read as
-  overlapping, never as plain leather.
+  (`tools/generate-centipede-gear-sprites.py`: the armor is the leather armor's outlines filled with overlapping
+  arched plates and domes lit from the top left, spurs for legs; the leather is a folded piece with scale rows; the
+  hide is the hide icon in drooping segments). Keep the centipede skin's swatches (dark red-brown plates, amber only
+  on some lit plate edges, near-black gaps) and plates that read as overlapping armor at 1x, never as plain leather.
 - [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape, five shades from each
   metal's ingot, steel's from the steel armor).
@@ -265,7 +266,8 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   low places and the same maker's mark (a spoked wheel) on all three.
 - [ ] **Yeti, mummy and pharaoh finds** — `items/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
   sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png`, `pharaohs_mask.png` (same
-  generator). The khopesh is drawn grip bottom-left, blade up, like the swords.
+  generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
+  blade that bulges outward and hooks at the tip, gold on its outer cutting edge.
 - [ ] **Frost tiles** — `blocks/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
   `igloo_lamp.png` (`tools/generate-progression-block-tiles.py`). Opaque and seamless; the igloo tiles keep the snow
   tile's whites, the lamp's flame the frostburn ramp. No emissive mask was made for the lamp or the ore.

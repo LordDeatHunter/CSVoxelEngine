@@ -420,9 +420,9 @@ tools/                                # asset generators: models, animation clip
   generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
                                       #   per metal, with a stone, studs or an engraving stamped on; USER_TODO.md; --check
   generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot, rime amulet and rimesteel armor
-                                      #   icons (the steel icons repainted pale with burning veins); USER_TODO.md; --check
+                                      #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
-                                      #   leather icons rebuilt as amber-edged segments; USER_TODO.md; --check
+                                      #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
   generate-metal-chain-sprites.py     # deterministic placeholder <metal>_chain sprites, one shape in six ingot ramps;
                                       #   USER_TODO.md; --check
   generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
