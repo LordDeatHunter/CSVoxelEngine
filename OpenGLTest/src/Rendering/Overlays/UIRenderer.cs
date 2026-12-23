@@ -296,7 +296,7 @@ public class UIRenderer : IDisposable
         _gl.BindVertexArray(0);
 
         Chat = new ChatRenderer(this);
-        LoadingScreen = new LoadingScreenRenderer(this);
+        LoadingScreen = new LoadingScreenRenderer(gl, this);
         Menu = new MenuRenderer(gl, this);
         Panel = new InventoryPanelRenderer(gl, this);
         Side = new SidePanelRenderer(gl, this);
@@ -981,6 +981,7 @@ public class UIRenderer : IDisposable
         Frost.Dispose();
         Quests.Dispose();
         Menu.Dispose();
+        LoadingScreen.Dispose();
         Map.Dispose();
         EntityIcons.Dispose();
         foreach (var icon in _itemIcons.Values)

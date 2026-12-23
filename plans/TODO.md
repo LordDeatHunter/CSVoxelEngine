@@ -5,9 +5,9 @@
 ## Status
 
 Gameplay and content only: performance is in `PERF.md`, tree residue in `TREES.md`, and
-architecture, content schema and threading rules in `AGENTS.md`. Last updated 2026-12-21.
+architecture, content schema and threading rules in `AGENTS.md`. Last updated 2026-12-23.
 **Current priority:** the Act I survival floor (persistence, metal tiers, forge, armor) and the
-first dungeon slice have shipped; next is one slice per remaining arc to prove the dual identity.
+first dungeon slice have shipped; next is one slice per remaining arc along the one shared road.
 No food/hunger system is planned. Worldgen work (`BIOMEGEN.md` phase E is parked) happens only
 where gameplay needs it. The engine is far ahead of the content; the next wins are content and
 progression, not systems.
@@ -124,13 +124,13 @@ the other while still being faster together.
 #### Cross-pollination — the hybrid spine
 
 The section that makes the game *this* game rather than "Minecraft plus mods." Every entry here
-must respect the dual-identity contract: mandatory for the hybrid player, optional for a
-single-arc player.
+follows the shared-road contract below: adventure and automation are one progression and may gate
+each other, so an entry may be mandatory for every player.
 
 - [ ] **`P-47` · Shared exotic resource** — P2, M.
   One rare crystal/reagent that is both a spell reagent and a reactor/machine component (and a
-  potion base). The single most important cross-link; gate it behind `P-52` with a manual
-  slow-farm fallback.
+  potion base). The single most important cross-link; gate it behind `P-52` (no manual fallback
+  needed since the shared-road contract).
 - [ ] **`P-48` · Enchanting via automation** — P3, M.
   A machine-run imbuing/enchanting station that mass-produces the blanks a mage hand-makes
   slowly (`P-18`), so a factory player can gear an RPG character faster.
@@ -145,8 +145,8 @@ single-arc player.
   trivializes the RPG's supply grind — the intended "dabbling helps" payoff.
 - [ ] **`P-52` · Dungeons as gated resource nodes** — P2, M.
   A reactor catalyst / blueprint drops **only** in POIs, so an automation bottleneck routes
-  through exploration. Pair with a slow manual fallback (a rare overworld node or a costly
-  synthesis) so pure automateers still advance.
+  through exploration. The station parts are the first ones: the alloy crucible (battle tower),
+  the master's tuyere (jungle) and the sealed retort (desert pyramid) gate bronze, iron and steel.
 - [ ] **`P-53` · Tech-enhanced adventuring** — P3, M.
   Alloy weapons, mining drill (`P-30`), jetpack/flight assist, powered armor. The
   automation player's answer to a dungeon.
@@ -426,27 +426,34 @@ One world, three acts.
 grind ore, cook food, survive weather and the dark. This is the shared foundation for both
 endgames, so it is built first and built to serve both.
 
-From that foundation the game branches into two parallel, open-ended arcs. Both live in the
-same world, and a player can move between them freely — neither arc gates the other:
+From that foundation the game grows two arcs that live in the same world and, since 2026-12-23,
+form one road: each may gate the other (a station part found in a dungeon, a machine that makes
+adventure gear), so a player climbs both together:
 
 - **Arc A — Magicraft adventure RPG** (Skyrim-flavored): dungeons, towers, spellcraft,
   skills, boss encounters.
 - **Arc B — Expert automation** (modded-Minecraft "expert" pack x Factorio): power,
   logistics, machine chains, up to fusion reactors and off-world colonies.
 
-### The dual-identity contract (design rule)
+### The shared-road contract (design rule)
 
-The whole pitch is that the two arcs share a world and **dabbling in one makes the other
-easier** — not that they are two games glued together. That only happens if cross-links are
-designed in, not retrofitted. Keep these four rules in mind whenever adding content:
+This replaces the old dual-identity contract, whose rule that neither arc gates the other and that a
+pure single-arc player can always finish alone no longer holds (the user's decision, 2026-12-23).
+The two arcs share a world and **progress in one opens the other** — not two games glued together.
+The reference for where each step sits is the progression ladder in
+`docs/agents/recipes-and-metalworks.md` ("Progression pacing"). Keep these four rules in mind
+whenever adding content:
 
 1. **Shared inputs.** Some resource must matter to both arcs (a crystal that is a spell
    reagent *and* a machine/reactor component; food that is both survival and a potion base).
 2. **Cross-tools.** Each arc should build something the other wants: magic that moves/mines/
    smelts mass material, and automation that mass-produces RPG consumables (potions, ammo,
    enchanted blanks, gear).
-3. **Gated destinations.** Dungeons are the natural place to gate an automation input (a
-   reactor catalyst, a blueprint), so an RPG run feeds an automation bottleneck, and a machine
-   build opens access to deeper RPG content.
-4. **No forced crossover.** Every gating above must have a slow, manual fallback, so a pure
-   Arc A or pure Arc B player can always finish their arc alone.
+3. **Gated destinations.** Dungeons are the place to gate an automation input (a station part,
+   a reactor catalyst, a blueprint), so an adventure run feeds the next metal tier, and a machine
+   build opens deeper adventure content. Shipped gates: the saddle and the King's Jaw (battle
+   tower); planned with this overhaul, the alloy crucible (tower treasure, the alloy furnace),
+   the master's tuyere (jungle, the bloomery), the sealed retort (pyramid, the smeltery),
+   frostburn ore (frost lands, cooling gear) and magmasteel (the volcano).
+4. **Crossover is expected.** A gate needs no manual fallback; it must sit where the ladder puts
+   its zone, reachable with the kit that zone is made for.

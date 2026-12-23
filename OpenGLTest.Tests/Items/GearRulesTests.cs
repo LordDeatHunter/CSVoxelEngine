@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Definitions;
@@ -51,7 +52,7 @@ public sealed class GearRulesTests
         var minimum = ArmorRules.MinDamage(source);
         Assert.True(minimum >= 1);
 
-        Assert.True(ArmorRules.Reduce(10, 4, source) < 10);
+        Assert.True(ArmorRules.Reduce(10, GearConfig.ArmorCap, source) < 10);
         for (var armor = 0; armor <= GearConfig.ArmorCap; armor += 5)
         {
             var dealt = ArmorRules.Reduce(30, armor, source);
@@ -59,6 +60,36 @@ public sealed class GearRulesTests
             Assert.True(dealt <= 30);
             Assert.True(ArmorRules.Reduce(30, armor + 1, source) <= dealt, "more armor never means more damage");
         }
+    }
+
+    [Theory]
+    [InlineData(DamageSource.Fall)]
+    [InlineData(DamageSource.Lava)]
+    [InlineData(DamageSource.Cactus)]
+    public void ArmorTakesOnlyAShareOfABlowFromTheSurroundingsThatRisesWithArmorToItsTop(DamageSource source)
+    {
+        var top = ArmorRules.MaxShare(source);
+        Assert.InRange(top, 0.01f, 0.5f);
+        foreach (var hit in new[] { 10, 20, 60 })
+        {
+            var leather = ArmorRules.Reduce(hit, 12, source);
+            var heaviest = ArmorRules.Reduce(hit, GearConfig.ArmorCap, source);
+            // However heavy the armor, the blow keeps most of itself, and more armor never lets more through
+            Assert.True(heaviest >= hit * (1f - top) - 0.5f, $"{source} {hit} through the cap: {heaviest}");
+            Assert.True(heaviest <= leather);
+            // A light set barely softens it, where the same points take far more off a mob's blow
+            Assert.True(hit - leather < hit - ArmorRules.Reduce(hit, 12, DamageSource.Mob));
+        }
+        // Lava stays the harshest: it keeps more of itself through the heaviest armor than a fall does
+        Assert.True(ArmorRules.MaxShare(DamageSource.Lava) < ArmorRules.MaxShare(DamageSource.Fall));
+    }
+
+    [Fact]
+    public void AMobsBlowLosesArmorsPointsFlatDownToItsMinimum()
+    {
+        Assert.Equal(0f, ArmorRules.MaxShare(DamageSource.Mob));
+        Assert.Equal(20 - 12, ArmorRules.Reduce(20, 12, DamageSource.Mob));
+        Assert.Equal(ArmorRules.MinDamage(DamageSource.Mob), ArmorRules.Reduce(20, GearConfig.ArmorCap, DamageSource.Mob));
     }
 
     [Fact]
@@ -186,10 +217,98 @@ public sealed class GearRulesTests
     [Fact]
     public void RolledValuesStayWithinTheClampTheSaveRestoreUses()
     {
-        var ring = Named("focus_ring");
+        foreach (var piece in new[] { Named("focus_ring"), Named("bronze_cap") })
         for (ulong seed = 0; seed < 60; seed++)
-            foreach (var modifier in GearRoller.Roll(ring, Rarity.Legendary, seed).Modifiers.Modifiers)
-                Assert.InRange(modifier.Value, -GearRoller.MaxModifierValue(modifier.Stat), GearRoller.MaxModifierValue(modifier.Stat));
+            foreach (var modifier in GearRoller.Roll(piece, Rarity.Legendary, seed).Modifiers.Modifiers)
+            {
+                var max = GearRoller.MaxModifierValue(modifier.Stat, piece.Info.Slot);
+                Assert.InRange(modifier.Value, -max, max);
+            }
+    }
+
+    // The values each stat rolled over many legendary rolls of a piece, first rolls and later ones apart
+    private static (Dictionary<GearStat, List<float>> First, Dictionary<GearStat, List<float>> Later) Rolls(GearItem piece)
+    {
+        var first = new Dictionary<GearStat, List<float>>();
+        var later = new Dictionary<GearStat, List<float>>();
+        for (ulong seed = 0; seed < 600; seed++)
+        {
+            var mods = GearRoller.Roll(piece, Rarity.Legendary, seed).Modifiers.Modifiers;
+            for (var i = 0; i < mods.Count; i++)
+            {
+                var into = i == 0 ? first : later;
+                if (!into.TryGetValue(mods[i].Stat, out var values)) into[mods[i].Stat] = values = [];
+                values.Add(mods[i].Value);
+            }
+        }
+        return (first, later);
+    }
+
+    [Fact]
+    public void AccessoriesRollFarLessThanArmorAndLaterRollsLessThanTheFirst()
+    {
+        var ring = Rolls(Named("copper_ring"));
+        var cap = Rolls(Named("bronze_cap"));
+        foreach (var (stat, values) in ring.First)
+            if (cap.First.TryGetValue(stat, out var armorValues) && !GearStats.IsFlat(stat))
+                Assert.True(values.Max() <= armorValues.Max() * 0.7f, $"{stat}: ring {values.Max()} vs cap {armorValues.Max()}");
+        foreach (var piece in new[] { ring, cap })
+        foreach (var (stat, values) in piece.Later)
+            if (piece.First.TryGetValue(stat, out var firsts) && !GearStats.IsFlat(stat))
+                Assert.True(values.Average() < firsts.Average(), $"{stat}: later rolls {values.Average()} vs first {firsts.Average()}");
+    }
+
+    [Fact]
+    public void PercentDamageAndAttackSpeedAreTheRarestAndSmallestRolls()
+    {
+        var ring = Named("copper_ring");
+        var rolls = Rolls(ring);
+        int Count(GearStat stat) => (rolls.First.GetValueOrDefault(stat)?.Count ?? 0) + (rolls.Later.GetValueOrDefault(stat)?.Count ?? 0);
+        foreach (var rare in new[] { GearStat.AttackDamage, GearStat.AttackSpeed })
+        foreach (var common in new[] { GearStat.MaxHealth, GearStat.ManaRegen, GearStat.MoveSpeed, GearStat.MiningSpeed })
+        {
+            Assert.True(Count(rare) < Count(common), $"{rare} rolled {Count(rare)} times, {common} {Count(common)}");
+            Assert.True(GearRoller.MaxModifierValue(rare, GearSlot.Accessory) <= GearRoller.MaxModifierValue(common, GearSlot.Accessory)
+                        || GearStats.IsFlat(common), $"{rare} tops {common}");
+        }
+    }
+
+    [Fact]
+    public void ALegendaryAccessorysDamageRollIsWorthReadingButNeverDecisive()
+    {
+        // Its top is a few percent: clearly above the smallest roll, and all worn rolls together stay far under a tier step
+        var top = GearRoller.MaxModifierValue(GearStat.AttackDamage, GearSlot.Accessory);
+        Assert.InRange(top, 0.03f, 0.08f);
+        Assert.True(GearRoller.RolledCap(GearStat.AttackDamage) >= 2 * top);
+        Assert.True(GearRoller.RolledCap(GearStat.AttackDamage) <= 0.2f);
+        // An uncommon ring rolls less than a legendary one's top
+        var ring = Named("copper_ring");
+        for (ulong seed = 0; seed < 200; seed++)
+            foreach (var mod in GearRoller.Roll(ring, Rarity.Uncommon, seed).Modifiers.Modifiers)
+                if (mod.Stat == GearStat.AttackDamage) Assert.True(mod.Value < top, $"uncommon {mod.Value}");
+    }
+
+    [Fact]
+    public void TheSameRollOnSeveralWornPiecesAddsLessEachTimeAndStopsAtItsCap()
+    {
+        var ring = Named("copper_ring");
+        var best = GearRoller.MaxModifierValue(GearStat.AttackDamage, GearSlot.Accessory);
+        var previous = 0f;
+        var previousGain = float.PositiveInfinity;
+        var worn = new List<ItemStack>();
+        for (var count = 1; count <= 8; count++)
+        {
+            var stack = new ItemStack(1, ring);
+            stack.Set(new ModifiersComponent(Rarity.Legendary, [new GearModifier(GearStat.AttackDamage, best)]));
+            worn.Add(stack);
+            var total = GearStatsCalculator.Compute(worn).AttackDamage;
+            var gain = total - previous;
+            Assert.True(gain <= previousGain + 1e-5f, $"piece {count} adds {gain}, more than the one before");
+            Assert.True(total <= GearRoller.RolledCap(GearStat.AttackDamage) + 1e-5f, $"{count} pieces give {total}");
+            previous = total;
+            previousGain = gain;
+        }
+        Assert.True(previous < 8 * best, "eight rolled rings never add eight times one");
     }
 
     [Fact]
@@ -240,7 +359,27 @@ public sealed class GearRulesTests
         restored.Import(data);
         var mods = restored.GetToolStack(data.Tools[0].InstanceId!.Value)!.Get<ModifiersComponent>().Modifiers;
         Assert.Single(mods);
-        Assert.True(mods[0].Value <= GearRoller.MaxModifierValue(GearStat.MaxHealth));
+        Assert.True(mods[0].Value <= GearRoller.MaxModifierValue(GearStat.MaxHealth, GearSlot.Head));
+    }
+
+    [Fact]
+    public void AnOldSavesOverblownRingLoadsTamedAndItsTooltipShowsTheTamedValue()
+    {
+        // A ring rolled under the old rules: +16% damage, far past what a ring rolls now
+        var inventory = Inventory.Empty();
+        var ring = Named("copper_ring");
+        inventory.AddRolledGear(ring.Id, GearRoller.Roll(ring, Rarity.Legendary, 5));
+        var data = inventory.Export();
+        data.Tools![0].Rolled!.Modifiers = [new() { Stat = "attackDamage", Value = 0.16f }];
+
+        var restored = Inventory.Empty();
+        restored.Import(data);
+        var stack = restored.GetToolStack(data.Tools[0].InstanceId!.Value)!;
+        var mod = Assert.Single(stack.Get<ModifiersComponent>().Modifiers);
+        var max = GearRoller.MaxModifierValue(GearStat.AttackDamage, GearSlot.Accessory);
+        Assert.Equal(max, mod.Value);
+        Assert.True(max < 0.16f);
+        Assert.Contains(GearText.Line(mod), ItemTooltip.Lines(ring.Id, stack));
     }
 
     [Fact]

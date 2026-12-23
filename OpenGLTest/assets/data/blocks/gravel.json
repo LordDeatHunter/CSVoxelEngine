@@ -6,7 +6,7 @@
   "footprintVisibility": 0.3,
   "footprintPersistence": 15,
   "pebbleWeight": 1,
-  "hardness": 3,
+  "hardness": 2.5,
   "falls": true,
   "footstepDust": true,
   // Mostly itself, sometimes the flint inside it (assets/data/loot/gravel.json)

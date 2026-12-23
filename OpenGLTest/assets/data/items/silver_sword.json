@@ -8,5 +8,5 @@
   "guard": { "staminaPerBlock": 13, "blocksProjectiles": true, "raiseSeconds": 0.15, "sound": "blade_parry", "raisedRotation": [0, 90, 70] },
   "heavy": { "chargeSeconds": 0.6, "damageFactor": 2.3, "staminaCost": 15 },
   "trail": { "color": [230, 236, 248] },
-  "entityDamage": 16
+  "entityDamage": 18
 }

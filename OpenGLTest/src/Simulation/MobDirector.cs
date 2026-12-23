@@ -98,6 +98,8 @@ internal sealed class MobDirector
         if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         _skeletons = skeletons;
         _kings = kings;
+        // The king's summons share their tower's living limit with its piles
+        _kings?.SummonRoom = (king, wanted) => _world.Towers.TakeSummonRoom(king.Home.Tower, wanted);
         _sandworms = sandworms;
         _embers = embers;
         _statusBlocks = statusBlocks;

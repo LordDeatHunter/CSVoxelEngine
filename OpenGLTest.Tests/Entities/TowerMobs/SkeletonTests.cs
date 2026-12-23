@@ -76,12 +76,11 @@ public sealed class SkeletonTests
     }
 
     [Fact]
-    public void TheBonePilesRaiseMoreAndTolerateMoreAsTheFloorRises()
+    public void TheBonePilesRaiseMoreAsTheFloorRises()
     {
         for (var tier = 1; tier <= MobConfig.TowerMaxTier; tier++)
         {
             Assert.True(TowerDifficulty.PackSize(tier) >= TowerDifficulty.PackSize(tier - 1));
-            Assert.True(TowerDifficulty.PileNearLimit(tier) > TowerDifficulty.PileNearLimit(tier - 1));
         }
 
         // Out of range clamps to the end floors
@@ -89,9 +88,6 @@ public sealed class SkeletonTests
         Assert.Equal(MobConfig.TowerMaxTier, TowerDifficulty.Clamp(MobConfig.TowerMaxTier + 9));
         Assert.Equal(TowerDifficulty.PackSize(0), TowerDifficulty.PackSize(-3));
         Assert.Equal(TowerDifficulty.PackSize(MobConfig.TowerMaxTier), TowerDifficulty.PackSize(MobConfig.TowerMaxTier + 9));
-        Assert.Equal(TowerDifficulty.PileNearLimit(0), TowerDifficulty.PileNearLimit(-3));
-        Assert.Equal(TowerDifficulty.PileNearLimit(MobConfig.TowerMaxTier),
-            TowerDifficulty.PileNearLimit(MobConfig.TowerMaxTier + 9));
     }
 
     [Fact]

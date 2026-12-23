@@ -2,6 +2,6 @@
   "name": "Goblin",
   "hitSfx": "goblin_hit",
   "deathSfx": "goblin_death",
-  "hp": 16,
+  "hp": 18,
   "loot": "goblin"
 }

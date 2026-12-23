@@ -4,7 +4,7 @@
   "deathSfx": "dire_boar_death",
   // The rare, oversized boar (a miniboss), angry at anyone it notices (Boar with dire set, WildlifeConfig)
   "miniboss": true,
-  "hp": 160,
+  "hp": 220,
   "loot": "dire_boar",
   "model": "assets/models/entity/dire_boar.bbmodel"
 }

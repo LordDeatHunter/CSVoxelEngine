@@ -18,17 +18,19 @@ public enum LoadingScreenKind
 /// <summary>
 /// State of the loading screen shown while a world streams in (and the short "Saving..." frame
 /// of a save and quit). Owned by <see cref="Program"/>, which drives <see cref="Update"/> from
-/// <see cref="World.LoadProgress"/> and <see cref="World.IsLoaded"/>; <see cref="LoadingScreenRenderer"/>
-/// only reads it. A load that timed out still reports IsLoaded, so the bar completes either way.
+/// the world's load progress and readiness; <see cref="LoadingScreenRenderer"/>
+/// only reads it. A load that timed out still reports ready, so the bar completes either way.
 /// The shown progress eases toward the real one and never moves backwards, so a load whose
-/// progress estimate dips never makes the bar jump back; once complete the overlay fades out
-/// over <see cref="HudConfig.LoadingFadeSeconds"/>, after <see cref="HudConfig.LoadingCoveredFrames"/> world frames
-/// it still covers.
+/// progress estimate dips never makes the bar jump back. Once complete the picture stays whole for
+/// <see cref="HudConfig.LoadingCoveredFrames"/> world frames and then its tiles vanish over
+/// <see cref="LoadingMosaicConfig.RevealSeconds"/> (<see cref="LoadingMosaic"/>), showing the game behind it.
 /// </summary>
 public sealed class LoadingScreenView
 {
-    private float _fadeTimer;
+    private float _revealTimer;
     private int _coveredFrames;
+    // A still of the reveal for a scenario's shot: the reveal stops here instead of running
+    private float? _heldAt;
 
     public LoadingScreenKind Kind { get; private set; }
 
@@ -36,38 +38,62 @@ public sealed class LoadingScreenView
 
     public string Caption { get; private set; } = "";
 
+    /// <summary>The snapshot drawn behind the card (the world being loaded's <c>backdrop.png</c>); null draws the
+    /// plain background: a new world, a server.</summary>
+    public string? BackdropPath { get; private set; }
+
     /// <summary>The bar's fill, 0..1; never decreases between two <see cref="Begin"/> calls.</summary>
     public float ShownProgress { get; private set; }
 
     /// <summary>True once the world reported itself loaded; the bar is full from then on.</summary>
     public bool Complete { get; private set; }
 
-    /// <summary>Opacity of the overlay: 1 until <see cref="Complete"/>, then eased down to 0.</summary>
-    public float FadeAlpha { get; private set; } = 1f;
+    /// <summary>True from the first step of the reveal on: the picture's tiles are going and the game shows where they were.</summary>
+    public bool IsRevealing { get; private set; }
+
+    /// <summary>How far the reveal is, 0 (the whole picture) to 1 (every tile gone); 0 until <see cref="IsRevealing"/>.</summary>
+    public float RevealProgress { get; private set; }
+
+    /// <summary>Opacity of the card (title, spinner, bar): 1 until the reveal, gone early in it.</summary>
+    public float CardAlpha => LoadingMosaic.CardAlpha(RevealProgress);
 
     /// <summary>
     /// True when there is nothing left to draw: before any <see cref="Begin"/> (so a storeless
-    /// world never shows the overlay), after <see cref="Finish"/>, and once the fade has elapsed.
+    /// world never shows the overlay), after <see cref="Finish"/>, and once the reveal has run.
     /// </summary>
     public bool IsFinished { get; private set; } = true;
 
-    /// <summary>Starts a fresh overlay: empty bar, fully opaque, not finished.</summary>
-    public void Begin(LoadingScreenKind kind, string worldName, string caption)
+    /// <summary>Starts a fresh screen over <paramref name="backdropPath"/>: empty bar, whole picture, not finished.</summary>
+    public void Begin(LoadingScreenKind kind, string worldName, string caption, string? backdropPath)
     {
+        BackdropPath = backdropPath;
+        Retitle(worldName, caption);
         Kind = kind;
-        WorldName = worldName;
-        Caption = caption;
         ShownProgress = 0f;
         Complete = false;
-        FadeAlpha = 1f;
+        IsRevealing = false;
+        RevealProgress = 0f;
         IsFinished = false;
-        _fadeTimer = 0f;
+        _revealTimer = 0f;
         _coveredFrames = 0;
+        _heldAt = null;
+    }
+
+    /// <summary>Makes the reveal stop at <paramref name="progress"/> and stay there until the next <see cref="Begin"/> or
+    /// <see cref="Finish"/>, for a still of it (a scenario's shot); null lets it run.</summary>
+    public void HoldRevealAt(float? progress) => _heldAt = progress is { } p ? MathUtils.Clamp01(p) : null;
+
+    /// <summary>Changes what the running screen says (a server answered with its world's name); the picture and the bar stay.</summary>
+    public void Retitle(string worldName, string caption)
+    {
+        WorldName = worldName;
+        Caption = caption;
     }
 
     /// <summary>
     /// Eases the bar toward <paramref name="targetProgress"/> (monotone, never past the target)
-    /// and, once <paramref name="complete"/>, fills it and advances the fade-out.
+    /// and, once <paramref name="complete"/>, fills it and advances the reveal. The reveal's clock takes at most
+    /// <see cref="LoadingMosaicConfig.MaxStepSeconds"/> of a frame, so a slow frame never skips it.
     /// </summary>
     public void Update(float targetProgress, bool complete, float deltaTime)
     {
@@ -75,7 +101,7 @@ public sealed class LoadingScreenView
         var eased = MathUtils.Damp(ShownProgress, target, HudConfig.LoadingProgressDampRate, deltaTime);
         ShownProgress = MathF.Max(ShownProgress, MathF.Min(target, eased));
 
-        if (!complete)
+        if (!complete || IsFinished)
             return;
 
         Complete = true;
@@ -86,16 +112,23 @@ public sealed class LoadingScreenView
             return;
         }
 
-        _fadeTimer += Math.Clamp(deltaTime, 0f, HudConfig.LoadingFadeMaxStep);
-        FadeAlpha = 1f - MathUtils.SmoothStep(_fadeTimer / HudConfig.LoadingFadeSeconds);
-        if (_fadeTimer >= HudConfig.LoadingFadeSeconds)
+        IsRevealing = true;
+        if (_heldAt is { } held)
+        {
+            RevealProgress = held;
+            return;
+        }
+        _revealTimer += Math.Clamp(deltaTime, 0f, LoadingMosaicConfig.MaxStepSeconds);
+        RevealProgress = MathUtils.Clamp01(_revealTimer / LoadingMosaicConfig.RevealSeconds);
+        if (RevealProgress >= 1f)
             IsFinished = true;
     }
 
-    /// <summary>Ends the overlay at once (an aborted open, or a save that has finished).</summary>
+    /// <summary>Ends the screen at once, with no reveal (an aborted open, or a save that has finished).</summary>
     public void Finish()
     {
-        FadeAlpha = 0f;
+        IsRevealing = false;
+        RevealProgress = 1f;
         IsFinished = true;
     }
 }

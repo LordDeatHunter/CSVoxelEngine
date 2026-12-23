@@ -1,7 +1,7 @@
 {
   "name": "Hellbrute",
   // The base pool on hell's first layer; LayerDifficulty scales it with the layer it spawns in
-  "hp": 60,
+  "hp": 240,
   "immune": ["burning"],
   "loot": "hellbrute",
   "emissive": 2.0,

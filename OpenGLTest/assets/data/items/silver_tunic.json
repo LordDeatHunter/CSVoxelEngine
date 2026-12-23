@@ -3,5 +3,5 @@
   "name": "Silver Tunic",
   "texture": "assets/textures/items/silver_tunic.png",
   "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 4, "modifiers": { "maxHealth": 12 }, "set": "silver", "visible": true }
+  "equip": { "slot": "chest", "armor": 7, "modifiers": { "maxHealth": 12 }, "set": "silver", "visible": true }
 }

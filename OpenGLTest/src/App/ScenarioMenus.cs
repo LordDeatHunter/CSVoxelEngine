@@ -7,8 +7,8 @@ namespace VoxelEngine.App;
 
 /// <summary>
 /// A visual scenario's menu op (<see cref="VisualTest.IScenarioUi.Menu"/>): it shows a main-menu page, the loading or
-/// saving screen in place of the scripted world (<see cref="ShownScreen"/>, which Program's render reads), or opens
-/// the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
+/// saving screen in place of the scripted world (<see cref="ShownScreen"/>, which Program's render reads), plays or
+/// holds the loading screen's reveal over it, or opens the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
 /// with long text. Nothing here is saved. Built by Program for a scenario run; main thread only.
 /// </summary>
 internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, LoadingScreenView loading)
@@ -20,7 +20,7 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
     /// <summary>Where the run's pause menu keeps its backdrop snapshot: the scripted world has no save folder.</summary>
     internal static string SnapshotPath { get; } = Path.Combine(Path.GetTempPath(), "voxel-scenario-backdrop.png");
 
-    internal void Show(string page, bool sample, string? backdrop, string? tab)
+    internal void Show(string page, bool sample, string? backdrop, string? tab, float? progress)
     {
         if (sample)
             FillSample();
@@ -41,10 +41,16 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
                 return;
             case "loading" or "saving":
                 loading.Begin(page == "loading" ? LoadingScreenKind.Loading : LoadingScreenKind.Saving,
-                    menu.Worlds.Count > 0 ? menu.Worlds[0].Name : "New World",
-                    page == "loading" ? "Generating the terrain around the spawn point..." : "Saving the world...");
+                    SampleWorldName,
+                    page == "loading" ? "Generating the terrain around the spawn point..." : "Saving the world...",
+                    menu.BackdropPath);
                 loading.Update(0.42f, false, 1f);
                 ShownScreen = AppScreen.Loading;
+                return;
+            case "reveal":
+                // Over the world, as after a real load: Program's update runs it from here
+                loading.Begin(LoadingScreenKind.Loading, SampleWorldName, "Loading world...", menu.BackdropPath);
+                loading.HoldRevealAt(progress);
                 return;
         }
 
@@ -67,6 +73,8 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
         if (menu.SelectedServerRow < 0 && menu.Servers.Count > 0) menu.SelectedServerRow = 0;
         ShownScreen = AppScreen.Menu;
     }
+
+    private string SampleWorldName => menu.Worlds.Count > 0 ? menu.Worlds[0].Name : "New World";
 
     // Puts the world back: no menu page, no pause menu, no loading screen
     private void Close()

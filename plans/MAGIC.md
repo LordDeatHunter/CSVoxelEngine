@@ -171,8 +171,10 @@ Nothing.
 
 ## Reference
 
-- **Dual identity.** Magic is Arc A and must not depend on Arc B. A crossover (`P-47` shared reagent,
-  `P-49` mana as power, `P-48` automated enchanting) is optional and needs a slow manual fallback.
+- **Shared road** (was "Dual identity", changed 2026-12-23). Magic belongs to the adventure arc, which now
+  shares one road with automation: either may gate the other (plans/TODO.md, "The shared-road contract"). A
+  crossover (`P-47` shared reagent, `P-49` mana as power, `P-48` automated enchanting) may be required and needs
+  no manual fallback.
 - **Decided.** Mana pool, passive regen, max grows with progression, items restore it. Spells are built
   at a station from element + delivery shape + modifiers + trigger, then bound to a staff slot;
   casting is one click, not a live combo queue. The staff holds the slots and its tier limits which

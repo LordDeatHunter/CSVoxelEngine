@@ -86,7 +86,7 @@ public abstract class Mob
     /// pool. A surface mob's natural spawn only; a mob restored or mirrored takes it through <see cref="SetDanger"/>.</summary>
     internal void ApplyRegionDanger(Random random)
     {
-        var tier = RegionDanger.TierAt(Position);
+        var tier = RegionDanger.TierFor(Position, Type.HomeTier);
         Become(tier, random, RegionDanger.ChampionChance(tier));
     }
 

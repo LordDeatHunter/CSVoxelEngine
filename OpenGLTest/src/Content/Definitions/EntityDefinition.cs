@@ -110,6 +110,11 @@ public sealed class EntityDefinition
     /// is 1.</summary>
     public float? Damage { get; set; }
 
+    /// <summary>The regional danger tier (0..3, <see cref="Entities.RegionDanger"/>) the kind's own numbers are made for: a
+    /// native of a dangerous biome (the jungle's 2, the charred land's 3) is scaled only past it, so its home biome does
+    /// not raise it twice. Omitted is 0.</summary>
+    public int? HomeTier { get; set; }
+
     /// <summary>What tames the kind: <c>{"items", "chance"}</c>, <c>items</c> an item name, an item tag as
     /// <c>"#tag"</c>, or a list of either (<see cref="Entities.EntityType.Tame"/>).</summary>
     public TameDefinition? Tame { get; set; }

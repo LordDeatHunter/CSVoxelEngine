@@ -3254,6 +3254,46 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ATowerKeepsSixSkeletonsAliveForOnePlayerAndRoomForMoreWhenASecondComes()
+    {
+        using var first = Connect("Vanguard");
+        var arena = PrepareArena(first.Server!.Value.Spawn);
+
+        // A one-floor tower over the arena whose six pile spots lay out more piles than two players' limit, every pile
+        // alarmed so it rises as soon as the tower has room
+        var spots = new List<(int X, int Y, int Z)>();
+        foreach (var dx in new[] { -2, 2 })
+        foreach (var dz in new[] { -2, 0, 2 })
+            spots.Add((arena.X + dx, arena.Y, arena.Z + dz));
+        var record = TowerRecord.Build((900, 900), arena.X, arena.Z, 8,
+            [(arena.Y - 1, arena.Y + 4, (IReadOnlyList<(int X, int Y, int Z)>)spots, [])], hasSite: false);
+        _world.Towers.Track(record);
+        var floor = record.Floors[0];
+        Assert.True(floor.Piles.Length > TowerRules.LivingLimit(2), "more piles than two players' limit");
+        foreach (var pile in floor.Piles) pile.Alarmed = true;
+        int Living() => _world.Skeletons.Count(s => !s.IsDying && !s.IsDead);
+
+        TickUntil(() => Living() >= TowerRules.LivingLimit(1), "the first wave");
+        for (var i = 0; i < 20; i++) Tick(0.05);
+        Assert.Equal(TowerRules.LivingLimit(1), Living());
+
+        // A second player near the tower makes room for more, and no more than that
+        using var second = Connect("Rearguard");
+        Assert.True(TowerRules.PlayerNear(second.Server!.Value.Spawn, record.CenterX, record.CenterZ, record.OuterRadius));
+        TickUntil(() => Living() >= TowerRules.LivingLimit(2), "the second wave");
+        for (var i = 0; i < 20; i++) Tick(0.05);
+        Assert.Equal(TowerRules.LivingLimit(2), Living());
+        Assert.True(TowerRules.LivingLimit(2) > TowerRules.LivingLimit(1));
+
+        // What is over the limit waits as piles, so the floor stays shut, and both clients see the same skeletons
+        Assert.Equal(floor.Piles.Length - Living(), floor.CountPilesLeft());
+        Assert.False(floor.DoorOpen);
+        foreach (var client in new[] { first, second })
+            WaitForEntities(InboxOf(client),
+                entities => entities.Count(e => e.Kind == NetEntityKind.Skeleton) == TowerRules.LivingLimit(2));
+    }
+
+    [Fact]
     public void AClientRaisesTheSkeletonKingFromAClearedTowersAltar()
     {
         using var client = Connect("Challenger");

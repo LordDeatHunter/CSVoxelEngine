@@ -125,6 +125,11 @@ public sealed class EntityType
     /// <summary>The factor on every blow the kind deals (the entity file's <c>damage</c>); 1 by default.</summary>
     public float DamageFactor { get; init; } = 1f;
 
+    /// <summary>The regional danger tier the kind's numbers are made for (the entity file's <c>homeTier</c>): the ladder
+    /// raises a natural spawn only by how far the spot's tier lies past it (<see cref="RegionDanger.TierFor"/>). 0 by
+    /// default.</summary>
+    public int HomeTier { get; init; }
+
     /// <summary>What tames the kind (the entity file's <c>tame</c>), or null for a kind never tamed.</summary>
     public Taming.TameSpec? Tame { get; init; }
 

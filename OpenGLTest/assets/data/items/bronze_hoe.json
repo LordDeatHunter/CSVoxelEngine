@@ -5,7 +5,7 @@
   "description": "Right-click dirt or grass to turn it into farmland.",
   "texture": "assets/textures/items/bronze_hoe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "blockDamage": 2.5,
+  "blockDamage": 3.0,
   "entityDamage": 5,
   "tool": { "power": 2.5, "hitDelayMs": 225 },
   "durability": 240,

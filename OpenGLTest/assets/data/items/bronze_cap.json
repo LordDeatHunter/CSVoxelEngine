@@ -4,5 +4,5 @@
   "name": "Bronze Cap",
   "texture": "assets/textures/items/bronze_cap.png",
   "rarity": "uncommon",
-  "equip": { "slot": "head", "armor": 2, "set": "bronze", "visible": true }
+  "equip": { "slot": "head", "armor": 4, "set": "bronze", "visible": true }
 }

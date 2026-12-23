@@ -6,7 +6,7 @@
   "name": "Sand",
   "model": { "parent": "block/cube_all", "textures": { "all": "sand" } },
   "pebbleWeight": 0,
-  "hardness": 3,
+  "hardness": 2.5,
   "falls": true,
   "footstepDust": true,
   // Its top shows the wind ripples (SandRipple in the world shader)

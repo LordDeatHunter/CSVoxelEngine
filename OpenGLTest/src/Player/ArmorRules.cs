@@ -4,10 +4,12 @@ using VoxelEngine.Config;
 namespace VoxelEngine.Player;
 
 /// <summary>
-/// How worn armor changes a blow (GL-free): <c>damage = max(min(hit, minDamage(source)), hit - armor)</c>, so armor
-/// takes points off every blow but a blow never drops below its source's minimum (nor below itself: a 1-point hit
-/// stays 1). Drowning, magic damage over time and the climate's heat and cold bypass armor, and a blow with no named source is raw, which is what
-/// the save restore and the client's health mirror use.
+/// How worn armor changes a blow (GL-free). A mob's blow loses armor's points flat; a blow from the surroundings (a
+/// fall, lava, a cactus) loses only a share of itself, <see cref="MaxShare"/> of it at most and rising with armor up to
+/// that at <see cref="PlayerConfig.ArmorShareFullAt"/>, so the world stays dangerous in any armor. Either way a blow never
+/// drops below its source's minimum (nor below itself: a 1-point hit stays 1). Drowning, magic damage over time and the
+/// climate's heat and cold bypass armor, and a blow with no named source is raw, which is what the save restore and
+/// the client's health mirror use.
 /// </summary>
 public static class ArmorRules
 {
@@ -26,10 +28,24 @@ public static class ArmorRules
         _ => GearConfig.UniversalMinDamage,
     };
 
+    /// <summary>The most of a blow from the surroundings armor can take off, as a share of the blow; 0 for a source armor
+    /// reduces flat (a mob's blow) or not at all.</summary>
+    public static float MaxShare(DamageSource source) => source switch
+    {
+        DamageSource.Fall => PlayerConfig.ArmorMaxShareFall,
+        DamageSource.Lava => PlayerConfig.ArmorMaxShareLava,
+        DamageSource.Cactus => PlayerConfig.ArmorMaxShareCactus,
+        _ => 0f,
+    };
+
     /// <summary>The damage a blow of <paramref name="hit"/> deals through <paramref name="armor"/> points.</summary>
     public static int Reduce(int hit, int armor, DamageSource source)
     {
         if (hit <= 0 || armor <= 0 || Bypasses(source)) return Math.Max(0, hit);
-        return Math.Max(Math.Min(hit, MinDamage(source)), hit - armor);
+        var floor = Math.Min(hit, MinDamage(source));
+        var top = MaxShare(source);
+        if (top <= 0f) return Math.Max(floor, hit - armor);
+        var share = top * Math.Min(1f, armor / (float)PlayerConfig.ArmorShareFullAt);
+        return Math.Max(floor, hit - (int)MathF.Round(hit * share));
     }
 }

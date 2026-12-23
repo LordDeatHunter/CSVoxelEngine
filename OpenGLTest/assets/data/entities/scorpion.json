@@ -6,7 +6,7 @@
   // spiders (CrawlerMob), pinches and stings (Scorpion, ScorpionConfig). The base pool at depth tier 0;
   // CaveDifficulty scales it with the tier it spawned at
   "blood": { "color": [50, 150, 255], "size": 2 },
-  "hp": 34,
+  "hp": 30,
   "loot": "scorpion",
   "model": "assets/models/entity/scorpion.bbmodel"
 }

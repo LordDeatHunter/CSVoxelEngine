@@ -7,5 +7,5 @@
   "blade": { "grip": [10, 21.5] },
   "attack": "slice",
   "trail": { "color": [200, 200, 190] },
-  "entityDamage": 4
+  "entityDamage": 7
 }

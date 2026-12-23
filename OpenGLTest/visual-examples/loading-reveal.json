@@ -1,0 +1,101 @@
+{
+  // The loading screen's picture and the reveal that ends it: run with VOXEL_SCRIPT=visual-examples/loading-reveal.json
+  // VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/loading-reveal/. The menu op's "reveal" page shows the loading
+  // screen over the scripted world and holds its reveal at "progress" for a still, or plays it when there is none.
+  "steps": [
+    { "op": "wait", "seconds": 8 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -10 },
+    { "op": "wait", "seconds": 2 },
+
+    // Opening the pause menu takes the snapshot (a temporary file: the scripted world has no save); the main menu and the
+    // loading screen then show it, each softened its own way
+    { "op": "menu", "page": "pause" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "menu", "page": "main", "backdrop": "snapshot" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "backdrop-menu" },
+    { "op": "menu", "page": "loading" },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "backdrop-loading" },
+
+    // The game behind the picture is another view, so a shot tells a tile from what it uncovers
+    { "op": "menu", "page": "close" },
+    { "op": "look", "yaw": 35, "pitch": -4 },
+    { "op": "wait", "seconds": 1 },
+
+    // The reveal held at eleven moments
+    { "op": "menu", "page": "reveal", "progress": 0.0 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-000" },
+    { "op": "menu", "page": "reveal", "progress": 0.1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-010" },
+    { "op": "menu", "page": "reveal", "progress": 0.2 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-020" },
+    { "op": "menu", "page": "reveal", "progress": 0.3 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-030" },
+    { "op": "menu", "page": "reveal", "progress": 0.4 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-040" },
+    { "op": "menu", "page": "reveal", "progress": 0.5 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-050" },
+    { "op": "menu", "page": "reveal", "progress": 0.6 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-060" },
+    { "op": "menu", "page": "reveal", "progress": 0.7 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-070" },
+    { "op": "menu", "page": "reveal", "progress": 0.8 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-080" },
+    { "op": "menu", "page": "reveal", "progress": 0.9 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-090" },
+    { "op": "menu", "page": "reveal", "progress": 1.0 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "reveal-100" },
+
+    // A new world and a server have no snapshot: the plain ground goes the same way
+    { "op": "menu", "page": "reveal", "backdrop": "none", "progress": 0.0 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-000" },
+    { "op": "menu", "page": "reveal", "progress": 0.1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-010" },
+    { "op": "menu", "page": "reveal", "progress": 0.2 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-020" },
+    { "op": "menu", "page": "reveal", "progress": 0.3 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-030" },
+    { "op": "menu", "page": "reveal", "progress": 0.4 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-040" },
+    { "op": "menu", "page": "reveal", "progress": 0.5 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-050" },
+    { "op": "menu", "page": "reveal", "progress": 0.6 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-060" },
+    { "op": "menu", "page": "reveal", "progress": 0.7 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-070" },
+    { "op": "menu", "page": "reveal", "progress": 0.8 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-080" },
+    { "op": "menu", "page": "reveal", "progress": 0.9 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-090" },
+    { "op": "menu", "page": "reveal", "progress": 1.0 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "plain-100" },
+
+    // And once at its real speed, back to the game
+    { "op": "menu", "page": "reveal", "backdrop": "snapshot" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "after" }
+  ]
+}

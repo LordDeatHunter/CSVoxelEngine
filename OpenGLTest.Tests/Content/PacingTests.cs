@@ -12,14 +12,14 @@ using Xunit;
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// The progression pacing targets (docs/agents/recipes-and-metalworks.md, bronze in 1-2 hours, the tower just after copper, iron in 6-10, then
+/// The progression pacing targets (docs/agents/recipes-and-metalworks.md, "Progression pacing": bronze in 1-2 hours, iron in 6-10, then
 /// steel) as relations over the shipped content and the ore generators (PR-13). Digging: a tier's full kit costs more
 /// mining (its ore chunks, each over how many of its band's cells hold that ore) than the tier below it along the
 /// spine, and iron several times bronze. Chains: each tier past the first takes every step of the one it grows out of
-/// and more. Bosses: a stand-and-trade model (the player's sword DPS against the boss's pool; the boss's
-/// unjumpable blows, through the set's armor, against the player's pool) where bronze outlasts the Skeleton King (his
-/// tower comes just after copper) but not comfortably the sandworm, iron outlasts both, and the margin widens up the
-/// ladder.
+/// and more. Bosses: a stand-and-trade model (the kit's damage per second against the boss's pool; the boss's
+/// unjumpable blows, through the kit's armor, against the player's pool) where the zone's kit outlasts its boss (full
+/// leather and a primitive dagger the Skeleton King, silver the sandworm), the kit below does not, and the margin widens
+/// up the ladder. The per-zone mob rules are <see cref="ZoneLadderTests"/>.
 /// </summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
@@ -34,7 +34,7 @@ public sealed class PacingTests
     private static readonly string[] Tools = ["pickaxe", "axe", "sword"];
     private static readonly string[] Armor = ["cap", "tunic", "pants", "boots", "gloves"];
 
-    private static IEnumerable<string> Kit(string metal) => Tools.Concat(Armor).Select(part => $"{metal}_{part}");
+    private static IEnumerable<string> KitItems(string metal) => Tools.Concat(Armor).Select(part => $"{metal}_{part}");
 
     // Each ore's point query and a 48-block slice at the top of its band (malachite has none: just under sea level)
     private static readonly Dictionary<string, (Func<int, int, int, bool> HasOre, int Top)> Deposits = new()
@@ -77,7 +77,7 @@ public sealed class PacingTests
     {
         var walker = new RawOreCost();
         var cells = CellsPerChunk();
-        double Dig(string metal) => Digging(walker.OfAll(Kit(metal)), cells);
+        double Dig(string metal) => Digging(walker.OfAll(KitItems(metal)), cells);
 
         var spine = new[] { "copper", "bronze", "silver", "iron" };
         for (var i = 1; i < spine.Length; i++)
@@ -96,43 +96,51 @@ public sealed class PacingTests
         var walker = new RawOreCost();
         foreach (var (lower, upper) in new[] { ("copper", "bronze"), ("tin", "bronze"), ("iron", "steel") })
         {
-            var below = walker.OfAll(Kit(lower)).Steps;
-            var above = walker.OfAll(Kit(upper)).Steps;
+            var below = walker.OfAll(KitItems(lower)).Steps;
+            var above = walker.OfAll(KitItems(upper)).Steps;
             Assert.True(below.IsProperSubsetOf(above), $"{lower} -> {upper}: {string.Join(",", below)} / {string.Join(",", above)}");
         }
-        Assert.NotEmpty(walker.OfAll(Kit("iron")).Steps.Except(walker.OfAll(Kit("bronze")).Steps));
+        Assert.NotEmpty(walker.OfAll(KitItems("iron")).Steps.Except(walker.OfAll(KitItems("bronze")).Steps));
+    }
+
+    // A kit for the boss trade: a weapon and five worn pieces of one material
+    private static Kit KitOf(string weapon, string metal) => Kit.Of(metal, weapon, Armor.Select(p => $"{metal}_{p}").ToArray());
+
+    // How many times longer a kit lasts against a boss's unjumpable blows than the kill takes. The king's: the volley,
+    // the eruption, the rain and the slam's shrapnel; the worm's: the chomp once a breach cycle and its three-blast spit.
+    private static (float King, float Worm) Margins(Kit kit)
+    {
+        float Taken(int hit, float every) => ArmorRules.Reduce(hit, kit.Armor, DamageSource.Mob) / every;
+        var king = Taken(MobConfig.SkeletonKingVolleyDamage, MobConfig.SkeletonKingVolleyCooldownSeconds)
+                   + Taken(MobConfig.SkeletonKingEruptionDamage, MobConfig.SkeletonKingEruptionCooldownSeconds)
+                   + Taken(MobConfig.SkeletonKingRainDamage, MobConfig.SkeletonKingRainCooldownSeconds)
+                   + Taken(MobConfig.SkeletonKingSlamShrapnelDamage, MobConfig.SkeletonKingSlamCooldownSeconds);
+        var worm = Taken(SandwormConfig.ChompDamage, SandwormConfig.ThumpSeconds + SandwormConfig.DashMaxSeconds)
+                   + 3 * Taken(SandwormConfig.SpitDamage, SandwormConfig.SpitCooldownSeconds);
+        var kingKill = EntityRegistry.Require("skeleton_king").MaxHealth / kit.DamagePerSecond;
+        var wormKill = EntityRegistry.Require("sandworm").MaxHealth / kit.DamagePerSecond;
+        return (kit.Health / king / kingKill, kit.Health / worm / wormKill);
     }
 
     [Fact]
-    public void BronzeOutlastsTheKingAndIronTheWormToo()
+    public void EachBossFallsToItsZonesKitButNotToTheKitBelowAndTheMarginWidensUpTheLadder()
     {
-        var kingHp = EntityRegistry.Require("skeleton_king").MaxHealth;
-        var wormHp = EntityRegistry.Require("sandworm").MaxHealth;
-        var previous = (King: 0f, Worm: 0f);
-        foreach (var metal in new[] { "bronze", "silver", "iron", "steel" })
+        // The tower's kit (full leather, a primitive dagger) outlasts the king; bare hands with a flint knife do not
+        var tower = Kit.Of("leather", "obsidian_dagger", Armor.Select(p => $"leather_{p}").ToArray());
+        var bare = Kit.Of("bare", "flint_knife");
+        Assert.True(Margins(tower).King > 1f, $"tower kit vs king: {Margins(tower).King:0.00}");
+        Assert.True(Margins(bare).King < 0.5f, $"bare vs king: {Margins(bare).King:0.00}");
+
+        // The sandworm's zone kit (silver) outlasts it; the tower's kit is far short
+        Assert.True(Margins(KitOf("silver_sword", "silver")).Worm > 1f, $"silver vs worm: {Margins(KitOf("silver_sword", "silver")).Worm:0.00}");
+        Assert.True(Margins(tower).Worm < 0.5f, $"tower kit vs worm: {Margins(tower).Worm:0.00}");
+
+        var previous = Margins(tower);
+        foreach (var (weapon, metal) in new[] { ("bronze_sword", "bronze"), ("silver_sword", "silver"), ("iron_sword", "iron"), ("steel_sword", "steel") })
         {
-            var stats = GearStatsCalculator.Compute(Armor.Select(p => new ItemStack(1, ContentRegistry.RequireItem($"{metal}_{p}"))));
-            var dps = WeaponPace.DamagePerSecond(ContentRegistry.RequireItem($"{metal}_sword")) * stats.DamageFactor
-                      * stats.AttackSpeedFactor;
-            float pool = PlayerHealth.MaxHealth + stats.MaxHealth;
-            float Taken(int hit, float every) => ArmorRules.Reduce(hit, stats.Armor, DamageSource.Mob) / every;
-
-            // The blows a player cannot simply jump (the slam and the dive shockwave can be): the volley, the eruption,
-            // the rain and the slam's shrapnel; the worm's chomp once a breach cycle and its three-blast spit
-            var king = Taken(MobConfig.SkeletonKingVolleyDamage, MobConfig.SkeletonKingVolleyCooldownSeconds)
-                       + Taken(MobConfig.SkeletonKingEruptionDamage, MobConfig.SkeletonKingEruptionCooldownSeconds)
-                       + Taken(MobConfig.SkeletonKingRainDamage, MobConfig.SkeletonKingRainCooldownSeconds)
-                       + Taken(MobConfig.SkeletonKingSlamShrapnelDamage, MobConfig.SkeletonKingSlamCooldownSeconds);
-            var worm = Taken(SandwormConfig.ChompDamage, SandwormConfig.ThumpSeconds + SandwormConfig.DashMaxSeconds)
-                       + 3 * Taken(SandwormConfig.SpitDamage, SandwormConfig.SpitCooldownSeconds);
-
-            // Margin: how long the player lasts over how long the kill takes
-            var margin = (King: pool / king / (kingHp / dps), Worm: pool / worm / (wormHp / dps));
+            var margin = Margins(KitOf(weapon, metal));
             Assert.True(margin.King > previous.King && margin.Worm > previous.Worm, metal);
             previous = margin;
-
-            if (metal == "bronze") Assert.True(margin.King > 1f && margin.Worm < 1.25f, "bronze beats the king, the worm is tight");
-            if (metal == "iron") Assert.True(margin.King > 1f && margin.Worm > 1f, "iron is comfortable");
         }
     }
 }

@@ -69,6 +69,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
                                #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
+                               #   the stand-and-trade combat model: Kit (a worn kit and weapon), Foe (a mob's health, hit
+                               #   and pace) and CombatModel (hits to die, blows to kill, the edge between them),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
                                #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
                                #   SyntheticGear (gear items with made-up abilities and modifiers), TowerSiteFixture
@@ -99,7 +101,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Content/                     # the registry and its baked tables: blocks, models, shapes (panes,
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
-                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins), the volcano
+                               #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
+                               #   zone's mobs against its kit, the kit below and two below), the volcano
                                #   map's underground-only chests (VolcanoMapLootTests) (flat);
                                #   Blocks/ holds the per-id tables and WideIdRegistryTests (a registry past
                                #   the byte range, meshed, saved and streamed)
@@ -173,7 +176,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   slice, the roof probe) and the pins (attitude, a mob's heading); FakeMapCells is their world
   Networking/                  # protocol and codecs (the chat line's link: ChatMessageCodecTests), end-to-end chunk and
                                #   imported-world streaming
-    Client/                    # client streaming, the mesh gate, predictions and intent flow, the entity
+    Client/                    # client streaming, the mesh gate, the join gate (loopback), predictions and intent flow, the entity
                                #   mirror, remote players, worldgen isolation
     Hosting/                   # the shared server launch's refusals (locked, old format, port in use) leave nothing live or
                                #   locked, a hosted world serves its host over loopback and releases the world on Stop,
@@ -248,7 +251,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
-    Menus/                     # main and pause menus, the loading screen, text fields (digits-only), the HOST page's
+    Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
     Codex/                     # the codex's study strip rows and layout hit-tests
     SpellBuilder/              # the workbench's stage and socket rules, live stats, shelves and layout hit-tests

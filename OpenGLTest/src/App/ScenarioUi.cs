@@ -25,7 +25,8 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     FishingInput fishing, ScenarioMenus menus)
     : IScenarioUi
 {
-    public void Menu(string page, bool sample, string? backdrop, string? tab) => menus.Show(page, sample, backdrop, tab);
+    public void Menu(string page, bool sample, string? backdrop, string? tab, float? progress) =>
+        menus.Show(page, sample, backdrop, tab, progress);
 
     public void Map(string action, float factor, Vector2? point)
     {

@@ -25,14 +25,33 @@ public static class GearConfig
     /// and the speed penalties to this much less.</summary>
     public const float FactorBonusCap = 1f;
 
-    /// <summary>Armor points cap: a worn set can never reduce a blow by more than this.</summary>
-    public const int ArmorCap = 60;
+    /// <summary>Armor points cap: a worn set can never reduce a blow by more than this (a full magmasteel set with
+    /// rolled pieces and rings sits under it).</summary>
+    public const int ArmorCap = 80;
 
     /// <summary>How many modifiers loot gear rolls at each rarity, common to legendary.</summary>
     public static readonly int[] ModifiersPerRarity = [0, 1, 2, 3, 4];
 
     /// <summary>Loot weight of each rarity, common to legendary: the rarer, the less likely.</summary>
     public static readonly int[] LootWeightPerRarity = [60, 25, 10, 4, 1];
+
+    // --- Rolled modifiers (GearRoller, GearStatsCalculator): an accessory rolls this share of what an armor piece
+    // rolls; every modifier after a piece's first rolls SecondaryRollShare of its range; the percent damage and attack
+    // speed are picked DamageRollWeight times as often as any other stat (rarest) from the smallest ranges. Worn
+    // together, the rolls of one stat stack with falloff: the biggest counts whole, the next RollStackFalloff of
+    // itself, the next that squared, and their sum never passes the stat's RolledCap. ---
+    public const float AccessoryRollShare = 0.6f;
+    public const float SecondaryRollShare = 0.6f;
+    public const int CommonStatRollWeight = 4;
+    public const int DamageRollWeight = 1;
+    public const float RollStackFalloff = 0.5f;
+    public const int RolledArmorCap = 8;
+    public const int RolledMaxHealthCap = 50;
+    public const int RolledMaxManaCap = 75;
+    public const float RolledAttackDamageCap = 0.12f;
+    public const float RolledAttackSpeedCap = 0.12f;
+    public const float RolledMoveSpeedCap = 0.15f;
+    public const float RolledOtherFactorCap = 0.25f;
 
     /// <summary>How far from the wearer an on-damaged or low-health passive reaches, in blocks.</summary>
     public const float PassiveAuraRadiusBlocks = 5f;

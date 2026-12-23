@@ -4,7 +4,9 @@
   // poison puddle (VenomSpitter, WildlifeConfig). Placeholder model and skin from tools/generate-jungle-mob-models.py
   // (USER_TODO.md).
   "blood": { "color": [120, 190, 60] },
-  "hp": 80,
+  // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
+  "homeTier": 2,
+  "hp": 60,
   // Its own venom never takes
   "immune": ["venom", "poison"],
   "loot": "venom_spitter",

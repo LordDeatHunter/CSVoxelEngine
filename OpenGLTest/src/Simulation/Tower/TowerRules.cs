@@ -11,6 +11,26 @@ namespace VoxelEngine.Simulation.Tower;
 /// </summary>
 public static class TowerRules
 {
+    /// <summary>
+    /// How many skeletons one tower may have alive at once with <paramref name="playersNear"/> players near it:
+    /// <see cref="MobConfig.TowerLivingLimitBase"/> for one (or none), <see cref="MobConfig.TowerLivingLimitPerExtraPlayer"/>
+    /// more for each further player, never past <see cref="MobConfig.TowerLivingLimitMax"/>.
+    /// </summary>
+    public static int LivingLimit(int playersNear) =>
+        Math.Min(MobConfig.TowerLivingLimitMax,
+            MobConfig.TowerLivingLimitBase + Math.Max(0, playersNear - 1) * MobConfig.TowerLivingLimitPerExtraPlayer);
+
+    /// <summary>Whether a player whose eye is at <paramref name="eye"/> counts as near a tower centered on
+    /// (<paramref name="centerX"/>, <paramref name="centerZ"/>) with <paramref name="outerRadius"/>: within
+    /// <see cref="MobConfig.TowerPlayerNearMarginBlocks"/> of its outer wall horizontally, at any height.</summary>
+    public static bool PlayerNear(Vector3 eye, int centerX, int centerZ, int outerRadius)
+    {
+        var reach = outerRadius + MobConfig.TowerPlayerNearMarginBlocks;
+        var dx = eye.X - (centerX + 0.5f);
+        var dz = eye.Z - (centerZ + 0.5f);
+        return dx * dx + dz * dz <= reach * reach;
+    }
+
     // The columns a pile raises its skeletons in, in order: its own, the four sides, then the diagonals
     private static readonly (int Dx, int Dz)[] SpawnColumns =
         [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)];

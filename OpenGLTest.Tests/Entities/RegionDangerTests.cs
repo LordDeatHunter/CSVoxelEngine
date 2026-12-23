@@ -5,6 +5,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Networking;
 using VoxelEngine.Status;
+using VoxelEngine.WorldGen;
 using Xunit;
 
 namespace VoxelEngine.Tests.Entities;
@@ -54,6 +55,35 @@ public sealed class RegionDangerTests
             Assert.True(tier >= RegionDanger.DistanceTier(at) && tier >= RegionDanger.DepthTier(at.Y)
                         && tier >= RegionDanger.BiomeTier(at));
         }
+    }
+
+    [Fact]
+    public void TheBiomeTiersFollowTheProgressionLadder()
+    {
+        int Tier(Biome biome) => RegionDanger.BiomeTier(biome);
+        // spawn and forest, then the desert (before the tower), the jungle, the taiga, the frozen wastes and the hot lands
+        Assert.Equal(0, Tier(Biome.Forest));
+        Assert.True(Tier(Biome.Desert) > Tier(Biome.Forest));
+        Assert.True(Tier(Biome.Jungle) > Tier(Biome.Desert));
+        Assert.True(Tier(Biome.Frozen) > Tier(Biome.Taiga));
+        Assert.True(Tier(Biome.Taiga) >= Tier(Biome.Jungle));
+        Assert.True(Tier(Biome.Charred) >= Tier(Biome.Frozen));
+        Assert.All(Enum.GetValues<Biome>(), biome => Assert.InRange(Tier(biome), 0, RegionDanger.MaxTier));
+    }
+
+    [Fact]
+    public void ANativeKindIsRaisedOnlyPastItsHomeTier()
+    {
+        foreach (var at in new[] { new Vector3(100f, 20f, 50f), new Vector3(2000f, -200f, -900f), new Vector3(-3000f, 10f, 40f) })
+        {
+            var tier = RegionDanger.TierAt(at);
+            Assert.Equal(tier, RegionDanger.TierFor(at, 0));
+            for (var home = 0; home <= RegionDanger.MaxTier; home++)
+                Assert.Equal(Math.Max(0, tier - home), RegionDanger.TierFor(at, home));
+        }
+        // The jungle's own kinds are made for the jungle: their home biome alone never raises them
+        foreach (var native in new[] { "jungle_stalker", "centipede", "venom_spitter", "corpse_bloom" })
+            Assert.Equal(RegionDanger.BiomeTier(Biome.Jungle), EntityRegistry.Require(native).HomeTier);
     }
 
     [Fact]

@@ -5,7 +5,9 @@
   // The jungle's rooted ambusher: a carrion flower that never moves and bursts a lingering poison cloud at whoever
   // comes near (CorpseBloom, WildlifeConfig)
   "blood": { "color": [120, 150, 60] },
-  "hp": 90,
+  // Its numbers are made for its home biome's danger tier (RegionDanger), which does not raise it again
+  "homeTier": 2,
+  "hp": 80,
   // Never hurt by its own cloud or a neighbor's
   "immune": ["poison"],
   "loot": "corpse_bloom",

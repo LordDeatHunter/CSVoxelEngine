@@ -7,5 +7,5 @@
   "reach": 5,
   "swingSeconds": 0.52,
   "trail": { "color": [190, 120, 255] },
-  "entityDamage": 6
+  "entityDamage": 7
 }

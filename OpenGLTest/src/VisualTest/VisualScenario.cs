@@ -20,6 +20,9 @@ public sealed class VisualStep
     public Vector3? Pos { get; init; }
     public float? Yaw { get; init; }
     public float? Pitch { get; init; }
+
+    /// <summary>How far the loading screen's reveal is held for a <c>menu</c> step's <c>reveal</c> page, 0..1; null plays it.</summary>
+    public float? Progress { get; init; }
     public float Seconds { get; init; }
     public Key[] Keys { get; init; } = [];
     public string ShotName { get; init; } = "shot";
@@ -525,6 +528,7 @@ public sealed class VisualScenario
                 Tab = element.TryGetProperty("tab", out _)
                     ? ReadChoice(element, index, "menu", "tab", ["general", "graphics"])
                     : null,
+                Progress = ReadOptionalFloat(element, "progress"),
             },
             "graphics" => new VisualStep
             {
@@ -669,12 +673,13 @@ public sealed class VisualScenario
 
     /// <summary>
     /// The pages the menu op shows: every main-menu page (over the world, as the menu draws them), the pause menu and its
-    /// settings, the loading and saving screens, and <c>close</c>, which puts the world back.
+    /// settings, the loading and saving screens, the loading screen's <c>reveal</c> over the world, and <c>close</c>,
+    /// which puts the world back.
     /// </summary>
     public static readonly string[] MenuPages =
     [
         "main", "worlds", "create", "edit", "confirm-delete", "settings", "multiplayer", "add-server",
-        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "loading", "saving", "close",
+        "direct-connect", "confirm-delete-server", "host", "pause", "pause-settings", "loading", "saving", "reveal", "close",
     ];
 
     // map drives the [M] map screen: "action" open, close, center, square, round (the minimap's shape), zoom (with

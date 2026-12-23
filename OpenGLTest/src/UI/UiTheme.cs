@@ -65,9 +65,6 @@ public static class UiTheme
     public static readonly Rgba DescriptionTint = new(196, 186, 150);
     public static readonly Rgba TextShadow = new(0, 0, 0, 180);
 
-    /// <summary>The flat backdrop the loading screen fades out over the first playing frames.</summary>
-    public static readonly Rgba MenuBackdropFill = Rgba.Gray(0.08f);
-
     /// <summary>The stencil paint headings and resting labels are lettered in.</summary>
     public static readonly Rgba Paint = new(226, 220, 200);
 

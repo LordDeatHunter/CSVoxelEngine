@@ -5,7 +5,7 @@
   "name": "Bronze Hammer",
   "texture": "assets/textures/items/bronze_hammer.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "blockDamage": 2.0,
+  "blockDamage": 2.4,
   "entityDamage": 2,
   "tool": { "power": 2.0, "hitDelayMs": 2500, "mineDelayMs": 275 }
 }

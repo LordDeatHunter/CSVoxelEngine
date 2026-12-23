@@ -33,7 +33,7 @@ internal sealed class MenuRenderer : IDisposable
         Backdrop = new MenuBackdropRenderer(gl, ui);
     }
 
-    /// <summary>The snapshot (or black) behind the main menu, and behind the loading screen that follows it.</summary>
+    /// <summary>The snapshot (or black) behind the main menu and behind the loading screen.</summary>
     internal MenuBackdropRenderer Backdrop { get; }
 
     public void Dispose() => Backdrop.Dispose();
@@ -114,7 +114,7 @@ internal sealed class MenuRenderer : IDisposable
     internal void DrawMainMenu(MainMenuView view, SettingsMenuView settings, float time)
     {
         var screen = _ui.ScreenSize;
-        Backdrop.Draw(view.BackdropPath, time);
+        Backdrop.DrawMenu(view.BackdropPath, time);
 
         switch (view.Page)
         {

@@ -4,5 +4,5 @@
   "name": "Steel Gloves",
   "texture": "assets/textures/items/steel_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 3, "modifiers": { "attackDamage": 0.1 }, "set": "steel", "visible": true }
+  "equip": { "slot": "gloves", "armor": 4, "modifiers": { "attackDamage": 0.1 }, "set": "steel", "visible": true }
 }

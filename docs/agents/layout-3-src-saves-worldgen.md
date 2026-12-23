@@ -44,7 +44,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   pending entity restore and the station restore (player.json, entities.json, stations.json)
       WorldSeedParser.cs       # seed field -> seed: empty = random, integer verbatim, else FNV-1a hash
       WorldSources.cs          # the server's named world sources (generated, imported): Create(name, worldDir)
-      WorldBackdrop.cs         # a world's backdrop.png (its last view, the main menu's backdrop) and which world's the menu shows
+      WorldBackdrop.cs         # a world's backdrop.png (its last view): which world's the menu shows (the latest) and the
+                               #   loading screen (the loaded world's own)
       WorldStore.cs            # the saves root: list (most recent first), create, rename, delete, touch (TryTouchLastPlayed only warns);
                                #   writes `source` back only when set, so an unset one never appears
     Settings/                  # GL-free graphics presets and the hardware's recommended one (see "Graphics presets")
@@ -258,7 +259,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   bound skeleton's despawn, leash release or idle crumble back to its piles (TakeReleased,
                                #   with where it stood) so its floor owes it a pile there
         TowerManager.cs        # the floor locks (see "Battle tower"): records materialized near a player, the recount, owed
-                               #   and leash, the door judgement, the capped sweep, ClearFloor, Detail, stations.json and the wire;
+                               #   and leash, the door judgement and the living room it leaves (TakeSummonRoom), the capped sweep,
+                               #   ClearFloor, Detail, stations.json and the wire;
                                #   the roof altar: JudgeAltar, BeginRitual, UpdateAltars/SettleAltars, the BossDefeated event;
                                #   a defeated tower's collapse (TowerRules.CollapseDue, saved with the tower)
         TowerCollapse.cs       # the staged, capped, resumable collapse of a defeated tower into its TowerRuin: a top-down
@@ -279,6 +281,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SkeletonPileManager.cs # a floor's piles: each raises its one skeleton for a non-immune target in range, then is
                                #   gone; owed piles (where skeletons despawned) rise the same way; never writes blocks
         TowerRules.cs          # GL-free: the pile trigger, floor awake, the door rule, spawn points round a pile, the leash,
+                               #   the tower's living limit and who counts as near it (LivingLimit, PlayerNear),
                                #   the altar verdict (AltarVerdictOf), the collapse gate (CollapseDue)
         TowerBlockWriter.cs    # the capped writer past `unbreakable` (Chunk.CollapseWriteAt plus every edit-path hook): the
                                #   BT-4 doors and depleted piles (TryClear), BT-8's collapse (TryReplace, which spills a replaced
@@ -452,9 +455,17 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SearchFieldState.cs    # a dropdown search field's query, suggestion cursor and scroll
         SearchScope.cs         # what a search lists: only items (the inventory list's) or only recipes (the crafting page's)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
-        LoadingScreen.cs       # LoadingScreenView (eased monotone progress, fade-out) + LoadingScreenLayout (spinner)
+        LoadingScreen.cs       # LoadingScreenView (eased monotone progress, covered frames, the reveal's clamped clock) +
+                               #   LoadingScreenLayout (spinner)
+        LoadingMosaic.cs       # GL-free reveal that ends the loading screen: the even tile grid for a canvas, the card's
+                               #   fade, when each batch of tiles starts
+        MosaicPattern.cs       # GL-free: which tile goes in which batch (each batch scattered over the whole picture), when
+                               #   it starts, its state at a progress
+        MosaicGrid.cs          # how many tiles the picture is divided into
+        MosaicPiece.cs         # one tile at a moment: its scale and flash
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
-        BackdropImage.cs       # GL-free shrink (box average) and box blur that turn a captured frame into the backdrop
+        BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the menu's shrink and blur, the
+                               #   loading screen's lighter blur; an older pre-blurred snapshot passes through
         MainMenu.cs            # main-menu pages, hit kinds, fields, keys, actions (ConnectTarget, HostTarget) and MainMenuView
         MainMenuController.cs  # every main-menu page transition, key rule and WorldStore call, the HOST page's port check
                                #   (TryParsePort) and new-world-then-host (tested)

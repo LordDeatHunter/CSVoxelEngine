@@ -3,5 +3,5 @@
   "name": "Lead Boots",
   "texture": "assets/textures/items/lead_boots.png",
   "rarity": "common",
-  "equip": { "slot": "feet", "armor": 1, "set": "lead", "visible": true }
+  "equip": { "slot": "feet", "armor": 2, "set": "lead", "visible": true }
 }
