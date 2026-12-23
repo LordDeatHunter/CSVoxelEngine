@@ -438,6 +438,14 @@ tools/                                # asset generators: models, animation clip
   generate-grippy-gloves-art.py       # placeholder grippy gloves art: the items/grippy_gloves.png icon and the worn
                                       #   models/armor/grippy_gloves.bbmodel (leather gloves' rig plus a slime fingertip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
+  generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
+                                      #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
+  lowpoly_kit.py                      # shared by the fish and king crab generators: lofts, boxes and plates painted texel by
+                                      #   texel, packed into one skin and saved as a .bbmodel with its clips; writes nothing
+  generate-fish-art.py                # deterministic trout and catfish .bbmodels (the salmon's rig and clips; the catfish
+                                      #   adds whisker bones) and their raw and cooked item sprites; USER_TODO.md
+  generate-king-crab-model.py         # deterministic king_crab .bbmodel (the crab's rig, three blocks across, with its clips
+                                      #   plus slam and guard), legs posed by two-bone IK; USER_TODO.md
   generate-flour-sprite.py            # placeholder flour sprite: an open cloth sack heaped with flour; USER_TODO.md
   generate-dough-sprite.py            # placeholder dough sprite: a pale slumped ball with a folded seam; USER_TODO.md
   generate-bread-sprite.py            # placeholder bread sprite: a golden scored loaf; USER_TODO.md
