@@ -3,7 +3,8 @@
   // every hit leaves venom in the wound. Placeholder sprite (tools/generate-progression-sprites.py, USER_TODO.md).
   "name": "Fang Dagger",
   "texture": "assets/textures/items/fang_dagger.png",
-  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
+  "blade": { "grip": [10, 20.5] },
   "attack": "slice",
   "reach": 5,
   "swingSeconds": 0.52,

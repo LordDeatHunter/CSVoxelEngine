@@ -294,7 +294,9 @@ internal static class EntityLoader
                 throw new InvalidOperationException(
                     $"Entity '{path}' holds an item in part '{held.Part}', which its model does not have.");
 
-        return new EntityHeldItem(id, held.Part, ItemLoader.ParseDisplay(held.Display, path).Matrix);
+        // A blade turns about its grip and its display translation places the grip, as in a player's hand
+        var sprite = ItemRegistry.TryGet(id)?.Blade?.SpriteSpace() ?? Matrix4x4.Identity;
+        return new EntityHeldItem(id, held.Part, sprite * ItemLoader.ParseDisplay(held.Display, path).Matrix);
     }
 
     // An optional group of an entity (its landedOnSfx): unset is silence, unknown a warning and silence

@@ -1,7 +1,8 @@
 {
   "name": "Obsidian Dagger",
   "texture": "assets/textures/items/obsidian_dagger.png",
-  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.4 },
+  "blade": { "grip": [10, 21.5] },
   "attack": "slice",
   "reach": 5,
   "swingSeconds": 0.52,

@@ -366,14 +366,15 @@ public sealed class DebugSceneRenderer : IDisposable
 
             BindArray(0, texture);
             var swing = offhand ? Vector3.Zero : player.HeldItemRotationOffset;
+            var sprite = HeldItemPose.SpriteSpace(player, type, offhand);
             var model = Mining.IsPickaxe(type)
                 ? PickaxeMotion.Held(player, player.GetPartMatrix(offhand ? "ForearmL" : "ForearmR", eyePos,
                     bodyYaw, bodyPitch, backOffset), editor.DisplayMatrix(), bodyYaw, bodyPitch, offhand,
                     editor.ItemHeldScale, editor.ItemGrip)
-                : RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
+                : sprite * RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing), editor.ItemHeldScale, editor.ItemGrip);
             var guard = player.GuardRotationOffset(offhand);
             if (guard != Vector3.Zero)
-                model = HeldItemPose.Turned(model, RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),
+                model = HeldItemPose.Turned(model, sprite * RenderManager.PoseHeldItem(hand, editor.DisplayMatrix(swing + guard),
                     editor.ItemHeldScale, editor.ItemGrip), hand, editor.ItemGrip,
                     HeldItemPose.GuardGrip(player, offhand, editor.ItemGrip));
             if (type.ThrowAligned)

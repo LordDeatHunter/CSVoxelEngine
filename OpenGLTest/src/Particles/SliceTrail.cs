@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Data;
+using VoxelEngine.Items;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Particles;
@@ -82,6 +83,10 @@ public sealed class SliceTrail
     /// <summary>The sRGB color the ribbon is drawn with (the blade's <c>trail.color</c>).</summary>
     public Rgba Color { get; set; }
 
+    /// <summary>The swinging blade's sharp side (<see cref="BladeHold.Edge"/>, 0 for a double-edged one), which the
+    /// ribbon runs off (<see cref="BladePoint"/>).</summary>
+    public int Edge { get; set; }
+
     /// <summary>Samples to read, oldest first: the committed ones, then the live head while it is not committed.</summary>
     public int Count => _count + (_headLive && _headPending ? 1 : 0);
 
@@ -106,9 +111,13 @@ public sealed class SliceTrail
 
     /// <summary>
     /// A point on the held sprite's tip diagonal: <paramref name="reach"/> -1 is the hilt corner, 1 the
-    /// tip corner, in the unit sprite's own space (transform it by the sprite's model matrix).
+    /// tip corner, in the unit sprite's own space (transform it by the sprite's model matrix), moved
+    /// <see cref="ParticleConfig.SliceTrailEdgeOffset"/> toward the sharp side of a single-edged blade
+    /// (<paramref name="edge"/>, <see cref="BladeHold.Edge"/>: +1 the sprite's right side, -1 its left, 0 the middle),
+    /// so the trail runs off the edge that leads.
     /// </summary>
-    public static Vector3 BladePoint(float reach) => new(0.5f * reach, 0.5f * reach, 0f);
+    public static Vector3 BladePoint(float reach, int edge = 0) =>
+        new Vector3(0.5f * reach, 0.5f * reach, 0f) + BladeHold.RightSide * (edge * ParticleConfig.SliceTrailEdgeOffset);
 
     /// <summary>
     /// Feeds one update. <paramref name="now"/> is the world clock in seconds,
@@ -136,8 +145,8 @@ public sealed class SliceTrail
 
         if (!Matrix4x4.Invert(ownerFrame, out var toLocal))
             return;
-        var tip = Vector3.Transform(Vector3.Transform(BladePoint(ParticleConfig.SliceTrailTipReach), bladeMatrix), toLocal);
-        var inner = Vector3.Transform(Vector3.Transform(BladePoint(ParticleConfig.SliceTrailInnerReach), bladeMatrix), toLocal);
+        var tip = Vector3.Transform(Vector3.Transform(BladePoint(ParticleConfig.SliceTrailTipReach, Edge), bladeMatrix), toLocal);
+        var inner = Vector3.Transform(Vector3.Transform(BladePoint(ParticleConfig.SliceTrailInnerReach, Edge), bladeMatrix), toLocal);
 
         if (!_emitting || swingProgress < _lastProgress - 1e-4f)
         {

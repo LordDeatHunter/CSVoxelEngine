@@ -96,6 +96,21 @@ public sealed class ItemDefinition
     /// within <c>radius</c> columns (1..<see cref="Interaction.ScytheSweep.MaxRadius"/>) and one cell up or down.</summary>
     public SweepDefinition? Sweep { get; set; }
 
+    /// <summary>The <c>blade</c> object (a sword, dagger or knife): how it sits in the fist and which side is sharp. See
+    /// <see cref="Items.BladeHold"/> and <see cref="Content.BladeParser"/>.</summary>
+    public BladeDefinition? Blade { get; set; }
+
+    /// <summary>The <c>blade</c> object's fields: <c>grip</c> (the <c>[x, y]</c> texel at the middle of the handle,
+    /// counted from the sprite's top left, required), <c>edge</c> (<c>left</c>, <c>right</c> or <c>both</c>, the sharp
+    /// side looking from the grip toward the tip in the image, default <c>both</c>) and <c>flipped</c> (the blade held
+    /// turned half round about its length, default false).</summary>
+    public sealed class BladeDefinition
+    {
+        public float[]? Grip { get; set; }
+        public string? Edge { get; set; }
+        public bool? Flipped { get; set; }
+    }
+
     /// <summary>The <c>bow</c> object (a bow, which needs <c>use.pose</c> <c>bow</c>): the drawn shot and the string. See
     /// <see cref="Items.BowProfile"/> and <see cref="Content.BowParser"/>.</summary>
     public BowDefinition? Bow { get; set; }
