@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Chunks;
+using VoxelEngine.Content;
 using VoxelEngine.Effects.Climate;
+using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Graphics;
 
 namespace VoxelEngine.Map;
@@ -19,7 +23,8 @@ public enum MapCellKind : byte
 /// <summary>
 /// Each block's map color: the mean of its top face's atlas tile (<see cref="TextureAtlas.TileMeanLinear"/>), in
 /// linear RGB. A block whose top is biome tinted (grass, leaves) keeps its tinted tile's mean and the palette, and
-/// the scanner multiplies in the column's tint as the mesh does. Air and everything neither solid nor fluid (plants,
+/// the scanner multiplies in the column's tint as the mesh does. A burning fluid (lava) takes the color the world shader
+/// shows it in (<see cref="LavaGlow.ShownLinear"/>), not its stored tile's. Air and everything neither solid nor fluid (plants,
 /// torches) is <see cref="MapCellKind.Clear"/>: the map shows the ground under it. A block that piles up in layers until
 /// it is solid (<see cref="BlockType.StackSolidStateById"/>, snow) is a <see cref="MapCellKind.Cover"/> at any depth. Rebuilt whenever the block
 /// registry or the atlas is replaced (a new content load), so tests and the game always read the live content. GL-free.
@@ -87,7 +92,9 @@ public static class MapColors
                 tile = tint.Tinted[4];
                 palette[id] = tint.Palette;
             }
-            color[id] = tile < means.Count ? means[tile] : Vector3.Zero;
+            color[id] = tile < means.Count ? TopMean(means, tile) : Vector3.Zero;
+            // Lava is not shown as its tile is stored: the world shader makes it glow, and so does the map
+            if (BurningFluid.Is((ushort)id)) color[id] = LavaGlow.ShownLinear(color[id]);
         }
 
         _color = color;
@@ -95,6 +102,17 @@ public static class MapColors
         _palette = palette;
         _builtFor = blocks;
         _builtLayers = TextureAtlas.LayerCount;
+    }
+
+    /// <summary>The mean color of top tile <paramref name="tile"/>: the tile's own, or for a spritesheet whose frame is
+    /// a pattern of several blocks (the lava) the mean over the whole first frame, since any one of its blocks may be
+    /// mostly rock or mostly glow.</summary>
+    private static Vector3 TopMean(IReadOnlyList<Vector3> means, int tile)
+    {
+        if (TextureSheetRegistry.TryGet(TextureAtlas.TileNames[tile]) is not { LayersPerFrame: > 1 } sheet) return means[tile];
+        var sum = Vector3.Zero;
+        for (var layer = 0; layer < sheet.LayersPerFrame; layer++) sum += means[tile + layer];
+        return sum / sheet.LayersPerFrame;
     }
 
     /// <summary>Packs a linear color as the sRGB RGBA bytes a map tile stores (little-endian R first, see

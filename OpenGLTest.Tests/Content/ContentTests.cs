@@ -83,7 +83,7 @@ public sealed class ContentTests
             .Select(System.IO.Path.GetFileNameWithoutExtension)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToArray();
-        var extraFrames = TextureSheetRegistry.All.Sum(sheet => sheet.Frames - 1);
+        var extraFrames = TextureSheetRegistry.All.Sum(sheet => sheet.LayerCount - 1);
         Assert.Equal(files.Length + extraFrames, TextureAtlas.LayerCount);
         Assert.Equal(Array.IndexOf(TextureAtlas.TileNames.ToArray(), "stone"), TextureAtlas.TileOf("stone"));
         Assert.Equal(TextureAtlas.TileOf("grass_top"), ContentRegistry.RequireBlock("grass").FaceTiles[4]);
@@ -93,12 +93,35 @@ public sealed class ContentTests
     [Fact]
     public void TheLavaSpritesheetIsConsecutiveLayersFromItsFirstFrame()
     {
-        // The fluid shader steps from the lava tile through the following layers, so the frames must be contiguous.
+        // The fluid shader steps from the lava tile through the following layers, frame by frame and inside a frame
+        // block by block of its pattern, so every one of them must sit exactly where TextureSheet.LayerOf says.
         var sheet = TextureSheetRegistry.TryGet("lava");
         Assert.NotNull(sheet);
         var first = TextureAtlas.TileOf("lava");
-        for (var frame = 1; frame < sheet.Frames; frame++)
-            Assert.Equal(first + frame, TextureAtlas.TileOf($"lava_frame_{frame:00}"));
+        var seen = new HashSet<int>();
+        for (var frame = 0; frame < sheet.Frames; frame++)
+        for (var blockY = 0; blockY < sheet.Span; blockY++)
+        for (var blockX = 0; blockX < sheet.Span; blockX++)
+        {
+            var layer = sheet.LayerOf(frame, blockX, blockY);
+            Assert.True(seen.Add(layer));
+            Assert.Equal(first + layer, TextureAtlas.TileOf(TextureAtlas.SheetLayerName("lava", layer)));
+        }
+        Assert.Equal(sheet.LayerCount, seen.Count);
+        Assert.Equal(sheet.LayerCount - 1, seen.Max());
+    }
+
+    [Fact]
+    public void ASpritesheetSpansOneBlockUnlessToldAndRefusesASpanOutOfRange()
+    {
+        static BlockDefinition.SpritesheetDefinition Sheet(int? span) => new() { Texture = "x", Cols = 2, Rows = 2, Span = span };
+        var plain = BlockSchemaParser.ParseSpritesheet(Sheet(null), "x.json");
+        Assert.Equal(1, plain.Span);
+        Assert.Equal(plain.Frames, plain.LayerCount);
+        var wide = BlockSchemaParser.ParseSpritesheet(Sheet(TextureSheet.MaxSpan), "x.json");
+        Assert.Equal(wide.Frames * wide.Span * wide.Span, wide.LayerCount);
+        Assert.Throws<InvalidOperationException>(() => BlockSchemaParser.ParseSpritesheet(Sheet(0), "x.json"));
+        Assert.Throws<InvalidOperationException>(() => BlockSchemaParser.ParseSpritesheet(Sheet(TextureSheet.MaxSpan + 1), "x.json"));
     }
 
     [Fact]

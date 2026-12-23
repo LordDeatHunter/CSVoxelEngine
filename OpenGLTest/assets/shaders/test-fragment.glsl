@@ -296,7 +296,10 @@ uniform float uRippleLevel;
 uniform vec3 uLodLeafColor;
 // Atlas slice of the lava tile: fluid fragments on this layer glow instead of refracting.
 uniform float uLavaLayer;
-// The lava spritesheet: uLavaFrames animation frames in consecutive layers from uLavaLayer, cycled at uLavaFps.
+// The lava spritesheet: uLavaFrames animation frames from uLavaLayer, cycled at uLavaFps. One frame is a pattern
+// uLavaSpan blocks wide and high, one layer per block (row by row), so a frame takes uLavaSpan * uLavaSpan
+// consecutive layers (TextureSheet.LayerOf); 0, the DevStudio's default, counts as 1.
+uniform float uLavaSpan;
 // One frame (the DevStudio's default) is the plain tile.
 uniform float uLavaFrames;
 uniform float uLavaFps;
@@ -594,6 +597,21 @@ float FoamField(vec2 p, float t) {
          + 0.4 * ValueNoise(p * 4.3 + vec2(-t * 0.13, t * 0.27));
 }
 
+// The lava's texel at a world position, which need not be the fragment's own (a caller may pass a position and a tile
+// coordinate carried along by the same offset to look the pattern up elsewhere). The pattern spans uLavaSpan blocks
+// each way, one atlas layer per block: frameLayer is the first layer of the frame to show, uv the tile coordinate the
+// mesh carries (one unit per block along the face's tangent and bitangent, which is also how the pattern is laid
+// out, on tops and sides alike) and worldPos says which block of the pattern that is. The block is taken from uv's
+// own whole part plus the face's constant offset between uv and position, so it turns over exactly where the tile
+// coordinate wraps, never a texel early. gradX/gradY are the undisplaced screen gradients of uv: fract() jumps at a
+// block edge, and the implicit ones would pick the coarsest mip there.
+vec4 LavaLookup(vec3 worldPos, vec2 uv, float frameLayer, vec2 gradX, vec2 gradY) {
+    float span = max(uLavaSpan, 1.0);
+    vec2 along = vec2(dot(worldPos, fTangent), dot(worldPos, fBitangent));
+    vec2 block = mod(floor(along - uv + 0.5) + floor(uv), span);
+    return textureGrad(uTextureAtlas, vec3(fract(uv), frameLayer + block.y * span + block.x), gradX, gradY);
+}
+
 // The lava glow pulse's field: two octaves of value noise drifting slowly against each other, so
 // broad patches of the surface brighten and dim over seconds. 0..1. GL-free twin: LavaPulse.Field.
 float LavaPulseField(vec2 p, float t) {
@@ -844,13 +862,17 @@ void main() {
         wob1 = sin(fWorldPos.x * 2.1 + uTime * 1.6 + sin(fWorldPos.z * 1.7 + uTime * 1.1));
         wob2 = sin(fWorldPos.z * 2.7 - uTime * 1.9 + sin(fWorldPos.x * 1.3 - uTime * 0.8));
     }
-    // Lava frames are consecutive layers after the lava tile, so the layer a lava fragment samples
-    // is picked by the clock (the frame at the current fps), never by the mesh.
+    // The lava's layers follow the lava tile (uLavaFrames frames of uLavaSpan * uLavaSpan layers each), so the
+    // layer a lava fragment samples is picked by the clock (the frame at the current fps) and by where it lies in
+    // the world (LavaLookup), never by the mesh. sampleLayer is the first layer of the frame to show.
+    float lavaSpan = max(uLavaSpan, 1.0);
     float lavaFrame = float(fLayer) - uLavaLayer;
-    bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) - 0.5;
+    bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) * lavaSpan * lavaSpan - 0.5;
     float sampleLayer = float(fLayer);
-    if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0));
-    vec4 texColor = texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
+    if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0)) * lavaSpan * lavaSpan;
+    vec4 texColor = isLava
+        ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
+        : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
     // Leaf tiles have transparent holes; cut them out so the canopy sees through instead of
     // blending ghosts. The cutoff is a uniform: the opaque pass uses 0.5 for the leaf holes,
     // the translucent pass uses 0 so glass's faint interior blends instead of vanishing.

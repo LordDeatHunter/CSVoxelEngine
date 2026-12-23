@@ -496,7 +496,11 @@ internal static class BlockSchemaParser
         var fps = definition.Fps ?? 8f;
         if (!(fps > 0f) || float.IsInfinity(fps))
             throw new InvalidOperationException($"Block '{path}' has spritesheet.fps {fps}; expected a positive number.");
-        return new TextureSheet(texture, cols, rows, frames, fps);
+        var span = definition.Span ?? 1;
+        if (span < 1 || span > TextureSheet.MaxSpan)
+            throw new InvalidOperationException(
+                $"Block '{path}' has spritesheet.span {span}; expected 1..{TextureSheet.MaxSpan}.");
+        return new TextureSheet(texture, cols, rows, frames, fps, span);
     }
 
     /// <summary>Reads a block's <c>tanning</c> object, or null without one. A tanning vat is a plain model block; its
