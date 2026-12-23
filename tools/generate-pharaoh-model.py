@@ -1,0 +1,512 @@
+"""Deterministic generator of the pharaoh, the pyramid's undead miniboss. Writes:
+
+    OpenGLTest/assets/models/entity/pharaoh.bbmodel             the model with its embedded skin and clips
+    OpenGLTest/assets/textures/entities_emissive/pharaoh.png    the mask of its glowing eyes
+
+Rig: the humanoid contract (Torso > Head, ArmL, ArmR, and the top-level LegL, LegR) with a joint more in each limb
+(ArmR > ForearmR, LegR > ShinR and their left twins), the regalia as groups of their own in the fists (ForearmR >
+Khopesh, ForearmL > Crook), the cloth that sways (Torso > Apron, Cloak) and Head > MaskShard, the quarter of the gold
+mask that breaks off in the second phase. It floats: the toes hang 2 px over y = 0, the cobra's hood tops out at
+39.4 px (2.4 blocks), and it faces -Z. Locators: cast at the crook's hook (Crook), blade_tip (Khopesh), hand_r and
+hand_l in the fists.
+Clips: idle, walk (a glide), throne_idle (seated, the regalia crossed on the chest), stand (rise as it leaves the
+seat), combo (three khopesh cuts: impact each), summon (the crook raised: summon), curse (the crook thrust out:
+release), stagger, phase (the mask cracks: crack as the shard leaves, burst as it screams), hurt and death (drawn up
+rigid, then collapse as it drops out of the air and settle). Run from the repo root: python -I tools/generate-pharaoh-model.py
+"""
+import importlib.util
+import math
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("mob_rig_kit", HERE / "mob_rig_kit.py")
+mob = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mob)
+kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
+Clip, swing, quad, frame = mob.Clip, mob.swing, mob.quad, mob.frame
+
+art = mob.load("desert_undead_art")
+LINEN, HUSK, GOLD, TURQUOISE, EYE, GLOW = art.LINEN, art.HUSK, art.GOLD, art.TURQUOISE, art.EYE, art.GLOW
+wraps, husk, gold = art.wraps, art.husk, art.gold
+
+LAPIS = ramp("141c4a 20307a 2f4cae 4f78d6")
+CRIMSON = ramp("3a1216 5e1c20 86292a ac3d33")
+
+CLOTH = ("Apron", "Cloak")
+
+
+# ---- painters -------------------------------------------------------------------------------------
+
+def striped(seed=0, wide=3):
+    """The headdress: bands of lapis and gold across, each lit along its upper edge."""
+    def paint(t):
+        a, b = grid(t)
+        if abs(t.ny) > 0.7:
+            band, row = (a + 400) // wide, (a + 400) % wide
+        else:
+            band, row = (b + 400) // wide, (b + 400) % wide
+        swatches, base = (GOLD, 2) if band % 2 else (LAPIS, 1)
+        if t.ny < -0.7:
+            return swatches[base - 1]
+        return swatches[base + 1 if row == 0 else base]
+    return paint
+
+
+def collar(t):
+    """The broad collar: rows of beads round the shoulders, gold between turquoise, crimson and lapis."""
+    a, b = grid(t)
+    if t.ny < -0.7:
+        return GOLD[0]
+    row = math.floor((29.6 - t.py) * 2) if abs(t.ny) < 0.7 else math.floor(max(abs(t.px) * 0.9, abs(t.pz) * 1.6) * 2)
+    kind = row % 6
+    if kind in (0, 3):
+        return GOLD[3 if a % 3 else 4]
+    stones = TURQUOISE if kind in (1, 2) and (row // 6) % 2 == 0 else CRIMSON if kind in (1, 2) else LAPIS
+    return stones[2 if a % 2 else 1]
+
+
+def mask(t):
+    """The gold face: kohl round the eyes and along the brows in lapis, the eyes themselves lit from behind."""
+    if t.nz > -0.5:
+        return GOLD[1 if t.nz > 0.5 else 2]
+    x, y = abs(t.px), t.py
+    if 33.0 <= y < 34.0 and 0.5 <= x < 2.5:
+        if 33.25 <= y < 33.75 and 1.0 <= x < 2.0:
+            return EYE[2 if 1.25 <= x < 1.75 else 1]
+        return LAPIS[0]
+    if 34.5 <= y < 35.0 and 0.5 <= x < 2.75:
+        return LAPIS[1]
+    if 31.25 <= y < 31.75 and x < 1.25:
+        return GOLD[1]
+    if x >= 2.25:
+        return GOLD[2]
+    if 32.0 <= y < 32.5 and 1.0 <= x < 2.0:
+        return GOLD[4]
+    return GOLD[3]
+
+
+def skull(t):
+    """What the mask hides: dried skin drawn tight, a lit pit of an eye, bared teeth."""
+    if t.nz < -0.5:
+        x, y = abs(t.px), t.py
+        if 32.75 <= y < 34.25 and 0.75 <= x < 2.25:
+            return EYE[2 if 33.25 <= y < 33.75 and 1.25 <= x < 1.75 else 1] if 33.0 <= y < 34.0 and 1.0 <= x < 2.0 \
+                else HUSK[0]
+        if 30.0 <= y < 30.75 and x < 2.0:
+            return LINEN[4 if math.floor(t.px * 2) % 2 else 0]
+        if 31.5 <= y < 32.5 and x < 0.5:
+            return HUSK[0]
+    return husk(31)(t)
+
+
+def pleats(seed=0):
+    """The linen kilt: pleats down it, a gold hem."""
+    def paint(t):
+        a, b = grid(t)
+        if t.ny > 0.7:
+            return LINEN[4]
+        if t.ny < -0.7:
+            return LINEN[1]
+        if t.y >= t.h - 2 and t.h > 4:
+            return GOLD[2 if t.y == t.h - 1 else 3]
+        return LINEN[2 if a % 3 == 0 else 5 if a % 3 == 1 and hash2(a, b // 4, seed) % 3 == 0 else 4]
+    return paint
+
+
+def panel(swatches, trim=GOLD, seed=0):
+    """Hanging cloth: a trimmed edge down each side, a weave of short dashes, the end frayed dark."""
+    def paint(t):
+        if t.ny > 0.7:
+            return swatches[3]
+        if abs(t.nz) < 0.5:
+            return swatches[1]
+        if t.y >= t.h - 1 - hash2(t.x, seed, 2) % 2:
+            return swatches[0]
+        if t.x in (0, t.w - 1) and t.w > 4:
+            return trim[3 if t.y % 4 else 1]
+        tone = 2 if t.nz < 0 else 1
+        return swatches[tone + 1 if hash2(t.x // 2, t.y // 3, seed) % 5 == 0 else tone]
+    return paint
+
+
+def apron(t):
+    """The front panel: gold with a chevron of lapis and a crimson bar down it."""
+    if abs(t.nz) < 0.5 or t.ny > 0.7:
+        return GOLD[1]
+    if t.nz > 0:
+        return GOLD[1 if t.y % 3 else 0]
+    if t.y >= t.h - 1 - (t.x % 2):
+        return GOLD[0]
+    middle = abs(t.x - (t.w - 1) / 2)
+    row = (t.y + int(middle)) % 6
+    if middle < 1:
+        return CRIMSON[2 if t.y % 2 else 3]
+    if row == 0:
+        return LAPIS[2]
+    if row == 1:
+        return LAPIS[1]
+    return GOLD[3 if row == 2 else 2]
+
+
+def bronze(t):
+    """The khopesh: a lit cutting edge along the outside of the curve, a dark fuller behind it."""
+    if t.face in ("side1", "side3", "east", "west"):
+        edge = t.y if t.face.startswith("side") else t.x
+        span = t.h if t.face.startswith("side") else t.w
+        if edge == 0:
+            return GOLD[4]
+        if edge >= span - 1:
+            return GOLD[1]
+        return GOLD[3 if edge < span / 2 else 2]
+    return GOLD[4 if t.ny < -0.3 else 1]
+
+
+def rod(t):
+    """The crook's shaft: rings of lapis and gold along it."""
+    along = math.floor((t.pz if abs(t.nz) < 0.7 else t.py) * 2)
+    band = (along + 400) // 3
+    swatches, base = (GOLD, 2) if band % 2 else (LAPIS, 1)
+    return swatches[base + 1 if t.ny > 0.5 or t.nx > 0.5 else base]
+
+
+def cobra(t):
+    if t.nz < -0.5 and t.y == 1 and t.x in (0, t.w - 1):
+        return CRIMSON[3]
+    return GOLD[4 if t.ny > 0.5 or t.y == 0 else 2 if t.nz < 0.5 else 1]
+
+
+# ---- the rig --------------------------------------------------------------------------------------
+
+def build():
+    rig = kit.Rig("pharaoh", 256, mob.DENSITY)
+    rig.bone("Torso", (0, 16.5, 0))
+    rig.bone("Head", (0, 29.4, 0), "Torso")
+    rig.bone("MaskShard", (-1.6, 34.2, -3.4), "Head")
+    rig.bone("Apron", (0, 18.6, -2.6), "Torso")
+    rig.bone("Cloak", (0, 28.2, 3.0), "Torso")
+    for side, s in (("R", 1), ("L", -1)):
+        rig.bone("Arm" + side, (6.2 * s, 27.6, 0), "Torso")
+        rig.bone("Forearm" + side, (6.4 * s, 21, 0), "Arm" + side)
+        rig.bone("Leg" + side, (2.0 * s, 16.5, 0))
+        rig.bone("Shin" + side, (2.0 * s, 9.5, 0), "Leg" + side)
+    rig.bone("Khopesh", (6.45, 14.3, -0.4), "ForearmR")
+    rig.bone("Crook", (-6.45, 14.3, -0.4), "ForearmL")
+
+    # A wound, wasted body under the regalia
+    rig.box("hips", "Torso", (-3.5, 15.4, -2.0), (3.5, 18.8, 2.1), wraps(1, 1), bottom=0.9)
+    rig.loft("waist", "Torso", [quad((0, 18.5, 0), 2.7, 1.7), quad((0, 22.6, 0), 3.2, 1.9)], wraps(2, -1, rot=1))
+    rig.loft("chest", "Torso", [quad((0, 22.3, 0), 3.7, 2.2), quad((0, 28.3, 0.2), 4.9, 2.5)], wraps(3, 1, rot=1))
+    rig.loft("collar", "Torso", [quad((0, 25.4, -0.1), 5.4, 3.1), quad((0, 28.4, 0), 6.7, 3.4),
+                                quad((0, 29.6, 0.1), 2.6, 2.3)], collar)
+    rig.box("belt", "Torso", (-3.8, 18.3, -2.4), (3.8, 19.8, 2.5), gold(1, gem=True))
+    rig.loft("kilt", "Torso", [quad((0, 12.6, 0.2), 4.8, 3.1), quad((0, 18.9, 0), 3.7, 2.3)], pleats(2))
+    rig.box("apron", "Apron", (-1.8, 8.6, -3.8), (1.8, 18.8, -2.8), apron, bottom=0.62)
+    # The torn robe: a band across the shoulders and four tatters of different lengths hanging from it
+    rig.box("cloak_band", "Cloak", (-5.7, 26.2, 2.6), (5.7, 28.7, 3.8), panel(CRIMSON, seed=3))
+    for n, (x, end) in enumerate(((-5.7, 9.5), (-2.85, 5.2), (0, 7.8), (2.85, 12))):
+        rig.box("cloak_tatter%d" % n, "Cloak", (x, end, 2.7), (x + 2.85, 26.4, 3.7), panel(CRIMSON, seed=4 + n),
+                bottom=0.5)
+
+    # The head: the dead face, the gold mask over it in three pieces, the striped headdress with its cobra
+    rig.box("skull", "Head", (-2.8, 29.8, -2.8), (2.8, 36.2, 3.0), skull, bottom=0.82)
+    rig.box("mask_lower", "Head", (-2.9, 30.9, -3.7), (2.9, 32.5, -2.8), mask, bottom=0.8)
+    rig.box("mask_right", "Head", (0, 32.5, -3.7), (2.9, 35.8, -2.8), mask)
+    rig.box("mask_shard", "MaskShard", (-2.9, 32.5, -3.7), (0, 35.8, -2.8), mask)
+    rig.box("nose", "Head", (-0.55, 31.8, -4.3), (0.55, 33.6, -3.6), gold(6), top=0.5)
+    rig.box("beard", "Head", (-0.8, 26.4, -4.2), (0.8, 29.9, -3.1), striped(7, wide=2), bottom=0.6,
+            turn=(22.5, 0, 0), about=(0, 29.9, -3.6))
+    rig.loft("nemes_top", "Head", [quad((0, 35.6, 0.3), 3.6, 3.9), quad((0, 38.0, 0.7), 3.1, 3.2)], striped(8))
+    rig.box("nemes_back", "Head", (-3.5, 29.6, 2.9), (3.5, 36.4, 4.2), striped(9), bottom=1.15)
+    rig.box("nemes_queue", "Head", (-1.1, 25.2, 3.0), (1.1, 30.0, 4.3), striped(10, wide=2), bottom=0.55)
+    mob.plate_pair(rig, "nemes_wing", "Head", [(2.9, 37.8, 0.6), (4.3, 37.8, 0.6), (7.7, 29.8, 0.6), (2.9, 29.4, 0.6)],
+                   2.6, striped(11), axis=2)
+    mob.box_pair(rig, "lappet", "Head", (2.5, 24.0, -3.5), (4.7, 30.2, -2.6), striped(12, wide=2), bottom=0.8)
+    rig.box("brow_band", "Head", (-3.7, 35.5, -4.0), (3.7, 36.5, 4.0), gold(13))
+    rig.box("cobra", "Head", (-0.6, 36.2, -4.7), (0.6, 38.4, -3.9), cobra)
+    rig.box("cobra_hood", "Head", (-1.2, 37.6, -5.1), (1.2, 39.4, -4.3), cobra, top=0.55)
+
+    # Thin wound arms with gold at the shoulder and the wrist
+    mob.loft_pair(rig, "upper_arm", "Arm*", [quad((6.4, 20.8, 0), 1.3, 1.3), quad((6.2, 27.9, 0), 1.6, 1.6)],
+                  wraps(14, -1))
+    mob.box_pair(rig, "armband", "Arm*", (4.5, 23.6, -1.8), (8.0, 25.0, 1.8), gold(15, gem=True))
+    mob.loft_pair(rig, "forearm", "Forearm*", [quad((6.5, 15.2, 0), 1.15, 1.15), quad((6.4, 21.2, 0), 1.4, 1.4)],
+                  wraps(16, 1, rot=1))
+    mob.box_pair(rig, "bracer", "Forearm*", (5.0, 15.6, -1.5), (7.9, 17.6, 1.5), gold(17))
+    mob.box_pair(rig, "fist", "Forearm*", (5.3, 13.0, -1.6), (7.6, 15.5, 0.9), wraps(18, 1, rot=3))
+
+    # The khopesh, forward from the right fist: grip, guard, a straight run and the sickle that curves down from it
+    rig.box("khopesh_grip", "Khopesh", (5.95, 13.7, -3.0), (6.95, 14.9, 1.5), husk(19))
+    rig.box("khopesh_pommel", "Khopesh", (5.75, 13.4, 1.5), (7.15, 15.2, 2.4), gold(20), top=0.8)
+    rig.box("khopesh_guard", "Khopesh", (5.65, 13.1, -3.7), (7.25, 15.5, -3.0), gold(21, gem=True))
+    path = [((6.45, 14.3, -3.7), (0, 0, -1), 0.8), ((6.45, 14.3, -8.4), (0, -0.2, -1), 0.9),
+            ((6.45, 12.9, -12.0), (0, -0.6, -0.8), 1.25), ((6.45, 9.9, -14.6), (0, -1, -0.45), 1.15),
+            ((6.45, 5.6, -15.6), (0, -1, -0.1), 0.0)]
+    rig.loft("khopesh_blade", "Khopesh", [frame(c, along, (1, 0, 0), 0.32 if width else 0.0, width)
+                                          for c, along, width in path], bronze, caps=(False, False))
+
+    # The crook, forward from the left fist, its head hooking down and back
+    path = [((-6.45, 14.3, 2.6), (0, 0, -1)), ((-6.45, 14.3, -10.0), (0, 0, -1)), ((-6.45, 13.5, -12.4), (0, -0.7, -0.7)),
+            ((-6.45, 11.4, -13.3), (0, -1, 0)), ((-6.45, 9.5, -12.4), (0, -0.7, 0.7)), ((-6.45, 9.0, -10.6), (0, 0, 1))]
+    rig.loft("crook_rod", "Crook", [frame(c, along, (1, 0, 0), 0.55, 0.55) for c, along in path], rod)
+    rig.box("crook_cap", "Crook", (-7.15, 13.6, 2.4), (-5.75, 15.0, 3.4), gold(22))
+
+    mob.loft_pair(rig, "thigh", "Leg*", [quad((2, 9.3, 0), 1.3, 1.3), quad((2, 16.7, 0), 1.7, 1.7)], wraps(23, 1))
+    mob.loft_pair(rig, "shin", "Shin*", [quad((2, 3.5, 0.2), 1.1, 1.2), quad((2, 9.7, 0), 1.3, 1.3)], wraps(24, -1, rot=1))
+    mob.box_pair(rig, "anklet", "Shin*", (0.6, 4.2, -1.5), (3.4, 5.4, 1.7), gold(25))
+    mob.box_pair(rig, "foot", "Shin*", (1.0, 2.0, -2.7), (3.0, 3.6, 1.3), wraps(26, 1), turn=(-22.5, 0, 0), top=0.85)
+
+    rig.locator("cast", "Crook", (-6.45, 10.4, -12.4))
+    rig.locator("blade_tip", "Khopesh", (6.45, 5.6, -15.6))
+    rig.locator("hand_r", "ForearmR", (6.45, 14.3, -0.4))
+    rig.locator("hand_l", "ForearmL", (-6.45, 14.3, -0.4))
+    return rig
+
+
+# ---- clips ----------------------------------------------------------------------------------------
+
+# The stance: hanging in the air, the khopesh held up and forward, the crook upright, the feet trailing
+REST = {"Torso": (-2, 0, 0), "ArmR": (30, 0, 8), "ForearmR": (58, 0, 0), "ArmL": (22, 0, -8), "ForearmL": (72, 0, 0),
+        "LegR": (8, 0, 0), "ShinR": (-16, 0, 0), "LegL": (-2, 0, 0), "ShinL": (-10, 0, 0)}
+BODY = ("Torso", "Head", "ArmR", "ForearmR", "ArmL", "ForearmL", "LegR", "ShinR", "LegL", "ShinL", "Khopesh", "Crook",
+        "Apron", "Cloak")
+ROOTS = ("Torso", "LegR", "LegL")
+
+
+def rest(bone):
+    return REST.get(bone, (0, 0, 0))
+
+
+def stand(clip, bones=BODY, start=True):
+    for bone in bones:
+        if start:
+            clip.rot(bone, (0, *rest(bone)))
+        clip.rot(bone, (clip.length, *rest(bone)))
+
+
+def lift(clip, *frames):
+    """Moves the whole body, which hangs in the air: (time, up, back)."""
+    for name in ROOTS:
+        clip.pos(name, *[(time, 0, up, back) for time, up, back in frames])
+
+
+def billow(clip, frames):
+    """The cloak and the apron thrown back and forth: (time, cloak, apron)."""
+    clip.rot("Cloak", *[(time, cloak, 0, 0) for time, cloak, _ in frames])
+    clip.rot("Apron", *[(time, flap, 0, 0) for time, _, flap in frames])
+
+
+SEAT = (-4.5, 2.0)
+
+
+def seated(clip, time):
+    """The throne pose at a time: thighs level, shins hanging, the regalia crossed on the chest."""
+    lift(clip, (time, *SEAT))
+    clip.rot("Torso", (time, 3, 0, 0))
+    clip.rot("Head", (time, 4, 0, 0))
+    for side, s in (("R", 1), ("L", -1)):
+        clip.rot("Arm" + side, (time, 8, 58 * s, 0))
+        clip.rot("Forearm" + side, (time, 126, 0, 0))
+        clip.rot("Leg" + side, (time, 88, 0, 0))
+        clip.rot("Shin" + side, (time, -86, 0, 0))
+    clip.rot("Khopesh", (time, 0, 0, 0))
+    clip.rot("Crook", (time, 0, 0, 0))
+    clip.rot("Apron", (time, 84, 0, 0))
+    clip.rot("Cloak", (time, 0, 0, 0))
+
+
+def clips():
+    out = {}
+
+    idle = out["idle"] = Clip(4.0, loop=True)
+    lift(idle, (0, 0, 0), (1.0, 0.9, 0), (2.0, 0, 0), (3.0, -0.9, 0), (4.0, 0, 0))
+    idle.rot("Torso", (0, -2, 0, 0), (1.0, -1, 3, 1), (2.0, -3, 0, 0), (3.0, -1, -3, -1), (4.0, -2, 0, 0))
+    idle.rot("Head", (0, 0, 0, 0), (1.3, -2, 10, 0), (2.0, 2, 0, 0), (3.1, -2, -10, 0), (4.0, 0, 0, 0))
+    idle.rot("ArmR", (0, 30, 0, 8), (2.0, 34, 0, 10), (4.0, 30, 0, 8))
+    idle.rot("ForearmR", (0, 58, 0, 0), (2.2, 64, 0, 0), (4.0, 58, 0, 0))
+    idle.rot("ArmL", (0, 22, 0, -8), (2.0, 26, 0, -10), (4.0, 22, 0, -8))
+    idle.rot("ForearmL", (0, 72, 0, 0), (1.8, 76, 0, 0), (4.0, 72, 0, 0))
+    idle.rot("LegR", (0, 8, 0, 0), (1.4, 12, 0, 0), (3.4, 5, 0, 0), (4.0, 8, 0, 0))
+    idle.rot("ShinR", (0, -16, 0, 0), (1.6, -22, 0, 0), (3.6, -12, 0, 0), (4.0, -16, 0, 0))
+    idle.rot("LegL", (0, -2, 0, 0), (1.9, 3, 0, 0), (3.2, -5, 0, 0), (4.0, -2, 0, 0))
+    idle.rot("ShinL", (0, -10, 0, 0), (2.1, -6, 0, 0), (3.4, -15, 0, 0), (4.0, -10, 0, 0))
+    idle.rot("Khopesh", (0, 0, 0, 0), (4.0, 0, 0, 0))
+    idle.rot("Crook", (0, 0, 0, 0), (4.0, 0, 0, 0))
+    idle.rot("Cloak", (0, -3, 0, 0), (1.2, -8, 0, 2), (2.4, -2, 0, 0), (3.3, -7, 0, -2), (4.0, -3, 0, 0))
+    idle.rot("Apron", (0, 0, 0, 0), (1.5, 5, 0, 0), (2.8, -2, 0, 0), (4.0, 0, 0, 0))
+
+    # The glide: leaning into it, the feet and the robe trailing
+    walk = out["walk"] = Clip(1.6, loop=True)
+    lift(walk, (0, 0.3, 0), (0.4, 0.8, 0), (0.8, 0.3, 0), (1.2, -0.3, 0), (1.6, 0.3, 0))
+    walk.rot("Torso", (0, -10, 0, 0), (0.4, -9, 2, 1), (0.8, -11, 0, 0), (1.2, -9, -2, -1), (1.6, -10, 0, 0))
+    walk.rot("Head", (0, 8, 0, 0), (0.8, 6, 0, 0), (1.6, 8, 0, 0))
+    walk.rot("ArmR", (0, 36, 0, 8), (0.8, 40, 0, 10), (1.6, 36, 0, 8))
+    walk.rot("ForearmR", (0, 62, 0, 0), (0.9, 56, 0, 0), (1.6, 62, 0, 0))
+    walk.rot("ArmL", (0, 30, 0, -8), (0.8, 26, 0, -8), (1.6, 30, 0, -8))
+    walk.rot("ForearmL", (0, 76, 0, 0), (0.7, 82, 0, 0), (1.6, 76, 0, 0))
+    walk.rot("LegR", *swing(1.6, [-10, -16, -22, -14], lambda v: (v, 0, 0)))
+    walk.rot("ShinR", *swing(1.6, [-22, -30, -24, -18], lambda v: (v, 0, 0)))
+    walk.rot("LegL", *swing(1.6, [-24, -16, -8, -18], lambda v: (v, 0, 0)))
+    walk.rot("ShinL", *swing(1.6, [-20, -16, -26, -32], lambda v: (v, 0, 0)))
+    walk.rot("Cloak", *swing(1.6, [(-26, 0, 2), (-34, 0, 0), (-28, 0, -2), (-36, 0, 0)], lambda v: v))
+    walk.rot("Apron", *swing(1.6, [-6, -10, -5, -9], lambda v: (v, 0, 0)))
+    walk.rot("Khopesh", (0, 0, 0, 0), (1.6, 0, 0, 0))
+    walk.rot("Crook", (0, 0, 0, 0), (1.6, 0, 0, 0))
+
+    # On the throne: dead still but for a slow heave of the chest and the head
+    throne = out["throne_idle"] = Clip(4.0, loop=True)
+    seated(throne, 0)
+    seated(throne, 4.0)
+    throne.rot("Torso", (2.0, 5, 0, 0))
+    throne.rot("Head", (1.2, 2, 5, 0), (2.8, 5, -5, 0))
+    for side in "RL":
+        throne.rot("Forearm" + side, (2.0, 123, 0, 0))
+
+    # Standing: the arms uncross, it rises off the seat and hangs in the air before it
+    up = out["stand"] = Clip(1.8)
+    seated(up, 0)
+    seated(up, 0.25)
+    stand(up, start=False)
+    lift(up, (0.6, SEAT[0] + 0.4, SEAT[1]), (1.2, 1.6, 0.6), (1.5, -0.4, 0), (1.8, 0, 0))
+    up.rot("Torso", (0.6, -14, 0, 0), (1.2, 4, 0, 0))
+    up.rot("Head", (0.6, 14, 0, 0), (1.2, -6, 0, 0))
+    up.rot("ArmR", (0.6, 20, 20, 30), (1.2, 16, 0, 40))
+    up.rot("ArmL", (0.6, 20, -20, -30), (1.2, 12, 0, -40))
+    up.rot("ForearmR", (0.6, 90, 0, 0), (1.2, 50, 0, 0))
+    up.rot("ForearmL", (0.6, 90, 0, 0), (1.2, 60, 0, 0))
+    for side in "RL":
+        up.rot("Leg" + side, (0.6, 84, 0, 0), (1.2, 14, 0, 0))
+        up.rot("Shin" + side, (0.6, -80, 0, 0), (1.2, -30, 0, 0))
+    up.rot("Apron", (0.6, 80, 0, 0), (1.2, 16, 0, 0), (1.5, -6, 0, 0))
+    up.rot("Cloak", (0.6, 0, 0, 0), (1.2, 14, 0, 0), (1.5, -10, 0, 0))
+    up.event(0.6, "rise", hard=False)
+
+    # Three cuts: down across from the right shoulder, back across level, then both hands' worth from overhead
+    combo = out["combo"] = Clip(2.15)
+    stand(combo)
+    lift(combo, (0, 0, 0), (0.3, 0.6, 0.6), (0.42, -0.4, -1.2), (0.78, 0, -1.2), (0.9, -0.2, -2.0), (1.36, 2.2, -1.0),
+         (1.55, -1.6, -4.2), (1.75, -1.4, -4.0), (2.15, 0, 0))
+    combo.rot("Torso", (0.3, 4, -36, 0), (0.42, -14, 32, 0), (0.56, -12, 36, 0), (0.78, -8, 44, 0), (0.9, -8, -42, 0),
+              (1.04, -6, -46, 0), (1.36, 14, -6, 0), (1.55, -38, 0, 0), (1.75, -34, 0, 0))
+    combo.rot("Head", (0.3, 0, 26, 0), (0.42, 10, -22, 0), (0.78, 6, -30, 0), (0.9, 6, 30, 0), (1.36, -8, 4, 0),
+              (1.55, 30, 0, 0), (1.75, 26, 0, 0))
+    combo.rot("ArmR", (0.3, 152, 0, 40), (0.42, 44, 0, -28), (0.56, 40, 0, -32), (0.78, 74, 0, -54), (0.9, 76, 0, 62),
+              (1.04, 70, 0, 68), (1.36, 176, 0, 4), (1.55, 50, 0, -4), (1.75, 46, 0, -4))
+    combo.rot("ForearmR", (0.3, 44, 0, 0), (0.42, 8, 0, 0), (0.78, 30, 0, 0), (0.9, 4, 0, 0), (1.36, 56, 0, 0),
+              (1.55, 2, 0, 0), (1.75, 6, 0, 0))
+    combo.rot("Khopesh", (0.3, 0, 0, 0), (0.42, -50, 0, 0), (0.78, -30, 0, 0), (0.9, -70, 0, 0), (1.36, 0, 0, 0),
+              (1.55, -60, 0, 0), (1.75, -56, 0, 0))
+    combo.rot("ArmL", (0.3, 6, 0, -34), (0.42, -10, 0, -30), (0.9, 0, 0, -44), (1.36, 30, 0, -50), (1.55, -24, 0, -30),
+              (1.75, -20, 0, -30))
+    combo.rot("ForearmL", (0.3, 60, 0, 0), (0.9, 50, 0, 0), (1.55, 40, 0, 0))
+    billow(combo, [(0.3, 10, 6), (0.42, -34, -10), (0.78, -8, 4), (0.9, -30, -8), (1.36, 16, 10), (1.55, -44, -14),
+                   (1.75, -20, 0)])
+    combo.rot("LegR", (0.42, 20, 0, 0), (0.9, -4, 0, 0), (1.36, 0, 0, 0), (1.55, 34, 0, 0))
+    combo.rot("ShinR", (0.42, -30, 0, 0), (0.9, -20, 0, 0), (1.55, -40, 0, 0))
+    combo.rot("LegL", (0.42, -16, 0, 0), (0.9, 10, 0, 0), (1.55, -30, 0, 0))
+    combo.rot("ShinL", (0.42, -24, 0, 0), (0.9, -30, 0, 0), (1.55, -10, 0, 0))
+    combo.event(0.42, "impact")
+    combo.event(0.9, "impact")
+    combo.event(1.55, "impact")
+
+    # The summons: the crook lifted high as the body rises, a shaking hold, then driven higher still as they come
+    summon = out["summon"] = Clip(1.9)
+    stand(summon)
+    lift(summon, (0, 0, 0), (0.5, 1.6, 0.4), (0.96, 2.2, 0.4), (1.04, 3.4, 0), (1.4, 3.0, 0), (1.9, 0, 0))
+    summon.rot("Torso", (0.5, 8, 0, 0), (0.66, 9, 0, 2), (0.82, 8, 0, -2), (0.96, 10, 0, 0), (1.04, 14, 0, 0),
+               (1.4, 12, 0, 0))
+    summon.rot("Head", (0.5, -16, 0, 0), (0.96, -20, 0, 0), (1.04, -30, 0, 0), (1.4, -26, 0, 0))
+    summon.rot("ArmL", (0.5, 150, 0, -12), (0.66, 153, 0, -14), (0.82, 149, 0, -11), (0.96, 154, 0, -14),
+               (1.04, 178, 0, -8), (1.4, 174, 0, -8))
+    summon.rot("ForearmL", (0.5, 30, 0, 0), (0.96, 34, 0, 0), (1.04, 4, 0, 0), (1.4, 8, 0, 0))
+    summon.rot("Crook", (0.5, -100, 0, 0), (0.96, -104, 0, 0), (1.04, -90, 0, 0), (1.4, -90, 0, 0))
+    summon.rot("ArmR", (0.5, 10, 0, 30), (0.96, 6, 0, 36), (1.04, -20, 0, 62), (1.4, -16, 0, 58))
+    summon.rot("ForearmR", (0.5, 40, 0, 0), (1.04, 14, 0, 0), (1.4, 18, 0, 0))
+    billow(summon, [(0.5, 10, 6), (0.96, 14, 8), (1.04, -30, -16), (1.4, -12, -4)])
+    summon.event(1.04, "summon")
+
+    # The curse: the crook drawn in to the chest, then stabbed out at the victim
+    curse = out["curse"] = Clip(1.4)
+    stand(curse)
+    lift(curse, (0, 0, 0), (0.42, 0.6, 1.4), (0.7, 0.8, 1.6), (0.8, -0.2, -1.6), (1.02, 0, -1.4), (1.4, 0, 0))
+    curse.rot("Torso", (0.42, 6, 30, 0), (0.56, 7, 32, 1), (0.7, 6, 30, -1), (0.8, -16, -22, 0), (1.02, -14, -20, 0))
+    curse.rot("Head", (0.42, -4, -24, 0), (0.7, -4, -26, 0), (0.8, 12, 18, 0), (1.02, 10, 16, 0))
+    curse.rot("ArmL", (0.42, 10, -50, 0), (0.7, 10, -54, 0), (0.8, 84, 0, -4), (1.02, 80, 0, -4))
+    curse.rot("ForearmL", (0.42, 118, 0, 0), (0.7, 122, 0, 0), (0.8, 4, 0, 0), (1.02, 10, 0, 0))
+    curse.rot("Crook", (0.42, 0, 0, 0), (0.7, 0, 0, 0), (0.8, -84, 0, 0), (1.02, -84, 0, 0))
+    curse.rot("ArmR", (0.42, 0, 0, 26), (0.8, -30, 0, 34), (1.02, -26, 0, 32))
+    billow(curse, [(0.42, 8, 4), (0.8, -32, -12), (1.02, -14, -2)])
+    curse.event(0.8, "release")
+
+    # Staggered: knocked back with the arms flung wide, sagging, then gathering itself
+    stagger = out["stagger"] = Clip(1.1)
+    stand(stagger)
+    lift(stagger, (0, 0, 0), (0.14, 0.6, 2.4), (0.45, -2.6, 3.0), (0.75, -2.0, 2.4), (1.1, 0, 0))
+    stagger.rot("Torso", (0.14, 24, 8, 4), (0.45, -22, -6, -4), (0.75, -18, -4, -2))
+    stagger.rot("Head", (0.14, -30, -10, 0), (0.45, 26, 8, 6), (0.75, 20, 4, 4))
+    stagger.rot("ArmR", (0.14, -20, 0, 70), (0.45, 20, 0, 24), (0.75, 24, 0, 16))
+    stagger.rot("ArmL", (0.14, -20, 0, -74), (0.45, 16, 0, -22), (0.75, 20, 0, -14))
+    stagger.rot("ForearmR", (0.14, 20, 0, 0), (0.45, 30, 0, 0))
+    stagger.rot("ForearmL", (0.14, 24, 0, 0), (0.45, 36, 0, 0))
+    for side, forward in (("R", 1), ("L", -1)):
+        stagger.rot("Leg" + side, (0.14, 30 + 10 * forward, 0, 0), (0.45, -16, 0, 0))
+        stagger.rot("Shin" + side, (0.14, -10, 0, 0), (0.45, -40, 0, 0))
+    billow(stagger, [(0.14, 40, 30), (0.45, -24, -8), (0.75, -6, 2)])
+
+    # The second phase: doubled over and shaking, the mask splits and a quarter of it falls away, then the scream
+    phase = out["phase"] = Clip(2.5)
+    stand(phase)
+    lift(phase, (0, 0, 0), (0.5, -2.2, 0.8), (0.9, -2.6, 0.8), (1.5, 2.8, 0), (2.0, 2.4, 0), (2.5, 0, 0))
+    phase.rot("Torso", (0.5, -30, 0, 0), (0.6, -31, 4, 0), (0.7, -30, -4, 0), (0.8, -32, 4, 0), (0.9, -30, 0, 0),
+              (1.5, 16, 0, 0), (1.66, 17, 3, 0), (1.82, 16, -3, 0), (2.0, 14, 0, 0))
+    phase.rot("Head", (0.5, 24, 0, 0), (0.6, 22, -8, 0), (0.7, 24, 8, 0), (0.8, 22, -8, 0), (0.9, 26, 14, 0),
+              (1.5, -34, 0, 0), (1.66, -32, 6, 0), (1.82, -34, -6, 0), (2.0, -28, 0, 0))
+    phase.rot("ArmR", (0.5, 60, 30, 0), (0.9, 64, 34, 0), (1.5, -30, 0, 66), (2.0, -26, 0, 60))
+    phase.rot("ArmL", (0.5, 60, -30, 0), (0.9, 64, -34, 0), (1.5, -30, 0, -66), (2.0, -26, 0, -60))
+    phase.rot("ForearmR", (0.5, 110, 0, 0), (0.9, 114, 0, 0), (1.5, 24, 0, 0), (2.0, 28, 0, 0))
+    phase.rot("ForearmL", (0.5, 110, 0, 0), (0.9, 114, 0, 0), (1.5, 24, 0, 0), (2.0, 28, 0, 0))
+    for side in "RL":
+        phase.rot("Leg" + side, (0.5, 40, 0, 0), (0.9, 44, 0, 0), (1.5, -14, 0, 0), (2.0, -10, 0, 0))
+        phase.rot("Shin" + side, (0.5, -70, 0, 0), (0.9, -74, 0, 0), (1.5, -8, 0, 0), (2.0, -12, 0, 0))
+    billow(phase, [(0.5, 14, 30), (0.9, 16, 34), (1.5, -40, -20), (1.75, -30, -10), (2.0, -36, -16)])
+    phase.pos("MaskShard", (0, 0, 0, 0), (0.9, 0, 0, 0), (1.05, -1.5, 0.5, -3), (1.3, -3, -9, -6), (1.5, -4, -20, -7),
+              (2.5, -4, -20, -7))
+    phase.rot("MaskShard", (0, 0, 0, 0), (0.9, 0, 0, 0), (1.05, 30, -20, 20), (1.3, 150, -60, 80), (1.5, 260, -90, 120),
+              (2.5, 260, -90, 120))
+    phase.scale("MaskShard", (0, 1, 1, 1), (1.3, 1, 1, 1), (1.5, 0.01, 0.01, 0.01), (2.5, 0.01, 0.01, 0.01))
+    phase.event(0.9, "crack", hard=False)
+    phase.event(1.5, "burst")
+
+    hurt = out["hurt"] = Clip(0.36)
+    stand(hurt, ("Torso", "Head", "ArmR", "ArmL", "Cloak", "Apron"))
+    hurt.rot("Torso", (0.08, 8, 8, 3), (0.2, 2, 4, 0))
+    hurt.rot("Head", (0.08, -14, -12, 0), (0.2, -4, -4, 0))
+    hurt.rot("ArmR", (0.08, 20, 0, 24), (0.2, 28, 0, 12))
+    hurt.rot("ArmL", (0.08, 12, 0, -24), (0.2, 20, 0, -12))
+    billow(hurt, [(0.08, 20, 14), (0.22, -8, -2)])
+
+    # Death: drawn up rigid, the regalia fall from the hands, then the body drops out of the air and folds up
+    death = out["death"] = Clip(2.4)
+    lift(death, (0, 0, 0), (0.6, 3.2, 0), (1.2, 3.6, 0), (1.6, -8.4, -1), (1.7, -7.8, -1), (2.4, -8.6, -1))
+    death.rot("Torso", (0, *REST["Torso"]), (0.6, 14, 0, 0), (0.8, 15, 3, 0), (1.0, 14, -3, 0), (1.2, 16, 0, 0),
+              (1.6, -64, 6, 0), (1.7, -60, 6, 0), (2.4, -70, 6, 0))
+    death.scale("Torso", (0, 1, 1, 1), (1.2, 1, 1, 1), (1.6, 0.9, 0.9, 0.9), (2.4, 0.72, 0.72, 0.72))
+    death.rot("Head", (0, 0, 0, 0), (0.6, -30, 0, 0), (1.2, -34, 0, 0), (1.6, 40, 20, 10), (2.4, 46, 24, 12))
+    death.rot("ArmR", (0, *REST["ArmR"]), (0.6, -10, 0, 50), (1.2, -14, 0, 56), (1.6, 40, 0, 30), (2.4, 50, 0, 34))
+    death.rot("ArmL", (0, *REST["ArmL"]), (0.6, -10, 0, -50), (1.2, -14, 0, -56), (1.6, 30, 0, -36), (2.4, 36, 0, -40))
+    death.rot("ForearmR", (0, *REST["ForearmR"]), (0.6, 10, 0, 0), (1.6, 30, 0, 0), (2.4, 24, 0, 0))
+    death.rot("ForearmL", (0, *REST["ForearmL"]), (0.6, 10, 0, 0), (1.6, 50, 0, 0), (2.4, 56, 0, 0))
+    death.rot("Khopesh", (0, 0, 0, 0), (1.2, 20, 0, 0), (1.6, -50, 0, 30), (2.4, -56, 0, 34))
+    death.rot("Crook", (0, 0, 0, 0), (1.2, 20, 0, 0), (1.6, -40, 0, -40), (2.4, -46, 0, -44))
+    for side, splay in (("R", 1), ("L", -1)):
+        death.rot("Leg" + side, (0, *REST["Leg" + side]), (0.6, -6, 0, 0), (1.2, -8, 0, 0), (1.6, 96, 0, 12 * splay),
+                  (2.4, 98, 0, 14 * splay))
+        death.rot("Shin" + side, (0, *REST["Shin" + side]), (0.6, -4, 0, 0), (1.2, -4, 0, 0), (1.6, -160, 0, 0),
+                  (2.4, -166, 0, 0))
+    billow(death, [(0, 0, 0), (0.6, 12, 8), (1.2, 16, 10), (1.6, -50, 60), (1.8, -20, 70), (2.4, -8, 76)])
+    death.event(1.6, "collapse")
+    death.event(2.0, "settle", hard=False)
+    return out
+
+
+if __name__ == "__main__":
+    mob.save(build(), clips(), GLOW)
