@@ -18,7 +18,7 @@ namespace VoxelEngine.Particles.Collapse;
 /// (<see cref="MagmaElemental.TryTakeStruck"/>) bursts by its kind (molten sparks where fists, a sweep, a bomb or a
 /// surge's front land, a column where the ring erupts) with a jolt by the camera's distance (<see cref="ShakeFalloff"/>)
 /// and a sound; the moments of its clips (<see cref="MagmaElemental.TryTakeCue"/>: breaking the surface, a roar, its
-/// core bursting, the lava closing over it) do likewise; the lava itself shows where it is and what it does
+/// body melting into the lake, the lava closing over it) do likewise; the lava itself shows where it is and what it does
 /// (<see cref="Stir"/> into the <see cref="LavaStirSystem"/> the lava shader reads); gliding under the lava it throws
 /// sparks along the way; and every boulder
 /// (<see cref="VolcanoRockfall"/>, a projectile in the world's draw list on both sides) bursts into chips of its stone
@@ -31,6 +31,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
     private readonly ushort _boulderId = ContentRegistry.RequireItem(VolcanoRockfall.BoulderItem).Id;
     private List<ThrownProjectile> _falling = [];
     private List<ThrownProjectile> _stillFalling = [];
+    // Time owed to the next sparks of a glide's wake or, dying, the next drip
     private float _wakeDebt;
     private float _stirDebt;
 
@@ -44,6 +45,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
             Wake(boss, deltaTime);
+            Melt(boss, deltaTime);
             Stir(boss, deltaTime);
         }
 
@@ -134,13 +136,13 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
                 Shake(JuiceConfig.MagmaRoarShake, chest, eye);
                 world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, chest);
                 return;
-            case MagmaCue.DeathBurst:
-                Ring(boss.Feet, 1f);
-                var core = boss.Feet + new Vector3(0f, MagmaElementalConfig.Height * 0.55f, 0f);
-                debris.Spark(core, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent, 30, 10f, 0.16f);
-                debris.Splash(feet, JuiceConfig.MagmaSparkColor, boss.BodyHalfExtent * 1.5f, 30, 8f, 0.18f);
-                Shake(JuiceConfig.MagmaDeathShake, core, eye);
-                world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, core);
+            case MagmaCue.Melt:
+                // A part of it has run down into the lake: a few thick, slow gouts and the surface rolling outward
+                Ring(boss.Feet, JuiceConfig.MagmaMeltRing);
+                debris.Splash(feet, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent * 1.4f, JuiceConfig.MagmaMeltGouts,
+                    JuiceConfig.MagmaMeltGoutSpeed, JuiceConfig.MagmaMeltGoutSize);
+                Shake(JuiceConfig.MagmaDeathShake, feet, eye);
+                world.Sounds.PlayAt(SfxLibrary.SplashGroup, feet);
                 return;
         }
     }
@@ -154,6 +156,21 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
         _wakeDebt = 0f;
         debris.Splash(boss.Feet + new Vector3(0f, 0.2f, 0f), JuiceConfig.MagmaHotColor, 1f, JuiceConfig.MagmaWakeSparks,
             3f, 0.13f);
+    }
+
+    // Dying, it drips: heavy drops off the sagging body, and the lava under it swells as the body goes in, then calms
+    private void Melt(MagmaElemental boss, float deltaTime)
+    {
+        if (!boss.IsDying || boss.IsDead) return;
+        var going = MathF.Sin(MathF.PI * boss.DeathProgress);
+        stirs.Hold(new LavaStir(boss.Feet, JuiceConfig.MagmaStirRadius * (1f + boss.DeathProgress), Vector2.Zero, 0f,
+            JuiceConfig.MagmaStirWaitHeave * going, JuiceConfig.MagmaStirWaitHeat * going));
+        _wakeDebt += deltaTime;
+        if (_wakeDebt < JuiceConfig.MagmaMeltDripSeconds) return;
+        _wakeDebt = 0f;
+        var height = MagmaElementalConfig.Height * 0.6f * (1f - boss.DeathProgress);
+        debris.Splash(boss.Feet + new Vector3(0f, height, 0f), JuiceConfig.MagmaHotColor, boss.BodyHalfExtent * 1.2f, 1,
+            0.5f, JuiceConfig.MagmaMeltGoutSize);
     }
 
     // A slow ring of heaved, torn lava running out from where it stands

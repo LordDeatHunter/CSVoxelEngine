@@ -455,9 +455,9 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
-- [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash, death burst), `hit_rock` (slam, crush, a
-  boulder landing), `swoosh` (sweep), `quench` (eruption, bomb) and `splash` (surfacing). Wanted: a roar, a heavy
-  molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and a death rumble.
+- [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
+  boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
+  molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

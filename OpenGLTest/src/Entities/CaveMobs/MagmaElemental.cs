@@ -40,7 +40,7 @@ public sealed class MagmaElemental : CaveMob
 
     private const string SurfaceEvent = "surface";
     private const string RoarEvent = "roar";
-    private const string BurstEvent = "burst";
+    private static readonly string[] MeltEvents = ["melt", "melt2"];
     private const string SinkEvent = "sink";
 
     // The clip of each move, in MagmaMove's order
@@ -148,6 +148,10 @@ public sealed class MagmaElemental : CaveMob
 
     /// <inheritdoc />
     protected override float PoseReach(float rigReach) => rigReach + MagmaElementalConfig.StandRise;
+
+    // Its death is its clip's alone (it melts where it stands): no toppling over and no shrinking away on top of it
+    /// <inheritdoc />
+    protected override Matrix4x4 ShapeEffect(Vector3 feet) => IsDying ? Matrix4x4.Identity : base.ShapeEffect(feet);
 
     /// <inheritdoc />
     public override float DeathSeconds => 4f;
@@ -452,7 +456,8 @@ public sealed class MagmaElemental : CaveMob
     {
         if (Animation.ConsumeEvent(SurfaceEvent)) Cue(MagmaCue.Surface);
         if (Animation.ConsumeEvent(RoarEvent)) Cue(MagmaCue.Roar);
-        if (Animation.ConsumeEvent(BurstEvent)) Cue(MagmaCue.DeathBurst);
+        foreach (var melt in MeltEvents)
+            if (Animation.ConsumeEvent(melt)) Cue(MagmaCue.Melt);
         if (Animation.ConsumeEvent(SinkEvent)) Cue(MagmaCue.Sink);
     }
 

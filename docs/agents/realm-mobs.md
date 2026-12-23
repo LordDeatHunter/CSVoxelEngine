@@ -273,7 +273,10 @@ shardling's cast with a wider wind-up to clear its hood.
     its height, its `under` gait); its state (`Phase` 1..3, `Spent`, `Shielded`, `Dormant`) packs into the wire's item
     field (`PackNet`/`MirrorNet`); it holds the live ground marks of its attacks (`Marks`, `MagmaMark`: a kind, an
     outline and a clock) and reports each one that struck (`TryTakeStruck`) and each clip moment (`TryTakeCue`:
-    `surface`, `roar`, `burst`) for the show. `Locomote` keeps its feet on the lava's surface and, down, glides it to
+    `surface`, `roar`, `melt`, `sink`) for the show. Its **death** is its `death` clip alone (4 s, `ShapeEffect` drops
+    the shared topple and shrink while it dies): it melts as a slime does, slower and in parts (the jaw falls and the
+    head lolls, the arms hang, stretch and run down, head and shoulders sag into the torso, the body slumps flat and
+    wide down onto the lava, the mound sinks and draws in to nothing; nothing is left on the lake). `Locomote` keeps its feet on the lava's surface and, down, glides it to
     `Destination` at `TravelSpeed`. Damage: none while down, asleep or shielded; `CrustDamageShare` of a blow through
     its crust, all of it while spent; and never past the phase's threshold (`Phase2Share`, `Phase3Share`): there its
     health stops, it is shielded at once and `PhaseDue` asks for the transition. `BodyTint` (the new `Mob.BodyTint`,
@@ -351,8 +354,10 @@ shardling's cast with a wider wind-up to clear its hood.
     into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
     and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
     glides, a slow turning over it while it sleeps, a swelling hot spot under the filling ring, a bulge and a slow
-    ring where it breaks the surface, a turning round its waist that quickens with a wind-up, and the surface sagging
-    under a ring that closes in where it dives (`JuiceConfig.MagmaStir*`). Marks are drawn by `WorldRenderer` through
+    ring where it breaks the surface, a turning round its waist that quickens with a wind-up, the surface sagging
+    under a ring that closes in where it dives, and, as it dies, a swell under the melting body that widens and calms,
+    with a ring rolling out, a few thick gouts at each `melt` event and heavy drops between them
+    (`JuiceConfig.MagmaStir*`, `MagmaMelt*`). Marks are drawn by `WorldRenderer` through
     `Particles/Telegraphs/MagmaGroundMarks`.
   Its model and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops
   two epic-or-better magmasteel pieces, ingots and volcanic keys.

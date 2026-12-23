@@ -311,7 +311,15 @@ public static class JuiceConfig
     public const float MagmaBombShake = 0.15f;
     public const float MagmaSurfaceShake = 0.22f;
     public const float MagmaRoarShake = 0.5f;
-    public const float MagmaDeathShake = 0.65f;
+    // Dying it melts (the death clip's melt events): each throws MagmaMeltGouts thick, slow gouts and a ring
+    // MagmaMeltRing as strong as a roar's with a low rumble (MagmaDeathShake), and a heavy drop falls off the sagging
+    // body every MagmaMeltDripSeconds.
+    public const float MagmaDeathShake = 0.2f;
+    public const int MagmaMeltGouts = 7;
+    public const float MagmaMeltGoutSpeed = 4f;
+    public const float MagmaMeltGoutSize = 0.26f;
+    public const float MagmaMeltRing = 0.8f;
+    public const float MagmaMeltDripSeconds = 0.14f;
     public const float MagmaWakeSeconds = 0.07f;
     public const int MagmaWakeSparks = 3;
     // Its lava (VolcanoBossEffects into LavaStirSystem; the lava shader does the rest). Each line is one disturbance:
@@ -320,7 +328,7 @@ public static class JuiceConfig
     // settles over MagmaStirWakeSeconds. Asleep the lava turns slowly over it; waiting under its surfacing ring the spot
     // swells and heats as the ring fills; up, the lava turns in a band
     // MagmaStirWaistWidth either side of a line that far out from its foot, faster as a wind-up runs. Rising throws
-    // a bulge and then a ring out to MagmaStirBurstRadius over MagmaStirBurstSeconds (a roar and its death burst throw
+    // a bulge and then a ring out to MagmaStirBurstRadius over MagmaStirBurstSeconds (a roar and each melt of its death throw
     // one too); sinking pulls the surface down and a ring closes in over it.
     public const float MagmaStirRadius = 4.2f;
     public const float MagmaStirGlideHeave = 0.11f;

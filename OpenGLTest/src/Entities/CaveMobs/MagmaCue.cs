@@ -10,8 +10,8 @@ public enum MagmaCue : byte
     /// <summary>It roars (the entrance and the roar between two phases).</summary>
     Roar,
 
-    /// <summary>Its core bursts as it dies.</summary>
-    DeathBurst,
+    /// <summary>Dying, a part of it runs down into the lava (the arms, then the slumping body).</summary>
+    Melt,
 
     /// <summary>The lava closes over it: a dive's or its death's <c>sink</c> event.</summary>
     Sink,

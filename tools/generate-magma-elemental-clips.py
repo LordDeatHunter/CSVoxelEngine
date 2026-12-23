@@ -369,19 +369,43 @@ def entrance():
     return c.event(0.9, "surface").event(3.0, "roar")
 
 
+# The lava's surface under the rig's origin: the body stands this far over it on its stem (StandRise blocks)
+LAVA = -48
+
+
 def death():
+    """It melts, as a slime does but slower and in parts: the face goes slack, the arms droop, stretch and run down
+    into the lava, the head and shoulders sag into the torso, the whole body slumps flat and wide down onto the lava,
+    and the low mound that is left sinks and draws in to nothing."""
     c = Clip("death", 4.0, "hold")
-    c.spine(idle_spine(0), (0.45, 14, 16, 36, -46), (0.9, -14, -16, 4, -30, 0, 8), (1.3, -18, -18, 0, -36, 0, -8),
-            (1.7, -22, -20, -4, -40), (1.9, 16, 18, 40, -50), (2.6, 8, 10, 36, -44), (3.1, -25, -30, -20, -30),
-            (3.5, -35, -40, -40, -20), (4.0, -35, -40, -40, -20))
+    one = (1, 1, 1)
+    # The core gives out: a last swell of the chest, the jaw falls open, the head lolls forward
+    c.spine(idle_spine(0), (0.35, -4, -6, 14, -30), (0.9, -12, -16, -14, -44), (1.6, -18, -24, -34, -50),
+            (2.4, -22, -30, -44, -50), (4.0, -22, -30, -44, -50))
+    # The arms let go and hang, then thin and lengthen until they run into the lava, and what is left draws up into
+    # the slumping body
     idle_arms(c, 0)
-    c.arms((0.45, WIDE), (0.9, CLUTCH), (1.7, CLUTCH), (1.9, WIDE2), (2.6, WIDE), (3.5, HANG), (4.0, HANG))
-    # It swells as its core gives out, bursts, stands rigid a moment, then topples in on itself and the lava takes it
-    c.pos("Body", (0, UP), (2.6, UP), (3.0, (0, -22, 0)), (3.7, DEEP), (4.0, DEEP))
-    c.scale("Body", (0, (1, 1, 1)), (0.45, (0.96, 1.07, 0.96)), (0.9, (1.04, 0.98, 1.04)), (1.3, (1.08, 0.99, 1.08)),
-            (1.7, (1.14, 1, 1.14)), (1.92, (0.9, 1.12, 0.9)), (2.6, (1, 1, 1)), (3.0, (1.1, 0.85, 1.1)),
-            (3.7, (1, 1, 1)), (4.0, (1, 1, 1)))
-    return c.event(1.9, "burst").event(2.9, "sink").event(3.7, "gone")
+    c.arms((0.5, HANG), (4.0, HANG))
+    for side in "RL":
+        c.scale("Arm" + side, (0, one), (0.5, one), (1.3, (1.2, 0.85, 0.85)), (2.1, (1.35, 0.55, 0.55)),
+                (2.8, (0.35, 0.4, 0.4)), (4.0, (0.35, 0.4, 0.4)))
+        c.scale("ArmLower" + side, (0, one), (0.5, one), (1.3, (1.35, 0.8, 0.8)), (2.1, (1.6, 0.55, 0.55)),
+                (2.8, (0.4, 0.5, 0.5)), (4.0, (0.4, 0.5, 0.5)))
+        c.scale("Hand" + side, (0, one), (0.7, one), (1.5, (1.5, 0.7, 0.7)), (2.1, (1.8, 0.45, 0.45)),
+                (2.8, (0.5, 0.5, 0.5)), (4.0, (0.5, 0.5, 0.5)))
+    # Head and shoulders sag into the torso; the rock plates of the crest slide down its back
+    c.scale("Chest", (0, one), (0.3, (1.06, 1.04, 1.06)), (0.9, (1.04, 0.96, 1.04)), (1.7, (1.14, 0.74, 1.14)),
+            (2.5, (1.22, 0.5, 1.22)), (4.0, (1.22, 0.5, 1.22)))
+    c.pos("Head", (0, UP), (0.8, UP), (1.6, (0, -8, 2)), (2.4, (0, -18, 4)), (4.0, (0, -18, 4)))
+    c.scale("Head", (0, one), (0.8, one), (1.6, (1.1, 0.78, 1.1)), (2.4, (1.2, 0.5, 1.2)), (4.0, (1.2, 0.5, 1.2)))
+    c.pos("Crest", (0, UP), (0.9, UP), (1.7, (0, -12, 2)), (2.5, (0, -30, 4)), (4.0, (0, -30, 4)))
+    c.scale("Waist", (0, one), (1.0, one), (1.8, (1.1, 0.82, 1.1)), (2.6, (1.16, 0.62, 1.16)), (4.0, (1.16, 0.62, 1.16)))
+    # The whole body slumps: flatter and wider as it goes down onto the lava, then the mound sinks and draws in
+    c.scale("Body", (0, one), (1.2, (1.02, 0.97, 1.02)), (1.9, (1.14, 0.72, 1.14)), (2.5, (1.45, 0.32, 1.45)),
+            (3.1, (1.9, 0.06, 1.9)), (3.6, (1.3, 0.03, 1.3)), (3.95, (0.1, 0.02, 0.1)), (4.0, (0.1, 0.02, 0.1)))
+    c.pos("Body", (0, UP), (1.2, (0, -3, 0)), (1.9, (0, -16, 0)), (2.5, (0, -34, 0)), (3.1, (0, LAVA, 0)),
+          (3.6, (0, LAVA - 3, 0)), (3.95, (0, LAVA - 14, 0)), (4.0, (0, LAVA - 14, 0)))
+    return c.event(1.3, "melt").event(2.3, "melt2").event(3.1, "sink")
 
 
 def clips():
