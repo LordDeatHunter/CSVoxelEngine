@@ -58,6 +58,8 @@ public static class MountMoveRules
             return MoveVerdict.Accepted;
         }
         if (BoxSweep.IsColliding(center, half, chunks)) return MoveVerdict.Rejected;
+        // A mount that was wedged where it last stood rose out of it as the ride does, so its rise counts from there
+        previousFeet = MountMotion.Unwedged(spec, half, previousFeet, chunks);
 
         var verdict = spec.Flies
             ? JudgeFlight(previousFeet, feet, gapSeconds, spec, chunks)

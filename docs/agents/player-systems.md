@@ -159,7 +159,10 @@ player's climb is derived on each client from the mirrored cells: an airborne re
 (`TamingInteraction` -> `Rides.TryMount`; taming and saddles are in "Taming and mounts" in entities.md). The ride is
 `Player/Riding/`: `RideSession` (on `Camera.Ride`) reads the keys and steps the mount through `MountMotion.Step`, the
 camera sits at the seat (`MountMotion.EyeOverFeet`: the seat top plus the rider's hip-to-eye height) and the mount is
-carried there (`Animal.Carry`, its gait from its speed). A ground mount (the camel) is steered by WASD along the
+carried there (`Animal.Carry`, its gait from its speed); the head motion, the F5 shoulder offset and the eye's fluid
+state still update every frame (`RideSession.Update`). A mount whose ridden box (the body plus the rider over it)
+starts wedged in a ledge its own narrower body cleared rises out of it first (`MountMotion.Unwedged`, up to
+`TamingConfig.UnwedgeBlocks`), and the server's judge counts the rise from there. A ground mount (the camel) is steered by WASD along the
 camera's yaw at its `speed` (faster than a sprint), steps up full blocks, jumps on Space and swims slowly, floating
 near the surface (`swim`). A flyer (the dragonfly) flies where the camera points, Space climbs and Shift dives, it
 hovers when no key is held, may not rise past `ceiling` blocks over the ground below it (it sinks back down,

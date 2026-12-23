@@ -9,6 +9,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
@@ -408,6 +409,23 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} chest {(step.On ? "open" : "closed")}");
                 Advance();
                 break;
+
+            case "tame":
+            {
+                // A feeding's lucky roll on demand: the nearest animal of that kind (a wild one with "wild") is tamed
+                // and saddled if asked, so a ride can be filmed without a run of failed feedings
+                var eye = world.Camera.Position;
+                var animal = world.Mobs.OfType<Animal>()
+                                 .Where(a => a.Type.Name == step.Entity && !a.IsDying && (step.Mode != "wild" || !a.IsTamed))
+                                 .MinBy(a => Vector3.DistanceSquared(a.Position, eye))
+                             ?? throw new InvalidOperationException($"Step {_step + 1} tames a {step.Entity}, but none is near.");
+                if (!animal.IsTamed) animal.Tame("");
+                if (step.On) animal.Bond!.Saddled = true;
+                if (step.Pos is { } at) animal.TeleportTo(at);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tame {step.Entity}{(step.On ? " (saddled)" : "")}");
+                Advance();
+                break;
+            }
 
             case "chestwobble":
             {

@@ -458,6 +458,17 @@ public sealed class VisualScenario
             },
             "chest" => ReadChest(element, index),
             "chestwobble" => new VisualStep { Op = "chestwobble", Pos = ReadPos(element, index, "chestwobble") },
+            // On is the saddle here ("saddle", off by default), Mode "wild" picks only among untamed ones ("wild": true);
+            // Pos (optional) is where the animal is put
+            "tame" => new VisualStep
+            {
+                Op = "tame",
+                Entity = element.TryGetProperty("entity", out var tamed) ? tamed.GetString()
+                    : throw new InvalidOperationException($"Step {index} (tame) needs 'entity'."),
+                On = element.TryGetProperty("saddle", out var saddle) && saddle.GetBoolean(),
+                Mode = element.TryGetProperty("wild", out var wild) && wild.GetBoolean() ? "wild" : null,
+                Pos = element.TryGetProperty("pos", out _) ? ReadPos(element, index, "tame") : null,
+            },
             "chestrow" => new VisualStep
             {
                 Op = "chestrow",

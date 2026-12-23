@@ -283,8 +283,9 @@ public class PlayerModel
     /// </summary>
     public void SetLedge(float? progress, float wallYaw, float lookYaw) => Ledge.Set(progress, wallYaw, lookYaw);
 
-    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot.</summary>
-    public void SetRide(Entities.Taming.MountKind? kind) => Ride.Set(kind);
+    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot, and the yaw (degrees) it
+    /// faces, which the seated body turns to.</summary>
+    public void SetRide(Entities.Taming.MountKind? kind, float seatYaw) => Ride.Set(kind, seatYaw);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
@@ -545,6 +546,8 @@ public class PlayerModel
     internal float DrawnBodyYaw(float yawDeg)
     {
         var free = BodyYawLags && _lookKnown ? _bodyYaw : yawDeg;
+        // A rider's body faces its mount as the seat blends in; the head still turns to the look
+        free += WrapDegrees(Ride.SeatYaw - free) * Ride.Blend;
         // A ledge turns the body to its wall as its pose blends in, and back to the free yaw as it blends out
         return free + WrapDegrees(Ledge.WallYaw - free) * Ledge.Blend;
     }

@@ -41,12 +41,21 @@ internal sealed class RidePose
     /// <summary>How far each thigh turns out from the body's middle, in radians (0 on foot).</summary>
     public float LegSpread => Blend * (_shown == MountKind.Flying ? FlySpread : WalkSpread);
 
-    /// <summary>Sets the mount ridden (null on foot).</summary>
-    public void Set(MountKind? kind)
+    /// <summary>The way the mount faces, in degrees (the camera's yaw convention): the seated body turns to it by
+    /// <see cref="Blend"/> while the head stays free to look around.</summary>
+    public float SeatYaw { get; private set; }
+
+    /// <summary>Sets the mount ridden (null on foot) and the way it faces (<see cref="YawOf"/>).</summary>
+    public void Set(MountKind? kind, float seatYaw)
     {
         _target = kind;
-        if (kind is { } k) _shown = k;
+        if (kind is not { } k) return;
+        _shown = k;
+        SeatYaw = seatYaw;
     }
+
+    /// <summary>A mob's facing (radians, <see cref="Entities.Mob.Facing"/>) as a body yaw in degrees.</summary>
+    public static float YawOf(float facing) => -90f - MathUtils.ToDegrees(facing);
 
     /// <summary>Eases the seat in or out.</summary>
     public void Step(float deltaTime) =>

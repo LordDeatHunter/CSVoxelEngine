@@ -7,6 +7,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
+using VoxelEngine.Player.Posing;
 
 namespace VoxelEngine.Player.Riding;
 
@@ -179,7 +180,7 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         {
             var mount = MountOf(remote.Id);
             remote.Ride(mount is { Type.Mount: { } spec }
-                ? (mount.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f), spec.Kind)
+                ? (mount.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f), spec.Kind, RidePose.YawOf(mount.Facing))
                 : null);
         }
     }

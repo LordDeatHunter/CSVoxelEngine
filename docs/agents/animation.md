@@ -272,8 +272,10 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
 - **Riding** (`Posing/RidePose.cs`, `PlayerModel.SetRide`): a rider sits astride, thighs forward and spread down the
   mount's sides (`BodyPartMatrices` rolls each thigh out by `RidePose.LegSpread`), knees bent and both hands forward
   on the reins; a flyer's rider tucks its knees higher and leans well forward over the neck. The pose eases in and out
-  (`RidePose.Step`, a damp) and is laid over the gait after the swim pose (`PoseBuilder`). The local player gets it from
-  `Camera.Ride` and a remote one from its mount's bond (`RemotePlayer.Ride`); DevStudio's `RIDE` and `FLY RIDE` modes
+  (`RidePose.Step`, a damp) and is laid over the gait after the swim pose (`PoseBuilder`). While it is on, the body
+  faces the way the mount does (`RidePose.SeatYaw`, from `RidePose.YawOf(mount.Facing)`, blended into
+  `PlayerModel.DrawnBodyYaw`), so looking around turns only the head. The local player gets it from
+  `Camera.Ride` and a remote one from its mount's bond and facing (`RemotePlayer.Ride`); DevStudio's `RIDE` and `FLY RIDE` modes
   preview both.
 - **Player model** (`PlayerModel.cs`): the existing `Pose` is post-processed by `SwimPose.ApplySwim` and
   `SecondaryMotion.ApplyMods` (`ComputeMods`): a landing dip spring (knees, hips, torso, root drop), crouch

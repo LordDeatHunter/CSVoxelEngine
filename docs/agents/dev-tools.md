@@ -18,6 +18,13 @@ the stab. `towerclear` (`{ "op": "towerclear", "floor": k }`, floor 0 by default
 (`ChestLids.Wobble`; ignored while its lid is open or moving), which nothing in play triggers yet;
 `visual-examples/chests.json` films it with the lid's open and close.
 
+`tame` (`{ "op": "tame", "entity": "camel", "saddle": true, "wild": true, "pos": [x, y, z] }`) tames the animal of that
+kind nearest the camera (only an untamed one with `"wild"`) as a lucky feeding would, owned by the singleplayer
+player, puts a saddle on it with `"saddle"` and moves it to the body center `pos` when given, so a ride can be filmed
+without waiting on the feeding's odds; `visual-examples/mounts.json` (`VOXEL_TIME=147`) uses it to film feeding, a
+saddle going on, a camel ridden in first person and from the shoulder, getting off, a dragonfly flown and landed, and a
+tamed camel without a saddle.
+
 The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same working-directory
 rule) previews held items, entities and trees and edits the quest graphs. Its left panel has four tabs. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**

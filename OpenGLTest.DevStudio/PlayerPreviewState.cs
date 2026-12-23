@@ -291,7 +291,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
             DevStudioProgram.BodyYaw);
         // In the saddle exactly as the world sets it from the ride (LocalPlayer, RemotePlayer.Ride)
-        _model.SetRide(Mode switch { Ride => MountKind.Ground, FlyRide => MountKind.Flying, _ => null });
+        _model.SetRide(Mode switch { Ride => MountKind.Ground, FlyRide => MountKind.Flying, _ => null },
+            DevStudioProgram.BodyYaw);
 
         switch (Mode)
         {

@@ -176,6 +176,26 @@ public sealed class RidingTests
     }
 
     [Fact]
+    public void AMountWedgedBesideALedgeRidesOffItAndIsNotRefused()
+    {
+        var chunks = OpenGround();
+        var spec = SpecOf(Deer.CamelName);
+        var (halfWidth, height) = BodyOf(Deer.CamelName);
+        // A one-block ledge the ridden box's flank stands inside (a mob's own narrower body can stand so)
+        for (var z = 0; z < Chunk.Size; z++)
+            SetStone(chunks, 9, 1, z);
+        var feet = new Vector3(9f - halfWidth * 0.5f, 1f, 8f);
+        var half = MountMotion.HalfExtentsOf(spec, halfWidth);
+        Assert.True(BoxSweep.IsColliding(MountMotion.BoxCenterOf(spec, feet), half, chunks));
+
+        var motion = new MountMotion(spec, halfWidth, height, feet, 0f);
+        var verdicts = RideAndJudge(motion, spec, halfWidth, new RideInput(1f, 0f, -Vector3.UnitX, false, false, false), 1f,
+            chunks);
+        Assert.True(motion.Feet.X < feet.X - 3f, $"the camel stayed wedged at {motion.Feet}");
+        Assert.All(verdicts, v => Assert.Equal(MoveVerdict.Accepted, v));
+    }
+
+    [Fact]
     public void AMoveIntoAWallIsRefused()
     {
         var chunks = OpenGround();

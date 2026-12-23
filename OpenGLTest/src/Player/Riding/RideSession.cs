@@ -70,6 +70,10 @@ internal sealed class RideSession
 
         _motion.Step(input, deltaTime, chunks);
         Place(camera);
+        // The view rig as on foot: no bob of the rider's own, the F5 camera pulled back from the seat
+        camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
+        camera.UpdateShoulderOffset(chunks, deltaTime);
+        camera.RefreshEyeWaterState(chunks);
     }
 
     /// <summary>Puts the rider where a server's correction says its eye is: the mount under it, at rest.</summary>

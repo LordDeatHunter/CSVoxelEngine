@@ -31,6 +31,8 @@ public sealed class MountMotion
     // A flyer settles on the ground when it is let down within this of it
     private const float LandingBlocks = 0.08f;
     private const float FallCap = 40f;
+    // The lift a wedged mount is freed in
+    private const float UnwedgeStep = 0.05f;
 
     private readonly MountSpec _spec;
     private readonly float _halfWidth;
@@ -94,10 +96,28 @@ public sealed class MountMotion
         _velocity = Vector3.Zero;
     }
 
+    /// <summary>
+    /// Where a mount of <paramref name="spec"/> with the box <paramref name="half"/> stands free: its
+    /// <paramref name="feet"/> when the ridden box is clear there, else the lowest height up to
+    /// <see cref="TamingConfig.UnwedgeBlocks"/> above them where it is (a camel that stood beside a ledge its own body
+    /// cleared but its rider's does not), else <paramref name="feet"/> again. The ride and the server's judge share it.
+    /// </summary>
+    public static Vector3 Unwedged(MountSpec spec, Vector3 half, Vector3 feet, ChunkManager chunks)
+    {
+        if (!BoxSweep.IsColliding(BoxCenterOf(spec, feet), half, chunks)) return feet;
+        for (var lift = UnwedgeStep; lift <= TamingConfig.UnwedgeBlocks; lift += UnwedgeStep)
+        {
+            var up = feet + new Vector3(0f, lift, 0f);
+            if (!BoxSweep.IsColliding(BoxCenterOf(spec, up), half, chunks)) return up;
+        }
+        return feet;
+    }
+
     /// <summary>One frame of the ride.</summary>
     public void Step(in RideInput input, float deltaTime, ChunkManager chunks)
     {
         if (deltaTime <= 0f) return;
+        Feet = Unwedged(_spec, HalfExtentsOf(_spec, _halfWidth), Feet, chunks);
         if (_spec.Flies) StepFlight(input, deltaTime, chunks);
         else StepGround(input, deltaTime, chunks);
         Facing = FacingAfter(Facing, new Vector2(_velocity.X, _velocity.Z), input.Forward < 0f);

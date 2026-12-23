@@ -79,4 +79,8 @@ public static class TamingConfig
 
     /// <summary>Blocks a flying mount may be judged over its ceiling before a further rise is refused.</summary>
     public const float CeilingSlackBlocks = 1.5f;
+
+    /// <summary>How far a mount whose ridden box starts wedged (the rider's height over it reaching into a ledge its
+    /// own body cleared) is lifted to the first free height, blocks; past it the mount stays where it is.</summary>
+    public const float UnwedgeBlocks = 1.1f;
 }
