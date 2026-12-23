@@ -247,6 +247,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   target rouses
         VolcanoGarrisons.cs    # which halls have been roused and how long each stays quiet
         VolcanoBoss.cs         # the boss's summoning: an ember heart in the lava opening raises the Magma Elemental
+        VolcanoDeck.cs         # the arena deck's breakable cells: cracked, glowing, fallen by the fight, grown back with none on
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses

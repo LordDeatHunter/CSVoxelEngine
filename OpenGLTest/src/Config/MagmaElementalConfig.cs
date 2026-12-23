@@ -51,7 +51,7 @@ public static class MagmaElementalConfig
     // --- The fight's bounds ---
     // A target is in the fight inside ArenaRadius of the axis, between ArenaBelow under the lava and ArenaAbove over it (the
     // chamber's roof: the shaft over it is outside).
-    // With nobody in the fight for ResetSeconds it heals, returns to phase 1 and sleeps in the opening; it wakes (the
+    // With nobody in the fight for ResetSeconds it heals, returns to phase 1 and sleeps in the well; it wakes (the
     // entrance) when a target comes within WakeRadius.
     public const float ArenaRadius = WorldGenerationConfig.VolcanoChamberRadius;
     public const float ArenaBelow = 3f;
@@ -111,10 +111,10 @@ public static class MagmaElementalConfig
     public const float BoulderKnockbackSpeed = 4f;
     public const float BoulderKnockbackLift = 3f;
 
-    // --- Surge: a wave of magma down an arm ---
-    // The arm is marked in SurgeSegmentBlocks segments; the front starts at the tip at the clip's impact and takes
-    // SurgeSegmentSeconds a segment toward the ring. A segment's front catches grounded targets on it (SurgeMargin past
-    // the arm's edge); a jump clears it. From phase 2 the opposite arm surges too.
+    // --- Surge: a wave of magma down a walk ---
+    // The walk is marked in SurgeSegmentBlocks segments; the front starts at its gallery end at the clip's impact and
+    // takes SurgeSegmentSeconds a segment toward the deck's rim. A segment's front catches grounded targets on it
+    // (SurgeMargin past the walk's edge); a jump clears it. From phase 2 the opposite walk surges too.
     public const float SurgeSegmentBlocks = 3f;
     public const float SurgeSegmentSeconds = 0.24f;
     public const float SurgeMargin = 0.4f;
@@ -123,8 +123,8 @@ public static class MagmaElementalConfig
     public const float SurgeKnockbackLift = 6f;
     public const float SurgeBurnScale = 1f;
 
-    // --- Eruption: the ring bursts in order ---
-    // The ring's EruptSectors sectors burst one after another from the focus' own, EruptGapSeconds[phase - 1] apart, the
+    // --- Eruption: the deck's round part bursts in order ---
+    // Its EruptSectors sectors (well to rim) burst one after another from the focus' own, EruptGapSeconds[phase - 1] apart, the
     // first at the clip's impact; each shows its fill for the last EruptFillSeconds. A burst throws whoever stands in it.
     public const int EruptSectors = 8;
     public static readonly float[] EruptGapSeconds = [0.4f, 0.34f, 0.28f];

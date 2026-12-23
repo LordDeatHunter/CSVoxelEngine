@@ -379,6 +379,12 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
+- [ ] **Magma Elemental stem** — the `stem` cube under `magma_elemental.bbmodel`'s foot and its side (44x46 px at 64,190 in the
+  skin and in `entities_emissive/magma_elemental.png`): a plain square column of running magma written by
+  `tools/add-magma-elemental-stem.py` (runs once). A modeled, rounder stem that widens into the lava would read better.
+- [ ] **Breaking deck tiles** — `blocks/cracking_basalt.png`, `blocks/breaking_basalt.png` and
+  `blocks_emissive/breaking_basalt.png`: the cobbled basalt tile with drawn cracks (dull red, then wide and glowing), by
+  `tools/generate-breaking-basalt-art.py`.
 - [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `under`, `entrance`, `emerge`, `submerge`, `slam_r/l`,
   `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `lance`, `barrage`, `geyser`, `slump`, `spent`, `enrage` and `death` are keyed by
   `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each

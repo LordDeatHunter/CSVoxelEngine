@@ -468,8 +468,9 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
 - **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
-  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a molten column
-  whose flared foot stands under the surface, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
+  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall on a 3-block stem of running
+  magma (`stem`, one cube under the foot, added by `tools/add-magma-elemental-stem.py`; the rig is drawn `StandRise` over
+  the lava, so the stem reaches down into it), legless: a molten column with a flared foot, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
   y = 0 is the lava surface and the model has no puddle of its own: it stands in the real lava, its base reaching 8 px
   under it, and the lava shows where it is (the lava stirs, see "Volcano dungeon mobs"). Top-level `Body` rises and
   sinks as a whole; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` >

@@ -859,6 +859,7 @@ OpenGLTest/
         MagmaArena.cs          # the chamber as the fight reads it: center, lava height, arms, stations, sectors, footing
         MagmaBreaks.cs         # GL-free: which breakable arena pieces are cracked or gone: the cap, the crack warning, mending
         MagmaBreakStage.cs     # Whole / Cracked / Glowing / Gone
+        MagmaGroundAttacks.cs  # GL-free: the surge down a walk and the eruption round the deck, laid as marks
         MagmaPhrases.cs        # the phrase book per phase and the rule that picks the next phrase
         MagmaRanged.cs         # GL-free: where its ranged attacks land (the lance's fan, the barrage's row, the ground under a fighter)
         MagmaMark.cs           # one ground mark of an attack: kind, outline, clock; Covers and its GroundMark
