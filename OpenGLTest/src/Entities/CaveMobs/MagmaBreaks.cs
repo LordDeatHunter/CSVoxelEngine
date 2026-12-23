@@ -65,10 +65,15 @@ public sealed class MagmaBreaks(int pieces)
         }
     }
 
+    /// <summary>Whether the pieces have been taken as the world holds them (<see cref="Adopt"/>) since the fight last
+    /// began: a fight that starts over, or one a save brought back, finds the deck as it was left.</summary>
+    public bool Surveyed { get; set; }
+
     /// <summary>The fight is over or starts over: every piece that is not whole is whole again (listed in
-    /// <see cref="Changed"/>, to be grown back).</summary>
+    /// <see cref="Changed"/>, to be grown back), and the deck is to be surveyed anew when it next begins.</summary>
     public void MendAll()
     {
+        Surveyed = false;
         for (var piece = 0; piece < _stages.Length; piece++)
             if (_stages[piece] != MagmaBreakStage.Whole) Set(piece, MagmaBreakStage.Whole);
     }

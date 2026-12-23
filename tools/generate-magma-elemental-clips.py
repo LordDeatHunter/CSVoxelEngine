@@ -313,7 +313,7 @@ def enrage():
 
 DOWN_SPINE = (-35, -40, -40, 0)
 # How far under the lava's surface the body rests while it is down: all of it, raised arms included
-DEEP = (0, -150, 0)
+DEEP = (0, -200, 0)
 UP = (0, 0, 0)
 
 

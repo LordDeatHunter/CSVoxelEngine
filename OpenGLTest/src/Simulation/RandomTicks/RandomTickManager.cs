@@ -51,6 +51,10 @@ public sealed class RandomTickManager
 
     private readonly RandomTickCells _cells;
 
+    /// <summary>The full edit path its changes go through, for another simulation that swaps a cell's block the same
+    /// way (the volcano arena's breaking deck) between its own <c>BeginFrame</c> and <c>FlushDirty</c>.</summary>
+    internal RandomTickCells Cells => _cells;
+
     // How far into the current pass the walk is, in RadiusOffsets entries, and the part of an entry it is still owed
     private int _next;
     private float _owed;

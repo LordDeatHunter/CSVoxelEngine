@@ -1,0 +1,11 @@
+{
+  // Cracking Basalt: a piece of the volcano arena's hanging deck that the Magma Elemental's blow has cracked
+  // (Simulation/Caves/VolcanoDeck): it still carries, and it turns into breaking_basalt before it falls. Never
+  // generated, never dropped. Tile is placeholder art (tools/generate-breaking-basalt-art.py, USER_TODO.md).
+  "name": "Cracking Basalt",
+  "model": { "parent": "block/cube_all", "textures": { "all": "cracking_basalt" } },
+  "sfx": "hit_rock",
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "loot": "none"
+}

@@ -46,6 +46,7 @@ internal sealed class MobDirector
     private readonly WildlifeManager? _wildlife;
     private readonly CaveMobManager? _caveMobs;
     private readonly VolcanoBoss? _volcanoBoss;
+    private readonly VolcanoDeck? _volcanoDeck;
     private readonly SkeletonManager? _skeletons;
     private readonly SkeletonKingManager? _kings;
     private readonly SandwormManager? _sandworms;
@@ -93,6 +94,8 @@ internal sealed class MobDirector
         _caveMobs = caveMobs;
         // The arena's boss is summoned from the authoritative drops, so only where the world is authoritative
         if (caveMobs != null && !clientMode) _volcanoBoss = new VolcanoBoss(caveMobs, dropManager);
+        // Its heavy blows break pieces of the arena's deck, and they grow back, through the full edit path
+        if (caveMobs != null && !clientMode) _volcanoDeck = new VolcanoDeck(caveMobs, world.RandomTicks.Cells, dropManager);
         _skeletons = skeletons;
         _kings = kings;
         _sandworms = sandworms;
@@ -239,6 +242,7 @@ internal sealed class MobDirector
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
+            _volcanoDeck?.Update((float)deltaTime, _chunkManager, _mobTargets);
             // The spider dens wake round whoever stands in one: sacs burst now and then, the broodmother rises
             _world.Dens?.Update((float)deltaTime, _chunkManager, _mobTargets, LightingTime,
                 (cell, target) => _world.Edits.RemoveBlock(cell, ContextOf(target), predicted: false));

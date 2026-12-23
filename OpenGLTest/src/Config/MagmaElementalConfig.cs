@@ -9,9 +9,11 @@ namespace VoxelEngine.Config;
 public static class MagmaElementalConfig
 {
     // --- The body ---
-    // Up it stands Height tall; down it is under the lava, a body SubmergedHeight tall at the surface that takes no damage. Its bar shows within
-    // BossBarRangeBlocks.
-    public const float Height = 6f;
+    // Up it stands on a stem of magma StandRise over the lava it rose from (the arena's deck hangs that high, so its
+    // arms work at the deck's level), Height tall from the lava to its crest; down it is under the lava, a body
+    // SubmergedHeight tall at the surface that takes no damage. Its bar shows within BossBarRangeBlocks.
+    public const float StandRise = WorldGenerationConfig.VolcanoArenaDeckRise;
+    public const float Height = 6f + StandRise;
     public const float SubmergedHeight = 0.8f;
     public const float HalfExtent = 1.6f;
     public const float BossBarRangeBlocks = 64f;
@@ -146,9 +148,9 @@ public static class MagmaElementalConfig
 
     // --- The ranged set (MagmaRanged): standing far off is no safer than standing close ---
     // Lance: a jet along a strip from LanceStart out of the body to LanceLength, LanceHalfWidth to either side, toward
-    // the farthest target, as tall as the chamber; LanceFan[phase - 1] of them, LanceFanDegrees apart. Step aside.
+    // the farthest target (wall to wall from any bay, so the gallery is in it), as tall as the chamber; LanceFan[phase - 1] of them, LanceFanDegrees apart. Step aside.
     public const float LanceStart = 2f;
-    public const float LanceLength = 46f;
+    public const float LanceLength = 2f * WorldGenerationConfig.VolcanoChamberRadius;
     public const float LanceHalfWidth = 1.2f;
     public static readonly int[] LanceFan = [1, 1, 3];
     public const float LanceFanDegrees = 14f;
@@ -177,10 +179,16 @@ public static class MagmaElementalConfig
     // --- Breaking the platforms (MagmaBreaks) ---
     // A heavy blow cracks the breakable piece of platform it lands on; the cracks show for BreakCrackSeconds, glowing
     // for the last BreakGlowSeconds of them, before the piece falls, and at most BreakCap[phase - 1] pieces are cracked
-    // or gone at once, so there is always ground left to fight on alone. Everything grows back when the fight resets.
+    // or gone at once, so there is always ground left to fight on alone. Everything grows back when the fight ends.
     public static readonly int[] BreakCap = [1, 2, 4];
     public const float BreakCrackSeconds = 4f;
     public const float BreakGlowSeconds = 1.5f;
+    // With no fight on, the deck grows back DeckMendCells cells every DeckMendSeconds, piece after piece
+    // (Simulation/Caves/VolcanoDeck); a piece with more than DeckGoneShare of its cells missing counts as gone when a
+    // fight finds it so.
+    public const int DeckMendCells = 6;
+    public const float DeckMendSeconds = 0.1f;
+    public const float DeckGoneShare = 0.5f;
 
     /// <summary>The index a 1-based phase reads the per-phase tables at.</summary>
     public static int PhaseIndex(int phase) => System.Math.Clamp(phase, 1, 3) - 1;
