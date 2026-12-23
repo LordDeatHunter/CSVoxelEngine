@@ -572,6 +572,30 @@ public sealed class VisualScenarioTests
         Assert.Equal(["element/fire", "shape/projectile", "modifier/not_registered"], scenario.Steps[0].Parts);
     }
 
+    [Fact]
+    public void AChannelStepNeedsItsSecondsAndTakesAnOptionalSweepSpellAndShots()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "channel", "seconds": 1.5 },
+              { "op": "channel", "seconds": 2, "yaw": -60, "pitch": 5, "parts": ["element/fire", "shape/beam"],
+                "shots": 6, "shotAt": 0.5, "name": "sweep", "hideHud": true },
+            ] }
+            """, "tour");
+        var hold = scenario.Steps[0];
+        Assert.Null(hold.Yaw);
+        Assert.Empty(hold.Parts);
+        Assert.Equal(0, hold.Shots);
+
+        var sweep = scenario.Steps[1];
+        Assert.Equal((-60f, 5f), (sweep.Yaw, sweep.Pitch));
+        Assert.Equal(["element/fire", "shape/beam"], sweep.Parts);
+        Assert.Equal((6, 0.5f, "sweep", true), (sweep.Shots, sweep.ShotAt, sweep.ShotName, sweep.HideHud));
+
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "channel" }] }""", "bad"));
+    }
+
     [Theory]
     [InlineData("""{ "op": "cast" }""")]
     [InlineData("""{ "op": "cast", "parts": [] }""")]

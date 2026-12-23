@@ -103,6 +103,13 @@ public sealed class VisualStep
     /// recipe order (resolved at run time).</summary>
     public string[] Parts { get; init; } = [];
 
+    /// <summary>How many consecutive frames a <c>channel</c> step saves as screenshots (0 for none), starting
+    /// <see cref="ShotAt"/> seconds into the hold.</summary>
+    public int Shots { get; init; }
+
+    /// <summary>Seconds into a <c>channel</c> step its first screenshot is taken.</summary>
+    public float ShotAt { get; init; }
+
     /// <summary>The [E] panel tab a <c>tab</c> step opens (<c>blocks</c>, <c>tools</c>, <c>misc</c> or
     /// <c>crafting</c>), or the settings tab a <c>menu</c> step shows (<c>general</c> or <c>graphics</c>).</summary>
     public string? Tab { get; init; }
@@ -526,6 +533,18 @@ public sealed class VisualScenario
                     ? markName.GetString()!.Trim()
                     : throw new InvalidOperationException($"Step {index} (mark) needs 'name'."),
             },
+            "channel" => new VisualStep
+            {
+                Op = "channel",
+                Seconds = ReadSeconds(element, index),
+                Yaw = ReadOptionalFloat(element, "yaw"),
+                Pitch = ReadOptionalFloat(element, "pitch"),
+                Parts = element.TryGetProperty("parts", out _) ? ReadCast(element, index).Parts : [],
+                Shots = Math.Max(0, ReadInt(element, "shots")),
+                ShotAt = ReadOptionalFloat(element, "shotAt") ?? 0f,
+                ShotName = element.TryGetProperty("name", out var channelName) ? channelName.GetString() ?? "shot" : "shot",
+                HideHud = element.TryGetProperty("hideHud", out var channelHide) && channelHide.GetBoolean(),
+            },
             "screenshot" => new VisualStep
             {
                 Op = "screenshot",
@@ -533,7 +552,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
         };
     }
 

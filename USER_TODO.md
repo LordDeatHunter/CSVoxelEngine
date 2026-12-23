@@ -82,8 +82,16 @@ transparency around the shape.
 
 ### Staffs
 
-- [ ] **Crystal staff** — `crystal_staff.png`. Keep it visually above the wooden staff (the
-  `advanced` tier).
+- [ ] **Staff models** — `models/item/wooden_staff.bbmodel` (a crooked branch bound with cord, a veined stone wedged in
+  its fork, a bone-and-feather charm) and `models/item/crystal_staff.bbmodel` (a dark turned shaft, steel bands and
+  claw, a floating crystal mesh), both built in Blockbench over MCP with a generated 64x64 skin embedded. A replacement
+  keeps the model upright (head toward +Y), the grip at the origin with the long foot of the shaft below it, 16 units
+  to the block, and a locator named `tip` where the magic leaves (without one the highest point on the axis is used).
+  A glowing staff glows by its skin's brightness, so keep everything but the glowing part mid-toned or darker. Keep
+  the crystal staff visually above the wooden one (the `advanced` tier).
+- [ ] **Staff icons** — `wooden_staff.png`, `crystal_staff.png` and their `items_emissive/` masks, from
+  `tools/generate-staff-sprites.py` (32x32, the same staff as the model, head to the top right; the mask marks the
+  stone's veins and the crystal). Remove the generator when they are hand-drawn.
 
 ### Consumables
 
@@ -391,7 +399,7 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Tower altar gems** — `tower_altar_top.png`.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
-  `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
+  `lava_bucket.png` (the staffs' masks are generated with their icons, see "Staffs").
 - [ ] **Magma Elemental foot** — `foot_1..3` (three tiers of melt under the skirt, widest at the lava) and `waist_core` in
   `magma_elemental.bbmodel`, with their sides in the skin's lower right corner (from x 48, y 190) and in the emissive mask,
   cut from the skirt's own plates by `tools/build-magma-elemental-foot.py` (re-runnable; it clears and repaints that corner).

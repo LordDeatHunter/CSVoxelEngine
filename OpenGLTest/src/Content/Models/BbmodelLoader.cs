@@ -27,6 +27,10 @@ public sealed class BbmodelData
     public int ResolutionWidth = 64;
     public int ResolutionHeight = 64;
     public readonly Dictionary<string, BbmodelPart> Parts = new(StringComparer.Ordinal);
+
+    /// <summary>The project's locators by name, each a point in model space (blocks): a spot the game looks up, like
+    /// the <c>tip</c> a staff's magic leaves from (<see cref="HeldModel.Tip"/>). They add no geometry.</summary>
+    public readonly Dictionary<string, Vector3> Locators = new(StringComparer.Ordinal);
     /// <summary>Keyframe clips from the project's <c>animations</c> array, in file order.</summary>
     public readonly List<AnimationClip> Animations = new();
 }
@@ -191,6 +195,11 @@ public static class BbmodelLoader
                 if (!elements.TryGetValue(entry.GetString() ?? "", out var element))
                     throw new InvalidOperationException($"Model '{path}' references missing element '{entry}'.");
                 var owner = data.Parts[group];
+                if (BbmodelGeometry.IsLocator(element))
+                {
+                    data.Locators[NameOf(element)] = BbmodelGeometry.LocatorPoint(element, path, owner.Rest);
+                    continue;
+                }
                 owner.Cubes.Add(BbmodelGeometry.Read(element, path, data, owner.Rest, owner.Pivot));
                 continue;
             }
