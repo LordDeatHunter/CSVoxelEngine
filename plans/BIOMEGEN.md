@@ -1504,6 +1504,10 @@ unchanged); 23 of 300 random chunk columns changed.
   (`AnomalySites`, hashed sites with salt 0x414E4F4D, no new noise): islands, ledges, pillars, needles, sinkholes, slot
   canyons, mushroom rocks and hollow hills appear in old land, so seams appear at the edge of edited chunks there, and
   ruins and towers whose box meets a site move away.
+* **Rock monoliths re-lay their sites (2026-12-23).** Existing Dynamic seeds regenerate their unmodified chunks with the
+  monolith groups (`MonolithSites`, hashed sites with salt 0x4D4F4E4F, no new noise), so seams appear at the edge of
+  edited chunks there; an anomaly within its `LandmarkGap` of a group moves to another spot or cell, and ruins and towers
+  whose box meets a group move away. Spires, arches and waterfalls do not move (the groups keep clear of them).
 * **Desert rock formations re-lay their sites (2026-12-20).** Existing Dynamic seeds regenerate their unmodified desert
   chunks with the formations (`DesertRockSites`, hashed sites with salt 0x44524F4B, no new noise; the paint reads
   `ValueLattice` fields only): buttes, arches, wave rock and cave rocks appear in old desert, so seams appear at the edge of

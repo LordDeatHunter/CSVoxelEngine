@@ -820,7 +820,8 @@ builder (`AnomalyForms`) is tried at the center and then at up to `SpotTries` sp
 first whose ground holds it kept, and the whole box must miss the volcano guards and the erg (`FeatureExclusion`),
 every spire cluster and spire fall, mega arch, sea cliff and waterfall, every hot
 spring and oasis pond (each digs and floods its own pool, which a cut or form would split), and the funky terrain (sampled every
-every spire fall, sea cliff and waterfall, every spire cluster's and mega arch's box by `LandmarkGap` more (so two
+every spire fall, sea cliff and waterfall, every spire cluster's, mega arch's and rock monolith group's box by
+`LandmarkGap` more (so two
 kinds of landmark never crowd one spot), and the funky terrain (`FunkyTerrain.Reshapes`, sampled every
 `FunkySampleBlocks`, since the forms are measured on the plain land height). Every spot a form stands on is dry, not
 ocean (but a coast's shallow sea) and uncut by a ravine or canyon (`TerrainGenerator.CutDepthAt`). The verdict reads
@@ -863,6 +864,46 @@ floating islands, 237 needles, 154 sinkholes, 117 mushroom rock groups, 101 pill
 and 27 slot canyons. **Cost**: an anomaly's chunk column pays about 1.8-2.0 ms in `Compute` against 1.2-1.3 ms plain, other
 columns one cached lookup per chunk column (`PERF.md`). `visual-examples/anomalies.json` (`VOXEL_TIME=147`) films every
 kind. Tests: `AnomalyTests`.
+
+**Rock monoliths** (`WorldGen/Monoliths/`, tuning `MonolithConfig`, Dynamic only), after the Wuyi mountains: rare
+landmark groups of one to three massive freestanding rock towers, fins and domes, the big cousins of the anomalies'
+skinny pillars. **Where** (`MonolithSites`, its own site grid, salt `MONO`): one candidate per `CellBlocks` (384) cell,
+rolled with `Chance` and kept `CellMargin` off the edges, tried at up to `SpotTries` spots of the cell. A spot holds a
+group when it is forest, steppe, savanna, jungle or taiga, below the snow (`SnowColdThreshold`) and the rock line, off an
+extreme range's bare body (`ExtremeRanges.FunkShare`) and a wild massif, away from the Charred province, the lava rivers,
+the volcano cones and guards and the erg, and out of the `SpawnClearRadius`. Every monolith's footprint (sampled every
+`SampleStep`) is dry land of those biomes (no lake or river weight, no sea, desert, wetland or Charred column) uncut by a
+ravine or canyon, its ground spreading at most `MaxGroundSpread` and standing `MinGroundAboveSea` over the sea. The
+group's box misses every spire cluster and mega arch by `LandmarkGap` more, every spire fall, sea cliff, waterfall, hot
+spring and oasis (`AnomalySites.SmallWaterMeets`) and the funky terrain, and no sea column lies within a footprint's
+radius plus one of any monolith (`SeaReach.Meets`). The worldgen anomalies keep their `LandmarkGap` from a group, and
+ruins and battle towers keep out of its box (`MonolithSites.Meets`), never the reverse, so existing spires, arches and
+falls stay where they were. **Shape** (`Monolith`): the main monolith is a **tower** (`TowerShare`; 16-28 across, 1.8-3.2
+times as tall as wide), a **fin** (`FinShare`; a slab 1.8-2.5 times longer than wide) or a **dome** (24-40 across, about
+as tall as wide, its shoulder rounding a third of its height), 40-90 high over the highest ground round its foot; with
+`SecondChance` and `ThirdChance` a lesser one of any kind (`SatelliteMinScale..MaxScale` of the size, never as tall)
+stands beside it, `SatelliteMinGap..MaxGap` from its outline (a negative gap merges them at the foot). The section is an
+ellipse times the low lobes of a `LobedOutline` (`Lobing`), bulging out by up to `MaxBulge` at mid height and leaning up
+to `MaxLean` by the crown; integer-count vertical ribs (`RibDepth`) and a hashed per-column jitter streak the faces,
+`MinClefts..MaxClefts` clefts run down them, up to `MaxLedges` ledges step the face back on one side (green collects on
+the step), and each `BedBlocks` bed shifts by up to `BedJitter`. Over its last few blocks a tower's or fin's section
+rounds in as a superellipse (a tight rounded shoulder) and a dome's over a third of its height, stopping short of the
+point so the crown stays level and wide enough for trees. A talus skirt (`SkirtMinWidth..MaxWidth`, fading over
+`SkirtHeight`) and `MinBoulders..MaxBoulders` boulders out to `BoulderReach` past the outline meet the ground; the body and
+every boulder run straight down under them, so they sit on any slope. The crown stays under the ceiling and at most
+`MaxCrownOverRockLine` over the rock line, so no altitude snow settles on it. **Columns** (`MonolithColumns.Apply`, in
+`Compute` after the mega arches, only with `waterfalls`, never in the probe): the forms' cells are OR-ed into the funky
+bands from each column's ground, a one-cell pinhole filled, every touched column sealed (no cave or ore pocket in the
+rock) and raised to its band top. No cleanup runs (the shape is whole), so a chunk side never splits it. The fill wears
+the biome's cover straight on the stone (a sealed band), so the crown and every ledge are green and the faces bare stone
+banded by the cliff strata; trees root on the crown, and skylight, the map and the far LOD read the real columns, so
+none needs a hook; the server generates the cells and a client receives them like any chunk (nothing on the wire).
+**Frequency** (a 12,288-block square round the origin, 151 km2): seed 1337, 15 groups (22 monoliths) against 93
+skinny-pillar clusters; seed 304621033, 13 groups (20 monoliths). The nearest group to (-6221, -2915) on seed 304621033
+stands at (-7092, -3198), about 915 blocks west, a savanna pair. **Cost**: folding a group into a chunk column costs
+0.1-0.3 ms (per-level tables built once per monolith, the angle terms once per column); other columns pay one cached
+lookup per chunk column (`PERF.md`). `visual-examples/rock-monoliths.json` (`VOXEL_SEED=304621033`, `VOXEL_TIME=147`)
+films six groups from a distance, from the ground and over the crown. Tests: `MonolithTests`.
 
 **Desert rock formations** (`WorldGen/DesertRocks/`, shapes in `WorldGen/Shapes/`, tuning `DesertRockConfig`, Dynamic
 only). Classic desert rock scattered over the open desert: **buttes** (a wide, low `LayeredRock` base of stepped 2-block

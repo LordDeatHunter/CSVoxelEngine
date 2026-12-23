@@ -802,6 +802,13 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SpireColumns.cs        # Compute's hook: the forms' cells OR-ed into the funky bands, water kept clear, the
                                #   cleanup, the raised heights
         SpireFalls.cs          # the fall off a horn's tip as a WaterfallSite: its cached verdict, slot shape and band
+      Monoliths/               # the rock monoliths (see Biomes, "Rock monoliths"; Dynamic only)
+        Monolith.cs            # one tower, fin or dome: lobed ellipse, bulge, lean, ribs, clefts, ledges, beds,
+                               #   shoulder, talus skirt and boulders; per-level tables, Bits per column, Contains
+        MonolithGroup.cs       # one accepted group: its main and lesser monoliths, joint box, Meets and Bits
+        MonolithSites.cs       # the cached group verdict per cell: roll, spot tries, land gates, the forms'
+                               #   footprints, Clear (landmarks, falls, small water, funky terrain, the sea)
+        MonolithColumns.cs     # Compute's hook: the forms' cells OR-ed into sealed funky bands, heights raised
       Arches/                  # the mega arches (see Biomes, "Mega arches"; Dynamic only)
         MegaArch.cs            # one accepted arch: its legs (SweptForms), the roof slab over them along its row
                                #   (vaults, top profile, leg joints), Contains, Bits, RoofSpan, span crowns, midpoints, box
