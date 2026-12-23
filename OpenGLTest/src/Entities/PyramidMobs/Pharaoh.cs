@@ -88,8 +88,9 @@ public sealed class Pharaoh : CaveMob
     /// <inheritdoc />
     public override bool ShowsHealthbar => false;
 
-    /// <inheritdoc />
-    public override float BossBarRange => PyramidMobConfig.PharaohBossBarRangeBlocks;
+    /// <summary>Its boss bar shows once it rises, to players within <see cref="PyramidMobConfig.PharaohBossBarRangeBlocks"/>;
+    /// none while it sits on its throne.</summary>
+    public override float BossBarRange => IsSeated ? 0f : PyramidMobConfig.PharaohBossBarRangeBlocks;
 
     /// <inheritdoc />
     public override float DeathSeconds => PyramidMobConfig.PharaohDeathSeconds;

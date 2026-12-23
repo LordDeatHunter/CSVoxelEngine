@@ -49,6 +49,15 @@ public sealed class PharaohTests
     }
 
     [Fact]
+    public void Its_boss_bar_shows_only_once_it_rises()
+    {
+        var near = Throne + new Vector3(4f, 0f, 0f);
+        Assert.Null(BossSelection.Nearest([_pharaoh], near));
+        _pharaoh.Wake(1);
+        Assert.NotNull(BossSelection.Nearest([_pharaoh], near));
+    }
+
+    [Fact]
     public void Its_pool_grows_with_the_players_it_wakes_for_and_keeps_what_it_lost_seated()
     {
         var alone = _mobs.SpawnPharaoh(Throne + new Vector3(-12f, PyramidMobConfig.PharaohHeight * 0.5f, 0f), 0f)!;
