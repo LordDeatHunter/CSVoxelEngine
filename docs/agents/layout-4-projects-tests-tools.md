@@ -452,8 +452,10 @@ tools/                                # asset generators: models, animation clip
                                       #   cap and palm pad, embedded skin), all from texel grids; USER_TODO.md
   generate-workbench-upgrade-art.py   # the King's Jaw icon, the workbench_saw and workbench_side_jaw models (the plain bench
                                       #   halves plus elements) and their four workbench_* tiles; USER_TODO.md
-  lowpoly_kit.py                      # shared by the fish, king crab and saddle generators: lofts, boxes and plates painted texel by
+  lowpoly_kit.py                      # shared by the fish, king crab, saddle and projectile model generators: lofts, boxes and plates painted texel by
                                       #   texel, packed into one skin and saved as a .bbmodel with its clips; writes nothing
+  generate-projectile-models.py       # the placeholder flight models (an item's `throwModel`): models/item/ember_shard.bbmodel and
+                                      #   bone.bbmodel, skins embedded, in the item sprites' own swatches; USER_TODO.md
   generate-saddle-art.py              # adds the placeholder saddle group to camel.bbmodel and dragonfly.bbmodel and its texels
                                       #   to their skins' empty rows, leaving the rest byte for byte (its header has the rider's
                                       #   seats); run it after generate-critter-models.py; USER_TODO.md; --check

@@ -421,6 +421,7 @@ OpenGLTest/
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
       BladeParser.cs           # an item's blade object -> BladeHold (the grip texel, the sharp side, a flipped hold)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
+      ThrowModelParser.cs      # an item's throwModel object -> ThrowModel (the flight-only shape and how it turns), with its refusals
       TagLoader.cs             # data/tags -> the tag sets; warns on a tool tag no item provides
       TreeSpeciesLoader.cs     # data/trees -> TreeSpeciesRegistry (TreeSpeciesCompiler) and the pixel-rim table
       Blocks/                  # block-side enums and resolved tables (renderer, break, attack, use, biome tint faces)
@@ -487,6 +488,8 @@ OpenGLTest/
         ModelPart.cs, ModelPartParser.cs  # a model's moving parts (`parts`): motion, axis, origin, ratio, travel, drive, curve
         PartPose.cs            # GL-free: a part's matrix from the cell's turn and the machine's work cycle, laid into any placed shape
         HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space
+        ThrowModel.cs          # GL-free: the shape an item flies as and nowhere else (item JSON `throwModel`), with its ThrowFlight
+        ThrowFlight.cs         # how a flying projectile's drawn copy turns: spin, point or tumble
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
         BbmodelGeometry.cs     # rotated boxes and triangle/quad meshes, per-corner UVs and rest bounds
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
