@@ -1,5 +1,5 @@
 {
-  "frameSize": 32,
+  "frameSize": 64,
   "frames": 16,
   "secondsPerFrame": 0.25,
   "loop": true,

@@ -332,23 +332,38 @@ still shines through. It does not register on the greater orb, whose glass sits 
 that much there.
 
 **Effect strips.** `assets/textures/arcana/fx/<name>.png` with `<name>.json` beside it, written by
-`tools/generate-arcana-fx.py` (shapes on the texel grid in the aspect's five swatches plus ink, periodic noise and
-whole turns for motion, an integer hash for variation, so a re-run is byte-identical). A strip is equal square
-frames side by side, frame 0 on the left, hard alpha (0 or 255), at most six colors. The JSON is
-`{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame `frames` would equal
-frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: fire, storm, light, echo,
-time, gravity, the tip glow) or `alpha` (solid things). The files:
+`tools/generate-arcana-fx.py` (the bodies in `arcana_fx_bodies.py`, the impacts in `arcana_fx_impacts.py`, the
+shared drawing kit in `arcana_fx_kit.py`): shapes on the texel grid in the aspect's five swatches, ink and at most
+two extras (smoke, dust, bone), with whole turns and periodic noise for motion and an integer hash for variation.
+The rolling detail of flame, smoke, foam, dust and vapor is cut from two gray noise fields made in Pixel Composer
+and committed under `tools/arcana-fx-src/` (`vapor.png`, `flame.png`, 32 frames of 64x64 each; `build-fields.py`
+builds `fields.pxc` and exports, `pack-fields.py` packs the strips), so a re-run needs no Pixel Composer and is
+byte-identical. A strip is equal square frames side by side, frame 0 on the left, hard alpha (0 or 255), at most
+eight colors. The JSON is `{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame
+`frames` would equal frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: the
+fire, storm, light, echo, time and gravity bodies, the storm, light, echo and time impacts, the tip glow) or
+`alpha` (solid things, and every hit that has smoke, dust or a dark dent in it). The files:
 
-- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (a flame
-  tongue, ice spikes with a passing glint, a jet segment, a rolling boulder, gust streaks, a vine, a bolt segment,
-  a singularity, a beam segment, a lance, a dial bubble, falling chevrons over a ring, a pane, a chewing maw, rings,
-  a spinning shard, a wisp). `water_body`, `light_body`, `air_body`, `growth_body` and `storm_body` run left to
-  right and tile along x, so a jet, beam or chain is the frame repeated along its length.
-- `<aspect>_impact` for the 17, 48x48 frames, 9 frames, a one-shot.
-- `gas`: 32x32, 16 frames, four grays, opaque, seamless in x and y and in time: the alembic's gas, multiplied by
-  the aspect color.
+- `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (flame
+  tongues that break off, ice spikes with a passing glint, a jet segment with foam, a rolling boulder, gust bands
+  that curl over, a vine, a forked bolt segment, a singularity, a beam with a core, streaks and an edge, a barbed
+  lance trailing threads, a dial bubble, falling chevrons over a ring, a pane, a ragged maw from the front that
+  gapes and snaps, rings, a spinning shard, a wisp). `water_body`, `light_body`, `air_body`, `growth_body` and
+  `storm_body` run left to right and tile along x, so a jet, beam or chain is the frame repeated along its length;
+  the generator refuses to write one that does not (it draws each frame again half a frame over and compares).
+- `<aspect>_impact` for the 17, 64x64 frames, 12 to 16 frames, a one-shot, each its own event: flame balls that
+  smoke out, a rime star and splinters, a crown splash, chunks over a dust skirt, an unwinding vortex, tendrils
+  that curl and wither, branching forks, an implosion, a flare, a splatter that drips, a dial strike, a slam with
+  a dent and lifted pebbles, spinning panes, a bite, struck rings, a fan of shards that rings, a spirit coming
+  apart. `water`, `earth` and `gravity` stand on a ground line near the bottom of the frame; the rest are centered.
+- `gas`: 64x64, 16 frames, four close grays, opaque, seamless in x and y and in time: the alembic's gas in lying
+  layers, multiplied by the aspect color.
+- `gas_top`: the same tile with alpha, cut to a rolling surface with a lit rim and wisps above it; seamless in x,
+  and its bottom row is the gas tile's, so it sits on top of a `gas` tile as the surface of a layer.
 - `tip_glow`: 32x32, 8 frames, grays, additive, multiplied by the color of the bound spell.
-- `scan`: 48x48, 14 frames, two sepia inks, a one-shot: brackets stroke in, a line sweeps, the marks break up.
+- `scan`: 48x48, 14 frames, a one-shot: brackets stroke in, a glowing teal line sweeps down and leaves lines of
+  writing, the marks break up. Two sepia inks, each stroke with a one-texel pale edge, so it reads on the book's
+  page and on a dark block alike.
 
 A fused aspect has no strips of its own: it uses its first parent's form, so draw the parent's strip (recolor it
 through the fused aspect's ramp if it should differ; the swatch order of both ramps is the same).

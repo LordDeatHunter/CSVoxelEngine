@@ -1,7 +1,7 @@
 {
-  "frameSize": 48,
-  "frames": 9,
-  "secondsPerFrame": 0.06,
+  "frameSize": 64,
+  "frames": 12,
+  "secondsPerFrame": 0.05,
   "loop": false,
   "blend": "additive"
 }
