@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Scorch;
 using VoxelEngine.WorldGen.Anomalies;
+using VoxelEngine.WorldGen.Monoliths;
 using VoxelEngine.WorldGen.DesertRocks;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
@@ -85,6 +86,8 @@ public static class RuinPlacement
         if (ScorchForms.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a worldgen anomaly
         if (AnomalySites.Meets(x - half, z - half, x + half, z + half)) return false;
+        // Nor on or beside a rock monolith
+        if (MonolithSites.Meets(x - half, z - half, x + half, z + half)) return false;
         // Nor on or in a desert rock formation
         if (DesertRockSites.Meets(x - half, z - half, x + half, z + half)) return false;
         if (WorldGenerationConfig.TowersEnabled && TowerPlacement.Meets(x - half - 1, z - half - 1, x + half + 1, z + half + 1))

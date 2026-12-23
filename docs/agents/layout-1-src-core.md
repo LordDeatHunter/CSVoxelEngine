@@ -278,6 +278,8 @@ OpenGLTest/
       AnomalyConfig.cs         # the worldgen anomalies: cells, chance, spot tries, spawn clearing, coast, open air,
                                #   and each kind's sizes (islands, ledges, pillars, needles, sinkholes, slots and
                                #   bridges, mushroom rocks, hollow hills)
+      MonolithConfig.cs        # the rock monoliths: cells, chance, spot tries, spawn clearing, landmark gap, footprint,
+                               #   ceiling and snow margin, group sizes, tower, fin and dome sizes, the sculpting
       DesertRockConfig.cs      # the desert rock formations: cells, chance, spot tries, desert weight, clearances, the
                                #   kind weights and each kind's sizes, the hollows' roof, the strata warps and region
       FunkyTerrainConfig.cs    # the funky terrain: mask frequency and thresholds, reach, lift, upper and lower
