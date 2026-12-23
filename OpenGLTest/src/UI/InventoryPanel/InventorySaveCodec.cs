@@ -399,6 +399,8 @@ public static class InventorySaveCodec
             dropped.Add($"{name} rarity {data.Rarity}");
             return;
         }
+        // A roll is held to what the rules allow now, so a piece rolled under looser rules (an old save) loads tame
+        var slot = (stack.Item as GearItem)?.Info.Slot ?? GearSlot.Accessory;
         var mods = new List<GearModifier>();
         if (data.Modifiers != null)
             foreach (var entry in data.Modifiers)
@@ -408,8 +410,8 @@ public static class InventorySaveCodec
                     dropped.Add($"{name} modifier {entry?.Stat}");
                     continue;
                 }
-                mods.Add(new GearModifier(stat, Math.Clamp(entry.Value, -GearRoller.MaxModifierValue(stat),
-                    GearRoller.MaxModifierValue(stat))));
+                var max = GearRoller.MaxModifierValue(stat, slot);
+                mods.Add(new GearModifier(stat, Math.Clamp(entry.Value, -max, max)));
             }
         stack.Set(new ModifiersComponent(rarity, mods.ToArray()));
     }

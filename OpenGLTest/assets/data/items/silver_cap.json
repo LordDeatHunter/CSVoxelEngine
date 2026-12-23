@@ -3,5 +3,5 @@
   "name": "Silver Cap",
   "texture": "assets/textures/items/silver_cap.png",
   "rarity": "uncommon",
-  "equip": { "slot": "head", "armor": 3, "set": "silver", "visible": true }
+  "equip": { "slot": "head", "armor": 5, "set": "silver", "visible": true }
 }

@@ -87,4 +87,29 @@ public sealed class TowerRulesTests
         foreach (var done in new[] { false, true })
             Assert.Equal(altar == TowerAltarState.Defeated && !done, TowerRules.CollapseDue(altar, done));
     }
+
+    [Fact]
+    public void ATowersLivingLimitGrowsWithThePlayersNearItUpToATop()
+    {
+        // An empty tower keeps one player's limit, so a player walking in meets the same waves
+        Assert.Equal(TowerRules.LivingLimit(1), TowerRules.LivingLimit(0));
+        var previous = TowerRules.LivingLimit(1);
+        var capped = false;
+        for (var players = 2; players <= 32; players++)
+        {
+            var limit = TowerRules.LivingLimit(players);
+            Assert.True(limit >= previous, $"{players} players");
+            capped |= limit == previous;
+            if (!capped) Assert.True(limit > previous, $"{players} players add room until the top");
+            previous = limit;
+        }
+        Assert.True(capped, "a crowd never raises an endless army");
+    }
+
+    [Fact]
+    public void APlayerCountsAsNearATowerAroundItsWallsAtAnyHeight()
+    {
+        Assert.True(TowerRules.PlayerNear(new Vector3(10.5f, 200f, 0.5f), 0, 0, 10));
+        Assert.False(TowerRules.PlayerNear(new Vector3(10.5f + 4f * MobConfig.TowerPlayerNearMarginBlocks, 5f, 0.5f), 0, 0, 10));
+    }
 }

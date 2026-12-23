@@ -7,6 +7,6 @@
   "hands": 2,
   "use": { "seconds": 1.0, "pose": "bow" },
   "rarity": "rare",
-  "bow": { "ammo": "item/flint_arrow", "speed": 48, "damage": 8, "gravity": 0.6,
+  "bow": { "ammo": "item/flint_arrow", "speed": 48, "damage": 12, "gravity": 0.6,
            "string": { "top": [29, 4], "bottom": [4, 29], "grip": [8, 8], "thickness": 0.6, "color": [226, 214, 236] },
            "webs": { "min": 2, "max": 5, "seconds": 4, "radius": 1.6 } } }

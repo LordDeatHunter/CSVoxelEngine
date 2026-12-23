@@ -6,7 +6,9 @@ namespace VoxelEngine.Items;
 
 /// <summary>
 /// Sums the stats of worn gear (GL-free): each piece's fixed modifiers, the modifiers it rolled, and the bonuses of
-/// every set whose worn piece count reaches them, clamped to what the game allows.
+/// every set whose worn piece count reaches them, clamped to what the game allows. The rolls of one stat worn on
+/// several pieces stack with falloff and a cap (<see cref="StackRolls"/>), so a hand of rolled rings never stacks into
+/// a runaway bonus.
 /// </summary>
 public static class GearStatsCalculator
 {
@@ -15,6 +17,7 @@ public static class GearStatsCalculator
     {
         var total = GearStats.None;
         Dictionary<string, int>? sets = null;
+        Dictionary<GearStat, List<float>>? rolls = null;
         foreach (var stack in worn)
         {
             if (stack.Item is not GearItem gear) continue;
@@ -22,7 +25,11 @@ public static class GearStatsCalculator
                 total = total.With(modifier.Stat, modifier.Value);
             if (stack.Has<ModifiersComponent>())
                 foreach (var modifier in stack.Get<ModifiersComponent>().Modifiers)
-                    total = total.With(modifier.Stat, modifier.Value);
+                {
+                    rolls ??= new Dictionary<GearStat, List<float>>();
+                    if (!rolls.TryGetValue(modifier.Stat, out var values)) rolls[modifier.Stat] = values = [];
+                    values.Add(modifier.Value);
+                }
             if (gear.Info.SetName is { } setName && GearSlots.CountsForSets(gear.Info.Slot))
             {
                 sets ??= new Dictionary<string, int>(StringComparer.Ordinal);
@@ -39,7 +46,34 @@ public static class GearStatsCalculator
                         foreach (var modifier in bonus.Modifiers)
                             total = total.With(modifier.Stat, modifier.Value);
             }
+
+        if (rolls != null)
+            foreach (var (stat, values) in rolls)
+                total = total.With(stat, StackRolls(stat, values));
         return total.Clamped();
+    }
+
+    /// <summary>
+    /// What the rolls of <paramref name="stat"/> on several worn pieces add together: the biggest counts whole, the next
+    /// <see cref="GearConfig.RollStackFalloff"/> of itself, the next that squared, and so on, never past the
+    /// stat's <see cref="GearRoller.RolledCap"/>. A negative roll counts whole. Sorts <paramref name="values"/>.
+    /// </summary>
+    public static float StackRolls(GearStat stat, List<float> values)
+    {
+        values.Sort(static (a, b) => b.CompareTo(a));
+        var sum = 0f;
+        var weight = 1f;
+        foreach (var value in values)
+        {
+            if (value <= 0f)
+            {
+                sum += value;
+                continue;
+            }
+            sum += value * weight;
+            weight *= GearConfig.RollStackFalloff;
+        }
+        return MathF.Min(sum, GearRoller.RolledCap(stat));
     }
 
     /// <summary>The abilities the given worn stacks grant together: the union of each worn piece's own (rolled

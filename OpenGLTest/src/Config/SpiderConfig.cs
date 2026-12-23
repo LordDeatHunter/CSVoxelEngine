@@ -23,7 +23,7 @@ public static class SpiderConfig
     public const float BroodmotherBodySize = 1.5f;
     public const float BroodmotherCrawlSpeed = 2.7f;
     public const float BroodmotherBiteReach = 2.9f;
-    public const int BroodmotherBiteDamage = 33;
+    public const int BroodmotherBiteDamage = 30;
     public const float BroodmotherBiteCooldownSeconds = 1.7f;
     public const float BroodmotherKnockbackSpeed = 7f;
     public const float BroodmotherKnockbackLift = 4f;

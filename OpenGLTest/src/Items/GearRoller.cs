@@ -13,8 +13,10 @@ public readonly record struct RolledGear(ModifiersComponent Modifiers, string Na
 /// Rolls the modifiers of loot gear, a pure function of the piece, its rarity and a seed (GL-free), so a ruin
 /// chest that rolls from the hash of its cell gives the same piece on every machine. A common roll adds nothing; each
 /// tier above adds one more modifier (<see cref="GearConfig.ModifiersPerRarity"/>), picked among the stats that suit
-/// the slot, with a value scaled by the rarity. The piece is named after its strongest roll with a prefix and, from
-/// rare up, a suffix for its second.
+/// the slot (the percent damage and attack speed rarest, <see cref="GearConfig.DamageRollWeight"/>), with a value
+/// scaled by the rarity. Rolls stay small: an accessory rolls <see cref="GearConfig.AccessoryRollShare"/> of what an
+/// armor piece does, and every modifier after the first <see cref="GearConfig.SecondaryRollShare"/> of its range. The
+/// piece is named after its first roll with a prefix and, from rare up, a suffix for its second.
 /// </summary>
 public static class GearRoller
 {
@@ -26,51 +28,91 @@ public static class GearRoller
         [GearStat.MaxHealth, GearStat.MaxMana, GearStat.ManaRegen, GearStat.MoveSpeed, GearStat.MiningSpeed,
             GearStat.AttackSpeed, GearStat.AttackDamage];
 
-    /// <summary>The largest value a modifier of this stat can have, a roll's top range at the top rarity; what a save
-    /// restore clamps to.</summary>
-    public static float MaxModifierValue(GearStat stat) => RoundValue(stat, Range(stat).High * (0.6f + 0.2f * 5));
+    /// <summary>The largest value a modifier of this stat can have on a piece of <paramref name="slot"/>, a first roll's
+    /// top range at the top rarity; what a save restore (and so an old save's rolls, a chest's and a client's copy)
+    /// clamps to.</summary>
+    public static float MaxModifierValue(GearStat stat, GearSlot slot) =>
+        RoundValue(stat, Range(stat).High * RarityScale(Rarity.Legendary) * SlotShare(slot));
 
-    // The one rounding a rolled value gets: whole points for the flat stats, hundredths for the fractions
+    // How much a rarity scales a roll: 0.8 at common, 1.6 at legendary
+    private static float RarityScale(Rarity rarity) => 0.6f + 0.2f * ((int)rarity + 1);
+
+    // An accessory rolls a share of an armor piece's values
+    private static float SlotShare(GearSlot slot) => slot == GearSlot.Accessory ? GearConfig.AccessoryRollShare : 1f;
+
+    // How often a stat is picked against the others: the percent damage and attack speed rarest
+    private static int Weight(GearStat stat) =>
+        stat is GearStat.AttackDamage or GearStat.AttackSpeed ? GearConfig.DamageRollWeight : GearConfig.CommonStatRollWeight;
+
+    // The one rounding a rolled value gets: whole points for the flat stats, hundredths for the fractions, never below
+    // the least step, so no roll reads as nothing
     private static float RoundValue(GearStat stat, float value) =>
-        GearStats.IsFlat(stat) ? MathF.Max(1f, MathF.Round(value)) : MathF.Round(value * 100f) / 100f;
+        GearStats.IsFlat(stat) ? MathF.Max(1f, MathF.Round(value)) : MathF.Max(0.01f, MathF.Round(value * 100f) / 100f);
+
+    /// <summary>The most the rolls of <paramref name="stat"/> worn together add, however many pieces carry it (what
+    /// <see cref="GearStatsCalculator"/> holds the falloff sum to).</summary>
+    public static float RolledCap(GearStat stat) => stat switch
+    {
+        GearStat.Armor => GearConfig.RolledArmorCap,
+        GearStat.MaxHealth => GearConfig.RolledMaxHealthCap,
+        GearStat.MaxMana => GearConfig.RolledMaxManaCap,
+        GearStat.AttackDamage => GearConfig.RolledAttackDamageCap,
+        GearStat.AttackSpeed => GearConfig.RolledAttackSpeedCap,
+        GearStat.MoveSpeed => GearConfig.RolledMoveSpeedCap,
+        _ => GearConfig.RolledOtherFactorCap,
+    };
 
     /// <summary>Rolls <paramref name="gear"/> at <paramref name="rarity"/> from <paramref name="seed"/>.</summary>
     public static RolledGear Roll(GearItem gear, Rarity rarity, ulong seed)
     {
         var count = GearConfig.ModifiersPerRarity[(int)rarity];
         var rng = new SplitMix64(seed ^ ((ulong)gear.Id * 0x9E3779B97F4A7C15UL));
-        var pool = new List<GearStat>(gear.Info.Slot == GearSlot.Accessory ? AccessoryPool : ArmorPool);
+        var slot = gear.Info.Slot;
+        var pool = new List<GearStat>(slot == GearSlot.Accessory ? AccessoryPool : ArmorPool);
         var rolled = new List<GearModifier>(count);
         for (var i = 0; i < count && pool.Count > 0; i++)
         {
-            var stat = pool[rng.NextInt(pool.Count)];
+            var stat = Pick(pool, rng);
             pool.Remove(stat);
-            rolled.Add(new GearModifier(stat, ValueFor(stat, rarity, rng)));
+            var share = SlotShare(slot) * (i == 0 ? 1f : GearConfig.SecondaryRollShare);
+            rolled.Add(new GearModifier(stat, ValueFor(stat, rarity, share, rng)));
         }
         return new RolledGear(new ModifiersComponent(rarity, rolled.ToArray()), NameFor(gear, rolled, rarity));
     }
 
-    // A value from the stat's range, scaled up with rarity
-    private static float ValueFor(GearStat stat, Rarity rarity, SplitMix64 rng)
+    // A stat from the pool, each weighted by how common it is
+    private static GearStat Pick(List<GearStat> pool, SplitMix64 rng)
     {
-        var (low, high) = Range(stat);
-        var tier = (int)rarity + 1;
-        var value = low + (high - low) * rng.NextFloat();
-        value *= 0.6f + 0.2f * tier;
-        return RoundValue(stat, value);
+        var total = 0;
+        foreach (var stat in pool) total += Weight(stat);
+        var roll = rng.NextInt(total);
+        foreach (var stat in pool)
+        {
+            roll -= Weight(stat);
+            if (roll < 0) return stat;
+        }
+        return pool[^1];
     }
 
+    // A value from the stat's range, scaled up with rarity and by the piece's share (its slot, a secondary roll)
+    private static float ValueFor(GearStat stat, Rarity rarity, float share, SplitMix64 rng)
+    {
+        var (low, high) = Range(stat);
+        var value = low + (high - low) * rng.NextFloat();
+        return RoundValue(stat, value * RarityScale(rarity) * share);
+    }
+
+    // A first roll's range on an armor piece at the middle rarity
     private static (float Low, float High) Range(GearStat stat) => stat switch
     {
         GearStat.Armor => (1f, 3f),
-        GearStat.MaxHealth => (5f, 15f),
-        GearStat.MaxMana => (10f, 30f),
-        GearStat.ManaRegen => (0.05f, 0.15f),
-        GearStat.MoveSpeed => (0.02f, 0.06f),
-        GearStat.MiningSpeed => (0.05f, 0.15f),
-        GearStat.AttackSpeed => (0.03f, 0.1f),
-        GearStat.UndeadDamage => (0.05f, 0.15f),
-        _ => (0.03f, 0.1f),
+        GearStat.MaxHealth => (4f, 10f),
+        GearStat.MaxMana => (6f, 16f),
+        GearStat.ManaRegen => (0.03f, 0.08f),
+        GearStat.MoveSpeed => (0.02f, 0.05f),
+        GearStat.MiningSpeed => (0.04f, 0.1f),
+        GearStat.UndeadDamage => (0.03f, 0.08f),
+        _ => (0.01f, 0.03f),
     };
 
     private static string NameFor(GearItem gear, List<GearModifier> rolled, Rarity rarity)

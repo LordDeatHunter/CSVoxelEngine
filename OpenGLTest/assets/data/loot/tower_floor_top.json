@@ -15,9 +15,9 @@
       "chance": 0.9,
       "rolls": { "min": 1, "max": 2 },
       "entries": [
-        { "item": "item/focus_ring", "rarity": { "min": "epic", "max": "legendary" } },
-        { "item": "item/ember_charm", "rarity": { "min": "epic", "max": "legendary" } },
-        { "item": "item/amulet_of_vigor", "rarity": { "min": "epic", "max": "legendary" } }
+        { "item": "item/focus_ring", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/ember_charm", "rarity": { "min": "rare", "max": "epic" } },
+        { "item": "item/amulet_of_vigor", "rarity": { "min": "rare", "max": "epic" } }
       ]
     },
     {

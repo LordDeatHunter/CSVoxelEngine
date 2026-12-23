@@ -39,6 +39,10 @@ public sealed class TowerRecord
     /// <summary>The footprint's radius in blocks (wall plus apron).</summary>
     public int OuterRadius { get; }
 
+    /// <summary>How many more skeletons the tower may have alive this frame once its piles have raised theirs, what the
+    /// king's summons may still take (<see cref="TowerManager.TakeSummonRoom"/>); recounted every frame, never saved.</summary>
+    internal int LivingRoom { get; set; }
+
     /// <summary>The floors, ground floor first.</summary>
     public TowerFloorState[] Floors { get; }
 

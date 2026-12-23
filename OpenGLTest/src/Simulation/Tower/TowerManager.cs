@@ -584,19 +584,22 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
         _owedScratch.Clear();
     }
 
-    // Runs the awake floors' piles (counting the skeletons they raise as living at once) and opens each door whose
-    // floor is cleared, floor by floor so a door that opens wakes the floor above in the same frame
+    // Runs the awake floors' piles (counting the skeletons they raise as living at once) under the tower's living limit,
+    // keeps what room is left for the king's summons this frame, and opens each door whose floor is cleared, floor by
+    // floor so a door that opens wakes the floor above in the same frame
     private void JudgeFloors(float dt, ChunkManager chunks, SkeletonManager skeletons, IReadOnlyList<IMobTarget> targets,
         Func<TowerFloorRef, int>? pending)
     {
         foreach (var record in _records.Values)
         {
+            var room = TowerRules.LivingLimit(PlayersNear(record, targets)) - LivingIn(record, skeletons.Mobs);
             var floors = record.Floors;
             for (var k = 0; k < floors.Length; k++)
             {
                 var floor = floors[k];
                 var previousOpen = k == 0 || floors[k - 1].DoorOpen;
-                if (TowerRules.FloorAwake(k, previousOpen)) floor.Living += _piles.Update(floor, chunks, skeletons, targets);
+                if (TowerRules.FloorAwake(k, previousOpen))
+                    floor.Living += _piles.Update(floor, chunks, skeletons, targets, ref room);
                 floor.PilesLeft = floor.CountPilesLeft();
                 floor.Alive = floor.Living + floor.Owed + (pending?.Invoke(floor.Ref) ?? 0);
                 if (floor.DoorOpen || !TowerRules.DoorMayOpen(k, previousOpen, floor.PilesLeft, floor.Alive)) continue;
@@ -605,7 +608,42 @@ public sealed class TowerManager(TowerBlockWriter? writer, Func<int, int, TowerS
                 HealPlayersOn(record, floor, targets);
                 FloorConquered?.Invoke(record, k);
             }
+            record.LivingRoom = Math.Max(0, room);
         }
+    }
+
+    /// <summary>
+    /// How many of <paramref name="wanted"/> summoned skeletons the tower keyed <paramref name="tower"/> has room for this
+    /// frame under its living limit (<see cref="TowerRules.LivingLimit"/>), taken off that room; a king bound to no
+    /// known tower (a scenario's, a debugger's) is granted all of them. The Skeleton King's summons ask here.
+    /// </summary>
+    public int TakeSummonRoom((int CellX, int CellZ)? tower, int wanted)
+    {
+        if (tower is not { } key || !_records.TryGetValue(key, out var record)) return wanted;
+        var granted = Math.Clamp(wanted, 0, record.LivingRoom);
+        record.LivingRoom -= granted;
+        return granted;
+    }
+
+    // How many targets stand near the tower (at least one counts, so an empty tower still has its base limit)
+    private static int PlayersNear(TowerRecord record, IReadOnlyList<IMobTarget> targets)
+    {
+        var near = 0;
+        for (var i = 0; i < targets.Count; i++)
+            if (TowerRules.PlayerNear(targets[i].Eye, record.CenterX, record.CenterZ, record.OuterRadius)) near++;
+        return near;
+    }
+
+    // The tower's living skeletons: bound to one of its floors or standing over it (the king's summons)
+    private static int LivingIn(TowerRecord record, IReadOnlyList<Skeleton> skeletons)
+    {
+        var living = 0;
+        for (var i = 0; i < skeletons.Count; i++)
+        {
+            var skeleton = skeletons[i];
+            if (!skeleton.IsDead && !skeleton.IsDying && BelongsTo(record, skeleton)) living++;
+        }
+        return living;
     }
 
     // Once per defeated tower (and again after a reload): every living skeleton left in it dies, whether bound to one of

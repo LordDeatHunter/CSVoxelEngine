@@ -10,7 +10,7 @@
   "blade": { "grip": [6, 26] },
   "attack": "slice",
   "trail": { "color": [226, 216, 190] },
-  "entityDamage": 22,
+  "entityDamage": 20,
   "rarity": "rare",
   "shrapnel": { "count": 6, "damage": 3 }
 }

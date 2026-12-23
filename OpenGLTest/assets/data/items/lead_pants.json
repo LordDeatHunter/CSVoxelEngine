@@ -3,5 +3,5 @@
   "name": "Lead Pants",
   "texture": "assets/textures/items/lead_pants.png",
   "rarity": "common",
-  "equip": { "slot": "legs", "armor": 2, "set": "lead", "visible": true }
+  "equip": { "slot": "legs", "armor": 4, "set": "lead", "visible": true }
 }

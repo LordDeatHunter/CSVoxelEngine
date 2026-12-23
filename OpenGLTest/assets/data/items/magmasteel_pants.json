@@ -4,5 +4,5 @@
   "name": "Magmasteel Pants",
   "texture": "assets/textures/items/magmasteel_pants.png",
   "rarity": "rare",
-  "equip": { "slot": "legs", "armor": 7, "set": "magmasteel", "visible": true }
+  "equip": { "slot": "legs", "armor": 13, "set": "magmasteel", "visible": true }
 }

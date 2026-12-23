@@ -6,7 +6,7 @@
   // the open: only a den raises it (plans/TODO.md), or a scenario's spawn
   "blood": { "color": [50, 150, 255], "size": 2 },
   "miniboss": true,
-  "hp": 150,
+  "hp": 220,
   "loot": "spider_broodmother",
   "emissive": 2.0,
   "model": "assets/models/entity/spider_broodmother.bbmodel"

@@ -8,6 +8,6 @@
   "guard": { "staminaPerBlock": 8, "blocksProjectiles": true, "raiseSeconds": 0.15, "sound": "blade_parry", "raisedRotation": [0, 90, 70] },
   "heavy": { "chargeSeconds": 0.85, "damageFactor": 2.8, "staminaCost": 20 },
   "trail": { "color": [255, 110, 30] },
-  "entityDamage": 30,
+  "entityDamage": 34,
   "onHit": { "trigger": "on_hit", "effect": "burning" }
 }

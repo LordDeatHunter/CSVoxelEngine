@@ -93,6 +93,7 @@ internal static class EntityLoader
                 Held = held,
                 Scale = PositiveOrOne(definition.Scale, "scale", path),
                 DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
+                HomeTier = ParseHomeTier(definition.HomeTier, path),
                 Guard = guard,
                 Tame = TamingParser.ParseTame(definition.Tame, path),
                 Mount = TamingParser.ParseMount(definition.Mount, path),
@@ -255,6 +256,7 @@ internal static class EntityLoader
             Held = held,
             Scale = PositiveOrOne(definition.Scale, "scale", path),
             DamageFactor = PositiveOrOne(definition.Damage, "damage", path),
+            HomeTier = ParseHomeTier(definition.HomeTier, path),
             Tame = TamingParser.ParseTame(definition.Tame, path),
             Mount = TamingParser.ParseMount(definition.Mount, path),
         };
@@ -271,6 +273,15 @@ internal static class EntityLoader
     }
 
     // A size or damage factor: omitted is 1, anything else must be above 0
+    // A kind's homeTier: 0 when omitted, else one of the regional danger ladder's tiers
+    private static int ParseHomeTier(int? tier, string path) =>
+        tier switch
+        {
+            null => 0,
+            >= 0 and <= RegionDanger.MaxTier => tier.Value,
+            _ => throw new InvalidOperationException($"Entity '{path}' has homeTier {tier}; expected 0..{RegionDanger.MaxTier}."),
+        };
+
     private static float PositiveOrOne(float? value, string field, string path) =>
         value switch
         {

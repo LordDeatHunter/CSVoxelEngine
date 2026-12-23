@@ -9,10 +9,13 @@ namespace VoxelEngine.Entities;
 /// The regional danger ladder (PR-12), GL-free and pure: how dangerous the surface's goblins, slimes
 /// and wild animals are where they spawn, as a tier 0..3 from three things, the highest winning. Distance from the
 /// world's origin on the ground (the starter ring is 0, then 1, 2 past <see cref="MobConfig.RegionMidRadiusBlocks"/>, 3
-/// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome (the jungle is 2); and depth, read from the cave
+/// past <see cref="MobConfig.RegionFarRadiusBlocks"/>); the biome, by where the progression ladder puts it (the desert
+/// 1, the jungle and the taiga 2, the frozen wastes and the charred land 3); and depth, read from the cave
 /// difficulty tier (<see cref="CaveDifficulty.TierAt"/>, so the caves' own scale is the one rule): any cave is at least
-/// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A tier scales health
-/// and damage (<see cref="Multiplier"/>); cave, hell and sky mobs keep their own layer scaling and never take it. Any
+/// 1, a deep one (<see cref="MobConfig.RegionDeepCaveTier"/>) 2 and the band above the barrier 3. A kind native to a
+/// dangerous biome names the tier its own numbers are made for (<see cref="EntityType.HomeTier"/>) and is raised only
+/// past it (<see cref="TierFor"/>). A tier scales health and damage (<see cref="Multiplier"/>); cave, hell and sky mobs
+/// keep their own layer scaling and never take it. Any
 /// hostile kind (<see cref="MayBeChampion"/>) but a boss may spawn a champion (CB-6, <see cref="RollChampion"/>): on the surface more often
 /// the higher the tier (<see cref="ChampionChance"/>), elsewhere at <see cref="MobConfig.ChampionRealmChance"/>. A
 /// champion is bigger, tougher and harder-hitting, and may roll one <see cref="ChampionTrait"/>.
@@ -35,9 +38,22 @@ public static class RegionDanger
         return distance >= MobConfig.RegionStarterRadiusBlocks ? 1 : 0;
     }
 
-    /// <summary>The tier of the biome over the spot (the jungle is 2, every other 0).</summary>
-    public static int BiomeTier(Vector3 position) =>
-        TerrainGenerator.BiomeAt(position.X, position.Z) == Biome.Jungle ? 2 : 0;
+    /// <summary>The danger tier a natural spawn of a kind made for <paramref name="homeTier"/> takes at
+    /// <paramref name="position"/>: how far the spot's tier lies past the kind's own, never below 0.</summary>
+    public static int TierFor(Vector3 position, int homeTier) => Math.Max(0, TierAt(position) - Math.Max(0, homeTier));
+
+    /// <summary>The tier of the biome over the spot.</summary>
+    public static int BiomeTier(Vector3 position) => BiomeTier(TerrainGenerator.BiomeAt(position.X, position.Z));
+
+    /// <summary>The tier of <paramref name="biome"/>, following the progression ladder: the desert (before the tower) 1,
+    /// the jungle and the taiga 2, the frozen wastes and the charred land 3, every other 0.</summary>
+    public static int BiomeTier(Biome biome) => biome switch
+    {
+        Biome.Desert => 1,
+        Biome.Jungle or Biome.Taiga => 2,
+        Biome.Frozen or Biome.Charred => 3,
+        _ => 0,
+    };
 
     /// <summary>The tier of the depth: 0 above the caves, at least 1 in them, 2 from the deep caves, 3 near the
     /// barrier.</summary>

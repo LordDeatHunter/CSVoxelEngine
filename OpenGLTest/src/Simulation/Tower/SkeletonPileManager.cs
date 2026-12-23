@@ -11,10 +11,10 @@ namespace VoxelEngine.Simulation.Tower;
 /// Raises a tower floor's skeletons from its bone piles. Every pile holds exactly one skeleton and lies at a free
 /// position on the floor: it wakes when a non-immune target stands within <see cref="MobConfig.SkeletonPileTriggerBlocks"/>
 /// on its floor (<see cref="TowerRules.PileTriggers"/>), raises its skeleton bound to the floor and is then gone. A pile
-/// never raises past <see cref="TowerDifficulty.PileNearLimit"/> living skeletons within
-/// <see cref="MobConfig.SkeletonPileNearRadiusBlocks"/> of it (5 on the ground floor, 1 more per floor), so it waits for
-/// kills while its surroundings are full. A pile a chest has alarmed (<see cref="PileState.Alarmed"/>) raises at once, past
-/// its trigger range and the near limit (the hard cap still holds). A pile in an unloaded chunk freezes. A skeleton the
+/// raises only while its tower has room under <see cref="TowerRules.LivingLimit"/> (the caller's count of the tower's
+/// living skeletons against the players near it), so it waits for kills while the tower is full, and still has to be
+/// beaten before its floor opens. A pile a chest has alarmed (<see cref="PileState.Alarmed"/>) raises at once, past its
+/// trigger range (the tower's limit and the hard cap still hold). A pile in an unloaded chunk freezes. A skeleton the
 /// floor is owed (despawned or strayed) lies as a pile where it stood (<see cref="TowerFloorState.OwedPiles"/>) and rises
 /// from there the same way, so a floor's skeletons always show as piles until they rise. It writes no block. Main thread,
 /// authoritative worlds only.
@@ -23,28 +23,31 @@ public sealed class SkeletonPileManager
 {
     /// <summary>
     /// Ticks the piles of <paramref name="floor"/> against <paramref name="targets"/>, raising the skeletons of the piles
-    /// that wake through <paramref name="skeletons"/>. Returns how many skeletons rose, so the caller counts them as
-    /// living in the same frame.
+    /// that wake through <paramref name="skeletons"/>, at most <paramref name="room"/> of them (taken off it). Returns how
+    /// many skeletons rose, so the caller counts them as living in the same frame.
     /// </summary>
     public int Update(TowerFloorState floor, ChunkManager chunks, SkeletonManager skeletons,
-        IReadOnlyList<IMobTarget> targets)
+        IReadOnlyList<IMobTarget> targets, ref int room)
     {
         var total = 0;
         foreach (var pile in floor.Piles)
         {
-            if (pile.Raised || !Wakes(floor, pile.Spot, pile.Alarmed, chunks, skeletons, targets)) continue;
+            if (room <= 0) return total;
+            if (pile.Raised || !Wakes(floor, pile.Spot, pile.Alarmed, chunks, targets)) continue;
             if (!Raise(floor, pile.Spot, chunks, skeletons)) continue;
             pile.Alarmed = false;
             pile.Raised = true;
+            room--;
             total++;
         }
 
         var owed = floor.OwedPiles;
-        for (var i = owed.Count - 1; i >= 0; i--)
+        for (var i = owed.Count - 1; i >= 0 && room > 0; i--)
         {
-            if (!Wakes(floor, owed[i], false, chunks, skeletons, targets) || !Raise(floor, owed[i], chunks, skeletons))
+            if (!Wakes(floor, owed[i], false, chunks, targets) || !Raise(floor, owed[i], chunks, skeletons))
                 continue;
             owed.RemoveAt(i);
+            room--;
             total++;
         }
         return total;
@@ -52,7 +55,7 @@ public sealed class SkeletonPileManager
 
     // Whether the pile at spot is in a loaded chunk and woken, by a chest alarm or by a non-immune target in range
     private static bool Wakes(TowerFloorState floor, Vector3 spot, bool alarmed, ChunkManager chunks,
-        SkeletonManager skeletons, IReadOnlyList<IMobTarget> targets)
+        IReadOnlyList<IMobTarget> targets)
     {
         var (x, y, z) = CellOf(spot);
         if (chunks.ChunkAt(x, y, z) == null) return false;
@@ -62,8 +65,7 @@ public sealed class SkeletonPileManager
             var target = targets[t];
             if (target.IsImmune) continue;
             if (TowerRules.PileTriggers(spot, floor.BottomY, floor.TopY, target.Eye, MobConfig.SkeletonPileTriggerBlocks))
-                return skeletons.LivingCountNear(spot, MobConfig.SkeletonPileNearRadiusBlocks)
-                       < TowerDifficulty.PileNearLimit(floor.Ref.Floor);
+                return true;
         }
         return false;
     }

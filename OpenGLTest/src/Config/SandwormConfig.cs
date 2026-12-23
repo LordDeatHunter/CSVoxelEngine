@@ -120,7 +120,7 @@ public static class SandwormConfig
     // --- Contact ---
 
     /// <summary>Damage of the head's chomp as it breaches and flies.</summary>
-    public const int ChompDamage = 40;
+    public const int ChompDamage = 38;
 
     /// <summary>Upward launch the chomp gives its victim.</summary>
     public const float ChompLift = 11f;
@@ -129,7 +129,7 @@ public static class SandwormConfig
     public const float ChompKnockback = 6f;
 
     /// <summary>Damage of the dash's contact (any exposed segment).</summary>
-    public const int DashDamage = 12;
+    public const int DashDamage = 38;
 
     /// <summary>Sideways shove of the dash's contact.</summary>
     public const float DashKnockback = 9f;
@@ -211,7 +211,7 @@ public static class SandwormConfig
     public const float SpitIntervalSeconds = 0.35f;
     public const int SpitBlasts = 3;
     public const float SpitSpeed = 20f;
-    public const int SpitDamage = 14;
+    public const int SpitDamage = 30;
     public const float SpitSlowScale = 0.6f;
     public const float SpitCooldownSeconds = 9f;
 
@@ -235,7 +235,7 @@ public static class SandwormConfig
     public const float RidgeDelaySeconds = 0.55f;
     public const float RidgeRadius = 1.4f;
     public const float RidgeHeight = 2.2f;
-    public const int RidgeDamage = 22;
+    public const int RidgeDamage = 46;
     public const float RidgeLift = 10f;
     public const float RidgeCooldownSeconds = 10f;
     public const float RidgeCooldownMinSeconds = 6f;
@@ -250,7 +250,7 @@ public static class SandwormConfig
     public const float TailSlamRecoverSeconds = 0.5f;
     public const float TailSlamRadius = 2.4f;
     public const float TailSlamHeight = 3f;
-    public const int TailSlamDamage = 30;
+    public const int TailSlamDamage = 54;
     public const float TailSlamKnockback = 9f;
 
     /// <summary>The encircle (CB-13, enraged only): from a dig at a target RingMinRange..RingMaxRange
@@ -274,7 +274,7 @@ public static class SandwormConfig
     public const float RingDelaySeconds = 0.55f;
     public const float RingRadius = 1.3f;
     public const float RingHeight = 2.2f;
-    public const int RingDamage = 20;
+    public const int RingDamage = 44;
     public const float RingLift = 9f;
     public const float RingCooldownSeconds = 14f;
     public const float RingCooldownMinSeconds = 9f;
@@ -283,7 +283,7 @@ public static class SandwormConfig
     /// DiveShockRadius (and DiveShockHeight over the sand) takes DiveShockDamage and is thrown out; a jump dodges it.</summary>
     public const float DiveShockRadius = 6f;
     public const float DiveShockHeight = 2.2f;
-    public const int DiveShockDamage = 25;
+    public const int DiveShockDamage = 50;
     public const float DiveShockKnockback = 8f;
 
     /// <summary>Under this health share the worm is enraged (its phase 2): a dive breaches again at once at the target, up
