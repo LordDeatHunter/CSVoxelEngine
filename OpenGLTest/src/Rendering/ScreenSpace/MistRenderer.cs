@@ -60,6 +60,7 @@ public sealed class MistRenderer : IDisposable
         _shader.SetUniform("uMistDensity", mist.Density);
         _shader.SetUniform("uMistHeight", mist.HeightBlocks);
         _shader.SetUniform("uMistBaseY", mist.BaseY);
+        _shader.SetUniform("uMistPool", mist.PoolShare);
         _shader.SetUniform("uMistColor", mist.Color);
         _shader.SetUniform("uMistMax", mist.MaxAmount);
         _shader.SetUniform("uSunDir", sunDir);
