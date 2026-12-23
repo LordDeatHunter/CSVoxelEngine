@@ -649,11 +649,15 @@ gray/white/gold/green/red/blue, default gray; the loader refuses blank text or a
 (`QuestLabelStyle`). DevStudio's QUESTS tab edits and saves these files
 visually (see "DevStudio" in `dev-tools.md`).
 The **Metalworks** branch follows the station chain (the `campfire` quest in Survival, then the potter's table, the kiln, fire bricks and
-coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), and
-the **Leatherworking** branch (`labels/leatherworking.json`) the four leather steps, its `leather` quest a parent of the
-bellows. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
+coke, the smeltery and its faucet, the bloomery and bellows, the anvil and steel, one `build` quest per structure), each
+gated furnace behind the quest for its found part along the ladder: `skeletons` (the tower) -> `alloy_crucible` ->
+`alloy_furnace` -> `bronze` -> `bronze_kit` -> `masters_tuyere` (the jungle) -> `bloomery` -> `iron`, and `iron` ->
+`sealed_retort` (the pyramid) -> `steel_bloom`; `anvil` follows `bronze`, `chain_mail` (bronze chain and a bronze tunic)
+the anvil, and `trip_hammer` the water wheel and the anvil. The **Leatherworking** branch (`labels/leatherworking.json`)
+the four leather steps, its `leather` quest a parent of the bellows, and `centipede_leather` (obtain it and cut a
+centipede tunic) after the tanning vat. The **Machines** branch (`labels/machines.json`) leaves the bronze kit for the handsaw, sets it on a workbench
 (`saw_bench`, a sawn plank; the wooden shield hangs off it) and climbs the power tiers (crank, water wheel, gearbox, windmill, ore washer, stamp mill), then from the steel tools through the
-steel parts to the sawmill, trip hammer, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
+steel parts to the sawmill, mechanical bellows, pipes, assembler and steam; the `workbench` quest sits in Survival, and `kings_jaw` (obtain the King's Jaw) follows `skeleton_king`. The wiki's hand-written guides `wiki/game/metalworking.md` and `wiki/game/leatherworking.md` walk the same steps
 and name each step's quests, so a renamed or moved quest is renamed there too.
 
 The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):

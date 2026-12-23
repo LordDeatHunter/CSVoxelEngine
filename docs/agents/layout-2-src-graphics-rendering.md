@@ -94,6 +94,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
         StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
                                #   a copy with a toast, a crouched empty hand takes the last back
+        StationFittingInteraction.cs # BlockInteractions component: builds a shell around its found part (a bare hand
+                               #   shows the hint), fits a smeltery's retort
       ThrowAction.cs           # World component: Q drops, the throw charge and release, a bow's shot (ShootFor),
                                #   the projectiles in flight
       BowShot.cs               # GL-free bow shot rules: drawing needs ammo, the least release, speed and damage by

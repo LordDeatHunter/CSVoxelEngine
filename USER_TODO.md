@@ -196,6 +196,16 @@ committed art and not listed. The Bleeding Edge head (`bleeding_edge_head.png`) 
 
 - [ ] **Vulcanite tool heads** — `vulcanite_pickaxe_head.png`, `vulcanite_axe_head.png`.
 
+### Chain armor and the copper hammer
+
+Made by `tools/generate-gear-recipes-sprites.py` as palette swaps (re-running puts them back, so remove or repoint that
+generator with the replacement). All 32x32.
+
+- [ ] **Hot steel chain** — `hot_steel_chain.png`: `steel_chain.png` repainted on the hot-steel glow ramp. Keep it
+  reading as the same coil, glowing.
+- [ ] **Copper hammer** — `copper_hammer.png` and `copper_hammer_head.png`: the bronze hammer and head with the metal
+  repainted in the copper ingot's shades. Keep them distinct from bronze at a glance.
+
 ### Magmasteel (the volcano dungeon's tier)
 
 Made by `tools/generate-magmasteel-sprites.py` as palette swaps of the iron sprites (the gray metal repainted with a

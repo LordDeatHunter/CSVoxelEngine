@@ -57,9 +57,9 @@ Campfire recipes in
 `recipes/crush/<name>.json` (`CrushRecipe`, likewise one per input: the ore chunks into crushed ore, each stone block into four of its pebbles, cobblestone into gravel, gravel into sand and wheat or barley into flour; a hammer's break applies them too; an optional `byproducts` list of `{ item, count }` adds further drops to one crush, quern recipes only, listed by `CrushRecipe.Outputs`, which a hammer's break drops through `DropManager.SpawnCrushed` and a quern hands to its pipes first) and work-station recipes in
 `recipes/<station>/<result>.json` (`forge` for the anvil, `scrape` for the fleshing beam, `cut` for the leather table,
 `shape` for the potter's table) as
-`{ "input", "inputCount", "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
-(`WorkRecipeDefinition.cs` -> `WorkRecipe`, one per result, `inputCount` and `hits` 1..64, `byproduct` and `collectWith`
-optional; see "Work stations"). Every name resolves
+`{ "input", "inputCount", "extra": { "item", "count" }, "result", "count", "hits", "byproduct": { "item", "count" }, "collectWith" }`
+(`WorkRecipeDefinition.cs` -> `WorkRecipe`, one per result, `inputCount` and `hits` 1..64, `extra` (a second input laid
+beside the stack), `byproduct` and `collectWith` optional; see "Work stations"). Every name resolves
 like a loot entry, with `block/` and `item/` prefixes pinning the namespace (`ContentFiles.TryResolve`), so
 blocks and items are interchangeable as ingredients, results, inputs and outputs. Craft files are
 named by their result, cook files by their input, and a reverse recipe by
@@ -190,7 +190,11 @@ adds (centipede leather, rimesteel) are read when they ship and stood in for unt
 recipes back to ore chunks (`RawOreCost`, each chunk weighed by how many cells of its band hold one), so digging rises
 copper < bronze < silver < iron <= steel and each tier takes every step of the one it grows from, and in the boss trade
 (the boss's unjumpable blows against the kit's pool, the kill against its damage per second) the tower's kit outlasts the
-Skeleton King and silver the sandworm while the kit below does not. `MiningPaceTests` holds the mining pace. Not measured:
+Skeleton King and silver the sandworm while the kit below does not. `MiningPaceTests` holds the mining pace.
+`ProgressionReachabilityTests` walks every recipe, station, drop and furnace part from an empty pack, each loot table at
+its zone (`TableZones`, which must list every table that drops a furnace part): every item a recipe makes is reachable,
+copper, tin and lead from the start, no furnace that alloys before the tower along the intended road (a goblin stash's
+lucky crucible aside), and bronze, the bloom and the steel bloom each by the zone its kit is made for. Not measured:
 a scripted play-through of the hour targets themselves. Old saves are not migrated: the new deposits generate in Dynamic
 worlds only (see "Saves from before the progression rework" in `launch-and-saves.md`).
 
@@ -202,9 +206,9 @@ lead and silver (`LayeredOreTests.EachOreOfTheLadderLiesDeeperAndRarerThanTheOne
 quern crushes into `crushed_<metal>` (100 ml). Each metal casts an ingot (100 ml, with its ingot pile face
 `<metal>_ingot_block`), a ring and the pickaxe, axe and sword heads (200 ml each) in the shared molds, crafted into
 tools like tin's; the alloys pewter, sterling and electrum cast an ingot and a ring. The tool ladder is tin < copper <
-**lead** < bronze < **silver** < iron (`ProgressionLadderTests`): lead and silver also have a ring-made five-piece
-armor set (`sets/lead.json`, `sets/silver.json`, bronze's ring counts) between none (copper) and bronze and between
-bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
+**lead** < bronze < **silver** < iron (`ProgressionLadderTests`): lead and silver also have a chain-made five-piece
+armor set (`sets/lead.json`, `sets/silver.json`, made like bronze's, see "Chain armor") between none (copper) and bronze
+and between bronze and iron; **gold** is the weak, fast tool metal (power under copper's, the shortest hit delay, a weak sword) with
 no armor, and a `gold_block` cast in the basin (400 ml). Their utility: the goggles take a silver ring, the
 `focus_ring` and `reserve_charm` sterling rings, the `crystal_staff` an electrum ring, the `lantern` and `clock` pewter
 rings. The ore sprites and ore tiles are placeholders from `tools/generate-progression-sprites.py` (USER_TODO.md).
@@ -218,9 +222,8 @@ and drops a hematite chunk (the `hematite_ore` item), which the quern crushes in
 crafting recipe takes (`IronChainTests.NoCraftingRecipeTakesABloomItIsForgedOnTheAnvil`; there is no wrought iron): blooms
 are stacked on the anvil and forged there (`recipes/forge/`, each recipe hammered out in its own `hits`, every bloom leaving
 one `slag`) into the heads (`iron_pickaxe_head` 3, `iron_axe_head` 3,
-`iron_sword_head` 4), the five-piece iron armor set (`iron_cap` 10, `iron_tunic` 16, `iron_pants` 14, `iron_boots` 8,
-`iron_gloves` 8, `sets/iron.json`; a bloom per chunk of the ore bronze's piece takes, so the deeper, rarer hematite and the
-longer chain carry iron's cost (`PacingTests`), and one more armor point each), `iron_ring` (2) and `iron_striker` (1, crafted
+`iron_sword_head` 4), `iron_chain` (three from two blooms), which with blooms beside it as plates hammers into the
+five-piece iron armor set (`sets/iron.json`, see "Chain armor"), `iron_ring` (2) and `iron_striker` (1, crafted
 with a flint into the `flint_and_steel`, the firestarter's upgrade). The tools are still crafted
 from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch + 2 vine). The `iron_pickaxe` (power 3, above bronze's 2.5; in the
 `pickaxe` tag) is the tool the hell barrier needs, so hell is now reachable in survival
@@ -229,16 +232,20 @@ from a forged head (`iron_pickaxe`, `iron_axe`, `iron_sword`, each head + branch
 **Steel** (PR-6) sits between iron and vulcanite and is made from world materials only. The
 smeltery **carburizes** (its `kiln.carburize` object, `CarburizeProfile`: `{"input": "item/bloom", "carburizer":
 "item/coke", "result": "item/steel_bloom", "seconds", "cap", "tuyeres"}`, only on a smeltery): a bloom or coke in hand
-packs into it (`KilnManager.TryLoadCarburize`, up to `cap` of each), and while the furnace burns each bloom-and-coke
+packs into it (`KilnManager.TryLoadCarburize`, up to `cap` of each) once its found part is fitted (the object's
+`fitting`, `{"item", "hint"}`: the `sealed_retort`, right-clicked into the furnace, `KilnCarburizer.Fitted`, given back when
+the furnace breaks; a bloom offered without it is refused with the hint; see "The alloy furnace"), and while the furnace burns each bloom-and-coke
 pair becomes a `steel_bloom` after `seconds` of good heat (`KilnCarburizer`, GL-free). It runs the bloomery's heat model
 (`BloomeryRules`, `BloomeryConfig`): lighting starts it at the ignition heat, the heat decays, a landing on a bellows at
 one of its tuyeres (the cell beside the middle of either side wall, at the floor; `TuyereCells`, shared with the
 bloomery) adds to it at most once per pump cooldown (`World.PressBellows` -> `KilnManager.PressBellows`), the unit
 progresses in the band and runs back under it, never losing a bloom. An empty hand collects the finished steel blooms
 (before the bake chamber's results and the metal list). Breaking the furnace drops what it held. Saved as
-`KilnData.Carburize` and sent at the end of each kiln record (protocol 78); the furnace's bars show the heat, the pair
+`KilnData.Carburize` and sent at the end of each kiln record (protocol 78; the retort as `KilnData.Retort`, absent in a
+save from before parts and then counted fitted, and the record's last byte, protocol 152); the furnace's bars show the heat, the pair
 under way and the steel blooms waiting (`StationBars.Kiln`). The anvil forges a steel bloom (`recipes/forge/hot_steel_*`,
-iron's bloom counts, more hits) into a **hot** part: the three heads and the five armor pieces, and the Arc B material,
+iron's bloom counts, more hits) into a **hot** part: the three heads, a coil of `hot_steel_chain` (two blooms, quenched into
+two `steel_chain`, the steel armor's chain, see "Chain armor"), and the Arc B material,
 two `hot_steel_gear` from two blooms, two `hot_steel_spring` from one and a `hot_steel_saw_blade` from one (plans/TODO.md
 P-43; the steel-tier machines of `P-21` build on the quenched `steel_gear`, `steel_spring` and `steel_saw_blade`, see
 "Powered machines"). No crafting recipe takes
@@ -272,12 +279,27 @@ pickaxe and axe sprites and the ore tile are committed art; the three heads and 
 
 **Magmasteel** is the volcano dungeon's tier (after the battle tower), worked on the same anvil with no new mechanic.
 `magmasteel_ingot` is never smelted or crafted: it only comes out of the dungeon (its locked chests and the Magma Elemental).
-It forges into the five pieces of the `magmasteel` set (`sets/magmasteel.json`: cap, tunic, pants, boots, gloves, rare,
-every piece more armor than iron's, the tunic immune to burning) and into `magmasteel_sword_head`, `_axe_head` and
+It forges into `magmasteel_chain` (two from an ingot), hammered with ingots beside it as plates into the five pieces of the
+`magmasteel` set (`sets/magmasteel.json`: cap, tunic, pants, boots, gloves, rare, every piece more armor than iron's, the
+tunic immune to burning; see "Chain armor"), and into `magmasteel_sword_head`, `_axe_head` and
 `_pickaxe_head`, hafted like iron's into `magmasteel_sword` and the axe and pickaxe (power 4, in the `pickaxe`/`axe` tags,
 faster than vulcanite's). `MagmasteelTierTests` (one loot-only metal forges every piece; each piece, the sword and the
 tools outclass iron's and vulcanite's). The ingot and tool placeholders come from `tools/generate-magmasteel-sprites.py`
 (USER_TODO.md).
+
+**Chain armor.** Every metal armor piece is hammered on the anvil, never crafted in the pack: a stack of its metal's
+chain with a second input beside it (`extra`, see "Work stations"). The chain comes off the anvil in batches
+(`recipes/forge/<metal>_chain.json`): lead, bronze and silver three from two cast ingots, iron three from two blooms (and
+their slag), steel a hot coil from two steel blooms quenched into two, magmasteel two from an ingot. Each set takes 20
+chain for the cap, 32 for the tunic, 28 for the pants and 16 each for the boots and gloves (112 a set), beside 1, 2, 2,
+1 and 1 of its lining: leather for lead, bronze and silver, `centipede_leather` for steel, and plates (iron two blooms a
+lining unit, magmasteel an ingot) for iron and magmasteel. A set by hand is 30-80 hammer blows a piece; the trip hammer
+(see "Powered machines") is what makes the chain pay. The first smithing hammer is the `copper_hammer` (head cast in the
+hammer mold, a blow every 3.5 s, no mining power), so lead chain needs no bronze. The old ring recipes and the hot steel
+armor pieces are gone (`SaveNames.RenamedItems` loads a held `hot_steel_<piece>` as the finished one). `ChainArmorTests`
+(every piece from its chain with a second input, the chain in batches of which a piece takes several, a set's blows never
+fewer than the set below it); the chain, `copper_hammer` and `hot_steel_chain` sprites: `hot_steel_chain`,
+`copper_hammer` and `copper_hammer_head` are placeholders from `tools/generate-gear-recipes-sprites.py` (USER_TODO.md).
 
 **The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each, which drop
 themselves: `amethyst_ore` in crystal caves and `jade_ore` in fungal caves (copper pickaxe and up) and `cinnabar_ore` in the
@@ -464,9 +486,10 @@ save and the station broadcast each plumb one object. The flow is crushed iron +
 landing on a **bellows** at one of its tuyeres) -> `bloom` -> blooms stacked on the **anvil**, a recipe picked with the
 smithing hammer's right-click and hammered out with its left (**the forge**, below) -> the part or armor + `slag`. There
 is no wrought iron: the bloom is the forge metal.
-- **The bloomery** (`bloomery` / `bloomery_part`, a 2x2x2 `multiblock` pressed from `bloomery_bricks` (fire bricks and
-  cobblestone) by the same
-  bare-hand conversion; a stepped shaft with a tapping arch in front and an open throat on top, whose arch, throat and
+- **The bloomery** (`bloomery` / `bloomery_part`, a 2x2x2 `multiblock` built from `bloomery_bricks` (fire bricks and
+  cobblestone) around a found `masters_tuyere` (its `multiblock.fitting`, right-clicked into the finished cube, given back
+  when the bloomery breaks; jungle stalkers carry one in about eight kills and a jungle cave's mining camp more often than
+  not, see "Multiblocks" in `content-blocks-items.md`); a stepped shaft with a tapping arch in front and an open throat on top, whose arch, throat and
   prop spots are `BloomeryLayout`, mirroring `models/block/bloomery.json`) is declared by a
   `bloomery` object on the anchor block: `{"oreCap", "fuelCap", "ore", "bloom", "tuyeres"}` (`BloomeryProfile`, parsed by
   `BlockSchemaParser.ParseBloomery`, `BlockType.Bloomery`; the two names resolve to ids at load and a missing or unknown
@@ -509,9 +532,10 @@ is no wrought iron: the bloom is the forge metal.
   automation (a mechanical bellows, automated feeding) is `P-59` in plans/TODO.md; `PressBellows` takes any source.
 - **The anvil** (`anvil`, a plain model block made of cobblestone so the chain can bootstrap) is a **work station**
   (see "Work stations" below) with `"workstation": {"tool": "hammer", "recipes": "forge", "surface": 0.9375}`: forge
-  metal (any item a `recipes/forge/` recipe takes, `ContentRegistry.IsWorkInput("forge", id)`: blooms, vulcanite shards and
-  refined vulcanite) stacks on it, a right-click with a member of the `hammer` tag (the `bronze_hammer`, bronze-headed,
-  `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, vulcanite and magmasteel hammers are the same tool with a
+  metal (any item a `recipes/forge/` recipe takes, `ContentRegistry.IsWorkInput("forge", id)`: ingots, chain, blooms,
+  vulcanite shards and refined vulcanite) stacks on it, with a chain armor piece's lining or plates beside the stack, a
+  right-click with a member of the `hammer` tag (the `copper_hammer`, a blow every 3.5 s, and the `bronze_hammer`,
+  bronze-headed, `tool.hitDelayMs` 2500, so there is no spamming; the iron, steel, vulcanite and magmasteel hammers are the same tool with a
   shorter delay, their heads forged from 4 blooms, steel blooms (hot, quenched), refined vulcanite or magmasteel ingots) opens its recipe list, and the hammer's hits forge the pick, dropping
   its result and `byproduct` (a bloom's slag, one per bloom) on top of the anvil. Recipes are data
   (`recipes/forge/<result>.json`, see the top of this file), so another solid metal plugs in with its own files.
@@ -642,11 +666,14 @@ frames from a forged `iron_ring`, planks and cobblestone, so iron tier) is the p
 the multiblock anchor, a unit a second for a draw of 8. A shaft's end against any of its cells drives it, a
 right-click, a pipe or the wrench on any cell works its anchor (`MachineManager.AnchorOf`; `KindAt` answers a part with
 its anchor's machine), and its results come out over the whole structure (`StampMillWorldTests`;
-`visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two steel gears, a steel
-spring, a shaft and planks) set on a work station lands one hit there every `seconds` at speed 1 while its network turns,
-through the hand's own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike), so it works the
-recipe picked on the station or the only one its stack offers and the last hit drops the result; pipes feed the
-station's Stack port, so a bloom line forges unattended (`TripHammerWorldTests`). An **assembler** (`assembler`, kind
+`visual-examples/machines.json`'s `stamp_mill`). A **trip hammer** (`trip_hammer`, kind `hammer`, two bronze gears, a bronze
+hammer head, a shaft and planks, so bronze tier, its draw within a water wheel's give) set on a work station lands one hit
+there every `seconds` at speed 1 (0.8 s, three times a bronze hammer's pace) while its network turns, through the hand's
+own `BlockInteractions.WorkStationHit` (handed to `MachineManager` as its strike, `machine: true`), so it works the recipe
+picked on the station, the only one its stack offers, or with nothing picked the one the station last finished
+(`WorkStationManager.State.MachineWorkable`, `RepeatResultId`), and the last hit drops the result; pipes feed the
+station's Stack port and the second input's Extra port, so a chain line runs unattended without picking again
+(`TripHammerWorldTests`; `MachineTierTests` holds it to an early source's give and to at least twice a hand hammer's pace). An **assembler** (`assembler`, kind
 `assemble`, a workbench, two steel gears, two steel springs and a shaft) holds nothing of its own: its recipes are every
 workbench recipe a plain workbench crafts, none that needs an upgrade, so it is no way round one (`MachineRecipes.For`, `MachineRecipe.Whole` with its `Ingredients`), its
 wrench picks one (`MachineKinds.HasRecipes`: it has side roles and a RECIPE grid, but takes no stack), and once a stroke
@@ -662,8 +689,8 @@ what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; 
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern
 likewise names the crushable waiting on it after its icon (`StationBars.QuernDetail`). All three are made at the workbench
-with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer from a `bronze_gear` (bronze
-cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
+with a shaft, at their tier on the metal ladder (`MachineTierTests`): the ore washer and the trip hammer from a
+`bronze_gear` (bronze cast in the fired `mold_gear`, which melts back), post-bronze like the power; the sawmill from a `steel_saw_blade` (forged
 hot from a steel bloom and quenched), a steel spring and a bronze gear, steel tier; the mechanical bellows from a hand
 bellows and a steel spring. `MachineTests`, the sawmill case in
 `GameServerTests`; `visual-examples/machines.json` (`VOXEL_TIME=147`).
@@ -698,7 +725,8 @@ Items move at once, nothing travels inside a pipe. **Stations** are containers t
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
 Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
-Hides, Tannin and Leather, a work station Stack and Output, a stump Output, a cast mold or basin Cast.
+Hides, Tannin and Leather, a work station Stack and Output (and Extra, the second input beside the stack, when a recipe
+of its folder takes one; appended last, since ports save by index), a stump Output, a cast mold or basin Cast.
 `Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
 rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStationAt`). Each pipe side also names a
 **port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into
@@ -767,12 +795,16 @@ one mechanic behind the anvil, the fleshing beam, the leather table and the pott
 (`WorkStationProfile.BareHanded`, `Mining.IsStationTool`), `recipes` a folder under `recipes/`
 whose files `RecipeLoader.LoadWorkRecipes` loads for every folder some block names, `surface` the height its stack is
 drawn at). Every work recipe (`WorkRecipe`, `Station` = its folder) uses the schema at the top of this file plus an
-optional `"collectWith"` item, and one result is made by one recipe across all folders.
+optional `"collectWith"` item and an optional `"extra": {"item", "count"}` second input (`ExtraId`/`ExtraCount`; a
+registered item other than the input and the result, 1-64, never on a pool folder), and one result is made by one
+recipe across all folders.
 - **The stack.** A station holds a stack of one input (`State.InputId`/`InputCount`) and the recipe picked for it with its
   hits (`SelectedResultId`, `Hits`, `CooldownLeft`). Right-click (`BlockInteractions.TryWorkStationInteract`): an input of
   the station's folder in hand stacks one more (`TryStack`, refused for another input or at `StackCap`, the largest recipe
-  of that input), and anything else, an empty hand included, takes one back (the whole stack while sneaking, `TryTake`; a
-  pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
+  of that input), a second input one of the stack's recipes takes (`ContentRegistry.IsWorkExtra`) lies beside the stack
+  (`State.ExtraId`/`ExtraCount`, up to `ExtraCap`, the most any recipe of the folder takes of it; nothing lies beside an
+  empty stack), and anything else, an empty hand included, takes one back, the second input first (the whole of it while
+  sneaking, `TryTake`; a pick the smaller stack no longer covers is forgotten with its hits); the station's tool never claims this click and a
   bare station none at all, where a held block is spent rather than placed (see "use before place" under the right-click
   chain) and only a crouched click places against it.
 - **The pick and the hits.** The tool's right-click on a station whose stack has more than one recipe offered
@@ -784,23 +816,28 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   running out. The tool's left button then works it (`LeftClickAction.UpdateWorkStationHit`, `Mining.IsStationTool`; a hammer winds
   its blow up first and the hit lands as it comes down, see "Hammer strike" in `animation.md`):
   `TryHit` needs a recipe to work (`State.Working`: the pick, or the only recipe offered, which the first hit picks, so a
-  fleshing beam needs no list) and the gap since the last hit run down (`State.CooldownLeft`, ticked in `Update`, with
+  fleshing beam needs no list; paid for, the second input included, `Affords`; a trip hammer's hit, `machine: true`, works
+  `State.MachineWorkable`, which with nothing picked picks again the result the station last finished, `RepeatResultId`)
+  and the gap since the last hit run down (`State.CooldownLeft`, ticked in `Update`, with
   `BloomeryConfig.HammerSlackSeconds` of jitter allowed on a server); the hit that reaches `hits` takes the input off the
-  stack and throws the result and byproduct out, into the pipes against the station first and on top of it what they
+  stack (and its second input) and throws the result and byproduct out, into the pipes against the station first and on top of it what they
   leave (`BlockInteractions.WorkStationHit`, `World.WorkStationHitFor`, `StationOutput`; see "Item pipes and the wrench").
 - **Waiting results.** A recipe with `collectWith` keeps its result on the station (`FinishedId`/`FinishedCount`, up to
   `FinishedCap`; a hit that would mix two results or overflow is refused) until a right-click with that item spends one and
   hands one over (`TryCollect`); nothing else takes it, and a station whose block is gone drops it back as its input.
 - **Persistence and the wire.** Saved in `stations.json` as `Anvils` (`AnvilData`, the anvil's old names kept so older
   saves load: `Metal`/`Count` the stack, `Selected`/`Hits`/`Cooldown` the pick, `Finished`/`FinishedCount` the waiting
-  result), clamped on load and a pick or waiting result that no longer resolves forgotten; on the wire after the
-  bloomeries: block id, input id and count, pick, hits, cooldown, waiting result id and count (protocol **63**). Connected,
+  result, `Extra`/`ExtraCount` the second input, `Repeat` the last result), clamped on load and a pick or waiting result
+  that no longer resolves forgotten (a station holding only a last result still saves); on the wire after the
+  bloomeries: block id, input id and count, pick, hits, cooldown, waiting result id and count, second input id and count,
+  last result (protocol **63**, the last three since **152**). Connected,
   a pick is predicted on the mirror and sent as `NetIntentKind.Forge(cell, result id)` and a hit predicted (from the
   mirrored `Working`) and sent as `NetIntentKind.Hammer(cell)` (`IntentReplay.ForgeFor`/`HammerFor`: the station's tool in
   hand, the player's own ray on it, and for a hit its gap run down); stacking, taking back and collecting ride `Use`.
-- **Look.** `SmithingPasses` draws the stack on the station's surface as one face-up piece per unit, and a waiting result
-  as a second pile beside it; the look-at line (`SmithingReadout.WorkStation`) names the work and its hits, the stack, and
-  a waiting result with its collect item, and the station bar (`StationBars.WorkStation`) fills with the picked hits.
+- **Look.** `SmithingPasses` draws the stack on the station's surface as one face-up piece per unit, the second input as
+  a pile spread toward -X, and a waiting result as a pile beside it; the look-at line (`SmithingReadout.WorkStation`)
+  names the work and its hits, the stack, the second input and what the pick still lacks of it, and a waiting result with
+  its collect item; the recipe list's cards price the second input beside the stack (`ForgeView.ExtraId`), and the station bar (`StationBars.WorkStation`) fills with the picked hits.
 - **Pools and the potter's table.** `"pool": true` makes the stack a pool of one material (`ContentRegistry.IsPoolStation`
   by folder; `RecipeLoader` refuses a folder some stations pool and others do not, and a pool folder whose recipes do not
   all take one input and make one result with no byproduct or collect item). Its list (`Offered`) is every recipe of the
@@ -823,7 +860,8 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
   (`visual-examples/clay-shaping.json`). `SmithingReadout` names the pick, its hits and its cost against the pool.
   Nothing new rides the wire or the save: the pool is the stack.
 - `WorkStationManagerTests` (stack, take-back, offer, pick, auto-pick, hits, every recipe finishing on its own hits on its
-  own station, waiting results, their drop-back, save and wire), `PoolStationTests` (the pool's list, reclaim at cost and
+  own station, waiting results, their drop-back, the second input's cap, wait and spend, the machine's repeat, save and
+  wire), `GameServerTests.ARemotePlayersSecondInputBesideTheAnvilsStackReachesEveryClient`, `PoolStationTests` (the pool's list, reclaim at cost and
   its cap, a pick's exact cost, the refusal short of clay, the kept pick, save and wire), `IronWorksWorldTests`,
   `LeatherWorksWorldTests`, `PotteryWorldTests` (the table's right-clicks and the empty hand's held left button),
   `GameServerTests.AHammerHitIsJudgedByTheHammersGapOnTheServer`,
@@ -833,13 +871,14 @@ optional `"collectWith"` item, and one result is made by one recipe across all f
 **Leatherworking** turns a hunted hide into the leather set in four quick, visible steps, the way the iron works do,
 with no long timers: **skin -> scrape and salt -> tan -> cut**.
 - **Skin.** Deer and boars drop `hide` (shown as Raw Hide; the id is kept for older saves) and the dire boar a pile of
-  them (`loot/<species>.json`).
+  them (`loot/<species>.json`); a giant centipede (the jungle's caves) always leaves 1-3 `centipede_hide`, a champion
+  more (it rolls its loot again).
 - **Scrape and salt** on the **fleshing beam** (`fleshing_beam`, a strapped log on splayed trestles, crafted from a log and planks), a work
   station with `{"tool": "knife", "recipes": "scrape"}`. Raw hides stack on it; a knife (`tags/knife.json`: the
   `flint_knife`, crafted from flint and a branch, and the copper, obsidian and fang daggers, and the King Crab's `sharp_crab_claw`) scrapes the one recipe
-  (`recipes/scrape/salted_hide.json`) in a few left-click strokes, with no pick (a knife's slice never claims a click on
+  of its stack (`recipes/scrape/salted_hide.json`, and `salted_centipede_hide.json` in more strokes) in a few left-click strokes, with no pick (a knife's slice never claims a click on
   the station its tag works: `LeftClickAction` checks the station tool before the blades), and its `collectWith: item/salt` keeps the scraped hide on the
-  beam until a right-click with **salt** takes it off as a `salted_hide`, one salt a hide.
+  beam until a right-click with **salt** takes it off as a `salted_hide` (or `salted_centipede_hide`), one salt a hide.
 - **Salt** comes from **rock salt** (`rock_salt`, any pickaxe, drops 1-3 salt), which `WorldGen/Features/RockSaltGenerator`
   lays in the top `WorldGenerationConfig.RockSaltDepth` cells of bare surface stone: the deep sea floor (an ocean column
   below the gravel band) and every soil-stripped column (`DirtDepth` 0: bare-rock crests, ravine walls), in patches of a
@@ -847,13 +886,17 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   It runs after the cave ores and before the water (`Stage.RockSalt`).
   Highlands start far from spawn, so early salt comes from the sea. `RockSaltTests`.
 - **Tan** in the **tanning vat** (`tanning_vat`, a hooped tub of wooden staves), declared by a `tanning` object
-  `{"input", "result", "count", "tannin", "water", "capacity", "seconds", "liquid"}` (`TanningProfile`,
-  `BlockType.Tanning`, `BlockSchemaParser.ParseTanning`). Right-click (`BlockInteractions.TryVatInteract` ->
+  `{"input", "result", "count", "tannin", "water", "capacity", "seconds", "liquid", "baths"}` (`TanningProfile`,
+  `BlockType.Tanning`, `BlockSchemaParser.ParseTanning`): the top-level input is the first bath, and `baths` adds more,
+  each `{"input", "result", "count", "tannin", "seconds"}` (`TanningBath`, a tannin share 1-4 a hide; the salted centipede
+  hide's is two bark and twice the time into `centipede_leather`). A batch is one bath kind (`VatState.InputId`, saved as
+  `VatData.Input`, an older save's batch the first bath, and sent after the bark, protocol 152). Right-click (`BlockInteractions.TryVatInteract` ->
   `TanningVatManager.TryUse`): a water bucket fills a dry vat and turns back into a bucket, **bark** adds a tannin unit up
-  to the capacity, salted hides join the batch while nothing tans or waits, and anything else collects the leather or
-  takes back a batch that has not started. The batch tans (`TanningRules`) only with water and a bark unit per hide,
-  pausing without them and never losing progress, and after `seconds` every hide becomes `count` leather while its bark
-  and the water are spent. Bark is split off with the planks when an axe splits a log on a stump (`loot/log_split.json`,
+  to the capacity (a full batch of the thirstiest bath's share, `BarkCap`), salted hides of the batch's kind join it while
+  nothing tans or waits, and anything else collects the leather or
+  takes back a batch that has not started. The batch tans (`TanningRules`) only with water and its bath's bark share per
+  hide, pausing without them and never losing progress, and after its bath's `seconds` every hide becomes `count` leather
+  while its bark and the water are spent. Bark is split off with the planks when an axe splits a log on a stump (`loot/log_split.json`,
   `hollow_log_split.json`) and burns as a little fuel. The vat ticks with the works (`SmithingStations.Vats`), saves as
   `Vats` in `stations.json`, rides the `StationState` frame after the work stations (protocol **64**) and drops its
   batch, bark and leather when broken. `SmithingPasses` draws its water (`StationPasses.VatLiquid`, the still-water tile,
@@ -861,16 +904,24 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   `SmithingReadout.Vat` and its bar `StationBars.Vat`.
 - **Cut** on the **leather table** (`leather_table`, a stitched mat over a drawer), a work station with
   `{"tool": "knife", "recipes": "cut"}`: leather stacks on it, the knife's right-click lists the patterns
-  (`recipes/cut/leather_<piece>.json`) and its strokes cut the pick. No crafting recipe makes the leather set any more
-  (the cotton and raw-hide recipes are gone), and the `bellows` takes leather.
-- `LeatherChainTests` (each step feeds the next: hunting drops what the beam takes, rock salt drops what takes it off,
+  (`recipes/cut/leather_<piece>.json`, and `centipede_<piece>.json` from centipede leather) and its strokes cut the pick.
+  No crafting recipe makes the leather set any more (the cotton and raw-hide recipes are gone), and the `bellows` takes
+  leather. The **centipede set** (`sets/centipede.json`, cap 6, tunic 9, pants 8, boots 4, gloves 3 and 4 more as a set,
+  about iron's) keeps leather's speed and swings quicker (a 2-piece move speed bonus, attack speed at 3); centipede
+  leather also lines the steel armor (see "Chain armor"). Not done: the warmth the frost lands will want (the `warmth`
+  equip field belongs to another session's climate work).
+- `LeatherChainTests` (each step feeds the next: hunting drops what the beam takes, every hide the beam takes comes from
+  something killed and has a bath that never tans on less bark or time than the first, rock salt drops what takes it off,
   splitting drops the vat's tannin, every leather piece is cut from the vat's leather, no crafting recipe takes a hide at
-  any stage, and both leather stations' knife is crafted without iron), `TanningVatTests`, `LeatherWorksWorldTests`;
+  any stage, and both leather stations' knife is crafted without iron), `TanningVatTests` (one bath kind a batch, its own bark share and time, its kind's save and wire), `LeatherWorksWorldTests`;
   `IronChainTests.EveryWorkRecipeIsReachableFromTheRawWorld` covers every station folder.
 
 **The alloy furnace** (`alloy_furnace` / `alloy_furnace_part`, `multiblock.size` 3) is the second
 kiln and the **smeltery** (PR-5): a 3x3x3 hollow shell of `alloy_bricks` (two fire bricks each,
-`recipes/alloy_bricks.json`) pressed by the same bare-hand conversion, with
+`recipes/alloy_bricks.json`) built around a found `alloy_crucible` (its `multiblock.fitting`: right-clicked into the finished
+shell, spent, given back when the furnace breaks; a bare hand on the shell shows where it is found; the battle tower's
+roof treasure always holds one and a goblin hideout's stash one in ten; see "Multiblocks" in `content-blocks-items.md`),
+so bronze waits for the tower, with
 `{"fuelCap": 8, "meltSpeed": 1.5, "canAlloy": true, "vesselMl": 3200, "fuels": "furnace_fuel"}`. It is the same
 `KilnManager` state, save and wire shape; only its profile and its model differ.
 - **Its own vessel.** `vesselMl` (`KilnProfile.VesselMl`/`IsVessel`; `canAlloy` and `vesselMl` come together or not

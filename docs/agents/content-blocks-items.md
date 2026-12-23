@@ -222,12 +222,19 @@ cells, like every `collidesByHitbox` block. `MultiblockBoxesTests` holds every s
 model (every model corner inside a box, on every facing) and a body to the shape; a structure without `boxes`
 keeps full-cube cells.
 
-**Conversion** is a right-click with a bare hand
-(`BlockInteractions.TryConvertMultiblockByHand` -> `BlockEditor.TryConvertMultiblock` -> `MultiblockPlacement.TryFindVolume`).
-It names no structure: it tries every multiblock anchor in id order with that anchor's
-own source block and size, and the first whose volume the clicked cell belongs to is converted
-(2x2x2 `mud_bricks` into the kiln, 3x3x3 `alloy_bricks` into the alloy furnace), so a new structure
-needs no conversion edit, and no two structures may share a source block. The clicked cell lies
+**Conversion** is a right-click with a bare hand, or with the structure's found part
+(`Interaction/Upgrades/StationFittingInteraction.TryBuild` -> `BlockEditor.TryConvertMultiblock` ->
+`MultiblockPlacement.TryFindVolume`). It names no structure: it tries every multiblock anchor in id order with that
+anchor's own source block and size, and the first whose volume the clicked cell belongs to and whose part is in hand is
+converted (2x2x2 `mud_bricks` into the kiln bare-handed, 3x3x3 `alloy_bricks` around an `alloy_crucible` into the alloy
+furnace, `bloomery_bricks` around a `masters_tuyere` into the bloomery), so a new structure needs no conversion edit, and
+no two structures may share a source block. A structure that needs a part names it in `multiblock.fitting`
+(`{"item", "hint"}`, `StationFitting`, `BlockType.MultiblockFitting`, `BlockSchemaParser.ParseFitting`): the part is
+spent into it (creative spends nothing), a bare hand on the finished shell claims the click and shows the hint on the
+clicker's own screen only, and every revert (mining, the kiln and bloomery sweeps) drops the part back
+(`DropManager.SpawnFitting`). The state byte has no room for it, so the part is implied by the structure standing: a
+furnace from an older save keeps working and hands a part back when broken. `StationFittingWorldTests`,
+`GameServerTests.ARemotePlayerFitsAFoundPartIntoItsShellAndEveryClientSeesTheStructure`. The clicked cell lies
 on the volume's front face and the volume always extends **into** the face that was hit, away
 from the player; which of the volumes whose front face holds that cell is taken is decided in
 screen terms, where `right = Cross(screenUp, hitNormal)`: the one reaching farthest right wins,

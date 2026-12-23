@@ -53,3 +53,24 @@ stack it, right-click it with the knife to pick a pattern, then strike it with t
 | [Leather pants](/game/items/leather_pants) | 5 |
 | [Leather boots](/game/items/leather_boots) | 2 |
 | [Leather gloves](/game/items/leather_gloves) | 2 |
+
+## Centipede leather
+
+*Quest: Centipede Leather*
+
+The giant centipedes of the jungle's caves always leave one to three [centipede hides](/game/items/centipede_hide). They
+go through the same four steps: the beam scrapes one in more strokes, salt takes it off as a
+[salted centipede hide](/game/items/salted_centipede_hide), and the vat tans a batch of them (one kind of hide per
+batch) on two pieces of bark a hide for twice as long, into two [centipede leather](/game/items/centipede_leather)
+each. The leather table cuts the centipede set from it:
+
+| Piece | Centipede leather |
+|---|---|
+| [Centipede cap](/game/items/centipede_cap) | 3 |
+| [Centipede tunic](/game/items/centipede_tunic) | 6 |
+| [Centipede pants](/game/items/centipede_pants) | 5 |
+| [Centipede boots](/game/items/centipede_boots) | 3 |
+| [Centipede gloves](/game/items/centipede_gloves) | 2 |
+
+The set protects about as well as iron and stays light: two pieces quicken your step, three your swing. Centipede
+leather also lines steel armor.
