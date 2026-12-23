@@ -1,0 +1,164 @@
+{
+  // Scannable moments: events and places the book session detects. Keyed by moment id; a scan records moment/<id>.
+  "lightning_strike": {
+    "name": "Lightning Strike",
+    "description": "A bolt strikes within sight.",
+    "aspects": {
+      "storm": 24,
+      "light": 12,
+      "air": 4,
+      "storm+": 4
+    }
+  },
+  "thunderstorm": {
+    "name": "Thunderstorm",
+    "description": "Standing outside in storm weather.",
+    "aspects": {
+      "storm": 16,
+      "water": 12,
+      "air": 8,
+      "storm+": 4
+    }
+  },
+  "aurora": {
+    "name": "Aurora",
+    "description": "The aurora is in the night sky.",
+    "aspects": {
+      "light": 16,
+      "soul": 12,
+      "frost": 8,
+      "light+": 4,
+      "frost+": 4
+    }
+  },
+  "full_moon": {
+    "name": "Full Moon",
+    "description": "Outside at night under a full moon.",
+    "aspects": {
+      "time": 12,
+      "light": 8,
+      "mirror": 8,
+      "soul": 4,
+      "mirror+": 4
+    }
+  },
+  "new_moon": {
+    "name": "New Moon",
+    "description": "Outside at night under a new moon.",
+    "aspects": {
+      "void": 16,
+      "time": 8,
+      "hunger": 4,
+      "void+": 4
+    }
+  },
+  "waterfall": {
+    "name": "Waterfall",
+    "description": "Looking at falling water at least four blocks tall.",
+    "aspects": {
+      "water": 16,
+      "echo": 16,
+      "gravity": 12,
+      "air": 4
+    }
+  },
+  "ruin": {
+    "name": "Ruin",
+    "description": "Inside a ruin, a battle tower or a buried dungeon.",
+    "aspects": {
+      "time": 16,
+      "echo": 12,
+      "soul": 8,
+      "earth": 8
+    }
+  },
+  "sandstorm": {
+    "name": "Sandstorm",
+    "description": "Standing in a desert while dust blows.",
+    "aspects": {
+      "air": 16,
+      "earth": 12,
+      "hunger": 8
+    }
+  },
+  "boss_kill": {
+    "name": "Boss Kill",
+    "description": "A boss dies within sight.",
+    "aspects": {
+      "soul": 16,
+      "blood": 16,
+      "soul+": 4,
+      "blood+": 4
+    }
+  },
+  "deep_hell": {
+    "name": "Deep Hell",
+    "description": "Standing in the hell's deeper cavern layers.",
+    "aspects": {
+      "fire": 20,
+      "void": 12,
+      "hunger": 12,
+      "fire+": 4,
+      "void+": 4
+    }
+  },
+  "sky_island": {
+    "name": "Sky Island",
+    "description": "Standing on a floating island above the clouds.",
+    "aspects": {
+      "air": 20,
+      "gravity": 16,
+      "light": 8,
+      "gravity+": 4
+    }
+  },
+  "meteor_crater": {
+    "name": "Meteor Crater",
+    "description": "Standing in a meteor's crater.",
+    "aspects": {
+      "metal": 16,
+      "gravity": 12,
+      "void": 8,
+      "fire": 4,
+      "metal+": 4
+    }
+  },
+  "volcano": {
+    "name": "Volcano",
+    "description": "Standing in a volcano's crater or its dungeon.",
+    "aspects": {
+      "fire": 24,
+      "earth": 16,
+      "fire+": 4
+    }
+  },
+  "deep_cave": {
+    "name": "Deep Cave",
+    "description": "Deep underground, far from the sky.",
+    "aspects": {
+      "echo": 16,
+      "earth": 12,
+      "void": 8,
+      "echo+": 4
+    }
+  },
+  "deep_ocean": {
+    "name": "Deep Ocean",
+    "description": "Swimming in deep ocean water.",
+    "aspects": {
+      "water": 20,
+      "void": 8,
+      "time": 4,
+      "water+": 4
+    }
+  },
+  "first_snow": {
+    "name": "Snowfall",
+    "description": "Standing outside while snow falls.",
+    "aspects": {
+      "frost": 16,
+      "air": 8,
+      "time": 4
+    }
+  }
+}

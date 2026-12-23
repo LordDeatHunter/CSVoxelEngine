@@ -1,0 +1,30 @@
+{
+  "name": "Echo",
+  "adjective": "Resounding",
+  "description": "Sound: rings through walls.",
+  "color": "#F29B38",
+  "group": "worldly",
+  "opposite": "time",
+  "studies": 5,
+  "heart": {
+    "form": "pulse",
+    "noun": "Pulse",
+    "text": "a ring pulse that passes through walls",
+    "held": false,
+    "cost": 6,
+    "power": 2,
+    "reach": 10,
+    "size": 4,
+    "duration": 0
+  },
+  "ring": {
+    "phase": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "blind": 1
+    },
+    "text": "deafens: mobs lose their target"
+  }
+}

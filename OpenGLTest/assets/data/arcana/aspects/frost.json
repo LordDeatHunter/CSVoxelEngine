@@ -1,0 +1,30 @@
+{
+  "name": "Frost",
+  "adjective": "Frozen",
+  "description": "Chills and freezes.",
+  "color": "#8CE8F0",
+  "group": "everyday",
+  "opposite": "fire",
+  "studies": 4,
+  "heart": {
+    "form": "spikes",
+    "noun": "Spikes",
+    "text": "a run of ice spikes along the ground",
+    "held": false,
+    "cost": 6,
+    "power": 5,
+    "reach": 10,
+    "size": 1,
+    "duration": 0
+  },
+  "ring": {
+    "chill": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "encase": 1
+    },
+    "text": "freezes a mob solid"
+  }
+}

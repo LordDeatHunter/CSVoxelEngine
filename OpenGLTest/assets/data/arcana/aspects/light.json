@@ -1,0 +1,30 @@
+{
+  "name": "Light",
+  "adjective": "Radiant",
+  "description": "Beams, motes and blinding.",
+  "color": "#FFF8E0",
+  "group": "force",
+  "opposite": "void",
+  "studies": 6,
+  "heart": {
+    "form": "beam",
+    "noun": "Beam",
+    "text": "a true beam of light",
+    "held": true,
+    "cost": 5,
+    "power": 3,
+    "reach": 24,
+    "size": 0.4,
+    "duration": 0
+  },
+  "ring": {
+    "glow": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "blind": 1
+    },
+    "text": "flashes: blinds what it reaches"
+  }
+}

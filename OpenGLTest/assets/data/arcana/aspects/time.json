@@ -1,0 +1,30 @@
+{
+  "name": "Time",
+  "adjective": "Echoing",
+  "description": "Echoes spells and slows the world.",
+  "color": "#1FA79A",
+  "group": "oddity",
+  "opposite": "echo",
+  "studies": 6,
+  "heart": {
+    "form": "bubble",
+    "noun": "Bubble",
+    "text": "a bubble where mobs and arrows crawl",
+    "held": false,
+    "cost": 10,
+    "power": 0.5,
+    "reach": 12,
+    "size": 3,
+    "duration": 5
+  },
+  "ring": {
+    "repeat": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a slow-time bubble where it lands"
+  }
+}

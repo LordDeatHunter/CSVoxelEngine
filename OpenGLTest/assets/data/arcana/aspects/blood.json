@@ -1,0 +1,30 @@
+{
+  "name": "Blood",
+  "adjective": "Bleeding",
+  "description": "Paid in health; hits hard and heals.",
+  "color": "#9C0F1F",
+  "group": "force",
+  "studies": 6,
+  "pay": "health",
+  "heart": {
+    "form": "lance",
+    "noun": "Lance",
+    "text": "a lance that leeches",
+    "held": false,
+    "cost": 9,
+    "power": 10,
+    "reach": 12,
+    "size": 0.3,
+    "duration": 0
+  },
+  "ring": {
+    "leech": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "wither": 1
+    },
+    "text": "leaves its target bleeding"
+  }
+}

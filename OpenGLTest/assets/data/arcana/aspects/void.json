@@ -1,0 +1,30 @@
+{
+  "name": "Void",
+  "adjective": "Hollow",
+  "description": "Pulls everything into a point.",
+  "color": "#2B0B3D",
+  "group": "force",
+  "opposite": "light",
+  "studies": 6,
+  "heart": {
+    "form": "singularity",
+    "noun": "Singularity",
+    "text": "a singularity that pulls, then collapses",
+    "held": false,
+    "cost": 10,
+    "power": 6,
+    "reach": 14,
+    "size": 3,
+    "duration": 2
+  },
+  "ring": {
+    "pull": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "phase": 1
+    },
+    "text": "pulls through walls"
+  }
+}

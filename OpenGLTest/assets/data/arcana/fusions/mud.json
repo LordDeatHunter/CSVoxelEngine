@@ -1,0 +1,21 @@
+{
+  "name": "Mud",
+  "adjective": "Mired",
+  "description": "Sticks, slows and weighs down.",
+  "color": "#4E3B26",
+  "parents": [
+    "water",
+    "earth"
+  ],
+  "ring": {
+    "soak": 1,
+    "heavy": 1,
+    "root": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

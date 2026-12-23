@@ -1,0 +1,30 @@
+{
+  "name": "Metal",
+  "adjective": "Barbed",
+  "description": "Shards that stick and draw storms.",
+  "color": "#7C8894",
+  "group": "worldly",
+  "opposite": "soul",
+  "studies": 5,
+  "heart": {
+    "form": "volley",
+    "noun": "Volley",
+    "text": "a volley of shards",
+    "held": false,
+    "cost": 7,
+    "power": 6,
+    "reach": 16,
+    "size": 0.3,
+    "duration": 0
+  },
+  "ring": {
+    "stick": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "split": 1
+    },
+    "text": "its shards split on impact"
+  }
+}

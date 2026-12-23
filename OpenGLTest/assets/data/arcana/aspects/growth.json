@@ -1,0 +1,30 @@
+{
+  "name": "Growth",
+  "adjective": "Thorned",
+  "description": "Roots mobs and grows plants.",
+  "color": "#3DB22B",
+  "group": "everyday",
+  "opposite": "hunger",
+  "studies": 4,
+  "heart": {
+    "form": "vines",
+    "noun": "Vines",
+    "text": "creeping vines along the ground",
+    "held": false,
+    "cost": 6,
+    "power": 3,
+    "reach": 10,
+    "size": 1.5,
+    "duration": 4
+  },
+  "ring": {
+    "root": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "linger": 1
+    },
+    "text": "leaves a patch of rooting vines"
+  }
+}

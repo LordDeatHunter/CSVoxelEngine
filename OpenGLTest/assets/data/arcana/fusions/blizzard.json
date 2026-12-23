@@ -1,0 +1,20 @@
+{
+  "name": "Blizzard",
+  "adjective": "Howling",
+  "description": "Driving cold.",
+  "color": "#E4F6FF",
+  "parents": [
+    "frost",
+    "air"
+  ],
+  "ring": {
+    "chill": 2,
+    "push": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

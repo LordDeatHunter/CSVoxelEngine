@@ -1,0 +1,20 @@
+{
+  "name": "Magma",
+  "adjective": "Molten",
+  "description": "Molten rock: burns and crushes.",
+  "color": "#FF7A1A",
+  "parents": [
+    "fire",
+    "earth"
+  ],
+  "ring": {
+    "burn": 2,
+    "heavy": 1
+  },
+  "greater": {
+    "adds": {
+      "cloud": 1
+    },
+    "text": "leaves a lingering cloud"
+  }
+}

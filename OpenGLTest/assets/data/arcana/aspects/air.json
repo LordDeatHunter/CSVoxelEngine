@@ -1,0 +1,30 @@
+{
+  "name": "Air",
+  "adjective": "Gusting",
+  "description": "Pushes and lifts.",
+  "color": "#B9DCC4",
+  "group": "everyday",
+  "opposite": "earth",
+  "studies": 4,
+  "heart": {
+    "form": "gust",
+    "noun": "Gust",
+    "text": "a gust of wind",
+    "held": false,
+    "cost": 4,
+    "power": 1,
+    "reach": 10,
+    "size": 2,
+    "duration": 0
+  },
+  "ring": {
+    "push": 1
+  },
+  "greater": {
+    "studies": 2,
+    "adds": {
+      "lift": 1
+    },
+    "text": "throws what it pushes into the air"
+  }
+}

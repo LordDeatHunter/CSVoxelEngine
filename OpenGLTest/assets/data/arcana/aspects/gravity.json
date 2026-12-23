@@ -1,0 +1,29 @@
+{
+  "name": "Gravity",
+  "adjective": "Weighted",
+  "description": "Lifts, slams and flips.",
+  "color": "#4B32C3",
+  "group": "oddity",
+  "studies": 6,
+  "heart": {
+    "form": "slam",
+    "noun": "Slam",
+    "text": "a field that lifts, then slams",
+    "held": false,
+    "cost": 9,
+    "power": 6,
+    "reach": 12,
+    "size": 2.5,
+    "duration": 1.5
+  },
+  "ring": {
+    "lift": 1
+  },
+  "greater": {
+    "studies": 3,
+    "adds": {
+      "pull": 1
+    },
+    "text": "draws what it lifts to its center"
+  }
+}

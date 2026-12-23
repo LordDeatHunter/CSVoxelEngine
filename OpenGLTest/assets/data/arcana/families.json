@@ -1,0 +1,220 @@
+{
+  // Family rules for blocks and items neither listed in sources/ nor made by a recipe. First match wins, so the specific
+  // rules come before the broad ones (a sound group, a kind).
+  "families": [
+    {
+      "suffix": "_ore",
+      "aspects": {
+        "earth": 12,
+        "metal": 12
+      }
+    },
+    {
+      "tag": "log",
+      "aspects": {
+        "growth": 24,
+        "earth": 8
+      }
+    },
+    {
+      "tag": "hollow_log",
+      "aspects": {
+        "growth": 24,
+        "earth": 8,
+        "time": 4
+      }
+    },
+    {
+      "suffix": "_leaves",
+      "aspects": {
+        "growth": 12,
+        "air": 4
+      }
+    },
+    {
+      "suffix": "_stump",
+      "aspects": {
+        "growth": 12,
+        "earth": 8,
+        "time": 4
+      }
+    },
+    {
+      "prefix": "ruin_chest",
+      "aspects": {
+        "growth": 8,
+        "time": 12,
+        "soul": 4
+      }
+    },
+    {
+      "suffix": "_chest",
+      "aspects": {
+        "growth": 8,
+        "earth": 4,
+        "metal": 4
+      }
+    },
+    {
+      "prefix": "waystone",
+      "aspects": {
+        "soul": 12,
+        "echo": 8,
+        "time": 8
+      }
+    },
+    {
+      "prefix": "tower_",
+      "aspects": {
+        "earth": 12,
+        "time": 8,
+        "soul": 4
+      }
+    },
+    {
+      "contains": "pebble",
+      "aspects": {
+        "earth": 8
+      }
+    },
+    {
+      "contains": "sandstone",
+      "aspects": {
+        "earth": 12,
+        "air": 4
+      }
+    },
+    {
+      "contains": "mold",
+      "aspects": {
+        "earth": 8,
+        "fire": 4
+      }
+    },
+    {
+      "prefix": "raw_",
+      "aspects": {
+        "blood": 12,
+        "growth": 4
+      }
+    },
+    {
+      "prefix": "cooked_",
+      "aspects": {
+        "growth": 8,
+        "fire": 4,
+        "blood": 4
+      }
+    },
+    {
+      "contains": "ingot",
+      "aspects": {
+        "metal": 16,
+        "earth": 4
+      }
+    },
+    {
+      "kind": "fluid",
+      "aspects": {
+        "water": 12
+      }
+    },
+    {
+      "kind": "light",
+      "aspects": {
+        "light": 12,
+        "fire": 4
+      }
+    },
+    {
+      "sfx": "hit_metal",
+      "aspects": {
+        "metal": 12,
+        "earth": 4
+      }
+    },
+    {
+      "sfx": "hit_anvil",
+      "aspects": {
+        "metal": 16,
+        "earth": 4
+      }
+    },
+    {
+      "sfx": "hit_glass",
+      "aspects": {
+        "light": 8,
+        "mirror": 8,
+        "earth": 4
+      }
+    },
+    {
+      "sfx": "hit_snow",
+      "aspects": {
+        "frost": 12
+      }
+    },
+    {
+      "sfx": "hit_sand",
+      "aspects": {
+        "earth": 8,
+        "air": 4
+      }
+    },
+    {
+      "sfx": "hit_gravel",
+      "aspects": {
+        "earth": 12,
+        "echo": 4
+      }
+    },
+    {
+      "sfx": "hit_plant",
+      "aspects": {
+        "growth": 12
+      }
+    },
+    {
+      "sfx": "hit_grass",
+      "aspects": {
+        "growth": 8,
+        "earth": 4
+      }
+    },
+    {
+      "sfx": "hit_wood",
+      "aspects": {
+        "growth": 8,
+        "earth": 4
+      }
+    },
+    {
+      "sfx": "hit_rock",
+      "aspects": {
+        "earth": 12
+      }
+    },
+    {
+      "sfx": "slime_hit",
+      "aspects": {
+        "water": 8,
+        "growth": 4,
+        "gravity": 4
+      }
+    },
+    {
+      "kind": "gear",
+      "aspects": {
+        "metal": 8,
+        "soul": 4
+      }
+    },
+    {
+      "kind": "tool",
+      "aspects": {
+        "metal": 8,
+        "growth": 4
+      }
+    }
+  ]
+}
