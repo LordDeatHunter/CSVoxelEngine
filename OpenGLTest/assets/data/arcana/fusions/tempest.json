@@ -2,7 +2,7 @@
   "name": "Tempest",
   "adjective": "Tempestuous",
   "description": "Wind and lightning together.",
-  "color": "#3A5A8C",
+  "color": "#6FA6C9",
   "parents": [
     "storm",
     "air"

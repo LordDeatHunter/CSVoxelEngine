@@ -2,7 +2,7 @@
   "name": "Steam",
   "adjective": "Scalding",
   "description": "Scalds and blinds in a cloud.",
-  "color": "#C8CCD2",
+  "color": "#D9DEE3",
   "parents": [
     "fire",
     "water"

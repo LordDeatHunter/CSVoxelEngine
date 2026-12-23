@@ -2,7 +2,7 @@
   "name": "Blood",
   "adjective": "Bleeding",
   "description": "Paid in health; hits hard and heals.",
-  "color": "#9C0F1F",
+  "color": "#B3122E",
   "group": "force",
   "studies": 6,
   "pay": "health",

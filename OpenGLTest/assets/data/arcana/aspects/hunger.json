@@ -2,7 +2,7 @@
   "name": "Hunger",
   "adjective": "Ravenous",
   "description": "Grows by eating; turns on you if starved.",
-  "color": "#7A8C14",
+  "color": "#7E8F1E",
   "group": "oddity",
   "opposite": "growth",
   "studies": 6,

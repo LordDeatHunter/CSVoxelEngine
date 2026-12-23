@@ -2,7 +2,7 @@
   "name": "Light",
   "adjective": "Radiant",
   "description": "Beams, motes and blinding.",
-  "color": "#FFF8E0",
+  "color": "#FFF3B8",
   "group": "force",
   "opposite": "void",
   "studies": 6,

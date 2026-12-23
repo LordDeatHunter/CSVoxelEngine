@@ -15,7 +15,7 @@ four groups (everyday, force, oddity, worldly), and 10 fusions in `fusions/<id>.
 {
   "name": "Fire", "adjective": "Burning",          // adjective names a spell whose ring holds it ("Burning Bolt")
   "description": "Burns what it touches.",
-  "color": "#E23A12",                              // sRGB; the orb, its gas and its glyph
+  "color": "#FF6A1F",                              // sRGB; the orb, its gas and its glyph
   "group": "everyday",                             // everyday | force | oddity | worldly
   "opposite": "frost",                             // optional; must be mutual
   "studies": 4,                                    // different carriers to scan to learn it
@@ -28,7 +28,8 @@ four groups (everyday, force, oddity, worldly), and 10 fusions in `fusions/<id>.
 ```
 
 A fusion file has `name`, `adjective`, `description`, `color`, `parents: [a, b]`, `ring` and `greater` (no group,
-studies or heart: it is known when both parents are, and it only ever stands in the ring).
+studies or heart: it is known when both parents are, and in the heart it takes its first parent's form with its own
+effect).
 
 `ArcanaLoader` refuses, naming the file: an unknown group, trait or id; a bad color; an id with a reserved character
 (`:`, `,`, `+`, or the bare `_`); an opposite that is not a base aspect or does not name this one back; a fusion of two
@@ -36,39 +37,39 @@ opposites, of a fusion, of an unknown aspect, or a second fusion of the same pai
 
 | Aspect | Group | Opposite | Color | Studies (greater) | Heart | Ring | Greater adds |
 |---|---|---|---|---|---|---|---|
-| `air` Air | everyday | earth | `#B9DCC4` | 4 (2) | Gust | push 1 | lift 1 |
-| `earth` Earth | everyday | air | `#7B4A1E` | 4 (2) | Boulder | heavy 1 | split 1 |
-| `fire` Fire | everyday | frost | `#E23A12` | 4 (2) | Spray (held) | burn 1 | linger 1 |
-| `frost` Frost | everyday | fire | `#8CE8F0` | 4 (2) | Spikes | chill 1 | encase 1 |
-| `growth` Growth | everyday | hunger | `#3DB22B` | 4 (2) | Vines | root 1 | linger 1 |
-| `water` Water | everyday | none | `#1F5FD6` | 4 (2) | Jet (held) | soak 1 | cloud 1 |
-| `blood` Blood | force | none | `#9C0F1F` | 6 (3) | Lance | leech 1 | wither 1 |
-| `light` Light | force | void | `#FFF8E0` | 6 (3) | Beam (held) | glow 1 | blind 1 |
-| `storm` Storm | force | none | `#F5E625` | 6 (3) | Bolt | chain 1 | skyfall 1 |
-| `void` Void | force | light | `#2B0B3D` | 6 (3) | Singularity | pull 1 | phase 1 |
-| `gravity` Gravity | oddity | none | `#4B32C3` | 6 (3) | Slam | lift 1 | pull 1 |
-| `hunger` Hunger | oddity | growth | `#7A8C14` | 6 (3) | Maw | devour 1 | leech 1 |
-| `mirror` Mirror | oddity | none | `#E05AD8` | 6 (3) | Pane | bounce 1 | split 1 |
-| `time` Time | oddity | echo | `#1FA79A` | 6 (3) | Bubble | repeat 1 | cloud 1 |
-| `echo` Echo | worldly | time | `#F29B38` | 5 (2) | Pulse | phase 1 | blind 1 |
-| `metal` Metal | worldly | soul | `#7C8894` | 5 (2) | Volley | stick 1 | split 1 |
-| `soul` Soul | worldly | metal | `#C8A8FF` | 5 (2) | Spirit | seek 1 | leech 1 |
+| `air` Air | everyday | earth | `#DDF3E4` | 4 (2) | Gust | push 1 | lift 1 |
+| `earth` Earth | everyday | air | `#A8743F` | 4 (2) | Boulder | heavy 1 | split 1 |
+| `fire` Fire | everyday | frost | `#FF6A1F` | 4 (2) | Spray (held) | burn 1 | linger 1 |
+| `frost` Frost | everyday | fire | `#8FD8FF` | 4 (2) | Spikes | chill 1 | encase 1 |
+| `growth` Growth | everyday | hunger | `#5FBF3A` | 4 (2) | Vines | root 1 | linger 1 |
+| `water` Water | everyday | none | `#2F7BE6` | 4 (2) | Jet (held) | soak 1 | cloud 1 |
+| `blood` Blood | force | none | `#B3122E` | 6 (3) | Lance | leech 1 | wither 1 |
+| `light` Light | force | void | `#FFF3B8` | 6 (3) | Beam (held) | glow 1 | blind 1 |
+| `storm` Storm | force | none | `#F5E14A` | 6 (3) | Bolt | chain 1 | skyfall 1 |
+| `void` Void | force | light | `#5B2A8C` | 6 (3) | Singularity | pull 1 | phase 1 |
+| `gravity` Gravity | oddity | none | `#7A6CFF` | 6 (3) | Slam | lift 1 | pull 1 |
+| `hunger` Hunger | oddity | growth | `#7E8F1E` | 6 (3) | Maw | devour 1 | leech 1 |
+| `mirror` Mirror | oddity | none | `#C7D3DE` | 6 (3) | Pane | bounce 1 | split 1 |
+| `time` Time | oddity | echo | `#C9A24B` | 6 (3) | Bubble | repeat 1 | cloud 1 |
+| `echo` Echo | worldly | time | `#3FD0B8` | 5 (2) | Pulse | phase 1 | blind 1 |
+| `metal` Metal | worldly | soul | `#7F8A96` | 5 (2) | Volley | stick 1 | split 1 |
+| `soul` Soul | worldly | metal | `#E58AD8` | 5 (2) | Spirit | seek 1 | leech 1 |
 
-Blood pays with health (`HealthPerMana` health per point of cost). The colors are picked for hue and lightness
-distance; a test keeps every pair apart.
+Blood pays with health (`HealthPerMana` health per point of cost). The colors are the main colors of the glyphs
+and orbs (`tools/arcana_art_common.py`), so gas, orbs and chips match; a test keeps every pair apart.
 
 | Fusion | Parents | Color | Ring | Greater adds |
 |---|---|---|---|---|
-| `steam` Steam | fire + water | `#C8CCD2` | burn 1, soak 1, cloud 1 | linger 1 |
-| `magma` Magma | fire + earth | `#FF7A1A` | burn 2, heavy 1 | cloud 1 |
-| `mud` Mud | water + earth | `#4E3B26` | soak 1, heavy 1, root 1 | cloud 1 |
-| `blizzard` Blizzard | frost + air | `#E4F6FF` | chill 2, push 1 | cloud 1 |
-| `plasma` Plasma | fire + storm | `#B04CFF` | burn 2, chain 1 | cloud 1 |
-| `tempest` Tempest | storm + air | `#3A5A8C` | chain 1, push 1, lift 1 | cloud 1 |
-| `crystal` Crystal | earth + light | `#9AF0E0` | heavy 1, glow 1, split 1 | cloud 1 |
-| `rot` Rot | blood + growth | `#5C6B2A` | wither 2, leech 1 | cloud 1 |
-| `eclipse` Eclipse | blood + void | `#3A0612` | leech 1, pull 1, blind 1 | cloud 1 |
-| `prism` Prism | light + mirror | `#FFC0F0` | glow 1, bounce 1, split 1 | cloud 1 |
+| `steam` Steam | fire + water | `#D9DEE3` | burn 1, soak 1, cloud 1 | linger 1 |
+| `magma` Magma | fire + earth | `#E0401A` | burn 2, heavy 1 | cloud 1 |
+| `mud` Mud | water + earth | `#6B5136` | soak 1, heavy 1, root 1 | cloud 1 |
+| `blizzard` Blizzard | frost + air | `#BFE3F5` | chill 2, push 1 | cloud 1 |
+| `plasma` Plasma | fire + storm | `#FF4FA0` | burn 2, chain 1 | cloud 1 |
+| `tempest` Tempest | storm + air | `#6FA6C9` | chain 1, push 1, lift 1 | cloud 1 |
+| `crystal` Crystal | earth + light | `#A6F0E8` | heavy 1, glow 1, split 1 | cloud 1 |
+| `rot` Rot | blood + growth | `#6E5A24` | wither 2, leech 1 | cloud 1 |
+| `eclipse` Eclipse | blood + void | `#2A1220` | leech 1, pull 1, blind 1 | cloud 1 |
+| `prism` Prism | light + mirror | `#F2B8FF` | glow 1, bounce 1, split 1 | cloud 1 |
 
 ## Traits
 

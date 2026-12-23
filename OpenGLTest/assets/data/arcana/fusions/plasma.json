@@ -2,7 +2,7 @@
   "name": "Plasma",
   "adjective": "Searing",
   "description": "Fire that jumps between targets.",
-  "color": "#B04CFF",
+  "color": "#FF4FA0",
   "parents": [
     "fire",
     "storm"

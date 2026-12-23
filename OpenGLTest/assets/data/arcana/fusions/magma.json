@@ -2,7 +2,7 @@
   "name": "Magma",
   "adjective": "Molten",
   "description": "Molten rock: burns and crushes.",
-  "color": "#FF7A1A",
+  "color": "#E0401A",
   "parents": [
     "fire",
     "earth"

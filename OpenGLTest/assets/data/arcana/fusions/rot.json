@@ -2,7 +2,7 @@
   "name": "Rot",
   "adjective": "Rotting",
   "description": "Decay that feeds the caster.",
-  "color": "#5C6B2A",
+  "color": "#6E5A24",
   "parents": [
     "blood",
     "growth"

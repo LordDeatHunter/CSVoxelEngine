@@ -2,7 +2,7 @@
   "name": "Crystal",
   "adjective": "Crystalline",
   "description": "Glowing shards that split.",
-  "color": "#9AF0E0",
+  "color": "#A6F0E8",
   "parents": [
     "earth",
     "light"

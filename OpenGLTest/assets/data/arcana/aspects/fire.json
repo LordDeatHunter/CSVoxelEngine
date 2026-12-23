@@ -2,7 +2,7 @@
   "name": "Fire",
   "adjective": "Burning",
   "description": "Burns what it touches.",
-  "color": "#E23A12",
+  "color": "#FF6A1F",
   "group": "everyday",
   "opposite": "frost",
   "studies": 4,

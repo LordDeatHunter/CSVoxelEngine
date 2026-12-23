@@ -2,7 +2,7 @@
   "name": "Mud",
   "adjective": "Mired",
   "description": "Sticks, slows and weighs down.",
-  "color": "#4E3B26",
+  "color": "#6B5136",
   "parents": [
     "water",
     "earth"

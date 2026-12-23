@@ -2,7 +2,7 @@
   "name": "Blizzard",
   "adjective": "Howling",
   "description": "Driving cold.",
-  "color": "#E4F6FF",
+  "color": "#BFE3F5",
   "parents": [
     "frost",
     "air"

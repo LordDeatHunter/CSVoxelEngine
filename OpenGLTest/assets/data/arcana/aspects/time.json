@@ -2,7 +2,7 @@
   "name": "Time",
   "adjective": "Echoing",
   "description": "Echoes spells and slows the world.",
-  "color": "#1FA79A",
+  "color": "#C9A24B",
   "group": "oddity",
   "opposite": "echo",
   "studies": 6,

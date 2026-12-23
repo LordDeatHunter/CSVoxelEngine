@@ -2,7 +2,7 @@
   "name": "Prism",
   "adjective": "Prismatic",
   "description": "Light split into many beams.",
-  "color": "#FFC0F0",
+  "color": "#F2B8FF",
   "parents": [
     "light",
     "mirror"
