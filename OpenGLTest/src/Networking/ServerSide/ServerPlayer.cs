@@ -89,6 +89,10 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>The <see cref="Magic.Arcana.ArcanaStudy.Version"/> last sent to the player's client, -1 before any.</summary>
     public int StudySentVersion { get; set; } = -1;
 
+    /// <summary>The keys of the spells the player cast for the first time since its client was last told
+    /// (<see cref="NetMessage.SpellDiscovered"/>).</summary>
+    public List<string> Discoveries { get; } = [];
+
     /// <summary>Paces this player's edits (breaks, placements, uses and throws).</summary>
     public RateLimiter EditLimiter { get; } = new(NetworkConfig.NetEditIntentsPerSecond,
         NetworkConfig.NetEditIntentBurst);

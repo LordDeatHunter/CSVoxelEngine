@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Magic;
@@ -68,6 +69,9 @@ internal static class HeldStaff
 
         if (!creative) ReagentCost.Pay(inventory, owed);
         stack.Set(result);
+        // A slot holds an old spell or a circle, never both
+        var circles = stack.Get<StaffCirclesComponent>();
+        if (circles.CircleAt(slot) != null) stack.Set(circles.With(slot, null));
         return true;
     }
 

@@ -3,8 +3,10 @@ using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Magic.Channels;
+using VoxelEngine.Magic.Sprites;
 using VoxelEngine.Magic.Tip;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
@@ -19,8 +21,9 @@ namespace VoxelEngine.Magic;
 /// preview of the first stage (a <see cref="SpellBoltPreview"/> bolt, a beam's line, an aura's ring), since
 /// the server leaves that out for the caster; everything else a spell shows, the caster's later stages and
 /// other players' whole spells, arrives as <see cref="SpellFx"/> and is drawn by <see cref="Play"/>.
-/// Held channels are drawn from each caster's channel state every frame (<see cref="Channels"/>), and every staff
-/// with a spell ready glows at its tip (<see cref="TipGlows"/>).
+/// Held channels are drawn from each caster's channel state every frame (<see cref="Channels"/>,
+/// <see cref="Streams"/>), every staff with a spell ready glows at its tip (<see cref="TipGlows"/>), and the circles'
+/// spells show through their sprites (<see cref="Sprites"/>: bodies in flight, streams, landings).
 /// <see cref="Update"/> (a client's frame) flies those previews; a remote player's cast arrives as a
 /// <see cref="SpellFxKind.Cast"/> (its burst in the element's color and its cast or fizzle sound). Nothing here
 /// touches gameplay.
@@ -44,6 +47,15 @@ internal sealed class SpellFeedback
     /// <summary>The held channels' lasers, one per caster, followed every frame.</summary>
     internal ChannelBeams Channels { get; }
 
+    /// <summary>The held channels drawn as streams of puffs (a spray), one per caster.</summary>
+    internal ChannelStreams Streams { get; }
+
+    /// <summary>The landing sprites of the circles' spells.</summary>
+    internal SpellImpacts Impacts { get; } = new();
+
+    private readonly List<SpellSprite> _sprites = [];
+    private float _bodyTrail;
+
     internal SpellFeedback(World world, ChunkManager chunks, BlockDebrisSystem debris, bool clientMode)
     {
         _world = world;
@@ -52,6 +64,20 @@ internal sealed class SpellFeedback
         _clientMode = clientMode;
         _tipGlows = new TipGlows(world);
         Channels = new ChannelBeams(world, chunks, debris);
+        Streams = new ChannelStreams(world, chunks);
+    }
+
+    /// <summary>This frame's spell sprites, for the render pass: the bodies in flight, the streams' puffs and the
+    /// landings.</summary>
+    internal IReadOnlyList<SpellSprite> Sprites()
+    {
+        _sprites.Clear();
+        foreach (var body in _world.Circles.Board.Views)
+            _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
+                SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
+        Streams.AppendTo(_sprites);
+        Impacts.AppendTo(_sprites);
+        return _sprites;
     }
 
     /// <summary>This frame's flares, for the render pass: every staff's tip glow and every held channel's two ends,
@@ -95,8 +121,21 @@ internal sealed class SpellFeedback
                 break;
             default:
                 SpellSparks.Impact(_debris, fx.From, fx.ColorSrgb);
+                Impacts.Add(fx.From, fx.Sprite, fx.Size, SpellLook.TintOf(fx.Sprite, fx.ColorSrgb));
                 break;
         }
+    }
+
+    /// <summary>
+    /// The feedback of one accepted cast of a spell circle (<see cref="CircleCaster.Feedback"/>), for the local
+    /// player's own casts only: the cast sound and the burst at the staff's tip in the spell's color, once per cast
+    /// (a held form's further ticks show nothing more; its stream or beam is drawn from the held channel).
+    /// </summary>
+    internal void OnCircleCast(CircleCast cast)
+    {
+        if (cast.Caster.Camera == null || cast.Continuing) return;
+        _world.Sounds.Play(SfxLibrary.SpellCastGroup);
+        SpellSparks.Burst(_debris, CircleCaster.BurstPoint(cast), SpellLook.ColorOf(cast.Reading));
     }
 
     // The tip of the staff the effect's caster is drawn with here; null when it names none or the caster is not in view
@@ -155,6 +194,17 @@ internal sealed class SpellFeedback
         }
     }
 
+    // Every spell body in flight sheds a spark of its color now and then
+    private void TrailBodies(float deltaTime)
+    {
+        _bodyTrail -= deltaTime;
+        if (_bodyTrail > 0f) return;
+        _bodyTrail = CircleCastConfig.BodyTrailSeconds;
+        foreach (var body in _world.Circles.Board.Views)
+            _debris.Spark(body.Position, body.ColorSrgb, body.Radius * 0.5f, 1, SpellConfig.BoltSparkSpeed,
+                SpellConfig.BoltSparkSize);
+    }
+
     // How the cast leaves the caster: the rule the server delivers it by
     private SpellAim AimOf(SpellCast cast) =>
         SpellAim.Resolve(cast.Eye, cast.Direction, cast.Tip, SpellImpactRules.RangeFor(cast.Design.Stages[0].Compile()),
@@ -180,7 +230,11 @@ internal sealed class SpellFeedback
     {
         Beams.Update(deltaTime);
         Channels.Update(deltaTime);
+        Streams.Update(deltaTime);
+        Impacts.Update(deltaTime);
+        _world.Circles.Flourish.Update(deltaTime);
         if (!_world.IsPlaying) return;
+        TrailBodies(deltaTime);
 
         _landings.Clear();
         _preview.Update(deltaTime, _chunks, _world.Mobs, _debris, _landings);

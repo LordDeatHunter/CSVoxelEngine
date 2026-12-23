@@ -211,6 +211,7 @@ public class RenderManager : IDisposable
     private SliceTrailRenderer? _sliceTrails;
     private GroundMarkRenderer? _groundMarks;
     private SpellBeamRenderer? _spellBeams;
+    private Magic.Sprites.SpellSpriteRenderer? _spellSprites;
 
     // Entity healthbars: one five-heart billboard row above every live slime.
     // Null until LoadResources builds it.
@@ -432,6 +433,7 @@ public class RenderManager : IDisposable
     internal SliceTrailRenderer? SliceTrails => _sliceTrails;
     internal GroundMarkRenderer? GroundMarks => _groundMarks;
     internal SpellBeamRenderer? SpellBeams => _spellBeams;
+    internal Magic.Sprites.SpellSpriteRenderer? SpellSprites => _spellSprites;
     internal EntityHealthbarRenderer? Healthbars => _healthbars;
     internal DamageNumberRenderer? DamageNumbers => _damageNumbers;
     internal NoticePipRenderer? NoticePips => _noticePips;
@@ -631,6 +633,7 @@ public class RenderManager : IDisposable
         _sliceTrails = new SliceTrailRenderer(gl, linearOutput: true);
         _groundMarks = new GroundMarkRenderer(gl);
         _spellBeams = new SpellBeamRenderer(gl);
+        _spellSprites = new Magic.Sprites.SpellSpriteRenderer(gl);
         _healthbars = new EntityHealthbarRenderer(gl);
 
         blockCubes = new BlockCubeCache(gl);
@@ -1278,6 +1281,7 @@ public class RenderManager : IDisposable
         _sliceTrails?.Dispose();
         _groundMarks?.Dispose();
         _spellBeams?.Dispose();
+        _spellSprites?.Dispose();
         _healthbars?.Dispose();
         _damageNumbers?.Dispose();
         _noticePips?.Dispose();

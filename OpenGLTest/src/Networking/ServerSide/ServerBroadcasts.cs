@@ -15,6 +15,7 @@ using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana.Casting;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -38,6 +39,7 @@ internal sealed class ServerBroadcasts
     // One player's share of the queued world sounds, rebuilt per player
     private readonly List<SoundEvent> _soundsFor = [];
     private readonly List<SpellFx> _spellFxFor = [];
+    private readonly List<SpellBodyView> _spellBodiesFor = [];
     private readonly List<PickupFx> _pickupFxFor = [];
 
     internal ServerBroadcasts(ServerState state)
@@ -275,6 +277,24 @@ internal sealed class ServerBroadcasts
             client.Send(writer.ToArray());
         }
         effects.ClearPending();
+    }
+
+    /// <summary>
+    /// Sends each player the spell bodies in flight near it (<see cref="CircleCaster.Board"/>), the whole list, when
+    /// the simulation posted a new one: while any body flies, and once more when the last is gone.
+    /// </summary>
+    internal void BroadcastSpellBodies()
+    {
+        var board = _state.World.Circles.Board;
+        if (!board.TakeDirty()) return;
+        foreach (var (id, client) in _state.Clients)
+        {
+            if (!_state.Players.TryGetValue(id, out var player)) continue;
+            SpellBodiesCodec.SelectFor(board.Views, player.Position, _spellBodiesFor);
+            using var writer = new PacketWriter(NetMessage.SpellBodies);
+            SpellBodiesCodec.Write(writer, _spellBodiesFor);
+            client.Send(writer.ToArray());
+        }
     }
 
     /// <summary>

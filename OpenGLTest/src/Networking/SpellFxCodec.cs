@@ -32,6 +32,7 @@ public static class SpellFxCodec
             writer.Write(ToByte(fx.ColorSrgb.Y));
             writer.Write(ToByte(fx.ColorSrgb.Z));
             writer.Write(fx.CasterId);
+            writer.Write(fx.Sprite);
         }
     }
 
@@ -54,7 +55,8 @@ public static class SpellFxCodec
             if (!IsFinite(from) || !IsFinite(to) || !InRange(size) || !InRange(speed))
                 throw new InvalidDataException("spell effect with a non-finite or oversized field");
             var color = new Vector3(reader.ReadByte(), reader.ReadByte(), reader.ReadByte()) / 255f;
-            into.Add(new SpellFx((SpellFxKind)kind, from, to, size, speed, color, CasterId: reader.ReadInt()));
+            var caster = reader.ReadInt();
+            into.Add(new SpellFx((SpellFxKind)kind, from, to, size, speed, color, CasterId: caster) { Sprite = reader.ReadByte() });
         }
     }
 

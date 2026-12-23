@@ -23,6 +23,10 @@ public static class ArcanaConfig
     /// rare things) and comes in small amounts.</summary>
     public const int GreaterOrbCapacity = 25;
 
+    /// <summary>What kills a player who pays a blood spell with health they did not have to spare (never through a
+    /// cast, which is refused first; only a hit landing in the same moment).</summary>
+    public const string BloodDeathMessage = "bled out over their own spell";
+
     /// <summary>The most ring places a circle has (positions 0..3 in order round the heart).</summary>
     public const int RingPlaces = 4;
 

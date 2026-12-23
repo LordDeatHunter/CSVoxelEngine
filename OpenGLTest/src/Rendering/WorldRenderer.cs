@@ -425,12 +425,16 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderFireParticles(Camera, _torchFire);
         SetGlow(renderManager, false);
         renderManager.Billboards.RenderBubbleParticles(Camera, _bubbles.Particles);
+        // The circles' spells: solid strips here (a boulder, smoke), the light ones below with the glow
+        var spellSprites = _world.Feedback?.Sprites();
+        if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: false);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass
         SetGlow(renderManager, true);
         renderManager.Billboards.RenderSliceTrails(Camera, _sliceTrails.Active, Now);
         // Spell beams' lasers and the staffs' flares: additive like the trails, each blooming by its element's glow.
         // A held channel's beam is put on its staff's tip as that is posed for this very frame.
+        if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: true);
         if (_world.Feedback is { } feedback)
             renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, feedback.Channels.Anchored(),
                 feedback.Flares(), Now);

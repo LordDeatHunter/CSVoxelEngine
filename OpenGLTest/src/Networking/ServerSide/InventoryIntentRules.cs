@@ -3,6 +3,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Player;
 using VoxelEngine.Quests;
 using VoxelEngine.UI.InventoryPanel;
@@ -32,6 +33,8 @@ namespace VoxelEngine.Networking.ServerSide;
 /// (<see cref="KnownSpellParts"/>; creative knows every part) and a recipe valid against the staff's
 /// tags (<see cref="HeldStaff.TryBind"/>).</item>
 /// <item>A staff clear needs a staff in hand and a bound slot (<see cref="HeldStaff.TryClear"/>).</item>
+/// <item>A circle bind needs a staff that holds circles, a circle within its limits, every aspect learned and one
+/// filled orb per placed orb, which it spends for empty ones (<see cref="HeldCircles.TryBind"/>; creative binds free).</item>
 /// <item>A codex study needs a codex, an unstudied item that carries an aspect and enough of it
 /// (<see cref="ApplyStudy"/>, which the server calls in place of <see cref="Apply"/>, since it resizes the mana pool).</item>
 /// <item>Wearing gear needs an owned gear instance and an equipment slot of its kind
@@ -96,6 +99,10 @@ public static class InventoryIntentRules
 
             case NetInventoryAction.ClearStaffSlot:
                 return HeldStaff.TryClear(inventory, intent.Slot);
+
+            case NetInventoryAction.BindCircle:
+                return SpellCircle.TryParse(intent.Recipe, out var circle)
+                       && HeldCircles.TryBind(inventory, intent.Slot, circle, creative) == CircleVerdict.Ok;
 
             // Only an owned gear instance, in an equipment slot of its own kind (Equipment.TryEquip)
             case NetInventoryAction.EquipGear:

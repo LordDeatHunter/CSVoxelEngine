@@ -130,6 +130,17 @@ public sealed class StatusEffectSet
         return pending;
     }
 
+    /// <summary>Ends <paramref name="effect"/> now (water puts out a fire); false when it was not active.</summary>
+    public bool Remove(StatusEffect effect)
+    {
+        if (_active == null || _active[effect.Id] == null) return false;
+        _active[effect.Id] = null;
+        _remaining![effect.Id] = 0f;
+        _tickTimer![effect.Id] = 0f;
+        Recompute();
+        return true;
+    }
+
     /// <summary>Removes every effect, its timers and the pending block actions.</summary>
     public void Clear()
     {

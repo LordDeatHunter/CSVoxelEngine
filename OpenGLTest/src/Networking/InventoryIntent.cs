@@ -26,6 +26,7 @@ namespace VoxelEngine.Networking;
 /// <item><see cref="NetInventoryAction.BindStaffSlot"/>: <see cref="Slot"/> and <see cref="Parts"/>, the
 /// spell part keys (<c>&lt;kind&gt;/&lt;name&gt;</c>) to bind there.</item>
 /// <item><see cref="NetInventoryAction.ClearStaffSlot"/>: <see cref="Slot"/>, the staff slot to unbind.</item>
+/// <item><see cref="NetInventoryAction.BindCircle"/>: <see cref="Slot"/> and <see cref="Recipe"/> (the circle's text).</item>
 /// <item><see cref="NetInventoryAction.EquipGear"/>: <see cref="Slot"/> (an equipment slot) and <see cref="Id"/>
 /// (a gear instance id); <see cref="NetInventoryAction.UnequipGear"/>: <see cref="Slot"/>.</item>
 /// <item><see cref="NetInventoryAction.MoveSlot"/>: <see cref="Slot"/> (the source hotbar slot) and <see cref="Id"/>
@@ -83,6 +84,11 @@ public readonly record struct InventoryIntent(
         new(NetInventoryAction.BindStaffSlot, Slot: slot, Parts: parts);
 
     public static InventoryIntent ClearStaffSlot(int slot) => new(NetInventoryAction.ClearStaffSlot, Slot: slot);
+
+    /// <summary>Binds the circle written as <paramref name="circle"/> (<c>SpellCircle.ToText</c>) into
+    /// <paramref name="slot"/> of the held staff.</summary>
+    public static InventoryIntent BindCircle(int slot, string circle) =>
+        new(NetInventoryAction.BindCircle, Slot: slot, Recipe: circle);
 
     public static InventoryIntent EquipGear(int equipmentSlot, int instanceId) =>
         new(NetInventoryAction.EquipGear, Slot: equipmentSlot, Id: instanceId);

@@ -1,0 +1,48 @@
+using System.Numerics;
+
+namespace VoxelEngine.Magic.Arcana.Casting;
+
+/// <summary>
+/// Something a form sends out that lives on after the cast: a boulder in flight, a bolt, later a spirit or a pane.
+/// It is simulated on the authoritative side only (<see cref="CircleCaster.Update"/>) and shown everywhere as its
+/// <see cref="SpellBodyView"/>, which a server sends the players near it, so a form's body needs no wire work of its
+/// own: subclass it, move <see cref="Position"/> in <see cref="Update"/> and return false when it is over.
+/// </summary>
+internal abstract class SpellBody(FormCast cast, Vector3 position, Vector3 velocity, float radius)
+{
+    /// <summary>The cast it belongs to.</summary>
+    public FormCast Cast { get; } = cast;
+
+    /// <summary>Its id among the live bodies, given when it is launched.</summary>
+    public int Id { get; internal set; }
+
+    /// <summary>Its center.</summary>
+    public Vector3 Position { get; protected set; } = position;
+
+    /// <summary>Its velocity in blocks a second.</summary>
+    public Vector3 Velocity { get; protected set; } = velocity;
+
+    /// <summary>Its radius in blocks.</summary>
+    public float Radius { get; protected set; } = radius;
+
+    /// <summary>Seconds since it was launched.</summary>
+    public float Age { get; private set; }
+
+    /// <summary>The sprite it is drawn with; the cast's by default.</summary>
+    public virtual byte Sprite => Cast.Sprite;
+
+    /// <summary>Its sRGB color (its trail and the tint of its sprite); the cast's by default.</summary>
+    public virtual Vector3 ColorSrgb => Cast.ColorSrgb;
+
+    /// <summary>Simulates <paramref name="deltaTime"/> seconds; false once it is over.</summary>
+    public abstract bool Update(float deltaTime);
+
+    /// <summary>What every side draws of it.</summary>
+    public SpellBodyView View => new(Id, Sprite, Position, Velocity, Radius, ColorSrgb);
+
+    internal bool Step(float deltaTime)
+    {
+        Age += deltaTime;
+        return Age < CircleCastConfig.BodyLifeSeconds && Update(deltaTime);
+    }
+}
