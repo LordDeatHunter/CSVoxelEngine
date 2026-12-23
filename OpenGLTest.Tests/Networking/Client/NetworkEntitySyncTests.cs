@@ -825,7 +825,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
             return source.PackNet();
         }
 
-        // A fresh count is down: a short puddle, asleep, no boss bar
+        // A fresh count is down: under the lava, asleep, no boss bar
         _world.ClientMirror.ApplyNetworkEntities([Boss((int)MagmaMove.Submerge, State(1, dormant: true))]);
         var boss = Assert.IsType<MagmaElemental>(Assert.Single(_world.CaveMobs));
         Assert.True(boss.IsSubmerged);

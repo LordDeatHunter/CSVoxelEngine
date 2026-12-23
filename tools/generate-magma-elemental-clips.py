@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes the Magma Elemental's fight clips into assets/models/entity/magma_elemental.bbmodel.
 
-The model's geometry, skin and its `idle`, `pool` and `hurt` clips were authored in Blockbench and are left alone;
-this script owns every other clip (the ones the fight plays, `MagmaMove` in code, plus `spent` and `death`) and
+The model's geometry, skin and its `idle` and `hurt` clips were authored in Blockbench and are left alone; this script
+owns every other clip (the ones the fight plays, `MagmaMove` in code, plus the `under` and `spent` loops and `death`) and
 replaces them by name, so it can be re-run. Poses are written as (Arm, ArmLower, Hand z) triples for the right arm
 and mirrored for the left; a clip's left-handed twin is the whole clip mirrored.
 
@@ -151,7 +151,6 @@ def crush():
     idle_arms(c, 2.3)
     c.scale("Body", (0, (1, 1, 1)), (0.6, (0.95, 1.09, 0.95)), (1.3, (0.94, 1.11, 0.94)), (1.43, (1.14, 0.86, 1.14)),
             (1.8, (1, 1, 1)), (2.3, (1, 1, 1)))
-    c.scale("Pool", (0, (1, 1, 1)), (1.4, (1, 1, 1)), (1.52, (1.3, 1, 1.3)), (2.0, (1, 1, 1)), (2.3, (1, 1, 1)))
     return c.event(1.4, "impact")
 
 
@@ -164,7 +163,6 @@ def smash():
     idle_arms(c, 2.1)
     c.scale("Body", (0, (1, 1, 1)), (0.7, (0.95, 1.09, 0.95)), (0.95, (0.95, 1.1, 0.95)), (1.13, (1.12, 0.88, 1.12)),
             (1.5, (1, 1, 1)), (2.1, (1, 1, 1)))
-    c.scale("Pool", (0, (1, 1, 1)), (1.1, (1, 1, 1)), (1.22, (1.25, 1, 1.25)), (1.7, (1, 1, 1)), (2.1, (1, 1, 1)))
     return c.event(1.1, "impact")
 
 
@@ -190,8 +188,6 @@ def surge():
     idle_arms(c, 2.2)
     c.scale("Body", (0, (1, 1, 1)), (0.45, (0.97, 1.05, 0.97)), (0.72, (1.1, 0.88, 1.1)), (0.9, (1.07, 0.9, 1.07)),
             (1.1, (1.12, 0.86, 1.12)), (1.22, (0.94, 1.1, 0.94)), (1.6, (1, 1, 1)), (2.2, (1, 1, 1)))
-    c.scale("Pool", (0, (1, 1, 1)), (0.7, (1.15, 1, 1.15)), (1.1, (1.1, 1, 1.1)), (1.2, (1.38, 1, 1.38)),
-            (1.7, (1, 1, 1)), (2.2, (1, 1, 1)))
     return c.event(1.2, "impact")
 
 
@@ -204,7 +200,6 @@ def erupt():
     idle_arms(c, 2.2)
     c.scale("Body", (0, (1, 1, 1)), (0.55, (0.95, 1.08, 0.95)), (0.98, (0.94, 1.1, 0.94)), (1.18, (1.12, 0.87, 1.12)),
             (1.6, (1, 1, 1)), (2.2, (1, 1, 1)))
-    c.scale("Pool", (0, (1, 1, 1)), (0.98, (1.1, 1, 1.1)), (1.2, (1.35, 1, 1.35)), (1.7, (1, 1, 1)), (2.2, (1, 1, 1)))
     return c.event(1.15, "impact")
 
 
@@ -263,12 +258,23 @@ def enrage():
     idle_arms(c, 2.6)
     c.scale("Body", (0, (1, 1, 1)), (0.35, (1.05, 0.92, 1.05)), (0.8, (1.08, 0.88, 1.08)), (0.93, (0.94, 1.12, 0.94)),
             (1.9, (0.97, 1.05, 0.97)), (2.6, (1, 1, 1)))
-    c.scale("Pool", (0, (1, 1, 1)), (0.8, (0.9, 1, 0.9)), (0.95, (1.4, 1, 1.4)), (1.9, (1.15, 1, 1.15)), (2.6, (1, 1, 1)))
     return c.event(0.9, "roar")
 
 
 DOWN_SPINE = (-35, -40, -40, 0)
-FLAT = (0.35, 0.02, 0.35)
+# How far under the lava's surface the body rests while it is down: all of it, raised arms included
+DEEP = (0, -150, 0)
+UP = (0, 0, 0)
+
+
+def under():
+    """The loop it rests on while down: all of it under the surface, so nothing shows."""
+    c = Clip("under", 2.0, "loop")
+    for time in (0, 2.0):
+        c.spine((time, *DOWN_SPINE))
+        c.arms((time, HANG))
+        c.pos("Body", (time, DEEP))
+    return c
 
 
 def emerge():
@@ -276,23 +282,23 @@ def emerge():
     c.spine((0, *DOWN_SPINE), (0.6, -30, -32, -25, -4), (1.0, 10, 12, 30, -42), idle_spine(1.6))
     c.arms((0, HANG), (0.6, HANG), (1.0, WIDE))
     idle_arms(c, 1.6)
-    c.pos("Body", (0, (0, -4, 0)), (0.25, (0, -4, 0)), (0.7, (0, 3, 0)), (0.95, (0, 0, 0)), (1.6, (0, 0, 0)))
-    c.scale("Body", (0, FLAT), (0.25, (0.9, 0.08, 0.9)), (0.6, (0.86, 1, 0.86)), (0.8, (0.92, 1.12, 0.92)),
-            (1.0, (1.05, 0.97, 1.05)), (1.2, (1, 1, 1)), (1.6, (1, 1, 1)))
-    c.scale("Pool", (0, (0.6, 1, 0.6)), (0.35, (1.22, 1, 1.22)), (0.8, (1, 1, 1)), (1.6, (1, 1, 1)))
+    # It comes up out of the lava whole, overshoots and settles
+    c.pos("Body", (0, DEEP), (0.15, DEEP), (0.45, (0, -70, 0)), (0.8, (0, 5, 0)), (1.0, UP), (1.6, UP))
+    c.scale("Body", (0, (1, 1, 1)), (0.6, (0.94, 1.06, 0.94)), (0.85, (0.95, 1.08, 0.95)), (1.02, (1.05, 0.96, 1.05)),
+            (1.25, (1, 1, 1)), (1.6, (1, 1, 1)))
     return c.event(0.3, "surface")
 
 
 def submerge():
     c = Clip("submerge", 1.3, "hold")
-    c.spine(idle_spine(0), (0.5, -20, -30, -30, -20), (0.95, *DOWN_SPINE), (1.3, *DOWN_SPINE))
+    c.spine(idle_spine(0), (0.4, -20, -30, -30, -20), (0.9, *DOWN_SPINE), (1.3, *DOWN_SPINE))
     idle_arms(c, 0)
-    c.arms((0.5, HANG), (1.3, HANG))
-    c.pos("Body", (0, (0, 0, 0)), (0.65, (0, 0, 0)), (1.0, (0, -4, 0)), (1.3, (0, -4, 0)))
-    c.scale("Body", (0, (1, 1, 1)), (0.2, (1.05, 0.95, 1.05)), (0.65, (1.25, 0.5, 1.25)), (0.9, (1.3, 0.1, 1.3)),
-            (1.1, FLAT), (1.3, FLAT))
-    c.scale("Pool", (0, (1, 1, 1)), (0.65, (1.25, 1, 1.25)), (1.3, (0.6, 1, 0.6)))
-    return c
+    c.arms((0.4, HANG), (1.3, HANG))
+    # A short crouch, then it sinks straight down and the lava closes over it
+    c.pos("Body", (0, UP), (0.3, (0, -6, 0)), (0.7, (0, -70, 0)), (1.05, DEEP), (1.3, DEEP))
+    c.scale("Body", (0, (1, 1, 1)), (0.3, (1.06, 0.93, 1.06)), (0.7, (0.96, 1.04, 0.96)), (1.05, (1, 1, 1)),
+            (1.3, (1, 1, 1)))
+    return c.event(0.75, "sink")
 
 
 def entrance():
@@ -300,18 +306,16 @@ def entrance():
     c.spine((0, *DOWN_SPINE), (0.9, *DOWN_SPINE), (1.5, -30, -34, -20, -20, -14), (2.1, -32, -30, -10, -26, 14),
             (2.6, -6, -8, 6, -12), (2.85, 12, 14, 26, -20), (3.0, 12, 16, 36, -48), (3.3, 11, 15, 34, -46, 8),
             (3.6, 12, 16, 36, -48, -8), (3.85, 10, 14, 34, -44), idle_spine(4.4))
-    # One fist breaks the surface and comes down on the ring, then the other, and the body hauls itself up on them
-    c.arm("R", (0, HANG), (0.9, HANG), (1.15, OVER), (1.5, DOWN), (2.1, DOWN), (2.6, IDLE), (2.85, HALF_UP),
+    # One fist breaks the surface and comes down, then the other, and the body hauls itself up between them
+    c.arm("R", (0, HANG), (0.7, HANG), (1.15, OVER), (1.5, DOWN), (2.1, DOWN), (2.6, IDLE), (2.85, HALF_UP),
           (3.0, WIDE2), (3.85, WIDE2))
-    c.arm("L", (0, HANG), (1.5, HANG), (1.75, OVER), (2.1, DOWN), (2.3, DOWN), (2.6, IDLE_L), (2.85, HALF_UP),
+    c.arm("L", (0, HANG), (1.4, HANG), (1.75, OVER), (2.1, DOWN), (2.3, DOWN), (2.6, IDLE_L), (2.85, HALF_UP),
           (3.0, WIDE2), (3.85, WIDE2))
     idle_arms(c, 4.4)
-    c.pos("Body", (0, (0, -4, 0)), (0.9, (0, -4, 0)), (1.3, (0, 0, 0)), (4.4, (0, 0, 0)))
-    c.scale("Body", (0, FLAT), (0.8, (0.6, 0.04, 0.6)), (1.15, (0.85, 0.36, 0.85)), (1.5, (0.95, 0.44, 0.95)),
-            (2.1, (1, 0.56, 1)), (2.6, (0.9, 1.12, 0.9)), (2.85, (1.04, 0.97, 1.04)), (3.02, (0.95, 1.1, 0.95)),
-            (3.85, (0.98, 1.04, 0.98)), (4.4, (1, 1, 1)))
-    c.scale("Pool", (0, (0.6, 1, 0.6)), (0.8, (1.3, 1, 1.3)), (1.5, (1.15, 1, 1.15)), (2.1, (1.2, 1, 1.2)),
-            (3.05, (1.4, 1, 1.4)), (3.85, (1.1, 1, 1.1)), (4.4, (1, 1, 1)))
+    c.pos("Body", (0, DEEP), (0.7, DEEP), (1.15, (0, -92, 0)), (1.5, (0, -62, 0)), (1.75, (0, -58, 0)),
+          (2.1, (0, -40, 0)), (2.3, (0, -36, 0)), (2.6, (0, 5, 0)), (2.85, UP), (4.4, UP))
+    c.scale("Body", (0, (1, 1, 1)), (2.3, (1, 1, 1)), (2.6, (0.92, 1.1, 0.92)), (2.85, (1.04, 0.97, 1.04)),
+            (3.02, (0.95, 1.1, 0.95)), (3.85, (0.98, 1.04, 0.98)), (4.4, (1, 1, 1)))
     return c.event(0.9, "surface").event(3.0, "roar")
 
 
@@ -322,19 +326,17 @@ def death():
             (3.5, -35, -40, -40, -20), (4.0, -35, -40, -40, -20))
     idle_arms(c, 0)
     c.arms((0.45, WIDE), (0.9, CLUTCH), (1.7, CLUTCH), (1.9, WIDE2), (2.6, WIDE), (3.5, HANG), (4.0, HANG))
-    c.pos("Body", (0, (0, 0, 0)), (3.1, (0, 0, 0)), (3.5, (0, -4, 0)), (4.0, (0, -4, 0)))
-    # It swells as its core gives out, bursts, stands rigid a moment, then melts into its puddle, which shrinks away
+    # It swells as its core gives out, bursts, stands rigid a moment, then topples in on itself and the lava takes it
+    c.pos("Body", (0, UP), (2.6, UP), (3.0, (0, -22, 0)), (3.7, DEEP), (4.0, DEEP))
     c.scale("Body", (0, (1, 1, 1)), (0.45, (0.96, 1.07, 0.96)), (0.9, (1.04, 0.98, 1.04)), (1.3, (1.08, 0.99, 1.08)),
-            (1.7, (1.14, 1, 1.14)), (1.92, (0.9, 1.12, 0.9)), (2.6, (1, 1, 1)), (3.0, (1.18, 0.65, 1.18)),
-            (3.4, (1.4, 0.08, 1.4)), (3.6, FLAT), (4.0, (0.02, 0.02, 0.02)))
-    c.scale("Pool", (0, (1, 1, 1)), (1.7, (1.1, 1, 1.1)), (1.95, (1.45, 1, 1.45)), (3.0, (1.3, 1, 1.3)),
-            (3.5, (1.1, 1, 1.1)), (4.0, (0.02, 1, 0.02)))
-    return c.event(1.9, "burst").event(3.6, "gone")
+            (1.7, (1.14, 1, 1.14)), (1.92, (0.9, 1.12, 0.9)), (2.6, (1, 1, 1)), (3.0, (1.1, 0.85, 1.1)),
+            (3.7, (1, 1, 1)), (4.0, (1, 1, 1)))
+    return c.event(1.9, "burst").event(2.9, "sink").event(3.7, "gone")
 
 
 def clips():
     slam, sweep = slam_r(), sweep_r()
-    return [emerge(), submerge(), entrance(), slam, slam.mirrored("slam_l"), crush(), sweep, sweep.mirrored("sweep_l"),
+    return [under(), emerge(), submerge(), entrance(), slam, slam.mirrored("slam_l"), crush(), sweep, sweep.mirrored("sweep_l"),
             smash(), surge(), erupt(), spit(), slump(), spent(), enrage(), death()]
 
 

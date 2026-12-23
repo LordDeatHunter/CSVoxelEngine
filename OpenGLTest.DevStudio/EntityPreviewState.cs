@@ -387,8 +387,8 @@ public sealed class EntityPreviewState : IPreviewDriver
         var stance = boss != null && !MagmaElemental.TryMoveOf(Mode, out move)
                                   && !string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase) && Mode != HurtMode;
         boss?.MirrorNet(MagmaElemental.StateShowing(Mode), 0f);
-        if (stance && boss!.IsSubmerged != (Mode == MagmaElemental.PoolClip) && !boss.Animation.IsActionPlaying)
-            boss.MirrorMove(Mode == MagmaElemental.PoolClip ? MagmaMove.Submerge : MagmaMove.Emerge);
+        if (stance && boss!.IsSubmerged != (Mode == MagmaElemental.UnderClip) && !boss.Animation.IsActionPlaying)
+            boss.MirrorMove(Mode == MagmaElemental.UnderClip ? MagmaMove.Submerge : MagmaMove.Emerge);
 
         if (string.Equals(Mode, DeathMode, StringComparison.OrdinalIgnoreCase))
         {

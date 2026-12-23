@@ -369,10 +369,10 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
-- [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `entrance`, `emerge`, `submerge`, `slam_r/l`,
+- [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `under`, `entrance`, `emerge`, `submerge`, `slam_r/l`,
   `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `slump`, `spent`, `enrage` and `death` are keyed by
   `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each
-  strike's `impact` event time is the moment its ground mark lands, so keep it where the fists land.
+  strike's `impact` event time is the moment its ground mark lands, so keep it where the fists land. The model's puddle (`Pool`, `Bubble1..4`) is gone: its foot was sunk 8 px under y = 0 and its puddle texels blanked in the skin and the mask by a one-off script, so the base of the column is worth a look by hand.
 - [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,

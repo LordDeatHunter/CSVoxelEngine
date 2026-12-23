@@ -22,8 +22,8 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>The entity file name (<c>assets/data/entities/magma_elemental.json</c>).</summary>
     public const string EntityName = "magma_elemental";
 
-    /// <summary>The loop it rests on while down.</summary>
-    public const string PoolClip = "pool";
+    /// <summary>The loop it rests on while down: all of it under the lava, so nothing of the body shows.</summary>
+    public const string UnderClip = "under";
 
     /// <summary>The loop it holds while spent.</summary>
     public const string SpentClip = "spent";
@@ -37,6 +37,7 @@ public sealed class MagmaElemental : CaveMob
     private const string SurfaceEvent = "surface";
     private const string RoarEvent = "roar";
     private const string BurstEvent = "burst";
+    private const string SinkEvent = "sink";
 
     // The clip of each move, in MagmaMove's order
     private static readonly string[] Clips =
@@ -124,7 +125,7 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>The move the attack count names: the one started last.</summary>
     public MagmaMove Move => (MagmaMove)CurrentVariant;
 
-    /// <summary>Whether the body is down in the lava (melting, a puddle gliding, not yet risen): the last clip the attack
+    /// <summary>Whether the body is down in the lava (sinking, gliding under the surface, not yet risen): the last clip the attack
     /// count names is the melt. A down body is short and takes no damage. A fresh one starts down.</summary>
     public bool IsSubmerged => Move == MagmaMove.Submerge;
 
@@ -157,14 +158,14 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>Where a lobbed bomb leaves: the mouth, in front of the head.</summary>
     public Vector3 SpitOrigin => Feet + Forward * 1.6f + new Vector3(0f, MagmaElementalConfig.Height * 0.75f, 0f);
 
-    /// <summary>Throws, naming the model file, unless the model holds the puddle and the head, the three loops, every
+    /// <summary>Throws, naming the model file, unless the model holds the base and the head, the three loops, every
     /// move's clip, each strike with its impact event and the spit with its three releases.</summary>
     public static void ValidateContent(EntityType type)
     {
         const string kind = "Magma Elemental";
-        EntityContract.RequireParts(type, kind, ["Pool", "Head"]);
+        EntityContract.RequireParts(type, kind, ["Base", "Head"]);
         EntityContract.RequireClip(type, kind, EntityAnimator.IdleClip);
-        EntityContract.RequireClip(type, kind, PoolClip);
+        EntityContract.RequireClip(type, kind, UnderClip);
         EntityContract.RequireClip(type, kind, SpentClip);
         for (var move = 0; move < Clips.Length; move++)
         {
@@ -249,9 +250,9 @@ public sealed class MagmaElemental : CaveMob
         (ushort)(Math.Clamp(Phase, 1, 3) | (Spent ? SpentBit : 0) | (Shielded ? ShieldedBit : 0) | (Dormant ? DormantBit : 0));
 
     /// <summary>The packed state (<see cref="PackNet"/>) in which a mirror shows <paramref name="clip"/> as the fight
-    /// does: down for its pool loop, spent for its spent loop, up and whole for every other (DevStudio's preview).</summary>
+    /// does: down for its under loop, spent for its spent loop, up and whole for every other (DevStudio's preview).</summary>
     public static ushort StateShowing(string clip) =>
-        (ushort)(1 | (clip == PoolClip ? DormantBit : 0) | (clip == SpentClip ? SpentBit : 0));
+        (ushort)(1 | (clip == UnderClip ? DormantBit : 0) | (clip == SpentClip ? SpentBit : 0));
 
     /// <summary>The move whose clip is <paramref name="clip"/>, if it is one the attack count plays.</summary>
     public static bool TryMoveOf(string clip, out MagmaMove move)
@@ -417,10 +418,10 @@ public sealed class MagmaElemental : CaveMob
         if (Arena != null) Position = new Vector3(Position.X, _surface + BodyHeight * 0.5f, Position.Z);
     }
 
-    // Down, the puddle's loop is the resting pose; spent, the slump; else the idle
+    // Down, the loop under the lava is the resting pose; spent, the slump; else the idle
     private void SetGait()
     {
-        var clip = IsSubmerged ? PoolClip : Spent ? SpentClip : EntityAnimator.IdleClip;
+        var clip = IsSubmerged ? UnderClip : Spent ? SpentClip : EntityAnimator.IdleClip;
         Animation.SetGait(clip, clip, 1f);
     }
 
@@ -430,6 +431,7 @@ public sealed class MagmaElemental : CaveMob
         if (Animation.ConsumeEvent(SurfaceEvent)) Cue(MagmaCue.Surface);
         if (Animation.ConsumeEvent(RoarEvent)) Cue(MagmaCue.Roar);
         if (Animation.ConsumeEvent(BurstEvent)) Cue(MagmaCue.DeathBurst);
+        if (Animation.ConsumeEvent(SinkEvent)) Cue(MagmaCue.Sink);
     }
 
     private void TickLooks(float deltaTime)

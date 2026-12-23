@@ -9,7 +9,7 @@ namespace VoxelEngine.Config;
 public static class MagmaElementalConfig
 {
     // --- The body ---
-    // Up it stands Height tall; down it is a puddle SubmergedHeight tall that takes no damage. Its bar shows within
+    // Up it stands Height tall; down it is under the lava, a body SubmergedHeight tall at the surface that takes no damage. Its bar shows within
     // BossBarRangeBlocks.
     public const float Height = 6f;
     public const float SubmergedHeight = 0.8f;

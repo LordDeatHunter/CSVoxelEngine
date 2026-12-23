@@ -468,19 +468,19 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
 - **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
-  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a column that
-  flares into a molten puddle, a plated chest with a glowing core, a basalt-framed head and long clawed arms. y = 0 is the lava
-  surface. Top-level `Pool` (the puddle, with `Bubble1..4`) stays on the surface while top-level `Body` rises, sinks and
-  squashes; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` > `ArmLowerL/R` >
-  `HandL/R`), the arms lying flat along X. `idle`, `pool` (the submerged loop, only the puddle shows) and `hurt` were
-  authored in Blockbench; every other clip is written by `tools/generate-magma-elemental-clips.py` (poses as arm
-  triples, left-handed twins mirrored, re-runnable): `entrance` (one fist, then the other, hauls it out; events
-  `surface`, `roar`), `emerge` (`surface`) and `submerge` (holds the pose `pool` loops on, so melt, glide and rise chain
-  without a pop), `slam_r`/`slam_l`, `crush` (a feint before the fall), `sweep_r`/`sweep_l`, `smash`, `surge` (fists
+  dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall, legless: a molten column
+  whose flared foot stands under the surface, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
+  y = 0 is the lava surface and the model has no puddle of its own: it stands in the real lava, its base reaching 8 px
+  under it, and the lava shows where it is (the lava stirs, see "Volcano dungeon mobs"). Top-level `Body` rises and
+  sinks as a whole; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` >
+  `ArmLowerL/R` > `HandL/R`), the arms lying flat along X. `idle` and `hurt` were authored in Blockbench; every other clip is written by `tools/generate-magma-elemental-clips.py` (poses as arm
+  triples, left-handed twins mirrored, re-runnable): `under` (the loop while down: the whole body far under the surface, nothing shows), `entrance`
+  (one fist, then the other, hauls it out; events `surface`, `roar`), `emerge` (`surface`) and `submerge` (`sink` as
+  the lava closes over it; it ends on the pose `under` loops on, so dive, glide and rise chain without a pop), `slam_r`/`slam_l`, `crush` (a feint before the fall), `sweep_r`/`sweep_l`, `smash`, `surge` (fists
   plunged in, then thrown wide) and `erupt` (arms raised, torn down), each with one `impact` event that is the moment
   its ground marks strike, `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
-  (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, melts into the puddle,
-  which shrinks away; `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
+  (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, cools and sinks; `sink`,
+  `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
 - **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear

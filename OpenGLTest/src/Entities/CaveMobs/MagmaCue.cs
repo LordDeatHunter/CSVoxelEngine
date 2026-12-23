@@ -12,4 +12,7 @@ public enum MagmaCue : byte
 
     /// <summary>Its core bursts as it dies.</summary>
     DeathBurst,
+
+    /// <summary>The lava closes over it: a dive's or its death's <c>sink</c> event.</summary>
+    Sink,
 }
