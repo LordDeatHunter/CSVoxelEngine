@@ -1102,6 +1102,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
   assets/textures/particles/          # particle sprites (bubble)
   assets/textures/ui/                 # HUD icons (hearts); crosshair.png sits in textures/ itself
   assets/textures/ui/map/             # the map's pin arrow (tinted per kind), waystone, battle tower and tamed animal icons
+  assets/textures/arcana/aspects/     # the 27 aspect glyphs of the new magic system, 16x16 (see "Arcana art")
+  assets/textures/arcana/orb_fill.png # 5 gray fill levels of a partly filled orb, 32x32 frames (see "Arcana art")
+  assets/textures/arcana/fx/          # spell effect strips (body loops, impacts, gas and its top, scan, tip glow) with a JSON each
   assets/fonts/                       # TTF for the UI text
   assets/sfx/                         # mined-block hit groups (<group>.wav / <group>_N.wav, see `sfx`), item pickups and
                                       #   the spell sounds (spell_cast, spell_impact, spell_fizzle; played by code, never a block),
