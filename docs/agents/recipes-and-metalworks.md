@@ -646,7 +646,9 @@ A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}
 every container it reaches into (an item pipe: a chest, a stamp mill, a sawmill or a station with ports, below), on the sides
 its state byte leaves on (bit
 `d` switches the connection toward `CubeFaces` direction `d` off, so two pipes join unless either cut the side between
-them); `PipeEmitter` meshes exactly those boxes and `BlockShape` hands them to the raycast and collision. Its model only
+them); `PipeEmitter` meshes exactly those boxes, closing an arm's end (`PipeEmitter.CapsArm`) unless it joins a pipe of
+its kind or meets a full opaque cube, so an arm into a quern, a chest or water shows no hollow (`PipeMeshTests`,
+`visual-examples/pipe-ends.json`), and `BlockShape` hands them to the raycast and collision. Its model only
 gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` the authoritative side finds the item pipes
 (`PaletteSweep`, shared with the power sweep), and each network's ends (an arm into a container) move items by the pipe
 side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
