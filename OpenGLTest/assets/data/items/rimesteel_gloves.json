@@ -1,9 +1,9 @@
 {
   // Rimesteel Gloves: steel hardened with frostburn, a little above steel and under magmasteel, forged on the anvil from rimesteel
   // ingots (recipes/forge/rimesteel_gloves.json). Its cooling share adds up with the other pieces: the full set holds off
-  // the heat of the scorchlands, hell and the volcano alike. Placeholder sprite and model (tools/generate-climate-gear-art.py).
+  // the heat of the scorchlands, hell and the volcano alike. Sprite from tools/generate-frostburn-sprites.py, worn model from tools/generate-frost-centipede-armor.py.
   "name": "Rimesteel Gloves",
   "texture": "assets/textures/items/rimesteel_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 3, "modifiers": { "attackDamage": 0.1 }, "set": "rimesteel", "visible": true, "cooling": 0.1 }
+  "equip": { "slot": "gloves", "armor": 5, "modifiers": { "attackDamage": 0.1 }, "set": "rimesteel", "visible": true, "cooling": 0.1 }
 }
