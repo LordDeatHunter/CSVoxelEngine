@@ -16,6 +16,9 @@ public static class KingCrabConfig
     // --- Body: about three blocks across and a block and a half tall ---
     public const float Height = 1.5f;
     public const float HalfExtent = 1.4f;
+
+    /// <summary>How long its body lies dying before it goes: the model's whole death clip (the default cuts it off).</summary>
+    public const float DeathSeconds = 1.7f;
     public const float WalkSpeed = 1.3f;
     public const float ChaseSpeedFactor = 1.9f;
     public const float JumpSpeed = 6f;

@@ -72,6 +72,9 @@ public sealed class KingCrab(EntityType type, Vector3 position, bool spawnIn = t
     public override float ShoveSpeed => KingCrabConfig.ShoveSpeed;
 
     /// <inheritdoc />
+    public override float DeathSeconds => KingCrabConfig.DeathSeconds;
+
+    /// <inheritdoc />
     protected override float WalkSpeed => KingCrabConfig.WalkSpeed;
 
     /// <inheritdoc />

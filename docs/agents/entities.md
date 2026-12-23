@@ -85,7 +85,9 @@ never past the hard cap). Every boosted mob is marked `RealmMob.IsBoosted` and i
 wildlife budgets (`IMobPopulation.LivingBoosted`, subtracted in `MobCaps.LivingOf`), so a full beach neither takes the
 other animals' room nor is starved by it; the hard cap still counts it. The mark is authoritative only: a restored or
 mirrored mob is never boosted, and a restored crowd counts toward the budget until it despawns (`SpawnBoostClockTests`,
-`ShoreBoostTests`).
+`ShoreBoostTests`). The numbers came from `SpawnBoostCensus` (opt-in, `VOXEL_SPAWN_CENSUS=1`: the default seed's real
+beach, lake shore, ocean and den, crowds and refill times with the boosts off and on); `visual-examples/shore-life.json`
+films the crab beach, the lake's fish and the King Crab.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
 King Crab, the broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
 by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 game hours: day 1, night 1, day 2) and

@@ -38,8 +38,20 @@ public sealed class SpawnBoostCensus(ITestOutputHelper output)
     public void CountTheCrowdsAtEachPlace()
     {
         TestContent.EnsureLoaded();
-        WorldSeed.Apply(WorldSeed.Default);
-        var world = new ChunkManager(null!);
+        // The game's own terrain (a new world's profile), so the places found can be filmed with VOXEL_SEED
+        WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic);
+        try
+        {
+            Census(new ChunkManager(null!));
+        }
+        finally
+        {
+            WorldSeed.Apply(WorldSeed.Default);
+        }
+    }
+
+    private void Census(ChunkManager world)
+    {
 
         var beach = Find(world, place => place.HasFlag(SpawnPlace.SandyShore));
         var lake = Find(world, place => place.HasFlag(SpawnPlace.Shore) && !place.HasFlag(SpawnPlace.SandyShore)
