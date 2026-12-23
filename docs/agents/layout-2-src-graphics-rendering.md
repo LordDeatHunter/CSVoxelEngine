@@ -271,6 +271,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       NetCellChangeCodec.cs    # one BlockChanges/BlockCorrection cell on the wire (the server writes, the client reads)
       NetEntity.cs             # NetEntityKind/NetEntity (ItemId: a drop's, TNT's or falling block's id, or a goblin's
                                #   torches or a skeleton's role and outfit) and NetCellChange
+      NetMagmaMark.cs          # a Magma Elemental's ground mark as an EntityList entry sharing its boss's id
       NetEntityCodec.cs        # one EntityList entry on the wire (the server writes, the client reads)
       NetPlayerAction.cs       # the swing a player just made, as the server rebroadcasts it in each
                                #   player list entry (with a counter that moves on every new one)
@@ -396,6 +397,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroundMarkMesh.cs      # GL-free: tessellates marks into flat quads (along/across uv, fill in the vertex alpha)
         GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
+        MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks, its surfacing ring and the wake that leads to it
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
@@ -433,7 +435,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         CollapseDebris.cs      # one block thrown off the tower: tumbles, bounces and rolls on the terrain (read-only), then bursts
         TowerCollapseEffects.cs # World component: the chips, thrown blocks and rumble of a defeated tower's falling cells,
                                #   fed by TowerBlockWriter's replaced hook or a client's journal (ShowsCollapse)
-        VolcanoBossEffects.cs  # the Magma Elemental's smash sparks and shake, and its boulders' bursts where they end
+        VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, wake sparks, boulder chips
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag

@@ -402,6 +402,7 @@ tools/                                # asset generators: models, animation clip
                                       #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
+  generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
   generate-volcano-mob-models.py      # deterministic cinder_knight and ashcaller .bbmodels and skins on the cave
                                       #   script's painters and clips (never runs it: some of its skins are hand-edited);
                                       #   USER_TODO.md; --check

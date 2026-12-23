@@ -369,6 +369,10 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Item masks** — under `OpenGLTest/assets/textures/items_emissive/`, laid out like the sprite:
   `ember_heart.png`, `ember_shard.png`, `ember_charm.png`, `fire_charm.png` (the flames, not the gold),
   `crystal_staff.png`, `wooden_staff.png` (the heads), `lava_bucket.png`.
+- [ ] **Magma Elemental fight clips** — `magma_elemental.bbmodel`'s `entrance`, `emerge`, `submerge`, `slam_r/l`,
+  `crush`, `sweep_r/l`, `smash`, `surge`, `erupt`, `spit`, `slump`, `spent`, `enrage` and `death` are keyed by
+  `tools/generate-magma-elemental-clips.py` (never re-run it over hand-edited clips: it replaces them by name). Each
+  strike's `impact` event time is the moment its ground mark lands, so keep it where the fists land.
 - [ ] **Entity masks** — under `OpenGLTest/assets/textures/entities_emissive/`, the size of the model's skin
   (an entity's mask is required, so a removed mask means removing its `emissive` too; repaint it whenever the
   skin is repainted): `magma_elemental`, `magmaborn`, `ashcaller`, `cinder_knight`, `cinderwitch`, `scorchback`,
@@ -418,6 +422,9 @@ Synthesized from the patches in `tools/sfx-patches/` (`make_patches.py` groups, 
 group's wavs and delete its `@group` and patch JSONs in the same change, or a re-render puts the placeholders back.
 Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and the level (README.md's loudness table).
 
+- [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash, death burst), `hit_rock` (slam, crush, a
+  boulder landing), `swoosh` (sweep), `quench` (eruption, bomb) and `splash` (surfacing). Wanted: a roar, a heavy
+  molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and a death rumble.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

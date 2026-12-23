@@ -177,7 +177,8 @@ Environment variables for scripted captures:
   DEV_STUDIO_SHOT=visual/debugger/slice.png dotnet run --project ../OpenGLTest.DevStudio -c Release`.
 - `DEV_STUDIO_VIEW=first` starts the ITEMS view in first person.
 - `DEV_STUDIO_BAIT=<item file name>` (e.g. `worm`) hangs that bait on a held fishing rod's hook; without it the hook is bare.
-- `DEV_STUDIO_ORBIT=yaw,pitch` pins the orbit camera in degrees (the default is 30,12): yaw 0 sees the
+- `DEV_STUDIO_ORBIT=yaw,pitch[,distance]` pins the orbit camera in degrees (the default is 30,12) and optionally its
+  distance in blocks (default 4.5, up to 20; a boss needs ~13): yaw 0 sees the
   player from behind (the model faces -Z), 90 from the side, 180 from the front, which is where a limb coming
   off the body shows.
 - `DEV_STUDIO_LOOK=yaw,pitch` pins the first-person look angles.

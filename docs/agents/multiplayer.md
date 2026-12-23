@@ -717,6 +717,12 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
+**The Magma Elemental's fight (version 149).** Its `EntityList` entry carries its fight state in the item field
+(`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of fourteen clips; each live
+ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and
+the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
+the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).
+
 **Machine strokes (version 148).** The station snapshot's machine block (`MachineManager.WriteNet`/`ReadNet`) carries,
 after the picked recipes, the stroke clock of every bellows, trip hammer and assembler (a count, then a cell and a
 float each), so a client's `MachineMotion` shows the same stroke as the server and the hammer's head lands with the

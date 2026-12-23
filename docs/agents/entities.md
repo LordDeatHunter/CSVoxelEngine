@@ -472,11 +472,15 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   flares into a molten puddle, a plated chest with a glowing core, a basalt-framed head and long clawed arms. y = 0 is the lava
   surface. Top-level `Pool` (the puddle, with `Bubble1..4`) stays on the surface while top-level `Body` rises, sinks and
   squashes; under it `Base` > `Waist` > `Chest` > (`Crest`, `Head` > `Jaw`, `DripL/R`, `ArmL/R` > `ArmLowerL/R` >
-  `HandL/R`), the arms lying flat along X. Clips: `idle`, `emerge` (events `surface`, `roar`; ends in the idle pose),
-  `submerge` (the melt, event `gone`, holds the submerged pose), `pool` (the submerged loop, only the puddle shows: the
-  pose `submerge` ends in and `emerge` starts from, so melt, travel and resurface chain without a pop), `slam_r`/`slam_l`
-  and `sweep_r`/`sweep_l` (one arm, `impact`), `smash` (both fists, `impact`), `spit` (`release`), `hurt` (starts and
-  ends at the identity) and `death` (melts into the puddle, which shrinks away; event `gone`). There is no `walk`.
+  `HandL/R`), the arms lying flat along X. `idle`, `pool` (the submerged loop, only the puddle shows) and `hurt` were
+  authored in Blockbench; every other clip is written by `tools/generate-magma-elemental-clips.py` (poses as arm
+  triples, left-handed twins mirrored, re-runnable): `entrance` (one fist, then the other, hauls it out; events
+  `surface`, `roar`), `emerge` (`surface`) and `submerge` (holds the pose `pool` loops on, so melt, glide and rise chain
+  without a pop), `slam_r`/`slam_l`, `crush` (a feint before the fall), `sweep_r`/`sweep_l`, `smash`, `surge` (fists
+  plunged in, then thrown wide) and `erupt` (arms raised, torn down), each with one `impact` event that is the moment
+  its ground marks strike, `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
+  (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, melts into the puddle,
+  which shrinks away; `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
 - **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear
