@@ -11,6 +11,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
+using VoxelEngine.WorldGen.Igloos;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Sky;
@@ -194,6 +195,8 @@ public sealed class StampGateTests
             }, false),
         new("Towers", Stage.Towers, (_, nb) => TowerPlacement.Band(nb.Max),
             (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => TowerPlacement.Stamp(b, ref s, x, y, z), true),
+        new("Igloos", Stage.Igloos, (_, nb) => IglooSites.Band(nb.Min, nb.Max),
+            (ushort[] b, ref byte[]? s, ColumnData _, int x, int y, int z) => IglooSites.Stamp(b, ref s, x, y, z), false),
         new("Clouds", Stage.Clouds, (_, _) => CloudPatchGenerator.WriteBand(),
             (ushort[] b, ref byte[]? _, ColumnData _, int x, int y, int z) => CloudPatchGenerator.Stamp(b, x, y, z), true),
         new("CloudSea", Stage.CloudSea, (_, _) => CloudSeaGenerator.WriteBand(),

@@ -1,0 +1,28 @@
+{
+  // A plain igloo chest (an abandoned hall, a side dome, a cellar): supplies for the cold, sometimes furs or a piece
+  // of fur gear, and now and then the hearth stone, which is found nowhere else.
+  // Rolled lazily when the chest is first opened or broken.
+  "pools": [
+    { "rolls": 1, "entries": [ { "table": "ruin_supplies" } ] },
+    {
+      "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "item": "item/yeti_fur", "weight": 4, "count": { "min": 1, "max": 3 } },
+        { "item": "item/leather", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/frostburn_shard", "weight": 3, "count": { "min": 1, "max": 3 } },
+        { "item": "item/bone", "weight": 2, "count": { "min": 2, "max": 5 } },
+        { "empty": true, "weight": 2 }
+      ]
+    },
+    {
+      "chance": 0.3,
+      "rolls": 1,
+      "entries": [
+        { "item": "item/yeti_fur_hood", "rarity": { "min": "common", "max": "uncommon" } },
+        { "item": "item/snow_boots", "rarity": { "min": "common", "max": "uncommon" } },
+        { "item": "item/leather_gloves", "rarity": { "min": "common", "max": "uncommon" } }
+      ]
+    },
+    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] }
+  ]
+}

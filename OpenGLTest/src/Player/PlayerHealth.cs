@@ -340,6 +340,13 @@ public sealed class PlayerHealth
             TakeDamage(step.ColdDamage, DamageSource.Cold);
     }
 
+    /// <summary>A frost mob's cold lands on the body (<see cref="ClimateExposure.Chill"/>), softened by the worn warmth;
+    /// nothing for a dead player. Authoritative simulation only.</summary>
+    public void Chill(float amount)
+    {
+        if (!IsDead) Exposure.Chill(amount, Gear?.Climate ?? ClimateProtection.None);
+    }
+
     /// <summary>Decays <see cref="DamageFlash"/>; call every frame.</summary>
     public void Update(float deltaTime) =>
         DamageFlash = Math.Max(0f, DamageFlash - Math.Max(0f, deltaTime) / DamageFlashSeconds);

@@ -424,6 +424,16 @@ public sealed class ServerPlayer : IMobTarget
         if (Status.Heal(amount)) StatusDirty = true;
     }
 
+    /// <summary>A frost mob's cold on this player (<see cref="PlayerHealth.Chill"/>); the status goes out again once the
+    /// gauge crossed a wire step. Nothing while no hit can hurt it (creative, flight).</summary>
+    public void Chill(float amount)
+    {
+        if (IsImmune) return;
+        var before = Status.Exposure.NetCold;
+        Status.Chill(amount);
+        if (Status.Exposure.NetCold != before) StatusDirty = true;
+    }
+
     /// <summary>Whether this player's death has been announced in the chat (the server says it
     /// once per death, and again after a respawn).</summary>
     public bool DeathAnnounced { get; set; }

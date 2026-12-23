@@ -921,9 +921,9 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   (`recipes/cut/leather_<piece>.json`, and `centipede_<piece>.json` from centipede leather) and its strokes cut the pick.
   No crafting recipe makes the leather set any more (the cotton and raw-hide recipes are gone), and the `bellows` takes
   leather. The **centipede set** (`sets/centipede.json`, cap 6, tunic 9, pants 8, boots 4, gloves 3 and 4 more as a set,
-  about iron's) keeps leather's speed and swings quicker (a 2-piece move speed bonus, attack speed at 3); centipede
-  leather also lines the steel armor (see "Chain armor"). Not done: the warmth the frost lands will want (the `warmth`
-  equip field belongs to another session's climate work).
+  about iron's) keeps leather's speed and swings quicker (a 2-piece move speed bonus, attack speed at 3), gives max
+  health like the metal sets do (tunic and full set, a little under iron's) and is fully warm (`warmth`, see "Climate
+  protection" in `player-systems.md`); centipede leather also lines the steel armor (see "Chain armor").
 - `LeatherChainTests` (each step feeds the next: hunting drops what the beam takes, every hide the beam takes comes from
   something killed and has a bath that never tans on less bark or time than the first, rock salt drops what takes it off,
   splitting drops the vat's tannin, every leather piece is cut from the vat's leather, no crafting recipe takes a hide at

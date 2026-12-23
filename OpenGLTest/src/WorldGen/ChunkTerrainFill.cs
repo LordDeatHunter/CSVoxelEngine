@@ -12,6 +12,7 @@ using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen.Hell;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
+using VoxelEngine.WorldGen.Igloos;
 using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Outposts;
 using VoxelEngine.WorldGen.Scorch;
@@ -94,6 +95,10 @@ internal static class ChunkTerrainFill
         if (WorldGenerationConfig.TowersEnabled)
             maxHeight = Math.Max(maxHeight,
                 TowerPlacement.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
+        // An igloo's dome stands over ground a treeless, switched-off-trees world would otherwise call empty
+        if (IglooConfig.Enabled)
+            maxHeight = Math.Max(maxHeight,
+                IglooSites.TopReaching((int)chunk.Position.X * Size, (int)chunk.Position.Z * Size));
 
         // A chunk above the terrain still has water to fill when a body's surface reaches into it:
         // the sea reaches sea level, a lake its own level. A column that holds no water reports
@@ -627,6 +632,17 @@ internal static class ChunkTerrainFill
             chunk.StateArray = state;
         }
         timer?.Mark(Stage.Towers);
+
+        // The igloos, after the snow and scatter for the towers' reason: an igloo writes every cell of its halls, air
+        // included, so nothing floats inside. Each chunk copies only its own part of the igloo's blueprint.
+        if (IglooConfig.Enabled
+            && Admits(stampGates, IglooSites.Band(neighborhoodMinHeight, neighborhoodMaxHeight), lowerBoundY))
+        {
+            var state = chunk.StateArray;
+            IglooSites.Stamp(blocks, ref state, worldX0, lowerBoundY, worldZ0);
+            chunk.StateArray = state;
+        }
+        timer?.Mark(Stage.Igloos);
 
         // The sky layers, into air only: a chunk straddling the cloud slab under a tall tree's reach
         StampSky(chunk, blocks, worldX0, lowerBoundY, worldZ0, stampGates, timer);

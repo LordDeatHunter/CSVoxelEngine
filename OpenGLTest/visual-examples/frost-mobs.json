@@ -1,0 +1,25 @@
+{
+  // The frost lands' lesser hunters for a look (seed 1337, the level snow by the igloo at (-1654, 9, -314); VOXEL_TIME=147
+  // and 1494): a pack of three frost stalkers and two frost wisps stand by a creative player, whom they leave alone.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-1644.5, 34.5, -282.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-1644.5, 13.0, -282.5], "yaw": 180, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "spawn", "entity": "frost_stalker", "pos": [-1648.5, -284.5] },
+    { "op": "spawn", "entity": "frost_stalker", "pos": [-1650.0, -282.0] },
+    { "op": "spawn", "entity": "frost_stalker", "pos": [-1648.5, -280.0] },
+    { "op": "spawn", "entity": "frost_wisp", "pos": [-1647.5, -283.0] },
+    { "op": "spawn", "entity": "frost_wisp", "pos": [-1647.0, -281.0] },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "pack_shoulder", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    { "op": "look", "yaw": 180, "pitch": -6 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "pack_first_person", "hideHud": true }
+  ]
+}

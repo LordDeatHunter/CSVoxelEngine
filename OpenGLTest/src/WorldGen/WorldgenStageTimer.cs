@@ -161,6 +161,8 @@ internal sealed class WorldgenStageTimer
         WaterSeal,
         /// <summary>TowerPlacement.Stamp, the battle towers.</summary>
         Towers,
+        /// <summary>IglooSites.Stamp, the frost lands' igloos.</summary>
+        Igloos,
         /// <summary>CloudPatchGenerator.Stamp.</summary>
         Clouds,
         /// <summary>CloudSeaGenerator.Stamp.</summary>

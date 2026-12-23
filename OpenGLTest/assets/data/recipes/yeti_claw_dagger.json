@@ -1,0 +1,10 @@
+{
+  // A yeti's claw set on a branch grip bound with leather
+  "result": "item/yeti_claw_dagger",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/yeti_claw", "count": 2 },
+    { "item": "item/branch", "count": 1 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

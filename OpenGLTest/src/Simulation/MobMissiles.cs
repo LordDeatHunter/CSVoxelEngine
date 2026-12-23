@@ -22,6 +22,8 @@ internal sealed class MobMissiles
     private readonly List<int> _damage = [];
     // Parallel to _flying: whether the missile only touches grounded targets (a jump clears it)
     private readonly List<bool> _groundOnly = [];
+    // Parallel to _flying: half the edge of the cube each missile touches a body with
+    private readonly List<float> _touch = [];
     private readonly List<MissileHit> _hits = [];
     private readonly List<Vector3> _landings = [];
 
@@ -37,14 +39,17 @@ internal sealed class MobMissiles
     /// <summary>Launches a missile of item <paramref name="itemId"/> carrying <paramref name="damage"/>, falling under
     /// <paramref name="gravityScale"/> of the throw gravity and spent after <paramref name="lifeSeconds"/> (a bone
     /// shard's are shorter than an arrow's). A <paramref name="groundOnly"/> missile (the slam's rubble) never touches a
-    /// target in the air (<see cref="IMobTarget.IsGrounded"/> false), so a jump dodges it.</summary>
+    /// target in the air (<see cref="IMobTarget.IsGrounded"/> false), so a jump dodges it. A missile drawn bigger than a
+    /// thrown item (a yeti's boulder) touches bodies with a cube <paramref name="touchHalfExtent"/> to each side.</summary>
     public ThrownProjectile Launch(ushort itemId, Vector3 origin, Vector3 velocity, int damage, float gravityScale = 1f,
-        float lifeSeconds = PlayerConfig.ThrowLifetimeSeconds, bool groundOnly = false)
+        float lifeSeconds = PlayerConfig.ThrowLifetimeSeconds, bool groundOnly = false,
+        float touchHalfExtent = ThrownProjectile.HalfExtent)
     {
         var missile = new ThrownProjectile(itemId, origin, velocity, 0f, 1f, gravityScale, lifeSeconds);
         _flying.Add(missile);
         _damage.Add(damage);
         _groundOnly.Add(groundOnly);
+        _touch.Add(touchHalfExtent);
         return missile;
     }
 
@@ -67,7 +72,7 @@ internal sealed class MobMissiles
             {
                 var target = targets[t];
                 if (_groundOnly[i] && !target.IsGrounded) continue;
-                if (!MobTargets.BodyTouches(target.Eye, missile.Position, ThrownProjectile.HalfExtent)) continue;
+                if (!MobTargets.BodyTouches(target.Eye, missile.Position, _touch[i])) continue;
                 touched = true;
                 if (target.IsImmune) continue;
                 _hits.Add(new MissileHit(target, _damage[i],
@@ -80,6 +85,7 @@ internal sealed class MobMissiles
             _flying.RemoveAt(i);
             _damage.RemoveAt(i);
             _groundOnly.RemoveAt(i);
+            _touch.RemoveAt(i);
         }
     }
 

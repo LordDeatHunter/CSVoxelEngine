@@ -1,0 +1,12 @@
+{
+  // An igloo brick with a cold frostburn flame behind a pane of ice: the igloos' light (IglooStamp). Only the flame
+  // glows (blocks_emissive/igloo_lamp.png); its light is the blue lamp's, so it takes no new light color. A cold flame
+  // warms nobody: the hall's fire pit does that.
+  "name": "Igloo Lamp",
+  "model": { "parent": "block/cube_all", "textures": { "all": "igloo_lamp" } },
+  "sfx": "hit_snow",
+  "stepSfx": "step_snow",
+  "hardness": 3,
+  "emissive": 1.3,
+  "light": { "emission": 13, "color": [110, 170, 255] }
+}

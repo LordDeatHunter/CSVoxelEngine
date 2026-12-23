@@ -1,0 +1,8 @@
+{
+  // The yeti fur set: the hood and the cloak together sit a little closer. Counts head, chest and legs pieces only
+  // (the set has no legs piece). Members are the items whose equip.set is "yeti_fur".
+  "name": "Yeti Fur",
+  "bonuses": [
+    { "pieces": 2, "modifiers": { "armor": 2 } }
+  ]
+}

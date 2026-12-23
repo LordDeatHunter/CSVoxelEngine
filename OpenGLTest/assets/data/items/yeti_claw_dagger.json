@@ -1,0 +1,12 @@
+{
+  // A yeti's claw on a bound grip: a quick blade just under an iron sword's bite.
+  // Placeholder sprite, a recolor of the fang dagger (tools/generate-frost-lands-art.py, USER_TODO.md).
+  "name": "Yeti Claw Dagger",
+  "texture": "assets/textures/items/yeti_claw_dagger.png",
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.3 },
+  "blade": { "grip": [5, 26] },
+  "attack": "slice",
+  "trail": { "color": [200, 225, 250] },
+  "entityDamage": 19,
+  "rarity": "uncommon"
+}

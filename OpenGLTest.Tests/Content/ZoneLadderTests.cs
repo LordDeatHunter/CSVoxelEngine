@@ -55,14 +55,20 @@ public sealed class ZoneLadderTests
         Kit.Of("sky: magmasteel", "magmasteel_sword", Set("magmasteel")),
     ];
 
-    /// <summary>Each zone's common hostile mobs as they meet the player there (zones 4 and 5 have none of their own
-    /// yet: the pyramid and the frost lands bring theirs).</summary>
+    /// <summary>Each zone's common hostile mobs as they meet the player there (zone 4 has none of its own yet: the
+    /// pyramid brings them).</summary>
     private static Dictionary<int, Foe[]> Foes() => new()
     {
         [0] = [Foe.Of("goblin", MobConfig.GoblinMeleeDamage, MobConfig.GoblinMeleeCooldownSeconds)],
         [1] = [Foe.Of("scorpion", ScorpionConfig.PinchDamage, ScorpionConfig.PinchCooldownSeconds)],
         [2] = [Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds)],
         [3] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
+        [5] =
+        [
+            Foe.Of("yeti", YetiConfig.SwipeDamage, YetiConfig.SwipeCooldownSeconds),
+            Foe.Of("frost_stalker", FrostMobConfig.StalkerPounceDamage, FrostMobConfig.StalkerPounceCooldownSeconds),
+            Foe.Of("frost_wisp", FrostMobConfig.WispBoltDamage, FrostMobConfig.WispCastCooldownSeconds),
+        ],
         [6] =
         [
             Foe.Of("hellbrute", MobConfig.HellbruteMeleeDamage, MobConfig.HellbruteMeleeCooldownSeconds),

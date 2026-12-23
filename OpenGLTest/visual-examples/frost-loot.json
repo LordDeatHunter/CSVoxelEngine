@@ -1,0 +1,30 @@
+{
+  // The frost lands' finds worn and held (seed 1337, the level snow by the igloo at (-1654, 9, -314); VOXEL_TIME=147):
+  // the yeti fur hood, cloak and snow boots and the hearth stone go on as they are given, the claw dagger into the
+  // hand. Shots: the dagger in first person, the player from the shoulder, and the panel's Gear tab with the worn pieces and their summed stats.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-1644.5, 34.5, -282.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-1644.5, 13.0, -282.5], "yaw": 180, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "give", "block": "item/yeti_fur_hood" },
+    { "op": "give", "block": "item/yeti_fur_cloak" },
+    { "op": "give", "block": "item/snow_boots" },
+    { "op": "give", "block": "item/hearth_stone" },
+    { "op": "give", "block": "item/yeti_claw_dagger" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "dagger_first_person" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "worn_shoulder", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    { "op": "creative", "on": false },
+    { "op": "panel", "open": true },
+    { "op": "tab", "tab": "gear" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "worn_panel" }
+  ]
+}

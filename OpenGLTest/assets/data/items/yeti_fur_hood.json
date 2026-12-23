@@ -1,0 +1,8 @@
+{
+  // Cut from yeti fur at the leather table: a little under an iron cap's armor, and the warmest thing a head can wear.
+  // Placeholder sprite, a recolor of the leather cap (tools/generate-frost-lands-art.py, USER_TODO.md).
+  "name": "Yeti Fur Hood",
+  "texture": "assets/textures/items/yeti_fur_hood.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "head", "armor": 5, "set": "yeti_fur", "visible": true, "warmth": 0.3 }
+}

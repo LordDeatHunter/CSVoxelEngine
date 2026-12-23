@@ -5,6 +5,6 @@
   "name": "Centipede",
   "bonuses": [
     { "pieces": 2, "modifiers": { "moveSpeed": 0.05 } },
-    { "pieces": 3, "modifiers": { "armor": 4, "attackSpeed": 0.15 } }
+    { "pieces": 3, "modifiers": { "armor": 4, "maxHealth": 25, "attackSpeed": 0.15 } }
   ]
 }

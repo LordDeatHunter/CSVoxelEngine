@@ -1,0 +1,21 @@
+{
+  // A drying rack with a pelt stretched on it, in a lived-in igloo (WorldGen/Igloos). Generated only; breaking it gives
+  // back its pelt as a yeti fur. Its posts take the oak planks tile and its pelt the fur pelt's (no art of its own).
+  "name": "Drying Rack",
+  "model": { "parent": "block/drying_rack", "textures": { "wood": "oak_planks", "pelt": "fur_pelt" } },
+  "facing": "horizontal",
+  "hardness": 2,
+  "sfx": "hit_wood",
+  "flammable": true,
+  "castsAO": false,
+  "occludes": false,
+  "collidesByHitbox": true,
+  "hasItem": false,
+  "needsSupport": true,
+  "loot": "fur_pelt",
+  "hitbox": [
+    { "min": [0.0625, 0, 0.4375], "max": [0.1875, 1, 0.5625] },
+    { "min": [0.8125, 0, 0.4375], "max": [0.9375, 1, 0.5625] },
+    { "min": [0.0625, 0.8125, 0.4375], "max": [0.9375, 0.9375, 0.5625] }
+  ]
+}

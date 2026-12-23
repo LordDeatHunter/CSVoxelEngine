@@ -1,0 +1,9 @@
+{
+  // A hide spread flat: the back and four legs.
+  "textures": {"particle": "#texture"},
+  "elements": [
+    { "from": [3, 0, 1], "to": [13, 1, 15], "faces": {"north": {"texture": "#texture"}, "south": {"texture": "#texture"}, "west": {"texture": "#texture"}, "east": {"texture": "#texture"}, "up": {"texture": "#texture"}, "down": {"texture": "#texture"}} },
+    { "from": [1, 0, 2], "to": [15, 1, 5], "faces": {"north": {"texture": "#texture"}, "south": {"texture": "#texture"}, "west": {"texture": "#texture"}, "east": {"texture": "#texture"}, "up": {"texture": "#texture"}, "down": {"texture": "#texture"}} },
+    { "from": [1, 0, 11], "to": [15, 1, 14], "faces": {"north": {"texture": "#texture"}, "south": {"texture": "#texture"}, "west": {"texture": "#texture"}, "east": {"texture": "#texture"}, "up": {"texture": "#texture"}, "down": {"texture": "#texture"}} }
+  ]
+}

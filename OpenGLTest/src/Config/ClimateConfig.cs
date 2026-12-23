@@ -70,6 +70,10 @@ public static class ClimateConfig
     /// (<see cref="VoxelEngine.Player.Climate.ClimateTint.Frost"/>), so the body stiffens gradually.</summary>
     public const float ColdMoveFactorAtFull = 0.55f;
 
+    /// <summary>The share of a frost mob's chill (<c>ClimateExposure.Chill</c>: a yeti's roar, a frost wisp) that gets
+    /// through even full warmth: warm clothes soften it, they never cancel it.</summary>
+    public const float ChillFloorShare = 0.4f;
+
     // --- Where the climate reaches ---
 
     /// <summary>How deep under its column's terrain top an eye is sheltered from the surface climate: the caves under a

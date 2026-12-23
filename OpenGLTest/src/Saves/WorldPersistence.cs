@@ -625,6 +625,7 @@ internal sealed class WorldPersistence
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
             + _world.Works.Restore(saved.ArcanaWorks);
         _world.Dens?.Restore(saved.Dens);
+        _world.Igloos?.Restore(saved.Igloos);
         _world.TempWebs.Restore(saved.TempWebs);
         if (skipped > 0)
             Log.Warn($"Station save: dropped {skipped} invalid or unresolvable saved station entr{(skipped == 1 ? "y" : "ies")}");
@@ -656,6 +657,7 @@ internal sealed class WorldPersistence
             Towers = _world.Towers.Capture(),
             Saplings = _world.Saplings.Capture(),
             Dens = _world.Dens?.Capture(),
+            Igloos = _world.Igloos?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Works.Capture(),
         };

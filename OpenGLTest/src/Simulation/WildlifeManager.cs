@@ -79,6 +79,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         _bystanders = bystanders;
         _critters = new CritterSpawner(this, Caps);
         _boosts = new WildlifeBoosts(this, Caps);
+        _frost = new FrostAttacks(Hit);
         foreach (var type in types)
         {
             if (WildlifeSpecies.KindOf(type.Name) is not { } kind) continue;
@@ -225,6 +226,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         DropAcorns(drops);
         UpdateGlobs(deltaTime, chunks, targets);
         UpdateFirebolts(deltaTime, chunks, targets);
+        _frost.Update(deltaTime, chunks, targets, Mobs, _types[(int)WildlifeKind.Yeti]?.DisplayName,
+            _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
@@ -383,6 +386,15 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
+    // The frost lands' mobs: the yeti's roar and its boulders
+    private readonly FrostAttacks _frost;
+
+    /// <summary>The yetis' boulders in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> Boulders => _frost.Boulders;
+
+    /// <summary>The frost wisps' bolts in flight; drawn and mirrored like every mob missile.</summary>
+    public IReadOnlyList<ThrownProjectile> FrostBolts => _frost.Bolts;
+
     // The fire wisps' firebolts in flight
     private readonly MobMissiles _firebolts = new();
     private ushort _fireboltItem;
@@ -421,6 +433,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             _firebolts.Launch(_fireboltItem, from, boltVelocity, wisp.DangerDamage(WildlifeConfig.WispBoltDamage),
                 WildlifeConfig.WispBoltGravityScale, WildlifeConfig.WispBoltLifeSeconds);
         }
+        _frost.Take(mob, targets);
         if (mob.IsRamming) Ram(mob, targets);
         if (!mob.TryTakeStrike()) return;
         for (var t = 0; t < targets.Count; t++)

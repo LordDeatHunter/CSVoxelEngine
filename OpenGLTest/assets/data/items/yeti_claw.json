@@ -1,0 +1,5 @@
+{
+  // A yeti's claw (loot/yeti.json): two on a bound grip make the yeti claw dagger.
+  "name": "Yeti Claw",
+  "texture": "assets/textures/items/yeti_claw.png"
+}

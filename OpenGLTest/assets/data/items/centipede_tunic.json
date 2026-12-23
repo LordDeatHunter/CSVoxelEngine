@@ -4,5 +4,5 @@
   "name": "Centipede Tunic",
   "texture": "assets/textures/items/centipede_tunic.png",
   "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 9, "set": "centipede", "visible": true, "warmth": 0.3 }
+  "equip": { "slot": "chest", "armor": 9, "modifiers": { "maxHealth": 20 }, "set": "centipede", "visible": true, "warmth": 0.3 }
 }

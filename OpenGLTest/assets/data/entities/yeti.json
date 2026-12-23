@@ -1,0 +1,18 @@
+{
+  "name": "Yeti",
+  // The dire boar's voice until it has its own (see the wanted sounds in docs/agents/entities.md, "Frost mobs")
+  "hitSfx": "dire_boar_hit",
+  "deathSfx": "dire_boar_death",
+  // The frost lands' three-meter brute, zone 5's common hostile mob (Yeti, YetiConfig): it roars (which builds the
+  // cold gauge), swipes, slams the ground for a shock ring and lobs boulders. Hunts alone or in pairs, day and night,
+  // many on the frozen wasteland and few in the taiga (WildlifeSpawnRules); some live in igloos.
+  // Model and skin from tools/generate-yeti-model.py (USER_TODO.md).
+  "blood": { "color": [150, 20, 20] },
+  // Its numbers are made for the frozen wasteland's danger tier (RegionDanger), which does not raise it again
+  "homeTier": 3,
+  "hp": 165,
+  // Its eyes glow through the snowfall and the night (entities_emissive/yeti.png)
+  "emissive": 1.6,
+  "loot": "yeti",
+  "model": "assets/models/entity/yeti.bbmodel"
+}

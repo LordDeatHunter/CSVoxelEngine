@@ -22,7 +22,8 @@ kit, ramp, hash2, grid, pick = mob.kit, mob.ramp, mob.hash2, mob.grid, mob.pick
 Clip, swing, planted = mob.Clip, mob.swing, mob.planted
 quad, frame = mob.quad, mob.frame
 
-FUR = ramp("48658a 6c8cae 93b1cc b9d0e2 dbe8f2 f5f9fd")
+# A gray-blue coat whose lightest tone stays well under white, so full daylight still shows every lock
+FUR = ramp("2f3f5a 465c7c 627c9c 829bb8 a5bad0 c9d7e4")
 HIDE = ramp("171c2a 262f42 3a465c 53627b")
 HORN = ramp("3b3443 5f5562 8a7e82 b8ac9f ddd3bf")
 MAW = ramp("3b1522 6e2233 a5424b")
@@ -43,7 +44,9 @@ def fur(seed=0, roof=None, lift=0):
         if t.ny > 0.7:
             row = (b + hash2(lock, seed, 3) % 5) % 6
             fleck = hash2(lock, (b + hash2(lock, seed, 3) % 5) // 6, seed)
-            tone = 5 if row < 3 and fleck % 3 == 0 else 3 if row == 5 and a % 4 else 4
+            # Up-facing fur is lit hardest by the sun already: it is painted a step under the sides' crowns, so a
+            # slab's top never shows as a white rim over the fur below it
+            tone = 4 if row < 3 and fleck % 3 == 0 else 2 if row == 5 and a % 4 else 3
             return pick(FUR, tone + lift)
         if t.ny < -0.7:
             return FUR[1]
@@ -53,8 +56,9 @@ def fur(seed=0, roof=None, lift=0):
             tone = 2
         elif row < 2:
             tone = 4
-        if roof is not None and roof - 1.2 - hash2(lock, seed, 9) % 2 * 0.5 < t.py <= roof + 0.5:
-            tone = 1
+        # The shade under an overhang: one step down and ragged lock by lock, never a ruled dark band
+        if roof is not None and roof - 0.6 - hash2(lock, seed, 9) % 3 * 0.5 < t.py <= roof + 0.5:
+            tone = min(tone, 2)
         return pick(FUR, tone + lift)
     return paint
 
@@ -126,7 +130,7 @@ def build():
     # The trunk: slabs of fur, each hanging over the one below
     rig.box("pelvis", "Torso", (-7.5, 14.5, -5), (7.5, 22, 5.5), fur(1, roof=20.5), bottom=0.86)
     rig.box("belly", "Torso", (-9.5, 20.5, -6.8), (9.5, 30, 6.2), fur(2, roof=28.5), bottom=0.9, top=0.94)
-    rig.box("chest", "Torso", (-12.5, 28.5, -8.4), (12.5, 39, 6.8), fur(3, roof=36.5), bottom=0.84)
+    rig.box("chest", "Torso", (-12.5, 28.5, -8.4), (12.5, 39, 6.8), fur(3), bottom=0.84)
     rig.loft("yoke", "Torso", [quad((0, 37, -0.6), 13.6, 7.8), quad((0, 41, -0.2), 11.5, 7.0),
                                quad((0, 44.5, 2.2), 6.5, 5.0)], fur(4, lift=1))
     rig.loft("hump", "Torso", [quad((0, 33, 5.5), 8, 3.4), quad((0, 40, 6.6), 7, 4.2), quad((0, 45.5, 4.8), 4, 3.0)],

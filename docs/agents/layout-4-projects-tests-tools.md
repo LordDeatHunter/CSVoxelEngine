@@ -186,6 +186,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   locked, a hosted world serves its host over loopback and releases the world on Stop,
                                #   the LAN address pick (HostingTests); the hosted world's 60 Hz pacing (HostTickPacerTests)
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
+                               #   the frost mobs' attacks, missiles, cold and hits reaching a client (FrostLandsServerTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
@@ -501,6 +502,7 @@ tools/                                # asset generators: models, animation clip
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots
+  generate-frost-lands-art.py         # the frost lands' placeholder art: the fur pelt tile, the fur gear, claw dagger and hearth stone sprites
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check

@@ -1,0 +1,6 @@
+{
+  // A pelt off an igloo's floor or drying rack
+  "pools": [
+    { "rolls": 1, "entries": [ { "item": "item/yeti_fur" } ] }
+  ]
+}

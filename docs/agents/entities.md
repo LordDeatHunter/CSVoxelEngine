@@ -728,6 +728,42 @@ take a new species from it instead of naming it; adding one means a class (or a 
   - `FireWispTests` (leash, guard range, the bolt's burn, the truce and its end, the trail schema),
     `FireWispSpawnTests`; `visual-examples/fire-mobs.json`. Known gaps: no sounds (`plans/TODO.md`); with a
     friend standing nearer than a trespasser the wisp minds neither (it is handed the nearest target only).
+- **Frost mobs** (the Frozen wasteland mostly, the Taiga a little: each has a `Frozen` and a much lighter `Taiga`
+  rule, `Highland: true`; all three are made for zone 5, `homeTier` 3, `ZoneLadderTests` `[5]`). Their ranged and
+  area attacks are `FrostAttacks`, a `WildlifeManager` component that reads the animals' clip events, flies two
+  `MobMissiles` lists (`Boulders`, `FrostBolts`, drawn and mirrored through `ThrowAction` like every mob missile) and
+  chills through `IMobTarget.Chill` (the local player's `ClimateExposure`, a `ServerPlayer`'s own gauge), so the
+  cold reaches a client in its `PlayerStatus`. The cosmetics (`Particles/FrostMobEffects`, `YetiGroundMarks`) are
+  derived on each side from the mirrored attack count and clip, never sent.
+  - **Yeti** (`Yeti`, `yeti.json`, `YetiConfig`): three blocks tall, alone or in pairs, day and night; it minds its
+    own until someone it can hurt comes inside `NoticeRangeBlocks` or hurts it (`AngerSeconds`), and stands down the
+    moment its quarry is immune. Four attacks, each a clip with a tell, counted in `AttackCount` and named by the
+    action (`SwipeAction`..`RoarAction`) so a mirror plays the same clip: the **swipe** (`swipe`, `SwipeDamage` at
+    `impact`); the **slam** (`melee`: both fists up while a ring mark fills at `SlamPoint`, then `SlamDamage` to
+    whoever stands on the ground inside `SlamRadiusBlocks`, a jump over `SlamHeightBlocks` or a step out clears it,
+    and a frost ring runs out for `SlamRingSeconds`); the **boulder** (`throw`: a `frost_boulder` released at
+    `release` on a lob timed by distance, `LobVelocity`, for a player between `ThrowMinBlocks` and `ThrowMaxBlocks`,
+    `BoulderDamage` on touch); the **roar** (`roar`: no damage, `RoarChill` on the cold gauge of everyone inside
+    `RoarRadiusBlocks`). Drops `yeti_fur` and `yeti_claw`. Its eyes glow (`entities_emissive/yeti.png`). Model:
+    `tools/generate-yeti-model.py`. A lived-in igloo keeps one (see "Igloos").
+  - **Frost Stalker** (`JungleStalker` on `StalkerTuning.Frost`, `frost_stalker.json`, `FrostMobConfig.Stalker*`):
+    the jungle stalker's rig and crouch-pounce-retreat loop with its own numbers (`StalkerTuning`, one record per
+    kind, replaces the per-id reads): never hidden (`Hidden: false`, so the health bar shows), a pack of
+    `StalkerGroupMin..Max`, back for the next pounce sooner, and its bite leaves `frostburn` (`Animal.StrikeEffect`).
+    Drops hides and sometimes bones.
+  - **Frost Wisp** (`FrostWisp`, `frost_wisp.json`, `FrostMobConfig.Wisp*`, immune to frostburn): the fire wisp's rig
+    with the opposite habit: no leash and no truce, it floats after whoever comes inside `WispNoticeRangeBlocks` to a
+    post `WispKeepAwayBlocks` off, casts a `frost_bolt` (`cast`/`release`, `WispBoltDamage` plus `WispBoltChill` on
+    the gauge) inside `WispBoltRangeBlocks`, and every living wisp within `WispDrainRadiusBlocks` drains
+    `WispDrainPerSecond` of warmth from a target it could hurt (`FrostAttacks.Drain`, health untouched, several
+    wisps add up). Drops frostburn shards.
+  - The stalker's skin, the wisp's embedded skin and glow mask and the bolt sprite are repaints by
+    `tools/generate-frost-lands-art.py` (`USER_TODO.md`).
+  - `YetiTests`, `FrostMobTests`, `FrostLandsServerTests` (loopback: the attacks, the boulder, the bolt, the cold and
+    one hit reach a client); `visual-examples/yeti-scale.json`, `yeti-ranged.json`, `yeti-melee.json`,
+    `frost-mobs.json`, `frost-mobs-hunt.json`. Known gaps: borrowed sounds (the dire boar's voice for the yeti and
+    the stalker, the fire mobs' for the wisp, `land_stone`/`break_stone` for the slam and the boulder). Wanted:
+    yeti roar, hurt, death and slam thud, a boulder's ice shatter, a stalker snarl, a wisp hum and bolt.
 - **Drops.** Each species has a loot table of its own name (`WildlifeDropTests`): raw venison and hide from the
   deer; raw boar meat, hide and sometimes a tusk from the boar; a pile of all three plus its trophy `dire_tusk`
   from the dire boar; feathers from the crow; a native 32×32 wing from the dragonfly; ember shards and sometimes a hide from the fire salamander; a `wisp_ember` more often than not from the fire wisp (three make the wisp charm). The meats cook on a campfire into food

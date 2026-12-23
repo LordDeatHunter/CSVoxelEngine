@@ -107,6 +107,8 @@ internal sealed class ThrowAction
         {
             AddProjectiles(_wildlife.Globs);
             AddProjectiles(_wildlife.Firebolts);
+            AddProjectiles(_wildlife.Boulders);
+            AddProjectiles(_wildlife.FrostBolts);
         }
     }
 

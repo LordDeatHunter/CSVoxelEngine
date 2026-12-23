@@ -114,6 +114,23 @@ public static class StructureLocator
     }
 
     /// <summary>
+    /// The igloo nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> igloo
+    /// cells (<see cref="Igloos.IglooSites.TryFindNearest"/>): its fire pit, and a landing on the doorstep outside its
+    /// crawl tunnel.
+    /// </summary>
+    public static bool TryFindIgloo(int x, int z, int maxRings, out StructureLocation location)
+    {
+        location = default;
+        if (!Igloos.IglooSites.TryFindNearest(x, z, maxRings, out var site)) return false;
+        var (doorX, doorY, doorZ) = site.Doorstep;
+        var dx = (double)site.CenterX - x;
+        var dz = (double)site.CenterZ - z;
+        location = new StructureLocation(site.CenterX, site.Ground + 1, site.CenterZ, doorX, doorY, doorZ,
+            Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
     /// The jungle grove nearest column (<paramref name="x"/>, <paramref name="z"/>) among the grove cells within
     /// <paramref name="maxRings"/> rings of that column's own, or false when none of them holds one (every world but a
     /// Dynamic one). The location is the cavern's center on its floor; the landing hovers a few cells over it, clear of

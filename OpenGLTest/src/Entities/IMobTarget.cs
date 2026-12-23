@@ -79,6 +79,11 @@ public interface IMobTarget
     bool TakeHit(int damage, HitKind kind, Vector3 awayHorizontal, float knockbackSpeed, float lift,
         string? attacker = null);
 
+    /// <summary>A frost mob's cold lands on the player (a yeti's roar, a frost wisp's touch): its cold gauge rises by
+    /// <paramref name="amount"/> (0..1 of the gauge), less what its warm clothes hold off
+    /// (<see cref="Player.Climate.ClimateExposure.Chill"/>); a target with no gauge of its own ignores it.</summary>
+    void Chill(float amount) { }
+
     /// <summary>Restores up to <paramref name="amount"/> HP (a conquered tower floor's reward); a target with no
     /// health pool of its own ignores it.</summary>
     void Heal(int amount) { }

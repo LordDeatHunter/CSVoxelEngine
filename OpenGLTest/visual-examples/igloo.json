@@ -1,0 +1,51 @@
+{
+  // The igloos outside and inside (seed 1337, Dynamic). First the lived-in hall at (-1654, 9, -314): radius 7, its
+  // tunnel leaving south, a side dome on either hand, on level ground. The player lands on its doorstep in survival
+  // for a moment, which wakes the yeti that lives there, then turns creative (the yeti calms) and flies in. Then the
+  // lived-in hall at (-1155, 23, 852) for its cellar. Run from OpenGLTest/ with VOXEL_TIME=147 (day) and
+  // VOXEL_TIME=1494 (night, the lamps and the fire lit).
+  "steps": [
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-1654.5, 26.5, -288.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 16 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "outside_front", "hideHud": true },
+    { "op": "teleport", "pos": [-1632.5, 19.5, -292.5], "yaw": -135, "pitch": -18 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "outside_side_domes", "hideHud": true },
+    { "op": "teleport", "pos": [-1654.5, 12.2, -296.5], "yaw": -90, "pitch": -2 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "outside_tunnel_mouth", "hideHud": true },
+
+    { "op": "fly", "on": false },
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [-1653.5, 11.8, -299.5], "yaw": -90, "pitch": 0 },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "creative" },
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-1653.5, 11.8, -308.9], "yaw": -90, "pitch": -4 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "inside_from_tunnel", "hideHud": true },
+    { "op": "teleport", "pos": [-1653.5, 12.6, -319.2], "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "inside_to_door", "hideHud": true },
+    { "op": "teleport", "pos": [-1657.5, 11.8, -313.5], "yaw": 0, "pitch": -4 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "inside_east_dome", "hideHud": true },
+    { "op": "teleport", "pos": [-1645.5, 11.6, -313.5], "yaw": 0, "pitch": -10 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "side_dome_chest", "hideHud": true },
+
+    { "op": "teleport", "pos": [-1155.5, 40.5, 852.5], "yaw": 90, "pitch": -30 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "teleport", "pos": [-1151.5, 26.4, 850.5], "yaw": 135, "pitch": -30 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "cellar_stairs", "hideHud": true },
+    { "op": "teleport", "pos": [-1152.6, 21.8, 857.4], "yaw": -150, "pitch": -6 },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "screenshot", "name": "cellar", "hideHud": true }
+  ]
+}

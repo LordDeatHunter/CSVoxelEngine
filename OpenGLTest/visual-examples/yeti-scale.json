@@ -1,0 +1,25 @@
+{
+  // The yeti beside the player for scale, on the level snow by the igloo at (-1654, 9, -314) (seed 1337): run from
+  // OpenGLTest/ with VOXEL_TIME=147 (day) and VOXEL_TIME=1494 (night, where its eyes glow). The player is creative, so
+  // the yeti stands idle beside it; the shoulder view shows both, then the camera steps round it.
+  "steps": [
+    { "op": "creative" },
+    { "op": "teleport", "pos": [-1644.5, 34.5, -282.5], "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "teleport", "pos": [-1644.5, 13.0, -282.5], "yaw": 180, "pitch": -4 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "spawn", "entity": "yeti", "pos": [-1647.5, -285.0] },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "scale_shoulder", "hideHud": true },
+    { "op": "look", "yaw": 215, "pitch": -2 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "scale_turned", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    { "op": "look", "yaw": 220, "pitch": 8 },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "screenshot", "name": "scale_first_person", "hideHud": true }
+  ]
+}

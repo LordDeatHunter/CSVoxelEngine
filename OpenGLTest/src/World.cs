@@ -44,6 +44,7 @@ using VoxelEngine.Simulation.Arcana;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
+using VoxelEngine.Simulation.Igloos;
 using VoxelEngine.Simulation.Doors;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Fluids;
@@ -294,6 +295,9 @@ public class World
 
     /// <summary>The spider dens' egg sacs and broodmothers; null on a client (whose spiders are mirrors) and without cave mobs.</summary>
     internal SpiderDenManager? Dens { get; }
+
+    /// <summary>The igloos' yetis (authoritative worlds with wildlife only).</summary>
+    internal IglooDwellers? Igloos { get; }
 
     /// <summary>The webshot bow's temporary webs: strung and cleared where the world is authoritative, mirrored from the
     /// cells on a client; both draw them.</summary>
@@ -560,6 +564,7 @@ public class World
                 Camera.Guard = _health.Guard;
             }
             Camera.Healer = amount => _health.Heal(amount);
+            Camera.Chiller = amount => _health.Chill(amount);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
             if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
             var savedPlayer = PlayerSaveReader.Read(saveStore, PlayerSaveCodec.FileName);
@@ -695,6 +700,8 @@ public class World
                 Dens = new SpiderDenManager(_caveMobs, _mobCaps);
                 _caveMobs.InDen = static point => SpiderDenSites.TryFindAt(point, out _);
             }
+            if (_wildlife is { } wildlife && !clientMode)
+                Igloos = new IglooDwellers(at => wildlife.Spawn(Yeti.EntityName, at), () => wildlife.Mobs);
             LeftClick = new LeftClickAction(this, _chunkManager, _debris, _leaves, _hitMarker, _mobs, clientMode);
             Placer = new BlockPlacer(this, _chunkManager, _falling, _querns, _fluidManager, _leafDecay, _debris,
                 clientMode, serverMode);

@@ -10,15 +10,15 @@ using VoxelEngine.WorldGen.Structures;
 namespace VoxelEngine.Commands.Definitions;
 
 /// <summary>
-/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate den</c> and <c>/locate basalt_ruin</c>: the nearest battle
-/// tower, volcano, spider den or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
+/// <c>/locate tower</c>, <c>/locate volcano</c>, <c>/locate den</c>, <c>/locate igloo</c> and <c>/locate basalt_ruin</c>:
+/// the nearest battle tower, volcano, spider den, igloo or basalt ruin, its coordinates a link whose click suggests a <c>/tp</c> to the ground beside
 /// it (<see cref="Tower"/>, <see cref="Volcano"/>, <see cref="Den"/>, <see cref="BasaltRuin"/>). Reads worldgen, so
 /// it runs where the seed is: singleplayer, or the server for a connected player, searched from that player's eye.
 /// </summary>
 public static class LocateCommand
 {
     public static void Register(CommandDispatcher dispatcher) => dispatcher.Register(
-        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano, spider den or basalt ruin")
+        Cmd.Literal("locate").Describe("Find the nearest battle tower, volcano, spider den, igloo or basalt ruin")
             .Then(Cmd.Literal("tower").Executes(c =>
             {
                 var (text, link) = Tower(c.Self.Feet, c.Source.Host.Towers, c.Source.Host.WorldSource);
@@ -42,6 +42,11 @@ public static class LocateCommand
             .Then(Cmd.Literal("den").Executes(c =>
             {
                 var (text, link) = Den(c.Self.Feet, c.Source.Host.WorldSource);
+                c.Reply(text, link);
+            }))
+            .Then(Cmd.Literal("igloo").Executes(c =>
+            {
+                var (text, link) = Igloo(c.Self.Feet);
                 c.Reply(text, link);
             }))
             .Then(Cmd.Literal("grove").Executes(c =>
@@ -93,6 +98,20 @@ public static class LocateCommand
             return (string.Create(CultureInfo.InvariantCulture,
                 $"No volcano within {WorldGenerationConfig.VolcanoLocateRings * WorldGenerationConfig.VolcanoCellBlocks} blocks"), null);
         return Found("Nearest volcano at ", found);
+    }
+
+    /// <summary>
+    /// The answer for a search from <paramref name="feet"/>: the nearest igloo within
+    /// <see cref="IglooConfig.LocateRings"/> igloo cells (<see cref="StructureLocator.TryFindIgloo"/>), its fire pit's
+    /// coordinates linked to a teleport onto the doorstep of its tunnel, or a line with no link when none is found.
+    /// </summary>
+    public static (string Text, ChatLink? Link) Igloo(Vector3 feet)
+    {
+        if (!StructureLocator.TryFindIgloo((int)MathF.Floor(feet.X), (int)MathF.Floor(feet.Z), IglooConfig.LocateRings,
+                out var found))
+            return (string.Create(CultureInfo.InvariantCulture,
+                $"No igloo within {IglooConfig.LocateRings * IglooConfig.CellBlocks} blocks"), null);
+        return Found("Nearest igloo at ", found);
     }
 
     /// <summary>

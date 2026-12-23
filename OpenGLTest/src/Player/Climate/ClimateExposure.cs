@@ -60,6 +60,18 @@ public sealed class ClimateExposure
         return new ClimateStep(StepHeat(dt, conditions, protection), StepCold(dt, conditions, protection));
     }
 
+    /// <summary>
+    /// A frost mob's cold lands on the body (a yeti's roar, a frost wisp's touch): the cold gauge rises by
+    /// <paramref name="amount"/> at once, wherever the body stands. Worn warmth holds off its share of it, but never more
+    /// than all but <see cref="ClimateConfig.ChillFloorShare"/>: such cold gets through any coat. The gauge thaws again
+    /// by its own rules (<see cref="Step"/>), so a single chill only shows and several close together hurt.
+    /// </summary>
+    public void Chill(float amount, in ClimateProtection protection)
+    {
+        var exposed = Math.Max(ClimateConfig.ChillFloorShare, 1f - protection.Warmth);
+        Cold = Math.Clamp(Cold + Math.Max(0f, amount) * exposed, 0f, 1f);
+    }
+
     /// <summary>Empties both gauges at once (a respawn, creative, flight, a save restore).</summary>
     public void Clear() => Set(0f, 0f);
 

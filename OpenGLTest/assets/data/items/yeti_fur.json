@@ -1,0 +1,7 @@
+{
+  // A yeti's thick coat (loot/yeti.json; also off an igloo's pelts and racks). Cut at the leather table into the
+  // fur hood, the fur cloak and the snow boots.
+  "name": "Yeti Fur",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/yeti_fur.png"
+}
