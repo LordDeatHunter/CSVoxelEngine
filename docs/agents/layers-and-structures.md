@@ -200,7 +200,8 @@ Measured over seeds 1337, 7, 42 and 2024 (Dynamic): 36..46% of frozen cells hold
 cells, and from a random point of the wasteland the nearest is a median 110..126 blocks away (90th percentile
 230..326), well under a few minutes' walk. `IglooTests` (determinism, level dry ground, each chunk generating its part
 of the one blueprint, the fire, lamps, chest and open way in, frozen against taiga), `IglooDwellersTests`, a
-`StampGateTests` row; `visual-examples/igloo.json` (`VOXEL_TIME=147` and `1494`).
+`StampGateTests` row; `visual-examples/igloo.json` (`VOXEL_TIME=147` and `1494`); `frost-loot.json` films the fur gear and the
+hearth stone worn and the claw dagger held.
 
 ### Structure templates and ruins
 

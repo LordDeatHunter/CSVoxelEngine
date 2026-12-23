@@ -4,5 +4,5 @@
   "name": "Yeti Fur Hood",
   "texture": "assets/textures/items/yeti_fur_hood.png",
   "rarity": "uncommon",
-  "equip": { "slot": "head", "armor": 5, "set": "yeti_fur", "visible": true, "warmth": 0.4 }
+  "equip": { "slot": "head", "armor": 5, "set": "yeti_fur", "visible": true, "warmth": 0.3 }
 }

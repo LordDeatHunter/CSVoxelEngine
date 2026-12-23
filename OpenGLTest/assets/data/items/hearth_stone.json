@@ -1,10 +1,10 @@
 {
   // A stone the igloo builders kept warm in their fires, found only in igloo chests (loot/igloo.json,
-  // loot/igloo_hoard.json): it holds off a good share of the cold from an accessory slot, whatever else is worn.
+  // loot/igloo_hoard.json): it holds off a share of the cold from an accessory slot, whatever else is worn.
   // Placeholder sprite (tools/generate-frost-lands-art.py, USER_TODO.md).
   "name": "Hearth Stone",
   "texture": "assets/textures/items/hearth_stone.png",
   "rarity": "rare",
   "description": "Still warm from a fire that went out long ago.",
-  "equip": { "slot": "accessory", "warmth": 0.35 }
+  "equip": { "slot": "accessory", "warmth": 0.15 }
 }

@@ -4,5 +4,5 @@
   "name": "Snow Boots",
   "texture": "assets/textures/items/snow_boots.png",
   "rarity": "uncommon",
-  "equip": { "slot": "feet", "armor": 3, "modifiers": { "moveSpeed": 0.05 }, "set": "yeti_fur", "visible": true, "warmth": 0.2 }
+  "equip": { "slot": "feet", "armor": 3, "modifiers": { "moveSpeed": 0.05 }, "set": "yeti_fur", "visible": true, "warmth": 0.15 }
 }

@@ -1,0 +1,10 @@
+{
+  "title": "Round Halls",
+  "description": "Domes of snow brick stand on the frozen wasteland, lit blue from inside. Crawl into one and break out a snow brick for proof. Not every hall is empty.",
+  "icon": "block/igloo_bricks",
+  "pos": [14.5, -7.5],
+  "parents": ["frostburn"],
+  "requirements": [
+    { "type": "obtain", "item": "block/igloo_bricks" }
+  ]
+}
