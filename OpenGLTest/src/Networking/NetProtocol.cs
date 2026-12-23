@@ -540,8 +540,13 @@ public static class NetFraming
     /// 150: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
     /// spent, shielded, dormant), its attack count names seventeen clips, and each of its live ground marks follows it as a
     /// <see cref="NetEntityKind.MagmaMark"/> entry (<see cref="NetMagmaMark"/>); an older peer would misplay its clips
-    /// and show no telegraphs.</summary>
-    public const int ProtocolVersion = 150;
+    /// and show no telegraphs.
+    /// 151: staffs. Every player-list entry ends with what the player's staff shows (<c>StaffLookCodec</c>: the color of
+    /// the spell it has ready and the channel it holds), which the others draw a held beam from every frame instead of
+    /// receiving a beam effect per tick; a <see cref="NetMessage.SpellFx"/> effect ends with its caster's player id, so a
+    /// bolt and a cast burst leave that player's drawn staff; and a <see cref="NetIntentKind.UseRelease"/> also follows a
+    /// held channel's let-go. An older peer would misread both frames.</summary>
+    public const int ProtocolVersion = 151;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

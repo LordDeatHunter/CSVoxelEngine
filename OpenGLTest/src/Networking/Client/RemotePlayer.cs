@@ -4,6 +4,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
 using VoxelEngine.Player.Ledge;
@@ -23,7 +24,7 @@ public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, byte Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
-    (int X, int Y, int Z)? PourCell = null, byte Ledge = 0);
+    (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -83,6 +84,16 @@ public sealed class RemotePlayer
 
     public PlayerModel Model { get; }
     public ushort HeldId { get; private set; }
+
+    /// <summary>What their staff shows, as the server last listed it: the spell it has ready and the channel it holds.</summary>
+    public StaffLook Staff { get; private set; }
+
+    /// <summary>Takes the listed staff look; a held channel also holds their staff out (<see cref="PlayerModel.Channeling"/>).</summary>
+    public void SetStaff(StaffLook staff)
+    {
+        Staff = staff;
+        Model.Channeling = staff.Channel.IsHeld;
+    }
 
     /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
     public ushort HeldBait { get; private set; }

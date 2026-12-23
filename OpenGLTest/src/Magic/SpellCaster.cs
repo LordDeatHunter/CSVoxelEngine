@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using VoxelEngine.Config;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic;
@@ -51,24 +52,54 @@ internal sealed class SpellCaster
     {
         if (!_world.IsPlaying) return CastVerdict.NotPlaying;
         var verdict = CastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast);
-        if (verdict != CastVerdict.Cast) return verdict;
+        if (verdict != CastVerdict.Cast)
+        {
+            // A delivery that came too soon is the channel's own pace; any other refusal (the mana ran out) ends it
+            if (verdict != CastVerdict.Cooldown) player.Channel.Stop();
+            return verdict;
+        }
+        cast = cast with { Tip = _world.StaffTips.Of(player, cast.Staff) };
         if (_clientMode)
         {
+            Hold(cast, now);
             Feedback?.Invoke(cast, false);
             return verdict;
         }
         // A fizzle still counts as a cast (the mana is gone, the gesture plays) but fires no effect; a held
         // channel rolls once, when it starts
         var fizzled = !cast.Continuing && CastRisk.Fizzles(cast.Stats, FizzleRoll());
-        if (fizzled) Backfire(cast);
-        else Effect?.Invoke(cast);
+        if (fizzled)
+        {
+            player.Channel.Stop();
+            Backfire(cast);
+        }
+        else
+        {
+            // Held before the effect runs, which leaves a held channel's laser to the channel
+            Hold(cast, now);
+            Effect?.Invoke(cast);
+        }
         Feedback?.Invoke(cast, fizzled);
-        // Where no frame draws the cast (a server), the others see its burst in its element's color and hear it;
-        // the caster's own client predicted both at the click
+        // Where no frame draws the cast (a server), the others see its burst in its element's color at the caster's
+        // staff and hear it; the caster's own client predicted both at the click
         if (Feedback == null && !cast.Continuing)
-            _world.SpellFx.Emit(SpellFx.Cast(SpellSparks.BurstOrigin(cast.Eye, cast.Direction), fizzled,
-                CastColor(cast.Design, fizzled), cast.Caster.PlayerId));
+            _world.SpellFx.Emit(SpellFx.Cast(BurstPoint(cast), fizzled, CastColor(cast.Design, fizzled),
+                cast.Caster.PlayerId, cast.Caster.PlayerId));
         return verdict;
+    }
+
+    /// <summary>Where a cast's burst shows: the staff's tip, else the launch point ahead of the eye.</summary>
+    internal static Vector3 BurstPoint(SpellCast cast) =>
+        cast.Tip ?? SpellSparks.BurstOrigin(cast.Eye, cast.Direction);
+
+    // A channeled cast starts or renews the caster's held channel; any other cast ends one
+    private static void Hold(SpellCast cast, double now)
+    {
+        var look = ChannelLook.Of(cast);
+        if (look.IsHeld)
+            cast.Caster.Channel.Hold(look, cast.Caster.Inventory.SelectedToolInstance, cast.Slot, now);
+        else
+            cast.Caster.Channel.Stop();
     }
 
     /// <summary>The sRGB color of a cast's burst at the staff: the fizzle's, else its first stage's element's, else

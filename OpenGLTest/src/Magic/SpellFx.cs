@@ -15,18 +15,22 @@ namespace VoxelEngine.Magic;
 /// <param name="ColorSrgb">The sRGB color of its sparks.</param>
 /// <param name="ExceptPlayerId">The player a server leaves out because their own client already predicted it
 /// (the caster, for what the first stage delivers); 0 for nobody. Never travels.</param>
+/// <param name="CasterId">The player whose staff a bolt or a cast leaves, 0 for none: a side that draws that player
+/// starts it at the drawn staff's tip (<see cref="Tip.StaffTips.OfRemote"/>) instead of <paramref name="From"/>,
+/// which is where the authoritative side, drawing no body, had the tip.</param>
 public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To, float Size, float Speed,
-    Vector3 ColorSrgb, int ExceptPlayerId = 0)
+    Vector3 ColorSrgb, int ExceptPlayerId = 0, int CasterId = 0)
 {
     public static SpellFx Bolt(Vector3 origin, Vector3 direction, float speed, float range, Vector3 colorSrgb,
-        int exceptPlayerId = 0) =>
-        new(SpellFxKind.Bolt, origin, direction, range, speed, colorSrgb, exceptPlayerId);
+        int exceptPlayerId = 0, int casterId = 0) =>
+        new(SpellFxKind.Bolt, origin, direction, range, speed, colorSrgb, exceptPlayerId, casterId);
 
     public static SpellFx Line(Vector3 from, Vector3 to, Vector3 colorSrgb, int exceptPlayerId = 0) =>
         new(SpellFxKind.Line, from, to, 0f, 0f, colorSrgb, exceptPlayerId);
 
-    /// <summary>A beam's laser from <paramref name="from"/> (the caster's eye) to <paramref name="to"/>, glowing by
-    /// <paramref name="glow"/> (the element's, 0..1).</summary>
+    /// <summary>A flashed beam's laser from <paramref name="from"/> to <paramref name="to"/>, glowing by
+    /// <paramref name="glow"/> (the element's, 0..1). A held channel's laser is not one of these: it is drawn from the
+    /// caster's held channel every frame (<see cref="Channels.ChannelBeams"/>).</summary>
     public static SpellFx Beam(Vector3 from, Vector3 to, Vector3 colorSrgb, float glow, int exceptPlayerId = 0) =>
         new(SpellFxKind.Beam, from, to, glow, 0f, colorSrgb, exceptPlayerId);
 
@@ -37,8 +41,9 @@ public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To
         new(SpellFxKind.Impact, at, Vector3.Zero, 0f, 0f, colorSrgb, exceptPlayerId);
 
     /// <summary>A cast leaving the staff at <paramref name="origin"/>: its burst and its cast (or fizzle) sound.</summary>
-    public static SpellFx Cast(Vector3 origin, bool fizzled, Vector3 colorSrgb, int exceptPlayerId = 0) =>
-        new(SpellFxKind.Cast, origin, Vector3.Zero, fizzled ? 1f : 0f, 0f, colorSrgb, exceptPlayerId);
+    public static SpellFx Cast(Vector3 origin, bool fizzled, Vector3 colorSrgb, int exceptPlayerId = 0,
+        int casterId = 0) =>
+        new(SpellFxKind.Cast, origin, Vector3.Zero, fizzled ? 1f : 0f, 0f, colorSrgb, exceptPlayerId, casterId);
 
     /// <summary>Whether a <see cref="SpellFxKind.Cast"/> is a fizzle.</summary>
     public bool Fizzled => Kind == SpellFxKind.Cast && Size >= 0.5f;

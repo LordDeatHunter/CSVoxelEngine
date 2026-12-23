@@ -111,20 +111,49 @@ public static class SpellConfig
     /// <summary>How far in front of the caster's eye a bolt starts, in blocks.</summary>
     public const float ProjectileLaunchOffsetBlocks = 0.6f;
 
-    // --- A beam's laser (Magic/Beams: SpellBeams, SpellBeamRibbon, SpellBeamRenderer, spell-beam-fragment.glsl): it leaves
-    // the staff BeamHandForward ahead of the eye, BeamHandRight to the right and BeamHandDown down, holds BeamHoldSeconds
-    // (a little over a channel tick, so a held channel reads as one steady laser) and fades out by BeamLifeSeconds; a
-    // delivery from within BeamContinueBlocks of a laser's eye continues it. The ribbon is BeamHalfWidth to either side,
-    // its white core BeamCoreWidth of that, and it ripples once every BeamPulseBlocks along. ---
-    public const float BeamHandForwardBlocks = 0.55f;
-    public const float BeamHandRightBlocks = 0.32f;
-    public const float BeamHandDownBlocks = 0.28f;
-    public const float BeamHoldSeconds = ChannelTickSeconds * 1.25f;
+    /// <summary>
+    /// How close to its target a spell flown from the staff's tip must get before a cell may stop it without the way
+    /// counting as shut (<see cref="Magic.Tip.SpellAim"/>): the target lies on a cell's face, so the last stretch
+    /// always touches one.
+    /// </summary>
+    public const float AimLandingSlackBlocks = 0.5f;
+
+    // --- A beam's laser (Magic/Beams: SpellBeams, SpellBeamRibbon, SpellBeamRenderer, spell-beam-fragment.glsl). A
+    // beam that is delivered once (a payload stage's) flashes: it holds BeamHoldSeconds and fades out by
+    // BeamLifeSeconds. The ribbon is BeamHalfWidth to either side, its white core BeamCoreWidth of that, and its
+    // outer layer is cut in BeamTexelsPerBlock steps along it. ---
+    public const float BeamHoldSeconds = 0.12f;
     public const float BeamLifeSeconds = BeamHoldSeconds + 0.15f;
-    public const float BeamContinueBlocks = 1.5f;
     public const float BeamHalfWidthBlocks = 0.16f;
-    public const float BeamCoreWidth = 0.22f;
-    public const float BeamPulseBlocks = 1.5f;
+    public const float BeamCoreWidth = 0.24f;
+    public const float BeamTexelsPerBlock = 16f;
+
+    // --- A held channel's laser (Magic/Channels/ChannelBeams): one beam per caster, followed every frame. It swells in
+    // over ChannelRiseSeconds and thins out over ChannelTailSeconds once the channel ends; its far end trails the aim
+    // by ChannelFollowSeconds, so a whipped cursor bends it for a moment instead of snapping it; it is
+    // ChannelWidthScale as wide as a flashed beam. Where it lands it sheds a spark every ChannelContactSparkSeconds. ---
+    public const float ChannelRiseSeconds = 0.08f;
+    public const float ChannelTailSeconds = 0.2f;
+    public const float ChannelFollowSeconds = 0.04f;
+    public const float ChannelWidthScale = 1.35f;
+    public const float ChannelContactSparkSeconds = 0.07f;
+
+    // --- The flares a staff shows (Magic/Beams/SpellFlare, spell-flare-fragment.glsl), radii in blocks: the small
+    // glow at the tip of a staff with a spell ready (TipReady*), growing to TipCast* through the cast gesture; the
+    // flare a held channel leaves the tip through and the one where it lands. Each is drawn FlareNudgeBlocks toward
+    // the camera, in front of the staff's head or the surface it sits on. ---
+    public const float TipReadyRadiusBlocks = 0.1f;
+    public const float TipReadyAlpha = 0.5f;
+    public const float TipCastRadiusBlocks = 0.2f;
+    public const float ChannelTipRadiusBlocks = 0.24f;
+    public const float ChannelContactRadiusBlocks = 0.42f;
+    public const float FlareNudgeBlocks = 0.1f;
+
+    /// <summary>
+    /// The most a beam's half width or a flare's radius may be, as a share of its distance from the camera: a staff in
+    /// the first-person hand is a third of a block from the eye, where a size in blocks would fill the view.
+    /// </summary>
+    public const float NearSizeShare = 0.075f;
 
     /// <summary>The direct damage a bolt deals a mob before the recipe's damage factor.</summary>
     public const float BaseDamage = 4f;

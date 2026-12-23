@@ -1190,6 +1190,37 @@ public sealed class PlayerModelTests
     // ---- the staff cast ----
 
     [Fact]
+    public void TheStaffTipsForwardWithTheThrustAndStaysLeveledThroughAHeldChannel()
+    {
+        Assert.Equal(0f, CastMotion.StaffTilt(0f, 0f), 4);
+        Assert.Equal(0f, CastMotion.StaffTilt(1f, 0f), 4);
+        Assert.Equal(0f, CastMotion.StaffTilt(CastMotion.RaiseEnd * 0.5f, 0f), 4);
+        var thrust = CastMotion.StaffTilt(CastMotion.ThrustEnd, 0f);
+        Assert.True(thrust > 0f);
+        // A held channel levels it further, with or without the gesture playing, and never lets the arm drop
+        Assert.True(CastMotion.StaffTilt(1f, 1f) > thrust);
+        Assert.Equal(CastMotion.StaffTilt(1f, 1f), CastMotion.StaffTilt(CastMotion.ThrustEnd, 1f), 4);
+        Assert.Equal(1f, CastMotion.Weight(1f, 1f), 4);
+
+        var previous = CastMotion.StaffTilt(0f, 0f);
+        for (var i = 0; i <= 400; i++)
+        {
+            var tilt = CastMotion.StaffTilt(i / 400f, 0f);
+            Assert.True(MathF.Abs(tilt - previous) < thrust * 0.1f, $"the tilt jumps at {i / 400f}");
+            previous = tilt;
+        }
+
+        // The body eases into the hold while the channel is held and out of it after
+        var model = new PlayerModel { HoldingItem = true, Channeling = true };
+        for (var i = 0; i < 60; i++) model.Update(1f / 60f, 0f);
+        Assert.True(model.ChannelHold > 0.95f);
+        Assert.True(model.HeldItemRotationOffset.Z > thrust);
+        model.Channeling = false;
+        for (var i = 0; i < 90; i++) model.Update(1f / 60f, 0f);
+        Assert.True(model.ChannelHold < 0.05f);
+    }
+
+    [Fact]
     public void TheCastWeightIsZeroAtBothEndsAndItsTargetsAndLeanAreContinuous()
     {
         Assert.Equal(0f, CastMotion.Weight(0f), 4);

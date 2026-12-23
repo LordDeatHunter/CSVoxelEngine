@@ -5,6 +5,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
@@ -436,6 +437,11 @@ internal sealed class PlayerSessions
                 StationNetCodec.WriteCell(writer, cell.X, cell.Y, cell.Z);
             // Its ledge hold and how far up it the body is, which the others pose it by
             writer.Write(player.LedgeClaimed ? player.LedgeReport : (byte)0);
+            // What its staff shows: the spell it has ready and the channel it holds, which the others draw from its
+            // staff's tip every frame. A channel nothing renews any more (the staff put away, a death, a lost
+            // release) ends here.
+            player.Context.Channel.Tick(player.Inventory, player.IsDead, _state.Elapsed);
+            StaffLookCodec.Write(writer, StaffLook.Of(player.Inventory, player.Context.Channel));
         }
         _state.Broadcast(writer.ToArray());
     }

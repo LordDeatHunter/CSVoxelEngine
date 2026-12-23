@@ -137,5 +137,5 @@ internal sealed class PoseBuilder
     private Pose Finish(in Pose basePose, float pitchDeg) =>
         DodgeMotion.Apply(_model.ThrowArm.WithUse(CastMotion.Apply(_model.ThrowArm.WithThrow(_model.Jab.WithPunch(
             _model.Pour.ApplyBody(SecondaryMotion.ApplyMods(_model.Ride.Apply(_model.Swim.ApplySwim(_model.Flight.Apply(_model.Ledge.Apply(basePose)))),
-                _model.Secondary.ComputeMods())), pitchDeg)), _model.CastProgress)), _model.DodgeProgress, _model.DodgeDirection);
+                _model.Secondary.ComputeMods())), pitchDeg)), _model.CastProgress, _model.ChannelHold)), _model.DodgeProgress, _model.DodgeDirection);
 }

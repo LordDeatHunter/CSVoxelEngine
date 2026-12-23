@@ -263,6 +263,9 @@ public class World
     /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
     internal SpellCaster Caster { get; }
 
+    /// <summary>Where each caster's staff tip is (<see cref="Magic.Tip.StaffTips"/>): what every spell leaves from.</summary>
+    internal Magic.Tip.StaffTips StaffTips { get; }
+
     /// <summary>What accepted casts do: the spell bolts in flight and the element impacts; null on a client.</summary>
     internal SpellEffects? Spells { get; }
 
@@ -701,6 +704,7 @@ public class World
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             Caster = new SpellCaster(this, clientMode);
+            StaffTips = new Magic.Tip.StaffTips(this);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
                 _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,

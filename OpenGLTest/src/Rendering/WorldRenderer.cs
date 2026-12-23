@@ -411,9 +411,11 @@ internal sealed class WorldRenderer
         // never drawn in the mirror or the shadow pass
         SetGlow(renderManager, true);
         renderManager.Billboards.RenderSliceTrails(Camera, _sliceTrails.Active, Now);
-        // Spell beams' lasers: additive like the trails, each blooming by its element's glow
+        // Spell beams' lasers and the staffs' flares: additive like the trails, each blooming by its element's glow.
+        // A held channel's beam is put on its staff's tip as that is posed for this very frame.
         if (_world.Feedback is { } feedback)
-            renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, Now);
+            renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, feedback.Channels.Anchored(),
+                feedback.Flares(), Now);
         SetGlow(renderManager, false);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.EntityPass);
         FrameProfiler.End(ProfileSection.EntityPass);

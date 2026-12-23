@@ -24,16 +24,16 @@ internal sealed class SpellBoltPreview
     internal IReadOnlyList<SpellProjectile> Bolts => _bolts;
 
     /// <summary>
-    /// Launches a preview of a <paramref name="caster"/>'s bolt from <paramref name="eye"/> along
-    /// <paramref name="direction"/>, sparking in <paramref name="colorSrgb"/>; past
-    /// <see cref="SpellConfig.MaxLiveProjectiles"/> the oldest is dropped.
+    /// Launches a preview of a <paramref name="caster"/>'s bolt at <paramref name="origin"/> (where the cast leaves
+    /// it, <see cref="Tip.SpellAim"/>) along <paramref name="direction"/>, sparking in <paramref name="colorSrgb"/>;
+    /// past <see cref="SpellConfig.MaxLiveProjectiles"/> the oldest is dropped.
     /// </summary>
-    internal void Launch(PlayerContext caster, SpellPart element, SpellStats stats, Vector3 eye, Vector3 direction,
+    internal void Launch(PlayerContext caster, SpellPart element, SpellStats stats, Vector3 origin, Vector3 direction,
         Vector3 colorSrgb)
     {
         if (_bolts.Count >= SpellConfig.MaxLiveProjectiles)
             _bolts.RemoveAt(0);
-        _bolts.Add(new SpellProjectile(caster, element, stats, eye, direction) { SparkColor = colorSrgb });
+        _bolts.Add(new SpellProjectile(caster, element, stats, origin, direction, 0f) { SparkColor = colorSrgb });
     }
 
     /// <summary>

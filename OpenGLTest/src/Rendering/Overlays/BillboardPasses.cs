@@ -138,12 +138,13 @@ internal sealed class BillboardPasses
         // The slice trail renderer binds no texture unit, so the unit cache stays valid.
     }
 
-    /// <summary>Draws the spell beams' lasers (<see cref="SpellBeamRenderer"/>), faded out with the fog like the trails;
-    /// it binds no texture unit either.</summary>
-    internal void RenderSpellBeams(Camera camera, IReadOnlyList<SpellBeam> beams, double now)
+    /// <summary>Draws the spell beams' lasers (the flashed ones and the held channels') and the staffs' flares
+    /// (<see cref="SpellBeamRenderer"/>), faded out with the fog like the trails; it binds no texture unit either.</summary>
+    internal void RenderSpellBeams(Camera camera, IReadOnlyList<SpellBeam> flashed, IReadOnlyList<SpellBeam> held,
+        IReadOnlyList<SpellFlare> flares, double now)
     {
-        if (camera == null || beams.Count == 0 || _owner.SpellBeams == null) return;
-        _owner.SpellBeams.Render(beams, camera.GetViewProjection(), camera.RenderEye, (float)now, Lighting.FogNear,
-            Lighting.FogFar);
+        if (camera == null || _owner.SpellBeams == null) return;
+        _owner.SpellBeams.Render(flashed, held, flares, camera.GetViewProjection(), camera.RenderEye, (float)now,
+            Lighting.FogNear, Lighting.FogFar);
     }
 }

@@ -55,6 +55,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Use = "use";
     public const string Bow = "bow";
     public const string Cast = "cast";
+    public const string Channel = "channel";
     public const string Pour = "pour";
     public const string Hurt = "hurt";
     public const string Equip = "equip";
@@ -72,7 +73,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public static readonly IReadOnlyList<string> AllModes =
     [
         Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
-        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Pour, Hurt, Equip, Death,
+        Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Channel, Pour, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
 
@@ -128,6 +129,9 @@ public sealed class PlayerPreviewState : IPreviewDriver
     private const float DeathHoldSeconds = 0.7f;
     // A crucible pour holds the button this long, then lets go for the rest of the cycle
     private const float PourHoldSeconds = 1.8f;
+    // A held channel's cycle: the cast that starts it, the hold, then let go
+    private const float ChannelHoldSeconds = 2f;
+    private const float ChannelCycleSeconds = 3f;
     private const float PourCycleSeconds = 3f;
     private const float DeathFallSeconds = 0.9f;
     // A guard comes up over a sword's raise time, holds, then drops for the rest of the cycle
@@ -176,7 +180,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour or Channel;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
@@ -212,6 +216,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         Death => DeathFallSeconds + DeathHoldSeconds,
         Guard or ShieldGuard => GuardCycleSeconds,
         Pour => PourCycleSeconds,
+        Channel => ChannelCycleSeconds,
         Heavy => HeavyHoldSeconds + PlayerModel.SwordDuration(SwordSwing.Heavy) + 0.1f,
         _ => 2f,
     };
@@ -266,6 +271,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
         _model.DeathFall = 0f;
         _model.SetGuard(0f, offhand: false);
         _model.SetPour(false);
+        _model.Channeling = false;
         _model.CancelSwordCharge();
         Trail.Clear();
     }
@@ -396,6 +402,15 @@ public sealed class PlayerPreviewState : IPreviewDriver
             case Heavy:
                 Heaving(deltaTime);
                 break;
+            case Channel:
+            {
+                // A held channeled spell as the game feeds it: the cast's gesture as it starts, the hold, the let-go
+                var held = _clock % ChannelCycleSeconds < ChannelHoldSeconds;
+                if (held && !_model.Channeling) _model.Cast();
+                _model.Channeling = held;
+                _model.Update(deltaTime, 0f);
+                break;
+            }
             case Pour:
                 // The pour as a held right-click feeds it: on for the hold, then let go, so it lowers, tips and rights
                 _model.SetPour(_clock % PourCycleSeconds < PourHoldSeconds, PourTarget);
