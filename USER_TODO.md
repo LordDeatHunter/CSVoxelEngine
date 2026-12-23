@@ -117,6 +117,8 @@ transparency around the shape.
   `steel_shield.png`, `hot_steel_shield.png` (`tools/generate-shield-sprites.py`: a heater shield of vertical planks
   with a metal rim and boss, 7 colors each). Keep the face pointing at the viewer (the held display shows it head-on
   while guarding), then delete the generator.
+- [ ] **Saddle icon** — `items/saddle.png` (32x32, a side view on a red-brown cloth with a bronze buckle and stirrup, in the
+  leather armor icons' browns), from `tools/generate-saddle-icon.py`. Redraw, then delete the generator.
 - [ ] **Flint and steel** — `flint_and_steel.png`, `iron_striker.png`.
 - [ ] **Bronze handsaw** — `bronze_handsaw.png`, `bronze_saw_blade.png` and the blade's silhouette `mold_saw.png` (`tools/generate-handsaw-sprites.py`: a toothed bronze blade on a wooden loop grip, 5-9 colors). Keep `mold_saw.png` a black silhouette of the blade and re-run `tools/generate-mold-models.ps1` after changing it, then delete the generator.
 - [ ] **Workbench upgrades** — `items/kings_jaw.png` (the Skeleton King's jawbone with a gold band and a gold-capped fang, 6 bone and 5 gold shades), `models/block/workbench_saw.json` and `workbench_side_jaw.json` (the plain bench halves plus the hung handsaw and the clamped jaw) and their tiles `blocks/workbench_saw_blade.png`, `workbench_saw_grip.png`, `workbench_jaw_bone.png`, `workbench_jaw_fittings.png` (gold in the upper half, iron in the lower), all from `tools/generate-workbench-upgrade-art.py`. A replacement keeps the bench's own elements unchanged, everything inside the cell and below the table top, and each face's UV span equal to its size. Re-run the script after editing `workbench.json` or `workbench_side.json`, or delete it once the art is redrawn.
