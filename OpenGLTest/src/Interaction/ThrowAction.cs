@@ -319,6 +319,12 @@ internal sealed class ThrowAction
         return true;
     }
 
+    /// <summary>Sets a loose <paramref name="itemId"/> flying from <paramref name="origin"/> at
+    /// <paramref name="velocity"/> under <paramref name="gravityScale"/> of gravity, harmless and owned by no one: a
+    /// scenario's <c>launch</c> step. It lands as a drop, like a throw.</summary>
+    internal void Launch(ushort itemId, Vector3 origin, Vector3 velocity, float gravityScale) =>
+        _thrown.Add(new ThrownProjectile(itemId, origin, velocity, 0f, 0f, gravityScale));
+
     /// <summary>Tags the newest cosmetic throw with the sequence id of the <c>Throw</c> intent it predicted, so a refusal
     /// can find it (<see cref="DropRefusedThrow"/>). A connected client only.</summary>
     internal void TagNewestThrow(int seq)
