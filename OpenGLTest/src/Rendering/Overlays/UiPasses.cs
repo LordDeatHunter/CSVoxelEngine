@@ -375,7 +375,7 @@ internal sealed class UiPasses
     }
 
     /// <summary>
-    /// The loading screen over the first playing frames: still covering the frame, then breaking apart over
+    /// The loading screen over the first playing frames: still covering the frame, then vanishing tile by tile over
     /// whatever the frame already holds (<see cref="LoadingMosaic"/>). Program calls it after
     /// <c>WorldRenderer.RenderUI</c>, where framebuffer 0 is already bound. Render thread only.
     /// </summary>

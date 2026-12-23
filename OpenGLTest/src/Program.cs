@@ -162,7 +162,7 @@ public static class Program
 
         // The app's components, built once; they read the live world and screen through Program
         diagnostics = new DevDiagnostics();
-        loadingCover = new LoadingCover(loadingView, renderManager, sfx);
+        loadingCover = new LoadingCover(loadingView, renderManager);
         session = new ClientSession(windowManager, inputManager, renderManager, sfx, loadingView, chatView, diagnostics);
         panelInput = new InventoryPanelInput(inputManager, renderManager, inventoryView, pauseMenuView, session);
         arcanaInput = new ArcanaInput(inputManager, renderManager, spellBuilderView, codexView, session);

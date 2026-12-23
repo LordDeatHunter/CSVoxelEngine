@@ -64,12 +64,12 @@ OpenGLTest/
                                #   through the real input components
       WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus;
                                #   starts the ambience decode once the first world's ready sphere has meshed
-      LoadingCover.cs          # the loading screen over a playing world: advances its break and sounds the crack, draws it,
-                               #   releases what the break held
+      LoadingCover.cs          # the loading screen over a playing world: advances its mosaic reveal, draws it, releases
+                               #   what the reveal held
       BackdropCapture.cs       # the menu backdrop snapshot: once per pause-menu opening, reads the world frame before the UI
                                #   pass, shrinks it (BackdropImage.ForSaving) and writes the world's backdrop.png on a worker
       ScenarioMenus.cs         # a scenario's menu op: shows a main-menu page or the loading/saving screen in place of the world
-                               #   (ShownScreen, read by Program's render), plays or holds the loading screen's break over it, opens the
+                               #   (ShownScreen, read by Program's render), plays or holds the loading screen's reveal over it, opens the
                                #   pause menu, and can fill the menu with long sample entries
       ScriptedHost.cs          # the throwaway world a "hosted" scenario hosts
       ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
@@ -302,7 +302,7 @@ OpenGLTest/
       BloomeryConfig.cs        # iron smelting: the bloomery's heat band, cold reverse rate, bellows landing heat, smelt time, the anvil's slack
       HighWaterConfig.cs       # high water (Dynamic): river level grid, margin and step, river falls, tarn rim and flatness
       HudConfig.cs             # selection outline and pulse, hotbar name fade, pop and flash, the loading screen
-      LoadingMosaicConfig.cs   # the loading screen's break (length, tile size, crack, wave, drift, fall, tumble) and the snapshot's
+      LoadingMosaicConfig.cs   # the loading screen's mosaic reveal (length, tile size, batch shares, a tile's time and offset) and the snapshot's
                                #   sizes and blurs for the menu and the loading screen
       GraphicsConfig.cs        # the recommended-preset thresholds: VRAM, core and RAM per tier, the integrated GPU's cap
       GroundCoverConfig.cs     # Dynamic ground cover: meadow grass field and shares, flower clump field, kinds and sunflower share,

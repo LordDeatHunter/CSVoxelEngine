@@ -11,7 +11,7 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// <summary>
 /// A client joining a real <see cref="GameServer"/> over loopback stays behind its loading screen
 /// (<see cref="ClientJoinGate"/>) until the terrain around it has streamed in and meshed, exactly as a singleplayer
-/// world loads, and gets its look back the moment the gate opens: the loading screen breaks apart over a world that
+/// world loads, and gets its look back the moment the gate opens: the loading screen's tiles vanish over a world that
 /// is there, on a client as in singleplayer.
 /// </summary>
 [Collection("Worldgen seed")]

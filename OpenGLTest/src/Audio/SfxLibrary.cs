@@ -141,13 +141,6 @@ public static class SfxLibrary
     /// reversed.</summary>
     public const string UiReleaseGroup = "ui_release";
 
-    /// <summary>Group played when the loading screen breaks apart over the loaded world: glass breaking, the nearest
-    /// clip there is to a mosaic coming loose.</summary>
-    public const string LoadingBreakGroup = "break_glass";
-
-    /// <summary>How loud <see cref="LoadingBreakGroup"/> plays: under a block's own break, since nothing was hit.</summary>
-    public const float LoadingBreakVolume = 0.45f;
-
     /// <summary>Group played when the inventory panel opens.</summary>
     public const string UiOpenGroup = "ui_open";
 

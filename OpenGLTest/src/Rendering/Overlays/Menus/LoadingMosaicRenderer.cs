@@ -6,17 +6,16 @@ using VoxelEngine.UI.Menus;
 namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
-/// Draws the break that ends the loading screen (<see cref="LoadingMosaic"/>): the loading picture, copied off the
-/// frame while it still covered the game, as tiles that come loose, in one instanced draw. Everything it holds (the
-/// picture, the program, the instance buffer) is made for a break and released after it. Built by
-/// <see cref="LoadingScreenRenderer"/>; render thread only.
+/// Draws the reveal that ends the loading screen (<see cref="LoadingMosaic"/>): the loading picture, copied off the
+/// frame while it still covered the game, as a mosaic of tiles that vanish in place, in one instanced draw. Every GL
+/// object it holds (the picture, the program, the instance buffer) is made for a reveal and released after it; only the
+/// small pattern of the last grid stays, so the next reveal does not work it out again (a few milliseconds).
+/// Built by <see cref="LoadingScreenRenderer"/>; render thread only.
 /// </summary>
 internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
 {
-    // Corners (two vec4), move (vec4) and turn (vec4) per tile
-    private const int FloatsPerTile = 16;
-    private const float FocalLength = 700f;
-    private const float EdgeWidth = 3f;
+    // Column, row, scale and flash per tile
+    private const int FloatsPerTile = 4;
 
     private Shader? _shader;
     private uint _vao;
@@ -24,13 +23,13 @@ internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
     private float[] _tiles = [];
     private uint _picture;
     private Vector2 _pictureSize;
-    private MosaicGrid _grid;
+    private MosaicPattern? _pattern;
 
-    /// <summary>Whether a loading picture has been taken to break.</summary>
+    /// <summary>Whether a loading picture has been taken to reveal the game through.</summary>
     internal bool HasPicture => _picture != 0;
 
     /// <summary>Copies what the frame shows now (the loading screen's picture, before its card is drawn over it) and
-    /// fixes the grid it will break into. Call it with framebuffer 0 bound for drawing.</summary>
+    /// fixes the pattern its tiles will go in. Call it with framebuffer 0 bound for drawing.</summary>
     internal void TakePicture()
     {
         var size = ui.FramebufferSize;
@@ -46,7 +45,7 @@ internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
             _pictureSize = size;
             gl.BindTexture(TextureTarget.Texture2D, _picture);
             gl.TexStorage2D(TextureTarget.Texture2D, 1, SizedInternalFormat.Rgba8, (uint)size.X, (uint)size.Y);
-            // Nearest when not shrunk: a tile at rest shows the picture's own pixels
+            // Nearest when not shrunk: a whole tile shows the picture's own pixels
             gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)GLEnum.Linear);
             gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)GLEnum.Nearest);
             gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
@@ -56,24 +55,26 @@ internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
         gl.BindTexture(TextureTarget.Texture2D, _picture);
         gl.CopyTexSubImage2D(TextureTarget.Texture2D, 0, 0, 0, 0, 0, (uint)size.X, (uint)size.Y);
         gl.BindTexture(TextureTarget.Texture2D, 0);
-        _grid = LoadingMosaic.GridFor(ui.ScreenSize);
-        EnsureProgram();
+
+        var grid = LoadingMosaic.GridFor(ui.ScreenSize);
+        if (_pattern?.Grid != grid)
+            _pattern = new MosaicPattern(grid);
+        EnsureProgram(grid);
     }
 
-    /// <summary>Draws the tiles at <paramref name="progress"/> of the break over whatever the frame holds, inside a UI
+    /// <summary>Draws the tiles at <paramref name="progress"/> of the reveal over whatever the frame holds, inside a UI
     /// pass, and hands the pass back as it was.</summary>
     internal void Draw(float progress)
     {
-        if (_picture == 0 || _shader == null) return;
-        var canvas = ui.ScreenSize;
-        var count = Fill(canvas, progress);
+        if (_picture == 0 || _shader == null || _pattern == null) return;
+        var count = Fill(_pattern, progress);
         if (count == 0) return;
 
         var culled = gl.IsEnabled(EnableCap.CullFace);
         gl.Disable(EnableCap.CullFace);
         gl.Disable(EnableCap.Blend);
         _shader.Use();
-        _shader.SetUniform("uCanvas", canvas);
+        _shader.SetUniform("uGrid", new Vector2(_pattern.Grid.Columns, _pattern.Grid.Rows));
         gl.ActiveTexture(TextureUnit.Texture0);
         gl.BindTexture(TextureTarget.Texture2D, _picture);
         gl.BindVertexArray(_vao);
@@ -87,60 +88,41 @@ internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
         ui.UiShader.Use();
     }
 
-    // Writes every tile that is still there: first the ones in place, then the loose ones, which pass over them
-    private int Fill(Vector2 canvas, float progress)
+    // Writes every tile that is still there
+    private int Fill(MosaicPattern pattern, float progress)
     {
         var count = 0;
-        for (var pass = 0; pass < 2; pass++)
-        for (var row = 0; row < _grid.Rows; row++)
-        for (var column = 0; column < _grid.Columns; column++)
+        for (var row = 0; row < pattern.Grid.Rows; row++)
+        for (var column = 0; column < pattern.Grid.Columns; column++)
         {
-            var piece = LoadingMosaic.Piece(_grid, column, row, canvas, progress);
-            if (piece.IsGone || (piece.Offset == Vector2.Zero) != (pass == 0)) continue;
+            var piece = pattern.Piece(column, row, progress);
+            if (piece.IsGone) continue;
             var at = count++ * FloatsPerTile;
-            Write(at, LoadingMosaic.Corner(_grid, column, row), LoadingMosaic.Corner(_grid, column + 1, row));
-            Write(at + 4, LoadingMosaic.Corner(_grid, column, row + 1), LoadingMosaic.Corner(_grid, column + 1, row + 1));
-            _tiles[at + 8] = piece.Offset.X;
-            _tiles[at + 9] = piece.Offset.Y;
-            _tiles[at + 10] = piece.Scale;
-            _tiles[at + 11] = piece.Seam;
-            _tiles[at + 12] = piece.Spin;
-            _tiles[at + 13] = piece.Tumble;
-            _tiles[at + 14] = piece.Axis;
-            _tiles[at + 15] = piece.Edge;
+            _tiles[at] = column;
+            _tiles[at + 1] = row;
+            _tiles[at + 2] = piece.Scale;
+            _tiles[at + 3] = piece.Flash;
         }
         return count;
     }
 
-    private void Write(int at, Vector2 left, Vector2 right)
-    {
-        _tiles[at] = left.X;
-        _tiles[at + 1] = left.Y;
-        _tiles[at + 2] = right.X;
-        _tiles[at + 3] = right.Y;
-    }
-
-    // The program and the instance buffer, built while the picture still covers the frame so the break's first
+    // The program and the instance buffer, built while the picture still covers the frame so the reveal's first
     // frame pays for neither
-    private void EnsureProgram()
+    private void EnsureProgram(MosaicGrid grid)
     {
-        if (_tiles.Length < _grid.Count * FloatsPerTile || _vao == 0)
+        if (_tiles.Length < grid.Count * FloatsPerTile || _vao == 0)
         {
             ReleaseBuffers();
-            _tiles = new float[_grid.Count * FloatsPerTile];
+            _tiles = new float[grid.Count * FloatsPerTile];
             _vao = gl.GenVertexArray();
             gl.BindVertexArray(_vao);
             _instances = gl.GenBuffer();
             gl.BindBuffer(BufferTargetARB.ArrayBuffer, _instances);
             gl.BufferData(BufferTargetARB.ArrayBuffer, (nuint)(_tiles.Length * sizeof(float)), ReadOnlySpan<float>.Empty,
                 BufferUsageARB.StreamDraw);
-            for (uint i = 0; i < 4; i++)
-            {
-                gl.EnableVertexAttribArray(i);
-                gl.VertexAttribPointer(i, 4, VertexAttribPointerType.Float, false, FloatsPerTile * sizeof(float),
-                    (nint)(i * 4 * sizeof(float)));
-                gl.VertexAttribDivisor(i, 1);
-            }
+            gl.EnableVertexAttribArray(0);
+            gl.VertexAttribPointer(0, 4, VertexAttribPointerType.Float, false, FloatsPerTile * sizeof(float), 0);
+            gl.VertexAttribDivisor(0, 1);
             gl.BindVertexArray(0);
         }
         if (_shader != null) return;
@@ -148,12 +130,11 @@ internal sealed class LoadingMosaicRenderer(GL gl, UIRenderer ui) : IDisposable
             FileUtils.ReadFile("assets/shaders/mosaic-fragment.glsl"));
         _shader.Use();
         _shader.SetUniform("uPicture", 0);
-        _shader.SetUniform("uFocal", FocalLength);
-        _shader.SetUniform("uEdge", EdgeWidth);
+        _shader.SetUniform("uFlash", LoadingMosaicConfig.TileFlash);
         ui.UiShader.Use();
     }
 
-    /// <summary>Frees everything a break held; the next one builds it again.</summary>
+    /// <summary>Frees every GL object a reveal held; the next one builds them again.</summary>
     internal void Release()
     {
         if (_picture == 0 && _shader == null && _vao == 0) return;

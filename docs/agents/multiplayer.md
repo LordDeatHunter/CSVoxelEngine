@@ -837,7 +837,7 @@ a `ClientJoinGate` (the singleplayer `WorldLoadGate` rule, sphere and timeout, c
 own streamed chunks) holds `Program` on `AppScreen.Loading`, where the session's network frame and the
 world's update still run but with no keyboard, no gameplay input and the look suppressed; the bar shows
 the gate's progress, and once it opens the look is handed back, the screen flips to Playing and the
-loading picture breaks apart as in singleplayer (see "Launch flow"). The client derives nothing from the
+loading picture's tiles vanish as in singleplayer (see "Launch flow"). The client derives nothing from the
 seed: terrain, water levels and the biome tint all stream from the server, so it never calls
 `WorldSeed.Apply` and a connect is never refused by the seed lock (the client world still calls
 `WorldSeed.BeginWorld`, so a client teardown that times out keeps the lock like a singleplayer

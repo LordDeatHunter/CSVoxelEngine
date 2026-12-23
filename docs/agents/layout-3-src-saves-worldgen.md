@@ -453,12 +453,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SearchFieldState.cs    # a dropdown search field's query, suggestion cursor and scroll
         SearchScope.cs         # what a search lists: only items (the inventory list's) or only recipes (the crafting page's)
       Menus/                   # main, pause and settings menus, the loading screen, text fields
-        LoadingScreen.cs       # LoadingScreenView (eased monotone progress, covered frames, the break's clamped clock) +
+        LoadingScreen.cs       # LoadingScreenView (eased monotone progress, covered frames, the reveal's clamped clock) +
                                #   LoadingScreenLayout (spinner)
-        LoadingMosaic.cs       # GL-free break of the loading picture: grid, shared uneven corners, when a tile lets go
-                               #   (middle outward), a tile's state at a progress, the card's fade
-        MosaicGrid.cs          # how many tiles the picture breaks into
-        MosaicPiece.cs         # one tile at a moment: offset, scale, spin, tumble, seam glow, edge light
+        LoadingMosaic.cs       # GL-free reveal that ends the loading screen: the even tile grid for a canvas, the card's
+                               #   fade, when each batch of tiles starts
+        MosaicPattern.cs       # GL-free: which tile goes in which batch (each batch scattered over the whole picture), when
+                               #   it starts, its state at a progress
+        MosaicGrid.cs          # how many tiles the picture is divided into
+        MosaicPiece.cs         # one tile at a moment: its scale and flash
         MenuBackdrop.cs        # GL-free backdrop motion: the snapshot's drifting cover
         BackdropImage.cs       # GL-free snapshot work: shrink (box average) for saving, the menu's shrink and blur, the
                                #   loading screen's lighter blur; an older pre-blurred snapshot passes through

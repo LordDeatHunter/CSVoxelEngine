@@ -22,14 +22,14 @@ public enum LoadingScreenKind
 /// only reads it. A load that timed out still reports ready, so the bar completes either way.
 /// The shown progress eases toward the real one and never moves backwards, so a load whose
 /// progress estimate dips never makes the bar jump back. Once complete the picture stays whole for
-/// <see cref="HudConfig.LoadingCoveredFrames"/> world frames and then breaks apart over
-/// <see cref="LoadingMosaicConfig.BreakSeconds"/> (<see cref="LoadingMosaic"/>), showing the game behind it.
+/// <see cref="HudConfig.LoadingCoveredFrames"/> world frames and then its tiles vanish over
+/// <see cref="LoadingMosaicConfig.RevealSeconds"/> (<see cref="LoadingMosaic"/>), showing the game behind it.
 /// </summary>
 public sealed class LoadingScreenView
 {
-    private float _breakTimer;
+    private float _revealTimer;
     private int _coveredFrames;
-    // A still of the break for a scenario's shot: the break stops here instead of running
+    // A still of the reveal for a scenario's shot: the reveal stops here instead of running
     private float? _heldAt;
 
     public LoadingScreenKind Kind { get; private set; }
@@ -48,18 +48,18 @@ public sealed class LoadingScreenView
     /// <summary>True once the world reported itself loaded; the bar is full from then on.</summary>
     public bool Complete { get; private set; }
 
-    /// <summary>True from the first step of the break on: the picture is in pieces and the game shows between them.</summary>
-    public bool IsBreaking { get; private set; }
+    /// <summary>True from the first step of the reveal on: the picture's tiles are going and the game shows where they were.</summary>
+    public bool IsRevealing { get; private set; }
 
-    /// <summary>How far the break is, 0 (the whole picture) to 1 (every tile gone); 0 until <see cref="IsBreaking"/>.</summary>
-    public float BreakProgress { get; private set; }
+    /// <summary>How far the reveal is, 0 (the whole picture) to 1 (every tile gone); 0 until <see cref="IsRevealing"/>.</summary>
+    public float RevealProgress { get; private set; }
 
-    /// <summary>Opacity of the card (title, spinner, bar): 1 until the break, gone early in it.</summary>
-    public float CardAlpha => LoadingMosaic.CardAlpha(BreakProgress);
+    /// <summary>Opacity of the card (title, spinner, bar): 1 until the reveal, gone early in it.</summary>
+    public float CardAlpha => LoadingMosaic.CardAlpha(RevealProgress);
 
     /// <summary>
     /// True when there is nothing left to draw: before any <see cref="Begin"/> (so a storeless
-    /// world never shows the overlay), after <see cref="Finish"/>, and once the break has run.
+    /// world never shows the overlay), after <see cref="Finish"/>, and once the reveal has run.
     /// </summary>
     public bool IsFinished { get; private set; } = true;
 
@@ -71,17 +71,17 @@ public sealed class LoadingScreenView
         Kind = kind;
         ShownProgress = 0f;
         Complete = false;
-        IsBreaking = false;
-        BreakProgress = 0f;
+        IsRevealing = false;
+        RevealProgress = 0f;
         IsFinished = false;
-        _breakTimer = 0f;
+        _revealTimer = 0f;
         _coveredFrames = 0;
         _heldAt = null;
     }
 
-    /// <summary>Makes the break stop at <paramref name="progress"/> and stay there until the next <see cref="Begin"/> or
+    /// <summary>Makes the reveal stop at <paramref name="progress"/> and stay there until the next <see cref="Begin"/> or
     /// <see cref="Finish"/>, for a still of it (a scenario's shot); null lets it run.</summary>
-    public void HoldBreakAt(float? progress) => _heldAt = progress is { } p ? MathUtils.Clamp01(p) : null;
+    public void HoldRevealAt(float? progress) => _heldAt = progress is { } p ? MathUtils.Clamp01(p) : null;
 
     /// <summary>Changes what the running screen says (a server answered with its world's name); the picture and the bar stay.</summary>
     public void Retitle(string worldName, string caption)
@@ -92,7 +92,7 @@ public sealed class LoadingScreenView
 
     /// <summary>
     /// Eases the bar toward <paramref name="targetProgress"/> (monotone, never past the target)
-    /// and, once <paramref name="complete"/>, fills it and advances the break. The break's clock takes at most
+    /// and, once <paramref name="complete"/>, fills it and advances the reveal. The reveal's clock takes at most
     /// <see cref="LoadingMosaicConfig.MaxStepSeconds"/> of a frame, so a slow frame never skips it.
     /// </summary>
     public void Update(float targetProgress, bool complete, float deltaTime)
@@ -112,23 +112,23 @@ public sealed class LoadingScreenView
             return;
         }
 
-        IsBreaking = true;
+        IsRevealing = true;
         if (_heldAt is { } held)
         {
-            BreakProgress = held;
+            RevealProgress = held;
             return;
         }
-        _breakTimer += Math.Clamp(deltaTime, 0f, LoadingMosaicConfig.MaxStepSeconds);
-        BreakProgress = MathUtils.Clamp01(_breakTimer / LoadingMosaicConfig.BreakSeconds);
-        if (BreakProgress >= 1f)
+        _revealTimer += Math.Clamp(deltaTime, 0f, LoadingMosaicConfig.MaxStepSeconds);
+        RevealProgress = MathUtils.Clamp01(_revealTimer / LoadingMosaicConfig.RevealSeconds);
+        if (RevealProgress >= 1f)
             IsFinished = true;
     }
 
-    /// <summary>Ends the screen at once, with no break (an aborted open, or a save that has finished).</summary>
+    /// <summary>Ends the screen at once, with no reveal (an aborted open, or a save that has finished).</summary>
     public void Finish()
     {
-        IsBreaking = false;
-        BreakProgress = 1f;
+        IsRevealing = false;
+        RevealProgress = 1f;
         IsFinished = true;
     }
 }

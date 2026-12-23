@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -7,9 +8,9 @@ using Xunit;
 namespace VoxelEngine.Tests.UI.Menus;
 
 /// <summary>
-/// The rules of the break that ends the loading screen (<see cref="LoadingMosaic"/>): the picture is whole until it
-/// starts, its tiles cover it exactly, the break runs from the middle outward with the seams lighting first, a tile
-/// only ever leaves, and nothing of the picture is left at the end.
+/// The rules of the reveal that ends the loading screen (<see cref="LoadingMosaic"/>, <see cref="MosaicPattern"/>): the
+/// picture is whole until it starts, its tiles go in place in batches that overlap and are each scattered over the
+/// whole picture, a tile only ever shrinks, and nothing of the picture is left at the end.
 /// </summary>
 public sealed class LoadingMosaicTests
 {
@@ -18,6 +19,9 @@ public sealed class LoadingMosaicTests
         { 1920f, 1080f }, { 1280f, 720f }, { 2560f, 1080f }, { 800f, 600f }, { 600f, 900f },
     };
 
+    private static MosaicPattern PatternFor(float width, float height) =>
+        new(LoadingMosaic.GridFor(new Vector2(width, height)));
+
     private static IEnumerable<(int Column, int Row)> Tiles(MosaicGrid grid) =>
         from row in Enumerable.Range(0, grid.Rows)
         from column in Enumerable.Range(0, grid.Columns)
@@ -25,163 +29,198 @@ public sealed class LoadingMosaicTests
 
     [Theory]
     [MemberData(nameof(Canvases))]
-    public void ThePictureIsWholeUntilTheBreakStarts(float width, float height)
+    public void ThePictureIsWholeUntilTheRevealStarts(float width, float height)
     {
-        var canvas = new Vector2(width, height);
-        var grid = LoadingMosaic.GridFor(canvas);
+        var pattern = PatternFor(width, height);
 
-        Assert.True(grid.Count > 1);
+        Assert.True(pattern.Grid.Count > 1);
         Assert.Equal(1f, LoadingMosaic.CardAlpha(0f));
-        foreach (var (column, row) in Tiles(grid))
-            Assert.True(LoadingMosaic.Piece(grid, column, row, canvas, 0f).IsInPlace);
+        foreach (var (column, row) in Tiles(pattern.Grid))
+            Assert.True(pattern.Piece(column, row, 0f).IsInPlace);
     }
 
     [Theory]
     [MemberData(nameof(Canvases))]
-    public void NothingOfThePictureIsLeftAtTheEnd(float width, float height)
+    public void EveryTileIsGoneAtTheEnd(float width, float height)
     {
-        var canvas = new Vector2(width, height);
-        var grid = LoadingMosaic.GridFor(canvas);
+        var pattern = PatternFor(width, height);
 
         Assert.Equal(0f, LoadingMosaic.CardAlpha(1f));
-        foreach (var (column, row) in Tiles(grid))
-        {
-            Assert.True(LoadingMosaic.Piece(grid, column, row, canvas, 1f).IsGone);
-            // A clock that ran over is still the end
-            Assert.True(LoadingMosaic.Piece(grid, column, row, canvas, 1.5f).IsGone);
-        }
+        foreach (var (column, row) in Tiles(pattern.Grid))
+            Assert.True(pattern.Piece(column, row, 1f).IsGone);
     }
 
-    /// <summary>The tiles share their corners, none is turned inside out and together they are exactly the picture:
-    /// no gap shows the game before the break and no part of the picture is drawn twice.</summary>
+    /// <summary>The tiles are near-square whatever the window's shape.</summary>
     [Theory]
     [MemberData(nameof(Canvases))]
-    public void TheTilesCoverThePictureExactly(float width, float height)
+    public void TheTilesAreNearSquare(float width, float height)
     {
         var grid = LoadingMosaic.GridFor(new Vector2(width, height));
+        var aspect = width / grid.Columns / (height / grid.Rows);
 
-        for (var row = 0; row <= grid.Rows; row++)
-        {
-            Assert.Equal(0f, LoadingMosaic.Corner(grid, 0, row).X);
-            Assert.Equal(1f, LoadingMosaic.Corner(grid, grid.Columns, row).X);
-        }
-        for (var column = 0; column <= grid.Columns; column++)
-        {
-            Assert.Equal(0f, LoadingMosaic.Corner(grid, column, 0).Y);
-            Assert.Equal(1f, LoadingMosaic.Corner(grid, column, grid.Rows).Y);
-        }
+        Assert.InRange(aspect, 0.9f, 1.1f);
+    }
 
-        var area = 0f;
-        foreach (var (column, row) in Tiles(grid))
+    /// <summary>The card has faded before the first tile starts to go, so the picture never loses a tile under it.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void TheCardIsGoneBeforeTheFirstTileGoes(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+        var first = Tiles(pattern.Grid).Min(tile => pattern.StartAt(tile.Column, tile.Row));
+
+        Assert.Equal(0f, LoadingMosaic.CardAlpha(first));
+        Assert.True(first > 0f);
+    }
+
+    /// <summary>A tile only ever shrinks: once it started to go it never grows back.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void ATileOnlyEverShrinks(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+
+        foreach (var (column, row) in Tiles(pattern.Grid))
         {
-            Vector2[] ring =
-            [
-                LoadingMosaic.Corner(grid, column, row), LoadingMosaic.Corner(grid, column + 1, row),
-                LoadingMosaic.Corner(grid, column + 1, row + 1), LoadingMosaic.Corner(grid, column, row + 1),
-            ];
-            for (var i = 0; i < 4; i++)
+            var last = 1f;
+            for (var step = 0; step <= 200; step++)
             {
-                var a = ring[(i + 1) % 4] - ring[i];
-                var b = ring[(i + 2) % 4] - ring[(i + 1) % 4];
-                // Every turn of the outline goes the same way: a convex tile, not folded over
-                Assert.True(a.X * b.Y - a.Y * b.X > 0f);
-                area += (ring[i].X * ring[(i + 1) % 4].Y - ring[(i + 1) % 4].X * ring[i].Y) * 0.5f;
+                var scale = pattern.Piece(column, row, step / 200f).Scale;
+                Assert.True(scale <= last);
+                last = scale;
             }
         }
-        Assert.Equal(1f, area, 3);
     }
 
+    /// <summary>A tile goes quickly: a small part of the whole reveal, the same for every tile.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void EveryTileGoesWithinTheSameShortTime(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+
+        foreach (var (column, row) in Tiles(pattern.Grid))
+        {
+            var start = pattern.StartAt(column, row);
+            var end = start + LoadingMosaicConfig.TileShare;
+            Assert.True(end <= 1f);
+            Assert.True(pattern.Piece(column, row, start).IsInPlace);
+            Assert.True(pattern.Piece(column, row, end).IsGone);
+        }
+        Assert.True(LoadingMosaicConfig.TileShare < 0.25f);
+    }
+
+    /// <summary>The batches go one after another, each starting before the one before it has finished, and inside a
+    /// batch the tiles do not all start at once.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void TheBatchesGoInOrderAndOverlap(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+        var batches = Tiles(pattern.Grid)
+            .GroupBy(tile => pattern.BatchOf(tile.Column, tile.Row))
+            .OrderBy(batch => batch.Key)
+            .Select(batch => batch.Select(tile => pattern.StartAt(tile.Column, tile.Row)).ToList())
+            .ToList();
+
+        Assert.Equal(LoadingMosaic.BatchCount, batches.Count);
+        for (var i = 1; i < batches.Count; i++)
+        {
+            Assert.True(batches[i].Min() > batches[i - 1].Min());
+            Assert.True(batches[i].Min() < batches[i - 1].Max() + LoadingMosaicConfig.TileShare);
+        }
+        Assert.All(batches.Where(batch => batch.Count > 3), batch => Assert.True(batch.Max() > batch.Min()));
+    }
+
+    /// <summary>Few tiles go first and last, most in the middle.</summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void TheMiddleBatchesAreTheBigOnes(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+        var sizes = new int[LoadingMosaic.BatchCount];
+        foreach (var (column, row) in Tiles(pattern.Grid))
+            sizes[pattern.BatchOf(column, row)]++;
+
+        var biggest = Array.IndexOf(sizes, sizes.Max());
+        Assert.InRange(biggest, 1, sizes.Length - 2);
+        Assert.True(sizes[0] < sizes[biggest] / 2);
+        Assert.True(sizes[^1] < sizes[biggest] / 2);
+        Assert.All(sizes, size => Assert.True(size > 0));
+    }
+
+    /// <summary>
+    /// A batch is scattered over the whole picture, not gathered into a front or a clump: every quarter of the picture
+    /// holds about its share of each larger batch, and far fewer of a batch's tiles touch each other than a random
+    /// pick of as many tiles would.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Canvases))]
+    public void EveryBatchIsScatteredOverTheWholePicture(float width, float height)
+    {
+        var pattern = PatternFor(width, height);
+        var grid = pattern.Grid;
+
+        foreach (var batch in Tiles(grid).GroupBy(tile => pattern.BatchOf(tile.Column, tile.Row)))
+        {
+            var tiles = batch.ToHashSet();
+            if (tiles.Count < 40) continue;
+
+            var quarters = new int[4];
+            foreach (var (column, row) in tiles)
+                quarters[(column * 2 / grid.Columns) + 2 * (row * 2 / grid.Rows)]++;
+            Assert.All(quarters, count => Assert.InRange(count, tiles.Count / 8, tiles.Count / 2));
+
+            // Each tile's right and lower neighbor: a random pick has share * count such pairs per direction
+            var touching = tiles.Count(tile => tiles.Contains((tile.Column + 1, tile.Row)))
+                           + tiles.Count(tile => tiles.Contains((tile.Column, tile.Row + 1)));
+            var byChance = 2f * tiles.Count * tiles.Count / grid.Count;
+            Assert.True(touching < byChance * 0.6f, $"batch {batch.Key}: {touching} touching, {byChance:0} by chance");
+        }
+    }
+
+    /// <summary>No batch lines up as rows, columns or a checkerboard: no line of the grid and neither color of the
+    /// checkerboard holds much more than its share of a batch.</summary>
     [Fact]
-    public void SomeTilesAreUneven()
+    public void NoBatchFormsRowsOrACheckerboard()
     {
-        var grid = LoadingMosaic.GridFor(new Vector2(1920f, 1080f));
-        var even = new Vector2(3f / grid.Columns, 2f / grid.Rows);
+        var pattern = PatternFor(1920f, 1080f);
+        var grid = pattern.Grid;
 
-        Assert.NotEqual(even, LoadingMosaic.Corner(grid, 3, 2));
-    }
-
-    [Theory]
-    [MemberData(nameof(Canvases))]
-    public void TheBreakRunsFromTheMiddleOutward(float width, float height)
-    {
-        var canvas = new Vector2(width, height);
-        var grid = LoadingMosaic.GridFor(canvas);
-        float Release(int column, int row) => LoadingMosaic.ReleaseAt(grid, column, row);
-
-        var middle = Release(grid.Columns / 2, grid.Rows / 2);
-        foreach (var (column, row) in new[] { (0, 0), (grid.Columns - 1, 0), (0, grid.Rows - 1), (grid.Columns - 1, grid.Rows - 1) })
-            Assert.True(middle < Release(column, row));
-
-        foreach (var (column, row) in Tiles(grid))
+        foreach (var batch in Tiles(grid).GroupBy(tile => pattern.BatchOf(tile.Column, tile.Row)))
         {
-            var release = Release(column, row);
-            // Nothing lets go at once, and every tile has its whole flight before the break is over
-            Assert.True(release > 0f);
-            Assert.True(release + LoadingMosaic.FlightShare <= 1f + 1e-5f);
+            var tiles = batch.ToList();
+            if (tiles.Count < 40) continue;
+
+            var share = tiles.Count / (float)grid.Count;
+            Assert.All(tiles.GroupBy(tile => tile.Row), line => Assert.True(line.Count() <= share * grid.Columns * 2f + 2f));
+            Assert.All(tiles.GroupBy(tile => tile.Column), line => Assert.True(line.Count() <= share * grid.Rows * 2f + 2f));
+            var even = tiles.Count(tile => (tile.Column + tile.Row) % 2 == 0);
+            Assert.InRange(even, tiles.Count * 0.3f, tiles.Count * 0.7f);
         }
     }
 
-    /// <summary>The crack is seen before anything moves: a tile's seams are lit while it still sits in its place.</summary>
+    /// <summary>The picture empties steadily: it is not nearly bare long before the end, and tiles are still going in
+    /// the last fifth.</summary>
     [Theory]
     [MemberData(nameof(Canvases))]
-    public void ATilesSeamsLightUpBeforeItComesLoose(float width, float height)
+    public void TilesAreStillGoingInTheLastFifth(float width, float height)
     {
-        var canvas = new Vector2(width, height);
-        var grid = LoadingMosaic.GridFor(canvas);
+        var pattern = PatternFor(width, height);
+        int Left(float progress) => Tiles(pattern.Grid).Count(tile => !pattern.Piece(tile.Column, tile.Row, progress).IsGone);
 
-        foreach (var (column, row) in Tiles(grid))
-        {
-            var release = LoadingMosaic.ReleaseAt(grid, column, row);
-            var before = LoadingMosaic.Piece(grid, column, row, canvas, release * 0.9f);
-            Assert.Equal(Vector2.Zero, before.Offset);
-            Assert.Equal(1f, before.Scale);
-            Assert.True(before.Seam > 0f);
-            Assert.False(before.IsInPlace);
-        }
+        Assert.True(Left(0.8f) > pattern.Grid.Count / 50);
+        Assert.True(Left(0.5f) > Left(0.8f) * 2);
     }
 
-    /// <summary>A tile never comes back: once loose it stays loose, it never grows again, and its seams' glow is gone
-    /// by the time it is.</summary>
-    [Theory]
-    [MemberData(nameof(Canvases))]
-    public void ATileOnlyEverLeaves(float width, float height)
-    {
-        var canvas = new Vector2(width, height);
-        var grid = LoadingMosaic.GridFor(canvas);
-        const int steps = 120;
-
-        foreach (var (column, row) in Tiles(grid))
-        {
-            var previous = LoadingMosaic.Piece(grid, column, row, canvas, 0f);
-            var wasLoose = false;
-            for (var i = 1; i <= steps; i++)
-            {
-                var piece = LoadingMosaic.Piece(grid, column, row, canvas, i / (float)steps);
-                var loose = piece.Offset != Vector2.Zero;
-                Assert.True(piece.Scale <= previous.Scale);
-                Assert.True(loose || !wasLoose);
-                Assert.InRange(piece.Seam, 0f, 1f);
-                Assert.InRange(piece.Edge, 0f, 1f);
-                wasLoose = loose;
-                previous = piece;
-            }
-            Assert.Equal(0f, previous.Seam);
-        }
-    }
-
+    /// <summary>The same grid always goes the same way, so a reveal looks the same in every session and on every client.</summary>
     [Fact]
-    public void TheCardIsGoneBeforeTheLastTileLetsGo()
+    public void AGridsPatternIsAlwaysTheSame()
     {
-        var grid = LoadingMosaic.GridFor(new Vector2(1920f, 1080f));
-        var last = Tiles(grid).Max(tile => LoadingMosaic.ReleaseAt(grid, tile.Column, tile.Row));
+        var first = PatternFor(1920f, 1080f);
+        var second = PatternFor(1920f, 1080f);
 
-        var previous = 1f;
-        for (var i = 0; i <= 100; i++)
-        {
-            var alpha = LoadingMosaic.CardAlpha(i / 100f);
-            Assert.True(alpha <= previous);
-            previous = alpha;
-        }
-        Assert.Equal(0f, LoadingMosaic.CardAlpha(last));
+        foreach (var (column, row) in Tiles(first.Grid))
+            Assert.Equal(first.StartAt(column, row), second.StartAt(column, row));
     }
 }

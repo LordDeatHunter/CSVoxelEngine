@@ -246,7 +246,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   hotbar feedback, toasts, tooltips, the look label, screenshot paths, the liquid bars (LiquidBarTests)
     InventoryPanel/            # the inventory and its save shape, the [E] panel layout, crafting cards, the creative catalog, search
                                #   and its scope, the tab counts, the right-click equip
-    Menus/                     # main and pause menus, the loading screen and its break (LoadingMosaicTests), text fields (digits-only), the HOST page's
+    Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
     Codex/                     # the codex's study strip rows and layout hit-tests
     SpellBuilder/              # the workbench's stage and socket rules, live stats, shelves and layout hit-tests

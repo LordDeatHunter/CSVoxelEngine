@@ -35,7 +35,7 @@ public static class HudConfig
     // Seconds of wall time for one revolution of the loading screen's spinner.
     public const double LoadingSpinnerPeriodSeconds = 1.2;
     // The world's first frames stay fully covered by the loading picture: each pass pays its first use there (the driver
-    // compiles its shaders, the JIT its code: 50-160 ms a frame, desktop RTX 3070). The picture breaks apart after them
+    // compiles its shaders, the JIT its code: 50-160 ms a frame, desktop RTX 3070). The picture's tiles vanish after them
     // (LoadingMosaicConfig).
     public const int LoadingCoveredFrames = 4;
     // Straight segments the loading spinner's ring and its arc are each drawn from; enough that

@@ -12,7 +12,7 @@ namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
 /// The loading screen of <see cref="UIRenderer"/>: the opaque loading and saving frames, and over the first playing
-/// frames the same picture, whole and then breaking apart (<see cref="LoadingMosaicRenderer"/>). Draws through the
+/// frames the same picture, whole and then vanishing tile by tile (<see cref="LoadingMosaicRenderer"/>). Draws through the
 /// owner's primitives. Render thread only.
 /// </summary>
 internal sealed class LoadingScreenRenderer : IDisposable
@@ -31,8 +31,8 @@ internal sealed class LoadingScreenRenderer : IDisposable
 
     public void Dispose() => _mosaic.Dispose();
 
-    /// <summary>Frees what the last break held, once the screen is gone; nothing to do most frames.</summary>
-    internal void ReleaseBreak() => _mosaic.Release();
+    /// <summary>Frees what the last reveal held, once the screen is gone; nothing to do most frames.</summary>
+    internal void ReleaseReveal() => _mosaic.Release();
 
     /// <summary>A loading or saving frame with nothing behind it: the picture and the card.</summary>
     internal void DrawLoadingScreen(LoadingScreenView view, double time)
@@ -42,15 +42,15 @@ internal sealed class LoadingScreenRenderer : IDisposable
     }
 
     /// <summary>
-    /// The loading screen over the playing world's first frames. Until the break (and until a picture of it was
-    /// taken) it covers the frame exactly as before; then the picture's tiles come loose over the game
-    /// (<see cref="LoadingScreenView.BreakProgress"/>) while the card fades with <see cref="LoadingScreenView.CardAlpha"/>.
+    /// The loading screen over the playing world's first frames. Until the reveal (and until a picture of it was
+    /// taken) it covers the frame exactly as before; then the picture's tiles vanish over the game
+    /// (<see cref="LoadingScreenView.RevealProgress"/>) while the card fades with <see cref="LoadingScreenView.CardAlpha"/>.
     /// </summary>
     internal void DrawOverWorld(LoadingScreenView view, double time)
     {
-        if (view.IsBreaking && _mosaic.HasPicture)
+        if (view.IsRevealing && _mosaic.HasPicture)
         {
-            _mosaic.Draw(view.BreakProgress);
+            _mosaic.Draw(view.RevealProgress);
             DrawCard(view, time, view.CardAlpha);
             return;
         }

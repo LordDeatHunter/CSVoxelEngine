@@ -42,7 +42,7 @@ public sealed class LoadingScreenTests
     }
 
     [Fact]
-    public void CompletionFillsTheBarThenBreaksThePictureApart()
+    public void CompletionFillsTheBarThenRevealsTheGame()
     {
         var fresh = new LoadingScreenView();
         Assert.True(fresh.IsFinished);
@@ -55,7 +55,7 @@ public sealed class LoadingScreenTests
         view.Update(0.4f, complete: true, 0f);
         Assert.Equal(1f, view.ShownProgress);
         Assert.True(view.Complete);
-        Assert.Equal(0f, view.BreakProgress);
+        Assert.Equal(0f, view.RevealProgress);
         Assert.Equal(1f, view.CardAlpha);
         Assert.False(view.IsFinished);
 
@@ -63,31 +63,31 @@ public sealed class LoadingScreenTests
         for (var i = 0; i < 600 && !view.IsFinished; i++)
         {
             view.Update(1f, true, Dt);
-            Assert.True(view.BreakProgress >= previous);
-            previous = view.BreakProgress;
+            Assert.True(view.RevealProgress >= previous);
+            previous = view.RevealProgress;
         }
         Assert.True(view.IsFinished);
-        Assert.Equal(1f, view.BreakProgress);
+        Assert.Equal(1f, view.RevealProgress);
         Assert.Equal(0f, view.CardAlpha);
 
         view.Begin(LoadingScreenKind.Saving, "w", "c", null);
         Assert.False(view.IsFinished);
         Assert.False(view.Complete);
-        Assert.False(view.IsBreaking);
+        Assert.False(view.IsRevealing);
         Assert.Equal(0f, view.ShownProgress);
-        Assert.Equal(0f, view.BreakProgress);
+        Assert.Equal(0f, view.RevealProgress);
         Assert.Null(view.BackdropPath);
 
-        // A save has no break: it ends at once
+        // A save has no reveal: it ends at once
         view.Finish();
         Assert.True(view.IsFinished);
-        Assert.False(view.IsBreaking);
+        Assert.False(view.IsRevealing);
     }
 
-    /// <summary>The break starts only once the load is complete, however long that takes, and then only after the
+    /// <summary>The reveal starts only once the load is complete, however long that takes, and then only after the
     /// world's first, slow frames, which the whole picture still covers.</summary>
     [Fact]
-    public void TheBreakWaitsForACompleteLoadAndItsCoveredFrames()
+    public void TheRevealWaitsForACompleteLoadAndItsCoveredFrames()
     {
         var view = new LoadingScreenView();
         view.Begin(LoadingScreenKind.Loading, "w", "c", null);
@@ -95,32 +95,32 @@ public sealed class LoadingScreenTests
         for (var i = 0; i < 2000; i++)
         {
             view.Update(1f, false, Dt);
-            Assert.False(view.IsBreaking);
-            Assert.Equal(0f, view.BreakProgress);
+            Assert.False(view.IsRevealing);
+            Assert.Equal(0f, view.RevealProgress);
             Assert.Equal(1f, view.CardAlpha);
         }
 
         for (var i = 0; i < HudConfig.LoadingCoveredFrames; i++)
         {
             view.Update(1f, true, 10f);
-            Assert.False(view.IsBreaking);
-            Assert.Equal(0f, view.BreakProgress);
+            Assert.False(view.IsRevealing);
+            Assert.Equal(0f, view.RevealProgress);
         }
 
         view.Update(1f, true, Dt);
-        Assert.True(view.IsBreaking);
-        Assert.True(view.BreakProgress > 0f);
+        Assert.True(view.IsRevealing);
+        Assert.True(view.RevealProgress > 0f);
     }
 
-    /// <summary>A slow frame right after loading moves the break no further than a short one may, so it is seen.</summary>
+    /// <summary>A slow frame right after loading moves the reveal no further than a short one may, so it is seen.</summary>
     [Fact]
-    public void ASlowFrameNeverSkipsTheBreak()
+    public void ASlowFrameNeverSkipsTheReveal()
     {
         var slow = Broken(10f, frames: 1);
         var capped = Broken(LoadingMosaicConfig.MaxStepSeconds, frames: 1);
 
-        Assert.Equal(capped.BreakProgress, slow.BreakProgress);
-        Assert.True(slow.BreakProgress < 0.5f);
+        Assert.Equal(capped.RevealProgress, slow.RevealProgress);
+        Assert.True(slow.RevealProgress < 0.5f);
         Assert.False(slow.IsFinished);
     }
 
@@ -130,7 +130,7 @@ public sealed class LoadingScreenTests
     [InlineData(60)]
     [InlineData(144)]
     [InlineData(240)]
-    public void TheBreakNeverLastsOverASecond(int framesPerSecond)
+    public void TheRevealNeverLastsOverASecond(int framesPerSecond)
     {
         var step = 1f / framesPerSecond;
         var view = Broken(step, frames: 0);
@@ -145,16 +145,16 @@ public sealed class LoadingScreenTests
     }
 
     [Fact]
-    public void AHeldBreakStaysWhereItWasPut()
+    public void AHeldRevealStaysWhereItWasPut()
     {
         var view = new LoadingScreenView();
         view.Begin(LoadingScreenKind.Loading, "w", "c", null);
-        view.HoldBreakAt(0.4f);
+        view.HoldRevealAt(0.4f);
 
         for (var i = 0; i < 600; i++)
             view.Update(1f, true, Dt);
-        Assert.True(view.IsBreaking);
-        Assert.Equal(0.4f, view.BreakProgress);
+        Assert.True(view.IsRevealing);
+        Assert.Equal(0.4f, view.RevealProgress);
         Assert.False(view.IsFinished);
 
         view.Finish();

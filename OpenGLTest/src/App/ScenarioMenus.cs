@@ -8,7 +8,7 @@ namespace VoxelEngine.App;
 /// <summary>
 /// A visual scenario's menu op (<see cref="VisualTest.IScenarioUi.Menu"/>): it shows a main-menu page, the loading or
 /// saving screen in place of the scripted world (<see cref="ShownScreen"/>, which Program's render reads), plays or
-/// holds the loading screen's break over it, or opens the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
+/// holds the loading screen's reveal over it, or opens the pause menu over it, and can first fill the menu with long made-up entries so a shot shows how each page copes
 /// with long text. Nothing here is saved. Built by Program for a scenario run; main thread only.
 /// </summary>
 internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, LoadingScreenView loading)
@@ -47,10 +47,10 @@ internal sealed class ScenarioMenus(MenuInput menuInput, MainMenuView menu, Load
                 loading.Update(0.42f, false, 1f);
                 ShownScreen = AppScreen.Loading;
                 return;
-            case "break":
+            case "reveal":
                 // Over the world, as after a real load: Program's update runs it from here
                 loading.Begin(LoadingScreenKind.Loading, SampleWorldName, "Loading world...", menu.BackdropPath);
-                loading.HoldBreakAt(progress);
+                loading.HoldRevealAt(progress);
                 return;
         }
 

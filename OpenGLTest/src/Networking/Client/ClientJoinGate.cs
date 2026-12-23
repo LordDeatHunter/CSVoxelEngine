@@ -3,7 +3,7 @@ namespace VoxelEngine.Networking.Client;
 /// <summary>
 /// Keeps a joining client behind its loading screen until the terrain around it has streamed in from the server and
 /// meshed: the same rule a singleplayer world loads by (<see cref="WorldLoadGate"/>, the same sphere and timeout), so
-/// the screen breaks apart over a world that is there. The look is held meanwhile, as a loading world holds it, and
+/// the screen's tiles vanish over a world that is there. The look is held meanwhile, as a loading world holds it, and
 /// handed back the moment the gate opens. GL-free; main thread only.
 /// </summary>
 internal sealed class ClientJoinGate

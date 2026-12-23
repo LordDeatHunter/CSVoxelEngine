@@ -79,22 +79,25 @@ streams in `WorldPhase.Loading` behind an animated loading screen (`LoadingScree
 wall-clock spinner, the world name and `Generating terrain...` for a new world vs `Loading
 world...` for a saved one) and is **never rendered** until `IsLoaded`; after that the picture
 still covers the first `HudConfig.LoadingCoveredFrames` world frames (each pass pays its first use there) and then
-**breaks apart** over `LoadingMosaicConfig.BreakSeconds` (0.9 s, never over a second; `App/LoadingCover` advances and
-draws it through `UiPasses.RenderLoadingOverlay`):
-it divides into slightly uneven tiles, their seams light up as a crack running out from the middle, and each tile
-comes loose in that wave, drifts outward, tumbles, falls and shrinks to nothing, the game showing through every gap,
-while the card fades within the first `CardShare`. The timing is the GL-free `LoadingMosaic` (the grid for a canvas,
-the shared corners, when a tile lets go, a tile's `MosaicPiece` at a progress), a pure function of the progress
-`LoadingScreenView.BreakProgress`, which advances by at most `MaxStepSeconds` a frame so a slow frame never skips
-it. `LoadingMosaicRenderer` draws it: on a covered frame it copies the loading picture off the frame
-(`TakePicture`, before the card is drawn) and builds its program and instance buffer, then draws every remaining
-tile in one instanced strip draw (`mosaic-vertex.glsl`/`mosaic-fragment.glsl`: the tile's piece of the picture, lit
-and shaded edges, the glowing seam, a plain back once it tumbled over); the picture is stretched if the window is
-resized meanwhile, and everything is released once the screen is finished (`ReleaseBreak`). A new world and a server
-break the plain ground the same way; the saving screen has no break (`Finish`). `SfxLibrary.LoadingBreakGroup` (glass
-breaking, quietly) plays as the break starts. The game has no reduced-motion setting to honor. Nothing about input or
-the simulation changes for the break: the world plays from the flip, the look is free from the same moment and the
-middle of the picture, where the crosshair is, opens first. A joined client loads the same way: its world plays at
+is **revealed as a mosaic** over `LoadingMosaicConfig.RevealSeconds` (0.9 s, never over a second; `App/LoadingCover`
+advances and draws it through `UiPasses.RenderLoadingOverlay`): the picture is a grid of small even square tiles
+(`TileSize`, 32x18 at 16:9) with no line between them, so it looks whole; the card fades within the first `CardShare`,
+then the tiles vanish where they are, each shrinking to its center in `TileShare` with a short flash, the game
+showing through every hole at once. The tiles go in batches (`BatchShares`: few first, most in the middle, a few
+last), every batch scattered over the whole screen, the batches starting one after another and overlapping, and each
+tile a small offset of its own after its batch (`TileOffsetShare`), so it reads as waves of tiles blinking out
+everywhere and never as a front or a uniform dissolve. The timing is GL-free: `LoadingMosaic` (the grid for a canvas,
+the card's fade, when a batch starts) and `MosaicPattern` (which tile is in which batch: the batches take tiles side
+by side, each time the candidate farthest from the taking batch's own tiles; when a tile starts; its `MosaicPiece` at
+a progress), a pure function of the grid and of `LoadingScreenView.RevealProgress`, which advances by at most
+`MaxStepSeconds` a frame so a slow frame never skips it. `LoadingMosaicRenderer` draws it: on a covered frame it
+copies the loading picture off the frame (`TakePicture`, before the card is drawn) and builds the pattern, its
+program and instance buffer, then draws every remaining tile in one instanced strip draw
+(`mosaic-vertex.glsl`/`mosaic-fragment.glsl`); the picture is stretched if the window is resized meanwhile, and
+every GL object is released once the screen is finished (`ReleaseReveal`; the small pattern of the last grid is kept). A new world and a server reveal the game
+through the plain ground the same way; the saving screen has no reveal (`Finish`). It is silent, and the game has no
+reduced-motion setting to honor. Nothing about input or the simulation changes for it: the world plays from the flip
+and the look is free from the same moment. A joined client loads the same way: its world plays at
 once by itself, so `ClientJoinGate` (the `WorldLoadGate` rule on the client's own chunks) keeps the screen on
 Loading, the look held and the keys away until its terrain has streamed in and meshed (see "The client" in
 `multiplayer.md`).
