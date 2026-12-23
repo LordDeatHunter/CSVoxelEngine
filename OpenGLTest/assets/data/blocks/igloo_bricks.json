@@ -1,0 +1,9 @@
+{
+  // Blocks of packed snow, cut and laid: the walls and domes of the frozen wasteland's igloos (IglooStamp). Tile from
+  // tools/generate-progression-block-tiles.py (USER_TODO.md).
+  "name": "Igloo Bricks",
+  "model": { "parent": "block/cube_all", "textures": { "all": "igloo_bricks" } },
+  "sfx": "hit_snow",
+  "stepSfx": "step_snow",
+  "hardness": 3
+}
