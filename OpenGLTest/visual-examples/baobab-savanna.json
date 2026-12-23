@@ -6,7 +6,7 @@
   // ground-level view, the tree beside the player (shoulder view) and next to a pine, the crown from above, then a fell:
   // the scenario clears the base ring and the slice above it (setblock) and an iron axe cuts the root core with real hits,
   // so the trunk topples, drops its logs where it lands (a shell drops one a quarter of the time, wood.shellLoot) and
-  // leaves the core as the stump. baobab-savanna-2024.json films a second seed.
+  // leaves the core as the stump. Last, the far LOD from 300 blocks north. baobab-savanna-2024.json films a second seed.
   "steps": [
     {"op": "fly"},
     {"op": "creative"},
@@ -177,6 +177,11 @@
     {"op": "screenshot", "name": "canopy_decayed", "hideHud": true},
     {"op": "teleport", "pos": [352.5, 13.5, -132.5], "yaw": 30, "pitch": -25},
     {"op": "wait", "seconds": 0.6},
-    {"op": "screenshot", "name": "stump", "hideHud": true}
+    {"op": "screenshot", "name": "stump", "hideHud": true},
+    {"op": "teleport", "pos": [370.5, 70, 170.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 40},
+    {"op": "teleport", "pos": [370.5, 70, 170.5], "yaw": -90, "pitch": -8},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "far_lod", "hideHud": true}
   ]
 }
