@@ -3,9 +3,8 @@
   "sfx": "hit_plant",
   "model": {
     "parent": "block/cross",
-    "textures": { "cross": "dead_shrub_textureless" }
+    "textures": { "cross": "dead_shrub" }
   },
-  "modelTint": "grass",
   "hardness": 0,
   // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "flammable": true,

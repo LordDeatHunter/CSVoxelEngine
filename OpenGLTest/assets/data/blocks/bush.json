@@ -1,6 +1,6 @@
 {
   "name": "Bush",
-  "model": { "parent": "block/cube_all", "textures": { "all": "bush" } },
+  "model": { "parent": "block/bush", "textures": { "leaves": "bush_textureless", "spray": "bush_spray_textureless" } },
   "hardness": 0,
   // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "flammable": true,
@@ -8,7 +8,7 @@
   "solid": false,
   "cutout": true,
   "sway": true,
-  "biomeTint": { "palette": "foliage", "faces": { "all": { "tile": "bush_textureless" } } },
+  "modelTint": "foliage",
   "occludes": false,
   "castsAO": false,
   "light": { "passes": true },

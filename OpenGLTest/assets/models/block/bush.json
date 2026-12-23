@@ -1,0 +1,62 @@
+{
+  // Two central sprays, four shoulders fanning outward and two sloping crown sprays.
+  "textures": { "particle": "#leaves" },
+  "elements": [
+    {
+      "from": [0, 0, 8],
+      "to": [16, 16, 8],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45},
+      "shade": false,
+      "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#leaves"}}
+    },
+    {
+      "from": [0, 0, 8],
+      "to": [16, 16, 8],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45},
+      "shade": false,
+      "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#leaves"}}
+    },
+    {
+      "from": [1, 0, 5],
+      "to": [15, 13, 5],
+      "rotation": {"origin": [8, 0, 5], "axis": "x", "angle": -22.5},
+      "shade": false,
+      "faces": {"north": {"uv": [1, 2, 15, 15], "texture": "#spray"}}
+    },
+    {
+      "from": [5, 0, 1],
+      "to": [5, 13, 15],
+      "rotation": {"origin": [5, 0, 8], "axis": "z", "angle": 22.5},
+      "shade": false,
+      "faces": {"east": {"uv": [1, 2, 15, 15], "texture": "#spray"}}
+    },
+    {
+      "from": [1, 0, 11],
+      "to": [15, 13, 11],
+      "rotation": {"origin": [8, 0, 11], "axis": "x", "angle": 22.5},
+      "shade": false,
+      "faces": {"north": {"uv": [1, 2, 15, 15], "texture": "#spray"}}
+    },
+    {
+      "from": [11, 0, 1],
+      "to": [11, 13, 15],
+      "rotation": {"origin": [11, 0, 8], "axis": "z", "angle": -22.5},
+      "shade": false,
+      "faces": {"east": {"uv": [1, 2, 15, 15], "texture": "#spray"}}
+    },
+    {
+      "from": [1, 12, 1],
+      "to": [15, 12, 8],
+      "rotation": {"origin": [8, 12, 8], "axis": "x", "angle": -22.5},
+      "shade": false,
+      "faces": {"up": {"uv": [1, 2, 15, 9], "texture": "#leaves"}}
+    },
+    {
+      "from": [1, 12, 8],
+      "to": [15, 12, 15],
+      "rotation": {"origin": [8, 12, 8], "axis": "x", "angle": 22.5},
+      "shade": false,
+      "faces": {"up": {"uv": [1, 2, 15, 9], "texture": "#leaves"}}
+    }
+  ]
+}

@@ -5,7 +5,10 @@
   // palette slot). Tile is committed art.
   "name": "Fungal Cap",
   "sfx": "hit_grass",
-  "model": { "parent": "block/cube_all", "textures": { "all": "fungal_cap" } },
+  "model": {
+    "parent": "block/cube_bottom_top",
+    "textures": { "top": "fungal_cap", "side": "fungal_cap_side", "bottom": "fungal_gills" }
+  },
   "emissive": 1.5,
   "hardness": 1,
   "occludes": false,

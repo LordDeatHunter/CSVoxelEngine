@@ -1,17 +1,15 @@
-"""Placeholder tiles for the Dynamic ground cover (USER_TODO.md "Ground cover"): the poppy, buttercup and
+"""Dynamic ground cover: the poppy, buttercup and
 cornflower clumps, the two-tall sunflower and the gray (grass-tinted) cliff vine. 32x32, a small fixed
 palette per tile with separated ramps and no blends. Deterministic: rerunning rewrites the same pixels.
 
 Run from the repo root:  python tools/generate-ground-cover-art.py
 """
+import math
 import random
-from PIL import Image
+from PIL import Image, ImageColor
 
 OUT = "OpenGLTest/assets/textures/blocks/"
 SIZE = 32
-
-STEM = [(34, 84, 46), (58, 128, 52), (104, 178, 66), (160, 214, 92)]
-
 
 def new():
     return Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
@@ -22,113 +20,40 @@ def put(im, x, y, c):
         im.putpixel((x, y), c + (255,) if len(c) == 3 else c)
 
 
-def stem(im, x, y0, y1, lean=0):
-    """A two-pixel stem from y0 (top) down to y1, its lit side right, drifting by lean pixels."""
-    n = max(1, y1 - y0)
-    for y in range(y0, y1 + 1):
-        dx = round(lean * (y1 - y) / n)
-        put(im, x + dx, y, STEM[1])
-        put(im, x + dx + 1, y, STEM[2])
+def sunflower(top):
+    """A continuous stalk across the two tiles and a scalloped ring of ray florets."""
+    im = new()
+    green = [bytes.fromhex(h) for h in "29462e 396037 55803e 789e46 a7bd5d".split()]
+    for y in range(17 if top else 0, SIZE):
+        for x, shade in [(15, 1), (16, 3)]:
+            put(im, x, y, tuple(green[shade]))
+    blade = [".....44433...", "...34333223..", "..3322221113.", ".223334432112",
+             "1223222232111", "112211112221.", "...11001112..", ".......001..."]
+    for y, direction in ([(26, 1)] if top else [(2, -1), (11, 1), (21, -1)]):
+        for j, row in enumerate(blade):
+            for i, c in enumerate(row):
+                if c != ".":
+                    put(im, (16 if direction > 0 else 15) + direction * (1 + i), y + j - 2,
+                        tuple(green[int(c)]))
+    if not top:
+        return im
 
-
-def leaf(im, x, y, direction, length=4):
-    """A small leaf leaving a stem at (x, y) toward direction (-1 left, 1 right), rising as it goes."""
-    for i in range(length):
-        lx = x + direction * (i + 1)
-        ly = y - i // 2
-        put(im, lx, ly, STEM[2] if i < length - 1 else STEM[3])
-        put(im, lx, ly + 1, STEM[0] if i < length - 1 else STEM[1])
-
-
-def blossom(im, cx, cy, ramp, center):
-    """A five-pixel-wide round head: dark rim, mid body, a light upper-left, a dark center pip."""
-    dark, mid, light, high = ramp
-    shape = [
-        "..ddd..",
-        ".dmmmd.",
-        "dmlhmmd",
-        "dmhcmmd",
-        "dmmmmmd",
-        ".dmmmd.",
-        "..ddd..",
-    ]
-    for j, row in enumerate(shape):
-        for i, ch in enumerate(row):
-            if ch == ".":
+    gold = "ab5423 cc7520 e89923 f5b934 fcd958 ffed91".split()
+    brown = "492b27 613728 80492b a26132 c8843c".split()
+    for y in range(24):
+        for x in range(4, 28):
+            dx, dy = x - 15.5, y - 11.5
+            r = math.hypot(dx, dy)
+            ridge = math.cos(14 * math.atan2(dy, dx) + 0.45)
+            if r > 9.4 + 1.7 * ridge:
                 continue
-            c = {"d": dark, "m": mid, "l": light, "h": high, "c": center}[ch]
-            put(im, cx - 3 + i, cy - 3 + j, c)
-
-
-def flower_clump(ramp, center, seed):
-    """Three to four heads on leaning stems over a tuft of leaves: a little clump, not a lone flower."""
-    rng = random.Random(seed)
-    im = new()
-    heads = [(9, 11, -1), (17, 6, 0), (24, 13, 1)]
-    for hx, hy, lean in heads:
-        stem(im, hx, hy + 3, 31, lean=-lean * 2)
-    for hx, hy, lean in heads:
-        leaf(im, hx - lean * 2 + (1 if lean >= 0 else 0), rng.randint(20, 25), 1 if lean >= 0 else -1, 3 + rng.randint(0, 2))
-    for hx, hy, _ in heads:
-        blossom(im, hx, hy, ramp, center)
-    # A few base leaves
-    for x, y, d in [(7, 29, -1), (15, 30, 1), (21, 29, -1), (26, 30, 1)]:
-        leaf(im, x, y, d, 3)
-    return im
-
-
-def sunflower_top():
-    im = new()
-    petal = [(196, 128, 16), (240, 182, 28), (255, 222, 70), (255, 244, 150)]
-    disc = [(64, 36, 18), (104, 62, 26), (146, 94, 38)]
-    stem(im, 15, 22, 31)
-    leaf(im, 16, 28, 1, 5)
-    cx, cy = 16, 13
-    for y in range(SIZE):
-        for x in range(SIZE):
-            d2 = (x - cx + 0.5) ** 2 + (y - cy + 0.5) ** 2
-            if d2 <= 8.5 ** 2 and d2 > 4.5 ** 2:
-                # Petal ring: a petal every 30 degrees reads as a ragged rim
-                import math
-                a = math.atan2(y - cy + 0.5, x - cx + 0.5)
-                tip = 6.6 + 1.9 * abs(math.cos(a * 6))
-                if d2 > tip ** 2:
-                    continue
-                shade = 1 if (x + y) % 5 == 0 else 2
-                if y < cy - 3 and x < cx:
-                    shade = 3
-                if d2 > (tip - 1.2) ** 2 or y > cy + 6:
-                    shade = 0 if y > cy else 1
-                put(im, x, y, petal[shade])
-            elif d2 <= 4.5 ** 2:
-                shade = 1
-                if (x * 3 + y * 5) % 4 == 0:
-                    shade = 0
-                if d2 <= 1.8 ** 2 and (x + y) % 2 == 0:
-                    shade = 2
-                if d2 > 3.8 ** 2:
-                    shade = 0
-                put(im, x, y, disc[shade])
-    return im
-
-
-def sunflower_bottom():
-    im = new()
-    stem(im, 15, 0, 31)
-    # Broad pointed leaves: a lens shape, dark underside, lit upper edge
-    for y, d, n in [(9, -1, 8), (17, 1, 8), (25, -1, 7)]:
-        x0 = 15 if d < 0 else 16
-        for i in range(n):
-            lx = x0 + d * (i + 1)
-            half = min(i + 1, n - i) // 2
-            rise = i // 3
-            for j in range(-half, half + 1):
-                c = STEM[1]
-                if j == -half:
-                    c = STEM[3] if i > n // 2 else STEM[2]
-                elif j == half:
-                    c = STEM[0]
-                put(im, lx, y - rise + j, c)
+            shade = (r > 6) + (r > 7.5) + (ridge > 0) + (ridge > .72) + (dy < 1)
+            put(im, x, y, tuple(bytes.fromhex(gold[shade])))
+    for y, row in enumerate(["...23332..", "..3422342.", ".32121123.", "2311011123", "3211212012",
+                             "2102011121", "1210110121", ".12101211.", ".01212110.", "..001100.."]):
+        for x, c in enumerate(row):
+            if c != ".":
+                put(im, x + 11, y + 7, tuple(bytes.fromhex(brown[int(c)])))
     return im
 
 
@@ -159,15 +84,95 @@ def cliff_vine():
     return im
 
 
+def meadow_flower(kind):
+    """Distinct petal and leaf silhouettes on a shared branching scaffold."""
+    img = new()
+    greens = ["#304929", "#416135", "#547939", "#729443", "#91ac51", "#aec466"]
+    petals = (["#391f2b", "#702133", "#a32b37", "#c63937", "#e3513c", "#f5724c", "#ff9970"]
+              if kind == "poppy" else ["#9b4f18", "#bd7119", "#db9420", "#efb829", "#f8d542", "#ffe870", "#fff3a2"])
+
+    def paint(x, y, rows, palette=greens, mirror=False):
+        for j, row in enumerate(rows):
+            for i, pixel in enumerate(row[::-1] if mirror else row):
+                if pixel != ".":
+                    img.putpixel((x + i, y + j), ImageColor.getrgb(palette[int(pixel)]))
+
+    def shoot(top, bends):
+        for y in range(top, 32):
+            x = next(x for bottom, x in bends if y <= bottom)
+            paint(x, y, ["31" if y < 25 else "20"])
+
+    shoot(9, [(13, 15), (20, 16), (26, 15), (31, 14)])
+    shoot(17, [(19, 7), (21, 8), (24, 9), (27, 10), (31, 11)])
+    shoot(14, [(19, 24), (21, 23), (23, 22), (25, 21), (28, 20), (31, 19)])
+    if kind == "cornflower":
+        # Jagged ray florets, a violet center and slender lance-shaped leaves.
+        petals = ["#252347", "#383674", "#4054aa", "#496ed1", "#608eea", "#83b1f6", "#b3d5ff"]
+        leaf_rows = ["5.......", "44......", ".43.....", "..32....", "...32...", "....321.", "......11"]
+        paint(9, 2, [
+            "...5..4..5....", ".5.64.54.55.4.", ".445424423445.", "54333311233455",
+            ".443211001232.", "..23200001234.", "54332100123445", "..4322112334..",
+            ".54.343344.45.", "...45.33.5....", "...4..2.......",
+        ], petals)
+        paint(3, 11, [".5..5..4.", ".44.4354.", "543323345", ".3210123.", ".4321234.", "..32223..", "...121..."], petals)
+        paint(21, 10, ["..4.54.5", ".544434.", "44321345", ".321123.", ".432234.", "...12..."], petals)
+        paint(6, 18, ["2332", ".21."])
+        paint(23, 16, ["2342", ".21."])
+    elif kind == "poppy":
+        # Deeply lobed leaves and a downturned unopened bud on a hooked stem.
+        leaf_rows = ["45......", "344.....", ".244.4..", "443323..", ".23323..", "...1211.", ".....101"]
+        paint(5, 12, ["..344", ".3312", "331..", "321..", "210..", "..2.."])
+        paint(2, 14, ["..45.", ".3432", "43321", "2321.", ".10.."])
+        paint(2, 17, [".32", "234", ".2."], petals)
+        paint(9, 2, [
+            "....455..455..",
+            "..45444334454.",
+            ".5544332333444",
+            "65443221223454",
+            "54432000002343",
+            "34321001001332",
+            "23321000012332",
+            ".234432123432.",
+            "..1234444321..",
+            "....122221....",
+        ], petals)
+        paint(20, 10, ["..54..45.", ".54333454", "543212343", "342101232",
+                       ".3321232.", "..23432..", "...121..."], petals)
+        paint(13, 12, ["13221", "..21."])
+    else:
+        # Five scalloped lobes on the open flower, a half-open cup and a smaller side bloom.
+        leaf_rows = ["..45....", "45443...", "34332...", ".223234.", "...1233.", "....1211", "......10"]
+        paint(10, 4, [
+            "....5665....",
+            "....5444....",
+            ".6554334556.",
+            "554432234455",
+            "443321123344",
+            ".3321001233.",
+            "..44211244..",
+            ".5544334455.",
+            ".4433223344.",
+            "..332..233..",
+        ], petals)
+        paint(2, 13, ["55..54.55", "454545454", "343323343", ".4321234.", ".3433343.",
+                      "..23332..", "....1...."], petals)
+        paint(22, 10, ["..55..4.", ".5443445", "64423344", "4321123.", ".331234.",
+                      ".543344.", ".33.23.."], petals)
+    paint(9, 15, leaf_rows)
+    paint(17, 18, leaf_rows, mirror=True)
+    paint(3, 22, leaf_rows)
+    paint(21, 22, leaf_rows, mirror=True)
+    paint(7, 25, leaf_rows)
+    paint(15, 25, leaf_rows, mirror=True)
+    paint(14, 25, ["..4.", ".43.", ".32.", ".21.", "21..", "10..", "10.."])
+    return img
+
+
 def main():
-    poppy = [(150, 30, 28), (214, 62, 40), (246, 112, 66), (255, 168, 112)]
-    buttercup = [(184, 128, 18), (236, 192, 36), (255, 228, 88), (255, 246, 168)]
-    cornflower = [(42, 58, 150), (72, 108, 222), (124, 162, 252), (196, 214, 255)]
-    flower_clump(poppy, (64, 24, 20), 1).save(OUT + "poppy.png")
-    flower_clump(buttercup, (196, 104, 16), 2).save(OUT + "buttercup.png")
-    flower_clump(cornflower, (40, 24, 70), 3).save(OUT + "cornflower.png")
-    sunflower_top().save(OUT + "sunflower_top.png")
-    sunflower_bottom().save(OUT + "sunflower_bottom.png")
+    for kind in ("poppy", "buttercup", "cornflower"):
+        meadow_flower(kind).save(OUT + kind + ".png")
+    sunflower(True).save(OUT + "sunflower_top.png")
+    sunflower(False).save(OUT + "sunflower_bottom.png")
     cliff_vine().save(OUT + "cliff_vine.png")
 
 

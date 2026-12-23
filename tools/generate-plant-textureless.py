@@ -1,4 +1,4 @@
-"""Shades the gray `_textureless` tiles of the climate-tinted ground plants (bush, fern, tall fern).
+"""Shades the gray `_textureless` tiles of the climate-tinted ground plants (fern, tall fern).
 
 Each tile is the colored twin's (`<name>.png`) shading carried over to a fixed four-step gray
 ramp: the texel's luminance is ranked within the tile and cut at its quartiles, so the darkest
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-TILES = ["bush", "fern", "tall_fern_bottom", "tall_fern_top"]
+TILES = ["fern", "tall_fern_bottom", "tall_fern_top"]
 RAMP = [58, 82, 106, 136]
 MEAN_GRAY = 98
 BLOCKS = Path(__file__).resolve().parent.parent / "OpenGLTest" / "assets" / "textures" / "blocks"

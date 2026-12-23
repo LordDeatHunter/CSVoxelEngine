@@ -1,4 +1,4 @@
-"""Placeholder 32x32 desert tiles: red sand, barrel cactus, agave, desert shrub, three wildflowers, dry grass.
+"""Placeholder 32x32 desert tiles: red sand, barrel cactus, agave, three wildflowers, dry grass.
 Limited palettes (4-8 shades per hue), crisp pixels, no blends."""
 import random, math, sys
 from PIL import Image
@@ -113,34 +113,6 @@ def agave():
         leaf(im, 15.5, 31, math.radians(a), ln, w, pal, tip)
     save(im, "agave")
 
-# ---------------- desert shrub: rounded olive bush on twigs ----------------
-def shrub():
-    im = canvas()
-    OL = [hexc(c) for c in ("343c24", "485535", "626e40", "7d884f", "96a261")]
-    TW = [hexc(c) for c in ("4a3524", "6b4e33")]
-    YEL = hexc("d6ac62")
-    rnd = random.Random(11)
-    # twigs
-    for x0, x1 in [(15, 9), (16, 22), (15, 15), (16, 12), (15, 19)]:
-        for y in range(31, 21, -1):
-            t = (31 - y) / 10
-            put(im, int(round(x0 + (x1 - x0) * t)), y, TW[(y + x0) % 2])
-    # foliage: overlapping lumps, lit from top-left
-    lumps = [(9, 17, 6), (16, 13, 7), (23, 17, 6), (13, 21, 5), (20, 21, 5), (16, 9, 4)]
-    for cx, cy, r in lumps:
-        for y in range(cy - r, cy + r + 1):
-            for x in range(cx - r, cx + r + 1):
-                d = math.hypot(x - cx, (y - cy) * 1.1)
-                if d > r - (0.6 if rnd.random() < 0.35 else 0): continue
-                lit = (cx - x) + (cy - y)
-                s = 4 if lit > r * 0.9 else 3 if lit > 0 else 2 if lit > -r * 0.8 else 1
-                if d > r - 1.2: s = max(0, s - 1)
-                put(im, x, y, OL[s])
-    for _ in range(9):
-        x, y = rnd.randrange(6, 27), rnd.randrange(6, 22)
-        if im.getpixel((x, y))[3]: put(im, x, y, YEL)
-    save(im, "desert_shrub")
-
 # ---------------- wildflowers ----------------
 STEM = [hexc(c) for c in ("2f4a22", "4a6b2e", "6a8c3c")]
 def stalk(im, x, top, bottom=31, sway=0):
@@ -228,5 +200,5 @@ def dry_grass():
             put(im, tx, ty, GO[4]); put(im, tx + (1 if lean > 0 else -1), ty + 1, GO[3])
     save(im, "dry_grass")
 
-red_sand(); barrel_side(); barrel_top(); agave(); shrub(); globemallow(); lupine(); marigold(); dry_grass()
+red_sand(); barrel_side(); barrel_top(); agave(); globemallow(); lupine(); marigold(); dry_grass()
 print("ok")

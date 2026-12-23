@@ -413,7 +413,7 @@ tools/                                # asset generators: models, animation clip
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
                                       #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
-  generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave, desert_shrub,
+  generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave,
                                       #   globemallow, lupine, desert_marigold and dry_grass tiles; listed in USER_TODO.md
   generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore, jade_ore and cinnabar_ore tiles: palette swaps
                                       #   of malachite_ore's green shades, stdlib PNG reader and writer; listed in USER_TODO.md;
@@ -551,12 +551,13 @@ tools/                                # asset generators: models, animation clip
                                       #   recolored by luminance rank onto fixed ramps (moss patches hashed); USER_TODO.md
   generate-leaf-fringe-textures.py   # placeholder sparse leaf-fringe tiles: each species' leaf tile kept only inside
                                       #   seeded jagged clumps, wrapped so the tile repeats; USER_TODO.md
-  generate-plant-textureless.py      # the bush and fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
+  generate-plant-textureless.py      # the fern gray _textureless tiles: each colored twin's luminance cut at its quartiles
   generate-limestone-tile.py         # placeholder limestone tile: the stone tile's values on a pale warm-gray ramp with two
                                       #   bedding seams; USER_TODO.md
   generate-palm-tiles.py             # placeholder palm tiles: diamond-scale bark side, ring end, overlapping cutout palm fans; USER_TODO.md
-  generate-ground-cover-art.py       # placeholder poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
-                                      #   onto a fixed four-gray ramp (the tinted plants' shading)
+  generate-ground-cover-art.py       # poppy, buttercup, cornflower, sunflower (stem and head) and gray cliff vine tiles
+  generate-shrubs.py                 # foliage-tinted bush leaves and sprays, desert shrubs and dead twigs
+  generate-grove-tiles.py            # moss, fungal soil, stems, caps, gills and hanging lights with matching glow masks
   generate-wiki-shots.mjs             # the wiki's screenshot scenarios (visual-examples/wiki-*.json) and wiki/data/screenshots.json from one spec of poses and captions
   perf-bench.py                       # frame-time benchmark: percentiles, 1% lows, CPU/GPU bound, two builds interleaved or
                                       #   VOXEL_ARMS in one process, each difference with a confidence interval and a verdict
