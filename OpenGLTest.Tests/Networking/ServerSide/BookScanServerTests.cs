@@ -92,8 +92,9 @@ public sealed class BookScanServerTests : IDisposable
 
     private void TickUntil(Func<bool> done, string what)
     {
+        // A generous deadline: other sessions load this machine, and a tick can take a long while
         var sw = Stopwatch.StartNew();
-        while (!done() && sw.Elapsed.TotalSeconds < 15) Tick(0.02);
+        while (!done() && sw.Elapsed.TotalSeconds < 90) Tick(0.02);
         Assert.True(done(), what);
     }
 

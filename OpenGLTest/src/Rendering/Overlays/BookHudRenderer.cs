@@ -23,7 +23,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     private const float FillHeight = 4f;
     private const float CardWidth = 300f;
     private const float CardHeight = 68f;
-    private const float CardShare = 0.7f;
+    private const float CardShare = 0.27f;
     private const float AspectIcon = 22f;
     private const float AspectGap = 12f;
 

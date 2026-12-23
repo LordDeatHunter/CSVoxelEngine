@@ -107,6 +107,8 @@ internal sealed class BookHold(World world)
 
         var wanted = buttonDown && !_spent && CandidateVerdict == ScanVerdict.New ? Candidate : null;
         StepFill(deltaTime, player, wanted);
+        // A scan that just stood changes what the prompt says of the thing this very frame
+        if (Candidate is { } judged) CandidateVerdict = VerdictOf(study, judged.Thing);
         book.Scanning = _begun && wanted != null;
         StepPage(deltaTime, book);
     }

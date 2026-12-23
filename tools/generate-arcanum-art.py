@@ -138,26 +138,21 @@ def patch_of_light(u, v):
     return 0 if dull < 0.075 else 1
 
 
-# The emblem, straightened to lie flat on the cover: one string per row, . for bare leather
-EMBLEM = [
-    "......eeee........",
-    ".....eeffee.......",
-    "....eeffffeee.....",
-    "...eefgggffffee...",
-    "..eefggiigggffee..",
-    ".eefggiiiiggggfee.",
-    "eeffgiiiiiiggfffe.",
-    "effggiiigiiigggfee",
-    "effgggigggiiiggffe",
-    "eeffgggiiggiigggfe",
-    ".efffggiiiiiigffee",
-    ".eefggggiiiiggfee.",
-    "..eeffgggiigggee..",
-    "...eeffffgggfee...",
-    ".....eeeffffee....",
-    ".......eeffee.....",
-    "........eeee......",
+# The sprite's emblem straightened (its light rim, the dark pinwheel arms, the bright heart), each of its pixels two
+# texels wide so it sits on the cover as large as it does in the sprite; one string per row, . for bare leather
+EMBLEM_SPRITE = [
+    "...eeeee...",
+    "..eeffgee..",
+    ".eefffigee.",
+    "eeffggigfee",
+    "eggiiiiggfe",
+    "efggiiiigge",
+    "eefgiggffee",
+    ".eegifffee.",
+    "..eegffee..",
+    "...eeeee...",
 ]
+EMBLEM = ["".join(c * 2 for c in row) for row in EMBLEM_SPRITE for _ in range(2)]
 EMBLEM_COLORS = {"e": EMBLEM_RIM, "f": EMBLEM_RING, "g": EMBLEM_BODY, "i": EMBLEM_HEART}
 
 
