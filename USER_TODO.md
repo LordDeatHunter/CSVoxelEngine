@@ -138,6 +138,7 @@ transparency around the shape.
 - [ ] **Spider silk and scorpion stinger** — `spider_silk.png`, `scorpion_stinger.png`.
 - [ ] **Wildlife drops** — `raw_boar_meat.png`, `cooked_boar_meat.png`, `hide.png`, `feather.png`, `boar_tusk.png`, `dire_tusk.png`.
 - [ ] **Sea animal drops** — `raw_cod.png`, `cooked_cod.png`, `raw_salmon.png`, `cooked_salmon.png`, `raw_tuna.png`, `cooked_tuna.png`, `shark_tooth.png`.
+- [ ] **Trout and catfish** — `models/entity/trout.bbmodel`, `models/entity/catfish.bbmodel` and `items/raw_trout.png`, `cooked_trout.png`, `raw_catfish.png`, `cooked_catfish.png` (32x32), all from `tools/generate-fish-art.py`. A replacement model keeps the salmon's groups (`Body` > `Head` > `Jaw`, `DorsalFin`, `FinR`, `FinL`, `Tail` > `TailFin`) and clips (`idle`, `swim`, `dart`, `flop`, `hurt`, `death`); the catfish's `WhiskerR`, `WhiskerL` and `WhiskerC` are its own. Delete the script once all six are redrawn.
 - [ ] **Crab drops** — `crab_claw.png`, `cooked_crab_claw.png`.
 - [ ] **Leather works** — `salt.png`, `salted_hide.png`, `leather.png`, `bark.png`, `blocks/rock_salt.png`.
 - [ ] **Bone** — `bone.png`.
