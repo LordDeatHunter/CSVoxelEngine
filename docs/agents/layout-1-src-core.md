@@ -325,6 +325,9 @@ OpenGLTest/
                                #   the staff slot cap and the cast cooldown (CastCooldownSeconds)
       WildlifeConfig.cs        # the wild animals: their budget and spawn ring, species weights and groups, gaits,
                                #   the deer's and the boars' bodies, speeds and temper
+      FreshwaterFishConfig.cs  # the trout and the catfish: spawn weight, body, cruise, hover band, water depth, school
+      KingCrabConfig.cs        # the King Crab miniboss: spawn weight, body, gait, notice, pinch, slam, guard
+      SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
                                #   pip, cave weights), the cave mobs and their depth tier, healthbars, damage numbers, the realm layer
                                #   difficulty step
@@ -799,7 +802,8 @@ OpenGLTest/
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until
                                #   hurt, then charges and gores; the dire boar is the same class oversized), Crab (beach
-                               #   scuttler: neutral until hurt, then raises its claws and pinches), FlyingAnimal
+                               #   scuttler: neutral until hurt, then raises its claws and pinches), KingCrab (the beach
+                               #   miniboss: threatens, pinches, a telegraphed slam, claws up guard its front), FlyingAnimal
                                #   (lands, rests, takes off; posture for mirrors), Crow (flock pest: swoops, pecks, caws),
                                #   WildlifeCalls (one species' ambient call on a randomized timer, played when one is in earshot), WildlifeCallSet (the crow's caw, the duck's quacks and the boar and dire boar grunts),
                                #   Dragonfly (waterside hunter: darts and bites), JungleStalker (hides, crouches, pounces,
@@ -809,7 +813,7 @@ OpenGLTest/
                                #   FireWisp (flame spirit leashed to the lava it rose from: casts firebolts at trespassers, friendly to the wisp charm's wearer),
                                #   CorpseBloom (rooted jungle ambusher: poison burst and a lingering cloud), Centipede (jungle hunter: its head crawls every surface on a CrawlDrive, bites with venom),
                                #   CentipedeRig (the model's joints front to back and their link lengths), CentipedeSpine (its body chain: the joints trail the head's path round turns and up walls),
-                               #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it),
+                               #   AquaticAnimal (a swimmer: kept under the surface, beached it flops and suffocates; posture bits), Fish (cod, salmon, tuna, trout, catfish: a school, darts from a threat), Shark (charges and bites), Jellyfish (drifts, stings what touches it),
                                #   SkyJellyfish (the sky islands' giant: glides down, pulses itself back up, carries whoever stands on its bell),
                                #   the critters (one hit point, never noticing anybody): FlyingCritter and Critter (their flying and walking
                                #   bases), Firefly (the glowing flies: firefly night swarms and hell's ember fly), Butterfly (day flutterer), Beetle (the beetles: beetle, scarab, cinder beetle, dung beetle, ladybug), Frog (the frog and the dart frog, whose skin is a touch effect)

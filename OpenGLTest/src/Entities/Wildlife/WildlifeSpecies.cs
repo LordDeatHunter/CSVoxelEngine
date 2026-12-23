@@ -67,6 +67,9 @@ public enum WildlifeKind : byte
     Tumbleweed = 56,
     Squirrel = 57,
     Camel = 58,
+    Trout = 59,
+    Catfish = 60,
+    KingCrab = 61,
 }
 
 /// <summary>
@@ -172,6 +175,10 @@ public static class WildlifeSpecies
             WildlifeConfig.SquirrelHeight, WildlifeConfig.SquirrelHalfExtent, Critter: true, Hours: CritterHours.Day,
             GroupMin: WildlifeConfig.SquirrelGroupMin, GroupMax: WildlifeConfig.SquirrelGroupMax),
         Grazer(Deer.CamelName, WildlifeKind.Camel, WildlifeConfig.CamelGroupMin, WildlifeConfig.CamelGroupMax),
+        Fish(Wildlife.Fish.TroutName, WildlifeKind.Trout),
+        Fish(Wildlife.Fish.CatfishName, WildlifeKind.Catfish),
+        new(KingCrab.EntityName, (t, p, s) => new KingCrab(t, p, s), KingCrab.ValidateContent,
+            KingCrabConfig.Height, KingCrabConfig.HalfExtent),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,

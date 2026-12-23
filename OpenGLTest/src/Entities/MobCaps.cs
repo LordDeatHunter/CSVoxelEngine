@@ -104,13 +104,14 @@ public sealed class MobCaps
     private static float Haste(int living, int cap) =>
         1f + MobConfig.MobSpawnRefillHaste * (1f - Math.Min(1f, living / (float)cap));
 
-    // Living animals of the wildlife populations (their critters apart), or the living mobs of all the others
+    // Living animals of the wildlife populations (their critters apart), or the living mobs of all the others; what a
+    // spawn boost placed fills that boost's headroom instead, so it is not counted either
     private int LivingOf(bool wildlife)
     {
         var living = 0;
         for (var i = 0; i < _populations.Count; i++)
             if (_populations[i].IsWildlife == wildlife)
-                living += _populations[i].LivingCount - _populations[i].LivingCritters;
+                living += _populations[i].LivingCount - _populations[i].LivingCritters - _populations[i].LivingBoosted;
         return living;
     }
 

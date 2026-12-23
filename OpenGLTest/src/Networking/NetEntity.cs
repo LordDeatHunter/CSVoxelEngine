@@ -86,6 +86,9 @@ public enum NetEntityKind : byte
     Tumbleweed = 184,
     Squirrel = 185,
     Camel = 186,
+    Trout = 187,
+    Catfish = 188,
+    KingCrab = 189,
 
     // The crawlers
     Spider = 64,

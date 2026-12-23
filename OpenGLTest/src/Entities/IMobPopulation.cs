@@ -22,6 +22,11 @@ public interface IMobPopulation
     /// place. 0 for every kind that has none.</summary>
     int LivingCritters => 0;
 
+    /// <summary>How many of <see cref="LivingCount"/> a spawn boost placed (<c>SpawnBoostRule</c>), which fill their
+    /// boost's own headroom instead of the natural, wildlife or critter budget, so a crab beach never takes the other
+    /// animals' place nor the other way round. 0 for a kind that is never boosted.</summary>
+    int LivingBoosted => 0;
+
     /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
     /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
     bool HasMinibossWithin(Vector3 at, float radius) => false;

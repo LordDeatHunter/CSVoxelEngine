@@ -520,8 +520,9 @@ public sealed class WildlifeTests
             for (var i = 0; i < 100; i++)
                 if (rule.AnywhereBiomes?.Contains(biome) != true && !dryToo)
                     Assert.NotEqual(rule.Kind, WildlifeSpawnRules.Pick(biome, false, i / 100f, _ => true, beach: rule.Beach)?.Kind);
-            Assert.Contains(Enumerable.Range(0, 400),
-                i => WildlifeSpawnRules.Pick(biome, true, i / 400f, _ => true, beach: rule.Beach)?.Kind == rule.Kind);
+            // Fine enough a roll that even a rare miniboss's sliver of the weight is hit
+            Assert.Contains(Enumerable.Range(0, 4000),
+                i => WildlifeSpawnRules.Pick(biome, true, i / 4000f, _ => true, beach: rule.Beach)?.Kind == rule.Kind);
         }
 
         // A beach species lives only on the beach, and the beach takes the inland species too

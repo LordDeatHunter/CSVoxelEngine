@@ -1,0 +1,17 @@
+{
+  // The miniboss pays out in claws: always a pile of them and one sharp claw (a knife).
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/crab_claw", "weight": 1, "count": { "min": 2, "max": 4 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/sharp_crab_claw", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

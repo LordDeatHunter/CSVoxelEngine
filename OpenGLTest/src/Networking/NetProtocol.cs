@@ -522,8 +522,10 @@ public static class NetFraming
     /// an older peer would refuse it.
     /// 145: the ledge hold (<c>Player.Ledge.LedgeClimb.ToWire</c>: the held wall's axis and the climb's progress): a byte at
     /// the end of <see cref="NetMessage.PlayerState"/>
-    /// and of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread both.</summary>
-    public const int ProtocolVersion = 145;
+    /// and of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread both.
+    /// 146: the trout, the catfish and the King Crab (<see cref="NetEntityKind.Trout"/>, <see cref="NetEntityKind.Catfish"/>,
+    /// <see cref="NetEntityKind.KingCrab"/>) join the animals; an older peer would not know their kinds.</summary>
+    public const int ProtocolVersion = 146;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

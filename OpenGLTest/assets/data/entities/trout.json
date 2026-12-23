@@ -1,0 +1,12 @@
+{
+  "name": "Trout",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
+  // A quick, speckled fish of the cold and temperate land's rivers and lakes that schools; shares the fish rig and
+  // clips (Fish, FreshwaterFishConfig).
+  "blood": { "color": [150, 40, 40] },
+  "attitude": "neutral",
+  "hp": 4,
+  "loot": "trout",
+  "model": "assets/models/entity/trout.bbmodel"
+}

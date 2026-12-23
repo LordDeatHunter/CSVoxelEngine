@@ -1,0 +1,6 @@
+{
+  "input": "item/raw_catfish",
+  "result": "item/cooked_catfish",
+  "count": 1,
+  "cookSeconds": 14
+}
