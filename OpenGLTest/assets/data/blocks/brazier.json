@@ -1,0 +1,12 @@
+{
+  // A brazier: an iron basket of coals that never burns down. Its light is warm and near white (a torch's reach and
+  // more), where an ember crystal's is deep red, so the volcano dungeon is lit by these and only accented by embers:
+  // set into its walls and floors, hung on the arena's chains (VolcanoHalls, VolcanoShaft, VolcanoArena). Natural
+  // light, like the lava's. Generated only: it has no recipe yet. Placeholder art (USER_TODO.md).
+  "name": "Brazier",
+  "model": { "parent": "block/cube_all", "textures": { "all": "brazier" } },
+  "emissive": 1.1,
+  "sfx": "hit_metal",
+  "hardness": 3,
+  "light": { "emission": 15, "color": [255, 204, 136], "natural": true }
+}

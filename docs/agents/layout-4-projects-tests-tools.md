@@ -419,6 +419,7 @@ tools/                                # asset generators: models, animation clip
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
+  generate-brazier-tile.py            # placeholder brazier tile: coals in four fire shades behind a black iron cage
   generate-chain-texture.py           # placeholder chain tile: a strand of links in five iron shades (cutout)
   generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
