@@ -6,6 +6,7 @@ using VoxelEngine.Commands;
 using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.Weather;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.Networking.ServerSide;
 
@@ -66,6 +67,8 @@ internal sealed class ServerCommandHost(ServerState state, ServerBroadcasts broa
     public TowerManager? Towers => state.World.Towers;
 
     public IWorldSource? WorldSource => state.World.GetChunkManager().WorldSource;
+
+    public StructureSearches Searches => state.World.Searches;
 
     public void Announce(string text) => announce(text);
 

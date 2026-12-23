@@ -7,6 +7,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.Weather;
+using VoxelEngine.WorldGen.Structures;
 
 namespace VoxelEngine.App;
 
@@ -43,6 +44,8 @@ internal sealed class LocalCommandHost(World world, ChatView chat) : ICommandHos
     public TowerManager? Towers => world.Towers;
 
     public IWorldSource? WorldSource => world.GetChunkManager().WorldSource;
+
+    public StructureSearches Searches => world.Searches;
 
     public void Announce(string text) => chat.AddSystem(text);
 

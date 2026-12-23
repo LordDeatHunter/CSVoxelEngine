@@ -104,6 +104,7 @@ internal sealed class RightClickAction
         var igniter = local.Inventory.HeldItem is IgniteItem { SpendsItself: true } && !local.IsSneaking;
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
+        if (outcome == RightClickOutcome.ItemUse && local.Inventory.HeldItem is { UseEndsHold: true }) IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent

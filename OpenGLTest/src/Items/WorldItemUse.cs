@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Numerics;
 using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
@@ -16,7 +15,7 @@ using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
-using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Features;
@@ -78,8 +77,7 @@ internal sealed class WorldItemUse : IItemUseWorld
         _debris = debris;
         _clientMode = clientMode;
         _serverMode = serverMode;
-        // A conquered tower is no longer a tower to find: it leaves the map of everyone who marked it
-        world.Towers.BossDefeated += ForgetConqueredTower;
+        Maps = new MapReadings(world);
     }
 
     // Tool instance the item use dispatcher is currently running for (0 for stackable misc
@@ -92,6 +90,9 @@ internal sealed class WorldItemUse : IItemUseWorld
     // falls back to the local player.
     private PlayerContext? _activeContext;
     private PlayerContext ActiveContext => _activeContext ?? LocalPlayer.LocalContext();
+
+    /// <summary>The map items' reads, searched in the background and completed through <see cref="World.Searches"/>.</summary>
+    internal MapReadings Maps { get; }
     private Inventory ActiveInventory => ActiveContext.Inventory;
 
     /// <summary>
@@ -470,44 +471,10 @@ internal sealed class WorldItemUse : IItemUseWorld
     bool IItemUseWorld.SummonBoss(string entity, Vector3 cell) =>
         _clientMode ? _world.CanSummonBoss(entity, cell) : _world.TrySummonBoss(entity, cell);
 
-    bool IItemUseWorld.MarkTower()
-    {
-        // A client holds no seed to search worldgen with: it predicts the use, and the server's inventory snapshot
-        // brings the mark, or puts the map back when the server found no tower
-        if (_clientMode) return true;
-        var context = ActiveContext;
-        var marked = TowerMarking.TryMarkNearest(context.Inventory.TowerMarks, context.Eye.X, context.Eye.Z,
-            _world.Towers, out var found, _chunkManager.WorldSource);
-        if (_serverMode)
-        {
-            if (marked) FlagInventoryChanged(context);
-            return marked;
-        }
-        _world.Toast.Show(marked
-            ? string.Create(CultureInfo.InvariantCulture, $"Battle tower marked on your map, {found.Distance:0} blocks away")
-            : NoTowerToMark);
-        return marked;
-    }
-
-    private static readonly string NoTowerToMark = string.Create(CultureInfo.InvariantCulture,
-        $"No unmarked battle tower within {WorldGenerationConfig.TowerLocateRings * WorldGenerationConfig.TowerCellBlocks} blocks");
-
-    // The server resends the inventory of the player a use changed outside its stacks
-    private void FlagInventoryChanged(PlayerContext context)
-    {
-        foreach (var serverPlayer in ServerPlayers)
-            if (ReferenceEquals(serverPlayer.Context, context))
-                serverPlayer.InventoryChanged = true;
-    }
-
-    // Every player who marked the tower whose king just fell forgets it: the local player, and each connected one
-    private void ForgetConqueredTower(TowerRecord record)
-    {
-        LocalPlayer.LocalContext().Inventory.TowerMarks.Remove(record.CenterX, record.CenterZ);
-        foreach (var serverPlayer in ServerPlayers)
-            if (serverPlayer.Inventory.TowerMarks.Remove(record.CenterX, record.CenterZ))
-                serverPlayer.InventoryChanged = true;
-    }
+    bool IItemUseWorld.MarkPlace(MapPlace place, ushort mapItem) =>
+        // A client holds no seed to search worldgen with: it predicts the read, and the server's toasts and inventory
+        // snapshot bring the mark and the spent map, or the refusal
+        _clientMode || Maps.Start(ActiveContext, place, mapItem);
 
     void IItemUseWorld.ConsumeSelected()
     {

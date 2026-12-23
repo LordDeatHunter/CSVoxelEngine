@@ -29,6 +29,9 @@
       ]
     },
     // A saddle: dungeon chests are the only source (no recipe), uncommon enough that a handful of chests finds one
-    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] }
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] },
+    // A volcano map: underground chests are its only source (every cave tier, and the catacombs and forge
+    // halls that nest this table)
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
   ]
 }

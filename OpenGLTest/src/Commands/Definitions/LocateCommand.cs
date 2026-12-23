@@ -26,8 +26,18 @@ public static class LocateCommand
             }))
             .Then(Cmd.Literal("volcano").Executes(c =>
             {
-                var (text, link) = Volcano(c.Self.Feet, c.Source.Host.WorldSource);
-                c.Reply(text, link);
+                var feet = c.Self.Feet;
+                var source = c.Source.Host.WorldSource;
+                // A cold volcano search builds many site verdicts: it runs in the background where the host can, and
+                // answers when done
+                if (c.Source.Host.Searches is not { } searches)
+                {
+                    var (text, link) = Volcano(feet, source);
+                    c.Reply(text, link);
+                    return;
+                }
+                c.Reply(SearchingVolcano);
+                searches.Run(() => Volcano(feet, source), answer => c.Reply(answer.Text, answer.Link));
             }))
             .Then(Cmd.Literal("den").Executes(c =>
             {
@@ -66,6 +76,9 @@ public static class LocateCommand
 
         return Found("Nearest battle tower at ", found);
     }
+
+    /// <summary>The line a background <c>/locate volcano</c> answers at once, before its search is done.</summary>
+    public const string SearchingVolcano = "Searching for the nearest volcano...";
 
     /// <summary>
     /// The answer for a search from <paramref name="feet"/>: the nearest volcano within

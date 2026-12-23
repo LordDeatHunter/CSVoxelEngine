@@ -132,7 +132,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlainItem.cs             # a plain pickup: no right-click behavior (vine, branch, compass)
       PlantTreeItem.cs         # plants a sapling of the item's Item.UseTreeName species
                                #   on the aimed ground (an acorn on dirt or grass)
-      TowerMapItem.cs          # the tower map: marks the nearest battle tower the player has neither marked nor conquered, spending one
+      PlaceMapItem.cs          # a map (tower or volcano, use.place): starts a read of the nearest unmarked place of its kind (MapReadings)
       SummonItem.cs            # the summon item (a dragonfly wing for the sandworm): wakes the boss use.entity names at the aimed cell, desert sand only
       StaffBinding.cs          # GL-free staff slot rules: bind a recipe valid against the staff's tags, clear,
                                #   cycle (wrapping), select, resolve saved part keys

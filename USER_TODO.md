@@ -208,6 +208,10 @@ replaced entry from its `SPRITES` list with the replacement.
   `items/hot_steel_hammer_head.png`, made by `tools/generate-hammer-sprites.py` (the bronze hammer's seven head shades
   swapped for each metal's ramp, the haft kept; re-running puts the placeholders back, `--check` compares).
 - [ ] **Sandworm uniques** — `items/wormscale_tunic.png`.
+- [ ] **Volcano map** — `items/volcano_map.png` from `tools/generate-volcano-map-art.py`: the tower map's parchment
+  (read from `tower_map.png`) with its edge scorched and a basalt cone with a glowing vent and a lava run over the middle.
+  Keep it the tower map's sheet at a glance but clearly the other map; the script also writes the volcano map pin below,
+  so delete it once both are replaced.
 - [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
 
 ## Blocks
@@ -398,8 +402,12 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 ## UI
 
 Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
-map's by `tools/generate-map-icons.py`: replace the PNGs and remove that generator in the same change, or a re-run puts the
-placeholders back (`--check` compares).
+map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
+the placeholders back (`--check` compares).
+
+- [ ] **Volcano map icon** — `map/volcano.png` (32x32, a basalt cone with a glowing crater, a lava run and a smoke
+  plume, 12 colors) from `tools/generate-volcano-map-art.py`, the pin a volcano map marks. Drawn at half size on the
+  minimap, so keep it bold and unlike the gray tower; then delete the generator (with the item sprite above).
 
 - [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
   `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.

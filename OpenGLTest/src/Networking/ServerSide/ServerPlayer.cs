@@ -670,6 +670,10 @@ public sealed class ServerPlayer : IMobTarget
     /// </summary>
     public bool InventoryChanged { get; set; }
 
+    /// <summary>Toasts the world raised for this player (a map's read, <c>MapReadings</c>), oldest first; the next pump
+    /// sends each to its client as a <see cref="NetMessage.Toast"/>.</summary>
+    public Queue<string> Toasts { get; } = new();
+
     /// <summary>Whether a pickup of an id would fit this player's inventory (a cached method group).</summary>
     public Func<ushort, bool> CanAcceptDrop { get; }
 

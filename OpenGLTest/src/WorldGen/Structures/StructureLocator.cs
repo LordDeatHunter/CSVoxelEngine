@@ -18,11 +18,11 @@ public static class StructureLocator
     /// The battle tower nearest column (<paramref name="x"/>, <paramref name="z"/>) among the tower cells within
     /// <paramref name="maxRings"/> Chebyshev rings of that column's own cell, or false when none of them holds one. Rolling
     /// every cell of the window is only a hash; the rolled candidates are then judged nearest first, so only those nearer
-    /// than the answer pay their cached site verdict. A site <paramref name="isConquered"/> reports true for (its center
-    /// column) is skipped: a tower whose king fell is a ruin, no longer a tower to find.
+    /// than the answer pay their cached site verdict. A site <paramref name="skip"/> reports true for (its center column) is
+    /// passed over: a tower whose king fell is a ruin, no longer a tower to find, and one already on a map is not found again.
     /// </summary>
     public static bool TryFindTower(int x, int z, int maxRings, out StructureLocation location,
-        Func<int, int, bool>? isConquered = null, IWorldSource? source = null)
+        Func<int, int, bool>? skip = null, IWorldSource? source = null)
     {
         location = default;
         if (!WorldGenerationConfig.TowersEnabled || maxRings < 0) return false;
@@ -46,7 +46,7 @@ public static class StructureLocator
         foreach (var (_, cellX, cellZ) in candidates)
         {
             if (!TowerPlacement.TryGetSite(cellX, cellZ, out var site)) continue;
-            if (isConquered != null && isConquered(site.CenterX, site.CenterZ)) continue;
+            if (skip != null && skip(site.CenterX, site.CenterZ)) continue;
             // An imported map that covers any of the footprint holds its own terrain there, not the generated tower
             if (Covers(source, site.MinX, site.MinZ, site.MaxX, site.MaxZ)) continue;
             location = LocationOf(site, x, z);
@@ -59,15 +59,19 @@ public static class StructureLocator
     /// The volcano nearest column (<paramref name="x"/>, <paramref name="z"/>) within <paramref name="maxRings"/> rings of
     /// volcano cells (<see cref="VolcanoSites.TryFindNearest"/>; only the Dynamic profile raises volcanoes): its center at
     /// the crater's lava floor, and a landing on the cone's rim west of the crater, just past the top of the caldera wall
-    /// (<see cref="WorldGenerationConfig.VolcanoWallWidth"/>), overlooking the lava from outside the owned caldera.
+    /// (<see cref="WorldGenerationConfig.VolcanoWallWidth"/>), overlooking the lava from outside the owned caldera. The
+    /// location's column is the volcano's axis, the way down into its dungeon. A volcano <paramref name="skip"/> reports
+    /// true for (that column) is passed over, as is one an imported map in <paramref name="source"/> covers.
     /// </summary>
     public static bool TryFindVolcano(int x, int z, int maxRings, out StructureLocation location,
-        IWorldSource? source = null)
+        IWorldSource? source = null, Func<int, int, bool>? skip = null)
     {
         location = default;
         if (!VolcanoSites.TryFindNearest(x, z, maxRings, out var site,
-                source == null ? null : s => Covers(source, (int)MathF.Floor(s.X - s.Radius), (int)MathF.Floor(s.Z - s.Radius),
-                    (int)MathF.Ceiling(s.X + s.Radius), (int)MathF.Ceiling(s.Z + s.Radius))))
+                source == null && skip == null ? null : s =>
+                    skip?.Invoke((int)MathF.Floor(s.X), (int)MathF.Floor(s.Z)) == true
+                    || Covers(source, (int)MathF.Floor(s.X - s.Radius), (int)MathF.Floor(s.Z - s.Radius),
+                        (int)MathF.Ceiling(s.X + s.Radius), (int)MathF.Ceiling(s.Z + s.Radius))))
             return false;
         var landX = (int)MathF.Floor(site.X - site.CraterRadius - WorldGenerationConfig.VolcanoWallWidth
             - WorldGenerationConfig.VolcanoLocateLandingGapBlocks);

@@ -6,6 +6,7 @@ using VoxelEngine.Content.Quests;
 using VoxelEngine.Quests;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Dungeons;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -15,11 +16,13 @@ namespace VoxelEngine.Networking.ServerSide;
 /// A server's player groups: any player may start one (<see cref="Create"/>), which gets a short invite code
 /// (<see cref="CodeLength"/> characters from <see cref="CodeAlphabet"/>), and any player who knows the code joins it
 /// (<see cref="TryJoin"/>); a player is in at most one group and a group whose last member leaves is gone. A group shares
-/// its members' quest progress and their map waypoints (the marked battle towers and the discovered dungeons); their waystone discoveries and the
+/// its members' quest progress and their map waypoints (the battle towers and volcanoes marked with maps, and the
+/// discovered dungeons); their waystone discoveries and the
 /// waystone pins stay each player's own. <see cref="Sync"/> keeps the members online equal each tick: their counted quest
 /// events already advance one another (<see cref="QuestLog.SetPartners"/>), and every quest one of them (or the group's
 /// saved share, for members offline) has done, or got further in, is merged into the rest
-/// (<see cref="QuestLog.MergeFrom"/>), as is every tower one of them marked and every dungeon one of them discovered. Members are kept by the slug of their name,
+/// (<see cref="QuestLog.MergeFrom"/>), as is every tower or volcano one of them marked and every dungeon one of them
+/// discovered. Members are kept by the slug of their name,
 /// the key of their save file. The whole registry is one file, <see cref="FileName"/>, in the world folder. GL-free; main
 /// thread only.
 /// </summary>
@@ -53,7 +56,13 @@ public sealed class PlayerGroups(Func<int>? random = null)
         public QuestLog Quests { get; } = new(QuestRegistry.Book);
 
         /// <summary>Every tower a member marked, kept for members offline.</summary>
-        public TowerMarks Towers { get; } = new();
+        public PlaceMarks Towers { get; } = new();
+
+        /// <summary>Every volcano a member marked, kept for members offline.</summary>
+        public PlaceMarks Volcanoes { get; } = new();
+
+        /// <summary>The group's share of one kind of place (<see cref="Towers"/>, <see cref="Volcanoes"/>).</summary>
+        public PlaceMarks MarksOf(MapPlace place) => place == MapPlace.Tower ? Towers : Volcanoes;
 
         /// <summary>Every dungeon a member discovered, kept for members offline.</summary>
         public DungeonMarks Dungeons { get; } = new();
@@ -132,8 +141,8 @@ public sealed class PlayerGroups(Func<int>? random = null)
     /// <summary>
     /// One tick of sharing among the players online (<paramref name="online"/>): each member's counted quest events are
     /// relayed to the other members online, and wherever one member (or the group's saved share) is further, the others
-    /// catch up, quests, marked towers and discovered dungeons alike. A member's tower forgotten because its king fell
-    /// (<paramref name="towers"/>, <see cref="TowerMarking.ForgetConquered"/>) leaves the share too. Players in no group
+    /// catch up, quests, marked towers and volcanoes and discovered dungeons alike. A member's tower forgotten because its
+    /// king fell (<paramref name="towers"/>, <see cref="PlaceMarking.ForgetConquered"/>) leaves the share too. Players in no group
     /// relay to nobody.
     /// </summary>
     public void Sync(IReadOnlyList<ServerPlayer> online, TowerManager? towers)
@@ -149,7 +158,8 @@ public sealed class PlayerGroups(Func<int>? random = null)
                 member.Quests.SetPartners(logs);
             if (members.Count == 0) continue;
             SyncQuests(group, members);
-            SyncTowers(group, members, towers);
+            foreach (var place in MapPlaces.All)
+                SyncPlaces(group, members, place, towers);
             SyncDungeons(group, members);
         }
     }
@@ -171,21 +181,22 @@ public sealed class PlayerGroups(Func<int>? random = null)
         if (shareMoved) Dirty = true;
     }
 
-    // The same for the marked towers: the share takes every member's, a fallen king's tower leaves it, then every member
-    // takes the share (a changed inventory goes out to its client with the next snapshot)
-    private void SyncTowers(PlayerGroup group, List<ServerPlayer> members, TowerManager? towers)
+    // The same for the places marked with maps, kind by kind: the share takes every member's, a fallen king's tower
+    // leaves it, then every member takes the share (a changed inventory goes out to its client with the next snapshot)
+    private void SyncPlaces(PlayerGroup group, List<ServerPlayer> members, MapPlace place, TowerManager? towers)
     {
-        var before = group.Towers.Version;
+        var share = group.MarksOf(place);
+        var before = share.Version;
         foreach (var member in members)
-        foreach (var (x, z) in member.Inventory.TowerMarks.Towers)
-            group.Towers.Add(x, z);
-        if (towers != null) TowerMarking.ForgetConquered(group.Towers, towers);
-        if (group.Towers.Version != before) Dirty = true;
+        foreach (var (x, z) in member.Inventory.MarksOf(place).Places)
+            share.Add(x, z);
+        if (place == MapPlace.Tower && towers != null) PlaceMarking.ForgetConquered(share, towers);
+        if (share.Version != before) Dirty = true;
         foreach (var member in members)
         {
-            var marks = member.Inventory.TowerMarks;
+            var marks = member.Inventory.MarksOf(place);
             var changed = false;
-            foreach (var (x, z) in group.Towers.Towers)
+            foreach (var (x, z) in share.Places)
                 changed |= marks.Add(x, z);
             if (changed) member.InventoryChanged = true;
         }
@@ -231,6 +242,7 @@ public sealed class PlayerGroups(Func<int>? random = null)
         public List<string>? Members { get; set; }
         public QuestSaveData? Quests { get; set; }
         public List<int[]>? Towers { get; set; }
+        public List<int[]>? Volcanoes { get; set; }
         public List<PlayerSaveData.DungeonMarkData>? Dungeons { get; set; }
     }
 
@@ -244,7 +256,8 @@ public sealed class PlayerGroups(Func<int>? random = null)
                 Code = g.Code,
                 Members = [.. g.Members],
                 Quests = g.Quests.Export(),
-                Towers = g.Towers.Towers.Select(t => new[] { t.X, t.Z }).ToList(),
+                Towers = g.Towers.ToColumns(),
+                Volcanoes = g.Volcanoes.ToColumns(),
                 Dungeons = InventorySaveCodec.ExportDungeonMarks(g.Dungeons),
             }).ToList(),
         };
@@ -282,7 +295,8 @@ public sealed class PlayerGroups(Func<int>? random = null)
             if (group.Members.Count == 0) continue;
             if (entry.Quests != null) group.Quests.Import(entry.Quests);
             group.Quests.Changed = false;
-            group.Towers.Replace((entry.Towers ?? []).Where(t => t is { Length: 2 }).Select(t => (t[0], t[1])));
+            group.Towers.ReplaceColumns(entry.Towers);
+            group.Volcanoes.ReplaceColumns(entry.Volcanoes);
             group.Dungeons.Replace(InventorySaveCodec.ImportDungeonMarks(entry.Dungeons));
             groups._byCode[code] = group;
         }

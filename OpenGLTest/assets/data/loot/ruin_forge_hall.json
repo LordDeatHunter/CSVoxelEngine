@@ -4,6 +4,8 @@
   "pools": [
     { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },
     { "rolls": { "min": 1, "max": 3 }, "entries": [ { "item": "item/copper_ingot", "count": { "min": 2, "max": 5 } }, { "item": "item/tin_ingot", "count": { "min": 1, "max": 3 } }, { "item": "item/bronze_ingot", "count": { "min": 1, "max": 3 } }, { "item": "item/coke", "count": { "min": 2, "max": 6 } } ] },
-    { "chance": 0.35, "rolls": 1, "entries": [ { "item": "item/bronze_pickaxe_head" }, { "item": "item/bronze_axe_head" }, { "item": "item/bronze_sword_head" }, { "item": "item/bronze_hammer_head" } ] }
+    { "chance": 0.35, "rolls": 1, "entries": [ { "item": "item/bronze_pickaxe_head" }, { "item": "item/bronze_axe_head" }, { "item": "item/bronze_sword_head" }, { "item": "item/bronze_hammer_head" } ] },
+    // A volcano map, over the one the underground table may bring: the deep forge halls are the hardest dig
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
   ]
 }

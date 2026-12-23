@@ -81,13 +81,14 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   `RockColor`, and every texel is lit or shaded by its height against its northern neighbor (the relief).
   `MapColumnScannerTests`, `MapTrackerTests`.
 - **Pins.** `MapPins` collects the local player, every `RemotePlayer`, every live mob (hostile or neutral by its kind's
-  `attitude`, see "Entities" in `entities.md`; a tamed animal has an icon, `MapPinKind.Tamed`, and none while ridden), every discovered waystone (`Inventory.Waystones`), every battle tower
-  marked with a tower map (`Inventory.TowerMarks`, below) and every dungeon discovered (`Inventory.DungeonMarks`, below),
+  `attitude`, see "Entities" in `entities.md`; a tamed animal has an icon, `MapPinKind.Tamed`, and none while ridden), every discovered waystone (`Inventory.Waystones`), every place
+  marked with a map (`Inventory.TowerMarks` and `VolcanoMarks`, below; `MapPinKind.Marked`, its kind's icon and label)
+  and every dungeon discovered (`Inventory.DungeonMarks`, below),
   the places rebuilt only when one of their lists' `Version` moves (each a `Core/VersionedSet`); on a cave slice only the
   mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player, place or own tamed animal is held to the rim
   (`MapPin.HoldsToRim`, `MapLayout.ClampToRim`) and any other far mob left out. An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
-  its label under the [M] map's pointer; a dungeon's icon is its kind's (`MapPin.Icon`, loaded by `MapRenderer` the first
-  time one draws). `MapPinsTests`, `MapLayoutTests`.
+  its label under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
+  `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
 - **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin
   hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
   (horizontally) of any of its cells (`Simulation/Dungeons/DungeonDiscovery`, every `DungeonDiscoverSeconds` from
@@ -97,18 +98,35 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   in the inventory snapshot (protocol 135). A group on a server shares them like the tower marks (`PlayerGroups.SyncDungeons`,
   see "Groups" in `multiplayer.md`); they are never forgotten. `DungeonDiscoveryTests`;
   `visual-examples/goblin-hideout.json` films the hideout's pin on the [M] map.
-- **Tower maps.** `tower_map` (`use.action: "mark_tower"`, `TowerMapItem`, found in surface ruin chests:
-  `loot/ruin_surface.json`) is used like a scroll: a right-click marks the nearest battle tower the player has neither
-  marked nor conquered (`TowerMarking.TryMarkNearest`, the `/locate tower` search over `StructureLocator.TryFindTower`
-  within `TowerLocateRings`, its skip filter widened to the player's marks), so each map reveals the next tower out,
-  and spends one (creative none); with none left in range it is refused and kept. The marks are the player's
-  `TowerMarks` (tower centers in marking order), saved in `player.json` (`InventoryData.TowerMarks`) and carried in the
-  inventory snapshot (protocol 56). Only a world with the seed searches (`WorldItemUse.MarkTower`): singleplayer toasts
-  the distance or the refusal, a server marks for the sending player and resends its inventory, and a client predicts
-  the use and takes the server's snapshot (no toast there). A tower's fall (`TowerManager.BossDefeated`) takes its mark
-  off every player's map (`WorldItemUse.ForgetConqueredTower`: the local inventory and each connected `ServerPlayer`),
-  and a joining server player drops the marks of towers conquered while away (`TowerMarking.ForgetConquered`).
-  `TowerMarkingTests`, `TowerMapItemTests`; `visual-examples/tower-map.json` (`VOXEL_TIME=147`).
+- **Tower maps and volcano maps.** Both are `use.action: "mark_place"` items (`PlaceMapItem`) whose `use.place` names
+  the kind of place they mark (`Simulation/Maps/MapPlace`, its names, labels, icons and texts in `MapPlaces`):
+  `tower_map` (`"tower"`, found in surface ruin chests, `loot/ruin_surface.json`) and `volcano_map` (`"volcano"`, found
+  only in underground chests, see below). A right-click reads the map: the nearest place of its kind the player has not
+  marked (for a tower, nor conquered) is searched the way `/locate` searches (`PlaceMarking.TryFindNearest` over
+  `StructureLocator.TryFindTower` / `TryFindVolcano` within their locate rings, the skip filter a main-thread snapshot
+  of the player's marks and the conquered towers, `PlaceMarking.SkipFor`), so each map reveals the next one out. A cold
+  volcano search builds site verdicts for 20 to 200 ms (measured on six seeds from three spots), so every read runs in the
+  background (`World.Searches`, a `WorldGen/Structures/StructureSearches` polled once a frame and waited for at teardown):
+  `Simulation/Maps/MapReadings` toasts "Reading the map...", and when the search is done marks the place and spends one
+  map from the pools (creative none; a map dropped meanwhile marks nothing), or toasts the refusal and keeps it (none in
+  range; for a volcano in a world that raises none, which is every non-Dynamic world, "This world has no volcanoes to
+  find"). One read per player at a time, and one per press (`Item.UseEndsHold`). A tower's mark is its center, a
+  volcano's is its axis, the way down into its dungeon (the `/locate volcano` location's column). The marks are the
+  player's `TowerMarks` and `VolcanoMarks` (`PlaceMarks`, `Inventory.MarksOf`, marking order), saved in `player.json`
+  (`InventoryData.TowerMarks`, `VolcanoMarks`, [x, z] pairs; a save from before volcano maps has none) and carried in the
+  inventory snapshot (protocol 56, 149). Only a world with the seed reads: a server reads for the sending player,
+  resends its inventory and sends the toasts as `NetMessage.Toast` (`ServerPlayer.Toasts`, `PlayerSessions.SendToasts`);
+  a client claims the click, spends nothing itself and shows what the server sends. A tower's fall
+  (`TowerManager.BossDefeated`) takes its mark off every player's map (`MapReadings`: the local inventory and each
+  connected `ServerPlayer`), and a joining server player drops the marks of towers conquered while away
+  (`PlaceMarking.ForgetConquered`); a volcano's mark stays, since its boss can be summoned again with another ember
+  heart. The volcano map's chests, with the chance a chest holds at least one: cave outposts and collapsed mineshafts
+  (`outpost`, 12%), buried vaults and sealed stashes of every cave tier (`ruin_underground` and its six variants, 15%),
+  goblin hideout chests (`ruin_hideout`, 20%; the surface table it nests holds none), spider den hearts
+  (`spider_den`, 25%), catacomb crypts (`ruin_catacomb`, about 24%), deep forge hall chests (`ruin_forge_hall`, about
+  28%) and the vaults over them (hideout stash about 36%, reliquary about 24%, forge vault about 48%); never a surface,
+  sky, hell or tower chest. `PlaceMarkingTests`, `PlaceMapItemTests`, `VolcanoMapLootTests`, `MapServerTests`;
+  `visual-examples/tower-map.json` (`VOXEL_TIME=147`), `visual-examples/volcano-map.json`.
 The GL side is `MapRenderer` (built by `UIRenderer`, drawn from `UiPasses.RenderUI`: the minimap after the top strip,
 the map screen over the panels and under the pause menu) and its `MapRegionTextures`: one single-slice RGBA8 array
 texture per 8x8 chunk-column region of the current layer (a view of a slice of a 64-slice block made at load, since creating

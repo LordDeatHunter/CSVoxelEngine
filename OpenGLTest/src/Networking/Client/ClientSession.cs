@@ -519,6 +519,9 @@ internal sealed class ClientSession
                 foreach (var fx in spellFxScratch)
                     w.Feedback?.Play(fx);
                 break;
+            case NetMessage.Toast:
+                w.Toast.Show(reader.ReadString());
+                break;
             case NetMessage.PickupFx:
                 // The drops collected near this player, its own included, each sparkling and heard where it was
                 PickupFxCodec.Read(reader, pickupFxScratch);

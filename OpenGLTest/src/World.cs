@@ -55,6 +55,7 @@ using VoxelEngine.Simulation.WorkStations;
 using VoxelEngine.Weather;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Dens;
+using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.Status;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.Hud;
@@ -248,6 +249,10 @@ public class World
 
     /// <summary>Item use: the one <see cref="IItemUseWorld"/> implementation and the use dispatcher.</summary>
     internal WorldItemUse ItemUse { get; }
+
+    /// <summary>Structure searches running off the main thread (a map's read, <c>/locate volcano</c>), completed in
+    /// <see cref="Update"/>; the teardown waits for them before the seed may change.</summary>
+    internal StructureSearches Searches { get; } = new();
 
     /// <summary>The right-click action: the station, item-use and placement chain and the timed use charge.</summary>
     internal RightClickAction RightClick { get; }
@@ -1557,6 +1562,7 @@ public class World
         if (!_serverMode)
             DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
         _waystones.Update(_chunkManager);
+        Searches.Poll();
         _kilns.Update((float)deltaTime, _chunkManager, _dropManager);
         _smithing.Update((float)deltaTime, _chunkManager, _dropManager);
         // A mob landing on a bellows works it like a player does (see PressBellows), and one that fell far is heard
@@ -1756,7 +1762,8 @@ public class World
     /// <see cref="SaveConfig.SaveWriterShutdownTimeoutSeconds"/>.
     /// <list type="number">
     /// <item>The camera stops listening to the window and mouse.</item>
-    /// <item>The generation and LOD workers are stopped and joined and the mesh runners drained
+    /// <item>The generation and LOD workers are stopped and joined, the structure searches waited for
+    /// (<see cref="Searches"/>) and the mesh runners drained
     /// FIRST, so the flush below sees a quiescent world and no thread can touch a chunk that is
     /// about to be freed.</item>
     /// <item><see cref="WorldPersistence.FlushAll"/> hands every edit, the player and the entities
@@ -1785,11 +1792,12 @@ public class World
         Camera.Detach();
         var genStopped = _generationWorker.Stop();
         var lodStopped = _lodManager.Stop();
+        var searched = Searches.Stop(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
         var drained = _chunkManager.DrainMeshWork(TimeSpan.FromMilliseconds(SaveConfig.MeshDrainTimeoutMs));
         Persistence.FlushAll();
         var written = _saveStore?.Shutdown(TimeSpan.FromSeconds(SaveConfig.SaveWriterShutdownTimeoutSeconds)) ?? true;
 
-        var quiet = genStopped && lodStopped && drained;
+        var quiet = genStopped && lodStopped && searched && drained;
         if (quiet)
         {
             _chunkManager.ReleaseAll();

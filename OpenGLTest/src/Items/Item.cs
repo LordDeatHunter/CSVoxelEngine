@@ -320,6 +320,10 @@ public abstract class Item
     /// </summary>
     public virtual bool TargetsFluids => false;
 
+    /// <summary>Whether a use that took effect ends the right-click hold, so holding the button never repeats it (a map
+    /// read once per press).</summary>
+    public virtual bool UseEndsHold => false;
+
     /// <summary>
     /// Right-click behavior while holding this item, against whatever the player is aiming
     /// at. Pure decision + effect logic through <paramref name="ctx"/>; the caller

@@ -80,7 +80,8 @@ public static class InventorySaveCodec
             Waystones = inventory.Waystones.Entries
                 .Select(e => new PlayerSaveData.DiscoveredWaystoneData { Cell = [e.X, e.Y, e.Z], Name = e.Name })
                 .ToList(),
-            TowerMarks = inventory.TowerMarks.Towers.Select(t => new[] { t.X, t.Z }).ToList(),
+            TowerMarks = inventory.TowerMarks.ToColumns(),
+            VolcanoMarks = inventory.VolcanoMarks.ToColumns(),
             DungeonMarks = ExportDungeonMarks(inventory.DungeonMarks),
         };
         if (unnamed.Count > 0)
@@ -239,7 +240,8 @@ public static class InventorySaveCodec
                 if (name != null && SaveNames.TryResolve(name, out var item)) studied.Add(item);
         inventory.ReplaceStudied(studied);
         inventory.Waystones.Replace(ImportWaystones(data.Waystones, dropped));
-        inventory.TowerMarks.Replace((data.TowerMarks ?? []).Where(t => t is { Length: 2 }).Select(t => (t[0], t[1])));
+        inventory.TowerMarks.ReplaceColumns(data.TowerMarks);
+        inventory.VolcanoMarks.ReplaceColumns(data.VolcanoMarks);
         inventory.DungeonMarks.Replace(ImportDungeonMarks(data.DungeonMarks));
 
         ImportStore(data.Blocks, InventoryCategory.Blocks, inventory.Blocks, dropped);

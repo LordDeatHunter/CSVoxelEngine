@@ -1,0 +1,44 @@
+{
+  // Volcano maps: run with VOXEL_SCRIPT=visual-examples/volcano-map.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/volcano-map/. On seed 1337 (Dynamic), standing (survival, so each read spends a map) a
+  // kilometer east of the volcano at SiteAt(-8,-4) (axis (-15057, -7805), see volcano-shaft.json): two volcano maps in
+  // hand, a read starting (the toast), the volcano marked (the toast with its distance, one map left, its pin held to
+  // the minimap's rim, pointing west), the [M] map with the pin and its label under the pointer, a second map marking the next volcano out (none left,
+  // both pins on the minimap's rim; the second is farther than the [M] map zooms out), and the cone from its east flank (flying, creative) with its pin on the minimap.
+  "output": "visual/volcano-map",
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    // Creative alone drops the player without fall damage; survival once landed
+    { "op": "creative", "on": true },
+    { "op": "teleport", "pos": [-14000.5, 230, -7804.5], "yaw": 180, "pitch": -5 },
+    { "op": "map", "action": "square" },
+    { "op": "wait", "seconds": 15 },
+    { "op": "creative", "on": false },
+    { "op": "give", "block": "item/volcano_map", "count": 2 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "map-in-hand" },
+
+    { "op": "place" },
+    { "op": "screenshot", "name": "reading" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "first-mark" },
+
+    { "op": "map", "action": "open" },
+    { "op": "map", "action": "zoom", "factor": 0.25 },
+    // The pointer on the pin (about 1055 blocks west at this zoom), so its label shows
+    { "op": "hover", "pos": [431, 540] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "map-screen" },
+    { "op": "hover", "clear": true },
+    { "op": "map", "action": "close" },
+
+    { "op": "place" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "second-mark" },
+
+    { "op": "fly" },
+    { "op": "teleport", "pos": [-14700.5, 230, -7804.5], "yaw": 180, "pitch": -12 },
+    { "op": "wait", "seconds": 15 },
+    { "op": "screenshot", "name": "cone-and-pin" }
+  ]
+}
