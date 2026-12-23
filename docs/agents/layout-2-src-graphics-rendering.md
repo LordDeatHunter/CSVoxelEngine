@@ -212,6 +212,25 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
                                #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
                                #   or writes anything)
+      Arcana/                  # the arcana's GL-free rules (see arcana.md): circles, their compile, study, staffs, orbs
+        ArcanaOrb.cs           # one placed orb: an aspect at tier 1 (normal) or 2 (greater)
+        SpellCircle.cs         # a heart and four ring places; turned, mirrored, its text form and parse
+        CircleKey.cs           # the canonical key over the circle's rotations and mirrors
+        RingReactions.cs, RingReaction.cs, PlaceState.cs # the ring rule: opposite neighbors cancel, untorn neighbors fuse
+        CircleCompiler.cs      # circle -> SpellReading or a CircleVerdict (pure, never throws)
+        SpellReading.cs        # the compiled spell: form, traits with strengths, cost (mana or health), held/charged,
+                               #   power, reach, size, duration
+        CircleVerdict.cs       # why a circle does not compile or bind, or Ok
+        SpellText.cs           # the generated name, description, hint and verdict text
+        ArcanaStudy.cs         # the player's study: scanned things, progress, learned (events), discovered spells and names
+        ScanVerdict.cs, ScanOutcome.cs, RenameVerdict.cs # what a scan or a rename did
+        StaffArcanaLimits.cs   # a staff's spells, ring places, groups and tier, and the check
+        StaffCirclesComponent.cs # the circles bound on a staff stack, beside its StaffComponent
+        CircleBinding.cs       # the bind transaction: spend filled orbs, give empty ones back, all or nothing
+        IOrbLedger.cs, InventoryOrbLedger.cs # what holds the orbs, and the inventory's ledger
+        OrbItem.cs             # an orb item: empty or filled, normal or greater, its item name and capacity
+        OrbFillComponent.cs, OrbPour.cs, OrbFilling.cs # a partly filled orb's gas and the pour rule
+        ArcanaStackCodec.cs    # the save form of staff circles and an orb's fill
       Beams/                   # a beam's laser: SpellBeams (GL-free: the lasers on screen, a held channel continuing
                                #   one, the hold-then-fade alpha, the hand point), SpellBeamRibbon (GL-free: its camera-facing
                                #   quad), SpellBeamRenderer (draws them additively, each blooming by its element's glow)

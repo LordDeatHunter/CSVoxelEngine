@@ -21,7 +21,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       MobSaveCodec.cs          # a live Mob -> its EntitySaveData form (per-kind ammo)
       PlayerSaveCodec.cs       # reads/writes player.json
       PlayerSaveReader.cs      # marks rejected player JSON for .bad preservation before replacement
-      PlayerSaveData.cs        # the player.json shape: pose, modes, health, clock, inventory + hotbar, quests
+      PlayerSaveData.cs        # the player.json shape: pose, modes, health, clock, inventory + hotbar, quests, arcana
+      ArcanaSaveData.cs        # the arcana study's save form: scanned keys, learned aspects, discovered spells and names
       QuestSaveData.cs, QuestViewData.cs  # quest progress by id (completed, counts) and the quest book's pan and zoom
       SaveNames.cs             # block/ and item/ namespaced content names, so saves never store raw ids
       StationSaveCodec.cs      # reads/writes stations.json
