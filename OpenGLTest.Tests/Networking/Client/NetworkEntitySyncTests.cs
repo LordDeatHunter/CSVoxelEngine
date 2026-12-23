@@ -581,7 +581,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         // The item field's guard bit raises the claws, and they stay up while it holds, past the clip's own length
         _world.ClientMirror.ApplyNetworkEntities([
-            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 150, 0, KingCrab.GuardBit, Vector3.Zero),
+            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 100, 0, KingCrab.GuardBit, Vector3.Zero),
         ]);
         var crab = Assert.IsType<KingCrab>(Assert.Single(_world.Wildlife));
         Assert.True(crab.IsGuarding);
@@ -590,7 +590,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
 
         // The attack count moving to a slam lowers them and plays the slam where the server's does
         _world.ClientMirror.ApplyNetworkEntities([
-            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 150, 2, 0, Vector3.Zero),
+            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 100, 2, 0, Vector3.Zero),
         ]);
         Assert.False(crab.IsGuarding);
         Assert.True(crab.Animation.IsPlaying(KingCrab.SlamClip));

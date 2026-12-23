@@ -642,10 +642,9 @@ take a new species from it instead of naming it; adding one means a class (or a 
   until hurt, then plays `threaten` once (claws up, standing still) and scuttles after its attacker on its `walk` at
   `CrabChaseSpeedFactor`, pinching at the `pinch` clip's `impact` whoever is within `CrabPinchReach`. Its anger lasts
   `CrabAngerSeconds` past its last sight of the target. Its legs are clip-driven. It drops a `crab_claw` (a second one
-  now and then) that a campfire cooks into a healing `cooked_crab_claw`, and 1% of the time a `sharp_crab_claw`, a knife
-  (`tags/knife.json`) that slices harder than the flint knife and softer than the obsidian dagger. No sounds or sleep clip yet. `WildlifeTests`;
+  now and then) that a campfire cooks into a healing `cooked_crab_claw`. No sounds or sleep clip yet. `WildlifeTests`;
   `visual-examples/crab.json` (`VOXEL_TIME=147`).
-- **King Crab** (`KingCrab`, `king_crab.json`, a miniboss, hp 150, `KingCrabConfig`): the crab's rig three times over,
+- **King Crab** (`KingCrab`, `king_crab.json`, a miniboss, hp 100, `KingCrabConfig`): the crab's rig three times over,
   about three blocks across (`Height`, `HalfExtent`), rare on sandy beaches (`SpawnWeight`, the crab boost's row too, always under
   `MobCaps.AllowsMiniboss`). It notices anyone within `NoticeRangeBlocks` and first plays `threaten`; then it chases at
   `ChaseSpeedFactor` and, between blows, raises its claws (`guard`, held up for `GuardHoldSeconds`, the posture's
@@ -655,7 +654,8 @@ take a new species from it instead of naming it; adding one means a class (or a 
   and the crab stops turning, and at `impact` everyone whose feet are within `SlamRadiusBlocks` and `SlamHeightBlocks`
   of that point takes `SlamDamage` and a hard shove (`MobTargets.InShockwave`), so backing off or jumping clears it.
   The attack count's variant (pinch, threaten, slam) drives a mirror's clips. It drops 2-4 `crab_claw` and one
-  `sharp_crab_claw`. `KingCrabTests`; `visual-examples/shore-life.json`.
+  `sharp_crab_claw`, its drop alone: a knife (`tags/knife.json`) that slices harder than the obsidian dagger and softer
+  than the copper one. `KingCrabTests`; `visual-examples/shore-life.json`.
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
   `lavaProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
   when the body curls. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`

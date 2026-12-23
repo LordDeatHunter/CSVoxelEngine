@@ -7,7 +7,7 @@
   // (KingCrab, KingCrabConfig). Spawns rarely on crab beaches (WildlifeSpawnRules, the crab beach boost)
   "miniboss": true,
   "blood": { "color": [70, 120, 210] },
-  "hp": 150,
+  "hp": 100,
   "loot": "king_crab",
   "model": "assets/models/entity/king_crab.bbmodel"
 }

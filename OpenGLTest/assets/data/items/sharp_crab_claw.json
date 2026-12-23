@@ -1,13 +1,13 @@
 {
-  // Sharp Crab Claw: a rare (1%) crab drop (loot/crab.json), one finger of a claw worn to an edge. A knife
+  // Sharp Crab Claw: the King Crab's sure drop and nobody else's (loot/king_crab.json), one finger of a claw worn to an edge. A knife
   // (tags/knife.json): it scrapes hides on a fleshing beam and cuts leather on a leather table, and as a weapon it is
-  // a slice between the flint knife and the obsidian dagger. Placeholder sprite.
+  // a slice between the obsidian and the copper dagger. Placeholder sprite.
   "name": "Sharp Crab Claw",
   "texture": "assets/textures/items/sharp_crab_claw.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.3 },
   "blade": { "grip": [5, 26] },
   "attack": "slice",
   "trail": { "color": [250, 200, 160] },
-  "entityDamage": 5,
+  "entityDamage": 7,
   "rarity": "uncommon"
 }
