@@ -444,6 +444,9 @@ tools/                                # asset generators: models, animation clip
                                       #   relic (10 colors); USER_TODO.md
   generate-citadel-relic-sprite.py    # deterministic placeholder sprite of the Windwalker's Pendant, the sky citadel's relic
                                       #   (8 colors); USER_TODO.md
+  arcana_art_common.py                # shared by the generate-arcana-* scripts: the aspect color table, the five-swatch
+                                      #   ramps, the ASCII pixel-map painter (one-texel ink contour) and the PNG writer
+  generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check

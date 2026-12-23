@@ -298,3 +298,20 @@ Known gaps: effects are not saved (`player.json`, `entities.json`); other player
 (the `PlayerList` carries none); the player's slowdown is client-trusted (the server rubberband only
 caps speed from above); sword and slice swing durations are not scaled by the attack factor; a blast
 does not consult effects; a slime's split children do not inherit its effects.
+
+### Arcana art (the new magic system's sprites and effect sheets)
+
+Art only: the files below exist for the sessions that build the new circle, forms and research on them; nothing
+loads them yet unless a line here says so. The 27 names are the 17 aspects (`fire`, `frost`, `water`, `earth`, `air`,
+`growth`, `storm`, `void`, `light`, `blood`, `time`, `gravity`, `mirror`, `hunger`, `echo`, `metal`, `soul`) and the 10
+fused ones (`steam`, `magma`, `mud`, `blizzard`, `plasma`, `tempest`, `crystal`, `rot`, `eclipse`, `prism`); the main
+color of each is the table in `tools/arcana_art_common.py` (`ASPECTS`, `FUSED`, sRGB hex), the same table the code
+uses, and every sprite's ramp is five fixed swatches around it (`ramp`).
+
+**Aspect glyphs.** `assets/textures/arcana/aspects/<name>.png`, 16x16 RGBA with hard alpha, one per name, written by
+`tools/generate-arcana-aspect-icons.py` from hand-placed pixel maps. One family: a body of at most 14x14 texels lit
+from the top left, inside a one-texel contour of one shared ink (`arcana_art_common.INK`), so a glyph reads on a dark
+panel, on parchment and over the world; each has its own silhouette and they stay apart in gray. Draw them like
+the status effect icons (the ui program, `Nearest`), at a whole multiple of 16 where the layout allows: 32 px is
+the intended HUD and circle size, 16 px still reads, and a fractional size (the effect icons' 28 px) drops texel
+columns unevenly. They are not tinted: the color is in the file.

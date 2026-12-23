@@ -431,6 +431,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 
 ## UI
 
+- [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
+  `tools/generate-arcana-aspect-icons.py` (ramps in `tools/arcana_art_common.py`). Redraw any of them by hand and
+  delete its map from the generator. Keep: 16x16, a body within the inner 14x14, the one-texel ink contour
+  (`#18121E`), light from the top left, the aspect's main color as the dominant one, a silhouette of its own.
+
 Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts
 the placeholders back (`--check` compares).
