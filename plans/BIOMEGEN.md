@@ -1406,6 +1406,14 @@ unchanged); 23 of 300 random chunk columns changed.
 
 ### 11. Known quirks / limits (things the next model may want to change)
 
+* **Nothing dry stands under the sea level beside the sea (Dynamic)**: an oasis or a meteor crater whose footprint,
+  grown by one column, holds a sea column is refused (`WorldGen/Ocean/SeaReach`; on seed 304621033 59 of 759 oases and
+  330 of 1,598 craters in a 30,000-block square met the sea, 13 of those oases with their pond under the sea level), and
+  the ravine, canyon and crack cut fades out across `RavineShoreFade` of ocean weight before the ocean line instead of
+  across the shore band past it, with `TerrainGenerator.ShoreCut` stopping a dry column's cut at the sea level beside a
+  sea column. A Dynamic save regenerates its unmodified chunks with those coastal oases and craters gone and the
+  ravines' coastal ends shallower; an edited chunk there can show a seam. Legacy is unchanged. Rule test
+  `SeaEdgeTests`.
 * **The oasis mini-biome re-lays every oasis site, in both profiles** (`OasisGenerator`, `OasisFlora`): the old disc
   (a round 2-block pond in a 6-block grass ring) became a lobed pond in a ~34-block footprint with its own column shape,
   grass mark, cave-entrance damping, tint wetness and flora stamp, and an earlier site within two footprints now

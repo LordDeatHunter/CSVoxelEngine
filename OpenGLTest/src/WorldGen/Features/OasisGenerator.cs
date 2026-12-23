@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.WorldGen.Ocean;
 using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.WorldGen.Features;
@@ -116,6 +117,9 @@ public static class OasisGenerator
         // The deep desert only: where SurfaceWaterGate keeps ordinary lakes out
         var biome = TerrainGenerator.BiomeWeights(centerX, centerZ, out _, out var desertWeight);
         if (biome != Biome.Desert || TerrainGenerator.SurfaceWaterGate(desertWeight) > 0f) return null;
+        // Never on a desert coast (Dynamic; a Legacy world keeps its oases): the basin is levelled to the pond and kept
+        // dry, so a footprint meeting the sea would stand as a dry bowl in it, its pond sunk to the low ground round it
+        if (WorldSeed.Profile == WorldGenProfile.Dynamic && SeaReach.Meets(centerX, centerZ, radius + 1)) return null;
 
         // The water sits one under the lowest ground of the center and eight points round the pond, so the oasis
         // lies in its hollow rather than perched on a dune

@@ -793,6 +793,7 @@ public static class TerrainGenerator
                     crackDepth = FrostCrackDepth(worldX, worldZ, crackShare, RavineCutFade(oceanWeight, surfaceWater),
                         waterLevel[i], crackWater ??= CrackWaterMemo.ForChunk((int)baseX, (int)baseZ));
                 var totalCut = ravineDepth + canyonDepth + crackDepth;
+                if (waterLevel[i] == NoWater) totalCut = ShoreCut(worldX, worldZ, height, totalCut);
 
                 bed[i] = height;
                 heights[i] = height - totalCut;
@@ -985,8 +986,25 @@ public static class TerrainGenerator
         var canyon = WorldSeed.Profile == WorldGenProfile.Dynamic
             ? TerrainCanyons.CutDepth((int)x, (int)z, (int)land - ravine, NoWater, oceanWeight, fade)
             : 0;
-        crack = FrostCrackDepth(x, z, crackShare, fade, WaterBodies.WaterLevelAt(x, z), null);
-        return ravine + canyon + crack;
+        var waterLevel = WaterBodies.WaterLevelAt(x, z);
+        crack = FrostCrackDepth(x, z, crackShare, fade, waterLevel, null);
+        var cut = ravine + canyon + crack;
+        return waterLevel == NoWater ? ShoreCut(x, z, (int)land, cut) : cut;
+    }
+
+    /// <summary>
+    /// A dry column's cut (ravine, canyon and crack together), capped so it never leaves the column under the sea level
+    /// beside a sea column (Dynamic; Legacy keeps the cut): the shore fade makes the cut shallow toward the coast, and
+    /// this keeps the last columns, whose own ocean weight stands just short of the line, from opening a dry trench
+    /// against the sea's water. Asks the four neighbors only of a cut reaching under the sea level, which few hold.
+    /// </summary>
+    private static int ShoreCut(float x, float z, int height, int cut)
+    {
+        var floor = WorldGenerationConfig.SeaLevel;
+        if (cut <= 0 || height - cut >= floor || WorldSeed.Profile != WorldGenProfile.Dynamic) return cut;
+        if (!SeaReach.IsSea(x + 1f, z) && !SeaReach.IsSea(x - 1f, z) && !SeaReach.IsSea(x, z + 1f)
+            && !SeaReach.IsSea(x, z - 1f)) return cut;
+        return Math.Max(0, height - floor);
     }
 
     /// <summary>How deep the frozen plains' cracks (<see cref="FrostCracks"/>) cut the column: 0 on a column that holds
@@ -1000,7 +1018,12 @@ public static class TerrainGenerator
     }
 
     private static float RavineCutFade(float oceanWeight, float surfaceWaterWeight) =>
-        (1f - MathUtils.SmoothStep(WorldGenerationConfig.OceanShoreWeight, 0.5f, oceanWeight))
+        (1f - (WorldSeed.Profile == WorldGenProfile.Dynamic
+            // Dynamic: gone by the ocean line, so the cut never ends in a dry trench against the sea (ShoreCut takes
+            // the last columns); Legacy keeps the cut through the shore band
+            ? MathUtils.SmoothStep(WorldGenerationConfig.OceanShoreWeight - WorldGenerationConfig.RavineShoreFade,
+                WorldGenerationConfig.OceanShoreWeight, oceanWeight)
+            : MathUtils.SmoothStep(WorldGenerationConfig.OceanShoreWeight, 0.5f, oceanWeight)))
         * (1f - MathUtils.SmoothStep(0f, WorldGenerationConfig.WaterBodyThreshold,
             surfaceWaterWeight));
 }
