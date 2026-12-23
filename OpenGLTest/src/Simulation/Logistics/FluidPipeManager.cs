@@ -15,8 +15,8 @@ namespace VoxelEngine.Simulation.Logistics;
 
 /// <summary>
 /// The fluid pipes (plans/TODO.md P-20), a pipe kind of their own that never joins an item pipe: their networks
-/// (<see cref="PipeNetworks"/>) reach into fluid cells, fluid outlets (<see cref="BlockType.IsFluidOutlet"/>) and tanning
-/// vats. Every <see cref="PipeConfig.FluidTransferSeconds"/> a network moves one source block: a pulling end in a fluid
+/// (<see cref="PipeNetworks"/>) reach into fluid cells, fluid outlets (<see cref="BlockType.IsFluidOutlet"/>), tanning
+/// vats, ore washers and boilers (<see cref="PipeShape.IsPort"/>). Every <see cref="PipeConfig.FluidTransferSeconds"/> a network moves one source block: a pulling end in a fluid
 /// source scoops it, and a delivering end takes it, an outlet pouring it into the cell under it (air, or the same fluid
 /// flowing) and a dry vat whose water item pours that fluid filling with it. A side's role (<see cref="Ports"/>, a pipe's
 /// default delivers) is set with the wrench like an item pipe's. The scoop and the pour are the bucket's own edit paths
@@ -109,7 +109,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
     }
 
     /// <summary>Whether a fluid pipe against <paramref name="cell"/>, with its arm into it, belongs to a network with a
-    /// pulling end in a water source (a fluid that does not glow): what waters an ore washer without using the water up.</summary>
+    /// pulling end in a water source (a fluid that does not glow): what waters an ore washer or a boiler without using the water up.</summary>
     public bool SuppliesWater(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
         for (var face = 0; face < SideRoles.Faces.Length; face++)

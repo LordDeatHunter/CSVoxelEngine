@@ -557,8 +557,9 @@ it at `WindmillFullHeight` above); a `steam_engine` (two steel gears, two steel 
 largest capacity) turns at its output while it touches a lit **boiler** with water at it (`SteamSupply.Steams`, handed to
 `PowerManager` by `World`): the boiler is a 2x2x2 kiln of `boiler_plating` (a forged iron ring and two fire bricks each)
 whose `kiln.boiler` flag marks it, so it is tracked, fuelled (by hand or its pipe Fuel port), lit, saved, swept and
-mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe brings
-water to one; a network turns at its strongest source unless it stalls or jams, and
+mirrored like any kiln, and it counts as watered while a water cell stands against any of its cells or a fluid pipe
+reaching into one (`PipeShape.IsPort` takes every boiler cell) belongs to a network with a pulling end in water, which is
+never used up (`SteamEngineWorldTests`); a network turns at its strongest source unless it stalls or jams, and
 a machine reads its cell's speed with `PowerManager.SpeedAt`. A client builds the same networks, shifts and draws from its
 mirrored cells and takes only each network's speed, capacity and stall, by key, from the end of the station snapshot
 (`WriteNet`/`ReadNet`, a byte of `PowerProfile.MaxOutput`, a float and a bool, protocol 130); both sides turn each
@@ -645,7 +646,9 @@ A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}
 every container it reaches into (an item pipe: a chest, a stamp mill, a sawmill or a station with ports, below), on the sides
 its state byte leaves on (bit
 `d` switches the connection toward `CubeFaces` direction `d` off, so two pipes join unless either cut the side between
-them); `PipeEmitter` meshes exactly those boxes and `BlockShape` hands them to the raycast and collision. Its model only
+them); `PipeEmitter` meshes exactly those boxes, closing an arm's end (`PipeEmitter.CapsArm`) unless it joins a pipe of
+its kind or meets a full opaque cube, so an arm into a quern, a chest or water shows no hollow (`PipeMeshTests`,
+`visual-examples/pipe-ends.json`), and `BlockShape` hands them to the raycast and collision. Its model only
 gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` the authoritative side finds the item pipes
 (`PaletteSweep`, shared with the power sweep), and each network's ends (an arm into a container) move items by the pipe
 side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
@@ -686,7 +689,8 @@ pipes' roles save as `StationSaveData.PipeRoles`. `item_pipe` (eight from three 
 
 **Fluid pipes** (`Simulation/Logistics/FluidPipeManager`, `World.FluidPipes`, plans/TODO.md P-20) are the `fluid` pipe kind,
 which never joins an item pipe (both walk their networks through `PipeNetworks`). A fluid pipe reaches into fluid cells,
-fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`) and tanning vats (`PipeShape.IsPort`).
+fluid outlets (a block with the `fluidOutlet` flag, `BlockType.IsFluidOutlet`), tanning vats, ore washers and any cell
+of a boiler (`PipeShape.IsPort`; the washer and the boiler only drink from it, see `FluidPipeManager.SuppliesWater`).
 Every `PipeConfig.FluidTransferSeconds` a network moves one source: a pulling end (a side the wrench set to pull or both;
 `FluidPipeManager.Ports`, default deliver, its own store on the station snapshot and saved as
 `StationSaveData.FluidPipeRoles`, protocol 116) in a fluid source scoops it, and the first delivering end that takes it

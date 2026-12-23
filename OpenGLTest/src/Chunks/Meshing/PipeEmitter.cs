@@ -12,8 +12,10 @@ namespace VoxelEngine.Chunks.Meshing;
 /// <summary>
 /// Emits a <see cref="BlockRenderer.Pipe"/> cell from the padded snapshot (plans/TODO.md P-20): the core, less each face an
 /// arm leaves it from, plus an arm toward every side <see cref="PipeShape.ConnectsTo"/> joins, exactly the boxes
-/// <see cref="PipeShape.Boxes"/> hands the raycast and collision. An arm reaches the cell edge and carries no end cap, so
-/// two joined pipes meet flush and an arm into a chest stops against it. Faces are lit like the other emitters'
+/// <see cref="PipeShape.Boxes"/> hands the raycast and collision. An arm reaches the cell edge; it carries an end cap
+/// (<see cref="CapsArm"/>) unless it joins a pipe of its kind there, so two joined pipes meet flush with no wall between
+/// them, while an arm into a container smaller than its cell (a quern, a chest, a vat) or a see-through fluid is closed
+/// instead of showing the hollow inside. Faces are lit like the other emitters'
 /// (<see cref="ChunkLighting.EmitterFaceLight"/>), shaded flat, with UVs cropped from the block's tile so the casing
 /// continues from core to arm.
 /// </summary>
@@ -42,16 +44,23 @@ internal static class PipeEmitter
             if ((mask & 1 << face) == 0)
                 Face(vertices, indices, ref indexOffset, basePos, coreMin, coreMax, face, type, lights);
 
-        // Each arm's four walls: every face but the two along its own axis (the end meets its neighbor, the root the core)
+        // Each arm's four walls, never the root (it meets the core) and the end only where it caps
+        var kind = PipeShape.KindOf(padded[pIdx]);
         for (var dir = 0; dir < PipeShape.Directions; dir++)
         {
             if ((mask & 1 << dir) == 0) continue;
             PipeShape.ArmBox(dir, out var min, out var max);
             for (var face = 0; face < PipeShape.Directions; face++)
-                if (face >> 1 != dir >> 1)
+                if (face >> 1 != dir >> 1 || face == dir && CapsArm(kind, ids[dir]))
                     Face(vertices, indices, ref indexOffset, basePos, min, max, face, type, lights);
         }
     }
+
+    /// <summary>Whether an arm of a <paramref name="kind"/> pipe into a cell holding <paramref name="neighbor"/> carries an
+    /// end cap: not where it joins a pipe of its kind (an arm toward one always joins it), nor against a block that hides
+    /// the end anyway (a full opaque cube); everywhere else, a container or a fluid, it does.</summary>
+    internal static bool CapsArm(PipeKind kind, ushort neighbor) =>
+        PipeShape.KindOf(neighbor) != kind && !BlockType.OccludesById[neighbor];
 
     private static void Face(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         Vector3 basePos, Vector3 min, Vector3 max, int face, BlockType type, ReadOnlySpan<FaceLight> lights) =>

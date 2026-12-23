@@ -193,7 +193,7 @@ OpenGLTest/
         ShadowCasterMesh.cs    # the depth-only shadow caster range: solid cube faces merged ignoring texture/AO/light, solid
                                #   sub-cell rectangles (tree wood, snow) coalesced, two-sided twins drawn once; the fins laid out as the camera range's tail
         BeamEmitter.cs         # a timber beam cell from the padded snapshot: body along its axis + a stub to each beam pointing at it
-        PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, no end caps
+        PipeEmitter.cs         # a pipe cell from the padded snapshot: core + an arm per connection, capped except into a joined pipe or an opaque cube
         PaneEmitter.cs         # a pane cell from the padded snapshot: post + arms, no face between
                                #   connected panes, caps culled against a same-shaped pane above/below
         StackEmitter.cs        # the stack-block emitters: pebble piles, branch piles, layered snow

@@ -1,0 +1,60 @@
+{
+  // Pipe arm end caps: run with VOXEL_SCRIPT=visual-examples/pipe-ends.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // in visual/pipe-ends/. On the grass of machines.json (ground 13): a wooden chest, an item pipe and a quern in a row
+  // with a second pipe east of the quern; an anvil with an item pipe east of it; a water source with fluid pipes east of
+  // and above it; and a quern hanging in the air with an item pipe on each of its six sides. Every arm into a container
+  // or the water ends in a cap, so no shot looks into a hollow pipe. Views: from the south-east ("se"), the
+  // north-west ("nw"), low along the chest row ("row"), from under the hanging quern ("below"), over the water ("water"),
+  // then close from the container side of each arm ("quern-east-arm", "quern-west-arm", "anvil-arm", "hanging").
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [150.5, 18.6, 281.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "setblock", "pos": [144, 14, 274], "block": "wooden_chest" },
+    { "op": "setblock", "pos": [145, 14, 274], "block": "item_pipe" },
+    { "op": "setblock", "pos": [146, 14, 274], "block": "quern" },
+    { "op": "setblock", "pos": [147, 14, 274], "block": "item_pipe" },
+    { "op": "setblock", "pos": [150, 14, 274], "block": "anvil" },
+    { "op": "setblock", "pos": [151, 14, 274], "block": "item_pipe" },
+    { "op": "setblock", "pos": [154, 14, 274], "block": "water" },
+    { "op": "setblock", "pos": [155, 14, 274], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [156, 14, 274], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [154, 15, 274], "block": "fluid_pipe" },
+    { "op": "setblock", "pos": [148, 18, 270], "block": "quern" },
+    { "op": "setblock", "pos": [147, 18, 270], "block": "item_pipe" },
+    { "op": "setblock", "pos": [149, 18, 270], "block": "item_pipe" },
+    { "op": "setblock", "pos": [148, 18, 269], "block": "item_pipe" },
+    { "op": "setblock", "pos": [148, 18, 271], "block": "item_pipe" },
+    { "op": "setblock", "pos": [148, 19, 270], "block": "item_pipe" },
+    { "op": "setblock", "pos": [148, 17, 270], "block": "item_pipe" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "teleport", "pos": [154.5, 19.6, 279.5], "yaw": -125, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "se", "hideHud": true },
+    { "op": "teleport", "pos": [141.5, 20.6, 265.5], "yaw": 40, "pitch": -25 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "nw", "hideHud": true },
+    { "op": "teleport", "pos": [149.5, 15.2, 277.5], "yaw": -110, "pitch": -12 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "row", "hideHud": true },
+    { "op": "teleport", "pos": [150.5, 15.0, 273.5], "yaw": -125, "pitch": 30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "below", "hideHud": true },
+    { "op": "teleport", "pos": [157.5, 16.0, 276.5], "yaw": -150, "pitch": -25 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "water", "hideHud": true },
+    { "op": "teleport", "pos": [145.3, 15.4, 276.2], "yaw": -45, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "quern-east-arm", "hideHud": true },
+    { "op": "teleport", "pos": [147.7, 15.4, 276.2], "yaw": -135, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "quern-west-arm", "hideHud": true },
+    { "op": "teleport", "pos": [149.3, 15.4, 276.2], "yaw": -45, "pitch": -22 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "anvil-arm", "hideHud": true },
+    { "op": "teleport", "pos": [146.0, 19.2, 272.6], "yaw": -50, "pitch": -15 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "hanging", "hideHud": true }
+  ]
+}
