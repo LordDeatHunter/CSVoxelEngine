@@ -1,4 +1,5 @@
-"""Shared machinery of the low-poly model generators (generate-fish-art.py, generate-king-crab-model.py). Writes nothing.
+"""Shared machinery of the low-poly model generators (generate-fish-art.py, generate-king-crab-model.py,
+generate-saddle-art.py). Writes nothing.
 
 A Rig collects bones and mesh parts and lays every face out flat: a face's UVs are its own plane at a fixed number of
 texels per unit, so no texel is ever stretched, however tapered the part. A painter is a function of one Texel (its
@@ -59,8 +60,9 @@ def rotate(p, degrees, origin=(0, 0, 0)):
 
 
 class Rig:
-    def __init__(self, name, skin, density):
-        self.name, self.skin, self.density = name, skin, density
+    def __init__(self, name, skin, density, top=0):
+        """top: the first skin row the rig may paint, for parts that share another model's skin."""
+        self.name, self.skin, self.density, self.top = name, skin, density, top
         self.bones, self.parts = [], []
 
     def bone(self, name, origin, parent=None):
@@ -157,7 +159,8 @@ class Rig:
 
         sheet = Image.new("RGBA", (self.skin, self.skin), CLEAR)
         uvs = {}
-        shelf = x = y = 0
+        shelf = x = 0
+        y = self.top
         for item in sorted(placed, key=lambda i: (-i[10][1], i[0], i[1])):
             index, f, label, corners, normal, right, down, flat, left, up, (w, h) = item
             if x + w > self.skin:
