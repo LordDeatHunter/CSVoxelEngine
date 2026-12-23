@@ -5,7 +5,7 @@ File tree (part 4 of 4): DevStudio, the dedicated server, the wiki exporter, the
 ```
 .github/workflows/                    # CI: wiki.yml builds and deploys the wiki; release.yml publishes win/linux zips of the game
                                       #   and server to a GitHub Release when a pushed commit message has [release] (dev-tools.md, "Releases")
-OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES and QUESTS tabs)
+OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, ENTITIES, TREES, MACHINES and QUESTS tabs)
   VoxelEngine.DevStudio.csproj        # the project file (references the game project)
   GlobalUsings.cs                     # VoxelEngine.Core and the Shader alias
   AnimationClock.cs                   # the playback controls of DevStudio's timeline
@@ -13,6 +13,7 @@ OpenGLTest.DevStudio/                 # the preview and authoring tool (ITEMS, E
                                       #   so what the scene previews: the player holding an item
   DebugSceneRenderer.cs               # a minimal standalone renderer for DevStudio: content registry, block atlas
   EntityPreviewState.cs               # GL-free state of the ENTITIES tab
+  MachinePreviewState.cs              # GL-free state of the MACHINES tab: a power block's parts on the timeline (run, idle, stopped)
   DevStudioProgram.cs                 # standalone DevStudio entry point: a window showing the player model holding the selected item
   DevStudioUi.cs                      # immediate-mode UI for DevStudio in the game's look: the tab chips and grid on the left,
                                       #   the tab's right panel, the animation dock (mode chips over the timeline)
@@ -139,7 +140,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   effects (OnHitEffectsTests); its own helper
                                #   SupportTestWorld
   DevStudio/                   # the OpenGLTest.DevStudio project: the timeline, the
-                               #   preview states, the display editor and its JSON writer, the quest editor
+                               #   preview states (the machines' among them), the display editor and its JSON writer, the quest editor
                                #   and the quest writer
   Items/                       # item uses (acorn, firestarter, heal, grow-tree,
                                #   timed use), the staff slot binding and the hierarchy; its own helper StubItemUseWorld

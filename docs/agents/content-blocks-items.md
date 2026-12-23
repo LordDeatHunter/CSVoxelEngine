@@ -786,8 +786,20 @@ their UV spans, including the rotated parts.
 Minecraft Java block-model format, i.e. what BlockBench exports: `parent` (chained, cycles
 rejected), `textures` (`#var` refs, child entries overriding the parent's) and `elements[]` with
 `from`/`to` in 0..16, optional `rotation {origin, axis, angle, rescale}`, `shade`, and `faces`
-carrying `uv`, `texture`, `cullface` and `rotation`. On a spinning power block, an element may set
-`"stationary": true` to follow the shaft axis without rotating with it. This flag has no effect on other blocks. `tintindex`, `display`, `ambientocclusion`
+carrying `uv`, `texture`, `cullface` and `rotation`. A power block's model may name moving **parts**: a top-level
+`"parts": { "<name>": { "motion": "turn" | "slide" | "rock" | "squeeze", "axis": "x" | "y" | "z", "origin": [x, y, z],
+"ratio", "travel", "drive": "network" | "work", "curve": "crank" | "sine" | "hammer" | "stamp" | "puff" | "press",
+"offset", "rest" } }` and `"part": "<name>"` on each element that belongs to one (`ModelPart`, `ModelPartParser`, which
+refuses an unknown part name, a slide, rock or squeeze without `travel` and a squeeze outside 0..1; `BakedQuad.Part`).
+The defaults are a turn about z through the cell center (origin `[8, 8, 8]`, in the model's 1/16 units) at ratio 1,
+driven by the network: `"parts": { "rotor": {} }` is a plain rotor. `travel` is 1/16 units for a slide, degrees for a
+rock and the share squeezed away (toward the origin, along the axis) for a squeeze; `ratio` multiplies the turn or the
+cycles (a saw blade's 3, a gearbox's fast end 2, a cam shaft's 0.5); `drive: "work"` follows the machine's work cycle
+instead of the network's angle; `offset` shifts the part along its curve (three stamps a third apart) and `rest` is the
+point of the cycle at which the part stands as the model draws it, so the authored pose is one frame of the motion.
+An element without a part is the block's still housing. A part's face must not lie in the same plane as a housing face
+looking the same way (the two are drawn by different passes and would z-fight): inset one of them. Parts have no
+effect on a block without a `power` object. `tintindex`, `display`, `ambientocclusion`
 and `gui_light` are ignored. Texture refs are normalized by stripping `minecraft:` and any
 leading `block/` or `blocks/`, then looked up as an atlas tile.
 

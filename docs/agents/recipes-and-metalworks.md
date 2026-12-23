@@ -514,11 +514,16 @@ is no wrought iron: the bloom is the forge metal.
 `PowerProfile`, `BlockSchemaParser.ParsePower`; the output, 0..4, and the capacity only on a source, the draw only on a
 machine, both above 0 and at most `PowerProfile.MaxLoad`) makes it a power block: it needs `facing: horizontal` and
 `axisFromFace` (upright on a floor or ceiling, or lying out of the wall it is placed against: the axis it turns about,
-`PowerNetworks.AxisOf`), and all but machines, gearboxes and hubs have rotating parts (`PowerProfile.Spins`).
-The chunk skips these blocks. `StationPasses.RenderPower` draws the rotor around local Z at the network angle
-and lays it along the cell axis. Elements marked `stationary` follow only the axis, so the steam engine's
-bed and cylinder stand still while its flywheel turns. `BlockCubeCache.GetPower` keeps the full-size world
-meshes separate from scaled inventory copies for oversized rotors such as windmill sails.
+`PowerNetworks.AxisOf`). What moves on one is its model's **parts** (the `parts` schema and its motions are in
+"Models" in `content-blocks-items.md`; the pose rules and the pace in "Machine motion" in `animation.md`): the chunk
+meshes a power block's elements that name no part (a casing, a bed, a frame) with the light, shadows and reflections
+of any other model block, leaves the part elements out (`VoxelEmitter`, the cell recorded in `Chunk.PartCells`), and
+`PowerPartPasses` (`StationPasses.PowerParts`) draws each part posed at its cell, instanced per part and lit at the
+cell, in the entity pass and as a shadow caster (not in the water reflection, like the chests). A shaft, crank, wheel
+or windmill is one part, so the chunk draws nothing of it; a gearbox turns its fast and slow stubs, a hub one stub
+pair per axis. The item icon, the held and dropped item and the place and break pop show the whole model as authored
+(`BlockPopGeometry.TryBuild` pops such a cell as its static model), and `BlockCubeCache` still scales an oversized
+rotor's icon down (`PowerDisplayScale`).
 `PowerNetworks.Build` (GL-free, deterministic) joins a
 block to the block in the next cell along its own axis, either way, when that one lies along the same axis (a shaft carries
 the turn end to end; two side by side or across never touch), and a machine to a block on any of its six sides that lies
@@ -576,8 +581,8 @@ own snapshot as before (`QuernTests`). `PowerTests`, the crank, quern and clutch
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
 power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
-the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), but stand still:
-the chunk draws them and `PowerManager.PowerView` skips them; `PowerManager.Machines()` lists each with its network's speed.
+the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), and their casings stand
+still while their parts work ("Machine motion" in `animation.md`); `PowerManager.Machines()` lists each with its network's speed.
 Each kind's recipes are `MachineRecipes.For` (GL-free, a fixed order, so an index means the same everywhere; each a
 `MachineRecipe`: accepted inputs, an input count a unit, the result and byproducts): a `stamp_mill`'s are the quern's
 `recipes/crush` (every unit), a `sawmill`'s are all woodworking: its own `recipes/saw` (the quern's schema with byproducts:
@@ -616,7 +621,8 @@ what it makes; `MachineTests`, `visual-examples/assembler.json`). A `mechanical_
 strokes every `BellowsStrokeSeconds` at speed 1, each stroke a press of `BellowsStrokeFallBlocks` through the same
 `World.PumpBellowsAt` a landing body uses (`BloomeryManager.PressBellows`, `KilnManager.PressBellows`). What a machine holds
 is saved (`StationSaveData.Machines`) and rides the station snapshot ahead of the machines' side roles
-(`MachineManager.WriteNet`/`ReadNet`, protocol 117), so a client's look-at label reads the same: a stamp mill or sawmill shows
+(`MachineManager.WriteNet`/`ReadNet`, protocol 117; since protocol 148 the stroke clocks of the bellows, trip hammers
+and assemblers follow the picks, so a client's hammer falls with the server's hit), so a client's look-at label reads the same: a stamp mill or sawmill shows
 what it holds and how many after that item's icon (`LookLabelState.DetailIcon`; or that it is empty) and a bar of the
 unit's progress captioned with its network's speed ("... into <result>" or "makes <result>" once a recipe is picked),
 a bellows its speed (`StationBars.Machine`/`MachineDetail`); a quern

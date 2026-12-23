@@ -364,6 +364,7 @@ OpenGLTest/
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
+      MachineMotionConfig.cs   # the machines' moving parts: the hammer, stamp, bellows and press strokes' shares, the catch-up limits
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
                                #   length and frames, prop and rope drops
@@ -483,6 +484,8 @@ OpenGLTest/
         WoodLootBand.cs        # one thickness band of a tree_wood block's loot (self or a table)
       Models/                  # Minecraft model format and Blockbench projects: parents, baking, quads
         ModelBaker.cs, BakedModel.cs, BakedQuad.cs  # elements -> atlas-ready quads + full-cube flags
+        ModelPart.cs, ModelPartParser.cs  # a model's moving parts (`parts`): motion, axis, origin, ratio, travel, drive, curve
+        PartPose.cs            # GL-free: a part's matrix from the cell's turn and the machine's work cycle, laid into any placed shape
         HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
         BbmodelGeometry.cs     # rotated boxes and triangle/quad meshes, per-corner UVs and rest bounds
