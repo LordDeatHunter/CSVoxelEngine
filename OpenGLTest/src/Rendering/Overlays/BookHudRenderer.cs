@@ -24,6 +24,10 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     private const float CardWidth = 300f;
     private const float CardHeight = 68f;
     private const float CardShare = 0.27f;
+    // From the card's left edge to its text (the color bar, the icon, a gap), and the room right of the text
+    private const float CardTextLeft = 78f;
+    private const float CardPadding = 16f;
+    private const string LearnedTitle = "ASPECT LEARNED";
     private const float AspectIcon = 22f;
     private const float AspectGap = 12f;
 
@@ -73,19 +77,24 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     {
         if (ui.Font == null || toasts.Current is not { } orb || toasts.Alpha <= 0.004f) return;
         var color = ColorOf(orb.Aspect);
-        var card = new UiRect(new Vector2(ui.ScreenCenter.X, ui.ScreenSize.Y * CardShare), new Vector2(CardWidth, CardHeight));
+        var name = orb.IsGreater ? $"Greater {orb.Aspect.Name}" : orb.Aspect.Name;
+        // The card grows to hold its title and the aspect's name, whatever the fonts measure
+        var textWidth = ui.MeasureTextWidth(LearnedTitle, ui.CountScale);
+        using (ui.UseFont(UiFont.Body))
+            textWidth = float.Max(textWidth, ui.MeasureTextWidth(name, ui.CountScale));
+        var width = float.Max(CardWidth, CardTextLeft + textWidth + CardPadding);
+        var card = new UiRect(new Vector2(ui.ScreenCenter.X, ui.ScreenSize.Y * CardShare), new Vector2(width, CardHeight));
         ui.SetOverlay(new Vector2(0f, (1f - toasts.Alpha) * 10f), toasts.Alpha);
         ui.Bevel.Raised(card, Bevels.PanelOpaque);
         ui.DrawRect(new Vector2(card.Left + 8f, card.Center.Y), new Vector2(4f, card.Size.Y - 16f), color);
         var iconCenter = new Vector2(card.Left + 16f + 26f, card.Center.Y);
         if (ui.AspectIcons.Of(orb.Aspect) is var icon and not 0)
             ui.DrawTexture(iconCenter, new Vector2(48f), icon);
-        var textLeft = iconCenter.X + 36f;
-        ui.DrawTextCenteredY("ASPECT LEARNED", textLeft, card.Center.Y - 14f, ui.CountScale, color);
+        var textLeft = card.Left + CardTextLeft;
+        ui.DrawTextCenteredY(LearnedTitle, textLeft, card.Center.Y - 14f, ui.CountScale, color);
         using (ui.UseFont(UiFont.Body))
         {
-            var title = ui.FitLine(orb.IsGreater ? $"Greater {orb.Aspect.Name}" : orb.Aspect.Name, ui.CountScale, card.Right - textLeft - 12f);
-            ui.DrawTextCenteredY(title.Text, textLeft, card.Center.Y + 14f, title.Scale, Rgba.White);
+            ui.DrawTextCenteredY(name, textLeft, card.Center.Y + 14f, ui.CountScale, Rgba.White);
         }
         ui.ClearOverlay();
     }

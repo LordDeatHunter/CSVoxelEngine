@@ -128,19 +128,76 @@ def page_block(surface):
     return paint
 
 
-def patch_of_light(u, v):
-    """The cover's broad soft light, as on the sprite: 2 in the lit patch, 0 in the dull corners, 1 between. u and
-    v run 0..1 across and down the cover."""
-    lit = (u - 0.56) ** 2 / 0.16 + (v - 0.36) ** 2 / 0.09
-    if lit < 1.0:
-        return 2
-    dull = min((u - 0.08) ** 2 + (v - 0.92) ** 2, (u - 0.95) ** 2 / 2.5 + (v - 0.98) ** 2)
-    return 0 if dull < 0.075 else 1
+# The covers' leather, one digit per sprite-sized pixel (two texels a side, so the 3D book's pixels are as large as the
+# sprite's at the same book size): the index into LEATHER. Drawn after the sprite: a broad ragged light patch along the
+# top edge, smaller ones lower down, the dark tone stepping in toward the bottom and one corner, the outline cutting
+# each corner. The two covers differ.
+LEATHER_FRONT = [
+    "00000000000000000000",
+    "00123333333333322100",
+    "01233333333333332210",
+    "02333333333333322210",
+    "02333333333322222110",
+    "02233333332222222110",
+    "02223333222223322110",
+    "02222332222233322110",
+    "02222222222222221110",
+    "01222222222222221110",
+    "01122222222222211110",
+    "01122222222222111110",
+    "01222222222222111110",
+    "02233222222222211110",
+    "02333322222222211110",
+    "02333332222222111110",
+    "02233332222221111110",
+    "01223322222221111110",
+    "01122222222211111110",
+    "01112222221111111110",
+    "01111222211111221110",
+    "01111122111112221110",
+    "01111111111111211110",
+    "01111111111111111100",
+    "00111111111111111100",
+    "00000000000000000000",
+]
+LEATHER_BACK = [
+    "00000000000000000000",
+    "00223333333322111100",
+    "02333333333332211110",
+    "02333333333333221110",
+    "02233333333333222110",
+    "02222333333332222110",
+    "01222223333322222110",
+    "01122222332222222110",
+    "01122222222222222110",
+    "01222222222222221110",
+    "02223322222222221110",
+    "02233332222222211110",
+    "02233333222222211110",
+    "02223333222222111110",
+    "01222332222233211110",
+    "01122222222333321110",
+    "01122222222333221110",
+    "01112222222232211110",
+    "01111222222222111110",
+    "01111122222221111110",
+    "01122112222211111110",
+    "01222111221111111110",
+    "01122111111111111110",
+    "01111111111111111100",
+    "00111111111111111100",
+    "00000000000000000000",
+]
+# The spine's leather down its length, by the same pixels
+LEATHER_SPINE = "01223332222122211111122110"
+PIXEL = 2
+assert all(len(row) == 20 for row in LEATHER_FRONT + LEATHER_BACK) and len(LEATHER_FRONT) == len(LEATHER_BACK) == 26
+assert len(LEATHER_SPINE) == 26
 
 
-# The sprite's emblem straightened (its light rim, the dark pinwheel arms, the bright heart), each of its pixels two
-# texels wide so it sits on the cover as large as it does in the sprite; one string per row, . for bare leather
-EMBLEM_SPRITE = [
+# The sprite's emblem straightened (its light rim, the dark pinwheel arms, the bright heart), in the leather's pixels;
+# one string per row, . for bare leather
+EMBLEM = [
     "...eeeee...",
     "..eeffgee..",
     ".eefffigee.",
@@ -152,40 +209,30 @@ EMBLEM_SPRITE = [
     "..eegffee..",
     "...eeeee...",
 ]
-EMBLEM = ["".join(c * 2 for c in row) for row in EMBLEM_SPRITE for _ in range(2)]
 EMBLEM_COLORS = {"e": EMBLEM_RIM, "f": EMBLEM_RING, "g": EMBLEM_BODY, "i": EMBLEM_HEART}
 
 
-def plain_leather(x, y, w, h):
-    edge = min(x, y, w - 1 - x, h - 1 - y)
-    # Soft corners: the outline cuts each corner
-    corner = min(x, w - 1 - x) + min(y, h - 1 - y)
-    if edge == 0 or corner <= 1:
-        return LEATHER[0]
-    return LEATHER[1 + patch_of_light(x / (w - 1), y / (h - 1))]
-
-
-def cover(emblem):
-    """A cover: plain leather with the sprite's broad patch of light outside, dull leather inside, and on the front
-    cover the emblem in the middle of the outside."""
+def cover(leather, emblem):
+    """A cover: the sprite's leather outside (with the emblem in the middle of the front cover), dull leather inside."""
     def paint(face, x, y, w, h, ax, ay):
         if face == "south":
             edge = min(x, y, w - 1 - x, h - 1 - y)
             return LEATHER[0] if edge == 0 else LEATHER[1]
         if face != "north":
-            return LEATHER[0] if (x + y) % 7 == 0 else LEATHER[1]
+            return LEATHER[0]
+        px, py = x // PIXEL, y // PIXEL
         if emblem:
-            ex, ey = x - (w - len(EMBLEM[0])) // 2, y - (h - len(EMBLEM)) // 2
+            ex, ey = px - (w // PIXEL - len(EMBLEM[0])) // 2, py - (h // PIXEL - len(EMBLEM)) // 2
             if 0 <= ey < len(EMBLEM) and 0 <= ex < len(EMBLEM[0]) and EMBLEM[ey][ex] != ".":
                 return EMBLEM_COLORS[EMBLEM[ey][ex]]
-        return plain_leather(x, y, w, h)
+        return LEATHER[int(leather[py][px])]
     return paint
 
 
 def spine(face, x, y, w, h, ax, ay):
-    """The spine: the cover's leather, a tone darker."""
-    edge = min(y, h - 1 - y)
-    return LEATHER[0] if edge == 0 else LEATHER[1]
+    """The spine: the covers' leather running down its length."""
+    along = (y if h > w else x) // PIXEL
+    return LEATHER[int(LEATHER_SPINE[min(along, len(LEATHER_SPINE) - 1)])]
 
 
 BOOK = {
@@ -195,8 +242,8 @@ BOOK = {
     "group": "Book",
     "cubes": [
         # The reader's left hand holds the front cover, which carries the emblem
-        ("cover_left", (-42, -26, -2), (-2, 26, 0), cover(True)),
-        ("cover_right", (2, -26, -2), (42, 26, 0), cover(False)),
+        ("cover_left", (-42, -26, -2), (-2, 26, 0), cover(LEATHER_FRONT, True)),
+        ("cover_right", (2, -26, -2), (42, 26, 0), cover(LEATHER_BACK, False)),
         ("spine", (-2, -26, -3), (2, 26, -1), spine),
         ("pages_left", (-38, -24, 0), (-2, 24, 4), page_block(left_page)),
         ("pages_right", (2, -24, 0), (38, 24, 4), page_block(right_page)),
@@ -262,6 +309,19 @@ def page_sheet(x, y):
 MENU_W, MENU_H = 240, 156
 
 
+def menu_leather(x, y):
+    """The menu cover's rim in the sprite's manner: light along the top, dark toward the foot and the right, the
+    middle tone between, each breaking into the next in uneven runs."""
+    run = hash2((x + 2 * y) // 7, 0, 41) % 3 == 0
+    if y < 6:
+        return 2 if run else 3
+    if x > MENU_W - 8 or y > MENU_H - 7:
+        return 2 if run else 1
+    if y < MENU_H // 2:
+        return 3 if run else 2
+    return 1 if run else 2
+
+
 def menu_sheet(x, y):
     """The menu's open book, the held one seen from straight above: the plain leather cover round two bare pages,
     the page block's checkered edges at the sides and the foot, and the gutter down the middle."""
@@ -275,7 +335,7 @@ def menu_sheet(x, y):
     if not inside:
         if edge == 0 or corner < 5:
             return LEATHER[0] + (255,)
-        return LEATHER[1 + patch_of_light(x / (MENU_W - 1), y / (MENU_H - 1))] + (255,)
+        return LEATHER[menu_leather(x, y)] + (255,)
     gutter = abs(x - 119.5)
     if gutter < 1:
         return LEATHER[0] + (255,)
