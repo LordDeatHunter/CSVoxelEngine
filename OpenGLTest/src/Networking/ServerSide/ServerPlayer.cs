@@ -722,5 +722,6 @@ public sealed class ServerPlayer : IMobTarget
         RespawnEye = RespawnEye is { } r ? [r.X, r.Y, r.Z] : null,
         Inventory = Inventory.Export(),
         Quests = Quests.Export(),
+        Arcana = Inventory.Arcana.Export(),
     };
 }

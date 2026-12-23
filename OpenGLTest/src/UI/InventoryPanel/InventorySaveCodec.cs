@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.Saves;
@@ -33,7 +34,7 @@ public static class InventorySaveCodec
     [
         typeof(DurabilityComponent), typeof(CrucibleComponent), typeof(DisplayNameComponent),
         typeof(CooldownComponent), typeof(StaffComponent), typeof(ModifiersComponent), typeof(LanternComponent),
-        typeof(RodBait),
+        typeof(RodBait), typeof(StaffCirclesComponent), typeof(OrbFillComponent),
     ];
 
     /// <inheritdoc cref="Inventory.Export"/>
@@ -109,13 +110,16 @@ public static class InventorySaveCodec
         }
         if (stack.Item.CrucibleCapacityMl > 0)
             tool.Crucible = CrucibleSaveCodec.Export(stack.Get<CrucibleComponent>());
-        if (stack.Item is StaffItem staff && stack.Get<StaffComponent>() is var spells && spells != default)
+        if (stack.Item is StaffItem staff && stack.Get<StaffComponent>() is var spells
+            && ArcanaStackCodec.ExportCircles(stack.Get<StaffCirclesComponent>()) is var circles
+            && (spells != default || circles != null))
         {
             var slots = new List<List<string>?>(staff.Slots);
             for (var i = 0; i < staff.Slots; i++)
                 slots.Add(spells.IsBound(i) ? spells.PartsAt(i).ToList() : null);
-            tool.Staff = new PlayerSaveData.StaffData { Slots = slots, Selected = spells.Selected };
+            tool.Staff = new PlayerSaveData.StaffData { Slots = slots, Selected = spells.Selected, Circles = circles };
         }
+        tool.Orb = ArcanaStackCodec.ExportFill(stack);
         if (stack.Has<ModifiersComponent>())
             tool.Rolled = ExportRolled(stack.Get<ModifiersComponent>());
         if (LanternState.Of(stack) is { } lantern) tool.Lantern = LanternCodec.Export(lantern);
@@ -155,7 +159,11 @@ public static class InventorySaveCodec
         if (item.CrucibleCapacityMl > 0 && tool.Crucible is { } crucible)
             stack.Set(CrucibleSaveCodec.Import(crucible, item.CrucibleCapacityMl, dropped));
         if (item is StaffItem staffItem && tool.Staff is { } staffData)
+        {
             RestoreStaff(stack, staffItem, staffData, tool.Name, dropped);
+            ArcanaStackCodec.ImportCircles(stack, staffItem, staffData.Circles, tool.Name, dropped);
+        }
+        ArcanaStackCodec.ImportFill(stack, tool.Orb, dropped);
         if (item is GearItem && tool.Rolled is { } rolled)
             RestoreRolled(stack, rolled, tool.Name, dropped);
         if (item.Rod != null && tool.Bait is { Count: > 0 } bait)

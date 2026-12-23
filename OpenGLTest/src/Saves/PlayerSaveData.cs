@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Saves;
@@ -48,6 +49,10 @@ public sealed class PlayerSaveData
 
     /// <summary>The player's quest progress; null when the save predates quests (nothing done yet).</summary>
     public QuestSaveData? Quests { get; set; }
+
+    /// <summary>The player's study of the new magic (<see cref="Magic.Arcana.ArcanaStudy"/>); null in a save from before it.
+    /// Beside the inventory rather than in it, so the inventory's wire snapshot does not carry it.</summary>
+    public ArcanaSaveData? Arcana { get; set; }
 
     /// <summary>Every pool, every tool instance and the hotbar layout.</summary>
     public sealed class InventoryData
@@ -153,6 +158,11 @@ public sealed class PlayerSaveData
         /// <summary>A staff's bound spells; only written for a staff with something bound or selected.</summary>
         public StaffData? Staff { get; set; }
 
+        /// <summary>A partly filled orb's gas (<see cref="Magic.Arcana.OrbFillComponent"/>); only written for one. Left
+        /// out of the JSON when null, so the inventory's wire form is unchanged for everything else.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public OrbFillData? Orb { get; set; }
+
         /// <summary>A player rename, or null for the definition name.</summary>
         public string? CustomName { get; set; }
 
@@ -211,6 +221,20 @@ public sealed class PlayerSaveData
 
         /// <summary>The selected slot.</summary>
         public int? Selected { get; set; }
+
+        /// <summary>The spell circles bound per slot (<see cref="Magic.Arcana.StaffCirclesComponent"/>), each as its text
+        /// form (<c>earth:fire,_,_,_</c>), null for an empty slot. Left out of the JSON when no circle is bound, so today's
+        /// binding and the inventory's wire form are unchanged by it.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<string?>? Circles { get; set; }
+    }
+
+    /// <summary>A partly filled orb's gas: the aspect id and the units.</summary>
+    public sealed class OrbFillData
+    {
+        public string? Aspect { get; set; }
+
+        public int Amount { get; set; }
     }
 
     /// <summary>One hotbar slot: a tool instance reference or a stackable name (null = empty).</summary>
