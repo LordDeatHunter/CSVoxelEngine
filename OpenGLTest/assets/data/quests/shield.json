@@ -1,9 +1,9 @@
 {
   "title": "Hold the Line",
-  "description": "Six planks on a branch make a wooden shield. In your offhand it raises a guard while you hold right-click, turning heavy blows and arrows for a little stamina.",
+  "description": "At a workbench with a saw on it, six planks on a branch make a wooden shield. In your offhand it raises a guard while you hold right-click, turning heavy blows and arrows for a little stamina.",
   "icon": "item/wooden_shield",
-  "pos": [-11.5, -1.5],
-  "parents": ["planks"],
+  "pos": [7.5, 2.5],
+  "parents": ["saw_bench"],
   "requirements": [
     { "type": "craft", "item": "item/wooden_shield" }
   ]

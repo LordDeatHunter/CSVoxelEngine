@@ -1,0 +1,97 @@
+{
+  // Workbench upgrades: run with VOXEL_SCRIPT=visual-examples/workbench-upgrades.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/workbench-upgrades/. On workbench.json's grass (ground 13) a flier sets a bench down, films it
+  // plain, opens the Wooden Gear's craft card (it asks for a workbench with a saw), lays the handsaw on the bench with a
+  // right-click (the main half shows it), films the card again (the saw line is gone), clamps the King's Jaw on (the side
+  // half shows it), films the bench with both from the front and the side and the Goggles card, then takes the jaw back
+  // with a crouched empty hand. Creative, so the clicks spend nothing. Every click after the first aims from the plain
+  // shot's pose, whose ray meets the main half (the first click replaced tall grass, so the bench sits a cell past it).
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [148.5, 15.4, 279.5], "yaw": -90, "pitch": -40 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "give", "block": "workbench", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "plain", "hideHud": true },
+
+    // The card of a saw recipe beside a plain bench
+    { "op": "wait", "seconds": 1 },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "tab", "tab": "crafting" },
+    { "op": "search", "text": "wooden gear", "clear": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "row", "row": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "card-no-saw" },
+    { "op": "panel", "open": false },
+    { "op": "wait", "seconds": 0.3 },
+
+    // The saw goes on
+    { "op": "select", "slot": 2 },
+    { "op": "give", "block": "item/bronze_handsaw", "count": 1 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "saw", "hideHud": true },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "tab", "tab": "crafting" },
+    { "op": "search", "text": "wooden gear", "clear": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "row", "row": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "card-with-saw" },
+    { "op": "search", "text": "goggles", "clear": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "row", "row": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "card-no-jaw" },
+    { "op": "panel", "open": false },
+    { "op": "wait", "seconds": 0.3 },
+
+    // The jaw goes on: both
+    { "op": "select", "slot": 3 },
+    { "op": "give", "block": "item/kings_jaw", "count": 1 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "select", "slot": 9 },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "both", "hideHud": true },
+    { "op": "teleport", "pos": [151.8, 15.4, 280.8], "yaw": -130, "pitch": -25 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "both-side", "hideHud": true },
+    { "op": "panel", "open": true },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "tab", "tab": "crafting" },
+    { "op": "search", "text": "goggles", "clear": true },
+    { "op": "wait", "seconds": 0.2 },
+    { "op": "row", "row": 1 },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "card-with-jaw" },
+    { "op": "panel", "open": false },
+    { "op": "wait", "seconds": 0.3 },
+
+    // A crouched empty hand takes the last one (the jaw) back
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "select", "slot": 9 },
+    { "op": "place", "sneak": true },
+    { "op": "teleport", "pos": [148.5, 15.2, 280.2], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "jaw-taken-back", "hideHud": true }
+  ]
+}

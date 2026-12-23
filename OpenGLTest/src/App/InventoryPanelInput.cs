@@ -524,9 +524,10 @@ internal sealed class InventoryPanelInput
 
     /// <summary>Types <paramref name="text"/> into the item search (or, after a crafting tab step, the recipe search)
     /// as the keyboard would, focusing it first.</summary>
-    internal void TypeSearch(string text)
+    internal void TypeSearch(string text, bool clear)
     {
         inventoryView.Focus = _scenarioRecipes ? InventoryFocus.RecipeSearch : InventoryFocus.Search;
+        if (clear) (_scenarioRecipes ? inventoryView.RecipeSearch : inventoryView.Search).Clear();
         foreach (var c in text)
             HandleInventoryType(c);
     }

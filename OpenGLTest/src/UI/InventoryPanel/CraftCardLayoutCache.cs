@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Interaction;
 using VoxelEngine.Rendering.Overlays;
 
 namespace VoxelEngine.UI.InventoryPanel;
@@ -56,12 +57,9 @@ internal sealed class CraftCardLayoutCache(TextMeasure measureHead, TextMeasure 
 
         // The single definition of the card's texts.
         var title = Inventory.DisplayName(recipe.ResultId);
-        // A tool-worked craft names its tool, which wears rather than being spent
-        var makes = recipe.NeedsTool
-            ? $"Makes {recipe.ResultCount} per craft with any {recipe.ToolTag} (1 durability each)"
-            : $"Makes {recipe.ResultCount} per craft";
-        // A station-made craft names its station, which the crafter has to stand by
-        if (recipe.NeedsStation) makes += $" at a {Inventory.DisplayName(recipe.StationId)}";
+        // A station-made craft names its station, which the crafter has to stand by, and the upgrade it must carry
+        var makes = $"Makes {recipe.ResultCount} per craft";
+        if (recipe.NeedsStation) makes += $" {CraftingStations.Where(recipe)}";
         var labels = new string[recipe.Ingredients.Length];
         for (var i = 0; i < labels.Length; i++)
         {

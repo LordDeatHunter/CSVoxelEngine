@@ -1,6 +1,6 @@
 {
   "title": "Saw Teeth",
-  "description": "Cast a bronze saw blade and haft it into a handsaw at the workbench. It saws planks into the wooden gears every first machine turns on.",
+  "description": "Cast a bronze saw blade and haft it into a handsaw. Set on a workbench, it lets the bench saw logs into planks and planks into the wooden gears every first machine turns on.",
   "icon": "item/bronze_handsaw",
   "pos": [4, 4],
   "parents": ["bronze_kit"],

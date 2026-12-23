@@ -252,6 +252,7 @@ internal sealed class RightClickAction
                                                   || Interactions.TryQuernInteract(maxDistance, player)
                                                   || Interactions.TryTakeStandingCrucible(maxDistance, player) || Interactions.TryTakeIngot(maxDistance, player)
                                                   || Interactions.TryKilnInteract(maxDistance, player) || Interactions.TryBloomeryInteract(maxDistance, player)
+                                                  || Interactions.Upgrades.TryUse(maxDistance, player)
                                                   || Interactions.TryWorkStationInteract(maxDistance, player) || Interactions.TryVatInteract(maxDistance, player)
                                                   || Interactions.TryCastInteract(maxDistance, player)
                                                   || Interactions.Smeltery.TryFaucet(maxDistance, player)

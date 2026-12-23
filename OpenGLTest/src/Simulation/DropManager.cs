@@ -221,11 +221,15 @@ public class DropManager
     /// With <paramref name="crush"/> (a hammer broke it) the block drops as the quern would grind it: the block's own crush
     /// recipe's result when the quern takes the block (stone into its pebbles, cobblestone into gravel), else its rolled
     /// loot with every id a quern recipe takes ground into that recipe's result (an ore chunk, <see cref="Crush"/>).
+    /// A crafting station also drops the item of every upgrade its state byte says it carries (a saw on a workbench), so
+    /// every break path (a hand, a blast, a support or fluid pop) hands them back with it.
     /// </summary>
     public void SpawnLoot(ushort blockId, Vector3 blockPosition, int count = 0, int secondary = 0, byte state = 0,
         bool crush = false)
     {
         if (InstanceLoot?.Invoke(blockId, blockPosition) == true) return;
+        foreach (var upgrade in BlockType.ById[blockId]?.Upgrades ?? [])
+            if (upgrade.IsSet(state)) Spawn(upgrade.ItemId, blockPosition);
         _loot.Clear();
         if (crush && ContentRegistry.CrushRecipeForInput(blockId) is { } whole)
         {

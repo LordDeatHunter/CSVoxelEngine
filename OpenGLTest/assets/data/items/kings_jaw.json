@@ -1,0 +1,10 @@
+{
+  // King's Jaw: the Skeleton King's lower jawbone, a guaranteed drop of its own (loot/skeleton_king.json). Clamped to a
+  // workbench (the bench's "jaw" upgrade, blocks/workbench.json) it grips fine work like a vise: the equipment and
+  // accessory recipes (cloud boots, grippy gloves, goggles, the rings and charms) need a bench carrying it. The sprite
+  // and the clamped look (models/block/workbench_side_jaw.json) come from the art batch.
+  "name": "King's Jaw",
+  "description": "The Skeleton King's lower jaw. Clamped to a workbench it grips fine work: rings, charms and enchanted gear.",
+  "texture": "assets/textures/items/kings_jaw.png",
+  "rarity": "rare"
+}

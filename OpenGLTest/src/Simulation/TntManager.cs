@@ -111,17 +111,33 @@ public class TntManager
         if (chunk.ClearBlockAt(cell) == 0) return;
         chunks.UnmarkPlayerPlaced(x, y, z);
         touchedChunks.Add(chunkPos);
+        var partnerCleared = TallBlock.TryClearPartner(chunks, standing, standingState, cell, out var partner);
+        if (partnerCleared) touchedChunks.Add(VoxelCoords.ChunkPosOf(partner));
 
-        drops.SpawnLoot(standing, cell,
-            DropManager.PileCount(standing, standingState),
-            DropManager.PileSecondary(standing, standingState),
-            standingState);
+        DropBlasted(drops, standing, standingState, cell);
 
+        PopAround(chunks, drops, touchedChunks, cell);
+        if (partnerCleared) PopAround(chunks, drops, touchedChunks, partner);
+    }
+
+    private static void PopAround(ChunkManager chunks, DropManager drops, HashSet<Vector3> touchedChunks, Vector3 cell)
+    {
         for (var face = 0; face < 6; face++)
         {
             var next = cell + Chunk.CubeFaces[face].normal;
             PopIfUnsupported(chunks, drops, touchedChunks, (int)next.X, (int)next.Y, (int)next.Z);
         }
+    }
+
+    // What a cleared cell leaves, like a mined block: either half of a two-cell block drops the block once, with the
+    // upgrades its state carries (the other half was cleared with it, TallBlock.TryClearPartner)
+    private static void DropBlasted(DropManager drops, ushort removed, byte state, Vector3 cell)
+    {
+        var dropped = TallBlock.LowerOf(removed);
+        drops.SpawnLoot(dropped, cell,
+            DropManager.PileCount(dropped, state),
+            DropManager.PileSecondary(dropped, state),
+            state);
     }
 
     /// <summary>
@@ -181,6 +197,7 @@ public class TntManager
         var radiusSq = radius * radius;
         var touchedChunks = new HashSet<Vector3>();
         List<(Vector3 Cell, ushort Id)>? blastedLeaves = null;
+        List<Vector3>? clearedPartners = null;
 
         var min = (center - new Vector3(radius)).Floor();
         var max = (center + new Vector3(radius)).Floor();
@@ -212,6 +229,13 @@ public class TntManager
             chunks.UnmarkPlayerPlaced(x, y, z);
             touchedChunks.Add(chunkPos);
 
+            // Half a two-cell block takes its other half with it, even one just outside the sphere
+            if (TallBlock.TryClearPartner(chunks, removed, removedState, new Vector3(x, y, z), out var partner))
+            {
+                touchedChunks.Add(VoxelCoords.ChunkPosOf(partner));
+                (clearedPartners ??= []).Add(partner);
+            }
+
             if (leaves != null && TreeGenerator.IsLeaf(removed))
             {
                 blastedLeaves ??= [];
@@ -228,10 +252,7 @@ public class TntManager
             else
             {
                 // Same loot a mined block would leave (stone drops its pebbles)
-                drops.SpawnLoot(removed, new Vector3(x, y, z),
-                    DropManager.PileCount(removed, removedState),
-                    DropManager.PileSecondary(removed, removedState),
-                    removedState);
+                DropBlasted(drops, removed, removedState, new Vector3(x, y, z));
             }
         }
 
@@ -247,6 +268,9 @@ public class TntManager
             for (var z = (int)min.Z - 1; z <= (int)max.Z + 1; z++)
             for (var y = (int)min.Y - 1; y <= (int)max.Y + 1; y++)
                 PopIfUnsupported(chunks, drops, touchedChunks, x, y, z);
+            // A partner cleared just outside the box held up its own neighbors
+            foreach (var partner in clearedPartners ?? [])
+                PopAround(chunks, drops, touchedChunks, partner);
         }
 
         // Everything loose in range is flung away from the center: the other primed TNT, the drops
@@ -270,6 +294,8 @@ public class TntManager
         for (var x = (int)min.X; x <= (int)max.X; x++)
         for (var z = (int)min.Z; z <= (int)max.Z; z++)
             falling.CheckColumn(chunks, fluids, x, z, (int)min.Y, (int)max.Y + 1);
+        foreach (var partner in clearedPartners ?? [])
+            falling.TryTopple(chunks, fluids, (int)partner.X, (int)partner.Y + 1, (int)partner.Z);
 
         // One box for the whole blast, grown by a block so the water just outside it notices
         fluids.ScheduleBox(min - Vector3.One, max + Vector3.One);

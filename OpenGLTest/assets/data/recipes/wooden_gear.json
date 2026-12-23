@@ -1,9 +1,10 @@
 {
-  // Four planks sawn into a cog: the wooden gear of the hand crank and the water wheel, so the first power needs the
-  // bronze handsaw.
+  // Four planks sawn into a cog: the wooden gear of the hand crank and the water wheel, so the first power needs a
+  // bronze handsaw set on a workbench.
   "result": "item/wooden_gear",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 1,
-  "tool": "saw",
   "ingredients": [
     { "item": "item/plank", "count": 4 }
   ]

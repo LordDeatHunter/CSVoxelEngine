@@ -14,7 +14,8 @@ namespace VoxelEngine.Tests.Simulation.Power;
 
 /// <summary>
 /// The machines' recipe lists and picks (plans/TODO.md P-21): the sawmill works all woodworking (its own recipes and every
-/// one-ingredient recipe the hand saw works, each input once per result); auto works an input by the machine's own recipe
+/// one-ingredient recipe of a workbench with a saw, each input once per result); the assembler works no recipe that needs a
+/// station upgrade, so no machine is an ungated way to one; auto works an input by the machine's own recipe
 /// first; a picked recipe is the only one a machine takes, worked its input count a unit; and the picks ride the station
 /// snapshot, the save and the wrench's intent unchanged.
 /// </summary>
@@ -25,17 +26,28 @@ public sealed class MachineRecipeTests
     private static readonly (int X, int Y, int Z) Cell = (4, 2, 2);
 
     [Fact]
-    public void TheSawmillWorksEveryInputTheHandSawDoesIntoTheSameResultOnce()
+    public void TheSawmillWorksEveryInputASawBenchCutsAloneIntoTheSameResultOnce()
     {
         var sawmill = MachineRecipes.For(MachineKind.Saw);
-        var byHand = ContentRegistry.Recipes.Where(r => r.ToolTag == "saw").ToList();
-        Assert.NotEmpty(byHand);
-        foreach (var recipe in byHand)
-        {
-            Assert.Single(recipe.Ingredients);
-            foreach (var input in recipe.Ingredients[0].AcceptedIds)
-                Assert.Single(sawmill, r => r.ResultId == recipe.ResultId && r.Accepts(input));
-        }
+        var atTheBench = ContentRegistry.Recipes
+            .Where(r => r.Upgrade?.Name == "saw" && r.Ingredients.Length == 1).ToList();
+        Assert.NotEmpty(atTheBench);
+        foreach (var recipe in atTheBench)
+        foreach (var input in recipe.Ingredients[0].AcceptedIds)
+            Assert.Single(sawmill, r => r.ResultId == recipe.ResultId && r.Accepts(input));
+    }
+
+    [Fact]
+    public void NoMachineIsAnUngatedWayToARecipeThatNeedsAnUpgrade()
+    {
+        // The assembler holds a plain workbench: every recipe it works needs no upgrade
+        var gated = ContentRegistry.Recipes.Where(r => r.NeedsUpgrade).Select(r => r.Name).ToHashSet();
+        Assert.NotEmpty(gated);
+        Assert.DoesNotContain(MachineRecipes.For(MachineKind.Assemble), r => gated.Contains(r.Name));
+
+        // The sawmill takes only the saw's own recipes and its machine folder's, never another upgrade's
+        var sawn = ContentRegistry.Recipes.Where(r => r.NeedsUpgrade && r.Upgrade!.Name != "saw").Select(r => r.Name);
+        Assert.DoesNotContain(MachineRecipes.For(MachineKind.Saw), r => sawn.Contains(r.Name));
     }
 
     [Fact]

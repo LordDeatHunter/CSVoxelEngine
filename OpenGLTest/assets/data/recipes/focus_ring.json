@@ -1,5 +1,7 @@
 {
   "result": "item/focus_ring",
+  "station": "block/workbench",
+  "upgrade": "jaw",
   "count": 1,
   "ingredients": [
     { "item": "item/sterling_ring", "count": 2 },

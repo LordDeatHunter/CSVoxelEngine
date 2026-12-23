@@ -262,7 +262,7 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
 
             case "search":
-                RunUi("search", u => u.TypeSearch(step.Text!));
+                RunUi("search", u => u.TypeSearch(step.Text!, step.On));
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} search '{step.Text}'");
                 Advance();
                 break;

@@ -2,6 +2,7 @@
   // Leather gloves palmed with slime for grip and stitched with spider silk
   "result": "item/grippy_gloves",
   "station": "block/workbench",
+  "upgrade": "jaw",
   "count": 1,
   "ingredients": [
     { "item": "item/leather_gloves", "count": 1 },

@@ -15,8 +15,8 @@ public interface IScenarioUi
     /// <summary>Switches the [E] panel to a tab by name (<c>blocks</c>, <c>tools</c>, <c>misc</c>, <c>gear</c>, <c>crafting</c>).</summary>
     void SelectTab(string tab);
 
-    /// <summary>Types into the [E] panel's search field.</summary>
-    void TypeSearch(string text);
+    /// <summary>Types into the [E] panel's search field, first emptying it when <paramref name="clear"/> is set.</summary>
+    void TypeSearch(string text, bool clear);
 
     /// <summary>Clicks a listed row of the [E] panel, 0-based.</summary>
     void PickRow(int row);

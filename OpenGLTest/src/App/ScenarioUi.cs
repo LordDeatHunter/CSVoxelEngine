@@ -122,10 +122,10 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         panelInput.SelectTab(category);
     }
 
-    public void TypeSearch(string text)
+    public void TypeSearch(string text, bool clear)
     {
         RequirePlaying("search");
-        panelInput.TypeSearch(text);
+        panelInput.TypeSearch(text, clear);
     }
 
     public void PickRow(int row)

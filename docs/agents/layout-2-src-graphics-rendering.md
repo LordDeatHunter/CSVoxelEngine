@@ -88,7 +88,12 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WholeBlock.cs            # GL-free: the object a world cell belongs to (multiblock anchor, a two-cell block's lower half), for whatever names the block under the crosshair
       TallBlock.cs             # GL-free two-cell block rules (a door, a waystone; a wide workbench, SideOffset): each
                                #   half's partner cell and block, and the lower (main) half every half drops and picks as
-      CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye, for Inventory.NearStations
+      CraftingStations.cs      # GL-free: the crafting stations (a workbench) within reach of an eye and the upgrades each
+                               #   carries, for Inventory.NearStations; the card's "at a Workbench with a saw" (Where)
+      Upgrades/                # a crafting station's upgrades (a saw, the King's Jaw on a workbench)
+        StationUpgrades.cs     # GL-free: which upgrade an item sets, the last one set, the state with one set or taken off
+        StationUpgradeInteraction.cs # BlockInteractions component: a right-click sets an upgrade on both halves, refuses
+                               #   a copy with a toast, a crouched empty hand takes the last back
       ThrowAction.cs           # World component: Q drops, the throw charge and release, a bow's shot (ShootFor),
                                #   the projectiles in flight
       BowShot.cs               # GL-free bow shot rules: drawing needs ammo, the least release, speed and damage by

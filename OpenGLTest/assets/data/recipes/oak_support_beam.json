@@ -1,5 +1,7 @@
 {
   "result": "block/oak_support_beam",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 4,
   "ingredients": [
     { "item": "block/oak_log", "count": 2 }

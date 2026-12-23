@@ -379,6 +379,39 @@ public sealed class BlockDefinition
     public string? SideHalf { get; set; }
 
     /// <summary>
+    /// The upgrades a crafting station can carry (a workbench's saw and the King's Jaw), at most six, each set by a
+    /// right-click with its item and shown by its models; a recipe that names one in its <c>upgrade</c> crafts only near
+    /// a station carrying it. Each row's state bit sits beside the facing, so only on a <c>facing: "horizontal"</c> block
+    /// that owns the rest of its state byte (no <c>open</c>, <c>axisFromFace</c>, stages or multiblock). Omitted for none.
+    /// </summary>
+    public UpgradeDefinition[]? Upgrades { get; set; }
+
+    /// <summary>One row of <see cref="Upgrades"/>.</summary>
+    public sealed class UpgradeDefinition
+    {
+        /// <summary>The name a recipe's <c>upgrade</c> gives it, e.g. <c>saw</c>; unique on the station.</summary>
+        public string? Name { get; set; }
+
+        /// <summary>The item that sets it and comes back when it is taken off or the station breaks, e.g.
+        /// <c>item/kings_jaw</c>.</summary>
+        public string? Item { get; set; }
+
+        /// <summary>A tag whose members set it too, e.g. <c>saw</c>; optional.</summary>
+        public string? Tag { get; set; }
+
+        /// <summary>How the craft card names it, e.g. <c>a saw</c>; default the item's name.</summary>
+        public string? Label { get; set; }
+
+        /// <summary>The main half's model while it carries this (a model file or inline object, facing north);
+        /// optional.</summary>
+        public JsonElement Model { get; set; }
+
+        /// <summary>A two-cell station's side half's model while it carries this; optional, only with
+        /// <c>sideHalf</c>.</summary>
+        public JsonElement SideModel { get; set; }
+    }
+
+    /// <summary>
     /// The block a placement against a block's side becomes instead of this one (a torch's
     /// <c>"block/wall_torch"</c>), facing away from the wall it was placed on; a placement on top
     /// keeps this block and one under a ceiling is refused. The wall block needs

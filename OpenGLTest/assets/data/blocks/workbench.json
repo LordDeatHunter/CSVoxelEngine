@@ -5,6 +5,9 @@
   // recipe that names it as its station (a metal tool's hafting, a shield, a bow, a metal chest) crafts only within
   // PlayerConfig.CraftingStationReachBlocks of either half (CraftingStations). Six oak planks over two logs
   // (recipes/workbench.json). Faces the player who set it down.
+  // Upgrades: right-click either half with a saw to lay it on the main half (the woodworking recipes name "saw"), or
+  // with the Skeleton King's jaw to clamp it to the side half (the equipment and accessory recipes name "jaw"); a
+  // crouched empty hand takes the last one back and breaking the bench drops them (StationUpgradeInteraction).
   "name": "Workbench",
   "description": "A crafting station: recipes that need a workbench can be made while you stand near it.",
   "model": "block/workbench",
@@ -12,6 +15,10 @@
   "facingFromLook": true,
   "facesViewer": true,
   "sideHalf": "block/workbench_side",
+  "upgrades": [
+    { "name": "saw", "item": "item/bronze_handsaw", "tag": "saw", "label": "a saw", "model": "block/workbench_saw" },
+    { "name": "jaw", "item": "item/kings_jaw", "label": "the King's Jaw", "sideModel": "block/workbench_side_jaw" }
+  ],
   "hardness": 6,
   "sfx": "hit_wood",
   "occludes": false,

@@ -1,5 +1,7 @@
 {
   "result": "block/oak_fence",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 3,
   "ingredients": [
     { "item": "block/oak_planks", "count": 4 },

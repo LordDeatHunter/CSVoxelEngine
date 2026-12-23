@@ -11,8 +11,10 @@ namespace VoxelEngine.Simulation.Power;
 /// The recipes each kind of powered machine works (plans/TODO.md P-21), GL-free and in a fixed order, so a recipe's index
 /// means the same on the server, every client and the wire: a stamp mill's are the quern's (<c>recipes/crush</c>); a sawmill's
 /// are its own (<c>recipes/saw</c>: a log into planks and sawdust) followed by every crafting recipe of one ingredient that
-/// needs the <c>saw</c> tool (planks, slabs, stairs, doors, trapdoors, the wooden gear), less the inputs a saw recipe of the
-/// same result already covers (a log is sawn into planks once, with its sawdust). A machine works the recipe its player
+/// needs a station carrying the <c>saw</c> upgrade (planks, slabs, stairs, doors, trapdoors, the wooden gear, shafts and
+/// support beams), less the inputs a saw recipe of the same result already covers (a log is sawn into planks once, with
+/// its sawdust); an assembler's are the workbench recipes that need no upgrade, so it never bypasses one (its
+/// workbench carries none). A machine works the recipe its player
 /// picked (<see cref="Resolve"/>), or on <see cref="Auto"/> the first one that takes what it holds.
 /// </summary>
 public static class MachineRecipes
@@ -20,8 +22,8 @@ public static class MachineRecipes
     /// <summary>The pick of a machine nobody set: it works the first recipe that takes its input.</summary>
     public const int Auto = -1;
 
-    // The tool tag whose one-ingredient crafting recipes a sawmill works too
-    private const string SawTool = "saw";
+    // The station upgrade whose one-ingredient crafting recipes a sawmill works too
+    private const string SawUpgrade = "saw";
 
     // The station whose recipes an assembler crafts
     private const string AssemblerStation = "workbench";
@@ -65,9 +67,10 @@ public static class MachineRecipes
             case MachineKind.Crush:
                 return ContentRegistry.CrushRecipes.Select(MachineRecipe.From).ToList();
             case MachineKind.Assemble:
-                // Every workbench recipe a hand crafts without a tool (a tool's recipes are a machine of their own)
+                // Every workbench recipe a plain workbench crafts (an upgrade's recipes need the upgrade itself; the
+                // saw's are a machine of their own)
                 return ContentRegistry.Recipes
-                    .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation && !r.NeedsTool)
+                    .Where(r => r.NeedsStation && BlockType.ById[r.StationId]?.Name == AssemblerStation && !r.NeedsUpgrade)
                     .Select(MachineRecipe.Whole)
                     .ToList();
             case MachineKind.Wash:
@@ -76,7 +79,7 @@ public static class MachineRecipes
             {
                 var own = ContentRegistry.SawRecipes.Select(MachineRecipe.From).ToList();
                 var byHand = ContentRegistry.Recipes
-                    .Where(r => r.ToolTag == SawTool)
+                    .Where(r => r.Upgrade?.Name == SawUpgrade)
                     .Select(MachineRecipe.From)
                     .OfType<MachineRecipe>()
                     .Select(r => r with

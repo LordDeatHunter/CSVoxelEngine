@@ -1,4 +1,5 @@
 {
-  // Saws: the tool a sawing recipe names in its "tool" (recipes/plank.json); a craft wears it by one durability.
+  // Saws: any member set on a workbench gives it the "saw" upgrade (blocks/workbench.json), which the woodworking
+  // recipes need (recipes/plank.json).
   "items": ["item/bronze_handsaw"]
 }

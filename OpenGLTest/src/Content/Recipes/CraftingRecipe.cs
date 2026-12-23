@@ -1,4 +1,5 @@
 using System;
+using VoxelEngine.Content.Stations;
 
 namespace VoxelEngine.Content.Recipes;
 
@@ -6,15 +7,14 @@ namespace VoxelEngine.Content.Recipes;
 public sealed class CraftingRecipe
 {
     public CraftingRecipe(string name, ushort resultId, int resultCount, Ingredient[] ingredients,
-        string? toolTag = null, ushort[]? toolIds = null, ushort stationId = 0)
+        ushort stationId = 0, int upgradeIndex = -1)
     {
         StationId = stationId;
+        UpgradeIndex = upgradeIndex;
         Name = name;
         ResultId = resultId;
         ResultCount = resultCount;
         Ingredients = ingredients;
-        ToolTag = toolTag;
-        ToolIds = toolIds ?? [];
     }
 
     /// <summary>Recipe file name, for error messages.</summary>
@@ -29,21 +29,24 @@ public sealed class CraftingRecipe
     /// <summary>What one craft consumes.</summary>
     public Ingredient[] Ingredients { get; }
 
-    /// <summary>Tag of the tool the craft is worked with (a saw), or null when it needs none. The tool is not
-    /// consumed: each craft spends one of its durability (the inventory's crafting rules).</summary>
-    public string? ToolTag { get; }
-
-    /// <summary>Every tool id that works the craft: <see cref="ToolTag"/>'s members, empty without one.</summary>
-    public ushort[] ToolIds { get; }
-
-    /// <summary>Whether the craft needs a tool from <see cref="ToolTag"/>.</summary>
-    public bool NeedsTool => ToolTag != null;
-
     /// <summary>The block the crafter must stand near (a workbench), or 0 for a craft made anywhere by hand.</summary>
     public ushort StationId { get; }
 
     /// <summary>Whether the craft needs a station near the crafter (<see cref="StationId"/>).</summary>
     public bool NeedsStation => StationId != 0;
+
+    /// <summary>The row of the station's <see cref="BlockType.Upgrades"/> the station must carry (a saw on the
+    /// workbench), or -1 when a plain station does.</summary>
+    public int UpgradeIndex { get; }
+
+    /// <summary>The upgrade the station must carry, or null.</summary>
+    public StationUpgrade? Upgrade => UpgradeIndex >= 0 ? BlockType.ById[StationId]!.Upgrades[UpgradeIndex] : null;
+
+    /// <summary>Whether the craft needs its station to carry an upgrade (<see cref="Upgrade"/>).</summary>
+    public bool NeedsUpgrade => UpgradeIndex >= 0;
+
+    /// <summary>What the crafter's near-station set must hold for this craft (<see cref="StationUpgrade.Key"/>).</summary>
+    public int StationKey => StationUpgrade.Key(StationId, UpgradeIndex);
 
     /// <summary>
     /// One consumed ingredient: either a single id (<see cref="IsTag"/> false) or a named tag

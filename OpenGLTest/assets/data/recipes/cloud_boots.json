@@ -1,5 +1,7 @@
 {
   "result": "item/cloud_boots",
+  "station": "block/workbench",
+  "upgrade": "jaw",
   "count": 1,
   "ingredients": [
     { "item": "item/iron_boots", "count": 1 },

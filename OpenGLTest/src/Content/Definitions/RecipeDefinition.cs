@@ -13,17 +13,18 @@ public sealed class RecipeDefinition
     public IngredientDefinition[]? Ingredients { get; set; }
 
     /// <summary>
-    /// Tag of the tool the craft is worked with, e.g. <c>saw</c>: the crafter must carry a member, which loses one
-    /// durability per craft instead of being consumed. Null for a recipe that needs no tool.
-    /// </summary>
-    public string? Tool { get; set; }
-
-    /// <summary>
     /// The block the crafter must stand near to craft it, e.g. <c>block/workbench</c> (within
     /// <c>PlayerConfig.CraftingStationReachBlocks</c> of the eye, either half of a two-cell station counting). Null for a
     /// recipe crafted anywhere, by hand.
     /// </summary>
     public string? Station { get; set; }
+
+    /// <summary>
+    /// The upgrade the station must carry, by the name its block's <c>upgrades</c> list gives it, e.g. <c>saw</c> or
+    /// <c>jaw</c>: the craft needs a station within reach that carries it itself. Only with <see cref="Station"/>; null
+    /// for a plain station's recipe.
+    /// </summary>
+    public string? Upgrade { get; set; }
 
     public sealed class IngredientDefinition
     {

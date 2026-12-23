@@ -1,6 +1,6 @@
 {
   "title": "Workbench",
-  "description": "Join six planks and two logs into a workbench two cells wide. Metal tools and shields, bows, fishing rods, clocks and metal chests are put together only while you stand at one.",
+  "description": "Join six planks and two logs into a workbench two cells wide. Metal tools and shields, bows, fishing rods, clocks and metal chests are put together only while you stand at one, and what you set on it takes in more: a saw for woodworking, later a vise for fine gear.",
   "icon": "workbench",
   "pos": [-13.5, -5],
   "parents": ["planks"],

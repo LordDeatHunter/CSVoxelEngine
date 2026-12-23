@@ -590,6 +590,10 @@ OpenGLTest/
                                #   capacity, seconds, liquid height
         WorkStationProfile.cs  # a work station's compiled `workstation` object: tool tag (null: an empty hand), recipe
                                #   folder, surface height, stack, pool
+        StationUpgrade.cs      # one upgrade a crafting station carries: name, item, tag, label, models, its state bit,
+                               #   the near-station key
+        StationUpgradeParser.cs # compiles a block's `upgrades` list and checks their tags once tags load
+        StationUpgradeModels.cs # bakes a station's 4 * 2^n facing shapes, one look per upgrade combination and half
         StationPort.cs         # one slot of a station a pipe works: fuel, melt, bake/baked, carburize/steel, ore, bloom, ...
         StationPortCatalog.cs  # which ports each station block has (a part its anchor's), in or out, their names
         SpritePose.cs          # the face-up pose and size-dependent resting lift

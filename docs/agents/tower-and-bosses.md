@@ -292,7 +292,9 @@ cave mobs) came after it.
   `TowerRecord.BossDefeated` reads true from then on, which BT-8's collapse reads (polled, not through the event).
 - **The Skeleton King** (`skeleton_king.json`, hp 800, not difficulty-scaled, `"boss": true`; its boss table
   `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
-  kill gives one), half the time the bone charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
+  kill gives one) and the King's Jaw (`item/kings_jaw`, its own pool, dropped by nothing else: the workbench upgrade the
+  equipment and accessory recipes need, see "Workbench upgrades" in recipes-and-metalworks.md), half the time the bone
+  charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
   half the time, a crystal block or mana draughts;
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating

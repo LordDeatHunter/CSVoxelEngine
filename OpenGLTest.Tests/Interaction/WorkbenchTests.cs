@@ -114,13 +114,13 @@ public sealed class WorkbenchTests : IDisposable
         // Beside the side half it is in reach; far off it is not
         var near = _world.Player.Inventory.NearStations;
         CraftingStations.Refresh(near, _world.Manager, new Vector3(x + 1.5f, y + 1.6f, z + 2.5f));
-        Assert.Contains(Bench.Id, near);
+        Assert.Contains((int)Bench.Id, near);
         CraftingStations.Refresh(near, _world.Manager,
             new Vector3(x + 0.5f + PlayerConfig.CraftingStationReachBlocks + 3f, y + 1.6f, z + 0.5f));
-        Assert.DoesNotContain(Bench.Id, near);
+        Assert.DoesNotContain((int)Bench.Id, near);
 
         // A station recipe with every ingredient on hand: refused away from the bench, crafted beside it
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == Bench.Id && !r.NeedsTool
+        var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == Bench.Id && !r.NeedsUpgrade
             && r.Ingredients.All(i => !i.IsTag));
         var inventory = _world.Player.Inventory;
         foreach (var ingredient in recipe.Ingredients)

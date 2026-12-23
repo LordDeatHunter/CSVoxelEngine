@@ -1,14 +1,18 @@
+using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Recipes;
-using VoxelEngine.Items;
+using VoxelEngine.Content.Stations;
+using VoxelEngine.Interaction.Upgrades;
+using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>
-/// Tool-worked crafting (a recipe's <c>tool</c> tag, the saw): the craft needs a carried member of the tag, which loses one
-/// durability per craft instead of being spent, a batch is capped by what one tool has left, and the last use breaks it.
+/// Sawing (a recipe naming the workbench's <c>saw</c> upgrade): it crafts only beside a workbench that carries a saw,
+/// never by hand and never with a saw merely carried; any saw sets the upgrade; the handsaw has nothing to wear out but a
+/// worn one in an old save still loads; and a log sawn gives what its stump split gives.
 /// </summary>
 public sealed class SawingTests
 {
@@ -19,88 +23,53 @@ public sealed class SawingTests
     private static ushort Log => ContentRegistry.RequireBlock("oak_log").Id;
     private static CraftingRecipe Sawing => ContentRegistry.RecipeByName("plank")!;
 
-    private static int SawInstance(Inventory inventory) =>
-        Assert.Single(inventory.ToolEntries(), t => t.ItemId == Saw).InstanceId;
-
     [Fact]
-    public void SawingNeedsASawAndWearsItInsteadOfSpendingIt()
+    public void SawingNeedsAWorkbenchCarryingASawNotASawInTheBag()
     {
         var inventory = Inventory.Empty();
         Assert.True(inventory.Add(Log, 2));
-        Assert.True(Sawing.NeedsTool);
-        Assert.False(inventory.CanCraft(Sawing));
-        Assert.False(inventory.TryCraft(Sawing));
-        Assert.Equal(2, inventory.CountFor(Log));
-
         Assert.True(inventory.Add(Saw));
-        var saw = SawInstance(inventory);
-        var before = inventory.ToolDurabilityLeft(saw)!.Value;
-        Assert.True(inventory.TryCraft(Sawing));
+        var upgrade = Assert.IsType<StationUpgrade>(Sawing.Upgrade);
 
+        Assert.False(inventory.TryCraft(Sawing));
+        inventory.NearStations.Add(Sawing.StationId);
+        Assert.False(inventory.TryCraft(Sawing));
+
+        inventory.NearStations.Add(StationUpgrade.Key(Sawing.StationId, upgrade.Index));
+        Assert.True(inventory.TryCraft(Sawing));
         Assert.Equal(1, inventory.CountFor(Log));
         Assert.Equal(Sawing.ResultCount, inventory.CountFor(Plank));
-        Assert.Equal(before - 1, inventory.ToolDurabilityLeft(saw));
+        Assert.Equal(1, inventory.CountFor(Saw));
     }
 
     [Fact]
-    public void ABatchSpendsOneDurabilityPerCraftAndTheLastUseBreaksTheSaw()
+    public void EverySawSetsTheSawUpgrade()
     {
-        var inventory = Inventory.Empty();
-        Assert.True(inventory.Add(Saw));
-        var saw = SawInstance(inventory);
-        var uses = inventory.ToolDurabilityLeft(saw)!.Value;
-        // Wear it down to three uses
-        inventory.DamageTool(saw, uses - 3);
-        Assert.True(inventory.Add(Log, 5));
-
-        Assert.False(inventory.CanCraftBatch(Sawing, 4, null));
-        Assert.True(inventory.TryCraft(Sawing, 2, null));
-        Assert.Equal(1, inventory.ToolDurabilityLeft(saw));
-        Assert.True(inventory.TryCraft(Sawing, 1, null));
-
-        Assert.Equal(0, inventory.ToolItemId(saw));
-        Assert.Equal(2, inventory.CountFor(Log));
-        Assert.False(inventory.CanCraft(Sawing));
+        var upgrade = Sawing.Upgrade!;
+        var station = BlockType.ById[Sawing.StationId]!;
+        Assert.NotNull(upgrade.Tag);
+        foreach (var saw in ContentRegistry.Tags[upgrade.Tag!])
+            Assert.Same(upgrade, StationUpgrades.For(station.Upgrades, saw));
+        Assert.Same(upgrade, StationUpgrades.For(station.Upgrades, upgrade.ItemId));
     }
 
     [Fact]
-    public void TheMostWornSawThatCoversTheBatchWorksIt()
+    public void AWornHandsawFromAnOldSaveStillLoads()
     {
-        var inventory = Inventory.Empty();
-        Assert.True(inventory.Add(Saw));
-        Assert.True(inventory.Add(Saw));
-        var saws = inventory.ToolEntries().Where(t => t.ItemId == Saw).Select(t => t.InstanceId).ToArray();
-        var worn = saws[0];
-        var fresh = saws[1];
-        var full = inventory.ToolDurabilityLeft(fresh)!.Value;
-        inventory.DamageTool(worn, full - 2);
-        Assert.True(inventory.Add(Log, 3));
-
-        // Two crafts fit the worn saw, which breaks on them; the fresh one is untouched
-        Assert.True(inventory.TryCraft(Sawing, 2, null));
-        Assert.Equal(0, inventory.ToolItemId(worn));
-        Assert.Equal(full, inventory.ToolDurabilityLeft(fresh));
-    }
-
-    [Fact]
-    public void EveryToolRecipeNamesDurableTools()
-    {
-        var toolRecipes = ContentRegistry.CraftingRecipes.Where(r => r.NeedsTool).ToArray();
-        Assert.NotEmpty(toolRecipes);
-        foreach (var recipe in toolRecipes)
-        {
-            Assert.NotEmpty(recipe.ToolIds);
-            foreach (var id in recipe.ToolIds)
-                Assert.True(ItemRegistry.TryGet(id)?.MaxDurability > 0, $"{recipe.Name}: tool {id} has no durability");
-        }
+        var dropped = new List<string>();
+        var saved = new PlayerSaveData.ToolData { Name = SaveNames.NameOf(Saw), UsesLeft = 3, MaxUses = 128 };
+        var restored = InventorySaveCodec.ImportInstance(7, saved, dropped);
+        Assert.NotNull(restored);
+        Assert.Empty(dropped);
+        Assert.Equal(Saw, restored!.DefinitionId);
     }
 
     [Fact]
     public void SawingALogYieldsWhatSplittingItOnAStumpDoes()
     {
-        // The saw is a convenience, not a better yield: a log cut anywhere gives the planks its stump split gives
+        // The saw is a convenience, not a better yield: a log cut at the bench gives the planks its stump split gives
         var split = BlockType.ById[Log]!.SplitLoot!;
-        var rolled = new System.Collections.Generic.List<ushort>();
+        var rolled = new List<ushort>();
         split.Roll(new VoxelEngine.Content.Loot.LootContext(0, 0, 0), rolled);
         Assert.Equal(rolled.Count(id => id == Plank), Sawing.ResultCount);
     }

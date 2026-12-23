@@ -1,6 +1,8 @@
 {
   // The first shield: planks on a branch grip.
   "result": "item/wooden_shield",
+  "station": "block/workbench",
+  "upgrade": "saw",
   "count": 1,
   "ingredients": [
     { "item": "block/oak_planks", "count": 6 },

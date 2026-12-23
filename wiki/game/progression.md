@@ -58,7 +58,7 @@ Ore chunks are ground in a [quern](/game/blocks/quern) before they melt or smelt
    forges them into hot parts, and right-clicking water with a hot part hardens it.
 6. **Machines** ([machines](/game/machines)): from bronze on, cranks, water wheels, windmills and steam turn querns,
    ore washers, sawmills and trip hammers, and pipes feed them and the stations above. Each machine's gear ties it to a
-   metal: wooden gears need a bronze handsaw, then bronze gears, forged iron and steel.
+   metal: wooden gears need a bronze handsaw set on a workbench, then bronze gears, forged iron and steel.
 
 | Alloy | Parts |
 |---|---|

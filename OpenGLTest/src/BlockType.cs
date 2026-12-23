@@ -543,6 +543,10 @@ public sealed record BlockType
     /// leather table), or null when it is none (<see cref="Simulation.WorkStations.WorkStationManager"/>).</summary>
     public WorkStationProfile? WorkStation { get; init; }
 
+    /// <summary>The upgrades this crafting station can carry (its <c>upgrades</c> list: a workbench's saw and jaw), in
+    /// state-bit order; empty for a block that takes none. A two-cell station's side half reads its main half's.</summary>
+    public StationUpgrade[] Upgrades { get; init; } = [];
+
     /// <summary>The tanning vat profile of this block (its <c>tanning</c> object), or null when it is no vat
     /// (<see cref="Simulation.Leatherwork.TanningVatManager"/>).</summary>
     public TanningProfile? Tanning { get; init; }
