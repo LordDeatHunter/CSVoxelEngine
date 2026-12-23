@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Numerics;
+using StbImageSharp;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Content.Models;
@@ -42,6 +44,16 @@ public sealed class HeldModel
     public int TextureWidth { get; private init; }
     public int TextureHeight { get; private init; }
 
+    /// <summary>What ends the name of a model's glow mask, in place of <c>.bbmodel</c>.</summary>
+    public const string GlowMaskExtension = ".glow.png";
+
+    /// <summary>
+    /// Where the skin of a glowing item glows (RGBA, laid out like the skin, red channel): the project's namesake
+    /// ending in <see cref="GlowMaskExtension"/> beside it. Without one, by its skin's brightness, squared, so its
+    /// bright texels (an ember shard's core) glow fully and its dark ones (the crust) stay dark.
+    /// </summary>
+    public byte[] GlowMask { get; private init; } = [];
+
     /// <summary>
     /// Reads the project at <paramref name="path"/> (relative to the working directory, like an item's
     /// texture). It needs at least one element and an embedded or relative skin; groups only organize the
@@ -58,6 +70,7 @@ public sealed class HeldModel
             TexturePixels = data.TexturePixels,
             TextureWidth = data.TextureWidth,
             TextureHeight = data.TextureHeight,
+            GlowMask = LoadGlowMask(path, data.TextureWidth, data.TextureHeight) ?? BrightnessMask(data.TexturePixels),
             Part = PlayerRig.Flatten(data),
         };
         if (model.Part.Cubes.Count == 0)
@@ -67,5 +80,29 @@ public sealed class HeldModel
             top = MathF.Max(top, element.Max.Y);
         model.Tip = data.Locators.TryGetValue(TipLocator, out var tip) ? tip : new Vector3(0f, top, 0f);
         return model;
+    }
+
+    private static byte[]? LoadGlowMask(string modelPath, int width, int height)
+    {
+        var path = Path.ChangeExtension(modelPath, null) + GlowMaskExtension;
+        if (!File.Exists(path)) return null;
+        using var stream = File.OpenRead(path);
+        var mask = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        if (mask.Width != width || mask.Height != height)
+            throw new InvalidOperationException(
+                $"Glow mask '{path}' is {mask.Width}x{mask.Height} but its model's skin is {width}x{height}.");
+        return mask.Data;
+    }
+
+    private static byte[] BrightnessMask(byte[] skin)
+    {
+        var mask = new byte[skin.Length];
+        for (var i = 0; i < skin.Length; i += 4)
+        {
+            var brightest = Math.Max(skin[i], Math.Max(skin[i + 1], skin[i + 2]));
+            mask[i] = mask[i + 1] = mask[i + 2] = (byte)(brightest * brightest / 255);
+            mask[i + 3] = 255;
+        }
+        return mask;
     }
 }

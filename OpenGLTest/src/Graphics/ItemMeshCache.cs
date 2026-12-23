@@ -114,22 +114,8 @@ public class ItemMeshCache : IDisposable
             TextureLoader.Upload(_gl, model.TexturePixels, model.TextureWidth, model.TextureHeight, IsSrgb));
         GlStateChanged?.Invoke();
         if (IsSrgb && item.Emissive > 0f)
-            RegisterGlow(item, entry.Item2, BrightnessMask(model.TexturePixels), model.TextureWidth, model.TextureHeight);
+            RegisterGlow(item, entry.Item2, model.GlowMask, model.TextureWidth, model.TextureHeight);
         return entry;
-    }
-
-    // A model's skin has no mask file of its own: a glowing one glows by its skin's brightness, squared, so its
-    // bright texels (an ember shard's core) glow fully and its dark ones (the crust) stay dark
-    private static byte[] BrightnessMask(byte[] skin)
-    {
-        var mask = new byte[skin.Length];
-        for (var i = 0; i < skin.Length; i += 4)
-        {
-            var brightest = Math.Max(skin[i], Math.Max(skin[i + 1], skin[i + 2]));
-            mask[i] = mask[i + 1] = mask[i + 2] = (byte)(brightest * brightest / 255);
-            mask[i + 3] = 255;
-        }
-        return mask;
     }
 
     /// <summary>

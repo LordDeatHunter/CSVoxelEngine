@@ -83,15 +83,15 @@ transparency around the shape.
 ### Staffs
 
 - [ ] **Staff models** — `models/item/wooden_staff.bbmodel` (a crooked branch bound with cord, a veined stone wedged in
-  its fork, a bone-and-feather charm) and `models/item/crystal_staff.bbmodel` (a dark turned shaft, steel bands and
+  its fork, a bone-and-feather charm) and `models/item/crystal_staff.bbmodel` (a dark turned shaft, gold bands and
   claw, a floating crystal mesh), both built in Blockbench over MCP with a generated 64x64 skin embedded. A replacement
   keeps the model upright (head toward +Y), the grip at the origin with the long foot of the shaft below it, 16 units
   to the block, and a locator named `tip` where the magic leaves (without one the highest point on the axis is used).
-  A glowing staff glows by its skin's brightness, so keep everything but the glowing part mid-toned or darker. Keep
+  What glows is `<name>_staff.glow.png` beside the model, laid out like its skin: redraw it with the skin. Keep
   the crystal staff visually above the wooden one (the `advanced` tier).
-- [ ] **Staff icons** — `wooden_staff.png`, `crystal_staff.png` and their `items_emissive/` masks, from
+- [ ] **Crystal staff icon** — `crystal_staff.png` and its `items_emissive/` mask, from
   `tools/generate-staff-sprites.py` (32x32, the same staff as the model, head to the top right; the mask marks the
-  stone's veins and the crystal). Remove the generator when they are hand-drawn.
+  crystal). Remove the generator when it is hand-drawn. The wooden staff's icon is hand-drawn already: leave it.
 
 ### Consumables
 

@@ -4,7 +4,7 @@
   // decide which spell parts it accepts (a part passes when any of its tags is listed here).
   //
   // 3D in the hand (heldModel, built in Blockbench; its "tip" locator is where the magic leaves it), a sprite in
-  // the inventory. Placeholder art (USER_TODO.md).
+  // the inventory: the icon is hand-drawn, the model is a placeholder (USER_TODO.md).
   "name": "Wooden Staff",
   "description": "Bind spells to it at a spell table, then right-click to cast. Left Ctrl + mouse wheel picks the spell.",
   "emissive": 1.0,

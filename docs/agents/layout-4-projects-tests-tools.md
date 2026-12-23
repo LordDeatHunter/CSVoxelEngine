@@ -459,7 +459,7 @@ tools/                                # asset generators: models, animation clip
   generate-desert-strata-tiles.py     # deterministic placeholder orange, cream and dark red sandstone tiles (5 colors each,
                                       #   independently drawn wavy beds and mineral seams), listed in USER_TODO.md
   generate-brood-item-sprites.py      # deterministic placeholder sprite of the royal silk; USER_TODO.md
-  generate-staff-sprites.py           # deterministic icons and glow masks of the two staffs, drawn to match their 3D models
+  generate-staff-sprites.py           # deterministic icon and glow mask of the crystal staff, drawn to match its 3D model (the wooden one is hand-drawn)
                                       #   (--check compares without writing); USER_TODO.md
   generate-cobweb-texture.py          # deterministic placeholder cobweb tile: an orb web of 1 px threads, 3 colors
   generate-rope-texture.py            # deterministic placeholder rope tile: a 4 px twisted strand, 4 colors
