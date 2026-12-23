@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
-using VoxelEngine.Config;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
-using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Data;
 using VoxelEngine.Entities;
@@ -17,7 +15,6 @@ using VoxelEngine.Player.Posing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Crucibles;
 using VoxelEngine.Simulation.Ingots;
-using VoxelEngine.Simulation.Smithing;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI;
 using VoxelEngine.UI.InventoryPanel;
@@ -69,6 +66,9 @@ internal sealed class StationPasses : IDisposable
     /// <summary>The moving parts of the power blocks and machines.</summary>
     internal PowerPartPasses PowerParts { get; }
 
+    /// <summary>The alembics' gas and the orbs on the orb tables.</summary>
+    internal ArcanaWorksPass ArcanaWorks { get; }
+
     /// <summary>Whether anything a station at <paramref name="cell"/> draws can reach into the view:
     /// <paramref name="reach"/> is how far its props stand out of that cell.</summary>
     internal static bool InView(in Frustum frustum, Vector3 cell, float reach = StationDisplayConfig.CellReach) =>
@@ -109,6 +109,7 @@ internal sealed class StationPasses : IDisposable
         _crucibleMesh = BuildCrucibleMesh();
         StumpLogs = new StumpLogPass(gl, owner, this);
         PowerParts = new PowerPartPasses(gl, owner);
+        ArcanaWorks = new ArcanaWorksPass(gl, owner);
     }
 
     /// <summary>
@@ -684,5 +685,6 @@ internal sealed class StationPasses : IDisposable
         _moltenQuads.Clear();
         StumpLogs.Dispose();
         PowerParts.Dispose();
+        ArcanaWorks.Dispose();
     }
 }

@@ -264,6 +264,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderStandingCrucibles(Camera, _world.StandingCrucibles);
         renderManager.Smithing.RenderSmithing(Camera, _world.Smithing);
         renderManager.Stations.RenderCastings(Camera, _casting);
+        renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);

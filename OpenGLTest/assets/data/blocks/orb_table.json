@@ -1,0 +1,19 @@
+{
+  // The orb table (arcana works): holds empty orbs, is set to one aspect (a crouched empty-hand click cycles the aspects
+  // of the gas its gas pipes reach) and fills one orb after another with only that gas, the orb standing on its cradle
+  // filling up. An empty hand takes the filled orbs, else the orb being filled as a partial orb; item pipes feed it empty
+  // orbs (Orbs) and take the filled ones (Filled). See docs/agents/arcana.md "The orb table".
+  "name": "Orb Table",
+  "description": "Put empty orbs on it, crouch and right-click with an empty hand to pick the aspect it takes, and pipe gas to it from an alembic.",
+  "model": "block/orb_table",
+  "arcanaWork": { "kind": "orb_table", "tier": 1 },
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.1875, 0, 0.1875], "max": [0.8125, 0.6875, 0.8125] },
+    { "min": [0.0625, 0.6875, 0.0625], "max": [0.9375, 0.875, 0.9375] }
+  ]
+}

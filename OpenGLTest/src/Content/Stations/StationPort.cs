@@ -59,4 +59,13 @@ public enum StationPort : byte
     /// <summary>What a quern, a work station or a stump throws out the moment it is made (out): nothing waits there, it is
     /// handed to the pipes against the station as it comes (<c>StationOutput</c>), a pulling side's first.</summary>
     Product,
+
+    /// <summary>An alembic's cauldron (in): things that carry aspects, to smelt into gas.</summary>
+    Smelt,
+
+    /// <summary>An orb table's empty orbs (in).</summary>
+    Orbs,
+
+    /// <summary>An orb table's tray of filled orbs (out).</summary>
+    Filled,
 }

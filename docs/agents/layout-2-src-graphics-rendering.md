@@ -35,6 +35,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       FellRemesh.cs            # holds a fell's chunks on their mesh until the falling tree's worker mesh is in (a client's
                                #   removed tree cells too, until their fell message claims them), with timeouts
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
+      ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; load, set, empty an
+                               #   orb table; let a held partial orb's gas out (crouched)
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
@@ -230,6 +232,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         IOrbLedger.cs, InventoryOrbLedger.cs # what holds the orbs, and the inventory's ledger
         OrbItem.cs             # an orb item: empty or filled, normal or greater, its item name and capacity
         OrbFillComponent.cs, OrbPour.cs, OrbFilling.cs # a partly filled orb's gas and the pour rule
+        OrbFillFrames.cs       # the orb_fill frame an orb's gas shows (table and icon), a partial orb item's tier
         ArcanaStackCodec.cs    # the save form of staff circles and an orb's fill
       Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
                                #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
@@ -697,6 +700,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterSight.cs            # GL-free: whether a water pixel showed lately (the mirror's pixel gate rules)
       WorldRenderer.cs         # World component: the world's frame (Render, every pass in order) and its UI (RenderUI)
       Actors/                  # the entity and station draws: mobs, loose objects, the player, the stations
+        ArcanaWorksPass.cs     # the alembics' gas layers (gas/gas_top strips, aspect colors, the stir's swirl) and the orb
+                               #   on each orb table with its fill, drawn before the blended glass
+        GasLayerEase.cs        # GL-free: an alembic's drawn layers easing to what its glass holds (linear color, heights)
         DoorPasses.cs          # the swinging doors' draws: both halves as one panel turned by DoorSwingShape.PanelMatrix,
                                #   one mesh per door block and hinge; the entity and near-shadow passes
         PowerPartPasses.cs     # the power blocks' moving parts (Chunk.PartCells): each part posed by PartPose, instanced per
@@ -808,6 +814,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout
+        OrbFillIconRenderer.cs # the gas over a partly filled orb's icon (hotbar, inventory rows): its orb_fill frame, tinted
         HudRenderer.cs         # crosshair, hearts, hotbar and its feedback, toasts, FPS and profiler, tooltip,
                                #   player list, the status effect icons (DrawEffects); owns the crosshair, heart and
                                #   effect icon sprites

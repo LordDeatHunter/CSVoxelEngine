@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using VoxelEngine.Chunks;
+using VoxelEngine.Content.Stations;
+using VoxelEngine.Magic.Arcana;
+using VoxelEngine.Simulation.Arcana;
+using VoxelEngine.UI.InventoryPanel;
+
+namespace VoxelEngine.UI.Hud;
+
+/// <summary>
+/// What the look-at label shows over an arcana work, GL-free: on an alembic (either half) a status line when it is
+/// stopped (no steam, or its glass too full for what smelts next), the input smelting and one bar per gas layer, top
+/// first, against the glass's capacity; on an orb table the aspect it takes, the orb filling and the orbs waiting.
+/// </summary>
+public static class ArcanaWorksReadout
+{
+    /// <summary>The status line of the arcana work at a cell, null when it has none.</summary>
+    public static string? Detail(ArcanaWorks works, ChunkManager chunks, ushort blockId, (int X, int Y, int Z) cell)
+    {
+        switch (ArcanaWorkProfile.Of(blockId)?.Kind)
+        {
+            case ArcanaWorkKind.Alembic:
+                if (AlembicManager.LowerCellOf(chunks, cell) is not { } lower
+                    || works.Alembics.StateAt(lower) is not { InputCount: > 0 } alembic) return null;
+                return alembic.Full ? "Glass full" : alembic.Steamed ? null : "No steam";
+            case ArcanaWorkKind.OrbTable:
+                var aspect = works.OrbTables.StateAt(cell)?.Aspect;
+                return aspect == null ? "Takes no aspect yet" : $"Takes {aspect.Name}";
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>The bars of the arcana work at a cell, null when it shows none.</summary>
+    public static List<StationBar>? Bars(ArcanaWorks works, ChunkManager chunks, ushort blockId, (int X, int Y, int Z) cell)
+    {
+        switch (ArcanaWorkProfile.Of(blockId)?.Kind)
+        {
+            case ArcanaWorkKind.Alembic:
+                return AlembicManager.LowerCellOf(chunks, cell) is { } lower && works.Alembics.StateAt(lower) is { } alembic
+                    ? Alembic(alembic)
+                    : null;
+            case ArcanaWorkKind.OrbTable:
+                return works.OrbTables.StateAt(cell) is { } table ? Table(table) : null;
+            default:
+                return null;
+        }
+    }
+
+    private static List<StationBar>? Alembic(AlembicState alembic)
+    {
+        var bars = new List<StationBar>();
+        if (alembic.InputCount > 0)
+            bars.Add(new StationBar($"{Inventory.DisplayName(alembic.InputId)} x{alembic.InputCount}",
+                Math.Clamp(alembic.Progress / ArcanaWorksConfig.SmeltSeconds, 0f, 1f), StationBarKind.Progress));
+        var layers = alembic.Gas.Layers;
+        for (var i = layers.Count - 1; i >= 0; i--)
+            bars.Add(new StationBar($"{layers[i].Gas.Aspect.Name} {layers[i].Amount}",
+                layers[i].Amount / (float)Math.Max(1, alembic.Gas.Capacity), StationBarKind.Fuel));
+        return bars.Count > 0 ? bars : null;
+    }
+
+    private static List<StationBar>? Table(OrbTableState table)
+    {
+        var bars = new List<StationBar>();
+        if (table.FillingTier > 0)
+        {
+            var capacity = OrbItem.Capacity(table.FillingTier);
+            bars.Add(new StationBar($"Filling {table.Filling.Amount}/{capacity}", table.Filling.Amount / (float)capacity,
+                StationBarKind.Progress));
+        }
+        if (table.EmptyCount > 0)
+            bars.Add(new StationBar($"Empty orbs {table.EmptyCount}", table.EmptyCount / (float)ArcanaWorksConfig.TableEmptyCap,
+                StationBarKind.Fuel));
+        if (table.Filled.Count > 0)
+            bars.Add(new StationBar($"Filled orbs {table.Filled.Count}",
+                table.Filled.Count / (float)ArcanaWorksConfig.TableFilledCap, StationBarKind.Done));
+        return bars.Count > 0 ? bars : null;
+    }
+}

@@ -230,6 +230,7 @@ internal static class BlockLoader
             WorkStation = BlockSchemaParser.ParseWorkStation(definition.Workstation, renderer, path,
                 BlockSounds.PlaceGroupFor(ResolveSfx(path, definition.Sfx, warn: false))),
             Tanning = BlockSchemaParser.ParseTanning(definition.Tanning, renderer, path),
+            ArcanaWork = ArcanaWorkParser.Parse(definition, renderer, path),
             Upgrades = StationUpgradeParser.Parse(definition, horizontalFacing, path, ResolveModel),
             IsBellows = definition.Bellows ?? false,
             FluidOutlet = definition.FluidOutlet ?? false,

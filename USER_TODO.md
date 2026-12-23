@@ -290,6 +290,15 @@ fully opaque and tileable on both axes.
 
 - [ ] **Fireclay** — `blocks/fireclay.png`.
 
+### Arcana works
+
+- [ ] **Alembic, orb table and gas pipe tiles** — `blocks/alembic_bronze.png`, `alembic_rim.png`, `alembic_glass.png`
+  (mostly clear: a faint pane and one glint, so the gas layers read through it), `orb_table_top.png`,
+  `orb_table_side.png` and `blocks/gas_pipe.png`, written by `tools/generate-arcana-works-tiles.py` (the gas pipe is
+  the item pipe's drawing in copper with a violet window). Replace them by hand and stop re-running the script for the
+  ones you drew. The models (`models/block/alembic.json`, `alembic_upper.json`, `orb_table.json`) are hand-written
+  boxes; a Blockbench pass could give the cauldron a rounder belly and the table a carved foot.
+
 ### Volcano dungeon masonry
 
 - [ ] **Charred bricks** — `blocks/charred_bricks.png`, the brick of the volcano dungeon's halls (`tools/generate-charred-bricks-tile.py`: the tower brick's courses recolored onto the charred stone's ramp, with a few ember pixels in the joints). Replace with hand-drawn art; keep it a seamless, opaque 32x32 tile on the charred palette, then delete the generator.
@@ -532,6 +541,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
+- [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, `poof` when a partial orb's gas is let
+  out and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
+  for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

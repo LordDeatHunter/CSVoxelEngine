@@ -724,6 +724,7 @@ internal sealed class HudRenderer : IDisposable
             var iconSize = SlotSize * IconFill * PopScale(pops, i);
             // Items show their flat sprites here like the list rows; blocks keep 3D cubes
             _ui.DrawIdIcon(center, iconSize, id, headingDegrees, timeSeconds);
+            _ui.OrbFills.Draw(center, iconSize, id, OrbFillIconRenderer.FillOf(inventory, inventory.ToolInstanceAt(i)));
         }
 
         // A two-handed item in the main hand disables the offhand: its slot is dimmed and the held item's shadow lies

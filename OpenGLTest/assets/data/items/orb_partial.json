@@ -1,0 +1,10 @@
+{
+  // A partly filled orb: the orb table hands it out when its orb is taken before it is full. A tool instance ("single"),
+  // so it carries its gas (OrbFillComponent, saved as ToolData.Orb); its icon is the empty orb with the gas's fill level
+  // drawn over it in the aspect's color. A crouched right-click lets the gas out; set back on an orb table it fills on.
+  "name": "Partly Filled Orb",
+  "description": "An orb holding some gas. Set it on an orb table to fill it, or crouch and right-click to let the gas out.",
+  "rarity": "common",
+  "single": true,
+  "texture": "assets/textures/items/orb_empty.png"
+}

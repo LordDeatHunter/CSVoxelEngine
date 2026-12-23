@@ -11,4 +11,7 @@ public enum PipeKind : byte
 
     /// <summary>Carries fluids.</summary>
     Fluid,
+
+    /// <summary>Carries aspect gas from alembics to orb tables.</summary>
+    Gas,
 }

@@ -681,7 +681,7 @@ side against an item pipe hands the output to the pipe (`PipeManager.Deliver`). 
 `MachinePortTests`, the sawmill case in `ChestServerTests`; `visual-examples/machine-chests.json` (`VOXEL_TIME=147`).
 
 **Item pipes and the wrench** (`Simulation/Logistics/PipeManager`, `World.Pipes`, tuning `PipeConfig`, plans/TODO.md P-20).
-A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid"}`, `PipeKind`, `BlockFieldRules.ParsePipe`,
+A block with `renderer: "pipe"` and a `pipe` object (`{"kind": "item" | "fluid" | "gas"}` (gas: see "The arcana works" in `arcana.md`), `PipeKind`, `BlockFieldRules.ParsePipe`,
 `BlockType.PipeKindById`) is a pipe: `PipeShape` (GL-free) gives it a 6 px core and an arm toward every pipe of its kind and
 every container it reaches into (an item pipe: a chest, a stamp mill, a sawmill or a station with ports, below), on the sides
 its state byte leaves on (bit
@@ -690,7 +690,7 @@ them); `PipeEmitter` meshes exactly those boxes, closing an arm's end (`PipeEmit
 its kind or meets a full opaque cube, so an arm into a quern, a chest or water shows no hollow (`PipeMeshTests`,
 `visual-examples/pipe-ends.json`), and `BlockShape` hands them to the raycast and collision. Its model only
 gives the tile and the icon (`block/pipe_inventory`). Every `TransferSeconds` the authoritative side finds the item pipes
-(`PaletteSweep`, shared with the power sweep), and each network's ends (an arm into a container) move items by the pipe
+(`PaletteSweep`, shared with the power sweep; the clock and the cleanup of a gone pipe's roles are `PipeSweep`, which every pipe kind shares), and each network's ends (an arm into a container) move items by the pipe
 side's role (`PipeManager.Ports`, default `SideRoles.PipeDefault`: deliver): a pulling end takes up to `ItemsPerTransfer`
 of the first stack in its chest that another end takes, and hands them to the delivering ends in turn (a chest by
 `ChestTransfer.Place`, a stamp mill or sawmill by `MachineManager.TryInsert`); a machine's output rides in through `Deliver`.
@@ -698,7 +698,8 @@ Items move at once, nothing travels inside a pipe. **Stations** are containers t
 **ports** by what its block is (`StationPortCatalog`, GL-free, `StationPort`; a multiblock part has its anchor's): a kiln
 (the mud brick kiln, the alloy furnace) its Fuel and Melt and, by its profile, Bake/Baked and
 Carburizer/Steel, a bloomery Ore, Fuel and Bloom, a campfire Food and Cooked, a quern Grind and Output, a tanning vat
-Hides, Tannin and Leather, a work station Stack and Output, a stump Output, a cast mold or basin Cast.
+Hides, Tannin and Leather, a work station Stack and Output, a stump Output, a cast mold or basin Cast, an alembic Smelt, an orb
+table Orbs and Filled.
 `Simulation/Logistics/StationPorts` (built by `World` over the station managers) works them by each station's own one-unit
 rules, after tracking a station nobody touched yet (`BlockInteractions.TrackStationAt`). Each pipe side also names a
 **port** (`SideRoles.PortOf`, `AutoPort` by default): a delivering end puts an item into that in-port, or on auto into

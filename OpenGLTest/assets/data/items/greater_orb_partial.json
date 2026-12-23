@@ -1,0 +1,8 @@
+{
+  // A partly filled greater orb (see orb_partial.json): the greater orb's frame, filled two texels higher.
+  "name": "Partly Filled Greater Orb",
+  "description": "A greater orb holding some gas. Set it on an orb table to fill it, or crouch and right-click to let the gas out.",
+  "rarity": "rare",
+  "single": true,
+  "texture": "assets/textures/items/greater_orb_empty.png"
+}

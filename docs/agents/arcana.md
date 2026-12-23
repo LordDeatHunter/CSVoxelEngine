@@ -229,12 +229,12 @@ amount, saved as `ToolData.Orb`), because only instances carry stack components;
 the caller swaps it for the full item. `OrbFilling.Pour(fill, tier, gas, amount)` takes only its own aspect at its own
 tier, never past capacity, and returns what it took.
 
-**Left for the orb table session:** the partly filled orb's items (`orb_partial`, `greater_orb_partial`) are not added
-yet, because they need a per-stack icon: `textures/arcana/orb_fill.png` holds 5 gray fill levels (32x32 frames,
-registered on `orb_empty.png` and two texels higher on the greater one, glint left clear) to tint with the aspect's `ColorSrgb` and draw over the empty orb at
-frame `ceil(Amount * 5 / Capacity) - 1`. The icon path draws one fixed sprite per item id, so that session adds the
-items (as tool instances, so they carry `OrbFillComponent`; the save codec already round-trips it) and teaches the
-item icon to draw a stack's fill layer.
+**Partly filled orbs:** `orb_partial` and `greater_orb_partial` are tool instances (`"single": true`) carrying
+`OrbFillComponent`; their icon is the empty orb with the gas drawn over it: `OrbFillFrames.FrameOf(amount, tier)` picks
+the frame of `textures/arcana/orb_fill.png` (5 gray levels of 32x32, `ceil(Amount * 5 / Capacity) - 1`, none when
+empty), tinted with the aspect's `ColorSrgb`, two texels higher on the greater orb (`OrbFillIconRenderer`, in the hotbar
+and the inventory rows; the orb table draws the same frame). `OrbFillFrames.PartialTierOf(id)` names the tier of a
+partial item. A crouched right-click with one in hand lets the gas out and leaves an empty orb of its tier.
 
 **The bind:** `CircleBinding.TryBind(staff, current, slot, circle, study, ledger, creative, out result)` checks, in
 order, the staff (`NotAnArcanaStaff`, `NoSuchSlot`, its limits), that every orb is learned (`NotLearned`), that the
@@ -244,6 +244,60 @@ A refused bind changes nothing. `IOrbLedger` is what holds the orbs; `InventoryO
 orb items to ids through `ContentRegistry` (an orb with no item is simply missing). The bind takes before it gives,
 so a full misc pool still binds: the empties land in the room the filled orbs free.
 
+## The arcana works
+
+The machines that make filled orbs (`Simulation/Arcana`, tuning in `ArcanaWorksConfig`), owned by `World.Works`
+(`ArcanaWorks`): the alembic smelts things into gas, gas pipes carry it, the orb table fills orbs with it. A block is
+an arcana work by data: `"arcanaWork": { "kind": "alembic" | "orb_table", "tier": 1 }` (`ArcanaWorkParser`,
+`ArcanaWorkProfile.Of(id)`, which resolves an alembic's glass half to the alembic). Greater gas needs a tier 2 alembic,
+which is the same block file with `tier: 2` and is not built yet; a tier 1 alembic releases a greater carrier's
+aspects as normal gas (`AlembicManager.ReleaseOf`, the gas tier is the smaller of the source's and the alembic's).
+
+**The alembic** (`alembic.json`, two cells: the bronze cauldron and its glass `alembic_upper`, written by the placement
+as any `upperHalf`) works while it touches a lit boiler with water, the steam engine's rule (`SteamSupply.Steams`).
+It holds one kind of input (by hand or item pipe, port `Smelt`, up to `InputCap`; `AlembicManager.Smelts(id)`: a
+non-instance id that has sources). Each unit smelts `SmeltSeconds` and then releases its `ArcanaSources` amounts as gas
+into the glass (`GasColumn`, `GlassCapacity` units in all). A release that does not fit whole waits: the smelt pauses
+with its progress kept (`Full`) and nothing is lost. An empty hand stirs, a crouched empty hand takes the input back;
+breaking it drops the input (its gas escapes).
+
+**Gas layers** (`GasColumn`): gas lies bottom-first in the order it came; a release adds each of its aspects on top,
+merging with the top layer only when it is the same gas. Taking draws from the highest layer of that gas down, and
+the layers around a layer that empties merge when they hold the same gas.
+
+**Stirring** (`GasColumn.Stir`) reads the layers as an open row through the ring rule (`RingReactions.ResolveRow`,
+the circle's `Resolve` is the closed case): opposites destroy each other unit for unit, a fusing pair turns `min`
+units of each parent into `min` units of the fusion (at the weaker tier), laid between the two parents' rests, and a
+layer between two reactions is torn and stays as it was. The stir count rides the snapshot so every client swirls.
+
+**Gas pipes** (`gas_pipe.json`, `PipeKind.Gas`, `GasPipeManager`) share the item and fluid pipes' network walk, side
+roles, wrench and look; the shared sweep clock and gone-pipe cleanup is `PipeSweep`. A gas pipe reaches into either
+half of an alembic and into an orb table (`PipeShape.IsPort`); a side nobody set both draws and delivers. Every
+`GasTransferSeconds` each orb table at a delivering end asks for its aspect (`OrbTableManager.Wants`, up to
+`GasUnitsPerTransfer` and the orb's room) and takes it from the first alembic at a drawing end that holds it. Units
+only move: nothing is made or lost in a pipe.
+
+**The orb table** (`orb_table.json`, `OrbTableManager`) holds empty orbs (hand or item pipe, port `Orbs`), is set to
+one aspect and fills one orb after another with that gas only (`OrbFilling.Pour`); a full orb goes onto its tray of
+filled orbs (taken by hand or item pipe, port `Filled`), and a full tray pauses it. Picking the aspect: a crouched
+empty-hand click cycles through the aspects of the gas its pipes reach (`ArcanaWorks.OfferedAt`, every aspect when
+none), and the look-at label names it (`ArcanaWorksReadout`, which also lists the alembic's input, layers and why it
+stopped). An empty hand takes the filled orbs, else the orb being filled as a partial orb, else the empties; a held
+partial orb goes back on to fill on. Breaking it drops every orb, a partial one keeping its gas.
+
+**Drawing** (`ArcanaWorksPass`, in the entity pass before the blended glass, so the gas shows through it from every
+side): each layer is a box inside the panes (`GasLayout`) textured with the `arcana/fx/gas` strip and topped with the
+`gas_top` strip's rolling surface, both multiplied by the aspect's color and glowing a little; a stir turns the
+texture round the box (`GasLayout.SwirlAngle`). What is drawn eases toward what the glass holds (`GasLayerEase`,
+`GasEaseSeconds`): colors blend in linear light, heights slide, a new layer grows from nothing in the color of the
+layer under it and a gone one shrinks away, frame-rate independent; a newly seen alembic snaps to its true gas. The
+simulation and the wire never ease. On a table the orb stands in its cradle turned to the viewer, its fill frame over
+both faces.
+
+**Saves and multiplayer:** `stations.json` holds `ArcanaWorks` (`ArcanaWorksSaveData`: alembics, tables, gas pipe
+side roles); the station snapshot carries the same through `ArcanaWorks.WriteNet`/`ReadNet` (protocol 152). The
+authoritative side ticks and judges every click (`ArcanaWorksInteraction`); a client claims the click and mirrors.
+
 ## Multiplayer
 
 The design is server-judges, client-predicts, like the codex: the server owns `ArcanaStudy`, `CircleBinding` and
@@ -251,4 +305,4 @@ orb fills; a client calls `Judge`, `Check` or `TryBind` against its mirror only 
 study rides `player.json` on a server (`ServerPlayer.Capture`/`Restore`) as in singleplayer; staff circles and orb
 fills ride the inventory snapshot, whose wire form is unchanged while they are absent (they are omitted when null).
 The first session that sends a scan, a bind or the study to a client adds the intent or snapshot and bumps
-`NetFraming.ProtocolVersion`.
+`NetFraming.ProtocolVersion`. The arcana works ride the station snapshot (see "The arcana works").

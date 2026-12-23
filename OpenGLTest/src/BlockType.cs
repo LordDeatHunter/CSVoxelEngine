@@ -551,6 +551,10 @@ public sealed record BlockType
     /// (<see cref="Simulation.Leatherwork.TanningVatManager"/>).</summary>
     public TanningProfile? Tanning { get; init; }
 
+    /// <summary>The arcana work this block is (its <c>arcanaWork</c> object: an alembic's lower half or an orb table), or
+    /// null (<see cref="Simulation.Arcana.ArcanaWorks"/>).</summary>
+    public ArcanaWorkProfile? ArcanaWork { get; init; }
+
     /// <summary>Whether this block is a bloomery's bellows (its <c>bellows</c> flag): a body landing on it beside a
     /// lit bloomery's tuyere heats that bloomery (<see cref="Simulation.Smithing.BloomeryManager.PressBellows"/>).</summary>
     public bool IsBellows { get; init; }

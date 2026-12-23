@@ -622,7 +622,8 @@ internal sealed class WorldPersistence
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
-            + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings);
+            + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
+            + _world.Works.Restore(saved.ArcanaWorks);
         _world.Dens?.Restore(saved.Dens);
         _world.TempWebs.Restore(saved.TempWebs);
         if (skipped > 0)
@@ -656,6 +657,7 @@ internal sealed class WorldPersistence
             Saplings = _world.Saplings.Capture(),
             Dens = _world.Dens?.Capture(),
             TempWebs = _world.TempWebs.Capture(),
+            ArcanaWorks = _world.Works.Capture(),
         };
         _world.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));

@@ -183,7 +183,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the LAN address pick (HostingTests); the hosted world's 60 Hz pacing (HostTickPacerTests)
     ServerSide/                # the server player and its status (the eye's cave biome: ServerPlayerCaveBiomeTests),
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
-                               #   (a client's volcano map read, marked and spent on the server: MapServerTests);
+                               #   (a client's volcano map read, marked and spent on the server: MapServerTests;
+                               #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -201,6 +202,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
     Geometry/                  # the geometry allocator and the LOD pool; every block meshes to quads in order (QuadIndicesTests); the mesh list pool's threading and cap (MeshBufferPoolTests); the geometry-layout probe; the block pop is its cell's chunk mesh
+    Actors/                    # an alembic's drawn gas easing: snap on first sight, frame-rate independent, linear blend (GasLayerEaseTests)
     Overlays/                  # healthbars, text batching, the HUD text cache
     ScreenSpace/               # the half-res target
   Saves/                       # codecs and stores of world, chunk, player, entity
@@ -228,6 +230,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   judge, crab beach, own headroom past a full budget, the hard cap, lake and sea fish)
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
+    Arcana/                    # the arcana works: the glass's layers, its stir (fuse, cancel, torn: GasColumnTests), an alembic
+                               #   placed for real smelting only while steamed, its pause when full, a gas pipe carrying only the
+                               #   table's aspect with nothing made or lost, a partial orb out and back, the save (ArcanaWorksWorldTests)
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
@@ -474,6 +479,8 @@ tools/                                # asset generators: models, animation clip
   generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
   generate-arcana-orbs.py             # the orb item sprites (orb_*, greater_orb_*), their items_emissive masks and
                                       #   arcana/orb_fill.png: one glass shell, a hand-placed interior per aspect
+  generate-arcana-works-tiles.py      # placeholder tiles of the alembic (bronze, rim, glass), the orb table and the gas pipe
+                                      #   (generate-pipe-sprites.py's drawing in copper and violet); USER_TODO.md
   generate-arcana-fx.py               # the effect strips and their JSON (textures/arcana/fx/): palettes, gas, gas_top,
                                       #   scan, tip glow, the tiling check; no randomness
   arcana_fx_kit.py                    # its drawing kit: grid, hashes, periodic noise, shape masks, cleanup, the fields

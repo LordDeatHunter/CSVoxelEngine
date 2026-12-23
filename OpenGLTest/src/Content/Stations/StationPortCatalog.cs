@@ -7,7 +7,8 @@ namespace VoxelEngine.Content.Stations;
 /// Which <see cref="StationPort"/>s each station block has, by what its block says it is (plans/TODO.md P-20), GL-free:
 /// a kiln its fuel and melt (and its bake chamber and carburizer when its profile has them), a bloomery its ore, fuel and
 /// blooms, a campfire its grill, a quern its crushable, a tanning vat its hides, tannin and leather, a cast mold or basin
-/// its cast, a work station its stack. A quern, a work station and a stump also have a <see cref="StationPort.Product"/>:
+/// its cast, a work station its stack, an alembic (either half) its cauldron, an orb table its empty orbs and its
+/// filled ones. A quern, a work station and a stump also have a <see cref="StationPort.Product"/>:
 /// what they throw out as they finish goes to the pipes on it first. A multiblock's part has its anchor's ports. Everything
 /// else has none. Every station with a port takes an item pipe's arm (<c>PipeShape.IsPort</c>).
 /// </summary>
@@ -31,7 +32,7 @@ public static class StationPortCatalog
     /// <summary>Whether things come out of <paramref name="port"/> (else they go in).</summary>
     public static bool IsOutput(StationPort port) =>
         port is StationPort.Baked or StationPort.Steel or StationPort.Bloom or StationPort.Cooked or StationPort.Tanned
-            or StationPort.Cast or StationPort.Product;
+            or StationPort.Cast or StationPort.Product or StationPort.Filled;
 
     /// <summary>The port's name as the wrench shows it.</summary>
     public static string NameOf(StationPort port) => port switch
@@ -60,6 +61,8 @@ public static class StationPortCatalog
         if (type.WorkStation != null) return [StationPort.Stack, StationPort.Product];
         if (type.IsStump) return [StationPort.Product];
         if (ContentRegistry.IsCastMold(type.Id)) return [StationPort.Cast];
+        if (ArcanaWorkProfile.Of(id) is { } work)
+            return work.Kind == ArcanaWorkKind.Alembic ? [StationPort.Smelt] : [StationPort.Orbs, StationPort.Filled];
         return None;
     }
 }

@@ -29,6 +29,9 @@ public sealed class StationSaveData
 
     /// <summary>The fluid pipes whose side roles were set away from the default (plans/TODO.md P-20).</summary>
     public List<SideRoleData>? FluidPipeRoles { get; set; }
+
+    /// <summary>The alembics, orb tables and gas pipe roles of the arcana.</summary>
+    public ArcanaWorksSaveData? ArcanaWorks { get; set; }
     public List<KilnData>? Kilns { get; set; }
     public List<CastData>? Casts { get; set; }
 
