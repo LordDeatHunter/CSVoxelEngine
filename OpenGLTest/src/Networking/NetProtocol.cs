@@ -137,6 +137,9 @@ public enum NetMessage : byte
     /// item, its rarity and where it was (<see cref="PickupFxCodec"/>), which the client plays as the pickup's sparkle
     /// and sound. Sent only when there is one.</summary>
     PickupFx = 97,
+    /// <summary>Server to one client: <c>(string text)</c>, a line the server shows that player as its toast (a map's
+    /// read: <c>MapReadings</c>), the way singleplayer shows its own. One message per toast, oldest first.</summary>
+    Toast = 98,
 }
 
 /// <summary>
@@ -529,8 +532,12 @@ public static class NetFraming
     /// then its owner's and rider's player ids when tamed); an older peer would misread the entries.
     /// 148: the machines' stroke clocks (<c>MachineManager.WriteNet</c>: a count, then a cell and a float each) follow the
     /// picked recipes in the station snapshot, so a client's trip hammer comes down with the real hit; an older peer would
-    /// misread the side roles after them.</summary>
-    public const int ProtocolVersion = 148;
+    /// misread the side roles after them.
+    /// 149: volcano maps. The inventory snapshot carries the volcanoes the player marked (<c>InventoryData.VolcanoMarks</c>),
+    /// a map's read is searched on the server and spent there only once it found a place (a client no longer predicts the
+    /// spend), and <see cref="NetMessage.Toast"/> brings the read's toasts; an older client would never show a volcano mark
+    /// nor hear how a read went.</summary>
+    public const int ProtocolVersion = 149;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

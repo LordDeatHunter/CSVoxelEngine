@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Items;
 
@@ -165,12 +166,13 @@ public interface IItemUseWorld
     bool SummonBoss(string entity, Vector3 cell);
 
     /// <summary>
-    /// Marks on the map of the player the use runs for the nearest battle tower they have neither marked nor conquered
-    /// (a tower map). A world holding the seed searches and marks it; a client cannot search, so it predicts success and
-    /// the server's inventory snapshot brings the mark (or the map back). False when there is none, so the map is never
-    /// spent for nothing.
+    /// Starts reading a map of item <paramref name="mapItem"/> for the player the use runs for: a search for the nearest
+    /// <paramref name="place"/> they have not marked (nor, for a tower, conquered). A world holding the seed searches in
+    /// the background and, once found, marks it and spends one map (creative none), toasting the player either way; a
+    /// client cannot search, so it predicts the read and the server's toasts and inventory snapshot bring the outcome.
+    /// False when the read cannot start (one of this player's is still running), so the use claims nothing.
     /// </summary>
-    bool MarkTower();
+    bool MarkPlace(MapPlace place, ushort mapItem);
 }
 
 /// <summary>Inputs to <see cref="Item.OnUse"/> beyond the world itself: how far the aim reaches

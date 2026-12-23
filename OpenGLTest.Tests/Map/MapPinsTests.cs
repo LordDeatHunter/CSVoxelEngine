@@ -8,7 +8,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Map;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
-using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.UI.Hud;
 using Xunit;
@@ -29,29 +29,45 @@ public sealed class MapPinsTests
         Assert.Equal(MapPinKind.Neutral, MapPins.KindOf(Kind(EntityAttitude.Neutral)));
     }
 
+    // No marks of any kind of place
+    private static PlaceMarks NoMarks(MapPlace place) => new();
+
     [Fact]
-    public void AMarkedTowerIsAPinUntilItsMarkGoes()
+    public void AMarkedPlaceIsAPinWithItsKindsIconAndLabelUntilItsMarkGoes()
     {
         var pins = new MapPins();
-        var towers = new TowerMarks();
+        var marks = MapPlaces.All.ToDictionary(p => p, _ => new PlaceMarks());
         var waystones = new DiscoveredWaystones();
         void Collect() => pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), Array.Empty<Mob>(),
-            waystones, towers, new DungeonMarks());
+            waystones, p => marks[p], new DungeonMarks());
 
         Collect();
-        Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Tower);
+        Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Marked);
 
-        towers.Add(640, -1280);
+        marks[MapPlace.Tower].Add(640, -1280);
+        marks[MapPlace.Volcano].Add(-900, 4100);
         Collect();
-        var tower = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Tower);
+        var tower = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Marked && p.Icon == MapPlaces.NameOf(MapPlace.Tower));
+        var volcano = Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Marked && p.Icon == MapPlaces.NameOf(MapPlace.Volcano));
         Assert.Equal(new Vector2(640.5f, -1279.5f), tower.Position);
-        Assert.NotNull(tower.Label);
+        Assert.Equal(new Vector2(-899.5f, 4100.5f), volcano.Position);
+        Assert.Equal(MapPlaces.LabelOf(MapPlace.Volcano), volcano.Label);
+        Assert.NotEqual(tower.Label, volcano.Label);
+        Assert.True(volcano.IsIcon && volcano.HoldsToRim);
 
-        towers.Remove(640, -1280);
+        marks[MapPlace.Tower].Remove(640, -1280);
         Collect();
-        Assert.DoesNotContain(pins.Pins, p => p.Kind == MapPinKind.Tower);
+        Assert.Equal(volcano, Assert.Single(pins.Pins, p => p.Kind == MapPinKind.Marked));
         // The local player's own arrow is always there, drawn last
         Assert.Equal(MapPinKind.Self, pins.Pins[^1].Kind);
+    }
+
+    [Fact]
+    public void EveryKindOfPlaceHasAMapIcon()
+    {
+        foreach (var place in MapPlaces.All)
+            Assert.True(System.IO.File.Exists(System.IO.Path.Combine(TestContent.FindAssetsRoot(), "textures", "ui", "map",
+                MapPlaces.NameOf(place) + ".png")), $"{place} has no map icon");
     }
 
     [Fact]
@@ -60,7 +76,7 @@ public sealed class MapPinsTests
         var pins = new MapPins();
         var dungeons = new DungeonMarks();
         void Collect() => pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), Array.Empty<Mob>(),
-            new DiscoveredWaystones(), new TowerMarks(), dungeons);
+            new DiscoveredWaystones(), NoMarks, dungeons);
 
         var mapped = DungeonRegistry.All.First(s => s.MapIcon != null);
         dungeons.Add(new DungeonMark(mapped.Name, 96, -32));
@@ -84,7 +100,7 @@ public sealed class MapPinsTests
         MapPin[] MobPins(string key)
         {
             pins.Collect(MapLayer.Surface, Vector3.Zero, 0f, Array.Empty<RemotePlayer>(), new Mob[] { camel },
-                new DiscoveredWaystones(), new TowerMarks(), new DungeonMarks(), key);
+                new DiscoveredWaystones(), NoMarks, new DungeonMarks(), key);
             return pins.Pins.Where(p => p.Kind != MapPinKind.Self).ToArray();
         }
 

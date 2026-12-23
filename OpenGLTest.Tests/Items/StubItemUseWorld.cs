@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Items;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Tests.Items;
 
@@ -203,15 +204,15 @@ internal sealed class StubItemUseWorld : IItemUseWorld
         return Summonable.Contains(key);
     }
 
-    /// <summary>What <see cref="MarkTower"/> answers, and how many times it was asked.</summary>
-    public bool TowerToMark { get; set; }
+    /// <summary>What <see cref="MarkPlace"/> answers (whether a read may start), and every read it was asked for.</summary>
+    public bool ReadStarts { get; set; } = true;
 
-    public int MarkTowerCalls { get; private set; }
+    public List<(MapPlace Place, ushort MapItem)> MarkPlaceCalls { get; } = new();
 
-    public bool MarkTower()
+    public bool MarkPlace(MapPlace place, ushort mapItem)
     {
-        MarkTowerCalls++;
-        return TowerToMark;
+        MarkPlaceCalls.Add((place, mapItem));
+        return ReadStarts;
     }
 
     /// <summary>Cells <see cref="Till"/> accepts, and every call it got.</summary>

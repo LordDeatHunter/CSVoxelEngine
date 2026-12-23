@@ -201,6 +201,7 @@ public sealed class GameServer : IDisposable
         // The groups share their members' quests and towers first, so what they caught up on goes out below
         _groups.Tick();
         _sessions.SendChangedInventories();
+        _sessions.SendToasts();
         _sessions.SendChangedQuests();
         _chests.Tick();
         _fishing.Tick();

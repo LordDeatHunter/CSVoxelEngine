@@ -5,7 +5,7 @@ using System.Linq;
 using VoxelEngine.Content.Recipes;
 using VoxelEngine.Items;
 using VoxelEngine.Saves;
-using VoxelEngine.Simulation.Tower;
+using VoxelEngine.Simulation.Maps;
 using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.Simulation.Lanterns;
 using VoxelEngine.UI.Hud;
@@ -73,7 +73,13 @@ public class Inventory
     public DiscoveredWaystones Waystones { get; } = new();
 
     /// <summary>The battle towers this player has marked with a tower map; saved and synced like <see cref="Waystones"/>.</summary>
-    public TowerMarks TowerMarks { get; } = new();
+    public PlaceMarks TowerMarks { get; } = new();
+
+    /// <summary>The volcanoes this player has marked with a volcano map; saved and synced like <see cref="Waystones"/>.</summary>
+    public PlaceMarks VolcanoMarks { get; } = new();
+
+    /// <summary>This player's marks of one kind of place (<see cref="TowerMarks"/>, <see cref="VolcanoMarks"/>).</summary>
+    public PlaceMarks MarksOf(MapPlace place) => place == MapPlace.Tower ? TowerMarks : VolcanoMarks;
 
     /// <summary>The dungeons this player has come near and marked on their map; saved and synced like
     /// <see cref="Waystones"/>.</summary>

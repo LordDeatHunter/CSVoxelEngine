@@ -96,6 +96,10 @@ public sealed class PlayerSaveData
         /// Null in an inventory saved before tower maps existed.</summary>
         public List<int[]>? TowerMarks { get; set; }
 
+        /// <summary>The volcanoes this player has marked with a volcano map, as [x, z] axis columns, oldest first. Null in
+        /// an inventory saved before volcano maps existed.</summary>
+        public List<int[]>? VolcanoMarks { get; set; }
+
         /// <summary>The dungeons this player has come near, oldest first. Null in an inventory saved before dungeons were
         /// marked.</summary>
         public List<DungeonMarkData>? DungeonMarks { get; set; }

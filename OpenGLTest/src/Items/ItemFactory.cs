@@ -5,6 +5,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
 using VoxelEngine.Particles;
+using VoxelEngine.Simulation.Maps;
 
 namespace VoxelEngine.Items;
 
@@ -92,7 +93,8 @@ public static class ItemFactory
         RodProfile? Rod = null,
         BaitProfile? Bait = null,
         float? MineDelayMs = null,
-        string? Description = null);
+        string? Description = null,
+        MapPlace? Place = null);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,
@@ -135,7 +137,7 @@ public static class ItemFactory
             ItemUseAction.PlantTree => new PlantTreeItem(spec),
             ItemUseAction.RestoreMana => new RestoreManaItem(spec),
             ItemUseAction.Summon => new SummonItem(spec),
-            ItemUseAction.MarkTower => new TowerMapItem(spec),
+            ItemUseAction.MarkPlace => new PlaceMapItem(spec),
             ItemUseAction.Till => new Farming.TillItem(spec),
             ItemUseAction.PlantCrop => new Farming.PlantCropItem(spec),
             _ => new PlainItem(spec),
