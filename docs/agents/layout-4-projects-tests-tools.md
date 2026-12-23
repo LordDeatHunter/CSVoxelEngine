@@ -50,8 +50,10 @@ OpenGLTest.Server/                    # the dedicated CLI server (see "Multiple 
 OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): grows every tree species step by step
                                       #   over flat ground (DevStudio's TREES setup) and writes per-step cell
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
-                                      #   OpenGLTest.WikiExport -- <outDir>`)
-  Program.cs                          # content load, then TreeExporter.WriteAll to the output directory
+                                      #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
+                                      #   spritesheet in the colors the game shows
+  Program.cs                          # content load, then TreeExporter.WriteAll and SheetExporter.WriteAll
+  SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer; PulsesOf:
                                       #   every pulse to maturity, then a ceilinged (fed) species' samples every FedStride
   TreeStepDiff.cs                     # the cells (wood, leaf or other: vines, spiral pads) to write and remove between

@@ -45,6 +45,10 @@ const sheetOf = (sh) => sh ? {
   mode: String(sh.mode ?? 'loop').toLowerCase(), fps: sh.fps ?? 8
 } : null
 
+// Whether the .NET exporter (npm run trees) wrote this sheet as the game shows it (the lava, whose file holds the
+// colors its shader brightens): the page then plays that copy from public/data/sheets
+const shownSheet = (sh) => !!sh && fs.existsSync(path.join(outData, 'sheets', sh.texture + '.png'))
+
 const blocks = {}
 const structures = {}
 // A smeltery's carburizer (blocks/<id>.json kiln.carburize), drawn as a recipe of its station
@@ -62,7 +66,7 @@ for (const { id, file } of listJson(path.join(assets, 'data/blocks'))) {
     size: d.multiblock ? d.multiblock.size ?? 2 : 1,
     upperHalf: d.upperHalf ? String(d.upperHalf).replace(/^block\//, '') : null,
     biomeTint: d.biomeTint ? Object.values(d.biomeTint.faces ?? {}).map((f) => f.tile ?? f.overlay).filter(Boolean) : null,
-    sheet: sheetOf(d.spritesheet), sheetTexture: d.spritesheet?.texture ?? null,
+    sheet: sheetOf(d.spritesheet), sheetTexture: d.spritesheet?.texture ?? null, sheetShown: shownSheet(d.spritesheet),
     model
   }
   const st = structureFrom(id, d)
@@ -233,7 +237,8 @@ for (const kind of ['saw', 'wash']) {
 const recipeIndex = buildRecipeIndex(recipes)
 
 // ---- output ----
-// Only the generated top-level files: public/data/trees is written by the .NET exporter (npm run trees).
+// Only the generated top-level files: public/data/trees and public/data/sheets are written by the .NET exporter
+// (npm run trees).
 fs.mkdirSync(outData, { recursive: true })
 for (const f of fs.readdirSync(outData)) if (f.endsWith('.json')) fs.rmSync(path.join(outData, f))
 const writeData = (name, obj) => fs.writeFileSync(path.join(outData, name + '.json'), JSON.stringify(obj))
