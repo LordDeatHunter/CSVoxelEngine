@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
@@ -66,6 +67,10 @@ public sealed class EntityPreviewState : IPreviewDriver
     /// <summary>The mode of a platform mob (<see cref="EntityType.IsPlatform"/>, a sky jellyfish): a body lands on
     /// it over and over (<see cref="Mob.LandedOn"/>) while it idles.</summary>
     public const string LandingMode = "landing";
+
+    /// <summary>A mount's mode: tamed and saddled, standing idle with the saddle on (every other mode shows it wild,
+    /// with no saddle, as the game draws an unsaddled animal).</summary>
+    public const string SaddledMode = "saddled";
 
     /// <summary>Seconds between two landings in <see cref="LandingMode"/>: long enough for the wobble to ring out.</summary>
     public const float LandingPeriod = 2.5f;
@@ -154,7 +159,8 @@ public sealed class EntityPreviewState : IPreviewDriver
         _variantModes
         || string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase)
         || IsLocomotion(Mode)
-        || IsSleep;
+        || IsSleep
+        || Mode == SaddledMode;
 
     // A sleep mode (an animal's night sleep, a dungeon sleeper's rest): the preview puts the real mob to sleep as a
     // client's mirror is told to, so it lies down and breathes exactly as in the game, rather than playing the clip as a
@@ -309,6 +315,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         // A model with its own hurt clip lists it once: the mode hurts the mob and plays the clip.
         if (hurts && !Animator.HasClip(HurtMode)) modes.Add(HurtMode);
         if (type.IsPlatform) modes.Add(LandingMode);
+        if (type.Mount != null) modes.Add(SaddledMode);
         if (modes.Count == 0) modes.Add(EntityAnimator.IdleClip);
         return modes;
     }
@@ -368,6 +375,9 @@ public sealed class EntityPreviewState : IPreviewDriver
         var center = crawler != null ? new Vector3(0f, crawler.BodyHalfHeight, 0f) : Vector3.Zero;
         var along = crawler != null ? -Animator.WalkReferenceSpeed : Animator.WalkReferenceSpeed;
         mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
+        if (mob is Animal { Type.Mount: not null } mount)
+            mount.MirrorBond(Mode == SaddledMode ? (byte)(TameBond.TamedBit | TameBond.SaddledBit) : (byte)0,
+                TameBond.SharedOwnerId, 0);
         if (mob is Animal animal)
             animal.MirrorNetPosture((byte)(IsSleep ? animal.NetPosture | Animal.AsleepBit : animal.NetPosture & ~Animal.AsleepBit));
         else mob.MirrorDormant(IsSleep);
@@ -401,7 +411,7 @@ public sealed class EntityPreviewState : IPreviewDriver
         {
             LandingPulse(mob, dt);
         }
-        else if (!walking && !IsSleep && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
+        else if (!walking && !IsSleep && Mode != SaddledMode && !string.Equals(Mode, EntityAnimator.IdleClip, StringComparison.OrdinalIgnoreCase))
         {
             // A one-shot (throw, melee): the rest only counts down between plays, so each play ends,
             // rests RestBetweenPlays, then starts again (the first starts at once).

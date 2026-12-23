@@ -283,6 +283,12 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Whether this player's worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>).</summary>
     public bool IsWispFriend => Inventory.Equipment.Has(GearAbility.WispFriend);
 
+    /// <inheritdoc />
+    public ushort HeldItem => Inventory.SelectedCount > 0 ? Inventory.SelectedBlockId : (ushort)0;
+
+    /// <inheritdoc />
+    int IMobTarget.PlayerId => Id;
+
     /// <summary>Whether this player wears boots (<see cref="GearSlot.Feet"/>).</summary>
     public bool FeetCovered => Inventory.Equipment.Wears(GearSlot.Feet);
 
@@ -457,7 +463,7 @@ public sealed class ServerPlayer : IMobTarget
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
             fallImmune: Status.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks));
+            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks) || Riding);
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))
@@ -502,7 +508,7 @@ public sealed class ServerPlayer : IMobTarget
         Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
         var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeInLava) && !eyeInLava;
-        Status.UpdateBreath(dt, underWater, Creative || Flying);
+        Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
         Status.UpdateEffects(dt, Creative || Flying);
         NoteEffectMask();
         UpdateCactusContact(dt, chunks);
@@ -598,6 +604,9 @@ public sealed class ServerPlayer : IMobTarget
     /// memory is kept on purpose: a correction never refills the airtime rise budget, so being
     /// corrected again and again cannot climb.
     /// </summary>
+    /// <summary>Whether the player sits on a mount (<see cref="Player.Riding.Rides"/>): it neither falls nor lands.</summary>
+    public bool Riding { get; set; }
+
     public void ResetFall() => _fall.Reset(Position.Y - Camera.EyeHeight, grounded: false);
 
     /// <summary>

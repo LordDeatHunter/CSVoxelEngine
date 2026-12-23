@@ -586,6 +586,26 @@ public abstract class RiggedMob : Mob
         LeanIntoFlight(deltaTime);
     }
 
+    /// <summary>The pose of a body its rider moves (<see cref="Player.Riding.MountMotion"/>): it takes the rider's
+    /// <paramref name="center"/>, <paramref name="velocity"/>, <paramref name="facing"/> and footing as they are, with
+    /// no AI and no sweep of its own; its clocks and clips advance in <see cref="TickCarried"/>.</summary>
+    protected void TakeCarriedPose(Vector3 center, Vector3 velocity, float facing, bool grounded)
+    {
+        Position = center;
+        _velocity = velocity;
+        Facing = facing;
+        _facingKnown = true;
+        IsGrounded = grounded;
+    }
+
+    /// <summary>A frame of a carried body: its life clocks, clips and lean only.</summary>
+    protected void TickCarried(float deltaTime)
+    {
+        TickBody(deltaTime);
+        AdvancePose(deltaTime);
+        if (Flies) LeanIntoFlight(deltaTime);
+    }
+
     /// <summary>A flyer's frame held at <paramref name="center"/>, moving with <paramref name="velocity"/>: a load's
     /// carrier pinned to what it hauls, so no steering and no sweep, only its clips and its lean. False, and nothing
     /// moves, when the body would overlap a solid there.</summary>

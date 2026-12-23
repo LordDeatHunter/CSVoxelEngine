@@ -51,6 +51,17 @@ public interface IMobTarget
     /// further off (<see cref="Config.WildlifeConfig.FishSwimmerAlertFactor"/>).</summary>
     bool IsInWater => false;
 
+    /// <summary>The item the player holds out (its selected slot; 0 empty-handed): a wild animal shown its own food
+    /// (<see cref="EntityType.Tame"/>) may be lured by it rather than attack.</summary>
+    ushort HeldItem => 0;
+
+    /// <summary>The key a tamed animal knows its owner by (<see cref="Taming.TameBond.IsOwnedBy"/>): a connected player's
+    /// name, empty for the local player.</summary>
+    string Name => "";
+
+    /// <summary>The server's id of a connected player, 0 for the local player.</summary>
+    int PlayerId => 0;
+
     /// <summary>Whether the player is dead: a dead body pushes nothing. A connected player
     /// reports its server-owned death here, the local camera its health pool's. Mobs lose interest in a dead player.</summary>
     bool IsDead => false;

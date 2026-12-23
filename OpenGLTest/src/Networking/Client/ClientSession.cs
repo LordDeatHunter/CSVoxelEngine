@@ -440,7 +440,8 @@ internal sealed class ClientSession
                 var eye = reader.ReadVector3();
                 if (!float.IsFinite(eye.X) || !float.IsFinite(eye.Y) || !float.IsFinite(eye.Z))
                     throw new System.IO.InvalidDataException("player correction eye is not finite");
-                w.Camera.TestTeleport(eye, w.Camera.Yaw, w.Camera.Pitch);
+                // A rider's correction moves its mount under it (Rides); anything else is a teleport
+                w.Rides.ApplyCorrection(eye);
                 netCorrectionAck = seq;
                 netStateTimer = NetworkConfig.NetPlayerStateSeconds;
                 // A waystone trip's landing: held there, facing away from the waystone, until this side's chunks are in

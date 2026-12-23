@@ -166,6 +166,9 @@ public class Camera : IMobTarget
     /// <summary>Whether boots are worn (the <see cref="GearSlot.Feet"/> slot holds something); set once a frame by
     /// the local player, read through <see cref="IMobTarget"/> by what would touch bare feet.</summary>
     public bool FeetCovered { get; internal set; }
+    /// <summary>The item in the local player's selected slot (0 for none); set once a frame by the local player, read
+    /// through <see cref="IMobTarget"/> by a wild animal its food lures.</summary>
+    public ushort HeldItem { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
     /// <summary>The body's velocity in blocks/s: <see cref="HorizontalVelocity"/> and <see cref="VerticalVelocity"/> together.</summary>
@@ -473,6 +476,10 @@ public class Camera : IMobTarget
         bool sprintHeld = false, float strafe = 0f) =>
         _head.UpdateHeadMotion(deltaTime, intendedSpeed, moving, swimming, sprintHeld, strafe);
 
+    /// <summary>Raises the view by <paramref name="blocks"/> on top of this frame's head motion (a mount's seat sway),
+    /// until the next <see cref="UpdateHeadMotion"/>.</summary>
+    internal void LiftView(float blocks) => _head.BobHeight += blocks;
+
     /// <summary>
     /// Called instead of the toggle updates while a text field owns the keyboard: the edge
     /// latches read as held, so a C, Space or F5 typed into the field and still down when the
@@ -530,8 +537,18 @@ public class Camera : IMobTarget
     /// <param name="platforms">The live mobs; the body stands on the platforms among them
     /// (<see cref="MobPlatforms"/>). Null for none.</param>
     public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
-        IReadOnlyList<Mob>? platforms = null) =>
-        _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
+        IReadOnlyList<Mob>? platforms = null)
+    {
+        // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride)
+        if (Ride is { } ride) ride.Update(this, deltaTime, keyboard, chunkManager);
+        else _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
+    }
+
+    /// <summary>The mount the player rides, or null on foot (<see cref="Riding.Rides"/>).</summary>
+    internal Riding.RideSession? Ride { get; set; }
+
+    /// <summary>Drops the physics' built-up motion (a ride starting or ending).</summary>
+    internal void ResetMotion() => _physics.ResetMotion();
 
     /// <summary>Whether the body stands on a platform mob (<see cref="MobPlatforms"/>), which cushions its landing.</summary>
     public bool IsOnPlatform => _physics.IsOnPlatform;

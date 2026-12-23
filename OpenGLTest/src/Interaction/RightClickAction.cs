@@ -41,11 +41,15 @@ internal sealed class RightClickAction
         _clientMode = clientMode;
         Lantern = new Simulation.Lanterns.LanternInteraction(world, clientMode);
         Stump = new Simulation.Stumps.StumpInteraction(world, clientMode);
+        Taming = new Entities.Taming.TamingInteraction(world, clientMode);
     }
 
     internal Simulation.Lanterns.LanternInteraction Lantern { get; }
 
     internal Simulation.Stumps.StumpInteraction Stump { get; }
+
+    /// <summary>The right-click on an animal: feeding, saddling, stay and follow, mounting.</summary>
+    internal Entities.Taming.TamingInteraction Taming { get; }
 
     private float _useChargeSeconds;
     private ushort _useItemId;
@@ -220,6 +224,13 @@ internal sealed class RightClickAction
             case true:
                 Camera.NotifyPlayerAction();
                 break;
+        }
+
+        // An animal under the crosshair takes the click first: its food, a saddle, a word to stay, a ride
+        if (Taming.TryUse(player, maxDistance))
+        {
+            outcome = RightClickOutcome.Station;
+            return true;
         }
 
         if (Lantern.TryUse(player, maxDistance, out outcome)) return true;

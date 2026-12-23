@@ -152,7 +152,7 @@ public enum NetEntityKind : byte
 /// </summary>
 public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Position, float Yaw,
     int Health, int Ammo, ushort ItemId, Vector3 Velocity, byte Effects = 0, Saves.PlayerSaveData.ToolData? Instance = null,
-    byte Danger = 0, byte Guard = 0)
+    byte Danger = 0, byte Guard = 0, NetBond Bond = default)
 {
     /// <summary>The flag a <see cref="NetEntityKind.Projectile"/> entry's health field carries for a critical bow shot
     /// (<see cref="Entities.ThrownProjectile.Critical"/>); its yaw field carries the projectile's gravity share (protocol 107).</summary>
@@ -188,3 +188,8 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
 
 /// <summary>One server cell change: world coordinates and the new block id and state.</summary>
 public readonly record struct NetCellChange(int X, int Y, int Z, ushort Id, byte State);
+
+/// <summary>A wild animal entry's tame bond (protocol 147): its <see cref="Entities.Taming.TameBond.NetFlags"/> (0 while it
+/// is wild) and the connected player ids of its owner (0 when the owner is offline) and of its rider (0 for nobody).
+/// A client finds the mount it rides itself, and the one each other player rides, from these.</summary>
+public readonly record struct NetBond(byte Flags, int OwnerId, int RiderId);

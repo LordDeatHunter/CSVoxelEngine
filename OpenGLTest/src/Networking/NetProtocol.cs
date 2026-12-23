@@ -524,8 +524,10 @@ public static class NetFraming
     /// the end of <see cref="NetMessage.PlayerState"/>
     /// and of each <see cref="NetMessage.PlayerList"/> entry; an older peer would misread both.
     /// 146: the trout, the catfish and the King Crab (<see cref="NetEntityKind.Trout"/>, <see cref="NetEntityKind.Catfish"/>,
-    /// <see cref="NetEntityKind.KingCrab"/>) join the animals; an older peer would not know their kinds.</summary>
-    public const int ProtocolVersion = 146;
+    /// <see cref="NetEntityKind.KingCrab"/>) join the animals; an older peer would not know their kinds.
+    /// 147: tamed animals and mounts: every wild animal entry ends with its tame bond (<see cref="NetBond"/>: its flags,
+    /// then its owner's and rider's player ids when tamed); an older peer would misread the entries.</summary>
+    public const int ProtocolVersion = 147;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

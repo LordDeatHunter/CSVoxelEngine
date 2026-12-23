@@ -155,6 +155,25 @@ player's climb is derived on each client from the mirrored cells: an airborne re
 
 **Crouch edge.** Ctrl on foot crouches (`SneakSpeedFactor`, no sprint, no dodge) and a crouched body standing on the ground slows as it nears an edge instead of being stopped: `PlayerPhysics` scales the frame's move on each axis by `CrouchEdge.SpeedFactor`, which measures how far the body can still go that way before no part of its footprint stands on anything (`CrouchEdge.SupportMargin`: `BodyCollision.IsSupported`, `BodyCollides` 0.05 under the feet, probed at the sweep step and bisected) and maps it through `MathUtils.CrouchEdgeSpeed`: full speed with `PlayerConfig.CrouchEdgeSlowStartMargin` or more left, a Hermite ease down to `CrouchEdgeMinSpeedFactor` at `CrouchEdgeFullSlowMargin`, held there until the footing runs out and the body falls, so it creeps to the tipping point and only goes over if it keeps pushing. Only the move is scaled, not the velocity, so the slowdown is frame-rate independent; the damping is per axis, so walking along an edge is never slowed and an outer corner slows both axes; backing away is never slowed; a drop of any height, a one-block step down included, is an edge. Airborne, flying, swimming and climbing bodies skip it, so a jump (which un-grounds the body before the move) leaves the edge at full speed. The server never simulates a body: the rule exists once, in the client's physics, and the server only judges the resulting (slower) moves (`CrouchEdgeTests`). *Bridging:* a crouched player holding a placeable block who looks down at the edge of the block it stands on (`Interaction/CrouchBridge.TryTarget`: that block is under the footprint in the layer under the feet, the body stands on its half toward the aim's horizontal heading, the cell beyond that side is free for a placement, and the ray hits the block's top or that side, or, leaning out past the edge, goes down through the free cell first) targets that cell: `LeftClickAction.BridgeCell` puts the outline there (`WorldRenderer`, except while a mining hit is under way), and the crouched right-click places against the block's outward face through the ordinary placement path (`BlockPlacer.TryPlaceBlockFromRaycast`, every edit-path hook), so a bridge is built outward a block at a time. Breaking and the look-at label keep the real target. The client's `Place` intent names the block and that face; the server runs the same rule along the player's own ray (`IntentReplay.PlaceFor`, see "Place" in `multiplayer.md`) (`CrouchBridgeTests`, `CrouchBridgePlacementTests`, `GameServerTests.ACrouchedBridgePlacementBeyondTheEdgeUnderfootReachesEveryClient`; `visual-examples/crouch-edge.json`, `VOXEL_TIME=147`).
 
+**Riding.** An empty-hand right-click on a tamed, saddled mount of one's own seats the player
+(`TamingInteraction` -> `Rides.TryMount`; taming and saddles are in "Taming and mounts" in entities.md). The ride is
+`Player/Riding/`: `RideSession` (on `Camera.Ride`) reads the keys and steps the mount through `MountMotion.Step`, the
+camera sits at the seat (`MountMotion.EyeOverFeet`: the seat top plus the rider's hip-to-eye height) and the mount is
+carried there (`Animal.Carry`, its gait from its speed); the head motion, the F5 shoulder offset and the eye's fluid
+state still update every frame (`RideSession.Update`). A mount whose ridden box (the body plus the rider over it)
+starts wedged in a ledge its own narrower body cleared rises out of it first (`MountMotion.Unwedged`, up to
+`TamingConfig.UnwedgeBlocks`), and the server's judge counts the rise from there. A ground mount (the camel) is steered by WASD along the
+camera's yaw at its `speed` (faster than a sprint), steps up full blocks, jumps on Space and swims slowly, floating
+near the surface (`swim`). A flyer (the dragonfly) flies where the camera points, Space climbs and Shift dives, it
+hovers when no key is held, may not rise past `ceiling` blocks over the ground below it (it sinks back down,
+`TamingConfig.CeilingSinkSpeed`: a ceiling, not a stamina bar) and lands when it reaches the ground; its takeoff and
+landing play the flyer's own clips (`FlyingAnimal.OnCarried`). Ctrl (sneak) gets off, onto a free spot beside the
+mount (`StandingSpot`, the sides first), or stays on with a toast when there is none; a hint toast names the keys
+when the ride begins. The rider takes no fall damage and does not drown or suffocate from the mount's moves; it can
+still attack, use and eat. The ride ends cleanly when either dies, the mount is gone, the player teleports more than
+a few blocks (waystone, `/tp`, respawn) or disconnects; a save writes the rider standing beside its mount
+(`Rides.StandingEye`), never the ride. The pose is `RidePose` (see "Entity animation" in animation.md).
+
 **Drowning.** With the eye under water (`PlayerBodyProbe.EyeInFluid`, the one eye rule the physics, the
 shoulder camera and the server share; lava never counts) the player's air (`Breath`, owned by `PlayerHealth`,
 `PlayerConfig.AirSeconds` 15) drains; out of the water it refills at `AirRefillPerSecond`, and at zero a

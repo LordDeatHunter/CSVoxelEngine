@@ -150,12 +150,13 @@ public abstract class FlyingAnimal : Animal
 
         if (_perched)
         {
+            if (HoldsPerch) return;
             if (target != null ? !StaysPerchedNear(target) : (_postureTimer <= 0f && !IsDrowsy) || Errand != null)
                 TakeOff();
             return;
         }
 
-        if (!Perches || target != null || _postureTimer > 0f || Errand != null) return;
+        if (!Perches || target != null || (_postureTimer > 0f && !HoldsPerch) || Errand != null) return;
 
         // Its air time is up: head for a high perch if it likes one, else (or once that has taken too long) any ground
         if (_perchSpot == null && _postureTimer > -WildlifeConfig.FlyerPerchSeekSeconds && !_perchSearched)
@@ -172,6 +173,25 @@ public abstract class FlyingAnimal : Animal
         }
 
         if (GroundToLandOn(chunks)) Land();
+    }
+
+    // A tamed flyer told to stay comes down at once and sits until told otherwise
+    private bool HoldsPerch => Bond is { Staying: true };
+
+    /// <inheritdoc />
+    protected override void OnCarried(bool grounded)
+    {
+        if (grounded == _perched || Animation.IsActionPlaying) return;
+        if (grounded)
+        {
+            Land();
+            return;
+        }
+
+        // Lifted by its rider: the take-off clip without the kick, the rider's motion already rises
+        var velocity = Velocity;
+        TakeOff();
+        SetVelocity(velocity);
     }
 
     // Whether solid ground lies within the landing drop below; water, which the probe also stops at, only for a

@@ -588,6 +588,10 @@ public abstract class Mob
         HitsTaken++;
     }
 
+    /// <summary>Whether a player keeps the mob (a tamed animal): it never despawns, and the natural caps leave it out
+    /// (<see cref="IMobPopulation.LivingKept"/>). False by default.</summary>
+    public virtual bool IsKept => false;
+
     /// <summary>Whether the mob is in the middle of an attack (a swing, a throw, a bite): a blow that lands now
     /// still hurts it but does not knock it back, so a hit never cancels the attack. False by default.</summary>
     public virtual bool IsMidAttack => false;
@@ -647,6 +651,17 @@ public abstract class Mob
         _netAge = 0f;
         Health = Math.Clamp(health, 0, Math.Max(1, MaxHealth));
         SetVelocity(velocity);
+    }
+
+    /// <summary>A snapshot of a mirror this client moves itself (the mount it rides): only the health is taken, and the
+    /// glide's target stays where the mirror is, so it does not slide back once the ride ends.</summary>
+    internal void NetworkSetHealth(int health)
+    {
+        _netSynced = true;
+        _netPosition = Position;
+        _netFacing = Facing;
+        _netAge = 0f;
+        Health = Math.Clamp(health, 0, Math.Max(1, MaxHealth));
     }
 
     /// <summary>Whether <see cref="AnimateMirror"/> glides a client mirror between snapshots (<see cref="SmoothMirror"/>);

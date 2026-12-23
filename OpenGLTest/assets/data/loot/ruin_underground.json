@@ -27,6 +27,8 @@
         { "item": "item/bronze_boots", "rarity": { "min": "uncommon", "max": "rare" } },
         { "item": "item/bronze_gloves", "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // A saddle: dungeon chests are the only source (no recipe), uncommon enough that a handful of chests finds one
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] }
   ]
 }

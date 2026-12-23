@@ -111,7 +111,8 @@ public sealed class MobCaps
         var living = 0;
         for (var i = 0; i < _populations.Count; i++)
             if (_populations[i].IsWildlife == wildlife)
-                living += _populations[i].LivingCount - _populations[i].LivingCritters - _populations[i].LivingBoosted;
+                living += _populations[i].LivingCount - _populations[i].LivingCritters - _populations[i].LivingBoosted
+                          - _populations[i].LivingKept;
         return living;
     }
 

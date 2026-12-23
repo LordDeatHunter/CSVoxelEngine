@@ -6,6 +6,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
@@ -116,11 +117,65 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override int PickTarget(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
+        mob.TickBond(deltaTime);
         mob.TickSleep(_night, targets, deltaTime);
         mob.FeelWind(_wind, _stormy);
-        if (mob.IsAsleep || !mob.Heeds(targets)) return -1;
+        // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it follows its owner instead)
+        if (mob.IsTamed || mob.IsAsleep || !mob.Heeds(targets)) return -1;
         var picked = mob.PickTarget(targets, deltaTime, chunks);
         return picked >= 0 && mob.Ignores(targets[picked]) ? -1 : picked;
+    }
+
+    /// <summary>Takes a tamed animal that left every player's play out of the world whole (the world keeps its save
+    /// data until a player comes near again, <c>WorldPersistence</c>); null keeps it simulated where it is.</summary>
+    public Action<Animal>? ParkTamed { get; set; }
+
+    /// <inheritdoc />
+    protected override bool TickCarried(Animal mob, float deltaTime)
+    {
+        if (!mob.IsRidden) return false;
+        mob.TickRidden(deltaTime);
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override bool TickCarriedMirror(Animal mob, float deltaTime)
+    {
+        if (!mob.IsCarriedHere) return false;
+        mob.TickRidden(deltaTime);
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override Vector3? WanderGoalOf(Animal mob, IReadOnlyList<IMobTarget> targets, float deltaTime,
+        ChunkManager chunks)
+    {
+        if (mob.Bond is not { } bond) return base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        var owner = PetFollow.OwnerOf(bond, mob.Position, targets);
+        // Left far behind, it turns up beside its owner on free ground rather than walk the whole way
+        if (owner != null && PetFollow.TooFar(mob, owner)
+            && Player.Riding.StandingSpot.TryFind(owner.Eye - new Vector3(0f, Camera.EyeHeight, 0f), 2f, Vector3.Zero,
+                new Vector3(mob.BodyHalfWidth, mob.BodyHalfHeight, mob.BodyHalfWidth), chunks, out var beside))
+            mob.TeleportTo(beside);
+        return PetFollow.Goal(mob, owner);
+    }
+
+    /// <inheritdoc />
+    protected override bool Park(Animal mob)
+    {
+        if (ParkTamed == null || mob.IsRidden) return false;
+        ParkTamed(mob);
+        return true;
+    }
+
+    private ushort _saddleItem;
+
+    /// <inheritdoc />
+    protected override void DropWorn(Animal mob, DropManager drops)
+    {
+        if (!mob.IsSaddled) return;
+        if (_saddleItem == 0) _saddleItem = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
+        drops.SpawnAt(_saddleItem, mob.Position);
     }
 
     /// <inheritdoc />

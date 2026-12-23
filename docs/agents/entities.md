@@ -831,6 +831,41 @@ fright rolls `SquirrelAcornChance` for an acorn, at most once per `SquirrelAcorn
 anything drawn as tree wood. `SquirrelTests`; `visual-examples/squirrel.json` (the squirrels on the ground and
 bolting; the climb is unfilmed).
 
+### Taming and mounts
+
+**Taming is data** (`Entities/Taming/`, `TamingConfig`). An entity file's `tame` object names the food and the odds,
+`{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1 }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
+`TameSpec`; a `#name` entry is an item tag), and its `mount` object makes it a mount, `{ "kind": "ground" | "flying",
+"seat": [x, y, z] (model units, the seat top, unanimated), "speed", "jump", "stepUp", "swim" (0..1), and for a flyer
+"climb" and "ceiling" }` (`ParseMount` into `EntityType.Mount`, a `MountSpec`). The camel takes dates (`item/date`) and
+the dragonfly any land animal's raw meat (`tags/raw_meat.json`, no fish). Nothing in the code names a species.
+
+**A right-click on an animal** runs first in the right-click chain (`TamingInteraction.TryUse`, the animal under the
+crosshair within `TamingConfig.MountReachBlocks`, `EntityLookLabel.Pick`), and `Taming.Decide` says what it does:
+its food feeds a wild animal (one item spent; each feeding tames it with the spec's `chance`, `Taming.Feed`, a pink
+ring of `SpellFx` on success and a small gray puff otherwise, the `eat` sound either way) or mends a hurt tamed one;
+a saddle goes on a tamed mount of the clicker's (refused with a toast on a wild one or somebody else's); with an empty
+hand the owner tells an unsaddled pet to stay or follow, sneaks to take a saddle off, or gets on a saddled mount. A
+client predicts only the spend and its own refusals and toasts, judging ownership with its mirror key
+(`TameBond.MirrorKey`); the server's replay of the `Use` intent rolls, tames and saddles.
+
+**The bond** (`TameBond`, `Animal.Bond`): its owner's key (a connected player's name; empty in singleplayer, which any
+player may treat as theirs), saddled, staying and the rider. A tamed animal heeds no player (`Heeds` false, never a
+target, never flees), shrugs off every player's blow with a flinch (`MobStrikes.StrikeMob`: a misclick from the saddle
+or a stranger's spite never hurts it, and it never strikes back), follows its owner (`PetFollow`: off past
+`FollowStartBlocks`, stops within `FollowStopBlocks`, turns up beside them on free ground, `StandingSpot`, past
+`FollowTeleportBlocks`), and a staying flyer comes down and sits (`FlyingAnimal.HoldsPerch`). It is kept
+(`Mob.IsKept`): never faded or despawned, and left out of the natural caps (`IMobPopulation.LivingKept`, still counted
+by the hard cap). Out of every player's play, or over a chunk that unloaded, it is set aside whole
+(`WildlifeManager.ParkTamed` -> `WorldPersistence.Park`, a pending save entry that is never discarded) and comes back
+once its chunk is loaded and a player is within `ParkedReturnBlocks`. A saddle drops when its wearer dies
+(`RealmMobManager.DropWorn`). The saddle is the model's `saddle` group under the torso, shrunk to nothing by
+`Animal.PosePartsAt` unless worn, so it hides in the world, the shadow pass and DevStudio alike.
+
+**The dragonfly's lure.** A wild dragonfly whose target holds out one of its foods, or that was fed within
+`FedCalmSeconds`, hovers `LureHoldBlocks` in front of the holder's eye and never bites (`Dragonfly.IsLuredBy`), so it can
+be fed until it is tame. A blow sours it for `ProvokedSeconds` (`Animal.IsSoured`), and meat no longer holds it off.
+
 ### Critters
 
 The small life of the wild (`FlyingCritter`, `Critter`; `Firefly`, `Butterfly`, `Beetle`, `Frog`, `Moth`; tuning `WildlifeConfig`

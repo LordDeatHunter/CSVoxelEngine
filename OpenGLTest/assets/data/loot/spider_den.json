@@ -24,6 +24,8 @@
         { "item": "item/bow", "weight": 2 },
         { "item": "item/miners_belt", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // A saddle: dungeon chests are the only source (no recipe), uncommon enough that a handful of chests finds one
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] }
   ]
 }

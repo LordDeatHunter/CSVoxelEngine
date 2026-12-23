@@ -27,6 +27,10 @@ public interface IMobPopulation
     /// animals' place nor the other way round. 0 for a kind that is never boosted.</summary>
     int LivingBoosted => 0;
 
+    /// <summary>How many of the living ones a player keeps (<see cref="Mob.IsKept"/>, a tamed animal): left out of the
+    /// natural caps like the boosted ones, still counted by the hard cap.</summary>
+    int LivingKept => 0;
+
     /// <summary>Whether a living miniboss (<see cref="EntityType.IsMiniboss"/>) of this kind stands within
     /// <paramref name="radius"/> blocks of <paramref name="at"/>. False for a kind that has none.</summary>
     bool HasMinibossWithin(Vector3 at, float radius) => false;

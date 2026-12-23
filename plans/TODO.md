@@ -206,10 +206,6 @@ single-arc player.
 
 ### 2. Fun
 
-- [ ] **`F-1b` · Rideable dragonfly** — P2, L.
-  The dragonfly (`Entities/Wildlife/Dragonfly`) was modeled as a future mount: its thorax top is flat and clear
-  of the wings, and it already has `perch`, `land` and `takeoff` clips. Still open: taming or saddling, mounting
-  and dismounting, flight input, a rider pose, saves and network sync.
 - [ ] **`F-2` · Mobs — friendly / neutral (farm animals)** — P2, L.
   Cows/sheep/chickens; wandering, breeding, drops, leads. Needs `P-38`. Depends on entity AI.
 - [ ] **`F-3` · Mobs — hostiles (night / caves)** — P2, XL.
@@ -236,9 +232,11 @@ single-arc player.
 - [ ] **`F-11` · Ambience moments** — P2, S.
   Rare animal calls, wind, cave drips; ties into `M-2`.
 - [ ] **`F-12` · Mounts** — P3, L.
-  Rideable horses/creatures (Skyrim-flavor); needs moving collision (`F-10`).
+  Saddled camels and dragonflies ride (a `mount` block on the entity, "Riding" in `player-systems.md`). Still open:
+  more mounts (horses), mount armor, and a stamina bar if the flyer's ceiling proves too lenient.
 - [ ] **`F-13` · Taming & companions** — P3, M.
-  Tame wild animals/pets that follow and fight; a non-tech combat support for Arc A.
+  Taming by feeding (a `tame` block), ownership, stay/follow and saddles landed ("Taming and mounts" in
+  `entities.md`). Still open: companions that fight for their owner, breeding; a non-tech combat support for Arc A.
 - [ ] **`F-14` · Villages & NPC traders** — P2, L.
   Generated villages with static NPCs and barter/shops; the RPG's social layer and an item sink.
 - [ ] **`F-15` · Factions & reputation** — P3, L.

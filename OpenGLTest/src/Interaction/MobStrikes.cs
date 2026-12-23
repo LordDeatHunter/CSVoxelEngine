@@ -49,6 +49,12 @@ internal sealed class MobStrikes
         MobBlow blow = MobBlow.Ranged)
     {
         if (mob.IsAmbient) return false;
+        // A player's pet shrugs off every player's blow (a misclick from the saddle, a stranger's spite): it only flinches
+        if (mob is Entities.Wildlife.Animal { IsTamed: true } pet)
+        {
+            pet.Flinch();
+            return false;
+        }
         // A raised guard turns a frontal melee blow, and a heavy one smashes it (the staggered mob takes more)
         var guard = mob.Guard?.Receive(blow, mob.Position, mob.FacingDirection, from, Random.Shared.NextSingle)
                     ?? GuardOutcome.None;

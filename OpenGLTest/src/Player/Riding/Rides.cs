@@ -1,0 +1,327 @@
+using System.Collections.Generic;
+using System.Numerics;
+using VoxelEngine.Chunks;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.Taming;
+using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Networking;
+using VoxelEngine.Networking.Client;
+using VoxelEngine.Networking.ServerSide;
+using VoxelEngine.Player.Posing;
+
+namespace VoxelEngine.Player.Riding;
+
+/// <summary>
+/// Who rides what, for one world. Singleplayer seats its own player (<see cref="TryMount"/>, from the right-click on a
+/// saddled mount) and runs the ride as a <see cref="RideSession"/> on the camera; a server seats a connected player,
+/// judges its states on the mount (<see cref="JudgeState"/>) and stands it beside the mount on a
+/// <see cref="NetIntentKind.Dismount"/>; a client starts and ends its own session from the mirrored bond (the mount whose
+/// rider is this client), and pins every other rider to its mount's seat. Every ride ends cleanly, the rider stood on a
+/// free spot beside the mount (<see cref="StandingSpot"/>, or on its back when there is none): on a sneak, when the mount
+/// dies or is gone, when the rider dies, is teleported or leaves. Main thread only.
+/// </summary>
+internal sealed class Rides(World world, bool clientMode, bool serverMode)
+{
+    // How far a camera may be found from where its ride put it before it counts as moved by something else
+    private const float TeleportBlocks = 4f;
+    // How long a client ignores the mirror still naming it the rider of a mount it just got off
+    private const float LeaveGraceSeconds = 2f;
+    // How long a server waits for a newly seated rider's states to come from the seat before it gives up the ride
+    private const float SeatSyncSeconds = 4f;
+    private static readonly Vector3 StandingHalf = new(PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight * 0.5f,
+        PlayerPhysics.PlayerRadius);
+
+    private readonly Dictionary<int, ServerRide> _serverRides = new();
+    private readonly List<int> _ended = [];
+    private Animal? _justLeft;
+    private float _justLeftSeconds;
+
+    private Camera Camera => world.Camera;
+
+    /// <summary>Whether the local player rides.</summary>
+    public bool LocalRiding => Camera.Ride != null;
+
+    /// <summary>
+    /// Seats the player of <paramref name="player"/> on <paramref name="animal"/> (singleplayer or a server's replay;
+    /// a client only asks): its own saddled, unridden mount, in reach. False when it cannot be ridden now.
+    /// </summary>
+    public bool TryMount(Animal animal, PlayerContext player)
+    {
+        if (clientMode || animal.Type.Mount is not { } spec || animal.Bond is not { Saddled: true, Ridden: false } bond)
+            return false;
+        if (Vector3.Distance(player.Eye, animal.Position) > TamingConfig.MountReachBlocks + animal.BodyHalfExtent) return false;
+        if (player.Camera is { } camera)
+        {
+            if (camera.Ride != null || camera.IsFlying) return false;
+            bond.Seat(0);
+            Begin(camera, animal, spec);
+        }
+        else
+        {
+            var rider = ServerPlayer(player.PlayerId);
+            if (rider == null || rider.IsDead || _serverRides.ContainsKey(rider.Id)) return false;
+            bond.Seat(rider.Id);
+            _serverRides[rider.Id] = new ServerRide(animal, spec);
+            rider.Riding = true;
+            rider.Position = animal.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f);
+            rider.ResetFall();
+        }
+        world.Sounds.PlayAt("swoosh", animal.Position);
+        return true;
+    }
+
+    // --- The local player (singleplayer and a client) ---
+
+    /// <summary>
+    /// The local rider's frame, before the camera's update: it ends the ride when the mount is dying or gone, when the
+    /// player died or was moved away from the seat, and on a sneak (standing it beside the mount; a client tells the
+    /// server). A client also starts the ride the server granted it and ends the one the server ended.
+    /// </summary>
+    public void UpdateLocal(float deltaTime, bool playerDead)
+    {
+        _justLeftSeconds -= deltaTime;
+        if (clientMode) FollowServer();
+        if (Camera.Ride is not { } ride) return;
+
+        var mountGone = ride.Mount.IsDying || ride.Mount.IsDead || !Contains(world.Mobs, ride.Mount);
+        if (playerDead || mountGone || Vector3.Distance(Camera.Position, ride.LastEye) > TeleportBlocks)
+        {
+            // A teleport or a death keeps the camera where it was put; anything else stands it beside the mount
+            End(ride, place: !playerDead && Vector3.Distance(Camera.Position, ride.LastEye) <= TeleportBlocks, force: true);
+            return;
+        }
+        if (!ride.WantsOff) return;
+        ride.WantsOff = false;
+        if (!End(ride, place: true, force: false)) world.Toast.Show("No room to get off here");
+    }
+
+    /// <summary>A client's correction from the server: on the mount (near the seat) it moves the mount; anywhere else it
+    /// is a teleport, which ends the ride at the next frame.</summary>
+    public void ApplyCorrection(Vector3 eye)
+    {
+        if (Camera.Ride is { } ride && Vector3.Distance(eye, ride.LastEye) <= TeleportBlocks)
+        {
+            ride.Correct(Camera, eye);
+            return;
+        }
+        Camera.TestTeleport(eye, Camera.Yaw, Camera.Pitch);
+    }
+
+    /// <summary>Where the local player is saved: its eye, or for a rider a free spot beside the mount (the ride itself
+    /// is not saved, so a world opened again finds the player on its feet).</summary>
+    public Vector3 StandingEye() =>
+        Camera.Ride is { } ride ? FindSpot(ride.Mount, ride.Spec) ?? OnTop(ride.Mount, ride.Spec) : Camera.Position;
+
+    private void Begin(Camera camera, Animal animal, MountSpec spec)
+    {
+        camera.ResetMotion();
+        camera.SetSneaking(false);
+        camera.Ride = new RideSession(animal, spec);
+        camera.SetPosition(camera.Ride.LastEye);
+        animal.IsCarriedHere = clientMode;
+        world.Toast.Show(spec.Flies
+            ? "Space: climb   Shift: dive   Ctrl: get off"
+            : "Space: jump   Ctrl: get off");
+    }
+
+    // Takes the local player off: stood beside the mount when place is set (false and still riding when there is no
+    // room, unless forced, which puts it on the mount's back), the bond freed on an authoritative side, the server told
+    private bool End(RideSession ride, bool place, bool force)
+    {
+        var mount = ride.Mount;
+        if (place)
+        {
+            if (FindSpot(mount, ride.Spec) is { } spot) Camera.SetPosition(spot);
+            else if (!force) return false;
+            else Camera.SetPosition(OnTop(mount, ride.Spec));
+        }
+        Camera.Ride = null;
+        Camera.ResetMotion();
+        mount.IsCarriedHere = false;
+        if (clientMode)
+        {
+            _justLeft = mount;
+            _justLeftSeconds = LeaveGraceSeconds;
+            world.RaiseIntent(WorldIntent.Dismount(Camera.Position, Camera.GetForwardVector()));
+        }
+        else mount.Bond?.Unseat();
+        return true;
+    }
+
+    // A client takes its ride from the mirrors: the mount whose rider is this client starts one, a ride the server
+    // ended (or whose mount left the mirrors) ends here too
+    private void FollowServer()
+    {
+        var self = world.ClientMirror.SelfId;
+        if (Camera.Ride is { } ride)
+        {
+            if (ride.Mount.Bond is { Ridden: true } bond && bond.RiderId == self) return;
+            // The server stood the rider somewhere already (its correction): only the ride ends here
+            End(ride, place: true, force: true);
+            return;
+        }
+        if (_justLeftSeconds <= 0f) _justLeft = null;
+        foreach (var mob in world.Mobs)
+        {
+            if (mob is not Animal { Bond: { Ridden: true } bond } animal || bond.RiderId != self || self == 0) continue;
+            if (animal == _justLeft || animal.Type.Mount is not { } spec) continue;
+            Begin(Camera, animal, spec);
+            return;
+        }
+    }
+
+    /// <summary>
+    /// A client pins each other player that rides to its mount's seat (the mount as this client shows it), so the two
+    /// move as one, and tells its model which mount it sits on; a rider on no mount is let go.
+    /// </summary>
+    public void PinRemoteRiders(IReadOnlyList<RemotePlayer> remotes)
+    {
+        foreach (var remote in remotes)
+        {
+            var mount = MountOf(remote.Id);
+            remote.Ride(mount is { Type.Mount: { } spec }
+                ? (mount.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f), spec.Kind, RidePose.YawOf(mount.Facing),
+                    MountSway.SeatOffset(mount, spec))
+                : null);
+        }
+    }
+
+    // The mirrored mount ridden by connected player id
+    private Animal? MountOf(int playerId)
+    {
+        foreach (var mob in world.Mobs)
+            if (mob is Animal { Bond: { Ridden: true } bond } animal && bond.RiderId == playerId)
+                return animal;
+        return null;
+    }
+
+    // --- A server's riders ---
+
+    /// <summary>The mount connected player <paramref name="playerId"/> rides, with its spec, or false on foot.</summary>
+    public bool TryGetMount(int playerId, out Animal mount, out MountSpec spec)
+    {
+        if (_serverRides.TryGetValue(playerId, out var ride))
+        {
+            mount = ride.Mount;
+            spec = ride.Spec;
+            return true;
+        }
+        mount = null!;
+        spec = null!;
+        return false;
+    }
+
+    /// <summary>
+    /// Judges a rider's reported <paramref name="eye"/> (<see cref="MountMoveRules"/>) and, when it passes, moves the
+    /// mount under it. Until the rider's states come from the seat (its client has not seen the seat yet) they are
+    /// ignored; a rider whose client never sits down in time is let off. Returns the verdict and the eye the server
+    /// holds the rider at.
+    /// </summary>
+    public MoveVerdict JudgeState(ServerPlayer rider, Vector3 eye, float yaw, float gapSeconds, ChunkManager chunks,
+        out Vector3 accepted)
+    {
+        var ride = _serverRides[rider.Id];
+        var mount = ride.Mount;
+        var eyeOver = new Vector3(0f, MountMotion.EyeOverFeet(ride.Spec), 0f);
+        var feet = eye - eyeOver;
+        accepted = mount.Feet + eyeOver;
+        if (!ride.Synced)
+        {
+            ride.WaitSeconds += gapSeconds;
+            if (Vector3.Distance(feet, mount.Feet) > 1f)
+            {
+                if (ride.WaitSeconds > SeatSyncSeconds) Dismount(rider.Id);
+                return MoveVerdict.Accepted;
+            }
+            ride.Synced = true;
+        }
+
+        var verdict = MountMoveRules.Judge(mount.Feet, feet, gapSeconds, ride.Spec, mount.BodyHalfExtent, chunks, ride.Judge);
+        if (verdict == MoveVerdict.Rejected) return verdict;
+        var step = feet - mount.Feet;
+        var velocity = gapSeconds > 1e-3f ? step / gapSeconds : Vector3.Zero;
+        var look = Vector3Utils.FromYawPitch(yaw, 0f);
+        var backing = velocity.X * look.X + velocity.Z * look.Z < -0.1f;
+        var facing = MountMotion.FacingAfter(mount.Facing, new Vector2(velocity.X, velocity.Z), backing);
+        mount.Carry(feet + new Vector3(0f, mount.BodyHeight * 0.5f, 0f), velocity, facing,
+            MountMoveRules.Stands(ride.Spec, mount.BodyHalfExtent, feet, chunks));
+        accepted = eye;
+        return verdict;
+    }
+
+    /// <summary>Takes connected player <paramref name="playerId"/> off its mount and stands it beside it (its intent,
+    /// or the server's own end of the ride); false when it rides nothing.</summary>
+    public bool Dismount(int playerId)
+    {
+        if (!_serverRides.Remove(playerId, out var ride)) return false;
+        ride.Mount.Bond?.Unseat();
+        if (ServerPlayer(playerId) is not { } rider) return true;
+        rider.Riding = false;
+        if (!rider.IsDead)
+            rider.Position = (FindSpot(ride.Mount, ride.Spec) ?? OnTop(ride.Mount, ride.Spec));
+        rider.ResetFall();
+        return true;
+    }
+
+    /// <summary>A server's frame: every ride whose rider died or left, or whose mount is dying or gone, ends.</summary>
+    public void UpdateServer()
+    {
+        if (!serverMode) return;
+        _ended.Clear();
+        foreach (var (id, ride) in _serverRides)
+        {
+            var rider = ServerPlayer(id);
+            if (rider == null || rider.IsDead || ride.Mount.IsDying || ride.Mount.IsDead || !Contains(world.Mobs, ride.Mount))
+                _ended.Add(id);
+        }
+        foreach (var id in _ended)
+        {
+            if (ServerPlayer(id) == null && _serverRides.Remove(id, out var left))
+            {
+                left.Mount.Bond?.Unseat();
+                continue;
+            }
+            Dismount(id);
+        }
+    }
+
+    private ServerPlayer? ServerPlayer(int id)
+    {
+        foreach (var player in world.ServerPlayers)
+            if (player.Id == id)
+                return player;
+        return null;
+    }
+
+    // A free standing spot beside the mount for a player's body, as an eye
+    private Vector3? FindSpot(Animal mount, MountSpec spec)
+    {
+        var side = new Vector3(System.MathF.Cos(mount.Facing), 0f, -System.MathF.Sin(mount.Facing));
+        if (!StandingSpot.TryFind(mount.Feet, mount.BodyHalfExtent + PlayerPhysics.PlayerRadius + 0.3f, side, StandingHalf,
+                world.GetChunkManager(), out var center))
+            return null;
+        return center + new Vector3(0f, Camera.EyeHeight - StandingHalf.Y, 0f);
+    }
+
+    // The eye of a body standing on the mount's back: the fall back when no spot beside it is free
+    private static Vector3 OnTop(Animal mount, MountSpec spec) =>
+        mount.Feet + new Vector3(0f, spec.Seat.Y + 0.05f + Camera.EyeHeight, 0f);
+
+    private static bool Contains(IReadOnlyList<Mob> mobs, Mob mob)
+    {
+        for (var i = 0; i < mobs.Count; i++)
+            if (ReferenceEquals(mobs[i], mob))
+                return true;
+        return false;
+    }
+
+    // One connected player's ride on a server
+    private sealed class ServerRide(Animal mount, MountSpec spec)
+    {
+        public Animal Mount { get; } = mount;
+        public MountSpec Spec { get; } = spec;
+        public MountJudgeState Judge { get; } = new();
+        public bool Synced { get; set; }
+        public float WaitSeconds { get; set; }
+    }
+}

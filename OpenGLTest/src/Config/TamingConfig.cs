@@ -1,0 +1,86 @@
+namespace VoxelEngine.Config;
+
+/// <summary>
+/// Tuning of tamed animals and mounts (<c>Entities/Taming</c>, <c>Player/Riding</c>). Which food tames a kind, its
+/// chance and how fast a mount goes are the entity files' (<c>tame</c>, <c>mount</c>); these are the shared rules.
+/// </summary>
+public static class TamingConfig
+{
+    // --- Feeding ---
+    /// <summary>Health a tamed animal mends from one of its foods.</summary>
+    public const int FeedMendHp = 6;
+
+    /// <summary>Seconds a fed wild animal stays calm (a dragonfly does not bite the hand that fed it).</summary>
+    public const float FedCalmSeconds = 8f;
+
+    /// <summary>Seconds a hurt wild animal ignores the food it is shown (a lure stops working on a dragonfly that was hit).</summary>
+    public const float ProvokedSeconds = 45f;
+
+    /// <summary>How far in front of a player's eye a lured flyer holds itself, in blocks.</summary>
+    public const float LureHoldBlocks = 2.6f;
+
+    // --- Following ---
+    /// <summary>A following animal sets off after its owner once it is this far away, in blocks (horizontally).</summary>
+    public const float FollowStartBlocks = 6f;
+
+    /// <summary>It stops this close to its owner, in blocks.</summary>
+    public const float FollowStopBlocks = 3f;
+
+    /// <summary>Past this distance it gives up walking and turns up beside its owner (on loaded, free ground), in blocks.</summary>
+    public const float FollowTeleportBlocks = 28f;
+
+    /// <summary>
+    /// A tamed animal left out of every player's play is set aside with its save data instead of fading out; it comes
+    /// back once its chunk is loaded and a player stands within this many blocks of it. Under the wildlife despawn
+    /// radius, so a restored one is never out of play again at once.
+    /// </summary>
+    public const float ParkedReturnBlocks = 80f;
+
+    // --- Riding ---
+    /// <summary>How far from its owner's eye a mount may be mounted, in blocks (the interaction reach covers the click).</summary>
+    public const float MountReachBlocks = 6f;
+
+    /// <summary>How fast a ground mount's horizontal speed eases toward its rider's steer, per second.</summary>
+    public const float GroundAccelRate = 8f;
+
+    /// <summary>How fast a flying mount's velocity eases toward its rider's steer, per second.</summary>
+    public const float FlightAccelRate = 4f;
+
+    /// <summary>The gravity a ground mount falls under, in blocks per second squared.</summary>
+    public const float Gravity = 30f;
+
+    /// <summary>How fast a ground mount sinks in water, and rises with Space held, in blocks a second.</summary>
+    public const float SwimDriftSpeed = 2.5f;
+
+    /// <summary>How far under the water's surface a swimming ground mount's back stays, as a share of its height.</summary>
+    public const float FloatDepthShare = 0.55f;
+
+    /// <summary>A flying mount's ease back down once over its ceiling, in blocks a second.</summary>
+    public const float CeilingSinkSpeed = 2f;
+
+    /// <summary>How far above its seat a rider's body reaches (the hips to the top of the head), in blocks.</summary>
+    public const float RiderAboveSeat = 1.05f;
+
+    // --- The server's check of a rider's states (MountMoveRules) ---
+    /// <summary>The share above its top speed a ridden mount's reported pace may run, for jitter and a downhill.</summary>
+    public const float SpeedSlackFactor = 1.25f;
+
+    /// <summary>Blocks a second added to that pace.</summary>
+    public const float SpeedSlackBlocksPerSecond = 1.5f;
+
+    /// <summary>The most a ridden mount may save up of its pace, in blocks (a late state, a burst of two).</summary>
+    public const float SpeedBurstBlocks = 6f;
+
+    /// <summary>Blocks of slack on a ridden mount's climb in one state.</summary>
+    public const float RiseSlackBlocks = 0.6f;
+
+    /// <summary>Seconds a ridden ground mount may stay airborne without sinking before it counts as hovering.</summary>
+    public const float HoverGraceSeconds = 1.2f;
+
+    /// <summary>Blocks a flying mount may be judged over its ceiling before a further rise is refused.</summary>
+    public const float CeilingSlackBlocks = 1.5f;
+
+    /// <summary>How far a mount whose ridden box starts wedged (the rider's height over it reaching into a ledge its
+    /// own body cleared) is lifted to the first free height, blocks; past it the mount stays where it is.</summary>
+    public const float UnwedgeBlocks = 1.1f;
+}

@@ -76,6 +76,18 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         }
     }
 
+    /// <inheritdoc />
+    public int LivingKept
+    {
+        get
+        {
+            var count = 0;
+            for (var i = 0; i < _mobs.Count; i++)
+                if (_mobs[i] is { IsKept: true, IsDying: false }) count++;
+            return count;
+        }
+    }
+
     /// <summary>How many living mobs whose kind <paramref name="rule"/> boosts stand within its radius of
     /// <paramref name="at"/> (in 3D), boosted or not: what its headroom counts.</summary>
     public int LivingOfRuleWithin(SpawnBoostRule rule, Vector3 at)
@@ -145,7 +157,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
     {
         for (var i = _mobs.Count - 1; i >= 0; i--)
         {
-            _mobs[i].AnimateMirror(deltaTime);
+            if (!TickCarriedMirror(_mobs[i], deltaTime)) _mobs[i].AnimateMirror(deltaTime);
             if (!_mobs[i].IsRemovable) continue;
             if (debris != null) GroundDust.DeathPoof(_mobs[i], debris);
             _mobs.RemoveAt(i);
@@ -166,9 +178,13 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
         for (var i = _mobs.Count - 1; i >= 0; i--)
         {
             var mob = _mobs[i];
-            var chased = PickTarget(mob, targets, deltaTime, chunks);
-            mob.Update(deltaTime, chunks, chased >= 0 && !mob.IsDying ? targets[chased] : null,
-                chased < 0 ? mob.WanderGoal(targets.Count, deltaTime, chunks) : null);
+            // A body something else moves (a ridden mount, which its rider steers) only lives and animates
+            if (!TickCarried(mob, deltaTime))
+            {
+                var chased = PickTarget(mob, targets, deltaTime, chunks);
+                mob.Update(deltaTime, chunks, chased >= 0 && !mob.IsDying ? targets[chased] : null,
+                    chased < 0 ? WanderGoalOf(mob, targets, deltaTime, chunks) : null);
+            }
             mob.UpdateHazards(deltaTime, chunks);
 
             if (mob.IsDying)
@@ -183,6 +199,7 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
             if (mob.IsDead)
             {
+                DropWorn(mob, drops);
                 DropLoot(mob, drops);
                 mob.BeginDying();
                 continue;
@@ -190,6 +207,16 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
             Attack(mob, targets);
             ShoveOffTargets(mob, targets);
+
+            // A kept one never fades: out of every target's play, or over a chunk that unloaded (it would fall through
+            // air), it is set aside whole instead (Park)
+            if (mob.IsKept)
+            {
+                if ((targets.Count > 0 && MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
+                     || !GroundLoaded(mob, chunks)) && Park(mob))
+                    _mobs.RemoveAt(i);
+                continue;
+            }
 
             // Out of every target's play, idle long and far off, or out of its hours: fades out, dropping nothing
             if (targets.Count > 0 && (MobTargets.OutOfPlay(targets, mob.Position, despawnRadius)
@@ -201,6 +228,36 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
             }
         }
     }
+
+    // Whether the chunks holding the mob and the cell under its feet are loaded
+    private static bool GroundLoaded(TMob mob, ChunkManager chunks)
+    {
+        var (x, y, z) = mob.Position.BlockCell();
+        var (_, below, _) = (mob.Position - new Vector3(0f, mob.BodyHalfHeight + 0.5f, 0f)).BlockCell();
+        return chunks.ChunkAt(x, y, z) != null && chunks.ChunkAt(x, below, z) != null;
+    }
+
+    /// <summary>A frame of <paramref name="mob"/> when something other than its AI moves it (a ridden mount): true when
+    /// it was ticked so, and its AI is skipped. False by default.</summary>
+    protected virtual bool TickCarried(TMob mob, float deltaTime) => false;
+
+    /// <summary>A client's frame of a mirror this side moves itself (the mount its own player rides), in place of the
+    /// glide toward the server's snapshots: true when it was ticked so. False by default.</summary>
+    protected virtual bool TickCarriedMirror(TMob mob, float deltaTime) => false;
+
+    /// <summary>Where <paramref name="mob"/> strolls this frame with nobody to react to: the shared wander rule by
+    /// default (<see cref="Mob.WanderGoal"/>); a kept animal follows its owner instead.</summary>
+    protected virtual Vector3? WanderGoalOf(TMob mob, IReadOnlyList<IMobTarget> targets, float deltaTime,
+        ChunkManager chunks) =>
+        mob.WanderGoal(targets.Count, deltaTime, chunks);
+
+    /// <summary>Sets a kept <paramref name="mob"/> that left every target's play aside (its save data, to come back
+    /// when a player is near again): true when it was, and it leaves the list without a death. False by default, which
+    /// keeps it simulated where it is.</summary>
+    protected virtual bool Park(TMob mob) => false;
+
+    /// <summary>Drops what a dying <paramref name="mob"/> wore (a saddle), before its loot. Nothing by default.</summary>
+    protected virtual void DropWorn(TMob mob, DropManager drops) { }
 
     /// <summary>Whether a living mob is out of the hours it keeps (a night critter by day), so it fades out like a far
     /// one. Never by default.</summary>

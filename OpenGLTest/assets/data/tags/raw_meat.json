@@ -1,0 +1,4 @@
+{
+  // The raw meat of land animals (not fish): what tames a dragonfly (entities/dragonfly.json's tame) and lures it.
+  "items": ["item/raw_venison", "item/raw_boar_meat", "item/raw_goat", "item/raw_hare", "item/raw_duck", "item/raw_camel"]
+}

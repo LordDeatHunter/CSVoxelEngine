@@ -73,6 +73,7 @@ public static class ItemFactory
         HeldModel? HeldModel = null,
         bool SpriteInHand = false,
         bool ModelInHand = false,
+        bool Single = false,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,

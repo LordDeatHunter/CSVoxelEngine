@@ -63,6 +63,21 @@ internal sealed class ServerBroadcasts
     /// each under a stable id by object identity. The TNT and falling cubes are drawn by clients as
     /// display-only mirrors; only this world ticks, detonates and lands them.
     /// </summary>
+    // A tamed animal's bond for the wire: its flags, and its owner and rider as connected player ids (0 offline or none)
+    private NetBond BondOf(Mob mob)
+    {
+        if (mob is not Entities.Wildlife.Animal { Bond: { } bond }) return default;
+        var ownerId = bond.Owner.Length == 0 ? Entities.Taming.TameBond.SharedOwnerId : 0;
+        if (ownerId == 0)
+            foreach (var player in _state.Players.Values)
+                if (player.Name == bond.Owner)
+                {
+                    ownerId = player.Id;
+                    break;
+                }
+        return new NetBond(bond.NetFlags, ownerId, bond.Ridden ? bond.RiderId : 0);
+    }
+
     internal void BroadcastEntities()
     {
         var mobs = _state.World.Mobs;
@@ -137,7 +152,7 @@ internal sealed class ServerBroadcasts
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
                 itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait),
-                Guard: mob.Guard?.NetFlags ?? 0));
+                Guard: mob.Guard?.NetFlags ?? 0, Bond: BondOf(mob)));
             if (mob is not Sandworm sandworm) continue;
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,

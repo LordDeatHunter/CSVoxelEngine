@@ -117,10 +117,14 @@ internal sealed class PlayerSessions
                 // A body standing on a platform mob (a sky jellyfish's bell) is held by it
                 var platforms = _state.World.Mobs;
                 var previousEye = current.Position;
-                var verdict = MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
-                    current.Movement, out var accepted, airJumps: current.AirJumps, platforms,
-                    slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
-                    ledge: current.LedgeClaimed);
+                // A rider is judged as its mount (Rides, MountMoveRules), which moves under it
+                Vector3 accepted;
+                var verdict = current.Riding
+                    ? _state.World.Rides.JudgeState(current, position, yaw, (float)gap, chunks, out accepted)
+                    : MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
+                        current.Movement, out accepted, airJumps: current.AirJumps, platforms,
+                        slowFactor: current.Effects.MoveFactor, gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
+                        ledge: current.LedgeClaimed);
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
                 current.StaleFallSpeed = 0f;
@@ -424,6 +428,8 @@ internal sealed class PlayerSessions
         _state.Pending.Remove(client);
         if (!_state.Clients.Remove(client.Id))
             return;
+        // A rider leaving is stood beside its mount first, so it is saved on the ground and the mount is free
+        _state.World.Rides.Dismount(client.Id);
         if (_state.Players.Remove(client.Id, out var player))
         {
             _state.PlayerList.Remove(player);
