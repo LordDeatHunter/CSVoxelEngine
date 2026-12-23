@@ -814,7 +814,8 @@ their maker holds for a frame (`Hold`) and the ones left behind (`Leave`: they w
 `LavaWaveHeight`: a pure function of world XZ, so chunk borders and shared corners cannot crack, applied only within
 `LavaStirLevelBlocks` of the stir's height, and a lift is clamped `LavaStirCeiling` under the cell's top so it never stands
 over footing level with the cell. `test-fragment.glsl` (up faces of lava only) evaluates the stirs at the texel center
-(`SnowTexels` grid): the lava texture is sampled shifted by the drag, a whole number of texels, cycling `LavaStirDragCyclesPerSecond`
+(`SnowTexels` grid): the lava texture is sampled shifted by the drag (through `LavaLookup(worldPos, uv, ...)`, the one place
+that turns a dragged world position into a texel, so a pattern chosen by world position plugs in there), a whole number of texels, cycling `LavaStirDragCyclesPerSecond`
 with two copies half a cycle apart of which each texel shows one (no blending); the summed heat breaks the skin into
 value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`LavaStirCrustDarkColor`) and tears of
 `LavaStirHotColor` that glow and bloom, all three from the lava tile's own palette; and the heave's slope joins

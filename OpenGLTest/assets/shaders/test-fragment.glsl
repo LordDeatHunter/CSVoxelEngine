@@ -582,6 +582,15 @@ uniform vec3 uLavaStirHot;
 uniform vec3 uLavaStirCrust;
 uniform vec3 uLavaStirCrustDark;
 
+// The lava's texel at a world position other than the fragment's own (a stirred surface looks its pattern up where
+// the drag carried it from): the one lookup every displaced lava sample goes through. uv is the fragment's tile
+// coordinate carried by the same offset; today the pattern repeats every block, so the tile is simply wrapped, and a
+// pattern chosen by world position replaces this body alone. The gradients are the undisplaced ones, so the wrap
+// seam cannot pick a coarse mip.
+vec4 LavaLookup(vec3 worldPos, vec2 uv, float layer, vec2 gradX, vec2 gradY) {
+    return textureGrad(uTextureAtlas, vec3(fract(uv), layer), gradX, gradY);
+}
+
 // A stir's weight 0..1 at dist blocks from its center. Twin: LavaStir.Weight, and the copy in test-vertex.glsl.
 float LavaStirWeight(float dist, vec4 shape, vec4 heat) {
     if (heat.y > 0.0) {
@@ -915,10 +924,10 @@ void main() {
         if (dot(lavaStir.xy, lavaStir.xy) > 1e-5) {
             float ph = fract(uTime * uLavaStirDrag.x);
             lavaStirPhase = Hash12(stirTexel) < 1.0 - abs(2.0 * ph - 1.0) ? ph : fract(ph + 0.5);
-            vec3 drag = vec3(lavaStir.x, 0.0, lavaStir.y) * lavaStirPhase;
-            vec2 shift = floor(vec2(dot(drag, fTangent), dot(drag, fBitangent)) * SnowTexels + 0.5) / SnowTexels;
-            texColor = textureGrad(uTextureAtlas, vec3(fract(fTexCoord - shift), sampleLayer),
-                dFdx(fTexCoord), dFdy(fTexCoord));
+            // A whole number of texels, so the dragged pattern stays on the grid
+            vec3 drag = floor(vec3(lavaStir.x, 0.0, lavaStir.y) * (lavaStirPhase * SnowTexels) + 0.5) / SnowTexels;
+            texColor = LavaLookup(fWorldPos - drag, fTexCoord - vec2(dot(drag, fTangent), dot(drag, fBitangent)),
+                sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord));
         }
     }
     // Leaf tiles have transparent holes; cut them out so the canopy sees through instead of
