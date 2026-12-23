@@ -1,4 +1,4 @@
-"""Tiles for the places of interest: blocks/bone_block.png, tattered_canvas.png, goblin_bedroll.png and
+"""Tiles for the places of interest: blocks/bone_block.png, goblin_bedroll.png and
 chieftain_bedroll.png (32x32, opaque).
 
 Single-texel detail, a few well-separated shades per hue (the oak planks / tower altar top style). Deterministic.
@@ -13,9 +13,6 @@ OUT = "OpenGLTest/assets/textures/blocks/"
 
 # Old bone: shadow to highlight, five steps
 BONE = [(139, 115, 91), (174, 151, 123), (201, 184, 157), (224, 212, 187), (240, 231, 209)]
-# Weathered canvas: five steps of tan, plus a faded rust patch (three steps)
-CANVAS = [(92, 70, 44), (138, 108, 70), (176, 146, 102), (206, 180, 132), (230, 210, 164)]
-RUST = [(104, 50, 36), (148, 74, 52), (182, 104, 74)]
 
 
 def save(img, name):
@@ -55,47 +52,7 @@ def bone():
     save(img, "bone_block.png")
 
 
-def canvas():
-    """Woven canvas: weft rows of two separated shades, warp ticks, a water stain and a stitched rust patch."""
-    rng = random.Random(0xCA57)
-    img = Image.new("RGB", (SIZE, SIZE))
-    for y in range(SIZE):
-        for x in range(SIZE):
-            shade = 3 if y % 2 == 0 else 2
-            if y % 2 == 1 and x % 4 == (y // 2) % 4:
-                shade = 1
-            if y % 2 == 0 and (x * 7 + y * 3) % 11 == 0:
-                shade = 4
-            img.putpixel((x, y), CANVAS[shade])
-    # A water stain: a blob shifted one shade down, darker at its rim
-    cx, cy = 22, 9
-    for y in range(SIZE):
-        for x in range(SIZE):
-            d = ((x - cx) ** 2 + ((y - cy) * 1.3) ** 2) ** 0.5 + rng.random() * 1.2
-            r, g, b = img.getpixel((x, y))
-            i = CANVAS.index((r, g, b))
-            if d < 5.5:
-                img.putpixel((x, y), CANVAS[max(1, i - 1)])
-            elif d < 6.6:
-                img.putpixel((x, y), CANVAS[1])
-    # The patch: rust cloth with a dark stitched border
-    x0, y0, w, h = 4, 17, 11, 10
-    for y in range(y0, y0 + h):
-        for x in range(x0, x0 + w):
-            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1)
-            if edge:
-                img.putpixel((x, y), CANVAS[0] if (x + y) % 2 == 0 else RUST[0])
-            else:
-                img.putpixel((x, y), RUST[2] if y % 2 == 0 else RUST[1])
-    # Frayed holes in the weave
-    for _ in range(6):
-        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
-        img.putpixel((x, y), CANVAS[0])
-    save(img, "tattered_canvas.png")
-
-
 bone()
-canvas()
 
 # The two mats share a pelt border, a stuffed bolster and a woven blanket.
 def bedroll(name, ground, wool, seed):

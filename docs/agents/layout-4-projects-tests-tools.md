@@ -476,7 +476,7 @@ tools/                                # asset generators: models, animation clip
   generate-brazier-tile.py            # placeholder brazier tile: coals in four fire shades behind a black iron cage
   generate-chain-texture.py           # placeholder chain tile: a strand of links in five iron shades (cutout)
   generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
-  generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
+  generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
                                       #   USER_TODO.md
