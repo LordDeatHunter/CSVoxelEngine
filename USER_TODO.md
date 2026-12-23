@@ -234,6 +234,50 @@ replaced entry from its `SPRITES` list with the replacement.
   so delete it once both are replaced.
 - [ ] **Sandworm dagger** — `items/fang_dagger.png` (the copper dagger in bone ivory).
 
+### Progression overhaul (frostburn, centipede gear, chains, station parts, chest rings, frost and desert finds)
+
+All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator named with each entry (and
+`tools/progression_art_common.py` once the last of them is gone).
+
+- [ ] **Chest and crafted rings** — `items/ring_of_mending.png`, `ring_of_springs.png`, `ring_of_vitality.png`,
+  `ring_of_wells.png`, `ring_of_the_hare.png`, `ring_of_the_mole.png`, `ring_of_cinders.png`, `ring_of_dew.png`,
+  `ring_of_the_heart.png`, `ring_of_the_deep_well.png` (`tools/generate-chest-ring-sprites.py`: the hand-drawn
+  `tin_ring.png` band repainted by rank with a seven-step metal ramp, plus a stone, three studs or an engraving). Keep
+  the base ring's band untouched under the stones, and the family's grammar: one big stone = a pool (+HP ruby on gold,
+  +mana sapphire on silver), three studs = regen (emeralds on copper, aquas on tin), and each crafted ring wears one
+  parent's big stone flanked by the other's studs.
+- [ ] **Frostburn items** — `items/frostburn_shard.png`, `refined_frostburn.png` (the refined vulcanite ingot
+  repainted), `rime_amulet.png` (`tools/generate-frostburn-sprites.py`). Keep the cold-fire ramp: violet-black
+  through deep blue to an icy cyan-white, hot at the tip.
+- [ ] **Rimesteel armor** — `items/rimesteel_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png` (same
+  generator: the steel icons repainted pale, their rivets glowing as gems, with a few cracks spreading from each gem,
+  an icy core inside a violet-blue rim). Keep the steel set's silhouettes and stay paler than the silver set.
+- [ ] **Centipede hide, leather and armor** — `items/centipede_hide.png`, `salted_centipede_hide.png`,
+  `centipede_leather.png`, `centipede_cap.png`, `_tunic.png`, `_pants.png`, `_boots.png`, `_gloves.png`
+  (`tools/generate-centipede-gear-sprites.py`: the armor is the leather armor's outlines filled with overlapping
+  arched plates and domes lit from the top left, spurs for legs; the leather is a folded piece with scale rows; the
+  hide is the hide icon in drooping segments). Keep the centipede skin's swatches (dark red-brown plates, amber only
+  on some lit plate edges, near-black gaps) and plates that read as overlapping armor at 1x, never as plain leather.
+- [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
+  `steel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape, five shades from each
+  metal's ingot, steel's from the steel armor).
+- [ ] **Station parts** — `items/alloy_crucible.png` (the crucible icon repainted), `masters_tuyere.png`,
+  `sealed_retort.png` (`tools/generate-progression-loot-sprites.py`). Keep the one look: aged bronze, verdigris in the
+  low places and the same maker's mark (a spoked wheel) on all three.
+- [ ] **Yeti, mummy and pharaoh finds** — `items/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
+  sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png`, `pharaohs_mask.png` (same
+  generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
+  blade that bulges outward and hooks at the tip, gold on its outer cutting edge.
+- [ ] **Frost tiles** — `blocks/frostburn_ore.png` (the stone tile with crystal clusters), `igloo_bricks.png`,
+  `igloo_lamp.png` (`tools/generate-progression-block-tiles.py`). Opaque and seamless; the igloo tiles keep the snow
+  tile's whites, the lamp's flame the frostburn ramp. No emissive mask was made for the lamp or the ore.
+- [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
+  `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
+  on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `_side.png`,
+  `_front.png`, `_bottom.png` (same generator). Opaque and seamless but for the spikes; keep the sandstone tile's
+  shades so the pyramid sits in the desert, the signs invented (no real hieroglyphs), and the carved, trap and plain
+  bricks sharing their edge bevel so they mix in one wall.
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator

@@ -415,6 +415,20 @@ tools/                                # asset generators: models, animation clip
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
   generate-progression-sprites.py     # deterministic placeholder sprites and tiles of the progression rework (fireclay,
                                       #   ingots, ore, ...): palette swaps onto fixed five-shade ramps; USER_TODO.md; --check
+  progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
+                                      #   the luminance-rank recolor, the ASCII painter, the one-texel outline, --check
+  generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
+                                      #   per metal, with a stone, studs or an engraving stamped on; USER_TODO.md; --check
+  generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot, rime amulet and rimesteel armor
+                                      #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
+  generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
+                                      #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
+  generate-metal-chain-sprites.py     # deterministic placeholder <metal>_chain sprites, one shape in six ingot ramps;
+                                      #   USER_TODO.md; --check
+  generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
+                                      #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
+  generate-progression-block-tiles.py # deterministic placeholder frostburn_ore, igloo and pyramid tiles (bricks, carved
+                                      #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
