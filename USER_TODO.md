@@ -401,6 +401,8 @@ Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `
 map's by `tools/generate-map-icons.py`: replace the PNGs and remove that generator in the same change, or a re-run puts the
 placeholders back (`--check` compares).
 
+- [ ] **Tamed animal map icon** — `map/tamed.png` (32x32, a rose paw print, 5 colors) from
+  `tools/generate-tamed-map-icon.py`. Drawn at half size, so keep it bold; then delete the generator.
 - [ ] **Quest book nodes** — `quest_node_circle.png` (a non-root quest's frame) and `quest_node_hex.png` (a root's, a
   pointy-top hexagon), 64x64: a dark fill inside a light rim, near gray, since `QuestBookRenderer` tints them by state
   (open, complete, hovered, the gold selection ring). Keep the item icon's room in the middle (about the inner 60%).

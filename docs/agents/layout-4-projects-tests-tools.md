@@ -432,6 +432,7 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-saddle-icon.py             # placeholder saddle icon, drawn as a letter grid; USER_TODO.md; --check
+  generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
                                       #   the lights, glowing plants, emissive blocks, lava and a waystone, with bloom on/off shots

@@ -17,10 +17,10 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <list type="bullet">
 /// <item>the minimap under the top-right corner, north-up around the player, square (scissored) or round (clipped by
 /// the ui shader's <c>uClipCircle</c>), with the pins over it: arrows for players, hostile and neutral mobs, an icon
-/// per discovered waystone and per battle tower marked with a tower map, a far player, waystone or tower held to the rim
-/// and a far mob left out;</item>
+/// per tamed animal, discovered waystone and battle tower marked with a tower map, a far player, place or own tamed
+/// animal held to the rim and any other far mob left out;</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
-/// pins, the name of the waystone or tower under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
+/// pins, the name of the icon under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
 /// CENTER and minimap shape buttons.</item>
 /// </list>
 /// Owns the pin sprites and the region textures. Render thread only.
@@ -41,6 +41,7 @@ internal sealed class MapRenderer : IDisposable
     private readonly uint _arrowTexture;
     private readonly uint _waystoneTexture;
     private readonly uint _towerTexture;
+    private readonly uint _tamedTexture;
     // A dungeon kind's map icon, loaded the first time one of its pins draws
     private readonly Dictionary<string, uint> _icons = [];
     private readonly MapRegionTextures _regions;
@@ -55,6 +56,7 @@ internal sealed class MapRenderer : IDisposable
         _arrowTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/pin_arrow.png");
         _waystoneTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/waystone.png");
         _towerTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/tower.png");
+        _tamedTexture = TextureLoader.LoadFromFile(gl, "assets/textures/ui/map/tamed.png");
         _regions = new MapRegionTextures(gl);
         _locClipCircle = ui.UiShader.GetUniformLocation("uClipCircle");
     }
@@ -93,9 +95,7 @@ internal sealed class MapRenderer : IDisposable
             if (pin.Kind == MapPinKind.Self) continue;
             var at = MapLayout.ToCanvas(pin.Position, focus, MapConfig.MinimapScale, inner.Center);
             var size = SizeOf(pin.Kind);
-            // A far player, waystone or tower stays on the rim, pointing the way; a far mob is no concern
-            if (MapLayout.ClampToRim(ref at, inner, round, size * 0.5f) && pin.Kind is MapPinKind.Hostile or MapPinKind.Neutral)
-                continue;
+            if (MapLayout.ClampToRim(ref at, inner, round, size * 0.5f) && !pin.HoldsToRim) continue;
             DrawPin(pin, at, size);
         }
         if (pins.Count > 0 && pins[^1] is { Kind: MapPinKind.Self } self)
@@ -118,7 +118,7 @@ internal sealed class MapRenderer : IDisposable
             var at = MapLayout.ToCanvas(pin.Position, view.Center, view.Zoom, whole.Center);
             if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
-            if (pin.IsPlace && view.Hover is { } pointer
+            if (pin.IsIcon && view.Hover is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
                 hovered = pin;
         }
@@ -189,16 +189,16 @@ internal sealed class MapRenderer : IDisposable
     private static float SizeOf(MapPinKind kind) => kind switch
     {
         MapPinKind.Self or MapPinKind.Player => MapConfig.PlayerPinSize,
-        MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon => MapConfig.PlacePinSize,
+        MapPinKind.Waystone or MapPinKind.Tower or MapPinKind.Dungeon or MapPinKind.Tamed => MapConfig.PlacePinSize,
         _ => MapConfig.MobPinSize,
     };
 
-    // An arrow turned to its heading and tinted by kind, or a place's icon upright
+    // An arrow turned to its heading and tinted by kind, or an icon upright
     private void DrawPin(MapPin pin, Vector2 at, float size)
     {
-        if (pin.IsPlace)
+        if (pin.IsIcon)
         {
-            _ui.DrawTexture(at, new Vector2(size), PlaceTexture(pin));
+            _ui.DrawTexture(at, new Vector2(size), IconTexture(pin));
             return;
         }
         var color = pin.Kind switch
@@ -242,8 +242,9 @@ internal sealed class MapRenderer : IDisposable
         _ui.UiShader.SetUniform(_locClipCircle, Vector3.Zero);
     }
 
-    private uint PlaceTexture(MapPin pin)
+    private uint IconTexture(MapPin pin)
     {
+        if (pin.Kind == MapPinKind.Tamed) return _tamedTexture;
         if (pin.Kind == MapPinKind.Tower) return _towerTexture;
         if (pin.Kind != MapPinKind.Dungeon || pin.Icon is not { } icon) return _waystoneTexture;
         if (!_icons.TryGetValue(icon, out var texture))
@@ -258,6 +259,7 @@ internal sealed class MapRenderer : IDisposable
         _gl.DeleteTexture(_arrowTexture);
         _gl.DeleteTexture(_waystoneTexture);
         _gl.DeleteTexture(_towerTexture);
+        _gl.DeleteTexture(_tamedTexture);
         _regions.Dispose();
     }
 }

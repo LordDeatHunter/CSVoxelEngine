@@ -979,8 +979,8 @@ public static class WildlifeConfig
     // --- Skittish critters (SkittishCritter: the mouse, the lizard, the grasshopper, the jerboa) ---
     // Each strolls until somebody a hit could hurt is within its range, then bolts away from them (veering up to
     // SkittishVeerDegrees either way) at its dart factor for SkittishFleeSeconds, and again while they keep near.
-    // A tuning is: height, half width, walk speed, dart factor, range, jump speed, hop speed. The mouse is no insect:
-    // it is the size of a small mob, too big to squash.
+    // A tuning is: height, half width, walk speed, dart factor, range, jump speed, hop speed. The mouse and the
+    // lizard are no insects: they are the size of a small mob, too big to squash.
     // A hopper (a hop speed above 0: the grasshopper, the jerboa) never walks: it stands still on the ground and
     // moves only in leaps, each a take-off at its hop speed up (its jump speed after a leap a step stopped) and its
     // walk or dart speed along, with SkittishHopRestMin..MaxSeconds on the ground between two leaps of a stroll and
@@ -992,7 +992,7 @@ public static class WildlifeConfig
     public const float SkittishHopFleeRestSeconds = 0.08f;
     public const float SkittishHopBlockedFraction = 0.3f;
     public static readonly SkittishTuning MouseTuning = new(0.28f, 0.2f, 1.8f, 3f, 5f, 7f);
-    public static readonly SkittishTuning LizardTuning = new(0.08f, 0.1f, 1.2f, 4f, 3.5f, 4.5f);
+    public static readonly SkittishTuning LizardTuning = new(0.2f, 0.2f, 1.6f, 3.4f, 5f, 7f);
     public static readonly SkittishTuning GrasshopperTuning = new(0.1f, 0.07f, 1.6f, 2.6f, 2.5f, 7f, 5f);
     public static readonly SkittishTuning JerboaTuning = new(0.18f, 0.09f, 1.8f, 2.8f, 5f, 7.5f, 4.5f);
     public const float MouseSpawnWeight = 3f;
