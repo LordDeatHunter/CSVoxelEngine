@@ -14,7 +14,8 @@ namespace VoxelEngine.Tests.Simulation.Leatherwork;
 /// batch of inputs goes in only while nothing tans or waits; the batch tans only with water and a tannin unit for every
 /// input, pauses (keeping its progress) without them, and turns every input into its result while spending the tannin
 /// and the water; an empty hand collects the result or takes back a batch that has not started. A gone block drops what
-/// the vat held, and a vat survives a save and the wire.
+/// the vat held, and a vat survives a save and the wire. A vat tans one bath kind a batch, each on its own tannin
+/// share and time, and the batch's kind survives a save and the wire too.
 /// </summary>
 public sealed class TanningVatTests
 {
@@ -167,6 +168,58 @@ public sealed class TanningVatTests
         Assert.Equal(2, drops.Drops.Count(d => d.BlockId == Profile.TanninId));
         Assert.Equal(3, drops.Drops.Count(d => d.BlockId == Profile.First.ResultId));
         Assert.Null(vats.StateAt(4, 2, 4));
+    }
+
+    // A bath other than the first: a tougher hide's
+    private static TanningBath Other => Profile.Baths.First(b => b != Profile.First);
+
+    [Fact]
+    public void ABatchHoldsOneBathKindAndTansOnlyOnItsOwnTanninShareForItsOwnTime()
+    {
+        var bath = Other;
+        var vats = Ready();
+        Assert.True(Use(vats, Profile.WaterId, out _));
+        Assert.True(Use(vats, bath.InputId, out _));
+        // Another kind waits for the next batch
+        Assert.False(Use(vats, Profile.First.InputId, out _));
+        var state = State(vats);
+        Assert.Same(bath, state.Bath);
+
+        // Short of its tannin share it does not tan
+        for (var i = 0; i < bath.TanninPerInput - 1; i++)
+            Assert.True(Use(vats, Profile.TanninId, out _));
+        Assert.False(TanningRules.CanTan(state));
+        Assert.True(Use(vats, Profile.TanninId, out _));
+        Assert.True(TanningRules.CanTan(state));
+
+        // It takes its own time, not the first bath's
+        Assert.False(TanningRules.Step(state, bath.Seconds * 0.99f));
+        Assert.True(TanningRules.Step(state, bath.Seconds * 0.02f));
+        Assert.True(Use(vats, 0, out var leather));
+        Assert.Equal(new VatUse(false, bath.ResultId, bath.ResultPerInput), leather);
+        // Emptied, it takes any kind again
+        Assert.True(Use(vats, Profile.WaterId, out _));
+        Assert.True(Use(vats, Profile.First.InputId, out _));
+    }
+
+    [Fact]
+    public void ABatchsKindSurvivesASaveAndTheWire()
+    {
+        var bath = Other;
+        var vats = Ready();
+        Assert.True(Use(vats, Profile.WaterId, out _));
+        Assert.True(Use(vats, bath.InputId, out _));
+        var saved = new TanningVatManager();
+        Assert.Equal(0, saved.Restore(vats.Capture()));
+        Assert.Same(bath, saved.StateAt(4, 2, 4)!.Bath);
+
+        using var writer = new PacketWriter(NetMessage.StationState);
+        vats.WriteNet(writer);
+        using var reader = new PacketReader(writer.ToArray());
+        _ = reader.Message;
+        var mirror = new TanningVatManager();
+        mirror.ReadNet(reader);
+        Assert.Same(bath, mirror.StateAt(4, 2, 4)!.Bath);
     }
 
     [Fact]

@@ -402,6 +402,103 @@ public sealed class WorkStationManagerTests
         Assert.Equal(WorkHitKind.Struck, anvils.TryHit(Cell, Gap, Gap * 0.5f + 0.01f).Kind);
     }
 
+    // An anvil recipe that takes a second input beside its stack (a chain armor piece and its lining)
+    private static WorkRecipe Paired => ContentRegistry.WorkRecipes.First(r => r.ExtraId != 0 && r.Station == Forge);
+
+    [Fact]
+    public void ASecondInputGoesBesideTheStackOnlyForItsRecipesAndTheRecipeWaitsForAllOfIt()
+    {
+        var recipe = Paired;
+        var anvils = Ready();
+        // Nothing to lie beside yet
+        Assert.False(anvils.TryStack(Cell, recipe.ExtraId, asExtra: true));
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(anvils.TryStack(Cell, recipe.InputId));
+        Assert.True(anvils.TrySelect(Cell, recipe.ResultId));
+        // Short of its second input the pick is not worked
+        for (var i = 0; i < recipe.ExtraCount - 1; i++)
+            Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
+        Assert.Equal(WorkHitKind.Refused, anvils.TryHit(Cell, Gap, 0f).Kind);
+        Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
+        var state = anvils.StateAt(4, 2, 4)!;
+        Assert.Equal((recipe.ExtraId, recipe.ExtraCount), (state.ExtraId, state.ExtraCount));
+
+        // Only as much as the dearest recipe of the stack takes goes beside it
+        var cap = ContentRegistry.WorkRecipes.Where(r => r.Station == Forge && r.InputId == recipe.InputId && r.ExtraId == recipe.ExtraId)
+            .Max(r => r.ExtraCount);
+        while (state.ExtraCount < cap) Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
+        Assert.False(anvils.TryStack(Cell, recipe.ExtraId, asExtra: true));
+        while (state.ExtraCount > recipe.ExtraCount) Assert.True(anvils.TryTake(Cell, all: false, out _, out _));
+
+        // Finishing spends exactly the recipe's share of both
+        var (done, _) = HammerOut(anvils);
+        Assert.Equal(recipe.ResultId, done.ResultId);
+        Assert.True(state.IsEmpty);
+    }
+
+    [Fact]
+    public void TakingBackTakesTheSecondInputFirstAndABrokenStationDropsBoth()
+    {
+        var recipe = Paired;
+        var anvils = StackedFor(recipe);
+        Assert.True(anvils.TryTake(Cell, all: false, out var item, out var count));
+        Assert.Equal((recipe.ExtraId, 1), (item, count));
+        Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
+
+        var (manager, _) = MeshTestWorld.WalledArea();
+        var drops = new DropManager();
+        anvils.Update(0.1f, manager, drops);
+        Assert.Equal(recipe.InputCount, drops.Drops.Count(d => d.BlockId == recipe.InputId));
+        Assert.Equal(recipe.ExtraCount, drops.Drops.Count(d => d.BlockId == recipe.ExtraId));
+    }
+
+    [Fact]
+    public void AMachineWorksWhatTheStationLastFinishedWithoutAPickAndAHandStillNeedsOne()
+    {
+        // A metal whose stack offers several recipes, so only the last finished one tells the machine what to make
+        var recipe = RecipesOf(Metal).First(r => r.ExtraId == 0
+            && WorkStationManager.Offered(Forge, Metal, r.InputCount).Count > 1);
+        var anvils = Stacked(recipe.InputCount);
+        Assert.True(anvils.TrySelect(Cell, recipe.ResultId));
+        HammerOut(anvils);
+        var state = anvils.StateAt(4, 2, 4)!;
+        Assert.Null(state.Selected);
+
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(anvils.TryStack(Cell, Metal));
+        state.CooldownLeft = 0f;
+        Assert.Equal(WorkHitKind.Refused, anvils.TryHit(Cell, Gap, 0f).Kind);
+        var hit = anvils.TryHit(Cell, Gap, 0f, machine: true);
+        Assert.NotEqual(WorkHitKind.Refused, hit.Kind);
+        Assert.Equal(recipe.ResultId, hit.Kind == WorkHitKind.Finished ? hit.ResultId : state.SelectedResultId);
+    }
+
+    [Fact]
+    public void ASecondInputAndTheLastResultSurviveASaveAndTheWire()
+    {
+        var recipe = Paired;
+        var anvils = StackedFor(recipe);
+        Assert.True(anvils.TrySelect(Cell, recipe.ResultId));
+        HammerOut(anvils);
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(anvils.TryStack(Cell, recipe.InputId));
+        Assert.True(anvils.TryStack(Cell, recipe.ExtraId));
+
+        var saved = new WorkStationManager();
+        Assert.Equal(0, saved.Restore(anvils.Capture()));
+        var restored = saved.StateAt(4, 2, 4)!;
+        Assert.Equal((recipe.ExtraId, 1, recipe.ResultId), (restored.ExtraId, restored.ExtraCount, restored.RepeatResultId));
+
+        using var writer = new PacketWriter(NetMessage.StationState);
+        anvils.WriteNet(writer);
+        using var reader = new PacketReader(writer.ToArray());
+        Assert.Equal(NetMessage.StationState, reader.Message);
+        var mirror = new WorkStationManager();
+        mirror.ReadNet(reader);
+        var mirrored = mirror.StateAt(4, 2, 4)!;
+        Assert.Equal((recipe.ExtraId, 1, recipe.ResultId), (mirrored.ExtraId, mirrored.ExtraCount, mirrored.RepeatResultId));
+    }
+
     [Fact]
     public void AnEmptyAnvilIsNotSaved()
     {

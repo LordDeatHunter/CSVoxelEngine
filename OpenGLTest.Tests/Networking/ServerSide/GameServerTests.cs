@@ -1495,6 +1495,86 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemotePlayerFitsAFoundPartIntoItsShellAndEveryClientSeesTheStructure()
+    {
+        using var builder = Connect("Builder");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(builder.Server!.Value.Spawn);
+        var bloomery = BlockType.Types.Values.First(t => t.MultiblockFitting != null && t.MultiblockSize == 2);
+        // The cube's -X face at eye height ahead
+        for (var dx = 0; dx < 2; dx++)
+        for (var dy = 0; dy < 2; dy++)
+        for (var dz = 0; dz < 2; dz++)
+            SetCell(arena.Front + new Vector3(dx, dy - 1, dz), bloomery.MultiblockSourceId);
+        var aim = Vector3.Normalize(arena.Front + new Vector3(0f, 0.5f, 0.5f) - arena.Eye);
+
+        // Bare-handed the shell stays bricks
+        SendWorld(builder, WorldIntent.Use(arena.Eye, aim, arena.Front));
+        PumpFor(0.2);
+        Assert.Equal(bloomery.MultiblockSourceId, CellAt(arena.Front).Id);
+
+        var part = bloomery.MultiblockFitting!.ItemId;
+        GrantAsSurvival(builder, part, 1);
+        Assert.True(AwaitResult(builder, SendWorld(builder, WorldIntent.Use(arena.Eye, aim, arena.Front))),
+            "fitting the part was refused");
+        Assert.Contains(CellAt(arena.Front).Id, new[] { bloomery.Id, bloomery.MultiblockPartId });
+        Assert.Equal(0, PlayerOf(builder).Inventory.CountFor(part));
+
+        // The other client sees the bricks become the structure
+        var inbox = InboxOf(watcher);
+        bool Seen() => inbox.Broadcast.Any(c => c.Id == bloomery.Id);
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 10) Tick(0.01);
+        Assert.True(Seen(), "the watcher never saw the structure");
+    }
+
+    [Fact]
+    public void ARemotePlayersSecondInputBesideTheAnvilsStackReachesEveryClient()
+    {
+        using var smith = Connect("Smith");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(smith.Server!.Value.Spawn);
+        var anvil = ContentRegistry.RequireBlock("anvil");
+        var recipe = ContentRegistry.WorkRecipes.First(r => r.ExtraId != 0 && r.Station == anvil.WorkStation!.Recipes);
+        SetCell(arena.Front, anvil.Id);
+        var stations = _world.Smithing.WorkStations;
+        stations.Ensure(arena.Front, anvil.Id);
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(stations.TryStack(arena.Front, recipe.InputId));
+
+        GrantAsSurvival(smith, recipe.ExtraId, 1);
+        var aim = Vector3.Normalize(arena.Front + new Vector3(0.5f, 0.9f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(smith, SendWorld(smith, WorldIntent.Use(arena.Eye, aim, arena.Front))),
+            "laying the second input was refused");
+        var key = ((int)arena.Front.X, (int)arena.Front.Y, (int)arena.Front.Z);
+        Assert.Equal((recipe.ExtraId, 1), (stations.StateAt(key.Item1, key.Item2, key.Item3)!.ExtraId,
+            stations.StateAt(key.Item1, key.Item2, key.Item3)!.ExtraCount));
+
+        var inbox = InboxOf(watcher);
+        bool Mirrored()
+        {
+            if (inbox.Stations is not { } snapshot) return false;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(snapshot);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.Smithing.WorkStations.StateAt(key.Item1, key.Item2, key.Item3) is { } state
+                       && state.ExtraId == recipe.ExtraId && state.ExtraCount == 1 && state.InputCount == recipe.InputCount;
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (!Mirrored() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Mirrored(), "the watcher never got the anvil's second input");
+    }
+
+    [Fact]
     public void ARemotePlayersWrenchPointsAPipeSideAtAStationPortForEveryClient()
     {
         using var fitter = Connect("Fitter");

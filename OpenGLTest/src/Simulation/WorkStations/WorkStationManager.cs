@@ -218,8 +218,7 @@ public sealed class WorkStationManager
     /// <summary>
     /// Stacks one <paramref name="input"/> on the station: onto its stack when that is empty or holds the same input
     /// (up to its <see cref="CapOf"/>), else beside it as the second input (<see cref="State.ExtraId"/>) when a recipe of
-    /// the stack's input takes it as one, or an empty stack's recipes do and it is no first input there, up to its
-    /// <see cref="ExtraCap"/>. With <paramref name="asExtra"/> (a pipe at the station's second port) it goes only beside
+    /// the stack's input takes it as one, up to its <see cref="ExtraCap"/>; nothing lies beside an empty stack. With <paramref name="asExtra"/> (a pipe at the station's second port) it goes only beside
     /// the stack. Refuses anything else. The pick, if any, stands.
     /// </summary>
     public bool TryStack(Vector3 cell, ushort input, bool asExtra = false)
@@ -234,7 +233,8 @@ public sealed class WorkStationManager
             state.InputCount++;
             return true;
         }
-        if (!ContentRegistry.IsWorkExtra(station, state.InputId, input)) return false;
+        // A second input lies beside a stack, so it waits for one that one of its recipes takes
+        if (state.InputCount == 0 || !ContentRegistry.IsWorkExtra(station, state.InputId, input)) return false;
         if (state.ExtraCount > 0 && state.ExtraId != input) return false;
         if (state.ExtraCount >= ExtraCap(station, input)) return false;
         state.ExtraId = input;
