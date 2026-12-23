@@ -533,8 +533,11 @@ public static class NetFraming
     /// 149: the Magma Elemental's reworked fight: its item field is its fight state (<c>MagmaElemental.PackNet</c>: phase,
     /// spent, shielded, dormant), its attack count names fourteen clips, and each of its live ground marks follows it as a
     /// <see cref="NetEntityKind.MagmaMark"/> entry (<see cref="NetMagmaMark"/>); an older peer would misplay its clips
-    /// and show no telegraphs.</summary>
-    public const int ProtocolVersion = 149;
+    /// and show no telegraphs.
+    /// 150: the Magma Elemental's ranged set: three more clips in its attack count (lance, barrage, geyser) and two more
+    /// mark kinds (<c>MagmaMarkKind.Lance</c>, <c>Geyser</c>); an older peer would play no clip for them and draw their
+    /// marks as the surfacing ring.</summary>
+    public const int ProtocolVersion = 150;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

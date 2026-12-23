@@ -293,8 +293,19 @@ shardling's cast with a wider wind-up to clear its hood.
     the most fighters, tip to ring in segments, from phase 2 the opposite arm too: jump it or leave the arm),
     **erupt** (the ring's eight sectors bursting in order from the focus' own, the way round alternating: walk ahead of
     it or step onto an arm), **spit** (three bombs lobbed at the far fighters in turn) and phase 3's **cataclysm** (the
-    eruption and the surge together, on disjoint ground). A close attack with nobody in the arms' reach is played as a
-    spit instead, so standing off is no shelter. Fairness rules, each tested: no attack is launched while another's
+    eruption and the surge together, on disjoint ground). **Standing off is no shelter** (the ranged set,
+    `MagmaRanged`, aimed at the fighters farthest off, in every phase's book): the **lance** (a jet along a strip from
+    the body to the wall, as tall as the chamber, three in a fan in phase 3: step aside), the **barrage** (five bombs
+    in a row along the line to the target, from short of it to past it: step aside, not back) and the **geysers**
+    (three to five bursts, a disc under each of the three farthest fighters where they stand at that moment: keep
+    moving). A bomb or a geyser aimed at a fighter lands at that fighter's own height (`MagmaRanged.GroundUnder`), so
+    a ledge or a tower of placed blocks is no cover, and none of the three asks for a line of sight. A close attack
+    with nobody in the arms' reach is played as its stand-in (`MagmaPhrases.AtRange`: slam to lance, sweep to barrage,
+    crush to geysers), and after `FarPatienceSeconds` with nobody in reach geysers come before the phrase goes on.
+    **No free kill from outside**: a blow struck from outside the arena's volume (`MagmaArena.InFight`: the gate's
+    tunnel, the shaft over the chamber) deals nothing (`MagmaElemental.ScaleDamage`), since nothing of its reaches
+    there; inside, every spot is in reach of the ranged set. Leaving the arena to breathe is still possible, at the
+    price of the reset below. Fairness rules, each tested: no attack is launched while another's
     marks are live, no mark strikes sooner than `MinAnnounceSeconds` after it is laid (wind-ups stretch by
     `WindupFactor` in the early phases), and the fighters share it (the focus moves on every phrase, the arms take
     those in reach in turn, bombs go round the far ones). A threshold reached calls everything off and plays the
@@ -303,7 +314,13 @@ shardling's cast with a wider wind-up to clear its hood.
     `Blows` and the boulders and bombs to fly (`Falls`, flown by `Simulation/Caves/VolcanoRockfall` as
     `volcanic_boulder`/`ember_shard` projectiles in `CaveMobManager.Boulders`, which only show the fall: the mark
     decides where and when it lands). Its loot falls on the ring (`LootPointOf`).
-  - **The wire** (protocol 149): the attack count plays every clip on a mirror, the item field is the state, and each
+  - **Breaking platforms** (prepared, not wired to cells yet): `MagmaBreaks` holds the rules per breakable piece
+    (`MagmaBreakStage` Whole, Cracked, Glowing, Gone): a heavy blow cracks the piece it lands on, the cracks show for
+    `BreakCrackSeconds` (glowing for the last `BreakGlowSeconds`) before it falls, at most `BreakCap[phase - 1]` pieces
+    are cracked or gone at once, and `MendAll` makes every one whole when the fight resets; each stage change is
+    listed in `Changed` for the writer of the cells. The pieces themselves come with the redesigned arena
+    (`VolcanoArena.PieceAt`/`PieceCells`, `VolcanoStamp.OriginalAt`); until then no cell is edited.
+  - **The wire** (protocol 150; 149 before the ranged set's three clips and two mark kinds): the attack count plays every clip on a mirror, the item field is the state, and each
     live mark follows the boss as a `NetEntityKind.MagmaMark` entry sharing its id (`NetMagmaMark`); a mirror holds
     exactly the listed marks, runs their clocks between snapshots and takes one that vanished with its clock all but
     out as struck. A client joining mid-fight gets all of it from its first snapshot.
@@ -328,7 +345,8 @@ shardling's cast with a wider wind-up to clear its hood.
   spawner's alone. Plumbing as for the dungeon kinds (the `EntityList` kind `MagmaElemental`, the `spawn` op name
   `magma_elemental`, DevStudio, which drives it through the mirror path so every clip shows with its wind-up stretch
   and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
-  `MagmaFightRig`), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
+  `MagmaFightRig`), `MagmaRangedTests` (the ranged set strikes whoever stands still far off or on a ledge, goes for the
+  far fighter in a group, and a blow from outside the arena does nothing), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
   `NetworkEntitySyncTests` and a `GameServerTests` loopback case (the mirror). `visual-examples/volcano-boss-fight.json`
   (`VOXEL_TIME=294`) films the whole fight twice a second and `volcano-boss-lava.json` its lava from a player's eye
   and from above; `volcano-shaft.json` and `volcano-rockfall.json` throw a heart

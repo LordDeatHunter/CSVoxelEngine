@@ -478,7 +478,8 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   (one fist, then the other, hauls it out; events `surface`, `roar`), `emerge` (`surface`) and `submerge` (`sink` as
   the lava closes over it; it ends on the pose `under` loops on, so dive, glide and rise chain without a pop), `slam_r`/`slam_l`, `crush` (a feint before the fall), `sweep_r`/`sweep_l`, `smash`, `surge` (fists
   plunged in, then thrown wide) and `erupt` (arms raised, torn down), each with one `impact` event that is the moment
-  its ground marks strike, `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
+  its ground marks strike, `lance` (a fist cocked, then thrust out) and `geyser` (fists raised, then held in the lava)
+  likewise, `barrage` (five quick heaves, `release` to `release5`), `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
   (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, cools and sinks; `sink`,
   `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
 - **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never

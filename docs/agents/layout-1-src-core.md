@@ -856,7 +856,10 @@ OpenGLTest/
         MagmaElemental.cs      # the volcano dungeon's boss, the body on both sides: clips by attack count, state, marks, damage rules
         MagmaFight.cs          # its fight (authoritative): stations, phrases, attacks laid as marks, strikes, phases, reset
         MagmaArena.cs          # the chamber as the fight reads it: center, lava height, arms, stations, sectors, footing
+        MagmaBreaks.cs         # GL-free: which breakable arena pieces are cracked or gone: the cap, the crack warning, mending
+        MagmaBreakStage.cs     # Whole / Cracked / Glowing / Gone
         MagmaPhrases.cs        # the phrase book per phase and the rule that picks the next phrase
+        MagmaRanged.cs         # GL-free: where its ranged attacks land (the lance's fan, the barrage's row, the ground under a fighter)
         MagmaMark.cs           # one ground mark of an attack: kind, outline, clock; Covers and its GroundMark
         MagmaMarkKind.cs       # what a mark announces (surfacing, slam, crush, smash, sweep, boulder, surge, eruption, bomb)
         MagmaMove.cs           # its clips in attack-count order

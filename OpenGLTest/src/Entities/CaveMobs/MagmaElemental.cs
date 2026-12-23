@@ -34,6 +34,9 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>Timeline events on the spit clip at which each bomb leaves the mouth, in order.</summary>
     public static readonly string[] ReleaseEvents = ["release", "release2", "release3"];
 
+    /// <summary>The events of the barrage clip at which a bomb leaves, in order: the spit's three and two more.</summary>
+    public static readonly string[] BarrageEvents = [.. ReleaseEvents, "release4", "release5"];
+
     private const string SurfaceEvent = "surface";
     private const string RoarEvent = "roar";
     private const string BurstEvent = "burst";
@@ -43,7 +46,7 @@ public sealed class MagmaElemental : CaveMob
     private static readonly string[] Clips =
     [
         "submerge", "emerge", "entrance", "slam_r", "slam_l", "crush", "sweep_r", "sweep_l", "smash", "surge", "erupt",
-        "spit", "slump", "enrage",
+        "spit", "slump", "enrage", "lance", "barrage", "geyser",
     ];
 
     // A mirror takes a mark that left the wire with at most this long to run as struck, else as called off
@@ -159,7 +162,7 @@ public sealed class MagmaElemental : CaveMob
     public Vector3 SpitOrigin => Feet + Forward * 1.6f + new Vector3(0f, MagmaElementalConfig.Height * 0.75f, 0f);
 
     /// <summary>Throws, naming the model file, unless the model holds the base and the head, the three loops, every
-    /// move's clip, each strike with its impact event and the spit with its three releases.</summary>
+    /// move's clip, each strike with its impact event, the spit with its three releases and the barrage with its five.</summary>
     public static void ValidateContent(EntityType type)
     {
         const string kind = "Magma Elemental";
@@ -171,15 +174,21 @@ public sealed class MagmaElemental : CaveMob
         {
             var clip = EntityContract.RequireClip(type, kind, Clips[move]);
             if (IsStrike((MagmaMove)move)) EntityContract.RequireEvent(type, kind, clip, ImpactEvent);
-            if ((MagmaMove)move != MagmaMove.Spit) continue;
-            foreach (var release in ReleaseEvents) EntityContract.RequireEvent(type, kind, clip, release);
+            var releases = (MagmaMove)move switch
+            {
+                MagmaMove.Spit => ReleaseEvents,
+                MagmaMove.Barrage => BarrageEvents,
+                _ => [],
+            };
+            foreach (var release in releases) EntityContract.RequireEvent(type, kind, clip, release);
         }
     }
 
     // The moves whose clip lands a blow at its impact event
     private static bool IsStrike(MagmaMove move) =>
         move is MagmaMove.SlamRight or MagmaMove.SlamLeft or MagmaMove.Crush or MagmaMove.SweepRight
-            or MagmaMove.SweepLeft or MagmaMove.Smash or MagmaMove.Surge or MagmaMove.Erupt;
+            or MagmaMove.SweepLeft or MagmaMove.Smash or MagmaMove.Surge or MagmaMove.Erupt or MagmaMove.Lance
+            or MagmaMove.Geyser;
 
     // --- Damage ---
 
@@ -204,9 +213,12 @@ public sealed class MagmaElemental : CaveMob
     /// <summary>Whether a blow can hurt it now: up, awake and not shielded.</summary>
     public bool IsVulnerable => !IsSubmerged && !Shielded && !Dormant;
 
-    /// <summary>Its crust turns part of a blow unless it is spent.</summary>
+    /// <summary>Its crust turns part of a blow unless it is spent, and all of one struck from where it cannot answer:
+    /// outside its arena (the gate's tunnel, the shaft over the chamber), where none of its attacks reach. Whoever
+    /// can hurt it stands where it can hit back.</summary>
     public override int ScaleDamage(int amount, Vector3 from)
     {
+        if (Arena is { } arena && !arena.InFight(from)) return 0;
         amount = base.ScaleDamage(amount, from);
         return Spent ? amount : Math.Max(1, (int)MathF.Round(amount * MagmaElementalConfig.CrustDamageShare));
     }

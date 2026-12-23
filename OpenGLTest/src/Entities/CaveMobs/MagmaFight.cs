@@ -14,7 +14,9 @@ namespace VoxelEngine.Entities.CaveMobs;
 /// launched while another's marks are still live (the cataclysm's two halves strike disjoint ground), and no mark
 /// strikes sooner than <see cref="MagmaElementalConfig.MinAnnounceSeconds"/> after it was laid. Targets are shared out:
 /// the focus moves on one fighter every phrase, the arms take the fighters in reach in turn, a smash drops a boulder on
-/// every fighter and bombs go round the far ones. A health threshold reached starts the next phase with an untouchable
+/// every fighter and the ranged attacks (<see cref="MagmaRanged"/>) pick the far ones. Standing off is no shelter: with
+/// nobody in reach a close attack plays as its ranged stand-in, and after
+/// <see cref="MagmaElementalConfig.FarPatienceSeconds"/> of that geysers go up under whoever stands far. A health threshold reached starts the next phase with an untouchable
 /// roar; with nobody in the arena for <see cref="MagmaElementalConfig.ResetSeconds"/> it heals and sleeps in the
 /// opening until somebody comes back. It bills nothing itself: each <see cref="Update"/> leaves the frame's
 /// <see cref="Blows"/> and the boulders and bombs to fly (<see cref="Falls"/>) for the cave manager. GL-free.
@@ -41,6 +43,11 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
     private int _focusTurn;
     private int _closeTurn;
     private int _bombTurn;
+    private int _barrage;
+    private Vector2 _barrageLine;
+    private int _geysers;
+    private float _geyserTimer;
+    private float _far;
     private bool _rightArm = true;
     private bool _clockwise = true;
 
@@ -95,6 +102,10 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
 
         if (TickReset(deltaTime)) return;
         if (boss.PhaseDue && _stage != Stage.Enraging) BeginEnrage();
+        TickGeysers(deltaTime);
+        // Its patience runs while it stands there with nobody to strike, and is restored only by somebody in reach
+        if (AnyInReach()) _far = 0f;
+        else if (boss.IsVulnerable && _fighters.Count > 0) _far += deltaTime;
         Advance(deltaTime);
     }
 
@@ -131,6 +142,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
 
         boss.ClearMarks();
         FallsCanceled = true;
+        _geysers = 0;
         boss.Restore();
         if (!boss.IsSubmerged) boss.Begin(MagmaMove.Submerge);
         boss.Destination = arena.Center;
@@ -174,6 +186,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
 
             case Stage.Attacking:
                 if (_attack == MagmaAttack.Spit) LobBombs();
+                if (_attack == MagmaAttack.Barrage) LobBarrage();
                 if (!boss.IsResting) return;
                 _stage = Stage.Recovering;
                 _timer = MagmaElementalConfig.RecoverSeconds[MagmaElementalConfig.PhaseIndex(boss.Phase)];
@@ -220,7 +233,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
 
     // Whether the attack just played is still running over the arena (a surge's front, the ring's bursts): the next
     // one, and the slump, wait for it; boulders and bombs fall on into the slump
-    private bool RunsOn() => Has(MagmaMarkKind.Surge) || Has(MagmaMarkKind.Eruption)
+    private bool RunsOn() => Has(MagmaMarkKind.Surge) || Has(MagmaMarkKind.Eruption) || _geysers > 0
                              || (_step + 1 < _phrase.Count && boss.Marks.Count > 0);
 
     // --- Phrases ---
@@ -248,6 +261,14 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             _stage = Stage.Waiting;
             return;
         }
+        // Kept at arm's length for too long, it answers before the phrase goes on: geysers under the far ones
+        if (_far >= MagmaElementalConfig.FarPatienceSeconds && _step < _phrase.Count)
+        {
+            _far = 0f;
+            _step--;
+            Square(MagmaAttack.Geysers);
+            return;
+        }
         for (; _step < _phrase.Count; _step++)
         {
             var attack = _phrase[_step];
@@ -256,16 +277,21 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 attack = MagmaPhrases.AtRange(attack);
                 if (_played == attack) continue;
             }
-            _attack = attack;
-            TakeAim(attack);
-            _stage = Stage.Squaring;
-            _timer = MagmaElementalConfig.FaceTimeoutSeconds;
+            Square(attack);
             return;
         }
         boss.Spent = true;
         boss.Begin(MagmaMove.Slump);
         _stage = Stage.Slumped;
         _timer = MagmaElementalConfig.SpentSeconds[MagmaElementalConfig.PhaseIndex(boss.Phase)];
+    }
+
+    private void Square(MagmaAttack attack)
+    {
+        _attack = attack;
+        TakeAim(attack);
+        _stage = Stage.Squaring;
+        _timer = MagmaElementalConfig.FaceTimeoutSeconds;
     }
 
     /// <summary>Whether a fighter stands within the arms' reach of the body: near enough, in the strikes' height band.</summary>
@@ -285,12 +311,12 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
         return false;
     }
 
-    // Who the attack squares up to: the arms take the fighters in reach in turn, bombs the farthest, the arena's own
+    // Who the attack squares up to: the arms take the fighters in reach in turn, a ranged attack the farthest, the arena's own
     // attacks (and a smash nobody stands near) the phrase's focus
     private void TakeAim(MagmaAttack attack)
     {
         _aimed = _focus ?? _fighters[0];
-        if (attack == MagmaAttack.Spit)
+        if (MagmaPhrases.IsRanged(attack))
         {
             SortFar();
             _aimed = _picked[0];
@@ -384,6 +410,24 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             case MagmaAttack.Spit:
                 boss.Begin(MagmaMove.Spit);
                 return;
+
+            case MagmaAttack.Lance:
+                boss.Begin(MagmaMove.Lance);
+                MagmaRanged.LayLance(boss, Feet, Flat(_aim), boss.EventSeconds(MagmaMove.Lance, MagmaElemental.ImpactEvent));
+                return;
+
+            case MagmaAttack.Barrage:
+                boss.Begin(MagmaMove.Barrage);
+                _barrage = 0;
+                _barrageLine = MagmaRanged.LineTo(Flat(boss.Position), Flat(_aim), Flat(boss.Heading));
+                return;
+
+            case MagmaAttack.Geysers:
+                boss.Begin(MagmaMove.Geyser);
+                _geysers = MagmaElementalConfig.GeyserBursts[MagmaElementalConfig.PhaseIndex(boss.Phase)];
+                _geyserTimer = boss.EventSeconds(MagmaMove.Geyser, MagmaElemental.ImpactEvent)
+                               - MagmaElementalConfig.GeyserFuseSeconds;
+                return;
         }
     }
 
@@ -429,7 +473,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             var span = MathF.Min(length, outer - ring);
             var start = arena.Center + direction * outer;
             var height = arena.HeightAt(arena.Center + direction * (outer - span * 0.5f));
-            boss.Lay(MagmaMark.Strip(new Vector3(start.X, height, start.Y), inward, span,
+            boss.Lay(MagmaMark.Strip(MagmaMarkKind.Surge, new Vector3(start.X, height, start.Y), inward, span,
                 (float)WorldGenerationConfig.VolcanoArenaArmHalfWidth + MagmaElementalConfig.SurgeMargin,
                 impact + (s + 1) * MagmaElementalConfig.SurgeSegmentSeconds, MagmaElementalConfig.SurgeSegmentSeconds));
         }
@@ -462,11 +506,44 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
             if (!boss.Animation.ConsumeEvent(release) || _fighters.Count == 0) continue;
             SortFar();
             var target = _picked[_bombTurn++ % _picked.Count];
-            var landing = arena.OnGround(Flat(FeetOf(target)));
-            var id = boss.Lay(MagmaMark.Disc(MagmaMarkKind.Bomb, landing, MagmaElementalConfig.SpitRadius,
-                MagmaElementalConfig.SpitFlightSeconds));
-            Falls.Add(new MagmaFall(id, boss.SpitOrigin, landing, 0f, MagmaElementalConfig.SpitFlightSeconds, Bomb: true));
+            Lob(MagmaRanged.GroundUnder(arena, target));
         }
+    }
+
+    // Each release of the barrage clip lobs the next bomb of a row that walks along the line to the far fighter it was
+    // aimed at, from short of where that fighter stands now to past it: stepping back does not get out of it, stepping
+    // aside does
+    private void LobBarrage()
+    {
+        foreach (var release in MagmaElemental.BarrageEvents)
+        {
+            if (!boss.Animation.ConsumeEvent(release) || _fighters.Count == 0) continue;
+            var target = _aimed != null && _fighters.Contains(_aimed) ? _aimed : _fighters[0];
+            Lob(MagmaRanged.BarrageLanding(arena, target, _barrageLine, _barrage++));
+        }
+    }
+
+    private void Lob(Vector3 landing)
+    {
+        var id = boss.Lay(MagmaMark.Disc(MagmaMarkKind.Bomb, landing, MagmaElementalConfig.SpitRadius,
+            MagmaElementalConfig.SpitFlightSeconds));
+        Falls.Add(new MagmaFall(id, boss.SpitOrigin, landing, 0f, MagmaElementalConfig.SpitFlightSeconds, Bomb: true));
+    }
+
+    // The geysers still to come burst one after another under where the far fighters stand at that moment, wherever
+    // that is (a ledge, a block they placed): each is marked for its fuse, so whoever keeps moving is never caught
+    private void TickGeysers(float deltaTime)
+    {
+        if (_geysers <= 0) return;
+        _geyserTimer -= deltaTime;
+        if (_geyserTimer > 0f) return;
+        _geysers--;
+        _geyserTimer = MagmaElementalConfig.GeyserGapSeconds;
+        if (_fighters.Count == 0) return;
+        SortFar();
+        for (var i = 0; i < _picked.Count && i < MagmaElementalConfig.GeyserTargets; i++)
+            boss.Lay(MagmaMark.Disc(MagmaMarkKind.Geyser, MagmaRanged.GroundUnder(arena, _picked[i]),
+                MagmaElementalConfig.GeyserRadius, MagmaElementalConfig.GeyserFuseSeconds));
     }
 
     // A smash shakes a boulder loose onto every fighter, then spare ones onto footing near them, one after another
@@ -535,6 +612,15 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
                 Bill(mark, MagmaElementalConfig.SpitDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.SpitKnockbackSpeed,
                     MagmaElementalConfig.SpitKnockbackLift, MagmaElementalConfig.SpitBurnScale);
                 return;
+            case MagmaMarkKind.Lance:
+                // A wall of magma as high as the chamber: no ledge is over it, only the side is out of it
+                Bill(mark, MagmaElementalConfig.LanceDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.LanceKnockbackSpeed,
+                    MagmaElementalConfig.LanceKnockbackLift, MagmaElementalConfig.LanceBurnScale, tall: true);
+                return;
+            case MagmaMarkKind.Geyser:
+                Bill(mark, MagmaElementalConfig.GeyserDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.GeyserKnockbackSpeed,
+                    MagmaElementalConfig.GeyserKnockbackLift, MagmaElementalConfig.GeyserBurnScale);
+                return;
             case MagmaMarkKind.Surge:
                 // The front runs toward the ring and carries whoever it catches that way
                 Bill(mark, MagmaElementalConfig.SurgeDamage, HitKind.Area, mark.Origin, MagmaElementalConfig.SurgeKnockbackSpeed,
@@ -551,16 +637,17 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
     private const float BandBelow = 1.5f;
     private const float BandAbove = 3.5f;
 
-    // Every mortal fighter whose feet stand inside the struck mark, near its height; a low strike only when grounded, a
-    // running one (a surge's segments, the ring's sectors) once per attack
+    // Every mortal fighter whose feet stand inside the struck mark, near its height (at any height for a tall one); a low
+    // strike only when grounded, a running one (a surge's segments, the ring's sectors) once per attack
     private void Bill(MagmaMark mark, int damage, HitKind kind, Vector3 from, float speed, float lift, float burn,
-        bool groundedOnly = false, bool once = false)
+        bool groundedOnly = false, bool once = false, bool tall = false)
     {
         foreach (var fighter in _fighters)
         {
             if (fighter.IsImmune || (groundedOnly && !fighter.IsGrounded)) continue;
             var feet = FeetOf(fighter);
-            if (feet.Y < mark.Origin.Y - BandBelow || feet.Y > mark.Origin.Y + BandAbove || !mark.Covers(feet)) continue;
+            var level = tall || (feet.Y >= mark.Origin.Y - BandBelow && feet.Y <= mark.Origin.Y + BandAbove);
+            if (!level || !mark.Covers(feet)) continue;
             if (once)
             {
                 if (_hitOnce.Contains((fighter, mark.Kind))) continue;
@@ -603,6 +690,7 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
     {
         boss.ClearMarks();
         FallsCanceled = true;
+        _geysers = 0;
         boss.PhaseDue = false;
         boss.Phase = Math.Min(3, boss.Phase + 1);
         boss.Spent = false;

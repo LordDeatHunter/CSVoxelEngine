@@ -226,6 +226,56 @@ def spit():
     return c
 
 
+THRUST = ((0, 86, 6), (0, 4, 2), -12)                      # one fist thrust straight out ahead
+COCKED = ((0, -38, 10), (0, 62, 6), -20)                   # that fist drawn back beside the chest
+
+
+def lance():
+    c = Clip("lance", 1.9)
+    c.spine(idle_spine(0), (0.5, 8, 8, 14, -20, -24), (0.95, 10, 10, 16, -26, -30), (1.05, -10, -8, 4, -44, 20),
+            (1.4, -8, -6, 6, -36, 18), idle_spine(1.9))
+    idle_arms(c, 0)
+    c.arm("R", (0.5, COCKED), (0.95, COCKED), (1.05, THRUST), (1.4, THRUST))
+    c.arm("L", (0.5, GUARD), (1.4, GUARD))
+    idle_arms(c, 1.9)
+    c.scale("Body", (0, (1, 1, 1)), (0.5, (0.97, 1.05, 0.97)), (0.95, (0.95, 1.07, 0.95)), (1.08, (1.06, 0.95, 1.06)),
+            (1.5, (1, 1, 1)), (1.9, (1, 1, 1)))
+    return c.event(1.05, "impact")
+
+
+def barrage():
+    c = Clip("barrage", 3.0)
+    rear = (12, 14, 26, -6)
+    heave = (-16, -14, 4, -48)
+    releases = (0.8, 1.15, 1.5, 1.85, 2.2)
+    c.spine(idle_spine(0))
+    idle_arms(c, 0)
+    c.scale("Chest", (0, (1, 1, 1)))
+    for index, release in enumerate(releases):
+        side = 1 if index % 2 == 0 else -1
+        c.spine((release - 0.17, *rear, 10 * side), (release, *heave, -8 * side))
+        c.arms((release - 0.17, RAISED), (release, HALF_UP))
+        c.scale("Chest", (release - 0.15, (1.1, 1.06, 1.12)), (release, (0.97, 0.98, 0.96)))
+        c.event(release, "release" if index == 0 else f"release{index + 1}")
+    c.spine((2.5, -14, -12, 4, -36), idle_spine(3.0))
+    c.arms((2.5, WIDE))
+    idle_arms(c, 3.0)
+    c.scale("Chest", (3.0, (1, 1, 1)))
+    return c
+
+
+def geyser():
+    c = Clip("geyser", 2.4)
+    c.spine(idle_spine(0), (0.5, 12, 14, 28, -30), (0.9, 13, 15, 30, -36), (1.05, -30, -24, -8, -30),
+            (1.35, -28, -22, -10, -40, 3), (1.65, -30, -24, -8, -30, -3), (1.9, -28, -22, -10, -36), idle_spine(2.4))
+    idle_arms(c, 0)
+    c.arms((0.5, OVER), (0.9, OVER_TOP), (1.05, PLUNGE), (1.9, PLUNGE))
+    idle_arms(c, 2.4)
+    c.scale("Body", (0, (1, 1, 1)), (0.5, (0.96, 1.07, 0.96)), (0.9, (0.95, 1.08, 0.95)), (1.08, (1.1, 0.88, 1.1)),
+            (1.35, (1.06, 0.92, 1.06)), (1.65, (1.1, 0.88, 1.1)), (1.9, (1.06, 0.92, 1.06)), (2.4, (1, 1, 1)))
+    return c.event(1.05, "impact")
+
+
 SPENT_SPINE = (-34, -28, -18, -24)
 
 
@@ -337,7 +387,7 @@ def death():
 def clips():
     slam, sweep = slam_r(), sweep_r()
     return [under(), emerge(), submerge(), entrance(), slam, slam.mirrored("slam_l"), crush(), sweep, sweep.mirrored("sweep_l"),
-            smash(), surge(), erupt(), spit(), slump(), spent(), enrage(), death()]
+            smash(), surge(), erupt(), spit(), lance(), barrage(), geyser(), slump(), spent(), enrage(), death()]
 
 
 def number(value):

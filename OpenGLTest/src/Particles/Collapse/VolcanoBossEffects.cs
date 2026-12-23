@@ -76,6 +76,20 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
             case MagmaMarkKind.Bomb:
                 Sparks(at, mark.Outer * 0.5f, 12, 5f, JuiceConfig.MagmaBombShake, eye, SfxLibrary.QuenchGroup);
                 return;
+            case MagmaMarkKind.Lance:
+                // The jet's whole line spits sparks, and whoever is near it is jolted
+                for (var along = 2f; along < mark.Outer; along += 4f)
+                    debris.Splash(mark.Origin + mark.Forward * along + new Vector3(0f, 0.3f, 0f), JuiceConfig.MagmaSparkColor,
+                        mark.Inner, 5, 7f, 0.16f);
+                Shake(JuiceConfig.MagmaSurgeShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.SwooshGroup, mark.Origin);
+                return;
+            case MagmaMarkKind.Geyser:
+                debris.Splash(at, JuiceConfig.MagmaSparkColor, 1f, 14, 10f, 0.18f);
+                debris.Splash(at, JuiceConfig.MagmaHotColor, 0.5f, 5, 12f, 0.14f);
+                Shake(JuiceConfig.MagmaBombShake, at, eye);
+                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, at);
+                return;
             case MagmaMarkKind.Surge:
                 debris.Splash(at, JuiceConfig.MagmaSparkColor, mark.Inner, 10, 6f, 0.16f);
                 Shake(JuiceConfig.MagmaSurgeShake, at, eye);

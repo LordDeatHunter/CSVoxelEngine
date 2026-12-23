@@ -29,4 +29,10 @@ public enum MagmaMarkKind : byte
 
     /// <summary>Where a lobbed bomb comes down.</summary>
     Bomb,
+
+    /// <summary>The line a lance of magma is about to run along.</summary>
+    Lance,
+
+    /// <summary>A disc a geyser is about to burst through.</summary>
+    Geyser,
 }

@@ -7,7 +7,8 @@ namespace VoxelEngine.Entities.CaveMobs;
 /// The Magma Elemental's pattern book (GL-free, pure): each phase's phrases, authored runs of attacks that end in one
 /// heavy attack (after which it is spent), and the rule that picks the next one. A phase opens with its first phrase,
 /// which shows what the phase adds; after that the pick is random among the others, never the phrase just played. A
-/// close attack with nobody in reach of the arms is played as its ranged stand-in (<see cref="AtRange"/>).
+/// close attack with nobody in reach of the arms is played as its ranged stand-in (<see cref="AtRange"/>), and every
+/// phase's book holds ranged attacks of its own (<see cref="IsRanged"/>), aimed at the fighters standing farthest off.
 /// </summary>
 public static class MagmaPhrases
 {
@@ -18,22 +19,23 @@ public static class MagmaPhrases
             [MagmaAttack.Slam, MagmaAttack.Slam, MagmaAttack.Smash],
             [MagmaAttack.Sweep, MagmaAttack.Surge],
             [MagmaAttack.Slam, MagmaAttack.Sweep, MagmaAttack.Erupt],
-            [MagmaAttack.Spit, MagmaAttack.Slam, MagmaAttack.Smash],
+            [MagmaAttack.Spit, MagmaAttack.Lance, MagmaAttack.Smash],
         ],
         // Phase 2 combines them and adds the delayed crush
         [
             [MagmaAttack.Slam, MagmaAttack.Slam, MagmaAttack.Crush, MagmaAttack.Erupt],
-            [MagmaAttack.Sweep, MagmaAttack.Spit, MagmaAttack.Surge],
+            [MagmaAttack.Sweep, MagmaAttack.Lance, MagmaAttack.Surge],
             [MagmaAttack.Slam, MagmaAttack.Sweep, MagmaAttack.Crush, MagmaAttack.Smash],
-            [MagmaAttack.Spit, MagmaAttack.Sweep, MagmaAttack.Erupt],
+            [MagmaAttack.Barrage, MagmaAttack.Sweep, MagmaAttack.Erupt],
         ],
         // Phase 3 is the last stretch: longer runs and the cataclysm
         [
             [MagmaAttack.Sweep, MagmaAttack.Sweep, MagmaAttack.Cataclysm],
             [MagmaAttack.Slam, MagmaAttack.Slam, MagmaAttack.Crush, MagmaAttack.Smash],
-            [MagmaAttack.Spit, MagmaAttack.Sweep, MagmaAttack.Crush, MagmaAttack.Surge],
+            [MagmaAttack.Geysers, MagmaAttack.Sweep, MagmaAttack.Crush, MagmaAttack.Surge],
             [MagmaAttack.Slam, MagmaAttack.Sweep, MagmaAttack.Slam, MagmaAttack.Erupt],
-            [MagmaAttack.Spit, MagmaAttack.Crush, MagmaAttack.Cataclysm],
+            [MagmaAttack.Lance, MagmaAttack.Crush, MagmaAttack.Cataclysm],
+            [MagmaAttack.Barrage, MagmaAttack.Slam, MagmaAttack.Lance, MagmaAttack.Smash],
         ],
     ];
 
@@ -61,7 +63,17 @@ public static class MagmaPhrases
     public static bool IsClose(MagmaAttack attack) =>
         attack is MagmaAttack.Slam or MagmaAttack.Crush or MagmaAttack.Sweep;
 
-    /// <summary>What a close <paramref name="attack"/> becomes with nobody in reach: lobbed bombs, so standing off is
-    /// no shelter; any other attack is itself.</summary>
-    public static MagmaAttack AtRange(MagmaAttack attack) => IsClose(attack) ? MagmaAttack.Spit : attack;
+    /// <summary>Whether <paramref name="attack"/> is aimed at the fighters standing farthest off.</summary>
+    public static bool IsRanged(MagmaAttack attack) =>
+        attack is MagmaAttack.Spit or MagmaAttack.Lance or MagmaAttack.Barrage or MagmaAttack.Geysers;
+
+    /// <summary>What a close <paramref name="attack"/> becomes with nobody in reach, so standing off is no shelter: a
+    /// slam a lance, a sweep a barrage, the crush geysers; any other attack is itself.</summary>
+    public static MagmaAttack AtRange(MagmaAttack attack) => attack switch
+    {
+        MagmaAttack.Slam => MagmaAttack.Lance,
+        MagmaAttack.Sweep => MagmaAttack.Barrage,
+        MagmaAttack.Crush => MagmaAttack.Geysers,
+        _ => attack,
+    };
 }

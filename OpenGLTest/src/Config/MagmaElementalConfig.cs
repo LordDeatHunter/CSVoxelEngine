@@ -145,6 +145,44 @@ public static class MagmaElementalConfig
     public const float SpitKnockbackLift = 3f;
     public const float SpitBurnScale = 0.6f;
 
+    // --- The ranged set (MagmaRanged): standing far off is no safer than standing close ---
+    // Lance: a jet along a strip from LanceStart out of the body to LanceLength, LanceHalfWidth to either side, toward
+    // the farthest target, as tall as the chamber; LanceFan[phase - 1] of them, LanceFanDegrees apart. Step aside.
+    public const float LanceStart = 2f;
+    public const float LanceLength = 46f;
+    public const float LanceHalfWidth = 1.2f;
+    public static readonly int[] LanceFan = [1, 1, 3];
+    public const float LanceFanDegrees = 14f;
+    public const int LanceDamage = 18;
+    public const float LanceKnockbackSpeed = 6f;
+    public const float LanceKnockbackLift = 3f;
+    public const float LanceBurnScale = 0.8f;
+    // Barrage: BarrageBombs bombs (the spit's own) in a row along the line to the farthest target, BarrageStepBlocks
+    // apart, the middle one on the target. Step aside, not back.
+    public const int BarrageBombs = 5;
+    public const float BarrageStepBlocks = 2.6f;
+    // Geysers: GeyserBursts[phase - 1] times, GeyserGapSeconds apart, a disc GeyserRadius round under each of the
+    // GeyserTargets farthest targets where they stand then, bursting GeyserFuseSeconds later. Keep moving. Nobody in
+    // the arms' reach for FarPatienceSeconds brings them on by themselves.
+    public static readonly int[] GeyserBursts = [3, 4, 5];
+    public const float GeyserGapSeconds = 0.6f;
+    public const float GeyserFuseSeconds = 1f;
+    public const float GeyserRadius = 1.8f;
+    public const int GeyserTargets = 3;
+    public const int GeyserDamage = 16;
+    public const float GeyserKnockbackSpeed = 1.5f;
+    public const float GeyserKnockbackLift = 9f;
+    public const float GeyserBurnScale = 0.8f;
+    public const float FarPatienceSeconds = 9f;
+
+    // --- Breaking the platforms (MagmaBreaks) ---
+    // A heavy blow cracks the breakable piece of platform it lands on; the cracks show for BreakCrackSeconds, glowing
+    // for the last BreakGlowSeconds of them, before the piece falls, and at most BreakCap[phase - 1] pieces are cracked
+    // or gone at once, so there is always ground left to fight on alone. Everything grows back when the fight resets.
+    public static readonly int[] BreakCap = [1, 2, 4];
+    public const float BreakCrackSeconds = 4f;
+    public const float BreakGlowSeconds = 1.5f;
+
     /// <summary>The index a 1-based phase reads the per-phase tables at.</summary>
     public static int PhaseIndex(int phase) => System.Math.Clamp(phase, 1, 3) - 1;
 }

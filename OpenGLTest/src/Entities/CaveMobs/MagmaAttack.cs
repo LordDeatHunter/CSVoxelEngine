@@ -15,6 +15,15 @@ public enum MagmaAttack : byte
     /// <summary>Lobbed bombs at the farthest targets.</summary>
     Spit,
 
+    /// <summary>A jet of magma along a line it shows first, at the farthest target (ranged).</summary>
+    Lance,
+
+    /// <summary>A row of bombs walking up to and past the farthest target (ranged).</summary>
+    Barrage,
+
+    /// <summary>Geysers bursting, one after another, under where the far targets stand (ranged).</summary>
+    Geysers,
+
     /// <summary>The smash and its boulders (heavy).</summary>
     Smash,
 

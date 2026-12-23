@@ -717,8 +717,8 @@ echoes the number in every following `PlayerState`, and the server ignores state
 one acks the newest correction (`AcceptsStatePosition`), so the states the client sent before it
 snapped can never trip a second correction. A respawn uses the same correction.
 
-**The Magma Elemental's fight (version 149).** Its `EntityList` entry carries its fight state in the item field
-(`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of fourteen clips; each live
+**The Magma Elemental's fight (version 149, its ranged set 150).** Its `EntityList` entry carries its fight state in the item field
+(`MagmaElemental.PackNet`: phase, spent, shielded, dormant) and its attack count names one of seventeen clips; each live
 ground mark follows it as a `MagmaMark` entry sharing its id (`NetMagmaMark`: origin, bearing, size, the time left and
 the whole run). `ClientMirror.ApplyMagmaMarks` hands each mirror exactly the marks its snapshot lists, so the telegraphs,
 the wake and the bursts a client sees are the server's (see "Volcano dungeon mobs" in `realm-mobs.md`).

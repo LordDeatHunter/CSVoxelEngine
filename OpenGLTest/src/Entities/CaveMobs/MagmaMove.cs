@@ -48,4 +48,13 @@ public enum MagmaMove : byte
 
     /// <summary>The roar between two phases.</summary>
     Enrage,
+
+    /// <summary>One fist drawn back and thrust out: the lance along its line.</summary>
+    Lance,
+
+    /// <summary>Five quick heaves: the barrage.</summary>
+    Barrage,
+
+    /// <summary>Both fists driven into the lava and held there: the geysers.</summary>
+    Geyser,
 }

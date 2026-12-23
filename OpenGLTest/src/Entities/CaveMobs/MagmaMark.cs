@@ -27,7 +27,7 @@ public readonly record struct MagmaMark(int Id, MagmaMarkKind Kind, Vector3 Orig
     float HalfAngle, float Total, float Left, float Fill)
 {
     /// <summary>Whether the outline is a strip rather than a sector.</summary>
-    public bool IsStrip => Kind == MagmaMarkKind.Surge;
+    public bool IsStrip => Kind is MagmaMarkKind.Surge or MagmaMarkKind.Lance;
 
     /// <summary>The unit ground-plane direction of <see cref="Yaw"/>.</summary>
     public Vector3 Forward => new(MathF.Cos(Yaw), 0f, MathF.Sin(Yaw));
@@ -61,8 +61,9 @@ public readonly record struct MagmaMark(int Id, MagmaMarkKind Kind, Vector3 Orig
         float halfAngle, float seconds, float fill) =>
         new(0, kind, center, yaw, inner, outer, halfAngle, seconds, seconds, MathF.Min(fill, seconds));
 
-    /// <summary>A strip <paramref name="halfWidth"/> to either side of the line from <paramref name="start"/> along
+    /// <summary>A strip (<paramref name="kind"/> must be one <see cref="IsStrip"/> names) <paramref name="halfWidth"/> to either side of the line from <paramref name="start"/> along
     /// <paramref name="yaw"/> for <paramref name="length"/>, filling in over its last <paramref name="fill"/> seconds.</summary>
-    public static MagmaMark Strip(Vector3 start, float yaw, float length, float halfWidth, float seconds, float fill) =>
-        new(0, MagmaMarkKind.Surge, start, yaw, halfWidth, length, 0f, seconds, seconds, MathF.Min(fill, seconds));
+    public static MagmaMark Strip(MagmaMarkKind kind, Vector3 start, float yaw, float length, float halfWidth,
+        float seconds, float fill) =>
+        new(0, kind, start, yaw, halfWidth, length, 0f, seconds, seconds, MathF.Min(fill, seconds));
 }
