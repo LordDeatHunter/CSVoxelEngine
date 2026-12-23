@@ -40,12 +40,12 @@ jobs:
           cache: npm
           cache-dependency-path: wiki/package-lock.json
       # The game needs the .NET 10 SDK (C# 14). The exporter runs the real tree growth engine and writes
-      # the per-step data the wiki's growth slider replays.
+      # the per-step data the wiki's growth slider replays, and the lava sheet in the colors the game shows.
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - name: Export tree growth data
-        run: dotnet run --project OpenGLTest.WikiExport -c Release -- wiki/public/data/trees
+        run: dotnet run --project OpenGLTest.WikiExport -c Release -- wiki/public/data/trees wiki/public/data/sheets
       - name: Install wiki dependencies
         working-directory: wiki
         run: npm ci

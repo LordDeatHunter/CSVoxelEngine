@@ -803,6 +803,42 @@ light, the dim phase reaches the clipped molten texels too. `LavaPulse` is the G
 strength, smooth, slow); `uLavaPulse` 0 (the DevStudio) switches it off. `lava.json` ends with
 two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 
+**Lava texture.** `blocks/lava.png` is the lava block's `spritesheet` (`lava.json`: `cols`, `rows`, `frames`, `fps`
+and `span`). One frame is a pattern `span` blocks wide and high (4, so a lake repeats every 4 blocks, not every
+block): `TextureAtlas` slices each frame into `span * span` tile layers, row by row, frame after frame
+(`TextureSheet.LayerOf`, `LayersPerFrame`, `LayerCount`; `SheetLayerName` names them), in the color, material and
+emissive atlases alike (32 frames of 16 layers, about 8 MB of video memory over the three). The mesh still carries
+the plain lava tile; the fragment shader picks the frame by the clock and the block of the pattern by world
+position in `LavaLookup(worldPos, uv, frameLayer, gradX, gradY)`, the one place a lava texel is read: the block
+comes from the tile coordinate's whole part plus the face's constant offset to the world position along its
+tangent and bitangent, so tops, sides and falls all lay the pattern out by world position and it is seamless
+across blocks, chunks, the mirror and the far terrain; `textureGrad` with the undisplaced gradients keeps the
+`fract` jump at a block edge off the coarse mips. A caller that drags the texture (the Magma Elemental's stir)
+passes a displaced position and tile coordinate. `uLavaSpan` 0 (the DevStudio) counts as 1.
+The shader does not show a lava texel as stored: a texel redder than it is green or blue counts as molten and is
+doubled over an orange floor, a neutral one (rock) keeps its color. `LavaGlow` is the GL-free twin (`Molten`,
+`Shown`, `ShownLinear`), so the texture is painted in the colors that come out right (dark and brown in an image
+viewer), and what shows lava without the shader passes its color through it: `MapColors` paints a burning fluid
+as `LavaGlow.ShownLinear` of its first frame's mean. `tools/generate-lava-texture.py` writes `lava.png`,
+`lava.aseprite` (two layers: `melt`, the Worley plates and veins, and `rocks`, the floating crust laid over it)
+and `lava_still.png` (one block of melt in display colors, which the molten metals tint and draw without the
+glow); it draws in display colors and solves the glow backwards for the stored ones. `LavaGlowTests`: the twin,
+every frame shown orange and never a yellow sheet, no jump between frames or at the loop's end, the map color.
+**Lava patches.** A 4-block repeat still lines up into a grid from high above, so `LavaLookup` varies the lake over
+many blocks: a still heat field (`LavaHeatField`, value noise a dozen blocks across) cools the higher-ranked bright
+plates one palette step in a cool patch and heats the lower-ranked dark ones in a hot patch, and `LavaRockShare`
+sinks the higher-ranked rocks in a bare patch (the melt of another block of the pattern shows in their place). Whole
+plates and rocks change, never a wash: the sheet's alpha is not opacity but a key the generator writes (255 a vein,
+which never changes; then a band each for bright plates, dark plates and rocks, the rank counted up from the band's
+first value), read unfiltered with `texelFetch`, and the change is added to the filtered color so far lava keeps its
+mips. `LavaLookup` returns alpha 1. The ramp the plates step along is the generator's stored palette (`LAVA_RAMP`).
+`LavaPatches` is the GL-free twin (`LavaPatchesTests`: an even lake changes nothing, veins and rocks never change
+color, more plates change the further from even, every texel carries a key and all crust is a rock's). No extra
+atlas layers; two texel reads per lava fragment, up to two more on a sunk rock; no measurable frame cost on the
+48x48 lake. The wiki plays the exporter's copy of the sheet in display colors (`SheetExporter`).
+`visual-examples/lava-lake.json` (`VOXEL_TIME=147` or `1494`: a 48x48 lake, a fall and the boss in it) and
+`lava-realms.json` (`VOXEL_TIME=294`: hell, the Magma Caverns, the volcano chamber).
+
 **Lava stirs.** What moves in the lava (today the Magma Elemental) disturbs the real lava surface instead of drawing a
 decal over it. A `LavaStir` (`Particles/LavaStirs`, GL-free) is a disc, or a ring band, with a drag (blocks along a flow), a
 swirl (round its center), a heave (blocks, negative sags) and a heat (0..1); its weight falls from 1 in the middle to 0 at
@@ -818,7 +854,7 @@ over footing level with the cell. `test-fragment.glsl` (up faces of lava only) e
 that turns a dragged world position into a texel, so a pattern chosen by world position plugs in there), a whole number of texels, cycling `LavaStirDragCyclesPerSecond`
 with two copies half a cycle apart of which each texel shows one (no blending); the summed heat breaks the skin into
 value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`LavaStirCrustDarkColor`) and tears of
-`LavaStirHotColor` that glow and bloom, all three from the lava tile's own palette; and the heave's slope joins
+`LavaStirHotColor` that glow and bloom, all three from the lava tile's own palette, stored as the tile stores them (they are mixed in before the glow); and the heave's slope joins
 `LavaWaveSlope` for the catch-light. Constants: `SurfaceShadingConfig.LavaStir*`; what the boss feeds it:
 `JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `LavaStirTests` covers the weight, the store,
 the packing and the array size both stages declare; `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.

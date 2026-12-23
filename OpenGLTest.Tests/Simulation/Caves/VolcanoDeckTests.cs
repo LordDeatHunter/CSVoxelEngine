@@ -133,6 +133,34 @@ public sealed class VolcanoDeckTests
     });
 
     [Fact]
+    public void WhereverItDiesItsLootLiesOnDeckThatNeverBreaksAndHasNoOpening() => InChamber(chamber =>
+    {
+        var arena = MagmaArena.Of(chamber.Site);
+        var lava = ContentRegistry.RequireBlock("lava").Id;
+        // Every place it can stand, and every bearing a glide between two of them can leave it at
+        var bodies = arena.Stations.ToList();
+        for (var degrees = 0; degrees < 360; degrees += 3)
+        {
+            var (sin, cos) = MathF.SinCos(degrees * MathF.PI / 180f);
+            bodies.Add(arena.Center + new Vector2(cos, sin) * 22f);
+        }
+
+        Assert.All(bodies, body =>
+        {
+            var loot = MagmaFight.LootPointFor(arena, body);
+            var (x, z) = ((int)MathF.Floor(loot.X), (int)MathF.Floor(loot.Z));
+            var under = (int)MathF.Floor(loot.Y) - 2;
+            // Footing right under it, of the arena's own and not a piece that can fall
+            var footing = VolcanoStamp.OriginalAt(chamber.Site, x, under, z).Block;
+            Assert.True(footing != 0 && footing != lava, $"no footing under the loot at {x},{under},{z}");
+            Assert.Equal(-1, VolcanoArena.PieceAt(chamber.Site, x, under, z));
+            // And open air to lie in
+            Assert.Equal(0, VolcanoStamp.OriginalAt(chamber.Site, x, under + 1, z).Block);
+            Assert.Equal(0, VolcanoStamp.OriginalAt(chamber.Site, x, under + 2, z).Block);
+        });
+    });
+
+    [Fact]
     public void APieceCracksThenGlowsThenFallsUnderTheCapDroppingNothingSavedAndJournaled() => InChamber(chamber =>
     {
         var cracked = new Dictionary<int, float>();

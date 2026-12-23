@@ -31,16 +31,17 @@ public static class SurfaceShadingConfig
     // LavaStirDragCyclesPerSecond times a second between two copies, each texel showing one of them, so nothing
     // blends; LavaStirGradientScale turns a stir's slope into the tilt the catch-light sees; the skin breaks into
     // plates of LavaStirCrustColor and LavaStirCrustDarkColor with tears of LavaStirHotColor between them: sRGB, the
-    // lava tile's own palette (#ffc928, #4c3d42, #37303a), so a stirred texel is never a color the tile lacks. ---
+    // lava tile's own palette as the tile stores it (the glow shows #b6a221 as #ffc928, #3d3540 as #37303a and
+    // #28222c as #241f28: LavaGlow), because they are mixed in before the glow. ---
     public const int LavaStirMax = 16;
     public const float LavaStirLevelBlocks = 1.5f;
     public const float LavaStirViewBlocks = 96f;
     public const float LavaStirCeiling = 0.005f;
     public const float LavaStirDragCyclesPerSecond = 0.45f;
     public const float LavaStirGradientScale = 1.5f;
-    public static readonly System.Numerics.Vector3 LavaStirHotColor = new(0xff / 255f, 0xc9 / 255f, 0x28 / 255f);
-    public static readonly System.Numerics.Vector3 LavaStirCrustColor = new(0x4c / 255f, 0x3d / 255f, 0x42 / 255f);
-    public static readonly System.Numerics.Vector3 LavaStirCrustDarkColor = new(0x37 / 255f, 0x30 / 255f, 0x3a / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirHotColor = new(0xb6 / 255f, 0xa2 / 255f, 0x21 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustColor = new(0x3d / 255f, 0x35 / 255f, 0x40 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustDarkColor = new(0x28 / 255f, 0x22 / 255f, 0x2c / 255f);
 
     // --- Ore highlight (test-fragment.glsl) ---
     /// <summary>

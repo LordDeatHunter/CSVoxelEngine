@@ -73,15 +73,16 @@ internal sealed class MagmaFight(MagmaElemental boss, MagmaArena arena)
     public IMobTarget? Focus => _focus;
 
     /// <summary>Where a dying body's loot lands: on the ring beside it, never in the lava.</summary>
-    public Vector3 LootPoint
+    public Vector3 LootPoint => LootPointFor(arena, Flat(boss.Position));
+
+    /// <summary>Where a body dying at <paramref name="body"/> leaves its loot: on the core ring, the part of the deck
+    /// that never breaks and has no opening, toward the side it died on.</summary>
+    internal static Vector3 LootPointFor(MagmaArena arena, Vector2 body)
     {
-        get
-        {
-            var offset = new Vector2(boss.Position.X, boss.Position.Z) - arena.Center;
-            var heading = offset.LengthSquared() > 1f ? Vector2.Normalize(offset) : -arena.ArmDirection(0);
-            var at = arena.Center + heading * RingMiddle;
-            return new Vector3(at.X, arena.HeightAt(at) + 1f, at.Y);
-        }
+        var offset = body - arena.Center;
+        var heading = offset.LengthSquared() > 1f ? Vector2.Normalize(offset) : -arena.ArmDirection(0);
+        var at = arena.Center + heading * RingMiddle;
+        return new Vector3(at.X, arena.HeightAt(at) + 1f, at.Y);
     }
 
     private const float RingMiddle = (MagmaArena.WellRadius + MagmaArena.RimRadius) * 0.5f;

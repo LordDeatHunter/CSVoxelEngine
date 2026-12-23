@@ -6,16 +6,17 @@ using VoxelEngine.Graphics;
 namespace VoxelEngine.WikiExport;
 
 /// <summary>
-/// Headless exporter for the wiki: <c>dotnet run --project OpenGLTest.WikiExport -- outDir</c>
-/// writes one growth file per tree species into <c>outDir</c>.
+/// Headless exporter for the wiki: <c>dotnet run --project OpenGLTest.WikiExport -- treesDir [sheetsDir]</c>
+/// writes one growth file per tree species into <c>treesDir</c> and, when given, the lava spritesheet as the game
+/// shows it into <c>sheetsDir</c>.
 /// </summary>
 public static class Program
 {
     public static int Main(string[] args)
     {
-        if (args.Length != 1)
+        if (args.Length is < 1 or > 2)
         {
-            Console.Error.WriteLine("usage: VoxelEngine.WikiExport <outDir>");
+            Console.Error.WriteLine("usage: VoxelEngine.WikiExport <treesDir> [<sheetsDir>]");
             return 2;
         }
 
@@ -29,6 +30,11 @@ public static class Program
 
         var count = TreeExporter.WriteAll(outDir, WorldSeed.Default);
         Console.WriteLine($"Wrote {count} tree growth files to {outDir}");
+        if (args.Length < 2) return 0;
+
+        var sheetsDir = Path.GetFullPath(args[1]);
+        var sheets = SheetExporter.WriteAll(sheetsDir, Path.Combine(assets, "textures", "blocks"));
+        Console.WriteLine($"Wrote {sheets} shown spritesheets to {sheetsDir}");
         return 0;
     }
 }

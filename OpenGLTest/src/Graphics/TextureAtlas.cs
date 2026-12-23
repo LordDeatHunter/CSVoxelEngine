@@ -146,16 +146,20 @@ public static class TextureAtlas
                 AddLayer(name, image.Data, layers, names);
                 continue;
             }
-            if (image.Width != sheet.Cols * tileWidth || image.Height != sheet.Rows * tileHeight)
+            var (cellWidth, cellHeight) = (tileWidth * sheet.Span, tileHeight * sheet.Span);
+            if (image.Width != sheet.Cols * cellWidth || image.Height != sheet.Rows * cellHeight)
                 throw new InvalidOperationException(
-                    $"Spritesheet '{name}.png' is {image.Width}x{image.Height}, expected {sheet.Cols}x{sheet.Rows} cells of {tileWidth}x{tileHeight}.");
+                    $"Spritesheet '{name}.png' is {image.Width}x{image.Height}, expected {sheet.Cols}x{sheet.Rows} cells of {cellWidth}x{cellHeight}.");
             for (var frame = 0; frame < sheet.Frames; frame++)
+            for (var blockY = 0; blockY < sheet.Span; blockY++)
+            for (var blockX = 0; blockX < sheet.Span; blockX++)
             {
-                // Frame 0 keeps the texture's own name, so a block's face names the first frame; the rest
-                // follow it in consecutive layers, which is what the fluid shader steps through.
-                var frameName = frame == 0 ? name : $"{name}_frame_{frame:00}";
-                AddLayer(frameName, CropCell(image, frame % sheet.Cols, frame / sheet.Cols, tileWidth, tileHeight),
-                    layers, names);
+                // The very first layer keeps the texture's own name, so a block's face names it; the rest
+                // follow in consecutive layers (TextureSheet.LayerOf), which is what the fluid shader steps through.
+                var layer = sheet.LayerOf(frame, blockX, blockY);
+                var x = frame % sheet.Cols * cellWidth + blockX * tileWidth;
+                var y = frame / sheet.Cols * cellHeight + blockY * tileHeight;
+                AddLayer(SheetLayerName(name, layer), CropTile(image, x, y, tileWidth, tileHeight), layers, names);
             }
         }
 
@@ -207,15 +211,20 @@ public static class TextureAtlas
         names.Add(name);
     }
 
-    /// <summary>Copies one cell of a spritesheet out as its own tile-sized RGBA layer.</summary>
-    private static byte[] CropCell(ImageResult sheet, int col, int row, int tileWidth, int tileHeight)
+    /// <summary>The atlas name of a spritesheet's layer <paramref name="layer"/> (<see cref="TextureSheet.LayerOf"/>):
+    /// the texture's own name for the first, a numbered one after it.</summary>
+    public static string SheetLayerName(string texture, int layer) => layer == 0 ? texture : $"{texture}_layer_{layer:000}";
+
+    /// <summary>Copies the tile whose top-left pixel is (<paramref name="left"/>, <paramref name="top"/>) out of a
+    /// spritesheet as its own RGBA layer.</summary>
+    private static byte[] CropTile(ImageResult sheet, int left, int top, int tileWidth, int tileHeight)
     {
         var rowBytes = tileWidth * 4;
         var sheetRowBytes = sheet.Width * 4;
         var cell = new byte[rowBytes * tileHeight];
         for (var y = 0; y < tileHeight; y++)
         {
-            var source = (row * tileHeight + y) * sheetRowBytes + col * rowBytes;
+            var source = (top + y) * sheetRowBytes + left * 4;
             System.Buffer.BlockCopy(sheet.Data, source, cell, y * rowBytes, rowBytes);
         }
         return cell;

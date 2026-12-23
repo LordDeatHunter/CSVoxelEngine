@@ -1,0 +1,39 @@
+{
+  // The lava tile in the generated world's dark places (seed 1337): a hell cavern's lava pools, the Magma
+  // Caverns and the volcano's boss chamber with the Magma Elemental risen out of its lava. Run from OpenGLTest/
+  // with VOXEL_SCRIPT=visual-examples/lava-realms.json and VOXEL_TIME=294. Shots land in visual/lava-realms/.
+  // Coordinates are hell.json's and volcano-rockfall.json's.
+  "steps": [
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [-3.5, -1203.5, -7.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 24 },
+    { "op": "screenshot", "name": "hell_lava", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -89 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "hell_down", "hideHud": true },
+    { "op": "teleport", "pos": [-199.5, -774.5, 36.5], "yaw": 0, "pitch": -15 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "magma_caverns", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": -60 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "magma_caverns_floor", "hideHud": true },
+    // The volcano's chamber from over an arm, then the boss summoned into the opening
+    { "op": "teleport", "pos": [-15056.5, -192, -7840.5], "yaw": 90, "pitch": -40 },
+    { "op": "wait", "seconds": 22 },
+    { "op": "screenshot", "name": "volcano_chamber", "hideHud": true },
+    { "op": "teleport", "pos": [-15030.5, -209, -7818.5], "yaw": 135, "pitch": -15 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "screenshot", "name": "volcano_low", "hideHud": true },
+    { "op": "teleport", "pos": [-15056.5, -206, -7804.5], "yaw": 0, "pitch": -89 },
+    { "op": "give", "block": "item/ember_heart", "count": 1 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "throw" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "teleport", "pos": [-15052.5, -207, -7808.5], "yaw": 45, "pitch": -22 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "volcano_boss", "hideHud": true },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "volcano_boss_b", "hideHud": true }
+  ]
+}

@@ -50,8 +50,10 @@ OpenGLTest.Server/                    # the dedicated CLI server (see "Multiple 
 OpenGLTest.WikiExport/                # headless exporter for the wiki (wiki/): grows every tree species step by step
                                       #   over flat ground (DevStudio's TREES setup) and writes per-step cell
                                       #   diffs; CI runs it before the wiki build (`dotnet run --project
-                                      #   OpenGLTest.WikiExport -- <outDir>`)
-  Program.cs                          # content load, then TreeExporter.WriteAll to the output directory
+                                      #   OpenGLTest.WikiExport -- <treesDir> [<sheetsDir>]`); also writes the lava
+                                      #   spritesheet in the colors the game shows
+  Program.cs                          # content load, then TreeExporter.WriteAll and SheetExporter.WriteAll
+  SheetExporter.cs                    # a burning fluid's spritesheet through LavaGlow, opaque (the wiki's lava page)
   TreeExporter.cs                     # GrowSteps/CellsAt (the engine calls) and the per-species JSON writer; PulsesOf:
                                       #   every pulse to maturity, then a ceilinged (fed) species' samples every FedStride
   TreeStepDiff.cs                     # the cells (wood, leaf or other: vines, spiral pads) to write and remove between
@@ -388,6 +390,7 @@ tools/                                # asset generators: models, animation clip
                                       #   critter script's machinery; USER_TODO.md; --check
   generate-volcano-map-art.py         # placeholder volcano map item (the tower map's parchment, scorched, a cone) and its map pin; --check
   generate-quest-node-textures.py     # deterministic placeholder quest book node frames (circle, hex) and the check badge
+  generate-lava-texture.py            # the lava spritesheet (4x4-block frames: a melt layer and a rocks layer), lava.aseprite and lava_still.png
   generate-ice-translucent-tile.py    # recolors the ice tile for the translucent pass: its four shades to a deeper blue
                                       #   ramp with partial alpha (frost streaks more opaque); listed in USER_TODO.md
   generate-forcefield-texture.py      # deterministic placeholder tower_forcefield tile (a faint honeycomb, only the fallback
