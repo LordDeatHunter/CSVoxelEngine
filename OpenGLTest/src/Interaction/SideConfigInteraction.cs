@@ -42,13 +42,16 @@ internal sealed class SideConfigInteraction(World world, ChunkManager chunks, Ac
     }
 
     /// <summary>The side roles that hold the roles of the <paramref name="target"/> at <paramref name="cell"/>: an item pipe's,
-    /// a fluid pipe's or a machine's.</summary>
+    /// a fluid pipe's, a gas pipe's or a machine's.</summary>
     internal SideRoles RolesFor((int X, int Y, int Z) cell, Target target)
     {
         if (target != Target.Pipe) return world.Machines.Ports;
-        return PipeShape.KindOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)) == PipeKind.Fluid
-            ? world.FluidPipes.Ports
-            : world.Pipes.Ports;
+        return PipeShape.KindOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z)) switch
+        {
+            PipeKind.Fluid => world.FluidPipes.Ports,
+            PipeKind.Gas => world.Works.GasPipes.Ports,
+            _ => world.Pipes.Ports,
+        };
     }
 
     /// <summary>A right-click with a wrench on a pipe, a stamp mill or a sawmill claims the click and names the cell, whose

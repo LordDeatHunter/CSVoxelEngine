@@ -516,6 +516,18 @@
       "metal": 8,
       "earth": 4
     },
+    // A partly filled orb carries its glass; the gas inside it is its own (OrbFillComponent), not a source
+    "orb_partial": {
+      "mirror": 12,
+      "light": 8,
+      "earth": 4
+    },
+    "greater_orb_partial": {
+      "mirror": 12,
+      "light": 8,
+      "metal": 8,
+      "earth": 4
+    },
     "orb_air": {
       "air": 16,
       "mirror": 4

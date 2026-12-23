@@ -5,6 +5,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Stations;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Simulation.Arcana;
 using VoxelEngine.Simulation.Smithing;
 
 namespace VoxelEngine.Simulation.Logistics;
@@ -23,7 +24,8 @@ public sealed class StationPorts(
     CampfireManager campfires,
     QuernManager querns,
     CastingManager casting,
-    Action<(int X, int Y, int Z)>? track = null)
+    Action<(int X, int Y, int Z)>? track = null,
+    ArcanaWorks? works = null)
 {
     /// <summary>The ports of the station the cell belongs to, and the cell its state is kept under (a multiblock's
     /// anchor); empty for none.</summary>
@@ -33,6 +35,9 @@ public sealed class StationPorts(
         var ports = StationPortCatalog.PortsOf(chunks.GetBlockGlobal(cell.X, cell.Y, cell.Z));
         if (ports.Count > 0 && Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var resolved, out _, out _))
             anchor = resolved;
+        // An alembic's glass works its cauldron below
+        else if (ports.Count > 0 && AlembicManager.LowerCellOf(chunks, cell) is { } lower)
+            anchor = new Vector3(lower.X, lower.Y, lower.Z);
         return ports;
     }
 
@@ -69,6 +74,9 @@ public sealed class StationPorts(
                 break;
             case StationPort.Cast:
                 output.AddRange(casting.Collect(anchor));
+                break;
+            case StationPort.Filled:
+                works?.OrbTables.TakeFilled((x, y, z), output);
                 break;
             case StationPort.Tanned:
                 // Only a tanned batch: an empty hand on a vat that holds none would take an unstarted batch back out
@@ -108,6 +116,10 @@ public sealed class StationPorts(
             }
             case StationPort.Stack:
                 return smithing.WorkStations.TryStack(anchor, id);
+            case StationPort.Smelt:
+                return works?.Alembics.StateAt((x, y, z)) is { } alembic && works.Alembics.TryInsert((x, y, z), alembic.BlockId, id, 1) == 1;
+            case StationPort.Orbs:
+                return works?.OrbTables.StateAt((x, y, z)) is { } table && works.OrbTables.TryLoad((x, y, z), table.BlockId, id, 1) == 1;
             default:
                 return false;
         }

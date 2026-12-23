@@ -40,6 +40,7 @@ using VoxelEngine.Rendering;
 using VoxelEngine.Rendering.Geometry;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
+using VoxelEngine.Simulation.Arcana;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Dens;
@@ -658,7 +659,7 @@ public class World
                 cell => _smithing.WorkStations.StateAt(cell.X, cell.Y - 1, cell.Z)?.Workable != null);
             // A pipe tracks a station nobody touched yet as its first right-click would (Interactions is built below)
             Pipes = new PipeManager(new StationPorts(_kilns, _smithing, _campfires, _querns, _casting,
-                cell => Interactions?.TrackStationAt(cell)));
+                cell => Interactions?.TrackStationAt(cell), Works));
             // What a quern, a work station or a stump throws out as it finishes goes into the pipes against it first
             StationOutput = new StationOutput(_chunkManager, _chests, Pipes, Machines);
             if (!clientMode) _querns.Output = StationOutput;
@@ -1308,7 +1309,10 @@ public class World
     /// <summary>Writes the server-owned stations, including placed lanterns.</summary>
     public void WriteStations(PacketWriter writer) => StationNetCodec.WriteWorld(writer,
         _campfires, _querns, _kilns, _casting, _smithing, _towers, ChestLids, Lanterns, Stumps, StandingCrucibles, IngotPiles,
-        Power, Machines, Pipes.Ports, FluidPipes.Ports);
+        Power, Machines, Pipes.Ports, FluidPipes.Ports, Works);
+
+    /// <summary>The alembics, orb tables and gas pipes of the arcana.</summary>
+    public ArcanaWorks Works { get; } = new();
 
     /// <summary>The power networks (plans/TODO.md P-19): hand cranks, water wheels and their shafts.</summary>
     public PowerManager Power { get; }
@@ -1552,6 +1556,8 @@ public class World
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);
         FluidPipes.Update((float)deltaTime, _chunkManager, _smithing.Vats, ((IItemUseWorld)ItemUse).ScoopFluidCell,
             ((IItemUseWorld)ItemUse).PourFluidCell);
+        Works.Update((float)deltaTime, _chunkManager, cell => SteamSupply.Steams(_chunkManager, _kilns, cell,
+            at => FluidPipes.SuppliesWater(_chunkManager, at)), _dropManager.Spawn, (stack, at) => _dropManager.SpawnInstance(stack, at));
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
         StandingCrucibles.Update(_chunkManager, _dropManager);

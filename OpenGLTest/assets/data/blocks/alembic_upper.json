@@ -1,0 +1,22 @@
+{
+  // The alembic's glass chamber (alembic.json names it as its upperHalf): never held, picked as the alembic, dropping
+  // nothing of its own. Drawn blended like glass; the gas layers inside it are the arcana works pass's. A click on it works
+  // the alembic below, and a gas pipe reaches into it.
+  "name": "Alembic",
+  "model": "block/alembic_upper",
+  "hasItem": false,
+  "loot": "none",
+  "hardness": 4,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_glass",
+  "translucent": true,
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.15625, 0, 0.15625], "max": [0.84375, 0.875, 0.84375] },
+    { "min": [0.3125, 0.875, 0.3125], "max": [0.6875, 1, 0.6875] }
+  ]
+}

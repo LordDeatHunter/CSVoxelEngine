@@ -29,8 +29,7 @@ namespace VoxelEngine.Simulation.Logistics;
 /// </summary>
 public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? casting = null)
 {
-    private float _clock;
-    private int _turn;
+    private readonly PipeSweep _sweep = new(PipeKind.Fluid, PipeConfig.FluidTransferSeconds);
 
     /// <summary>Each fluid pipe's side roles: which arms scoop sources and which deliver.</summary>
     public SideRoles Ports { get; } = new(SideRoles.PipeDefault);
@@ -43,20 +42,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
     public void Update(float deltaTime, ChunkManager chunks, TanningVatManager vats, Func<Vector3, bool> scoop,
         Func<Vector3, ushort, bool> pour)
     {
-        if (deltaTime <= 0f) return;
-        _clock -= deltaTime;
-        if (_clock > 0f) return;
-        _clock = PipeConfig.FluidTransferSeconds;
-        var pipes = PipeNetworks.Pipes(chunks, PipeKind.Fluid);
-        foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null && !pipes.Contains(c)).ToList())
-            Ports.Forget(cell);
-        _turn++;
-        var seen = new HashSet<(int X, int Y, int Z)>();
-        foreach (var pipe in pipes)
-        {
-            if (seen.Contains(pipe)) continue;
-            Transfer(PipeNetworks.EndsOf(pipe, chunks, seen), chunks, vats, scoop, pour);
-        }
+        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, chunks, vats, scoop, pour));
     }
 
     // Molten metal first, then the first pulling end in a source whose fluid some delivering end takes gives that one
@@ -75,7 +61,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
                 continue;
             for (var i = 0; i < takers.Count; i++)
             {
-                var taker = takers[(i + _turn) % takers.Count];
+                var taker = takers[(i + _sweep.Turn) % takers.Count];
                 if (taker.Target == giver.Target || !Takes(taker.Target, fluid, chunks, vats)) continue;
                 if (!scoop(new Vector3(gx, gy, gz))) return;
                 Give(taker.Target, fluid, chunks, vats, pour);

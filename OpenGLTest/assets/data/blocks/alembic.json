@@ -1,0 +1,24 @@
+{
+  // The alembic (arcana works): this is its bronze cauldron and its item; the glass chamber (alembic_upper.json) is
+  // written above it by the placement, which needs both cells free. Set against a lit boiler with water (the steam engine's
+  // rule, SteamSupply), it slowly smelts what it holds (by hand or item pipe) and releases each thing's aspects as gas
+  // that lies in layers in the glass. An empty hand stirs the glass, a crouched empty hand takes the input back, and gas
+  // pipes carry the gas to orb tables (Simulation/Arcana, docs/agents/arcana.md "The alembic"). A higher alembic for
+  // greater gas is this file again with tier 2.
+  "name": "Alembic",
+  "description": "Set it against a lit boiler with water and feed it things: they smelt into their aspects' gas in the glass. Right-click with an empty hand to stir the gases.",
+  "model": "block/alembic",
+  "upperHalf": "block/alembic_upper",
+  "arcanaWork": { "kind": "alembic", "tier": 1 },
+  "hardness": 4,
+  "requiresTool": true,
+  "tools": { "pickaxe": 1 },
+  "sfx": "hit_metal",
+  "occludes": false,
+  "castsAO": false,
+  "collidesByHitbox": true,
+  "hitbox": [
+    { "min": [0.0625, 0, 0.0625], "max": [0.9375, 0.875, 0.9375] },
+    { "min": [0.25, 0.875, 0.25], "max": [0.75, 1, 0.75] }
+  ]
+}

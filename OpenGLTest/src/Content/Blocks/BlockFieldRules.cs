@@ -64,8 +64,9 @@ internal static class BlockFieldRules
         {
             "item" => PipeKind.Item,
             "fluid" => PipeKind.Fluid,
+            "gas" => PipeKind.Gas,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has renderer \"pipe\" with pipe.kind '{definition.Pipe?.Kind}'; expected item or fluid."),
+                $"Block '{path}' has renderer \"pipe\" with pipe.kind '{definition.Pipe?.Kind}'; expected item, fluid or gas."),
         };
     }
 

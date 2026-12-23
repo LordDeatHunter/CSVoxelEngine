@@ -1,0 +1,8 @@
+{
+  "result": "item/orb_empty",
+  "station": "block/workbench",
+  "count": 2,
+  "ingredients": [
+    { "item": "block/glass", "count": 1 }
+  ]
+}

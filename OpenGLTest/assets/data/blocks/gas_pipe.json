@@ -1,0 +1,15 @@
+{
+  // A gas pipe (arcana works): a pipe kind of its own that never joins an item or fluid pipe. It reaches into alembics
+  // (either half) and orb tables (PipeShape); each orb table on its network draws the gas of its aspect from the alembics'
+  // glass, a few units a transfer (GasPipeManager). A side nobody set both draws and delivers; the wrench sets each side.
+  // The tile is placeholder art (tools/generate-arcana-works-tiles.py).
+  "name": "Gas Pipe",
+  "description": "Carries aspect gas from an alembic's glass to orb tables. Use a wrench to set each end.",
+  "renderer": "pipe",
+  "pipe": { "kind": "gas" },
+  "model": { "parent": "block/pipe_inventory", "textures": { "texture": "gas_pipe" } },
+  "hardness": 4,
+  "sfx": "hit_metal",
+  "occludes": false,
+  "castsAO": false
+}

@@ -29,8 +29,7 @@ namespace VoxelEngine.Simulation.Logistics;
 public sealed class PipeManager(StationPorts? stations = null)
 {
     private readonly List<ushort> _pulled = [];
-    private float _clock;
-    private int _turn;
+    private readonly PipeSweep _sweep = new(PipeKind.Item, PipeConfig.TransferSeconds);
 
     /// <summary>Each pipe's side roles and ports: which arms into a container take items out of it and which deliver into
     /// it, and through which of a station's ports.</summary>
@@ -40,21 +39,8 @@ public sealed class PipeManager(StationPorts? stations = null)
     /// chunks, forgets the side roles of pipes that are gone and runs one transfer along each network.</summary>
     public void Update(float deltaTime, ChunkManager chunks, ChestManager chests, MachineManager machines, DropManager drops)
     {
-        if (deltaTime <= 0f) return;
-        _clock -= deltaTime;
-        if (_clock > 0f) return;
-        _clock = PipeConfig.TransferSeconds;
-        var pipes = PipeNetworks.Pipes(chunks, PipeKind.Item);
-        foreach (var cell in Ports.Cells.Where(c => chunks.ChunkAt(c.X, c.Y, c.Z) != null && !pipes.Contains(c)).ToList())
-            Ports.Forget(cell);
-        _turn++;
-        var seen = new HashSet<(int X, int Y, int Z)>();
         var world = new Containers(chunks, chests, machines, stations);
-        foreach (var pipe in pipes)
-        {
-            if (seen.Contains(pipe)) continue;
-            Transfer(PipeNetworks.EndsOf(pipe, chunks, seen), world, drops);
-        }
+        _sweep.Run(deltaTime, chunks, Ports, ends => Transfer(ends, world, drops));
     }
 
     /// <summary>
@@ -198,7 +184,7 @@ public sealed class PipeManager(StationPorts? stations = null)
     {
         var left = count;
         for (var i = 0; i < takers.Count && left > 0; i++)
-            left -= Take(takers[(i + _turn) % takers.Count], id, left, world);
+            left -= Take(takers[(i + _sweep.Turn) % takers.Count], id, left, world);
         return count - left;
     }
 

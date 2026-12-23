@@ -20,7 +20,7 @@ public static class BlockActivation
                || type.Renderer is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart or BlockRenderer.Quern
                    or BlockRenderer.IngotPile
                || type.Power is { Kind: PowerKind.Crank or PowerKind.Clutch } or { Machine: not MachineKind.None }
-               || type.CrucibleStand || type.IsFaucet || type.Lantern
+               || type.CrucibleStand || type.IsFaucet || type.Lantern || ArcanaWorkProfile.Of(id) != null
                || ContentRegistry.IsCastMold(id);
     }
 }

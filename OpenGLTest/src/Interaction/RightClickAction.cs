@@ -261,7 +261,8 @@ internal sealed class RightClickAction
         }
 
         Interactions.LastPourCell = null;
-        if (Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
+        if (Interactions.Arcana.TryVent(player) || Interactions.Arcana.TryUse(maxDistance, player)
+                                                  || Interactions.TryCookOrCollect(maxDistance, player) || Interactions.TryTurnCrank(maxDistance, player)
                                                   || Interactions.TryToggleClutch(maxDistance, player)
                                                   || Interactions.TryMachineInteract(maxDistance, player)
                                                   || Interactions.TryQuernInteract(maxDistance, player)

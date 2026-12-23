@@ -576,6 +576,20 @@ public sealed class BlockDefinition
     /// result over time. Only legal on a plain model block.</summary>
     public TanningDefinition? Tanning { get; set; }
 
+    /// <summary>Marks the block as an arcana work: <c>{"kind": "alembic" | "orb_table", "tier": 1}</c>
+    /// (<see cref="Stations.ArcanaWorkParser"/>). Only legal on a model block; an alembic needs an upper half.</summary>
+    public ArcanaWorkDefinition? ArcanaWork { get; set; }
+
+    /// <summary>The <c>"arcanaWork"</c> object.</summary>
+    public sealed class ArcanaWorkDefinition
+    {
+        /// <summary><c>alembic</c> or <c>orb_table</c>; required.</summary>
+        public string? Kind { get; set; }
+
+        /// <summary>1 or 2; default 1.</summary>
+        public int? Tier { get; set; }
+    }
+
     /// <summary>The <c>"tanning"</c> object: <c>{"input": "item/salted_hide", "result": "item/leather", "count": 2,
     /// "tannin": "item/bark", "water": "item/water_bucket", "capacity": 4, "seconds": 75, "liquid": 0.75}</c>.</summary>
     public sealed class TanningDefinition

@@ -62,6 +62,7 @@ internal sealed class BlockInteractions
         Upgrades = new StationUpgradeInteraction(world, chunkManager, WriteCellState,
             (inventory, item, cell) => Give(inventory, item, 1, cell));
         SideConfig = new SideConfigInteraction(world, chunkManager, WriteCellState);
+        Arcana = new ArcanaWorksInteraction(world, chunkManager);
         Harvest = new CropHarvest(chunkManager, dropManager, WriteCellState, world.IsClientMode,
             (at, exceptPlayerId) => world.Sounds.PlayAt(SfxLibrary.HarvestGroup, at + new Vector3(0.5f), exceptPlayerId));
     }
@@ -71,6 +72,9 @@ internal sealed class BlockInteractions
 
     /// <summary>The wrench's side configuration of pipes and machines.</summary>
     internal SideConfigInteraction SideConfig { get; }
+
+    /// <summary>The alembics' and orb tables' clicks and a partial orb's venting.</summary>
+    internal ArcanaWorksInteraction Arcana { get; }
 
     /// <summary>Quenching a hot forged part in water.</summary>
     internal QuenchInteraction Quench { get; }
@@ -652,8 +656,14 @@ internal sealed class BlockInteractions
         if (TryTrackKilnAt(cell.X, cell.Y, cell.Z, out _) || TryTrackBloomeryAt(cell.X, cell.Y, cell.Z, out _)) return;
         var at = new Vector3(cell.X, cell.Y, cell.Z);
         if (TryTrackWorkStationAt(at, out _)) return;
-        if (_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.ById[id]?.Tanning != null)
+        if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return;
+        if (BlockType.ById[id]?.Tanning != null)
             _world.Smithing.Vats.Ensure(at, id);
+        else if (BlockType.ById[id]?.ArcanaWork is { } work)
+        {
+            if (work.Kind == ArcanaWorkKind.Alembic) _world.Works.Alembics.Ensure(cell, id);
+            else _world.Works.OrbTables.Ensure(cell, id);
+        }
     }
 
     internal bool TryTrackWorkStationAt(Vector3 cell, out WorkStationProfile profile)
