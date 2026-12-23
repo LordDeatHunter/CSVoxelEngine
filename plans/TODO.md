@@ -386,7 +386,8 @@ single-arc player.
   which the column tests skip, so a leak there would go unflagged.
 - [ ] **`M-14` · Wide-trunk residue** — P3, M.
   Cutting a wide core while its shells stand strands the crown for reactive growth (undecided
-  behavior: bridge the gap in `TreeGraph.FromWorld`, or fell the tree). Mirrored in `TREES.md`.
+  behavior: bridge the gap in `TreeGraph.FromWorld`, or fell the tree). Felling never leaves it
+  floating (tested); only reactive growth is affected. Mirrored in `TREES.md`.
 - [ ] **`M-15` · Structure templates / schematic system** — P2, L.
   A loadable, placeable blueprint format (jigsaw or simple offsets) that the ruins and dungeons
   (`PLACES.md`), `F-14` and `P-37` all build on. Prerequisite for all generated POIs.

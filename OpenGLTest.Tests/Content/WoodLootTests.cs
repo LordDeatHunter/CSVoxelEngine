@@ -73,4 +73,40 @@ public sealed class WoodLootTests
             }
         }
     }
+
+    /// <summary>Every distinct outcome (the sorted ids of one roll, the empty roll included) many rolls produce.</summary>
+    private static HashSet<string> Outcomes(System.Action<List<ushort>> roll)
+    {
+        var outcomes = new HashSet<string>();
+        var into = new List<ushort>();
+        for (var i = 0; i < Rolls; i++)
+        {
+            into.Clear();
+            roll(into);
+            outcomes.Add(string.Join(",", into.OrderBy(id => id)));
+        }
+        return outcomes;
+    }
+
+    [Fact]
+    public void AWideTrunksShellRollsItsWoodsShellTable()
+    {
+        Assert.Contains(TreeWoods, w => w.ShellLoot != null);
+        foreach (var wood in TreeWoods)
+        {
+            // A full-cube shell, its parent the core beside it (direction 0, a horizontal one)
+            var shell = WoodState.Encode(WoodState.FullCube, 0, true);
+            var context = new LootContext(3, 40, -7, State: shell);
+            var band = WoodLootBand.Select(wood.WoodLootBands, WoodState.FullCube);
+
+            var rolled = Outcomes(into => DropManager.RollLoot(wood.Id, context, into));
+            var expected = wood.ShellLoot is { } table
+                ? Outcomes(into => table.Roll(context, into))
+                : band.Self
+                    ? Outcomes(into => into.Add(wood.Id))
+                    : Outcomes(into => band.Table?.Roll(context, into));
+            Assert.True(expected.SetEquals(rolled),
+                $"{wood.Name}'s shell rolled [{string.Join(" | ", rolled)}], expected [{string.Join(" | ", expected)}]");
+        }
+    }
 }

@@ -661,7 +661,7 @@ internal static class BlockSchemaParser
     /// declare a hitbox (its shape comes from the state byte, see <see cref="TreeWoodShape"/>),
     /// and returns its tip hardness, its ascending thickness loot bands and the highest thickness code a bare hand may mine (-1 for none).
     /// </summary>
-    internal static (float TipHardness, WoodLootBand[] Bands, int HandMaxThickness) ParseTreeWood(BlockDefinition definition, string path)
+    internal static (float TipHardness, WoodLootBand[] Bands, int HandMaxThickness, LootTable? ShellLoot) ParseTreeWood(BlockDefinition definition, string path)
     {
         var wood = definition.Wood ?? throw new InvalidOperationException(
             $"Block '{path}' uses renderer \"tree_wood\" without a wood object.");
@@ -685,8 +685,13 @@ internal static class BlockSchemaParser
             throw new InvalidOperationException(
                 $"Block '{path}' has wood.handMaxThickness {hand}; expected 0..{WoodState.MaxThickness}.");
 
+        LootTable? shellLoot = null;
+        if (wood.ShellLoot != null && !ContentRegistry.LootTables.TryGetValue(wood.ShellLoot, out shellLoot))
+            throw new InvalidOperationException(
+                $"Block '{path}' has wood.shellLoot '{wood.ShellLoot}', which is not an existing loot table.");
+
         if (wood.Loot is not { Length: > 0 } authored)
-            return (tip, [new WoodLootBand(0, null, true)], hand);
+            return (tip, [new WoodLootBand(0, null, true)], hand, shellLoot);
 
         var bands = new WoodLootBand[authored.Length];
         for (var i = 0; i < authored.Length; i++)
@@ -722,7 +727,7 @@ internal static class BlockSchemaParser
             }
         }
 
-        return (tip, bands, hand);
+        return (tip, bands, hand, shellLoot);
     }
 
     /// <summary>The loot table named by a log's <c>wood.split</c>, or null when it names none; a name that is no loot table

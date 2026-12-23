@@ -15,7 +15,9 @@ Nothing.
 ## Open
 
 - [ ] **`M-14` Wide-trunk residue.**
-  - [ ] Cutting a wide core while its shells stand strands the crown for reactive growth.
+  - [ ] Cutting a wide core while its shells stand strands the crown for reactive growth. Felling itself is sound: no
+    chopping order leaves wide wood floating (`TreeFellingTests.NoChoppingOrderLeavesWideWoodFloating`), so what is left
+    is only that `TreeGraph.FromWorld` stops at the missing core and the crown above never grows again.
 
 ## Reference
 

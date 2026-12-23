@@ -4589,6 +4589,59 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AWideTrunkFelledOnTheServerReachesEveryClientShellsAndAll()
+    {
+        using var feller = Connect("Feller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(feller.Server!.Value.Spawn);
+        var baobab = TreeSpeciesRegistry.Require("baobab");
+        // A three-wide trunk whose base ring is already cut: its root core alone holds a core column
+        // ringed by shells, each shell's parent the cell one step toward the core along X, else Z
+        var root = new Vector3(arena.X + 3, arena.Y, arena.Z);
+        var rootState = WoodState.Encode(WoodState.FullCube, WoodState.ParentRoot, false);
+        SetCell(root, baobab.WoodId, rootState);
+        var trunk = new Dictionary<Vector3, byte>();
+        for (var dy = 1; dy <= 3; dy++)
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var (sx, sz) = dx != 0 ? (dx, 0) : (0, dz);
+            var parent = dx == 0 && dz == 0
+                ? TreeDirections.Down
+                : Enumerable.Range(0, TreeDirections.Count).Single(d =>
+                    TreeDirections.Dx[d] == -sx && TreeDirections.Dy[d] == 0 && TreeDirections.Dz[d] == -sz);
+            trunk[root + new Vector3(dx, dy, dz)] = WoodState.Encode(WoodState.FullCube, parent, parent != TreeDirections.Down);
+        }
+        foreach (var (cell, state) in trunk)
+            SetCell(cell, baobab.WoodId, state);
+
+        _server.Operators.Add(feller.PlayerName);
+        SendModes(feller, NetPlayerFlags.Creative);
+        PumpFor(0.05);
+        // Low on the root's near face, under the shells' overhang
+        var aim = Vector3.Normalize(root + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakStart(arena.Eye, aim, root))));
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakComplete(arena.Eye, aim, root))));
+
+        // The server drops the whole trunk at once and keeps the root as the stump
+        foreach (var cell in trunk.Keys)
+            Assert.Equal(BlockType.Air, CellAt(cell).Id);
+        Assert.True(TreeStump.TryFind(baobab.WoodId, rootState, out var stump));
+        Assert.Equal(stump, CellAt(root).Id);
+
+        // Every client falls the same cells with the same state bytes, so its copy is the same wide trunk
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(feller).Fells.Count == 0 || InboxOf(watcher).Fells.Count == 0) && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.01);
+        foreach (var client in new[] { feller, watcher })
+        {
+            var fell = Assert.Single(InboxOf(client).Fells);
+            foreach (var (cell, state) in trunk)
+                Assert.Contains(fell.Blocks, block => block.Cell == cell && block.Id == baobab.WoodId && block.State == state);
+        }
+    }
+
+    [Fact]
     public void AFelledTreeReachesEveryClientWithItsBlocksPivotAndDirection()
     {
         using var feller = Connect("Feller");

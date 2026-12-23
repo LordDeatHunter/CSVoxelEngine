@@ -22,8 +22,9 @@
     "trunkShape": "circle",
     "rim": "pixel"
   },
-  // small, dry pads at the limb ends (hydration 2), so the stubby limbs show between them
-  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 2, "tipMaxPx": 6, "minRadius": 1, "fullRadiusPx": 16 },
+  // small, dry pads at the limb ends (hydration 2), so the stubby limbs show between them; no crown
+  // scaling (minRadius), since the bottle girth is a block across from the first pulse
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 2, "tipMaxPx": 6 },
   "features": [ { "type": "buttress" } ],
   // A rare savanna landmark among the stone pines (Dynamic only: Legacy output is frozen). Its weight
   // against the stone pine's 1 rolls about a quarter of the savanna's candidate columns, its own higher
