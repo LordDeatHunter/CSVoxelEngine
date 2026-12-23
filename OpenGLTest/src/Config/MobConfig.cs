@@ -369,7 +369,7 @@ public static class MobConfig
     public const float HellbruteJumpSpeed = 8.5f;
     public const float HellbruteMeleeReach = 2.3f;
     public const float HellbruteStandoffBlocks = 1.5f;
-    public const int HellbruteMeleeDamage = 16;
+    public const int HellbruteMeleeDamage = 63;
     public const float HellbruteMeleeCooldownSeconds = 1.6f;
     public const float HellbruteKnockbackSpeed = 9f;
     public const float HellbruteKnockbackLift = 4.5f;
@@ -392,7 +392,7 @@ public static class MobConfig
     public const float HellCasterCooldownSeconds = 2.8f;
     public const float HellCasterCooldownJitter = 0.5f;
     public const float HellBoltSpeed = 22f;
-    public const int HellBoltDamage = 7;
+    public const int HellBoltDamage = 56;
     public const float HellBoltKnockbackSpeed = 2f;
     public const float HellBoltBurnScale = 0.6f;
     // Embers a bolt in flight sheds per second (cosmetic, never on a server)
@@ -444,7 +444,7 @@ public static class MobConfig
     public const float GaleraptorDiveReach = 1.8f;
     public const float GaleraptorFirstDiveDelaySeconds = 3f;
     public const float GaleraptorDiveCooldownSeconds = 4.5f;
-    public const int GaleraptorDiveDamage = 6;
+    public const int GaleraptorDiveDamage = 76;
     public const float GaleraptorKnockbackSpeed = 5f;
     public const float GaleraptorKnockbackLift = 2f;
 
@@ -473,7 +473,7 @@ public static class MobConfig
     public const float CloudgolemJumpSpeed = 8.5f;
     public const float CloudgolemSlamTriggerReach = 2.6f;
     public const float CloudgolemStandoffBlocks = 2f;
-    public const int CloudgolemSlamDamage = 22;
+    public const int CloudgolemSlamDamage = 55;
     public const float CloudgolemSlamCooldownSeconds = 2.6f;
     public const float CloudgolemShockwaveRadius = 4.5f;
     public const float CloudgolemShockwaveHeight = 2f;
@@ -531,7 +531,7 @@ public static class MobConfig
     public const float CaveShardlingCooldownSeconds = 2.6f;
     public const float CaveShardlingCooldownJitter = 0.5f;
     public const float CaveShardSpeed = 20f;
-    public const int CaveShardDamage = 5;
+    public const int CaveShardDamage = 14;
     public const float CaveShardKnockbackSpeed = 2f;
     public const float CaveShardChillScale = 0.5f;
 
@@ -549,7 +549,7 @@ public static class MobConfig
     public const float CaveSporelingCooldownSeconds = 2.2f;
     public const float CaveSporeBurstRadius = 2.8f;
     public const float CaveSporeBurstHeight = 1.5f;
-    public const int CaveSporeBurstDamage = 6;
+    public const int CaveSporeBurstDamage = 12;
     public const float CaveSporeKnockbackSpeed = 3f;
     public const float CaveSporeKnockbackLift = 1.5f;
     public const float CaveSporeScale = 1f;
@@ -564,7 +564,7 @@ public static class MobConfig
     public const float CaveMagmabornShoveSpeed = 1f;
     public const float CaveMagmabornMeleeReach = 2.4f;
     public const float CaveMagmabornStandoffBlocks = 1.5f;
-    public const int CaveMagmabornMeleeDamage = 14;
+    public const int CaveMagmabornMeleeDamage = 35;
     public const float CaveMagmabornMeleeCooldownSeconds = 1.8f;
     public const float CaveMagmabornKnockbackSpeed = 8f;
     public const float CaveMagmabornKnockbackLift = 4f;
@@ -588,7 +588,7 @@ public static class MobConfig
     public const float CinderKnightShoveSpeed = 1.2f;
     public const float CinderKnightMeleeReach = 2.4f;
     public const float CinderKnightStandoffBlocks = 1.5f;
-    public const int CinderKnightMeleeDamage = 18;
+    public const int CinderKnightMeleeDamage = 72;
     public const float CinderKnightMeleeCooldownSeconds = 1.6f;
     public const float CinderKnightKnockbackSpeed = 7f;
     public const float CinderKnightKnockbackLift = 3.5f;
@@ -608,7 +608,7 @@ public static class MobConfig
     public const float AshcallerCooldownSeconds = 2.4f;
     public const float AshcallerCooldownJitter = 0.5f;
     public const float AshcallerBoltSpeed = 22f;
-    public const int AshcallerBoltDamage = 9;
+    public const int AshcallerBoltDamage = 62;
     public const float AshcallerBoltKnockbackSpeed = 2f;
     public const float AshcallerBoltBurnScale = 0.5f;
 
@@ -632,7 +632,7 @@ public static class MobConfig
     /// <summary>How far a skeleton's melee blow reaches (MobTargets.InMeleeReach).</summary>
     public const float SkeletonMeleeReach = 2f;
     /// <summary>The damage one warrior's dagger stab deals.</summary>
-    public const int SkeletonMeleeDamage = 11;
+    public const int SkeletonMeleeDamage = 22;
     /// <summary>Seconds between two dagger stabs.</summary>
     public const float SkeletonMeleeCooldownSeconds = 1f;
 
@@ -676,7 +676,7 @@ public static class MobConfig
     /// <summary>The upward lift of a landed melee blow (a stab or a punch).</summary>
     public const float SkeletonMeleeKnockbackLift = 2.5f;
     /// <summary>The damage one archer's punch deals.</summary>
-    public const int SkeletonArcherPunchDamage = 4;
+    public const int SkeletonArcherPunchDamage = 10;
     /// <summary>Seconds between two punches.</summary>
     public const float SkeletonArcherPunchCooldownSeconds = 1.2f;
     /// <summary>The knockback speed of a landed punch.</summary>
@@ -694,7 +694,7 @@ public static class MobConfig
     /// <summary>An arrow's launch speed (its level range v^2/g must clear SkeletonBowMaxRange).</summary>
     public const float SkeletonArrowSpeed = 24f;
     /// <summary>The damage one arrow deals.</summary>
-    public const int SkeletonArrowDamage = 8;
+    public const int SkeletonArrowDamage = 15;
     /// <summary>The knockback speed of an arrow hit.</summary>
     public const float SkeletonArrowKnockbackSpeed = 2f;
     /// <summary>A skeleton farther than this from every target despawns.</summary>
@@ -730,12 +730,15 @@ public static class MobConfig
     public const int TowerPilesPerPackSlot = 2;
     /// <summary>How close, horizontally, a pile on a chest's floor must be for opening that chest to force it awake.</summary>
     public const float SkeletonChestAlarmBlocks = 16f;
-    /// <summary>How many living skeletons may stand near a pile on the ground floor before it raises another.</summary>
-    public const int SkeletonPileNearLimitBase = 5;
-    /// <summary>How many more living skeletons each floor above the ground floor allows near a pile.</summary>
-    public const int SkeletonPileNearLimitPerTier = 1;
-    /// <summary>How close, in blocks, a living skeleton must stand to a pile to count against its limit.</summary>
-    public const float SkeletonPileNearRadiusBlocks = 16f;
+    /// <summary>How many skeletons may be alive in one tower at a time for one player (piles, owed piles and the
+    /// king's summons together, <see cref="Simulation.Tower.TowerRules.LivingLimit"/>); what is over it waits.</summary>
+    public const int TowerLivingLimitBase = 6;
+    /// <summary>How many more each further player near the tower allows.</summary>
+    public const int TowerLivingLimitPerExtraPlayer = 3;
+    /// <summary>The most skeletons one tower ever has alive, however many players stand near it.</summary>
+    public const int TowerLivingLimitMax = 15;
+    /// <summary>How far, horizontally, past a tower's outer radius a player still counts as near it.</summary>
+    public const float TowerPlayerNearMarginBlocks = 24f;
     /// <summary>Seconds between the tower manager's looks for a tower under each target.</summary>
     public const float TowerScanSeconds = 0.5f;
     /// <summary>The HP each player standing on a floor gets when it is cleared, rolled between these (inclusive).</summary>
@@ -823,7 +826,7 @@ public static class MobConfig
     /// <summary>The most a burst bone's speed differs from the aimed throw's, as a share.</summary>
     public const float SkeletonKingBurstSpeedJitter = 0.06f;
     /// <summary>The damage one burst bone deals.</summary>
-    public const int SkeletonKingVolleyDamage = 15;
+    public const int SkeletonKingVolleyDamage = 14;
     /// <summary>The knockback speed of a king's bone hit (a volley bone or a slam shard).</summary>
     public const float SkeletonKingBoneKnockbackSpeed = 4f;
     /// <summary>Seconds between two volleys (shortened by the enrage).</summary>
@@ -897,17 +900,18 @@ public static class MobConfig
     public const float SkeletonKingRoarKnockbackLift = 5f;
 
     // --- The regional danger ladder (RegionDanger, PR-12): the surface's goblins, slimes and wild
-    // animals are tougher the farther from the world's origin, in the jungle and the deeper they spawn. Tier 0 is the
-    // starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world and
-    // the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle and the deep caves; tier 3 past
-    // RegionFarRadiusBlocks and near the barrier. A tier scales health and damage by 1 + tier * RegionDangerPerTier.
-    // First guesses. ---
+    // animals are tougher the farther from the world's origin, in the later biomes and the deeper they spawn. Tier 0 is
+    // the starter ring (within RegionStarterRadiusBlocks of the origin on the surface); tier 1 the rest of the near world,
+    // the desert and the shallow caves; tier 2 past RegionMidRadiusBlocks, the jungle, the taiga and the deep caves; tier
+    // 3 past RegionFarRadiusBlocks, the frozen wastes, the charred land and near the barrier. A biome's native kinds name
+    // their homeTier and are raised only past it. A tier scales health and damage by 1 + tier * RegionDangerPerTier,
+    // gentle, so the distance never pushes an early zone's mobs past the kit that zone is made for. ---
     public const float RegionStarterRadiusBlocks = 600f;
     public const float RegionMidRadiusBlocks = 1500f;
     public const float RegionFarRadiusBlocks = 2500f;
     public const int RegionDeepCaveTier = 3;
     public const float RegionBarrierMarginBlocks = 64f;
-    public const float RegionDangerPerTier = 0.35f;
+    public const float RegionDangerPerTier = 0.25f;
 
     // --- Champions (RegionDanger, CB-6): any hostile but a boss may spawn a champion, bigger
     // (ChampionScale), tougher (ChampionHealthFactor) and harder-hitting (ChampionDamageFactor). On the surface the
@@ -942,7 +946,7 @@ public static class MobConfig
     public const float SkeletonKingEruptionTelegraphSeconds = 1.0f;
     public const float SkeletonKingEruptionRadius = 1.1f;
     public const float SkeletonKingEruptionHeight = 2f;
-    public const int SkeletonKingEruptionDamage = 30;
+    public const int SkeletonKingEruptionDamage = 17;
     public const float SkeletonKingEruptionLift = 9f;
     public const float SkeletonKingEruptionCooldownSeconds = 9f;
     public const float SkeletonKingEruptionMinRange = 3f;
@@ -955,7 +959,7 @@ public static class MobConfig
     public const float SkeletonKingRainDelaySeconds = 1.3f;
     public const float SkeletonKingRainDropBlocks = 9f;
     public const float SkeletonKingRainFallSpeed = 14f;
-    public const int SkeletonKingRainDamage = 23;
+    public const int SkeletonKingRainDamage = 15;
     public const float SkeletonKingRainCooldownSeconds = 11f;
     /// <summary>The enraged (phase 3) king walks this much faster.</summary>
     public const float SkeletonKingEnrageSpeedFactor = 1.35f;

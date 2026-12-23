@@ -27,7 +27,9 @@ them as `EntityHeldItem`s (held first), whose `Matrix` is the one world matrix t
 with (the skeleton warrior's copper dagger; the goblin chieftain's obsidian dagger and wooden shield). An optional
 `scale` (above 0, default 1; `EntityType.Scale`) grows the body it draws and collides with (`Mob.BodyScale`, a champion
 growing on top of it), and an optional `damage` (above 0, default 1; `EntityType.DamageFactor`) scales every blow the
-kind deals through `Mob.DangerDamage`. `ContentRegistry.Load` parses them into
+kind deals through `Mob.DangerDamage`, and an optional `homeTier` (0..`RegionDanger.MaxTier`, default 0;
+`EntityType.HomeTier`) names the regional danger tier the kind's own numbers are made for (see "The regional danger
+ladder"). `ContentRegistry.Load` parses them into
 `EntityType`s published on `EntityRegistry` (`Require`/`TryGet`), and parses each entity's
 `.bbmodel` once, GL-free, into `EntityType.Model` (a `BbmodelData`: parts, skin pixels and animation
 clips). The entity, the renderer and DevStudio all share that one parse. A broken entity model
@@ -114,9 +116,14 @@ the camera as a one-target list.
 **The regional danger ladder** (`Entities/RegionDanger.cs`, `ChampionTrait`, `MobConfig.Region*`/`Champion*`,
 PR-12) makes the surface's goblins, slimes and wild animals tougher where a player goes later. A
 natural spawn (`WildlifeManager.Place`, the goblins' surface and cave packs, the slimes' ring spawn) calls
-`Mob.ApplyRegionDanger`, which takes `RegionDanger.TierAt` of its body: a pure tier 0..3, the highest of the distance
+`Mob.ApplyRegionDanger`, which takes `RegionDanger.TierFor(position, homeTier)` of its body: the place's tier less the
+kind's `homeTier` (never below 0), so a native of a dangerous biome (the jungle's stalkers, centipedes, spitters and blooms
+at 2, the charred land's scorchbacks, salamanders and wisps at 3), whose own numbers are already made for it, is not raised
+twice at home. The place's tier (`RegionDanger.TierAt`) is a pure 0..3, the highest of the distance
 from the origin (0 inside `RegionStarterRadiusBlocks`, 1, 2 past `RegionMidRadiusBlocks`, 3 past
-`RegionFarRadiusBlocks`), the biome (the jungle is 2) and the depth (any cave 1, from cave difficulty tier
+`RegionFarRadiusBlocks`), the biome (`RegionDanger.BiomeTier`, following the progression ladder in
+`recipes-and-metalworks.md`, "Progression pacing": the desert 1, the jungle and the taiga 2, the frozen and charred lands
+3, every other 0) and the depth (any cave 1, from cave difficulty tier
 `RegionDeepCaveTier` 2, within `RegionBarrierMarginBlocks` of the barrier 3; read through `CaveDifficulty.TierAt`, so the
 caves keep one scale). The tier scales `Mob.MaxHealth` and every blow the managers bill (`Mob.DangerDamage`) by
 `RegionDanger.Multiplier`. Cave, hell, sky, tower and boss mobs keep their own scaling.
@@ -467,7 +474,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   (sideways toward +X; play it backwards to go the other way), `pinch` with `impact`, `threaten` (a loop: claws up,
   the body reared), `hurt` and `death`. Only `idle`, `walk`, `scuttle` and `death` key the legs. The game plays
   `idle`, `walk`, `threaten` (once, as an action), `pinch` and `death`; `scuttle` is unused (`plans/TODO.md` `P-61`).
-- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 900, immune to `burning`, `lavaProof`): the volcano
+- **Magma Elemental** (`MagmaElemental`, `magma_elemental.json`, hp 5000, immune to `burning`, `lavaProof`): the volcano
   dungeon's living-magma boss (see "Volcano dungeon mobs" in `realm-mobs.md`), about 6 blocks tall on a 3-block foot of melt (`foot_1..3`, three more tiers of the skirt, each wider and a little turned, the last widest where the lava cuts it, their sides cut from the skirt's own plates; and `waist_core`, which closes the joint of waist and skirt in a lean; both built by `tools/build-magma-elemental-foot.py`; the rig is drawn `StandRise` over
   the lava, so the foot reaches down into it), legless: a molten column on a flared, stepped foot, a plated chest with a glowing core, a basalt-framed head and long clawed arms.
   y = 0 is the lava surface and the model has no puddle of its own: it stands in the real lava, its base reaching 8 px
@@ -482,7 +489,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   likewise, `barrage` (five quick heaves, `release` to `release5`), `spit` (three heaves: `release`, `release2`, `release3`), `slump` into the `spent` loop
   (propped on its fists), `enrage` (`roar`) and `death` (swells, bursts at `burst`, stands rigid, cools and sinks; `sink`,
   `gone`). `MagmaElemental.ValidateContent` requires every one. There is no `walk`.
-- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 90): the jungle's rooted poison plant, a wildlife species that never
+- **Corpse Bloom** (`CorpseBloom`, `corpse_bloom.json`, hp 80): the jungle's rooted poison plant, a wildlife species that never
   moves. Shut on its `closed` loop until a player is within `BloomWakeRangeBlocks` (it opens to `idle`, and shuts again
   `BloomCloseDelaySeconds` after the last one left; the open bit rides `Animal.Posture` so a mirror matches); with a clear
   line within `BloomTriggerRadiusBlocks` and off its cooldown it plays `spew`, and at `impact` a burst hits every target in
@@ -498,7 +505,7 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   `Spadix` > `SpadixTip`, and under `Bulb` the petals `PetalN/S/E/W`, each with a `...Tip`, lying flat outward. Each petal has a green outer face and a spotted red inner face.
   Clips: `idle` (open), `closed` (a loop: the bud shut, the ambush pose), `spew` with `impact` (the petals gulp
   shut, the bulb swells, the burst is the `impact`), `hurt` and `death`. The bulb's swelling is a scale track.
-- **Giant Centipede** (`Centipede`, `centipede.json`, hp 70): a wildlife species that runs a player within
+- **Giant Centipede** (`Centipede`, `centipede.json`, hp 100): a wildlife species that runs a player within
   `CentipedeNoticeRangeBlocks` down on `walk` and bites, with their chest within `CentipedeBiteReach` of its head
   (from any side), at the `bite` clip's `impact` for `CentipedeBiteDamage` and `venom`. **The one simulated body is
   its head**, a cube of `CentipedeBodySize` that **crawls like the spiders** through the shared `CrawlDrive` (see
@@ -522,15 +529,16 @@ no rest rotations, so parts the clips fold lie flat along an axis.
   owns one leg pair as children, `LegR<n>` and `LegL<n>` with a `...Lower`, shaped like a crawler leg (along X,
   the knee straight out from the hip) for `LegIk`; a clip-driven centipede plays `walk`, a traveling wave whose
   pairs step 0.14 of a cycle apart. Clips: `idle`, `walk`, `bite` with `impact`, `hurt` and `death`.
-- **The jungle at the tower's level (PR-11).** The centipede (hp 160, bite 16) and the corpse bloom
-  (hp 90, burst 6, a 12 s cloud) are retuned, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
-  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 120, `WildlifeConfig.Stalker*`): a big cat that hunts
+- **The jungle at zone 3 (PR-11, retuned to the ladder 2026-12-23).** The jungle is made for full bronze and a bronze
+  weapon (see "Progression pacing" in `recipes-and-metalworks.md`): its natives carry `homeTier` 2, the centipede
+  (hp 100, bite 34) and the corpse bloom (hp 80, burst 30, a 12 s cloud) sit there, and two predators join the jungle's spawn table (`WildlifeSpawnRules`):
+  - **Jungle Stalker** (`JungleStalker`, `jungle_stalker.json`, hp 85, `WildlifeConfig.Stalker*`): a big cat that hunts
     whoever comes within its notice range. It creeps up with no health bar (`ShowsHealthbar` waits for `IsRevealed`:
     hurt, or after its first pounce); within `StalkerPounceMinBlocks..StalkerPounceRangeBlocks` with a clear line it plays
     `crouch` for `StalkerCrouchSeconds` (the tell), then leaps (`StalkerPounceSpeed`, `StalkerPounceLift`) on `pounce`
     and the manager bills `StalkerPounceDamage` at its `impact` to whoever is in reach; then it runs off for
     `StalkerRetreatSeconds` before it stalks again. Drops hides.
-  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 80, immune to venom and poison, `WildlifeConfig.Spitter*`):
+  - **Venom Spitter** (`VenomSpitter`, `venom_spitter.json`, hp 60, immune to venom and poison, `WildlifeConfig.Spitter*`):
     a poison toad that hops away inside `SpitterKeepAwayBlocks`, in past `SpitterSpitRangeBlocks`, and between them
     spits (`spit`, at `release`) a venom glob (`WildlifeManager.Globs`, mob missiles drawn and mirrored like the rest)
     that deals `SpitterGlobDamage` and venom on a hit; one that splats on the ground (`MobMissiles.Landings`) leaves a
@@ -649,7 +657,7 @@ take a new species from it instead of naming it; adding one means a class (or a 
   `CrabAngerSeconds` past its last sight of the target. Its legs are clip-driven. It drops a `crab_claw` (a second one
   now and then) that a campfire cooks into a healing `cooked_crab_claw`. No sounds or sleep clip yet. `WildlifeTests`;
   `visual-examples/crab.json` (`VOXEL_TIME=147`).
-- **King Crab** (`KingCrab`, `king_crab.json`, a miniboss, hp 100, `KingCrabConfig`): the crab's rig three times over,
+- **King Crab** (`KingCrab`, `king_crab.json`, a miniboss, hp 160, `KingCrabConfig`): the crab's rig three times over,
   about three blocks across (`Height`, `HalfExtent`), rare on sandy beaches (`SpawnWeight`, the crab boost's row too, always under
   `MobCaps.AllowsMiniboss`). It notices anyone within `NoticeRangeBlocks` and first plays `threaten`; then it chases at
   `ChaseSpeedFactor` and, between blows, raises its claws (`guard`, held up for `GuardHoldSeconds`, the posture's
@@ -1025,7 +1033,7 @@ tail groups. The two jellyfish share a segmented bell and banded tentacles, with
 mask for the sea species.
 
 The model contracts:
-- **Shark** (`shark.json`, hostile, hp 60), about 3.5 blocks long. `Body` > `Head` > `Jaw`; under `Body` also
+- **Shark** (`shark.json`, hostile, hp 70), about 3.5 blocks long. `Body` > `Head` > `Jaw`; under `Body` also
   `DorsalFin`, `PectoralFinL/R` and `Tail1` > `Tail2` > `TailFin`, with `PelvicFinL/R` under `Tail1`. Clips: `idle`
   (a slow hover), `swim`, `charge` (a fast, wide wave with the jaw open), `bite` with `impact` (a lunge, the snap and
   a head shake), `hurt`, `death` (it rolls belly-up) and `spawn` (a scale pop on `Body`).

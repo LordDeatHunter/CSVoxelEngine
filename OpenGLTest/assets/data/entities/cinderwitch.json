@@ -1,7 +1,7 @@
 {
   "name": "Cinderwitch",
   // The base pool on hell's first layer; LayerDifficulty scales it with the layer it spawns in
-  "hp": 24,
+  "hp": 110,
   "immune": ["burning"],
   "loot": "cinderwitch",
   "emissive": 2.0,

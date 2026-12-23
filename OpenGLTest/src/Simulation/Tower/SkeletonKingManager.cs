@@ -364,12 +364,19 @@ public sealed class SkeletonKingManager : RealmMobManager<SkeletonKing>
     // Uniform in [-1, 1)
     private static float Signed() => Random.Shared.NextSingle() * 2f - 1f;
 
-    // Raises up to SummonCount skeletons on a ring around its feet, never past the minion cap or
-    // the hard cap; a ring spot needs solid ground under two free body cells (an unloaded cell refuses it)
+    /// <summary>How many of the skeletons a king wants to summon its tower has room for (taken off that room), or null
+    /// to grant all of them; the world points it at <see cref="TowerManager.TakeSummonRoom"/>, so the summons share the
+    /// tower's living limit with its piles.</summary>
+    public Func<SkeletonKing, int, int>? SummonRoom { get; set; }
+
+    // Raises up to SummonCount skeletons on a ring around its feet, never past the minion cap, the tower's living limit
+    // or the hard cap (a summon over the limit is skipped, not queued); a ring spot needs solid ground under two free
+    // body cells (an unloaded cell refuses it)
     private void Summon(SkeletonKing king, SkeletonManager minions, ChunkManager chunks)
     {
         _minions.RemoveAll(static m => m.IsDying || m.IsDead);
         var wanted = Math.Min(MobConfig.SkeletonKingSummonCount, MobConfig.SkeletonKingMaxMinions - _minions.Count);
+        if (SummonRoom != null) wanted = SummonRoom(king, wanted);
         if (wanted <= 0) return;
 
         var feet = king.Feet;

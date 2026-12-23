@@ -5,5 +5,5 @@
   "name": "Cloud Boots",
   "texture": "assets/textures/items/cloud_boots.png",
   "rarity": "rare",
-  "equip": { "slot": "feet", "armor": 2, "visible": true, "abilities": ["air_jump"] }
+  "equip": { "slot": "feet", "armor": 6, "visible": true, "abilities": ["air_jump"] }
 }

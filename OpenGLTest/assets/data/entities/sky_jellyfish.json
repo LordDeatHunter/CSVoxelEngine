@@ -7,7 +7,7 @@
   // can stand on its bell and lands on it softly ("platform", SkyJellyfish, WildlifeConfig).
   "blood": { "color": [222, 236, 250] },
   "attitude": "neutral",
-  "hp": 200,
+  "hp": 400,
   "platform": true,
   "loot": "sky_jellyfish",
   "model": "assets/models/entity/sky_jellyfish.bbmodel"

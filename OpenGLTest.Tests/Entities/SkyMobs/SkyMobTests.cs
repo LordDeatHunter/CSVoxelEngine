@@ -98,7 +98,7 @@ public sealed class SkyMobTests
     }
 
     [Fact]
-    public void ABigZoneMobIsTougherAndTheGolemOutclassesAFirstLayerHellbrute()
+    public void ABigZoneMobIsTougherAndTheGolemWhereItWalksOutclassesAFirstLayerHellbrute()
     {
         var small = SkyZoneFinder.Center(zone => zone.Tier == 0);
         var big = SkyZoneFinder.Center(zone => zone.Tier == SkyZone.BigTier);
@@ -111,14 +111,17 @@ public sealed class SkyMobTests
         Assert.Equal(bigRaptor.MaxHealth, bigRaptor.Health);
         Assert.True(bigRaptor.DiveDamage >= smallRaptor.DiveDamage);
 
-        // Even in the smallest zone the golem is tougher and hits harder than a brute on hell's first layer
-        var golem = new Cloudgolem(Golem, new Vector3(small.X, band, small.Y));
+        // Where it walks (only the big zones, SkyDifficulty.AllowsBruiser) the golem is tougher and hits harder than a
+        // brute on hell's first layer: the sky comes after hell
+        Assert.True(SkyDifficulty.AllowsBruiser(SkyZone.BigTier));
+        var smallGolem = new Cloudgolem(Golem, new Vector3(small.X, band, small.Y));
+        var golem = new Cloudgolem(Golem, new Vector3(big.X, band, big.Y));
         var brute = new Hellbrute(EntityRegistry.Require(Hellbrute.EntityName),
             new Vector3(0f, WorldGenerationConfig.HellTopY - 10f, 0f));
         Assert.Equal(0, brute.Layer);
         Assert.True(golem.MaxHealth > brute.MaxHealth);
         Assert.True(golem.SlamDamage > brute.MeleeDamage);
-        Assert.True(new Cloudgolem(Golem, new Vector3(big.X, band, big.Y)).MaxHealth > golem.MaxHealth);
+        Assert.True(golem.MaxHealth > smallGolem.MaxHealth);
     }
 
     [Fact]

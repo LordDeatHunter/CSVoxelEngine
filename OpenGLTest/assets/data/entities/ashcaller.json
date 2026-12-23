@@ -3,7 +3,7 @@
   // The volcano dungeon's caster (Ashcaller, a CaveCaster) that lobs burning magma bolts: spawns only in a volcano's
   // shaft and arena (VolcanoShaftSpawns). The base pool at depth tier 0; CaveDifficulty scales it with the tier it
   // spawned at.
-  "hp": 50,
+  "hp": 150,
   "immune": ["burning"],
   "loot": "ashcaller",
   "emissive": 2.0,

@@ -47,7 +47,8 @@ wooden shield; and **`jaw`** (`item/kings_jaw`, the Skeleton King's guaranteed d
 `models/block/workbench_side_jaw.json`), which the equipment and accessories name: cloud boots, grippy gloves, goggles,
 the focus ring, the reserve, wisp and bone charms. The handsaw has no durability (nothing wears it now; a worn one in an
 old save loads, its uses ignored). `WorkbenchUpgradeTests`, `SawingTests`, the upgrade case in `GameServerTests`,
-`ProgressionLadderTests` (the bench, the handsaw and the kit up to the King need no upgrade);
+`ProgressionLadderTests` (the bench, the handsaw and the tower's kit, full leather and the primitive daggers, need no
+upgrade);
 `visual-examples/workbench-upgrades.json`.
 
 Campfire recipes in
@@ -148,16 +149,49 @@ be a part of several alloys, but no alloy is a part of another and no two alloys
 200 lead, `sterling.json` 700 silver + 100 copper and `electrum.json` 400 gold + 400 silver; only the smeltery alloys,
 and it holds a full set of every alloy (`AlloyKilnTests.ASmelteryHoldsAFullSetOfEveryAlloyAndTakesNoCrucible`).
 
-**Progression pacing** (the `PR-1`..`PR-13` rework). Targets: bronze gear in 1-2 h, the battle tower just after copper
-(comfortable in bronze, beatable in copper-tier or found gear), iron in 6-10 h, then steel as the last tier before
-magmasteel. Ground rules: metalworks, automation and factory materials are **never gated by a dungeon or boss** and use
-no magic or dungeon-only material; they come from world deposits in steps that follow the real process, and effort goes
-into longer steps and structures (the leatherworking steps, the bellows) rather than one hard gate. Danger rises by
-region (`RegionDanger`, see `entities.md`) instead of flattening the armor curve. `PacingTests` holds it as relations: it
-walks each kit's recipes back to ore chunks (`RawOreCost`, each chunk weighed by how many cells of its band hold one), so
-digging rises copper < bronze < silver < iron <= steel and each tier takes every step of the one it grows from, and in a
-stand-and-trade model bronze outlasts the Skeleton King's kill time and iron outlasts both bosses. Not measured: a
-scripted play-through of the hour targets themselves. Old saves are not migrated: the new deposits generate in Dynamic
+**Progression pacing** (the `PR-1`..`PR-13` rework, rebalanced to one ladder on 2026-12-23). Targets: bronze gear in
+1-2 h, iron in 6-10 h, then steel as the last tier before magmasteel. Ground rules: adventure and automation are **one
+road** and may gate each other (plans/TODO.md, "The shared-road contract"; the old rule that metalworks are never gated
+by a dungeon or boss is gone): a station part, a mount or a cooling ore may wait in a structure, as long as it sits
+where the ladder below puts its zone and is reachable with that zone's kit. Effort still goes into longer steps and
+structures (the leatherworking steps, the bellows) rather than single chokepoints.
+
+The ladder is the reference for every later number. The player has 100 HP and armor subtracts flat from each mob's blow
+(`ArmorRules`; falls, lava and cacti lose only a capped share, so the surroundings stay dangerous in any armor). Each zone names the kit it is made for:
+
+| # | Zone | Kit it is made for |
+|---|---|---|
+| 0 | spawn, forest | bare hands to flint knife |
+| 1 | desert surface (mummies at night) | flint, obsidian or crab dagger, some leather |
+| 2 | battle tower, Skeleton King | full leather and a primitive dagger (flint, obsidian, crab); hard but fair |
+| 3 | jungle | full bronze and a bronze weapon |
+| 4 | sandworm, desert pyramid | bronze with good trinkets, up to silver |
+| 5 | taiga, then the frozen wasteland | centipede leather (armor about iron's, warm) and an iron weapon |
+| 6 | scorchlands, hell | steel or rimesteel and cooling |
+| 7 | volcano dungeon, Magma Elemental | rimesteel and a steel or vulcanite weapon |
+| 8 | sky islands | magmasteel |
+
+"Made for" means that against its kit a zone's common hostile mob survives about four to six of the player's blows
+and takes about eight to ten of its own to kill the player; one kit below loses the trade clearly (fewer hits to die,
+more blows to kill), two below falls in a few blows; a kit above is comfortable; a boss takes 60-120 s of hitting with
+its zone's kit. The armor sets total (pieces and set bonus) leather 12, lead 16, bronze 22, silver 27, iron 34, steel 44
+and magmasteel 58; the swords run tin 9, copper 11, lead 12, bronze 15, silver 18, iron 22, steel 27, vulcanite
+(`bleeding_edge`) 32, magmasteel 38, with the primitive daggers at 7-8 and every tier's pickaxe and axe clearing hardness
+at least 15% faster than the one below (an ore breaks in 1-3 s with the weakest pickaxe that mines it). Mobs scale on
+top of their base by depth (`CaveDifficulty`), hell layer (`LayerDifficulty`), sky zone (`SkyDifficulty`) and the
+regional ladder (`RegionDanger`, whose biome tiers follow this table; a native kind names its `homeTier`, see
+`entities.md`).
+
+The tests hold it as relations. `ZoneLadderTests` runs the stand-and-trade model (`Support/CombatModel`, `Kit`, `Foe`:
+hits to die through the kit's armor and pool, blows to kill with its weapon's average blow and pace, and the edge
+between the two times) per zone: the made-for, one-below and two-below rules above, each zone harder than the one before
+it, the tower beatable with full leather and any primitive dagger, and the bosses' hitting times. Sets another session
+adds (centipede leather, rimesteel) are read when they ship and stood in for until then. `PacingTests` walks each kit's
+recipes back to ore chunks (`RawOreCost`, each chunk weighed by how many cells of its band hold one), so digging rises
+copper < bronze < silver < iron <= steel and each tier takes every step of the one it grows from, and in the boss trade
+(the boss's unjumpable blows against the kit's pool, the kill against its damage per second) the tower's kit outlasts the
+Skeleton King and silver the sandworm while the kit below does not. `MiningPaceTests` holds the mining pace. Not measured:
+a scripted play-through of the hour targets themselves. Old saves are not migrated: the new deposits generate in Dynamic
 worlds only (see "Saves from before the progression rework" in `launch-and-saves.md`).
 
 **Lead, silver and gold** (`PR-1`, `PR-2`) are kiln-cast like copper and tin. Their ores lie in
@@ -250,7 +284,7 @@ themselves: `amethyst_ore` in crystal caves and `jade_ore` in fungal caves (copp
 magma-touched deep (iron pickaxe; `MiningTests.TheCaveOresGateByTheirDepth`). They have no use yet.
 
 **The barrier** (the `basalt` block, `BarrierGenerator`) seals the overworld from hell: `requiresTool` with
-`tools: {"pickaxe": 3}`, so only the iron pickaxe mines it, hardness 40, and it drops itself (no loot
+`tools: {"pickaxe": 3}`, so only the iron pickaxe mines it, hardness 52, and it drops itself (no loot
 table, so a player may place it back). Worldgen lays it over `BarrierBottomY..BarrierTopY`: a gapless
 core (`BarrierFullBottomY..BarrierFullTopY`) where every cell becomes barrier, carved air, water and
 lava included, so no cave lets a player through; over the two ramps its share rises linearly from 0 at
@@ -268,7 +302,7 @@ than the one above it, from `HellLayerTopHeightBlocks` to `HellLayerMaxHeightBlo
 `Top`, `Bottom`, `Height`, `PocketHeight`, `LayerIndex`, 0 right under the barrier, content-free so
 `LayerClimate.HellLayerIndex` shares it; `HellGenerator.LayerIndex` forwards to it):
 the top `HellLayers.PocketHeight(layer)` rows of a layer are its cavern pocket, the bottom `HellSlabThicknessBlocks` an
-unbroken slab of `hellrock` (hardness 24, `tools: {"pickaxe": 3}`, so only the iron pickaxe digs down;
+unbroken slab of `hellrock` (hardness 30, `tools: {"pickaxe": 3}`, so only the iron pickaxe digs down;
 drops itself). A pocket cell opens where a two-octave 3D OpenSimplex noise (seed offset 163,
 `HellCavernFrequency`, y scaled by `HellCavernYScale`), sampled on a world-aligned `HellNoiseStride`
 lattice and blended trilinearly at the cell's center (`OreNoiseLattice.Trilinear`), exceeds the row's

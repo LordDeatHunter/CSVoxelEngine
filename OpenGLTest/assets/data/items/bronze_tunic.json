@@ -4,5 +4,5 @@
   "name": "Bronze Tunic",
   "texture": "assets/textures/items/bronze_tunic.png",
   "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 4, "modifiers": { "maxHealth": 10 }, "set": "bronze", "visible": true }
+  "equip": { "slot": "chest", "armor": 6, "modifiers": { "maxHealth": 10 }, "set": "bronze", "visible": true }
 }

@@ -3,7 +3,7 @@
   // the items whose equip.set is "magmasteel".
   "name": "Magmasteel",
   "bonuses": [
-    { "pieces": 2, "modifiers": { "armor": 6 } },
+    { "pieces": 2, "modifiers": { "armor": 7 } },
     { "pieces": 3, "modifiers": { "maxHealth": 60, "attackDamage": 0.3 } }
   ]
 }

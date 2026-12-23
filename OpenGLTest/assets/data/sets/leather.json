@@ -3,6 +3,6 @@
   "name": "Leather",
   "bonuses": [
     { "pieces": 2, "modifiers": { "moveSpeed": 0.05 } },
-    { "pieces": 3, "modifiers": { "armor": 2, "miningSpeed": 0.1 } }
+    { "pieces": 3, "modifiers": { "armor": 3, "miningSpeed": 0.1 } }
   ]
 }

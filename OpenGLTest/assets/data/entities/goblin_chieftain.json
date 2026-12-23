@@ -6,7 +6,7 @@
   // four goblins' pool and harder blows, an obsidian dagger in the right fist and a wooden shield it raises against
   // frontal blows on the left arm. It throws no stones and never flees
   "miniboss": true,
-  "hp": 56,
+  "hp": 80,
   "scale": 1.45,
   "damage": 1.8,
   "loot": "goblin_chieftain",

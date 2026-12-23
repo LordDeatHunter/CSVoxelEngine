@@ -76,9 +76,9 @@ public static class MagmaElementalConfig
     public const float CrushAhead = 4.4f;
     public const float CrushRadius = 3.3f;
     public const float SmashRadius = 3.8f;
-    public const int SlamDamage = 20;
-    public const int CrushDamage = 26;
-    public const int SmashDamage = 30;
+    public const int SlamDamage = 72;
+    public const int CrushDamage = 80;
+    public const int SmashDamage = 86;
     public const float StrikeKnockbackSpeed = 7f;
     public const float StrikeKnockbackLift = 4.5f;
     public const float StrikeBurnScale = 0.8f;
@@ -90,7 +90,7 @@ public static class MagmaElementalConfig
     public const float SweepOuter = 7.5f;
     public const float SweepHalfAngleDegrees = 70f;
     public const float SweepTurnDegrees = 35f;
-    public const int SweepDamage = 16;
+    public const int SweepDamage = 66;
     public const float SweepKnockbackSpeed = 5f;
     public const float SweepKnockbackLift = 3f;
 
@@ -107,7 +107,7 @@ public static class MagmaElementalConfig
     public const float BoulderFlightSeconds = 1.3f;
     public const float BoulderLaunchHeight = 12f;
     public const float BoulderWallInset = 3f;
-    public const int BoulderDamage = 16;
+    public const int BoulderDamage = 66;
     public const float BoulderKnockbackSpeed = 4f;
     public const float BoulderKnockbackLift = 3f;
 
@@ -118,7 +118,7 @@ public static class MagmaElementalConfig
     public const float SurgeSegmentBlocks = 3f;
     public const float SurgeSegmentSeconds = 0.24f;
     public const float SurgeMargin = 0.4f;
-    public const int SurgeDamage = 24;
+    public const int SurgeDamage = 76;
     public const float SurgeKnockbackSpeed = 4f;
     public const float SurgeKnockbackLift = 6f;
     public const float SurgeBurnScale = 1f;
@@ -130,7 +130,7 @@ public static class MagmaElementalConfig
     public static readonly float[] EruptGapSeconds = [0.4f, 0.34f, 0.28f];
     public const float EruptFillSeconds = 0.7f;
     public const float EruptOuterMargin = 0.5f;
-    public const int EruptDamage = 22;
+    public const int EruptDamage = 74;
     public const float EruptKnockbackSpeed = 2f;
     public const float EruptKnockbackLift = 8f;
     public const float EruptBurnScale = 0.8f;
@@ -141,7 +141,7 @@ public static class MagmaElementalConfig
     public const int SpitBombs = 3;
     public const float SpitFlightSeconds = 1.25f;
     public const float SpitRadius = 1.9f;
-    public const int SpitDamage = 14;
+    public const int SpitDamage = 62;
     public const float SpitKnockbackSpeed = 3f;
     public const float SpitKnockbackLift = 3f;
     public const float SpitBurnScale = 0.6f;
@@ -154,7 +154,7 @@ public static class MagmaElementalConfig
     public const float LanceHalfWidth = 1.2f;
     public static readonly int[] LanceFan = [1, 1, 3];
     public const float LanceFanDegrees = 14f;
-    public const int LanceDamage = 18;
+    public const int LanceDamage = 70;
     public const float LanceKnockbackSpeed = 6f;
     public const float LanceKnockbackLift = 3f;
     public const float LanceBurnScale = 0.8f;
@@ -170,7 +170,7 @@ public static class MagmaElementalConfig
     public const float GeyserFuseSeconds = 1f;
     public const float GeyserRadius = 1.8f;
     public const int GeyserTargets = 3;
-    public const int GeyserDamage = 16;
+    public const int GeyserDamage = 66;
     public const float GeyserKnockbackSpeed = 1.5f;
     public const float GeyserKnockbackLift = 9f;
     public const float GeyserBurnScale = 0.8f;

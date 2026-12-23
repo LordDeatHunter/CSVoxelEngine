@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.SkyMobs;
+using VoxelEngine.WorldGen.Sky;
+using Xunit;
+
+namespace VoxelEngine.Tests.Content;
+
+/// <summary>
+/// The progression ladder (docs/agents/recipes-and-metalworks.md, "Progression pacing") as relations over the shipped
+/// numbers, through the stand-and-trade <see cref="CombatModel"/>. Each zone names the kit it is made for; against
+/// that kit the zone's common mob takes about ten of its blows to kill the player and a handful of the player's to
+/// die; one kit below loses the trade clearly, two below badly; and every zone is harder than the one before it. Bosses
+/// take a minute or two of hitting with their zone's kit.
+/// </summary>
+public sealed class ZoneLadderTests
+{
+    public ZoneLadderTests() => TestContent.EnsureLoaded();
+
+    private static readonly string[] Pieces = ["cap", "tunic", "pants", "boots", "gloves"];
+
+    private static string[] Set(string metal) => Pieces.Select(piece => $"{metal}_{piece}").ToArray();
+
+    // A set another session adds (centipede leather, rimesteel) when it ships; until then the stand-in it is meant to
+    // match (centipede leather is about iron's armor), or for rimesteel a kit halfway between steel and magmasteel
+    private static Kit KitOrStandIn(string name, string weapon, string metal, Func<Kit> standIn) =>
+        ContentRegistry.ItemIds.ContainsKey($"{metal}_cap") ? Kit.Of(name, weapon, Set(metal)) : standIn();
+
+    private static Kit RimesteelStandIn()
+    {
+        var steel = Kit.Of("steel", "bleeding_edge", Set("steel"));
+        var magmasteel = Kit.Of("magmasteel", "bleeding_edge", Set("magmasteel"));
+        return steel with
+        {
+            Name = "rimesteel (stand-in)", Armor = (steel.Armor + magmasteel.Armor) / 2,
+            Health = (steel.Health + magmasteel.Health) / 2,
+        };
+    }
+
+    /// <summary>The kit each zone is made for, zone 0 (spawn) to 8 (the sky islands).</summary>
+    private static Kit[] Kits() =>
+    [
+        Kit.Of("spawn: flint knife", "flint_knife"),
+        Kit.Of("desert: dagger, some leather", "obsidian_dagger", "leather_cap", "leather_tunic"),
+        Kit.Of("tower: full leather, dagger", "obsidian_dagger", Set("leather")),
+        Kit.Of("jungle: bronze", "bronze_sword", Set("bronze")),
+        Kit.Of("sandworm: silver", "silver_sword", Set("silver")),
+        KitOrStandIn("frost: centipede leather, iron sword", "iron_sword", "centipede",
+            () => Kit.Of("frost: iron (centipede stand-in)", "iron_sword", Set("iron"))),
+        Kit.Of("hell: steel", "steel_sword", Set("steel")),
+        KitOrStandIn("volcano: rimesteel, vulcanite", "bleeding_edge", "rimesteel", RimesteelStandIn),
+        Kit.Of("sky: magmasteel", "magmasteel_sword", Set("magmasteel")),
+    ];
+
+    /// <summary>Each zone's common hostile mobs as they meet the player there (zones 4 and 5 have none of their own
+    /// yet: the pyramid and the frost lands bring theirs).</summary>
+    private static Dictionary<int, Foe[]> Foes() => new()
+    {
+        [0] = [Foe.Of("goblin", MobConfig.GoblinMeleeDamage, MobConfig.GoblinMeleeCooldownSeconds)],
+        [1] = [Foe.Of("scorpion", ScorpionConfig.PinchDamage, ScorpionConfig.PinchCooldownSeconds)],
+        [2] = [Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds)],
+        [3] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
+        [6] =
+        [
+            Foe.Of("hellbrute", MobConfig.HellbruteMeleeDamage, MobConfig.HellbruteMeleeCooldownSeconds),
+            // The magma deep over the barrier, at the deepest cave tier
+            Foe.Of("magmaborn", MobConfig.CaveMagmabornMeleeDamage, MobConfig.CaveMagmabornMeleeCooldownSeconds,
+                CaveDifficulty.Multiplier(MobConfig.CaveMaxTier)),
+        ],
+        [7] = [Foe.Of("cinder_knight", MobConfig.CinderKnightMeleeDamage, MobConfig.CinderKnightMeleeCooldownSeconds)],
+        // The golem walks only the islands' outer, tier-two zones (the galeraptor dives in packs, too seldom alone to
+        // weigh against a walker's trade)
+        [8] =
+        [
+            Foe.Of("cloudgolem", MobConfig.CloudgolemSlamDamage, MobConfig.CloudgolemSlamCooldownSeconds,
+                SkyDifficulty.Multiplier(SkyZone.BigTier)),
+        ],
+    };
+
+    private static string Read(Kit kit, Foe foe) =>
+        $"{foe.Name} vs {kit.Name}: {CombatModel.HitsToDie(kit, foe)} hits to die, {CombatModel.BlowsToKill(kit, foe)} blows "
+        + $"to kill, edge {CombatModel.Edge(kit, foe):0.00}";
+
+    [Fact]
+    public void AZonesKitSurvivesAboutTenBlowsAndKillsInAHandful()
+    {
+        var kits = Kits();
+        foreach (var (zone, foes) in Foes())
+        foreach (var foe in foes)
+        {
+            var kit = kits[zone];
+            Assert.True(CombatModel.HitsToDie(kit, foe) is >= 7 and <= 14, Read(kit, foe));
+            Assert.True(CombatModel.BlowsToKill(kit, foe) is >= 3 and <= 8, Read(kit, foe));
+            Assert.True(CombatModel.Edge(kit, foe) > 1f, Read(kit, foe));
+        }
+    }
+
+    [Fact]
+    public void OneKitBelowLosesMuchOfTheEdgeAndTwoBelowFallsInAFewBlows()
+    {
+        var kits = Kits();
+        foreach (var (zone, foes) in Foes())
+        foreach (var foe in foes)
+        {
+            var made = kits[zone];
+            var edge = CombatModel.Edge(made, foe);
+            if (zone >= 1)
+            {
+                var below = kits[zone - 1];
+                Assert.True(CombatModel.HitsToDie(below, foe) < CombatModel.HitsToDie(made, foe), Read(below, foe));
+                Assert.True(edge / CombatModel.Edge(below, foe) >= 1.5f, $"{Read(made, foe)} / {Read(below, foe)}");
+            }
+            if (zone < 2) continue;
+            var twoBelow = kits[zone - 2];
+            Assert.True(CombatModel.HitsToDie(twoBelow, foe) <= 5, Read(twoBelow, foe));
+            Assert.True(edge / CombatModel.Edge(twoBelow, foe) >= 2f, $"{Read(made, foe)} / {Read(twoBelow, foe)}");
+        }
+    }
+
+    [Fact]
+    public void EachZoneIsHarderThanTheOneBeforeIt()
+    {
+        var kits = Kits();
+        var zones = Foes().OrderBy(z => z.Key).ToList();
+        for (var i = 1; i < zones.Count; i++)
+        {
+            var (lowerZone, lower) = (zones[i - 1].Key, zones[i - 1].Value);
+            var (upperZone, upper) = (zones[i].Key, zones[i].Value);
+            // Against the lower zone's kit and the upper's own, every upper mob gives less edge than every lower one
+            foreach (var kit in new[] { kits[lowerZone], kits[upperZone] })
+            foreach (var hard in upper)
+            foreach (var easy in lower)
+                Assert.True(CombatModel.Edge(kit, hard) < CombatModel.Edge(kit, easy), $"{Read(kit, hard)} / {Read(kit, easy)}");
+        }
+    }
+
+    [Fact]
+    public void TheTowerFallsToFullLeatherAndAnyPrimitiveDagger()
+    {
+        var leather = Set("leather");
+        var warrior = Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds);
+        var archer = Foe.Of("skeleton", MobConfig.SkeletonArcherPunchDamage, MobConfig.SkeletonArcherPunchCooldownSeconds);
+        foreach (var dagger in new[] { "flint_knife", "obsidian_dagger", "sharp_crab_claw" })
+        {
+            var kit = Kit.Of(dagger, dagger, leather);
+            foreach (var foe in new[] { warrior, archer })
+            {
+                Assert.True(CombatModel.Edge(kit, foe) > 1f, Read(kit, foe));
+                Assert.True(CombatModel.BlowsToKill(kit, foe) <= 9, Read(kit, foe));
+            }
+        }
+    }
+
+    [Fact]
+    public void BossesTakeAMinuteOrTwoOfHittingWithTheirZonesKit()
+    {
+        var kits = Kits();
+        var bosses = new (string Entity, int Zone)[] { ("skeleton_king", 2), ("sandworm", 4), ("magma_elemental", 7) };
+        foreach (var (entity, zone) in bosses)
+        {
+            var seconds = EntityRegistry.Require(entity).MaxHealth / kits[zone].DamagePerSecond;
+            Assert.True(seconds is >= 50f and <= 130f, $"{entity}: {seconds:0} s with {kits[zone].Name}");
+            // A kit above the zone finishes it clearly faster
+            var above = EntityRegistry.Require(entity).MaxHealth / kits[zone + 1].DamagePerSecond;
+            Assert.True(above < seconds * 0.9f, $"{entity}: {above:0} s with {kits[zone + 1].Name}");
+        }
+    }
+}

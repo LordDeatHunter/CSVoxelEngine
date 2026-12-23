@@ -3,7 +3,7 @@
   "name": "Steel Axe",
   "texture": "assets/textures/items/steel_axe.png",
   "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.4 },
-  "blockDamage": 3.5,
+  "blockDamage": 6.0,
   "entityDamage": 7.2,
-  "tool": { "power": 3.5, "hitDelayMs": 225 }
+  "tool": { "power": 3.5, "hitDelayMs": 200 }
 }

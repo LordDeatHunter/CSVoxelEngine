@@ -4,5 +4,5 @@
   "name": "Steel Tunic",
   "texture": "assets/textures/items/steel_tunic.png",
   "rarity": "uncommon",
-  "equip": { "slot": "chest", "armor": 8, "modifiers": { "maxHealth": 25 }, "set": "steel", "visible": true }
+  "equip": { "slot": "chest", "armor": 12, "modifiers": { "maxHealth": 25 }, "set": "steel", "visible": true }
 }

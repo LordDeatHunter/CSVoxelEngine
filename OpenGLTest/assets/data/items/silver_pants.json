@@ -3,5 +3,5 @@
   "name": "Silver Pants",
   "texture": "assets/textures/items/silver_pants.png",
   "rarity": "uncommon",
-  "equip": { "slot": "legs", "armor": 3, "set": "silver", "visible": true }
+  "equip": { "slot": "legs", "armor": 6, "set": "silver", "visible": true }
 }

@@ -12,8 +12,9 @@ namespace VoxelEngine.Tests.Interaction;
 /// The metal ladder as relations over the shipped items: each tool metal mines at least as
 /// hard and hits at least as hard as the one below it, each widens the gate of the one below, the ring-made armor
 /// sets rise with it, gold is the weak, fast exception, and each ore asks for the tier the ladder puts it at; and the
-/// workbench upgrades never lock a rung below them: the bench, the handsaw and the kit that reaches the Skeleton King
-/// are all made without one.
+/// tower's own gates (its workbench upgrade) never lock the kit that beats it: the bench, the handsaw, the leather set
+/// and the primitive daggers are all made without one. Gates past the tower are allowed (adventure and automation are
+/// one road, see "Progression pacing").
 /// </summary>
 public sealed class ProgressionLadderTests
 {
@@ -99,7 +100,7 @@ public sealed class ProgressionLadderTests
     }
 
     [Fact]
-    public void TheBenchTheSawAndTheKitThatReachesTheKingNeedNoUpgrade()
+    public void TheBenchTheSawAndTheTowersKitNeedNoUpgrade()
     {
         // What a stump split gives (planks) comes before any saw
         var split = new List<ushort>();
@@ -121,12 +122,10 @@ public sealed class ProgressionLadderTests
             return memo[id] = ok;
         }
 
-        var kit = new List<ushort> { BlockOf("workbench"), ItemOf("bronze_handsaw").Id };
-        foreach (var metal in Ladder.TakeWhile(m => m != "silver"))
-            kit.AddRange(new[] { $"{metal}_pickaxe", $"{metal}_sword" }
-                .Where(n => ContentRegistry.ItemIds.ContainsKey(n)).Select(n => ItemOf(n).Id));
-        foreach (var metal in ArmorLadder.TakeWhile(m => m != "iron"))
-            kit.AddRange(Pieces.Select(piece => ItemOf($"{metal}_{piece}").Id));
+        // The battle tower falls to full leather and a primitive dagger (ZoneLadderTests)
+        var kit = new List<ushort> { BlockOf("workbench"), ItemOf("bronze_handsaw").Id, ItemOf("flint_knife").Id,
+            ItemOf("obsidian_dagger").Id };
+        kit.AddRange(Pieces.Select(piece => ItemOf($"leather_{piece}").Id));
         foreach (var id in kit)
             Assert.True(Ungated(id, []), $"{Inventory.DisplayName(id)} needs a workbench upgrade somewhere down its chain");
     }

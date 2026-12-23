@@ -47,6 +47,11 @@ public sealed class SkeletonPileManagerTests
 
     private static int PileCount => TowerDifficulty.PilesPerSpot(Tier);
 
+    // One pile tick with room for `room` more living skeletons in the tower (no limit by default)
+    private static int Raise(SkeletonPileManager piles, TowerFloorState floor, ChunkManager chunks, SkeletonManager skeletons,
+        IReadOnlyList<IMobTarget> targets, int room = int.MaxValue) =>
+        piles.Update(floor, chunks, skeletons, targets, ref room);
+
     [Fact]
     public void AFloorLaysOutOnePileForEachSkeletonItsSpotHolds()
     {
@@ -73,9 +78,9 @@ public sealed class SkeletonPileManagerTests
         var skeletons = new SkeletonManager(Type);
         var floor = FloorWithPile(LoadedPile);
 
-        var raised = new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        var raised = Raise(new SkeletonPileManager(), floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
 
-        Assert.Equal(System.Math.Min(PileCount, TowerDifficulty.PileNearLimit(Tier)), raised);
+        Assert.Equal(PileCount, raised);
         Assert.Equal(raised, skeletons.Mobs.Count);
         Assert.All(skeletons.Mobs, s => Assert.Equal(floor.Ref, s.Floor));
         Assert.Equal(PileCount - raised, floor.CountPilesLeft());
@@ -90,11 +95,11 @@ public sealed class SkeletonPileManagerTests
         var piles = new SkeletonPileManager();
         IMobTarget[] targets = [PlayerAt(8.5f, 11.5f)];
 
-        var first = piles.Update(floor, chunks, skeletons, targets);
+        var first = Raise(piles, floor, chunks, skeletons, targets);
         foreach (var skeleton in skeletons.Mobs) skeleton.TakeDamage(skeleton.Health);
         skeletons.Update(5f, chunks, new DropManager(), targets);
         var later = 0;
-        for (var i = 0; i < 20; i++) later += piles.Update(floor, chunks, skeletons, targets);
+        for (var i = 0; i < 20; i++) later += Raise(piles, floor, chunks, skeletons, targets);
 
         Assert.Equal(PileCount, first + later + floor.CountPilesLeft());
         Assert.Equal(0, floor.Owed);
@@ -111,7 +116,7 @@ public sealed class SkeletonPileManagerTests
         var distant = PlayerAt(8.5f, 8.5f + MobConfig.SkeletonPileTriggerBlocks * 2f);
 
         for (var i = 0; i < 10; i++)
-            piles.Update(floor, chunks, skeletons, [immune, distant]);
+            Raise(piles, floor, chunks, skeletons, [immune, distant]);
 
         Assert.Empty(skeletons.Mobs);
         Assert.Equal(PileCount, floor.CountPilesLeft());
@@ -127,7 +132,7 @@ public sealed class SkeletonPileManagerTests
         while (caps.ForcedRoom > 0)
             Assert.NotNull(skeletons.Spawn(new Vector3(2.5f, 2f, 2.5f), spawnIn: false));
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        Raise(new SkeletonPileManager(), floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
 
         Assert.Equal(MobConfig.MobHardCap, skeletons.Mobs.Count);
         Assert.Equal(PileCount, floor.CountPilesLeft());
@@ -146,56 +151,53 @@ public sealed class SkeletonPileManagerTests
         var piles = new SkeletonPileManager();
 
         for (var i = 0; i < 10; i++)
-            piles.Update(floor, chunks, skeletons, [PlayerAt(8.5f, unloaded.Z + 2.5f)]);
+            Raise(piles, floor, chunks, skeletons, [PlayerAt(8.5f, unloaded.Z + 2.5f)]);
 
         Assert.Empty(skeletons.Mobs);
         Assert.Equal(PileCount, floor.CountPilesLeft());
     }
 
-    // Fills the pile's surroundings with `count` living skeletons, as earlier piles would have left them
-    private static void CrowdPile(SkeletonManager skeletons, int count)
-    {
-        for (var i = 0; i < count; i++)
-            Assert.NotNull(skeletons.Spawn(new Vector3(LoadedPile.X + 0.5f, 1.95f, LoadedPile.Z + 3.5f)));
-    }
-
     [Fact]
-    public void PilesRaiseOnlyUpToTheRoomLeftUnderTheNearPileLimit()
+    public void PilesRaiseOnlyUpToTheRoomTheTowerHasLeftAndTheRestWait()
     {
+        Assert.True(PileCount > 1, "the top floor lays out more than one pile");
         var chunks = World();
         var skeletons = new SkeletonManager(Type);
         var floor = FloorWithPile(LoadedPile);
-        var limit = TowerDifficulty.PileNearLimit(Tier);
-        CrowdPile(skeletons, limit - 1);
+        var piles = new SkeletonPileManager();
+        IMobTarget[] targets = [PlayerAt(8.5f, 11.5f)];
+        var room = PileCount - 1;
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        var raised = piles.Update(floor, chunks, skeletons, targets, ref room);
+        var full = Raise(piles, floor, chunks, skeletons, targets, room: 0);
 
-        Assert.Equal(limit, skeletons.LivingCountNear(new Vector3(8.5f, 1.5f, 8.5f), MobConfig.SkeletonPileNearRadiusBlocks));
+        Assert.Equal(PileCount - 1, raised);
+        Assert.Equal(0, room);
+        Assert.Equal(0, full);
+        // The one over the limit still lies as a pile, so its floor stays shut until it too is beaten
+        Assert.Equal(1, floor.CountPilesLeft());
+        Assert.Equal(1, Raise(piles, floor, chunks, skeletons, targets, room: 1));
     }
 
     [Fact]
-    public void AnAlarmedPileRaisesAtOnceDespiteItsLimitAndNoTargetInRange()
+    public void AnAlarmedPileRaisesAtOnceWithNoTargetInRangeButWaitsForRoom()
     {
         var chunks = World();
         var skeletons = new SkeletonManager(Type);
         var floor = FloorWithPile(LoadedPile);
         var pile = floor.Piles[0];
-        CrowdPile(skeletons, TowerDifficulty.PileNearLimit(Tier));
-        var crowd = skeletons.Mobs.Count;
+        var piles = new SkeletonPileManager();
         pile.Alarmed = true;
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(200f, 200f)]);
+        Raise(piles, floor, chunks, skeletons, [PlayerAt(200f, 200f)], room: 0);
+        Assert.True(pile.Alarmed);
+        Assert.False(pile.Raised);
 
-        Assert.Equal(crowd + 1, skeletons.Mobs.Count);
+        Raise(piles, floor, chunks, skeletons, [PlayerAt(200f, 200f)], room: 1);
+
+        Assert.Single(skeletons.Mobs);
         Assert.False(pile.Alarmed);
         Assert.True(pile.Raised);
-    }
-
-    [Fact]
-    public void AHigherFloorAllowsMoreSkeletonsNearItsPiles()
-    {
-        for (var tier = 0; tier < MobConfig.TowerMaxTier; tier++)
-            Assert.True(TowerDifficulty.PileNearLimit(tier + 1) > TowerDifficulty.PileNearLimit(tier));
     }
 
     [Fact]
@@ -211,7 +213,7 @@ public sealed class SkeletonPileManagerTests
         floor.CollectSpots(visible);
         Assert.Equal([spot], visible);
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        Raise(new SkeletonPileManager(), floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
 
         Assert.Equal(0, floor.Owed);
         var risen = Assert.Single(skeletons.Mobs);
@@ -230,7 +232,7 @@ public sealed class SkeletonPileManagerTests
         foreach (var pile in floor.Piles) pile.Raised = true;
         floor.OwedPiles.Add(new Vector3(8.3f, 1f - 0.0011f, 8.7f));
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        Raise(new SkeletonPileManager(), floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
 
         Assert.Equal(0, floor.Owed);
         var risen = Assert.Single(skeletons.Mobs);
@@ -253,7 +255,7 @@ public sealed class SkeletonPileManagerTests
         foreach (var pile in floor.Piles) pile.Raised = true;
         floor.OwedPiles.Add(new Vector3(8.3f, 2.3f, 8.7f));
 
-        new SkeletonPileManager().Update(floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
+        Raise(new SkeletonPileManager(), floor, chunks, skeletons, [PlayerAt(8.5f, 11.5f)]);
 
         Assert.Equal(0, floor.Owed);
         var risen = Assert.Single(skeletons.Mobs);

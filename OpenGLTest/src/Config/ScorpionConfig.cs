@@ -16,11 +16,11 @@ public static class ScorpionConfig
     // head: StingDamage and venom for StingVenomScale of the effect's duration), else pinches when the pinch is
     // (the claws snap shut: PinchDamage and a hard shove). Each lands at its clip's impact event.
     public const float AttackReach = 2.1f;
-    public const int PinchDamage = 5;
+    public const int PinchDamage = 15;
     public const float PinchCooldownSeconds = 1.1f;
     public const float PinchKnockbackSpeed = 6f;
     public const float PinchKnockbackLift = 2.5f;
-    public const int StingDamage = 8;
+    public const int StingDamage = 22;
     public const float StingCooldownSeconds = 4f;
     public const float StingKnockbackSpeed = 2f;
     public const float StingKnockbackLift = 1f;
@@ -37,7 +37,7 @@ public static class ScorpionConfig
     public const float SpitCooldownJitter = 1.5f;
     // Its level range v^2/g must clear SpitMaxRange
     public const float SpitSpeed = 17f;
-    public const int SpitDamage = 2;
+    public const int SpitDamage = 6;
     public const float SpitKnockbackSpeed = 1f;
     public const float SpitVenomScale = 1f;
 

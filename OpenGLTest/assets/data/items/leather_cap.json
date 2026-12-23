@@ -4,5 +4,5 @@
   "name": "Leather Cap",
   "texture": "assets/textures/items/leather_cap.png",
   "rarity": "common",
-  "equip": { "slot": "head", "armor": 1, "set": "leather", "visible": true }
+  "equip": { "slot": "head", "armor": 2, "set": "leather", "visible": true }
 }

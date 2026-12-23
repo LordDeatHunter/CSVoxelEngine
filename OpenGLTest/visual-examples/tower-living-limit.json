@@ -1,0 +1,44 @@
+{
+  // The battle tower's living limit (TowerRules.LivingLimit): run from OpenGLTest/ with
+  //   VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/tower-living-limit.json
+  // Shots land in visual/tower-living-limit/. A scenario world is Dynamic: the tower nearest the origin on the default
+  // seed is then at center (6687, 7039), ground y 12, radius 21, four floors (slabs at y 12/19/26/33), found with
+  // TowerPlacement.TryFindNearest(0, 0, 6) after WorldSeed.Apply(WorldSeed.Default, WorldGenProfile.Dynamic) (the
+  // battle-tower.json coordinates are the classic profile's). Floor 0 has four pile spots round the center, two piles
+  // each (TowerDifficulty.PilesPerSpot), so eight piles. A survival player at the room's center triggers every one, but
+  // one player keeps only six skeletons alive: six rise and two piles stay on the floor, waiting for kills, and the floor
+  // stays sealed. The player then hovers (immune, so nothing more triggers and nobody is hurt) to shoot the room, holding a torch for light.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "creative", "on": true },
+    { "op": "give", "block": "torch", "count": 1 },
+    { "op": "teleport", "pos": [6673.5, 17.5, 7039.5], "yaw": 0, "pitch": -18 },
+    { "op": "wait", "seconds": 20 },
+    { "op": "screenshot", "name": "piles_before", "hideHud": true },
+
+    { "op": "fly", "on": false },
+    { "op": "teleport", "pos": [6687.5, 13.2, 7039.5], "yaw": 180, "pitch": -10 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "creative", "on": false },
+    { "op": "wait", "seconds": 2.5 },
+    { "op": "screenshot", "name": "risen_from_center" },
+
+    { "op": "creative", "on": true },
+    { "op": "fly", "on": true },
+    { "op": "teleport", "pos": [6673.5, 17.5, 7039.5], "yaw": 0, "pitch": -18 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "six_alive_two_waiting", "hideHud": true },
+
+    { "op": "teleport", "pos": [6687.5, 17.8, 7053.5], "yaw": -90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "six_alive_from_south", "hideHud": true },
+
+    { "op": "teleport", "pos": [6687.5, 16.8, 7045.5], "yaw": -90, "pitch": -38 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "six_alive_close", "hideHud": true },
+
+    { "op": "teleport", "pos": [6687.5, 17.8, 7025.5], "yaw": 90, "pitch": -28 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "six_alive_from_north", "hideHud": true }
+  ]
+}

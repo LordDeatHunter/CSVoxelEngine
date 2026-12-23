@@ -31,7 +31,7 @@ public static class KingCrabConfig
 
     // --- Pinch: up close, at most every PinchCooldownSeconds ---
     public const float PinchReach = 2.6f;
-    public const int PinchDamage = 16;
+    public const int PinchDamage = 18;
     public const float PinchCooldownSeconds = 1.6f;
     public const float PinchKnockbackSpeed = 4f;
     public const float PinchKnockbackLift = 2f;
@@ -44,7 +44,7 @@ public static class KingCrabConfig
     public const float SlamForwardBlocks = 1.8f;
     public const float SlamRadiusBlocks = 2.2f;
     public const float SlamHeightBlocks = 1f;
-    public const int SlamDamage = 30;
+    public const int SlamDamage = 28;
     public const float SlamKnockbackSpeed = 11f;
     public const float SlamKnockbackLift = 6f;
     public const float SlamCooldownSeconds = 6f;

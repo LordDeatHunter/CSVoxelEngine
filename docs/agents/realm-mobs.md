@@ -15,12 +15,12 @@ too). Both models, their skins and the `ember_shard` sprite come from `tools/gen
 (deterministic, `--check`); both are humanoid rigs (`EntityContract.HumanoidParts`, head and arms under the
 torso) checked at startup (`Hellbrute.ValidateContent`, `Cinderwitch.ValidateContent` over
 `EntityContract.RequireHumanoid`).
-- **The hellbrute** (`hellbrute.json`, hp 60, loot ember shards and coal) is slow and tanky: it walks at
+- **The hellbrute** (`hellbrute.json`, hp 240, loot ember shards and coal) is slow and tanky: it walks at
   its target, charges at `HellbruteChargeSpeedFactor` once it sees it (a clear line from its eye to the
   chest, `RealmMob.SeesTarget`, throttled) within `HellbruteChargeRangeBlocks`, and in reach plays its
   `melee` clip, whose `impact` event bills `MeleeDamage` with a heavy knockback to every non-immune target
   still in reach (`HellMobManager`). A player walking into it barely moves it (`HellbruteShoveSpeed`).
-- **The cinderwitch** (`cinderwitch.json`, hp 24, loot ember shards) wears a bent hat and a flame-trimmed skirt. It keeps
+- **The cinderwitch** (`cinderwitch.json`, hp 110, loot ember shards) wears a bent hat and a flame-trimmed skirt. It keeps
   `HellCasterMinRange..HellCasterMaxRange` and, grounded off its cooldown with a clear line, plays its cast
   (the `throw` clip) **even inside the band**: a target that hugs it still gets burned instead of the caster
   only backing away; at its `release` event the manager launches a **fire bolt**: a `ThrownProjectile`
@@ -108,7 +108,7 @@ from the spawn column into `SkyMob.Tier`, so a save restore and a client mirror 
 Both models, their skins and the `cloud_shard` sprite come from `tools/generate-sky-mob-models.py`
 (deterministic, `--check`; it loads the hell script's rig, UV, PNG and clip machinery from that file, whose
 `main` takes the outputs to write). Both rigs carry the humanoid groups, head and arms under the torso.
-- **The galeraptor** (`galeraptor.json`, hp 24, loot a cloud shard sometimes) is a flyer
+- **The galeraptor** (`galeraptor.json`, hp 180, loot a cloud shard sometimes) is a flyer
   (`Galeraptor.Tuning`, a `FlightTuning`; `EntityContract.RequireFlyer`: idle, `fly`, and `dive` with an
   `impact` event; its wings are `ArmL`/`ArmR` and its talons the legs). It hovers `HoverHeight` (inside
   `GaleraptorHoverMin..MaxBlocks`) over its target's eye (`FlightSteering.ChaseGoal`) and, off its cooldown
@@ -136,7 +136,7 @@ open sky never blocks its view); at the
   `GameServerTests.ACarryingRaptorNamesItsLoadAndTheCarriedClientsMirrorRidesOnItsHead`;
   `visual-examples/raptor-carry.json` (`VOXEL_TIME=147`) films a grab and carry in first person looking up and from
   two orbit heights.
-- **The cloud golem** (`cloudgolem.json`, hp 150, loot cloud shards and cobblestone) is a slow ground bruiser,
+- **The cloud golem** (`cloudgolem.json`, hp 230, loot cloud shards and cobblestone) is a slow ground bruiser,
   tougher and harder-hitting than a first-layer hellbrute. In `CloudgolemSlamTriggerReach` and off its
   cooldown it plays `slam`; at its `impact` the **shockwave** bills `SlamDamage` with a big shove and lift to
   every non-immune target within `CloudgolemShockwaveRadius` horizontally whose feet stand within
@@ -182,7 +182,7 @@ with its own small-palette painters). The sporeling has a layered cap with mint 
 The shardling has a crystal crown and paired spires. The magmaborn has split basalt over a furnace core.
 All three are humanoid rigs (head and arms
 under the torso) checked at startup (each kind's `ValidateContent` over `EntityContract.RequireHumanoid`).
-- **The shardling** (`shardling.json`, hp 24, loot amethyst ore and sometimes a crystal block; crystal caves) is a caster
+- **The shardling** (`shardling.json`, hp 30, loot amethyst ore and sometimes a crystal block; crystal caves) is a caster
   copied from the cinderwitch: it keeps `CaveShardlingMinRange..MaxRange` (inside the level range of `CaveShardSpeed`), and
   grounded, off its cooldown (a fresh one waits `CaveShardlingFirstCastDelaySeconds`) with a clear line, also inside the band,
   plays its `throw` clip; at its `release` event the manager launches a `crystal_block` **shard** on `GoblinAim`'s low arc
@@ -192,7 +192,7 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   target and, within `CaveSporelingTriggerReach` and off its cooldown, plays `melee`; its `impact` is a **spore burst**: every
   non-immune target within `CaveSporeBurstRadius` horizontally and `CaveSporeBurstHeight` of its feet (`Sporeling.InBurst`,
   the shared `MobTargets.InShockwave`) takes `BurstDamage` with a shove and the `spore` status effect.
-- **The magmaborn** (`magmaborn.json`, hp 70, loot cinnabar ore, ember shards and sometimes coal; the magma deep) is a slow
+- **The magmaborn** (`magmaborn.json`, hp 130, loot cinnabar ore, ember shards and sometimes coal; the magma deep) is a slow
   brute: in `CaveMagmabornMeleeReach` and off its cooldown it plays `melee`, and at its `impact` every non-immune target still
   in reach takes `MeleeDamage`, a heavy knockback and `burning` (`CaveMagmabornBurnScale`). A player barely shoves it.
 - **The depth tier** (`CaveDifficulty`, GL-free): 0 at or above `WorldGenerationConfig.CaveEchoBottomY`, one more per
@@ -242,9 +242,9 @@ blow at the melee clip's `impact` on a target still in reach, billed with the ki
 from its `MobConfig` block. Both models and skins come from `tools/generate-volcano-mob-models.py` (on the cave script's
 clip helpers). The knight uses the magmaborn's clips. The ashcaller wears a split, ember-lit stole and uses the
 shardling's cast with a wider wind-up to clear its hood.
-- **The cinder knight** (`cinder_knight.json`, hp 110, immune to `burning`): an obsidian-armored brute, tougher and harder
+- **The cinder knight** (`cinder_knight.json`, hp 280, immune to `burning`): an obsidian-armored brute, tougher and harder
   hitting than the magmaborn, whose blow sets its target burning.
-- **The ashcaller** (`ashcaller.json`, hp 50, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
+- **The ashcaller** (`ashcaller.json`, hp 150, immune to `burning`): a robed caster that lobs magma bolts (`ember_shard`
   missiles, `CaveMobManager.Bolts`, drawn by `ThrowAction`) that deal `AshcallerBoltDamage` and set the target burning.
 - **Keys**: both loot tables carry a small chance at the `volcanic_key` the dungeon's locked chests take (see "Chests
   (I-4)"), so the dungeon pays its own way.
@@ -265,7 +265,7 @@ shardling's cast with a wider wind-up to clear its hood.
   in the item byte and `ClientMirror`'s reconcile, saves by kind name with the tier, DevStudio's ENTITIES tab (tier 0).
   Tests: `VolcanoDungeonMobTests`, `VolcanoGarrisonsTests`, `CaveMobTests` (the shared bases).
   `visual-examples/volcano-shaft.json` films the guards in their halls.
-- **The Magma Elemental** (`magma_elemental.json`, hp 900, immune to `burning` and `lavaProof`; never scaled:
+- **The Magma Elemental** (`magma_elemental.json`, hp 5000, immune to `burning` and `lavaProof`; never scaled:
   `CaveMobManager` builds it at tier 0) is the dungeon's boss, a `CaveMob` that lives in the chamber's lava and never
   walks. Its tuning is `Config/MagmaElementalConfig`. Three classes share the job:
   - **The body** (`MagmaElemental`, the same on both sides): its seventeen clips are all counted with the attacks
@@ -389,7 +389,7 @@ scorpion (see "Scorpion" below). What they share is the abstract `CrawlerMob` (a
 pool and the blows; shared numbers in `CrawlerConfig`): the clinging, the legs, the drawn body, the knock off a wall and
 the wire stance, everything in this section that is not the bite or the spawning. A kind adds its body size, speed,
 attacks and death roll.
-The giant spider (`spider.json`, hp 18, loot spider silk) and the broodmother (`spider_broodmother.json`, hp 150, loot
+The giant spider (`spider.json`, hp 24, loot spider silk) and the broodmother (`spider_broodmother.json`, hp 220, loot
 silk, bones, always her `broodmother_fang` (the brood dagger) and one or two `royal_silk` (the webshot bow), a
 miniboss) are one class, `Spider` (numbers in `SpiderConfig`), told apart by its `SpiderKind`; the third kind is the
 **spiderling** (`spiderling.json`, hp 7, loot a silk now and then), what an egg sac hatches: the giant spider's own
@@ -486,7 +486,7 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
 
 ### Scorpion
 
-The giant scorpion (`scorpion.json`, hp 34, loot sometimes a scorpion stinger, sometimes a bone) is the desert's
+The giant scorpion (`scorpion.json`, hp 30, loot sometimes a scorpion stinger, sometimes a bone) is the desert's
 crawler: `Scorpion` (`ScorpionConfig`), a `CrawlerMob` like the spiders, so it clings, climbs and steps exactly as
 they do (see "Spiders"). Its model adds claws (`ArmL/R` > `ClawL/R` > `PincerL/R`) and a tail chain (`Tail1..4` >
 `Stinger`) under `Body` > `Abdomen`, all clip-driven; `Scorpion.ValidateContent` requires `Body`, `ClawL`, `ClawR`,

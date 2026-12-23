@@ -3,5 +3,5 @@
   "name": "Lead Tunic",
   "texture": "assets/textures/items/lead_tunic.png",
   "rarity": "common",
-  "equip": { "slot": "chest", "armor": 3, "modifiers": { "maxHealth": 5 }, "set": "lead", "visible": true }
+  "equip": { "slot": "chest", "armor": 4, "modifiers": { "maxHealth": 5 }, "set": "lead", "visible": true }
 }

@@ -2,7 +2,7 @@
   "name": "Hematite Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "hematite_ore" } },
   "sfx": "hit_rock",
-  "hardness": 10,
+  "hardness": 19,
   "requiresTool": true,
   // A lead pickaxe or better (PR-2): copper whiffs, bronze outranks lead and mines it too
   "tools": { "pickaxe": 2.25 },

@@ -4,5 +4,5 @@
   "name": "Steel Cap",
   "texture": "assets/textures/items/steel_cap.png",
   "rarity": "uncommon",
-  "equip": { "slot": "head", "armor": 5, "set": "steel", "visible": true }
+  "equip": { "slot": "head", "armor": 8, "set": "steel", "visible": true }
 }

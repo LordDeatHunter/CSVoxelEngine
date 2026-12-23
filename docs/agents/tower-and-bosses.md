@@ -11,7 +11,7 @@ Ambiently, `SkeletonRattle` (`src/Entities/TowerMobs/`, ticked by `World`, its t
 The battle tower's undead (`BT-3`): one `Skeleton` class (`src/Entities/TowerMobs/`), a
 `RealmMob` like the hell and sky mobs but with no realm base, run by `SkeletonManager` (`src/Simulation/Tower/`) on the
 shared `RealmMobManager<TMob>` frame, joined to the world's `MobCaps`, in two kinds: the **archer** (`skeleton.json`,
-"Skeleton Archer", hp 40) and the **warrior** (`skeleton_warrior.json`, "Skeleton Warrior", hp 56), its `Role`
+"Skeleton Archer", hp 24) and the **warrior** (`skeleton_warrior.json`, "Skeleton Warrior", hp 36), its `Role`
 (`SkeletonRole`) named by the kind (`Skeleton.RoleOf`). Their models, palette skins and the `bone` sprite come from
 `tools/generate-skeleton-model.py` (deterministic, `--check`; it loads the hell script's rig, UV, PNG and clip machinery
 like the sky script), both sharing ivory shading, open ribs, separate jaws and 224×224 skins. The lanky archer wears a teal
@@ -74,8 +74,8 @@ clips: idle, walk, `melee` (an `impact` event), `shoot` (a `release` event), `gu
 - **Tower difficulty** (`TowerDifficulty`, GL-free): a floor's tier (the floor index, 0..`MobConfig.TowerMaxTier`,
   `TowerSite.Tier(k)`) changes only its piles, never a skeleton: `PackSize(tier)` is `1 + tier /
   TowerPackTiersPerExtra` (one more pack slot every 3 floors), `PilesPerSpot(tier)` is `PackSize` times
-  `TowerPilesPerPackSlot` (how many one-skeleton piles each pile spot lays out), and `PileNearLimit(tier)` is `SkeletonPileNearLimitBase` plus
-  `SkeletonPileNearLimitPerTier` per floor (1 more per floor). A skeleton's health and melee and arrow damage are the
+  `TowerPilesPerPackSlot` (how many one-skeleton piles each pile spot lays out). How many may stand at once is the
+  tower's living limit (see "Piles" below), not the floor's. A skeleton's health and melee and arrow damage are the
   fixed numbers of its kind on every floor; it carries no tier, so none is saved or sent.
 - **Forced spawn only**: `SkeletonManager.Spawn(position)` is the one way a skeleton appears (a scenario's `spawn` op,
   a save restore, a client mirror, a tower's skeleton piles) and returns null at the hard cap
@@ -183,12 +183,21 @@ cave mobs) came after it.
   `TowerPilesPerPackSlot`). On an awake floor (floor 0, or the floor below's door open) a pile whose chunk is loaded raises its
   skeleton (`SkeletonManager.Spawn`, bound to the floor, at the pile, or the nearest open column when walled in) when a
   **non-immune** target stands within `SkeletonPileTriggerBlocks` on that floor's band, and is then gone (`PileState.Raised`).
-  A pile never raises past `TowerDifficulty.PileNearLimit(k)` living skeletons within `SkeletonPileNearRadiusBlocks` of it
-  (`SkeletonManager.LivingCountNear`; `SkeletonPileNearLimitBase` 5 on floor 0, plus `SkeletonPileNearLimitPerTier` 1 per
-  floor): it waits for kills. **Opening a chest alarms the nearby piles** (`TowerManager.AlarmPilesNear`, called where the chest
+  **The living limit.** A tower never keeps more skeletons alive than `TowerRules.LivingLimit(playersNear)`:
+  `TowerLivingLimitBase` (6) for one player, `TowerLivingLimitPerExtraPlayer` (3) more for each further player near it, up
+  to `TowerLivingLimitMax` (15). A player is near when their eye stands within the tower's outer radius plus
+  `TowerPlayerNearMarginBlocks` of its center, horizontally, at any height (`TowerRules.PlayerNear`). Each tick
+  `TowerManager.JudgeFloors` counts the tower's living skeletons (every floor's bound ones and the king's unbound summons
+  within its walls) and hands the piles the room left (`SkeletonPileManager.Update(..., ref room)`): each raise, a pile's or an
+  owed pile's, spends one, and a pile with no room waits for kills, triggered or alarmed. What waits still locks its floor's
+  door, so the floor opens only once every pile has been raised and beaten. The room left over is kept on the tower
+  (`TowerRecord.LivingRoom`) for the king: a summon is clamped to it (`SkeletonKingManager.SummonRoom`, wired by
+  `MobDirector` to `TowerManager.TakeSummonRoom`) and what does not fit is skipped, not queued. All of it runs on the
+  authoritative side and a client only mirrors the skeletons (`TowerRulesTests`, `SkeletonPileManagerTests`,
+  `GameServerTests.ATowerKeepsSixSkeletonsAliveForOnePlayerAndRoomForMoreWhenASecondComes`, two clients). **Opening a chest alarms the nearby piles** (`TowerManager.AlarmPilesNear`, called where the chest
   opens: `ChestInput.Open` in singleplayer, `ChestSessions.OnOpen` on the server): every unraised pile on the chest's awake
-  floor within `SkeletonChestAlarmBlocks` is `PileState.Alarmed` (never saved) and raises at once, ignoring its trigger range
-  and the near limit (only the hard cap still holds). A pile in an unloaded chunk freezes. The client draws every pile
+  floor within `SkeletonChestAlarmBlocks` is `PileState.Alarmed` (never saved) and raises as soon as there is room, ignoring
+  its trigger range but not the living limit. A pile in an unloaded chunk freezes. The client draws every pile
   (`StationPasses.RenderBonePiles`, the `block/skeleton_pile` model at each spot, spots read from the station snapshot).
 - **Bound skeletons are never immortal.** Each raised skeleton is tagged with its `TowerFloorRef`. It despawns like any
   mob, and past `TowerSkeletonLeashBlocks` from the tower's center the manager releases it (`SkeletonManager.Release`);
@@ -244,7 +253,8 @@ cave mobs) came after it.
   `tower_altar`, the tower's treasure. `TowerGenerator.TemplateCell` ORs the floor tier `TowerSite.Tier(k)` (the roof's:
   `TowerSite.TreasureTier`, one above any floor) into its state as `ChestProfile.TierState`, so the point query equals the
   stamp. Its `chest.tiers` maps the tiers onto `tower_floor_low`/`_mid`/`_high`/`_top` (two floors each) and
-  `tower_treasure`, all nesting `tower_supplies`, richer going up (a gear rarity band one step rarer a table, more gear,
+  `tower_treasure`, all nesting `tower_supplies`, richer going up (a gear rarity band whose floor never drops and whose average rises each table, the roof's
+  treasure epic or now and then legendary rather than all legendary, more gear,
   the ingot ladder tin..bronze, then iron blooms, aspect items for the codex and mana draughts). Like any ruin chest it holds no state until first opened
   or broken. Hooks: `TowerGenerator.ChestCells(s, k)`/`AltarChestCells(s)`. Tests: `TowerChestTests` and the chest cases
   of `TowerPlacementTests`. Known gap: towers in chunks saved before BT-5 have no chests. The collapse (BT-8) keeps floor 0's
@@ -290,7 +300,7 @@ cave mobs) came after it.
   in play, which the base distance despawn skips) and a player dying and respawning far away all reset the tower, while
   only a kill defeats it. `TowerManager.MarkDefeated` raises the `TowerManager.BossDefeated` event once and
   `TowerRecord.BossDefeated` reads true from then on, which BT-8's collapse reads (polled, not through the event).
-- **The Skeleton King** (`skeleton_king.json`, hp 800, not difficulty-scaled, `"boss": true`; its boss table
+- **The Skeleton King** (`skeleton_king.json`, hp 650, not difficulty-scaled, `"boss": true`; its boss table
   `loot/skeleton_king.json` (BT-7, PR-9) always drops the bone-breaker blade (one king per tower, so each tower's first
   kill gives one) and the King's Jaw (`item/kings_jaw`, its own pool, dropped by nothing else: the workbench upgrade the
   equipment and accessory recipes need, see "Workbench upgrades" in recipes-and-metalworks.md), half the time the bone
@@ -331,7 +341,7 @@ cave mobs) came after it.
   (merged into `ThrowAction`'s projectile list; a hit by either knocks back `SkeletonKingBoneKnockbackSpeed`), and
   the summon as a ring of skeletons (`SkeletonManager.Spawn`, standing spots at the feet level,
   a cell below or a cell above, so a king on the altar raises them on the roof), never more living than
-  `SkeletonKingMaxMinions`; summoned skeletons have no floor, so the lock recount ignores them. The king is leashed to its
+  `SkeletonKingMaxMinions` nor more than its tower's living limit leaves room for (see "Piles"); summoned skeletons have no floor, so the lock recount ignores them. The king is leashed to its
   home: past its leash it walks back (`SkeletonKing.HomeMove`), and knocked far past it or below the roof it is put back on
   the altar (`EnforceLeash`); with no target for `SkeletonKingResetSeconds` it heals to full and its brain resets. Tuning:
   the "Skeleton King" block of `MobConfig` (first guesses).
@@ -499,7 +509,7 @@ desert column, none alive, room under the hard cap; a client judges the same rul
 It burrows **virtually**: it never edits a block, so the edit-path hooks, saves and the journal never see it; a segment under
 the sand surface is simply not exposed.
 
-- **Content.** `assets/data/entities/sandworm.json` (hp 900, loot `sandworm`: one unique always, the `wormscale_tunic`
+- **Content.** `assets/data/entities/sandworm.json` (hp 1700, loot `sandworm`: one unique always, the `wormscale_tunic`
   (chest armor a step over iron's, immune to slowness) or the `fang_dagger` (a slice that leaves venom), plus fangs,
   sandstone and a chance of the magnet charm) and its Blockbench project
   `sandworm.bbmodel`, generated by `tools/generate-sandworm-model.py` (also the skin and the `sandworm_fang` sprite;

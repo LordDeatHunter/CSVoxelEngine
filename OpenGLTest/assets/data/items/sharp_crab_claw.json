@@ -8,6 +8,6 @@
   "blade": { "grip": [5, 26] },
   "attack": "slice",
   "trail": { "color": [250, 200, 160] },
-  "entityDamage": 7,
+  "entityDamage": 8,
   "rarity": "uncommon"
 }

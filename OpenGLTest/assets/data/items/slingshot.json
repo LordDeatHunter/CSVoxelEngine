@@ -12,5 +12,5 @@
            "alsoShoots": ["item/sandstone_pebble", "item/red_sandstone_pebble", "item/frost_stone_pebble",
                           "item/charred_stone_pebble", "item/basalt_pebble", "item/hellrock_pebble", "item/flint",
                           "item/obsidian"],
-           "speed": 36, "damage": 4, "gravity": 0.8, "fork": true,
+           "speed": 36, "damage": 5, "gravity": 0.8, "fork": true,
            "string": { "top": [8, 4], "bottom": [24, 4], "grip": [16, 24], "thickness": 1.2, "color": [120, 78, 48] } } }

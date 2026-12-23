@@ -14,7 +14,7 @@ namespace VoxelEngine.Simulation.Tower;
 /// frame (<see cref="RealmMobManager{TMob}"/>) it bills a melee blow at its impact to every target still in reach,
 /// launches an arrow (a <see cref="ThrownProjectile"/> of the <c>arrow</c> item, which flies point first) at each
 /// bow release and hurts the first non-immune target an arrow touches. Skeletons never spawn on their own: they
-/// appear only through <see cref="Spawn(Vector3, int, bool)"/> (which alternates archers and warriors, so a tower's
+/// appear only through <see cref="Spawn(Vector3, bool)"/> (which alternates archers and warriors, so a tower's
 /// waves are half each, and rolls each one's outfit), judged by the global <see cref="MobCaps"/> it
 /// shares with the other mob kinds. A skeleton bound to a tower floor (<see cref="Skeleton.Floor"/>) despawns like
 /// any mob, and so does one the tower leashes back (<see cref="Release"/>): each is reported once through
@@ -50,18 +50,6 @@ public sealed class SkeletonManager : RealmMobManager<Skeleton>
         _warriorType = type == null ? null : warriorType ?? EntityRegistry.TryGet(Skeleton.WarriorEntityName);
         if (_warriorType != null) Skeleton.ValidateContent(_warriorType);
         _arrowItemId = ContentRegistry.RequireItem("flint_arrow").Id;
-    }
-
-    /// <summary>How many living (not dying) skeletons stand within <paramref name="radius"/> blocks of
-    /// <paramref name="center"/>.</summary>
-    public int LivingCountNear(Vector3 center, float radius)
-    {
-        var radiusSquared = radius * radius;
-        var count = 0;
-        var mobs = Mobs;
-        for (var i = 0; i < mobs.Count; i++)
-            if (!mobs[i].IsDying && Vector3.DistanceSquared(mobs[i].Position, center) <= radiusSquared) count++;
-        return count;
     }
 
     /// <summary>Arrows in flight; drawn and mirrored like the player's own throws.</summary>

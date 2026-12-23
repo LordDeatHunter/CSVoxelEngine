@@ -4,5 +4,5 @@
   "name": "Grippy Gloves",
   "texture": "assets/textures/items/grippy_gloves.png",
   "rarity": "uncommon",
-  "equip": { "slot": "gloves", "armor": 1, "visible": true, "abilities": ["ledge_climb"] }
+  "equip": { "slot": "gloves", "armor": 2, "visible": true, "abilities": ["ledge_climb"] }
 }

@@ -4,5 +4,5 @@
   "name": "Wormscale Tunic",
   "texture": "assets/textures/items/wormscale_tunic.png",
   "rarity": "rare",
-  "equip": { "slot": "chest", "armor": 7, "modifiers": { "maxHealth": 20, "moveSpeed": 0.05 }, "immune": ["slowness"], "visible": true }
+  "equip": { "slot": "chest", "armor": 10, "modifiers": { "maxHealth": 20, "moveSpeed": 0.05 }, "immune": ["slowness"], "visible": true }
 }
