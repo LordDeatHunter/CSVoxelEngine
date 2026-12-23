@@ -386,6 +386,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   repaint freely; keep the groups `Torso` (root) > `Neck` > `Head`, `Tail`, `ArmR/ArmL/LegR/LegL` (+X is right, the head
   faces -Z) each with its `...Low` shin child (the `sleep` clip folds the legs at both joints), the deer kin clip names
   (`Deer.ValidateContent`), and the hump top near 2.1 blocks (`WildlifeConfig.CamelTuning` height).
+- [ ] **Saddles on the mounts** — the `saddle` group (under `Torso`) of `models/entity/camel.bbmodel` and
+  `models/entity/dragonfly.bbmodel`, from `tools/generate-saddle-art.py`; the rest of both models is not its work. Its
+  texels are in the skins' lower rows (the camel's embedded skin from row 136, `dragonfly.png` from row 112). A replacement
+  keeps the group's name (the code shows and hides it), stays clear of the legs, wings and tail in every clip, and keeps
+  the seat near (0, 34.9, 2.4) on the camel and (0, 15.3, 0) on the dragonfly, in model units. Then delete the script.
 - [ ] **Earthworm drop** — `worm.png` (32x32, 5 colors) from `tools/generate-worm-sprite.py`.
 - [ ] **Plague effect** — The plague effect has no HUD icon yet.
 - [ ] **Sky Jellyfish** — Add sounds for the sky jellyfish.
