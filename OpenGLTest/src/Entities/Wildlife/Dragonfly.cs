@@ -103,7 +103,7 @@ public sealed class Dragonfly : FlyingAnimal
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
-        NearestThreatSquared(targets)
+        !IsTamed && NearestThreatSquared(targets)
         <= WildlifeConfig.DragonflyNoticeRangeBlocks * WildlifeConfig.DragonflyNoticeRangeBlocks;
 
     /// <inheritdoc />
@@ -113,7 +113,8 @@ public sealed class Dragonfly : FlyingAnimal
     /// <inheritdoc />
     protected override Vector3 Decide(float dist, Vector3 toward, ChunkManager chunks, IMobTarget target)
     {
-        if (IsPerched || _biteCooldown > 0f || dist > WildlifeConfig.DragonflyDartRangeBlocks
+        // Shown its food (or fed a moment ago) it hovers by and does not bite, until it is hurt
+        if (IsLuredBy(target) || IsTamed || IsPerched || _biteCooldown > 0f || dist > WildlifeConfig.DragonflyDartRangeBlocks
             || !SeesTarget(Position, target, chunks))
             return Vector3.Zero;
 
@@ -125,6 +126,12 @@ public sealed class Dragonfly : FlyingAnimal
     /// <inheritdoc />
     protected override void FlyToward(IMobTarget? target, Vector3? wander, float deltaTime, ChunkManager chunks)
     {
+        if (target != null && IsLuredBy(target) && !Animation.IsPlaying(BiteClip))
+        {
+            Fly(LureSpot(target), chasing: true, MoveFactor, deltaTime, chunks);
+            return;
+        }
+
         if (target != null)
         {
             var darting = Animation.IsPlaying(BiteClip);
@@ -136,8 +143,25 @@ public sealed class Dragonfly : FlyingAnimal
         Fly(wander, chasing: false, (wander == null ? 1f : MobConfig.MobWanderSpeedFactor) * MoveFactor, deltaTime, chunks);
     }
 
+    /// <summary>
+    /// Whether <paramref name="target"/> holds it off with food: it holds out one of the dragonfly's foods
+    /// (<see cref="EntityType.Tame"/>), or the dragonfly was fed a moment ago, and it was not hurt lately
+    /// (<see cref="Animal.IsSoured"/>). A lured dragonfly hovers in front of the holder instead of biting.
+    /// </summary>
+    public bool IsLuredBy(IMobTarget target) =>
+        !IsSoured && (IsFedCalm || Type.Tame?.Accepts(target.HeldItem) == true);
+
+    /// <summary>Where a lured dragonfly holds itself: <see cref="TamingConfig.LureHoldBlocks"/> in front of the
+    /// holder's eye, level with it, on the line between them.</summary>
+    public Vector3 LureSpot(IMobTarget target)
+    {
+        var away = new Vector3(Position.X - target.Eye.X, 0f, Position.Z - target.Eye.Z);
+        away = away.LengthSquared() > 1e-4f ? Vector3.Normalize(away) : Vector3.UnitX;
+        return target.Eye + away * TamingConfig.LureHoldBlocks;
+    }
+
     /// <inheritdoc />
-    public override bool TryTakeStrike() => Animation.ConsumeEvent(ImpactEvent);
+    public override bool TryTakeStrike() => !IsTamed && Animation.ConsumeEvent(ImpactEvent);
 
     /// <inheritdoc />
     public override bool StrikeReaches(Vector3 eye) => InBiteReach(Position, eye);

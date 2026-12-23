@@ -27,6 +27,12 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     /// <summary>Whether it wears boots.</summary>
     public bool FeetCovered { get; set; }
 
+    /// <summary>The item it holds out (0 empty-handed).</summary>
+    public ushort HeldItem { get; set; }
+
+    /// <summary>The key a tamed animal knows it by (empty, as the local player's, unless a test names it).</summary>
+    public string Name { get; set; } = "";
+
     /// <summary>Whether it swims in the water.</summary>
     public bool IsInWater { get; set; }
 

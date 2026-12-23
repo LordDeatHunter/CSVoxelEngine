@@ -257,6 +257,7 @@ internal static class ItemLoader
                 HeldModel: heldModel,
                 SpriteInHand: definition.SpriteInHand,
                 ModelInHand: definition.ModelInHand,
+                Single: definition.Single,
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
                 ShotOnly: definition.ShotOnly,

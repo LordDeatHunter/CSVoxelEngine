@@ -417,6 +417,9 @@ public sealed class ItemDefinition
     /// </summary>
     public bool ModelInHand { get; set; }
 
+    /// <summary>Carried one to a slot, apart from its kind, instead of stacking (<see cref="Items.Item.Single"/>).</summary>
+    public bool Single { get; set; }
+
     /// <summary>
     /// Optional Blockbench project (a path like <see cref="Texture"/>, e.g.
     /// <c>assets/models/item/javelin.bbmodel</c>) the item is drawn as in the world: in a hand, thrown and

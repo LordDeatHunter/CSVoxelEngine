@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Chunks;
+using VoxelEngine.Entities.Posing;
+using VoxelEngine.Entities.Taming;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -75,7 +77,140 @@ public abstract class Animal : RealmMob
     {
         base.TakeDamage(amount);
         if (amount > 0 && _sleep != null && _sleep.Rouse()) ApplySleep();
+        // A blow sours a wild one on the food it is shown, and ends the calm a feeding bought
+        if (amount <= 0 || IsTamed) return;
+        _souredSeconds = TamingConfig.ProvokedSeconds;
+        _fedCalmSeconds = 0f;
     }
+
+    /// <summary>The rig part a mount's saddle is modeled as (under its torso): drawn only while it wears one.</summary>
+    public const string SaddlePart = "saddle";
+
+    private float _fedCalmSeconds;
+    private float _souredSeconds;
+
+    /// <summary>What taming made of it (owner, saddle, stay, rider), or null while it is wild (<see cref="Taming.Taming"/>).</summary>
+    public TameBond? Bond { get; private set; }
+
+    /// <summary>Whether a player tamed it.</summary>
+    public bool IsTamed => Bond != null;
+
+    /// <summary>Whether it wears a saddle.</summary>
+    public bool IsSaddled => Bond is { Saddled: true };
+
+    /// <summary>Whether somebody rides it: its rider moves it (<see cref="Carry"/>) and its own AI rests.</summary>
+    public bool IsRidden => Bond is { Ridden: true };
+
+    /// <inheritdoc />
+    public override bool IsKept => Bond != null;
+
+    /// <summary>Whether it was fed a moment ago, which calms a wild one (a dragonfly does not bite the feeding hand).</summary>
+    public bool IsFedCalm => _fedCalmSeconds > 0f;
+
+    /// <summary>Whether it was hurt lately, which makes a wild one deaf to the food it is shown (it is no lure then).</summary>
+    public bool IsSoured => _souredSeconds > 0f;
+
+    /// <summary>Starts the calm a feeding buys a wild animal (<see cref="TamingConfig.FedCalmSeconds"/>).</summary>
+    public void NoteFed() => _fedCalmSeconds = TamingConfig.FedCalmSeconds;
+
+    /// <summary>Counts the calm and the grudge down; the manager calls it once a frame for each animal.</summary>
+    public void TickBond(float deltaTime)
+    {
+        _fedCalmSeconds = MathF.Max(0f, _fedCalmSeconds - deltaTime);
+        _souredSeconds = MathF.Max(0f, _souredSeconds - deltaTime);
+    }
+
+    /// <summary>Tames it to the player keyed <paramref name="owner"/> (<see cref="TameBond.Owner"/>): from now on it heeds
+    /// no player as prey or threat, follows its owner and is kept (<see cref="Mob.IsKept"/>).</summary>
+    public void Tame(string owner)
+    {
+        Bond = new TameBond(owner);
+        _souredSeconds = 0f;
+        OnTamed();
+    }
+
+    /// <summary>Called once it is tamed, to drop whatever wild state it was in (a flight, an attack). Nothing by default.</summary>
+    protected virtual void OnTamed()
+    {
+    }
+
+    /// <summary>Puts back the bond a save recorded.</summary>
+    internal void RestoreBond(string owner, bool saddled, bool staying) =>
+        Bond = new TameBond(owner) { Saddled = saddled, Staying = staying };
+
+    /// <summary>A client's mirror takes the server's bond: its <see cref="TameBond.NetFlags"/> (0 wild) and the
+    /// connected player ids of its owner and rider.</summary>
+    public void MirrorBond(byte flags, int ownerId, int riderId)
+    {
+        if ((flags & TameBond.TamedBit) == 0)
+        {
+            Bond = null;
+            return;
+        }
+        (Bond ??= new TameBond("")).Mirror(flags, ownerId, riderId);
+    }
+
+    /// <summary>Puts it at <paramref name="center"/> at once, at rest (a tamed animal turning up beside its owner).</summary>
+    public void TeleportTo(Vector3 center)
+    {
+        Position = center;
+        SetVelocity(Vector3.Zero);
+    }
+
+    /// <summary>A blow it shrugs off (a player's, on a tamed animal): a jolt of its body, no harm and no grudge.</summary>
+    public void Flinch() => KickBody(2f);
+
+    /// <inheritdoc />
+    public override Vector3? AimPointFrom(Vector3 from) => IsRidden ? null : base.AimPointFrom(from);
+
+    /// <summary>Mends <paramref name="hp"/> health, up to its pool.</summary>
+    public void Mend(int hp) => Health = Math.Min(MaxHealth, Health + Math.Max(0, hp));
+
+    /// <summary>Its rider's motion put it at <paramref name="center"/>, moving with <paramref name="velocity"/>,
+    /// facing <paramref name="facing"/>, on the ground or not: it takes that pose and its gait follows. Its clocks and
+    /// clips advance once a frame in <see cref="TickRidden"/>, however often its rider moves it.</summary>
+    public void Carry(Vector3 center, Vector3 velocity, float facing, bool grounded)
+    {
+        TakeCarriedPose(center, velocity, facing, grounded);
+        ChooseGait();
+        OnCarried(grounded);
+    }
+
+    /// <summary>Whether this side's own player rides it, so this side moves it (<see cref="Player.Riding.RideSession"/>):
+    /// a client's mirror then stops gliding toward the server's snapshots.</summary>
+    public bool IsCarriedHere { get; set; }
+
+    /// <inheritdoc />
+    public override void Shove(Vector3 direction, float speed)
+    {
+        // Its rider holds it: no shove, no knockback
+        if (!IsRidden) base.Shove(direction, speed);
+    }
+
+    /// <summary>A frame of a ridden animal: its clocks, clips and lean, never its AI.</summary>
+    public void TickRidden(float deltaTime)
+    {
+        TickCarried(deltaTime);
+        ChooseGait();
+    }
+
+    /// <summary>Called on each carried frame with its footing, for a species whose clips follow it (a flyer settling
+    /// on the ground and lifting off). Nothing by default.</summary>
+    protected virtual void OnCarried(bool grounded)
+    {
+    }
+
+    /// <inheritdoc />
+    public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
+    {
+        base.PosePartsAt(skeleton, root, parts);
+        // The saddle is part of the model: shrunk to a point unless it is worn, in every pass that poses the rig
+        if (!IsSaddled && skeleton.IndexOf(SaddlePart) is >= 0 and var saddle)
+            parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
+    }
+
+    // A part hidden by shrinking it about its pivot: far under a pixel, never degenerate
+    private const float HiddenPartScale = 1e-4f;
 
     private bool IsDisturbedBy(IReadOnlyList<IMobTarget> targets)
     {

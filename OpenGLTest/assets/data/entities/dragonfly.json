@@ -8,5 +8,11 @@
   // It hunts through the corpse blooms' clouds unharmed
   "immune": ["poison"],
   "loot": "dragonfly",
-  "model": "assets/models/entity/dragonfly.bbmodel"
+  "model": "assets/models/entity/dragonfly.bbmodel",
+  // Raw meat of the land tames it, and held out it lures one that hunts the holder: it hovers near and does not bite
+  // (Dragonfly, Entities/Taming)
+  "tame": { "items": "#raw_meat", "chance": 0.25 },
+  // Saddled, its owner flies it: where the rider looks, Space up, Shift down, never more than "ceiling" blocks over the
+  // ground under it (so the sky islands stay a climb)
+  "mount": { "kind": "flying", "seat": [0, 15.3, 0], "speed": 11, "climb": 5, "ceiling": 12 }
 }

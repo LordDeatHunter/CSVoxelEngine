@@ -127,8 +127,8 @@ public sealed class Deer : Animal
 
     /// <inheritdoc />
     public override bool Heeds(IReadOnlyList<IMobTarget> targets) =>
-        IsFleeing || NearestThreatSquared(targets)
-        <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks;
+        !IsTamed && (IsFleeing || NearestThreatSquared(targets)
+            <= _tuning.AlertRangeBlocks * _tuning.AlertRangeBlocks);
 
     /// <summary>Throws, naming the model file, unless the model is a four-legged rig on the humanoid group
     /// names with idle, walk, run, graze and alert clips.</summary>
@@ -143,7 +143,15 @@ public sealed class Deer : Animal
     public override void TakeDamage(int amount)
     {
         base.TakeDamage(amount);
-        if (amount > 0) Bolt();
+        // A tamed one never runs from its people
+        if (amount > 0 && !IsTamed) Bolt();
+    }
+
+    /// <inheritdoc />
+    protected override void OnTamed()
+    {
+        _fleeSeconds = 0f;
+        Animation.CutAction();
     }
 
     /// <inheritdoc />

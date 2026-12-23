@@ -692,6 +692,8 @@ public class World
             Persistence = new WorldPersistence(this, saveStore, _chunkManager, _dropManager, _slimes, _goblins, _hellMobs, _skyMobs, _wildlife, _caveMobs, _skeletons,
                 _kings, _sandworms, _health, serverMode, savedPlayer, savedEntities, _campfires, _querns, _kilns, _casting, savedStations,
                 new InFlightSaves(_tntManager, _falling, Throws.Thrown, _toppling));
+            // A tamed animal out of every player's play is set aside whole, never faded (a client mirrors only)
+            if (!clientMode && _wildlife != null) _wildlife.ParkTamed = Persistence.Park;
             Pickup = new DropPickup(this, _dropManager, _chunkManager, _goblins, _fire, serverMode, clientMode);
             WaystoneTravel = new WaystoneTravel(Camera, LocalPlayer, _chunkManager);
             // Status effects convert cells only where the world is authoritative: a client's effects

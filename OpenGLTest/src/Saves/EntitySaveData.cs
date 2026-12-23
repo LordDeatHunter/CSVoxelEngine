@@ -98,6 +98,21 @@ public sealed class EntitySaveData
         /// <summary>A skeleton's outfit code (<see cref="SkeletonOutfit.Code"/>); absent, as in a file saved before
         /// skeletons wore armor, restores bare bones. Its role is its <see cref="Type"/>.</summary>
         public int? Outfit { get; set; }
+
+        /// <summary>A tamed animal's bond (<see cref="Entities.Taming.TameBond"/>): its owner, saddle and stay; absent for a
+        /// wild mob. Its ride is not saved.</summary>
+        public TameData? Tame { get; set; }
+    }
+
+    /// <summary>What a tamed animal keeps across a save.</summary>
+    public sealed class TameData
+    {
+        /// <summary>The owner's player name; empty for a pet tamed in a singleplayer world.</summary>
+        public string? Owner { get; set; }
+
+        public bool Saddled { get; set; }
+
+        public bool Stay { get; set; }
     }
 
     /// <summary>One item drop lying (or falling) in the world.</summary>

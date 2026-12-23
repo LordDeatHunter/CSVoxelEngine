@@ -118,6 +118,10 @@ public abstract class Item
     /// JSON <c>modelInHand</c>: a crucible is carried as its bowl. The sprite stays the icon and the drop.</summary>
     public bool ModelInHand { get; internal init; }
 
+    /// <summary>JSON <c>single</c>: every one is carried apart, one to a slot (a saddle), in the tools' pool, instead of
+    /// stacking with its kind.</summary>
+    public bool Single { get; internal init; }
+
     /// <summary>Whether the item declares a <c>tool</c> block and therefore mines as a tool
     /// rather than at the bare-hand baseline. Membership in tool tags comes from the tag
     /// files, not from this flag.</summary>
@@ -300,7 +304,7 @@ public abstract class Item
     /// <summary>Which inventory pool this item stores into. Replaces the old
     /// <c>UseResultId != 0 || MaxDurability > 0</c> probe in <c>Inventory.CategoryOf</c>.</summary>
     public virtual InventoryCategory StorageCategory =>
-        UseResultId != 0 || MaxDurability > 0 ? InventoryCategory.Tools : InventoryCategory.Misc;
+        UseResultId != 0 || MaxDurability > 0 || Single ? InventoryCategory.Tools : InventoryCategory.Misc;
 
     /// <summary>Which panel tab lists this item (<see cref="InventoryTabs"/>), apart from the pool it is stored in.</summary>
     public virtual InventoryCategory TabCategory => StorageCategory;
@@ -422,6 +426,7 @@ public abstract class Item
         HeldModel = spec.HeldModel;
         SpriteInHand = spec.SpriteInHand;
         ModelInHand = spec.ModelInHand;
+        Single = spec.Single;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;

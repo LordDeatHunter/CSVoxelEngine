@@ -258,7 +258,11 @@ internal sealed class ClientMirror
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // A realm mob's attack count moving means the server started an attack: play its clip
                 if (existing is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
-                if (existing is Animal animal) animal.MirrorNetPosture((byte)entry.ItemId);
+                if (existing is Animal animal)
+                {
+                    animal.MirrorNetPosture((byte)entry.ItemId);
+                    animal.MirrorBond(entry.Bond.Flags, entry.Bond.OwnerId, entry.Bond.RiderId);
+                }
                 if (existing is Goblin goblin) goblin.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
                 if (existing is Sandworm worm) worm.MirrorPhase(PhaseOf(entry.Ammo));
@@ -678,7 +682,11 @@ internal sealed class ClientMirror
         mob?.Effects.SetMirrorMask(entry.Effects);
         // The first count only sets it: an attack already under way when first seen is not replayed
         if (mob is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
-        if (mob is Animal spawned) spawned.MirrorNetPosture((byte)entry.ItemId);
+        if (mob is Animal spawned)
+        {
+            spawned.MirrorNetPosture((byte)entry.ItemId);
+            spawned.MirrorBond(entry.Bond.Flags, entry.Bond.OwnerId, entry.Bond.RiderId);
+        }
         if (mob is Goblin sleeper)
         {
             if ((entry.ItemId & Goblin.DormantNetBit) != 0) sleeper.FinishSpawn();

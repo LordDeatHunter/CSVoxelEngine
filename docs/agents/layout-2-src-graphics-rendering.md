@@ -500,6 +500,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   health and mana (singleplayer and a server's players share the order)
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
+      Riding/                  # riding a mount (see "Riding" in player-systems.md): StandingSpot (a free spot to stand near a
+                               #   point: a dismount, a pet turning up beside its owner)
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,

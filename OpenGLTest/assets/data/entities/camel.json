@@ -7,5 +7,10 @@
   "attitude": "neutral",
   "hp": 30,
   "loot": "camel",
-  "model": "assets/models/entity/camel.bbmodel"
+  "model": "assets/models/entity/camel.bbmodel",
+  // Dates win it over: each one fed has this chance to tame it (Entities/Taming, player-systems.md "Taming and mounts")
+  "tame": { "items": "item/date", "chance": 0.34 },
+  // Saddled, its owner rides it over the ground: faster than a sprint, up whole blocks, a short jump, poor afloat. The seat
+  // is the saddle's top in model units (its "saddle" group, shown only while worn)
+  "mount": { "kind": "ground", "seat": [0, 34.9, 2.4], "speed": 15, "jump": 10, "stepUp": 1.05, "swim": 0.35 }
 }

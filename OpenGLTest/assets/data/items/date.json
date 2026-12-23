@@ -1,0 +1,9 @@
+{
+  // A date off a desert palm: food that restores a little health, one per use, and what tames a camel
+  // (entities/camel.json's tame).
+  "name": "Date",
+  "description": "Hold right-click to eat it. Camels love them.",
+  "texture": "assets/textures/items/date.png",
+  "use": { "action": "heal", "seconds": 0.8 },
+  "heals": 8
+}

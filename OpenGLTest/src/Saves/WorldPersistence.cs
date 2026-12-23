@@ -241,6 +241,9 @@ internal sealed class WorldPersistence
             var center = new Vector3(p[0], p[1], p[2]);
             if (!IsCellLoaded(center))
                 continue;
+            // A tamed animal set aside (Park) comes back only over loaded ground with a player near
+            if (mob.Tame != null && (!IsCellLoaded(center - new Vector3(0f, 3f, 0f)) || !PlayerNear(center)))
+                continue;
 
             // A forced spawn, bounded by the hard cap rather than the natural one: a save only holds
             // mobs that lived together (splits may have taken them past the natural cap) plus entries
@@ -260,6 +263,8 @@ internal sealed class WorldPersistence
                 spawned.SetDanger(tier, champion, trait);
             }
             spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, velocity);
+            if (mob.Tame is { } tame && spawned is Animal animal)
+                animal.RestoreBond(tame.Owner ?? "", tame.Saddled, tame.Stay);
             _pendingMobs.RemoveAt(i);
         }
 
@@ -294,13 +299,15 @@ internal sealed class WorldPersistence
         if (!(_entityRestoreTimer >= SaveConfig.EntityRestoreTimeoutSeconds)
             || (_pendingMobs.Count <= 0 && _pendingDrops.Count <= 0)) return;
 
+        // A tamed animal is never discarded: it waits for its owner's return however long that takes
         var discardedDrops = _pendingDrops.RemoveAll(drop => drop.Instance == null);
-        if (_pendingMobs.Count == 0 && discardedDrops == 0) return;
-        Log.Warn($"Entity save: discarded {_pendingMobs.Count} mob(s), {discardedDrops} drop(s) whose chunks never loaded or that a full cap kept out");
-        foreach (var mob in _pendingMobs)
+        var discardedMobs = _pendingMobs.FindAll(mob => mob.Tame == null);
+        if (discardedMobs.Count == 0 && discardedDrops == 0) return;
+        Log.Warn($"Entity save: discarded {discardedMobs.Count} mob(s), {discardedDrops} drop(s) whose chunks never loaded or that a full cap kept out");
+        foreach (var mob in discardedMobs)
             if (TowerFloorOf(mob) is { } floor)
                 _discardedTowerSkeletons.Add(OwedSkeleton.At(floor, SavedBodyCenter(mob)));
-        _pendingMobs.Clear();
+        _pendingMobs.RemoveAll(mob => mob.Tame == null);
     }
 
     /// <summary>How many saved skeletons bound to <paramref name="floor"/> still wait for a restore; they count
@@ -330,6 +337,24 @@ internal sealed class WorldPersistence
             if (mob.Type != null && SkeletonKingManager.HeightOf(mob.Type) > 0f
                 && mob.TowerCell is { Length: 2 } cell && cell[0] == tower.CellX && cell[1] == tower.CellZ)
                 return true;
+        return false;
+    }
+
+    /// <summary>Sets a tamed animal that left every player's play aside, whole, as a pending saved entry: it is saved with
+    /// the world and comes back once a player is near it again (<see cref="RestorePendingEntities"/>), never discarded.</summary>
+    internal void Park(Animal animal) => _pendingMobs.Add(MobSaveCodec.Capture(animal, null));
+
+    // Whether a player the mobs see stands within the parked animals' return distance of a point
+    private bool PlayerNear(Vector3 at)
+    {
+        var targets = _world.Director.RefreshTargets();
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var eye = targets[i].Eye;
+            var dx = eye.X - at.X;
+            var dz = eye.Z - at.Z;
+            if (dx * dx + dz * dz <= TamingConfig.ParkedReturnBlocks * TamingConfig.ParkedReturnBlocks) return true;
+        }
         return false;
     }
 

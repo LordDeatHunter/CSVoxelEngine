@@ -281,6 +281,7 @@ internal sealed class LocalPlayer
         Camera.GearWaterSight = Inventory.Equipment.Has(GearAbility.ClearWaterSight);
         Camera.IsWispFriend = Inventory.Equipment.Has(GearAbility.WispFriend);
         Camera.FeetCovered = Inventory.Equipment.Wears(GearSlot.Feet);
+        Camera.HeldItem = Inventory.SelectedCount > 0 ? Inventory.SelectedBlockId : (ushort)0;
     }
 
     /// <summary>

@@ -588,6 +588,10 @@ public abstract class Mob
         HitsTaken++;
     }
 
+    /// <summary>Whether a player keeps the mob (a tamed animal): it never despawns, and the natural caps leave it out
+    /// (<see cref="IMobPopulation.LivingKept"/>). False by default.</summary>
+    public virtual bool IsKept => false;
+
     /// <summary>Whether the mob is in the middle of an attack (a swing, a throw, a bite): a blow that lands now
     /// still hurts it but does not knock it back, so a hit never cancels the attack. False by default.</summary>
     public virtual bool IsMidAttack => false;

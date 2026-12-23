@@ -327,6 +327,8 @@ OpenGLTest/
                                #   the deer's and the boars' bodies, speeds and temper
       FreshwaterFishConfig.cs  # the trout and the catfish: spawn weight, body, cruise, hover band, water depth, school
       KingCrabConfig.cs        # the King Crab miniboss: spawn weight, body, gait, notice, pinch, slam, guard
+      TamingConfig.cs          # taming and riding: the feeding calm and the grudge, the lure distance, following, parking,
+                               #   the mount reach, the ride's accelerations and gravity, the server's ride slack
       SpawnBoostConfig.cs      # the spawn boosts: the place judge's cadence and radii, each boost's interval, headroom, ring and group
       MobConfig.cs             # mob caps and shared mob rules (flight's probes, arrival and wander rise), layer difficulty, hell and sky mobs, slimes, goblins (flee, dodge, pack, torches, notice
                                #   pip, cave weights), the cave mobs and their depth tier, healthbars, damage numbers, the realm layer
@@ -411,6 +413,7 @@ OpenGLTest/
                                #   Reset in order and serves the public lookups (RequireBlock, recipes, tags, ...)
       ContentFiles.cs          # the one JsonSerializerOptions, JSON file listing and reading, name -> id resolution
       EntityLoader.cs          # data/entities -> EntityRegistry (hp, loot table, the parsed .bbmodel, the held item)
+      TamingParser.cs          # an entity file's "tame" and "mount" objects -> TameSpec and MountSpec
       ItemLoader.cs            # data/items -> ItemRegistry (use, tool, display, spritesheet); the item-use check
       BowParser.cs             # an item's bow object -> BowProfile (ammo, speed, damage, the string's tips in sprite texels)
       RodParser.cs             # an item's rod and bait objects -> RodProfile (cast speed, line, the held model's tip) and BaitProfile
@@ -802,6 +805,10 @@ OpenGLTest/
         SquashPose.cs          # a pose with one bone squashed over it, its children kept their size (a sky jellyfish's bell)
         ChainFollow.cs         # GL-free: the follow-the-leader step of a body chain with its bend limit (sandworm)
       SkyMobs/                 # the sky islands' mobs (see "Sky mobs"): the shared base, the two kinds, the zone difficulty
+      Taming/                  # taming and mounts (see "Taming and mounts"): TameSpec and MountSpec (an entity file's tame and mount),
+                               #   TameBond (owner, saddle, stay, rider, the net flags), Taming (what a click on an animal does,
+                               #   one feeding), TamingInteraction (the right-click on an animal), PetFollow (follow the owner),
+                               #   MountItems (the saddle's item name)
       Wildlife/                # the animals of the wild (see "Wildlife"): WildlifeSpecies and WildlifeSpeciesInfo (the one table, a row per species), Animal (heeding, idle habits, gaits, sleep), Deer and GrazerTuning (the deer and its kin: mountain goat, snow hare, penguin), Rat (the hostile cave rat and plague rat: run in, bite, back off), Bird and BirdTuning (the shy birds: owl, seagull, parrot, and the duck, which floats; they flee), IItemThief and PrizeErrand (the item thieves' shared errand: crow, seagull), PerchSearch (the tree-top and open-water perch searches), WaterStrider (the skater of the water's surface), Squirrel and TrunkClimb (the trunk climber and its rules), Earthworm (turned up by mined earth, leashed to its patch), Tumbleweed (the ball the wind rolls, a blow in a storm), Bat (the bat and the roosting cave bat), Hummingbird and NectarVisit (the flower round), WindSeed (the sky meadows' drifter),
                                #   AnimalSleep (one animal's bedtime, drowsiness and startled wake-ups, GL-free), the
                                #   WildlifeSpecies table, Deer (watches, bolts, grazes), Boar (neutral until

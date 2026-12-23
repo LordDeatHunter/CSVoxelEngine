@@ -124,6 +124,12 @@ public sealed class EntityType
 
     /// <summary>The factor on every blow the kind deals (the entity file's <c>damage</c>); 1 by default.</summary>
     public float DamageFactor { get; init; } = 1f;
+
+    /// <summary>What tames the kind (the entity file's <c>tame</c>), or null for a kind never tamed.</summary>
+    public Taming.TameSpec? Tame { get; init; }
+
+    /// <summary>How the kind carries a rider (the entity file's <c>mount</c>), or null for one nobody rides.</summary>
+    public Taming.MountSpec? Mount { get; init; }
 }
 
 /// <summary>

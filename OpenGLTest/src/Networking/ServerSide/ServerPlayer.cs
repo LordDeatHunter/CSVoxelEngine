@@ -283,6 +283,12 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Whether this player's worn gear makes the fire wisps friendly (<see cref="GearAbility.WispFriend"/>).</summary>
     public bool IsWispFriend => Inventory.Equipment.Has(GearAbility.WispFriend);
 
+    /// <inheritdoc />
+    public ushort HeldItem => Inventory.SelectedCount > 0 ? Inventory.SelectedBlockId : (ushort)0;
+
+    /// <inheritdoc />
+    int IMobTarget.PlayerId => Id;
+
     /// <summary>Whether this player wears boots (<see cref="GearSlot.Feet"/>).</summary>
     public bool FeetCovered => Inventory.Equipment.Wears(GearSlot.Feet);
 

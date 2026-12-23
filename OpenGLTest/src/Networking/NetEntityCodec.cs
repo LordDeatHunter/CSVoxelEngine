@@ -29,6 +29,11 @@ public static class NetEntityCodec
         writer.Write(entity.Guard);
         if (entity.Kind == NetEntityKind.Drop)
             writer.WriteBytes(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(entity.Instance));
+        if (!NetEntity.TryGetWildlife(entity.Kind, out _)) return;
+        writer.Write(entity.Bond.Flags);
+        if (entity.Bond.Flags == 0) return;
+        writer.Write(entity.Bond.OwnerId);
+        writer.Write(entity.Bond.RiderId);
     }
 
     /// <summary>Reads one entry written by <see cref="Write"/>.</summary>
@@ -47,7 +52,10 @@ public static class NetEntityCodec
         var guard = reader.ReadByte();
         var instance = kind == NetEntityKind.Drop
             ? System.Text.Json.JsonSerializer.Deserialize<Saves.PlayerSaveData.ToolData>(reader.ReadBytes()) : null;
-        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger, guard);
+        var bond = default(NetBond);
+        if (NetEntity.TryGetWildlife(kind, out _) && reader.ReadByte() is var flags and not 0)
+            bond = new NetBond(flags, reader.ReadInt(), reader.ReadInt());
+        return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger, guard, bond);
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

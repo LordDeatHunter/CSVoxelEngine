@@ -166,6 +166,9 @@ public class Camera : IMobTarget
     /// <summary>Whether boots are worn (the <see cref="GearSlot.Feet"/> slot holds something); set once a frame by
     /// the local player, read through <see cref="IMobTarget"/> by what would touch bare feet.</summary>
     public bool FeetCovered { get; internal set; }
+    /// <summary>The item in the local player's selected slot (0 for none); set once a frame by the local player, read
+    /// through <see cref="IMobTarget"/> by a wild animal its food lures.</summary>
+    public ushort HeldItem { get; internal set; }
     public float GroundFriction { get; private set; } = BlockType.DefaultFriction;
     public Vector2 HorizontalVelocity => _physics.HorizontalVelocity;
     /// <summary>The body's velocity in blocks/s: <see cref="HorizontalVelocity"/> and <see cref="VerticalVelocity"/> together.</summary>

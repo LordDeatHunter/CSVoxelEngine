@@ -110,6 +110,35 @@ public sealed class EntityDefinition
     /// is 1.</summary>
     public float? Damage { get; set; }
 
+    /// <summary>What tames the kind: <c>{"items", "chance"}</c>, <c>items</c> an item name, an item tag as
+    /// <c>"#tag"</c>, or a list of either (<see cref="Entities.EntityType.Tame"/>).</summary>
+    public TameDefinition? Tame { get; set; }
+
+    /// <summary>How the kind carries a rider (<see cref="Entities.EntityType.Mount"/>).</summary>
+    public MountDefinition? Mount { get; set; }
+
+    public sealed class TameDefinition
+    {
+        public JsonElement? Items { get; set; }
+        public float? Chance { get; set; }
+    }
+
+    public sealed class MountDefinition
+    {
+        /// <summary><c>ground</c> or <c>flying</c>.</summary>
+        public string? Kind { get; set; }
+
+        /// <summary>The top of the saddle in the unanimated model, in model units (16 a block).</summary>
+        public float[]? Seat { get; set; }
+
+        public float? Speed { get; set; }
+        public float? Jump { get; set; }
+        public float? Climb { get; set; }
+        public float? StepUp { get; set; }
+        public float? Swim { get; set; }
+        public float? Ceiling { get; set; }
+    }
+
     /// <summary>The <c>held</c> object: the item, the rig group whose hand holds it and how it sits there.</summary>
     public sealed class HeldDefinition
     {
