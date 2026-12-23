@@ -269,6 +269,12 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `SURFACE` mode (`DEV_STUDIO_PLAYER_ANIM=surface`) previews it, `SurfaceFloatPoseTests`
   locks it down and `visual-examples/water-depth.json` (`VOXEL_TIME=147`) films a poured puddle (wade),
   the deep sea's float, a stroke hop and a dive (swim) from the shoulder camera.
+- **Riding** (`Posing/RidePose.cs`, `PlayerModel.SetRide`): a rider sits astride, thighs forward and spread down the
+  mount's sides (`BodyPartMatrices` rolls each thigh out by `RidePose.LegSpread`), knees bent and both hands forward
+  on the reins; a flyer's rider tucks its knees higher and leans well forward over the neck. The pose eases in and out
+  (`RidePose.Step`, a damp) and is laid over the gait after the swim pose (`PoseBuilder`). The local player gets it from
+  `Camera.Ride` and a remote one from its mount's bond (`RemotePlayer.Ride`); DevStudio's `RIDE` and `FLY RIDE` modes
+  preview both.
 - **Player model** (`PlayerModel.cs`): the existing `Pose` is post-processed by `SwimPose.ApplySwim` and
   `SecondaryMotion.ApplyMods` (`ComputeMods`): a landing dip spring (knees, hips, torso, root drop), crouch
   (`Update(..., sneaking:)`), a swim stroke (`swimming:`), the hit flinch (`Hurt(fromFront)`), torso

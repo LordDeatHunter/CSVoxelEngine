@@ -533,8 +533,18 @@ public class Camera : IMobTarget
     /// <param name="platforms">The live mobs; the body stands on the platforms among them
     /// (<see cref="MobPlatforms"/>). Null for none.</param>
     public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
-        IReadOnlyList<Mob>? platforms = null) =>
-        _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
+        IReadOnlyList<Mob>? platforms = null)
+    {
+        // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride)
+        if (Ride is { } ride) ride.Update(this, deltaTime, keyboard, chunkManager);
+        else _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
+    }
+
+    /// <summary>The mount the player rides, or null on foot (<see cref="Riding.Rides"/>).</summary>
+    internal Riding.RideSession? Ride { get; set; }
+
+    /// <summary>Drops the physics' built-up motion (a ride starting or ending).</summary>
+    internal void ResetMotion() => _physics.ResetMotion();
 
     /// <summary>Whether the body stands on a platform mob (<see cref="MobPlatforms"/>), which cushions its landing.</summary>
     public bool IsOnPlatform => _physics.IsOnPlatform;

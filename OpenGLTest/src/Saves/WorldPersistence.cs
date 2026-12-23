@@ -415,7 +415,8 @@ internal sealed class WorldPersistence
         if (_serverMode)
             return CaptureHostedPlayer();
 
-        var pos = Camera.Position;
+        // A rider is saved standing beside its mount: the ride itself is not saved
+        var pos = _world.Rides.StandingEye();
         return new PlayerSaveData
         {
             Position = LocalPlayer.SpawnSettled ? [pos.X, pos.Y, pos.Z] : null,

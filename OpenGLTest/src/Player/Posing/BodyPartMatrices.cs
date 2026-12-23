@@ -166,9 +166,10 @@ internal sealed class BodyPartMatrices
             * Matrix4x4.CreateTranslation(pivot - Pivot("Torso") + _model.ShoulderPull(pivot.X > 0f)
                 + new Vector3(pivot.X > 0f ? -1f : 1f, 0f, 0f) * LimbFrames.ShoulderSocketInward * LimbFrames.SocketWeight(upper)) * torsoFrame;
 
-        // The legs turn back against the body's twist so the feet stay planted.
+        // The legs turn back against the body's twist so the feet stay planted, and out to the sides astride a mount
         Matrix4x4 Thigh(Vector3 pivot, float hip) =>
             Matrix4x4.CreateFromAxisAngle(swingAxis, hip)
+            * Matrix4x4.CreateRotationZ(MathF.Sign(pivot.X) * _model.Ride.LegSpread)
             * Matrix4x4.CreateRotationY(-mods.RootYaw * SliceMotion.SliceLegCounter)
             * Matrix4x4.CreateTranslation(pivot) * root;
 

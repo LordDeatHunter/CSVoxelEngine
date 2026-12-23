@@ -253,14 +253,16 @@ internal sealed class ClientMirror
                 // two snapshots, and that drop is what its damage number floats
                 var before = existing.Health;
                 MirrorDanger(existing, entry.Danger);
-                existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
+                // The mount this client rides goes where its own ride puts it, not where the server last saw it
+                if (existing is Animal { IsCarriedHere: true } carried) carried.NetworkSetHealth(entry.Health);
+                else existing.NetworkSetState(entry.Position, entry.Yaw, entry.Health, entry.Velocity);
                 existing.MirrorGuard(entry.Guard);
                 existing.Effects.SetMirrorMask(entry.Effects);
                 // A realm mob's attack count moving means the server started an attack: play its clip
                 if (existing is RealmMob realm) realm.MirrorAttackCount(entry.Ammo);
                 if (existing is Animal animal)
                 {
-                    animal.MirrorNetPosture((byte)entry.ItemId);
+                    if (!animal.IsCarriedHere) animal.MirrorNetPosture((byte)entry.ItemId);
                     animal.MirrorBond(entry.Bond.Flags, entry.Bond.OwnerId, entry.Bond.RiderId);
                 }
                 if (existing is Goblin goblin) goblin.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);

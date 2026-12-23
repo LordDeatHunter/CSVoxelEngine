@@ -389,6 +389,7 @@ internal sealed class LocalPlayer
         var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing
                         || ledge.IsActive;
         Player.SetLedge(ledge.IsActive ? ledge.Progress : null, ledge.Grip.WallYaw, Camera.Yaw);
+        Player.SetRide(Camera.Ride?.Spec.Kind);
         // A ledge caught grips it with a leathery creak (the others hear it from the hold's report, ClientMirror)
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);
@@ -644,7 +645,7 @@ internal sealed class LocalPlayer
             FallTracker.DefaultMaxStepBlocks,
             cushioned: Camera.IsOnPlatform || PlayerBodyProbe.LandingCushioned(Camera.Position, chunkManager),
             fallImmune: _health.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive);
+            caught: PlayerBodyProbe.HoldsFall(Camera.Position, chunkManager) || Camera.Ledge.IsActive || Camera.Ride != null);
         // Worn no_fall_damage gear negates the blow inside PlayerHealth.TakeDamage; the landing still counts
         if (damage > 0)
             _health.TakeDamage(damage, DamageSource.Fall);
@@ -662,7 +663,8 @@ internal sealed class LocalPlayer
         _health.UpdateLava(deltaTime, Camera.IsInLava, Camera.IsCreative || Camera.IsFlying);
         _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires),
             Camera.IsCreative || Camera.IsFlying);
-        _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava, Camera.IsCreative || Camera.IsFlying);
+        _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+            Camera.IsCreative || Camera.IsFlying || Camera.Ride != null);
         UpdateCactusContact(deltaTime, chunkManager);
         _health.Update(deltaTime);
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);

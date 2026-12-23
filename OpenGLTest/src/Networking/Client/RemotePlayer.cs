@@ -307,6 +307,12 @@ public sealed class RemotePlayer
     /// down on its death's last frame until the respawn stands it back up.</summary>
     public bool IsDead { get; private set; }
 
+    private (Vector3 Eye, Entities.Taming.MountKind Kind)? _ride;
+
+    /// <summary>Seats the player on a mount this client shows (its eye on the seat and the kind it rides), or lets it
+    /// off (null); set each frame by <see cref="Player.Riding.Rides.PinRemoteRiders"/>.</summary>
+    public void Ride((Vector3 Eye, Entities.Taming.MountKind Kind)? ride) => _ride = ride;
+
     /// <summary><paramref name="chunks"/> is the mirrored world, read for what no flag carries: a body in a rope's
     /// strand that is off the ground climbs (<see cref="PlayerBodyProbe.OnClimbable"/>).</summary>
     public void Update(double deltaTime, ChunkManager? chunks = null)
@@ -318,6 +324,13 @@ public sealed class RemotePlayer
         Model.DeathFall = IsDead ? MathF.Min(1f, Model.DeathFall + dt / RespawnPrompt.DelaySeconds) : 0f;
         var blend = MathF.Min(1f, dt * 15f);
         Eye = Vector3.Lerp(Eye, _target, blend);
+        // A rider sits on its mount as this client shows it, at rest on the seat
+        if (_ride is { } ride)
+        {
+            Eye = ride.Eye;
+            _prev = Eye;
+            _prevY = Eye.Y;
+        }
         Yaw = MathUtils.DampAngle(Yaw, _targetYaw, LookRate, dt);
         Pitch = MathUtils.Damp(Pitch, _targetPitch, LookRate, dt);
 
@@ -349,6 +362,7 @@ public sealed class RemotePlayer
         AdvanceMining(dt);
         Model.SetLook(Yaw, Pitch);
         Model.SetLedge(_ledge?.Progress, _ledge?.WallYaw ?? 0f, Yaw);
+        Model.SetRide(_ride?.Kind);
         // A shield in the offhand is what a guarding player raises; anything else guards with the main hand (a sword)
         var shield = OffhandId != 0 ? ItemRegistry.TryGet(OffhandId)?.Guard : null;
         var guard = shield ?? ItemRegistry.TryGet(HeldId)?.Guard;

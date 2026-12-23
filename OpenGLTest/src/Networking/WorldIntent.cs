@@ -128,6 +128,10 @@ public enum NetIntentKind : byte
     /// player's <see cref="Player.PlayerContext.UseHeld"/>, which pauses a crucible's pour into a mold (protocol 138).
     /// Carries nothing beyond the eye and aim and edits no cell.</summary>
     UseRelease = 27,
+
+    /// <summary>The rider gets off its mount (protocol 147): the server unseats it and stands it on a free spot beside
+    /// the mount (<see cref="Player.Riding.Rides.Dismount"/>). Carries nothing beyond the eye and aim; edits no cell.</summary>
+    Dismount = 28,
 }
 
 /// <summary>Which left-click attack an <see cref="NetIntentKind.Attack"/> intent carries (see
@@ -181,6 +185,7 @@ public enum NetAttackKind : byte
 /// <item><see cref="NetIntentKind.AirJump"/>: nothing beyond the eye and aim.</item>
 /// <item><see cref="NetIntentKind.PickRecipe"/>: the machine's cell and the recipe's index (<see cref="Slot"/>, -1 auto).</item>
 /// <item><see cref="NetIntentKind.UseRelease"/>: nothing beyond the eye and aim.</item>
+/// <item><see cref="NetIntentKind.Dismount"/>: nothing beyond the eye and aim.</item>
 /// </list>
 /// GL-free and content-free.
 /// </summary>
@@ -255,6 +260,9 @@ public readonly record struct WorldIntent(
 
     public static WorldIntent UseRelease(Vector3 eye, Vector3 direction) =>
         new(NetIntentKind.UseRelease, eye, direction);
+
+    public static WorldIntent Dismount(Vector3 eye, Vector3 direction) =>
+        new(NetIntentKind.Dismount, eye, direction);
 
     public static WorldIntent Throw(Vector3 eye, Vector3 direction, float charge01) =>
         new(NetIntentKind.Throw, eye, direction, Charge: charge01);

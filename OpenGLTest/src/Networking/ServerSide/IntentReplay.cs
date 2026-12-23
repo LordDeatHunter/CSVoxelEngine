@@ -245,6 +245,9 @@ internal sealed class IntentReplay
             case NetIntentKind.UseRelease:
                 context.UseHeld = false;
                 return true;
+            // Off the mount, stood beside it; the client stands itself on the same spot
+            case NetIntentKind.Dismount:
+                return _state.World.Rides.Dismount(player.Id);
             case NetIntentKind.PickRecipe:
                 return SideConfigInteraction.IsWrench(player.Inventory.HeldItem)
                        && Vector3.Distance(intent.Eye, intent.Cell + new Vector3(0.5f)) <= World.InteractionReach + 1f

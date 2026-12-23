@@ -502,7 +502,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerModel.cs           # blocky Minecraft-like player model with two-segment limbs: the state owner and facade
                                #   (Update, triggers, GetPose/GetPartMatrix/GetHandAnchorMatrix) over Posing/
       Riding/                  # riding a mount (see "Riding" in player-systems.md): StandingSpot (a free spot to stand near a
-                               #   point: a dismount, a pet turning up beside its owner)
+                               #   point: a dismount, a pet turning up beside its owner), MountMotion (GL-free mount physics:
+                               #   walk, jump, step-up, swim, flight, ceiling, landing), MountMoveRules (the server's judge of a
+                               #   rider's state), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
+                               #   rides: mounting, dismounting, ending, the server's riders, client mirror and remote pinning)
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
@@ -532,6 +535,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         SliceMotion.cs         # the slice swing's phase shapes as pure functions of the slice clock, and its BladeSwingFrame
         SwordMotion.cs         # the sword's cut, back cut and chop as pure functions of their clocks (one Shape
                                #   each), and their BladeSwingFrames
+        RidePose.cs            # the rider's astride pose on a ground mount and leaning one on a flyer, eased in and out
         SwimPose.cs            # the swim stroke shape and the swim and surface-float leg pose
         ThrowPose.cs           # the right arm's throw and timed-use overrides
       Swimming/                # the swim rules, namespace VoxelEngine.Player.Swimming

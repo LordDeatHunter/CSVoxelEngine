@@ -252,6 +252,9 @@ public class World
     /// <summary>The right-click action: the station, item-use and placement chain and the timed use charge.</summary>
     internal RightClickAction RightClick { get; }
 
+    /// <summary>Who rides what (<see cref="Player.Riding.Rides"/>).</summary>
+    internal Player.Riding.Rides Rides { get; }
+
     /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
     internal SpellCaster Caster { get; }
 
@@ -686,6 +689,8 @@ public class World
             ItemUse = new WorldItemUse(this, _chunkManager, _dropManager, _fluidManager, _leafDecay, _falling,
                 _tntManager, _campfires, _kilns, _health, _hotbarPops, _debris, clientMode, serverMode);
             RightClick = new RightClickAction(this, clientMode);
+            Rides = new Player.Riding.Rides(this, clientMode, serverMode);
+            RightClick.Taming.Mount = Rides.TryMount;
             Caster = new SpellCaster(this, clientMode);
             ClientMirror = new ClientMirror(this, _chunkManager, _dropManager, _tntManager, _falling, _slimes, _goblins, _hellMobs,
                 _skyMobs, _wildlife, _caveMobs, _skeletons, _kings, _sandworms, _campfires, _querns, _kilns, _casting, _debris, _health, _remotePlayers, clientMode, serverMode);
@@ -1324,6 +1329,7 @@ public class World
         WaystoneTravel.Update(deltaTime);
         TempWebs.Update((float)deltaTime, null);
 
+        Rides.UpdateLocal((float)deltaTime, _health.IsDead);
         var feet = Camera.Position - new Vector3(0f, Camera.EyeHeight, 0f);
         if (_chunkManager.ChunkAt(MathUtils.FloorToInt(feet.X), MathUtils.FloorToInt(feet.Y),
                 MathUtils.FloorToInt(feet.Z)) != null)
@@ -1334,6 +1340,8 @@ public class World
         Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
+        // Each other rider sits on its mount as this client shows it
+        Rides.PinRemoteRiders(_remotePlayers);
         foreach (var remotePlayer in _remotePlayers)
             remotePlayer.Update(deltaTime, _chunkManager);
         UpdateSliceTrails();
@@ -1463,6 +1471,8 @@ public class World
         FrameProfiler.End(ProfileSection.Player);
 
         FrameProfiler.Begin(ProfileSection.Camera);
+        if (_serverMode) Rides.UpdateServer();
+        else Rides.UpdateLocal((float)deltaTime, _health.IsDead);
         Camera.Update((float)deltaTime, keyboard, _chunkManager, _mobs);
         FrameProfiler.End(ProfileSection.Camera);
 

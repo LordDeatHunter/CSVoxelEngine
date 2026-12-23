@@ -22,7 +22,7 @@ The **DevStudio** (`dotnet run --project OpenGLTest.DevStudio -c Release`, same 
 rule) previews held items, entities and trees and edits the quest graphs. Its left panel has four tabs. **ITEMS** is the item grid with the
 display sliders, and the player body: its mode buttons are **every player animation**
 (`OpenGLTest.DevStudio/PlayerPreviewState.cs`, GL-free and tested): the poses IDLE WALK RUN SNEAK JUMP
-S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
+S-JUMP LAND SWIM FLOAT SURFACE FLY, and the swings and reactions PUNCH HEAVY SLICE BACK CUT B-CUT CHOP THROW HURT EQUIP DEATH, CAST (the staff gesture), LEDGE (the grippy gloves' ledge hold: a hang, half a climb, the slide back, a hang and the whole climb onto the top at the game's speeds), RIDE and FLY RIDE (seated on a ground mount and on a flyer, `RidePose`), POUR (a crucible's pour held, then let go: lowered, tipped on the palm and righted again) and the dodges SLIDE L, SLIDE R, SLIDE B, SLIDE BL and SLIDE BR,
 which replay on their own after a short rest. Each only feeds the real `PlayerModel` the inputs and
 triggers the game does, so what shows is exactly what the game poses (a jump loop with the landing, a
 swim that strokes as long as forward is held, a throw that charges, holds and releases, a death that
@@ -60,7 +60,9 @@ exactly as a chest's lid shows it in the game (`EntityPreviewState.PoseParts`, a
 per clip in the selected model's `.bbmodel`, in file order, plus HURT (hurts the mob: the hit flash,
 its recoil and the `hurt` clip as an overlay, listed once when the model has that clip). A wild animal's SLEEP
 mode is not played as a one-shot: the preview puts the real `Animal` to sleep the way a client's mirror is told
-to (`MirrorNetPosture` with `Animal.AsleepBit`), so it lies down, breathes and gets up as in the game. For the goblin
+to (`MirrorNetPosture` with `Animal.AsleepBit`), so it lies down, breathes and gets up as in the game. A mount (an entity with a `mount` object) also lists SADDLED:
+the animal tamed and saddled (`Animal.MirrorBond`), standing idle with its saddle on; every other mode draws it wild,
+without one, as the game does. For the goblin
 they read IDLE WALK THROW MELEE HURT DEATH SPAWN, for the hellbrute IDLE WALK MELEE HURT DEATH SPAWN and for
 the cinderwitch IDLE WALK THROW HURT DEATH SPAWN (its cast is named `throw`), for the skeleton IDLE WALK MELEE SHOOT
 HURT DEATH SPAWN. A goblin, a hell mob, a skeleton or a

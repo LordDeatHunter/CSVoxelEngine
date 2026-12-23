@@ -7,6 +7,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Player.Posing;
 
@@ -37,6 +38,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public const string Fly = "fly";
     public const string Climb = "climb";
     public const string Ledge = "ledge";
+    public const string Ride = "ride";
+    public const string FlyRide = "fly ride";
     public const string Punch = "punch";
     public const string HeavyPunch = "heavy punch";
     public const string Slice = "slice";
@@ -68,7 +71,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     /// <summary>Every mode, in the order the debugger lists them.</summary>
     public static readonly IReadOnlyList<string> AllModes =
     [
-        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge,
+        Idle, Walk, Run, Sneak, Jump, SprintJump, Land, Swim, SwimIdle, Surface, Fly, Climb, Ledge, Ride, FlyRide,
         Punch, HeavyPunch, Slice, SliceBack, Cut, BackCut, Chop, Axe, AxeSplit, Hammer, Reap, Throw, Use, Bow, Cast, Pour, Hurt, Equip, Death,
         Guard, ShieldGuard, Heavy, SlideLeft, SlideRight, SlideBack, SlideBackLeft, SlideBackRight,
     ];
@@ -81,6 +84,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
     {
         SprintJump => "S-JUMP",
         SwimIdle => "FLOAT",
+        FlyRide => "FLY RIDE",
         HeavyPunch => "HEAVY",
         SliceBack => "BACK",
         BackCut => "B-CUT",
@@ -172,12 +176,12 @@ public sealed class PlayerPreviewState : IPreviewDriver
     public SliceTrailSampler? TrailSampler { get; set; }
 
     /// <summary>True for the poses with no start or end (idle, walk, run, sneak, swim): a clock wraps them.</summary>
-    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Guard or ShieldGuard or Pour;
+    public bool IsContinuous => Mode is Idle or Walk or Run or Sneak or Swim or SwimIdle or Surface or Fly or Climb or Ledge or Ride or FlyRide or Guard or ShieldGuard or Pour;
 
     /// <summary>Seconds one play of the active mode lasts (a cycle for a continuous pose).</summary>
     public float Duration => Mode switch
     {
-        Walk or Run or Sneak or Idle or SwimIdle => 2f,
+        Walk or Run or Sneak or Idle or SwimIdle or Ride or FlyRide => 2f,
         // One hand-over-hand cycle up a rope at the climb speed
         Climb => MathF.Tau / (PlayerConfig.ClimbReachPerBlock * PlayerConfig.ClimbSpeed),
         Ledge => LedgeCycleSeconds,
@@ -286,6 +290,8 @@ public sealed class PlayerPreviewState : IPreviewDriver
         // The wall is the one the preview's body is drawn facing
         _model.SetLedge(Mode == Ledge ? LedgeProgressAt(_clock % LedgeCycleSeconds) : null, DevStudioProgram.BodyYaw,
             DevStudioProgram.BodyYaw);
+        // In the saddle exactly as the world sets it from the ride (LocalPlayer, RemotePlayer.Ride)
+        _model.SetRide(Mode switch { Ride => MountKind.Ground, FlyRide => MountKind.Flying, _ => null });
 
         switch (Mode)
         {
@@ -338,6 +344,11 @@ public sealed class PlayerPreviewState : IPreviewDriver
                 break;
             case Ledge:
                 // On a ledge, exactly as the world feeds it: supported, the hold's progress set above
+                _model.Update(deltaTime, 0f, grounded: true);
+                break;
+            case Ride:
+            case FlyRide:
+                // Seated: the camera rides, so the body is fed no walk of its own
                 _model.Update(deltaTime, 0f, grounded: true);
                 break;
             case Land:

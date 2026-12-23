@@ -216,6 +216,9 @@ public class PlayerModel
     /// <summary>The hang and climb on a ledge.</summary>
     internal LedgePose Ledge { get; } = new();
 
+    /// <summary>A rider's seat on a mount.</summary>
+    internal RidePose Ride { get; } = new();
+
     /// <summary>The throw and timed-use arm overrides.</summary>
     internal ThrowPose ThrowArm { get; }
 
@@ -279,6 +282,9 @@ public class PlayerModel
     /// the view (which the orbit camera turns apart from <see cref="SetLook"/>'s body), and nothing shows in its hands.
     /// </summary>
     public void SetLedge(float? progress, float wallYaw, float lookYaw) => Ledge.Set(progress, wallYaw, lookYaw);
+
+    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot.</summary>
+    public void SetRide(Entities.Taming.MountKind? kind) => Ride.Set(kind);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the
@@ -669,6 +675,7 @@ public class PlayerModel
             : MathF.Max(0f, _pourProgress - pourStep);
         _guardBlend = MathUtils.Damp(_guardBlend, _guardTarget, ArmOverlays.GuardBlendRate, deltaTime);
         Ledge.Step(deltaTime);
+        Ride.Step(deltaTime);
 
         // Stride rate grows with speed so feet roughly keep up with the ground, plus an
         // extra kick while running so the cadence lifts beyond a sped-up walk.

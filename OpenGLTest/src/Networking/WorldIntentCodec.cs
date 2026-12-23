@@ -61,6 +61,7 @@ public static class WorldIntentCodec
             case NetIntentKind.AirJump:
             case NetIntentKind.FishReel:
             case NetIntentKind.UseRelease:
+            case NetIntentKind.Dismount:
                 break;
             case NetIntentKind.FishCast:
                 writer.Write(intent.Charge);
@@ -117,7 +118,7 @@ public static class WorldIntentCodec
     {
         seq = reader.ReadInt();
         var kind = (NetIntentKind)reader.ReadByte();
-        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.UseRelease)
+        if (kind is < NetIntentKind.BreakStart or > NetIntentKind.Dismount)
             throw new InvalidDataException($"unknown world intent {(byte)kind}");
 
         var eye = reader.ReadVector3();
@@ -185,6 +186,7 @@ public static class WorldIntentCodec
             case NetIntentKind.AirJump:
             case NetIntentKind.FishReel:
             case NetIntentKind.UseRelease:
+            case NetIntentKind.Dismount:
                 return new WorldIntent(kind, eye, direction);
             case NetIntentKind.FishCast:
             {

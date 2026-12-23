@@ -653,6 +653,17 @@ public abstract class Mob
         SetVelocity(velocity);
     }
 
+    /// <summary>A snapshot of a mirror this client moves itself (the mount it rides): only the health is taken, and the
+    /// glide's target stays where the mirror is, so it does not slide back once the ride ends.</summary>
+    internal void NetworkSetHealth(int health)
+    {
+        _netSynced = true;
+        _netPosition = Position;
+        _netFacing = Facing;
+        _netAge = 0f;
+        Health = Math.Clamp(health, 0, Math.Max(1, MaxHealth));
+    }
+
     /// <summary>Whether <see cref="AnimateMirror"/> glides a client mirror between snapshots (<see cref="SmoothMirror"/>);
     /// a kind that dead-reckons its mirror itself (the sandworm's head and chain) turns it off and takes each
     /// snapshot as it comes.</summary>
