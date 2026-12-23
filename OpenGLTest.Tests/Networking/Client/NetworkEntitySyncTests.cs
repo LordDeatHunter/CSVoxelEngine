@@ -901,6 +901,39 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AMirroredProjectileTurnsInTheAirLikeTheServersFromWhatTheSnapshotCarries()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+
+        // Every flight style: a tumbling bone, a point-first ember shard and a spinning stone
+        var id = 30;
+        foreach (var name in new[] { "bone", "ember_shard", "flint" })
+        {
+            var item = ContentRegistry.RequireItem(name).Id;
+            var origin = new Vector3(id, 200f, 0f);
+            var velocity = new Vector3(6f, 2f, -3f);
+            var server = new ThrownProjectile(item, origin, velocity, 3f, 1f, gravityScale: 0.5f);
+            _world.ClientMirror.ApplyNetworkEntities(
+                [new NetEntity(NetEntityKind.Projectile, id++, origin, server.GravityScale, 0, 0, item, velocity)]);
+            var mirror = Assert.Single(_world.ClientMirror.Projectiles);
+
+            // The item, the launch point and the velocity are all a client gets, and all the turn is made of
+            Assert.Equal(server.Flight, mirror.Flight);
+            Assert.Equal(server.Orientation, mirror.Orientation);
+            for (var i = 0; i < 10; i++)
+            {
+                server.Update((float)Dt, _world.GetChunkManager(), null, out _);
+                _world.ClientMirror.AdvanceProjectiles((float)Dt);
+            }
+            Assert.Equal(server.Position, mirror.Position);
+            Assert.Equal(server.Orientation, mirror.Orientation);
+            _world.ClientMirror.ApplyNetworkEntities([]);
+        }
+    }
+
+    [Fact]
     public void LuresMirrorFromASnapshotFlyOnWhileAirborneHoldWhileFloatingAndGoWhenReeledIn()
     {
         WorldSeed.Apply(WorldSeed.Default);

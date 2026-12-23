@@ -150,6 +150,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "launch":
+                // A loose projectile of the item, as a mob's missile flies, to film its flight look up close
+                world.Throws.Launch(ContentRegistry.Require(step.Block!), step.Pos!.Value, step.Velocity, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} launch {step.Block} from {step.Pos} at {step.Velocity}");
+                Advance();
+                break;
+
             case "spawn":
                 for (var gx = 0; gx < step.GridX; gx++)
                 for (var gz = 0; gz < step.GridZ; gz++)

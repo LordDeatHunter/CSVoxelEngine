@@ -244,6 +244,7 @@ internal static class ItemLoader
                 ThrowAligned: definition.ThrowAligned,
                 ThrowBlockId: ResolveUseTarget(definition.ThrowBlock, "throwBlock", path),
                 ThrowSize: definition.ThrowSize,
+                ThrowModel: ThrowModelParser.Parse(definition, path),
                 IngotBlockId: ResolveUseTarget(use?.Ingot, "use.ingot", path),
                 UsePose: usePose,
                 UseSfx: ResolveUseSfx(path, use?.Sfx, action),

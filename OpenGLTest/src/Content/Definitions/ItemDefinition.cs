@@ -235,6 +235,21 @@ public sealed class ItemDefinition
     /// </summary>
     public float? ThrowSize { get; set; }
 
+    /// <summary>The <c>throwModel</c> object: the 3D shape a flying copy is drawn as, and only a flying one (the icon,
+    /// the drop and the copy in a hand stay the sprite). Not with <see cref="HeldModel"/>, <see cref="ThrowBlock"/> or
+    /// <see cref="ThrowSticks"/>. See <see cref="VoxelEngine.Content.Models.ThrowModel"/> and
+    /// <see cref="Content.ThrowModelParser"/>.</summary>
+    public ThrowModelDefinition? ThrowModel { get; set; }
+
+    /// <summary>The <c>throwModel</c> object's fields: <c>model</c>, a Blockbench project authored like a
+    /// <see cref="HeldModel"/> (required), and <c>flight</c>, how it turns in the air: <c>spin</c> (the default, about
+    /// the vertical), <c>point</c> (point first) or <c>tumble</c> (end over end).</summary>
+    public sealed class ThrowModelDefinition
+    {
+        public string? Model { get; set; }
+        public string? Flight { get; set; }
+    }
+
     /// <summary>
     /// Attack behavior the left-click drives: <c>punch</c> (default), <c>slice</c> or <c>sword</c>. See
     /// <see cref="AttackPattern"/>.
