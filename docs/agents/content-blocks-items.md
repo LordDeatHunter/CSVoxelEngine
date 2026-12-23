@@ -575,6 +575,10 @@ full health), its sprite is committed art (`HealItemTests`). A heal item restore
 (`ItemLoader.ParseHeals`, `HealItem.Heals`), or `BandageHealAmount` when it declares none; **cooked venison**
 and **cooked boar meat** are the food that uses it, cooked on a lit campfire from the raw meat the deer and
 the boars drop (`recipes/cook/raw_*.json`; see "Wildlife" for the drops, `WildlifeDropTests`).
+Fruit off trees is the raw food: the **apple** (from a floating orchard's `hanging_apple`, one each, and its fruiting
+`apple_leaves`) and the lighter **date** (`item/date`, two or three from each `hanging_dates` cluster under about one oasis
+palm in three; camels are tamed with it). Both grow through the tree species schema (`fruitLeaves` and `vines` in
+`trees.md`), and a hanging fruit block hangs from its crown (`support: "above"`), so it falls with a decaying or felled crown.
 
 **Ash fertilizer** (`use.action: "grow"`) grows the tree the targeted cell belongs to, resolving
 the species from the targeted block (`TreeSpeciesRegistry.ForBlock`, which resolves a wood two

@@ -37,8 +37,9 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   `LakePlantRate` cells, a tree in nearly every cell), and its tree cells try `LakeRootTries` root points while each misses
   the land, so the thin rim ring is wooded all round. A **floating orchard** (`SkyOrchards`: `OrchardShare` of the meadow's
   ordinary dome, mesa and terraced islands of `OrchardMinRadius` or more, salt 0x5E85) wears the orchard palette: the
-  `apple_tree` (`trees/apple_tree.json`, the sky oak's wood under `apple_leaves`, red apples set into the leaf tile, with
-  `hanging_apple`s hung under its crown as its one-cell "vines"; both and the leaves drop the `apple`, a small heal) in nearly
+  `apple_tree` (`trees/apple_tree.json`, the sky oak's wood under plain `apple_tree_leaves` with a scattered minority of
+  fruiting `apple_leaves`, red apples set into the leaf tile (its `fruitLeaves`), and `hanging_apple`s hung under those as
+  its one-cell "vines"; both fruiting blocks drop the `apple`, a small heal) in nearly
   every tree cell over a carpet of flowers, round a square irrigation pool `OrchardPoolHalf` wide at the center, its level the
   center column's top and ringed by a curb raised to it (`SkyIslandShapes.TryGetColumn`). `SkyOrchardTests`;
   `visual-examples/sky-orchards.json` (`VOXEL_TIME=147`) films an orchard and a lake island.

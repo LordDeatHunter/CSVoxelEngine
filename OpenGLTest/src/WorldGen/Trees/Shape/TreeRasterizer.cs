@@ -220,7 +220,7 @@ public static class TreeRasterizer
 
         woodCount = output.Count;
         LeafCluster.Collect(graph, species, space, output, shellKeys);
-        if (species.VineId != 0)
+        if (HangsVines(graph, species))
             HangVines(graph, species, space, output, woodCount);
         if (species.HelixId != 0)
             WindHelix(graph, species, space, output);
@@ -306,8 +306,10 @@ public static class TreeRasterizer
     private const int VineSalt = 0x56494E45; // VINE
 
     /// <summary>
-    /// Appends the species' hanging vines after the leaves: under each leaf whose cell below is free
-    /// (not the tree's own cell, and free in the space), a position hash picks whether a vine hangs
+    /// Appends the species' hanging vines after the leaves, on a tree whose <see cref="HangsVines"/> roll came up: under
+    /// each leaf whose cell below is free (not the tree's own cell, and free in the space), that is a fruit leaf when
+    /// <see cref="TreeSpecies.VineUnderFruit"/> and lies within <see cref="TreeSpecies.VineNearTrunk"/> of the trunk's
+    /// top sideways, a position hash picks whether a vine hangs
     /// and how long it is, and the vine runs down through free cells until its length, an obstacle
     /// or the root's level stops it, so it stays inside <see cref="ReachOf"/>. A pure function of the
     /// cells, like the leaves; there is no world seed here, so a tree rooted at the same spot hangs
@@ -320,11 +322,17 @@ public static class TreeRasterizer
         foreach (var c in output)
             taken.Add(CellKey.Pack(c.X, c.Y, c.Z));
 
+        var top = species.VineNearTrunk == int.MaxValue ? -1 : TopNode(graph);
         var leafEnd = output.Count;
         for (var i = woodCount; i < leafEnd; i++)
         {
             var leaf = output[i];
             if (taken.Contains(CellKey.Pack(leaf.X, leaf.Y - 1, leaf.Z)))
+                continue;
+            if (species.VineUnderFruit && leaf.Block != species.FruitLeavesId)
+                continue;
+            if (top >= 0 && Math.Max(Math.Abs(leaf.X - graph[top].X), Math.Abs(leaf.Z - graph[top].Z))
+                > species.VineNearTrunk)
                 continue;
             var h = SplitMix64.Hash(leaf.X, leaf.Z, leaf.Y ^ VineSalt);
             if (SplitMix64.Unit(h, 0) >= species.VineChance)
@@ -340,6 +348,31 @@ public static class TreeRasterizer
                 output.Add(new TreeCell(leaf.X, y, leaf.Z, species.VineId, 0));
             }
         }
+    }
+
+    private const int VineTreeSalt = 0x54524545; // TREE
+
+    /// <summary>The species' one roll per tree for its vines (<see cref="TreeSpecies.VineTreeChance"/>): a hash of the
+    /// root cell, so a tree hangs vines, or none, wherever it is grown or generated at that spot.</summary>
+    public static bool HangsVines(TreeGraph graph, TreeSpecies species)
+    {
+        if (species.VineId == 0 || graph.Count == 0)
+            return false;
+        if (species.VineTreeChance >= 1f)
+            return true;
+        ref readonly var root = ref graph[TreeGraph.Root];
+        return SplitMix64.Unit(SplitMix64.Hash(root.X, root.Z, root.Y ^ VineTreeSalt), 0) < species.VineTreeChance;
+    }
+
+    // The highest growth node (the lowest index among equals): the top of the trunk the crown sits on, for
+    // TreeSpecies.VineNearTrunk
+    private static int TopNode(TreeGraph graph)
+    {
+        var top = TreeGraph.Root;
+        for (var i = 0; i < graph.Count; i++)
+            if (!graph[i].IsFeature && graph[i].Y > graph[top].Y)
+                top = i;
+        return top;
     }
 
     // Whether a shell's parent cell carries it: the core, an emitted shell, an engulfed node, or a

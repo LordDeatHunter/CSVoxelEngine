@@ -150,6 +150,8 @@ public static class TreeGenerator
             if (!species.HasLeaves) continue;
             LeafById[species.LeavesId] = true;
             CanopyBlockById[species.LeavesId] = true;
+            if (species.FruitLeavesId != 0)
+                LeafById[species.FruitLeavesId] = CanopyBlockById[species.FruitLeavesId] = true;
             CanopyBlockById[species.WoodId] = true;
         }
     }
