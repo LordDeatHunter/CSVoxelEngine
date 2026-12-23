@@ -31,6 +31,9 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
 
     // A pool station draws one piece of its material per this many units, so a deep pool stays a low heap
     private const int PoolUnitsPerPiece = 6;
+    // A work station's stack draws at most this many pieces, each standing for an even share past it, so 32 chain
+    // is a pile rather than a tower and still shrinks as the work spends it
+    private const int MaxStackPieces = 10;
 
     // Where on a pool station's surface the picked piece is shaped, and where the rest of the pool waits meanwhile
     private static readonly Vector3 ShapingSpot = new(-0.06f, 0f, 0.06f);
@@ -168,16 +171,23 @@ internal sealed class SmithingPasses(RenderManager owner, StationPasses stations
             return;
         }
         if (state.InputCount > 0)
-            DrawPile(state.InputId, state.InputCount, 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
+            DrawPile(state.InputId, StackPieces(state.InputCount), 1f, surface + new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
                 viewProj, ref atlasBound, sinceHit);
         if (state.ExtraCount > 0)
-            DrawPile(state.ExtraId, state.ExtraCount, 1f, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
+            DrawPile(state.ExtraId, StackPieces(state.ExtraCount), 1f, surface - new Vector3(spread, 0f, 0f), 0f, WorkPieceSize, light,
                 viewProj, ref atlasBound, sinceHit);
         // Beside the second input when there is one too, else where it would lie
         if (state.FinishedCount > 0)
             DrawPile(state.FinishedId, state.FinishedCount, 1f,
                 surface - (state.ExtraCount > 0 ? new Vector3(0f, 0f, WorkPileSpread) : new Vector3(spread, 0f, 0f)), 0f,
                 WorkPieceSize, light, viewProj, ref atlasBound);
+    }
+
+    private static int StackPieces(int count)
+    {
+        if (count <= MaxStackPieces) return count;
+        var perPiece = (count + MaxStackPieces - 1) / MaxStackPieces;
+        return (count + perPiece - 1) / perPiece;
     }
 
     // A pool station's material as a low heap of pieces. Once a piece is picked, one lump of it is set out to be shaped

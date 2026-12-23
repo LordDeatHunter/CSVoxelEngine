@@ -834,10 +834,12 @@ recipe across all folders.
   a pick is predicted on the mirror and sent as `NetIntentKind.Forge(cell, result id)` and a hit predicted (from the
   mirrored `Working`) and sent as `NetIntentKind.Hammer(cell)` (`IntentReplay.ForgeFor`/`HammerFor`: the station's tool in
   hand, the player's own ray on it, and for a hit its gap run down); stacking, taking back and collecting ride `Use`.
-- **Look.** `SmithingPasses` draws the stack on the station's surface as one face-up piece per unit, the second input as
-  a pile spread toward -X, and a waiting result as a pile beside it; the look-at line (`SmithingReadout.WorkStation`)
+- **Look.** `SmithingPasses` draws the stack on the station's surface as one face-up piece per unit (at most ten, each
+  an even share past that, so a stack of chain stays a pile), the second input as a pile spread toward -X, and a waiting result as a pile beside it; the look-at line (`SmithingReadout.WorkStation`)
   names the work and its hits, the stack, the second input and what the pick still lacks of it, and a waiting result with
-  its collect item; the recipe list's cards price the second input beside the stack (`ForgeView.ExtraId`), and the station bar (`StationBars.WorkStation`) fills with the picked hits.
+  its collect item; the recipe list's cards price the second input on a third line, the hits beside the name
+  (`ForgeView.ExtraId`; `visual-examples/chain-armor.json`, `VOXEL_TIME=147`, films a chain batch, a tunic with its
+  lining, a trip hammer making chain from a pipe, a crucible fitted into its shell and the centipede set worn), and the station bar (`StationBars.WorkStation`) fills with the picked hits.
 - **Pools and the potter's table.** `"pool": true` makes the stack a pool of one material (`ContentRegistry.IsPoolStation`
   by folder; `RecipeLoader` refuses a folder some stations pool and others do not, and a pool folder whose recipes do not
   all take one input and make one result with no byproduct or collect item). Its list (`Offered`) is every recipe of the
