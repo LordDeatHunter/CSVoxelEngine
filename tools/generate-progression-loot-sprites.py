@@ -1,7 +1,8 @@
 """Deterministic generator of the progression overhaul's found items (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/items:
-  alloy_crucible, masters_tuyere, sealed_retort   the three station parts found in ruins. One look: aged bronze with
+  masters_tuyere, sealed_retort                   two station parts found in ruins (the third, alloy_crucible, is
+                                                  hand-drawn: never write it here). One look: aged bronze with
                                                   verdigris in the low places and the same maker's mark (a spoked
                                                   wheel) on each;
   yeti_fur, yeti_claw                             the fur is the hide icon repainted pale, the claw the sandworm fang
@@ -101,13 +102,6 @@ def ball(image, center, radius, colors):
             distance = (dx * dx + dy * dy) ** 0.5
             if distance <= radius:
                 px[x, y] = lit(dx / radius, dy / radius, colors)
-
-
-def alloy_crucible():
-    image = art.recolor(art.load(art.ITEMS, "crucible"), RELIC)
-    patina(image, ((8, 24, 3.2), (23, 20, 2.4), (19, 27, 1.8)), RELIC[0])
-    mark(image, (13, 17), RELIC[1])
-    return image
 
 
 def masters_tuyere():
@@ -250,7 +244,6 @@ def pharaohs_mask():
 
 def outputs():
     images = {
-        "alloy_crucible": alloy_crucible(),
         "masters_tuyere": masters_tuyere(),
         "sealed_retort": sealed_retort(),
         "yeti_fur": art.recolor(art.load(art.ITEMS, "hide"), FUR),

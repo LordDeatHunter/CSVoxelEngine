@@ -278,9 +278,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 - [ ] **Metal chains** — `items/lead_chain.png`, `bronze_chain.png`, `silver_chain.png`, `iron_chain.png`,
   `steel_chain.png`, `rimesteel_chain.png`, `magmasteel_chain.png` (`tools/generate-metal-chain-sprites.py`: one shape,
   five shades from each metal's ingot, steel's and rimesteel's from their armor).
-- [ ] **Station parts** — `items/alloy_crucible.png` (the crucible icon repainted), `masters_tuyere.png`,
+- [ ] **Station parts** — `items/masters_tuyere.png`,
   `sealed_retort.png` (`tools/generate-progression-loot-sprites.py`). Keep the one look: aged bronze, verdigris in the
-  low places and the same maker's mark (a spoked wheel) on all three.
+  low places and the same maker's mark (a spoked wheel) on both.
 - [ ] **Yeti, mummy and pharaoh finds** — `items/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
   sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png`, `pharaohs_mask.png` (same
   generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze
