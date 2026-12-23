@@ -1,0 +1,10 @@
+{
+  // The rime amulet: refined frostburn on a leather cord, at the workbench.
+  "result": "item/rime_amulet",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/refined_frostburn", "count": 4 },
+    { "item": "item/leather", "count": 1 }
+  ]
+}

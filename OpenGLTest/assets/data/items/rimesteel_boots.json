@@ -1,0 +1,9 @@
+{
+  // Rimesteel Boots: steel hardened with frostburn, a little above steel and under magmasteel, forged on the anvil from rimesteel
+  // ingots (recipes/forge/rimesteel_boots.json). Its cooling share adds up with the other pieces: the full set holds off
+  // the heat of the scorchlands, hell and the volcano alike. Placeholder sprite and model (tools/generate-climate-gear-art.py).
+  "name": "Rimesteel Boots",
+  "texture": "assets/textures/items/rimesteel_boots.png",
+  "rarity": "uncommon",
+  "equip": { "slot": "feet", "armor": 4, "set": "rimesteel", "visible": true, "cooling": 0.1 }
+}
