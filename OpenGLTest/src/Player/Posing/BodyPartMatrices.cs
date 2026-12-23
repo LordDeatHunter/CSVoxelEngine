@@ -19,7 +19,8 @@ internal sealed class BodyPartMatrices
         var pitchRad = MathUtils.ToRadians(pitchDeg);
         var rig = _model.Rig;
         Vector3 Pivot(string name) => rig.Parts[name].Pivot;
-        var feet = eyePos - new Vector3(0f, Camera.EyeHeight, 0f);
+        // A rider sways with its mount's seat
+        var feet = eyePos - new Vector3(0f, Camera.EyeHeight, 0f) + _model.Ride.Sway * _model.Ride.Blend;
         // Where the feet really are: the shift back below moves the drawn body, never a ledge's edge the hands hold
         var trueFeet = feet;
         // A body mod is applied on top of the torso lean: the swim tips the whole body forward about the hips.

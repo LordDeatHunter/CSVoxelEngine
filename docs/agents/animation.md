@@ -274,7 +274,10 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   on the reins; a flyer's rider tucks its knees higher and leans well forward over the neck. The pose eases in and out
   (`RidePose.Step`, a damp) and is laid over the gait after the swim pose (`PoseBuilder`). While it is on, the body
   faces the way the mount does (`RidePose.SeatYaw`, from `RidePose.YawOf(mount.Facing)`, blended into
-  `PlayerModel.DrawnBodyYaw`), so looking around turns only the head. The local player gets it from
+  `PlayerModel.DrawnBodyYaw`), so looking around turns only the head, and it sways with the seat: `MountSway` carries
+  the rest-pose seat by the mount's animated `Torso` and its `BodyEffect` (a camel's stride, a dragonfly's bank),
+  which moves the drawn body (`RidePose.Sway`, added to the feet in `BodyPartMatrices`) and lifts the first-person view
+  (`Camera.LiftView`), never the ride, the judge or the wire. The local player gets it from
   `Camera.Ride` and a remote one from its mount's bond and facing (`RemotePlayer.Ride`); DevStudio's `RIDE` and `FLY RIDE` modes
   preview both.
 - **Player model** (`PlayerModel.cs`): the existing `Pose` is post-processed by `SwimPose.ApplySwim` and

@@ -390,7 +390,8 @@ internal sealed class LocalPlayer
         var supported = Camera.IsGrounded || Camera.IsFlying || waterPhase >= WaterPhase.Float || climbing
                         || ledge.IsActive;
         Player.SetLedge(ledge.IsActive ? ledge.Progress : null, ledge.Grip.WallYaw, Camera.Yaw);
-        Player.SetRide(Camera.Ride?.Spec.Kind, Camera.Ride is { } ride ? RidePose.YawOf(ride.Mount.Facing) : 0f);
+        Player.SetRide(Camera.Ride?.Spec.Kind, Camera.Ride is { } ride ? RidePose.YawOf(ride.Mount.Facing) : 0f,
+            Camera.Ride?.Sway ?? Vector3.Zero);
         // A ledge caught grips it with a leathery creak (the others hear it from the hold's report, ClientMirror)
         if (ledge.GrabCount != _lastLedgeGrabs && !_serverMode)
             _world.Sounds.Play(SfxLibrary.EquipGroup, LedgeConfig.GrabVolume);

@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using VoxelEngine.Entities.Taming;
 using Pose = VoxelEngine.Player.PlayerModel.Pose;
 
@@ -45,13 +46,19 @@ internal sealed class RidePose
     /// <see cref="Blend"/> while the head stays free to look around.</summary>
     public float SeatYaw { get; private set; }
 
-    /// <summary>Sets the mount ridden (null on foot) and the way it faces (<see cref="YawOf"/>).</summary>
-    public void Set(MountKind? kind, float seatYaw)
+    /// <summary>How far the seat moved off its rest place with the mount's body (<see cref="Riding.MountSway"/>), in
+    /// blocks; the drawn body moves with it by <see cref="Blend"/>.</summary>
+    public Vector3 Sway { get; private set; }
+
+    /// <summary>Sets the mount ridden (null on foot), the way it faces (<see cref="YawOf"/>) and its seat's
+    /// <see cref="Sway"/>.</summary>
+    public void Set(MountKind? kind, float seatYaw, Vector3 sway)
     {
         _target = kind;
         if (kind is not { } k) return;
         _shown = k;
         SeatYaw = seatYaw;
+        Sway = sway;
     }
 
     /// <summary>A mob's facing (radians, <see cref="Entities.Mob.Facing"/>) as a body yaw in degrees.</summary>

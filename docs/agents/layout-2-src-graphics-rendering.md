@@ -504,7 +504,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Riding/                  # riding a mount (see "Riding" in player-systems.md): StandingSpot (a free spot to stand near a
                                #   point: a dismount, a pet turning up beside its owner), MountMotion (GL-free mount physics:
                                #   walk, jump, step-up, swim, flight, ceiling, landing), MountMoveRules (the server's judge of a
-                               #   rider's state), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
+                               #   rider's state), MountSway (the seat's offset as the mount's Torso and body effect move it,
+                               #   for the look only), RideSession (the local ride on Camera.Ride: keys, seat, carry), Rides (World's
                                #   rides: mounting, dismounting, ending, the server's riders, client mirror and remote pinning)
       Posing/                  # the posing components PlayerModel owns (see PlayerModel.cs), namespace VoxelEngine.Player.Posing
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames

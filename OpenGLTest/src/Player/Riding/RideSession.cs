@@ -41,6 +41,10 @@ internal sealed class RideSession
     /// (a teleport, a respawn), which ends the ride.</summary>
     public Vector3 LastEye { get; private set; }
 
+    /// <summary>How far the seat swayed off its rest place with the mount's body this frame (<see cref="MountSway"/>):
+    /// the look only, never the ride.</summary>
+    public Vector3 Sway { get; private set; }
+
     /// <summary>The mount's motion state (its feet, facing and footing).</summary>
     public MountMotion Motion => _motion;
 
@@ -72,6 +76,8 @@ internal sealed class RideSession
         Place(camera);
         // The view rig as on foot: no bob of the rider's own, the F5 camera pulled back from the seat
         camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
+        Sway = MountSway.SeatOffset(Mount, Spec);
+        camera.LiftView(Sway.Y);
         camera.UpdateShoulderOffset(chunks, deltaTime);
         camera.RefreshEyeWaterState(chunks);
     }

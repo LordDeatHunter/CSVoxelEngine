@@ -292,7 +292,7 @@ public sealed class PlayerPreviewState : IPreviewDriver
             DevStudioProgram.BodyYaw);
         // In the saddle exactly as the world sets it from the ride (LocalPlayer, RemotePlayer.Ride)
         _model.SetRide(Mode switch { Ride => MountKind.Ground, FlyRide => MountKind.Flying, _ => null },
-            DevStudioProgram.BodyYaw);
+            DevStudioProgram.BodyYaw, Vector3.Zero);
 
         switch (Mode)
         {

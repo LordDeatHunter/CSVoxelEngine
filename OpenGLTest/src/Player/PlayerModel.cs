@@ -283,9 +283,10 @@ public class PlayerModel
     /// </summary>
     public void SetLedge(float? progress, float wallYaw, float lookYaw) => Ledge.Set(progress, wallYaw, lookYaw);
 
-    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot, and the yaw (degrees) it
-    /// faces, which the seated body turns to.</summary>
-    public void SetRide(Entities.Taming.MountKind? kind, float seatYaw) => Ride.Set(kind, seatYaw);
+    /// <summary>Sets the kind of mount the body sits on (<see cref="RidePose"/>), null on foot, the yaw (degrees) it
+    /// faces, which the seated body turns to, and how far its seat swayed off its rest place (blocks), which the body
+    /// moves with.</summary>
+    public void SetRide(Entities.Taming.MountKind? kind, float seatYaw, Vector3 sway) => Ride.Set(kind, seatYaw, sway);
 
     /// <summary>
     /// Sets the pour the pose follows (<see cref="PourPose"/>): whether a crucible in the right hand is pouring, and the

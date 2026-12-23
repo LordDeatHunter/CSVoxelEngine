@@ -208,6 +208,29 @@ public sealed class RidingTests
             spec, halfWidth, chunks, new MountJudgeState()));
     }
 
+    [Theory]
+    [InlineData(Deer.CamelName)]
+    [InlineData(Dragonfly.EntityName)]
+    public void ARiderSwaysWithItsMountsStrideButStaysOverItsBody(string name)
+    {
+        var spec = SpecOf(name);
+        var mount = Assert.IsAssignableFrom<Animal>(new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require))
+            .Spawn(name, new Vector3(8f, 3f, 8f), spawnIn: false));
+        var largest = 0f;
+        var velocity = new Vector3(0f, 0f, -spec.Speed);
+        for (var f = 0; f < 180; f++)
+        {
+            var center = mount.Position + velocity * Dt;
+            mount.Carry(center, velocity, 0f, grounded: !spec.Flies);
+            mount.TickRidden(Dt);
+            var sway = MountSway.SeatOffset(mount, spec);
+            Assert.True(new Vector2(sway.X, sway.Z).Length() < mount.BodyHalfExtent + spec.Seat.Y,
+                $"the seat left the {name}'s body: {sway}");
+            largest = MathF.Max(largest, sway.Length());
+        }
+        Assert.True(largest > 1e-3f, $"the {name}'s seat never moved under a ride");
+    }
+
     [Fact]
     public void GettingOffFindsAFreeSpotBesideTheMount()
     {

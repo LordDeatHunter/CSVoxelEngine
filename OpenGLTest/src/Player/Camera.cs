@@ -476,6 +476,10 @@ public class Camera : IMobTarget
         bool sprintHeld = false, float strafe = 0f) =>
         _head.UpdateHeadMotion(deltaTime, intendedSpeed, moving, swimming, sprintHeld, strafe);
 
+    /// <summary>Raises the view by <paramref name="blocks"/> on top of this frame's head motion (a mount's seat sway),
+    /// until the next <see cref="UpdateHeadMotion"/>.</summary>
+    internal void LiftView(float blocks) => _head.BobHeight += blocks;
+
     /// <summary>
     /// Called instead of the toggle updates while a text field owns the keyboard: the edge
     /// latches read as held, so a C, Space or F5 typed into the field and still down when the

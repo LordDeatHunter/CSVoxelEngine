@@ -180,7 +180,8 @@ internal sealed class Rides(World world, bool clientMode, bool serverMode)
         {
             var mount = MountOf(remote.Id);
             remote.Ride(mount is { Type.Mount: { } spec }
-                ? (mount.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f), spec.Kind, RidePose.YawOf(mount.Facing))
+                ? (mount.Feet + new Vector3(0f, MountMotion.EyeOverFeet(spec), 0f), spec.Kind, RidePose.YawOf(mount.Facing),
+                    MountSway.SeatOffset(mount, spec))
                 : null);
         }
     }
