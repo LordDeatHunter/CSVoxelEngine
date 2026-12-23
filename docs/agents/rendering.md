@@ -803,6 +803,30 @@ light, the dim phase reaches the clipped molten texels too. `LavaPulse` is the G
 strength, smooth, slow); `uLavaPulse` 0 (the DevStudio) switches it off. `lava.json` ends with
 two shots of the pool 2.5 s apart (`pulse_a`, `pulse_b`).
 
+**Lava texture.** `blocks/lava.png` is the lava block's `spritesheet` (`lava.json`: `cols`, `rows`, `frames`, `fps`
+and `span`). One frame is a pattern `span` blocks wide and high (4, so a lake repeats every 4 blocks, not every
+block): `TextureAtlas` slices each frame into `span * span` tile layers, row by row, frame after frame
+(`TextureSheet.LayerOf`, `LayersPerFrame`, `LayerCount`; `SheetLayerName` names them), in the color, material and
+emissive atlases alike (32 frames of 16 layers, about 8 MB of video memory over the three). The mesh still carries
+the plain lava tile; the fragment shader picks the frame by the clock and the block of the pattern by world
+position in `LavaLookup(worldPos, uv, frameLayer, gradX, gradY)`, the one place a lava texel is read: the block
+comes from the tile coordinate's whole part plus the face's constant offset to the world position along its
+tangent and bitangent, so tops, sides and falls all lay the pattern out by world position and it is seamless
+across blocks, chunks, the mirror and the far terrain; `textureGrad` with the undisplaced gradients keeps the
+`fract` jump at a block edge off the coarse mips. A caller that drags the texture (the Magma Elemental's stir)
+passes a displaced position and tile coordinate. `uLavaSpan` 0 (the DevStudio) counts as 1.
+The shader does not show a lava texel as stored: a texel redder than it is green or blue counts as molten and is
+doubled over an orange floor, a neutral one (rock) keeps its color. `LavaGlow` is the GL-free twin (`Molten`,
+`Shown`, `ShownLinear`), so the texture is painted in the colors that come out right (dark and brown in an image
+viewer), and what shows lava without the shader passes its color through it: `MapColors` paints a burning fluid
+as `LavaGlow.ShownLinear` of its first frame's mean. `tools/generate-lava-texture.py` writes `lava.png`,
+`lava.aseprite` (two layers: `melt`, the Worley plates and veins, and `rocks`, the floating crust laid over it)
+and `lava_still.png` (one block of melt in display colors, which the molten metals tint and draw without the
+glow); it draws in display colors and solves the glow backwards for the stored ones. `LavaGlowTests`: the twin,
+every frame shown orange and never a yellow sheet, no jump between frames or at the loop's end, the map color.
+`visual-examples/lava-lake.json` (`VOXEL_TIME=147` or `1494`: a 48x48 lake, a fall and the boss in it) and
+`lava-realms.json` (`VOXEL_TIME=294`: hell, the Magma Caverns, the volcano chamber).
+
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
 translucent pass; at a graze they mirror the sky. The weight is `GlassSheenStrength` times the
 Schlick fresnel of `|V.N|` (a face seen from inside the cube reads the same), the sky is `SkySample`
