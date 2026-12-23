@@ -21,6 +21,12 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
     public bool IsGrounded { get; set; } = true;
     public bool IsDead { get; set; }
 
+    /// <summary>How much of its health it has left, 0..1; whole unless a test wounds it.</summary>
+    public float HealthFraction { get; set; } = 1f;
+
+    /// <summary>The speed the last hit that landed threw it back with.</summary>
+    public float KnockbackTaken { get; private set; }
+
     /// <summary>Whether the fire wisps take it for one of their own (the wisp charm).</summary>
     public bool IsWispFriend { get; set; }
 
@@ -57,6 +63,7 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
             return false;
         }
         DamageTaken += damage;
+        KnockbackTaken = knockbackSpeed;
         return true;
     }
 

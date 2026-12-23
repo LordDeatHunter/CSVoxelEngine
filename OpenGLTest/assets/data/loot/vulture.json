@@ -1,0 +1,18 @@
+{
+  // Feathers, and now and then a bone from its last meal.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/feather", "weight": 1, "count": { "min": 1, "max": 3 } }
+      ]
+    },
+    {
+      "rolls": 1,
+      "chance": 0.4,
+      "entries": [
+        { "item": "item/bone", "weight": 1, "count": 1 }
+      ]
+    }
+  ]
+}

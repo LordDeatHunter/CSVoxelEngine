@@ -165,6 +165,11 @@
       "storm": 8,
       "blood": 8
     },
+    "mob/giant_scarab": {
+      "earth": 16,
+      "time": 8,
+      "metal": 8
+    },
     "mob/goblin": {
       "earth": 8,
       "metal": 4,
@@ -389,6 +394,11 @@
       "blood": 12,
       "hunger": 8,
       "water": 4
+    },
+    "mob/vulture": {
+      "air": 12,
+      "hunger": 8,
+      "void": 4
     },
     "mob/water_strider": {
       "water": 8,

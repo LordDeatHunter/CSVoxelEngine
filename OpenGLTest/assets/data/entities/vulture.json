@@ -1,0 +1,11 @@
+{
+  "name": "Vulture",
+  "hitSfx": "crow_hit",
+  "deathSfx": "crow_death",
+  // The desert's scavenger: it soars high by day, circles over a kill or a weakened player, comes down to feed and
+  // only stoops at a player who is badly hurt or who hit it (Vulture, VultureConfig)
+  "attitude": "neutral",
+  "hp": 16,
+  "loot": "vulture",
+  "model": "assets/models/entity/vulture.bbmodel"
+}

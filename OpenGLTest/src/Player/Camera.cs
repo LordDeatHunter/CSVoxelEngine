@@ -630,6 +630,9 @@ public class Camera : IMobTarget
     /// is no target, so mobs lose interest in it from the first dead frame.</summary>
     public bool IsDead { get; internal set; }
 
+    /// <inheritdoc />
+    public float HealthFraction { get; internal set; } = 1f;
+
     /// <summary>The local player's status effects (its health pool's set), which the physics and the
     /// attack pace read: authoritative in singleplayer, the server's mirror on a client. Null on a
     /// server's camera, which is nobody, and on a camera no world has given a pool.</summary>

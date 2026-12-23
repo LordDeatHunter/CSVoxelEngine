@@ -1,0 +1,11 @@
+{
+  // No item is made of its shell yet: it leaves what the desert's other crawlers do.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/bone", "weight": 1, "count": { "min": 0, "max": 2 } }
+      ]
+    }
+  ]
+}

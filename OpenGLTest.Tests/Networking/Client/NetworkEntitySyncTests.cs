@@ -623,6 +623,66 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AVultureMirrorsItsPerchItsCircleItsDiveAndItsRakeFromTheSnapshot()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var pos = new Vector3(4f, 60f, 4f);
+        var server = new Vulture(EntityRegistry.Require(Vulture.EntityName), pos, spawnIn: false);
+
+        NetEntity Entry(byte posture, int attacks) =>
+            new(NetEntityKind.Vulture, 51, pos, 0f, server.Health, attacks, posture, Vector3.Zero);
+
+        _world.ClientMirror.ApplyNetworkEntities([Entry(server.PostureShowing(Vulture.GlideTurnClip), 0)]);
+        var vulture = Assert.IsType<Vulture>(Assert.Single(_world.Wildlife));
+        Assert.True(vulture.IsCircling);
+        Assert.False(vulture.IsPerched);
+
+        _world.ClientMirror.ApplyNetworkEntities([Entry(server.PostureShowing(Vulture.DiveClip), 0)]);
+        Assert.True(vulture.IsDiving);
+        Assert.False(vulture.IsCircling);
+
+        // The attack count moving plays the clip it names: the first is the rake at the end of the dive
+        _world.ClientMirror.ApplyNetworkEntities([Entry(0, vulture.AttackCount + 6)]);
+        Assert.False(vulture.IsDiving);
+        Assert.True(vulture.Animation.IsPlaying(Vulture.RakeClip));
+
+        _world.ClientMirror.ApplyNetworkEntities([Entry(server.PostureShowing(EntityAnimator.IdleClip), vulture.AttackCount)]);
+        Assert.True(vulture.IsPerched);
+    }
+
+    [Fact]
+    public void AGiantScarabMirrorsItsTellItsChargeAndItsBurrowFromTheSnapshot()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var pos = new Vector3(4f, 60f, 4f);
+
+        NetEntity Entry(int attacks, Vector3 velocity) =>
+            new(NetEntityKind.GiantScarab, 52, pos, 0f, 30, attacks, 0, velocity);
+
+        _world.ClientMirror.ApplyNetworkEntities([Entry(0, Vector3.Zero)]);
+        var scarab = Assert.IsType<GiantScarab>(Assert.Single(_world.Wildlife));
+
+        // The tell is a counted clip, so every client sees the charge coming
+        _world.ClientMirror.ApplyNetworkEntities([Entry(1, Vector3.Zero)]);
+        Assert.True(scarab.Animation.IsPlaying(GiantScarab.WindupClip));
+
+        // The charge itself is its speed: the mirror runs when the server's body does
+        _world.ClientMirror.ApplyNetworkEntities([Entry(1, new Vector3(0f, 0f, -GiantScarabConfig.ChargeSpeed))]);
+        for (var i = 0; i < 120; i++) scarab.AnimateMirror((float)Dt);
+        Assert.True(scarab.IsRunning, "the mirror should play its charge gait at the charge's speed");
+
+        // The burrow hides it on the client as on the server, before the server takes it out of the world
+        _world.ClientMirror.ApplyNetworkEntities([Entry(GiantScarab.BurrowAction, Vector3.Zero)]);
+        Assert.True(scarab.IsBurrowing);
+        for (var i = 0; i < 180; i++) scarab.AnimateMirror((float)Dt);
+        Assert.True(scarab.HasStrayed);
+    }
+
+    [Fact]
     public void ASlimesSizeRidesTheSnapshotIntoTheMirror()
     {
         WorldSeed.Apply(WorldSeed.Default);

@@ -566,8 +566,10 @@ public static class NetFraming
     /// 155: the Arcanum. The scan intents (<see cref="NetIntentKind.ScanStart"/>, <see cref="NetIntentKind.ScanComplete"/>,
     /// <see cref="NetIntentKind.ScanCancel"/>), a player's study as <see cref="NetMessage.ArcanaStudy"/>, a spell's name
     /// as <see cref="NetMessage.ArcanaRename"/>, and the book's gestures among the player actions
-    /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.</summary>
-    public const int ProtocolVersion = 155;
+    /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.
+    /// 156: the vulture and the giant scarab (<see cref="NetEntityKind.Vulture"/>, <see cref="NetEntityKind.GiantScarab"/>)
+    /// join the animals; an older peer would not know their kinds.</summary>
+    public const int ProtocolVersion = 156;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

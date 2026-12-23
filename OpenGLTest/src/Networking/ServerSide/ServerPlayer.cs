@@ -240,6 +240,9 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>Whether the player is dead: held, immune and ignored until <see cref="Respawn"/>.</summary>
     public bool IsDead => Status.IsDead;
 
+    /// <inheritdoc />
+    public float HealthFraction => Status.Health / (float)Status.Max;
+
     /// <summary>
     /// The eye this player respawns at, or null for the server's spawn (the fallback
     /// <see cref="Respawn"/> is given). Persisted with the player.
