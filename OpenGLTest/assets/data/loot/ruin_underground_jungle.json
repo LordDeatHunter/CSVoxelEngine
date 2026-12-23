@@ -1,9 +1,9 @@
 {
   // An abandoned mining base in a jungle tube cave: the plain underground haul, plus the overgrown stone, vines and
-  // mahogany the jungle above it grows, and often the Master's Tuyere a bloomery is built around: the jungle is where
-  // iron starts.
+  // mahogany the jungle above it grows, and more often than not the Master's Tuyere a bloomery is built around: the
+  // jungle is where iron starts.
   "pools": [
-    { "chance": 0.4, "rolls": 1, "entries": [ { "item": "item/masters_tuyere" } ] },
+    { "chance": 0.6, "rolls": 1, "entries": [ { "item": "item/masters_tuyere" } ] },
     { "rolls": 1, "entries": [ { "table": "ruin_underground" } ] },
     {
       "rolls": { "min": 1, "max": 2 },

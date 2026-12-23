@@ -14,7 +14,7 @@
     // the tuyere back.
     "fitting": {
       "item": "item/masters_tuyere",
-      "hint": "A bloomery needs a Master's Tuyere fitted: search the jungle's underground mining camps."
+      "hint": "A bloomery needs a Master's Tuyere fitted: jungle stalkers carry them, and the jungle caves' mining camps."
     },
     // Iron-bound shaft bloomery with a tapping arch, twin tuyeres and an open charging throat.
     "boxes": [

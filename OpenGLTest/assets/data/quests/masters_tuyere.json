@@ -1,6 +1,6 @@
 {
   "title": "Master's Tuyere",
-  "description": "A bloomery needs a Master's Tuyere to blow its fire hot enough. Look in the chests of the jungle's underground mining camps; a jungle stalker sometimes carries one.",
+  "description": "A bloomery needs a Master's Tuyere to blow its fire hot enough. Hunt jungle stalkers: about one in eight carries one off a miner it took. A mining camp in the jungle's shallow caves holds one more often than not.",
   "icon": "item/masters_tuyere",
   "pos": [-11, 10.5],
   "parents": ["bronze_kit"],

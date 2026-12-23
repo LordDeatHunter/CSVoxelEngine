@@ -1,8 +1,9 @@
 {
-  // Hunting the stalker yields hides for the leather works, and now and then the Master's Tuyere off a miner it took:
-  // a fallback for a jungle whose mining camps lie far.
+  // Hunting the stalker yields hides for the leather works, and about one in eight carries the Master's Tuyere off a
+  // miner it took (a champion rolls again): the steady way to iron, since a mining camp in the jungle's shallow caves is
+  // rare (none to four within 3 km of spawn over four seeds).
   "pools": [
-    { "chance": 0.05, "rolls": 1, "entries": [ { "item": "item/masters_tuyere" } ] },
+    { "chance": 0.12, "rolls": 1, "entries": [ { "item": "item/masters_tuyere" } ] },
     { "rolls": 1, "entries": [ { "item": "item/hide", "count": { "min": 1, "max": 2 } } ] }
   ]
 }
