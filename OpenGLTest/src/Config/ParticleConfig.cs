@@ -274,6 +274,10 @@ public static class ParticleConfig
     /// <summary>Inner edge point along the sprite diagonal (-1 the hilt corner, 1 the tip corner).</summary>
     public const float SliceTrailInnerReach = 0.15f;
 
+    /// <summary>How far toward a single-edged blade's sharp side the trail's points are moved, in sprite units
+    /// (across the blade, <c>SliceTrail.BladePoint</c>).</summary>
+    public const float SliceTrailEdgeOffset = 0.07f;
+
     /// <summary>Across-ribbon position (0 inner edge, 1 tip edge) of the white core band.</summary>
     public const float SliceTrailCoreCenter = 0.85f;
 

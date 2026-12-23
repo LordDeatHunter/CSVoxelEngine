@@ -4,7 +4,8 @@
   // a slice between the flint knife and the obsidian dagger. Placeholder sprite.
   "name": "Sharp Crab Claw",
   "texture": "assets/textures/items/sharp_crab_claw.png",
-  "display": { "rotation": [0, -90, 45], "translation": [0, 0.1, -0.025], "scale": 1.3 },
+  "display": { "rotation": [0, -90, 45], "translation": [0, -0.05, 0.08], "scale": 1.3 },
+  "blade": { "grip": [5, 26] },
   "attack": "slice",
   "trail": { "color": [250, 200, 160] },
   "entityDamage": 5,

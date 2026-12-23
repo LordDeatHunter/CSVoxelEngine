@@ -96,7 +96,10 @@ internal static class BowParser
     internal static Vector2 SpriteLocal(float x, float y, int width, int height) =>
         new((x + 0.5f) / width - 0.5f, 0.5f - (y + 0.5f) / height);
 
-    private static Vector2 Texel(float[]? texel, int width, int height, string field, string path)
+    /// <summary>The sprite-local point of the <c>[x, y]</c> <paramref name="texel"/> of a <paramref name="width"/> by
+    /// <paramref name="height"/> sprite (<see cref="SpriteLocal"/>), refusing the item when it is not a texel inside it;
+    /// <paramref name="field"/> names it in the error. Shared with <see cref="BladeParser"/>.</summary>
+    internal static Vector2 Texel(float[]? texel, int width, int height, string field, string path)
     {
         if (texel is not { Length: 2 } xy || !float.IsFinite(xy[0]) || !float.IsFinite(xy[1])
             || xy[0] < 0f || xy[0] > width - 1 || xy[1] < 0f || xy[1] > height - 1)
@@ -112,10 +115,12 @@ internal static class BowParser
         return v;
     }
 
-    private static (int Width, int Height) SpriteSize(string texturePath, string path)
+    /// <summary>The pixel size of the sprite at <paramref name="texturePath"/>, refusing the item when it is missing or
+    /// not an image. Shared with <see cref="BladeParser"/>.</summary>
+    internal static (int Width, int Height) SpriteSize(string texturePath, string path)
     {
         if (!File.Exists(texturePath))
-            throw new InvalidOperationException($"Item '{path}' has a bow string but its texture '{texturePath}' is missing.");
+            throw new InvalidOperationException($"Item '{path}' names texels of its texture '{texturePath}', which is missing.");
         using var stream = File.OpenRead(texturePath);
         var info = StbImageSharp.ImageInfo.FromStream(stream)
             ?? throw new InvalidOperationException($"Item '{path}' has a texture '{texturePath}' that is not an image.");

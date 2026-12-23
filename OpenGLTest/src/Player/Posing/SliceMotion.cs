@@ -56,6 +56,10 @@ internal static class SliceMotion
     internal const float SliceBladeDisplayYawDegrees = -55f;
     internal const float SliceBladeDisplayRollDegrees = 25f;
 
+    // Which side of the blade, as it is held at rest, leads the slice and its return (BladeSwingFrame.LeadingEdge): the
+    // return is the first swing's mirror image, so the same side leads both ways.
+    internal const int SliceLeadingEdge = 1;
+
     // The slice shifts the body's weight: the hip, knee, torso dip and drop of a full strike (Dip 1), the
     // torso's roll toward the swing's side, and the shoulder dragged across with the sweep.
     private const float SliceRoll = 0.07f;
@@ -85,6 +89,7 @@ internal static class SliceMotion
             BladeCant = SliceBladeCant,
             BladeYaw = SliceBladeYawOffset * sliceDir * main,
             DisplayOffset = new Vector3(0f, SliceBladeDisplayYawDegrees * sliceDir, SliceBladeDisplayRollDegrees) * main,
+            LeadingEdge = SliceLeadingEdge,
         };
     }
 
