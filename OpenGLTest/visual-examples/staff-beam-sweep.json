@@ -1,0 +1,29 @@
+{
+  // A held beam swept across the view: run with VOXEL_SCRIPT=visual-examples/staff-beam-sweep.json VOXEL_TIME=147
+  // from OpenGLTest/. Shots land in visual/staff-beam-sweep/. The player stands in spells.json's clearing with the
+  // crystal staff, a fire beam bound to it, and holds the cast button while the view turns 60 degrees in 1.2 s
+  // (`channel`); eight consecutive frames are saved from the middle of each sweep, first person and then from the
+  // shoulder camera. One beam must run from the staff's tip to the crosshair in every frame and move with the view.
+  "steps": [
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -120, "pitch": -8 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "creative" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "give", "block": "item/crystal_staff", "count": 1 },
+    { "op": "view", "mode": "first" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "fp-ready", "hideHud": false },
+    { "op": "channel", "seconds": 1.2, "yaw": -60, "pitch": -8, "parts": ["element/fire", "shape/beam"],
+      "shots": 8, "shotAt": 0.6, "name": "fp-sweep" },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "fp-tail" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "f5-ready" },
+    { "op": "channel", "seconds": 1.2, "yaw": -120, "pitch": -8, "shots": 8, "shotAt": 0.6, "name": "f5-sweep" },
+    { "op": "wait", "seconds": 0.1 },
+    { "op": "screenshot", "name": "f5-tail" }
+  ]
+}

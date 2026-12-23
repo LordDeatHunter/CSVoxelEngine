@@ -25,6 +25,10 @@ internal sealed class SpellRun
     /// <summary>Who cast it.</summary>
     public PlayerContext Caster { get; }
 
+    /// <summary>Whether its first stage leaves the caster's staff tip (<see cref="Tip.SpellAim.FromTip"/>) rather than
+    /// the eye.</summary>
+    public bool LeavesTip { get; init; }
+
     /// <summary>The spell being cast.</summary>
     public SpellDesign Design { get; }
 

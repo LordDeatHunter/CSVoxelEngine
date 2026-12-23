@@ -84,7 +84,7 @@ refunds nothing, and creative pays nothing. Shipped: `feather` (speed, range), `
 authoritative, so never on a client) is the `World.SpellEffect` hook: it starts a `SpellRun` (the caster,
 the design, each stage's own stats and the cast's hit budget) and hands stage 0 to `SpellStages.Deliver`,
 which reads the stage's shape. A `projectile` shape launches a
-`SpellProjectile` from just in front of the eye: straight at `SpellConfig.ProjectileSpeed` with no gravity,
+`SpellProjectile` from the staff's tip toward what the crosshair points at (see "The staff's tip and the aim rule" below): straight at `SpellConfig.ProjectileSpeed` with no gravity,
 sub-stepped (`ProjectileMaxStepBlocks`), stopped by a solid cell through `BoxSweep`, by the first non-air
 cell its center enters (water, lava, leaves, a plant) or by a mob (`ThrownProjectile.FindMobHit`), and
 spent after `SpellImpactRules.RangeFor` (`ProjectileRangeBlocks` times the `RangeFactor`). Bolts tick in
@@ -107,14 +107,44 @@ face it hit, aimed at the nearest other mob within `PayloadSeekBlocks` (else onw
 cell), and its bolt passes through the mob it was cast from (`SpellProjectile.Ignore`). Each mob hit
 draws on the run's budget (`SpellConfig.MaxHitsPerCast`) and stages only go deeper, so no design runs
 away. A non-server world shows a bolt as sparks of its effect's tint, a chain jump as a spark line and an aura and
-a burst as a spark ring (`SpellSparks`), and a beam as a laser (`Magic/Beams`): `SpellFeedback.Beams` (`SpellBeams`)
-keeps one from the staff in the caster's hand (`SpellBeams.HandPoint`, off the view axis so the caster sees it run out) to
-the landing, held for `SpellConfig.BeamHoldSeconds` and then faded, a held channel's next delivery from the same eye
-continuing it; `SpellBeamRenderer` draws it additively with the slice trails (`spell-beam-fragment.glsl` over the
-shared `world-ribbon-vertex.glsl`: a white-hot core, a rippling colored body), writing the element's `glow` share of it to
-the bloom's glow buffer. `visual-examples/spell-beams.json` (`VOXEL_TIME=147`) films a fire, a frost and a nature beam. Known gaps: bolts are not saved, and a
+a burst as a spark ring (`SpellSparks`), and a beam as a laser (`Magic/Beams`). A beam that is delivered once (a payload
+stage's, or a test cast's) is a **flash**: `SpellFeedback.Beams` (`SpellBeams`) keeps it from where it left to the landing,
+held for `SpellConfig.BeamHoldSeconds` and then faded. A held channel's beam is not a flash but one continuous beam per
+caster (see "Channeled spells" below). `SpellBeamRenderer` draws both additively with the slice trails
+(`spell-beam-fragment.glsl` over the shared `world-ribbon-vertex.glsl`, on a grid of `BeamTexelsPerBlock` texels: a
+white-hot core, the element's body and an outer layer of stepped tongues streaming away from the staff), writing the
+element's `glow` share to the bloom's glow buffer, and the **flares** (`SpellFlare`, a camera-facing quad drawn by
+`spell-flare-fragment.glsl`: `Tip`, a small dot, plus and ring cycle; `Contact`, a hot heart with flickering rays).
+`SpellBeamRibbon` and `SpellFlare.Build` narrow an end right at the camera to `SpellConfig.NearSizeShare` of its distance,
+so the staff in the first-person hand never fills the view. `visual-examples/spell-beams.json` (`VOXEL_TIME=147`) films a
+fire, a frost and a nature beam, `visual-examples/staff-beam-sweep.json` a held beam swept across the view in first
+person and from the shoulder camera. `SpellBeamsTests`. Known gaps: bolts are not saved, and a
 frostburned body over lava crusts it. `SpellImpactRulesTests`, `SpellProjectileTests`, `SpellEffectsTests`,
 `SpellStagesTests`.
+
+**The staff's tip and the aim rule.** A staff's model names the point its magic leaves: a Blockbench locator called
+`tip` (`HeldModel.Tip`, see `heldModel` in `content-blocks-items.md`; without one, the model's highest point, and for a
+staff with no model the grip). `Magic/Tip/StaffTip` carries it into the world through the very matrix the staff is drawn
+with (`HeldItemPose.SpriteMatrix`), so an effect placed there sits on the drawn head in first person, from the shoulder
+camera and on a remote player: `StaffTips.Local()` for the local player, `StaffTips.Of(RemotePlayer)` for a remote one.
+The authoritative side has no drawn hand, so `StaffTip.Rest` poses a settled twin of the body (per hand, resting or
+holding a channel) from the caster's eye and look; it is close to the drawn tip, not equal (`StaffTipTests` holds it
+within the arm's own gesture), and `StaffTips.Of(PlayerContext, staff)` picks the drawn tip for the local camera and the
+twin for everyone else. The cast carries the tip as `SpellCast.Tip`.
+
+`SpellAim.Resolve` is the one aim rule, used by the real delivery (`SpellEffects.Fire`), a client's preview and every
+drawn beam: the **target** is where a spell flown from the eye along the look stops (a cell, a mob, else the end of its
+range), and the spell leaves the **tip toward that target**, so it lands under the crosshair with no kink. It leaves from
+just ahead of the eye along the look instead (`SpellAim.FromTip` false) when there is no tip, when the way from the eye
+to the tip is shut (the tip pokes into a wall, so nothing is cast through it), or when the way from the tip stops more
+than `SpellConfig.AimLandingSlackBlocks` short of the target (a corner the crosshair clears). `SpellAimTests`. A cast's
+burst of sparks, an announced bolt and a preview bolt start at the caster's drawn tip (`SpellFx.CasterId`, which the
+receiver resolves through `StaffTips.OfRemote`); an aura's ring stays round the caster's body.
+
+**The tip glow.** A staff whose selected slot holds a valid spell shows a small `Tip` flare in the spell's color at its
+tip (`Magic/Tip/TipGlows`: `SpellConfig.TipReadyRadiusBlocks` and `TipReadyAlpha`, growing to `TipCastRadiusBlocks` with
+the cast gesture's weight), for the local player and for every remote one (the color travels in the player list, see
+`StaffLook` below). A held channel replaces it with the beam's own tip flare.
 
 **Spell visuals in multiplayer.** Everything a stage shows is plain data, a `SpellFx` (`Magic/`: `Bolt`
 origin, direction, speed and range; `Line` a chain jump; `Beam` a beam's laser, its size the element's glow (protocol 106); `Ring` an aura or a burst; `Impact` a
@@ -129,7 +159,7 @@ server). A server queues it (at most `NetSpellFxPerBroadcast` between pumps) and
 client draws them with its own sparks; an announced bolt is flown as a cosmetic copy by the same flight
 rules (`SpellBoltPreview`) and only stops, since the landing arrives as its own `Impact`. What the
 **first stage delivers** (its bolt launch and landing, its beam line, its aura ring) carries the caster as
-`ExceptPlayerId` and is not sent back to them: their client predicted it at the click
+`ExceptPlayerId` and is not sent back to them (a held channel's laser is never a `Beam` effect at all, see below): their client predicted it at the click
 (`SpellFeedback.OnCast`), so a cast still answers at once. Everything the cast sets off (bursts, chain
 lines, every payload stage) goes to everyone, the caster included. The reader refuses a non-finite or
 oversized field. `SpellFxCodecTests`, `SpellStagesTests`, `GameServerTests`.
@@ -145,6 +175,32 @@ its trigger and payload every tick, and its damage is `SpellImpactRules.DamageFo
 only stage 0 is ever channeled (`SpellRun`), a payload beam is delivered once per landing at full damage.
 Impact sounds are at least `ImpactSoundGapSeconds` apart. The workbench shows a channeled spell's mana as
 `n/s`. `ChannelTests`.
+
+**A held channel and its beam.** What a caster is holding is state, not an effect: `PlayerContext.Channel`, a
+`Magic/Channels/HeldChannel` whose `ChannelLook` says what it is drawn as (`ChannelForm`, today only `Beam`; the color,
+the glow and the range). `ChannelLook.Of(SpellCast)` reads it from the design's first stage, so a later form (a spray, a
+jet) is a new `ChannelForm` and its own drawer, with the channel itself unchanged. `SpellCaster` holds it on every
+accepted delivery and stops it on any refusal but `Cooldown` and on a fizzle; `HeldChannel.Tick` also ends it when the
+caster dies, when the staff or its selected slot changes, and when no delivery came for `ChannelLapseSeconds` (a lost
+release); letting go of the button stops it at once (`RightClickAction.SetUseHeld`, which sends `UseRelease`, and the
+server's `IntentReplay`). Damage, mana and the trigger stay on the channel's tick as above.
+
+`Magic/Channels/ChannelBeams` (in `SpellFeedback`, so never on a headless server) draws one beam per caster holding a
+`Beam` channel, the local player and each remote one: every frame it re-aims with `SpellAim.Resolve` from that caster's
+eye, look and drawn tip and flies a cosmetic `SpellProjectile` to find the far end, which closes on the aim by
+`ChannelBeams.FollowShare` (`ChannelFollowSeconds`, frame-rate independent, a slight lag), rises over
+`ChannelRiseSeconds` and, once the channel ends, thins out over `ChannelTailSeconds` and goes; the start is re-read at
+draw time (`ChannelBeams.Anchored`) so it sits on the tip of the pose being drawn. The beam carries a `Tip` flare at the
+staff and a `Contact` flare plus sparks every `ChannelContactSparkSeconds` where it lands on a cell or a mob. A held
+stage 0 therefore emits no flashed `Beam` (`SpellStages`), in singleplayer or on a server.
+
+For other players the server sends no per-tick beam: each `PlayerList` entry ends with a `StaffLook`
+(`StaffLookCodec`, protocol 151: the ready spell's color if any, then the held channel's form, color, glow and range),
+which `RemotePlayer.Staff` keeps, and their client draws the beam from the interpolated eye and look every frame. So a
+channel starts with the first list that shows it, a player who joins mid-channel sees it from their first list, and it
+ends when the list stops showing it or stops listing the caster. `HeldChannelTests`, `StaffLookCodecTests`,
+`ChannelBeamsTests`, and the loopback cases in `GameServerTests` (start, follow and stop; a mid-channel join and a
+disconnecting caster; a lapse and a slot change).
 
 ### The spell workbench
 

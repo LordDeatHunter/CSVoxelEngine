@@ -30,6 +30,7 @@ namespace VoxelEngine.VisualTest;
 public sealed class VisualDirector(VisualScenario scenario, World world, IScenarioUi? ui = null)
 {
     private readonly ScriptedKeyboard _keys = new();
+    private readonly ScenarioChannel _channel = new();
     private int _step;
     private float _timeLeft;
 
@@ -37,6 +38,14 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
     public bool TakeScreenshot { get; set; }
     public string ScreenshotPath { get; private set; } = "";
     public bool ScreenshotHideHud { get; private set; }
+
+    /// <summary>Asks for this frame to be saved to <paramref name="path"/> once it is drawn.</summary>
+    internal void RequestScreenshot(string path, bool hideHud)
+    {
+        ScreenshotPath = path;
+        ScreenshotHideHud = hideHud;
+        TakeScreenshot = true;
+    }
 
     public void Drive(double deltaTime)
     {
@@ -201,6 +210,11 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Cast(step);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} cast {string.Join(" + ", step.Parts)}");
                 Advance();
+                break;
+
+            case "channel":
+                if (_channel.Drive(world, step, _step, scenario, _keys, deltaTime, this))
+                    Advance();
                 break;
 
             case "view":

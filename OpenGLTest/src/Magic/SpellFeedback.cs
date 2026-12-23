@@ -4,6 +4,8 @@ using VoxelEngine.Audio;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic.Beams;
+using VoxelEngine.Magic.Channels;
+using VoxelEngine.Magic.Tip;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 
@@ -17,6 +19,8 @@ namespace VoxelEngine.Magic;
 /// preview of the first stage (a <see cref="SpellBoltPreview"/> bolt, a beam's line, an aura's ring), since
 /// the server leaves that out for the caster; everything else a spell shows, the caster's later stages and
 /// other players' whole spells, arrives as <see cref="SpellFx"/> and is drawn by <see cref="Play"/>.
+/// Held channels are drawn from each caster's channel state every frame (<see cref="Channels"/>), and every staff
+/// with a spell ready glows at its tip (<see cref="TipGlows"/>).
 /// <see cref="Update"/> (a client's frame) flies those previews; a remote player's cast arrives as a
 /// <see cref="SpellFxKind.Cast"/> (its burst in the element's color and its cast or fizzle sound). Nothing here
 /// touches gameplay.
@@ -31,8 +35,14 @@ internal sealed class SpellFeedback
     private readonly SpellBoltPreview _announced = new();
     private readonly List<Vector3> _landings = [];
 
-    /// <summary>The beams' lasers on screen, for the render pass.</summary>
+    private readonly List<SpellFlare> _flares = [];
+    private readonly TipGlows _tipGlows;
+
+    /// <summary>The flashed beams' lasers on screen, for the render pass.</summary>
     internal SpellBeams Beams { get; } = new();
+
+    /// <summary>The held channels' lasers, one per caster, followed every frame.</summary>
+    internal ChannelBeams Channels { get; }
 
     internal SpellFeedback(World world, ChunkManager chunks, BlockDebrisSystem debris, bool clientMode)
     {
@@ -40,6 +50,18 @@ internal sealed class SpellFeedback
         _chunks = chunks;
         _debris = debris;
         _clientMode = clientMode;
+        _tipGlows = new TipGlows(world);
+        Channels = new ChannelBeams(world, chunks, debris);
+    }
+
+    /// <summary>This frame's flares, for the render pass: every staff's tip glow and every held channel's two ends,
+    /// read off the bodies as they are posed right now.</summary>
+    internal IReadOnlyList<SpellFlare> Flares()
+    {
+        _flares.Clear();
+        _tipGlows.AppendFlares(_flares);
+        Channels.AppendFlares(_flares);
+        return _flares;
     }
 
     /// <summary>A client's cosmetic preview bolts in flight, oldest first (empty in singleplayer).</summary>
@@ -55,7 +77,7 @@ internal sealed class SpellFeedback
         switch (fx.Kind)
         {
             case SpellFxKind.Bolt:
-                _announced.Launch(fx.From, fx.To, fx.Speed, fx.Size, fx.ColorSrgb);
+                LaunchAnnounced(fx);
                 break;
             case SpellFxKind.Line:
                 SpellSparks.Line(_debris, fx.From, fx.To, fx.ColorSrgb);
@@ -67,13 +89,34 @@ internal sealed class SpellFeedback
                 SpellSparks.Ring(_debris, fx.From, fx.Size, fx.ColorSrgb);
                 break;
             case SpellFxKind.Cast:
-                SpellSparks.Burst(_debris, fx.From, fx.ColorSrgb);
-                _world.Sounds.PlayAt(fx.Fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup, fx.From);
+                var staff = DrawnTip(fx) ?? fx.From;
+                SpellSparks.Burst(_debris, staff, fx.ColorSrgb);
+                _world.Sounds.PlayAt(fx.Fizzled ? SfxLibrary.SpellFizzleGroup : SfxLibrary.SpellCastGroup, staff);
                 break;
             default:
                 SpellSparks.Impact(_debris, fx.From, fx.ColorSrgb);
                 break;
         }
+    }
+
+    // The tip of the staff the effect's caster is drawn with here; null when it names none or the caster is not in view
+    private Vector3? DrawnTip(SpellFx fx) => fx.CasterId == 0 ? null : _world.StaffTips.OfRemote(fx.CasterId);
+
+    // A bolt the server flies from where it had the caster's staff tip: here it leaves the drawn tip, toward the same end
+    private void LaunchAnnounced(SpellFx fx)
+    {
+        var origin = fx.From;
+        var direction = fx.To;
+        if (DrawnTip(fx) is { } tip)
+        {
+            var way = fx.From + fx.To * fx.Size - tip;
+            if (way.LengthSquared() > 1e-6f)
+            {
+                origin = tip;
+                direction = Vector3.Normalize(way);
+            }
+        }
+        _announced.Launch(origin, direction, fx.Speed, fx.Size, fx.ColorSrgb);
     }
 
     /// <summary>
@@ -90,14 +133,17 @@ internal sealed class SpellFeedback
         var first = cast.Design.Stages[0];
         var element = first.First(SpellPartKind.Element);
         var color = SpellCaster.CastColor(cast.Design, fizzled);
-        SpellSparks.Burst(_debris, SpellSparks.BurstOrigin(cast.Eye, cast.Direction), color);
+        // The burst leaves the staff's tip, once per cast: a held channel shows its flare there instead
+        if (!cast.Continuing)
+            SpellSparks.Burst(_debris, SpellCaster.BurstPoint(cast), color);
 
         // Singleplayer delivers the real stage (SpellEffects); a client predicts one the server never sends
         if (!_clientMode || fizzled || element == null || first.First(SpellPartKind.Shape) is not { } shape) return;
         switch (shape.Delivery)
         {
             case SpellDelivery.Projectile:
-                _preview.Launch(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction, color);
+                var aim = AimOf(cast);
+                _preview.Launch(cast.Caster, element, cast.Stats, aim.Origin, aim.Direction, color);
                 break;
             case SpellDelivery.Beam:
                 PreviewBeam(cast, element, color);
@@ -109,12 +155,20 @@ internal sealed class SpellFeedback
         }
     }
 
-    // The same bolt the server resolves, flown to its end here for its line and landing only
+    // How the cast leaves the caster: the rule the server delivers it by
+    private SpellAim AimOf(SpellCast cast) =>
+        SpellAim.Resolve(cast.Eye, cast.Direction, cast.Tip, SpellImpactRules.RangeFor(cast.Design.Stages[0].Compile()),
+            _chunks, _world.Mobs);
+
+    // The same bolt the server resolves, flown to its end here for its landing and, unless the cast holds a channel
+    // (whose laser is the channel's own), its flashed line
     private void PreviewBeam(SpellCast cast, SpellPart element, Vector3 color)
     {
-        var beam = new SpellProjectile(cast.Caster, element, cast.Stats, cast.Eye, cast.Direction);
+        var aim = AimOf(cast);
+        var beam = new SpellProjectile(cast.Caster, element, cast.Stats, aim.Origin, aim.Direction, 0f);
         var flight = beam.Resolve(_chunks, _world.Mobs);
-        Beams.Add(cast.Eye, beam.Position, color, element.Glow);
+        if (!cast.Caster.Channel.IsHeld)
+            Beams.Add(beam.Origin, beam.Position, color, element.Glow);
         if (flight == SpellFlight.Spent) return;
         SpellSparks.Impact(_debris, beam.Position, color);
         _world.Sounds.PlayAt(SfxLibrary.SpellImpactGroup, beam.Position);
@@ -125,6 +179,7 @@ internal sealed class SpellFeedback
     internal void Update(float deltaTime)
     {
         Beams.Update(deltaTime);
+        Channels.Update(deltaTime);
         if (!_world.IsPlaying) return;
 
         _landings.Clear();

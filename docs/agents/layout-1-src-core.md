@@ -491,7 +491,8 @@ OpenGLTest/
         ModelBaker.cs, BakedModel.cs, BakedQuad.cs  # elements -> atlas-ready quads + full-cube flags
         ModelPart.cs, ModelPartParser.cs  # a model's moving parts (`parts`): motion, axis, origin, ratio, travel, drive, curve
         PartPose.cs            # GL-free: a part's matrix from the cell's turn and the machine's work cycle, laid into any placed shape
-        HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space
+        HeldModel.cs           # GL-free: a 3D item's shape (item JSON `heldModel`), its cubes flattened and turned into the sprite's space,
+                               #   and its tip (a `tip` locator, else the highest point)
         ThrowModel.cs          # GL-free: the shape an item flies as and nowhere else (item JSON `throwModel`), with its ThrowFlight
         ThrowFlight.cs         # how a flying projectile's drawn copy turns: spin, point or tumble
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations

@@ -67,6 +67,9 @@ public class PlayerModel
     // A staff cast (cosmetic): the right arm raises the staff over the head-front, thrusts it forward with
     // a small lean, recoils a little and eases back to rest (CastMotion).
     public const float CastDuration = 0.45f;
+
+    // How fast a held channel's pose eases in and out, per second
+    private const float ChannelHoldRate = 9f;
     // First-person framing: straight-hanging arms sit ~66 degrees below the view center,
     // invisible until you pitch well down, and hide behind the chest when you do. Resting
     // them slightly forward with bent elbows and a touch of inward yaw parks the hands in
@@ -118,6 +121,7 @@ public class PlayerModel
     private readonly SwingHitStop _swordStop = new();
     private float _throwT = 1f;
     private float _castT = 1f;
+    private float _channelHold;
     private float _dodgeT = 1f;
     private float? _throwCharge01;
     private float? _useCharge01;
@@ -389,6 +393,13 @@ public class PlayerModel
     /// <summary>Whether a staff cast's gesture is currently playing.</summary>
     public bool IsCasting => _castT < 1f;
 
+    /// <summary>Whether the body holds a channel with its staff: the arm then settles out ahead with the staff
+    /// leveled at what it is aimed at (<see cref="ChannelHold"/>, <see cref="CastMotion"/>) until it is let go.</summary>
+    public bool Channeling { get; set; }
+
+    /// <summary>How far the held channel's pose has eased in, 0..1.</summary>
+    public float ChannelHold => _channelHold;
+
     /// <summary>Progress of the cast gesture: 0 as it starts, 1 when it has finished (also with none playing).</summary>
     public float CastProgress => _castT;
 
@@ -451,7 +462,8 @@ public class PlayerModel
     /// <see cref="SwordMotion"/>'s for the sword). The main hand's alone: the left hand never swings a blade. A raised
     /// guard's turn is separate (<see cref="GuardRotationOffset"/>), since it turns the item about the palm.
     /// </summary>
-    public Vector3 HeldItemRotationOffset => Blade.DisplayOffset;
+    public Vector3 HeldItemRotationOffset =>
+        Blade.DisplayOffset + new Vector3(0f, 0f, CastMotion.StaffTilt(_castT, _channelHold));
 
     /// <summary>
     /// Degrees a raised guard adds to the display rotation of the item in the main hand, or the left hand when
@@ -704,6 +716,7 @@ public class PlayerModel
 
         if (_castT < 1f)
             _castT = Math.Min(1f, _castT + deltaTime / CastDuration);
+        _channelHold = MathUtils.Damp(_channelHold, Channeling ? 1f : 0f, ChannelHoldRate, deltaTime);
 
         if (_dodgeT < 1f)
             _dodgeT = Math.Min(1f, _dodgeT + deltaTime / CombatConfig.DodgeSeconds);

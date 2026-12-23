@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Data;
@@ -17,8 +16,8 @@ internal static class RodParser
     private const float PixelsPerBlock = 16f;
 
     /// <summary>
-    /// The rod profile of <paramref name="rod"/>, or null when the item has none. A rod needs a held model, whose highest
-    /// point is the tip its line leaves from, a positive cast speed and a line of a sane thickness.
+    /// The rod profile of <paramref name="rod"/>, or null when the item has none. A rod needs a held model, whose tip
+    /// (<see cref="HeldModel.Tip"/>) its line leaves from, a positive cast speed and a line of a sane thickness.
     /// </summary>
     internal static RodProfile? Parse(ItemDefinition.RodDefinition? rod, HeldModel? model, string path)
     {
@@ -38,8 +37,7 @@ internal static class RodParser
                 throw new InvalidOperationException($"Item '{path}' has a rod.line.color that is not three integers in 0..255.");
             color = new Rgba((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
         }
-        var tip = Vector3.Transform(new Vector3(0f, model.TipHeight, 0f), HeldModel.ToSpriteSpace);
-        return new RodProfile(speed, tip, thickness / PixelsPerBlock, color);
+        return new RodProfile(speed, model.TipInSpriteSpace, thickness / PixelsPerBlock, color);
     }
 
     /// <summary>The bait profile of <paramref name="bait"/>, or null when the item is no bait. Each factor defaults to 1

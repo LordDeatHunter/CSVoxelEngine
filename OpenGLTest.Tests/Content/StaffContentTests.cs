@@ -110,4 +110,20 @@ public class StaffContentTests
             1f, 0, 0f, 1, 1, 1, ItemAnimationMode.None, 8f,
             Vector3.Zero, Vector3.Zero, 1f, false, 0.5f, 300f, AttackPattern.Punch, 0.5f, 1f, null,
             "staff", StaffSlots: slots, StaffTier: tier, StaffTags: tags);
+
+    [Fact]
+    public void EveryStaffIsA3DItemWhoseTipIsAtItsHead()
+    {
+        foreach (var staff in ItemRegistry.All.OfType<StaffItem>())
+        {
+            var model = staff.HeldModel;
+            Assert.True(model != null, $"{staff.Name} needs a heldModel: a staff is 3D in the hand");
+
+            // Where the magic leaves: on the model, above the grip (the origin) and in its upper half
+            var top = model!.Part.Cubes.Max(c => c.Max.Y);
+            var low = model.Part.Cubes.Min(c => c.Min.Y);
+            Assert.InRange(model.Tip.Y, (top + low) * 0.5f, top + 0.1f);
+            Assert.True(model.Tip.Y > 0f, $"{staff.Name}'s tip lies below its grip");
+        }
+    }
 }

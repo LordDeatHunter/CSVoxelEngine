@@ -36,6 +36,18 @@ internal static class BbmodelGeometry
         return Matrix4x4.CreateFromQuaternion(AnimationClip.RotationFromDegrees(degrees));
     }
 
+    /// <summary>Whether <paramref name="el"/> is a locator: a named point, no geometry.</summary>
+    internal static bool IsLocator(JsonElement el) =>
+        el.TryGetProperty("type", out var kind) && kind.GetString() == "locator";
+
+    /// <summary>Where the locator <paramref name="el"/> sits in model space (blocks), inside a group whose rest
+    /// transform is <paramref name="group"/>.</summary>
+    internal static Vector3 LocatorPoint(JsonElement el, string path, Matrix4x4 group)
+    {
+        var name = NameOf(el);
+        return Vector3.Transform(ReadVec3(Req(el, "position", path, name), path, name) / UnitsPerBlock, group);
+    }
+
     internal static BbmodelCube Read(JsonElement el, string path, BbmodelData data, Matrix4x4 group, Vector3 pivot)
     {
         var name = NameOf(el);

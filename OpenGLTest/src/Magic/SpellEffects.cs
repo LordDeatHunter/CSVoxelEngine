@@ -3,6 +3,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Items;
+using VoxelEngine.Magic.Tip;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Status;
@@ -42,15 +43,19 @@ internal sealed class SpellEffects
     internal IReadOnlyList<SpellProjectile> Projectiles => _projectiles;
 
     /// <summary>The cast hook: runs <paramref name="cast"/>'s effect.</summary>
-    internal void Cast(SpellCast cast) => Fire(cast.Caster, cast.Design, cast.Eye, cast.Direction);
+    internal void Cast(SpellCast cast) => Fire(cast.Caster, cast.Design, cast.Eye, cast.Direction, cast.Tip);
 
     /// <summary>
-    /// Casts <paramref name="design"/> for <paramref name="caster"/> from <paramref name="eye"/> along
-    /// <paramref name="direction"/>: its first stage is delivered, and every later one where the stage
-    /// before it lands.
+    /// Casts <paramref name="design"/> for <paramref name="caster"/>, aimed from <paramref name="eye"/> along
+    /// <paramref name="direction"/> and leaving the staff's <paramref name="tip"/> (<see cref="SpellAim"/>; without
+    /// one it leaves the eye): its first stage is delivered, and every later one where the stage before it lands.
     /// </summary>
-    internal void Fire(PlayerContext caster, SpellDesign design, Vector3 eye, Vector3 direction) =>
-        _stages.Deliver(new SpellRun(caster, design), 0, eye, direction, null);
+    internal void Fire(PlayerContext caster, SpellDesign design, Vector3 eye, Vector3 direction, Vector3? tip = null)
+    {
+        var range = SpellImpactRules.RangeFor(design.Stages[0].Compile());
+        var aim = SpellAim.Resolve(eye, direction, tip, range, _chunks, _world.Mobs);
+        _stages.Deliver(new SpellRun(caster, design) { LeavesTip = aim.FromTip }, 0, aim.Origin, aim.Direction, null);
+    }
 
     /// <summary>Flies every bolt and lands those that hit something; nothing while the world is not playing.</summary>
     internal void Update(float deltaTime)
@@ -75,14 +80,14 @@ internal sealed class SpellEffects
     }
 
     /// <summary>
-    /// Scenario seam: casts <paramref name="design"/> from the local player's eye and aim without a staff
-    /// or mana, like the <c>prime</c> op. False when the design is invalid.
+    /// Scenario seam: casts <paramref name="design"/> along the local player's aim without a staff or mana, like the
+    /// <c>prime</c> op; it leaves the tip of a staff in hand, else the eye. False when the design is invalid.
     /// </summary>
     internal bool TestCast(SpellDesign design)
     {
         if (!design.Compile().IsValid) return false;
         var context = _world.LocalPlayer.LocalContext();
-        Fire(context, design, context.Eye, context.Forward);
+        Fire(context, design, context.Eye, context.Forward, _world.StaffTips.Local());
         return true;
     }
 

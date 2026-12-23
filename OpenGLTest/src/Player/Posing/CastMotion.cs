@@ -1,3 +1,4 @@
+using System;
 using Pose = VoxelEngine.Player.PlayerModel.Pose;
 
 namespace VoxelEngine.Player.Posing;
@@ -6,7 +7,10 @@ namespace VoxelEngine.Player.Posing;
 /// The staff cast's gesture as pure functions of its progress t (0..1, <see cref="PlayerModel.CastProgress"/>):
 /// the right arm raises the staff up over the head-front, thrusts it straight forward with a snap, recoils a
 /// little and eases back to whatever the base pose holds, with a small lean back on the raise and forward into
-/// the thrust. Cosmetic only; the held item stays the staff.
+/// the thrust; the staff tips forward out of the fist with the thrust, its tip toward what it is cast at
+/// (<see cref="StaffTilt"/>). A held channel (<see cref="PlayerModel.ChannelHold"/>, 0..1) settles the arm lower than
+/// the thrust with the staff leveled further, so its beam leaves under the line of sight. Cosmetic only; the held
+/// item stays the staff.
 /// </summary>
 internal static class CastMotion
 {
@@ -23,6 +27,14 @@ internal static class CastMotion
     internal const float RecoilShoulder = 1.35f;
     internal const float RecoilElbow = 0.35f;
 
+    // A held channel's arm: out ahead at chest height, the elbow a little bent
+    internal const float HoldShoulder = 1.05f;
+    internal const float HoldElbow = 0.3f;
+
+    // Degrees the staff tips forward out of the fist (a display roll): at the thrust, and through a held channel
+    internal const float ThrustTiltDegrees = 35f;
+    internal const float HoldTiltDegrees = 62f;
+
     // Torso pitch the gesture adds (negative = forward): back a touch on the raise, forward into the thrust
     private const float RaiseLean = 0.04f;
     private const float ThrustLean = -0.12f;
@@ -35,6 +47,26 @@ internal static class CastMotion
         if (t < RaiseEnd) return MathUtils.SmoothStep(t / RaiseEnd);
         if (t < RecoilEnd) return 1f;
         return 1f - MathUtils.SmoothStep((t - RecoilEnd) / (1f - RecoilEnd));
+    }
+
+    /// <summary>How much of the cast arm shows with a channel held by <paramref name="hold"/> (0..1): the gesture's
+    /// own weight, never under the hold.</summary>
+    internal static float Weight(float t, float hold) => MathF.Max(Weight(t), MathUtils.Clamp01(hold));
+
+    /// <summary>
+    /// Degrees the staff tips forward out of the fist, as a display roll (<see cref="PlayerModel.HeldItemRotationOffset"/>):
+    /// none through the raise, up to <see cref="ThrustTiltDegrees"/> with the thrust, kept through the recoil and eased
+    /// off over the return; a held channel takes it to <see cref="HoldTiltDegrees"/>. Continuous, 0 at rest.
+    /// </summary>
+    internal static float StaffTilt(float t, float hold)
+    {
+        t = MathUtils.Clamp01(t);
+        float thrust;
+        if (t < RaiseEnd) thrust = 0f;
+        else if (t < ThrustEnd) thrust = MathUtils.EaseOutCubic((t - RaiseEnd) / (ThrustEnd - RaiseEnd));
+        else if (t < RecoilEnd) thrust = 1f;
+        else thrust = 1f - MathUtils.SmoothStep((t - RecoilEnd) / (1f - RecoilEnd));
+        return MathUtils.Lerp(thrust * ThrustTiltDegrees, HoldTiltDegrees, MathUtils.Clamp01(hold));
     }
 
     /// <summary>The right shoulder's target at progress <paramref name="t"/>.</summary>
@@ -65,13 +97,15 @@ internal static class CastMotion
         return Weight(t) * shape;
     }
 
-    /// <summary>Lays the gesture's right arm over <paramref name="pose"/>; every other joint is left as it is.</summary>
-    internal static Pose Apply(in Pose pose, float t)
+    /// <summary>Lays the gesture's right arm over <paramref name="pose"/>, settled toward a held channel's arm by
+    /// <paramref name="hold"/> (0..1); every other joint is left as it is.</summary>
+    internal static Pose Apply(in Pose pose, float t, float hold)
     {
-        var weight = Weight(t);
+        var weight = Weight(t, hold);
         if (weight <= 0.001f) return pose;
-        var shoulder = MathUtils.Lerp(pose.RightShoulder, Shoulder(t), weight);
-        var elbow = MathUtils.Lerp(pose.RightElbow, Elbow(t), weight);
+        hold = MathUtils.Clamp01(hold);
+        var shoulder = MathUtils.Lerp(pose.RightShoulder, MathUtils.Lerp(Shoulder(t), HoldShoulder, hold), weight);
+        var elbow = MathUtils.Lerp(pose.RightElbow, MathUtils.Lerp(Elbow(t), HoldElbow, hold), weight);
         return new Pose(pose.LeftHip, pose.RightHip, pose.LeftKnee, pose.RightKnee,
             pose.LeftShoulder, shoulder, pose.LeftElbow, elbow, pose.TorsoPitch, pose.Bob);
     }

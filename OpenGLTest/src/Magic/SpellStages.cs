@@ -44,7 +44,8 @@ internal sealed class SpellStages
 
     /// <summary>
     /// Delivers stage <paramref name="stage"/> of <paramref name="run"/> from <paramref name="origin"/> along
-    /// <paramref name="direction"/>. The first stage's origin is the caster's eye; a payload stage's is where
+    /// <paramref name="direction"/>. The first stage's origin is where the cast leaves the caster
+    /// (<see cref="Tip.SpellAim"/>: the staff's tip, else just ahead of the eye); a payload stage's is where
     /// the stage before it landed, and <paramref name="ignore"/> is the mob it landed on, which a payload
     /// bolt passes through. A stage missing its element or shape does nothing.
     /// </summary>
@@ -69,16 +70,20 @@ internal sealed class SpellStages
             case SpellDelivery.Beam:
                 var beam = NewBolt(run, stage, element, stats, origin, direction, ignore);
                 var flight = beam.Resolve(_chunks, _world.Mobs);
-                _show(SpellFx.Beam(beam.Origin, beam.Position, beam.SparkColor, element.Glow, Predicted(run, stage)));
+                // A held channel's laser is the channel's own, drawn every frame from the caster's staff
+                // (ChannelBeams); any other beam flashes once
+                if (stage > 0 || !run.Caster.Channel.IsHeld)
+                    _show(SpellFx.Beam(beam.Origin, beam.Position, beam.SparkColor, element.Glow, Predicted(run, stage)));
                 Land(beam, flight);
                 break;
             default:
                 var bolt = NewBolt(run, stage, element, stats, origin, direction, ignore);
                 _launch(bolt);
-                // A world that draws frames trails the real bolt; a server's players fly a copy of it
+                // A world that draws frames trails the real bolt; a server's players fly a copy of it, from the
+                // caster's drawn staff when it left the tip
                 if (_serverMode)
                     _show(SpellFx.Bolt(bolt.Origin, bolt.Direction, bolt.Velocity.Length(), bolt.Range, bolt.SparkColor,
-                        Predicted(run, stage)));
+                        Predicted(run, stage), stage == 0 && run.LeavesTip ? run.Caster.PlayerId : 0));
                 break;
         }
     }
@@ -117,7 +122,7 @@ internal sealed class SpellStages
 
     private SpellProjectile NewBolt(SpellRun run, int stage, SpellPart element, SpellStats stats, Vector3 origin,
         Vector3 direction, Mob? ignore) =>
-        new(run.Caster, element, stats, origin, direction, stage == 0 ? SpellConfig.ProjectileLaunchOffsetBlocks : 0f)
+        new(run.Caster, element, stats, origin, direction, 0f)
         {
             Run = run, Stage = stage, Ignore = ignore, SparkColor = SpellSparks.ColorOf(element),
         };

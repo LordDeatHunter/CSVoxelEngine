@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Interaction;
+using VoxelEngine.Magic.Channels;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Quests;
 using VoxelEngine.UI.InventoryPanel;
@@ -68,6 +69,9 @@ public sealed class PlayerContext(Inventory inventory)
     /// <summary>The player's quest log, which a break, a place or a craft for this player advances; null
     /// where nothing is authoritative (a client's mirror), so a prediction never progresses a quest.</summary>
     public QuestLog? Quests { get; init; }
+
+    /// <summary>The channel the player holds with its staff (a held beam), if any.</summary>
+    public HeldChannel Channel { get; } = new();
 
     /// <summary>The player's health pool, which a landed blow tells the player is in combat; null when the context has none.</summary>
     public PlayerHealth? Health { get; init; }

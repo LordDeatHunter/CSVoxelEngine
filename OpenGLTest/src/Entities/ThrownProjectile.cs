@@ -131,7 +131,7 @@ public sealed class ThrownProjectile
     /// <summary>How far the tip of <paramref name="renderId"/> reaches from its center as a thrown (or stuck) projectile:
     /// a 3D item's own tip, a sprite's corner on its diagonal.</summary>
     public static float TipReach(ushort renderId) =>
-        (ItemRegistry.TryGet(renderId)?.HeldModel?.TipHeight ?? 0.70710678f) * ScaleOf(renderId);
+        (ItemRegistry.TryGet(renderId)?.HeldModel?.Tip.Y ?? 0.70710678f) * ScaleOf(renderId);
 
     /// <summary>
     /// Where the center of a stuck <paramref name="itemId"/> rests for a flight that stopped at <paramref name="impact"/>

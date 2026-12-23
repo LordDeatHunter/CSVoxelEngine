@@ -156,7 +156,10 @@ internal sealed class RightClickAction
         if (local.UseHeld && !held)
         {
             PourHoldCell = null;
-            if (_clientMode && _useIntentThisHold)
+            // Letting go ends a held channel, here at once and on the server by the same release
+            var channeled = local.Channel.IsHeld;
+            local.Channel.Stop();
+            if (_clientMode && (_useIntentThisHold || channeled))
                 _world.RaiseIntent(WorldIntent.UseRelease(Camera.AimEye, Camera.LastAimDirection));
             _useIntentThisHold = false;
         }

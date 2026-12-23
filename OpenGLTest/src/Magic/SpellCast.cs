@@ -21,4 +21,9 @@ namespace VoxelEngine.Magic;
 /// <param name="Continuing">Whether this is a further delivery of a held channel rather than a new cast: it rolls no
 /// fizzle and plays no cast sound or gesture.</param>
 public readonly record struct SpellCast(PlayerContext Caster, StaffItem Staff, int Slot,
-    SpellDesign Design, SpellStats Stats, Vector3 Eye, Vector3 Direction, bool Continuing = false);
+    SpellDesign Design, SpellStats Stats, Vector3 Eye, Vector3 Direction, bool Continuing = false)
+{
+    /// <summary>The tip of the caster's staff as the cast left it (<see cref="Tip.StaffTips"/>); null for a cast judged
+    /// without a world, which leaves from the eye.</summary>
+    public Vector3? Tip { get; init; }
+}

@@ -267,7 +267,7 @@ granted, health, a dead flag, the knockback impulse and lift of the mob hits sin
 one, the air, the mana, the effect mask and the cave biome at the eye; sent at join, whenever it changed,
 and once when a mode request was refused),
 `PlayerCorrection` (a numbered eye the client must snap to: an illegal move undone, or a
-respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
+respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte and then, since protocol 151, what its staff shows, a `StaffLook`: the ready spell's color and the held channel, `StaffLookCodec`, see "A held channel and its beam" in `spells-and-effects.md`), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),
@@ -539,8 +539,8 @@ empty. Then, by kind:
   so a refused station prediction never lingers on a client. A Use also marks the player's right-click held
   (`PlayerContext.UseHeld`), which a crucible's pour into a mold needs every frame it runs.
 - **UseRelease** (protocol 138) — the client's right-click came up after a press that raised a Use
-  (`RightClickAction.SetUseHeld`): clears `UseHeld`, so a held pour stops on the server (see "Casting" in
-  `recipes-and-metalworks.md`). Cosmetic otherwise, never rate limited, no answer awaited.
+  (`RightClickAction.SetUseHeld`) or held a channel: clears `UseHeld`, so a held pour stops on the server (see "Casting" in
+  `recipes-and-metalworks.md`), and stops the player's held channel (`PlayerContext.Channel`), so the others' beam ends at once. Cosmetic otherwise, never rate limited, no answer awaited.
 - **Throw** — `World.ThrowFor` launches the selected throwable at the intent's charge from the eye.
 - **Attack** — a swing needs the weapon that makes it in hand (`NetAttacks.PatternOf`: a slice a
   slicing blade, a sword swing a sword, a punch anything else), each at most once per its pace

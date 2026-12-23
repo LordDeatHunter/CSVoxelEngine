@@ -28,6 +28,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Items;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Channels;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
@@ -149,6 +150,13 @@ public sealed class GameServerTests : IDisposable
         /// newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, byte> ListedLedge = new();
 
+        /// <summary>What each listed player's staff shows (<see cref="StaffLook"/>) in the newest
+        /// <see cref="NetMessage.PlayerList"/>, by name; only the players that list names.</summary>
+        public readonly Dictionary<string, StaffLook> ListedStaff = new();
+
+        /// <summary>How many player lists arrived.</summary>
+        public int PlayerLists;
+
         /// <summary>The newest reel minigame bar this angler was sent (<see cref="NetMessage.FishingState"/>), null for none
         /// up, and every bar's outcome in arrival order.</summary>
         public FishingBarState? Bar;
@@ -235,6 +243,8 @@ public sealed class GameServerTests : IDisposable
                     {
                         // The record shape PlayerSessions.BroadcastPlayerList writes
                         var count = reader.ReadInt();
+                        ListedStaff.Clear();
+                        PlayerLists++;
                         for (var i = 0; i < count; i++)
                         {
                             reader.ReadInt();
@@ -258,6 +268,7 @@ public sealed class GameServerTests : IDisposable
                             reader.ReadByte();
                             ListedPour[name] = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                             ListedLedge[name] = reader.ReadByte();
+                            ListedStaff[name] = StaffLookCodec.Read(reader);
                         }
                         break;
                     }
@@ -406,11 +417,11 @@ public sealed class GameServerTests : IDisposable
 
     // A PlayerState at eye with the given mode request, acking the newest correction applied
     private static void SendState(NetworkClient client, Vector3 eye, NetPlayerFlags flags, int correctionAck = 0,
-        byte ledge = 0)
+        byte ledge = 0, float yaw = 0f)
     {
         using var writer = new PacketWriter(NetMessage.PlayerState);
         writer.Write(eye);
-        writer.Write(0f);
+        writer.Write(yaw);
         writer.Write(0f);
         writer.Write((byte)flags);
         writer.Write(correctionAck);
@@ -3741,17 +3752,138 @@ public sealed class GameServerTests : IDisposable
         DrainAll();
 
         var seen = InboxOf(watcher).SpellFx;
-        Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Beam);
+        // A held beam's laser is no effect: the others draw it from the channel the player list shows
+        Assert.DoesNotContain(seen, fx => fx.Kind == SpellFxKind.Beam);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Impact);
         Assert.Contains(seen, fx => fx.Kind == SpellFxKind.Ring);
         // The others see the burst at the staff in the element's color; the caster drew its own
         var cast = Assert.Single(seen, fx => fx.Kind == SpellFxKind.Cast);
         Assert.False(cast.Fizzled);
+        // It names the caster, whose drawn staff the watcher bursts it at
+        Assert.Equal(player.Id, cast.CasterId);
         var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
         Assert.True(Vector3.Distance(fire, cast.ColorSrgb) < 0.01f, $"cast burst {cast.ColorSrgb}, fire {fire}");
         var own = InboxOf(mage).SpellFx;
         Assert.DoesNotContain(own, fx => fx.Kind is SpellFxKind.Beam or SpellFxKind.Impact or SpellFxKind.Cast);
         Assert.Contains(own, fx => fx.Kind == SpellFxKind.Ring);
+    }
+
+    // A fire beam bound into slot 0 of a crystal staff in the player's hand, never fizzling
+    private void GiveBeamStaff(ServerPlayer player)
+    {
+        StaffFixture.Hold(player.Inventory, "crystal_staff", out var staff, out var stack);
+        StaffFixture.Bind(staff, stack, 0,
+        [
+            SpellPartRegistry.Require(SpellPartKind.Element, "fire"),
+            SpellPartRegistry.Require(SpellPartKind.Shape, "beam"),
+        ]);
+        _world.Caster.FizzleRoll = static () => 1f;
+    }
+
+    // Holds the button as a client does: a Cast intent again and again (the server paces them into deliveries) until
+    // the condition holds
+    private void HoldBeamUntil(NetworkClient caster, Vector3 eye, Vector3 aim, Func<bool> ready, string what)
+    {
+        var sw = Stopwatch.StartNew();
+        while (!ready() && sw.Elapsed.TotalSeconds < 15)
+        {
+            SendWorld(caster, WorldIntent.Cast(eye, aim, 0));
+            Tick(0.02);
+        }
+        Assert.True(ready(), what);
+    }
+
+    private static bool ShowsBeam(Inbox inbox, string name) =>
+        inbox.ListedStaff.TryGetValue(name, out var staff) && staff.Channel.Form == ChannelForm.Beam;
+
+    [Fact]
+    public void AHeldBeamIsOneChannelTheOthersSeeStartFollowAndStop()
+    {
+        using var mage = Connect("Mage");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(mage.Server!.Value.Spawn);
+        var player = PlayerOf(mage);
+        GiveBeamStaff(player);
+        var watching = InboxOf(watcher);
+        TickUntil(() => watching.ListedStaff.ContainsKey("Mage"), "the mage is listed");
+        // Before the cast: a spell ready in its color, no channel
+        var fire = SpellSparks.ColorOf(SpellPartRegistry.Require(SpellPartKind.Element, "fire"));
+        Assert.False(ShowsBeam(watching, "Mage"));
+        TickUntil(() => watching.ListedStaff["Mage"].ReadyColorSrgb.HasValue, "the ready spell is listed");
+        Assert.True(Vector3.Distance(fire, watching.ListedStaff["Mage"].ReadyColorSrgb!.Value) < 0.01f);
+
+        // It starts with the first delivery
+        HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => ShowsBeam(watching, "Mage"), "the channel was never listed");
+        var shown = watching.ListedStaff["Mage"].Channel;
+        Assert.True(Vector3.Distance(fire, shown.ColorSrgb) < 0.01f);
+        Assert.True(shown.Range > 0f);
+
+        // It stays one channel through many deliveries while the aim sweeps, and no beam effect is sent for any of them
+        var lists = watching.PlayerLists;
+        var sweep = 0;
+        HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () =>
+        {
+            Assert.True(ShowsBeam(watching, "Mage"), "the channel dropped while it was held");
+            SendState(mage, arena.Eye, NetPlayerFlags.None, yaw: sweep++ * 3f);
+            return watching.PlayerLists >= lists + 8;
+        }, "the player list stopped coming");
+        Assert.DoesNotContain(watching.SpellFx, fx => fx.Kind == SpellFxKind.Beam);
+        Assert.DoesNotContain(InboxOf(mage).SpellFx, fx => fx.Kind == SpellFxKind.Beam);
+        // What it does stays on the tick: the landings were shown
+        Assert.Contains(watching.SpellFx, fx => fx.Kind == SpellFxKind.Impact);
+
+        // Letting go ends it for the others
+        SendWorld(mage, WorldIntent.UseRelease(arena.Eye, arena.AimAtFloorAhead));
+        TickUntil(() => !ShowsBeam(watching, "Mage"), "the released channel is still listed");
+        Assert.False(player.Context.Channel.IsHeld);
+    }
+
+    [Fact]
+    public void APlayerJoiningMidChannelSeesItAndACasterWhoDisconnectsTakesItAlong()
+    {
+        var mage = Connect("Mage");
+        try
+        {
+            var arena = PrepareArena(mage.Server!.Value.Spawn);
+            GiveBeamStaff(PlayerOf(mage));
+            HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => PlayerOf(mage).Context.Channel.IsHeld,
+                "the channel never started");
+
+            // Joined while the beam is already held: its first lists show the channel, with no start to have seen
+            using var late = Connect("Late");
+            var joined = InboxOf(late);
+            HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => ShowsBeam(joined, "Mage"),
+                "the late joiner never saw the channel");
+
+            // The caster drops off mid-channel: it leaves the list, and its channel with it
+            mage.Dispose();
+            TickUntil(() => joined.PlayerLists > 0 && !joined.ListedStaff.ContainsKey("Mage"), "the mage is still listed");
+            Assert.False(ShowsBeam(joined, "Mage"));
+        }
+        finally
+        {
+            mage.Dispose();
+        }
+    }
+
+    [Fact]
+    public void AChannelEndsByItselfWhenItsDeliveriesStopOrTheStaffIsPutAway()
+    {
+        using var mage = Connect("Mage");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(mage.Server!.Value.Spawn);
+        var player = PlayerOf(mage);
+        GiveBeamStaff(player);
+        var watching = InboxOf(watcher);
+
+        // No release ever arrives (a lost packet): the channel lapses
+        HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => ShowsBeam(watching, "Mage"), "the channel was never listed");
+        TickUntil(() => !ShowsBeam(watching, "Mage"), "an unrenewed channel is still listed");
+
+        // Another slot selected mid-channel ends it at the next list, whatever the client still sends
+        HoldBeamUntil(mage, arena.Eye, arena.AimAtFloorAhead, () => ShowsBeam(watching, "Mage"), "the channel was never listed again");
+        Assert.True(HeldStaff.TrySelect(player.Inventory, 1));
+        TickUntil(() => !ShowsBeam(watching, "Mage"), "the channel outlived its slot");
     }
 
     [Fact]

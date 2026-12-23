@@ -23,8 +23,19 @@ public sealed class HeldModel
     /// <summary>Every element of the project, in model space (blocks), as one pivotless part.</summary>
     public PlayerRig.RigPart Part { get; private init; } = new();
 
-    /// <summary>How far the tip stands above the model's origin, in blocks of model space: the highest element top.</summary>
-    public float TipHeight { get; private set; }
+    /// <summary>The name of the locator that marks a model's tip.</summary>
+    public const string TipLocator = "tip";
+
+    /// <summary>
+    /// The model's tip in model space (blocks): where a fishing rod's line and a staff's magic leave it. It is the
+    /// project's locator named <see cref="TipLocator"/>; a model without one has its tip on its own axis at its
+    /// highest element top.
+    /// </summary>
+    public Vector3 Tip { get; private set; }
+
+    /// <summary><see cref="Tip"/> in the sprite's space, the one a held item's matrix places
+    /// (<see cref="HeldItemPose.SpriteMatrix"/>).</summary>
+    public Vector3 TipInSpriteSpace => Vector3.Transform(Tip, ToSpriteSpace);
 
     /// <summary>Top-first RGBA skin the element faces sample.</summary>
     public byte[] TexturePixels { get; private init; } = [];
@@ -49,10 +60,12 @@ public sealed class HeldModel
             TextureHeight = data.TextureHeight,
             Part = PlayerRig.Flatten(data),
         };
-        foreach (var element in model.Part.Cubes)
-            model.TipHeight = MathF.Max(model.TipHeight, element.Max.Y);
         if (model.Part.Cubes.Count == 0)
             throw new InvalidOperationException($"Model '{path}' has no elements.");
+        var top = 0f;
+        foreach (var element in model.Part.Cubes)
+            top = MathF.Max(top, element.Max.Y);
+        model.Tip = data.Locators.TryGetValue(TipLocator, out var tip) ? tip : new Vector3(0f, top, 0f);
         return model;
     }
 }

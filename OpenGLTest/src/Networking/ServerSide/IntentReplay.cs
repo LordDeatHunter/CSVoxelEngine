@@ -241,9 +241,10 @@ internal sealed class IntentReplay
                 return true;
             case NetIntentKind.FishBait:
                 return RodBaiting.Apply(player.Inventory, intent.Recipe);
-            // The button let go: a pour into a mold stops with it
+            // The button let go: a pour into a mold and a held channel stop with it
             case NetIntentKind.UseRelease:
                 context.UseHeld = false;
+                context.Channel.Stop();
                 return true;
             // Off the mount, stood beside it; the client stands itself on the same spot
             case NetIntentKind.Dismount:

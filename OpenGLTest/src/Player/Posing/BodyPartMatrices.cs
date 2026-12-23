@@ -111,7 +111,7 @@ internal sealed class BodyPartMatrices
             // swing's sweep, the cocked throw, the cast, the punch) were tuned in body space, so while one is showing the twist
             // is taken back out of the arm's yaw and its hand path stays where it was; an idle arm simply follows
             // the torso round.
-            var authored = side > 0f ? MathUtils.Clamp01(MathF.Max(MathF.Max(blade.Stroke, CastMotion.Weight(_model.CastProgress)),
+            var authored = side > 0f ? MathUtils.Clamp01(MathF.Max(MathF.Max(blade.Stroke, CastMotion.Weight(_model.CastProgress, _model.ChannelHold)),
                 MathF.Max(_model.ThrowArm.ThrowArmWeight(), _model.Jab.PunchActivity()))) : 0f;
             var slotTwist = _model.ArmsSwapped ? -mods.TorsoYaw : mods.TorsoYaw;
             if (authored > 0f && slotTwist != 0f)

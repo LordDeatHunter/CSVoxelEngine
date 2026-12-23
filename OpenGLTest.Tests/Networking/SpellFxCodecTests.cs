@@ -32,7 +32,7 @@ public sealed class SpellFxCodecTests
     {
         SpellFx[] sent =
         [
-            SpellFx.Bolt(new Vector3(1f, 2f, 3f), Vector3.UnitX, 24f, 18f, Color, exceptPlayerId: 7),
+            SpellFx.Bolt(new Vector3(1f, 2f, 3f), Vector3.UnitX, 24f, 18f, Color, exceptPlayerId: 7, casterId: 7),
             SpellFx.Line(new Vector3(-4f, 0f, 9f), new Vector3(6f, 1f, 9f), Color),
             SpellFx.Ring(new Vector3(0f, 70f, 0f), 4.5f, Color, exceptPlayerId: 3),
             SpellFx.Impact(new Vector3(8f, 8f, 8f), Color),
@@ -52,6 +52,8 @@ public sealed class SpellFxCodecTests
             // A color travels as three bytes
             Assert.True(Vector3.Distance(sent[i].ColorSrgb, read[i].ColorSrgb) < 0.01f);
             Assert.Equal(0, read[i].ExceptPlayerId);
+            // Whose staff it leaves does travel: the receiver starts it at that player's drawn tip
+            Assert.Equal(sent[i].CasterId, read[i].CasterId);
         }
     }
 
