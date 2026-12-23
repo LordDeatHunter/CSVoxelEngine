@@ -35,6 +35,11 @@ public abstract class RealmMob : RiggedMob
     /// <inheritdoc />
     public override float DeathSeconds => 0.8f;
 
+    /// <summary>Whether a spawn boost placed it (<c>SpawnBoostRule</c>): it fills its boost's headroom around a player
+    /// instead of a global natural budget (<see cref="IMobPopulation.LivingBoosted"/>). Authoritative side only; a
+    /// restored or mirrored mob is never boosted.</summary>
+    public bool IsBoosted { get; set; }
+
     /// <summary>The kind's walk speed (before a status effect slows it).</summary>
     protected abstract float WalkSpeed { get; }
 

@@ -6,10 +6,11 @@ using VoxelEngine.Chunks;
 namespace VoxelEngine.Entities.Wildlife;
 
 /// <summary>
-/// A sea fish: the cod, the salmon and the tuna are one class over one model contract (<c>Body</c> &gt; <c>Head</c>
-/// &gt; <c>Jaw</c>, the fins and a tail; the clips idle, swim, dart, flop, hurt and death) with their own
-/// proportions and speeds (<see cref="WildlifeConfig"/>). Neutral: it wanders, in a school that follows its first
-/// fish (<see cref="Follow"/>); a threat within <see cref="WildlifeConfig.FishDartRangeBlocks"/> (further for
+/// A fish: the sea's cod, salmon and tuna and fresh water's trout and catfish are one class over one model contract
+/// (<c>Body</c> &gt; <c>Head</c> &gt; <c>Jaw</c>, the fins and a tail; the clips idle, swim, dart, flop, hurt and death)
+/// with their own proportions and speeds (<see cref="WildlifeConfig"/>, <see cref="FreshwaterFishConfig"/>). Neutral:
+/// it wanders, in a school that follows its first fish (<see cref="Follow"/>, <see cref="SchoolSizeOf"/>: a catfish
+/// keeps to itself); a threat within <see cref="WildlifeConfig.FishDartRangeBlocks"/> (further for
 /// <see cref="WildlifeConfig.FishAlarmSeconds"/> after a blow) sends it fleeing on its <c>dart</c> clip.
 /// Out of water it flops (<see cref="AquaticAnimal"/>). A floating fishing lure can draw a calm fish
 /// (<see cref="DrawTo"/>), which then noses toward it until it bites (<see cref="Hook"/>: it thrashes about the lure and
@@ -23,6 +24,8 @@ public sealed class Fish : AquaticAnimal
     public const string CodName = "cod";
     public const string SalmonName = "salmon";
     public const string TunaName = "tuna";
+    public const string TroutName = "trout";
+    public const string CatfishName = "catfish";
 
     public const string DartClipName = "dart";
     public const string FlopClipName = "flop";
@@ -52,6 +55,10 @@ public sealed class Fish : AquaticAnimal
         WildlifeKind.Cod => Tuning(WildlifeConfig.CodCruiseSpeed, WildlifeConfig.CodHoverMinBlocks, WildlifeConfig.CodHoverMaxBlocks),
         WildlifeKind.Salmon => Tuning(WildlifeConfig.SalmonCruiseSpeed, WildlifeConfig.SalmonHoverMinBlocks, WildlifeConfig.SalmonHoverMaxBlocks),
         WildlifeKind.Tuna => Tuning(WildlifeConfig.TunaCruiseSpeed, WildlifeConfig.TunaHoverMinBlocks, WildlifeConfig.TunaHoverMaxBlocks),
+        WildlifeKind.Trout => Tuning(FreshwaterFishConfig.TroutCruiseSpeed, FreshwaterFishConfig.TroutHoverMinBlocks,
+            FreshwaterFishConfig.TroutHoverMaxBlocks),
+        WildlifeKind.Catfish => Tuning(FreshwaterFishConfig.CatfishCruiseSpeed, FreshwaterFishConfig.CatfishHoverMinBlocks,
+            FreshwaterFishConfig.CatfishHoverMaxBlocks),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a fish"),
     };
 
@@ -76,6 +83,8 @@ public sealed class Fish : AquaticAnimal
     {
         WildlifeKind.Cod => WildlifeConfig.CodHeight,
         WildlifeKind.Salmon => WildlifeConfig.SalmonHeight,
+        WildlifeKind.Trout => FreshwaterFishConfig.TroutHeight,
+        WildlifeKind.Catfish => FreshwaterFishConfig.CatfishHeight,
         _ => WildlifeConfig.TunaHeight,
     };
 
@@ -84,7 +93,19 @@ public sealed class Fish : AquaticAnimal
     {
         WildlifeKind.Cod => WildlifeConfig.CodHalfExtent,
         WildlifeKind.Salmon => WildlifeConfig.SalmonHalfExtent,
+        WildlifeKind.Trout => FreshwaterFishConfig.TroutHalfExtent,
+        WildlifeKind.Catfish => FreshwaterFishConfig.CatfishHalfExtent,
         _ => WildlifeConfig.TunaHalfExtent,
+    };
+
+    /// <summary>How many fish of <paramref name="kind"/> one spawn brings, smallest and largest, the first leading the
+    /// rest (<see cref="Follow"/>): a trout's quick school, a catfish alone, the sea's fish in a school of the shared
+    /// size.</summary>
+    public static (int Min, int Max) SchoolSizeOf(WildlifeKind kind) => kind switch
+    {
+        WildlifeKind.Trout => (FreshwaterFishConfig.TroutSchoolMin, FreshwaterFishConfig.TroutSchoolMax),
+        WildlifeKind.Catfish => (1, 1),
+        _ => (WildlifeConfig.SchoolMinSize, WildlifeConfig.SchoolMaxSize),
     };
 
     // A fish never attacks; its one counted action slot only fills the realm mob's contract

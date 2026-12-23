@@ -11,6 +11,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Caves;
+using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Simulation;
@@ -29,7 +30,8 @@ namespace VoxelEngine.Simulation;
 /// the species picked for the column's biome (<see cref="WildlifeSpawnRules"/>), under the wildlife budget
 /// (<see cref="MobCaps.WildlifeCap"/>) that stands beside the hostile mobs' cap; a fire wisp rises over lava
 /// instead (<see cref="TrySpawnWisp"/>), and the critters among the species come from a <see cref="CritterSpawner"/>
-/// on a clock and a budget of their own. At night the species that sleep
+/// on a clock and a budget of their own. Where a player stands may boost some species round them on a clock and a
+/// headroom of their own (<see cref="SpawnBoostTable"/>: fish at a shore and at sea, crabs on a sandy shore). At night the species that sleep
 /// lie down (<see cref="Animal.TickSleep"/>), and a sleeping animal is handed no target. Main thread only.
 /// </summary>
 public sealed class WildlifeManager : RealmMobManager<Animal>
@@ -46,6 +48,17 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
 
     // The critters among the species spawn on a clock and under a budget of their own
     private readonly CritterSpawner _critters;
+
+    // The spawn boosts of the species it runs, per player
+    private readonly WildlifeBoosts _boosts;
+
+    /// <summary>Test seam: where a player stands for the spawn boosts; null judges the world round them
+    /// (<see cref="SpawnPlaces.Judge"/>).</summary>
+    internal Func<IMobTarget, SpawnPlace>? Places
+    {
+        get => _boosts.Places;
+        set => _boosts.Places = value;
+    }
 
     /// <summary>Plays a sound group at a position (set by <c>World</c> where the animals are simulated: singleplayer,
     /// and a server, which sends it to the players near it); a body that breaks on what it rams (a tumbleweed) calls
@@ -64,6 +77,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     {
         _bystanders = bystanders;
         _critters = new CritterSpawner(this, Caps);
+        _boosts = new WildlifeBoosts(this, Caps);
         foreach (var type in types)
         {
             if (WildlifeSpecies.KindOf(type.Name) is not { } kind) continue;
@@ -159,8 +173,12 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         RallyFlocks(targets);
         TakeLoot(drops);
         UpdateSpawning(deltaTime, chunks, targets);
+        _boosts.Update(deltaTime, chunks, targets);
         _critters.Update(deltaTime, chunks, targets, night);
     }
+
+    /// <summary>The place a player was last judged in for the spawn boosts.</summary>
+    public SpawnPlace BoostPlaceOf(IMobTarget target) => _boosts.PlaceOf(target);
 
     // A step squashes the tiny critters of the ground under it (WildlifeSpecies.IsSquashable, MobTargets.StepsOn)
     private void SquashUnderfoot(IReadOnlyList<IMobTarget> targets)
@@ -438,31 +456,36 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);
             return;
         }
-        if (Random.Shared.NextSingle() < WildlifeConfig.SeaSpawnChance && TrySpawnSea(chunks, target)) return;
+        if (Random.Shared.NextSingle() < WildlifeConfig.SeaSpawnChance && TrySpawnNearSea(chunks, target)) return;
 
         if (!MobSpawner.TryFindSurfaceSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.SpawnMinRadiusBlocks,
                 WildlifeConfig.SpawnMaxRadiusBlocks, WildlifeConfig.SpawnTries, out var x, out var groundY, out var z))
             return;
 
-        var nearWater = MobSpawner.IsNearSurfaceWater(chunks, x, z, WildlifeConfig.NearWaterRadiusBlocks);
-        var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
-        var picked = WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
-            kind => !WildlifeSpecies.IsCritter(kind) && _types[(int)kind] is { } type
-                    && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
-            WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z));
-        if (picked is not { } rule) return;
-        Place(chunks, rule.Kind, x, groundY, z);
+        if (PickLand(chunks, x, groundY, z, kind => !WildlifeSpecies.IsCritter(kind)) is not { } picked) return;
+        Place(chunks, picked, x, groundY, z);
 
         // A species that keeps company (the parrot's pair) brings the rest of its group down beside it
-        var (min, max) = WildlifeSpecies.GroupOf(rule.Kind);
+        var (min, max) = WildlifeSpecies.GroupOf(picked);
         var company = Random.Shared.Next(min, max + 1) - 1;
         for (var i = 0; i < company; i++)
         {
             var nx = x + Random.Shared.Next(-WildlifeConfig.CompanySpreadBlocks, WildlifeConfig.CompanySpreadBlocks + 1);
             var nz = z + Random.Shared.Next(-WildlifeConfig.CompanySpreadBlocks, WildlifeConfig.CompanySpreadBlocks + 1);
             if (MobSpawner.TryScanFloor(chunks, nx, groundY + 3, nz, 6, out var floorY))
-                Place(chunks, rule.Kind, nx, floorY, nz);
+                Place(chunks, picked, nx, floorY, nz);
         }
+    }
+
+    // The species among those allowed (and whose content runs) that the surface column's
+    // biome, waterside, height, beach and hour roll; a miniboss only where the miniboss rules allow one
+    internal WildlifeKind? PickLand(ChunkManager chunks, int x, int groundY, int z, Func<WildlifeKind, bool> allowed)
+    {
+        var nearWater = MobSpawner.IsNearSurfaceWater(chunks, x, z, WildlifeConfig.NearWaterRadiusBlocks);
+        var at = new Vector3(x + 0.5f, groundY + 1f, z + 0.5f);
+        return WildlifeSpawnRules.Pick(MobSpawner.SurfaceBiomeAt(chunks, x, z), nearWater, Random.Shared.NextSingle(),
+            kind => allowed(kind) && _types[(int)kind] is { } type && (!type.IsMiniboss || Caps.AllowsMiniboss(at)),
+            WildlifeSpawnRules.IsHighland(groundY), _night, nearWater && MobSpawner.IsBeach(chunks, x, groundY, z))?.Kind;
     }
 
     /// <inheritdoc />
@@ -505,33 +528,44 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         }
     }
 
-    // A turn of the sea: when surface water lies near the target, one water column of the ring, the species its
-    // depth and biome allow (a fish arrives with a school); false when there was none to place, so the turn falls
-    // through to the land
-    private bool TrySpawnSea(ChunkManager chunks, IMobTarget target)
+    // A turn of the sea: when surface water lies near the target, a sea spawn in the ordinary ring
+    private bool TrySpawnNearSea(ChunkManager chunks, IMobTarget target)
     {
         var (tx, _, tz) = target.Eye.BlockCell();
-        if (!MobSpawner.IsNearSurfaceWater(chunks, tx, tz, WildlifeConfig.SeaSpawnNearBlocks)) return false;
-        if (!MobSpawner.TryFindWaterSpawn(chunks, SpawnOrigin.Of(target), WildlifeConfig.SeaSpawnMinRadiusBlocks,
-                WildlifeConfig.SeaSpawnMaxRadiusBlocks, WildlifeConfig.SeaSpawnTries, out var x, out var bedY,
-                out var waterTopY, out var z, out var biome))
+        return MobSpawner.IsNearSurfaceWater(chunks, tx, tz, WildlifeConfig.SeaSpawnNearBlocks)
+               && TrySpawnSea(chunks, target, WildlifeConfig.SeaSpawnMinRadiusBlocks, WildlifeConfig.SeaSpawnMaxRadiusBlocks,
+                   WildlifeConfig.SeaSpawnTries, Runs, boosted: false);
+    }
+
+    // One water column of the ring round the target and the species among those allowed that its depth and biome
+    // give (a fish arrives with its school, Fish.SchoolSizeOf), each marked boosted when a boost placed it; false when
+    // there was none to place, so the turn falls through to the land
+    internal bool TrySpawnSea(ChunkManager chunks, IMobTarget target, float minRadius, float maxRadius, int tries,
+        Func<WildlifeKind, bool> allowed, bool boosted)
+    {
+        if (!MobSpawner.TryFindWaterSpawn(chunks, SpawnOrigin.Of(target), minRadius, maxRadius, tries, out var x,
+                out var bedY, out var waterTopY, out var z, out var biome))
             return false;
 
         var depth = waterTopY - bedY;
-        if (WildlifeSpawnRules.PickSea(biome, depth, Random.Shared.NextSingle(), kind => _types[(int)kind] != null)
+        if (WildlifeSpawnRules.PickSea(biome, depth, Random.Shared.NextSingle(), kind => allowed(kind) && Runs(kind))
             is not { } rule)
             return false;
 
         var first = PlaceInWater(chunks, rule.Kind, x + 0.5f, bedY, waterTopY, z + 0.5f);
         if (first == null) return false;
+        first.IsBoosted = boosted;
         if (first is not Fish leader) return true;
 
-        var school = Random.Shared.Next(WildlifeConfig.SchoolMinSize, WildlifeConfig.SchoolMaxSize + 1);
+        var (min, max) = Fish.SchoolSizeOf(rule.Kind);
+        var school = Random.Shared.Next(min, max + 1);
         var spread = WildlifeConfig.SchoolSpreadBlocks;
         for (var i = 1; i < school; i++)
         {
             var mate = PlaceInWater(chunks, rule.Kind, x + 0.5f + MathUtils.Lerp(-spread, spread, Random.Shared.NextSingle()),
                 bedY, waterTopY, z + 0.5f + MathUtils.Lerp(-spread, spread, Random.Shared.NextSingle()));
+            if (mate == null) continue;
+            mate.IsBoosted = boosted;
             (mate as Fish)?.Follow(leader);
         }
         return true;
@@ -627,9 +661,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     }
 
     // One animal of the species over ground cell (x, y, z): standing on it, or for a flyer in the air a few
-    // blocks above; none when its body would overlap a block there (a wide body beside a trunk, a flyer under
+    // blocks above; none (null) when its body would overlap a block there (a wide body beside a trunk, a flyer under
     // a canopy) or the hard cap is full
-    private void Place(ChunkManager chunks, WildlifeKind kind, int x, int y, int z)
+    internal Animal? Place(ChunkManager chunks, WildlifeKind kind, int x, int y, int z)
     {
         var name = WildlifeSpecies.NameOf(kind);
         var height = WildlifeSpecies.HeightOf(name);
@@ -638,8 +672,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (WildlifeSpecies.Flies(kind))
             center.Y += MathUtils.Lerp(WildlifeConfig.AirSpawnLiftMinBlocks, WildlifeConfig.AirSpawnLiftMaxBlocks,
                 Random.Shared.NextSingle());
-        if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return;
+        if (BoxSweep.IsColliding(center, new Vector3(halfWidth, height * 0.5f, halfWidth), chunks)) return null;
         // A natural spawn takes the danger of where it stands (the regional ladder)
-        Spawn(name, center)?.ApplyRegionDanger(Random.Shared);
+        var animal = Spawn(name, center);
+        animal?.ApplyRegionDanger(Random.Shared);
+        return animal;
     }
 }

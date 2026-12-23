@@ -35,15 +35,21 @@ public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight,
 }
 
 /// <summary>
-/// Where one species of sea animal lives: the water depth it needs over its column (<see cref="MinDepth"/>) and
-/// whether it keeps to the sea (<see cref="OceanOnly"/>) or lives in any water (a lake, a river), and how likely it
-/// is among the species sharing a column (a relative weight).
+/// Where one species of the water lives: the water depth it needs over its column (<see cref="MinDepth"/>) and
+/// whether it keeps to the sea (<see cref="OceanOnly"/>), lives in any water (a lake, a river, the sea) or, given
+/// <see cref="FreshBiomes"/>, only in the fresh water (a lake, a river: anything but the ocean) of those land biomes;
+/// and how likely it is among the species sharing a column (a relative weight).
 /// </summary>
-public readonly record struct SeaSpawnRule(WildlifeKind Kind, float Weight, int MinDepth, bool OceanOnly = true)
+public readonly record struct SeaSpawnRule(WildlifeKind Kind, float Weight, int MinDepth, bool OceanOnly = true,
+    Biome[]? FreshBiomes = null)
 {
     /// <summary>Whether the species lives in water <paramref name="depth"/> blocks deep on a column of
     /// <paramref name="biome"/>.</summary>
-    public bool LivesIn(Biome biome, int depth) => depth >= MinDepth && (!OceanOnly || biome == Biome.Ocean);
+    public bool LivesIn(Biome biome, int depth) =>
+        depth >= MinDepth
+        && (FreshBiomes != null
+            ? biome != Biome.Ocean && Array.IndexOf(FreshBiomes, biome) >= 0
+            : !OceanOnly || biome == Biome.Ocean);
 }
 
 /// <summary>
@@ -128,6 +134,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Crab, WildlifeConfig.CrabSpawnWeight,
             [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
             Beach: true),
+        // The crabs' king keeps to their beaches, rarely (a miniboss: the spawners ask MobCaps.AllowsMiniboss too)
+        new(WildlifeKind.KingCrab, KingCrabConfig.SpawnWeight,
+            [Biome.Forest, Biome.Desert, Biome.Taiga, Biome.Steppe, Biome.Savanna, Biome.Jungle], NearWater: true,
+            Beach: true),
     ];
 
     /// <summary>Whether a column whose ground is at <paramref name="groundY"/> is a mountain one: at or above the
@@ -135,7 +145,8 @@ public static class WildlifeSpawnRules
     /// (<see cref="TerrainGenerator.MountainRockHeight"/>), so nothing of the biome below shows there.</summary>
     public static bool IsHighland(int groundY) => groundY >= TerrainGenerator.MountainRockHeight;
 
-    /// <summary>Every sea species rule.</summary>
+    /// <summary>Every water species rule: the sea's, and fresh water's trout (the cold and temperate land's rivers
+    /// and lakes) and catfish (the warm land's, swamps and mangroves too).</summary>
     public static readonly SeaSpawnRule[] Sea =
     [
         new(WildlifeKind.Cod, WildlifeConfig.CodSpawnWeight, WildlifeConfig.CodMinWaterDepthBlocks),
@@ -143,6 +154,10 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.Tuna, WildlifeConfig.TunaSpawnWeight, WildlifeConfig.TunaMinWaterDepthBlocks),
         new(WildlifeKind.Shark, WildlifeConfig.SharkSpawnWeight, WildlifeConfig.SharkMinWaterDepthBlocks),
         new(WildlifeKind.Jellyfish, WildlifeConfig.JellyfishSpawnWeight, WildlifeConfig.JellyfishMinWaterDepthBlocks),
+        new(WildlifeKind.Trout, FreshwaterFishConfig.TroutSpawnWeight, FreshwaterFishConfig.TroutMinWaterDepthBlocks,
+            OceanOnly: false, FreshBiomes: [Biome.Forest, Biome.Taiga, Biome.Frozen, Biome.Steppe]),
+        new(WildlifeKind.Catfish, FreshwaterFishConfig.CatfishSpawnWeight, FreshwaterFishConfig.CatfishMinWaterDepthBlocks,
+            OceanOnly: false, FreshBiomes: [Biome.Forest, Biome.Steppe, Biome.Savanna, Biome.Jungle, Biome.Swamp, Biome.Mangrove]),
     ];
 
     /// <summary>

@@ -572,6 +572,31 @@ public sealed class NetworkEntitySyncTests : IDisposable
     }
 
     [Fact]
+    public void AKingCrabMirrorsItsRaisedClawsAndItsSlamFromTheSnapshot()
+    {
+        WorldSeed.Apply(WorldSeed.Default);
+        _world = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        _world.GetChunkManager().Headless = true;
+        var pos = new Vector3(4f, 60f, 4f);
+
+        // The item field's guard bit raises the claws, and they stay up while it holds, past the clip's own length
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 150, 0, KingCrab.GuardBit, Vector3.Zero),
+        ]);
+        var crab = Assert.IsType<KingCrab>(Assert.Single(_world.Wildlife));
+        Assert.True(crab.IsGuarding);
+        for (var i = 0; i < 180; i++) crab.AnimateMirror((float)Dt);
+        Assert.True(crab.Animation.IsPlaying(RiggedMob.GuardClip), "the mirrored claws dropped while the server's stayed up");
+
+        // The attack count moving to a slam lowers them and plays the slam where the server's does
+        _world.ClientMirror.ApplyNetworkEntities([
+            new NetEntity(NetEntityKind.KingCrab, 41, pos, 0f, 150, 2, 0, Vector3.Zero),
+        ]);
+        Assert.False(crab.IsGuarding);
+        Assert.True(crab.Animation.IsPlaying(KingCrab.SlamClip));
+    }
+
+    [Fact]
     public void ASlimesSizeRidesTheSnapshotIntoTheMirror()
     {
         WorldSeed.Apply(WorldSeed.Default);

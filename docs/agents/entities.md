@@ -69,8 +69,27 @@ hostile ring spawn (slime, goblin, cave, spider, scorpion, hell and sky, each me
 `MobLocalCapRadiusBlocks` (3D) of it (`IMobPopulation.LivingWithin` over `MobCaps.CountLivingWithin`; wildlife is not
 counted), so one cave or island never soaks up the whole cap (`MobCapTests`). `MobCaps.NaturalSpawns` (on by default; `World.NaturalMobSpawns`) shuts every natural spawner off while
 forced spawns still land: a perf-lab test world turns it off so its scenario's crowd is exact.
+**Spawn boosts** (`Simulation/SpawnBoosts/`, `SpawnBoostConfig`) make some kinds far more common where a player
+stands: `SpawnBoostTable.Rules` is one row per boost (the places it holds in, its kinds, its interval, headroom, ring
+and group), today fish at a shore (lakes and rivers too) or at sea, crabs and the King Crab on a sandy shore, and
+spiders inside a spider den; another boost is one more row. `SpawnPlaces.Judge` reads a player's `SpawnPlace` flags
+from a fixed handful of worldgen columns and cells (the surface water ring of `MobSpawner.IsNearSurfaceWater`, the
+player's own column for the ocean, 16 ring samples of `MobSpawner.IsBeach` for a sandy shore, `SpiderDenSites` for a
+den), and a `SpawnBoostClock` per manager rejudges each player every `JudgeIntervalSeconds` and runs a timer per row
+and player, so several players are each boosted by their own place; an immune player, or `NaturalSpawns` off, gets
+none. A turn is due once its row's kinds living within its radius of the player (`RealmMobManager.LivingOfRuleWithin`)
+leave headroom; `WildlifeBoosts` (beside `WildlifeManager`) places a school in the ring's water or a group on ground
+the species' own land rules give it (so a crab only on a beach, a King Crab only where `AllowsMiniboss` agrees), and
+`CaveMobManager.UpdateBoosts` places spiders on a den's floor through the forced `Spawn` (past the local crowd cap,
+never past the hard cap). Every boosted mob is marked `RealmMob.IsBoosted` and is left out of the natural and
+wildlife budgets (`IMobPopulation.LivingBoosted`, subtracted in `MobCaps.LivingOf`), so a full beach neither takes the
+other animals' room nor is starved by it; the hard cap still counts it. The mark is authoritative only: a restored or
+mirrored mob is never boosted, and a restored crowd counts toward the budget until it despawns (`SpawnBoostClockTests`,
+`ShoreBoostTests`). The numbers came from `SpawnBoostCensus` (opt-in, `VOXEL_SPAWN_CENSUS=1`: the default seed's real
+beach, lake shore, ocean and den, crowds and refill times with the boosts off and on); `visual-examples/shore-life.json`
+films the crab beach, the lake's fish and the King Crab.
 **Minibosses** (an entity file's `miniboss`, `EntityType.IsMiniboss`: the dire boar, the goblin chieftain, the
-broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
+King Crab, the broodmother) spawn naturally only when `MobCaps.AllowsMiniboss` agrees: the lighting clock (`MobCaps.WorldTime`, set
 by `MobDirector.Update`) is past `MobConfig.MinibossGraceSeconds` (the first 36 game hours: day 1, night 1, day 2) and
 no living miniboss of any kind stands within `MinibossSpacingBlocks` (`IMobPopulation.HasMinibossWithin`,
 `MobCaps.AnyMinibossWithin`). The wildlife picker skips a refused dire boar, a refused chieftain roam spawns a plain
@@ -626,6 +645,17 @@ take a new species from it instead of naming it; adding one means a class (or a 
   now and then) that a campfire cooks into a healing `cooked_crab_claw`, and 1% of the time a `sharp_crab_claw`, a knife
   (`tags/knife.json`) that slices harder than the flint knife and softer than the obsidian dagger. No sounds or sleep clip yet. `WildlifeTests`;
   `visual-examples/crab.json` (`VOXEL_TIME=147`).
+- **King Crab** (`KingCrab`, `king_crab.json`, a miniboss, hp 150, `KingCrabConfig`): the crab's rig three times over,
+  about three blocks across (`Height`, `HalfExtent`), rare on sandy beaches (`SpawnWeight`, the crab boost's row too, always under
+  `MobCaps.AllowsMiniboss`). It notices anyone within `NoticeRangeBlocks` and first plays `threaten`; then it chases at
+  `ChaseSpeedFactor` and, between blows, raises its claws (`guard`, held up for `GuardHoldSeconds`, the posture's
+  `GuardBit` on the wire) so a blow from within `GuardHalfAngleDegrees` of its front deals only `GuardFrontShare`
+  (`ScaleDamage`; flanking pays). Up close it pinches (`PinchReach`, `PinchDamage`); within `SlamTriggerReach` it
+  slams: the `slam` clip's wind-up plays 1.4 times as long, the point is fixed `SlamForwardBlocks` ahead when it starts
+  and the crab stops turning, and at `impact` everyone whose feet are within `SlamRadiusBlocks` and `SlamHeightBlocks`
+  of that point takes `SlamDamage` and a hard shove (`MobTargets.InShockwave`), so backing off or jumping clears it.
+  The attack count's variant (pinch, threaten, slam) drives a mirror's clips. It drops 2-4 `crab_claw` and one
+  `sharp_crab_claw`. `KingCrabTests`; `visual-examples/shore-life.json`.
 - **Scorchback** (`Scorchback`): the Charred province's plated beast, neutral until hurt, immune to `burning` and
   `lavaProof`. Its embedded 384x384 skin follows the hinged basalt plates. The horn and ears retract with `Horns`
   when the body curls. Calm it wanders and basks (its `bask` clip). Any blow makes it angry for `ScorchbackAngerSeconds`
@@ -927,10 +957,14 @@ chain with a phase lag per joint.
   lies within `SeaSpawnNearBlocks` of the target: `MobSpawner.TryFindWaterSpawn` takes a ring column (never one whose top fluid burns: a Charred lake's lava is no sea) whose terrain lies under
   its water level, `WildlifeSpawnRules.PickSea` picks by the column's water depth and biome (`SeaSpawnRule.LivesIn`:
   cod and tuna, the shark and the jellyfish only in the ocean, each from its `...MinWaterDepthBlocks`, the salmon in any
-  water), and `PlaceInWater` puts the body at a random height between the bed and the surface, never in water shallower than
+  water; a row's `FreshBiomes` keeps a fresh-water fish out of the ocean and in its own lands: the trout in forest,
+  taiga, frozen and steppe water, the catfish in forest, steppe, savanna, jungle, swamp and mangrove water), and
+  `PlaceInWater` puts the body at a random height between the bed and the surface, never in water shallower than
   it needs (`SwimDepth.Needed`: a school mate's column on a shelf is skipped). A fish arrives with a school of
-  `SchoolMinSize..MaxSize`, the rest following the first (`Fish.Follow`). Sea animals count in the wildlife budget.
-- **Fish** (`Fish`, one class over `Cod`/`Salmon`/`Tuna`, per-kind numbers in `WildlifeConfig`): neutral. A threat within
+  `Fish.SchoolSizeOf` (the trout in schools, the catfish alone), the rest following the first (`Fish.Follow`). Sea
+  animals count in the wildlife budget; the shore and ocean boost (see "Spawn boosts") adds its own schools besides.
+- **Fish** (`Fish`, one class over `Cod`/`Salmon`/`Tuna`/`Trout`/`Catfish`, per-kind numbers in `WildlifeConfig` and
+  `FreshwaterFishConfig`; the trout quick, the catfish large, slow and low over the bed): neutral. A threat within
   `FishDartRangeBlocks` (`FishAlarmFactor` times that for `FishAlarmSeconds` after a blow) sends it fleeing straight away on its
   `dart` clip at `FishDartSpeedFactor` of its cruise; a player in the water (`IMobTarget.IsInWater`) splashes, alarming it
   from `FishSwimmerAlertFactor` times as far; calm, it wanders, or swims to its place beside its school leader. A floating
@@ -943,7 +977,7 @@ chain with a phase lag per joint.
   `SharkBiteDamage`. It never leaves the water, so a player ashore is only bitten at the water's edge.
 - **Jellyfish** (`Jellyfish`, neutral): never chases, it drifts at `JellyfishDriftSpeed`; a player within `JellyfishStingReach`
   of its bell makes it play `sting`, and at `impact` everyone still in reach takes `JellyfishStingDamage` and `venom`.
-- **Loot.** Fish drop their raw item (`raw_cod`, `raw_salmon`, `raw_tuna`, cooked on a campfire into `cooked_*` that heal) and
+- **Loot.** Fish drop their raw item (`raw_cod`, `raw_salmon`, `raw_tuna`, `raw_trout`, `raw_catfish`, cooked on a campfire into `cooked_*` that heal) and
   now and then a bone; the shark drops `shark_tooth`, the jellyfish `jellyfish_gel` (trophies for now). `visual-examples/sea-life.json` films them.
 
 The sea models embed their skins. The shark and fish have tapered bodies, swept fins and separate
@@ -955,7 +989,8 @@ The model contracts:
   `DorsalFin`, `PectoralFinL/R` and `Tail1` > `Tail2` > `TailFin`, with `PelvicFinL/R` under `Tail1`. Clips: `idle`
   (a slow hover), `swim`, `charge` (a fast, wide wave with the jaw open), `bite` with `impact` (a lunge, the snap and
   a head shake), `hurt`, `death` (it rolls belly-up) and `spawn` (a scale pop on `Body`).
-- **Cod, Salmon, Tuna** (`cod.json`, `salmon.json` hp 4, `tuna.json` hp 10, all neutral): three models with their own
+- **Cod, Salmon, Tuna, Trout, Catfish** (`cod.json`, `salmon.json`, `trout.json` hp 4, `tuna.json`, `catfish.json`
+  hp 10, all neutral): five models with their own
   proportions and skins over **one fish contract**, so one class can drive them all. `Body` > `Head` > `Jaw`; under
   `Body` also `DorsalFin`, `FinL/R` and `Tail` > `TailFin`. Clips: `idle`, `swim`, `dart` (the flee burst, a short
   loop), `flop` (a loop: on its side out of water, `Body` rolled 90 degrees and dropped onto its flank), `hurt` and

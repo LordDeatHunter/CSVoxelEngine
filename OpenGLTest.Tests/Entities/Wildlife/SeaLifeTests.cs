@@ -191,8 +191,10 @@ public sealed class SeaLifeTests
         foreach (var rule in WildlifeSpawnRules.Sea)
         {
             Assert.True(WildlifeSpecies.Swims(rule.Kind));
-            Assert.True(rule.LivesIn(Biome.Ocean, rule.MinDepth));
-            Assert.False(rule.LivesIn(Biome.Ocean, rule.MinDepth - 1), $"{rule.Kind} needs its depth");
+            // A fresh-water kind's home is its own lands' water, every other kind's the sea
+            var home = rule.FreshBiomes?[0] ?? Biome.Ocean;
+            Assert.True(rule.LivesIn(home, rule.MinDepth));
+            Assert.False(rule.LivesIn(home, rule.MinDepth - 1), $"{rule.Kind} needs its depth");
             Assert.Equal(!rule.OceanOnly, rule.LivesIn(Biome.Forest, rule.MinDepth));
         }
 

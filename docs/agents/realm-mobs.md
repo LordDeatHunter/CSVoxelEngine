@@ -388,7 +388,9 @@ animated pivots. The giant spider has red eyes and the broodmother has green eye
   `SurfaceSpawnChance` on the dry surface ring of a target that is not underground. Inside a spider den
   (`SpiderDenSites.TryFindAt`, which an authoritative world hands the manager as `CaveMobManager.InDen`) a spawn floor
   rolls a spider at `SpiderDenConfig.DenSpiderSpawnChance` whatever the cave, the rest rolling as anywhere else
-  (`KindFor`'s `inDen`). **The broodmother spawns only in her den** (`SpiderDenManager`, see "Spider dens" in
+  (`KindFor`'s `inDen`), and the den's spawn boost (see "Spawn boosts" in `entities.md`) adds spiders of its own on
+  the den's floor round a player inside, every `SpawnBoostConfig.SpiderIntervalSeconds` up to its headroom, past the
+  local crowd cap (`CaveMobManager.UpdateBoosts`). **The broodmother spawns only in her den** (`SpiderDenManager`, see "Spider dens" in
   `layers-and-structures.md`): each den raises its own by its heart for a player standing in it, past the miniboss
   rules, and after her death only once `BroodmotherRespawnSeconds` have passed; the `spawn` op and DevStudio raise her
   anywhere.

@@ -64,7 +64,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Support/                     # cross-area fixtures: TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
-                               #   MeshTestWorld, MobTestWorld, FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
+                               #   MeshTestWorld, MobTestWorld, ShoreTestWorld (a land half by a water half), FlatWorldSource, LodTestRegions (recorded far-LOD columns), StampedTree,
                                #   WideTreeSpecies, TreeWorldgenFixture, StubTarget, SkyZoneFinder (sky zones under the seed),
                                #   GeneratedCells (generated chunks on demand for the waterfall tests' cell reads),
                                #   ChunkColumnRings (chunk columns nearest ring first, for the worldgen site searches),
@@ -205,6 +205,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   DungeonDiscoveryTests: marked once near a mapped kind, never an unmapped one, the marks
                                #   through the save and the snapshot)
     Caves/                     # the cave spawn filter and rules, the cave mob manager (spawns by biome, tier, caps, attacks)
+    SpawnBoosts/               # the spawn boosts: the rows and the clock (SpawnBoostClockTests: only in place, per player,
+                               #   none for the immune, headroom), the wildlife's on a shore (ShoreBoostTests: the place
+                               #   judge, crab beach, own headroom past a full budget, the hard cap, lake and sea fish)
     Dens/                      # the living den: hatching, trampled and nearby sac bursts, the broodmother's rise,
                                #   cooldown and its save, the den's spider spawns, the webshot bow's temporary webs
     Leatherwork/               # the tanning vat: water, bark and batch rules, the pause, the finish, collect, sweep, save, wire

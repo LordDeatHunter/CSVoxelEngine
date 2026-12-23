@@ -1,0 +1,6 @@
+{
+  "input": "item/raw_trout",
+  "result": "item/cooked_trout",
+  "count": 1,
+  "cookSeconds": 12
+}

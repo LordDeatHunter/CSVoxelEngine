@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Entities;
 using VoxelEngine.Particles;
+using VoxelEngine.Simulation.SpawnBoosts;
 
 namespace VoxelEngine.Simulation;
 
@@ -62,6 +63,33 @@ public abstract class RealmMobManager<TMob> : IMobPopulation where TMob : RealmM
 
     /// <inheritdoc />
     public int LivingWithin(Vector3 at, float radius) => MobCaps.CountLivingWithin(_mobs, at, radius);
+
+    /// <inheritdoc />
+    public int LivingBoosted
+    {
+        get
+        {
+            var count = 0;
+            for (var i = 0; i < _mobs.Count; i++)
+                if (_mobs[i] is { IsBoosted: true, IsDying: false }) count++;
+            return count;
+        }
+    }
+
+    /// <summary>How many living mobs whose kind <paramref name="rule"/> boosts stand within its radius of
+    /// <paramref name="at"/> (in 3D), boosted or not: what its headroom counts.</summary>
+    public int LivingOfRuleWithin(SpawnBoostRule rule, Vector3 at)
+    {
+        var radiusSquared = rule.RadiusBlocks * rule.RadiusBlocks;
+        var count = 0;
+        for (var i = 0; i < _mobs.Count; i++)
+        {
+            var mob = _mobs[i];
+            if (!mob.IsDying && rule.Boosts(mob.Type.Name) && Vector3.DistanceSquared(mob.Position, at) <= radiusSquared)
+                count++;
+        }
+        return count;
+    }
 
     /// <summary>Mobs that are alive (not yet dying), what the global caps count.</summary>
     public int LivingCount

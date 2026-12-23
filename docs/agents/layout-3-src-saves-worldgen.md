@@ -213,6 +213,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       WildlifeManager.cs       # the wild animals: heeded targets only, the boar's gore at its impact, herds spawned
                                #   on dry surface under the wildlife budget, no idle despawn; its critters come from CritterSpawner
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
+                               #   and biome (the ocean's, fresh water's)
+      SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
+        SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
+        SpawnBoostRule.cs      # GL-free: one boost's row: places, kinds, interval, headroom, ring, tries, group
+        SpawnBoostTable.cs     # GL-free: the rows (fish at a shore or at sea, crabs on a sandy shore, spiders in a den)
+        SpawnPlaces.cs         # judges a player's places from a few worldgen columns and cells round them
+        SpawnBoostClock.cs     # GL-free: per player, the place rejudged each second and a timer per row; the turns due under headroom
+        WildlifeBoosts.cs      # the wild animals' boost turns: schools in the ring's water, groups on ground their land rules give
       SkyMobManager.cs         # the sky mobs: the galeraptor's strike at its dive impact, the golem's shockwave at its
                                #   slam impact, the sky-band ring spawn on island tops (tier-scaled packs, big-zone golems)
       SandwormGround.cs        # what the worm reads of the ground: the surface height, sand or not, desert or not

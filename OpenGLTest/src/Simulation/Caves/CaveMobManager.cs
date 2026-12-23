@@ -8,6 +8,7 @@ using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Hell;
 
@@ -28,7 +29,8 @@ namespace VoxelEngine.Simulation.Caves;
 /// night). A scorpion's pinch shoves and its sting poisons; out of reach a spider shoots webs that slow
 /// (<c>slowness</c>) and a scorpion spits venom, missiles flown like the shards. The broodmother is never spawned here: it is the spider
 /// den's miniboss. Every spawn is judged by the global <see cref="MobCaps"/> it shares with the other mob
-/// kinds. Main thread only.
+/// kinds, except a spawn boost's (<see cref="SpawnBoostTable"/>: spiders round a player inside a spider den), which
+/// fills its own headroom round that player. Main thread only.
 /// </summary>
 public sealed class CaveMobManager : RealmMobManager<CaveMob>
 {
@@ -70,6 +72,20 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         MobConfig.CaveMobSearchHalfHeight, MobConfig.CaveMobScanDepth, MobConfig.CaveMobMaxSkyLight,
         MobConfig.CaveMobSpawnBlockLightLimit, CaveSpawnRules.CaveMobMask);
 
+    // A den boost's search round a player in a spider den: dark floors of any cave biome, the den test after
+    private static readonly CaveSpawnSearch DenSearch = new(
+        SpawnBoostConfig.SpiderSpawnMinRadiusBlocks, SpawnBoostConfig.SpiderSpawnMaxRadiusBlocks,
+        SpawnBoostConfig.SpiderSpawnTries, SpawnBoostConfig.SpiderSpawnSearchHalfHeight,
+        SpawnBoostConfig.SpiderSpawnScanDepth, MobConfig.CaveMobMaxSkyLight, MobConfig.CaveMobSpawnBlockLightLimit,
+        CaveSpawnRules.AllBiomes);
+
+    // The spawn boosts of the kinds it runs (spiders in a den), per player, and the turns of this frame
+    private readonly SpawnBoostClock _boosts = new(SpawnBoostTable.RulesFor(static name => Spider.KindOf(name) != null));
+    private readonly List<(IMobTarget Target, SpawnBoostRule Rule)> _boostTurns = [];
+    private readonly Func<SpawnBoostRule, IMobTarget, int> _boostLiving;
+    private readonly Func<IMobTarget, SpawnPlace> _judgePlace;
+    private ChunkManager? _boostChunks;
+
     // A pack mate's search round the leader's floor; its biome mask is narrowed to the leader's biome per spawn
     private static readonly CaveSpawnSearch PackSearch = new(
         1f, MobConfig.CaveMobPackSpawnRadiusBlocks, MobConfig.CaveMobSpawnTries,
@@ -86,6 +102,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         EntityType? scorpionType = null, EntityType? cinderKnightType = null, EntityType? ashcallerType = null,
         EntityType? elementalType = null, EntityType? spiderlingType = null) : base(caps)
     {
+        _boostLiving = (rule, target) => LivingOfRuleWithin(rule, target.Eye);
+        _judgePlace = target => Places?.Invoke(target) ?? SpawnPlaces.Judge(_boostChunks!, target.Eye, InDen);
         if (spiderlingType != null) Spider.ValidateContent(spiderlingType);
         _spiderlingType = spiderlingType;
         if (elementalType != null) MagmaElemental.ValidateContent(elementalType);
@@ -136,6 +154,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     /// authoritative world); a spawn floor in one rolls a spider far more often (<see cref="CaveSpawnRules.KindFor"/>).
     /// Null reads no dens.</summary>
     internal Func<Vector3, bool>? InDen { get; set; }
+
+    /// <summary>Test seam: where a player stands for the spawn boosts; null judges the world round them
+    /// (<see cref="SpawnPlaces.Judge"/> with <see cref="InDen"/>).</summary>
+    internal Func<IMobTarget, SpawnPlace>? Places { get; set; }
+
+    /// <summary>The place a player was last judged in for the spawn boosts.</summary>
+    public SpawnPlace BoostPlaceOf(IMobTarget target) => _boosts.PlaceOf(target);
 
     /// <summary>The body height of the named kind (where a scenario or a ring spawn puts its center above the
     /// feet), or 0 for an unknown kind.</summary>
@@ -213,7 +238,50 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         UpdateMobs(deltaTime, chunks, drops, targets, debris, MobConfig.CaveMobDespawnRadiusBlocks);
         UpdateMissiles(deltaTime, chunks, targets);
         UpdateSpawning(deltaTime, chunks, targets);
+        UpdateBoosts(deltaTime, chunks, targets);
         UpdateSurfaceSpawning(deltaTime, chunks, targets, night);
+    }
+
+    // Each boost whose turn came round for a player spawns a group of its kinds on dark floors round that player that
+    // lie in a den too, past the local crowd cap (the boost's headroom bounds it) but never past the hard cap
+    private void UpdateBoosts(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets)
+    {
+        _boostChunks = chunks;
+        _boosts.Tick(deltaTime, targets, Caps.NaturalSpawns, _judgePlace, _boostLiving, _boostTurns);
+        foreach (var (target, rule) in _boostTurns) SpawnInDen(chunks, target, rule);
+    }
+
+    private void SpawnInDen(ChunkManager chunks, IMobTarget target, SpawnBoostRule rule)
+    {
+        if (InDen == null || !MobSpawner.TryFindCaveSpawn(chunks, SpawnOrigin.Of(target), DenSearch, Biomes, out var x,
+                out var groundY, out var z, out _))
+            return;
+        if (!InDen(new Vector3(x + 0.5f, groundY + 1.5f, z + 0.5f))) return;
+
+        var kind = rule.Kinds[Random.Shared.Next(rule.Kinds.Length)];
+        var tier = CaveDifficulty.TierAt(groundY + 1);
+        if (SpawnBoosted(kind, x, groundY, z, tier) == null) return;
+
+        var group = Random.Shared.Next(rule.GroupMin, rule.GroupMax + 1);
+        var leaderEye = new Vector3(x + 0.5f, groundY + 1 + Camera.EyeHeight, z + 0.5f);
+        for (var member = 1; member < group; member++)
+        {
+            if (MobSpawner.TryFindCaveSpawn(chunks, leaderEye, PackSearch with { AllowedBiomes = CaveSpawnRules.AllBiomes },
+                    Biomes, out var mx, out var my, out var mz, out _)
+                && InDen(new Vector3(mx + 0.5f, my + 1.5f, mz + 0.5f)))
+                SpawnBoosted(kind, mx, my, mz, tier);
+        }
+    }
+
+    // One boosted mob of the kind on floor cell (x, y, z), which may be a champion; null for an unregistered kind or a
+    // full hard cap
+    private CaveMob? SpawnBoosted(string kind, int x, int y, int z, int tier)
+    {
+        var mob = Spawn(kind, new Vector3(x + 0.5f, y + 1 + HeightOf(kind) * 0.5f, z + 0.5f), tier);
+        if (mob == null) return null;
+        mob.IsBoosted = true;
+        mob.RollChampion(Random.Shared);
+        return mob;
     }
 
     // A caster's release launches its missile (a shardling's shard, an ashcaller's bolt); a sporeling's burst lands on

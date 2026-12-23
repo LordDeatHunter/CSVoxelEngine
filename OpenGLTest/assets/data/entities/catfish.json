@@ -1,0 +1,12 @@
+{
+  "name": "Catfish",
+  "hitSfx": "fish_hit",
+  "deathSfx": "fish_hit",
+  // A large, slow, whiskered fish that keeps alone near the bottom of the warm land's lakes, rivers, swamps and
+  // mangroves; shares the fish rig and clips (Fish, FreshwaterFishConfig).
+  "blood": { "color": [150, 40, 40] },
+  "attitude": "neutral",
+  "hp": 10,
+  "loot": "catfish",
+  "model": "assets/models/entity/catfish.bbmodel"
+}

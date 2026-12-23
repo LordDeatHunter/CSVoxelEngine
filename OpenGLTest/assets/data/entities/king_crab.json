@@ -1,0 +1,13 @@
+{
+  "name": "King Crab",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
+  // The sandy beaches' miniboss, about three blocks across: it notices players near it, threatens, pinches up close
+  // and slams both claws down in front of it, and holds its claws up so a frontal blow lands only in part
+  // (KingCrab, KingCrabConfig). Spawns rarely on crab beaches (WildlifeSpawnRules, the crab beach boost)
+  "miniboss": true,
+  "blood": { "color": [70, 120, 210] },
+  "hp": 150,
+  "loot": "king_crab",
+  "model": "assets/models/entity/king_crab.bbmodel"
+}

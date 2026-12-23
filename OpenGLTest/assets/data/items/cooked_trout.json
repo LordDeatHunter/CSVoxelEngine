@@ -1,0 +1,8 @@
+{
+  // Trout off the campfire (use.action "heal" with heals; HealItem).
+  "name": "Cooked Trout",
+  "description": "Hold right-click to eat it and restore some health.",
+  "texture": "assets/textures/items/cooked_trout.png",
+  "use": { "action": "heal", "seconds": 1.2 },
+  "heals": 30
+}
