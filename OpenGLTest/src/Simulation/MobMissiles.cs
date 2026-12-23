@@ -83,6 +83,15 @@ internal sealed class MobMissiles
         }
     }
 
+    /// <summary>Drops the missile at <paramref name="index"/> of <see cref="Flying"/> (a trap's dart that struck a mob, which
+    /// the owner tests itself).</summary>
+    public void Drop(int index)
+    {
+        _flying.RemoveAt(index);
+        _damage.RemoveAt(index);
+        _groundOnly.RemoveAt(index);
+    }
+
     /// <summary>One missile hit: who it touched, the damage it carried and the point it came from
     /// (<see cref="MobTargets.MissileSource"/>).</summary>
     public readonly record struct MissileHit(IMobTarget Target, int Damage, Vector3 Position);

@@ -59,6 +59,12 @@ public sealed class PyramidSite
     /// <summary>The dungeon inside.</summary>
     public PyramidLayout Layout { get; }
 
+    private PyramidFeatures? _features;
+
+    /// <summary>The places the pyramid's living side needs (its sarcophagi, throne and seal), worked out on first use;
+    /// main thread only.</summary>
+    public PyramidFeatures Features => _features ??= new PyramidFeatures(this);
+
     /// <summary>The topmost row of the summit.</summary>
     public int TopY => BaseY + Tiers * PyramidConfig.TierHeight - 1;
 
@@ -92,6 +98,9 @@ public sealed class PyramidSite
 
     /// <summary>The world direction of a local direction (<paramref name="du"/>, <paramref name="dv"/>).</summary>
     public (int X, int Z) DirectionToWorld(int du, int dv) => (du * InX - dv * InZ, du * InZ + dv * InX);
+
+    /// <summary>The column at the mouth of the entrance tunnel, on the entrance face: where the map marks it.</summary>
+    public (int X, int Z) EntranceMouth => ToWorld(-HalfWidth - 1, 0);
 
     /// <summary>The site's key: its placement cell.</summary>
     public (int CellX, int CellZ) Key => (CellX, CellZ);

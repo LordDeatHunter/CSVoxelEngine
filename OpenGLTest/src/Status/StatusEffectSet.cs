@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 
@@ -76,9 +77,11 @@ public sealed class StatusEffectSet
     /// passes the effect's <see cref="StatusEffect.TickSeconds"/>, but only inside the remaining duration;
     /// a tick ORs the effect's block actions into the pending set and, for a damaging effect, adds
     /// <see cref="DamagePerTick"/> of <paramref name="maxHealth"/>. An effect whose time runs out is
-    /// removed with its partial tick. Returns the damage dealt this call. A mirror never ticks.
+    /// removed with its partial tick. A tick of an effect named in <paramref name="weakTo"/> (a mob kind's
+    /// <c>weakTo</c>) bites <see cref="MobConfig.WeaknessDamageFactor"/> times as hard. Returns the damage dealt this
+    /// call. A mirror never ticks.
     /// </summary>
-    public int Tick(float deltaTime, int maxHealth)
+    public int Tick(float deltaTime, int maxHealth, IReadOnlySet<string>? weakTo = null)
     {
         if (_isMirror || Mask == 0 || _active == null || _remaining == null || _tickTimer == null)
             return 0;
@@ -100,7 +103,10 @@ public sealed class StatusEffectSet
                     _pending |= effect.BlockActions;
                     if (effect.DamageShare <= 0f)
                         continue;
-                    damage += DamagePerTick(effect.DamageShare, maxHealth);
+                    var tick = DamagePerTick(effect.DamageShare, maxHealth);
+                    damage += weakTo != null && weakTo.Contains(effect.Name)
+                        ? (int)MathF.Round(tick * MobConfig.WeaknessDamageFactor)
+                        : tick;
                     LastDamageEffect = effect;
                 }
             }

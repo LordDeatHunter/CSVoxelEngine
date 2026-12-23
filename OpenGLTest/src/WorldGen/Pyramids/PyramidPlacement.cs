@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -78,22 +79,23 @@ public static class PyramidPlacement
         if (TerrainErg.Intersects(cx - reach, cz - reach, cx + reach, cz + reach)
             || VolcanoSites.IntersectsGuard(cx - reach, cz - reach, cx + reach, cz + reach))
             return null;
-        if (!TryGround(cx, cz, reach, out var baseY)) return null;
+        if (!TryGround(cx, cz, halfWidth, out var baseY)) return null;
         var entrance = (int)(SplitMix64.Mix(hash + 4) & 3);
         var sunk = (int)(SplitMix64.Mix(hash + 5) % 3);
         var site = new PyramidSite(cellX, cellZ, cx, cz, baseY, halfWidth, entrance, sunk, hash);
         return SurfaceClearance.Allows(baseY, site.WriteTopY - baseY) ? site : null;
     }
 
-    // The base row: the lowest ground sample over the footprint, when every sample over the reach is dry land, every
-    // footprint sample desert clear of the sea's weight, most apron samples desert too, and the footprint's samples climb
-    // no more than the spread allows
-    private static bool TryGround(int cx, int cz, int reach, out int baseY)
+    // The base row: the lowest ground sample over the footprint, when every sample over the footprint and its apron is
+    // dry land, every footprint sample desert clear of the sea's weight, most apron samples desert too, and the
+    // footprint's samples climb no more than the spread allows. The dune's far tail is not sampled: it fades out
+    private static bool TryGround(int cx, int cz, int halfWidth, out int baseY)
     {
         baseY = int.MaxValue;
         var high = int.MinValue;
         var step = PyramidConfig.SiteSampleStep;
-        var footprint = reach - (MaxReach - PyramidConfig.MaxHalfWidth);
+        var footprint = halfWidth;
+        var reach = halfWidth + PyramidConfig.ApronCheckBlocks;
         int apron = 0, apronDesert = 0;
         for (var dx = -reach; dx <= reach; dx += step)
         for (var dz = -reach; dz <= reach; dz += step)
@@ -143,6 +145,13 @@ public static class PyramidPlacement
     /// <summary>The pyramid whose own volume (<see cref="PyramidSite.Holds"/>) holds the cell (x, y, z), or false.</summary>
     public static bool TryFindHolding(int x, int y, int z, out PyramidSite site) =>
         TryFindAt(x, z, out site) && site.Holds(x, y, z);
+
+    /// <summary>The pyramid whose own volume holds the cell of <paramref name="point"/>, or false.</summary>
+    public static bool TryFindHolding(Vector3 point, out PyramidSite site)
+    {
+        var (x, y, z) = point.BlockCell();
+        return TryFindHolding(x, y, z, out site);
+    }
 
     /// <summary>Whether any pyramid's reach box overlaps the box <paramref name="minX"/>..<paramref name="maxX"/>,
     /// <paramref name="minZ"/>..<paramref name="maxZ"/>.</summary>

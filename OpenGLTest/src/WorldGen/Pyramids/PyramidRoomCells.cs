@@ -259,9 +259,10 @@ internal static class PyramidRoomCells
         var onDais = a >= length - 6 && Math.Abs(b - mb) <= 4;
         if (onDais && h == 1) return PyramidPalette.Tiles;
         if (onDais && h == 2 && a == length - 6 && Math.Abs(b - mb) == 4) return StructureCell.Pack(PyramidPalette.Brazier, 0);
+        // The throne: a carved back and two arms; the pharaoh's own body is its seat (ThroneSeat stays air), and the arms
+        // stand a cell clear of it so the body, wider than one cell, rises free of them
         if (a == length - 1 && b == mb && h >= 2 && h <= 5) return h == 5 ? PyramidPalette.Carved : PyramidPalette.Pillar;
-        if (a == length - 2 && b == mb && h == 2) return PyramidPalette.TileSlab;
-        if (a == length - 2 && Math.Abs(b - mb) == 1 && h == 2) return PyramidPalette.Pillar;
+        if (a == length - 2 && Math.Abs(b - mb) == 2 && h == 2) return PyramidPalette.Pillar;
         return BlockType.Air;
     }
 

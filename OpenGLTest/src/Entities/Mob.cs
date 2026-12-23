@@ -452,7 +452,7 @@ public abstract class Mob
             return;
         }
 
-        var damage = Effects.Tick(deltaTime, MaxHealth);
+        var damage = Effects.Tick(deltaTime, MaxHealth, Type.WeakTo);
         if (damage > 0) TakeDamage(damage);
     }
 

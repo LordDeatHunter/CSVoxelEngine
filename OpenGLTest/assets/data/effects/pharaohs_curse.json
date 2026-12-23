@@ -1,5 +1,5 @@
 {
-  // The pharaoh's cursed bolt (PharaohManager) and the khopesh's cut: a short withering that saps health and drags
+  // The pharaoh's cursed bolt (CaveMobManager) and the khopesh's cut: a short withering that saps health and drags
   // the legs. The pharaoh's mask wards it off. No HUD icon yet.
   "name": "Pharaoh's Curse",
   "durationSeconds": 4,

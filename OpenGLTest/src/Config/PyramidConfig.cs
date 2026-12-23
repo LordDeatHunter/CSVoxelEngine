@@ -9,7 +9,7 @@ public static class PyramidConfig
 {
     // --- Placement (PyramidPlacement) ---
     /// <summary>One hashed candidate per cell this many blocks square; rare by the cell and by the desert rule.</summary>
-    public const int CellBlocks = 1536;
+    public const int CellBlocks = 1152;
     /// <summary>The share of cells that roll a candidate at all (most fail the desert rule after).</summary>
     public const float Chance = 0.85f;
     /// <summary>No pyramid's reach comes nearer the origin than this.</summary>
@@ -27,6 +27,8 @@ public static class PyramidConfig
     /// <summary>The least share of the ground samples round the footprint (the dunes' and the approach's apron) that lie in
     /// the desert; every footprint sample must.</summary>
     public const float MinApronDesertShare = 0.75f;
+    /// <summary>How far past the footprint the ground check samples the apron (dry land, mostly desert).</summary>
+    public const int ApronCheckBlocks = 32;
     /// <summary>The most the land under the footprint may climb from its lowest to its highest sample.</summary>
     public const int MaxGroundSpread = 18;
     /// <summary>Generated land never sits deeper than this under the sea level at a site (no sunken basins).</summary>

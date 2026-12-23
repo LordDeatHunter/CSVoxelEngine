@@ -102,6 +102,26 @@ public sealed class StationSaveData
     /// <summary>The webshot bow's temporary webs still standing (<see cref="Simulation.Dens.TempWebs"/>).</summary>
     public List<TempWebData>? TempWebs { get; set; }
 
+    /// <summary>The desert pyramids' memory (a pyramid nobody entered has none: locked, every sarcophagus asleep).</summary>
+    public List<PyramidData>? Pyramids { get; set; }
+
+    /// <summary>One desert pyramid's memory, keyed by its placement cell (see
+    /// <see cref="Simulation.Pyramids.PyramidManager"/>).</summary>
+    public sealed class PyramidData
+    {
+        /// <summary>The pyramid's placement cell as <c>int[2]</c> (cellX, cellZ).</summary>
+        public int[]? Cell { get; set; }
+
+        /// <summary>Whether its pharaoh has died: the whole pyramid is mineable.</summary>
+        public bool Conquered { get; set; }
+
+        /// <summary>The sarcophagi whose mummy has risen, by their index in the pyramid's list; absent = none.</summary>
+        public List<int>? Risen { get; set; }
+
+        /// <summary>The rooms (by index) whose one-shot trap went off (a sand room's hatches, a boulder); absent = none.</summary>
+        public List<int>? Sprung { get; set; }
+    }
+
     /// <summary>One temporary web: its cell and the seconds it has left.</summary>
     public sealed class TempWebData
     {

@@ -240,6 +240,12 @@ internal sealed class MobDirector
             _caveMobs.Update((float)deltaTime, _chunkManager, _dropManager, _mobTargets, _serverMode ? null : _debris,
                 DayCycle.NightFactor(LightingTime));
             BillLocalPlayer(_caveMobs.DamageDealtThisFrame);
+            // The desert pyramids: their pharaohs and sarcophagi rise, their traps go off, their conquests open them
+            if (!_clientMode)
+            {
+                _world.Pyramids.Update((float)deltaTime, _chunkManager, _mobTargets, _world.Mobs);
+                BillLocalPlayer(_world.Pyramids.DamageDealtThisFrame);
+            }
             // An ember heart thrown into a volcano arena's opening summons its Magma Elemental
             _volcanoBoss?.Update();
             _volcanoDeck?.Update((float)deltaTime, _chunkManager, _mobTargets);

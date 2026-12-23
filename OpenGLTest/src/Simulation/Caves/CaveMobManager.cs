@@ -6,11 +6,14 @@ using VoxelEngine.Content;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Pyramids;
 using VoxelEngine.Simulation.SpawnBoosts;
 using VoxelEngine.Status;
 using VoxelEngine.WorldGen.Hell;
+using VoxelEngine.WorldGen.Pyramids;
 using VoxelEngine.WorldGen.Volcanoes;
 
 namespace VoxelEngine.Simulation.Caves;
@@ -31,7 +34,11 @@ namespace VoxelEngine.Simulation.Caves;
 /// (<c>slowness</c>) and a scorpion spits venom, missiles flown like the shards. The broodmother is never spawned here: it is the spider
 /// den's miniboss. Every spawn is judged by the global <see cref="MobCaps"/> it shares with the other mob
 /// kinds, except a spawn boost's (<see cref="SpawnBoostTable"/>: spiders round a player inside a spider den), which
-/// fills its own headroom round that player. Main thread only.
+/// fills its own headroom round that player. The desert pyramid's undead live here too: the <see cref="Mummy"/>s its
+/// sarcophagi raise (<see cref="SpawnMummy"/>, called by the pyramid's manager) and that climb out of the desert's sand at
+/// night and sink back by day (<see cref="PyramidMobRules"/>), and the <see cref="Pharaoh"/> on its throne, whose raised
+/// crook calls <see cref="SummonGuards"/> (a sandstorm when nothing answers) and whose cursed bolts fly like the shards.
+/// Main thread only.
 /// </summary>
 public sealed class CaveMobManager : RealmMobManager<CaveMob>
 {
@@ -40,6 +47,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private const string BurningEffect = "burning";
     private const string VenomEffect = "venom";
     private const string SlownessEffect = "slowness";
+    private const string CurseEffect = "pharaohs_curse";
 
     private readonly EntityType? _shardlingType;
     private readonly EntityType? _sporelingType;
@@ -51,8 +59,11 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly EntityType? _cinderKnightType;
     private readonly EntityType? _ashcallerType;
     private readonly EntityType? _elementalType;
+    private readonly EntityType? _mummyType;
+    private readonly EntityType? _pharaohType;
     private float _surfaceTimer;
     private float _desertTimer;
+    private float _mummyTimer;
     private int _surfaceCursor;
     // Each missile carries its launcher's damage: a shard its shardling's and a spit its scorpion's, scaled by the
     // tier, a web a light random sting. A web is drawn as spider silk and a spit as a stinger.
@@ -60,6 +71,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly MobMissiles _webs = new();
     private readonly MobMissiles _spits = new();
     private readonly MobMissiles _bolts = new();
+    private readonly MobMissiles _curses = new();
     // The volcano dungeons' halls: when each one's garrison is raised
     private readonly VolcanoGarrisons _garrisons = new();
     private readonly Func<VolcanoSite, int, bool> _hallGuarded;
@@ -71,6 +83,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     private readonly ushort _boltItemId;
     private readonly ushort _silkItemId;
     private readonly ushort _stingerItemId;
+    private readonly ushort _curseItemId;
 
     // The ring search around a target: dark, unlit cave floors whose cave biome holds a cave mob kind
     private static readonly CaveSpawnSearch RingSearch = new(
@@ -106,8 +119,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     public CaveMobManager(EntityType? shardlingType, EntityType? sporelingType, EntityType? magmabornType,
         MobCaps? caps = null, EntityType? spiderType = null, EntityType? broodmotherType = null,
         EntityType? scorpionType = null, EntityType? cinderKnightType = null, EntityType? ashcallerType = null,
-        EntityType? elementalType = null, EntityType? spiderlingType = null) : base(caps)
+        EntityType? elementalType = null, EntityType? spiderlingType = null, EntityType? mummyType = null,
+        EntityType? pharaohType = null) : base(caps)
     {
+        if (mummyType != null) Mummy.ValidateContent(mummyType);
+        if (pharaohType != null) Pharaoh.ValidateContent(pharaohType);
+        _mummyType = mummyType;
+        _pharaohType = pharaohType;
         _boostLiving = (rule, target) => LivingOfRuleWithin(rule, target.Eye);
         _hallGuarded = HallGuarded;
         _raiseGuard = RaiseGuard;
@@ -137,6 +155,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _silkItemId = ContentRegistry.RequireItem("spider_silk").Id;
         _stingerItemId = ContentRegistry.RequireItem("scorpion_stinger").Id;
         _boltItemId = ContentRegistry.RequireItem("ember_shard").Id;
+        _curseItemId = ContentRegistry.RequireItem("slimeball").Id;
     }
 
     /// <summary>Crystal shards in flight; drawn like the player's own throws.</summary>
@@ -150,6 +169,13 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
 
     /// <summary>Ashcallers' magma bolts in flight; drawn like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Bolts => _bolts.Flying;
+
+    /// <summary>The pharaohs' cursed bolts in flight; drawn like the player's own throws.</summary>
+    public IReadOnlyList<ThrownProjectile> Curses => _curses.Flying;
+
+    /// <summary>What a pharaoh's raised crook calls (set by the pyramid's manager on an authoritative world): wakes the
+    /// sarcophagi of its chamber still sleeping, true when any rose. False or unset raises a sandstorm instead.</summary>
+    internal Func<Pharaoh, bool>? SummonGuards { get; set; }
 
     /// <summary>The boulders and bombs falling on a Magma Elemental's marks; drawn like the player's own throws.</summary>
     public IReadOnlyList<ThrownProjectile> Boulders => _rockfall?.Flying ?? [];
@@ -179,6 +205,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         : string.Equals(kind, Scorpion.EntityName, StringComparison.OrdinalIgnoreCase) ? ScorpionConfig.BodySize
         : string.Equals(kind, CinderKnight.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CinderKnightHeight
         : string.Equals(kind, Ashcaller.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.AshcallerHeight
+        : string.Equals(kind, Mummy.EntityName, StringComparison.OrdinalIgnoreCase) ? PyramidMobConfig.MummyHeight
+        : string.Equals(kind, Pharaoh.EntityName, StringComparison.OrdinalIgnoreCase) ? PyramidMobConfig.PharaohHeight
         // The elemental starts down in the lava, a puddle
         : string.Equals(kind, MagmaElemental.EntityName, StringComparison.OrdinalIgnoreCase)
             ? MagmaElementalConfig.SubmergedHeight
@@ -202,8 +230,31 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     protected override CaveMob? Create(string kind, Vector3 position, bool spawnIn) =>
         Build(kind, position, CaveDifficulty.TierAt(position.Y), spawnIn);
 
+    /// <summary>A mummy at body center <paramref name="position"/> entering by <paramref name="entrance"/> (out of a
+    /// sarcophagus, out of the sand, or standing): a forced spawn past the natural cap, never the hard cap. Null when the
+    /// kind is not registered or the hard cap is full.</summary>
+    public Mummy? SpawnMummy(Vector3 position, MummyEntrance entrance)
+    {
+        if (_mummyType == null || Caps.ForcedRoom <= 0) return null;
+        return (Mummy)Track(new Mummy(_mummyType, position, entrance));
+    }
+
+    /// <summary>A pharaoh seated at body center <paramref name="position"/> facing <paramref name="facing"/> (radians):
+    /// a forced spawn, null when the kind is not registered or the hard cap is full.</summary>
+    public Pharaoh? SpawnPharaoh(Vector3 position, float facing)
+    {
+        if (_pharaohType == null || Caps.ForcedRoom <= 0) return null;
+        var pharaoh = new Pharaoh(_pharaohType, position);
+        pharaoh.RestoreState(pharaoh.MaxHealth, facing, Vector3.Zero);
+        return (Pharaoh)Track(pharaoh);
+    }
+
     private CaveMob? Build(string kind, Vector3 position, int tier, bool spawnIn)
     {
+        if (_mummyType != null && string.Equals(kind, Mummy.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new Mummy(_mummyType, position, MummyEntrance.None);
+        if (_pharaohType != null && string.Equals(kind, Pharaoh.EntityName, StringComparison.OrdinalIgnoreCase))
+            return new Pharaoh(_pharaohType, position);
         if (_shardlingType != null && string.Equals(kind, Shardling.EntityName, StringComparison.OrdinalIgnoreCase))
             return new Shardling(_shardlingType, position, tier, spawnIn);
         if (_sporelingType != null && string.Equals(kind, Sporeling.EntityName, StringComparison.OrdinalIgnoreCase))
@@ -304,6 +355,21 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
                 RunFight(elemental, targets);
                 return;
 
+            case Pharaoh pharaoh:
+                RunPharaoh(pharaoh, targets);
+                return;
+
+            case Mummy mummy:
+                if (!mummy.TryTakeMeleeImpact()) return;
+                for (var t = 0; t < targets.Count; t++)
+                {
+                    var target = targets[t];
+                    if (target.IsImmune || !mummy.StrikeReaches(target.Eye)) continue;
+                    Strike(mummy, target, mummy.StrikeDamage, HitKind.Melee, mummy.Tuning.KnockbackSpeed,
+                        mummy.Tuning.KnockbackLift);
+                }
+                return;
+
             case CaveCaster caster:
                 if (!caster.TryTakeShotRelease(out var origin, out var velocity)) return;
                 if (caster is Ashcaller) _bolts.Launch(_boltItemId, origin, velocity, caster.DangerDamage(caster.ShotDamage));
@@ -397,9 +463,47 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
-    // The boss sleeps in its pool until it is fought again: it never fades
+    // A pharaoh's cuts land on every target in reach, each at its impact; its crook wakes its chamber's sarcophagi or,
+    // with none left, raises a sandstorm (a hit and a slowing on every target round it); its curse flies at the nearest
+    // target it chases
+    private void RunPharaoh(Pharaoh pharaoh, IReadOnlyList<IMobTarget> targets)
+    {
+        if (pharaoh.TryTakeCut(out var cut))
+            for (var t = 0; t < targets.Count; t++)
+            {
+                var target = targets[t];
+                if (target.IsImmune || !pharaoh.CutReaches(target.Eye)) continue;
+                Strike(pharaoh, target, cut, HitKind.Melee, PyramidMobConfig.PharaohCutKnockbackSpeed,
+                    PyramidMobConfig.PharaohCutKnockbackLift);
+            }
+
+        if (pharaoh.TryTakeSummon() && SummonGuards?.Invoke(pharaoh) != true)
+            for (var t = 0; t < targets.Count; t++)
+            {
+                var target = targets[t];
+                if (target.IsImmune || Vector3.Distance(target.Eye, pharaoh.Position) > PyramidMobConfig.SandstormRadius)
+                    continue;
+                if (!Strike(pharaoh, target, PyramidMobConfig.SandstormDamage, HitKind.Area, 0f, 0f)) continue;
+                StatusEffects.Apply(target, SlownessEffect, PyramidMobConfig.SandstormSlownessScale);
+            }
+
+        if (!pharaoh.TryTakeCurseRelease(out var origin)) return;
+        var aim = MobTargets.Nearest(targets, origin);
+        if (aim < 0) return;
+        var to = RealmMob.ChestOf(targets[aim].Eye) - origin;
+        if (to.LengthSquared() < 1e-4f) return;
+        _curses.Launch(_curseItemId, origin, Vector3.Normalize(to) * PyramidMobConfig.PharaohCurseSpeed,
+            pharaoh.CurseDamage, gravityScale: 0f);
+    }
+
+    // The bosses sleep in their lairs until they are fought again: they never fade (the pyramid's manager sets a
+    // pharaoh nobody comes back to aside itself)
     /// <inheritdoc />
-    protected override bool StaysForever(CaveMob mob) => mob is MagmaElemental;
+    protected override bool StaysForever(CaveMob mob) => mob is MagmaElemental or Pharaoh;
+
+    // A surface mummy that sank back into the sand is gone, dropping nothing
+    /// <inheritdoc />
+    protected override bool IsOutOfHours(CaveMob mob) => mob is Mummy { HasSunk: true };
 
     // It dies over the lava: its loot lands on the ring
     /// <inheritdoc />
@@ -411,6 +515,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
     {
         // Rooted in the lava: nothing shoves it
         MagmaElemental => 0f,
+        Pharaoh => MobConfig.CinderKnightShoveSpeed * 0.25f,
         MeleeBrute brute => brute.Tuning.ShoveSpeed,
         CaveCaster caster => caster.Tuning.ShoveSpeed,
         CrawlerMob crawler => crawler.ShoveSpeed,
@@ -428,6 +533,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             ScorpionConfig.SpitVenomScale, _scorpionType?.DisplayName);
         UpdateMissiles(_bolts, deltaTime, chunks, targets, MobConfig.AshcallerBoltKnockbackSpeed, BurningEffect,
             MobConfig.AshcallerBoltBurnScale, _ashcallerType?.DisplayName);
+        UpdateMissiles(_curses, deltaTime, chunks, targets, PyramidMobConfig.PharaohCurseKnockbackSpeed, CurseEffect,
+            PyramidMobConfig.PharaohCurseScale, _pharaohType?.DisplayName);
         _rockfall?.Update(deltaTime, chunks);
     }
 
@@ -553,6 +660,8 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             }
         }
 
+        UpdateMummySurface(deltaTime, chunks, targets, isNight);
+
         if (_scorpionType == null) return;
         _desertTimer += deltaTime * Caps.SpawnHaste;
         if (_desertTimer < ScorpionConfig.SurfaceSpawnIntervalSeconds) return;
@@ -564,6 +673,30 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
             && CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, sx, sz))
             && !WildlifeSpawnRules.IsHighland(sy))
             SpawnOnFloor(Scorpion.EntityName, sx, sy, sz, tier: 0);
+    }
+
+    // At night a mummy now and then climbs out of the desert's sand round the next player; by day every mummy outside a
+    // pyramid sinks back
+    private void UpdateMummySurface(float deltaTime, ChunkManager chunks, IReadOnlyList<IMobTarget> targets, bool isNight)
+    {
+        if (_mummyType == null) return;
+        if (!isNight)
+            foreach (var mob in Mobs)
+                if (mob is Mummy { IsSinking: false, IsDying: false } mummy
+                    && PyramidMobRules.Sinks(isNight, PyramidPlacement.TryFindHolding(mummy.Position, out _)))
+                    mummy.BeginSink();
+
+        _mummyTimer += deltaTime * Caps.SpawnHaste;
+        if (_mummyTimer < PyramidMobConfig.SurfaceSpawnIntervalSeconds) return;
+        _mummyTimer = 0f;
+        if (!PyramidMobRules.Surfaces(isNight, Random.Shared.NextSingle())) return;
+        if (!TryFindSurface(chunks, targets, PyramidMobConfig.SurfaceSpawnMinRadius, PyramidMobConfig.SurfaceSpawnMaxRadius,
+                PyramidMobConfig.SurfaceSpawnTries, out var x, out var y, out var z)
+            || !CaveSpawnRules.ScorpionSurfaceBiome(MobSpawner.SurfaceBiomeAt(chunks, x, z))
+            || WildlifeSpawnRules.IsHighland(y))
+            return;
+        var at = new Vector3(x + 0.5f, y + 1 + PyramidMobConfig.MummyHeight * 0.5f, z + 0.5f);
+        if (Caps.AllowsNaturalSpawnAt(at)) SpawnMummy(at, MummyEntrance.Sand)?.RollChampion(Random.Shared);
     }
 
     // A dry surface column in the ring of the next target in turn, unless that target is underground or in hell

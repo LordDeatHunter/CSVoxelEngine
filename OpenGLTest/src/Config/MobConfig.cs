@@ -74,6 +74,10 @@ public static class MobConfig
     // health (at least 1), with the hit flash. Leaving the lava clears the partial tick, as for the
     // player, so a brush never eats an instant hit.
     public const float MobLavaTickSeconds = 0.5f;
+
+    /// <summary>How many times as hard a status effect a mob kind is weak to (its entity file's <c>weakTo</c>: the
+    /// mummies' and the pharaoh's <c>burning</c>) bites.</summary>
+    public const float WeaknessDamageFactor = 2f;
     public const float MobLavaDamageShare = 0.15f;
 
     // --- Mob loot toss (MobLoot) ---

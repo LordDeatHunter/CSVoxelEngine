@@ -115,6 +115,11 @@ public enum NetEntityKind : byte
 
     // One ground mark of a Magma Elemental's attack, sharing its boss's id (NetMagmaMark)
     MagmaMark = 80,
+
+    // The desert pyramid's undead: its mummies (the item field their entrance and sinking, Mummy.PackNet) and its
+    // pharaoh (the item field the players its pool is scaled for, Pharaoh.PackNet)
+    Mummy = 81,
+    Pharaoh = 82,
 }
 
 /// <summary>
@@ -176,6 +181,7 @@ public readonly record struct NetEntity(NetEntityKind Kind, int Id, Vector3 Posi
             or NetEntityKind.SkeletonKing or NetEntityKind.Shardling or NetEntityKind.Sporeling or NetEntityKind.Magmaborn
             or NetEntityKind.Spider or NetEntityKind.SpiderBroodmother or NetEntityKind.Spiderling or NetEntityKind.Scorpion
             or NetEntityKind.CinderKnight or NetEntityKind.Ashcaller or NetEntityKind.MagmaElemental
+            or NetEntityKind.Mummy or NetEntityKind.Pharaoh
         || TryGetWildlife(kind, out _);
 
     /// <summary>The entry kind of a wild animal of <paramref name="species"/>.</summary>

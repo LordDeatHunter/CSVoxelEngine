@@ -6,6 +6,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
+using VoxelEngine.Entities.PyramidMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.SkyMobs;
@@ -123,6 +124,8 @@ internal sealed class ServerBroadcasts
                 CinderKnight => NetEntityKind.CinderKnight,
                 Ashcaller => NetEntityKind.Ashcaller,
                 MagmaElemental => NetEntityKind.MagmaElemental,
+                Mummy => NetEntityKind.Mummy,
+                Pharaoh => NetEntityKind.Pharaoh,
                 Animal animal => NetEntity.KindOf(animal.Kind),
                 Goblin { IsChieftain: true } => NetEntityKind.GoblinChieftain,
                 _ => NetEntityKind.Goblin,
@@ -147,6 +150,8 @@ internal sealed class ServerBroadcasts
                 SkeletonKing king => king.PackNet(),
                 CrawlerMob crawler => crawler.PackStance(),
                 MagmaElemental elemental => elemental.PackNet(),
+                Mummy mummy => mummy.PackNet(),
+                Pharaoh pharaoh => pharaoh.PackNet(),
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,
                 Galeraptor { Carried: ServerPlayer held } => (ushort)held.Id,
