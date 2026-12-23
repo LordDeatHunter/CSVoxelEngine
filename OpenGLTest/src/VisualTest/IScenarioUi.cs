@@ -117,7 +117,8 @@ public interface IScenarioUi
     /// made-up entries first (in memory only), so a shot shows how the page copes with long text. A
     /// <paramref name="backdrop"/> of <c>snapshot</c> puts the snapshot the run's pause menu took behind the menu, <c>none</c>
     /// none (black); null leaves it as it was. A <paramref name="tab"/> (<c>general</c> or <c>graphics</c>) picks the
-    /// settings page's tab; null leaves it as it was.
+    /// settings page's tab; null leaves it as it was. The <c>break</c> page shows the loading screen over the world and
+    /// breaks it apart: held at <paramref name="progress"/> of the break for a still, or played when that is null.
     /// </summary>
-    void Menu(string page, bool sample, string? backdrop, string? tab);
+    void Menu(string page, bool sample, string? backdrop, string? tab, float? progress);
 }

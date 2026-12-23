@@ -48,6 +48,8 @@ internal sealed class ClientSession
     private NetworkClient? netClient;
     private ClientChunkStreamer? clientStreamer;
     private ClientLodStreamer? clientLodStreamer;
+    // Holds the loading screen until the joined world's terrain is there; null in singleplayer
+    private ClientJoinGate? joinGate;
     private int netPlayerId = -1;
     private readonly List<RemotePlayerSnapshot> remoteScratch = new();
     private readonly List<NetEntity> netEntitiesScratch = new();
@@ -125,6 +127,13 @@ internal sealed class ClientSession
             SendRespawn(world.Camera);
     }
 
+
+    /// <summary>How much of the joined world's nearby terrain has arrived, 0..1 (the loading bar); 1 in singleplayer.</summary>
+    internal float JoinProgress => joinGate?.Progress ?? 1f;
+
+    /// <summary>Whether <paramref name="world"/> may be shown and played: always in singleplayer, and for a joined
+    /// client once its nearby terrain has arrived and meshed (<see cref="ClientJoinGate"/>).</summary>
+    internal bool UpdateJoinGate(World world, double deltaTime) => joinGate?.Update(world, deltaTime) ?? true;
 
     /// <summary>Starts the connect + handshake on a background thread; the loading screen polls it.</summary>
     internal void BeginConnect(ConnectTarget target)
@@ -218,7 +227,8 @@ internal sealed class ClientSession
         ActiveWorld.SetLightingTime(server.Time);
         netPlayerId = server.PlayerId;
         Program.ResetWorldViews();
-        loadingView.Begin(LoadingScreenKind.Loading, server.WorldName, "Loading world...");
+        joinGate = new ClientJoinGate(ActiveWorld);
+        loadingView.Retitle(server.WorldName, "Loading world...");
         Log.WriteLine($"Multiplayer: connected to {client.Address} as '{chatView.LocalName}' (#{server.PlayerId}) on '{server.WorldName}'");
     }
 
@@ -824,6 +834,7 @@ internal sealed class ClientSession
         netClient = null;
         clientStreamer = null;
         clientLodStreamer = null;
+        joinGate = null;
         netPlayerId = -1;
         netStateTimer = 0;
         netKeepAliveTimer = 0;

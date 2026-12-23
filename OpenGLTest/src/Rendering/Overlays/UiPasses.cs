@@ -366,7 +366,7 @@ internal sealed class UiPasses
         // Menu buttons light up from the pointer, which the gameplay pass sets but this frame never reaches.
         _owner.Ui.Pointer = pointerWindow is { } p ? _owner.Ui.ToCanvas(p) : null;
         if (loading != null)
-            _owner.Ui.LoadingScreen.DrawLoadingScreen(loading, time, opaque: true);
+            _owner.Ui.LoadingScreen.DrawLoadingScreen(loading, time);
         else if (menu != null)
             _owner.Ui.Menu.DrawMainMenu(menu, settings, (float)time);
         _owner.Ui.End();
@@ -375,16 +375,16 @@ internal sealed class UiPasses
     }
 
     /// <summary>
-    /// The loading screen fading out over the first playing frames, drawn translucently over
-    /// whatever the frame already holds. Program calls it after <c>WorldRenderer.RenderUI</c>, where
-    /// framebuffer 0 is already bound. Render thread only.
+    /// The loading screen over the first playing frames: still covering the frame, then breaking apart over
+    /// whatever the frame already holds (<see cref="LoadingMosaic"/>). Program calls it after
+    /// <c>WorldRenderer.RenderUI</c>, where framebuffer 0 is already bound. Render thread only.
     /// </summary>
     internal void RenderLoadingOverlay(IWindow window, LoadingScreenView loading, double time)
     {
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize,
             UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
-        _owner.Ui.LoadingScreen.DrawLoadingScreen(loading, time, opaque: false);
+        _owner.Ui.LoadingScreen.DrawOverWorld(loading, time);
         _owner.Ui.End();
         Units.InvalidateTextureUnits();
     }

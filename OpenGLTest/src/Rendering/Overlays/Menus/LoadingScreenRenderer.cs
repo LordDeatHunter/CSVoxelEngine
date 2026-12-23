@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using Silk.NET.OpenGL;
 using VoxelEngine.Data;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Menus;
@@ -10,38 +11,64 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays.Menus;
 
 /// <summary>
-/// The loading screen of <see cref="UIRenderer"/>: the opaque loading and saving frames and the
-/// fade over the first playing frames. Draws through the owner's primitives. Render thread only.
+/// The loading screen of <see cref="UIRenderer"/>: the opaque loading and saving frames, and over the first playing
+/// frames the same picture, whole and then breaking apart (<see cref="LoadingMosaicRenderer"/>). Draws through the
+/// owner's primitives. Render thread only.
 /// </summary>
-internal sealed class LoadingScreenRenderer
+internal sealed class LoadingScreenRenderer : IDisposable
 {
     private readonly UIRenderer _ui;
+    private readonly LoadingMosaicRenderer _mosaic;
 
     // The percentage strings, each formatted once, so an idle loading screen allocates nothing per frame.
     private readonly string?[] _percentTexts = new string?[101];
 
-    internal LoadingScreenRenderer(UIRenderer ui)
+    internal LoadingScreenRenderer(GL gl, UIRenderer ui)
     {
         _ui = ui;
+        _mosaic = new LoadingMosaicRenderer(gl, ui);
+    }
+
+    public void Dispose() => _mosaic.Dispose();
+
+    /// <summary>Frees what the last break held, once the screen is gone; nothing to do most frames.</summary>
+    internal void ReleaseBreak() => _mosaic.Release();
+
+    /// <summary>A loading or saving frame with nothing behind it: the picture and the card.</summary>
+    internal void DrawLoadingScreen(LoadingScreenView view, double time)
+    {
+        _ui.Menu.Backdrop.DrawLoading(view.BackdropPath, (float)time);
+        DrawCard(view, time, 1f);
     }
 
     /// <summary>
-    /// The loading screen: a card with the world name, an animated spinner (a pure function of the window
-    /// clock, so a hitch never stalls it), the caption and, for <see cref="LoadingScreenKind.Loading"/>,
-    /// a sunken progress bar with its amber fill and percentage. <paramref name="opaque"/> draws the menu's backdrop
-    /// (a loading or saving frame, with nothing behind it); otherwise a flat backdrop takes
-    /// <see cref="LoadingScreenView.FadeAlpha"/>, which is the fade over the first playing frames.
-    /// Every other element is multiplied by the fade alpha either way. Geometry comes from
-    /// <see cref="LoadingScreenLayout"/>.
+    /// The loading screen over the playing world's first frames. Until the break (and until a picture of it was
+    /// taken) it covers the frame exactly as before; then the picture's tiles come loose over the game
+    /// (<see cref="LoadingScreenView.BreakProgress"/>) while the card fades with <see cref="LoadingScreenView.CardAlpha"/>.
     /// </summary>
-    internal void DrawLoadingScreen(LoadingScreenView view, double time, bool opaque)
+    internal void DrawOverWorld(LoadingScreenView view, double time)
     {
-        var fade = MathUtils.Clamp01(view.FadeAlpha);
+        if (view.IsBreaking && _mosaic.HasPicture)
+        {
+            _mosaic.Draw(view.BreakProgress);
+            DrawCard(view, time, view.CardAlpha);
+            return;
+        }
+        _ui.Menu.Backdrop.DrawLoading(view.BackdropPath, (float)time);
+        _mosaic.TakePicture();
+        DrawCard(view, time, 1f);
+    }
+
+    /// <summary>
+    /// The card: the world name, an animated spinner (a pure function of the window
+    /// clock, so a hitch never stalls it), the caption and, for <see cref="LoadingScreenKind.Loading"/>,
+    /// a sunken progress bar with its amber fill and percentage, all multiplied by <paramref name="alpha"/>.
+    /// Geometry comes from <see cref="LoadingScreenLayout"/>.
+    /// </summary>
+    private void DrawCard(LoadingScreenView view, double time, float alpha)
+    {
+        var fade = MathUtils.Clamp01(alpha);
         var screen = _ui.ScreenSize;
-        if (opaque)
-            _ui.Menu.Backdrop.Draw((float)time);
-        else
-            _ui.DrawRect(screen * 0.5f, screen, Faded(MenuBackdropFill, fade));
         if (fade <= 0f) return;
 
         // The fade multiplies every draw below (the card, the bar, the text) through the overlay alpha

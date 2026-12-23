@@ -654,6 +654,20 @@ public sealed class VisualScenarioTests
         Assert.False(scenario.Steps[1].On);
     }
 
+    [Fact]
+    public void AMenuStepsBreakPageIsHeldAtItsProgressOrPlayed()
+    {
+        var scenario = VisualScenario.Parse("""
+            { "steps": [
+              { "op": "menu", "page": "break", "progress": 0.25 },
+              { "op": "menu", "page": "break" },
+            ] }
+            """, "break");
+        Assert.Equal("break", scenario.Steps[0].Action);
+        Assert.Equal(0.25f, scenario.Steps[0].Progress);
+        Assert.Null(scenario.Steps[1].Progress);
+    }
+
     [Theory]
     [InlineData("""{ "op": "menu" }""")]
     [InlineData("""{ "op": "menu", "page": "credits" }""")]

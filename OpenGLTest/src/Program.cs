@@ -52,6 +52,7 @@ public static class Program
     private static ServerStore serverStore = null!;
     private static MainMenuController menu = null!;
     private static readonly LoadingScreenView loadingView = new();
+    private static LoadingCover loadingCover = null!;
     // The saved world being played; null on the menu and for a storeless dev-override world
     private static WorldInfo? currentWorld;
     private static PendingWork pending;
@@ -161,6 +162,7 @@ public static class Program
 
         // The app's components, built once; they read the live world and screen through Program
         diagnostics = new DevDiagnostics();
+        loadingCover = new LoadingCover(loadingView, renderManager, sfx);
         session = new ClientSession(windowManager, inputManager, renderManager, sfx, loadingView, chatView, diagnostics);
         panelInput = new InventoryPanelInput(inputManager, renderManager, inventoryView, pauseMenuView, session);
         arcanaInput = new ArcanaInput(inputManager, renderManager, spellBuilderView, codexView, session);
@@ -266,7 +268,8 @@ public static class Program
                 break;
             case MainMenuAction.Host when menu.TakeHostRequest() is { } host:
                 pendingHost = host;
-                BeginPending(PendingWork.Host, AppScreen.Loading, LoadingScreenKind.Loading, host.World.Name, "Starting the server...");
+                BeginPending(PendingWork.Host, AppScreen.Loading, LoadingScreenKind.Loading, host.World.Name, "Starting the server...",
+                    host.World);
                 break;
             case MainMenuAction.Exit:
                 windowManager.Window.Close();
@@ -285,11 +288,12 @@ public static class Program
     }
 
     // Records blocking work and shows the screen that announces it; the work runs once that screen was presented
-    private static void BeginPending(PendingWork work, AppScreen announcing, LoadingScreenKind kind, string title, string status)
+    private static void BeginPending(PendingWork work, AppScreen announcing, LoadingScreenKind kind, string title, string status,
+        WorldInfo? pictured = null)
     {
         pending = work;
         pendingFramePresented = false;
-        loadingView.Begin(kind, title, status);
+        loadingView.Begin(kind, title, status, WorldBackdrop.Of(pictured, System.IO.File.Exists));
         screen = announcing;
     }
 
@@ -322,7 +326,7 @@ public static class Program
         pendingWorld = info;
         pendingWorldIsNew = isNew;
         BeginPending(PendingWork.OpenWorld, AppScreen.Loading, LoadingScreenKind.Loading, info.Name,
-            isNew ? "Generating terrain..." : "Loading world...");
+            isNew ? "Generating terrain..." : "Loading world...", info);
     }
 
     /// <summary>
@@ -332,7 +336,7 @@ public static class Program
     internal static void RequestSaveAndQuit()
     {
         BeginPending(PendingWork.SaveAndQuit, AppScreen.Saving, LoadingScreenKind.Saving,
-            currentWorld?.Name ?? hosting.Server?.WorldName ?? "", "Saving...");
+            currentWorld?.Name ?? hosting.Server?.WorldName ?? "", "Saving...", currentWorld);
     }
 
     /// <summary>Runs the blocking work a click recorded, once its announcing frame is on screen.</summary>
@@ -452,6 +456,8 @@ public static class Program
         var wasHosting = hosting.Stop();
         ResetWorldViews();
         loadingView.Finish();
+        // The world's snapshot may be newer than the picture the menus hold of it
+        renderManager.Ui.Menu.Backdrop.Forget();
         if (wasHosting || wasMultiplayer)
         {
             ShowSessionList(wasHosting);
@@ -499,6 +505,9 @@ public static class Program
             // Drive's world calls time themselves; wrapping it in the input shell would
             // count every world section twice (item 22), so only the shell is timed here.
             visualDirector.Drive(deltaTime);
+            // A scenario's break page runs over the scripted world as a real load's does
+            if (scenarioMenus?.ShownScreen == null)
+                loadingCover.Advance(deltaTime);
             FrameProfiler.Begin(ProfileSection.ProgramUpdate);
             diagnostics.LogDebugLine(deltaTime, world);
             if (visualDirector.IsDone)
@@ -541,11 +550,14 @@ public static class Program
                 }
 
                 // The world streams on its own raised budgets; no key, mouse, pause menu or panel
-                // reaches it, so Camera.SuppressLook stays the World's until its Playing flip.
+                // reaches it, so Camera.SuppressLook stays the World's until its Playing flip. A joined
+                // client's world streams from its server instead, standing still until its terrain is there.
+                if (!UpdateSession(deltaTime)) return;
                 var loading = world;
-                loading.Update((float)deltaTime, inputManager.Keyboard);
-                loadingView.Update(loading.LoadProgress, loading.IsLoaded, (float)deltaTime);
-                if (loading.IsLoaded)
+                loading.Update((float)deltaTime, session.Client == null ? inputManager.Keyboard : null);
+                var ready = loading.IsLoaded && session.UpdateJoinGate(loading, deltaTime);
+                loadingView.Update(MathF.Min(loading.LoadProgress, session.JoinProgress), false, (float)deltaTime);
+                if (ready)
                 {
                     screen = AppScreen.Playing;
                     hosting.AnnounceOnce(chatView);
@@ -568,9 +580,7 @@ public static class Program
         if (screen != AppScreen.Playing) return;
         if (!UpdateSession(deltaTime)) return;
         var w = world!;
-        // The loading overlay fades out over the first playing frames
-        if (!loadingView.IsFinished)
-            loadingView.Update(1f, true, (float)deltaTime);
+        loadingCover.Advance(deltaTime);
 
         gameplay.Update(w, deltaTime);
 
@@ -616,6 +626,7 @@ public static class Program
                 shown == AppScreen.Menu ? null : loadingView, windowManager.Window.Time, panelInput.PointerWindow());
             if (scenarioScreen != null)
                 gameplay.CaptureScreenshotIfDue(visualDirector, windowManager.Window.FramebufferSize);
+            loadingCover.Release();
             ambience?.Silence(deltaTime);
             sfx?.ClearUnderwater();
             sfx?.Update();
@@ -705,9 +716,8 @@ public static class Program
         if (!hideHud && gameplay.DeathScreenUp(world))
             renderManager.UiPasses.RenderDeathScreen(windowManager.Window,
                 session.Client == null ? world.LocalPlayer.DeathLine : null);
-        // The loading screen fades out over the world's first playing frames
-        if (!loadingView.IsFinished)
-            renderManager.UiPasses.RenderLoadingOverlay(windowManager.Window, loadingView, windowManager.Window.Time);
+        // The loading screen covers the world's first playing frames, then breaks apart over them
+        loadingCover.Draw(windowManager.Window);
         renderManager.GpuTimer.EndGpuPass(ProfileSection.UiPass);
         FrameProfiler.End(ProfileSection.UiPass);
 
