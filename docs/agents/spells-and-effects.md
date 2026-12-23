@@ -315,3 +315,18 @@ panel, on parchment and over the world; each has its own silhouette and they sta
 the status effect icons (the ui program, `Nearest`), at a whole multiple of 16 where the layout allows: 32 px is
 the intended HUD and circle size, 16 px still reads, and a fractional size (the effect icons' 28 px) drops texel
 columns unevenly. They are not tinted: the color is in the file.
+
+**Orb sprites.** `assets/textures/items/orb_empty.png`, `orb_<name>.png` for all 27 names, `greater_orb_empty.png` and
+`greater_orb_<name>.png` for the 17 aspects, 32x32 each, written by `tools/generate-arcana-orbs.py`. Every orb is the
+same glass shell (a 22-texel disc in the ink contour, a rim lit from the top left, a stepped glint) around a 20x20
+interior that is a hand-placed map per aspect, not a recolor: flames, a dial with a hand, a hole inside a ring of
+light. A greater orb sits two texels higher in a brass claw setting and has a band of its main color against the
+glass and a bright heart. Each filled orb has an emissive mask of the same name under `items_emissive/` (white on
+the interior's main, light and glint swatches, black on the ground, the glass and the brass), ready for an item
+JSON that sets `emissive`; the empty orbs have none. The older `items/orb.png` is not part of the set.
+
+**Orb fill sheet.** `assets/textures/arcana/orb_fill.png`: 5 frames of 32x32 side by side (160x32), frame `i` the gas
+at `(i + 1) / 5` of the interior's height, in four flat grays with hard alpha. It registers on `orb_empty.png`: draw
+the empty orb, then the frame over it multiplied by the aspect's color; the glint texels are left clear so the glass
+still shines through. It does not register on the greater orb, whose glass sits two texels higher: offset it by
+that much there.
