@@ -76,7 +76,7 @@ public sealed class TreeFootingTests
             foreach (var (cell, value) in forward)
                 Assert.True(backward[cell] == value, $"{cell}: {value} forward, {backward[cell]} backward");
 
-            Assert.True(AssertTreesIntact(forward, cx, cz) > 0, "no tree rooted round the carved site");
+            Assert.True(TreeWorldgenFixture.AssertTreesIntact(forward, cx, cz) > 0, "no tree rooted round the carved site");
         });
     }
 
@@ -87,33 +87,8 @@ public sealed class TreeFootingTests
         {
             var (cx, cz) = FindWoodedRuinColumn();
             var cells = TreeWorldgenFixture.Generate(cx, cz, reverse: false, TreeGenerator.ReachChunkRadius + 1);
-            Assert.True(AssertTreesIntact(cells, cx, cz) > 0, "no tree rooted beside the ruin");
+            Assert.True(TreeWorldgenFixture.AssertTreesIntact(cells, cx, cz) > 0, "no tree rooted beside the ruin");
         });
-    }
-
-    // Every tree rooted in the 3x3 chunk columns round (cx, cz) keeps each wood cell it grew (another tree's wood or leaves may hold a
-    // contested cell, nothing else may), and its base layer stands on solid ground. Returns how many trees it checked
-    private static int AssertTreesIntact(Dictionary<(int X, int Y, int Z), (ushort Block, byte State)> cells, int cx, int cz)
-    {
-        var trees = 0;
-        for (var x = (cx - 1) * Chunk.Size; x < (cx + 2) * Chunk.Size; x++)
-        for (var z = (cz - 1) * Chunk.Size; z < (cz + 2) * Chunk.Size; z++)
-        {
-            if (!TreeGenerator.TryGetTree(x, z, out _, out var baseY)) continue;
-            trees++;
-            var shape = TreeBatches.BatchShapeOf(x, z);
-            for (var i = 0; i < shape.WoodCount; i++)
-            {
-                var c = shape.Cells[i];
-                var now = cells[(c.X, c.Y, c.Z)].Block;
-                Assert.True(now == c.Block || TreeGenerator.IsTreeBlock(now),
-                    $"the tree at ({x}, {baseY}, {z}) lost its wood at ({c.X}, {c.Y}, {c.Z}) to block {now}");
-                if (c.Y != baseY || now != c.Block) continue;
-                Assert.True(BlockType.IsSolid(cells[(c.X, c.Y - 1, c.Z)].Block),
-                    $"the tree at ({x}, {baseY}, {z}) hangs over ({c.X}, {c.Y - 1}, {c.Z})");
-            }
-        }
-        return trees;
     }
 
     // A chunk column whose surface a carver opens (a cave mouth in an entrance zone), searched outward from the origin

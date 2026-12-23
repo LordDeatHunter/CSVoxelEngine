@@ -749,7 +749,8 @@ block (`assets/data/blocks/permafrost.json`, `hit_rock`, hand-diggable, drops it
 * Trees (JSON `worldgen.biomes`): oak = forest; spruce = taiga; cactus = desert; dead_tree = desert,
   frozen, steppe (cactus wins the desert: `TreeGenerator.SpeciesByBiome` takes the first non-oasis
   species per biome in ordinal name order); stone_pine = savanna (sparse; its umbrella crown stands in
-  for an acacia); palm = desert oases only; baobab grown only.
+  for an acacia), with the rare Dynamic baobab among the pines (a landmark: `landmarkSpacing`, weight 0.35, flat
+  ground); palm = desert oases only.
 * Flowers: open Forest or Steppe (`FlowerGenerator.IsOpenMeadow`, `ForestOpenness >= MeadowMinOpenness`).
 * Grass tufts: Forest, Steppe, Savanna (`FoliageGenerator.TryGetGrassTuft`), density by wetness.
 * Dead shrubs: sparse patches on desert sand and on Frozen permafrost (`FoliageGenerator.TryGetDeadShrub`;
@@ -1037,7 +1038,7 @@ Grep `Biome\.` to confirm; at time of writing:
 * **Trees:** each `assets/data/trees/<species>.json` `worldgen.biomes` (data-driven; adding a biome to a
   species is JSON). Current: cactus=desert; dead_tree=desert+frozen+steppe; oak=forest; palm=desert
   (oasis only); spruce=taiga; stone_pine=savanna; `charred_tree`=Dynamic Charred;
-  baobab has no worldgen. The `Biome` enum names are
+  baobab=Dynamic savanna (rare landmark). The `Biome` enum names are
   parsed lowercase. Per-species `openness` scales `ForestOpenness` thinning (stone_pine 0). A new
   worldgen species must not raise the tree reach without checking `TreeGenerator.ReachChunkRadius`,
   `ProxyReach` and `SimulationConfig.MaxLeafDecayBacklogCells`.

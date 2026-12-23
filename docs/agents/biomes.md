@@ -1491,9 +1491,9 @@ only in its `worldgen.biomes`: `oak` in the forest, `spruce` in the taiga, the l
 in the desert (where it wins over the dead tree, since
 `TreeGenerator.SpeciesByBiome` takes the first species in name order), the leafless `dead_tree` in
 the desert, the frozen tundra and the steppe, and `stone_pine` in the savanna, whose umbrella crown
-stands in for an acacia (its reach equals the palm's, so `ReachChunkRadius` did not grow), while
-`baobab` never generates (`EveryTreeGrowsInItsSpeciesBiome` checks every land biome a species
-names); the forest and the steppe grow flowers in open meadows (`FlowerGenerator`), grass tufts
+stands in for an acacia (its reach equals the palm's, so `ReachChunkRadius` did not grow), with the
+rare Dynamic `baobab` among the pines as a landmark (`worldgen.landmarkSpacing`, flat ground only; see "Trees" in
+`trees.md`), and `EveryTreeGrowsInItsSpeciesBiome` checks every land biome a species names; the forest and the steppe grow flowers in open meadows (`FlowerGenerator`), grass tufts
 grow in the forest, steppe and savanna, and dead shrubs grow sparsely on desert sand and on the
 frozen plains' permafrost (`FoliageGenerator.TryGetDeadShrub`). A tundra shrub replaces the snow cell
 the snow pass already laid over permafrost: the one exception to the into-air stamp rule, confined

@@ -31,7 +31,12 @@
   // openness 0: the forest-openness thinning never empties the savanna.
   "worldgen": {
     "biomes": ["savanna"],
+    // Dynamic shares the savanna with the rare baobab (weight 0.35): the pine takes 1 / 1.35 of the
+    // candidate columns, and its Dynamic density makes up that share and the columns a rejected
+    // baobab leaves empty, measured over five savanna windows to within 5 % of the Legacy pine count
+    "dynamicWeight": 1,
     "density": 0.003,
+    "dynamicDensity": 0.0056,
     "spacing": 8,
     "maxSlope": 3,
     "minSoil": 2,

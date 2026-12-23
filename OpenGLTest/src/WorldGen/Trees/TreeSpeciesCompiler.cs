@@ -337,6 +337,9 @@ internal static class TreeSpeciesCompiler
         int spacing = Require(path, "worldgen.spacing", w.Spacing);
         if (spacing < 0)
             throw Fail(path, $"worldgen.spacing must be at least 0, got {spacing}.");
+        var landmarkSpacing = w.LandmarkSpacing ?? 0;
+        if (landmarkSpacing < 0)
+            throw Fail(path, $"worldgen.landmarkSpacing must be at least 0, got {landmarkSpacing}.");
         int maxSlope = Require(path, "worldgen.maxSlope", w.MaxSlope);
         if (maxSlope < 0)
             throw Fail(path, $"worldgen.maxSlope must be at least 0, got {maxSlope}.");
@@ -388,6 +391,7 @@ internal static class TreeSpeciesCompiler
             DynamicDensity = dynamicDensity,
             DynamicWeight = dynamicWeight,
             Spacing = spacing,
+            LandmarkSpacing = landmarkSpacing,
             MaxSlope = maxSlope,
             MinSoil = minSoil,
             MinGround = minGround,
