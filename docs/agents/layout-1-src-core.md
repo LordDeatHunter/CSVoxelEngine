@@ -368,6 +368,8 @@ OpenGLTest/
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
+      ArcanaWorksConfig.cs     # the arcana works: glass capacity, smelt time, input cap, gas transfer pace and units, the
+                               #   orb table's caps, the stir's swirl, the drawn gas's ease
       MachineMotionConfig.cs   # the machines' moving parts: the hammer, stamp, bellows and press strokes' shares, the catch-up limits
       MachineConfig.cs         # the powered machines: a machine's input cap, a mechanical bellows' stroke pace and press
       OutpostConfig.cs         # the abandoned outposts: cell and chance, hall size and cover, props, huts, gallery
@@ -636,6 +638,8 @@ OpenGLTest/
         StationUpgradeModels.cs # bakes a station's 4 * 2^n facing shapes, one look per upgrade combination and half
         StationPort.cs         # one slot of a station a pipe works: fuel, melt, bake/baked, carburize/steel, ore, bloom, ...
         StationPortCatalog.cs  # which ports each station block has (a part its anchor's), in or out, their names
+        ArcanaWorkKind.cs, ArcanaWorkProfile.cs, ArcanaWorkParser.cs # a block's compiled `arcanaWork` object (alembic or
+                               #   orb table, its tier; Of resolves an alembic's glass to the alembic) and its parser
         SpritePose.cs          # the face-up pose and size-dependent resting lift
                                #   shared by every item sprite lying on a station
                                #   (the cooled cast, kiln fuel)

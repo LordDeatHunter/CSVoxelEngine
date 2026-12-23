@@ -27,6 +27,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       SaveNames.cs             # block/ and item/ namespaced content names, so saves never store raw ids
       StationSaveCodec.cs      # reads/writes stations.json
       StationSaveReader.cs     # marks rejected station JSON for preservation before replacement
+      ArcanaWorksSaveData.cs   # stations.json's arcana works: alembics (input, progress, gas layers), orb tables, gas pipe roles
       StationSaveData.cs       # the stations.json shape: campfires, querns, kilns, cast molds (content by name), tower locks
       ServerInfo.cs            # one saved server: display name, host, port, last connected (servers.json)
       ServerPlayerSaves.cs     # a hosted world's per-player files: players/<name slug>.json via the store
@@ -93,6 +94,11 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         FluidWakeScanner.cs    # waking loaded chunks' water: the worker-found frontier and the border scan
       GoblinManager.cs         # goblins: AI tick, their thrown stones, melee damage at the impact
                                #   event, loot + carried flint on death, ring spawning (night surface; caves by biome weight)
+      Arcana/                  # the arcana works, namespace VoxelEngine.Simulation.Arcana (see "The arcana works" in arcana.md):
+                               #   ArcanaWorks (owns them, the offered aspects, save and wire), GasColumn and GasLayer (an
+                               #   alembic's layered glass and its stir), StirOutcome, GasLayout (GL-free: the layers' heights
+                               #   in the glass, the swirl), GasCodec, AlembicState/AlembicManager (smelting by steam),
+                               #   OrbTableState/OrbTableManager (filling orbs), GasPipeManager (the gas pipes' transfer)
       Camps/                   # goblin camps, namespace VoxelEngine.Simulation.Camps (see "Goblin camps")
       Dungeons/                # a dungeon's sleepers, namespace VoxelEngine.Simulation.Dungeons (see "Sleepers")
         DungeonSleepers.cs     # lays sleepers dormant on occupied beds near players, wakes them (near, struck, alarms,
@@ -150,6 +156,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   walk both kinds share: the pipes of a kind, a network's ends, PipeEnd), PipeManager (the item
                                #   pipes' transfer, Deliver, DeliverFromStation), StationPorts (a station's ports worked for
                                #   the pipes), StationOutput (a quern's, work station's or stump's product to its pipes first),
+                               #   PipeSweep (the sweep clock and gone-pipe cleanup every pipe kind shares),
                                #   FluidPipeManager (the fluid pipes: one source a transfer to
                                #   outlets and vats; a smeltery's molten metal poured into molds), see "Machine side roles", "Item pipes and the wrench", "Fluid pipes"
         TanningRules.cs        # GL-free: a batch tans with water and a tannin unit per input, pauses without, and finishes
@@ -412,6 +419,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         StationBar.cs          # one progress bar (caption, fraction, fuel/progress/done kind)
         StationBars.cs         # GL-free builders of the bars: campfire fuel + cook slots, kiln, bloomery, work station,
                                #   tanning vat, quern, mold
+        ArcanaWorksReadout.cs  # GL-free: the look-at label over an alembic (input, layers, why it stopped) or an orb table
         ScreenshotPaths.cs     # where F2's capture lands and what it is called
         StaffSlotIndicator.cs  # GL-free, cached label of the held staff's selected spell slot and its parts (or
                                #   empty), drawn by HudRenderer.DrawStaffSlot right of the hotbar
