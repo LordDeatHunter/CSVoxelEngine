@@ -98,6 +98,47 @@ public sealed class VolcanoGarrisonsTests : System.IDisposable
     }
 
     [Fact]
+    public void NoGuardFollowsATargetBelowTheVaultsFloorIntoTheAntechamberOrTheArenaButOneAlreadyThereFights()
+    {
+        static Vector3 Mid(int x, int y, int z) => new(x + 0.5f, y + 0.5f, z + 0.5f);
+        var stones = VolcanoShaft.WaystoneCells(_site);
+        var (fx, fz) = VolcanoLayout.Forward(_site);
+        var (cx, cy, cz) = VolcanoArena.ChestCellOf(_site);
+        var (ox, oy, oz) = VolcanoArena.OpeningCell(_site);
+        var below = new List<Vector3>
+        {
+            // The antechamber (at its waystone), the gate's tunnel, the arena's gallery, deck, well and far side
+            Mid(stones[1].X, stones[1].Y, stones[1].Z),
+            Mid(_site.Deep.AxisX + fx * (VolcanoHalls.GateStart + 1), VolcanoLayout.GateLevel, _site.Deep.AxisZ + fz * (VolcanoHalls.GateStart + 1)),
+            Mid(_site.Deep.AxisX + fx * (VolcanoArena.PoolRadius + 8), VolcanoArena.DeckLevel, _site.Deep.AxisZ + fz * (VolcanoArena.PoolRadius + 8)),
+            Mid(ox + fx * 8, VolcanoArena.DeckLevel, oz + fz * 8),
+            Mid(ox, oy + 1, oz),
+            Mid(cx, cy, cz),
+            // and the stairwell down from the vault, a few steps under the vault's floor
+            Mid(_site.Deep.AxisX + fx * (VolcanoHalls.LowerWell + 2), VolcanoLayout.VaultLevel - 4, _site.Deep.AxisZ + fz * (VolcanoHalls.LowerWell + 2))
+        };
+        foreach (var point in below) Assert.True(VolcanoShaftSpawns.OffLimits(point), $"a guard may follow to {point}");
+
+        for (var floor = 0; floor < VolcanoRooms.Floors; floor++)
+            foreach (var (x, y, z, _) in VolcanoRooms.Posts(_site, floor))
+            {
+                var post = Mid(x, y, z);
+                // A guard in its hall: free on every floor of the halls, the crater and the waystone court, and held
+                // back from everything below
+                Assert.False(VolcanoShaftSpawns.OffLimits(post));
+                Assert.True(VolcanoShaftSpawns.GuardFollows(post, Mid(stones[0].X, stones[0].Y, stones[0].Z)));
+                Assert.True(VolcanoShaftSpawns.GuardFollows(post, Mid(_site.Deep.AxisX + 20, _site.Floor + 1, _site.Deep.AxisZ)));
+                foreach (var (px, py, pz, _) in VolcanoRooms.Posts(_site, VolcanoRooms.Floors - 1))
+                    Assert.True(VolcanoShaftSpawns.GuardFollows(post, Mid(px, py, pz)));
+                foreach (var point in below) Assert.False(VolcanoShaftSpawns.GuardFollows(post, point));
+            }
+        // A mob that already stands below (a boss's own) goes after anyone there
+        Assert.True(VolcanoShaftSpawns.GuardFollows(below[3], below[5]));
+        // Outside every volcano nothing is held back
+        Assert.False(VolcanoShaftSpawns.OffLimits(new Vector3(0.5f, 20.5f, 0.5f)));
+    }
+
+    [Fact]
     public void NoTargetNoGarrison()
     {
         var garrisons = new VolcanoGarrisons();

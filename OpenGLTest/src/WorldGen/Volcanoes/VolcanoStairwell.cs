@@ -60,7 +60,7 @@ internal static class VolcanoStairwell
         return true;
     }
 
-    // The core: brick, with a magma stud at head height in its corner beside every landing
+    // The core: brick, with a brazier at head height in its corner beside every landing
     private static VolcanoCell CoreCell(int p, int q, int y, int top)
     {
         const int far = Side - Width - 1;
@@ -74,7 +74,7 @@ internal static class VolcanoStairwell
         };
         if (corner < 0) return VolcanoCell.Brick;
         return VolcanoShaft.Mod(top + 1 - corner * Run / 2 - y, WorldGenerationConfig.VolcanoStairwellLoopDrop) == 0
-            ? VolcanoCell.Ember : VolcanoCell.Brick;
+            ? VolcanoCell.Brazier : VolcanoCell.Brick;
     }
 
     private static int FloorDiv(int value, int divisor) => (value - VolcanoShaft.Mod(value, divisor)) / divisor;

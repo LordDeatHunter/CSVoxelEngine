@@ -534,6 +534,8 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const int VolcanoChamberHalfHeight = 24;
     public const int VolcanoChamberLavaSurfaceY = 14;
     public const int VolcanoChamberLining = 3;
+    // The share of the chamber's shell that is glowing magma, in two-block clumps
+    public const float VolcanoChamberVeinShare = 0.07f;
     public const int VolcanoSiteCacheCapacity = 128;
     public const int VolcanoSiteCacheGenerations = 4;
     // How many Chebyshev rings of volcano cells around the player's own cell a /locate volcano scans (12 * 2048 blocks:
