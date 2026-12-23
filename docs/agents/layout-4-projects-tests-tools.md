@@ -175,6 +175,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Particles/                   # every particle system and the dust, splash and pop emitters
     Collapse/                  # a defeated tower's collapse show: its rule, thrown blocks burst and never write a cell
                                #   (TowerCollapseEffectsTests)
+    LavaStirs/                 # a lava stir's weight, the store that ages the ones left behind, the packing and the
+                               #   array size both shader stages declare (LavaStirTests)
     Heave/                     # the king's slam heave: only exposed ground in the radius, the ripple, the settle, no write
   Player/                      # camera, physics, water phases and swimming, health and fall tracking,
                                #   the player model, creative, sprint, stamina, the guard, the ledge climb and its hands, the saved-player restore,

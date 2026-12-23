@@ -13,6 +13,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Juice;
 using VoxelEngine.Particles.Collapse;
 using VoxelEngine.Particles.Heave;
+using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation;
 using VoxelEngine.Weather;
@@ -78,7 +79,7 @@ internal sealed class AmbientEffects
         _goblins = goblins;
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries);
         _trails = new ProjectileTrails(fire);
-        if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles);
+        if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -420,7 +421,9 @@ internal sealed class AmbientEffects
         UpdateRitualEffects(deltaTime);
 
         var eye = Camera.RenderEye;
+        LavaStirs.Begin();
         _volcano?.Update(eye, deltaTime);
+        LavaStirs.Update(deltaTime);
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)
         {
@@ -513,6 +516,10 @@ internal sealed class AmbientEffects
     /// <summary>The live water ripples every splash crossing starts (<see cref="UpdateSplashes"/>), shaded
     /// by the water itself (<see cref="RippleField"/>).</summary>
     internal RippleSystem Ripples { get; } = new();
+
+    /// <summary>What stirs the lava right now (the Magma Elemental, <see cref="VolcanoBossEffects"/>), shaded by the
+    /// lava itself (<see cref="LavaStirField"/>).</summary>
+    internal LavaStirSystem LavaStirs { get; } = new();
 
     // The local player's water-splash memory (its swim state, Camera.IsInWater)
     private readonly WaterSplashTracker _playerSplash = new();

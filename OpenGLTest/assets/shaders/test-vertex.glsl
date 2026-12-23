@@ -112,6 +112,38 @@ float LavaWaveHeight(vec2 p, float t) {
          + 0.008 * sin(dot(p, vec2(-0.9, -0.4)) * 1.5 + t * 0.9);
 }
 
+// Lava stirs (LavaStirField): what moves in the lava heaves its surface. uLavaStirShape = center x, surface y, center
+// z, radius; uLavaStirFlow.w = the heave in blocks; uLavaStirHeat.yz = a ring's radius and half width (0 = a disc).
+// The same uniforms shade it in test-fragment.glsl.
+const int MaxLavaStirs = 16;
+uniform int uLavaStirCount;
+uniform vec4 uLavaStirShape[MaxLavaStirs];
+uniform vec4 uLavaStirFlow[MaxLavaStirs];
+uniform vec4 uLavaStirHeat[MaxLavaStirs];
+uniform float uLavaStirLevel;
+uniform float uLavaStirCeiling; // how far under its cell's top a lifted surface stops
+
+// A stir's weight 0..1 at dist blocks from its center. Twin: LavaStir.Weight, and the copy in test-fragment.glsl.
+float LavaStirWeight(float dist, vec4 shape, vec4 heat) {
+    if (heat.y > 0.0) {
+        float t = clamp(1.0 - abs(dist - heat.y) / heat.z, 0.0, 1.0);
+        return t * t * (3.0 - 2.0 * t);
+    }
+    float t = clamp(1.0 - dist * dist / (shape.w * shape.w), 0.0, 1.0);
+    return t * t;
+}
+
+// The summed heave of every stir at world point p, in blocks. Twin: LavaStir.HeightAt.
+float LavaStirHeight(vec3 p) {
+    float h = 0.0;
+    for (int i = 0; i < uLavaStirCount; i++) {
+        vec4 shape = uLavaStirShape[i];
+        if (abs(p.y - shape.y) > uLavaStirLevel) continue;
+        h += uLavaStirFlow[i].w * LavaStirWeight(distance(p.xz, shape.xz), shape, uLavaStirHeat[i]);
+    }
+    return h;
+}
+
 void main() {
     // Bit 5 flags a swaying vertex, whose alpha is then its sway weight: uniform on canopy
     // leaves, eased from nothing at a rooted plant's base to full at its tip (Vertex.SwayWeight).
@@ -162,6 +194,12 @@ void main() {
         vec3 anchorW = TO_WORLD(vPosition);
         float wFade = 1.0 - smoothstep(64.0, 160.0, distance(anchorW, uCameraPos));
         displaced.y += (isLava ? LavaWaveHeight(anchorW.xz, uTime) : WaveHeight(anchorW.xz, uTime)) * wFade;
+        // A stir's heave is a function of world XZ too, so the skin holds; a lift stops just short of the cell's top,
+        // where footing level with the cell would otherwise show a seam
+        if (isLava && uLavaStirCount > 0) {
+            float lift = LavaStirHeight(anchorW) * wFade;
+            if (lift != 0.0) displaced.y = min(displaced.y + lift, floor(vPosition.y) + 1.0 - uLavaStirCeiling);
+        }
     }
     if (vSway > 0.001 && uSwayStrength > 0.001) {
         vec3 anchor = TO_WORLD(vPosition);

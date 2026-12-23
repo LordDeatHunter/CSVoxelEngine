@@ -656,6 +656,7 @@ public static class Program
         {
             world.Ambient.UpdateRainRipples((float)deltaTime, renderManager.Lighting.Air.Weather.Rain);
             renderManager.WaterRipples.Pack(world.Ambient.Ripples.Ripples, world.Camera.RenderEye);
+            renderManager.LavaStirs.Pack(world.Ambient.LavaStirs.Stirs, world.Camera.RenderEye);
         }
 
         using (TraceRecorder.Zone("light.beginFrame"))

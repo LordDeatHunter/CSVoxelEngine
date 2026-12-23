@@ -11,6 +11,7 @@ using VoxelEngine.Effects.Surfaces;
 using VoxelEngine.Graphics;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
+using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles.Telegraphs;
 using VoxelEngine.Player;
@@ -425,6 +426,9 @@ public class RenderManager : IDisposable
     internal FootprintRenderer? Footprints => _footprints;
     /// <summary>This frame's splash ripples for the water shader; packed before <see cref="BeginFrame"/>.</summary>
     internal RippleField WaterRipples { get; } = new();
+
+    /// <summary>This frame's lava disturbances, packed for the world programs (<see cref="LavaStirUniforms"/>).</summary>
+    internal LavaStirField LavaStirs { get; } = new();
     internal SliceTrailRenderer? SliceTrails => _sliceTrails;
     internal GroundMarkRenderer? GroundMarks => _groundMarks;
     internal SpellBeamRenderer? SpellBeams => _spellBeams;
@@ -788,6 +792,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterFoamStrength", WaterRenderConfig.WaterFoamStrength);
         program.SetUniform("uWaterFoamColor", ColorSpace.SrgbToLinear(WaterRenderConfig.WaterFoamColor));
         RippleUniforms.Init(program);
+        LavaStirUniforms.Init(program);
         // Hashed sun sparkles on the waves (WaterGlitter); 0 strength leaves them off
         program.SetUniform("uWaterGlitter", WaterRenderConfig.WaterGlitterStrength);
         program.SetUniform("uWaterGlitterCells", WaterRenderConfig.WaterGlitterCellsPerBlock);
@@ -1090,6 +1095,7 @@ public class RenderManager : IDisposable
         program.SetUniform("uWaterRefractStrength", GameSettings.WaterRefraction);
         program.SetUniform("uWaterCausticStrength", GameSettings.WaterCaustics);
         RippleUniforms.Apply(program, WaterRipples);
+        LavaStirUniforms.Apply(program, LavaStirs);
         program.SetUniform("uLightViewProj", _nearShadow.ViewProj);
         program.SetUniform("uShadowStrength", Lighting.ShadowStrength);
         program.SetUniform("uShadowTexel", 1f / LightingConfig.ShadowMapSize);

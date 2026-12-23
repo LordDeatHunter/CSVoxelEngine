@@ -7,6 +7,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Juice;
+using VoxelEngine.Particles.LavaStirs;
 using VoxelEngine.Simulation.Caves;
 
 namespace VoxelEngine.Particles.Collapse;
@@ -17,18 +18,21 @@ namespace VoxelEngine.Particles.Collapse;
 /// (<see cref="MagmaElemental.TryTakeStruck"/>) bursts by its kind (molten sparks where fists, a sweep, a bomb or a
 /// surge's front land, a column where the ring erupts) with a jolt by the camera's distance (<see cref="ShakeFalloff"/>)
 /// and a sound; the moments of its clips (<see cref="MagmaElemental.TryTakeCue"/>: breaking the surface, a roar, its
-/// core bursting) do likewise; while it glides under the lava its wake throws sparks along the way; and every boulder
+/// core bursting, the lava closing over it) do likewise; the lava itself shows where it is and what it does
+/// (<see cref="Stir"/> into the <see cref="LavaStirSystem"/> the lava shader reads); gliding under the lava it throws
+/// sparks along the way; and every boulder
 /// (<see cref="VolcanoRockfall"/>, a projectile in the world's draw list on both sides) bursts into chips of its stone
 /// where it ends, with a jolt for a camera close by. A boulder is seen to end when it leaves the draw list. Never built
 /// on a headless server. Main thread only.
 /// </summary>
 internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, ChunkManager chunks,
-    IReadOnlyList<ThrownProjectile> projectiles)
+    IReadOnlyList<ThrownProjectile> projectiles, LavaStirSystem stirs)
 {
     private readonly ushort _boulderId = ContentRegistry.RequireItem(VolcanoRockfall.BoulderItem).Id;
     private List<ThrownProjectile> _falling = [];
     private List<ThrownProjectile> _stillFalling = [];
     private float _wakeDebt;
+    private float _stirDebt;
 
     /// <summary>One frame of the show, seen from <paramref name="eye"/>.</summary>
     internal void Update(Vector3 eye, float deltaTime)
@@ -40,6 +44,7 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
             while (boss.TryTakeStruck(out var mark)) Burst(mark, eye);
             while (boss.TryTakeCue(out var cue)) Play(cue, boss, eye);
             Wake(boss, deltaTime);
+            Stir(boss, deltaTime);
         }
 
         _stillFalling.Clear();
@@ -91,17 +96,32 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
         switch (cue)
         {
             case MagmaCue.Surface:
+                // The bulge it rose under bursts: a mound that settles and a slow ring running out from it
+                stirs.Leave(new LavaStir(boss.Feet, JuiceConfig.MagmaStirRadius, Vector2.Zero, 0f,
+                    JuiceConfig.MagmaStirWaitHeave, JuiceConfig.MagmaStirWaitHeat), JuiceConfig.MagmaStirBulgeSeconds, 1f);
+                Ring(boss.Feet, 1f);
                 debris.Splash(feet, JuiceConfig.MagmaSparkColor, boss.BodyHalfExtent, 18, 7f, 0.16f);
                 Shake(JuiceConfig.MagmaSurfaceShake, feet, eye);
                 world.Sounds.PlayAt(SfxLibrary.SplashGroup, feet);
                 return;
+            case MagmaCue.Sink:
+                // The lava closes over it: the surface sags where it went under and a ring runs in over the spot
+                stirs.Leave(new LavaStir(boss.Feet, JuiceConfig.MagmaStirRadius, Vector2.Zero, 0f,
+                    -JuiceConfig.MagmaStirSinkDip, JuiceConfig.MagmaStirWaistHeat), JuiceConfig.MagmaStirSinkSeconds, 1f);
+                stirs.Leave(new LavaStir(boss.Feet, 0f, Vector2.Zero, 0f, JuiceConfig.MagmaStirGlideHeave,
+                        JuiceConfig.MagmaStirBurstHeat, JuiceConfig.MagmaStirRadius * 1.6f, JuiceConfig.MagmaStirBurstWidth),
+                    JuiceConfig.MagmaStirSinkSeconds, -JuiceConfig.MagmaStirRadius * 1.5f);
+                world.Sounds.PlayAt(SfxLibrary.QuenchGroup, feet);
+                return;
             case MagmaCue.Roar:
+                Ring(boss.Feet, 0.6f);
                 var chest = boss.Feet + new Vector3(0f, MagmaElementalConfig.Height * 0.6f, 0f);
                 debris.Spark(chest, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent, 26, 9f, 0.14f);
                 Shake(JuiceConfig.MagmaRoarShake, chest, eye);
                 world.Sounds.PlayAt(SfxLibrary.ExplosionGroup, chest);
                 return;
             case MagmaCue.DeathBurst:
+                Ring(boss.Feet, 1f);
                 var core = boss.Feet + new Vector3(0f, MagmaElementalConfig.Height * 0.55f, 0f);
                 debris.Spark(core, JuiceConfig.MagmaHotColor, boss.BodyHalfExtent, 30, 10f, 0.16f);
                 debris.Splash(feet, JuiceConfig.MagmaSparkColor, boss.BodyHalfExtent * 1.5f, 30, 8f, 0.18f);
@@ -120,6 +140,57 @@ internal sealed class VolcanoBossEffects(World world, BlockDebrisSystem debris, 
         _wakeDebt = 0f;
         debris.Splash(boss.Feet + new Vector3(0f, 0.2f, 0f), JuiceConfig.MagmaHotColor, 1f, JuiceConfig.MagmaWakeSparks,
             3f, 0.13f);
+    }
+
+    // A slow ring of heaved, torn lava running out from where it stands
+    private void Ring(Vector3 at, float strength) =>
+        stirs.Leave(new LavaStir(at, 0f, Vector2.Zero, 0f, JuiceConfig.MagmaStirGlideHeave * strength,
+                JuiceConfig.MagmaStirBurstHeat * strength, JuiceConfig.MagmaStirRadius * 0.5f, JuiceConfig.MagmaStirBurstWidth),
+            JuiceConfig.MagmaStirBurstSeconds, JuiceConfig.MagmaStirBurstRadius);
+
+    /// <summary>
+    /// What its body does to the lava this frame. Up, the lava turns round its waist, faster and hotter as a wind-up
+    /// runs. Down and gliding, it pushes a mound with the lava dragged along and leaves a wake behind that widens and
+    /// settles. Down and waiting under the ring where it will surface, the spot swells and heats as the ring fills.
+    /// Down with nothing to do (asleep, between two glides), the lava turns slowly over it, so it can be found.
+    /// </summary>
+    private void Stir(MagmaElemental boss, float deltaTime)
+    {
+        if (boss.IsDead || boss.IsDying) return;
+        var at = boss.Feet;
+        if (!boss.IsSubmerged || boss.Animation.IsActionPlaying)
+        {
+            var windup = boss.Windup01;
+            // A band round its foot, not a disc: under the body nothing would show
+            stirs.Hold(new LavaStir(at, 0f, Vector2.Zero,
+                JuiceConfig.MagmaStirWaistSwirl + JuiceConfig.MagmaStirSwingSwirl * windup, 0f,
+                JuiceConfig.MagmaStirWaistHeat * (1f + windup), boss.BodyHalfExtent + JuiceConfig.MagmaStirWaistWidth * 0.5f,
+                JuiceConfig.MagmaStirWaistWidth));
+            return;
+        }
+
+        var glide = new Vector2(boss.Velocity.X, boss.Velocity.Z);
+        var speed = glide.Length();
+        if (speed >= 1f)
+        {
+            var flow = glide / speed;
+            stirs.Hold(new LavaStir(at, JuiceConfig.MagmaStirRadius, flow * JuiceConfig.MagmaStirGlideDrag, 0f,
+                JuiceConfig.MagmaStirGlideHeave, JuiceConfig.MagmaStirGlideHeat));
+            _stirDebt += deltaTime;
+            if (_stirDebt < JuiceConfig.MagmaStirWakeGapSeconds) return;
+            _stirDebt = 0f;
+            stirs.Leave(new LavaStir(at, JuiceConfig.MagmaStirWakeRadius, flow * JuiceConfig.MagmaStirWakeDrag, 0f,
+                    JuiceConfig.MagmaStirGlideHeave * 0.5f, JuiceConfig.MagmaStirWakeHeat),
+                JuiceConfig.MagmaStirWakeSeconds, JuiceConfig.MagmaStirWakeSpread);
+            return;
+        }
+
+        var swell = 0f;
+        foreach (var mark in boss.Marks)
+            if (mark.Kind == MagmaMarkKind.Surfacing) swell = MathF.Max(swell, mark.Fill01);
+        stirs.Hold(new LavaStir(at, JuiceConfig.MagmaStirRadius, Vector2.Zero, JuiceConfig.MagmaStirSleepSwirl,
+            JuiceConfig.MagmaStirWaitHeave * swell,
+            MathUtils.Lerp(JuiceConfig.MagmaStirSleepHeat, JuiceConfig.MagmaStirWaitHeat, swell)));
     }
 
     private void Sparks(Vector3 at, float radius, int count, float speed, float shake, Vector3 eye, string sound)

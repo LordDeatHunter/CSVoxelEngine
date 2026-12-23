@@ -21,6 +21,27 @@ public static class SurfaceShadingConfig
     // and below itself on a slow noise field, as a fraction (0.2 = 80..120 %); 0 switches it off
     public const float LavaPulseStrength = 0.2f;
 
+    // --- Lava stirs (LavaStir, LavaStirSystem, LavaStirField; uLavaStir* in test-vertex.glsl and test-fragment.glsl):
+    // what moves in the lava (the Magma Elemental) heaves its surface, drags its texture and tears its crust. At most
+    // LavaStirMax at once (const MaxLavaStirs in both shaders); only lava within LavaStirLevelBlocks of a stir's own
+    // height takes it, and one farther than LavaStirViewBlocks from the eye is not uploaded. A lifted surface stops
+    // LavaStirCeiling short of its cell's top (the vertex shader's clamp), so it never stands over footing level with
+    // the cell and no seam opens there (ReflectionCull need not count the lift: it stays under the cell top its chunk
+    // already records). The dragged texture cycles
+    // LavaStirDragCyclesPerSecond times a second between two copies, each texel showing one of them, so nothing
+    // blends; LavaStirGradientScale turns a stir's slope into the tilt the catch-light sees; the skin breaks into
+    // plates of LavaStirCrustColor and LavaStirCrustDarkColor with tears of LavaStirHotColor between them: sRGB, the
+    // lava tile's own palette (#ffc928, #4c3d42, #37303a), so a stirred texel is never a color the tile lacks. ---
+    public const int LavaStirMax = 16;
+    public const float LavaStirLevelBlocks = 1.5f;
+    public const float LavaStirViewBlocks = 96f;
+    public const float LavaStirCeiling = 0.005f;
+    public const float LavaStirDragCyclesPerSecond = 0.45f;
+    public const float LavaStirGradientScale = 1.5f;
+    public static readonly System.Numerics.Vector3 LavaStirHotColor = new(0xff / 255f, 0xc9 / 255f, 0x28 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustColor = new(0x4c / 255f, 0x3d / 255f, 0x42 / 255f);
+    public static readonly System.Numerics.Vector3 LavaStirCrustDarkColor = new(0x37 / 255f, 0x30 / 255f, 0x3a / 255f);
+
     // --- Ore highlight (test-fragment.glsl) ---
     /// <summary>
     /// Scale on the ore sun highlight (uOreSpecScale). The highlight is added in linear light,

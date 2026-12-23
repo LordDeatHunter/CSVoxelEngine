@@ -284,7 +284,7 @@ shardling's cast with a wider wind-up to clear its hood.
     within `WakeRadius`, makes its **entrance** (shielded), then: rise at a station, play a **phrase**
     (`MagmaPhrases`: a phase's first phrase first, then a random other one, never the one just played; each ends on its
     one heavy attack), **slump** spent for `SpentSeconds`, **dive** under a ring that marks where it will rise
-    (`MagmaGroundMarks` adds the wake that leads there) to the station nearest the next phrase's fighter. Each attack
+    (dark ember red, clear over the glowing lava; the lava itself shows the body gliding there) to the station nearest the next phrase's fighter. Each attack
     squares up to its target, starts its clip and lays its marks; a mark strikes whoever stands in it when its clock
     runs out, the clock being the clip's `impact` time, so the blow lands when it looks like it lands. The attacks and
     their answers: **slam** (one fist, a disc: step out), **crush** (both fists after a feint, phase 2 on: wait it
@@ -309,7 +309,12 @@ shardling's cast with a wider wind-up to clear its hood.
     out as struck. A client joining mid-fight gets all of it from its first snapshot.
   - **The show** (`Particles/Collapse/VolcanoBossEffects`, from `AmbientEffects.UpdateBossEffects`, never on a server):
     a burst, a jolt by distance (`JuiceConfig.Magma*Shake`) and an existing sound per struck mark and per cue, sparks
-    off its wake while it glides, chips where a boulder ends. Marks are drawn by `WorldRenderer` through
+    over it while it glides, chips where a boulder ends. Its **lava** is real lava, stirred (`VolcanoBossEffects.Stir`
+    into `Particles/LavaStirs`, see "Lava stirs" in `rendering.md`) from the body's mirrored position, move, wind-up
+    and marks, so no wire data: a mound with the texture dragged along and a wake that widens and settles while it
+    glides, a slow turning over it while it sleeps, a swelling hot spot under the filling ring, a bulge and a slow
+    ring where it breaks the surface, a turning round its waist that quickens with a wind-up, and the surface sagging
+    under a ring that closes in where it dives (`JuiceConfig.MagmaStir*`). Marks are drawn by `WorldRenderer` through
     `Particles/Telegraphs/MagmaGroundMarks`.
   Its model and clips are described under "Modeled" in `entities.md`; its boss table `loot/magma_elemental.json` drops
   two epic-or-better magmasteel pieces, ingots and volcanic keys.
@@ -322,10 +327,11 @@ shardling's cast with a wider wind-up to clear its hood.
   after a kill another heart summons it again. The boss spawns directly, so the platform's no-spawn rule is the
   spawner's alone. Plumbing as for the dungeon kinds (the `EntityList` kind `MagmaElemental`, the `spawn` op name
   `magma_elemental`, DevStudio, which drives it through the mirror path so every clip shows with its wind-up stretch
-  and the `pool` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
+  and the `under` and `spent` loops as stances). Tests: `MagmaFightTests` and `MagmaPhrasesTests` (the rules above, on
   `MagmaFightRig`), `VolcanoBossTests` (summoning, and the fight in the real chamber), `VolcanoRockfallTests`,
   `NetworkEntitySyncTests` and a `GameServerTests` loopback case (the mirror). `visual-examples/volcano-boss-fight.json`
-  (`VOXEL_TIME=294`) films the whole fight twice a second; `volcano-shaft.json` and `volcano-rockfall.json` throw a heart
+  (`VOXEL_TIME=294`) films the whole fight twice a second and `volcano-boss-lava.json` its lava from a player's eye
+  and from above; `volcano-shaft.json` and `volcano-rockfall.json` throw a heart
   in as well.
 - Known gaps: the fight's sounds are borrowed (see `USER_TODO.md`); the numbers are first guesses.
 

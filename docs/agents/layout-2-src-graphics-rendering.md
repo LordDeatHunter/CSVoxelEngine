@@ -397,7 +397,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GroundMarkMesh.cs      # GL-free: tessellates marks into flat quads (along/across uv, fill in the vertex alpha)
         GroundMarkRenderer.cs  # draws them as translucent decals over the ground (ground-mark-*.glsl)
         KingGroundMarks.cs     # GL-free: a Skeleton King's marks from its Windup and its live eruptions, cages and rains
-        MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks, its surfacing ring and the wake that leads to it
+        MagmaGroundMarks.cs    # GL-free: a Magma Elemental's marks and the ring where it will surface
       BubbleParticleSystem.cs  # live underwater billboards: the exhale at the player's mouth, swim-stroke bursts, and what UnderwaterAmbience adds
       UnderwaterAmbience.cs    # marine snow around a submerged eye (by open water) and bubble streams off hashed sea-floor vents
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
@@ -428,6 +428,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WaterSplash.cs           # GL-free splash rule (droplets by crossing speed) + Track: a body's droplets off the water top
       WaterRipple.cs           # GL-free: one splash ripple (edge radius, slope and phase by age; wider, longer and steeper for a harder crossing)
       RippleWave.cs            # GL-free twin of test-fragment.glsl's RippleEnvelope/RippleSlopeAt: the wave packet trailing a ripple's edge
+      LavaStirs/               # what moves in the lava (the Magma Elemental) heaves, drags and tears its surface
+        LavaStir.cs            # GL-free: one disturbance (a disc or a ring: drag, swirl, heave, heat) and its weight, the shader's twin
+        LavaStirSystem.cs      # GL-free: the live ones: held for a frame by their maker, or left behind to spread and settle
+        LavaStirField.cs       # GL-free: packs those in sight into the world shaders' uLavaStir* arrays
       RippleSystem.cs          # the live ripples: spawned by WaterSplash.Track, aged out, capped
       RippleField.cs           # GL-free: packs the ripples nearest the eye into the water shader's uRippleShape/uRippleWave arrays
       WaterSplashTracker.cs    # GL-free per-body water crossing memory: in water last frame, speed from its own height
@@ -435,7 +439,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         CollapseDebris.cs      # one block thrown off the tower: tumbles, bounces and rolls on the terrain (read-only), then bursts
         TowerCollapseEffects.cs # World component: the chips, thrown blocks and rumble of a defeated tower's falling cells,
                                #   fed by TowerBlockWriter's replaced hook or a client's journal (ShowsCollapse)
-        VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, wake sparks, boulder chips
+        VolcanoBossEffects.cs  # the Magma Elemental's show: a burst, jolt and sound per struck mark and clip cue, its lava stirs, glide sparks, boulder chips
       Heave/                   # the Skeleton King's slam heaving the ground (never on a server)
         GroundHeave.cs         # GL-free: ground round a strike pops up in a ripple, a rise burst spikes, a wind-up trembles; no write
         HeavedBlock.cs         # one heaving block: its cell center, block, biome tint, start, height, seconds, tremble flag
@@ -624,6 +628,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   upscale stretches, all recreated with the render size; BindSceneTarget (every mid-frame restore);
                                #   CopyScene snapshots the frame's color/depth to units 3/4
                                #   for the water pass's refraction (see Water rendering above)
+      LavaStirUniforms.cs      # uploads the lava stirs (LavaStirField) and their look to a world program's uLavaStir* uniforms
       RippleUniforms.cs        # uploads the splash ripples (RippleField) and their wave packet to a world program's uRipple* uniforms
       ShadowCascade.cs         # one sun shadow cascade: radius, map size, depth FBO/texture, texel-stepped center (StepCenter) and light view-proj;
                                #   LightAxes, TargetOf; the far one is cached: UpdateReused holds its center and view-proj
