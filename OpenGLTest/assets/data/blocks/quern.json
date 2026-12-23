@@ -1,7 +1,7 @@
 {
   // QuernRenderer draws the runner stone and its handle above the fixed base.
   "name": "Quern",
-  "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it. A spinning shaft against it turns it for you.",
+  "description": "Right-click with ore to put it in, then right-click to turn the stone and grind it. A spinning shaft against it turns it for you, and an item pipe beside it carries the grindings away.",
   "model": "block/quern",
   "hardness": 5,
   "sfx": "hit_rock",

@@ -669,8 +669,9 @@ internal sealed class BlockInteractions
 
     /// <summary>
     /// One tool hit on the work station at <paramref name="cell"/>, if it has a recipe to work and the gap since the
-    /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit drops the recipe's result
-    /// (unless it waits on the station for its collect item) and byproduct on top of the station, and counts the result
+    /// last hit has run down (<paramref name="slackSeconds"/> of jitter allowed). The last hit throws the recipe's result
+    /// (unless it waits on the station for its collect item) and byproduct out: into the item pipes against the station
+    /// first (<see cref="World.StationOutput"/>), what they leave dropped on top of it. It also counts the result
     /// as a craft for the striker's <paramref name="quests"/> (a forged head, a scraped hide, a cut leather piece).
     /// Returns what the hit did; the caller supplies the tool's own pace.
     /// </summary>
@@ -685,10 +686,9 @@ internal sealed class BlockInteractions
         var top = cell + new Vector3(0f, 1f, 0f);
         // The finishing blow sounds for everyone near, the striker included: only this side knows it finished
         _world.Sounds.PlayAt(profile.DoneSfx, top + new Vector3(0.5f, 0f, 0.5f));
-        for (var i = 0; i < hit.ResultCount; i++)
-            _dropManager.Spawn(hit.ResultId, top);
-        for (var i = 0; i < hit.ByproductCount; i++)
-            _dropManager.Spawn(hit.ByproductId, top);
+        var at = ((int)cell.X, (int)cell.Y, (int)cell.Z);
+        _world.StationOutput.ThrowOut(at, hit.ResultId, hit.ResultCount, id => _dropManager.Spawn(id, top));
+        _world.StationOutput.ThrowOut(at, hit.ByproductId, hit.ByproductCount, id => _dropManager.Spawn(id, top));
         return hit;
     }
 

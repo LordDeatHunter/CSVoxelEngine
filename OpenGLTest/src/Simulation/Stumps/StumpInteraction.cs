@@ -59,7 +59,8 @@ internal sealed class StumpInteraction(World world, bool clientMode)
 
     /// <summary>
     /// A left-click blow on the stump cell: an axe's (<paramref name="split"/>) is one of the <see cref="BlockType.SplitHits"/>
-    /// that split the log standing on it into its <see cref="BlockType.SplitLoot"/>, thrown out over the stump as drops (the
+    /// that split the log standing on it into its <see cref="BlockType.SplitLoot"/>, thrown out into the item pipes against
+    /// the stump first (<see cref="World.StationOutput"/>) and over the stump as drops (the
     /// earlier blows only open it and wobble it); anything else wobbles it. Returns whether the
     /// stump holds a log, so the caller knows the blow was not a mining hit (the stump itself can only be mined bare).
     /// A log of a wood with no split table only ever wobbles.
@@ -94,9 +95,10 @@ internal sealed class StumpInteraction(World world, bool clientMode)
 
         var top = new Vector3(x + 0.5f + log.OffsetX, y + StumpConfig.StumpTop + StumpConfig.LogHeight / 2f, z + 0.5f + log.OffsetZ);
         foreach (var id in rolled)
-        {
-            var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, 0f, Random.Shared.NextSingle() - 0.5f) * StumpConfig.SplitScatter;
-            world.DropSpawner.SpawnAt(id, top, scatter + new Vector3(0f, StumpConfig.SplitLift, 0f));
-        }
+            world.StationOutput.ThrowOut((x, y, z), id, 1, left =>
+            {
+                var scatter = new Vector3(Random.Shared.NextSingle() - 0.5f, 0f, Random.Shared.NextSingle() - 0.5f) * StumpConfig.SplitScatter;
+                world.DropSpawner.SpawnAt(left, top, scatter + new Vector3(0f, StumpConfig.SplitLift, 0f));
+            });
     }
 }

@@ -6,8 +6,10 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.Content.Stations;
+using VoxelEngine.Interaction;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Power;
+using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Simulation.Logistics;
 
@@ -20,8 +22,9 @@ namespace VoxelEngine.Simulation.Logistics;
 /// top of the station), and hands them to the delivering ends in turn: a chest, a stamp mill or sawmill with a recipe for
 /// them, or a station's in-port (the side's, or on auto the first that takes them, <see cref="StationPorts"/>). A machine
 /// pushes what it makes into a pipe against a pushing side through <see cref="Deliver"/>. Items move at once; nothing
-/// travels inside a pipe, so a client sees only the chests, machines and stations change. Authoritative side only; main
-/// thread only. Built without <paramref name="stations"/> (a test's), it reaches no station.
+/// travels inside a pipe, so a client sees only the chests, machines and stations change. A station that throws its product
+/// out as it finishes (a quern, a work station, a stump) hands it in through <see cref="DeliverFromStation"/>.
+/// Authoritative side only; main thread only. Built without <paramref name="stations"/> (a test's), it reaches no station.
 /// </summary>
 public sealed class PipeManager(StationPorts? stations = null)
 {
@@ -71,6 +74,65 @@ public sealed class PipeManager(StationPorts? stations = null)
         var ends = PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>());
         return Hand(ends.Where(e => e.Target != from && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, count,
             new Containers(chunks, chests, machines, stations));
+    }
+
+    /// <summary>
+    /// A station that throws its product out as it finishes (<see cref="StationOutput"/>) hands <paramref name="count"/> of
+    /// <paramref name="id"/> to the item pipes against any of its cells (<paramref name="cell"/> is one of them): first the
+    /// sides that pull from it on auto or its <see cref="StationPort.Product"/>, then every other linked side that is not
+    /// disabled, each to the delivering ends of its network that are not the station itself, as many as they take. Returns
+    /// how many went. A tool or a gear piece (held as its own instance, which a pipe cannot carry) never goes.
+    /// </summary>
+    public int DeliverFromStation((int X, int Y, int Z) cell, ushort id, int count, ChunkManager chunks,
+        ChestManager chests, MachineManager machines)
+    {
+        if (count <= 0 || Inventory.IsInstanceKind(id)) return 0;
+        var station = StationCells(chunks, cell);
+        var exits = new List<(int X, int Y, int Z)>();
+        var others = new List<(int X, int Y, int Z)>();
+        foreach (var at in station)
+            for (var face = 0; face < SideRoles.Faces.Length; face++)
+            {
+                var (dx, dy, dz) = SideRoles.Faces[face];
+                var pipe = (at.X + dx, at.Y + dy, at.Z + dz);
+                var side = SideRoles.Opposite(face);
+                if (station.Contains(pipe) || PipeShape.KindOf(chunks.GetBlockGlobal(pipe.Item1, pipe.Item2, pipe.Item3)) != PipeKind.Item
+                    || (PipeShape.ConnectionMaskAt(chunks, pipe.Item1, pipe.Item2, pipe.Item3) & 1 << side) == 0
+                    || Ports.RoleOf(pipe, side) == SideRole.Disabled)
+                    continue;
+                (TakesProduct(pipe, side, chunks, at) ? exits : others).Add(pipe);
+            }
+        exits.AddRange(others);
+        var world = new Containers(chunks, chests, machines, stations);
+        var left = count;
+        foreach (var pipe in exits.Distinct())
+        {
+            if (left <= 0) break;
+            var ends = PipeNetworks.EndsOf(pipe, chunks, new HashSet<(int X, int Y, int Z)>());
+            left -= Hand(ends.Where(e => !station.Contains(e.Target) && Ports.Pushes(e.Pipe, e.Face)).ToList(), id, left, world);
+        }
+        return count - left;
+    }
+
+    // Whether the pipe's side against the station cell pulls its product: a pulling side on auto or on its product port
+    private bool TakesProduct((int X, int Y, int Z) pipe, int side, ChunkManager chunks, (int X, int Y, int Z) at)
+    {
+        if (!Ports.Pulls(pipe, side)) return false;
+        var port = Ports.PortOf(pipe, side);
+        var ports = StationPorts.PortsAt(chunks, at, out _);
+        return port == SideRoles.AutoPort || port < ports.Count && ports[port] == StationPort.Product;
+    }
+
+    // Every cell of the station the cell belongs to: a multiblock's whole volume, else the cell alone
+    private static HashSet<(int X, int Y, int Z)> StationCells(ChunkManager chunks, (int X, int Y, int Z) cell)
+    {
+        if (!Multiblock.TryResolveAnchor(chunks, cell.X, cell.Y, cell.Z, out var anchor, out _, out var type)
+            || type is not { MultiblockSize: > 1 } || !MultiblockShape.IsValidSize(type.MultiblockSize))
+            return [cell];
+        var cells = new HashSet<(int X, int Y, int Z)>();
+        foreach (var (dx, dy, dz) in Multiblock.Offsets(type.MultiblockSize))
+            cells.Add(((int)anchor.X + dx, (int)anchor.Y + dy, (int)anchor.Z + dz));
+        return cells;
     }
 
     // What a transfer reaches: the chests, machines and stations of the world
