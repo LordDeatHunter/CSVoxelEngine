@@ -134,7 +134,12 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         panelInput.PickRow(row);
     }
 
-    public void SetPointer(Vector2? canvasPoint) => panelInput.ScriptedPointer = canvasPoint;
+    public void SetPointer(Vector2? canvasPoint)
+    {
+        panelInput.ScriptedPointer = canvasPoint;
+        // A scenario frame runs no map input, so the open map's pointer is the scripted one (a place's label shows under it)
+        map.View.Hover = canvasPoint;
+    }
 
     public void SetSpellBuilderOpen(bool open)
     {
