@@ -1,0 +1,7 @@
+{
+  // A yeti's pelt (loot/yeti.json): thick, pale and warm. It lines the frost lands' gear (the yeti fur cloak and
+  // the snowshoes) at the leather table.
+  "name": "Yeti Fur",
+  "insertSfx": "insert_soft",
+  "texture": "assets/textures/items/yeti_fur.png"
+}

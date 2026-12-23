@@ -557,6 +557,7 @@ public class World
                 Camera.Guard = _health.Guard;
             }
             Camera.Healer = amount => _health.Heal(amount);
+            Camera.Chiller = amount => _health.Chill(amount);
             LocalPlayer = new LocalPlayer(this, _health, _dust, _debris, _mobs, serverMode, clientMode);
             if (!serverMode) Footsteps.FootfallTaken += Footprints.Spawn;
             var savedPlayer = PlayerSaveReader.Read(saveStore, PlayerSaveCodec.FileName);

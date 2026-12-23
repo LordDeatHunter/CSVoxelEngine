@@ -689,6 +689,16 @@ public class Camera : IMobTarget
     /// <summary>What <see cref="Heal"/> calls: the world's health pool; null on a camera with none.</summary>
     internal Action<int>? Healer { get; set; }
 
+    /// <summary>A frost mob's cold on the local player: the gauge lives in the world's health pool, which
+    /// <see cref="Chiller"/> is wired to. Nothing while no hit can hurt it (creative, flight).</summary>
+    public void Chill(float amount)
+    {
+        if (!IsImmune) Chiller?.Invoke(amount);
+    }
+
+    /// <summary>What <see cref="Chill"/> calls: the world's health pool; null on a camera with none.</summary>
+    internal Action<float>? Chiller { get; set; }
+
     /// <summary>The display name of the last mob whose hit landed on this camera (see
     /// <see cref="World"/>'s billing), or null.</summary>
     public string? LastMobAttacker { get; private set; }

@@ -60,6 +60,11 @@ internal sealed class StubTarget(Vector3 eye) : IMobTarget
         return true;
     }
 
+    /// <summary>The cold every frost mob's chill put on its gauge, summed.</summary>
+    public float Chilled { get; private set; }
+
+    public void Chill(float amount) => Chilled += amount;
+
     /// <summary>The eye of a body standing with its feet at <paramref name="feet"/>.</summary>
     public static Vector3 EyeAt(Vector3 feet) => feet + new Vector3(0f, Camera.EyeHeight, 0f);
 }

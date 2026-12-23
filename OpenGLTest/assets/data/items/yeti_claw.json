@@ -1,0 +1,6 @@
+{
+  // A yeti's claw (loot/yeti.json), as long as a dagger: the blade of the yeti claw knife and the hooks of the
+  // climbing claws.
+  "name": "Yeti Claw",
+  "texture": "assets/textures/items/yeti_claw.png"
+}

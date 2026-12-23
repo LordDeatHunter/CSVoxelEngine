@@ -1,0 +1,10 @@
+{
+  // The rock a yeti tears out of the frozen ground and lobs (Yeti.BoulderItemName): never held or dropped, only flown
+  // as a mob missile that hurts whoever it lands on. It flies as a big cube of packed snow (throwSize). The sprite only
+  // shows in the creative catalog: it reuses the snow item's.
+  "name": "Frost Boulder",
+  "texture": "assets/textures/items/snow.png",
+  "throwBlock": "block/igloo_bricks",
+  "throwSize": 0.8,
+  "throwDamage": 0
+}

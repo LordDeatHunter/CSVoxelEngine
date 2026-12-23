@@ -54,6 +54,8 @@ internal sealed class AmbientEffects
     private readonly GoblinManager? _goblins;
     // The Magma Elemental's smash and its boulders; null on a headless server
     private readonly VolcanoBossEffects? _volcano;
+    // The yeti's slam, roar and boulders; null on a headless server
+    private readonly FrostMobEffects? _frost;
 
     private Camera Camera => _world.Camera;
 
@@ -80,6 +82,7 @@ internal sealed class AmbientEffects
         _furnaces = new FurnaceEffects(fire, kilns, world.Smithing.Bloomeries);
         _trails = new ProjectileTrails(fire);
         if (!serverMode) _volcano = new VolcanoBossEffects(world, debris, chunkManager, projectiles, LavaStirs);
+        if (!serverMode) _frost = new FrostMobEffects(world, debris, chunkManager, Heave, projectiles);
     }
 
     /// <summary>Burning stations feed both hearth particles and warm point lights.</summary>
@@ -423,6 +426,7 @@ internal sealed class AmbientEffects
         var eye = Camera.RenderEye;
         LavaStirs.Begin();
         _volcano?.Update(eye, deltaTime);
+        _frost?.Update(eye);
         LavaStirs.Update(deltaTime);
         var kings = _world.SkeletonKings;
         for (var i = 0; i < kings.Count; i++)

@@ -551,8 +551,10 @@ public static class NetFraming
     /// the gas pipes' side roles (<c>ArcanaWorks.WriteNet</c>); an older peer would misread the frame's end.
     /// 153: the climate. <see cref="NetMessage.PlayerStatus"/> ends with the heat and cold gauges and the count of the
     /// cold's hits (<c>PlayerStatusCodec</c>), which a client mirrors for its HUD gauge, heat haze, frost crystals, their
-    /// hit flash, the cold's slowdown and the warning line; an older peer would misread the frame.</summary>
-    public const int ProtocolVersion = 153;
+    /// hit flash, the cold's slowdown and the warning line; an older peer would misread the frame.
+    /// 154: the frost lands' mobs: the yeti (<see cref="NetEntityKind.Yeti"/>) joins the animals; an older peer would
+    /// not know its kind.</summary>
+    public const int ProtocolVersion = 154;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
