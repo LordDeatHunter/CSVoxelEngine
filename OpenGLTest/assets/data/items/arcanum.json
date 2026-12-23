@@ -3,11 +3,12 @@
   // right-click scans the block, plant or mob looked at (or the moment the holder stands in) and a short right-click
   // opens its menu, where inventory items are studied without being used up. Nothing is ever spent by it.
   //
-  // 3D in the hand (heldModel, tools/generate-arcanum-art.py; Magic/Book/BookPose poses it, not `display`), a sprite
-  // in the inventory. Placeholder art (USER_TODO.md).
+  // Flat (inventory, hotbar, dropped) it is the hand-drawn Codex Arcana sprite, final art. In the hand it is the same
+  // book open in 3D (heldModel, painted in the sprite's colors by tools/generate-arcanum-art.py; Magic/Book/BookPose
+  // poses it, not `display`).
   "name": "Arcanum",
   "description": "Hold right-click on a block, a plant or a creature to study its aspects. A short right-click opens the book.",
-  "texture": "assets/textures/items/arcanum.png",
+  "texture": "assets/textures/items/codex_arcana.png",
   "heldModel": "assets/models/item/arcanum.bbmodel",
   "display": { "scale": 0.25 },
   "use": { "action": "arcanum" }

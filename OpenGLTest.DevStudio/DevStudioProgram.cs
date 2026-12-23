@@ -400,6 +400,7 @@ public static class DevStudioProgram
         _playerAnim.PickaxeGap = Mining.IsPickaxe(equipped) ? Mining.BlockHitGapSeconds(equipped) : null;
         _playerAnim.EatingSeconds = equipped?.UsePose == UsePose.Eat ? equipped.UseSeconds : null;
         _playerAnim.PourTarget = _modelOffset + PourMoldOffset;
+        _playerAnim.HoldsBook = VoxelEngine.Magic.Book.HeldBook.Is(equipped);
 
         var motion = _mouseDelta;
         _mouseDelta = Vector2.Zero;

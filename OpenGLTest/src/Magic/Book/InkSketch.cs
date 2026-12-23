@@ -16,8 +16,8 @@ public sealed class InkSketch
     private const float OutlineShare = 0.45f;
 
     // Ink is a dark glaze over the page under it, so it is darker than its paper in any light
-    private static readonly (byte R, byte G, byte B, byte A) Ink = (30, 18, 12, 225);
-    private static readonly (byte R, byte G, byte B, byte A) Faded = (30, 18, 12, 120);
+    private static readonly (byte R, byte G, byte B, byte A) Ink = (44, 22, 18, 225);
+    private static readonly (byte R, byte G, byte B, byte A) Faded = (44, 22, 18, 120);
 
     // Per texel: 0 bare paper, 1 full ink, 2 faded ink; and the share of ink at which it appears
     private readonly byte[] _tone = new byte[Size * Size];

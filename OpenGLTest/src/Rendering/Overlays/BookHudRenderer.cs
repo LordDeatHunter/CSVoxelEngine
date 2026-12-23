@@ -28,7 +28,7 @@ internal sealed class BookHudRenderer(UIRenderer ui)
     private const float AspectGap = 12f;
 
     private static readonly Rgba FillTrack = new(20, 16, 14, 200);
-    private static readonly Rgba FillInk = new(236, 224, 190);
+    private static readonly Rgba FillInk = new(0xE0, 0xD6, 0xBA);
     private static readonly Rgba Unstudied = TextDim;
 
     private readonly Dictionary<int, string> _amounts = new();

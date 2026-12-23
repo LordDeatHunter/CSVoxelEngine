@@ -31,15 +31,16 @@ internal sealed class BookMenuRenderer : IDisposable
     private const float SmallPx = 13f;
     private const int RingDots = 40;
 
-    private static readonly Rgba Ink = new(52, 36, 28);
-    private static readonly Rgba Faded = new(118, 92, 66);
-    private static readonly Rgba Red = new(138, 28, 34);
-    private static readonly Rgba Leather = new(98, 58, 36);
-    private static readonly Rgba LeatherDark = new(44, 24, 18);
-    private static readonly Rgba Paper = new(220, 204, 164);
-    private static readonly Rgba PaperLight = new(236, 224, 190);
-    private static readonly Rgba PaperShade = new(198, 176, 132);
-    private static readonly Rgba Unknown = new(172, 146, 104);
+    // The held book's colors, which are the sprite's (tools/generate-arcanum-art.py)
+    private static readonly Rgba Ink = new(0x44, 0x29, 0x23);
+    private static readonly Rgba Faded = new(0x8A, 0x4E, 0x3A);
+    private static readonly Rgba Mark = new(0x90, 0x39, 0xB2);
+    private static readonly Rgba Leather = new(0x8A, 0x4E, 0x3A);
+    private static readonly Rgba LeatherLight = new(0xA2, 0x61, 0x4B);
+    private static readonly Rgba LeatherDark = new(0x44, 0x29, 0x23);
+    private static readonly Rgba Paper = new(0xE0, 0xD6, 0xBA);
+    private static readonly Rgba PaperShade = new(0xC2, 0xBC, 0xAB);
+    private static readonly Rgba Unknown = new(0xA2, 0x61, 0x4B, 130);
     private static readonly Rgba Dim = new(0, 0, 0, 120);
     private static readonly string[] TabNames = ["ASPECTS", "STUDY", "SPELLS"];
 
@@ -100,10 +101,10 @@ internal sealed class BookMenuRenderer : IDisposable
     {
         var hovered = _ui.IsHovered(rect.Center, rect.Size);
         _ui.DrawRect(rect.Center, rect.Size, LeatherDark);
-        _ui.DrawRect(rect.Center + new Vector2(0f, 1f), rect.Size - new Vector2(4f, 2f), active ? Paper : hovered ? new Rgba(128, 82, 50) : Leather);
+        _ui.DrawRect(rect.Center + new Vector2(0f, 1f), rect.Size - new Vector2(4f, 2f), active ? Paper : hovered ? LeatherLight : Leather);
         using var _ = _ui.UseFont(UiFont.Display);
         _ui.TextShadowed = active ? false : true;
-        _ui.DrawTextMiddle(name, rect.Center - new Vector2(0f, 2f), Px(BodyPx), active ? Ink : PaperLight);
+        _ui.DrawTextMiddle(name, rect.Center - new Vector2(0f, 2f), Px(BodyPx), active ? Ink : Paper);
         _ui.TextShadowed = true;
     }
 
@@ -127,7 +128,9 @@ internal sealed class BookMenuRenderer : IDisposable
             var isChosen = aspect.Id == view.Aspect;
             if (isChosen) chosen = aspect;
             if (isChosen || _ui.IsHovered(cell.Center, cell.Size))
-                _ui.DrawRect(cell.Center, cell.Size - new Vector2(scale), isChosen ? PaperShade : PaperLight);
+                _ui.DrawRect(cell.Center, cell.Size - new Vector2(scale), PaperShade);
+            if (isChosen)
+                _ui.DrawRect(new Vector2(cell.Center.X, cell.Bottom - scale), new Vector2(cell.Size.X - 3f * scale, scale), Ink);
             DrawAspectCell(study, aspect, cell, scale);
         }
 
@@ -168,7 +171,7 @@ internal sealed class BookMenuRenderer : IDisposable
         if (stage == AspectStage.Learned)
         {
             if (study.Knows(aspect, 2))
-                _ui.DrawRect(new Vector2(cell.Center.X, cell.Bottom - 2.5f * scale), new Vector2(8f * scale, scale), Red);
+                _ui.DrawRect(new Vector2(cell.Center.X, cell.Bottom - 2.5f * scale), new Vector2(8f * scale, scale), Mark);
             return;
         }
         if (aspect.IsFused) return;
@@ -193,14 +196,14 @@ internal sealed class BookMenuRenderer : IDisposable
             if (index >= items.Count) break;
             var id = items[index];
             var cell = BookMenuLayout.ItemCell(canvas, slot);
-            if (_ui.IsHovered(cell.Center, cell.Size)) _ui.DrawRect(cell.Center, cell.Size - new Vector2(scale), PaperLight);
+            if (_ui.IsHovered(cell.Center, cell.Size)) _ui.DrawRect(cell.Center, cell.Size - new Vector2(scale), PaperShade);
             var thing = ArcanaThings.Of(id);
             var nothing = ArcanaSources.For(id).Count == 0;
             if (id != view.Dragged)
                 _ui.DrawIdIcon(cell.Center, 12f * scale, id, 0f, time, nothing ? Rgba.White.WithAlpha(0.4f) : null);
-            // A studied thing carries the ribbon's mark
+            // A studied thing carries a mark in the emblem's violet
             if (thing != null && study.Scanned.Contains(thing))
-                _ui.DrawRect(new Vector2(cell.Right - 2.5f * scale, cell.Top + 2.5f * scale), new Vector2(2f * scale), Red);
+                _ui.DrawRect(new Vector2(cell.Right - 2.5f * scale, cell.Top + 2.5f * scale), new Vector2(2f * scale), Mark);
         }
         if (items.Count > (view.ItemRow + BookMenuLayout.ItemRows) * BookMenuLayout.ItemColumns)
             using (_ui.UseFont(UiFont.Body))
@@ -253,7 +256,7 @@ internal sealed class BookMenuRenderer : IDisposable
         {
             using (_ui.UseFont(UiFont.Display))
                 _ui.DrawTextCentered(orb.IsGreater ? $"Learned: Greater {orb.Aspect.Name}" : $"Learned: {orb.Aspect.Name}",
-                    page.Center.X, top, Px(BodyPx), Red);
+                    page.Center.X, top, Px(BodyPx), Mark);
             top += BodyPx + 8f;
         }
     }
@@ -283,7 +286,7 @@ internal sealed class BookMenuRenderer : IDisposable
                 var key = spells[view.SpellRow + row];
                 var rect = BookMenuLayout.SpellRow(canvas, row);
                 if (key == view.Spell) _ui.DrawRect(rect.Center, rect.Size, PaperShade);
-                else if (_ui.IsHovered(rect.Center, rect.Size)) _ui.DrawRect(rect.Center, rect.Size, PaperLight);
+                else if (_ui.IsHovered(rect.Center, rect.Size)) _ui.DrawRect(rect.Center, rect.Size, PaperShade);
                 if (!_spellNames.TryGetValue(key, out var name)) _spellNames[key] = name = BookMenuLists.SpellName(study, key);
                 var line = _ui.FitLine(name, Px(BodyPx), rect.Size.X - 4f * scale);
                 _ui.DrawTextCenteredY(line.Text, rect.Left + 2f * scale, rect.Center.Y, line.Scale, Ink);
@@ -316,7 +319,7 @@ internal sealed class BookMenuRenderer : IDisposable
             _ui.TextShadowed = false;
         }
         var button = BookMenuLayout.RenameButton(canvas);
-        _ui.DrawRect(button.Center, button.Size, _ui.IsHovered(button.Center, button.Size) ? Red : Ink);
+        _ui.DrawRect(button.Center, button.Size, _ui.IsHovered(button.Center, button.Size) ? Mark : Ink);
         _ui.DrawRect(button.Center, button.Size - new Vector2(2f * scale), Paper);
         using (_ui.UseFont(UiFont.Display))
             _ui.DrawTextMiddle(view.Renaming ? "WRITE" : "RENAME", button.Center - new Vector2(0f, 2f), Px(BodyPx), Ink);
@@ -357,9 +360,9 @@ internal sealed class BookMenuRenderer : IDisposable
         _ui.DrawRect(center, new Vector2(size + 2f * scale), Paper);
         if (_ui.AspectIcons.Of(orb.Aspect) is var icon and not 0)
             _ui.DrawTexture(center, new Vector2(size), icon);
-        // A greater orb is underlined in the ribbon's red
+        // A greater orb is underlined in the emblem's violet
         if (orb.IsGreater)
-            _ui.DrawRect(center + new Vector2(0f, size * 0.5f + scale), new Vector2(size * 0.7f, scale), Red);
+            _ui.DrawRect(center + new Vector2(0f, size * 0.5f + scale), new Vector2(size * 0.7f, scale), Mark);
     }
 
     // ---- text

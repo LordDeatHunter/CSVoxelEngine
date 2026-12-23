@@ -1,9 +1,9 @@
-"""Deterministic generator of the Arcanum's art (placeholder art): the open book held in the hand, its inventory icon
-and the loose page its page turn flips.
+"""Deterministic generator of the Arcanum's 3D art: the open book held in the hand, the loose page its page turn flips
+and the menu's spread. The book's flat picture is the hand-drawn sprite textures/items/codex_arcana.png, which this
+script never writes; everything here is painted in that sprite's own colors so the open book is the same book.
 
 Writes, under OpenGLTest/assets:
   models/item/arcanum.bbmodel + arcanum.png   the open book in the hand, thrown and dropped (Item.HeldModel)
-  textures/items/arcanum.png                  the 32x32 inventory icon
   textures/arcana/book/page.png               one written page (36x48 in a 64x64 sheet), the turning page's two sides
   textures/arcana/book/menu.png               the menu's open book (240x156 in a 256x256 sheet), drawn behind its pages
 
@@ -16,7 +16,7 @@ The book lies open in the model's XY plane, its pages facing +Z, the spine along
 other held models (one model unit is one texel, 128 to the block in the hand: Magic/Book/BookPose.cs holds the same
 numbers), so the ink the game draws on a page (a 32x32 icon, the 16x16 aspect glyphs) lands texel on texel:
   pages   x 2..38 (left: -38..-2), y -24..24, top at z 4
-  covers  x 2..42, y -26..26, z -2..0; the spine between them; the ribbon in the gutter, hanging below the cover
+  covers  x 2..42, y -26..26, z -2..0; the spine between them
 The left page keeps its upper 32x32 square (PICTURE) free of ink: the scanned thing's picture is drawn there.
 """
 import importlib.util
@@ -38,13 +38,22 @@ hash2 = hell.hash2
 
 ASSETS = os.path.join(hell.ROOT, "OpenGLTest", "assets")
 
-# ---- palette: three separated ramps and two inks, dark to light ---------------------------------------
+# ---- palette: the sprite's own colors (textures/items/codex_arcana.png) ---------------------------------
 
-LEATHER = [(44, 24, 18), (70, 40, 26), (98, 58, 36), (128, 82, 50), (160, 112, 72)]
-PAPER = [(172, 146, 104), (198, 176, 132), (220, 204, 164), (236, 224, 190)]
-RIBBON = [(96, 18, 26), (138, 28, 34), (180, 46, 46), (214, 82, 68)]
-INK = (52, 36, 28)
-INK_FADED = (104, 78, 56)
+# Leather: the outline, then dark to light
+LEATHER = [(0x44, 0x29, 0x23), (0x6C, 0x3E, 0x2F), (0x8A, 0x4E, 0x3A), (0xA2, 0x61, 0x4B)]
+# The page block's two tones, which checker its cut edge on the sprite
+PAGE_DARK = (0xC2, 0xBC, 0xAB)
+PAGE_LIGHT = (0xE0, 0xD6, 0xBA)
+PAPER = [PAGE_DARK, PAGE_DARK, PAGE_LIGHT, PAGE_LIGHT]
+# The emblem: its lilac rim, the dark violet ring, the violet body and the pink heart
+EMBLEM_RIM = (0xE8, 0x9D, 0xFF)
+EMBLEM_RING = (0x90, 0x39, 0xB2)
+EMBLEM_BODY = (0xDC, 0x72, 0xFF)
+EMBLEM_HEART = (0xFF, 0x9E, 0xF9)
+# Ink is the leather's outline and its dark tone
+INK = LEATHER[0]
+INK_FADED = LEATHER[1]
 
 PAGE_W, PAGE_H = 36, 48
 # The square of the left page the scanned thing's picture is drawn in: left, top, side (texels from the page's top left)
@@ -112,41 +121,76 @@ def page_block(surface):
     def paint(face, x, y, w, h, ax, ay):
         if face == "south":
             return surface(x, y)
-        # The block's edges: the stacked leaves, light and dark by turns across the thickness
+        # The block's cut edges: the sprite's checker of the two page tones
         across = x if face in ("west", "east") else y
-        return PAPER[1] if across % 2 == 0 else PAPER[0]
+        along = y if face in ("west", "east") else x
+        return PAGE_LIGHT if (across + along) % 2 == 0 else PAGE_DARK
     return paint
 
 
-def leather(face, x, y, w, h, ax, ay):
-    """Worn leather: a mottled middle shade, scuffed light at the edges and corners, a stitched border and a
-    diamond tooled into the outside."""
+def patch_of_light(u, v):
+    """The cover's broad soft light, as on the sprite: 2 in the lit patch, 0 in the dull corners, 1 between. u and
+    v run 0..1 across and down the cover."""
+    lit = (u - 0.56) ** 2 / 0.16 + (v - 0.36) ** 2 / 0.09
+    if lit < 1.0:
+        return 2
+    dull = min((u - 0.08) ** 2 + (v - 0.92) ** 2, (u - 0.95) ** 2 / 2.5 + (v - 0.98) ** 2)
+    return 0 if dull < 0.075 else 1
+
+
+# The emblem, straightened to lie flat on the cover: one string per row, . for bare leather
+EMBLEM = [
+    "......eeee........",
+    ".....eeffee.......",
+    "....eeffffeee.....",
+    "...eefgggffffee...",
+    "..eefggiigggffee..",
+    ".eefggiiiiggggfee.",
+    "eeffgiiiiiiggfffe.",
+    "effggiiigiiigggfee",
+    "effgggigggiiiggffe",
+    "eeffgggiiggiigggfe",
+    ".efffggiiiiiigffee",
+    ".eefggggiiiiggfee.",
+    "..eeffgggiigggee..",
+    "...eeffffgggfee...",
+    ".....eeeffffee....",
+    ".......eeffee.....",
+    "........eeee......",
+]
+EMBLEM_COLORS = {"e": EMBLEM_RIM, "f": EMBLEM_RING, "g": EMBLEM_BODY, "i": EMBLEM_HEART}
+
+
+def plain_leather(x, y, w, h):
     edge = min(x, y, w - 1 - x, h - 1 - y)
-    if face == "south":
-        return LEATHER[1] if hash2(x, y, 51) % 5 else LEATHER[0]
-    if face == "north" and w > 8:
-        if edge == 3 and (x + y) % 3 != 0:
-            return LEATHER[0]
-        cx, cy = abs(x - w // 2), abs(y - h // 2)
-        if cx + cy in (9, 10) and cx <= 9:
-            return LEATHER[4] if hash2(x, y, 52) % 4 else LEATHER[3]
-    if edge == 0 and hash2(x, y, 53) % 3 == 0:
-        return LEATHER[4]
-    if edge <= 1 and hash2(x, y, 54) % 4 == 0:
-        return LEATHER[3]
-    return LEATHER[2 + (hash2(x // 2, y // 2, 55) % 5 == 0) - (hash2(x, y, 56) % 7 == 0)]
+    # Soft corners: the outline cuts each corner
+    corner = min(x, w - 1 - x) + min(y, h - 1 - y)
+    if edge == 0 or corner <= 1:
+        return LEATHER[0]
+    return LEATHER[1 + patch_of_light(x / (w - 1), y / (h - 1))]
+
+
+def cover(emblem):
+    """A cover: plain leather with the sprite's broad patch of light outside, dull leather inside, and on the front
+    cover the emblem in the middle of the outside."""
+    def paint(face, x, y, w, h, ax, ay):
+        if face == "south":
+            edge = min(x, y, w - 1 - x, h - 1 - y)
+            return LEATHER[0] if edge == 0 else LEATHER[1]
+        if face != "north":
+            return LEATHER[0] if (x + y) % 7 == 0 else LEATHER[1]
+        if emblem:
+            ex, ey = x - (w - len(EMBLEM[0])) // 2, y - (h - len(EMBLEM)) // 2
+            if 0 <= ey < len(EMBLEM) and 0 <= ex < len(EMBLEM[0]) and EMBLEM[ey][ex] != ".":
+                return EMBLEM_COLORS[EMBLEM[ey][ex]]
+        return plain_leather(x, y, w, h)
+    return paint
 
 
 def spine(face, x, y, w, h, ax, ay):
-    """The spine: darker leather with raised bands."""
-    if face in ("north", "south") and y % 12 in (5, 6):
-        return LEATHER[3]
-    return LEATHER[1] if hash2(x, y, 57) % 4 else LEATHER[0]
-
-
-def ribbon(face, x, y, w, h, ax, ay):
-    light = {"south": 2, "up": 3, "west": 1, "east": 1, "north": 0, "down": 0}[face]
-    return RIBBON[max(0, min(3, light + (hash2(x, y, 58) % 6 == 0)))]
+    """The spine: the cover's leather, a tone darker."""
+    edge = min(y, h - 1 - y)
+    return LEATHER[0] if edge == 0 else LEATHER[1]
 
 
 BOOK = {
@@ -155,12 +199,12 @@ BOOK = {
     "skin": 256,
     "group": "Book",
     "cubes": [
-        ("cover_left", (-42, -26, -2), (-2, 26, 0), leather),
-        ("cover_right", (2, -26, -2), (42, 26, 0), leather),
+        # The reader's left hand holds the front cover, which carries the emblem
+        ("cover_left", (-42, -26, -2), (-2, 26, 0), cover(True)),
+        ("cover_right", (2, -26, -2), (42, 26, 0), cover(False)),
         ("spine", (-2, -26, -3), (2, 26, -1), spine),
         ("pages_left", (-38, -24, 0), (-2, 24, 4), page_block(left_page)),
         ("pages_right", (2, -24, 0), (38, 24, 4), page_block(right_page)),
-        ("ribbon", (-1, -33, -1), (1, 25, 1), ribbon),
     ],
 }
 
@@ -224,91 +268,28 @@ MENU_W, MENU_H = 240, 156
 
 
 def menu_sheet(x, y):
-    """The menu's open book, the held one seen from straight above: the leather cover round two bare pages, the
-    page block's edges at the sides and the foot, the gutter down the middle and the ribbon over it."""
+    """The menu's open book, the held one seen from straight above: the plain leather cover round two bare pages,
+    the page block's checkered edges at the sides and the foot, and the gutter down the middle."""
     if x >= MENU_W or y >= MENU_H:
         return (0, 0, 0, 0)
     edge = min(x, y, MENU_W - 1 - x, MENU_H - 1 - y)
     corner = min(x, MENU_W - 1 - x) + min(y, MENU_H - 1 - y)
-    if corner < 2:
+    if corner < 3:
         return (0, 0, 0, 0)
-    # The ribbon down the gutter, its forked tail hanging out at the foot
-    if 118 <= x <= 121:
-        if y >= 154 and x in (119, 120):
-            return (0, 0, 0, 0)
-        return RIBBON[1 if x in (118, 121) else 2 + (hash2(x, y, 71) % 6 == 0)] + (255,)
     inside = 6 <= x <= 233 and 5 <= y <= 150
     if not inside:
-        if edge == 0:
+        if edge == 0 or corner < 5:
             return LEATHER[0] + (255,)
-        if edge == 3 and (x + y) % 3 != 0:
-            return LEATHER[0] + (255,)
-        if edge == 1 and hash2(x, y, 73) % 3 == 0:
-            return LEATHER[4] + (255,)
-        if edge <= 2 and hash2(x, y, 74) % 5 == 0:
-            return LEATHER[3] + (255,)
-        return LEATHER[2 + (hash2(x // 2, y // 2, 75) % 5 == 0) - (hash2(x, y, 76) % 7 == 0)] + (255,)
-    # The page block's cut edges: the sheets seen end on
-    if x <= 9 or x >= 230:
-        return PAPER[(x % 2) if 7 <= x <= 232 else 0] + (255,)
-    if y >= 147:
-        return PAPER[y % 2 if y < 150 else 0] + (255,)
+        return LEATHER[1 + patch_of_light(x / (MENU_W - 1), y / (MENU_H - 1))] + (255,)
     gutter = abs(x - 119.5)
     if gutter < 1:
         return LEATHER[0] + (255,)
-    if gutter < 3:
-        return PAPER[0] + (255,)
-    if gutter < 6:
-        return PAPER[1] + (255,)
-    if y == 5 or x in (10, 229):
-        return PAPER[1] + (255,)
-    return paper(x, y, 9) + (255,)
-
-
-# The icon at half resolution, one string per row; each character covers 2x2 texels of the 32x32 sprite, like the
-# hand-made item sprites. L leather (l its light scuff, d its shadow), P paper (p its shade, q the gutter), i ink,
-# R ribbon (r its shadow).
-ICON = [
-    "                ",
-    "                ",
-    "                ",
-    "  lLLLLL  LLLLLl",
-    " LpPPPPPqqPPPPPpL"[:16],
-    " LPiiiPPqqPiiiPPL"[:16],
-    " LPPPPPPqqPPPPPPL"[:16],
-    " LPi  iPqqPiiiiPL"[:16],
-    " LPi  iPqqPPPPPPL"[:16],
-    " LPiiiiPqqPiiiPPL"[:16],
-    " LPPPPPPqqPPPPPPL"[:16],
-    " LPiiiPPqqPiiiiPL"[:16],
-    " LpPPPPPqqPPPPPpL"[:16],
-    " dLLLLLLRRLLLLLLd"[:16],
-    "  ddddddRrdddddd",
-    "        Rr      ",
-]
-ICON_COLORS = {
-    "L": LEATHER[2], "l": LEATHER[4], "d": LEATHER[0], "P": PAPER[2], "p": PAPER[1], "q": PAPER[0],
-    "i": INK, "R": RIBBON[2], "r": RIBBON[0],
-}
-
-
-def icon_texel(x, y):
-    row = ICON[y // 2]
-    ch = row[x // 2] if x // 2 < len(row) else " "
-    if ch == " ":
-        # The square left free on the left page shows paper too
-        if 3 <= y // 2 <= 12 and 1 <= x // 2 <= 14:
-            return PAPER[3] + (255,)
-        return (0, 0, 0, 0)
-    color = ICON_COLORS[ch]
-    # A dithered second shade keeps the flat cells from reading as vector art
-    if ch == "L" and hash2(x, y, 61) % 5 == 0:
-        color = LEATHER[3]
-    if ch == "P" and hash2(x, y, 62) % 9 == 0:
-        color = PAPER[3]
-    if ch == "i" and (x + y) % 2 == 1 and hash2(x, y, 63) % 2 == 0:
-        color = INK_FADED
-    return color + (255,)
+    # The page block's cut edges: the sprite's checker
+    if x <= 9 or x >= 230 or y >= 147:
+        return (PAGE_LIGHT if (x + y) % 2 == 0 else PAGE_DARK) + (255,)
+    if gutter < 5 or y == 5 or x in (10, 229):
+        return PAGE_DARK + (255,)
+    return PAGE_LIGHT + (255,)
 
 
 def outputs():
@@ -316,7 +297,6 @@ def outputs():
     return [
         (os.path.join(ASSETS, "models", "item", "arcanum.bbmodel"), text.encode("utf-8"), True),
         (os.path.join(ASSETS, "models", "item", "arcanum.png"), hell.skin(cubes_rig(BOOK)), False),
-        (os.path.join(ASSETS, "textures", "items", "arcanum.png"), hell.png_bytes(32, icon_texel), False),
         (os.path.join(ASSETS, "textures", "arcana", "book", "page.png"), hell.png_bytes(64, page_sheet), False),
         (os.path.join(ASSETS, "textures", "arcana", "book", "menu.png"), hell.png_bytes(256, menu_sheet), False),
     ]
