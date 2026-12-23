@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Simulation;
@@ -71,6 +72,10 @@ public sealed class ForestFellTests(ITestOutputHelper output)
         var (tree, chunks) = Forest(species, crowded, fullTrunks);
         var root = tree.CellOf(TreeGraph.Root);
         var (rootId, rootState) = tree.Read(((int)root.X, (int)root.Y, (int)root.Z));
+        // A wide trunk stands on its shells until its whole base slice is cut, so the feller clears
+        // every other wood cell of the root's level first, as a player would
+        foreach (var cell in tree.Wood.Keys.Where(c => c.Y == (int)root.Y && c != ((int)root.X, (int)root.Y, (int)root.Z)))
+            StampedTree.WriteCell(chunks, cell, 0, 0);
         var collected = TopplingTree.Collect(chunks, root, rootId, rootState);
         var stump = TreeStump.TryFind(rootId, rootState, out _);
         if (stump) collected.RemoveAll(b => b.Cell == root);

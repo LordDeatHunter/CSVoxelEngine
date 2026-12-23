@@ -643,6 +643,10 @@ public sealed record BlockType
     /// the block itself at every thickness.</summary>
     public WoodLootBand[] WoodLootBands { get; init; } = [new(0, null, true)];
 
+    /// <summary><see cref="BlockRenderer.TreeWood"/> only: the table a girth shell of a wide trunk rolls in place of its
+    /// thickness band (<c>wood.shellLoot</c>); null rolls the band like any cell.</summary>
+    public LootTable? ShellLoot { get; init; }
+
     /// <summary>Whether the block gets an inventory slot and can be held.</summary>
     public bool HasItem { get; init; } = true;
 

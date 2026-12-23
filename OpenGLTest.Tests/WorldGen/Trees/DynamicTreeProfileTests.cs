@@ -80,6 +80,13 @@ public sealed class DynamicTreeProfileTests
                 Assert.Contains(giant, row);
                 continue;
             }
+            if (biome == Biome.Savanna)
+            {
+                // The stone pine keeps the legacy primary and shares the weighted row with the rare baobab
+                Assert.Contains(TreeGenerator.SpeciesByBiome[(int)biome]!, row);
+                Assert.Contains(TreeSpeciesRegistry.Require("baobab"), row);
+                continue;
+            }
             if (biome == Biome.Forest)
             {
                 // The oak keeps the legacy primary and shares the weighted row with its rare violet variant

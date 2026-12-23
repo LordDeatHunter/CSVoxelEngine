@@ -3,27 +3,47 @@
   "leaves": "block/baobab_leaves",
   "growth": {
     "logic": "baobab",
-    "signalEnergy": 16,
+    "signalEnergy": 26,
     "upProbability": 3,
-    "lowestBranchHeight": 5,
-    "maturitySteps": [90, 130]
+    "lowestBranchHeight": 9,
+    "maturitySteps": [70, 100]
   },
-  // A wide, pixel-beveled trunk: the strong base girth swells the trunk chain past 48 px, where
-  // it becomes a core plus a ring of shells (TreeRasterizer), and the rim rounds the ring off.
-  // The profile drops steeply above the trunk so the crown's limbs stay near 16 px.
-  // Tuned against 8 flat-ground seeds: root 79-80 px (block radius 2 on 7 of 8, 1 otherwise),
-  // nodes 93-109, wood incl. shells and fins 140-201, off-trunk limbs 7-19 px, 8-16 fins.
+  // A massive, pixel-beveled bottle trunk: the strong girth keeps the whole trunk chain at 80 px, a
+  // core plus a ring of shells five blocks across (TreeRasterizer), and the rim rounds the ring off.
+  // The profile drops steeply at the crown so its limbs stay stubby. BaobabGrowthLogic ends the trunk
+  // at a share of the tree's rolled energy and spreads the crown flat. Tuned against 8 flat-ground
+  // seeds: trunk 9-11 blocks, tree 13-15 high, crown 11-15 wide and 3-4 deep, wood incl. shells and
+  // fins 256-305 cells, 44-90 leaves.
   "thickness": {
-    "tipPx": 2,
+    "tipPx": 3,
     "pipeExponent": 1.6,
     "maxPx": 80,
-    "girthProfile": [[0, 7.0], [0.3, 4.5], [0.4, 1.3], [1, 1.0]],
+    "girthProfile": [[0, 8.5], [0.5, 8.0], [0.68, 5.0], [0.78, 2.0], [1, 1.4]],
     "trunkShape": "circle",
     "rim": "pixel"
   },
-  // the root passes one block within its first pulses, so the crown scaling only shrinks a
-  // seedling's crown; support caps at one block, and wide-trunk support is out of scope
-  "leafCluster": { "shape": "blob", "radius": 2, "hydration": 3, "tipMaxPx": 4, "minRadius": 1, "fullRadiusPx": 16 },
-  "features": [ { "type": "buttress" } ]
-  // no worldgen block: grown in-world only (TreeGrowthWriter, the `grow` scenario op)
+  // small, dry pads at the limb ends (hydration 2), so the stubby limbs show between them; no crown
+  // scaling (minRadius), since the bottle girth is a block across from the first pulse
+  "leafCluster": { "shape": "pad", "radius": 2, "hydration": 2, "tipMaxPx": 6 },
+  "features": [ { "type": "buttress" } ],
+  // A rare savanna landmark among the stone pines (Dynamic only: Legacy output is frozen). Its weight
+  // against the stone pine's 1 rolls about a quarter of the savanna's candidate columns, its own higher
+  // density keeps enough of them, and landmarkSpacing keeps two baobabs at least that far apart
+  // (TreeGenerator.YieldsToLandmark): over five savanna windows about one tree per 8-15k savanna
+  // columns, the nearest one a median 50-60 blocks away. maxSlope 1 and the footing (no footprint
+  // column lower than the base) keep the five-wide trunk on flat, open ground. The spacing is the
+  // stone pine's: weighted members of a biome must agree on it.
+  "worldgen": {
+    "profiles": ["Dynamic"],
+    "biomes": ["savanna"],
+    "dynamicWeight": 0.35,
+    "density": 0.016,
+    "spacing": 8,
+    "landmarkSpacing": 32,
+    "maxSlope": 1,
+    "minSoil": 2,
+    "minGround": 1,
+    "maxGround": 90,
+    "openness": 0
+  }
 }

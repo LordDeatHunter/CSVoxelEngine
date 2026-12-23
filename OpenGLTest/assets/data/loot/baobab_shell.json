@@ -1,0 +1,8 @@
+{
+  // A girth shell of the baobab's wide trunk (wood.shellLoot in baobab_log.json): the soft, fibrous
+  // outer wood gives a log one time in four, so a felled baobab yields about a hundred logs instead
+  // of one per trunk cell
+  "pools": [
+    { "rolls": 1, "chance": 0.25, "entries": [ { "item": "block/baobab_log" } ] }
+  ]
+}

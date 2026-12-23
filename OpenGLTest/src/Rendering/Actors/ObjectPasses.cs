@@ -178,7 +178,7 @@ internal sealed class ObjectPasses
             var renderId = projectile.RenderId;
             if (ItemRegistry.IsItem(renderId))
             {
-                if (!_owner.ItemMeshes.TryGetShape(renderId, out mesh, out var itemTexture)) continue;
+                if (!_owner.ItemMeshes.TryGetThrown(renderId, out mesh, out var itemTexture)) continue;
                 Units.BindUnit(0, TextureTarget.Texture2DArray, itemTexture);
                 atlasBound = false;
             }
@@ -194,11 +194,8 @@ internal sealed class ObjectPasses
                 if (mesh == null) continue;
             }
 
-            var orientation = projectile.Aligned
-                ? ThrownProjectile.AlignedRotation(projectile.Velocity)
-                : Matrix4x4.CreateRotationY(projectile.Spin);
             var model = Matrix4x4.CreateScale(projectile.Scale)
-                        * orientation
+                        * projectile.Orientation
                         * Matrix4x4.CreateTranslation(projectile.Position);
 
             _owner.SetDrawUniforms(model, model * viewProj, 1f, _owner.LightAt(projectile.Position));

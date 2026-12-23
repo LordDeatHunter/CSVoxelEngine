@@ -147,6 +147,8 @@ public static class PlayerConfig
     public const float ThrowMinCharge = 0.5f;
     public const float ThrowSpeed = 40f;
     public const float ThrowLifetimeSeconds = 5f;
+    // Radians per second a tumbling projectile (a thrown bone, ThrowFlight.Tumble) turns end over end: about two turns
+    public const float ThrowTumbleRate = 13f;
     // A throw that sticks (a javelin) quivers on its buried tip as it bites: this many swings over this long, the
     // first this many degrees off its heading, ringing down to still (ItemDrop.ShownHeading).
     public const float ThrowStuckQuiverSeconds = 0.7f;

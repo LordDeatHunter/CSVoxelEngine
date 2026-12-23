@@ -215,7 +215,7 @@ internal static class BlockFieldRules
     /// Tree wood carries its thickness and parent direction in the state byte; its wood object
     /// tunes how hardness and loot follow that thickness, so it means nothing on any other renderer.
     /// </summary>
-    internal static (float TipHardness, WoodLootBand[]? LootBands, int HandMaxThickness) ParseWood(
+    internal static (float TipHardness, WoodLootBand[]? LootBands, int HandMaxThickness, LootTable? ShellLoot) ParseWood(
         BlockDefinition definition, BlockRenderer renderer, string path)
     {
         var treeWood = renderer == BlockRenderer.TreeWood;
@@ -224,7 +224,7 @@ internal static class BlockFieldRules
                 $"Block '{path}' declares a wood object without renderer \"tree_wood\"; wood.* only tunes tree wood.");
         return treeWood
             ? BlockSchemaParser.ParseTreeWood(definition, path)
-            : (0.25f, (WoodLootBand[]?)null, -1);
+            : (0.25f, (WoodLootBand[]?)null, -1, null);
     }
 
     /// <summary>The block's <c>light.emission</c>, 0..15.</summary>

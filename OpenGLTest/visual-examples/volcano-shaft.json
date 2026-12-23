@@ -59,20 +59,10 @@
     { "op": "teleport", "pos": [-15056.5, 51.7, -7820.5], "yaw": -90, "pitch": -4 },
     { "op": "wait", "seconds": 5 },
     { "op": "screenshot", "name": "floor3_vault", "hideHud": true },
-    // The heart chest (-15057,51,-7855): refused without a key, then opened with one.
+    // The heart chest (-15057,51,-7855) on its dais; it is tried at the end, so the hand stays empty until then.
     { "op": "teleport", "pos": [-15056.5, 54.2, -7848.5], "yaw": -90, "pitch": -30 },
     { "op": "wait", "seconds": 3 },
     { "op": "screenshot", "name": "floor3_dais", "hideHud": true },
-    { "op": "chest", "pos": [-15057, 51, -7855] },
-    { "op": "wait", "seconds": 0.3 },
-    { "op": "screenshot", "name": "locked_refused" },
-    { "op": "give", "block": "item/volcanic_key", "count": 2 },
-    { "op": "wait", "seconds": 2 },
-    { "op": "chest", "pos": [-15057, 51, -7855] },
-    { "op": "wait", "seconds": 1 },
-    { "op": "screenshot", "name": "unlocked_open" },
-    { "op": "chest", "open": false },
-    { "op": "panel", "open": false },
     // The antechamber at the arena's height: the second waystone, and the gate through the chamber's wall.
     { "op": "teleport", "pos": [-15056.5, 19.7, -7864.5], "yaw": 90, "pitch": -4 },
     { "op": "wait", "seconds": 8 },
@@ -99,6 +89,31 @@
     { "op": "screenshot", "name": "arena_from_the_roof", "hideHud": true },
     { "op": "teleport", "pos": [-15056.5, 41.2, -7804.5], "yaw": -90, "pitch": -89.5 },
     { "op": "wait", "seconds": 5 },
-    { "op": "screenshot", "name": "arena_from_straight_above", "hideHud": true }
+    { "op": "screenshot", "name": "arena_from_straight_above", "hideHud": true },
+    // The first stair seen across the void from the axis: its steps, railing and the braziers that stand in it.
+    { "op": "teleport", "pos": [-15056.5, 124, -7805.5], "yaw": 90, "pitch": -12 },
+    { "op": "wait", "seconds": 5 },
+    { "op": "screenshot", "name": "stair_across_the_void", "hideHud": true },
+    // The cone from afar (the far terrain view), then from the crater's rim with the map and HUD up.
+    { "op": "teleport", "pos": [-14800.5, 185, -7805.5], "yaw": 180, "pitch": -6 },
+    { "op": "wait", "seconds": 14 },
+    { "op": "screenshot", "name": "volcano_from_afar", "hideHud": true },
+    // The minimap's cave slice inside the gate hall, HUD shown.
+    { "op": "teleport", "pos": [-15056.5, 110.7, -7830.5], "yaw": -90, "pitch": -6 },
+    { "op": "wait", "seconds": 6 },
+    { "op": "screenshot", "name": "minimap_in_the_gate_hall" },
+    // The heart chest: refused without a key, then opened with one.
+    { "op": "teleport", "pos": [-15056.5, 54.2, -7848.5], "yaw": -90, "pitch": -30 },
+    { "op": "wait", "seconds": 4 },
+    { "op": "chest", "pos": [-15057, 51, -7855] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "locked_refused" },
+    { "op": "give", "block": "item/volcanic_key", "count": 2 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "chest", "pos": [-15057, 51, -7855] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "unlocked_open" },
+    { "op": "chest", "open": false },
+    { "op": "panel", "open": false }
   ]
 }

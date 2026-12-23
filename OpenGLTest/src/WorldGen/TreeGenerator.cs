@@ -310,14 +310,11 @@ public static class TreeGenerator
         if (BigBoulders.IsNear(x, z))
             return false;
 
-        var s = rules.Spacing;
-        for (var dx = -s; dx <= s; dx++)
-        for (var dz = -s; dz <= s; dz++)
-        {
-            if (dx == 0 && dz == 0) continue;
-            if (PlacementHash(x + dx, z + dz) < own)
-                return false;
-        }
+        if (!WinsSpacing(x, z, own, rules.Spacing))
+            return false;
+        // A landmark species stands alone among the biome's common trees
+        if (rules.LandmarkSpacing > 0 && YieldsToLandmark(found, x, z, own))
+            return false;
 
         var column = ColumnCache.Get(x >> Chunk.SizeShift, z >> Chunk.SizeShift);
         var li = ((x & Chunk.SizeMask) << Chunk.SizeShift) | (z & Chunk.SizeMask);
@@ -351,6 +348,59 @@ public static class TreeGenerator
         species = found;
         baseY = baseGround + 1;
         return true;
+    }
+
+    // Lowest-hash spacing: no other column within the spacing (Chebyshev) has a lower placement hash
+    private static bool WinsSpacing(int x, int z, float own, int spacing)
+    {
+        for (var dx = -spacing; dx <= spacing; dx++)
+        for (var dz = -spacing; dz <= spacing; dz++)
+        {
+            if (dx == 0 && dz == 0) continue;
+            if (PlacementHash(x + dx, z + dz) < own)
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Whether a column rolling the landmark <paramref name="species"/> yields to another column within its
+    /// <see cref="TreeWorldgenRules.LandmarkSpacing"/> that rolls it too with a lower hash and wins the shared
+    /// spacing. Hashes only, no terrain: that column may still fail a later gate and leave a gap, but two such trees
+    /// never stand closer than the landmark spacing.
+    /// </summary>
+    private static bool YieldsToLandmark(TreeSpecies species, int x, int z, float own)
+    {
+        var rules = species.Worldgen!;
+        var s = rules.LandmarkSpacing;
+        for (var dx = -s; dx <= s; dx++)
+        for (var dz = -s; dz <= s; dz++)
+        {
+            if (dx == 0 && dz == 0) continue;
+            int nx = x + dx, nz = z + dz;
+            var hash = PlacementHash(nx, nz);
+            if (hash < own && RollsSpecies(species, nx, nz) && WinsSpacing(nx, nz, hash, rules.Spacing))
+                return true;
+        }
+        return false;
+    }
+
+    // Whether the column's species roll would pick the species in any biome it grows in (the column's own biome unread)
+    private static bool RollsSpecies(TreeSpecies species, int x, int z)
+    {
+        var table = ActiveTable;
+        var dynamic = WorldSeed.Profile == WorldGenProfile.Dynamic;
+        foreach (var biome in species.Worldgen!.Biomes)
+        {
+            if (!dynamic)
+            {
+                if (table.Primary[(int)biome] == species) return true;
+                continue;
+            }
+            var row = table.Choices[(int)biome];
+            if (row.Length > 0 && ChooseDynamicSpecies(row, x, z) == species) return true;
+        }
+        return false;
     }
 
     // The raw placement bits of a column: PlacementHash derives the placement float from them, and

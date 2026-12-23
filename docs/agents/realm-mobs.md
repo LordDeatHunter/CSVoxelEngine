@@ -255,7 +255,10 @@ shardling's cast with a wider wind-up to clear its hood.
   (in memory only, so a reload re-arms it). Nothing spawns at random anywhere in the complex: not on the stairs, in the
   waystone court, the antechamber or the arena. The whole complex is theirs alone: `MobSpawner.TryFindCaveSpawn` refuses
   a floor anywhere in it (`InComplex`: `VolcanoShaft.InShaft` or `InArena`), so cave slimes, goblins and the cave kinds
-  keep out. A boss's own calls spawn directly and are not this rule's. Raising runs on the authoritative side only; a
+  keep out. A guard keeps to the halls: `CaveMobManager` drops its target and its wander goal when that lies below the
+  vault's floor in the deep box (`VolcanoShaftSpawns.OffLimits`: the stairwell down, the antechamber, the gate, the whole
+  boss chamber), so none follows a player there, also mid-chase (`GuardFollows`; one that already stands below is free).
+  A boss's own calls spawn directly and are not this rule's. Raising runs on the authoritative side only; a
   client mirrors the guards as entities (`NetworkEntitySyncTests`).
 - **Plumbing** as for the cave mobs: `World` hands both types to `CaveMobManager`, the `spawn` op takes `cinder_knight` and
   `ashcaller`, `MobPasses` builds their rigs, the `EntityList` kinds `CinderKnight` and `Ashcaller` (protocol 71) with the tier

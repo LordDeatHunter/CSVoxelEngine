@@ -246,6 +246,10 @@ public abstract class Item
     /// <summary>The edge, in blocks, a thrown copy's <see cref="ThrowBlockId"/> cube is drawn at, or null for a drop's size.</summary>
     public float? ThrowSize { get; internal init; }
 
+    /// <summary>The 3D shape a flying copy is drawn as in place of the sprite, with how it turns in the air, from the
+    /// item's JSON <c>throwModel</c>; null for an item that flies as what it is everywhere else.</summary>
+    public ThrowModel? ThrowModel { get; internal init; }
+
     /// <summary>The data block whose model represents this ingot in a pile (<see cref="ItemUseAction.PlaceIngot"/>), or 0.</summary>
     public ushort IngotBlockId { get; internal init; }
 
@@ -430,6 +434,7 @@ public abstract class Item
         ThrowAligned = spec.ThrowAligned;
         ThrowBlockId = spec.ThrowBlockId;
         ThrowSize = spec.ThrowSize;
+        ThrowModel = spec.ThrowModel;
         IngotBlockId = spec.IngotBlockId;
         HeldModel = spec.HeldModel;
         SpriteInHand = spec.SpriteInHand;

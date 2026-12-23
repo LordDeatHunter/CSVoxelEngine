@@ -154,8 +154,12 @@ wall. `VolcanoStairwell` joins gate hall to foundry and vault to antechamber wit
 a core. Every floor has one way down and one optional side room, never a maze. `VolcanoRooms` lists each floor's locked
 `volcanic_chest`s (`Chests`: facing and depth tier in the state byte, tier = floor, the vault's dais chest the `*_heart`
 twin table) and the guards' posts (`Posts`). Sun seeds start at a column's terrain height, so no daylight reaches down
-the shaft: `ember_crystal` blocks (`VolcanoCell.Ember`: the lip's studs, ceiling and wall lights of the halls, pillar
-capitals) and the lava light it. `CaveDressing` skips the dungeon's deep box (`VolcanoStamp.DungeonOver`), so no cobwebs
+the shaft: it is lit by `brazier` blocks (`VolcanoCell.Brazier`, a warm near-white natural light at emission 15: a post in
+the helix's railing every few steps under a railing cap, the stairwells' core corners, the halls' side walls at head
+height, the gate hall's and the vault's floor line, pillars, the side rooms' ceiling and end walls, the antechamber's
+walls), accented by `ember_crystal` blocks (`VolcanoCell.Ember`, deep red: the lip's studs, the gate hall's ceiling, the
+pillar capitals) and the lava. Block light reads as `(level / 15)^2.2` times the light's tint, so a deep red light looks
+nearly black a few cells out: light floors with braziers and keep embers for accents. `CaveDressing` skips the dungeon's deep box (`VolcanoStamp.DungeonOver`), so no cobwebs
 or pots grow in it.
 The sealed ellipsoidal **chamber** (center `VolcanoChamberCenterY`, radius 48, half-height 24, a 3-block shell; its
 outline at each height a `PixelCircle`) holds the boss **arena** (`VolcanoArena`, zones in `VolcanoArenaZone`): a round
@@ -170,8 +174,12 @@ locked deepest-tier chest stands on the gallery opposite (`ChestCellOf`). The 16
 boss fight (`PieceAt`, `PieceCells`, `PieceName`; `VolcanoStamp.OriginalAt` gives a cell's generated block and state
 back), and what never breaks still joins gate, core, chest and shore by plain walking. `chain` blocks (climbable, like
 rope) hang from the roof through hatches in the spans down to the lava, and eight basalt gallows on the core (which lies
-under the shaft's void, so no roof is over it) drop theirs the same way: the ways back up out of the lake. Embers set
-into the floor light the deck's top. `RisingSpots` (the well, then eight bays of the lake), `FootingDistance`,
+under the shaft's void, so no roof is over it) drop theirs the same way: the ways back up out of the lake. Eight more
+chains hang one cell off the outer ring's rim, two to a quarter, over the open lake: a way up beside the ring while it
+stands. The deck shades its own top from the lava, so its light comes from above and from its rims: every chain carries
+a brazier three cells over the deck, the gallows' arms and the gallery's pylon tops are braziers, braziers are set into
+the spans and the core (embers into the gallery), and clumps of magma in the chamber's shell
+(`VolcanoChamberVeinShare`) hint at its wall and roof. `RisingSpots` (the well, then eight bays of the lake), `FootingDistance`,
 `IsOpenLava`, `GroundHeight` and `ZoneAt` are the fight's queries; `InArena` (any standing cell of the chamber) keeps
 other spawners out with the rest of the complex. Every round edge (the shaft's void and bands, the chamber, the lake,
 the deck's rings) is a `Core/PixelCircle`: a disc of a whole radius reaches half a block past it and its outline's runs
@@ -1485,9 +1493,9 @@ only in its `worldgen.biomes`: `oak` in the forest, `spruce` in the taiga, the l
 in the desert (where it wins over the dead tree, since
 `TreeGenerator.SpeciesByBiome` takes the first species in name order), the leafless `dead_tree` in
 the desert, the frozen tundra and the steppe, and `stone_pine` in the savanna, whose umbrella crown
-stands in for an acacia (its reach equals the palm's, so `ReachChunkRadius` did not grow), while
-`baobab` never generates (`EveryTreeGrowsInItsSpeciesBiome` checks every land biome a species
-names); the forest and the steppe grow flowers in open meadows (`FlowerGenerator`), grass tufts
+stands in for an acacia (its reach equals the palm's, so `ReachChunkRadius` did not grow), with the
+rare Dynamic `baobab` among the pines as a landmark (`worldgen.landmarkSpacing`, flat ground only; see "Trees" in
+`trees.md`), and `EveryTreeGrowsInItsSpeciesBiome` checks every land biome a species names; the forest and the steppe grow flowers in open meadows (`FlowerGenerator`), grass tufts
 grow in the forest, steppe and savanna, and dead shrubs grow sparsely on desert sand and on the
 frozen plains' permafrost (`FoliageGenerator.TryGetDeadShrub`). A tundra shrub replaces the snow cell
 the snow pass already laid over permafrost: the one exception to the into-air stamp rule, confined

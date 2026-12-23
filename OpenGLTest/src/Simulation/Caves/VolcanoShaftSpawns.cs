@@ -57,6 +57,22 @@ public static class VolcanoShaftSpawns
         return false;
     }
 
+    /// <summary>Whether a body at <paramref name="position"/> is where no hall guard follows: anywhere in a volcano's
+    /// complex below the vault's floor, which is the stairwell down from it, the antechamber, the gate and the whole
+    /// boss chamber.</summary>
+    internal static bool OffLimits(Vector3 position)
+    {
+        var (x, y, z) = (MathUtils.FloorToInt(position.X), MathUtils.FloorToInt(position.Y), MathUtils.FloorToInt(position.Z));
+        var site = VolcanoSites.At(x + 0.5f, z + 0.5f);
+        return site.Exists && site.Deep.Exists && y < VolcanoLayout.VaultLevel - 1 && y >= VolcanoShape.ChamberBottom
+            && Math.Abs(x - site.Deep.AxisX) <= VolcanoShape.DeepReach && Math.Abs(z - site.Deep.AxisZ) <= VolcanoShape.DeepReach;
+    }
+
+    /// <summary>Whether a dungeon guard standing at <paramref name="from"/> may go after <paramref name="point"/> (a
+    /// target, or a place to stroll to): anywhere, but from the halls to where no guard follows
+    /// (<see cref="OffLimits"/>). One that already stands there, a boss's own, is free.</summary>
+    internal static bool GuardFollows(Vector3 from, Vector3 point) => OffLimits(from) || !OffLimits(point);
+
     /// <summary>The posts of a hall: the floor cell under each guard and whether it is a caster.</summary>
     internal static List<(int X, int GroundY, int Z, bool Caster)> Posts(VolcanoSite site, int floor)
     {

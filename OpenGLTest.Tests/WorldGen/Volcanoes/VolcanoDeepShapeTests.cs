@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Waystones;
 using VoxelEngine.WorldGen.Volcanoes;
 using Xunit;
 using Xunit.Abstractions;
@@ -48,7 +49,7 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
 
     // A full block a body stands on (a railing, a chest, a waystone and a lantern are not floors)
     private static bool Rock(VolcanoCell cell) => cell is VolcanoCell.Lining or VolcanoCell.Magma or VolcanoCell.Brick
-        or VolcanoCell.Paving or VolcanoCell.Basalt or VolcanoCell.Obsidian or VolcanoCell.Ember or VolcanoCell.Cracked;
+        or VolcanoCell.Paving or VolcanoCell.Basalt or VolcanoCell.Obsidian or VolcanoCell.Ember or VolcanoCell.Cracked or VolcanoCell.Brazier;
 
     /// <summary>Whether a body can stand on surface <paramref name="surface2"/> (half blocks) of a column: a full block or
     /// a slab right under it and two open cells over it.</summary>
@@ -104,6 +105,36 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
         var (fx, fz) = VolcanoLayout.Forward(site);
         const int along = WorldGenerationConfig.VolcanoChamberRadius - 2;
         return (site.Deep.AxisX + fx * along, site.Deep.AxisZ + fz * along, 2 * VolcanoArena.DeckLevel);
+    }
+
+    // The dungeon's cells as a waystone arrival reads them
+    private sealed class GeneratedCells(VolcanoSite site) : IArrivalCells
+    {
+        public ArrivalCell At(int x, int y, int z)
+        {
+            var id = VolcanoStamp.OriginalAt(site, x, y, z).Block;
+            if (BlockType.IsFluid(id)) return ArrivalCell.Blocked;
+            return BlockType.IsSolid(id) ? ArrivalCell.Solid : ArrivalCell.Open;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(SiteIndexes))]
+    public void ATravelerToEitherWaystoneArrivesOnTheDungeonsWalkBesideItFacingAway(int which)
+    {
+        var site = Sites[which];
+        var walk = Walks[which].Value;
+        foreach (var stone in VolcanoShaft.WaystoneCells(site))
+        {
+            var spot = WaystoneArrival.Find(new GeneratedCells(site), stone);
+            Assert.Equal(WaystoneArrivalStatus.Found, spot.Status);
+            Assert.NotNull(spot.Yaw);
+            var (x, y, z) = (MathUtils.FloorToInt(spot.Feet.X), MathUtils.FloorToInt(spot.Feet.Y), MathUtils.FloorToInt(spot.Feet.Z));
+            // On the stone's own floor, a step from it, on ground the way down walks over
+            Assert.Equal(stone.Y, y);
+            Assert.True(Math.Abs(x - stone.X) <= 2 && Math.Abs(z - stone.Z) <= 2);
+            Assert.True(walk.ContainsKey((x, z, 2 * y)), $"the arrival at {x},{y},{z} is off the dungeon's walk");
+        }
     }
 
     [Theory]
@@ -391,9 +422,9 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
             if (lake) Assert.Equal(VolcanoCell.Lava, At(site, x, surface - 1, z));
             if (zone == VolcanoArenaZone.Lava)
             {
-                // Open to the roof where no deck hangs
+                // Open to the roof where no deck hangs, but for a chain's strand and its brazier
                 for (var y = surface + 1; y <= VolcanoArena.DeckLevel + 3; y++)
-                    Assert.Equal(VolcanoCell.Air, At(site, x, y, z));
+                    Assert.True(At(site, x, y, z) is VolcanoCell.Air or VolcanoCell.Chain or VolcanoCell.Brazier);
                 continue;
             }
             if (!IsDeck(zone)) continue;
@@ -460,29 +491,43 @@ public sealed class VolcanoDeepShapeTests(ITestOutputHelper output)
     {
         var site = Sites[which];
         var bare = ArenaWalk(site, false);
+        var whole = ArenaWalk(site, true);
         var exits = new List<(int Dx, int Dz)>();
+        var standing = new List<(int Dx, int Dz)>();
         foreach (var (dx, dz) in ArenaColumns())
         {
             var x = site.Deep.AxisX + dx;
             var z = site.Deep.AxisZ + dz;
-            if (VolcanoArena.ZoneAt(site, dx, dz) == VolcanoArenaZone.Shore) exits.Add((dx, dz));
+            if (VolcanoArena.ZoneAt(site, dx, dz) == VolcanoArenaZone.Shore)
+            {
+                exits.Add((dx, dz));
+                standing.Add((dx, dz));
+            }
             if (At(site, x, VolcanoArena.LavaTop, z) != VolcanoCell.Chain) continue;
             // A strand that reaches the lava runs unbroken up through the deck, beside deck that never breaks
             for (var y = VolcanoArena.LavaTop; y <= VolcanoArena.DeckLevel; y++)
                 Assert.Equal(VolcanoCell.Chain, At(site, x, y, z));
-            Assert.Contains(new[] { (1, 0), (-1, 0), (0, 1), (0, -1) },
-                n => bare.Contains((x + n.Item1, z + n.Item2, 2 * VolcanoArena.DeckLevel)));
-            exits.Add((dx, dz));
+            // It comes up beside deck: deck that never breaks, or (off the outer ring's rim) the ring while it stands
+            var sides = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) };
+            Assert.Contains(sides, n => whole.Contains((x + n.Item1, z + n.Item2, 2 * VolcanoArena.DeckLevel)));
+            standing.Add((dx, dz));
+            if (sides.Any(n => bare.Contains((x + n.Item1, z + n.Item2, 2 * VolcanoArena.DeckLevel)))) exits.Add((dx, dz));
         }
         // Wherever a body can be knocked in (under the deck, or within a throw of any footing): a few strokes to a way up
         var knock = VolcanoArena.PoolRadius / 8.0;
+        var longest = 0.0;
         var reach = VolcanoArena.PoolRadius / 3.0;
         foreach (var (dx, dz) in ArenaColumns())
         {
             if (!PixelCircle.Contains(VolcanoArena.PoolRadius, dx, dz) || VolcanoArena.FootingDistance(site, dx, dz) > knock) continue;
             var nearest = exits.Min(e => Math.Sqrt((e.Dx - dx) * (e.Dx - dx) + (e.Dz - dz) * (e.Dz - dz)));
             Assert.True(nearest <= reach, $"{nearest:F1} blocks from {dx},{dz} to the nearest way up");
+            // While the deck stands the ways up off its rim count too, and the way is shorter
+            var near = standing.Min(e => Math.Sqrt((e.Dx - dx) * (e.Dx - dx) + (e.Dz - dz) * (e.Dz - dz)));
+            Assert.True(near <= VolcanoArena.PoolRadius / 4.0, $"{near:F1} blocks from {dx},{dz} to the nearest way up with the deck whole");
+            longest = Math.Max(longest, near);
         }
+        output.WriteLine($"site {which}: the longest way up with the deck whole is {longest:F1} blocks");
     }
 
     [Theory]

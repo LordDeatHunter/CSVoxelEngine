@@ -15,7 +15,8 @@ namespace VoxelEngine.WorldGen.Trees;
 /// or room cutting the surface), and the surface structures run after them and overwrite whatever stands in their
 /// footprint; either would leave a trunk or a crown hanging. So a tree roots only where:
 /// <list type="bullet">
-/// <item>no base cell of its trunk footprint (the widest trunk the species grows) is flooded by the water fill, and
+/// <item>no base cell of its trunk footprint (the widest trunk the species grows) is flooded by the water fill, no
+/// column of a dry footprint lies lower than the base's ground (a wide trunk's shell would hang over it), and
 /// every cell under that footprint that the heightmap calls ground (for a wading species the water's floor under it)
 /// survives both carvers (<see cref="NoiseCaves.CarvesAt"/>, <see cref="WormCarver.CarvesAt"/>, exact point twins of
 /// the chunk carves, so the cell under a base in the chunk below is judged the same from every chunk), and</item>
@@ -38,7 +39,7 @@ internal static class TreeFooting
 
     /// <summary>Whether the trunk's footprint stands dry on uncarved ground: no footprint column's base cell is flooded by
     /// the water fill, and no carver opens the cell one under the base in any footprint column whose heightmap top reaches
-    /// it (a lower column on a slope is open already, which the slope gate owns).</summary>
+    /// it; a dry footprint never reaches over a column lower than the base's ground.</summary>
     internal static bool GroundHolds(TreeSpecies species, int x, int baseY, int z)
     {
         var r = TreeRasterizer.BlockRadius(species.MaxPx);
@@ -59,7 +60,9 @@ internal static class TreeFooting
             var groundY = y;
             if (column.Heights[li] < y)
             {
-                if (species.Worldgen is not { WadeDepth: > 0 }) continue;
+                // A dry trunk stands on its ground: a wide trunk's shell over a lower column would float (the base
+                // column itself is never lower, so a one-block trunk never fails here)
+                if (species.Worldgen is not { WadeDepth: > 0 }) return false;
                 // Roots never reach down through a lava pool or river
                 if (column.LavaPool[li]) return false;
                 groundY = column.Heights[li];

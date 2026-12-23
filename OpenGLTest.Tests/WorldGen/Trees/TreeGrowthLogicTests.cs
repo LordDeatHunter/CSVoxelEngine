@@ -252,38 +252,44 @@ public sealed class TreeGrowthLogicTests
     }
 
     [Fact]
-    public void BaobabLimbsNeverTurnBackOutOnceTheyClimb()
+    public void BaobabCrownsAreFlatAndWiderThanDeep()
     {
         foreach (var species in WithLogic("baobab"))
+        foreach (var (graph, cells, _) in Grown(species))
         {
-            var climbing = 0;
-            foreach (var (graph, _, _) in Grown(species))
-            {
-                var trunk = TrunkChain(graph).ToHashSet();
-                for (var i = 0; i < graph.Count; i++)
-                {
-                    var n = graph[i];
-                    if (n.IsFeature || trunk.Contains(i) || n.ParentDir != TreeDirections.Down)
-                        continue;
-                    climbing++;
-                    for (var dir = 0; dir < TreeDirections.Up; dir++)
-                        Assert.True(graph.ChildIn(i, dir) < 0, $"{species.Name}: climbing limb node {i} turns out");
-                }
-            }
-            Assert.True(climbing > 0, $"{species.Name} grew no climbing limb");
+            var chain = TrunkChain(graph);
+            var trunkTop = graph[chain[^1]].Y;
+            var crown = cells.Where(c => c.Y > trunkTop - BaobabGrowthLogic.ForkBand).ToList();
+            for (var i = 0; i < graph.Count; i++)
+                Assert.True(graph[i].Y <= trunkTop + BaobabGrowthLogic.CrownRise,
+                    $"{species.Name}: limb node {i} climbs {graph[i].Y - trunkTop} over the trunk top");
+            var width = Math.Max(crown.Max(c => c.X) - crown.Min(c => c.X), crown.Max(c => c.Z) - crown.Min(c => c.Z)) + 1;
+            var depth = crown.Max(c => c.Y) - crown.Min(c => c.Y) + 1;
+            Assert.True(width >= 2 * depth, $"{species.Name}: crown {width} wide but {depth} deep");
         }
     }
 
     [Fact]
-    public void BaobabTrunksStopAtTheCrown()
+    public void BaobabTrunksStandBareUpToTheirCrown()
     {
         foreach (var species in WithLogic("baobab"))
         foreach (var (graph, _, _) in Grown(species))
         {
             var chain = TrunkChain(graph);
             var top = graph[chain[^1]].Y - graph.RootY;
-            Assert.True(top <= species.LowestBranchHeight + BaobabGrowthLogic.CrownLift,
-                $"{species.Name}: trunk climbs to {top}");
+            Assert.True(top >= species.LowestBranchHeight, $"{species.Name}: trunk tops out at {top}");
+            // The trunk is the tallest part of the tree: the crown sits on it
+            Assert.True(2 * top > graph.MaxY - graph.RootY, $"{species.Name}: trunk {top} of a {graph.MaxY - graph.RootY} tree");
+            foreach (var t in chain)
+            {
+                if (graph[t].Y - graph.RootY >= top - BaobabGrowthLogic.ForkBand) continue;
+                for (var dir = 0; dir < TreeDirections.Up; dir++)
+                {
+                    var child = graph.ChildIn(t, dir);
+                    Assert.True(child < 0 || graph[child].IsFeature,
+                        $"{species.Name}: the trunk forks at height {graph[t].Y - graph.RootY} under its crown at {top}");
+                }
+            }
         }
     }
 

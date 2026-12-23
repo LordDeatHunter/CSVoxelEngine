@@ -416,6 +416,28 @@ public sealed class VisualScenarioTests
     }
 
     [Fact]
+    public void LaunchNamesItsItemPointVelocityAndGravityAndNeedsTheVelocity()
+    {
+        var scenario = VisualScenario.Parse(
+            """
+            { "steps": [{ "op": "launch", "block": "item/bone", "pos": [4, 11, -6], "velocity": [0, 0.5, -2], "gravity": 0 },
+                        { "op": "launch", "block": "item/bone", "pos": [4, 11, -6], "velocity": [1, 0, 0] }] }
+            """, "tour");
+        var step = scenario.Steps[0];
+        Assert.Equal("launch", step.Op);
+        Assert.Equal("item/bone", step.Block);
+        Assert.Equal(new System.Numerics.Vector3(4f, 11f, -6f), step.Pos);
+        Assert.Equal(new System.Numerics.Vector3(0f, 0.5f, -2f), step.Velocity);
+        Assert.Equal(0f, step.Scale);
+        // Full gravity unless the step says otherwise
+        Assert.Equal(1f, scenario.Steps[1].Scale);
+
+        var missing = Assert.Throws<InvalidOperationException>(
+            () => VisualScenario.Parse("""{ "steps": [{ "op": "launch", "block": "item/bone", "pos": [4, 11, -6] }] }""", "bad"));
+        Assert.Contains("'velocity'", missing.Message);
+    }
+
+    [Fact]
     public void DropNamesItsBlockCountAndPointAndNeedsThePoint()
     {
         var scenario = VisualScenario.Parse("""{ "steps": [{ "op": "drop", "block": "stone", "count": 7, "pos": [4, 11, -6] }] }""", "tour");

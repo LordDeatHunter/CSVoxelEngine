@@ -79,8 +79,12 @@ public sealed class VisualStep
     public string? Effect { get; init; }
 
     /// <summary>The duration scale an <c>effect</c> step applies its effect with (1 when the step
-    /// names none), and the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>).</summary>
+    /// names none), the Bloom setting a <c>bloom</c> step sets (its <c>strength</c>), and the share of gravity a
+    /// <c>launch</c> step's projectile falls under (its <c>gravity</c>).</summary>
     public float Scale { get; init; } = 1f;
+
+    /// <summary>The velocity, in blocks per second, a <c>launch</c> step's projectile leaves <see cref="Pos"/> at.</summary>
+    public Vector3 Velocity { get; init; }
 
     /// <summary>The camera mode a <c>view</c> step selects (<c>first</c>, <c>shoulder</c> or <c>orbit</c>).</summary>
     public string? Mode { get; init; }
@@ -324,6 +328,14 @@ public sealed class VisualScenario
                 Count = ReadGiveCount(element, index),
                 Pos = ReadPos(element, index, "drop"),
             },
+            "launch" => new VisualStep
+            {
+                Op = "launch",
+                Block = ReadGiveBlock(element, index),
+                Pos = ReadPos(element, index, "launch"),
+                Velocity = ReadVector(element, index, "launch", "velocity"),
+                Scale = element.TryGetProperty("gravity", out var gravity) ? (float)gravity.GetDouble() : 1f,
+            },
             "spawn" => ReadSpawn(element, index),
             "grow" => ReadGrow(element, index),
             "damage" => new VisualStep
@@ -521,7 +533,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
         };
     }
 
@@ -778,20 +790,22 @@ public sealed class VisualScenario
         return value;
     }
 
-    private static Vector3 ReadPos(JsonElement element, int index, string op)
+    private static Vector3 ReadPos(JsonElement element, int index, string op) => ReadVector(element, index, op, "pos");
+
+    private static Vector3 ReadVector(JsonElement element, int index, string op, string field)
     {
-        var values = ReadPosValues(element, index, op, "[x, y, z]");
+        var values = ReadPosValues(element, index, op, "[x, y, z]", field);
         if (values.Count != 3)
             throw new InvalidOperationException(
-                $"Step {index} ({op}) needs 'pos' with exactly 3 numbers, got {values.Count}.");
+                $"Step {index} ({op}) needs '{field}' with exactly 3 numbers, got {values.Count}.");
 
         return new Vector3(values[0], values[1], values[2]);
     }
 
-    private static List<float> ReadPosValues(JsonElement element, int index, string op, string shape)
+    private static List<float> ReadPosValues(JsonElement element, int index, string op, string shape, string field = "pos")
     {
-        if (!element.TryGetProperty("pos", out var pos) || pos.ValueKind != JsonValueKind.Array)
-            throw new InvalidOperationException($"Step {index} ({op}) needs 'pos': {shape}.");
+        if (!element.TryGetProperty(field, out var pos) || pos.ValueKind != JsonValueKind.Array)
+            throw new InvalidOperationException($"Step {index} ({op}) needs '{field}': {shape}.");
 
         var values = new List<float>();
         foreach (var value in pos.EnumerateArray())

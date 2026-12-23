@@ -4,14 +4,17 @@
     "parent": "block/cube_column",
     "textures": { "end": "baobab_log_top", "side": "baobab_log_side" }
   },
-  "hardness": 24,
+  // Soft, fibrous wood, well under the oak's 24: cutting through all 21 cells of a trunk slice takes
+  // about 26 s with a copper axe and 19 s with an iron one, against 3 s for an oak trunk
+  "hardness": 10,
   "renderer": "tree_wood",
   // Placed upright on a floor or ceiling, or lying out of the wall it is placed against
   "axisFromFace": true,
   "sfx": "hit_wood",
   "requiresTool": true,
   "tools": { "axe": 1 },
-  // Same thickness curve and loot bands as the oak log (see oak_log.json)
+  // Same thickness curve and loot bands as the oak log (see oak_log.json); a girth shell rolls
+  // baobab_shell instead
   // The cut face its halves show while an axe splits it on a stump: the baobab hollow log's inner wood
   "splitFace": "hollow_baobab_log_inner",
   "wood": {
@@ -19,6 +22,7 @@
     "split": "log_split",
     "tipHardness": 0.25,
     "handMaxThickness": 4,
-    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ]
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ],
+    "shellLoot": "baobab_shell"
   }
 }

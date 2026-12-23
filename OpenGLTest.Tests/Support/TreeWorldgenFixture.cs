@@ -4,12 +4,13 @@ using System.Linq;
 using System.Numerics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Trees;
+using Xunit;
 
 namespace VoxelEngine.Tests.Support;
 
 /// <summary>
 /// Shared helpers of the worldgen tree facts: finding a wooded forest chunk column, generating
-/// its 3x3 neighborhood and the wood/leaf id sets.
+/// its 3x3 neighborhood, checking the trees in it stand whole and the wood/leaf id sets.
 /// </summary>
 internal static class TreeWorldgenFixture
 {
@@ -89,6 +90,31 @@ internal static class TreeWorldgenFixture
         }
 
         return cells;
+    }
+
+    // Every tree rooted in the 3x3 chunk columns round (cx, cz) keeps each wood cell it grew (another tree's wood or leaves may hold a
+    // contested cell, nothing else may), and its base layer stands on solid ground. Returns how many trees it checked
+    public static int AssertTreesIntact(Dictionary<(int X, int Y, int Z), (ushort Block, byte State)> cells, int cx, int cz)
+    {
+        var trees = 0;
+        for (var x = (cx - 1) * Chunk.Size; x < (cx + 2) * Chunk.Size; x++)
+        for (var z = (cz - 1) * Chunk.Size; z < (cz + 2) * Chunk.Size; z++)
+        {
+            if (!TreeGenerator.TryGetTree(x, z, out _, out var baseY)) continue;
+            trees++;
+            var shape = TreeBatches.BatchShapeOf(x, z);
+            for (var i = 0; i < shape.WoodCount; i++)
+            {
+                var c = shape.Cells[i];
+                var now = cells[(c.X, c.Y, c.Z)].Block;
+                Assert.True(now == c.Block || TreeGenerator.IsTreeBlock(now),
+                    $"the tree at ({x}, {baseY}, {z}) lost its wood at ({c.X}, {c.Y}, {c.Z}) to block {now}");
+                if (c.Y != baseY || now != c.Block) continue;
+                Assert.True(BlockType.IsSolid(cells[(c.X, c.Y - 1, c.Z)].Block),
+                    $"the tree at ({x}, {baseY}, {z}) hangs over ({c.X}, {c.Y - 1}, {c.Z})");
+            }
+        }
+        return trees;
     }
 
     public static HashSet<ushort> WoodIds() => TreeSpeciesRegistry.All.Select(s => s.WoodId).ToHashSet();

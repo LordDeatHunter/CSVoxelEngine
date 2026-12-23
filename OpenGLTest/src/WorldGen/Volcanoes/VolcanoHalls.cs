@@ -70,7 +70,7 @@ internal static class VolcanoHalls
     private const int AlcoveStart = 34, AlcoveEnd = 36, AlcoveHeight = 4;
 
     private const int AntechamberWaystoneA = 57;
-    private const int LightB = 3, LightSpacing = 6, LightHeight = 3;
+    private const int LightB = 3, LightSpacing = 6, LightHeight = 2;
     private const int BreakSalt = 0x7D1, RubbleSalt = 0x7D2;
 
     private enum Where { Outside, Shell, Inside }
@@ -142,7 +142,10 @@ internal static class VolcanoHalls
         if (where == Where.Outside) return VolcanoCell.None;
         var middle = a == (start + end) / 2 && side * b == (SideRoomNear + SideRoomFar) / 2;
         if (middle && h == -1) return VolcanoCell.Magma;
-        if (middle && h == SideRoomHeight) return VolcanoCell.Ember;
+        if (middle && h == SideRoomHeight) return VolcanoCell.Brazier;
+        // and a brazier at head height in the middle of either end wall, over the chests' corners
+        if (h == LightHeight && side * b == (SideRoomNear + SideRoomFar) / 2 && (a == start - 1 || a == end + 1))
+            return VolcanoCell.Brazier;
         return Shell(site, a, b, h, y, a >= start && a <= end && side * b >= SideRoomNear && side * b <= SideRoomFar);
     }
 
@@ -162,10 +165,14 @@ internal static class VolcanoHalls
     private static bool CeilingLight(int a, int b, int h, int height) =>
         h == height && Math.Abs(b) == LightB && a > HallStart + Lining && a % LightSpacing == 0;
 
-    // An ember crystal set into a hall's side wall at head height, between the ceiling's
+    // A brazier set into a hall's side wall at head height, between the ceiling's embers
     private static bool WallLight(int a, int b, int h, int end) =>
         h == LightHeight && Math.Abs(b) == HalfWidth + 1 && a > HallStart + Lining && a <= end
         && a % LightSpacing == LightSpacing / 2;
+
+    // A brazier set into the middle of a hall's floor, every other light spacing
+    private static bool FloorLight(int a, int b, int h, int end) =>
+        h == -1 && b == 0 && a > HallStart + Lining && a <= end && a % (2 * LightSpacing) == 0;
 
     // A balcony's railing on the void's lip, or air
     private static VolcanoCell Balcony(int h) => h == 0 ? VolcanoCell.Wall : VolcanoCell.Air;
@@ -189,7 +196,8 @@ internal static class VolcanoHalls
             if (Math.Abs(a - GateHallWaystoneA) <= 1 && Math.Abs(b - WaystoneB) <= 1) return VolcanoCell.Obsidian;
             if (Math.Abs(b) == HalfWidth - 1 && (a == RuinEnd + 3 || a == UpperEnd - 3)) return VolcanoCell.Magma;
         }
-        if (CeilingLight(a, b, h, GateHallHeight) || WallLight(a, b, h, UpperEnd)) return VolcanoCell.Ember;
+        if (WallLight(a, b, h, UpperEnd) || FloorLight(a, b, h, UpperEnd)) return VolcanoCell.Brazier;
+        if (CeilingLight(a, b, h, GateHallHeight)) return VolcanoCell.Ember;
         return Shell(site, a, b, h, y, under);
     }
 
@@ -232,6 +240,7 @@ internal static class VolcanoHalls
             open = true;
             return VolcanoCell.Lava;
         }
+        if (WallLight(a, b, h, UpperEnd)) return VolcanoCell.Brazier;
         return Shell(site, a, b, h, y, under);
     }
 
@@ -276,7 +285,9 @@ internal static class VolcanoHalls
         if (hall == Where.Outside) return VolcanoCell.None;
         var under = a <= VaultEnd && Math.Abs(b) <= HalfWidth;
         // The obsidian aisle from the balcony to the dais
-        if (h == -1 && under && b == 0 && a < VolcanoRooms.VaultDaisA - 2) return VolcanoCell.Obsidian;
+        if (h == -1 && under && b == 0 && a < VolcanoRooms.VaultDaisA - 2)
+            return a % LightSpacing == 0 ? VolcanoCell.Brazier : VolcanoCell.Obsidian;
+        if (WallLight(a, b, h, VaultEnd)) return VolcanoCell.Brazier;
         return Shell(site, a, b, h, y, under);
     }
 
@@ -284,7 +295,7 @@ internal static class VolcanoHalls
     {
         if (VolcanoShaft.OnLip(a, b)) return Balcony(h);
         if (Math.Abs(b) == PillarB && a is >= PillarStart and <= PillarEnd && (a - PillarStart) % PillarSpacing == 0)
-            return h == VaultHeight - 2 ? VolcanoCell.Ember : VolcanoCell.Basalt;
+            return h == VaultHeight - 2 ? VolcanoCell.Ember : h == LightHeight ? VolcanoCell.Brazier : VolcanoCell.Basalt;
         // The dais: an obsidian block ringed by a slab step, the heart chest on top
         var along = Math.Abs(a - VolcanoRooms.VaultDaisA);
         if (h == 0 && along <= 2 && Math.Abs(b) <= 2)
@@ -317,6 +328,9 @@ internal static class VolcanoHalls
             return VolcanoCell.Lining;
         }
         if (room == Where.Outside) return gate == Where.Shell ? VolcanoCell.Paving : VolcanoCell.None;
+        // A brazier in each side wall at head height, every few blocks
+        if (h == LightHeight && Math.Abs(b) == AntechamberHalfWidth + 1 && a >= AntechamberStart && a <= VaultEnd
+            && a % LightSpacing == LightSpacing / 2) return VolcanoCell.Brazier;
         if (h != -1 || a > VaultEnd || Math.Abs(b) > AntechamberHalfWidth) return VolcanoCell.Brick;
         return Math.Abs(a - AntechamberWaystoneA) <= 1 && Math.Abs(b - WaystoneB) <= 1 ? VolcanoCell.Obsidian : VolcanoCell.Paving;
     }

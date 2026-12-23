@@ -496,6 +496,26 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         }
     }
 
+    // A volcano dungeon's guard keeps to the halls: it chases nobody who is where no guard follows
+    // (VolcanoShaftSpawns.GuardFollows) and strolls to no such place
+    /// <inheritdoc />
+    protected override int PickTarget(CaveMob mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
+    {
+        var chased = base.PickTarget(mob, targets, deltaTime, chunks);
+        return chased >= 0 && Refuses(mob, targets[chased].Eye) ? -1 : chased;
+    }
+
+    /// <inheritdoc />
+    protected override Vector3? WanderGoalOf(CaveMob mob, IReadOnlyList<IMobTarget> targets, float deltaTime,
+        ChunkManager chunks)
+    {
+        var goal = base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        return goal is { } point && Refuses(mob, point) ? null : goal;
+    }
+
+    private static bool Refuses(CaveMob mob, Vector3 point) =>
+        mob is CinderKnight or Ashcaller && !VolcanoShaftSpawns.GuardFollows(mob.Position, point);
+
     // Whether a volcano dungeon's hall still holds one of its guards
     private bool HallGuarded(VolcanoSite site, int floor)
     {

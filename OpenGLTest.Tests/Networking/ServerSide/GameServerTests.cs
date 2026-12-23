@@ -4157,6 +4157,53 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AMobsBoneReachesAClientAsTheItemItsFlightModelAndTumbleComeFrom()
+    {
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(watcher.Server!.Value.Spawn);
+        var bone = ContentRegistry.RequireItem("bone");
+
+        // A Skeleton King's shards, launched beside the watcher (one that touches a player is spent on them) and
+        // slowly across the arena, one after another: each is spent in under a second, so one is always in the air
+        // when a snapshot goes out
+        var kings = _world.SkeletonKingManager!;
+        var from = arena.Eye + new Vector3(-2f, 0f, 2f);
+        var velocity = new Vector3(3f, 2f, 0f);
+        ThrownProjectile? launched = null;
+        var inbox = InboxOf(watcher);
+        NetEntity? carried = null;
+        var sw = Stopwatch.StartNew();
+        while (carried == null && sw.Elapsed.TotalSeconds < 30)
+        {
+            if (kings.Bones.Count == 0) launched = kings.TestLaunchShard(from, velocity);
+            Tick(0.02);
+            if (inbox.Entities?.Find(e => e.Kind == NetEntityKind.Projectile) is { Kind: NetEntityKind.Projectile } found)
+                carried = found;
+        }
+
+        Assert.NotNull(carried);
+        Assert.Equal(bone.Id, carried!.Value.ItemId);
+        var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+        try
+        {
+            mirror.GetChunkManager().Headless = true;
+            mirror.ClientMirror.ApplyNetworkEntities(inbox.Entities!);
+            var mirrored = Assert.Single(mirror.ClientMirror.Projectiles);
+
+            // The client draws the same flight model, tumbling in the plane the server's bone flies in
+            Assert.Same(bone.ThrowModel, ItemRegistry.TryGet(mirrored.ItemId)!.ThrowModel);
+            Assert.Equal(launched!.Flight, mirrored.Flight);
+            var across = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, velocity));
+            var tip = Vector3.TransformNormal(Vector3.UnitY, VoxelEngine.Content.Models.HeldModel.ToSpriteSpace * mirrored.Orientation);
+            Assert.Equal(0f, Vector3.Dot(tip, across), 3);
+        }
+        finally
+        {
+            mirror.SaveAndDispose();
+        }
+    }
+
+    [Fact]
     public void AThrowReachesTheOtherClientsEntityListTaggedWithItsThrower()
     {
         using var thrower = Connect("Thrower");
@@ -4637,6 +4684,59 @@ public sealed class GameServerTests : IDisposable
             var fell = Assert.Single(InboxOf(client).Fells);
             for (var dy = 1; dy <= 3; dy++)
                 Assert.Contains(fell.Blocks, block => block.Cell == root + new Vector3(0, dy, 0) && block.Id == oak.WoodId);
+        }
+    }
+
+    [Fact]
+    public void AWideTrunkFelledOnTheServerReachesEveryClientShellsAndAll()
+    {
+        using var feller = Connect("Feller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(feller.Server!.Value.Spawn);
+        var baobab = TreeSpeciesRegistry.Require("baobab");
+        // A three-wide trunk whose base ring is already cut: its root core alone holds a core column
+        // ringed by shells, each shell's parent the cell one step toward the core along X, else Z
+        var root = new Vector3(arena.X + 3, arena.Y, arena.Z);
+        var rootState = WoodState.Encode(WoodState.FullCube, WoodState.ParentRoot, false);
+        SetCell(root, baobab.WoodId, rootState);
+        var trunk = new Dictionary<Vector3, byte>();
+        for (var dy = 1; dy <= 3; dy++)
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dz = -1; dz <= 1; dz++)
+        {
+            var (sx, sz) = dx != 0 ? (dx, 0) : (0, dz);
+            var parent = dx == 0 && dz == 0
+                ? TreeDirections.Down
+                : Enumerable.Range(0, TreeDirections.Count).Single(d =>
+                    TreeDirections.Dx[d] == -sx && TreeDirections.Dy[d] == 0 && TreeDirections.Dz[d] == -sz);
+            trunk[root + new Vector3(dx, dy, dz)] = WoodState.Encode(WoodState.FullCube, parent, parent != TreeDirections.Down);
+        }
+        foreach (var (cell, state) in trunk)
+            SetCell(cell, baobab.WoodId, state);
+
+        _server.Operators.Add(feller.PlayerName);
+        SendModes(feller, NetPlayerFlags.Creative);
+        PumpFor(0.05);
+        // Low on the root's near face, under the shells' overhang
+        var aim = Vector3.Normalize(root + new Vector3(0.5f, 0.1f, 0.5f) - arena.Eye);
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakStart(arena.Eye, aim, root))));
+        Assert.True(AwaitResult(feller, SendWorld(feller, WorldIntent.BreakComplete(arena.Eye, aim, root))));
+
+        // The server drops the whole trunk at once and keeps the root as the stump
+        foreach (var cell in trunk.Keys)
+            Assert.Equal(BlockType.Air, CellAt(cell).Id);
+        Assert.True(TreeStump.TryFind(baobab.WoodId, rootState, out var stump));
+        Assert.Equal(stump, CellAt(root).Id);
+
+        // Every client falls the same cells with the same state bytes, so its copy is the same wide trunk
+        var sw = Stopwatch.StartNew();
+        while ((InboxOf(feller).Fells.Count == 0 || InboxOf(watcher).Fells.Count == 0) && sw.Elapsed.TotalSeconds < 5)
+            Tick(0.01);
+        foreach (var client in new[] { feller, watcher })
+        {
+            var fell = Assert.Single(InboxOf(client).Fells);
+            foreach (var (cell, state) in trunk)
+                Assert.Contains(fell.Blocks, block => block.Cell == cell && block.Id == baobab.WoodId && block.State == state);
         }
     }
 

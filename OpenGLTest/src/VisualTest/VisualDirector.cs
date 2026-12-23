@@ -150,6 +150,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "launch":
+                // A loose projectile of the item, as a mob's missile flies, to film its flight look up close
+                world.Throws.Launch(ContentRegistry.Require(step.Block!), step.Pos!.Value, step.Velocity, step.Scale);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} launch {step.Block} from {step.Pos} at {step.Velocity}");
+                Advance();
+                break;
+
             case "spawn":
                 for (var gx = 0; gx < step.GridX; gx++)
                 for (var gz = 0; gz < step.GridZ; gz++)
@@ -284,13 +291,15 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "setblock":
             {
-                // "air" clears the cell
-                var blockId = step.Block == "air" ? (ushort)0 : ContentRegistry.Require(step.Block!);
                 var cell = step.Pos!.Value;
                 var chunks = world.GetChunkManager();
                 var chunk = chunks.ChunkAt((int)cell.X, (int)cell.Y, (int)cell.Z)
                     ?? throw new InvalidOperationException($"Step {_step + 1} sets {cell}, which is not in a loaded chunk.");
-                chunk.PlaceBlockAt(cell, blockId, chunks, (byte)step.State);
+                // "air" clears the cell whatever stands there; a block only goes into a cell a placement may take
+                if (step.Block == "air")
+                    chunk.RemoveBlockAt(cell, chunks);
+                else
+                    chunk.PlaceBlockAt(cell, ContentRegistry.Require(step.Block!), chunks, (byte)step.State);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} setblock {step.Block} at {cell}");
                 Advance();
                 break;
