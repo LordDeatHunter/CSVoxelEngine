@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of crystal, a fused aspect (its glow from items_emissive/orb_crystal.png)
+  "name": "Crystal Orb",
+  "description": "Glowing shards that split. Set it in a spell circle.",
+  "rarity": "uncommon",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_crystal.png"
+}

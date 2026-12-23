@@ -504,6 +504,233 @@
     },
     "washed_gold": {
       "metal": 12
+    },
+    "orb_empty": {
+      "mirror": 12,
+      "light": 8,
+      "earth": 4
+    },
+    "greater_orb_empty": {
+      "mirror": 12,
+      "light": 8,
+      "metal": 8,
+      "earth": 4
+    },
+    "orb_air": {
+      "air": 16,
+      "mirror": 4
+    },
+    "greater_orb_air": {
+      "air": 16,
+      "air+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_blood": {
+      "blood": 16,
+      "mirror": 4
+    },
+    "greater_orb_blood": {
+      "blood": 16,
+      "blood+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_earth": {
+      "earth": 16,
+      "mirror": 4
+    },
+    "greater_orb_earth": {
+      "earth": 16,
+      "earth+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_echo": {
+      "echo": 16,
+      "mirror": 4
+    },
+    "greater_orb_echo": {
+      "echo": 16,
+      "echo+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_fire": {
+      "fire": 16,
+      "mirror": 4
+    },
+    "greater_orb_fire": {
+      "fire": 16,
+      "fire+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_frost": {
+      "frost": 16,
+      "mirror": 4
+    },
+    "greater_orb_frost": {
+      "frost": 16,
+      "frost+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_gravity": {
+      "gravity": 16,
+      "mirror": 4
+    },
+    "greater_orb_gravity": {
+      "gravity": 16,
+      "gravity+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_growth": {
+      "growth": 16,
+      "mirror": 4
+    },
+    "greater_orb_growth": {
+      "growth": 16,
+      "growth+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_hunger": {
+      "hunger": 16,
+      "mirror": 4
+    },
+    "greater_orb_hunger": {
+      "hunger": 16,
+      "hunger+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_light": {
+      "light": 16,
+      "mirror": 4
+    },
+    "greater_orb_light": {
+      "light": 16,
+      "light+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_metal": {
+      "metal": 16,
+      "mirror": 4
+    },
+    "greater_orb_metal": {
+      "metal": 4,
+      "metal+": 8,
+      "mirror": 4
+    },
+    "orb_mirror": {
+      "mirror": 4
+    },
+    "greater_orb_mirror": {
+      "mirror": 4,
+      "mirror+": 8,
+      "metal": 4
+    },
+    "orb_soul": {
+      "soul": 16,
+      "mirror": 4
+    },
+    "greater_orb_soul": {
+      "soul": 16,
+      "soul+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_storm": {
+      "storm": 16,
+      "mirror": 4
+    },
+    "greater_orb_storm": {
+      "storm": 16,
+      "storm+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_time": {
+      "time": 16,
+      "mirror": 4
+    },
+    "greater_orb_time": {
+      "time": 16,
+      "time+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_void": {
+      "void": 16,
+      "mirror": 4
+    },
+    "greater_orb_void": {
+      "void": 16,
+      "void+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_water": {
+      "water": 16,
+      "mirror": 4
+    },
+    "greater_orb_water": {
+      "water": 16,
+      "water+": 8,
+      "mirror": 4,
+      "metal": 4
+    },
+    "orb_blizzard": {
+      "frost": 12,
+      "air": 12,
+      "mirror": 4
+    },
+    "orb_crystal": {
+      "earth": 12,
+      "light": 12,
+      "mirror": 4
+    },
+    "orb_eclipse": {
+      "blood": 12,
+      "void": 12,
+      "mirror": 4
+    },
+    "orb_magma": {
+      "fire": 12,
+      "earth": 12,
+      "mirror": 4
+    },
+    "orb_mud": {
+      "water": 12,
+      "earth": 12,
+      "mirror": 4
+    },
+    "orb_plasma": {
+      "fire": 12,
+      "storm": 12,
+      "mirror": 4
+    },
+    "orb_prism": {
+      "light": 12,
+      "mirror": 4
+    },
+    "orb_rot": {
+      "blood": 12,
+      "growth": 12,
+      "mirror": 4
+    },
+    "orb_steam": {
+      "fire": 12,
+      "water": 12,
+      "mirror": 4
+    },
+    "orb_tempest": {
+      "storm": 12,
+      "air": 12,
+      "mirror": 4
     }
   }
 }

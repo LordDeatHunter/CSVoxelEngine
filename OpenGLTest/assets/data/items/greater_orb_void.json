@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of void (its glow from items_emissive/greater_orb_void.png)
+  "name": "Greater Void Orb",
+  "description": "Pulls everything into a point. Greater: pulls through walls.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_void.png"
+}

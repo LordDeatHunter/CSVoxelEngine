@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of blood, a aspect (its glow from items_emissive/orb_blood.png)
+  "name": "Blood Orb",
+  "description": "Paid in health; hits hard and heals. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_blood.png"
+}

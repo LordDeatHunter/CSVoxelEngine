@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of echo, a aspect (its glow from items_emissive/orb_echo.png)
+  "name": "Echo Orb",
+  "description": "Sound: rings through walls. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_echo.png"
+}

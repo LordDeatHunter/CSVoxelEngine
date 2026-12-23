@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of plasma, a fused aspect (its glow from items_emissive/orb_plasma.png)
+  "name": "Plasma Orb",
+  "description": "Fire that jumps between targets. Set it in a spell circle.",
+  "rarity": "uncommon",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_plasma.png"
+}

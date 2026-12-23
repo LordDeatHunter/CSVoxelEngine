@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of blood (its glow from items_emissive/greater_orb_blood.png)
+  "name": "Greater Blood Orb",
+  "description": "Paid in health; hits hard and heals. Greater: leaves its target bleeding.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_blood.png"
+}

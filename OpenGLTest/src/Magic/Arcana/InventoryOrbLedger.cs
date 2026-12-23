@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using VoxelEngine.Content;
 using VoxelEngine.UI.InventoryPanel;
@@ -7,19 +6,17 @@ namespace VoxelEngine.Magic.Arcana;
 
 /// <summary>
 /// An <see cref="IOrbLedger"/> over a player's <see cref="Inventory"/>: orbs are stackable items found by name
-/// (<see cref="OrbItem.ItemName"/>). An orb whose item does not exist (none ship yet) counts as none held and never fits,
-/// so a bind that needs it is refused rather than half done.
+/// (<see cref="OrbItem.ItemName"/>). An orb whose item does not exist (a greater fused orb has none) counts as none held
+/// and never fits, so a bind that needs it is refused rather than half done.
 /// </summary>
-public sealed class InventoryOrbLedger(Inventory inventory, Func<OrbItem, ushort?>? idOf = null) : IOrbLedger
+public sealed class InventoryOrbLedger(Inventory inventory) : IOrbLedger
 {
-    private readonly Func<OrbItem, ushort?> _idOf = idOf ?? DefaultId;
-
     /// <summary>This run's item id for <paramref name="orb"/>, or null when no such item is loaded.</summary>
-    public static ushort? DefaultId(OrbItem orb) =>
+    public static ushort? IdOf(OrbItem orb) =>
         ContentRegistry.TryResolveItem(orb.ItemName, out var id) ? id : null;
 
     /// <inheritdoc/>
-    public int CountOf(OrbItem orb) => _idOf(orb) is { } id ? inventory.CountFor(id) : 0;
+    public int CountOf(OrbItem orb) => IdOf(orb) is { } id ? inventory.CountFor(id) : 0;
 
     /// <inheritdoc/>
     public bool Fits(IReadOnlyDictionary<OrbItem, int> delta)
@@ -28,7 +25,7 @@ public sealed class InventoryOrbLedger(Inventory inventory, Func<OrbItem, ushort
         foreach (var (orb, change) in delta)
         {
             if (change == 0) continue;
-            if (_idOf(orb) is not { } id || Inventory.CategoryOf(id) is not { } category
+            if (IdOf(orb) is not { } id || Inventory.CategoryOf(id) is not { } category
                 || category is InventoryCategory.Tools or InventoryCategory.Gear) return false;
             if (change < 0 && inventory.CountFor(id) < -change) return false;
             net[category] = net.GetValueOrDefault(category) + change;
@@ -43,8 +40,8 @@ public sealed class InventoryOrbLedger(Inventory inventory, Func<OrbItem, ushort
     {
         // Takes first, so the gives land in the room they free
         foreach (var (orb, change) in delta)
-            if (change < 0) inventory.Remove(_idOf(orb)!.Value, -change);
+            if (change < 0) inventory.Remove(IdOf(orb)!.Value, -change);
         foreach (var (orb, change) in delta)
-            if (change > 0) inventory.Add(_idOf(orb)!.Value, change, autoEquip: false);
+            if (change > 0) inventory.Add(IdOf(orb)!.Value, change, autoEquip: false);
     }
 }

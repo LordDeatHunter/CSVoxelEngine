@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of frost (its glow from items_emissive/greater_orb_frost.png)
+  "name": "Greater Frost Orb",
+  "description": "Chills and freezes. Greater: freezes a mob solid.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_frost.png"
+}

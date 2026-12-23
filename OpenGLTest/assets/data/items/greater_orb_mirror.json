@@ -1,0 +1,8 @@
+{
+  // A filled greater orb of mirror (its glow from items_emissive/greater_orb_mirror.png)
+  "name": "Greater Mirror Orb",
+  "description": "Bounces and splits spells. Greater: splits what it bounces.",
+  "rarity": "rare",
+  "emissive": 1.5,
+  "texture": "assets/textures/items/greater_orb_mirror.png"
+}

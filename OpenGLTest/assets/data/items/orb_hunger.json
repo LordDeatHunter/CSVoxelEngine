@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of hunger, a aspect (its glow from items_emissive/orb_hunger.png)
+  "name": "Hunger Orb",
+  "description": "Grows by eating; turns on you if starved. Set it in a spell circle.",
+  "rarity": "common",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_hunger.png"
+}

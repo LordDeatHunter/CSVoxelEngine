@@ -1,0 +1,8 @@
+{
+  // A filled arcana orb of prism, a fused aspect (its glow from items_emissive/orb_prism.png)
+  "name": "Prism Orb",
+  "description": "Light split into many beams. Set it in a spell circle.",
+  "rarity": "uncommon",
+  "emissive": 1.0,
+  "texture": "assets/textures/items/orb_prism.png"
+}

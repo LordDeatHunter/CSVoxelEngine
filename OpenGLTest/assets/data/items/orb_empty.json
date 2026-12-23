@@ -1,0 +1,8 @@
+{
+  // An empty arcana orb: the alembic fills it with one aspect's gas. Binding a circle to a staff spends filled orbs and
+  // gives these back (CircleBinding), so they stack by count in the misc pool like any plain item. See docs/agents/arcana.md.
+  "name": "Empty Orb",
+  "description": "A glass orb, ready to hold one aspect's gas.",
+  "rarity": "common",
+  "texture": "assets/textures/items/orb_empty.png"
+}

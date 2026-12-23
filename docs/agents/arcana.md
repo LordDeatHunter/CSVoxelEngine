@@ -214,23 +214,34 @@ longer hold.
 
 ## Orbs
 
-Item names (owned by the alembic session, which adds the items and their art): `orb_empty`, `orb_<aspect>`,
-`greater_orb_empty`, `greater_orb_<aspect>`, and a partly filled `orb_partial` / `greater_orb_partial`. `OrbItem`
-names them and gives the capacity (`OrbCapacity`, `GreaterOrbCapacity`).
+The orb items ship as plain items in `assets/data/items/`: `orb_empty`, `orb_<aspect>` for all 27 aspects (base and
+fused), `greater_orb_empty` and `greater_orb_<aspect>` for the 17 base aspects (no greater fused orb exists: a circle
+that needs one is refused for missing orbs, outside creative). The filled ones glow (`emissive`) through their masks in
+`textures/items_emissive/`, which the loader finds by sprite name. The art comes from `tools/generate-arcana-orbs.py`
+(see "Arcana art" in `spells-and-effects.md`). `OrbItem` names them and gives the capacity (`OrbCapacity`,
+`GreaterOrbCapacity`).
 
 **Storage decision:** a full orb is its own stackable item id per kind (about 56 ids out of 65,535), so full and empty
 orbs stack by count in the misc pool, show in the inventory with no new UI, cost nothing per stack, and a bind is plain
 count arithmetic. A partly filled orb is a tool instance (`orb_partial`) carrying `OrbFillComponent` (aspect and
 amount, saved as `ToolData.Orb`), because only instances carry stack components; when a pour fills it (`OrbPour.Full`)
-the caller swaps it for the full item. `OrbFilling.Pour(fill, tier, gas, amount)` takes only its own aspect at its own tier, never past
-capacity, and returns what it took.
+the caller swaps it for the full item. `OrbFilling.Pour(fill, tier, gas, amount)` takes only its own aspect at its own
+tier, never past capacity, and returns what it took.
+
+**Left for the orb table session:** the partly filled orb's items (`orb_partial`, `greater_orb_partial`) are not added
+yet, because they need a per-stack icon: `textures/arcana/orb_fill.png` holds 5 gray fill levels (32x32 frames,
+registered on `orb_empty.png` and two texels higher on the greater one, glint left clear) to tint with the aspect's `ColorSrgb` and draw over the empty orb at
+frame `ceil(Amount * 5 / Capacity) - 1`. The icon path draws one fixed sprite per item id, so that session adds the
+items (as tool instances, so they carry `OrbFillComponent`; the save codec already round-trips it) and teaches the
+item icon to draw a stack's fill layer.
 
 **The bind:** `CircleBinding.TryBind(staff, current, slot, circle, study, ledger, creative, out result)` checks, in
 order, the staff (`NotAnArcanaStaff`, `NoSuchSlot`, its limits), that every orb is learned (`NotLearned`), that the
 ledger holds one filled orb per placed orb (`MissingOrbs`) and has room for the empties given back (`NoRoom`), then
 spends the filled orbs and gives back one empty orb of the same tier for each. Creative skips the study and the orbs.
 A refused bind changes nothing. `IOrbLedger` is what holds the orbs; `InventoryOrbLedger` is the inventory's, mapping
-orb items to ids through `ContentRegistry` (an orb with no item yet is simply missing).
+orb items to ids through `ContentRegistry` (an orb with no item is simply missing). The bind takes before it gives,
+so a full misc pool still binds: the empties land in the room the filled orbs free.
 
 ## Multiplayer
 

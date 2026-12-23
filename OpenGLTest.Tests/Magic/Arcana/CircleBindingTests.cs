@@ -144,28 +144,55 @@ public sealed class CircleBindingTests
     }
 
     [Fact]
-    public void AFullInventoryRefusesABindThatWouldOverflowIt()
+    public void AnInventoryBindSwapsRealOrbItemsEvenWhenItsPoolIsFull()
     {
-        // Stand-ins for the orb items, which ship with the alembic session: two misc items as filled and empty orbs
-        var misc = ItemRegistry.All.Where(i => i is not BlockItem && Inventory.CategoryOf(i.Id) == InventoryCategory.Misc)
-            .Select(i => i.Id).Take(2).ToArray();
         var heart = new ArcanaOrb(Catalog.Base[0]);
-        ushort? IdOf(OrbItem orb) => orb.IsEmpty ? misc[1] : orb == OrbItem.Filled(heart) ? misc[0] : null;
-
+        var ring = new ArcanaOrb(Catalog.Base[1], 2);
+        var circle = SpellCircle.Empty.WithHeart(heart).With(0, ring);
+        var filled = InventoryOrbLedger.IdOf(OrbItem.Filled(heart))!.Value;
+        var greater = InventoryOrbLedger.IdOf(OrbItem.Filled(ring))!.Value;
         var inventory = Inventory.Empty();
-        var ledger = new InventoryOrbLedger(inventory, IdOf);
-        var circle = SpellCircle.Empty.WithHeart(heart);
+        var ledger = new InventoryOrbLedger(inventory);
         Assert.Equal(CircleVerdict.MissingOrbs,
-            CircleBinding.TryBind(Crystal, default, 0, circle, Knowing(heart), ledger, false, out _));
-        inventory.Add(misc[0], 1);
-        Assert.Equal(CircleVerdict.Ok, CircleBinding.TryBind(Crystal, default, 0, circle, Knowing(heart), ledger, false, out _));
-        Assert.Equal(0, inventory.CountFor(misc[0]));
-        Assert.Equal(1, inventory.CountFor(misc[1]));
+            CircleBinding.TryBind(Crystal, default, 0, circle, Knowing(heart, ring), ledger, false, out _));
 
-        // An orb whose item does not exist never binds
-        var unknown = new InventoryOrbLedger(inventory, _ => null);
-        Assert.Equal(CircleVerdict.MissingOrbs,
-            CircleBinding.TryBind(Crystal, default, 0, circle, Knowing(heart), unknown, false, out _));
+        // The pool full to the last unit: the bind takes before it gives, so the empties land in the room it frees
+        Assert.True(inventory.Add(filled, 1, autoEquip: false));
+        Assert.True(inventory.Add(greater, 1, autoEquip: false));
+        var category = Inventory.CategoryOf(filled)!.Value;
+        var room = Inventory.CapacityOf(category) - inventory.UsedOf(category);
+        Assert.True(inventory.Add(filled, room, autoEquip: false));
+        Assert.Equal(CircleVerdict.Ok,
+            CircleBinding.TryBind(Crystal, default, 0, circle, Knowing(heart, ring), ledger, false, out _));
+        Assert.Equal(room, inventory.CountFor(filled));
+        Assert.Equal(0, inventory.CountFor(greater));
+        Assert.Equal(1, inventory.CountFor(InventoryOrbLedger.IdOf(OrbItem.Empty(1))!.Value));
+        Assert.Equal(1, inventory.CountFor(InventoryOrbLedger.IdOf(OrbItem.Empty(2))!.Value));
+        Assert.Equal(Inventory.CapacityOf(category), inventory.UsedOf(category));
+    }
+
+    [Fact]
+    public void EveryOrbACircleCanHoldIsAStackableItemExceptAGreaterFusion()
+    {
+        var orbs = Catalog.All.SelectMany(a => new[] { OrbItem.Filled(new ArcanaOrb(a)), OrbItem.Filled(new ArcanaOrb(a, 2)) })
+            .Append(OrbItem.Empty(1)).Append(OrbItem.Empty(2));
+        foreach (var orb in orbs)
+        {
+            var id = InventoryOrbLedger.IdOf(orb);
+            if (orb.Aspect is { IsFused: true } && orb.Tier == 2)
+            {
+                // No greater fused orb exists: a bind that needs one is refused, never half done
+                Assert.Null(id);
+                continue;
+            }
+            Assert.True(id.HasValue, orb.ItemName);
+            Assert.False(Inventory.IsInstanceKind(id.Value), orb.ItemName);
+        }
+        var fused = new ArcanaOrb(Catalog.Fused[0], 2);
+        var inventory = Inventory.Empty();
+        Assert.Equal(CircleVerdict.MissingOrbs, CircleBinding.TryBind(Crystal, default, 0,
+            SpellCircle.Of(Catalog.Base[0]).With(0, fused), Knowing(new ArcanaOrb(Catalog.Base[0], 2), fused),
+            new InventoryOrbLedger(inventory), false, out _));
     }
 
     [Fact]
