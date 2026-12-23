@@ -1,8 +1,8 @@
 """Deterministic generator of the frostburn item sprites (placeholder art, listed in USER_TODO.md).
 
-Writes, under OpenGLTest/assets/textures/items: frostburn_shard, refined_frostburn, rime_amulet and the five
+Writes, under OpenGLTest/assets/textures/items: frostburn_shard, refined_frostburn and the five
 rimesteel_<piece> armor icons. Frostburn is cold fire, one six-step ramp from a violet-black through deep blue to an
-icy cyan-white. The shard and the amulet are faceted polygons banded with that ramp (hot tip, cold base); the ingot is
+icy cyan-white. The shard is a faceted polygon banded with that ramp (hot tip, cold base); the ingot is
 the refined vulcanite ingot repainted by rank; each rimesteel piece is its steel icon repainted pale (steel by rank
 onto the pale ramp, straps and rivets by rank onto the frostburn ramp, so the rivets glow as gems) with a few cracks
 spreading from those gems, cold fire behind them: an icy core two texels across inside a violet-blue rim.
@@ -54,25 +54,6 @@ def shard():
     facet(image, [(10, 28), (15, 8), (19, 2), (18, 28)], 2, 28, (5, 5, 4, 4, 3, 3, 2), 2)
     facet(image, [(18, 28), (19, 2), (23, 11), (23, 28)], 2, 28, (4, 4, 3, 2, 2, 1, 1), 2)
     return art.outline(image, INK)
-
-
-def amulet():
-    image = Image.new("RGBA", (32, 32), art.CLEAR)
-    px = image.load()
-    # the chain: two runs of pale links falling to the bail
-    for i in range(7):
-        shade = PALE_STEEL[5 if i % 2 == 0 else 3]
-        px[11 + i // 2, 1 + i] = shade
-        px[20 - i // 2, 1 + i] = shade
-    draw = ImageDraw.Draw(image)
-    draw.rectangle([14, 8, 17, 10], fill=PALE_STEEL[5])   # the bail
-    draw.rectangle([15, 9, 16, 9], fill=PALE_STEEL[1])
-    draw.polygon([(15, 11), (16, 11), (24, 19), (16, 30), (15, 30), (7, 19)], fill=PALE_STEEL[4])
-    draw.polygon([(15, 11), (7, 19), (15, 30), (15, 27), (10, 19), (15, 14)], fill=PALE_STEEL[6])
-    draw.polygon([(16, 27), (16, 30), (24, 19), (21, 19)], fill=PALE_STEEL[2])
-    facet(image, [(15, 14), (15, 27), (10, 19)], 14, 27, (5, 4, 3, 2), 1)
-    facet(image, [(16, 14), (16, 27), (21, 19)], 14, 27, (4, 3, 2, 1), 1)
-    return art.outline(image, PALE_STEEL[0])
 
 
 def warm(color):
@@ -163,7 +144,6 @@ def outputs():
     images = {
         "frostburn_shard": shard(),
         "refined_frostburn": art.recolor(art.load(art.ITEMS, "vulcanite_ingot"), FROST),
-        "rime_amulet": amulet(),
     }
     for piece in CRACKS:
         images["rimesteel_" + piece] = rimesteel(piece)

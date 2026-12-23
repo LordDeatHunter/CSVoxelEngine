@@ -153,6 +153,14 @@ def bluish(min_lead, min_luma):
 
 
 # (folder, texture, rule). Blocks name their atlas tile; items their sprite.
+# Restrict the charms to their luminous inlays so brass, leather and chain stay unlit.
+CHARM_FIRE = {(224, 92, 59), (255, 147, 80), (255, 215, 123), (255, 245, 200)}
+
+
+def charm_fire(r, g, b):
+    return (r, g, b) in CHARM_FIRE
+
+
 RED_EYES = fiery(150, 80)
 
 MASKS = [
@@ -180,11 +188,11 @@ MASKS = [
     ("blocks", "waystone_volcano_runes_upper", lambda r, g, b: r >= 180),
     ("items", "ember_heart", warm(140)),
     ("items", "ember_shard", warm(120)),
-    ("items", "ember_charm", fiery(190, 150)),
-    ("items", "fire_charm", fiery(190, 150)),
+    ("items", "ember_charm", charm_fire),
+    ("items", "fire_charm", charm_fire),
     ("items", "firebolt", warm(60)),
     ("items", "wisp_ember", warm(60)),
-    ("items", "wisp_charm", warm(140)),
+    ("items", "wisp_charm", charm_fire),
     ("items", "crystal_staff", bluish(40, 120)),
     ("items", "lava_bucket", warm(110, 90)),
     ("items", "wooden_staff", bright(185)),

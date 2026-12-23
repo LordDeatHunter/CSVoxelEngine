@@ -432,20 +432,19 @@ tools/                                # asset generators: models, animation clip
                                       #   iron sprites onto a fixed ember ramp, on the vulcanite script's PNG code; USER_TODO.md; --check
   generate-log-inner-tiles.py         # deterministic placeholder hollow_<species>_log_inner tiles for the logs with no hollow
                                       #   log (a split log's cut face): oak's inner tile with its ramp swapped for each end tile's; USER_TODO.md
-  generate-gear-recipes-sprites.py    # deterministic placeholder hot_steel_chain, copper_hammer and copper_hammer_head:
-                                      #   palette swaps of steel_chain and the bronze hammer onto fixed ramps; USER_TODO.md
+  generate-gear-recipes-sprites.py    # deterministic placeholder copper_hammer and copper_hammer_head:
+                                      #   palette swaps of the bronze hammer onto fixed ramps; USER_TODO.md
   generate-progression-sprites.py     # original galena, argentite, gold, cassiterite and cinnabar tiles and available ore items,
                                       #   plus five-shade swaps for progression gear and materials
   progression_art_common.py           # shared by the progression overhaul's art scripts below: texture paths, hex ramps,
                                       #   the luminance-rank recolor, the ASCII painter, the one-texel outline, --check
   generate-chest-ring-sprites.py      # deterministic placeholder ring_of_* sprites: the hand-drawn tin_ring band repainted
                                       #   per metal, with a stone, studs or an engraving stamped on; USER_TODO.md; --check
-  generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot, rime amulet and rimesteel armor
+  generate-frostburn-sprites.py       # deterministic placeholder frostburn shard, ingot and rimesteel armor
                                       #   icons (the steel icons repainted pale, cracks of cold fire from their gems); USER_TODO.md; --check
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
-  generate-metal-chain-sprites.py     # deterministic placeholder <metal>_chain sprites, one shape in six ingot ramps;
-                                      #   USER_TODO.md; --check
+  generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
   generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
                                       #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
@@ -479,14 +478,8 @@ tools/                                # asset generators: models, animation clip
   generate-charred-bricks-tile.py     # placeholder charred bricks: the tower bricks' courses on the charred stone's ramp
   generate-poi-ruin-tiles.py          # deterministic placeholder porous bone_block (5 colors), tattered_canvas (8), goblin_bedroll
                                       #   (7) and chieftain_bedroll (6) tiles of the places of interest; USER_TODO.md
-  generate-catacomb-relic-sprite.py   # deterministic placeholder sprite of the saint's knucklebone, the catacombs' relic
-                                      #   (10 colors); USER_TODO.md
   generate-dungeon-map-icons.py       # deterministic placeholder map pin of the goblin hideout (ui/map/hideout.png, 9 colors);
                                       #   USER_TODO.md
-  generate-forge-relic-sprite.py      # deterministic placeholder sprite of the Forgefather's Signet, the deep forge hall's
-                                      #   relic (10 colors); USER_TODO.md
-  generate-citadel-relic-sprite.py    # deterministic placeholder sprite of the Windwalker's Pendant, the sky citadel's relic
-                                      #   (8 colors); USER_TODO.md
   arcana_art_common.py                # shared by the generate-arcana-* scripts: the aspect color table, the five-swatch
                                       #   ramps, the ASCII pixel-map painter (one-texel ink contour) and the PNG writer
   generate-arcana-aspect-icons.py     # the 27 aspect glyphs (textures/arcana/aspects/), hand-placed 16x16 pixel maps
@@ -504,7 +497,6 @@ tools/                                # asset generators: models, animation clip
   generate-apple-tree-tiles.py        # placeholder apple_leaves (the sky oak's leaves with apples set in) and hanging_apple
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
-  generate-saddle-icon.py             # placeholder saddle icon, drawn as a letter grid; USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check
   generate-bloom-scenario.py          # writes visual-examples/bloom.json: a setblock-built obsidian stage in the sky holding
@@ -513,7 +505,7 @@ tools/                                # asset generators: models, animation clip
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
   generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
-  generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt, the wisp ember and the wisp charm; --check
+  generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt and the wisp ember; --check
   generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette
                                       #   (mold_saw.png, input to generate-mold-models.ps1); USER_TODO.md

@@ -3,11 +3,8 @@
 Writes under OpenGLTest/assets/textures/items/:
     firebolt.png     the bolt a fire wisp casts: a fireball whose flames swirl round a white-hot core
     wisp_ember.png   the ember at a wisp's heart: a flame with a second small tongue and a few sparks
-    wisp_charm.png   the wisp charm: an ember set in a copper ring on a leather cord
 
-Each is drawn at the full 32x32 from shapes (a texel is tested at its center), in flat bands of one shared palette of
-twelve colors, and then outlined: a six-step fire ramp, a copper ramp, two leathers and the dark of the charm's
-outline. No sprite uses more than nine of them (the counts are printed). The PNG encoder and the write/--check routine
+Both sprites use six fire shades. The PNG encoder and the write/--check routine
 are the hell mobs' generator's (tools/generate-hell-mob-models.py). The sprites glow through the masks
 tools/generate-emissive-masks.py derives from them, so run that after this one. Run from the repo root:
     python -I tools/generate-fire-wisp-sprites.py           (writes the files)
@@ -31,12 +28,6 @@ PALETTE = {
     "O": (251, 140, 42),
     "y": (253, 194, 60),
     "w": (255, 248, 220),
-    "#": (46, 28, 22),
-    "c": (116, 60, 32),
-    "C": (182, 106, 56),
-    "H": (234, 164, 98),
-    "l": (112, 76, 46),
-    "L": (160, 116, 74),
 }
 
 FIRE = "roOyw"
@@ -119,38 +110,7 @@ def firebolt():
     return outlined(grid, "D")
 
 
-def wisp_charm():
-    ring_x, ring_y, outer, inner = 16.0, 21.5, 7.4, 4.7
-
-    def cord(x, y):
-        dx, dy = (x - 16.0) / 6.6, (y - 8.4) / 6.2
-        if y > 13.6 or abs(math.hypot(dx, dy) - 1) > 0.15:
-            return None
-        return "L" if dx + dy < -0.5 else "l"
-
-    def pendant(x, y):
-        dx, dy = x - ring_x, y - ring_y
-        radius = math.hypot(dx, dy)
-        if radius > outer:
-            # The bail that hangs the ring on the cord
-            return "C" if abs(x - 16.0) < 1.2 and 12.6 < y < 14.6 else None
-        if radius > inner:
-            lit = (-dx - dy) / (radius * math.sqrt(2))
-            if radius < inner + 0.9:
-                return "c"
-            return "H" if lit > 0.5 else "c" if lit < -0.45 else "C"
-        heart = math.hypot(dx + 1.0, dy + 1.0)
-        if radius > inner - 0.9 and dx + dy > 0:
-            return "r"
-        return "w" if heart < 1.3 else "y" if heart < 2.6 else "O" if heart < 4.0 else "o"
-
-    grid = empty()
-    fill(grid, cord)
-    fill(grid, pendant)
-    return outlined(grid, "#")
-
-
-SPRITES = {"firebolt": firebolt, "wisp_ember": wisp_ember, "wisp_charm": wisp_charm}
+SPRITES = {"firebolt": firebolt, "wisp_ember": wisp_ember}
 
 
 def outputs():
