@@ -1,0 +1,43 @@
+{
+    // The ore crate filled only to its rim (models/block/ore_crate.json with the heap dug down): the box, a level bed
+    // of ore and one lump on it, 10 px tall. The second stage of an ore crate block.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [1, 0, 1],
+            "to": [15, 8, 15],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#side" },
+                "down": { "texture": "#inside" }
+            }
+        },
+        {
+            "from": [2, 8, 2],
+            "to": [14, 8.5, 14],
+            "faces": {
+                "north": { "texture": "#ore" },
+                "south": { "texture": "#ore" },
+                "west": { "texture": "#ore" },
+                "east": { "texture": "#ore" },
+                "up": { "texture": "#ore" }
+            }
+        },
+        {
+            "from": [5, 8.5, 6],
+            "to": [10, 10, 11],
+            "faces": {
+                "north": { "texture": "#ore" },
+                "south": { "texture": "#ore" },
+                "west": { "texture": "#ore" },
+                "east": { "texture": "#ore" },
+                "up": { "texture": "#ore" }
+            }
+        }
+    ]
+}

@@ -61,7 +61,10 @@ internal static class LootTableCompiler
                 Chance = poolDefinition.Chance ?? 1f,
                 MinY = poolDefinition.MinY ?? int.MinValue,
                 MaxY = poolDefinition.MaxY ?? int.MaxValue,
+                State = poolDefinition.State ?? LootTable.Pool.AnyState,
             };
+            if (poolDefinition.State is < 0 or > byte.MaxValue)
+                throw new InvalidOperationException($"Loot table '{path}' has a pool whose state is not a byte (0..255).");
             if (pool.MinY > pool.MaxY)
                 throw new InvalidOperationException($"Loot table '{path}' has a pool whose minY is above its maxY.");
             ReadRolls(poolDefinition.Rolls, pool, path);

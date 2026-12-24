@@ -424,7 +424,16 @@ internal static class ChunkTerrainFill
         // before the dens and the rooms, which own their cells. Cave life, so a lake plan's probe skips it; Dynamic
         // only, so a Legacy world keeps generating exactly what it did
         if (generateLakes && CaveLifeConfig.Enabled && WorldSeed.Profile == WorldGenProfile.Dynamic && Admits(stampGates, CaveDressing.WriteBand(column), lowerBoundY))
+        {
             CaveDressing.Stamp(blocks, column, caves, worldX0, lowerBoundY, worldZ0);
+            // The crates on the cave floors, after the pots: they stand only in cells the dressing left open
+            if (CrateConfig.Enabled)
+            {
+                var state = chunk.StateArray;
+                CaveCrates.Stamp(blocks, ref state, column, caves, worldX0, lowerBoundY, worldZ0);
+                chunk.StateArray = state;
+            }
+        }
         timer?.Mark(Stage.CaveDressing);
 
         // The desert sinkholes, after the cave palette, the strata and the cave dressing, so their banded walls keep

@@ -3,7 +3,7 @@
   "kind": "room",
   "set": "hideout",
   "weight": 1.0,
-  "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab"},
+  "palette": {"d": "dirt", "k": "cobblestone", "p": "oak_planks", "g": "gravel", "P": {"block": "oak_support_beam", "facing": "up"}, "b": "goblin_bedroll", "B": "chieftain_bedroll", "C": {"block": "hideout_chest", "facing": "south"}, "S": {"block": "hideout_stash_chest", "facing": "south"}, "L": "lantern", "f": "oak_fence", "t": "oak_planks_slab", "x": "bone_pile", "r": "branch_pile", "s": "oak_planks_slab", "W": {"block": "wooden_crate", "facing": "north"}, "R": "provision_barrel"},
   "doors": [{"side": "north", "offset": 4}, {"side": "east", "offset": 4}],
   "doorWidth": 3,
   "doorHeight": 3,
@@ -26,7 +26,7 @@
       "k.......d",
       "k.......d",
       "d.......d",
-      "d.p....pd",
+      "d.pR..Wpd",
       "kPpp..CPd",
       "kdddddddd"
     ],

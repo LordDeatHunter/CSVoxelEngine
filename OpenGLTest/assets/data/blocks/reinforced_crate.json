@@ -1,0 +1,14 @@
+{
+  // An iron-banded strongbox of a crate: rare, more than twice as hard as the wooden one and holding better
+  // (loot/reinforced_crate.json). The wooden crate's rules and model in its own tiles; its lid is nailed down, so it
+  // has no open state.
+  "name": "Reinforced Crate",
+  "model": { "parent": "block/crate", "textures": {"side": "crate_reinforced_side", "front": "crate_reinforced_side", "top": "crate_reinforced_top", "inside": "crate_inside"} },
+  "facing": "horizontal",
+  "hardness": 14,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] }
+}

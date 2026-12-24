@@ -1,0 +1,55 @@
+{
+    // An open box heaped with raw ore: an 8 px tall, 14 px wide box and three tiers of ore rising out of it, 13.5 px
+    // tall in all. One model for every ore: a block names the heap's tile as #ore (the box is #side and #inside).
+    // UVs are the defaults, so the box's side shows rows 16..31 of #side.
+    "textures": {
+        "particle": "#side"
+    },
+    "elements": [
+        {
+            "from": [1, 0, 1],
+            "to": [15, 8, 15],
+            "faces": {
+                "north": { "texture": "#side" },
+                "south": { "texture": "#side" },
+                "west": { "texture": "#side" },
+                "east": { "texture": "#side" },
+                "up": { "texture": "#side" },
+                "down": { "texture": "#inside" }
+            }
+        },
+        {
+            "from": [2, 8, 2],
+            "to": [14, 10, 14],
+            "faces": {
+                "north": { "texture": "#ore" },
+                "south": { "texture": "#ore" },
+                "west": { "texture": "#ore" },
+                "east": { "texture": "#ore" },
+                "up": { "texture": "#ore" }
+            }
+        },
+        {
+            "from": [4, 10, 3],
+            "to": [12, 12, 11],
+            "faces": {
+                "north": { "texture": "#ore" },
+                "south": { "texture": "#ore" },
+                "west": { "texture": "#ore" },
+                "east": { "texture": "#ore" },
+                "up": { "texture": "#ore" }
+            }
+        },
+        {
+            "from": [6, 12, 5],
+            "to": [10, 13.5, 9],
+            "faces": {
+                "north": { "texture": "#ore" },
+                "south": { "texture": "#ore" },
+                "west": { "texture": "#ore" },
+                "east": { "texture": "#ore" },
+                "up": { "texture": "#ore" }
+            }
+        }
+    ]
+}

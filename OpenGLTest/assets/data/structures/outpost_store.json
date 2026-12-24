@@ -10,7 +10,10 @@
     "f": "oak_fence",
     "w": "cobweb",
     "L": "lantern",
-    "C": {"block": "outpost_chest", "facing": "south"}
+    "C": {"block": "outpost_chest", "facing": "south"},
+    "O": "ore_crate_coal",
+    "W": {"block": "wooden_crate", "facing": "south"},
+    "B": "provision_barrel"
   },
   "layers": [
     [
@@ -24,11 +27,11 @@
     ],
     [
       "PfffffP",
-      "f.pp..f",
-      "f.p..Cf",
+      "f.pOO.f",
+      "f.W..Cf",
       "......f",
-      ".....pf",
-      "f...ppf",
+      ".....Bf",
+      "f...OWf",
       "P.....P"
     ],
     [
@@ -37,7 +40,7 @@
       ".......",
       ".......",
       ".......",
-      ".....p.",
+      ".....W.",
       "P.....P"
     ],
     [

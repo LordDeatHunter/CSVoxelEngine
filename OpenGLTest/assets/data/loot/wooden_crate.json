@@ -1,0 +1,20 @@
+{
+  // A broken supply crate: a plank or two of the box and what a caver packs
+  "pools": [
+    { "rolls": { "min": 1, "max": 2 }, "entries": [ { "item": "item/plank" } ] },
+    {
+      "rolls": { "min": 2, "max": 3 },
+      "entries": [
+        { "empty": true, "weight": 2 },
+        { "item": "block/torch", "weight": 4, "count": { "min": 2, "max": 5 } },
+        { "item": "block/rope", "weight": 3, "count": { "min": 2, "max": 5 } },
+        { "item": "item/bandage", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/bread", "weight": 2, "count": { "min": 1, "max": 2 } },
+        { "item": "item/apple", "weight": 2, "count": { "min": 1, "max": 3 } },
+        { "item": "item/cooked_venison", "weight": 1, "count": { "min": 1, "max": 2 } },
+        { "item": "item/flint_arrow", "weight": 2, "count": { "min": 3, "max": 6 } },
+        { "item": "item/coal", "weight": 2, "count": { "min": 1, "max": 3 } }
+      ]
+    }
+  ]
+}

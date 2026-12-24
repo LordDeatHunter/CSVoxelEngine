@@ -174,7 +174,7 @@ public static class CaveDressing
     // A sea cliff's hollow (a grotto, an arch, the lean over the sea) lies under its column's top but opens on the sea
     // and the sky: no webs or pots in it or in a cave pocket open on it, only what grows (asked last, for the rare
     // cell that rolled one)
-    private static bool InSeaHollow(ColumnData column, int ci, int wx, int wy, int wz) =>
+    internal static bool InSeaHollow(ColumnData column, int ci, int wx, int wy, int wz) =>
         column.SeaCliffs is not null && SeaCliffCarver.HollowsAtOrBeside(column, wx, wy, wz, ci);
 
     /// <summary>The share of cave corners webbed around world cell (x, y, z): 0 through most of the caves, rising to

@@ -12,7 +12,8 @@
     "f": "oak_fence",
     "w": "cobweb",
     "L": "lantern",
-    "C": {"block": "outpost_chest", "facing": "south"}
+    "C": {"block": "outpost_chest", "facing": "south"},
+    "W": {"block": "wooden_crate", "facing": "west"}
   },
   "layers": [
     [
@@ -30,7 +31,7 @@
       "p.C...p",
       "p.....w",
       "p.....p",
-      "p.....p",
+      "p....Wp",
       "Ppp.ppP"
     ],
     [

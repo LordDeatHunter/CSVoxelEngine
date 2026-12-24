@@ -1,0 +1,12 @@
+{
+  // A barrel of provisions (loot/provision_barrel.json: bread, fruit, cooked meat, salt and flour). Mined like the
+  // crates and placed by the same worldgen; round in plan (models/block/barrel.json), so it needs no facing.
+  "name": "Provision Barrel",
+  "model": { "parent": "block/barrel", "textures": { "side": "barrel_side", "top": "barrel_top" } },
+  "hardness": 6,
+  "sfx": "hit_wood",
+  "castsAO": false,
+  "hasItem": false,
+  "collidesByHitbox": true,
+  "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] }
+}
