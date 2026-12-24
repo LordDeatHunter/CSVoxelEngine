@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -5,7 +6,8 @@ namespace VoxelEngine.Audio;
 
 /// <summary>
 /// The one background thread that refills every live <see cref="AudioOutput"/>: each pass services all of them, then
-/// sleeps <see cref="AudioConfig.OutputPollMilliseconds"/>. The thread starts with the first output and ends once the
+/// sleeps <see cref="AudioConfig.OutputPollMilliseconds"/>. Every <see cref="AudioConfig.DefaultOutputPollMilliseconds"/>
+/// it also has the device follow the system's default output. The thread starts with the first output and ends once the
 /// last is removed. A pass runs under the same lock <see cref="Remove"/> takes, so once Remove returns the thread never
 /// touches that output's source again and its owner may free it (and release the device).
 /// </summary>
@@ -35,6 +37,7 @@ internal static class AudioPump
 
     private static void Run()
     {
+        var nextOutputCheck = Environment.TickCount64 + AudioConfig.DefaultOutputPollMilliseconds;
         while (true)
         {
             lock (Gate)
@@ -49,6 +52,12 @@ internal static class AudioPump
                 for (var i = Outputs.Count - 1; i >= 0; i--)
                     if (!Outputs[i].Pump())
                         Outputs.RemoveAt(i);
+            }
+
+            if (Environment.TickCount64 >= nextOutputCheck)
+            {
+                AudioDevice.FollowDefaultOutput();
+                nextOutputCheck = Environment.TickCount64 + AudioConfig.DefaultOutputPollMilliseconds;
             }
 
             Thread.Sleep(AudioConfig.OutputPollMilliseconds);

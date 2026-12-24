@@ -72,6 +72,10 @@ public static class AudioConfig
     public const int OutputBufferFrames = 1024;
     // How often the one audio thread (AudioPump) checks every output for played buffers to refill
     public const int OutputPollMilliseconds = 5;
+    // How often that thread asks whether the player switched the system to another output
+    public const int DefaultOutputPollMilliseconds = 1000;
+    // How long it waits before trying an output that refused to open again
+    public const int OutputRetryMilliseconds = 5000;
 
     // --- Skeleton rattle ---
     // A skeleton within this many blocks of the camera can be heard rattling
