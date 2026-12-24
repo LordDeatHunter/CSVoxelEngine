@@ -14,7 +14,9 @@ public readonly record struct GearStats(
     float MiningSpeed = 0f,
     float AttackSpeed = 0f,
     float AttackDamage = 0f,
-    float UndeadDamage = 0f)
+    float UndeadDamage = 0f,
+    float HealthRegen = 0f,
+    float Healing = 0f)
 {
     /// <summary>No gear worn.</summary>
     public static readonly GearStats None = default;
@@ -31,6 +33,8 @@ public readonly record struct GearStats(
         GearStat.AttackSpeed => this with { AttackSpeed = AttackSpeed + value },
         GearStat.AttackDamage => this with { AttackDamage = AttackDamage + value },
         GearStat.UndeadDamage => this with { UndeadDamage = UndeadDamage + value },
+        GearStat.HealthRegen => this with { HealthRegen = HealthRegen + value },
+        GearStat.Healing => this with { Healing = Healing + value },
         _ => this,
     };
 
@@ -44,7 +48,9 @@ public readonly record struct GearStats(
         Math.Clamp(MiningSpeed, -0.5f, GearConfig.FactorBonusCap),
         Math.Clamp(AttackSpeed, -0.5f, GearConfig.FactorBonusCap),
         Math.Clamp(AttackDamage, -0.9f, GearConfig.FactorBonusCap),
-        Math.Clamp(UndeadDamage, 0f, GearConfig.FactorBonusCap));
+        Math.Clamp(UndeadDamage, 0f, GearConfig.FactorBonusCap),
+        Math.Clamp(HealthRegen, 0f, GearConfig.HealthRegenCap),
+        Math.Clamp(Healing, 0f, GearConfig.FactorBonusCap));
 
     /// <summary>Multiplier of the move speed.</summary>
     public float MoveFactor => 1f + MoveSpeed;
@@ -60,6 +66,9 @@ public readonly record struct GearStats(
 
     /// <summary>Multiplier of the mana regeneration rate.</summary>
     public float ManaRegenFactor => 1f + ManaRegen;
+
+    /// <summary>Multiplier of what a bandage or food heals.</summary>
+    public float HealingFactor => 1f + Healing;
 
     /// <summary>Parses a JSON stat name (case-insensitive); false when unknown.</summary>
     public static bool TryParse(string? text, out GearStat stat) =>

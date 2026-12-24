@@ -401,7 +401,7 @@ public sealed class ItemDefinition
         public int? Armor { get; set; }
 
         /// <summary>Fixed stat changes by stat name (maxHealth, maxMana, manaRegen, moveSpeed, miningSpeed,
-        /// attackSpeed, attackDamage, undeadDamage, armor).</summary>
+        /// attackSpeed, attackDamage, undeadDamage, healthRegen, healing, armor).</summary>
         public Dictionary<string, float>? Modifiers { get; set; }
 
         /// <summary>The armor set this piece belongs to (the file name of an <c>assets/data/sets</c> entry).</summary>

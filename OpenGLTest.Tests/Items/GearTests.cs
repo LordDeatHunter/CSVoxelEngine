@@ -233,7 +233,7 @@ public sealed class GearTests
         gear.Info.Modifiers.Where(m => m.Stat == GearStat.Armor).Sum(m => (int)m.Value);
 
     [Fact]
-    public void MetalRingsAddOnlyTheirArmorAndSumWithTheRest()
+    public void MetalRingsAddOnlyTheirArmorTheStrongestRingCountingOnTopOfTheBody()
     {
         // The armor-only accessories: armor and nothing else, no set, no passive, no immunity, no ability
         var rings = ItemRegistry.All.OfType<GearItem>()
@@ -246,27 +246,28 @@ public sealed class GearTests
         var inventory = Inventory.Empty();
         var equipment = inventory.Equipment;
         var ids = new List<int>();
-        var sum = 0;
+        var strongest = 0;
         foreach (var ring in rings)
         {
             var id = Own(inventory, ring);
             ids.Add(id);
             Assert.True(equipment.TryEquipAuto(id));
-            sum += ArmorOf(ring);
+            strongest = System.Math.Max(strongest, ArmorOf(ring));
 
-            // Only the armor moves, by exactly the ring's armor
-            Assert.Equal(GearStats.None with { Armor = System.Math.Min(sum, GearConfig.ArmorCap) }, equipment.Stats);
+            // Only the armor moves, and rings never stack: the strongest worn ring's armor counts
+            Assert.Equal(GearStats.None with { Armor = strongest }, equipment.Stats);
         }
 
         // A body piece outside any set's slots adds its own armor on top
         var boots = GearFor(GearSlot.Feet);
         Assert.True(equipment.TryEquip((int)GearSlot.Feet, Own(inventory, boots)));
-        Assert.Equal(System.Math.Min(sum + ArmorOf(boots), GearConfig.ArmorCap), equipment.Stats.Armor);
+        Assert.Equal(System.Math.Min(strongest + ArmorOf(boots), GearConfig.ArmorCap), equipment.Stats.Armor);
 
-        // Taking a ring off takes exactly its armor away again
+        // Taking every ring off takes exactly the strongest one's armor away again
         var before = equipment.Stats.Armor;
-        Assert.True(equipment.Unequip(equipment.SlotOf(ids[0])));
-        Assert.Equal(before - ArmorOf(rings[0]), equipment.Stats.Armor);
+        foreach (var id in ids)
+            Assert.True(equipment.Unequip(equipment.SlotOf(id)));
+        Assert.Equal(before - strongest, equipment.Stats.Armor);
     }
 
     [Fact]

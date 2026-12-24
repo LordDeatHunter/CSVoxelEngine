@@ -169,21 +169,22 @@ public sealed class PlayerHealth
     /// Passive regeneration, call every frame: out of combat (no damage taken or dealt for
     /// <see cref="PlayerConfig.RegenDelaySeconds"/>) the pool refills at
     /// <see cref="PlayerConfig.RegenPerSecond"/>, scaled by <see cref="PlayerConfig.RegenSprintFactor"/>
-    /// while <paramref name="sprinting"/>. Never past the pool, never while dead, and an
-    /// <paramref name="immune"/> player (creative, flying) needs none.
+    /// while <paramref name="sprinting"/>; worn gear's <see cref="GearStats.HealthRegen"/> adds its points a second on
+    /// top, in a fight too. Never past the pool, never while dead, and an <paramref name="immune"/> player (creative,
+    /// flying) needs none.
     /// </summary>
     public void UpdateRegen(float deltaTime, bool sprinting, bool immune)
     {
         if (IsDead)
             return;
         _secondsSinceCombat += Math.Max(0f, deltaTime);
-        if (immune || Health >= Max || _secondsSinceCombat < PlayerConfig.RegenDelaySeconds)
+        var rate = RegenRate(sprinting, _secondsSinceCombat >= PlayerConfig.RegenDelaySeconds);
+        if (immune || Health >= Max || rate <= 0f)
         {
             _regenCarry = 0f;
             return;
         }
 
-        var rate = PlayerConfig.RegenPerSecond * (sprinting ? PlayerConfig.RegenSprintFactor : 1f);
         _regenCarry += rate * Math.Max(0f, deltaTime);
         var whole = (int)_regenCarry;
         if (whole <= 0)
@@ -191,6 +192,20 @@ public sealed class PlayerHealth
         _regenCarry -= whole;
         Heal(whole);
     }
+
+    /// <summary>The health a second this player regenerates: the out-of-combat rate (slowed by a sprint) once
+    /// <paramref name="outOfCombat"/>, plus worn gear's regeneration always.</summary>
+    public float RegenRate(bool sprinting, bool outOfCombat)
+    {
+        var gear = Gear?.Stats.HealthRegen ?? 0f;
+        if (!outOfCombat) return gear;
+        return PlayerConfig.RegenPerSecond * (sprinting ? PlayerConfig.RegenSprintFactor : 1f) + gear;
+    }
+
+    /// <summary>Heals what a bandage or food restores, <paramref name="amount"/> raised by worn gear's
+    /// <see cref="GearStats.HealingFactor"/>; false (nothing changes) when <see cref="Heal"/> would refuse.</summary>
+    public bool HealFromItem(int amount) =>
+        Heal((int)MathF.Round(amount * (Gear?.Stats.HealingFactor ?? 1f), MidpointRounding.AwayFromZero));
 
     /// <summary>The source of the last recorded blow, for the death message (see
     /// <see cref="DeathMessages"/>); <see cref="DamageSource.None"/> until something names itself.

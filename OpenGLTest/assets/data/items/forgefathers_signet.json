@@ -4,5 +4,5 @@
   "name": "Forgefather's Signet",
   "texture": "assets/textures/items/forgefathers_signet.png",
   "rarity": "epic",
-  "equip": { "slot": "accessory", "armor": 2, "modifiers": { "attackDamage": 0.12, "miningSpeed": 0.2 }, "visible": false }
+  "equip": { "slot": "accessory", "armor": 2, "modifiers": { "attackDamage": 0.04, "miningSpeed": 0.2 }, "visible": false }
 }
