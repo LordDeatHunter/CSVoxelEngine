@@ -1935,3 +1935,15 @@ PR13 comment319 follow-up: `visual-examples/cave-comment319.json` (`VOXEL_TIME=1
 
 
 PR13 comment345 verification: `visual-examples/cave-comment345.json` (seed1337, `VOXEL_TIME=147`) retains the original corridor context and films natural shallow/deep floor depressions, two different desert rooms and close wall views. The final `shallow_open` views give a clearer shallow boundary and floor context. Only lamps are scene edits. `CaveLavaLakeTests` checks bounded spill rejection, natural support, flat closure, depth-related budgets and negative cross-chunk point/stamp/state/concurrent agreement; `CaveRevampSceneTests` verifies real settled pools, independent regeneration and modified snapshot restore. Full-suite results and any unresolved failures are retained with task e78b2b13; no save/wire change.
+
+### Neighbors (what reads the chamber caves)
+
+Everything that carves, fills, probes or spawns in caves reads the chamber caves on its own side. The sea fill keeps a
+chamber dry and plugs the flooded cells beside it (`Water/ChamberSeaSeal`, see "Water" in `architecture-and-worldgen.md`);
+the cave lava lakes search the rooms' floors first and never cover a passage (`Caves/ChamberFloors`); the sealed
+underground rooms and waystone crypts, the buried dungeons, the spider dens and the outpost halls try other depths of their
+own column until none of their box meets a chamber (`Caves/ChamberClearance`, sections in `layers-and-structures.md`), so a
+site no chamber meets keeps exactly its old depth and a world without chambers keeps every site. Unchanged by design: the
+outposts' bridges, the railways' trestles and the lava lakes plan from finished terrain (`CaveTerrainProbe`), so they see a
+chamber like any cave; the ores, the cave biome map, the eye probe, the echo volumes and the crates read cells or positions
+only. Rule tests: `Tests/WorldGen/Chambers/ChamberNeighborTests`.

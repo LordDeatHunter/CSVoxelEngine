@@ -396,6 +396,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (open share, floor cells and fill cost per depth band) and ChamberSliceProbe (plan and
                                #   cross-section PNGs of the largest chambers)
                                #   src/WorldGen/Caves)
+    Chambers/                  # what reads the chamber caves (ChamberNeighborTests: carve equals the point query across
+                               #   seams, generation order, links both ways and air reaching the joined room, ground to
+                               #   stand on, the barrier, sealed rooms, the sea) on the ChamberRegion fixture (finished
+                               #   chunks round a chamber with its chamber-air mask)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
                                #   (mirrors src/WorldGen/Coast)
     Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
