@@ -529,8 +529,8 @@ tools/                                # asset generators: models, animation clip
   generate-railway-art.py             # the railway's placeholder art: track and cart skins, item sprites, drive and buffer
                                       #   tiles, the track piece and minecart bbmodels (see USER_TODO.md)
   generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
-  generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
-                                      #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
+  generate-progression-loot-sprites.py # deterministic placeholder station part (master's
+                                      #   tuyere), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
                                       #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
   generate-pyramid-trap-tiles.py      # the pyramid's trap and door tiles (pressure plate, cracked tiles, false wall, sand

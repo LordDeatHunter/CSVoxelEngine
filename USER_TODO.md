@@ -295,9 +295,9 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   seven swatches a metal are picked here (from its ingot, ring, chain or armor, with two steps set between the five of
   lead, silver, gold, pewter, electrum, sterling, hot steel and magmasteel). Review the ramps, mainly the pale metals
   side by side (tin, silver, sterling, pewter, rimesteel); change one by editing its line in the script's `METALS`.
-- [ ] **Station parts** — `items/masters_tuyere.png`,
-  `sealed_retort.png` (`tools/generate-progression-loot-sprites.py`). Keep the one look: aged bronze, verdigris in the
-  low places and the same maker's mark (a spoked wheel) on both.
+- [ ] **Master's tuyere** — `items/masters_tuyere.png` (`tools/generate-progression-loot-sprites.py`): aged bronze,
+  verdigris in the low places and a maker's mark (a spoked wheel). The sealed retort beside it is chosen and final
+  (`items/sealed_retort.png`, no generator writes it).
 - [ ] **Yeti, mummy and pharaoh finds** — `items/yeti_fur.png` (the hide icon repainted pale), `yeti_claw.png` (the
   sandworm fang mirrored and repainted), `mummy_wrap.png`, `pharaohs_khopesh.png`, `pharaohs_mask.png` (same
   generator). The khopesh is drawn grip bottom-left, point up, like the swords: a straight shaft, then a broad bronze

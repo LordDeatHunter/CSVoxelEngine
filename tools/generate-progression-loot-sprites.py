@@ -1,10 +1,10 @@
 """Deterministic generator of the progression overhaul's found items (placeholder art, listed in USER_TODO.md).
 
 Writes, under OpenGLTest/assets/textures/items:
-  masters_tuyere, sealed_retort                   two station parts found in ruins (the third, alloy_crucible, is
-                                                  hand-drawn: never write it here). One look: aged bronze with
-                                                  verdigris in the low places and the same maker's mark (a spoked
-                                                  wheel) on each;
+  masters_tuyere                                  a station part found in ruins (the other two, alloy_crucible and
+                                                  sealed_retort, are drawn by hand: never write them here): aged
+                                                  bronze with verdigris in the low places and a maker's mark (a
+                                                  spoked wheel);
   yeti_fur, yeti_claw                             the fur is the hide icon repainted pale, the claw the sandworm fang
                                                   mirrored and repainted slate with an icy tip;
   mummy_wrap                                      a coil of stained linen with a loose tail;
@@ -111,18 +111,6 @@ def masters_tuyere():
     art.outline(image, RELIC[0])
     patina(image, ((14, 22, 2.6), (21, 14, 1.9)), RELIC[0])
     mark(image, (8, 18), RELIC[1])
-    return image
-
-
-def sealed_retort():
-    image = blank()
-    cone(image, (13, 11), (28, 19), 3.2, 1.4, RELIC, bands=((0.0, 0.12, 0.8),))
-    ball(image, (11, 19), 8.2, RELIC)
-    ball(image, (28, 19), 2.4, WAX[:3])             # the wax seal on the spout
-    ball(image, (16, 10), 2.0, RELIC)            # the stopper of the filling hole
-    art.outline(image, RELIC[0])
-    patina(image, ((7, 24, 2.8), (15, 25, 2.0)), RELIC[0])
-    mark(image, (8, 15), RELIC[1])
     return image
 
 
@@ -245,7 +233,6 @@ def pharaohs_mask():
 def outputs():
     images = {
         "masters_tuyere": masters_tuyere(),
-        "sealed_retort": sealed_retort(),
         "yeti_fur": art.recolor(art.load(art.ITEMS, "hide"), FUR),
         "yeti_claw": yeti_claw(),
         "mummy_wrap": mummy_wrap(),
