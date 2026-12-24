@@ -2632,6 +2632,25 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AFlowerPlacedAtAFlowerIsRefusedAndKeptAndTheOldOneStands()
+    {
+        using var client = Connect("Gardener");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var rose = ContentRegistry.RequireBlock("rose").Id;
+        var poppy = ContentRegistry.RequireBlock("poppy").Id;
+        var bed = arena.FloorAhead + Vector3.UnitY;
+        SetCell(bed, rose);
+        GrantAsSurvival(client, poppy, 1);
+
+        // Aimed at the ground under the flower, past its thin body
+        var seq = SendWorld(client, WorldIntent.Place(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead, Vector3.UnitY));
+
+        Assert.False(AwaitResult(client, seq));
+        Assert.Equal(rose, CellAt(bed).Id);
+        Assert.Equal(1, PlayerOf(client).Inventory.CountFor(poppy));
+    }
+
+    [Fact]
     public void GrassBuiltOverNearAPlayerDiesBackOnTheServersOwnClockForEveryClient()
     {
         using var watcher = Connect("Watcher");

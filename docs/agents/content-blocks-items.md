@@ -750,7 +750,8 @@ the cactus' side (a `contact` block flag, billed like a mob's contact damage; `C
 and **attacks pass through plants**: the punch and slice cones ignore non-solid plants (tall grass,
 flowers), so a mob behind one is still reachable. **A placement takes the plant's own cell** when
 the targeted block is `replaceableByPlacement` (the layered snow idiom), so building against a plant
-fills where it stands instead of hovering beside it (`PlacementTests`).
+fills where it stands instead of hovering beside it. A plant with an item of its own (a flower) gives way only to a
+solid block: another flower, a torch or a rope never takes its cell (`Placement.TakesOver`, `PlacementTests`).
 
 **Crates** are worldgen-only blocks that are mined open for their loot (`hasItem: false`, `sfx: hit_wood`, planks'
 hardness, no `cutBySwings`, so a punch or a blade's swing does not shatter them the way it does a pot; an axe is the

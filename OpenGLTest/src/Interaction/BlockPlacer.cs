@@ -283,7 +283,7 @@ internal sealed class BlockPlacer
         Vector3 viewDirection, out Vector3 placedCell)
     {
         placedCell = Placement.TargetCell(hitPos, hitNormal, Edits.BlockIdAt(hitPos),
-            _chunkManager.GetStateGlobal((int)hitPos.X, (int)hitPos.Y, (int)hitPos.Z));
+            _chunkManager.GetStateGlobal((int)hitPos.X, (int)hitPos.Y, (int)hitPos.Z), blockId);
         // A rope held against a rope lengthens it: the new cell goes under the chain's lowest
         if (BlockSupport.TryChainEnd(blockId, hitPos, _chunkManager, out var chainEnd))
             placedCell = chainEnd;
@@ -389,7 +389,7 @@ internal sealed class BlockPlacer
     private bool CanPlacePartner(Vector3 cell, ushort upperId)
     {
         int x = (int)cell.X, y = (int)cell.Y, z = (int)cell.Z;
-        if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state) || !Placement.CanOccupy(id, state))
+        if (!_chunkManager.TryGetCell(x, y, z, out var id, out var state) || !Placement.CanOccupy(id, state, upperId))
             return false;
         if (_falling.OverlapsAny(x, y, z)) return false;
         return !(BlockType.IsSolid(upperId) && BodyBlocksPlacement(cell));

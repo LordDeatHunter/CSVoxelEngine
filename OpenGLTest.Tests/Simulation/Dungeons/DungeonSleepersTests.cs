@@ -123,6 +123,9 @@ public sealed class DungeonSleepersTests
         Assert.Equal(rig.Beds.Count - 1, rig.Goblins.Goblins.Count);
         Assert.All(rig.Goblins.Goblins, g => Assert.True(g.IsDormant));
         Assert.Equal(rig.Beds.Count - 1, rig.Sleepers.DormantCount);
+        // No bed holds its sleeper's body fast: one that starts inside a solid shape could never walk off it
+        Assert.All(rig.Goblins.Goblins, g => Assert.False(BoxSweep.IsColliding(g.Position,
+            new Vector3(g.BodyHalfExtent, g.BodyHalfHeight, g.BodyHalfExtent), rig.Chunks)));
         // Each bed holds one: a second scan lays nobody more down
         rig.Tick(new StubTarget(Watcher(rig)));
         Assert.Equal(rig.Beds.Count - 1, rig.Goblins.Goblins.Count);

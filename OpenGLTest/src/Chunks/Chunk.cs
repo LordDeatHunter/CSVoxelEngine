@@ -592,7 +592,7 @@ public class Chunk : IDisposable
         // take over (layered snow) is overwritten too; anything else occupies the cell and the
         // placement fails, so the caller keeps its item
         var existing = _blocks.Get(Idx(localX, localY, localZ));
-        if (!Placement.CanOccupy(existing, GetLocalState(localX, localY, localZ))) return false;
+        if (!Placement.CanOccupy(existing, GetLocalState(localX, localY, localZ), blockId)) return false;
 
         // One write does id, count and state together: SetBlockRaw moves _solidCount only
         // on air <-> non-air transitions, so displacing water keeps the count.

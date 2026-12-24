@@ -11,7 +11,8 @@
   "flammable": true,
   "castsAO": false,
   "occludes": false,
-  "collidesByHitbox": true,
+  // Soft: a body walks through it, and its sleeper, laid down inside its cell, gets up free of it
+  "solid": false,
   "hasItem": false,
   "needsSupport": true,
   "sleeper": "goblin",

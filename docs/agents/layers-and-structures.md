@@ -516,7 +516,7 @@ The **goblin hideout** (`dungeons/goblin_hideout.json`, cell 256, chance 0.6, on
 savanna, jungle or frozen hills) is an adit: the `hideout` set (`hideout_bunks`, `_den`, `_store`, `_passage` and the heart
 `hideout_stash`, six rows each, so four open rows, seven to thirteen wide, joined by 3x3 doors: dirt walls flecked with
 cobblestone, plank floors, corner posts, lanterns overhead) reached through a three-wide, four-high climbing plank tunnel from an
-oak door in the slope (`oak_planks_slab` steps). Its bedrolls are sleeper beds
+oak door in the slope (`oak_planks_slab` steps). Its bedrolls are soft (`solid: false`) sleeper beds
 (see "Sleepers" in `entities.md`): bunks and the den hold `goblin_bedroll`s (a goblin each), the stash three
 `chieftain_bedroll`s (a chieftain each) round the `hideout_stash_chest` (`loot/hideout_stash`: two hideout hauls,
 copper and gold, half the time a chieftain's piece, one in ten an `alloy_crucible`); the other chests are `hideout_chest`s (`loot/ruin_hideout`, nesting

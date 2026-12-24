@@ -41,10 +41,14 @@ public sealed class PlacementTests
         var full = BlockType.ById[snow]!.StackMax;
         var hit = new Vector3(4, 5, 6);
 
-        Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitY, snow, 1));
-        Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitX, snow, 1));
-        Assert.Equal(hit + Vector3.UnitY, Placement.TargetCell(hit, Vector3.UnitY, snow, full));
-        Assert.Equal(hit + Vector3.UnitY, Placement.TargetCell(hit, Vector3.UnitY, Block("stone"), 0));
+        // Whatever is placed: snow has no item, so a flower takes it over as a block does
+        foreach (var placed in new[] { Block("dirt"), Block("rose") })
+        {
+            Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitY, snow, 1, placed));
+            Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitX, snow, 1, placed));
+            Assert.Equal(hit + Vector3.UnitY, Placement.TargetCell(hit, Vector3.UnitY, snow, full, placed));
+            Assert.Equal(hit + Vector3.UnitY, Placement.TargetCell(hit, Vector3.UnitY, Block("stone"), 0, placed));
+        }
     }
 
     [Fact]
@@ -94,11 +98,25 @@ public sealed class PlacementTests
             var plant = Block(name);
             // The aim fills the plant's own cell instead of the one across the hit face...
             Assert.True(BlockType.IsReplaceableByPlacement(plant, 0));
-            Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitY, plant, 0));
+            Assert.Equal(hit, Placement.TargetCell(hit, Vector3.UnitY, plant, 0, dirt));
             // ...and the write takes it over, plant gone
             center.SetBlockRaw(8, 8, 8, plant, 0);
             Assert.True(center.PlaceBlockAt(world, dirt, manager));
             Assert.Equal(dirt, center.GetLocalBlock(8, 8, 8));
         }
+    }
+
+    [Theory]
+    [InlineData("rose", "poppy", false)]
+    [InlineData("rose", "rose", false)]
+    [InlineData("rose", "torch", false)]
+    [InlineData("tall_grass", "rose", true)]
+    public void AFlowerGivesWayToNoOtherPlantOrTorchWhereUndergrowthDoes(string standing, string placed, bool takenOver)
+    {
+        var hit = new Vector3(4, 5, 6);
+
+        Assert.Equal(takenOver ? hit : hit + Vector3.UnitX,
+            Placement.TargetCell(hit, Vector3.UnitX, Block(standing), 0, Block(placed)));
+        Assert.Equal(takenOver, Placement.CanOccupy(Block(standing), 0, Block(placed)));
     }
 }

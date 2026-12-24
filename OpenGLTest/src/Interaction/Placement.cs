@@ -16,21 +16,31 @@ namespace VoxelEngine.Interaction;
 /// </summary>
 public static class Placement
 {
-    /// <summary>The cell a placement aimed at <paramref name="hit"/> fills: the neighbor across
-    /// the hit face, or the hit cell itself when it holds a stack a placement may take over.
-    /// <paramref name="hit"/> is the integral cell the raycast reported.</summary>
-    public static Vector3 TargetCell(Vector3 hit, Vector3 normal, ushort targetId, byte targetState) =>
-        BlockType.IsReplaceableByPlacement(targetId, targetState) ? hit : hit + normal;
+    /// <summary>The cell a placement of <paramref name="placedId"/> aimed at <paramref name="hit"/> fills: the neighbor
+    /// across the hit face, or the hit cell itself when it holds a stack that block may take over
+    /// (<see cref="TakesOver"/>). <paramref name="hit"/> is the integral cell the raycast reported.</summary>
+    public static Vector3 TargetCell(Vector3 hit, Vector3 normal, ushort targetId, byte targetState, ushort placedId) =>
+        TakesOver(targetId, targetState, placedId) ? hit : hit + normal;
 
-    /// <summary>Whether a placement may write into a cell that already holds a block: air, a
-    /// fluid it displaces, or a stack it takes over. Anything else occupies the cell and the
-    /// caller keeps its item. An unbreakable cell is never written over (the load rules already
+    /// <summary>
+    /// Whether placing <paramref name="placedId"/> discards the block already in the cell: one flagged
+    /// <c>replaceableByPlacement</c> while it is not solid. A flower or another plant with an item of its own gives way
+    /// only to a solid block built where it stands, never to another flower, a torch or a rope, which would only delete
+    /// it; undergrowth and snow, which have no item, give way to anything. Null asks for a solid block.
+    /// </summary>
+    public static bool TakesOver(ushort existingId, byte existingState, ushort? placedId) =>
+        BlockType.IsReplaceableByPlacement(existingId, existingState)
+        && (placedId is not { } placed || BlockType.IsSolid(placed) || BlockType.ById[existingId] is not { HasItem: true });
+
+    /// <summary>Whether a placement of <paramref name="placedId"/> may write into a cell that already holds a block: air, a
+    /// fluid it displaces, or a stack it takes over (<see cref="TakesOver"/>; no id asks for a solid block).
+    /// Anything else occupies the cell and the caller keeps its item. An unbreakable cell is never written over (the load rules already
     /// refuse a fluid or replaceable unbreakable block; the check keeps the rule in this one place
     /// for placement and falling-block landing alike).</summary>
-    public static bool CanOccupy(ushort existingId, byte existingState) =>
+    public static bool CanOccupy(ushort existingId, byte existingState, ushort? placedId = null) =>
         existingId == 0
         || (!BlockType.IsUnbreakable(existingId)
-            && (BlockType.IsFluid(existingId) || BlockType.IsReplaceableByPlacement(existingId, existingState)));
+            && (BlockType.IsFluid(existingId) || TakesOver(existingId, existingState, placedId)));
 
     /// <summary>
     /// The block and state a placement of <paramref name="blockId"/> against a face with outward
