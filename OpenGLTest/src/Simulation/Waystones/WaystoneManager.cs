@@ -8,8 +8,8 @@ namespace VoxelEngine.Simulation.Waystones;
 
 /// <summary>
 /// The world's waystone registry, keyed by cell, main thread only like the station managers. A record is created the
-/// first time a player activates a waystone (<see cref="Discover"/>), which names it at random
-/// (<see cref="WaystoneNames.Generate"/>) and remembers that player as its first discoverer, the only one who may
+/// first time a player activates a waystone (<see cref="Discover"/>), which names it at random in its block's
+/// <c>waystoneName</c> pattern (<see cref="WaystoneNames.Generate(Random, string?)"/>) and remembers that player as its first discoverer, the only one who may
 /// rename it (<see cref="TryRename"/>); an untouched waystone holds no record and is never saved. A broken one is kept,
 /// marked lost (<see cref="NotifyBlockRemoved"/> from a break, the sweep in <see cref="Update"/> for anything else), so
 /// it stays in its discoverers' lists. Saved in <c>stations.json</c> (<see cref="Capture"/>, <see cref="Restore"/>).
@@ -89,7 +89,8 @@ public sealed class WaystoneManager(Random? rng = null)
         if (!IsWaystoneAt(chunks, x, y, z)) return null;
         if (!_records.TryGetValue((x, y, z), out var record) || record.Lost)
         {
-            record = new WaystoneRecord(WaystoneNames.Generate(_rng), discoverer);
+            chunks.TryGetCell(x, y, z, out var id, out _);
+            record = new WaystoneRecord(WaystoneNames.Generate(_rng, BlockType.ById[id]?.WaystoneName), discoverer);
             _records[(x, y, z)] = record;
             Version++;
         }

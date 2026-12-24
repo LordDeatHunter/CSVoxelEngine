@@ -799,6 +799,10 @@ public sealed class BlockDefinition
     /// first use, so the block itself keeps no state. Legal on any block.</summary>
     public bool? Waystone { get; set; }
 
+    /// <summary>The pattern a waystone's generated name follows, its random part standing in for <c>{name}</c> (the
+    /// pyramid's "Tomb of {name}"); null for the plain random name. Only on a waystone, with <c>{name}</c> once.</summary>
+    public string? WaystoneName { get; set; }
+
     /// <summary>
     /// How many units of this block stack in one cell, candle-style (pebble piles hold up to
     /// 3, branch piles up to 4). The count lives in the chunk's state byte: 0 means "untouched worldgen" (the

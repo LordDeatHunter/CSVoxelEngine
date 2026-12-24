@@ -41,6 +41,10 @@ public static class HorizontalFacing
         _ => direction,
     };
 
+    /// <summary>The outward normal of the front of a block standing with <paramref name="facing"/>: the authored north
+    /// front (-Z) turned to it.</summary>
+    public static Vector3 FrontOf(int facing) => RotateDirection(-Vector3.UnitZ, facing);
+
     /// <summary>Engine face index <paramref name="face"/> turns into: the four sides turn with
     /// the facing, top and bottom stay where they are.</summary>
     public static int RotateFace(int face, int facing) =>

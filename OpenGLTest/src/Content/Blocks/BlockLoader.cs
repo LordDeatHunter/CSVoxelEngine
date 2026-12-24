@@ -239,6 +239,7 @@ internal static class BlockLoader
             IsFaucet = definition.Faucet ?? false,
             SpellBuilder = definition.SpellBuilder ?? false,
             Waystone = definition.Waystone ?? false,
+            WaystoneName = BlockFieldRules.ParseWaystoneName(definition, path),
             IsStump = definition.Stump ?? false,
             SplitLoot = BlockSchemaParser.ParseSplitLoot(definition, path),
             SplitHits = BlockSchemaParser.ParseSplitHits(definition, path),

@@ -105,7 +105,7 @@ internal sealed class WaystoneSessions(ServerState state)
         }
     }
 
-    // The trip ends: the player stands on the spot, facing away from the waystone, its fall forgotten, and its client
+    // The trip ends: the player stands on the spot, facing away from the waystone (or along its look), its fall forgotten, and its client
     // snaps there (and holds until its own chunks are in)
     private static void Land(ClientConnection client, ServerPlayer player, WaystoneArrivalSpot spot)
     {

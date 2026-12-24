@@ -614,6 +614,11 @@ public sealed record BlockType
     /// use; the block keeps no state of its own.</summary>
     public bool Waystone { get; init; }
 
+    /// <summary>The pattern this waystone's generated name follows (its JSON <c>waystoneName</c>, <c>{name}</c> standing
+    /// for the random part, see <see cref="Simulation.Waystones.WaystoneNames.Generate(System.Random, string?)"/>), or
+    /// null for the plain random name.</summary>
+    public string? WaystoneName { get; init; }
+
     /// <summary>Whether the block is a tree stump (<c>stump: true</c>): what a felled trunk leaves at its root, which takes a
     /// log on top.</summary>
     public bool IsStump { get; init; }
