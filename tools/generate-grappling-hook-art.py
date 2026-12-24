@@ -149,7 +149,11 @@ def project(name, texture, size, elements):
         "name": name, "resolution": {"width": size, "height": size},
         "textures": [{"id": "0", "name": texture, "source": texture, "width": size, "height": size, "uv_width": size,
                       "uv_height": size, "particle": False, "use_as_default": False, "render_mode": "default"}],
-        "elements": elements, "outliner": [e["uuid"] for e in elements],
+        "elements": elements,
+        # The loader wants every element in a part group: one group holds the whole rigid piece
+        "outliner": [{"name": name, "origin": [0, 0, 0], "uuid": "6a7e0000-0000-4000-8000-%012d" % next(UUIDS),
+                      "export": True, "isOpen": True, "visibility": True, "rotation": [0, 0, 0],
+                      "children": [e["uuid"] for e in elements]}],
     }
 
 

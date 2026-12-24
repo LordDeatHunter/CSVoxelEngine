@@ -1,12 +1,14 @@
 using System;
 using VoxelEngine.Content.Definitions;
+using VoxelEngine.Content.Models;
 using VoxelEngine.Items;
+using VoxelEngine.Rendering.Actors;
 using Xunit;
 
 namespace VoxelEngine.Tests.Content;
 
 /// <summary>A hook's <c>equip.grapple</c> data: required in the grapple slot, refused on any other piece, and kept in a
-/// sane range; the shipped hook loads with a profile and fits only the grapple slot.</summary>
+/// sane range; the shipped hook loads with a profile and fits only the grapple slot, and its models load.</summary>
 public sealed class GrappleParserTests
 {
     public GrappleParserTests() => TestContent.EnsureLoaded();
@@ -46,5 +48,15 @@ public sealed class GrappleParserTests
         var hook = Assert.IsType<GearItem>(ItemRegistry.TryGet(ContentRegistry.RequireItem("grappling_hook").Id));
         Assert.Equal(GearSlot.Grapple, hook.Info.Slot);
         Assert.NotNull(hook.Info.Grapple);
+    }
+
+    [Fact]
+    public void TheHookAndRopeModelsLoadWithTheirSkins()
+    {
+        foreach (var path in new[] { GrapplePass.HookModelPath, GrapplePass.RopeModelPath })
+        {
+            var model = HeldModel.Load(path);
+            Assert.NotEmpty(model.TexturePixels);
+        }
     }
 }

@@ -19,8 +19,8 @@ namespace VoxelEngine.Rendering.Actors;
 /// </summary>
 internal sealed class GrapplePass(GL gl, RenderManager owner) : IDisposable
 {
-    private const string HookModelPath = "assets/models/item/grappling_hook.bbmodel";
-    private const string RopeModelPath = "assets/models/item/grapple_rope.bbmodel";
+    internal const string HookModelPath = "assets/models/item/grappling_hook.bbmodel";
+    internal const string RopeModelPath = "assets/models/item/grapple_rope.bbmodel";
 
     private (Mesh Mesh, uint Texture)? _hook;
     private (Mesh Mesh, uint Texture)? _rope;
