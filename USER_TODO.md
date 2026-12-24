@@ -370,10 +370,14 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 
 - [ ] **Oil, tar sand, oil bucket, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
   swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film),
-  `blocks/tar_sand.png` (your `sand.png` grain darkened, with ragged tar blots), `items/oil_bucket.png` (your water
-  bucket with its water recolored to oil) and `items/plastic_bar.png` (the rubber bar's silhouette in a pale,
-  slightly glossy ramp), all 32x32 from `tools/generate-oil-art.py`. Redraw, then stop re-running the script for the
-  ones you drew.
+  and `items/oil_bucket.png` (your water bucket with its water recolored to oil), both 32x32 from
+  `tools/generate-oil-art.py`. Redraw, then stop re-running the script for the ones you drew. `blocks/tar_sand.png`
+  (your `sand.png` grain on a darker soaked ramp, under tar stains of mixed sizes that run over the tile's borders:
+  a brown edge, a dark body, a near-black core; opaque, tiling on both axes, midway between the sand and the oil)
+  and `items/plastic_bar.png` (a molded slab in your box ingots' view and light, in seven milky seafoam shades with
+  a pale rim and a stepped gloss, so it never reads as silver, tin or iron) are not yours and have no generator
+  behind them (the bar is a hand-placed pixel map, the stains were laid out by a one-off script that was not kept):
+  redraw or keep. Keep the 32x32 canvas and the bar's one-texel outline.
 
 ## Blocks
 
