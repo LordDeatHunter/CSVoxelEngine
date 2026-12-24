@@ -112,6 +112,23 @@
       "echo+": 4,
       "time+": 4
     },
+    "mummy_wrap": {
+      "soul": 4,
+      "time": 8,
+      "growth": 4
+    },
+    "pharaohs_khopesh": {
+      "metal": 16,
+      "soul": 12,
+      "time": 8,
+      "soul+": 4
+    },
+    "sealed_retort": {
+      "fire": 12,
+      "water": 8,
+      "time": 8,
+      "time+": 4
+    },
     "saints_knucklebone": {
       "soul": 16,
       "light": 12,
