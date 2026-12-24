@@ -153,6 +153,16 @@
       "air": 4,
       "gravity": 4
     },
+    "oil_bucket": {
+      "fire": 8,
+      "earth": 8,
+      "void": 4
+    },
+    "plastic_bar": {
+      "earth": 8,
+      "air": 4,
+      "mirror": 4
+    },
     "latex_bucket": {
       "water": 12,
       "growth": 8,

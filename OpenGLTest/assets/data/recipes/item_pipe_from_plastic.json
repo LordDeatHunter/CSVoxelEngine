@@ -1,0 +1,10 @@
+{
+  // Item pipes lined with a plastic tube instead of glass (item_pipe.json): the tube runs further, so a bar lines more
+  "result": "block/item_pipe",
+  "station": "block/workbench",
+  "count": 12,
+  "ingredients": [
+    { "item": "item/iron_plate", "count": 3 },
+    { "item": "item/plastic_bar", "count": 1 }
+  ]
+}

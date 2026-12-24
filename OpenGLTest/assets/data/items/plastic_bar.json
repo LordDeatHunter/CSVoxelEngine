@@ -1,0 +1,7 @@
+{
+  // The first plastic, for now made by the temporary workbench recipe (recipes/plastic_bar_from_oil.json) until oil
+  // refining exists. Placeholder sprite (USER_TODO.md).
+  "name": "Plastic Bar",
+  "description": "Light, clear and waterproof. Stands in for glass and string in some recipes.",
+  "texture": "assets/textures/items/plastic_bar.png"
+}

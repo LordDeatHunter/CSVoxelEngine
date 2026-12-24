@@ -1,0 +1,11 @@
+{
+  // A compass under a clear plastic cover instead of a glass pane (compass.json)
+  "result": "item/compass",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/magnetite_pebble", "count": 1 },
+    { "item": "item/copper_plate", "count": 1 },
+    { "item": "item/plastic_bar", "count": 1 }
+  ]
+}
