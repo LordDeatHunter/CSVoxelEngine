@@ -17,6 +17,7 @@ using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.CaveMobs;
+using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Entities.HellMobs;
 using VoxelEngine.Entities.Sandworms;
 using VoxelEngine.Entities.SkyMobs;
@@ -2042,24 +2043,36 @@ public sealed class GameServerTests : IDisposable
         Assert.NotNull(fists);
         var factor = player.Inventory.Equipment.Stats.DamageFactor;
         var burning = StatusEffectRegistry.Require("burning");
-        Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
-        var goblin = Assert.Single(_world.Goblins);
-
-        // Punch at the punch's pace, the goblin healed before each blow, until a blow sets it alight (a chance per blow)
-        for (var i = 0; i < 80 && !goblin.Effects.IsActive(burning); i++)
+        // A fresh goblin at the front each round, punched before it can wander off the aim (the brawler, whom it may have
+        // hit and shoved, healed and put back, and the main hand emptied of the loot the slain ones dropped), until a blow
+        // sets one alight (a chance per blow)
+        var landed = 0;
+        Goblin? lit = null;
+        for (var i = 0; i < 80 && lit == null; i++)
         {
-            goblin.RestoreState(goblin.MaxHealth, 0f, Vector3.Zero);
+            player.Status.Restore(player.Status.Max);
+            player.Teleport(arena.Eye);
+            player.Inventory.ClearSlot(player.Inventory.SelectedIndex);
+            Assert.NotNull(player.Inventory.Equipment.BareFists);
+            Assert.True(_world.SpawnEntity("goblin", arena.Front with { Y = arena.Y }));
+            var goblin = _world.Goblins.Last(g => !g.IsDying && !g.IsDead);
             var aim = Vector3.Normalize((goblin.AimPointFrom(arena.Eye) ?? goblin.Position) - arena.Eye);
             var hits = goblin.HitsTaken;
             Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.AttackWith(arena.Eye, aim, NetAttackKind.Punch))));
-            if (goblin.HitsTaken != hits && goblin.LastHitDamage > 0)
+            if (goblin.HitsTaken != hits)
             {
-                Assert.Equal(Combat.PunchDamage(null, factor, fists), goblin.LastHitDamage);
-                Assert.True(goblin.LastHitDamage > Combat.PunchDamage(null, factor), "the gloves added nothing to the punch");
+                // A champion's armor takes its share of both (Mob.ScaleDamage)
+                landed++;
+                Assert.Equal(goblin.ScaleDamage(Combat.PunchDamage(null, factor, fists), arena.Eye), goblin.LastHitDamage);
+                Assert.True(goblin.LastHitDamage > goblin.ScaleDamage(Combat.PunchDamage(null, factor), arena.Eye),
+                    "the gloves added nothing to the punch");
             }
+            if (goblin.Effects.IsActive(burning)) lit = goblin;
+            else goblin.Slay();
             Tick(Mining.PunchGapSeconds(null, 1f) + 0.05);
         }
-        Assert.True(goblin.Effects.IsActive(burning), "no gloved punch ever set the goblin alight");
+        Assert.True(lit != null, $"none of {landed} gloved punches set a goblin alight");
+        Assert.True(landed > 0);
 
         // The client sees the burn on the goblin the server lit
         WaitForEntities(InboxOf(client), entities =>
