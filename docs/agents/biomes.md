@@ -1809,7 +1809,8 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   whose disc, grown by one column, holds a sea column (`SeaReach.Meets`, verdict cached per rolled crater) is refused:
   it would stand as a dry pit beside the sea or an air pocket under it.
 - **Gravel and sand pockets** (`GravelPocketGenerator`): blobs of loose rock buried in stone, both
-  `falls` blocks, so mining into one can bring a small collapse down.
+  `falls` blocks, so mining into one can bring a small collapse down. A pocket is one material: gravel, or sand
+  within `SandPocketMaxBurial` of the surface where a slow noise (offset 226) says so; Legacy keeps its per-cell mix.
 - **Underground pools** (`UndergroundPoolGenerator`): still water on carved cave floors.
 
 The tuft density of the `tall_grass`/`dead_shrub` plants runs with the climate's wetness

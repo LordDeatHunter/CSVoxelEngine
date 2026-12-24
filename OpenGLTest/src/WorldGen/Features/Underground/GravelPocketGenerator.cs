@@ -8,8 +8,9 @@ namespace VoxelEngine.WorldGen.Features.Underground;
 /// Gravel and sand pockets: blobs of loose rock buried inside stone, so mining into one can bring
 /// a small collapse down (both are <c>falls</c> blocks, which <see cref="FallingBlockManager"/>
 /// topples). A low-frequency 3D noise, sampled on the world-aligned <see cref="OreNoiseLattice"/>
-/// and trilinearly interpolated, decides the blobs and a per-cell hash picks gravel or sand, so the
-/// pockets are a pure function of world position and neighbors agree without shared state.
+/// and trilinearly interpolated, decides the blobs; a slower noise makes a whole pocket gravel or, near
+/// the surface only, sand (Legacy worlds keep their per-cell mix), so the pockets are a pure function of
+/// world position and neighbors agree without shared state.
 /// Only stone within a depth band under the surface is replaced — soil, ore and rock caps are left
 /// alone. Runs on a generation worker thread after the carvers, like <see cref="LavaGenerator"/>.
 /// </summary>
@@ -18,6 +19,7 @@ public static class GravelPocketGenerator
     private const int MaterialSalt = 0x6B1E77;
 
     private static OpenSimplex2Batch PocketNoise;
+    private static FastNoiseLite SandNoise;
 
     /// <summary>Blocks this generator stamps; resolved once in the static constructor.</summary>
     public static readonly ushort GravelBlock;
@@ -37,7 +39,11 @@ public static class GravelPocketGenerator
     /// Builds the noise from the current <see cref="WorldGenerationConfig.Seed"/>: once from the
     /// static constructor, and again by <see cref="WorldSeed.Apply"/> while no worker thread runs.
     /// </summary>
-    internal static void Reseed() => PocketNoise = TerrainNoise.MakeBatchNoise(93, WorldFeatureConfig.GravelPocketFrequency, octaves: 2);
+    internal static void Reseed()
+    {
+        PocketNoise = TerrainNoise.MakeBatchNoise(93, WorldFeatureConfig.GravelPocketFrequency, octaves: 2);
+        SandNoise = TerrainNoise.MakeNoise(226, WorldFeatureConfig.SandPocketFrequency);
+    }
 
     /// <summary>
     /// Whether the stone cell (x, y, z) is inside a pocket, buried at least
@@ -66,8 +72,8 @@ public static class GravelPocketGenerator
 
     /// <summary>
     /// A pocket replaces stone buried at least <see cref="WorldFeatureConfig.GravelPocketMinBurial"/>
-    /// under its column's surface (<see cref="ColumnData.CarveTop"/>: a mega arch's ground, not its roof), with sand or
-    /// gravel picked by a per-cell hash.
+    /// under its column's surface (<see cref="ColumnData.CarveTop"/>: a mega arch's ground, not its roof), with the
+    /// pocket's one material (a per-cell mix in Legacy).
     /// </summary>
     private readonly struct PocketRule(ColumnData column, int worldY0) : IOreLatticeRule
     {
@@ -76,7 +82,16 @@ public static class GravelPocketGenerator
             && worldY0 + localY <= column.CarveTop((localX << Chunk.SizeShift) | localZ) - WorldFeatureConfig.GravelPocketMinBurial;
 
         public ushort Replacement(int worldX, int worldY, int worldZ) =>
-            UnitHash(worldX, worldY, worldZ) < WorldFeatureConfig.GravelPocketSandShare ? SandBlock : GravelBlock;
+            IsSand(worldX, worldY, worldZ) ? SandBlock : GravelBlock;
+
+        private bool IsSand(int worldX, int worldY, int worldZ)
+        {
+            if (WorldSeed.Profile != WorldGenProfile.Dynamic)
+                return UnitHash(worldX, worldY, worldZ) < WorldFeatureConfig.GravelPocketSandShare;
+            var surface = column.CarveTop(((worldX & (Chunk.Size - 1)) << Chunk.SizeShift) | (worldZ & (Chunk.Size - 1)));
+            return worldY > surface - WorldFeatureConfig.SandPocketMaxBurial
+                && SandNoise.GetNoise(worldX, worldY, worldZ) > WorldFeatureConfig.SandPocketThreshold;
+        }
 
         public float ThresholdShift(int localX, int localY, int localZ) => 0f;
 

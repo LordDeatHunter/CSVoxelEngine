@@ -180,8 +180,12 @@ public static class WorldFeatureConfig
     public const float GravelPocketThreshold = 0.29f;
     // Blocks under the column's surface a pocket needs (soil and rock caps stay solid)
     public const int GravelPocketMinBurial = 3;
-    // Share of a pocket's cells that are sand rather than gravel
+    // Share of a pocket's cells that are sand rather than gravel (Legacy, which mixes them cell by cell)
     public const float GravelPocketSandShare = 0.35f;
+    // Dynamic: a pocket is one material. Sand where a slow noise is over the threshold, and only this near the surface
+    public const float SandPocketFrequency = 1f / 96f;
+    public const float SandPocketThreshold = 0.2f;
+    public const int SandPocketMaxBurial = 40;
 
     // --- Cairns (CairnGenerator): a cobblestone stack landmark on a mountain summit ---
     public static readonly bool CairnsEnabled = WorldgenSwitches.IsOn("Cairns");

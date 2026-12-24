@@ -864,7 +864,7 @@ Noise seed offsets: ReliefNoise 153, MountainSpineNoise 154, MountainRangeCellWa
   tablelands), FunkyTerrain 250-254, MeadowGrass 261, ExtremeRanges 271-276 (region, spine, spine warp, crest,
   crag, summit; ExtremeRangeConfig), RockTowers 541-544 (region, wobble, crown, apron gravel; RockTowerConfig),
   WildMassifs 621-622 (footprint warp, crag roughness; WildMassifConfig, salt "WMAS"),
-  `SulfurDeposits`' scorchland patches take 225, and the next free noise offset is 226 (226-229 stay free)
+  `SulfurDeposits`' scorchland patches take 225, the sand pockets 226, and the next free noise offset is 227 (227-229 stay free)
 Hash salts (no noise, SplitMix64.Hash(cell, Seed ^ salt), so a new one re-lays nothing else):
   ruins 0x5E7A-0x5E7D (RuinPlacement, one per kind), waystone satellites 0x5E7E (WaystonePlacement),
   battle towers 0x5E7F (TowerPlacement, cell 1536; BT-2), tower ruin 0x5E80 (TowerRuin, BT-8),
