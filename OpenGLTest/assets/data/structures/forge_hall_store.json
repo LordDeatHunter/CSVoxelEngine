@@ -1,5 +1,6 @@
 {
-  // A storeroom of a deep forge hall: copper, bronze and tin ingot blocks stacked in the corners, a smith's chest.
+  // A storeroom of a deep forge hall: piles of copper, bronze and tin ingots on the floor of the corners (never one on
+  // another: a pile stacks its ingots in its own cell), a smith's chest.
   "kind": "room",
   "set": "forge_hall",
   "weight": 1.5,
@@ -19,23 +20,23 @@
     ],
     [
       "bbbbbbmbb",
-      "bpu...pub",
-      "bn.....nb",
+      "bpu....nb",
+      "b.......b",
       "m.......b",
       "b.......b",
       "b.......b",
       "bp......b",
-      "bun...Ceb",
+      "bn....Ceb",
       "bbbbbbbbm"
     ],
     [
       "bbbmbbbbb",
-      "bp....p.b",
+      "b.......b",
       "b.......m",
       "b.......b",
       "b.......b",
       "b.......b",
-      "mp......b",
+      "m.......b",
       "b.......b",
       "bbbbbmbbb"
     ],

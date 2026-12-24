@@ -179,7 +179,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   start or end), FireRules (reach, spread and douse chances, rain, wetness, GL-free), IFireHost and
                                #   WorldFireHost (burn a block away through the break path, ash or spilled loot, prime TNT),
                                #   FireSaves (the stations-file form)
-      Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot)
+      Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot),
+                               #   GeneratedIngotPiles (fills the piles worldgen placed, near a player)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)
       Chests/                  # chest block entities, namespace VoxelEngine.Simulation.Chests (see "Chests (I-4)")

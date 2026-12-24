@@ -502,7 +502,7 @@ eight 512-block cells holds them on the default seed, the nearest 300 blocks out
 The **deep forge hall** (`dungeons/deep_forge_hall.json`, cell 512, chance 0.2 (halved from 0.4), one or two floors) is the smith-folk's
 halls 30 to 48 rows under `forge_hall_gate`, a squat stone gatehouse banded in slag brick, reached down a long rope in a
 stone-brick shaft: the `forge_hall` set (seven rows tall: `forge_hall_great`, a pillared great hall with lanterns and two long
-tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, ingot blocks stacked in the corners; `_passage`;
+tables; `_smithy`, two cold bloomery shells and two real anvils; `_store`, piles of copper, bronze and tin ingots in the corners (see "Ingot piles" in `content-blocks-items.md`); `_passage`;
 `_stairs`; and the heart `forge_hall_vault`) in stone brick with slag-brick floors and bands. `forge_hall_chest`s (the
 bronze chest's skin, `loot/ruin_forge_hall`: `ruin_underground`, ingots and coke, now and then a bronze tool head) stand in
 the smithies and stores, and the vault's `forge_vault_chest` (`loot/forge_vault`) always holds the **Forgefather's Signet**,

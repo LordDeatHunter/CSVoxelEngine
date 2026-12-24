@@ -15,6 +15,15 @@ public static class IngotPileConfig
     /// <summary>Most ingots one cell holds.</summary>
     public const int Capacity = PerLayer * Layers;
 
+    /// <summary>Fewest and most ingots in a pile the world generated.</summary>
+    public const int GeneratedMin = 3;
+    public const int GeneratedMax = 6;
+
+    /// <summary>Seconds between two looks for generated piles still to fill, and how many chunks round a player's each looks
+    /// through, in every direction.</summary>
+    public const float GeneratedScanSeconds = 0.5f;
+    public const int GeneratedScanChunks = 3;
+
     /// <summary>Width of one ingot, in blocks.</summary>
     public const float IngotWidth = 8f / 32f;
 

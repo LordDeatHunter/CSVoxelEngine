@@ -1,3 +1,4 @@
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.Items;
@@ -21,7 +22,9 @@ public class PlaceIngotItem : Item
         var hx = (int)hit.X;
         var hy = (int)hit.Y;
         var hz = (int)hit.Z;
-        if (world.TryGetCell(hx, hy, hz, out var hitId, out _) && hitId == UseBlockId
+        // Any pile block: a generated pile is its metal's own block
+        if (world.TryGetCell(hx, hy, hz, out var hitId, out _)
+            && BlockType.ById[hitId]?.Renderer == BlockRenderer.IngotPile
             && world.IngotCountAt(hx, hy, hz) < IngotPileConfig.Capacity)
         {
             if (!world.AddIngotToPile(hit, Id))

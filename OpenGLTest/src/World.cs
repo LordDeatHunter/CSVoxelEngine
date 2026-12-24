@@ -1187,6 +1187,8 @@ public class World
     /// <summary>The ingots resting in ingot piles (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Ingots.IngotPileManager IngotPiles { get; } = new();
 
+    private readonly Simulation.Ingots.GeneratedIngotPiles _generatedIngots = new();
+
     /// <summary>The drop manager, for the interactions that hand an item back as a drop when the pool is full.</summary>
     internal DropManager DropSpawner => _dropManager;
 
@@ -1666,6 +1668,7 @@ public class World
             at => FluidPipes.SuppliesWater(_chunkManager, at)), _dropManager.Spawn, (stack, at) => _dropManager.SpawnInstance(stack, at));
         Stumps.Update((float)deltaTime, _chunkManager, _dropManager);
         IngotPiles.Update(_chunkManager, _dropManager);
+        _generatedIngots.Update((float)deltaTime, _chunkManager, IngotPiles, Director.RefreshTargets());
         StandingCrucibles.Update(_chunkManager, _dropManager);
         _chests.Update(_chunkManager, _dropManager);
         Lanterns.Update((float)deltaTime, _chunkManager, _dropManager);

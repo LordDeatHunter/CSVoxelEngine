@@ -1300,6 +1300,38 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void AGeneratedIngotPileIsFilledByTheServerAndReachesTheClient()
+    {
+        using var client = Connect("Smith");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var copper = ContentRegistry.RequireItem("copper_ingot");
+        var (x, y, z) = (arena.X + 2, arena.Y, arena.Z);
+        SetCell(new Vector3(x, y, z), copper.IngotBlockId);
+
+        IReadOnlyList<ushort>? Mirrored()
+        {
+            if (InboxOf(client).Stations is not { } stations) return null;
+            var mirror = new World(null!, null!, null!, null!, null!, null!, null, null, clientMode: true);
+            try
+            {
+                mirror.GetChunkManager().Headless = true;
+                using var reader = new PacketReader(stations);
+                Assert.Equal(NetMessage.StationState, reader.Message);
+                mirror.ClientMirror.ApplyNetworkStations(reader);
+                return mirror.IngotPiles.IngotsAt(x, y, z);
+            }
+            finally
+            {
+                mirror.SaveAndDispose();
+            }
+        }
+        var sw = Stopwatch.StartNew();
+        while (Mirrored() == null && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.NotEmpty(_world.IngotPiles.IngotsAt(x, y, z)!);
+        Assert.Equal(_world.IngotPiles.IngotsAt(x, y, z), Mirrored());
+    }
+
+    [Fact]
     public void AConqueredPyramidOpensForEveryClientIncludingOneThatJoinsLater()
     {
         using var early = Connect("Early");
