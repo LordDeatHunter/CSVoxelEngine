@@ -314,6 +314,11 @@ internal sealed class InventoryPanelInput
     /// polled panel toggle, so one press never does two things.</summary>
     internal void HandleInventoryKey(Key key)
     {
+        if (key == Key.Tab)
+        {
+            inventoryView.CycleFocus(Chest.IsOpen, back: textKeys.ShiftHeld);
+            return;
+        }
         // Caret, selection, word and clipboard keys go to the focused field; Up and Down stay the
         // suggestion highlight's
         if (inventoryView.Focus == InventoryFocus.ChestSearch)
@@ -338,9 +343,6 @@ internal sealed class InventoryPanelInput
         }
         switch (key)
         {
-            case Key.Tab:
-                inventoryView.Focus = InventoryFocus.Search;
-                break;
             case Key.Enter or Key.KeypadEnter:
                 ApplyHighlightedSearchHit();
                 break;

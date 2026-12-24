@@ -132,6 +132,19 @@ public sealed class InventoryView
     /// <summary>Which text field keys go to; clicking a box focuses it, clicking elsewhere clears it.</summary>
     public InventoryFocus Focus { get; set; }
 
+    /// <summary>Tab in the panel: focuses the next search field on screen (<paramref name="back"/>, with Shift, the one
+    /// before), wrapping round. The item search comes first, then the open chest's or the crafting page's own.</summary>
+    public void CycleFocus(bool chestOpen, bool back)
+    {
+        InventoryFocus[] fields = chestOpen ? [InventoryFocus.Search, InventoryFocus.ChestSearch]
+            : Page == SidePage.Crafting ? [InventoryFocus.Search, InventoryFocus.RecipeSearch]
+            : [InventoryFocus.Search];
+        var at = Array.IndexOf(fields, Focus);
+        // From no field, Tab enters at the first and Shift+Tab at the last
+        if (at < 0) at = back ? 0 : -1;
+        Focus = fields[(at + (back ? -1 : 1) + fields.Length) % fields.Length];
+    }
+
     /// <summary>Picked stackable id, or 0 for none.</summary>
     public ushort SelectedId { get; set; }
 

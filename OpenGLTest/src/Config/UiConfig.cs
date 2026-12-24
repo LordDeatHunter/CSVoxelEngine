@@ -12,6 +12,11 @@ public static class UiConfig
     /// <summary>How long a list row's pick highlight takes to fade in, and the last pick's to fade out.</summary>
     public const float SelectionFadeSeconds = 0.14f;
 
+    /// <summary>How long an editing key (a paste, Backspace, an arrow) is held in a text field before it repeats, and the
+    /// time between two repeats.</summary>
+    public const double KeyRepeatDelaySeconds = 0.45;
+    public const double KeyRepeatIntervalSeconds = 0.04;
+
     /// <summary>How far a held button's face and label sink, in canvas units.</summary>
     public const float PressDepth = 2f;
 

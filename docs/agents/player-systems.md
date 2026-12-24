@@ -796,7 +796,7 @@ sign in hand a crouched click places it on or against a block that would take th
 every held block follows. A right-click with an empty main hand on a sign claims `RightClickOutcome.Sign`
 (`SignInteraction.TryOpen`) and opens the edit screen (`SignInput`, `SignView`, `SignLayout`, `SignRenderer`): four fields of
 16 characters, LEFT, CENTER and RIGHT over them for how the lines sit on the board (`SignAlign`, centered until picked),
-Enter, Tab and Down for the next line, Up for the one before, DONE or Escape to write. The screen owns the
+Enter, Tab and Down for the next line, Shift+Tab and Up for the one before, DONE or Escape to write. The screen owns the
 keyboard; walking out of reach, the sign going, death and the pause menu close it unwritten. `SignManager` (`World.Signs`)
 keeps the lines and their alignment per cell (`SignWriting`), only for signs with something on them, cleaned by `SignText.Clean` (printable ASCII, cut, trimmed);
 `TryWrite` asks for a living player within `World.InteractionReach` and a sign in the cell. Anyone may rewrite a sign. A

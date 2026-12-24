@@ -54,6 +54,7 @@ internal sealed class InputEvents
     }
 
     private readonly TextFieldKeys textKeys;
+    private readonly KeyRepeat _keyRepeat = new();
     private readonly FieldPointer fieldPointer;
 
     private AppScreen Screen => Program.Screen;
@@ -376,8 +377,22 @@ internal sealed class InputEvents
         }
     }
 
-    /// <summary>A pressed key: the chat and [E] panel keys while playing, the menu control keys on the main menu.</summary>
+    /// <summary>A pressed key goes to whatever owns the keyboard, and an editing key repeats while it is held
+    /// (<see cref="Update"/>).</summary>
     internal void OnKeyDown(Key key)
+    {
+        _keyRepeat.Press(textKeys.Repeats(key) ? key : null);
+        HandleKey(key);
+    }
+
+    /// <summary>Every frame: presses a held editing key again when it is due (<see cref="KeyRepeat"/>).</summary>
+    internal void Update(double deltaTime)
+    {
+        if (_keyRepeat.Step(deltaTime, textKeys.Repeats) is { } key) HandleKey(key);
+    }
+
+    // The chat and [E] panel keys while playing, the menu control keys on the main menu
+    private void HandleKey(Key key)
     {
         if (Screen == AppScreen.Playing)
         {

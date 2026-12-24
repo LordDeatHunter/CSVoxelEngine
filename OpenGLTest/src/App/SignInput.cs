@@ -88,16 +88,18 @@ internal sealed class SignInput(InputManager inputManager, RenderManager renderM
     /// <summary>A typed character goes into the focused line.</summary>
     internal void Type(char c) => View.Focused.TryAppend(c);
 
-    /// <summary>A pressed key: Enter, Tab and Down step to the next line, Up to the one before, the rest edit the line.</summary>
+    /// <summary>A pressed key: Enter, Tab and Down step to the next line, Shift+Tab and Up to the one before, the rest edit
+    /// the line.</summary>
     internal void HandleKey(Key key)
     {
         switch (key)
         {
-            case Key.Enter or Key.KeypadEnter or Key.Tab or Key.Down:
-                View.Focus(View.Line + 1);
-                return;
+            case Key.Tab when _textKeys.ShiftHeld:
             case Key.Up:
                 View.Focus(View.Line - 1);
+                return;
+            case Key.Enter or Key.KeypadEnter or Key.Tab or Key.Down:
+                View.Focus(View.Line + 1);
                 return;
             default:
                 _textKeys.TryHandle(View.Focused, key, upDownJump: false, out _);

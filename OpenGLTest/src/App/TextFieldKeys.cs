@@ -35,6 +35,12 @@ internal sealed class TextFieldKeys(InputManager inputManager)
         return TextFieldEditing.Handle(field, editKey, CtrlHeld, ShiftHeld, clipboard, upDownJump, out changedText);
     }
 
+    /// <summary>Whether <paramref name="key"/> is down and one that repeats while it is held in a field: the arrows across,
+    /// Backspace, Delete, and V with Ctrl (a paste).</summary>
+    internal bool Repeats(Key key) =>
+        (key is Key.Left or Key.Right or Key.Backspace or Key.Delete || key == Key.V && CtrlHeld)
+        && inputManager.Keyboard?.IsKeyPressed(key) == true;
+
     private static EditKey? Map(Key key) => key switch
     {
         Key.Left => EditKey.Left,

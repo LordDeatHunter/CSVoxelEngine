@@ -51,6 +51,8 @@ OpenGLTest/
       FieldPointer.cs          # the mouse's side of text fields: a press places the caret, Shift extends, holding drags a selection (menu fields, the chat line,
                                #   [E] and chest search, the waystone screen's rename and search fields)
       TextFieldKeys.cs         # maps key events (and the Ctrl/Shift state and clipboard) onto TextFieldEditing for the focused field
+      KeyRepeat.cs             # presses a held editing key (Ctrl+V, Backspace, Delete, Left, Right) again after a delay; stepped by
+                               #   InputEvents each frame (KeyRepeatTests)
       InventoryPanelInput.cs   # the [E] panel's input: the filter chips, clicks on the inventory list, the right-click equip,
                                #   scrollbar, item search keys, creative buttons, hovered row, tooltip; scenario tab/row/search glue
       CraftingPanelInput.cs    # the side panel's input: page buttons, recipe search (keys, Up/Down, Enter), recipe rows, the

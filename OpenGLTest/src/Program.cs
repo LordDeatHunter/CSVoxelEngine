@@ -523,6 +523,7 @@ public static class Program
         }
 
         fieldPointer.Update();
+        inputEvents.Update(deltaTime);
         // A hosted server's frame comes first, so the host's client reads what it just sent
         hosting.Tick(deltaTime);
 
