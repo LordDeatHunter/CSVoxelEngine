@@ -118,6 +118,10 @@ public sealed class WorkbenchTests : IDisposable
         CraftingStations.Refresh(near, _world.Manager,
             new Vector3(x + 0.5f + PlayerConfig.CraftingStationReachBlocks + 3f, y + 1.6f, z + 0.5f));
         Assert.DoesNotContain((int)Bench.Id, near);
+        // From as far as a click opens the bench it crafts too
+        CraftingStations.Refresh(near, _world.Manager, new Vector3(x + 0.5f, y + 0.5f, z + 1f + World.InteractionReach));
+        Assert.Contains((int)Bench.Id, near);
+        near.Clear();
 
         // A station recipe with every ingredient on hand: refused away from the bench, crafted beside it
         var recipe = ContentRegistry.CraftingRecipes.First(r => r.StationId == Bench.Id && !r.NeedsUpgrade

@@ -186,7 +186,8 @@ public static class PlayerConfig
 
     // --- Crafting stations (CraftingStations): a recipe that names a station (a workbench) crafts only within this many
     // blocks of one, measured from the eye to the station cell's center; the local player rescans this often (seconds).
-    public const float CraftingStationReachBlocks = 4f;
+    // No shorter than World.InteractionReach, so a bench a click opens is always one that crafts.
+    public const float CraftingStationReachBlocks = 7f;
     public const float CraftingStationScanSeconds = 0.25f;
 
     // --- Slime block (the block "bounce" flag): a body that lands on one is thrown back up at

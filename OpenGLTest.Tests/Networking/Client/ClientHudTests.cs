@@ -1,11 +1,13 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using VoxelEngine.Simulation;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.Client;
 
-/// <summary>A connected client's HUD shows its own pickups as singleplayer does, and what it shows for a while goes again.</summary>
+/// <summary>A connected client's HUD shows its own pickups as singleplayer does, and what it shows for a while goes again;
+/// its frame also keeps track of the crafting stations near it.</summary>
 [Collection("Worldgen seed")]
 [Trait("Isolation", "Seed")]
 public sealed class ClientHudTests : IDisposable
@@ -24,6 +26,18 @@ public sealed class ClientHudTests : IDisposable
     }
 
     public void Dispose() => _world.SaveAndDispose();
+
+    [Fact]
+    public void AClientsOwnFramesScanForTheCraftingStationsNearIt()
+    {
+        // Nothing stands round it, so a station it was beside is dropped by its next scan
+        var near = _world.Inventory.NearStations;
+        near.Add(ContentRegistry.CraftingStationIds.First());
+
+        for (var t = 0f; t < 2f * PlayerConfig.CraftingStationScanSeconds; t += Dt) _world.Update(Dt, null);
+
+        Assert.Empty(near);
+    }
 
     [Fact]
     public void APickupTheServerReportsShowsAndFadesAgain()

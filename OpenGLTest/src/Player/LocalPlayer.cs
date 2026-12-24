@@ -302,23 +302,30 @@ internal sealed class LocalPlayer
         Camera.HeldItem = Inventory.SelectedCount > 0 ? Inventory.SelectedBlockId : (ushort)0;
     }
 
-    /// <summary>
-    /// Once a frame before the camera moves: holds the player over a destination still loading, and lands it once
-    /// it is in (<see cref="PlayerArrival"/>). The spawn counts as settled on the frame the spawn's arrival lands.
-    /// </summary>
+    // Seconds until the next scan for crafting stations
     private float _stationScanClock;
 
     /// <summary>Rescans the crafting stations round the local player's eye every
-    /// <see cref="PlayerConfig.CraftingStationScanSeconds"/>, so the Craft tab offers a station's recipes beside one
-    /// (<see cref="CraftingStations"/>).</summary>
+    /// <see cref="PlayerConfig.CraftingStationScanSeconds"/>, in singleplayer and on a client alike, so the Craft tab
+    /// offers a station's recipes beside one (<see cref="CraftingStations"/>).</summary>
     internal void UpdateCraftingStations(float deltaTime, ChunkManager chunkManager)
     {
         _stationScanClock -= deltaTime;
-        if (_stationScanClock > 0f) return;
+        if (_stationScanClock <= 0f) ScanCraftingStations(chunkManager);
+    }
+
+    /// <summary>Rescans them at once: opening the [E] panel does, since a panel that pauses the world stops the
+    /// clocked scan.</summary>
+    internal void ScanCraftingStations(ChunkManager chunkManager)
+    {
         _stationScanClock = PlayerConfig.CraftingStationScanSeconds;
         CraftingStations.Refresh(Inventory.NearStations, chunkManager, Camera.Position);
     }
 
+    /// <summary>
+    /// Once a frame before the camera moves: holds the player over a destination still loading, and lands it once
+    /// it is in (<see cref="PlayerArrival"/>). The spawn counts as settled on the frame the spawn's arrival lands.
+    /// </summary>
     internal void UpdateArrival(ChunkManager chunkManager, double deltaTime)
     {
         Arrival.Update(chunkManager, deltaTime);

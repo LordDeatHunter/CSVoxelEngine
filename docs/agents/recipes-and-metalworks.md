@@ -11,8 +11,10 @@ Crafting recipes live in `assets/data/recipes/<name>.json` as `{ "result", "coun
 (`CraftingRecipe.StationId`, the block a player holds, never a pair's other half; plans/TODO.md P-2): the craft needs it
 within `PlayerConfig.CraftingStationReachBlocks` of the eye, either half of a two-cell station counting
 (`CraftingStations.Refresh` fills `Inventory.NearStations`, which `InventoryCrafting.HasStation` checks for the list, the
-card and the craft; the card adds "at a <station>"). The local player rescans every `CraftingStationScanSeconds`
-(`LocalPlayer.UpdateCraftingStations`, singleplayer and a client alike), and a server rescans a player's own surroundings in
+card and the craft; the card adds "at a <station>"). That reach covers `World.InteractionReach`, so a bench a click opens
+always crafts. The local player rescans every `CraftingStationScanSeconds`
+(`LocalPlayer.UpdateCraftingStations`, in `World.Update` and `World.UpdateClient` alike) and at once when the [E] panel
+opens, which may pause the world, and a server rescans a player's own surroundings in
 its world right before it judges a `Craft` intent (`IntentReplay`), so the gate is the server's. The **workbench**
 (`workbench`, six oak planks and two logs; a pair two cells wide, see `sideHalf` in content-blocks-items.md) is the one
 station: the hafting of every metal tool and weapon (bronze up to magmasteel, lead, silver and gold), the shields, the

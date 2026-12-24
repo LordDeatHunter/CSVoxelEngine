@@ -1447,6 +1447,7 @@ public class World
         _chunkManager.Update(Focus.Chunks);
         _lodManager.Update(_chunkManager, deltaTime);
         LocalPlayer.ApplyGear(simulatesMana: false);
+        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
         // A waystone trip the server landed stays put until this side's chunks there are in
         WaystoneTravel.Update(deltaTime);
         TempWebs.Update((float)deltaTime, null);
@@ -1856,7 +1857,6 @@ public class World
     {
         FrameProfiler.Begin(ProfileSection.Player);
         LocalPlayer.UpdateArrival(_chunkManager, deltaTime);
-        LocalPlayer.UpdateCraftingStations((float)deltaTime, _chunkManager);
         FrameProfiler.End(ProfileSection.Player);
 
         // After the spawn settled this frame; the chunk update times itself, as ChunkUnload /
