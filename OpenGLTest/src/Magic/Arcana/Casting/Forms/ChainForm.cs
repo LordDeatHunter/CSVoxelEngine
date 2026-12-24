@@ -38,12 +38,12 @@ internal sealed class ChainForm : ISpellForm
         {
             ChainJumps.Run(cast, mob.SightOrigin, mob, ChainJumps.Conducts(world, mob), jumps, reach, cast.Damage,
                 () => world.Hit(cast, mob, cast.Damage, cast.Origin, cast.Direction));
-            world.Impact(cast, end);
+            world.Land(cast, end, 1f, struck: true);
             return;
         }
         if (cell is not { } landed) return;
         world.Touch(cast, landed);
-        world.Impact(cast, end);
+        world.Land(cast, end, 1f, struck: false);
         // Water carries it on to whatever stands in reach of where it landed
         if (world.InFluid(landed + new Vector3(0.5f)))
             ChainJumps.Run(cast, end, null, conducts: true, jumps, reach, cast.Damage);

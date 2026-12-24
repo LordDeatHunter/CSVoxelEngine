@@ -14,6 +14,14 @@ internal interface ISpellShape
     /// <summary>The shape this class draws.</summary>
     SpellBodyShape Shape { get; }
 
+    /// <summary>Whether a body of this shape stays where it is between two snapshots: its velocity says something
+    /// else (a pane's facing), so a mirror never moves it by it.</summary>
+    bool Anchored => false;
+
+    /// <summary>Whether a body of this shape sheds sparks while it flies; a field, or something carried by a mob,
+    /// does not.</summary>
+    bool Trails => true;
+
     /// <summary>Adds this frame's quads of <paramref name="body"/>.</summary>
     void Draw(in ShapeBody body, List<SpellSprite> into);
 }

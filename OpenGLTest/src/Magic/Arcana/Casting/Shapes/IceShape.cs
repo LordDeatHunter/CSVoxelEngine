@@ -12,6 +12,8 @@ internal sealed class IceShape : ISpellShape
 
     public SpellBodyShape Shape => SpellBodyShape.Ice;
 
+    public bool Trails => false;
+
     public void Draw(in ShapeBody body, List<SpellSprite> into)
     {
         var half = body.View.Radius * MathUtils.Clamp01(0.4f + 0.6f * body.Age / FreezeSeconds);

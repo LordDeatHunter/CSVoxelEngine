@@ -470,6 +470,11 @@ public sealed class BlockDefinition
     /// no loot. Default false; never on a fluid or a multiblock cell.</summary>
     public bool? Flammable { get; set; }
 
+    /// <summary>Whether a shattering spell (an echo pulse, a phasing spell) breaks the block away to air, with no
+    /// loot, where the world generated it (never a player-placed cell). Default false; never on a fluid, a
+    /// multiblock cell or an unbreakable block.</summary>
+    public bool? Shatters { get; set; }
+
     /// <summary>Whether the block is never removed by any gameplay path (mining, creative,
     /// blasts, fluids, buckets, status effects, spells); only the collapse writer
     /// (<c>Chunk.CollapseWriteAt</c>) may replace it. Default false; never on a fluid.</summary>

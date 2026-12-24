@@ -257,16 +257,21 @@ public sealed class TraitRulesTests : IDisposable
         var (client, mage) = _s.Mage("Mage");
         using var _1 = client;
         mage.Creative = true;
-        // The seven forms of this set and the three before them; a ring orb for each of the ten traits
-        string[] hearts = ["frost", "water", "air", "growth", "storm", "blood", "metal", "fire", "earth", "light"];
-        string[] rings = ["growth", "storm", "blood", "metal", "fire+", "water+", "earth+", "blood+", "frost+", "storm+"];
-        string[] traits = ["root", "chain", "leech", "stick", "linger", "cloud", "split", "wither", "encase", "skyfall"];
+        // Every form, with ring orbs that between them carry every trait there is
+        string[] hearts = ["frost", "water", "air", "growth", "storm", "blood", "metal", "fire", "earth", "light",
+            "void", "time", "gravity", "mirror", "hunger", "echo", "soul"];
+        string[] rings = ["growth", "storm", "blood", "metal", "fire+", "water+", "earth+", "blood+", "frost+", "storm+",
+            "void", "time", "gravity", "mirror", "hunger", "echo", "soul", "light+"];
+        string[] traits = ["root", "chain", "leech", "stick", "linger", "cloud", "split", "wither", "encase", "skyfall",
+            "pull", "lift", "bounce", "repeat", "devour", "phase", "seek", "glow", "blind"];
         var carried = new HashSet<string>();
         Mob? slime = null;
+        // Two orbs a circle, so the traits also meet each other
         foreach (var heart in hearts)
-        foreach (var ring in rings)
+        for (var pair = 0; pair < rings.Length / 2; pair++)
         {
-            var reading = CastingServer.Bind(mage, $"{heart}:{ring},_,_,_");
+            var ring = $"{rings[pair]},{rings[pair + rings.Length / 2]}";
+            var reading = CastingServer.Bind(mage, $"{heart}:{ring},_,_");
             foreach (var trait in traits)
                 if (reading.StrengthOf(trait) > 0)
                     carried.Add(trait);
@@ -289,7 +294,9 @@ public sealed class TraitRulesTests : IDisposable
 
         mage.Context.Channel.Stop();
         _s.ClearMobs();
-        _s.TickFor(TraitEffectConfig.StickSecondsBase + TraitEffectConfig.StickSecondsPerStrength * 4 + 20);
-        Assert.Empty(_s.Bodies);
+        // A spirit lives longest, and where it ends its glow still hangs a while; nothing may keep itself going past that
+        var waited = 0f;
+        for (; _s.Bodies.Count > 0 && waited < 60f; waited += 1f) _s.TickFor(1f);
+        Assert.True(_s.Bodies.Count == 0, $"still alive after {waited} s: {string.Join(", ", _s.Bodies.Select(b => b.GetType().Name))}");
     }
 }

@@ -177,9 +177,7 @@ public sealed class SpellChargeTests
         var drawn = SpellShapes.Known.ToHashSet();
         foreach (var shape in System.Enum.GetValues<SpellBodyShape>())
         {
-            if (shape == SpellBodyShape.Sprite) continue;
-            // forms-a holds the values below 20
-            if ((byte)shape < 20) Assert.Contains(shape, drawn);
+            if (shape != SpellBodyShape.Sprite) Assert.Contains(shape, drawn);
         }
 
         var strips = new SpellStripSet(ArcanaRegistry.Catalog);

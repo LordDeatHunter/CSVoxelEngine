@@ -169,6 +169,8 @@ public sealed record BlockType
     // the block away, the solid a freezing effect turns a fluid source into, and the fluid a
     // thawing effect melts a block back into. Zero means the block never freezes or melts.
     internal static bool[] FlammableById = new bool[256];
+    // Whether a spell's shattering reaction (glass, ice) breaks the block away to air, where the world generated it
+    internal static bool[] ShattersById = new bool[256];
     internal static ushort[] FreezesToById = new ushort[256];
     internal static ushort[] MeltsToById = new ushort[256];
     // How many cells over a block water stays hot (HotWater); zero for every block that heats nothing
@@ -862,6 +864,10 @@ public sealed record BlockType
 
     /// <summary>Whether an igniting status effect burns this block away to air, dropping nothing.</summary>
     public bool Flammable { get; init; }
+
+    /// <summary>Whether a shattering spell (an echo pulse, a phasing spell) breaks this block away to air, dropping
+    /// nothing, where the world generated it; never a cell a player placed.</summary>
+    public bool Shatters { get; init; }
 
     /// <summary>The entity that sleeps on this block, a dungeon's bedroll (<c>DungeonSleepers</c>), or null.</summary>
     public string? SleeperEntity { get; init; }

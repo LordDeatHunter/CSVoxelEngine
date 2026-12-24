@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Magic.Arcana.Casting.Shapes;
 
 namespace VoxelEngine.Magic.Arcana.Casting;
 
@@ -36,7 +37,8 @@ public sealed class SpellBodyBoard
     public void Advance(float deltaTime)
     {
         for (var i = 0; i < _views.Count; i++)
-            _views[i] = _views[i] with { Position = _views[i].Position + _views[i].Velocity * deltaTime };
+            if (!SpellShapes.Anchored(_views[i].Shape))
+                _views[i] = _views[i] with { Position = _views[i].Position + _views[i].Velocity * deltaTime };
     }
 
     /// <summary>Whether there is a changed list to send; asking clears it.</summary>

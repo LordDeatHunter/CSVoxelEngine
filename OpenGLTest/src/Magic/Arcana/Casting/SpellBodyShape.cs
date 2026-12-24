@@ -5,7 +5,7 @@ namespace VoxelEngine.Magic.Arcana.Casting;
 /// <see cref="Sprite"/> is the camera-facing strip of the spell's aspect; every other value is drawn by its own
 /// <see cref="Shapes.ISpellShape"/> class, found by its value as a form is by its id. For a shape that stands still
 /// the view's velocity is only its heading (a unit vector scaled far below any speed) and its radius is half its
-/// length along it. Values 1..19 are the first form set's, 20..39 the second's.
+/// length along it; an anchored one (<see cref="Shapes.ISpellShape.Anchored"/>) gives its velocity a meaning of its own.
 /// </summary>
 public enum SpellBodyShape : byte
 {
@@ -47,4 +47,28 @@ public enum SpellBodyShape : byte
 
     /// <summary>A few shards stuck in a mob, the radius the mob's own.</summary>
     Stuck = 12,
+
+    /// <summary>A void singularity: a dark core with motes spiraling into it.</summary>
+    Singularity = 20,
+
+    /// <summary>A time bubble: a clear dome of glints on the ground, the radius its size.</summary>
+    Bubble = 21,
+
+    /// <summary>A gravity slam: a ring of down-pointing glyphs lying flat on the ground.</summary>
+    Slam = 22,
+
+    /// <summary>A mirror pane: a flat grid facing its velocity (its facing, not a motion), losing pieces as it cracks.</summary>
+    Pane = 23,
+
+    /// <summary>A hunger maw: a mouth with a tapering tail behind it.</summary>
+    Maw = 24,
+
+    /// <summary>An echo pulse: a hoop facing the way it flies, growing as it goes.</summary>
+    Pulse = 25,
+
+    /// <summary>A soul spirit: a bobbing wisp with a trail.</summary>
+    Spirit = 26,
+
+    /// <summary>A glow mote: a small flickering light that also lights the cells around it.</summary>
+    Mote = 27,
 }

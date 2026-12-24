@@ -16,7 +16,7 @@ internal sealed class ChainTrait : ISpellTrait
     public void OnCast(FormCast cast, int strength)
     {
         var world = cast.World;
-        if (cast.Secondary || !world.Wades(cast.Caster.Eye)) return;
+        if (cast.Secondary || cast.Echo || !world.Wades(cast.Caster.Eye)) return;
         // A held form shocks now and then, for what it deals in between; a form cast once shocks with every cast
         var share = FormFlightConfig.ChainSelfShockShare;
         var damage = cast.Reading.Power * share;

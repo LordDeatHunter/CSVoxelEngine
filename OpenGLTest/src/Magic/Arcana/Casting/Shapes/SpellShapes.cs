@@ -20,6 +20,13 @@ internal sealed class SpellShapes
     /// <summary>The shapes that have a class.</summary>
     public static IEnumerable<SpellBodyShape> Known => ByShape.Keys;
 
+    /// <summary>Whether a body of <paramref name="shape"/> stays put between snapshots (<see cref="ISpellShape.Anchored"/>).</summary>
+    public static bool Anchored(SpellBodyShape shape) => ByShape.TryGetValue(shape, out var drawer) && drawer.Anchored;
+
+    /// <summary>Whether a body of <paramref name="shape"/> sheds sparks while it flies (<see cref="ISpellShape.Trails"/>);
+    /// a plain sprite does.</summary>
+    public static bool Trails(SpellBodyShape shape) => !ByShape.TryGetValue(shape, out var drawer) || drawer.Trails;
+
     /// <summary>Adds this frame's quads of every shaped body in <paramref name="views"/> at <paramref name="now"/>.</summary>
     public void AppendTo(IReadOnlyList<SpellBodyView> views, float now, List<SpellSprite> sprites)
     {

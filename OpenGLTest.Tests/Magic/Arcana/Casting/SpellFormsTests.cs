@@ -87,7 +87,7 @@ public sealed class SpellFormsTests
         var bodies = new List<SpellBodyView>
         {
             new(7, 3, new Vector3(1.5f, 20.25f, -3f), new Vector3(0f, -4f, 12f), 0.5f, new Vector3(1f, 0.5f, 0f)),
-            new(8, 1, new Vector3(-100f, 0f, 2f), Vector3.Zero, 1.25f, new Vector3(0f, 0f, 1f)),
+            new(8, 1, new Vector3(-100f, 0f, 2f), Vector3.Zero, 1.25f, new Vector3(0f, 0f, 1f), SpellBodyShape.Bubble),
         };
         using var writer = new PacketWriter(NetMessage.SpellBodies);
         SpellBodiesCodec.Write(writer, bodies);

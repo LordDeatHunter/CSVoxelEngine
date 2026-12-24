@@ -120,6 +120,11 @@ public sealed class StatusEffectBlockWriter(ChunkManager chunks, FluidManager fl
         var belowFeet = y + 1 <= freezeCeiling + 0.01f;
         if (!StatusEffectBlockRule.TryConvert(id, state, actions, belowFeet, out var newId, out var newState))
             return false;
+        // A shatter breaks only what the world generated: glass or ice a player placed stays
+        if (newId == 0 && BlockType.ShattersById[id] && (actions & StatusEffectBlockAction.Shatter) != 0
+            && !(BlockType.FlammableById[id] && (actions & StatusEffectBlockAction.Ignite) != 0)
+            && chunks.IsPlayerPlaced(x, y, z))
+            return false;
 
         // Burning or thawing empties the cell of a solid; never one that holds a torch, a flower
         // or a lantern up, which would otherwise be left floating

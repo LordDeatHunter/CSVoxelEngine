@@ -38,11 +38,13 @@ internal sealed class LanceBody(FormCast cast)
             if (!open)
             {
                 world.Touch(Cast, cell);
-                world.Impact(Cast, Position);
+                world.Land(Cast, Position, 1f, _pierced.Count > 0);
                 return false;
             }
             _flown += step;
-            if (_flown >= Cast.Reading.Reach) return false;
+            if (_flown < Cast.Reading.Reach) continue;
+            world.Land(Cast, Position, 1f, _pierced.Count > 0);
+            return false;
         }
         return true;
     }

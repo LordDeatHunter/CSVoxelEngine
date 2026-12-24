@@ -345,12 +345,31 @@ public abstract class Mob
     /// </summary>
     public int PickTarget(IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
     {
+        // A blinded mob chases nobody until it sees again
+        if (_blindSeconds > 0f)
+        {
+            _blindSeconds -= deltaTime;
+            return -1;
+        }
         var index = MobTargets.Nearest(targets, Position, NoticeRadiusBlocks);
         var chases = _interest.Update(index >= 0 ? targets[index] : null, SightOrigin, deltaTime, chunks);
         if (!chases) return -1;
         ForgetWanderGoal();
         return index;
     }
+
+    private float _blindSeconds;
+
+    /// <summary>Whether a spell blinded it (<see cref="Blind"/>): <see cref="PickTarget"/> chases nobody meanwhile.</summary>
+    public bool IsBlinded => _blindSeconds > 0f;
+
+    /// <summary>Blinds it for <paramref name="seconds"/> (a longer blinding already running is kept): it loses its
+    /// target until then. Authoritative only, like every chase.</summary>
+    internal void Blind(float seconds) => _blindSeconds = MathF.Max(_blindSeconds, seconds);
+
+    /// <summary>Sets its velocity on all three axes, which a spell's hold does each tick (a slam's lift and throw, a
+    /// singularity's pull); unlike <see cref="Shove"/> it moves a ground mob up and down too. Authoritative only.</summary>
+    internal void Impel(Vector3 velocity) => SetVelocity(velocity);
 
     /// <summary>Drops the current wander goal, so the next <see cref="WanderGoal"/> picks a fresh one.</summary>
     protected void ForgetWanderGoal() => _hasWanderGoal = false;

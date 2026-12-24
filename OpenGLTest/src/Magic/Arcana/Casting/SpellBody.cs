@@ -37,7 +37,12 @@ internal abstract class SpellBody(FormCast cast, Vector3 position, Vector3 veloc
     /// <summary>What it is drawn as; the spell's sprite by default.</summary>
     public virtual SpellBodyShape Shape => SpellBodyShape.Sprite;
 
-    /// <summary>The longest it may live, in seconds; a body that stands (a patch, a cloud) may ask for more.</summary>
+    /// <summary>What its view sends as its velocity: the velocity by default; an anchored shape's own meaning (a
+    /// pane's facing) otherwise (<see cref="Shapes.ISpellShape.Anchored"/>).</summary>
+    protected virtual Vector3 ShownVelocity => Velocity;
+
+    /// <summary>The longest it may live, in seconds, whatever its <see cref="Update"/> says; a body that lasts by
+    /// design (a patch, a cloud, a spirit) asks for more.</summary>
     public virtual float MaxLifeSeconds => CircleCastConfig.BodyLifeSeconds;
 
     /// <summary>Simulates <paramref name="deltaTime"/> seconds; false once it is over.</summary>
@@ -46,7 +51,7 @@ internal abstract class SpellBody(FormCast cast, Vector3 position, Vector3 veloc
     private bool _expired;
 
     /// <summary>What every side draws of it.</summary>
-    public SpellBodyView View => new(Id, Sprite, Position, Velocity, Radius, ColorSrgb, Shape);
+    public SpellBodyView View => new(Id, Sprite, Position, ShownVelocity, Radius, ColorSrgb, Shape);
 
     /// <summary>Ends the body at its next step without a landing: a caster's oldest, when a new one would pass
     /// the cap.</summary>

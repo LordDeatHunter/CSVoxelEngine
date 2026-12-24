@@ -622,8 +622,10 @@ public static class NetFraming
     /// the connection on either message or intent.
     /// 166: a chest message names a <see cref="Simulation.Chests.ChestTarget"/> (a cart id, 0 for a chest block, then the
     /// cell): <see cref="NetMessage.ChestOpen"/> and an open <see cref="NetMessage.ChestContents"/> answer carry it, so a
-    /// chest cart opens in the chest screen; an older peer would misread both.</summary>
-    public const int ProtocolVersion = 166;
+    /// chest cart opens in the chest screen; an older peer would misread both.
+    /// 167: the field forms' body shapes (<c>SpellBodyShape</c> 20 to 27) and the <c>time_slowed</c> effect in the
+    /// effect mask; an older peer would draw nothing for the first and does not know the second.</summary>
+    public const int ProtocolVersion = 167;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

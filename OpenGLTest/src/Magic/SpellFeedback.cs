@@ -217,7 +217,7 @@ internal sealed class SpellFeedback
         _bodyTrail = CircleCastConfig.BodyTrailSeconds;
         foreach (var body in _world.Circles.Board.Views)
             // Only what flies sheds: a spike or a patch that stands where it is does not
-            if (body.Velocity.LengthSquared() > 1f && body.Shape != SpellBodyShape.Stuck && body.Shape != SpellBodyShape.Ice)
+            if (body.Velocity.LengthSquared() > 1f && SpellShapes.Trails(body.Shape))
                 _debris.Spark(body.Position, body.ColorSrgb, MathF.Min(body.Radius, 0.6f) * 0.5f, 1, SpellConfig.BoltSparkSpeed,
                     SpellConfig.BoltSparkSize);
     }

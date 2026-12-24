@@ -33,7 +33,7 @@ internal sealed class CircleCaster
         _world = world;
         _chunks = chunks;
         _clientMode = clientMode;
-        _forms = blocks == null ? null : new FormWorld(world, chunks, blocks, Launch);
+        _forms = blocks == null ? null : new FormWorld(world, chunks, blocks, Launch, () => _bodies);
     }
 
     /// <summary>The spell bodies to draw: this world's own, or on a client the server's.</summary>
@@ -82,8 +82,8 @@ internal sealed class CircleCaster
         if (_forms != null)
         {
             var aimed = Aimed(cast, _forms);
-            aimed.Traits.BeginCast(aimed);
             form.Cast(aimed);
+            aimed.Traits.Cast(aimed);
             if (player.Inventory.Arcana.Discover(cast.Reading)) Discovered?.Invoke(player, cast.Reading);
         }
         Feedback?.Invoke(cast);
@@ -102,7 +102,7 @@ internal sealed class CircleCaster
     internal void Update(float deltaTime)
     {
         if (_forms == null || !_world.IsPlaying) return;
-        // A body may launch another as it ends (a split), so walk by index over a list that only grows
+        _forms.Update(deltaTime);
         for (var i = 0; i < _bodies.Count; i++)
         {
             if (_bodies[i].Step(deltaTime)) continue;

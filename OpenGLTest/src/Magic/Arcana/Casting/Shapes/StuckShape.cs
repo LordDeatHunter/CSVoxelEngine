@@ -14,6 +14,8 @@ internal sealed class StuckShape : ISpellShape
 
     public SpellBodyShape Shape => SpellBodyShape.Stuck;
 
+    public bool Trails => false;
+
     public void Draw(in ShapeBody body, List<SpellSprite> into)
     {
         for (var i = 0; i < Shards; i++)

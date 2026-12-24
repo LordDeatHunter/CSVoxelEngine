@@ -1,0 +1,22 @@
+{
+  // forms-b's glow trait at night: a glowing spray's motes light the ground they hang over, and fade with nothing left
+  // behind. Run with VOXEL_SCRIPT=visual-examples/forms-b-glow.json VOXEL_TIME=1494 from OpenGLTest/.
+  "steps": [
+    {"op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -120, "pitch": -24},
+    {"op": "fly"},
+    {"op": "wait", "seconds": 5},
+    {"op": "creative"},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "give", "block": "item/crystal_staff", "count": 1},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "screenshot", "name": "night_before"},
+    {"op": "channel", "seconds": 2.5, "yaw": -150, "pitch": -24, "circle": "fire:light,_,_,_", "shots": 1, "shotAt": 2.4, "name": "glow_spray"},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "screenshot", "name": "glow_motes"},
+    {"op": "channel", "seconds": 0.4, "yaw": -120, "pitch": -24, "circle": "earth:light,_,_,_", "shots": 1, "shotAt": 0.3, "name": "glow_boulder_cast"},
+    {"op": "wait", "seconds": 1.5},
+    {"op": "screenshot", "name": "glow_boulder_mote"},
+    {"op": "wait", "seconds": 9},
+    {"op": "screenshot", "name": "glow_faded"}
+  ]
+}

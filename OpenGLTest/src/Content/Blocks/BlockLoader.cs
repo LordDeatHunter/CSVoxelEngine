@@ -288,6 +288,7 @@ internal static class BlockLoader
             HardensToId = 0,
             HardensTouchingId = 0,
             Flammable = definition.Flammable ?? false,
+            Shatters = definition.Shatters ?? false,
             SleeperEntity = string.IsNullOrWhiteSpace(definition.Sleeper) ? null : definition.Sleeper.Trim(),
             Unbreakable = definition.Unbreakable ?? false,
             SiteLocked = definition.SiteLocked ?? false,
@@ -351,6 +352,7 @@ internal static class BlockLoader
         BlockType.HardensToById[id] = type.HardensToId;
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;
         BlockType.FlammableById[id] = type.Flammable;
+        BlockType.ShattersById[id] = type.Shatters;
         BlockType.UnbreakableById[id] = type.Unbreakable;
         BlockType.SiteLockedById[id] = type.SiteLocked;
         BlockType.CoversSkyById[id] = type.CoversSky;

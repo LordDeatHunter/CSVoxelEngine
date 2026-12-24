@@ -146,6 +146,10 @@ internal static class BlockFieldRules
                 throw new InvalidOperationException(
                     $"Block '{path}' sets flammable on a multiblock cell; burning one cell would leave the structure broken.");
         }
+        if ((definition.Shatters ?? false)
+            && (fluid || ParseRenderer(definition, path) is BlockRenderer.Multiblock or BlockRenderer.MultiblockPart))
+            throw new InvalidOperationException(
+                $"Block '{path}' sets shatters on a fluid or a multiblock cell; only a whole block can shatter.");
         if (definition.FreezesTo != null && !fluid)
             throw new InvalidOperationException(
                 $"Block '{path}' sets freezesTo without fluid: true; only a fluid freezes.");
@@ -171,6 +175,7 @@ internal static class BlockFieldRules
         else if (definition.NeedsSupport ?? false) field = "needsSupport";
         else if (definition.ReplaceableByPlacement ?? false) field = "replaceableByPlacement";
         else if (definition.Flammable ?? false) field = "flammable";
+        else if (definition.Shatters ?? false) field = "shatters";
         else if (definition.MeltsTo != null) field = "meltsTo";
         else if (renderer is BlockRenderer.TreeWood or BlockRenderer.Multiblock or BlockRenderer.MultiblockPart)
             field = $"renderer \"{definition.Renderer}\"";
