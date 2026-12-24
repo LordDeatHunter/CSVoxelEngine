@@ -1,0 +1,39 @@
+{
+  // Tapering middle of a standing point: wide where it stands, the tip's own width at its foot, with a spur. Its block's hitbox lists these elements, one box each.
+  "textures": {"particle": "#stone", "stone": "stone"},
+  "elements": [
+    {
+      "from": [3, 0, 4], "to": [13, 7, 13],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [4, 7, 5], "to": [12, 16, 12],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [12, 7, 9], "to": [14, 13, 11],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    }
+  ]
+}

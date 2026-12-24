@@ -395,6 +395,16 @@ internal static class BlockFieldRules
         return true;
     }
 
+    /// <summary>The block's <c>supportKin</c> family: only a support-fragile block is held by its kin.</summary>
+    internal static string? ParseSupportKin(BlockDefinition definition, bool needsSupport, string path)
+    {
+        if (definition.SupportKin is null) return null;
+        if (!needsSupport || definition.SupportKin.Length == 0)
+            throw new InvalidOperationException(
+                $"Block '{path}' sets supportKin '{definition.SupportKin}' without needsSupport, or empty: only a support-fragile block is held by its kin.");
+        return definition.SupportKin;
+    }
+
     /// <summary>
     /// The <c>randomTick.behavior</c> name as a <see cref="RandomTickKind"/>, checking which other
     /// <c>randomTick</c> fields that behavior needs (its block links resolve later, in

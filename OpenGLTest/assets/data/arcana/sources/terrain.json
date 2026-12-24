@@ -204,7 +204,27 @@
       "echo": 8,
       "water": 4
     },
+    "stalactite_middle": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
+    "stalactite_base": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
     "stalagmite": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
+    "stalagmite_middle": {
+      "earth": 12,
+      "echo": 8,
+      "water": 4
+    },
+    "stalagmite_base": {
       "earth": 12,
       "echo": 8,
       "water": 4
@@ -214,7 +234,27 @@
       "earth": 8,
       "echo": 8
     },
+    "frost_stone_stalactite_middle": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
+    "frost_stone_stalactite_base": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
     "frost_stone_stalagmite": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
+    "frost_stone_stalagmite_middle": {
+      "frost": 8,
+      "earth": 8,
+      "echo": 8
+    },
+    "frost_stone_stalagmite_base": {
       "frost": 8,
       "earth": 8,
       "echo": 8
@@ -224,7 +264,27 @@
       "echo": 8,
       "air": 4
     },
+    "sandstone_stalactite_middle": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
+    "sandstone_stalactite_base": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
     "sandstone_stalagmite": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
+    "sandstone_stalagmite_middle": {
+      "earth": 12,
+      "echo": 8,
+      "air": 4
+    },
+    "sandstone_stalagmite_base": {
       "earth": 12,
       "echo": 8,
       "air": 4

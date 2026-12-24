@@ -756,6 +756,10 @@ public sealed record BlockType
     /// <see cref="BlockSupport.TryChainEnd"/>.</summary>
     public bool HangsFromItself { get; init; }
 
+    /// <summary>The block's support family (<c>supportKin</c>): any block of the same family in its support cell holds
+    /// it, so a formation's parts chain; see <see cref="BlockSupport.CanHold"/>. Null for none.</summary>
+    public string? SupportKin { get; init; }
+
     /// <summary>Whether the state byte's low two bits are a horizontal facing (a wall torch):
     /// the mesher draws <see cref="RotatedModels"/> and the shape resolvers read
     /// <see cref="RotatedHitboxes"/> by it.</summary>

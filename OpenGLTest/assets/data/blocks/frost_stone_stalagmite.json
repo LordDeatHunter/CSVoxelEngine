@@ -13,6 +13,7 @@
   "needsSupport": true,
   // Rock, not vegetation: a flow washes an ordinary fragile block away, never this one
   "flowResistant": true,
+  "supportKin": "stalagmite",
   "blocksSight": false,
   "loot": "cave_frost_stone",
   "hitbox": [

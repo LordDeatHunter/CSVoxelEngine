@@ -14,6 +14,7 @@
   // Rock, not vegetation: a flow washes an ordinary fragile block away, never this one
   "flowResistant": true,
   "support": "above",
+  "supportKin": "stalactite",
   "blocksSight": false,
   "loot": "cave_sandstone",
   "hitbox": [

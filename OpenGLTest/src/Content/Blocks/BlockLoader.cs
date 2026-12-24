@@ -268,6 +268,7 @@ internal static class BlockLoader
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
+            SupportKin = BlockFieldRules.ParseSupportKin(definition, support.NeedsSupport, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),

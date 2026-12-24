@@ -1,0 +1,50 @@
+{
+  // Thick root of a hanging point against the rock, narrowing to the middle's width, with a spur. Its block's hitbox lists these elements, one box each.
+  "textures": {"particle": "#stone", "stone": "stone"},
+  "elements": [
+    {
+      "from": [1, 11, 1.5], "to": [15, 16, 15.5],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [2, 5, 2.5], "to": [14, 11, 14.5],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [3, 0, 4], "to": [13, 5, 13],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [13, 2, 4], "to": [15, 5, 7],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    }
+  ]
+}
