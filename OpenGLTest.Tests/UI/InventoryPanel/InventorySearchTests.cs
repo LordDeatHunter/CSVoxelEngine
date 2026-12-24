@@ -85,8 +85,8 @@ public sealed class InventorySearchTests
     public void ARecipeJoinsTheSurvivalSearchOnlyOnceItCanBeMade()
     {
         var inventory = Inventory.Empty();
-        // A recipe of stackables only, so stocking its ingredients is a plain Add
-        var recipe = ContentRegistry.CraftingRecipes.First(r => r.Ingredients.All(i =>
+        // A hand recipe of stackables only, so stocking its ingredients is a plain Add and no station is needed
+        var recipe = ContentRegistry.CraftingRecipes.First(r => !r.NeedsStation && r.Ingredients.All(i =>
             Inventory.CategoryOf(i.AcceptedIds[0]) is InventoryCategory.Blocks or InventoryCategory.Misc));
         var query = Inventory.DisplayName(recipe.ResultId);
 
