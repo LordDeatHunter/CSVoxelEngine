@@ -1,0 +1,21 @@
+{
+  // Lava Bucket set down on the ground: the item names this block as its "standsAs", and StandingCrucibleManager holds the
+  // bucket itself. Never an item of its own, like crucible_stand.json.
+  "name": "Lava Bucket",
+  "model": { "parent": "block/bucket_filled", "textures": { "liquid": "lava_still" } },
+  "hardness": 1,
+  "sfx": "hit_metal",
+  "solid": false,
+  "castsAO": false,
+  "hasItem": false,
+  "needsSupport": true,
+  "supportFullFace": true,
+  "loot": "none",
+  "crucibleStand": true,
+  // Lava glows from a bucket too, as in the world
+  "light": { "emission": 15, "passes": true },
+  "hitbox": [
+    { "min": [0.21875, 0, 0.21875], "max": [0.78125, 0.59375, 0.78125] },
+    { "min": [0.1875, 0.59375, 0.453125], "max": [0.8125, 0.890625, 0.546875] }
+  ]
+}

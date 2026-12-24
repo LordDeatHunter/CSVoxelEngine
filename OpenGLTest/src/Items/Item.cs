@@ -108,6 +108,10 @@ public abstract class Item
     /// itself. Resolved by <c>VesselLinkResolver</c> once every item exists.</summary>
     public ushort VesselEmptyFormId { get; internal set; }
 
+    /// <summary>The block this vessel stands as when it is set down (<c>standsAs</c>), or 0 for an item that never is.
+    /// Resolved by <c>VesselLinkResolver</c> once every block exists.</summary>
+    public ushort StandsAsId { get; internal set; }
+
     /// <summary>The vessel this empty container turns into to take each cold liquid (<c>liquidForms</c>), by molten
     /// material id; empty for every other item. Resolved by <c>VesselLinkResolver</c> once the materials exist.</summary>
     public IReadOnlyDictionary<byte, ushort> LiquidForms { get; internal set; } = EmptyForms;

@@ -11,6 +11,7 @@
   "description": "Holds molten metal. Set it in a lit kiln with ore to melt it, then pour it into a fired mold.",
   "texture": "assets/textures/items/crucible.png",
   "model": "block/crucible",
+  "standsAs": "block/crucible_stand",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, 0.22, -0.02], "scale": 0.9 },
   "crucible": { "capacityMl": 400 }

@@ -185,12 +185,12 @@ internal sealed class BlockEditor
                     _dropManager.SpawnInstance(stack, blockPos + new Vector3(.5f));
             }
         }
-        // A standing crucible hands its vessel back with its metal, even in creative (the vessel is not loot)
+        // A standing crucible or bucket hands the vessel back with what it holds, even in creative (it is not loot)
         else if (Simulation.Crucibles.StandingCrucibleManager.IsStand(brokenId))
         {
             if (chunk.RemoveBlockAt(blockPos, _chunkManager) && !_clientMode)
             {
-                var vessel = _world.StandingCrucibles.Take(blockPos.BlockCell());
+                var vessel = _world.StandingCrucibles.Take(blockPos.BlockCell(), brokenId);
                 if (!pickedUp) _dropManager.SpawnInstance(vessel, blockPos + new Vector3(.5f));
             }
         }

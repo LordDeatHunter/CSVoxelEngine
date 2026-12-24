@@ -20,7 +20,7 @@ public sealed class StandingCrucibleManagerTests
 
     private static byte Copper => ContentRegistry.MoltenMaterialByName("copper")!.Id;
     private static ushort CrucibleId => ContentRegistry.RequireItem("crucible").Id;
-    private static ushort Stand => ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id;
+    private static ushort Stand => ContentRegistry.RequireItem("crucible").StandsAsId;
 
     private static ItemStack Vessel(int molten, int pending)
     {
@@ -36,7 +36,7 @@ public sealed class StandingCrucibleManagerTests
         manager.Place(Cell, Vessel(300, 100));
 
         Assert.Equal(400, manager.Peek(Cell)!.Get<CrucibleComponent>().TotalMl);
-        var lifted = manager.Take(Cell);
+        var lifted = manager.Take(Cell, Stand);
         Assert.Equal(300, lifted.Get<CrucibleComponent>().MoltenMl);
         Assert.Equal(100, lifted.Get<CrucibleComponent>().PendingMl);
         Assert.Null(manager.Peek(Cell));
@@ -45,9 +45,21 @@ public sealed class StandingCrucibleManagerTests
     [Fact]
     public void ALostEntryStillGivesAnEmptyCrucibleBack()
     {
-        var lifted = new StandingCrucibleManager().Take(Cell);
+        var lifted = new StandingCrucibleManager().Take(Cell, Stand);
         Assert.Equal(CrucibleId, lifted.DefinitionId);
         Assert.True(lifted.Get<CrucibleComponent>().IsEmpty);
+    }
+
+    [Fact]
+    public void TheSaveCarriesABucketAcrossWithWhatItHolds()
+    {
+        var manager = new StandingCrucibleManager();
+        var water = ContentRegistry.RequireItem("water_bucket").Id;
+        manager.Place(Cell, new ItemStack(7, water));
+
+        var restored = new StandingCrucibleManager();
+        Assert.Equal(0, restored.Restore(manager.Capture()));
+        Assert.Equal(water, restored.Peek(Cell)!.DefinitionId);
     }
 
     [Fact]

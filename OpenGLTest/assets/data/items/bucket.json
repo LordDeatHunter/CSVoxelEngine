@@ -1,6 +1,7 @@
 {
   "name": "Bucket",
-  "description": "Right-click a fluid source to scoop it up.",
+  "description": "Right-click a fluid source to scoop it up, or the ground to set it down.",
+  "standsAs": "block/bucket_stand",
   "texture": "assets/textures/items/bucket.png",
   "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/water_bucket" },
   // A carried liquid that is no world fluid fills it by the ml: it turns into that liquid's bucket (a vessel by the

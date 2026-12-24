@@ -3,7 +3,8 @@
   // back (Item.CraftRemainderId). Its sprite is the user's water bucket recolored to oil (tools/generate-oil-art.py,
   // USER_TODO.md).
   "name": "Oil Bucket",
-  "description": "Thick, black oil from a desert pool. Right-click to pour it out.",
+  "description": "Thick, black oil from a desert pool. Right-click to pour it out. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_oil",
   "texture": "assets/textures/items/oil_bucket.png",
   "use": { "action": "place_fluid", "fluid": "block/oil", "result": "item/bucket" }
 }

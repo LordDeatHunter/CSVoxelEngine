@@ -613,7 +613,7 @@ public sealed record BlockType
     /// <summary>Whether this block owns individual lantern fuel/storage.</summary>
     public bool Lantern { get; init; }
 
-    /// <summary>Whether this block is a crucible standing on the ground, whose vessel and metal
+    /// <summary>Whether this block is a crucible or bucket standing on the ground, whose vessel and contents
     /// <c>StandingCrucibleManager</c> holds.</summary>
     public bool CrucibleStand { get; init; }
 

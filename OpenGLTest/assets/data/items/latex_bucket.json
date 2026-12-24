@@ -4,7 +4,8 @@
   // it carries only cold liquids and never stands in a kiln. Its sprite is the user's water bucket recolored to latex
   // (USER_TODO.md).
   "name": "Latex Bucket",
-  "description": "Holds latex. Pour it into a fired ingot mold to set a rubber bar.",
+  "description": "Holds latex. Pour it into a fired ingot mold to set a rubber bar. Crouch and right-click to set it down.",
+  "standsAs": "block/bucket_stand_latex",
   "texture": "assets/textures/items/latex_bucket.png",
   "crucible": { "capacityMl": 1000, "heatproof": false, "emptyForm": "item/bucket" }
 }

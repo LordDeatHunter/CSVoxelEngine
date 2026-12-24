@@ -104,7 +104,7 @@ public sealed class CrucibleInteractionTests : IDisposable
     {
         var stack = new ItemStack(0, ContentRegistry.RequireItem("crucible").Id);
         stack.Set(new CrucibleComponent(Copper, moltenMl, 0));
-        _world.Set(x, y, z, ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id);
+        _world.Set(x, y, z, ContentRegistry.RequireItem("crucible").StandsAsId);
         _world.World.StandingCrucibles.Place((x, y, z), stack);
     }
 
@@ -144,9 +144,9 @@ public sealed class CrucibleInteractionTests : IDisposable
         _world.Set(8, _world.Top + 1, 8, mold);
         // The slab's top is not the top of its cell, so nothing stands on it; a full block takes the stand
         Assert.False(_world.World.Placer.PlaceBlockAtFace(new Vector3(8, _world.Top + 1, 8), Vector3.UnitY,
-            ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id, 0, Vector3.UnitZ, out _));
+            ContentRegistry.RequireItem("crucible").StandsAsId, 0, Vector3.UnitZ, out _));
         Assert.True(_world.World.Placer.PlaceBlockAtFace(new Vector3(4, _world.Top, 4), Vector3.UnitY,
-            ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id, 0, Vector3.UnitZ, out _));
+            ContentRegistry.RequireItem("crucible").StandsAsId, 0, Vector3.UnitZ, out _));
     }
 
     [Fact]

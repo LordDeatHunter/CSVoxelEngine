@@ -123,8 +123,9 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click on a crucible standing on the ground: lifts the vessel, metal and all, straight into the hand (see <see cref="Inventory.AddLifted"/>) whatever
+    /// Right-click on a crucible or bucket standing on the ground: lifts the vessel, contents and all, straight into the hand (see <see cref="Inventory.AddLifted"/>) whatever
     /// is in hand (a full pool leaves it standing). A client claims the click and leaves the lift to the server.
+    /// Records the click in <see cref="VesselMoved"/>.
     /// </summary>
     internal bool TryTakeStandingCrucible(float maxDistance, PlayerContext player)
     {
@@ -132,6 +133,7 @@ internal sealed class BlockInteractions
         var cell = hit.BlockCell();
         if (!_chunkManager.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) || !StandingCrucibleManager.IsStand(id))
             return false;
+        VesselMoved = true;
         if (_world.IsClientMode) return true;
         var vessel = _world.StandingCrucibles.Peek(cell);
         if (vessel == null || player.Inventory.AddLifted(vessel))
@@ -166,26 +168,44 @@ internal sealed class BlockInteractions
     }
 
     /// <summary>
-    /// Right-click with a crucible in hand on the top of a block: stands it there with its metal. Refused (the click
-    /// falls through) against a side or an underside, or where the stand cannot go. A client claims the click and leaves
-    /// the placing to the server.
+    /// Right-click with a crucible or bucket in hand on the top of a block: stands it there with what it holds
+    /// (<see cref="LiquidVessels.MaySetDown"/>: a bucket of liquid only while sneaking). Refused (the click falls through)
+    /// against a side or an underside, where the stand cannot go, on a block with a right-click of its own unless
+    /// sneaking, and for an empty bucket aimed at a fluid, which it scoops. A client claims the click and leaves the
+    /// placing to the server. Records the click in <see cref="VesselMoved"/>.
     /// </summary>
-    internal bool TryStandCrucible(float maxDistance, PlayerContext player)
+    internal bool TryStandVessel(float maxDistance, PlayerContext player)
     {
         var inventory = player.Inventory;
-        if (inventory.HeldItem is not CrucibleItem) return false;
+        if (inventory.HeldItem is not { StandsAsId: not 0 } item) return false;
         var stack = inventory.SelectedToolInstance > 0 ? inventory.GetToolStack(inventory.SelectedToolInstance) : null;
-        // Only a heatproof crucible with no cold liquid stands on the ground; a latex bucket stays in hand
-        if (stack == null || !LiquidVessels.MayStandAsCrucible(stack.Item.Id, stack.Get<CrucibleComponent>())
+        if (stack == null || !LiquidVessels.MaySetDown(stack, player.IsSneaking)
             || !player.Raycast(maxDistance, _chunkManager, out var hit, out var normal) || normal.Y < 0.5f)
             return false;
-        if (_world.IsClientMode) return true;
-        if (!_world.Placer.PlaceBlockAtFace(hit, normal, ContentRegistry.RequireBlock(StandingCrucibleManager.StandBlock).Id, 0,
-                player.ViewDirection, out var cell))
+        if (!player.IsSneaking && AimsAtActivatable(maxDistance, player)) return false;
+        if (item.TargetsFluids && AimsAtFluid(maxDistance, player)) return false;
+        if (_world.IsClientMode)
+        {
+            VesselMoved = true;
+            return true;
+        }
+        if (!_world.Placer.PlaceBlockAtFace(hit, normal, item.StandsAsId, 0, player.ViewDirection, out var cell))
             return false;
+        VesselMoved = true;
         _world.StandingCrucibles.Place(cell.BlockCell(), stack);
         inventory.RemoveTool(stack.InstanceId);
         return true;
+    }
+
+    /// <summary>Whether a click since this was last cleared stood a vessel on the ground or lifted one: the hold that did
+    /// it ends there, or its repeat would undo it.</summary>
+    internal bool VesselMoved { get; set; }
+
+    private bool AimsAtFluid(float maxDistance, PlayerContext player)
+    {
+        if (!player.Raycast(maxDistance, _chunkManager, out var hit, out _, includeFluids: true)) return false;
+        var (x, y, z) = hit.BlockCell();
+        return _chunkManager.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id);
     }
 
     /// <summary>A right-click on a clutch engages or disengages it (its state byte's

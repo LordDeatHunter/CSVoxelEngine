@@ -86,8 +86,29 @@ public static class LiquidVessels
         inventory.MorphTool(stack.InstanceId, stack.Item.VesselEmptyFormId);
     }
 
+    /// <summary>The item that stands on the ground as block <paramref name="blockId"/> (<see cref="Item.StandsAsId"/>), or null.</summary>
+    public static Item? StandingAs(ushort blockId)
+    {
+        foreach (var item in ItemRegistry.All)
+            if (item.StandsAsId == blockId)
+                return item;
+        return null;
+    }
+
+    /// <summary>
+    /// Whether a click with <paramref name="vessel"/> in hand sets it down on the ground: an empty bucket and a crucible
+    /// always, a bucket holding a liquid only while <paramref name="sneaking"/>, since its plain click pours.
+    /// </summary>
+    public static bool MaySetDown(ItemStack vessel, bool sneaking)
+    {
+        var item = vessel.Item;
+        if (item.StandsAsId == 0) return false;
+        if (item.UseAction == ItemUseAction.PlaceFluid || item.VesselEmptyFormId != 0) return sneaking;
+        return item.CrucibleCapacityMl == 0 || MayStandAsCrucible(item.Id, vessel.Get<CrucibleComponent>());
+    }
+
     /// <summary>Whether a vessel of <paramref name="itemId"/> holding <paramref name="contents"/> may stand in a kiln's
-    /// hearth or on the ground as a crucible: it must be heatproof and hold no cold liquid, which a fire has no use for.</summary>
+    /// hearth as its crucible: it must be heatproof and hold no cold liquid, which a fire has no use for.</summary>
     public static bool MayStandAsCrucible(ushort itemId, CrucibleComponent contents)
     {
         if (ItemRegistry.TryGet(itemId) is not { CrucibleCapacityMl: > 0, CrucibleHeatproof: true }) return false;

@@ -471,7 +471,7 @@ internal sealed class StationPasses : IDisposable
     /// <summary>
     /// Draws the molten pool of every crucible standing on the ground (<see cref="StandingCrucibleManager"/>): the
     /// chunk mesh draws the bowl itself (<c>block/crucible</c>, standing on its cell's floor), so this adds only the
-    /// pool, at the height and tint a kiln draws it at.
+    /// pool, at the height and tint a kiln draws it at. A bucket's liquid is part of its block's model.
     /// </summary>
     internal void RenderStandingCrucibles(Camera camera, StandingCrucibleManager crucibles)
     {
@@ -482,7 +482,7 @@ internal sealed class StationPasses : IDisposable
         var frustum = new Frustum(viewProj);
         foreach (var ((x, y, z), stack) in crucibles.View())
         {
-            if (!InView(frustum, new Vector3(x, y, z))) continue;
+            if (stack.Item is not { CrucibleCapacityMl: > 0, VesselEmptyFormId: 0 } || !InView(frustum, new Vector3(x, y, z))) continue;
             var contents = stack.Get<CrucibleComponent>();
             DrawMoltenPool(new Vector3(x + 0.5f, y, z + 0.5f), contents.MoltenMl, contents.MostMoltenMaterial,
                 stack.Item.CrucibleCapacityMl, viewProj);

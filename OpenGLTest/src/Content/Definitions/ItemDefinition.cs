@@ -352,6 +352,10 @@ public sealed class ItemDefinition
     /// </summary>
     public Dictionary<string, string>? LiquidForms { get; set; }
 
+    /// <summary>The block this item stands as when it is set down on the ground (<c>block/bucket_stand</c>), one with
+    /// <c>crucibleStand</c> that no other item stands as; omitted means it never leaves the hand that way.</summary>
+    public string? StandsAs { get; set; }
+
     /// <summary>
     /// Marks the item as a staff: each of its slots holds one bound spell recipe, which rides on its
     /// own <see cref="ItemStack"/> (a <c>StaffComponent</c>), so a staff stores into the Tools pool one

@@ -147,12 +147,11 @@ public static class StationBars
         return bars;
     }
 
-    /// <summary>The bars of a crucible standing on the ground: how full it is, then one bar per metal (its molten ml, and
-    /// what is still unmelted).</summary>
+    /// <summary>The bars of a vessel standing on the ground that holds liquid by the ml: how full it is, then one bar per
+    /// liquid (its molten ml, and what is still unmelted). Null for a bucket, whose name says what is in it.</summary>
     public static List<StationBar>? StandingCrucible(ItemStack? vessel)
     {
-        if (vessel == null) return null;
-        var capacity = Math.Max(1, vessel.Item.CrucibleCapacityMl);
+        if (vessel is not { Item.CrucibleCapacityMl: > 0 and var capacity }) return null;
         var contents = vessel.Get<CrucibleComponent>();
         var bars = new List<StationBar>
         {

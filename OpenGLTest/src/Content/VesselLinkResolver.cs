@@ -7,7 +7,8 @@ namespace VoxelEngine.Content;
 
 /// <summary>
 /// Links the liquid vessels' item data once every item and molten material exists: a crucible's <c>heatproof</c> flag
-/// and <c>emptyForm</c>, and an empty container's <c>liquidForms</c> (the bucket's latex bucket). <see cref="ItemLoader"/>
+/// and <c>emptyForm</c>, an empty container's <c>liquidForms</c> (the bucket's latex bucket), and the block a vessel
+/// <c>standsAs</c> on the ground. <see cref="ItemLoader"/>
 /// notes each item's fields while it loads; <see cref="Resolve"/> runs after the molten materials and refuses a broken
 /// link naming the file. The rules a vessel follows live in <see cref="LiquidVessels"/>.
 /// </summary>
@@ -16,12 +17,19 @@ internal static class VesselLinkResolver
     private static readonly List<(ushort Id, bool Heatproof, string? EmptyForm, Dictionary<string, string>? Forms, string Path)>
         Pending = [];
 
+    private static readonly List<(ushort Id, string Block, string Path)> Standing = [];
+
     /// <summary>Forgets every noted item, for a fresh content load.</summary>
-    internal static void Clear() => Pending.Clear();
+    internal static void Clear()
+    {
+        Pending.Clear();
+        Standing.Clear();
+    }
 
     /// <summary>Notes item <paramref name="id"/>'s vessel fields for <see cref="Resolve"/>.</summary>
     internal static void Note(ushort id, ItemDefinition definition, string path)
     {
+        if (definition.StandsAs != null) Standing.Add((id, definition.StandsAs, path));
         var crucible = definition.Crucible;
         if (crucible == null && definition.LiquidForms == null) return;
         if (crucible == null && (definition.LiquidForms?.Count ?? 0) == 0) return;
@@ -35,6 +43,7 @@ internal static class VesselLinkResolver
     /// material or to a vessel that would not turn back into the container it came from.</summary>
     internal static void Resolve()
     {
+        ResolveStanding();
         foreach (var type in BlockType.ById)
         {
             if (type?.TapHole is not { } hole) continue;
@@ -79,6 +88,22 @@ internal static class VesselLinkResolver
                         $"Item '{path}' turns into '{form.SourceName}', which must be a crucible with heatproof false and emptyForm naming this item.");
             }
         }
+    }
+
+    // Each standing vessel's block, one item to a block, so a stand whose entry was lost still knows what stood there
+    private static void ResolveStanding()
+    {
+        foreach (var (id, block, path) in Standing)
+        {
+            if (!ContentFiles.TryResolve(block, out var blockId) || BlockType.ById[blockId] is not { CrucibleStand: true })
+                throw new InvalidOperationException($"Item '{path}' names '{block}' in standsAs, which is no block with crucibleStand.");
+            if (LiquidVessels.StandingAs(blockId) is { } other)
+                throw new InvalidOperationException($"Item '{path}' names '{block}' in standsAs, which '{other.SourceName}' already stands as.");
+            ItemRegistry.ById[id].StandsAsId = blockId;
+        }
+        for (var blockId = 0; blockId < BlockType.ById.Length; blockId++)
+            if (BlockType.ById[blockId] is { CrucibleStand: true } type && LiquidVessels.StandingAs((ushort)blockId) == null)
+                throw new InvalidOperationException($"Block '{type.Name}' has crucibleStand, but no item names it in standsAs.");
     }
 
     private static ushort ResolveItem(string name, string field, string path)
