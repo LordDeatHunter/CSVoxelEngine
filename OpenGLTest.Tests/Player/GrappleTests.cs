@@ -259,6 +259,27 @@ public sealed class GrappleTests
     }
 
     [Fact]
+    public void HoldingTheKeyLiftsABodyStandingOnTheGround()
+    {
+        var chunks = Sky();
+        // Standing on a block off to the side of the anchor and well under it, looking at it
+        Set(chunks, (AnchorCell.X + 4, 12, AnchorCell.Z), Stone);
+        var eye = new Vector3(AnchorCell.X + 4.5f, 13f + Camera.EyeHeight, AnchorCell.Z + 0.5f);
+        var aim = Anchor - GrappleRules.Hand(eye);
+        var camera = new Camera(null, null) { GearGrapple = Hook };
+        camera.TestTeleport(eye, MathUtils.ToDegrees(MathF.Atan2(aim.Z, aim.X)),
+            MathUtils.ToDegrees(MathF.Asin(aim.Y / aim.Length())));
+        Run(camera, chunks, 0.3f);
+        Assert.True(camera.IsGrounded);
+        Tap(camera, chunks);
+        Run(camera, chunks, 0.6f);
+        Assert.True(camera.Grapple.IsAttached);
+
+        Run(camera, chunks, 1.5f, Key.R);
+        Assert.True(camera.Position.Y > eye.Y + 5f, $"the reel left the body at {camera.Position}");
+    }
+
+    [Fact]
     public void CrouchAndHoldLetsRopeOutUpToTheReach()
     {
         var chunks = Sky();

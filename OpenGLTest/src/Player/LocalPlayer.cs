@@ -418,7 +418,9 @@ internal sealed class LocalPlayer
         // The hook: the left arm reaches along its rope while it is out; a throw whooshes and a bite thunks into its
         // block (the others hear them from the hook's report, ClientMirror)
         var hook = Camera.Grapple;
-        Player.SetGrapple(hook.State != GrappleState.Idle, hook.Tip);
+        // The arm turns toward the hook in third person only: in first person it would fill the view (the rope still runs
+        // from the fist); the others always see it (RemotePlayer)
+        Player.SetGrapple(hook.State != GrappleState.Idle && Camera.IsShoulderSurf, hook.Tip);
         if (hook.ThrowCount != _lastGrappleThrows && !_serverMode) _world.Sounds.Play(SfxLibrary.ThrowGroup);
         if (hook.BiteCount != _lastGrappleBites && !_serverMode)
             _world.Sounds.PlayAt(GrappleRules.BiteSfx(hook.Tip, chunkManager), hook.Tip);
