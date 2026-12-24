@@ -14,6 +14,8 @@ namespace VoxelEngine.Tests.Networking.Client;
 /// A client's mounts, from the server's snapshots: another player who rides is drawn on its mount's seat, and the mount
 /// the server seats this client on starts its own ride there, which ends when the server says so.
 /// </summary>
+[Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class MountMirrorTests : IDisposable
 {
     private const int Self = 1;

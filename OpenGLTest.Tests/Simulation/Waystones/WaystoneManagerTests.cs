@@ -16,6 +16,8 @@ namespace VoxelEngine.Tests.Simulation.Waystones;
 /// may rename it, a waystone whose block goes is kept but lost (by a break or the sweep), a player's discovered list
 /// grows only on a first activation and a server resends that player's inventory, and the registry survives a save.
 /// </summary>
+[Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class WaystoneManagerTests
 {
     public WaystoneManagerTests() => TestContent.EnsureLoaded();
