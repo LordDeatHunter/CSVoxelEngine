@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Magic.Arcana.Casting.Forms;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -16,6 +17,9 @@ internal sealed class RootTrait : ISpellTrait
     public const string Effect = "rooted";
 
     public string Id => "root";
+
+    /// <summary>On yourself: plants your feet (<c>anchored</c>): no knockback while it lasts.</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.Anchored, strength);
 
     public void OnMob(in TraitHit hit)
     {

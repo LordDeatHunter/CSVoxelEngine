@@ -1,5 +1,6 @@
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -8,6 +9,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class SoakTrait : ISpellTrait
 {
     public string Id => "soak";
+
+    /// <summary>On yourself: wets you (<c>soaked</c>), which puts out fire and lets storm reach you.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Soak(cast, strength);
 
     public void OnMob(in TraitHit hit)
     {

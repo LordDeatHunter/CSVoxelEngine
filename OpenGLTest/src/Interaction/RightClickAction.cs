@@ -4,6 +4,7 @@ using VoxelEngine.Content.Blocks;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Guard;
@@ -64,8 +65,9 @@ internal sealed class RightClickAction
     private bool _useOffhand;
     private bool? _forcedHand;
 
-    // The slot the last local cast went out on, which a client's Cast intent names
+    // The slot the last local cast went out on, and whether on the caster, which a client's Cast intent names
     private int _castSlot;
+    private bool _castOnSelf;
 
     /// <summary>
     /// Right-click: runs the first thing that claims the click - a campfire, quern, kiln or cast
@@ -112,6 +114,8 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.ItemUse && local.Inventory.HeldItem is { UseEndsHold: true }) IsHoldSpent = true;
         // Track is laid a click at a time: a held button repeating it would end the span where it starts
         if (outcome == RightClickOutcome.Rail) IsHoldSpent = true;
+        // A cast on yourself is one cast a press, even of a held heart: a held button does not stream it
+        if (outcome is RightClickOutcome.Cast or RightClickOutcome.CastCharge && _castOnSelf) IsHoldSpent = true;
         // A saddle on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
         // that just came off straight back on
         if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
@@ -129,7 +133,7 @@ internal sealed class RightClickAction
         if (outcome == RightClickOutcome.Place)
             _world.RaiseIntent(WorldIntent.Place(Camera.AimEye, Camera.LastAimDirection, Placer.LastPlaceHit, Placer.LastPlaceNormal));
         else if (outcome == RightClickOutcome.Cast)
-            _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot));
+            _world.RaiseIntent(WorldIntent.Cast(Camera.AimEye, Camera.LastAimDirection, _castSlot, _castOnSelf));
         else
         {
             _world.RaiseIntent(WorldIntent.Use(Camera.AimEye, Camera.LastAimDirection,
@@ -357,16 +361,21 @@ internal sealed class RightClickAction
             // A staff never places; a server's Use replay (no camera) claims nothing, since casts come as Cast intents
             if (!local) return false;
             var slot = HeldStaff.SelectedSlot(player.Inventory);
+            // Sneaking casts a circle on its caster: every block use above has had its turn, so this is what a
+            // sneaking click with a staff does when nothing usable is aimed at (an old spell keeps its own shapes)
+            var onSelf = player.IsSneaking && CircleCastRules.HoldsCircle(player.Inventory, slot);
+            _castOnSelf = onSelf;
             // The input's press on a spell that can be charged begins the charge; letting go casts it (ChargeCasting)
-            if (beginTimedUse && Charge.TryBegin(player, slot))
+            if (beginTimedUse && Charge.TryBegin(player, slot, onSelf))
             {
                 outcome = RightClickOutcome.CastCharge;
                 return true;
             }
-            if (Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0) != CastVerdict.Cast) return false;
+            if (Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0, onSelf: onSelf) != CastVerdict.Cast)
+                return false;
             _castSlot = slot;
             // A held channel gestures once, when it starts
-            if (!Caster.LocalPacing.Continued) LocalPlayer.CastSwing();
+            if (onSelf || !Caster.LocalPacing.Continued) LocalPlayer.CastSwing(onSelf);
             outcome = RightClickOutcome.Cast;
             return true;
         }

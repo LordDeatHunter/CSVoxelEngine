@@ -38,11 +38,11 @@ public sealed class WireIds
     private readonly ushort[] _contentToServer;
     private readonly byte[] _materialToLocal;
     private readonly byte[] _materialToServer;
-    private readonly ushort[] _effectBitToLocal;
+    private readonly uint[] _effectBitToLocal;
     private readonly ushort[] _tileToLocal;
 
     private WireIds(ushort[] contentToLocal, ushort[] contentToServer, byte[] materialToLocal,
-        byte[] materialToServer, ushort[] effectBitToLocal, ushort[] tileToLocal, IReadOnlyList<string> missing)
+        byte[] materialToServer, uint[] effectBitToLocal, ushort[] tileToLocal, IReadOnlyList<string> missing)
     {
         _contentToLocal = contentToLocal;
         _contentToServer = contentToServer;
@@ -128,7 +128,7 @@ public sealed class WireIds
 
         // An effect mask is two bytes, so at most sixteen effects can be named by bit
         var serverEffects = ReadCount(reader, StatusEffect.MaxKinds, "status effect");
-        var effectBitToLocal = new ushort[serverEffects];
+        var effectBitToLocal = new uint[serverEffects];
         var unknown = new List<string>();
         for (var bit = 0; bit < serverEffects; bit++)
         {
@@ -178,11 +178,11 @@ public sealed class WireIds
 
     /// <summary>A server effect mask with each bit moved to this run's bit for the same effect; an effect this
     /// client lacks is dropped.</summary>
-    public ushort EffectMaskToLocal(ushort serverMask)
+    public uint EffectMaskToLocal(uint serverMask)
     {
-        ushort local = 0;
+        uint local = 0;
         for (var bit = 0; bit < _effectBitToLocal.Length; bit++)
-            if ((serverMask & (1 << bit)) != 0)
+            if ((serverMask & (1u << bit)) != 0)
                 local |= _effectBitToLocal[bit];
         return local;
     }

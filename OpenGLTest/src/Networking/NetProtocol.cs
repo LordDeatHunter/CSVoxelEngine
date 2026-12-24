@@ -629,7 +629,7 @@ public static class NetFraming
     /// 167: the field forms' body shapes (<c>SpellBodyShape</c> 20 to 27) and the <c>time_slowed</c> effect in the
     /// effect mask; an older peer would draw nothing for the first and does not know the second.
     /// 168: <see cref="NetMessage.BlockFire"/>, the blocks on fire; an older client would not know the message.</summary>
-    public const int ProtocolVersion = 168;
+    public const int ProtocolVersion = 169;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;
@@ -687,6 +687,7 @@ public sealed class PacketWriter : IDisposable
 
     public PacketWriter Write(byte value) { _writer.Write(value); return this; }
     public PacketWriter Write(ushort value) { _writer.Write(value); return this; }
+    public PacketWriter Write(uint value) { _writer.Write(value); return this; }
     public PacketWriter Write(bool value) { _writer.Write(value); return this; }
     public PacketWriter Write(int value) { _writer.Write(value); return this; }
     public PacketWriter Write(float value) { _writer.Write(value); return this; }
@@ -763,9 +764,9 @@ public sealed class PacketReader : IDisposable
 
     /// <summary>Reads a status effect mask (one bit per effect), with each bit moved to this run's bit for the same
     /// effect on a client.</summary>
-    public ushort ReadEffectMask()
+    public uint ReadEffectMask()
     {
-        var mask = _reader.ReadUInt16();
+        var mask = _reader.ReadUInt32();
         return _wire?.EffectMaskToLocal(mask) ?? mask;
     }
 

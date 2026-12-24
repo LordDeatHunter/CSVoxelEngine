@@ -67,4 +67,7 @@ public enum NetPlayerAction : byte
     BookPage = 29,
     /// <summary>A scan taught an aspect: the page turns with the learned flourish.</summary>
     BookLearned = 30,
+    /// <summary>A spell cast on the caster itself (protocol 169): the staff raised and folded toward the body
+    /// (<see cref="Player.Posing.CastMotion"/>).</summary>
+    SelfCast = 31,
 }

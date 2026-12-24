@@ -30,18 +30,19 @@ internal sealed class ChargeCasting(World world, bool clientMode)
 
     /// <summary>
     /// Begins charging <paramref name="slot"/> of the staff in <paramref name="player"/>'s hand when it holds a
-    /// circle of a form that is not held. False, changing nothing, for anything else (which is then cast at once).
+    /// circle of a form that is not held, to be cast on the caster when <paramref name="onSelf"/>. False, changing
+    /// nothing, for anything else (which is then cast at once).
     /// </summary>
-    internal bool TryBegin(PlayerContext player, int slot)
+    internal bool TryBegin(PlayerContext player, int slot, bool onSelf = false)
     {
         if (CircleCastRules.Prepare(player.Inventory, slot, out _, out var reading) != CastVerdict.Cast
             || !reading!.Chargeable)
             return false;
         if (player.Charge.IsHeld) return true;
         player.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, slot, world.Now,
-            player.Health?.Health ?? 0);
+            player.Health?.Health ?? 0, onSelf);
         if (clientMode)
-            world.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
+            world.RaiseIntent(WorldIntent.ChargeStart(world.Camera.AimEye, world.Camera.LastAimDirection, slot, onSelf));
         return true;
     }
 
@@ -52,11 +53,12 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         var player = Local;
         if (!player.Charge.IsHeld) return false;
         var slot = player.Charge.Slot;
+        var onSelf = player.Charge.OnSelf;
         var level = SpellCharge.LevelOf(player.Charge.Release(world.Now));
-        var cast = world.CastFor(player, slot, world.Caster.LocalPacing, world.Now, 0, level) == CastVerdict.Cast;
+        var cast = world.CastFor(player, slot, world.Caster.LocalPacing, world.Now, 0, level, onSelf) == CastVerdict.Cast;
         if (clientMode)
             world.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
-        if (cast) world.LocalPlayer.CastSwing();
+        if (cast) world.LocalPlayer.CastSwing(onSelf);
         return cast;
     }
 

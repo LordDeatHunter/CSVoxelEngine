@@ -1,3 +1,5 @@
+using VoxelEngine.Magic.Arcana.Casting.Self;
+
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>
@@ -8,6 +10,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class StickTrait : ISpellTrait
 {
     public string Id => "stick";
+
+    /// <summary>On yourself: a short-lived armor of metal (<c>iron_skin</c>).</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.IronSkin, strength);
 
     public void OnMob(in TraitHit hit)
     {

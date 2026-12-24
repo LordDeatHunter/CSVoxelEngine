@@ -211,13 +211,16 @@ internal sealed class IntentReplay
             case NetIntentKind.Attack:
                 return AttackFor(player, intent);
             case NetIntentKind.Cast:
-                return CastFor(player, intent, 0f);
+                return CastFor(player, intent, 0f, intent.OnSelf);
             case NetIntentKind.ChargeStart:
                 return ChargeFor(player, intent);
             // The hold is timed here, on the server's clock, forgiven the same jitter a cast's pace is
             case NetIntentKind.ChargeRelease:
+            {
+                var onSelf = context.Charge.OnSelf;
                 return context.Charge.Slot == intent.Slot && CastFor(player, intent, SpellCharge.LevelOf(
-                    context.Charge.Release(_state.Elapsed) + NetworkConfig.NetCastSlackSeconds));
+                    context.Charge.Release(_state.Elapsed) + NetworkConfig.NetCastSlackSeconds), onSelf);
+            }
             case NetIntentKind.Dodge:
                 return DodgeFor(player, intent);
             // Cosmetic: the others see the poof only from a player whose worn gear grants an air jump
@@ -518,20 +521,22 @@ internal sealed class IntentReplay
     /// (<see cref="World.CastFor"/>): a staff in hand, the slot its selected one and bound to a
     /// valid recipe, the player's own cast pace, then the mana billed last (free in creative). The
     /// pool is sent at once on a spend or a refusal for mana. <paramref name="charge"/> is how much of a full charge
-    /// the server's own clock made of the hold, 0 for a plain cast.
+    /// the server's own clock made of the hold, 0 for a plain cast; <paramref name="onSelf"/> casts it on the player.
     /// </summary>
-    private bool CastFor(ServerPlayer player, in WorldIntent intent, float charge)
+    private bool CastFor(ServerPlayer player, in WorldIntent intent, float charge, bool onSelf = false)
     {
         var verdict = _state.World.CastFor(player.Context, intent.Slot, player.Casting, _state.Elapsed,
-            NetworkConfig.NetCastSlackSeconds, charge);
+            NetworkConfig.NetCastSlackSeconds, charge, onSelf);
         // TickStatus only sees a mana change across its own tick, so a spend between ticks, or a cast
         // refused on mana the client predicted from a stale mirror, must send the pool now
         if (verdict is CastVerdict.Cast or CastVerdict.NoMana)
             player.StatusDirty = true;
         if (verdict != CastVerdict.Cast)
             return false;
-        // Other clients see the gesture once per cast, not on every delivery of a held channel
-        if (!player.Casting.Continued) player.NoteAction(NetPlayerAction.Cast);
+        // Other clients see the gesture once per cast, not on every delivery of a held channel; a self cast turns the
+        // staff toward the body instead
+        if (onSelf) player.NoteAction(NetPlayerAction.SelfCast);
+        else if (!player.Casting.Continued) player.NoteAction(NetPlayerAction.Cast);
         return true;
     }
 
@@ -545,7 +550,7 @@ internal sealed class IntentReplay
             || !reading!.Chargeable)
             return false;
         player.Context.Charge.Begin(ChargeLook.Of(reading), player.Inventory.SelectedToolInstance, intent.Slot,
-            _state.Elapsed, player.Status.Health);
+            _state.Elapsed, player.Status.Health, intent.OnSelf);
         return true;
     }
 

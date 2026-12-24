@@ -106,9 +106,11 @@ internal sealed class AmbientEffects
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: false, HeldBlockId(offhand: false));
                 if (Simulation.Lanterns.LanternManager.EmitsFrom(_world.Inventory, offhand: true))
                     AddHeldLight(_world.Camera.Position, _world.Camera.PlayerYaw, _world.Camera.Pitch, _world.Player, offhand: true, HeldBlockId(offhand: true));
+                AddBodyLight(_world.Camera.Position, _world.Camera.Effects);
             }
             foreach (var remote in _world.RemotePlayers)
             {
+                if (!remote.IsDead) AddBodyLight(remote.Eye, remote.Effects);
                 if (remote.HeldLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: false, remote.HeldId);
                 if (remote.OffhandLit) AddHeldLight(remote.Eye, remote.Yaw, remote.Pitch, remote.Model, offhand: true, remote.OffhandId);
             }
@@ -123,6 +125,14 @@ internal sealed class AmbientEffects
                         ColorSpace.SrgbToLinear(body.ColorSrgb), FieldTraitsConfig.GlowMoteLight));
             return _lightCells;
         }
+    }
+
+    // A radiant body (a self cast's glow) lights the cells around its chest
+    private void AddBodyLight(Vector3 eye, StatusEffectSet? effects)
+    {
+        if (effects == null || effects.LightLinear == Vector3.Zero) return;
+        _lightCells.Add(new FireLight(eye - Vector3.UnitY * 0.6f - Rendering.FrameLighting.FireLightOffset,
+            effects.LightLinear, SelfCastConfig.RadiantLight));
     }
 
     private ushort HeldBlockId(bool offhand)
@@ -254,6 +264,9 @@ internal sealed class AmbientEffects
             if (d2 <= reach)
                 _statusEmitters.Add((d2, mob.Position, mob.BodyHalfExtent * 2f, mob.Effects));
         }
+        // The viewer's own body sheds them too while it is seen (the shoulder view)
+        if (Camera.ShoulderBlend > 0.5f && Camera.Effects is { Mask: not 0 } own)
+            _statusEmitters.Add((0f, Camera.Position - new Vector3(0f, Camera.EyeHeight * 0.5f, 0f), Camera.EyeHeight, own));
         var remotes = _world.RemotePlayers;
         for (var i = 0; i < remotes.Count; i++)
         {
@@ -276,7 +289,7 @@ internal sealed class AmbientEffects
             var mask = effects.Mask;
             for (var id = 0; id < StatusEffect.MaxKinds; id++)
             {
-                if ((mask & (1 << id)) == 0) continue;
+                if ((mask & (1u << id)) == 0) continue;
                 if (StatusEffectRegistry.ById(id)?.Particle is not { } kind) continue;
                 if (Random.Shared.NextSingle() >= chance) continue;
                 _fire.Puff(at, 1, size, kind);

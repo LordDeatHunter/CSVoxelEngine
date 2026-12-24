@@ -54,7 +54,7 @@ public sealed class RatTests
         // Every bite is in the species' range
         Assert.InRange(player.DamageTaken, retreats > 0 ? WildlifeConfig.RatBiteDamageMin : 0,
             retreats * WildlifeConfig.RatBiteDamageMax);
-        Assert.Equal(0, player.Effects!.Mask);
+        Assert.Equal(0u, player.Effects!.Mask);
     }
 
     [Fact]

@@ -49,6 +49,15 @@ public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To
         int casterId = 0) =>
         new(SpellFxKind.Cast, origin, Vector3.Zero, fizzled ? 1f : 0f, 0f, colorSrgb, exceptPlayerId, casterId);
 
+    /// <summary>A self cast's wrap around the player <paramref name="playerId"/>, from its feet.</summary>
+    public static SpellFx Wrap(Vector3 feet, Vector3 colorSrgb, byte sprite, int playerId, int strength) =>
+        new(SpellFxKind.Wrap, feet, Vector3.Zero, strength, 0f, colorSrgb, 0, playerId) { Sprite = sprite };
+
+    /// <summary>An echo ping of <paramref name="reach"/> blocks from the eye of the player <paramref name="playerId"/>,
+    /// its marks drawn with <paramref name="sprite"/>.</summary>
+    public static SpellFx Ping(Vector3 eye, float reach, Vector3 colorSrgb, byte sprite, int playerId) =>
+        new(SpellFxKind.Ping, eye, Vector3.Zero, reach, 0f, colorSrgb, 0, playerId) { Sprite = sprite };
+
     /// <summary>Whether a <see cref="SpellFxKind.Cast"/> is a fizzle.</summary>
     public bool Fizzled => Kind == SpellFxKind.Cast && Size >= 0.5f;
 }

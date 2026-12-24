@@ -410,6 +410,10 @@ public class PlayerModel
     /// <summary>How far the held channel's pose has eased in, 0..1.</summary>
     public float ChannelHold => _channelHold;
 
+    /// <summary>Whether the cast gesture playing (or the last one) is a cast on yourself: the staff folds toward the
+    /// body instead of thrusting out (<see cref="CastMotion"/>).</summary>
+    public bool CastOnSelf { get; private set; }
+
     /// <summary>Progress of the cast gesture: 0 as it starts, 1 when it has finished (also with none playing).</summary>
     public float CastProgress => _castT;
 
@@ -473,7 +477,7 @@ public class PlayerModel
     /// guard's turn is separate (<see cref="GuardRotationOffset"/>), since it turns the item about the palm.
     /// </summary>
     public Vector3 HeldItemRotationOffset =>
-        Blade.DisplayOffset + new Vector3(0f, 0f, CastMotion.StaffTilt(_castT, _channelHold));
+        Blade.DisplayOffset + new Vector3(0f, 0f, CastMotion.StaffTilt(_castT, _channelHold, CastOnSelf));
 
     /// <summary>
     /// Degrees a raised guard adds to the display rotation of the item in the main hand, or the left hand when
@@ -849,10 +853,12 @@ public class PlayerModel
     /// <summary>Starts the slow overhead blow of an axe splitting a log on a stump (<see cref="SwordSwing.AxeSplit"/>).</summary>
     public void StartAxeSplit() => StartSword(SwordSwing.AxeSplit);
 
-    /// <summary>Starts the staff cast's gesture (<see cref="CastMotion"/>): the staff raised and thrust forward. Cosmetic.</summary>
-    public void Cast(bool offhand = false)
+    /// <summary>Starts the staff cast's gesture (<see cref="CastMotion"/>): the staff raised and thrust forward, or
+    /// raised and folded toward the body for a cast <paramref name="onSelf"/>. Cosmetic.</summary>
+    public void Cast(bool offhand = false, bool onSelf = false)
     {
         _actionOffhand = offhand;
+        CastOnSelf = onSelf;
         _castT = 0f;
     }
 

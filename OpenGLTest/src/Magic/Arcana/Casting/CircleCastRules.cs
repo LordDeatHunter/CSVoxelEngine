@@ -37,21 +37,23 @@ internal static class CircleCastRules
             : CastVerdict.InvalidRecipe;
     }
 
-    /// <summary>The least time between two deliveries of <paramref name="reading"/>.</summary>
-    public static float IntervalSeconds(SpellReading reading) => reading.Held
+    /// <summary>The least time between two deliveries of <paramref name="reading"/>; a self cast
+    /// (<paramref name="onSelf"/>) is one cast even of a held form, and keeps the cast cooldown.</summary>
+    public static float IntervalSeconds(SpellReading reading, bool onSelf = false) => reading.Held && !onSelf
         ? SpellConfig.ChannelTickSeconds * SpellConfig.ChannelPaceShare
         : SpellConfig.CastCooldownSeconds;
 
     /// <summary>The mana one delivery of <paramref name="reading"/> takes: a tick's share of a held form's cost a
-    /// second, else the whole cost; 0 when it is paid with health.</summary>
-    public static float ManaFor(SpellReading reading) =>
-        reading.Held ? reading.ManaCost * SpellConfig.ChannelTickSeconds : reading.ManaCost;
+    /// second, else (and for a self cast, <paramref name="onSelf"/>) the whole cost; 0 when it is paid with health.</summary>
+    public static float ManaFor(SpellReading reading, bool onSelf = false) =>
+        reading.Held && !onSelf ? reading.ManaCost * SpellConfig.ChannelTickSeconds : reading.ManaCost;
 
-    /// <summary>The health one delivery takes, in whole points (at least 1 when it is paid with health at all).</summary>
-    public static int HealthFor(SpellReading reading)
+    /// <summary>The health one delivery takes, in whole points (at least 1 when it is paid with health at all); a self
+    /// cast takes the whole cost, like <see cref="ManaFor"/>.</summary>
+    public static int HealthFor(SpellReading reading, bool onSelf = false)
     {
         if (!reading.PaysWithHealth) return 0;
-        var cost = reading.Held ? reading.HealthCost * SpellConfig.ChannelTickSeconds : reading.HealthCost;
+        var cost = reading.Held && !onSelf ? reading.HealthCost * SpellConfig.ChannelTickSeconds : reading.HealthCost;
         return Math.Max(1, (int)MathF.Round(cost, MidpointRounding.AwayFromZero));
     }
 
@@ -61,34 +63,40 @@ internal static class CircleCastRules
     /// are only checked. On <see cref="CastVerdict.Cast"/> the pace is marked and <paramref name="cast"/> describes
     /// the cast; any other verdict changes nothing. A <paramref name="charge"/> (0..1 of a full one) is cut to what
     /// the caster can pay for, and the cast is of the reading that charge makes (<see cref="SpellCharge.Charged"/>).
+    /// A cast <paramref name="onSelf"/> (sneak + right-click) is judged the same way, as one cast even of a held form.
     /// </summary>
     public static CastVerdict TryCast(PlayerContext player, int slot, CastPacing pacing, double now,
-        double slackSeconds, bool spend, out CircleCast cast, float charge = 0f)
+        double slackSeconds, bool spend, out CircleCast cast, float charge = 0f, bool onSelf = false)
     {
         cast = default;
         var verdict = Prepare(player.Inventory, slot, out var staff, out var plain);
         if (verdict != CastVerdict.Cast) return verdict;
-        if (!pacing.IsReady(now, slackSeconds, IntervalSeconds(plain!))) return CastVerdict.Cooldown;
+        if (!pacing.IsReady(now, slackSeconds, IntervalSeconds(plain!, onSelf))) return CastVerdict.Cooldown;
         if (player.Health is not { } health) return CastVerdict.NoMana;
         charge = SpellCharge.Affordable(plain!, health, player.IsCreative, charge);
         var reading = SpellCharge.Charged(plain!, charge);
-        if (!Pay(health, reading, player.IsCreative, spend)) return reading.PaysWithHealth ? CastVerdict.NoHealth : CastVerdict.NoMana;
+        if (!Pay(health, reading, player.IsCreative, spend, onSelf))
+            return reading.PaysWithHealth ? CastVerdict.NoHealth : CastVerdict.NoMana;
 
-        pacing.Mark(now, reading.Held);
-        cast = new CircleCast(player, staff!, slot, reading, player.Eye, player.Forward, pacing.Continued) { Charge = charge };
+        pacing.Mark(now, reading.Held && !onSelf);
+        cast = new CircleCast(player, staff!, slot, reading, player.Eye, player.Forward, pacing.Continued)
+        {
+            Charge = charge,
+            OnSelf = onSelf,
+        };
         return CastVerdict.Cast;
     }
 
     // Mana through the pool's own rule; blood only while it leaves the caster alive
-    private static bool Pay(PlayerHealth health, SpellReading reading, bool creative, bool spend)
+    private static bool Pay(PlayerHealth health, SpellReading reading, bool creative, bool spend, bool onSelf)
     {
         if (!reading.PaysWithHealth)
         {
-            var mana = ManaFor(reading);
+            var mana = ManaFor(reading, onSelf);
             return spend ? health.Mana.TrySpend(mana, creative) : creative || health.Mana.Current >= mana;
         }
         if (creative) return true;
-        var blood = HealthFor(reading);
+        var blood = HealthFor(reading, onSelf);
         if (health.Health <= blood) return false;
         if (spend) health.TakeDamage(blood, DamageSource.Magic, ArcanaConfig.BloodDeathMessage);
         return true;

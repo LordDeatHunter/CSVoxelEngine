@@ -25,7 +25,7 @@ namespace VoxelEngine.Networking.Client;
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
-    bool Dead = false, ushort Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
+    bool Dead = false, uint Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
     (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
     GrappleLook Grapple = default);
 
@@ -159,7 +159,7 @@ public sealed class RemotePlayer
     public NetPlayerAction SetTarget(Vector3 eye, float yaw, float pitch,
         NetPlayerFlags flags = NetPlayerFlags.None, NetPlayerAction action = NetPlayerAction.None, byte actionSeq = 0,
         ArmorLook? armor = null, ushort heldId = 0, bool heldLit = false, ushort offhandId = 0, bool offhandLit = false,
-        bool dead = false, ushort effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
+        bool dead = false, uint effects = 0, ushort heldBait = 0, byte heldMolten = 0, float heldFill = 0f,
         (int X, int Y, int Z)? pourCell = null, Simulation.CastingManager? casting = null, byte ledge = 0)
     {
         var caught = LedgeClimb.FromWire(ledge);
@@ -283,6 +283,7 @@ public sealed class RemotePlayer
             case NetPlayerAction.DodgeBackLeft: Model.StartDodge(DodgeDirection.BackLeft); break;
             case NetPlayerAction.DodgeBackRight: Model.StartDodge(DodgeDirection.BackRight); break;
             case NetPlayerAction.Cast: Model.Cast(); break;
+            case NetPlayerAction.SelfCast: Model.Cast(onSelf: true); break;
             case NetPlayerAction.HeavyCharge: Model.StartSwordCharge(); break;
             case NetPlayerAction.UseCharge: StartUseCharge(offhand: false); break;
             case NetPlayerAction.UseChargeOffhand: StartUseCharge(offhand: true); break;

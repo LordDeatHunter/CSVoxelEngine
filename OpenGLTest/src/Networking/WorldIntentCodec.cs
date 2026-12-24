@@ -94,6 +94,7 @@ public static class WorldIntentCodec
             case NetIntentKind.ChargeStart:
             case NetIntentKind.ChargeRelease:
                 writer.Write((byte)intent.Slot);
+                writer.Write(intent.OnSelf);
                 break;
             case NetIntentKind.Forge:
                 WriteCell(writer, intent);
@@ -279,7 +280,8 @@ public static class WorldIntentCodec
                 var slot = reader.ReadByte();
                 if (slot >= SpellConfig.StaffMaxSlots)
                     throw new InvalidDataException($"cast slot {slot}");
-                return new WorldIntent(kind, eye, direction, Slot: slot);
+                var onSelf = reader.ReadBool();
+                return new WorldIntent(kind, eye, direction, Slot: slot, Material: onSelf ? (byte)1 : (byte)0);
             }
             case NetIntentKind.Dodge:
             {

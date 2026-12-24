@@ -1,0 +1,11 @@
+{
+  // Storm on yourself and the chain trait: a crackle that shocks the next mob whose blow lands, then ends (SelfWards).
+  "name": "Static",
+  "durationSeconds": 15,
+  "ward": {
+    "shocksAttacker": true
+  },
+  "tint": [176, 206, 255],
+  "particle": "spark",
+  "icon": "assets/textures/ui/effect_static_charge.png"
+}

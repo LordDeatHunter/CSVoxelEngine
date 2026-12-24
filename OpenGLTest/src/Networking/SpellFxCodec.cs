@@ -46,7 +46,7 @@ public static class SpellFxCodec
         for (var i = 0; i < count; i++)
         {
             var kind = reader.ReadByte();
-            if (kind > (byte)SpellFxKind.Beam)
+            if (kind > (byte)SpellFxKind.Ping)
                 throw new InvalidDataException($"spell effect of unknown kind {kind}");
             var from = reader.ReadVector3();
             var to = reader.ReadVector3();

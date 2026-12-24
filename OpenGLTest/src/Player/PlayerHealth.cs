@@ -209,6 +209,9 @@ public sealed class PlayerHealth
             return;
         // Worn armor takes points off the blow, down to its source's minimum (see ArmorRules)
         amount = ArmorRules.Reduce(amount, Armor, source);
+        // A self cast's stone or iron skin softens a blow from outside (never magic, drowning or the weather)
+        if (source is DamageSource.Mob or DamageSource.Fall or DamageSource.Lava or DamageSource.Cactus)
+            amount = (int)MathF.Round(amount * Effects.Ward.DamageFactor, MidpointRounding.AwayFromZero);
         if (amount <= 0)
             return;
         if (source == DamageSource.Mob)

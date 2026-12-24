@@ -51,12 +51,13 @@ internal sealed class SpellCaster
     /// effect fires (or the fizzle backfires); the <see cref="Feedback"/> hook follows any accepted cast.
     /// </summary>
     internal CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
-        float charge = 0f)
+        float charge = 0f, bool onSelf = false)
     {
         if (!_world.IsPlaying) return CastVerdict.NotPlaying;
-        // A slot that holds a spell circle is the circle caster's; the pace is shared. Only a circle is charged
+        // A slot that holds a spell circle is the circle caster's; the pace is shared. Only a circle is charged or
+        // cast on its caster (an old spell's self shape is its own)
         if (CircleCastRules.HoldsCircle(player.Inventory, slot))
-            return _world.Circles.CastFor(player, slot, pacing, now, slackSeconds, charge);
+            return _world.Circles.CastFor(player, slot, pacing, now, slackSeconds, charge, onSelf);
         var verdict = CastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast);
         if (verdict != CastVerdict.Cast)
         {

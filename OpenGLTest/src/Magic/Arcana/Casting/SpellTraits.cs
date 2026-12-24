@@ -21,6 +21,9 @@ internal sealed class SpellTraits
     /// <summary>Whether the trait <paramref name="traitId"/> has a class that carries it out.</summary>
     public static bool Has(string traitId) => ById.ContainsKey(traitId);
 
+    /// <summary>The class that carries out <paramref name="traitId"/>, or null when it has none.</summary>
+    public static ISpellTrait? Find(string traitId) => ById.GetValueOrDefault(traitId);
+
     /// <summary>The ids of the traits that have a class.</summary>
     public static IEnumerable<string> Ids => ById.Keys;
 

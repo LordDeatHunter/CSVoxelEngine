@@ -10,13 +10,15 @@ namespace VoxelEngine.Content.StatusEffects;
 /// </summary>
 public sealed class StatusEffect
 {
-    /// <summary>How many effect kinds may exist: the entity and player status wire masks are one byte.</summary>
-    public const int MaxKinds = 16;
+    /// <summary>How many effect kinds may exist: the entity and player status wire masks are four bytes.</summary>
+    public const int MaxKinds = 32;
 
     internal StatusEffect(byte id, string name, string displayName, float durationSeconds, float tickSeconds,
         float damageShare, float moveFactor, float attackFactor, StatusEffectBlockAction blockActions,
-        Vector3? tintLinear, FireParticleKind? particle, string? iconPath, string? deathMessage, bool fallImmune)
+        Vector3? tintLinear, FireParticleKind? particle, string? iconPath, string? deathMessage, bool fallImmune,
+        StatusEffectWard? ward = null)
     {
+        Ward = ward ?? StatusEffectWard.None;
         FallImmune = fallImmune;
         Id = id;
         Name = name;
@@ -59,6 +61,9 @@ public sealed class StatusEffect
     /// <summary>Whether a fall landed while the effect is active bills no damage (a boon, not a harm).</summary>
     public bool FallImmune { get; }
 
+    /// <summary>What the effect does to the body that carries it (a self cast's lasting half); neutral for most.</summary>
+    public StatusEffectWard Ward { get; }
+
     /// <summary>What each tick does to the cells around the target.</summary>
     public StatusEffectBlockAction BlockActions { get; }
 
@@ -74,6 +79,6 @@ public sealed class StatusEffect
     /// <summary>The death phrase after the player's name, or null for the generic magic line.</summary>
     public string? DeathMessage { get; }
 
-    /// <summary>This effect's bit in a two-byte effect mask.</summary>
-    public ushort Bit => (ushort)(1 << Id);
+    /// <summary>This effect's bit in a four-byte effect mask.</summary>
+    public uint Bit => 1u << Id;
 }

@@ -1,5 +1,6 @@
 using System;
 using VoxelEngine.Magic.Arcana.Casting.Forces;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -9,6 +10,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class PullTrait : ISpellTrait
 {
     public string Id => "pull";
+
+    /// <summary>On yourself: draws the drops around you to your feet.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.DrawDrops(cast, strength);
 
     public void Tune(ref FormTuning tuning, int strength) => tuning.Pull += strength;
 

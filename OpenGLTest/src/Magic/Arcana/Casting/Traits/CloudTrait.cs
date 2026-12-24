@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -10,6 +11,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class CloudTrait : ISpellTrait
 {
     public string Id => "cloud";
+
+    /// <summary>On yourself: a cloud of the element around you that keeps mobs back (it never touches a player).</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Zone(cast, strength, flat: false);
 
     public void OnMob(in TraitHit hit) => Leave(hit.Cast, hit.Mob.Position, hit.Strength);
 

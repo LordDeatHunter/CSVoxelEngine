@@ -1,0 +1,11 @@
+{
+  // Metal on yourself and the stick trait: a short-lived armor of metal that halves blows and glints.
+  "name": "Iron Skin",
+  "durationSeconds": 6,
+  "ward": {
+    "damageFactor": 0.5
+  },
+  "tint": [184, 192, 206],
+  "particle": "spark",
+  "icon": "assets/textures/ui/effect_iron_skin.png"
+}

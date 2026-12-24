@@ -240,6 +240,12 @@ internal sealed class PlayerPasses : IDisposable
         var armor = LocalArmor;
         var blend = fullBody ? 1f : camera.ShoulderBlend;
         var bodyYaw = camera.PlayerYaw;
+        // Seen from outside (the shoulder view, a mirror), the body is tinted by its effects as a remote one is; the
+        // first-person arms stay as they are
+        var look = Vector4.Zero;
+        if (blend > 0f && camera.Effects is { } effects && effects.TryGetTint(out var tint))
+            look = new Vector4(tint, StatusEffectConfig.MobTintStrength);
+        _owner.SetDrawLook(0f, look, Vector4.Zero);
         // One sample for the whole body: every part is lit alike, so no seam opens between them
         var light = _owner.LightAt(camera.Position);
         if (blend <= 0f)
@@ -280,6 +286,7 @@ internal sealed class PlayerPasses : IDisposable
             _gl.DepthMask(true);
         }
 
+        _owner.SetDrawLook(0f, Vector4.Zero, Vector4.Zero);
         _owner.BindEntityTextures(mirror);
     }
 

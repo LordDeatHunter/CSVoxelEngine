@@ -1144,8 +1144,8 @@ public class World
     /// seam (see <see cref="SpellCaster.CastFor"/>), paced by <paramref name="pacing"/>; public for the
     /// dedicated server.</summary>
     public CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds,
-        float charge = 0f) =>
-        Caster.CastFor(player, slot, pacing, now, slackSeconds, charge);
+        float charge = 0f, bool onSelf = false) =>
+        Caster.CastFor(player, slot, pacing, now, slackSeconds, charge, onSelf);
 
     /// <summary>The effect every accepted cast fires (see <see cref="SpellCaster.Effect"/>): by default
     /// <see cref="SpellEffects.Cast"/> in an authoritative world; tests may replace it.</summary>
@@ -1298,6 +1298,9 @@ public class World
 
     /// <summary>Whether this world is a multiplayer client's mirror (the server decides outcomes).</summary>
     internal bool IsClientMode => _clientMode;
+
+    /// <summary>Whether this world is a dedicated server's (no local player of its own).</summary>
+    internal bool IsServerMode => _serverMode;
 
     /// <summary>The world's random tick (grass, mud, vines), for a test to force a cell's tick.</summary>
     internal RandomTickManager RandomTicks => _randomTicks;

@@ -415,7 +415,7 @@ internal sealed class HudRenderer : IDisposable
     /// of the hearts and centered on them, so it never meets the air bubbles, the item name or the
     /// toast stacked above the hearts. Hidden while dead or with no effect.
     /// </summary>
-    internal void DrawEffects(ushort mask, int health)
+    internal void DrawEffects(uint mask, int health)
     {
         if (health <= 0)
             return;
@@ -435,7 +435,7 @@ internal sealed class HudRenderer : IDisposable
     /// same icons <see cref="DrawEffects"/> draws (the look-at label's mob line). Returns the y below the row, or
     /// <paramref name="top"/> when no effect has an icon.
     /// </summary>
-    internal float DrawEffectRow(ushort mask, float centerX, float top)
+    internal float DrawEffectRow(uint mask, float centerX, float top)
     {
         var shown = ShownEffects(mask);
         if (shown == 0)
@@ -448,7 +448,7 @@ internal sealed class HudRenderer : IDisposable
     private const float EffectStride = HudConfig.EffectIconSize + HudConfig.EffectIconGap;
 
     // How many effects of `mask` have an icon to draw
-    private int ShownEffects(ushort mask)
+    private int ShownEffects(uint mask)
     {
         var shown = 0;
         for (var id = 0; id < StatusEffect.MaxKinds; id++)
@@ -458,7 +458,7 @@ internal sealed class HudRenderer : IDisposable
     }
 
     // The icons of `mask`'s effects in id order, left to right from the first icon's center at firstX
-    private void DrawEffectIcons(ushort mask, float firstX, float centerY)
+    private void DrawEffectIcons(uint mask, float firstX, float centerY)
     {
         var x = firstX;
         for (var id = 0; id < StatusEffect.MaxKinds; id++)

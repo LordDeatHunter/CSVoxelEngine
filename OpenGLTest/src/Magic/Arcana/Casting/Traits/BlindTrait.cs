@@ -1,5 +1,6 @@
-using System;
 using System.Numerics;
+using System;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -8,6 +9,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class BlindTrait : ISpellTrait
 {
     public string Id => "blind";
+
+    /// <summary>On yourself: hides you (<c>hidden</c>): mobs lose track of you briefly.</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.Hidden, strength);
 
     public void OnMob(in TraitHit hit) => hit.Mob.Blind(FieldTraitsConfig.BlindSeconds * hit.Strength);
 

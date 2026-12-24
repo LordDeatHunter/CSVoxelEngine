@@ -1,4 +1,5 @@
 using VoxelEngine.Magic.Arcana.Casting.Forces;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -8,6 +9,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class LiftTrait : ISpellTrait
 {
     public string Id => "lift";
+
+    /// <summary>On yourself: you become light (<c>weightless</c>): slow falls and higher jumps for a while.</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.Weightless, strength);
 
     public void Tune(ref FormTuning tuning, int strength) => tuning.Lift += strength;
 

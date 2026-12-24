@@ -1,0 +1,8 @@
+{
+  // Mirror on yourself and the bounce trait: a pane turns with the body and returns arrows and enemy spells (WardPaneBody).
+  "name": "Mirror Ward",
+  "durationSeconds": 8,
+  "marker": true,
+  "tint": [210, 210, 240],
+  "icon": "assets/textures/ui/effect_mirror_ward.png"
+}

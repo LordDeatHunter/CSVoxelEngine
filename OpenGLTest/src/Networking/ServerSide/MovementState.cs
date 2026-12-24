@@ -53,11 +53,23 @@ public sealed class MovementState
         LastDescentBlocks = 0f;
         BounceCredit = false;
         LastSupportEye = eye;
+        // The next state notes the effects again before it is judged (NoteJumpApexScale)
+        JumpApexScale = 1f;
     }
+
+    /// <summary>How much higher than a plain jump this player's jumps climb right now: its status effects' jump
+    /// factor squared over their gravity factor (a self cast's light step), never below 1. Kept at the highest seen
+    /// until the airtime ends, so a ward that runs out mid-jump does not throw the body back.</summary>
+    public float JumpApexScale { get; private set; } = 1f;
+
+    /// <summary>Notes the jump apex scale the player's effects give now (see <see cref="JumpApexScale"/>).</summary>
+    public void NoteJumpApexScale(float jumpFactor, float gravityFactor) =>
+        JumpApexScale = MathF.Max(JumpApexScale, MathF.Max(1f, jumpFactor * jumpFactor / MathF.Max(0.05f, gravityFactor)));
 
     /// <summary>Forgets the current airtime (flight, an unknown body, a lag gap, a teleport).</summary>
     public void ResetAirborne()
     {
+        JumpApexScale = 1f;
         AirRiseBlocks = 0f;
         LastDescentBlocks = 0f;
         BounceCredit = false;

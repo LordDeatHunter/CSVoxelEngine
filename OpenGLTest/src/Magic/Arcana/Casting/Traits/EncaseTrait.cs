@@ -1,6 +1,7 @@
 using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Magic.Arcana.Casting.Forms;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -17,6 +18,9 @@ internal sealed class EncaseTrait : ISpellTrait
     public const string Effect = "encased";
 
     public string Id => "encase";
+
+    /// <summary>On yourself: encases you in ice (<c>ice_shell</c>): no damage, no movement, for a moment.</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.IceShell, strength);
 
     public void OnMob(in TraitHit hit)
     {

@@ -66,7 +66,7 @@ public sealed class StatusEffectSetTests
             Assert.Equal(burn.TickSeconds, times[i] - times[i - 1], 3);
         Assert.All(times, t => Assert.True(t <= burn.DurationSeconds + 1e-4f, "no tick after the duration"));
         Assert.False(set.IsActive(burn));
-        Assert.Equal(0, set.Mask);
+        Assert.Equal(0u, set.Mask);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class StatusEffectSetTests
     {
         TestContent.EnsureLoaded();
         var set = new StatusEffectSet();
-        set.SetMirrorMask(ushort.MaxValue);
+        set.SetMirrorMask(uint.MaxValue);
         Assert.Equal(StatusEffectRegistry.KnownMask, set.Mask);
         foreach (var effect in StatusEffectRegistry.All)
             Assert.True(set.IsActive(effect));
@@ -211,7 +211,7 @@ public sealed class StatusEffectSetTests
         Assert.Equal(StatusEffectRegistry.KnownMask, set.Mask);
 
         set.SetMirrorMask(0);
-        Assert.Equal(0, set.Mask);
+        Assert.Equal(0u, set.Mask);
         Assert.Equal(1f, set.MoveFactor);
         Assert.False(set.TryGetTint(out _));
     }
@@ -224,14 +224,14 @@ public sealed class StatusEffectSetTests
         var immune = new PlayerHealth();
         immune.Effects.Apply(burn, 1f);
         immune.UpdateEffects(burn.DurationSeconds, immune: true);
-        Assert.Equal(0, immune.Effects.Mask);
+        Assert.Equal(0u, immune.Effects.Mask);
         Assert.Equal(PlayerHealth.MaxHealth, immune.Health);
 
         var dead = new PlayerHealth();
         dead.TakeDamage(PlayerHealth.MaxHealth, DamageSource.Fall);
         dead.Effects.Apply(burn, 1f);
         dead.UpdateEffects(burn.DurationSeconds, immune: false);
-        Assert.Equal(0, dead.Effects.Mask);
+        Assert.Equal(0u, dead.Effects.Mask);
         Assert.Equal(DamageSource.Fall, dead.LastSource);
 
         // The same effect hurts a survival player
@@ -249,11 +249,11 @@ public sealed class StatusEffectSetTests
         var health = new PlayerHealth();
         health.Effects.Apply(burn, 1f);
         health.Respawn();
-        Assert.Equal(0, health.Effects.Mask);
+        Assert.Equal(0u, health.Effects.Mask);
 
         health.Effects.Apply(burn, 1f);
         health.Restore(PlayerHealth.MaxHealth);
-        Assert.Equal(0, health.Effects.Mask);
+        Assert.Equal(0u, health.Effects.Mask);
     }
 
     [Fact]

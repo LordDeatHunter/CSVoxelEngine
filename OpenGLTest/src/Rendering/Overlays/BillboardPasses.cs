@@ -151,12 +151,14 @@ internal sealed class BillboardPasses
     }
 
     /// <summary>Draws the circles' spell sprites (<see cref="Magic.Sprites.SpellSpriteRenderer"/>): the solid strips
-    /// when <paramref name="additive"/> is false, the light ones (which glow) when it is true.</summary>
-    internal void RenderSpellSprites(Camera camera, IReadOnlyList<Magic.Sprites.SpellSprite> sprites, bool additive)
+    /// when <paramref name="additive"/> is false, the light ones (which glow) when it is true; over whatever stands in
+    /// front when <paramref name="throughWalls"/>.</summary>
+    internal void RenderSpellSprites(Camera camera, IReadOnlyList<Magic.Sprites.SpellSprite> sprites, bool additive,
+        bool throughWalls = false)
     {
         if (camera == null || sprites.Count == 0 || _owner.SpellSprites == null) return;
         _owner.SpellSprites.Render(sprites, additive, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
-            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar, throughWalls);
         // The sprite renderer binds its own array to unit 0
         Units.InvalidateTextureUnits();
     }

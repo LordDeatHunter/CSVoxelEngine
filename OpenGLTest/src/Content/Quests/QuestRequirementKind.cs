@@ -36,5 +36,9 @@ public enum QuestRequirementKind
 
     /// <summary>Cast a spell circle for the first time: read from the player's study as how many spells they have
     /// discovered, whenever one is (and once when the quest unlocks).</summary>
-    Discover
+    Discover,
+
+    /// <summary>Cast a spell circle on yourself (sneak + right-click), counted per cast the authoritative side
+    /// accepted.</summary>
+    SelfCast,
 }

@@ -1,5 +1,6 @@
-using System;
 using System.Numerics;
+using System;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -12,6 +13,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class GlowTrait : ISpellTrait
 {
     public string Id => "glow";
+
+    /// <summary>On yourself: you shine (<c>radiant</c>), a light around you for its duration.</summary>
+    public void OnSelf(SelfCast cast, int strength) => cast.Apply(SelfEffects.Radiant, strength);
 
     public void Tune(ref FormTuning tuning, int strength) =>
         tuning.UndeadDamage = MathF.Max(tuning.UndeadDamage, FieldTraitsConfig.GlowUndeadFactor);

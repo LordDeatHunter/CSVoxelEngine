@@ -205,7 +205,7 @@ public static class MovementRules
     /// <paramref name="state"/> holds (an airtime begun off a bounce block, a queued knockback lift).
     /// </summary>
     public static float AirRiseBudget(int airJumps, MovementState state) =>
-        JumpApexBlocks * (1 + Math.Max(0, airJumps)) + NetworkConfig.NetAirRiseSlackBlocks
+        JumpApexBlocks * state.JumpApexScale * (1 + Math.Max(0, airJumps)) + NetworkConfig.NetAirRiseSlackBlocks
         + (state.BounceCredit ? BounceApexBlocks : 0f)
         + (state.LiftCreditSeconds > 0 ? state.LiftCreditBlocks : 0f);
 

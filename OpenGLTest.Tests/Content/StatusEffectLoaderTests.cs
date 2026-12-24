@@ -93,11 +93,11 @@ public class StatusEffectLoaderTests
         });
 
         TestContent.EnsureLoaded();
-        ushort seen = 0;
+        uint seen = 0;
         foreach (var effect in StatusEffectRegistry.All)
         {
             Assert.Equal(effect.Bit, StatusEffectRegistry.KnownMask & effect.Bit);
-            Assert.Equal(0, seen & effect.Bit);
+            Assert.Equal(0u, seen & effect.Bit);
             seen |= effect.Bit;
             Assert.Same(effect, StatusEffectRegistry.ById(effect.Id));
             Assert.Same(effect, StatusEffectRegistry.Require(effect.Name));

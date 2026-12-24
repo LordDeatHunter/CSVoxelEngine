@@ -1,3 +1,4 @@
+using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -12,6 +13,9 @@ internal sealed class WitherTrait : ISpellTrait
     public const string Effect = "withering";
 
     public string Id => "wither";
+
+    /// <summary>On yourself: burns away the harmful effects on you at a small cost of health.</summary>
+    public void OnSelf(SelfCast cast, int strength) => SelfEffects.Cleanse(cast);
 
     public void OnMob(in TraitHit hit) => StatusEffects.Apply(hit.Mob, Effect,
         TraitEffectConfig.WitherDurationBase + TraitEffectConfig.WitherDurationPerStrength * hit.Strength);

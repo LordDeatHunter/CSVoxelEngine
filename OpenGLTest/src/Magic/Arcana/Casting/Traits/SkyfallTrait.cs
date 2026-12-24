@@ -1,4 +1,5 @@
 using System.Numerics;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -11,6 +12,14 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class SkyfallTrait : ISpellTrait
 {
     public string Id => "skyfall";
+
+    /// <summary>On yourself: a bolt strikes the nearest mob around you, under the open sky only.</summary>
+    public void OnSelf(SelfCast cast, int strength)
+    {
+        var mob = Forces.Seeking.Nearest(cast.World.Mobs, cast.Eye, SelfCastConfig.SkyfallReach, hostileOnly: true);
+        if (mob == null || !SkyIsOpen(cast.World, mob.Position)) return;
+        cast.World.Launch(new SkyStrikeBody(cast.Form.SentOn(mob.Position, -Vector3.UnitY, 1f), mob.Position));
+    }
 
     public void OnMob(in TraitHit hit) => Call(hit.Cast, hit.Mob.Position, hit.Strength);
 

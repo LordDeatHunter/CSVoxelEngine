@@ -26,7 +26,7 @@ public readonly record struct LookLabelState(
     IReadOnlyList<StationBar>? Bars = null,
     ushort DetailIcon = 0,
     string? EntityDebugLine = null,
-    ushort Effects = 0,
+    uint Effects = 0,
     LookAspects? Aspects = null)
 {
     /// <summary>Whether the label is a mob's (<see cref="EntityLookLabel"/>) rather than a block's.</summary>

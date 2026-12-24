@@ -87,16 +87,21 @@ internal sealed class SpiritBody : SpellBody
         Velocity = -way * FieldFormsConfig.SpiritRecoilSpeed + Vector3.UnitY * 2f;
     }
 
+    /// <summary>Where a spirit hovers beside <paramref name="player"/>'s head, bobbing a little with
+    /// <paramref name="age"/>; a self cast's helper spirit waits there too.</summary>
+    internal static Vector3 HoverGoal(Player.PlayerContext player, float age)
+    {
+        var forward = player.Forward with { Y = 0f };
+        forward = forward.LengthSquared() > 1e-4f ? Vector3.Normalize(forward) : -Vector3.UnitZ;
+        var side = Vector3.Cross(forward, Vector3.UnitY);
+        return player.Eye + side * FieldFormsConfig.SpiritHoverSide
+               + Vector3.UnitY * (FieldFormsConfig.SpiritHoverUp + 0.15f * MathF.Sin(age * 3f));
+    }
+
     // Beside the caster's head, bobbing a little
     private void Hover(float deltaTime)
     {
-        var eye = Cast.Caster.Eye;
-        var forward = Cast.Caster.Forward with { Y = 0f };
-        forward = forward.LengthSquared() > 1e-4f ? Vector3.Normalize(forward) : -Vector3.UnitZ;
-        var side = Vector3.Cross(forward, Vector3.UnitY);
-        var goal = eye + side * FieldFormsConfig.SpiritHoverSide
-                   + Vector3.UnitY * (FieldFormsConfig.SpiritHoverUp + 0.15f * MathF.Sin(Age * 3f));
-        var to = goal - Position;
+        var to = HoverGoal(Cast.Caster, Age) - Position;
         var speed = MathF.Min(FieldFormsConfig.SpiritSpeed, to.Length() * 3f);
         var wanted = to.LengthSquared() > 1e-4f ? Vector3.Normalize(to) * speed : Vector3.Zero;
         Velocity = Vector3.Lerp(Velocity, wanted, Math.Clamp(deltaTime * 6f, 0f, 1f));

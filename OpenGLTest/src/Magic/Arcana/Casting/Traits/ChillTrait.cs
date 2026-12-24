@@ -1,4 +1,6 @@
+using System.Numerics;
 using VoxelEngine.Content.StatusEffects;
+using VoxelEngine.Magic.Arcana.Casting.Self;
 using VoxelEngine.Status;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
@@ -12,6 +14,16 @@ internal sealed class ChillTrait : ISpellTrait
     public const string Effect = "frostburn";
 
     public string Id => "chill";
+
+    /// <summary>On yourself: puts out the fire on you and around you, and the lava you stand in sets to a crust of
+    /// stone (its own <c>freezesTo</c>, the status effects' writer).</summary>
+    public void OnSelf(SelfCast cast, int strength)
+    {
+        cast.Remove(SelfEffects.Burning);
+        cast.World.Douse(cast.Feet);
+        if (cast.World.InFluid(cast.Feet + Vector3.UnitY * 0.2f))
+            cast.World.React(cast.Feet + Vector3.UnitY * 0.2f, StatusEffectBlockAction.Freeze);
+    }
 
     public void OnMob(in TraitHit hit) => StatusEffects.Apply(hit.Mob, Effect,
         CircleCastConfig.ChillDurationBase + CircleCastConfig.ChillDurationPerStrength * hit.Strength);

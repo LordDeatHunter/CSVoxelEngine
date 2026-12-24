@@ -22,7 +22,7 @@ public sealed class FrostVignette
     public const string FrostburnEffect = "frostburn";
 
     /// <summary>Whether <paramref name="effectMask"/> (a player's <c>StatusEffect.Bit</c>s) holds the frostburn.</summary>
-    public static bool IsFrostburned(ushort effectMask) =>
+    public static bool IsFrostburned(uint effectMask) =>
         StatusEffectRegistry.TryGet(FrostburnEffect, out var effect) && (effectMask & effect.Bit) != 0;
 
     /// <summary>The 0..1 crystal growth to draw; 0 draws nothing.</summary>

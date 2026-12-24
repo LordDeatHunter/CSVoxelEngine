@@ -328,7 +328,7 @@ public sealed class RemotePlayerAnimationTests
         Assert.True(remote.Effects.TryGetTint(out _) == (burning.TintLinear != null));
 
         remote.SetTarget(eye, 0f, 0f);
-        Assert.Equal(0, remote.Effects.Mask);
+        Assert.Equal(0u, remote.Effects.Mask);
     }
 
     [Fact]

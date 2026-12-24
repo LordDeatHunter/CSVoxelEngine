@@ -56,6 +56,14 @@ internal sealed class SpellFeedback
     /// <summary>The landing sprites of the circles' spells.</summary>
     internal SpellImpacts Impacts { get; } = new();
 
+    /// <summary>The self casts' wraps around the players' bodies.</summary>
+    internal SelfWraps Wraps { get; } = new();
+
+    /// <summary>The marks of the viewer's own echo ping, drawn through stone.</summary>
+    internal EchoPings Pings { get; } = new();
+
+    private readonly List<SpellSprite> _throughWalls = [];
+
     /// <summary>The held channels drawn as one bent ribbon (a jet), one per caster.</summary>
     internal ChannelJets Jets { get; }
 
@@ -75,6 +83,27 @@ internal sealed class SpellFeedback
         Streams = new ChannelStreams(world, chunks);
         Jets = new ChannelJets(world, chunks);
         _chargeOrbs = new ChargeOrbs(world);
+        Wraps.Locate = Locate;
+    }
+
+    // Where a player's feet are drawn here: the viewer's own (first person unless the shoulder view is mostly in), or
+    // a remote player's
+    private (Vector3 Feet, bool FirstPerson)? Locate(int playerId)
+    {
+        if (playerId == _world.LocalAnglerId)
+            return (_world.Camera.Position - Vector3.UnitY * Camera.EyeHeight, _world.Camera.ShoulderBlend < 0.5f);
+        foreach (var remote in _world.RemotePlayers)
+            if (remote.Id == playerId)
+                return (remote.Eye - Vector3.UnitY * Camera.EyeHeight, false);
+        return null;
+    }
+
+    /// <summary>This frame's sprites drawn through stone: the marks of the viewer's echo ping.</summary>
+    internal IReadOnlyList<SpellSprite> ThroughWalls()
+    {
+        _throughWalls.Clear();
+        Pings.AppendTo(_throughWalls);
+        return _throughWalls;
     }
 
     /// <summary>This frame's spell sprites, for the render pass: the bodies in flight, the streams' puffs and the
@@ -92,6 +121,7 @@ internal sealed class SpellFeedback
         Jets.AppendTo(_sprites);
         _chargeOrbs.AppendTo(_sprites);
         Impacts.AppendTo(_sprites);
+        Wraps.AppendTo(_sprites);
         return _sprites;
     }
 
@@ -129,6 +159,15 @@ internal sealed class SpellFeedback
             case SpellFxKind.Ring:
                 SpellSparks.Ring(_debris, fx.From, fx.Size, fx.ColorSrgb);
                 break;
+            case SpellFxKind.Wrap:
+                Wraps.Add(fx.CasterId, fx.From, fx.Sprite, SpellLook.TintOf(fx.Sprite, fx.ColorSrgb), (int)fx.Size);
+                _world.Sounds.PlayAt(SfxLibrary.SpellCastGroup, fx.From + Vector3.UnitY);
+                break;
+            case SpellFxKind.Ping:
+                SpellSparks.Ring(_debris, fx.From, MathF.Min(fx.Size, 6f), fx.ColorSrgb);
+                if (fx.CasterId == _world.LocalAnglerId)
+                    Pings.Start(fx.From, fx.Size, fx.Sprite, fx.ColorSrgb, _chunks, _world.Mobs);
+                break;
             case SpellFxKind.Cast:
                 var staff = DrawnTip(fx) ?? fx.From;
                 SpellSparks.Burst(_debris, staff, fx.ColorSrgb);
@@ -149,6 +188,12 @@ internal sealed class SpellFeedback
     internal void OnCircleCast(CircleCast cast)
     {
         if (cast.Caster.Camera == null || cast.Continuing) return;
+        // A cast on yourself shows as its wrap, which the authoritative side sends to everyone; here only its sound
+        if (cast.OnSelf)
+        {
+            _world.Sounds.Play(SfxLibrary.SpellCastGroup);
+            return;
+        }
         _world.Sounds.Play(SfxLibrary.SpellCastGroup);
         SpellSparks.Burst(_debris, CircleCaster.BurstPoint(cast), SpellLook.ColorOf(cast.Reading));
     }
@@ -250,6 +295,8 @@ internal sealed class SpellFeedback
         Streams.Update(deltaTime);
         _chargeOrbs.Update(deltaTime);
         Impacts.Update(deltaTime);
+        Wraps.Update(deltaTime);
+        Pings.Update(deltaTime);
         _world.Circles.Flourish.Update(deltaTime);
         if (!_world.IsPlaying) return;
         TrailBodies(deltaTime);

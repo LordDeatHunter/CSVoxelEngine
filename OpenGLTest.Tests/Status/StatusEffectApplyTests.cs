@@ -151,7 +151,7 @@ public sealed class StatusEffectApplyTests
 
         // A dying mob's effects are cleared on its next hazard tick
         slime.UpdateHazards(Dt, chunks);
-        Assert.Equal(0, slime.Effects.Mask);
+        Assert.Equal(0u, slime.Effects.Mask);
     }
 
     [Fact]
@@ -163,6 +163,6 @@ public sealed class StatusEffectApplyTests
         var dying = new Slime(EntityRegistry.Require("slime"), new Vector3(8.5f, 1.05f + Slime.HalfExtent, 8.5f));
         dying.BeginDying();
         Assert.False(StatusEffects.Apply(dying, "burning"));
-        Assert.Equal(0, dying.Effects.Mask);
+        Assert.Equal(0u, dying.Effects.Mask);
     }
 }

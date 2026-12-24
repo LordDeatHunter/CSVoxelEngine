@@ -739,12 +739,12 @@ public sealed class NetworkEntitySyncTests : IDisposable
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero)]);
         Assert.Same(mirrored, Assert.Single(_world.Slimes));
         Assert.False(mirrored.Effects.IsActive(burning));
-        Assert.Equal(0, mirrored.Effects.Mask);
+        Assert.Equal(0u, mirrored.Effects.Mask);
 
         // ...and a mask of nothing but unknown bits stays empty
         _world.ClientMirror.ApplyNetworkEntities(
             [new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero, unknown)]);
-        Assert.Equal(0, mirrored.Effects.Mask);
+        Assert.Equal(0u, mirrored.Effects.Mask);
     }
 
     [Fact]

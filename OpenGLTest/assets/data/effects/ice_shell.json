@@ -1,0 +1,13 @@
+{
+  // The encase trait on yourself: shut in ice, no damage and no movement for a moment.
+  "name": "Ice Shell",
+  "durationSeconds": 2.5,
+  "moveFactor": 0.05,
+  "ward": {
+    "damageFactor": 0,
+    "knockbackFactor": 0,
+    "jumpFactor": 0
+  },
+  "tint": [170, 220, 255],
+  "icon": "assets/textures/ui/effect_ice_shell.png"
+}

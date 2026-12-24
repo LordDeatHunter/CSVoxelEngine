@@ -28,7 +28,7 @@ public sealed class TraitRulesTests : IDisposable
 
     public void Dispose() => _s.Dispose();
 
-    private static ushort Bit(string effect) => StatusEffectRegistry.Require(effect).Bit;
+    private static uint Bit(string effect) => StatusEffectRegistry.Require(effect).Bit;
 
     // A creative mage with `circle` bound, whose reading carries `trait`
     private (IDisposable Session, ServerPlayer Mage, int Strength) MageWith(string circle, string trait)
@@ -84,7 +84,7 @@ public sealed class TraitRulesTests : IDisposable
         Assert.True(slime.Effects.MoveFactor < 0.1f && slime.Effects.AttackFactor < 0.1f);
 
         _s.TickFor(8);
-        Assert.Equal(0, slime.Effects.Mask & Bit(EncaseTrait.Effect));
+        Assert.Equal(0u, slime.Effects.Mask & Bit(EncaseTrait.Effect));
         Assert.Empty(_s.BodiesOf(SpellBodyShape.Ice));
     }
 

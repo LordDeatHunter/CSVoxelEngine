@@ -1,7 +1,10 @@
-using System;
+using System.Collections.Generic;
 using System.Numerics;
+using System;
 using VoxelEngine.Entities;
 using VoxelEngine.Magic.Arcana.Casting.Forms;
+using VoxelEngine.Magic.Arcana.Casting.Self;
+using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
@@ -13,6 +16,20 @@ namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 internal sealed class SplitTrait : ISpellTrait
 {
     public string Id => "split";
+
+    /// <summary>On yourself: copies of the self effect reach your nearest ally too, one more ally per strength
+    /// (a copy does not split again).</summary>
+    public void OnSelf(SelfCast cast, int strength)
+    {
+        if (cast.Secondary) return;
+        var players = new List<(PlayerContext Player, IMobTarget? Body)>();
+        cast.World.Players(players);
+        players.RemoveAll(p => p.Body == null || ReferenceEquals(p.Player, cast.Target)
+                               || Vector3.Distance(p.Body.Eye, cast.Eye) > SelfCastConfig.SplitReach);
+        players.Sort((a, b) => Vector3.DistanceSquared(a.Body!.Eye, cast.Eye).CompareTo(Vector3.DistanceSquared(b.Body!.Eye, cast.Eye)));
+        for (var i = 0; i < players.Count && i < strength; i++)
+            SelfDelivery.Deliver(cast.For(players[i].Player));
+    }
 
     public void OnMob(in TraitHit hit) =>
         Scatter(hit.Cast, hit.Mob.SightOrigin, FormTargets.Flat(hit.Direction, Vector3.UnitX), hit.Strength, hit.Mob);
