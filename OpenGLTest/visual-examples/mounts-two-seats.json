@@ -3,8 +3,8 @@
 // both saddles on is ridden from the front seat and a stand-in passenger sits behind (the `passenger` op): the HUD while
 // riding ("hud-riding"), the pair from the side ("two-riders-side") and the front ("two-riders-front") in the shoulder
 // view, the camel run flat out until it is spent ("stamina-empty", the card's bar empty and dimmed), then the HUD at
-// other window sizes and GUI scales ("hud-1280", "hud-2560-gui-0.75", "hud-1600-gui-0.5") and the passenger in first
-// person over the front rider's shoulder is not filmed (the scenario steers from the front).
+// smaller GUI scales ("hud-gui-0.75", "hud-gui-0.5", the `guiscale` op). The stand-in passenger is
+// only drawn: the scenario rides from the front seat.
 {
   "steps": [
     { "op": "teleport", "pos": [386.5, 13.5, 1.5], "yaw": -90, "pitch": -12 },
@@ -17,6 +17,8 @@
     { "op": "select", "slot": 9 },
     { "op": "fly", "on": false },
     { "op": "wait", "seconds": 2 },
+    // Survival, so the player's own hearts and stamina stand on the HUD beside the camel's card
+    { "op": "creative", "on": false },
     { "op": "teleport", "pos": [386.5, 11.7, 4.5], "yaw": -90, "pitch": -12 },
     { "op": "tame", "entity": "camel", "saddles": 2, "pos": [386.5, 11.1, 1.5] },
     { "op": "wait", "seconds": 0.5 },
@@ -43,14 +45,11 @@
     { "op": "screenshot", "name": "stamina-running" },
     { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 10.0 },
     { "op": "screenshot", "name": "stamina-empty" },
-    { "op": "display", "width": 1280 },
+    { "op": "guiscale", "scale": 0.75 },
     { "op": "wait", "seconds": 1.0 },
-    { "op": "screenshot", "name": "hud-1280" },
-    { "op": "display", "width": 2560, "guiScale": 0.75 },
+    { "op": "screenshot", "name": "hud-gui-0.75" },
+    { "op": "guiscale", "scale": 0.5 },
     { "op": "wait", "seconds": 1.0 },
-    { "op": "screenshot", "name": "hud-2560-gui-0.75" },
-    { "op": "display", "width": 1600, "guiScale": 0.5 },
-    { "op": "wait", "seconds": 1.0 },
-    { "op": "screenshot", "name": "hud-1600-gui-0.5" }
+    { "op": "screenshot", "name": "hud-gui-0.5" }
   ]
 }

@@ -429,19 +429,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
-            case "display":
+            case "guiscale":
             {
-                // In memory only: the game picks both up on its next frame (MenuInput.SyncWindowSettings, the UI pass)
-                if (step.Count > 0)
-                {
-                    var resolution = Array.FindIndex(GameSettings.Resolutions, r => r.W == step.Count);
-                    GameSettings.ResolutionIndex = resolution >= 0 ? resolution
-                        : throw new InvalidOperationException($"Step {_step + 1} (display): no {step.Count}-wide resolution.");
-                }
+                // In memory only: the UI pass picks it up on its next frame
                 var gui = Array.IndexOf(GameSettings.GuiScales, step.Scale);
                 GameSettings.GuiScaleIndex = step.Scale <= 0f ? 0 : gui >= 0 ? gui + 1
-                    : throw new InvalidOperationException($"Step {_step + 1} (display): {step.Scale} is not a GUI scale.");
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} display width {step.Count} gui {step.Scale}");
+                    : throw new InvalidOperationException($"Step {_step + 1} (guiscale): {step.Scale} is not a GUI scale.");
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} guiscale {step.Scale}");
                 Advance();
                 break;
             }

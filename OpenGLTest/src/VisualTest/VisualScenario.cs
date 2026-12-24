@@ -545,13 +545,11 @@ public sealed class VisualScenario
                     : null,
                 Progress = ReadOptionalFloat(element, "progress"),
             },
-            // The window size (one of the settings' resolutions, by width) and the GUI scale (0 = Auto, else one of the
-            // settings' scales) for this run only, never saved
-            "display" => new VisualStep
+            // The GUI scale (0 = Auto, else one of the settings' scales) for this run only, never saved
+            "guiscale" => new VisualStep
             {
-                Op = "display",
-                Count = ReadInt(element, "width"),
-                Scale = element.TryGetProperty("guiScale", out var gui) ? gui.GetSingle() : 0f,
+                Op = "guiscale",
+                Scale = element.TryGetProperty("scale", out var gui) ? gui.GetSingle() : 0f,
             },
             "graphics" => new VisualStep
             {
