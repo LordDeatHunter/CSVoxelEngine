@@ -43,7 +43,7 @@ public readonly record struct MapPin(MapPinKind Kind, Vector2 Position, float He
     /// place, a dungeon, a tamed animal), not an arrow.</summary>
     public bool IsIcon => Kind is MapPinKind.Waystone or MapPinKind.Marked or MapPinKind.Dungeon or MapPinKind.Tamed;
 
-    /// <summary>Whether the minimap holds it to its rim when it is farther off, pointing the way: players, places and the
+    /// <summary>Whether a map holds it to its rim when it is farther off, pointing the way: players, places and the
     /// player's own tamed animals, never another mob.</summary>
     public bool HoldsToRim => Own || Kind is not (MapPinKind.Hostile or MapPinKind.Neutral or MapPinKind.Tamed);
 }

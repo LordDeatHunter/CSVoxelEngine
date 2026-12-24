@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
+using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.Map;
+using VoxelEngine.UI.Widgets;
 using Xunit;
 
 namespace VoxelEngine.Tests.UI;
@@ -92,6 +94,24 @@ public sealed class MapLayoutTests
             var before = near;
             Assert.False(MapLayout.ClampToRim(ref near, box, round, inset));
             Assert.Equal(before, near);
+        }
+    }
+
+    [Fact]
+    public void AnOffScreenPinIsHeldOnTheMapScreenExactlyTheWayItLiesAndClearOfTheButtons()
+    {
+        var center = Canvas * 0.5f;
+        for (var angle = 0f; angle < MathF.Tau; angle += 0.1f)
+        {
+            var direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            var held = MapLayout.HeldOnScreen(center + direction * 5000f, Canvas);
+            Assert.True(new UiRect(center, Canvas).Contains(held));
+            Assert.False(MapLayout.OnButton(held, Canvas) || GroupLayout.Button(Canvas).Contains(held));
+            Assert.True(Vector2.Dot(Vector2.Normalize(held - center), direction) > 0.9999f);
+
+            // One the canvas shows stays on its place
+            var shown = center + direction * (Canvas.Y * 0.49f);
+            Assert.Equal(shown, MapLayout.HeldOnScreen(shown, Canvas));
         }
     }
 

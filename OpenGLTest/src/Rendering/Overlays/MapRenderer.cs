@@ -21,7 +21,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// arrow, a far player, place or own tamed
 /// animal held to the rim and any other far mob left out;</item>
 /// <item>the [M] map screen over the whole canvas, panned and zoomed by its <see cref="MapScreenView"/>, with the same
-/// pins, the name of the icon under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
+/// pins (those the minimap holds to its rim are held to the screen's edge too), the name of the icon under the pointer, the pointer's block coordinates (only in creative or with a compass on the hotbar), the layer it shows and the
 /// CENTER and minimap shape buttons.</item>
 /// </list>
 /// Owns the pin sprites and the region textures. Render thread only.
@@ -112,21 +112,22 @@ internal sealed class MapRenderer : IDisposable
         _ui.DrawRect(whole.Center, whole.Size, Unexplored);
         DrawRegions(tracker, view.Center, view.Zoom, whole);
 
-        MapPin? hovered = null;
+        (MapPin Pin, Vector2 At)? hovered = null;
         foreach (var pin in pins)
         {
             var at = MapLayout.ToCanvas(pin.Position, view.Center, view.Zoom, whole.Center);
-            if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
+            if (pin.HoldsToRim) at = MapLayout.HeldOnScreen(at, canvas);
+            else if (!whole.Inset(-MapConfig.PlayerPinSize).Contains(at)) continue;
             DrawPin(pin, at, SizeOf(pin.Kind));
             DrawPlayerName(pin, at, whole);
             if (pin.IsIcon && view.Hover is { } pointer
                 && Vector2.Distance(pointer, at) <= MapConfig.PlaceHoverRadius)
-                hovered = pin;
+                hovered = (pin, at);
         }
-        if (hovered is { Label: { } name } place)
+        if (hovered is ({ Label: { } name } place, var over))
         {
-            var at = MapLayout.ToCanvas(place.Position, view.Center, view.Zoom, whole.Center);
-            _ui.DrawTextMiddle(name, at - new Vector2(0f, SizeOf(place.Kind) + 4f), _ui.CountScale, AccentAmber);
+            var x = MapLayout.SlidInside(over.X, _ui.TextWidth(name, _ui.CountScale), whole);
+            _ui.DrawTextMiddle(name, new Vector2(x, over.Y - SizeOf(place.Kind) - 4f), _ui.CountScale, AccentAmber);
         }
 
         var header = MapLayout.Header;

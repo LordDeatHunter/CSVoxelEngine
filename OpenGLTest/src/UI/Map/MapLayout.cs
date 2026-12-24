@@ -60,12 +60,48 @@ internal static class MapLayout
         return true;
     }
 
+    /// <summary>The rim an off-screen pin is held to on the map screen of <paramref name="canvas"/>: clear of the title and
+    /// button row at the top and the hint line at the bottom.</summary>
+    public static UiRect ScreenRim(Vector2 canvas)
+    {
+        const float top = Margin + ButtonHeight + MapConfig.RimInset;
+        const float bottom = Margin * 2f + MapConfig.RimInset;
+        return UiRect.FromTopLeft(new Vector2(MapConfig.RimInset, top),
+            new Vector2(canvas.X - MapConfig.RimInset * 2f, canvas.Y - top - bottom));
+    }
+
+    /// <summary>
+    /// Where the map screen draws a pin that lies at <paramref name="point"/>: there while the canvas shows it, else pulled
+    /// back along its line from the canvas center to <see cref="ScreenRim"/>, so it stands the way the place lies.
+    /// </summary>
+    public static Vector2 HeldOnScreen(Vector2 point, Vector2 canvas)
+    {
+        if (new UiRect(canvas * 0.5f, canvas).Contains(point)) return point;
+        var rim = ScreenRim(canvas);
+        var center = canvas * 0.5f;
+        var way = point - center;
+        var share = MathF.Min(ShareToEdge(way.X, rim.Left - center.X, rim.Right - center.X),
+            ShareToEdge(way.Y, rim.Top - center.Y, rim.Bottom - center.Y));
+        return center + way * share;
+    }
+
+    // The share of a travel along one axis that reaches the edge it heads for
+    private static float ShareToEdge(float travel, float low, float high) =>
+        travel == 0f ? float.PositiveInfinity : (travel < 0f ? low : high) / travel;
+
+    /// <summary>The center x of a text <paramref name="width"/> wide wanted at <paramref name="x"/>, slid sideways to stay
+    /// inside <paramref name="box"/>.</summary>
+    public static float SlidInside(float x, float width, UiRect box)
+    {
+        var half = MathF.Max(0f, (box.Size.X - width) * 0.5f);
+        return Math.Clamp(x, box.Center.X - half, box.Center.X + half);
+    }
+
     /// <summary>The middle of a pin's name of <paramref name="text"/> size: under the pin at <paramref name="pin"/>, slid
     /// sideways to stay inside <paramref name="box"/>, and over the pin instead where the box ends too soon below it.</summary>
     public static Vector2 PinName(Vector2 pin, float pinSize, Vector2 text, UiRect box)
     {
-        var half = MathF.Max(0f, (box.Size.X - text.X) * 0.5f);
-        var x = Math.Clamp(pin.X, box.Center.X - half, box.Center.X + half);
+        var x = SlidInside(pin.X, text.X, box);
         var away = (pinSize + text.Y) * 0.5f + MapConfig.PinNameGap;
         var fits = pin.Y + away + text.Y * 0.5f <= box.Center.Y + box.Size.Y * 0.5f;
         return new Vector2(x, fits ? pin.Y + away : pin.Y - away);

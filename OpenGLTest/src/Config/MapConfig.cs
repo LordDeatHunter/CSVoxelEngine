@@ -73,6 +73,8 @@ public static class MapConfig
     public const float PlayerPinSize = 16f;
     public const float MobPinSize = 11f;
     public const float PlacePinSize = 16f;
+    // Gap from the map screen's edge (and from its title row and hint line) to the pins held there
+    public const float RimInset = 18f;
     // The height kept for another player's name under their pin, and the gap between the two
     public const float PinNameHeight = 12f;
     public const float PinNameGap = 1f;
