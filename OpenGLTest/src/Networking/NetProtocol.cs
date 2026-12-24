@@ -605,8 +605,10 @@ public static class NetFraming
     /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
     /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.
     /// 163: the station snapshot ends with the lit charcoal piles (<c>CharcoalPileManager.WriteNet</c>), and a machine
-    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.</summary>
-    public const int ProtocolVersion = 163;
+    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.
+    /// 164: each body of <see cref="NetMessage.SpellBodies"/> ends with its shape byte
+    /// (<see cref="Magic.Arcana.Casting.SpellBodyShape"/>); an older peer would misread the frame.</summary>
+    public const int ProtocolVersion = 164;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

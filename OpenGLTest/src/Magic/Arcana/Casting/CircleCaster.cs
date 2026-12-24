@@ -25,6 +25,8 @@ internal sealed class CircleCaster
     private readonly bool _clientMode;
     private readonly FormWorld? _forms;
     private readonly List<SpellBody> _bodies = [];
+    private readonly List<SpellBody> _launched = [];
+    private bool _stepping;
     private int _nextBodyId = 1;
 
     /// <summary>A caster for <paramref name="world"/>; <paramref name="blocks"/> is null on a client, which runs no form.</summary>
@@ -33,7 +35,7 @@ internal sealed class CircleCaster
         _world = world;
         _chunks = chunks;
         _clientMode = clientMode;
-        _forms = blocks == null ? null : new FormWorld(world, chunks, blocks, Launch);
+        _forms = blocks == null ? null : new FormWorld(world, chunks, blocks, Launch, () => _bodies);
     }
 
     /// <summary>The spell bodies to draw: this world's own, or on a client the server's.</summary>
@@ -73,7 +75,9 @@ internal sealed class CircleCaster
 
         if (_forms != null)
         {
-            form.Cast(Aimed(cast, _forms));
+            var aimed = Aimed(cast, _forms);
+            form.Cast(aimed);
+            aimed.Traits.Cast(aimed);
             if (player.Inventory.Arcana.Discover(cast.Reading)) Discovered?.Invoke(player, cast.Reading);
         }
         Feedback?.Invoke(cast);
@@ -92,13 +96,19 @@ internal sealed class CircleCaster
     internal void Update(float deltaTime)
     {
         if (_forms == null || !_world.IsPlaying) return;
-        // A body may launch another as it ends (a split), so walk by index over a list that only grows
+        _forms.Update(deltaTime);
+        // A body may launch another as it steps (a split, an echo, a mote): those wait in _launched until the walk is
+        // over, so the caps never take a body out from under it
+        _stepping = true;
         for (var i = 0; i < _bodies.Count; i++)
         {
             if (_bodies[i].Step(deltaTime)) continue;
             _bodies.RemoveAt(i);
             i--;
         }
+        _stepping = false;
+        foreach (var body in _launched) Launch(body);
+        _launched.Clear();
         Board.Post(_bodies);
     }
 
@@ -123,9 +133,23 @@ internal sealed class CircleCaster
         };
     }
 
-    // A body a form launched: past the cap the oldest ends
+    // A body a form launched: past its caster's cap that caster's oldest ends, past the world's cap the oldest of all
     private void Launch(SpellBody body)
     {
+        if (_stepping)
+        {
+            _launched.Add(body);
+            return;
+        }
+        var own = 0;
+        var oldest = -1;
+        for (var i = 0; i < _bodies.Count; i++)
+        {
+            if (!ReferenceEquals(_bodies[i].Cast.Caster, body.Cast.Caster)) continue;
+            own++;
+            if (oldest < 0) oldest = i;
+        }
+        if (own >= FieldFormsConfig.MaxBodiesPerCaster) _bodies.RemoveAt(oldest);
         if (_bodies.Count >= CircleCastConfig.MaxBodies) _bodies.RemoveAt(0);
         body.Id = _nextBodyId++;
         _bodies.Add(body);

@@ -333,6 +333,8 @@ OpenGLTest/
       QuestConfig.cs           # the quest toast's timing and size; the quest book's grid step, node size, zoom range, drag threshold
       CircleCastConfig.cs      # casting spell circles: the forms' numbers (spray, boulder, beam, plain bolt), the traits'
                                #   (burn, chill, soak, heavy, push), the stream puffs, the bodies' wire range, the hint's cost words
+      FieldFormsConfig.cs      # forms-b's field forms: singularity, bubble, slam, pane, maw, pulse, spirit, the per-caster body cap, their drawing
+      FieldTraitsConfig.cs     # forms-b's traits: pull, lift, bounce, repeat, devour, phase, seek, glow, blind
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length

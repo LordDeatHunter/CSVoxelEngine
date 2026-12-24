@@ -113,6 +113,11 @@ internal sealed class AmbientEffects
             _world.Lanterns.AppendLights(_chunkManager, _lightCells);
             foreach (var cell in _fireCells) _lightCells.Add(FireLight.Warm(cell));
             foreach (var point in _goblinTorches) _lightCells.Add(FireLight.Warm(point - FireParticleSystem.SpawnOffset));
+            // A glowing spell's motes light the cells around them while they last, on every side that draws them
+            foreach (var body in _world.Circles.Board.Views)
+                if (body.Shape == Magic.Arcana.Casting.SpellBodyShape.Mote)
+                    _lightCells.Add(new FireLight(body.Position - Rendering.FrameLighting.FireLightOffset,
+                        ColorSpace.SrgbToLinear(body.ColorSrgb), FieldTraitsConfig.GlowMoteLight));
             return _lightCells;
         }
     }

@@ -662,15 +662,22 @@ def metal_impact(t, X, Y):
 
 
 def soul_impact(t, X, Y):
-    """The spirit comes apart: its face lifts and thins, and five wisps wind up and away from it on their own
-    curling tails until each is a sparkle."""
+    """The spirit comes apart: its face lifts and thins inside a ring of its own light that opens to the frame's
+    edge, and five wisps wind up and away from it on their own curling tails until each is a sparkle that opens into
+    a ring. Drawn big and outlined dark, so it still reads at a distance."""
     img = blank(SIZE)
     if t >= 0.999:
         return img
+    if 0.06 < t < 0.62:
+        age = (t - 0.06) / 0.56
+        r = 8 + 21 * ease_out(age, 1.6)
+        img[ring(X, Y, C, C, r + 1.6, 1.2)] = D
+        img[ring(X, Y, C, C, r, 2.6 * (1 - age) + 0.9)] = M if age > 0.5 else L
     if t < 0.42:
         age = t / 0.42
         y = C - age * 9
-        size = 10 * (1 - age * 0.55)
+        size = 15 * (1 - age * 0.55)
+        img[disc(X, Y, C, y, size + 1.4, 1 + age * 0.5)] = D
         img[disc(X, Y, C, y, size, 1 + age * 0.5)] = M
         img[disc(X, Y, C, y, size - 1.6, 1 + age * 0.5)] = L if age < 0.6 else M
         img[disc(X, Y, C - 2, y - 2, size * 0.45)] = W if age < 0.4 else L
@@ -688,13 +695,18 @@ def soul_impact(t, X, Y):
             far = 30 * ease_out(u, 1.7)
             sway = math.sin(u * 7 + i * 1.9) * 5 * u
             trail.append((C + math.cos(way) * far - math.sin(way) * sway, C + math.sin(way) * far + math.cos(way) * sway - 4 * u))
-        if age > 0.82:
-            plus(img, X, Y, trail[0][0], trail[0][1], 2.2 * (1 - age) / 0.18 + 0.8, L)
+        if age > 0.9:
+            img[ring(X, Y, trail[0][0], trail[0][1], 2.5 + 3 * (age - 0.9) / 0.1, 0.9)] = L
+            continue
+        if age > 0.78:
+            plus(img, X, Y, trail[0][0], trail[0][1], 3.0, L)
             continue
         tail = path(X, Y, trail)
-        img[tail < 1.5 * (1 - age) + 0.6] = M
-        img[path(X, Y, trail[:4]) < 1.0 * (1 - age) + 0.5] = L
-        head = 3.4 * (1 - age) + 1.2
+        img[tail < 2.6 * (1 - age) + 1.0] = D
+        img[tail < 2.0 * (1 - age) + 0.7] = M
+        img[path(X, Y, trail[:4]) < 1.3 * (1 - age) + 0.6] = L
+        head = 4.8 * (1 - age) + 1.8
+        img[disc(X, Y, *trail[0], head + 1.1)] = D
         img[disc(X, Y, *trail[0], head)] = L
         img[disc(X, Y, trail[0][0] - 0.5, trail[0][1] - 0.5, head * 0.55)] = W
     return clean(img, 2)

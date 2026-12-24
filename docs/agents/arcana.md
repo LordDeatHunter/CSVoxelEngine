@@ -76,7 +76,8 @@ and orbs (`tools/arcana_art_common.py`), so gas, orbs and chips match; a test ke
 `assets/data/arcana/traits.json` maps a trait id to `name`, `verb` (for the description), `description` (what it does
 cast outward), `self` (what it does on a self-cast, the shape every self-targeted spell form reads) and its per-strength
 shares of `cost` (added) and `power`, `reach`, `size`, `duration` (fractions added to 1 and multiplied into the form's
-number). This is the vocabulary the spell-form session implements.
+number). This is the vocabulary the spell-form sessions implement; the classes that ship are listed under "Casting a
+circle". A bold rule in the outward text below is how the shipped class reads it.
 
 | Trait | Name | Cast outward | Self-cast | Per strength |
 |---|---|---|---|---|
@@ -88,15 +89,15 @@ number). This is the vocabulary the spell-form session implements.
 | `root` | Root | Holds mobs in place for a moment; grows crops and saplings it touches by a stage. | Plants your feet: no knockback while it lasts. | cost 1.5, duration .2 |
 | `chain` | Chain | Jumps to the next mob within reach after a hit, further through water, wet mobs and metal; cast standing in water, it shocks the caster too. | A static crackle: the next mob that hits you is shocked. | cost 2, power .1, reach .1 |
 | `pull` | Pull | Draws mobs, drops and arrows toward the spell's point, then lets go. | Draws nearby drops to you. | cost 1.5, reach .1, size .15, duration .1 |
-| `glow` | Glow | Leaves glowing motes that light the area, blinds briefly and hurts the undead double. | You shine: a light around you for its duration. | cost 1, power .05, reach .1, duration .2 |
+| `glow` | Glow | Leaves glowing motes that light the area, blinds briefly and hurts the undead double. **Motes are point lights (no block light), one per 2.5 blocks per caster; a held form leaves them only where it touches a cell.** | You shine: a light around you for its duration. | cost 1, power .05, reach .1, duration .2 |
 | `leech` | Leech | Part of the damage dealt heals the caster. | Turns a little mana back into health. | cost 2, power .1 |
 | `repeat` | Echo | The spell repeats by itself from the same spot a moment later, once per strength. | The self effect fires again a moment later. | cost 3, power -.1 |
 | `lift` | Lift | Mobs float up, then drop; a falling form flips upward before it falls. | You become light: slow falls and higher jumps for a while. | cost 1.5, size .05, duration .15 |
-| `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells. | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
-| `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. | Eats a plant at your feet to feed you a little. | cost 1.5, power .2, size .1 |
-| `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
+| `bounce` | Bounce | Traveling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells; **a held form returns those that reach the tip, a pane takes one more crack per strength.** | A pane in front of you returns arrows and enemy spells. | cost 1.5, reach .2, duration .1 |
+| `devour` | Devour | Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster. **A plant is grazed, never removed; a held form only grows.** | Eats a plant at your feet to feed you a little. | cost 1.5, power .2, size .1 |
+| `phase` | Phase | Passes through blocks to reach what is behind them, and shatters glass and ice on the way. **Only glass and ice the world generated (`shatters`, never a player-placed cell).** | A ping that outlines ores and mobs behind stone for a moment. | cost 2, power -.1, reach .25 |
 | `stick` | Stick | Shards stick in the target: it bleeds a little, and storm and gravity spells are drawn to it. | A short-lived armor of metal on you. | cost 1.5, power .1, duration .1 |
-| `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
+| `seek` | Seek | Bolts curve to the nearest mob, boulders roll after enemies, walls walk. **A held form leans onto the nearest mob near its aim; a field settles on one.** | A small helper spirit follows you and strikes what hits you. | cost 2, reach .15, duration .1 |
 | `cloud` | Cloud | Leaves a lingering cloud of the spell's element where it lands (steam scalds, frost chills). | A cloud of the element around you, which keeps mobs back. | cost 1.5, power -.05, size .2, duration .3 |
 | `linger` | Linger | Leaves a short-lived patch of the element on the ground: burning ground, ice, vines, magma. | The patch forms around your feet and does not touch you. | cost 2, size .1, duration .3 |
 | `split` | Split | On hit the spell splits into smaller copies that scatter (one more per strength). | Copies of the self effect reach your nearest ally too. | cost 2.5, power -.15 |
@@ -403,28 +404,57 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
   heart's `form` key; a heart whose form has no class yet casts `PlainBoltForm`, a plain bolt in its color. Shipped:
   `SprayForm` (held: a cone from the tip that hurts and touches what stands in it every tick), `BoulderForm` (thrown:
   a `BoulderBody` that arcs, lands and bursts) and `BeamForm` (held: the old beams' channel and laser,
-  `ChannelForm.Beam`).
+  `ChannelForm.Beam`). The field forms (`FieldFormsConfig`): `SingularityForm` (void: a slow dark point that draws
+  mobs, drops and enemy missiles in and collapses with a hit; heavy in the ring, `FormTuning.Gravity > 1`, makes it a
+  black hole that draws the caster too), `BubbleForm` (time: a dome on the ground at the aim; mobs inside take
+  `time_slowed`, arrows and enemy spells crawl; players are never slowed), `SlamForm` (gravity: a ring at the caster's
+  feet or the aim whose mobs rise, hang and are thrown down), `PaneForm` (mirror: a pane before the caster facing the
+  aim that sends arrows and enemy spells back to where they came from, cracks with each and breaks), `MawForm`
+  (hunger: hunts mobs and wild plants, grows with each meal, and with none turns back and bites its caster),
+  `PulseForm` (echo: a ring that flies through walls, shoves and hurts each mob once and shatters generated glass and
+  ice) and `SpiritForm` (soul: a spirit that picks hostile targets itself, strikes and comes home). Bosses, minibosses
+  and bodies taller than `GripMaxBodyHeight` resist being held, lifted, pulled or thrown (`Forces/SpellGrip.Resists`).
+  An enemy missile is a `World.Projectiles` entry with no player thrower (`Forces/MissileGrip`); one sent back is
+  tracked and hurts the mob it meets. Gravity forms (and storm's later) prefer a mob with stuck metal:
+  `Forces/StuckMetalLure.Draws` is the one seam for forms-a's `StuckMetal.Has`.
 - **A trait** (`ISpellTrait`) is what the ring adds. A form never names one: it reports `FormWorld.Hit` (a mob) and
   `FormWorld.Touch` (a cell) and reads the `FormTuning` the cast's `SpellTraits` shaped, so every trait works on every
   form. Shipped: `burn` (sets mobs on fire, burns plants, thaws), `chill` (slows, freezes water), `soak` (marks a mob
-  wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback). The other traits of
-  `traits.json` count in the reading's numbers and do nothing more yet.
+  wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback), and
+  (`FieldTraitsConfig`) `pull` (draws a hit mob back; a `PullSwirlBody` where it lands), `lift`, `bounce`, `repeat`
+  (an `EchoBody` delivers a `FormCast.Echo` copy once per strength; an echo never echoes, costs nothing and discovers
+  nothing, and a held form echoes once per `RepeatHeldGapSeconds`), `devour` (`FormCast.Meals` raise
+  `FormWorld.DamageFactor`; a `HungryRemnantBody` bites the caster after a landing with no meal), `phase`
+  (`Forces/PhaseRay`), `seek` (`Forces/Seeking`), `glow` (`MoteBody`, lit in `AmbientEffects.LightCells`) and `blind`
+  (`Mob.Blind`). Two more hooks: `OnCast` after each delivery and `OnLand` (a `TraitLand`) when a form ends somewhere,
+  reported through `FormWorld.Land`. The other traits of `traits.json` count in the reading's numbers and do nothing
+  more yet.
 - **Bodies** (`SpellBody`) are what outlives a cast: the caster steps them (`CircleCaster.Update`), posts their views
   on `SpellBodyBoard`, and a client mirrors and extrapolates them (`NetMessage.SpellBodies`). They are drawn as
   animated strips (`Magic/Sprites/`, `assets/textures/arcana/fx/<aspect>_body|impact.png`,
-  `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`.
+  `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`. A body that needs another look than one
+  sprite names a `SpellBodyShape` (a byte, `Sprite = 0`; forms-a uses 1 to 19, forms-b 20 to 39), drawn by its own
+  `ISpellBodyShape` class in `Casting/Shapes/` (found like forms, `SpellBodyShapes`); an `Anchored` shape is never
+  extrapolated by a client (a pane's facing and cracks ride its velocity). A caster keeps at most
+  `MaxBodiesPerCaster` bodies (the oldest goes); launches made while bodies step wait for the step to end.
 - **Everything leaves from the staff's tip** (`StaffTips`, `SpellAim.Resolve`): the caster's own view, third person
   and the other players draw a stream, a beam and a burst from the drawn tip, aimed at what the eye's ray hits.
 - **Blocks:** a form touches cells only through the status-effect block flags (`flammable`, `freezesTo`, `meltsTo`),
-  which content gives only to what a burn or a frost may safely change; no form breaks a block.
+  which content gives only to what a burn or a frost may safely change; no form breaks a block, except that a
+  `shatters` block (glass, glass pane, ice) breaks to air with no drop where the world generated it
+  (`StatusEffectBlockAction.Shatter`; `StatusEffectBlockWriter` refuses a cell in `ChunkManager.IsPlayerPlaced`).
 - **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
   `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
   a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,
   the name (`SpellText.Name`, or the player's own through the page's RENAME), the description and the numbers.
 
-Tuning lives in `CircleCastConfig`. Filming: `channel` with `"circle"` (see `dev-tools.md`),
-`visual-examples/spell-forms.json`. `SpellFormsTests`, `SpellCircleServerTests` (the bind on a server, a refused
-bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the caster alone).
+Tuning lives in `CircleCastConfig`, `FieldFormsConfig` and `FieldTraitsConfig`. Filming: `channel` with `"circle"`
+(see `dev-tools.md`), `visual-examples/spell-forms.json`, `forms-b.json` (`VOXEL_TIME=147`) and `forms-b-glow.json`
+(`VOXEL_TIME=1494`). `SpellFormsTests`, `FieldFormsTests`, `FieldTraitsTests`, `SpellCircleServerTests` (the bind on a
+server, a refused bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the
+caster alone), `FieldFormsServerTests` (a thrown singularity, a slam and a held glowing spray hurt a mob and are shown
+to a watcher in their shapes; a bubble slows the mob, never its caster; a starved maw bites its caster; a repeat falls
+once more, discovered once; a pulse shatters generated glass and leaves placed glass).
 
 **How to add a form.** One file, no shared edits:
 
@@ -470,4 +500,5 @@ name. The others see the gesture through the player list's action (`NetPlayerAct
 list's `StaffLook` (`ChannelForm.Stream`, with the cone's `Spread` and the `Sprite`); the bodies in flight go to the
 players near them as `NetMessage.SpellBodies` (`SpellBodiesCodec`); an impact is a `SpellFx` with a sprite byte; and
 `NetMessage.SpellDiscovered` (the spell's key) goes to the caster alone, ahead of the study that holds it. See "The
-circle screen" and "Casting a circle".
+circle screen" and "Casting a circle". Protocol 164 writes each body's `SpellBodyShape` byte last in
+`SpellBodiesCodec`.

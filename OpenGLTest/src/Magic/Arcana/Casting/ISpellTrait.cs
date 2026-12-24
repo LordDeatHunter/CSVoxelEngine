@@ -20,4 +20,12 @@ internal interface ISpellTrait
 
     /// <summary>The form touched a cell.</summary>
     void OnCell(in TraitTouch touch) { }
+
+    /// <summary>The spell was delivered (once per cast, once per tick of a held form, and once per echo of either;
+    /// <see cref="FormCast.Echo"/> says which), after its form ran.</summary>
+    void OnCast(FormCast cast, int strength) { }
+
+    /// <summary>The form arrived somewhere and ended there (a bolt's or a boulder's landing, a field's end). A held form
+    /// never lands.</summary>
+    void OnLand(in TraitLand land) { }
 }

@@ -1,0 +1,9 @@
+{
+  // A time bubble's crawl (BubbleBody): refreshed every tick a mob stays inside the dome, so it lasts only a breath
+  // after the mob leaves it. No HUD icon: players are never slowed by a bubble.
+  "name": "Slowed Time",
+  "durationSeconds": 0.4,
+  "moveFactor": 0.22,
+  "attackFactor": 0.3,
+  "tint": [230, 200, 120]
+}

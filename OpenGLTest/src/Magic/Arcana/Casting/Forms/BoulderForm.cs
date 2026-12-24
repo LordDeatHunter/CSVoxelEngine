@@ -14,8 +14,10 @@ internal sealed class BoulderForm : ISpellForm
     public void Cast(FormCast cast)
     {
         var gravity = CircleCastConfig.BoulderGravity * cast.Traits.Tuning.Gravity;
-        cast.World.Launch(new BoulderBody(cast, Launch(cast.Origin, cast.Target, cast.Direction,
-            CircleCastConfig.BoulderSpeed, gravity), gravity));
+        var velocity = Launch(cast.Origin, cast.Target, cast.Direction, CircleCastConfig.BoulderSpeed, gravity);
+        // Lift flips it upward as it leaves, before it falls
+        velocity += Vector3.UnitY * (FieldTraitsConfig.LiftFlipSpeed * cast.Traits.Tuning.Lift);
+        cast.World.Launch(new BoulderBody(cast, velocity, gravity));
     }
 
     /// <summary>

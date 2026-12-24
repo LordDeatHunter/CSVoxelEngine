@@ -169,7 +169,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
-  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form)
+  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
+                               #   FieldFormsTests and FieldTraitsTests: the field forms' and forms-b traits' rules)
                                #   the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
@@ -200,6 +201,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
+                               #   field forms hurting a mob and shown to a watcher in their shapes, a bubble, a starved
+                               #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests;
                                #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers

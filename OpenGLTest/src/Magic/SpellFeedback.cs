@@ -73,8 +73,7 @@ internal sealed class SpellFeedback
     {
         _sprites.Clear();
         foreach (var body in _world.Circles.Board.Views)
-            _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
-                SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
+            SpellBodyShapes.Draw(body, (float)_world.Now, _sprites);
         Streams.AppendTo(_sprites);
         Impacts.AppendTo(_sprites);
         return _sprites;
@@ -201,7 +200,8 @@ internal sealed class SpellFeedback
         if (_bodyTrail > 0f) return;
         _bodyTrail = CircleCastConfig.BodyTrailSeconds;
         foreach (var body in _world.Circles.Board.Views)
-            _debris.Spark(body.Position, body.ColorSrgb, body.Radius * 0.5f, 1, SpellConfig.BoltSparkSpeed,
+            if (SpellBodyShapes.Trails(body.Shape))
+                _debris.Spark(body.Position, body.ColorSrgb, body.Radius * 0.5f, 1, SpellConfig.BoltSparkSpeed,
                 SpellConfig.BoltSparkSize);
     }
 

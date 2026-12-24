@@ -50,6 +50,20 @@ internal sealed class SpellTraits
             trait.OnMob(new TraitHit(cast, mob, from, direction, strength));
     }
 
+    /// <summary>Every trait's effect once the spell was delivered.</summary>
+    public void Cast(FormCast cast)
+    {
+        foreach (var (trait, strength) in _bound)
+            trait.OnCast(cast, strength);
+    }
+
+    /// <summary>Every trait's effect where the form arrived and ended.</summary>
+    public void Land(FormCast cast, Vector3 at, float size, bool struck, bool gathered)
+    {
+        foreach (var (trait, strength) in _bound)
+            trait.OnLand(new TraitLand(cast, at, size, struck, gathered, strength));
+    }
+
     /// <summary>Every trait's effect on a cell the form touched.</summary>
     public void TouchCell(FormCast cast, Vector3 cell)
     {

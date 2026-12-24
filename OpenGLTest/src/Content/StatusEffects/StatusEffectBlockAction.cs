@@ -16,4 +16,8 @@ public enum StatusEffectBlockAction : byte
 
     /// <summary>A block with a <c>meltsTo</c> fluid melts into a source of it.</summary>
     Thaw = 4,
+
+    /// <summary>A <c>shatters</c> block (glass, ice) breaks away to air, where the world generated it: the writer
+    /// leaves a player-placed cell alone. Only spells ask for it (an echo pulse, a phasing spell), never an effect.</summary>
+    Shatter = 8,
 }

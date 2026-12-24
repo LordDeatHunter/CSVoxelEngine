@@ -35,6 +35,9 @@ public static class StatusEffectBlockRule
         if ((actions & StatusEffectBlockAction.Ignite) != 0 && BlockType.FlammableById[id])
             return true;
 
+        if ((actions & StatusEffectBlockAction.Shatter) != 0 && BlockType.ShattersById[id])
+            return true;
+
         var frozen = BlockType.FreezesToById[id];
         if ((actions & StatusEffectBlockAction.Freeze) != 0 && frozen != 0 && belowFeet && FluidState.IsSource(state))
         {

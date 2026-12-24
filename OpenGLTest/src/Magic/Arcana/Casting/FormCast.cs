@@ -40,6 +40,31 @@ internal sealed class FormCast
     /// <summary>The seconds this delivery stands for: a held form's tick, 0 for a form cast once.</summary>
     public float Seconds { get; init; }
 
+    /// <summary>Whether this is a repeat of an earlier delivery (the <c>repeat</c> trait's echo): it is not repeated
+    /// again, costs nothing and discovers nothing.</summary>
+    public bool Echo { get; init; }
+
+    /// <summary>How many mobs and plants this cast has eaten so far (a maw's meals, a devouring spell's), on the
+    /// authoritative side: its hits grow with them (<see cref="FormTuning.Hunger"/>).</summary>
+    public int Meals { get; set; }
+
+    /// <summary>A copy of this delivery as its echo: the same spot, aim, spell and traits, a fresh appetite, and
+    /// <paramref name="seconds"/> standing in for a held form's tick.</summary>
+    public FormCast AsEcho(float seconds) => new()
+    {
+        Caster = Caster,
+        Reading = Reading,
+        Traits = Traits,
+        World = World,
+        Origin = Origin,
+        Direction = Direction,
+        Target = Target,
+        FromTip = FromTip,
+        Continuing = Continuing,
+        Seconds = Reading.Held ? seconds : 0f,
+        Echo = true,
+    };
+
     /// <summary>The spell's sRGB color (<see cref="SpellLook.ColorOf"/>).</summary>
     public Vector3 ColorSrgb => SpellLook.ColorOf(Reading);
 

@@ -7,6 +7,7 @@
   "model": "block/glass_pane",
   "renderer": "pane",
   "hardness": 1,
+  "shatters": true,
   // Glass's flags: drawn blended in the translucent pass, fused with its own kind, never
   // hiding a neighbor, darkening nothing and letting light through
   "translucent": true,

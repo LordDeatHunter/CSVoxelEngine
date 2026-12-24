@@ -263,12 +263,21 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
           CircleCaster.cs      # the world's one circle caster: judges a cast, runs its form, steps the bodies, raises Discovered
           CircleCastRules.cs, CircleCast.cs # the GL-free judge (pacing, mana or health, cooldown) and the judged cast
           ISpellForm.cs, SpellForms.cs, FormCast.cs, FormWorld.cs # a form, the registry by id, one cast, and what a form may do to the world
-          ISpellTrait.cs, SpellTraits.cs, FormTuning.cs, TraitHit.cs, TraitTouch.cs # a trait, a cast's traits, and what they are told
+          ISpellTrait.cs, SpellTraits.cs, FormTuning.cs, TraitHit.cs, TraitTouch.cs, TraitLand.cs # a trait, a cast's traits, and what they are told
           CastDiscovery.cs     # finds every form and trait class by reflection, so adding one edits no list
           SpellBody.cs, SpellBodyView.cs, SpellBodyBoard.cs # a thing in flight, its plain view, and the views posted or mirrored
+          SpellBodyShape.cs, ISpellBodyShape.cs, SpellBodyShapes.cs # a body's look on the wire (a byte), a shape's drawer, the registry
           SpellLook.cs, WetMobs.cs, SpellDiscoveries.cs # a spell's color and sprite; the mobs soaked; the discovery flourish's queue
-          Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm
-          Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait
+          Forms/               # PlainBoltForm and BoltBody (the fallback), SprayForm, BoulderForm and BoulderBody, BeamForm;
+                               #   the field forms, each a <Name>Form and <Name>Body: Singularity, Bubble, Slam, Pane, Maw, Pulse, Spirit
+          Forces/              # what the field forms and traits share: SpellGrip (draw, lift, who resists), MissileGrip (enemy
+                               #   arrows and spells: slow, return, swallow), Seeking (nearest prey, a capped turn), PhaseRay
+                               #   (a way through blocks), StuckMetalLure (the seam for forms-a's StuckMetal.Has)
+          Shapes/              # one ISpellBodyShape drawer per field shape (Singularity, Bubble, Slam, Pane, Maw, Pulse, Spirit,
+                               #   Mote) and ShapeMath
+          Traits/              # BurnTrait, ChillTrait, SoakTrait, HeavyTrait, PushTrait, PullTrait (+PullSwirlBody), LiftTrait,
+                               #   BounceTrait, RepeatTrait (+EchoBody), DevourTrait (+HungryRemnantBody), PhaseTrait, SeekTrait,
+                               #   GlowTrait (+MoteBody), BlindTrait
       Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
                                #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
                                #   narrowed at the camera), SpellFlare and SpellFlareKind (GL-free: the tip and contact

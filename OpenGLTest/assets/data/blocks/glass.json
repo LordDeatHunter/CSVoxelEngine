@@ -3,6 +3,8 @@
   "sfx": "hit_glass",
   "model": { "parent": "block/cube_all", "textures": { "all": "glass" } },
   "hardness": 2,
+  // An echo pulse or a phasing spell breaks generated glass (never a pane a player set)
+  "shatters": true,
   "translucent": true,
   "cullSelf": true,
   "occludes": false,

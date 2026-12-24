@@ -34,15 +34,26 @@ internal abstract class SpellBody(FormCast cast, Vector3 position, Vector3 veloc
     /// <summary>Its sRGB color (its trail and the tint of its sprite); the cast's by default.</summary>
     public virtual Vector3 ColorSrgb => Cast.ColorSrgb;
 
+    /// <summary>How it is drawn beyond its sprite; a plain sprite by default.</summary>
+    public virtual SpellBodyShape Shape => SpellBodyShape.Sprite;
+
+    /// <summary>What its view sends as its velocity: the velocity by default; an anchored shape's own meaning (a
+    /// pane's facing) otherwise (<see cref="ISpellBodyShape.Anchored"/>).</summary>
+    protected virtual Vector3 ShownVelocity => Velocity;
+
+    /// <summary>The longest it may live, in seconds, whatever its <see cref="Update"/> says:
+    /// <see cref="CircleCastConfig.BodyLifeSeconds"/> by default; a body that lasts by design (a spirit) says longer.</summary>
+    protected virtual float LifeSeconds => CircleCastConfig.BodyLifeSeconds;
+
     /// <summary>Simulates <paramref name="deltaTime"/> seconds; false once it is over.</summary>
     public abstract bool Update(float deltaTime);
 
     /// <summary>What every side draws of it.</summary>
-    public SpellBodyView View => new(Id, Sprite, Position, Velocity, Radius, ColorSrgb);
+    public SpellBodyView View => new(Id, Sprite, Position, ShownVelocity, Radius, ColorSrgb, Shape);
 
     internal bool Step(float deltaTime)
     {
         Age += deltaTime;
-        return Age < CircleCastConfig.BodyLifeSeconds && Update(deltaTime);
+        return Age < LifeSeconds && Update(deltaTime);
     }
 }

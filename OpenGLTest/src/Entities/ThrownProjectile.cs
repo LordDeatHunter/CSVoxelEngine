@@ -237,6 +237,14 @@ public sealed class ThrownProjectile
         Landed = false;
     }
 
+    /// <summary>Sends it on with <paramref name="velocity"/> from where it is (a mirror pane returning it, a time bubble
+    /// slowing it, a singularity drawing it in); its flight clock runs on. Authoritative only: a client's copy takes the
+    /// new course with the next snapshot.</summary>
+    internal void Redirect(Vector3 velocity) => _velocity = velocity;
+
+    /// <summary>Ends its flight now (a returned missile that struck its own shooter).</summary>
+    internal void Spend() => _age = _lifeSeconds;
+
     public static float ChargeFactor(float charge01) =>
         MathUtils.Lerp(PlayerConfig.ThrowMinCharge, 1f, MathUtils.Clamp01(charge01));
 
