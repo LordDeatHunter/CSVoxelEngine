@@ -548,6 +548,13 @@ public sealed class ItemDefinition
     /// </summary>
     public bool SpriteInHand { get; set; }
 
+    /// <summary>
+    /// With a <see cref="HeldModel"/>, the reverse of <see cref="SpriteInHand"/>: the model is only what a player's hand
+    /// carries, and the item is its flat sprite everywhere else in the world (lying as a drop). For a model built far
+    /// larger than a sprite because its pose sizes it: the open Codex Arcana.
+    /// </summary>
+    public bool ModelOnlyInHand { get; set; }
+
     /// <summary>Seconds between uses of this item; omitted for the global click rate.</summary>
     public float? UseDelay { get; set; }
 

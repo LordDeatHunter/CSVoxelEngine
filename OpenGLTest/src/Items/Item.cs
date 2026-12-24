@@ -131,9 +131,14 @@ public abstract class Item
     /// (an arrow, which is 3D only once it is nocked, shot, stuck or dropped).</summary>
     public bool SpriteInHand { get; internal init; }
 
+    /// <summary>Whether the <see cref="HeldModel"/> is only what a player's hand carries and the item is its sprite
+    /// everywhere else in the world (the open Codex Arcana).</summary>
+    public bool ModelOnlyInHand { get; internal init; }
+
     /// <summary>Whether the item is drawn as its <see cref="HeldModel"/> rather than its sprite: always for a 3D item,
-    /// except <paramref name="inHand"/> (carried in a player's hand) for one that keeps its sprite there.</summary>
-    public bool DrawnAsModel(bool inHand) => HeldModel != null && !(inHand && SpriteInHand);
+    /// except <paramref name="inHand"/> (carried in a player's hand) for one that keeps its sprite there, and out of it
+    /// for one that is a model only there.</summary>
+    public bool DrawnAsModel(bool inHand) => HeldModel != null && !(inHand ? SpriteInHand : ModelOnlyInHand);
 
     /// <summary>Whether the copy in a player's hand is the item's <see cref="BakedModel"/> (its JSON <c>model</c>, the
     /// shape it stands as in a station or on the ground) posed by its <c>display</c> in the sprite's place, from its
@@ -467,6 +472,7 @@ public abstract class Item
         IngotBlockId = spec.IngotBlockId;
         HeldModel = spec.HeldModel;
         SpriteInHand = spec.SpriteInHand;
+        ModelOnlyInHand = spec.ModelOnlyInHand;
         ModelInHand = spec.ModelInHand;
         Single = spec.Single;
         BindsToId = spec.BindsToId;

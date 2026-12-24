@@ -254,7 +254,7 @@ so a full misc pool still binds: the empties land in the room the filled orbs fr
 
 The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from 2 leather, 4 bark and a
 feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
-final art); in the hand it is the same book open in 3D (`heldModel`, painted in the
+final art), dropped included (`modelOnlyInHand`); in the hand it is the same book open in 3D (`heldModel`, painted in the
 sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
 `UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
 It replaced the older codex, which ate items to teach spell runes, and took its id and name: an item or a quest saved under

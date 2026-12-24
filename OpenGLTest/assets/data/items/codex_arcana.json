@@ -10,6 +10,7 @@
   "description": "Hold right-click on a block, a plant or a creature to study its aspects. A short right-click opens the book.",
   "texture": "assets/textures/items/codex_arcana.png",
   "heldModel": "assets/models/item/codex_arcana.bbmodel",
+  "modelOnlyInHand": true,
   "display": { "scale": 0.25 },
   "use": { "action": "codex" }
 }

@@ -134,6 +134,14 @@ public sealed class BowShotTests : IDisposable
     }
 
     [Fact]
+    public void TheOpenBookIsItsModelOnlyInTheHand()
+    {
+        var codex = ContentRegistry.RequireItem("codex_arcana");
+        Assert.True(codex.DrawnAsModel(inHand: true));
+        Assert.False(codex.DrawnAsModel(inHand: false));
+    }
+
+    [Fact]
     public void ANockedArrowLiesFromTheNockAcrossTheRestTipFirst()
     {
         var nock = new Vector3(2f, 70f, 3f);

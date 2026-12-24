@@ -76,6 +76,7 @@ public static class ItemFactory
         IReadOnlyList<GearPassive>? OnHit = null,
         HeldModel? HeldModel = null,
         bool SpriteInHand = false,
+        bool ModelOnlyInHand = false,
         bool ModelInHand = false,
         bool Single = false,
         RailRole Rail = RailRole.None,
