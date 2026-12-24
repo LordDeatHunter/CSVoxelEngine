@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Graphics;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Trees;
@@ -25,6 +26,11 @@ public sealed class BlockTablesTests
                 .Where(p => p.PropertyType.IsArray)
                 .Select(p => (p.Name, Table: (Array)p.GetValue(null)!)))
             .ToArray();
+
+        // The one table indexed by atlas slice, not by id: it is checked against the atlas instead
+        var fringe = tables.Single(t => t.Name == nameof(BlockType.FringeLayers));
+        Assert.Equal(TextureAtlas.TileNames.Count, fringe.Table.Length);
+        tables = tables.Where(t => t.Name != nameof(BlockType.FringeLayers) && t.Name != "<FringeLayers>k__BackingField").ToArray();
 
         Assert.Contains(tables, t => t.Name == nameof(BlockType.ById));
         Assert.Equal(1 + ContentRegistry.BlockIds.Count + ContentRegistry.ItemIds.Count, BlockTables.IdCount);
