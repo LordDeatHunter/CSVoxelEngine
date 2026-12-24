@@ -349,4 +349,18 @@ public sealed class GrappleTests
         camera.TestTeleport(camera.Position + new Vector3(0f, -10f, 0f), 0f, 0f);
         Assert.Equal(GrappleState.Idle, camera.Grapple.State);
     }
+
+    [Fact]
+    public void TheRopeNeverCoversMoreOfTheScreenNearTheEyeThanWhereItIsFullWidth()
+    {
+        // Past the arm's reach the drawn width over the distance (its share of the screen) only ever falls
+        var last = float.MaxValue;
+        for (var distance = 0.4f; distance < 30f; distance += 0.1f)
+        {
+            var onScreen = GrappleRope.WidthShare(distance) / distance;
+            Assert.True(onScreen <= last + 1e-4f, $"the rope widens on screen at {distance} blocks");
+            last = onScreen;
+        }
+        Assert.Equal(1f, GrappleRope.WidthShare(30f));
+    }
 }

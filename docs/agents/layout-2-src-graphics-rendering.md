@@ -586,7 +586,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         GrappleMotion.cs       # PlayerPhysics's hook: the frame's input and the jump that lets go, the swing that takes the
                                #   frame, the tether, the coast after letting go
         GrappleLook.cs         # what is drawn of a hook (state, point, rope length), for the local and remote players
-        GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices
+        GrappleRope.cs         # the drawn rope: its sag, points along the curve, the segment and hook matrices, and how it narrows near the eye
       Ledge/                   # the grippy gloves' ledge climb, namespace VoxelEngine.Player.Ledge
         LedgeClimb.cs          # GL-free hold state: grab, hang, climb, slide back, let go, stamina drain, the wire byte
         LedgeGrip.cs           # a caught edge: wall normal and yaw, top, hang eye, and the one climb path (EyeAt(progress))

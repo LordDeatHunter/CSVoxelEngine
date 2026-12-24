@@ -19,6 +19,12 @@ public static class GrappleRope
     private const float MaxSagBlocks = 1.6f;
     // A flying or returning rope trails a little behind its hook, a share of its length
     private const float FlightSagShare = 0.04f;
+    // The rope is drawn at its full width from this far off; nearer it narrows with the distance, so the piece beside
+    // a first-person eye covers no more of the screen than the rest
+    private const float FullWidthDistance = 3.5f;
+    private const float MinWidthShare = 0.08f;
+    // The pieces a segment that starts or ends near the eye is cut into, so that its width follows the distance
+    private const int NearPieces = 6;
 
     /// <summary>How far the middle of the rope from <paramref name="hand"/> hangs below its chord for a hook showing
     /// <paramref name="look"/>: none while the rope holds the body taut.</summary>
@@ -34,14 +40,23 @@ public static class GrappleRope
     public static void Points(Vector3 hand, GrappleLook look, Span<Vector3> points) =>
         FishingLine.Points(hand, look.Point, Sag(hand, look), points);
 
+    /// <summary>The share of the rope's full width it is drawn with <paramref name="distance"/> blocks from the
+    /// viewer's eye.</summary>
+    public static float WidthShare(float distance) => Math.Clamp(distance / FullWidthDistance, MinWidthShare, 1f);
+
+    /// <summary>How many pieces the segment from <paramref name="from"/> to <paramref name="to"/> is drawn in for a
+    /// viewer at <paramref name="eye"/>: one, or several where its width changes along it.</summary>
+    public static int Pieces(Vector3 from, Vector3 to, Vector3 eye) =>
+        MathF.Min(Vector3.Distance(from, eye), Vector3.Distance(to, eye)) < FullWidthDistance ? NearPieces : 1;
+
     /// <summary>The matrix that lays the rope model (one block along +Y from its base) from <paramref name="from"/> to
-    /// <paramref name="to"/>, stretched to their distance.</summary>
-    public static Matrix4x4 Segment(Vector3 from, Vector3 to)
+    /// <paramref name="to"/>, stretched to their distance and <paramref name="width"/> times as wide.</summary>
+    public static Matrix4x4 Segment(Vector3 from, Vector3 to, float width = 1f)
     {
         var along = to - from;
         var length = along.Length();
-        if (length < 1e-5f) return Matrix4x4.CreateScale(1f, 0f, 1f) * Matrix4x4.CreateTranslation(from);
-        return Matrix4x4.CreateScale(1f, length, 1f) * Turn(along / length) * Matrix4x4.CreateTranslation(from);
+        if (length < 1e-5f) return Matrix4x4.CreateScale(width, 0f, width) * Matrix4x4.CreateTranslation(from);
+        return Matrix4x4.CreateScale(width, length, width) * Turn(along / length) * Matrix4x4.CreateTranslation(from);
     }
 
     /// <summary>The matrix of the hook model (authored with its rope ring toward +Y) at <paramref name="tip"/>, its ring

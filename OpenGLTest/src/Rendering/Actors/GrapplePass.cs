@@ -42,11 +42,23 @@ internal sealed class GrapplePass(GL gl, RenderManager owner) : IDisposable
             GrappleRope.Points(hand, look, points);
             owner.Units.BindUnit(0, TextureTarget.Texture2DArray, _rope.Value.Texture);
             for (var i = 0; i < FishingLine.Segments; i++)
-                Draw(_rope.Value.Mesh, GrappleRope.Segment(points[i], points[i + 1]), viewProj, light);
+                DrawSegment(points[i], points[i + 1], camera.Position, viewProj, light);
             owner.Units.BindUnit(0, TextureTarget.Texture2DArray, _hook.Value.Texture);
             Draw(_hook.Value.Mesh, GrappleRope.Hook(look.Point, points[FishingLine.Segments - 1]), viewProj, light);
         }
         owner.BindWorldTextures();
+    }
+
+    private void DrawSegment(Vector3 from, Vector3 to, Vector3 eye, in Matrix4x4 viewProj, EntityLightSample light)
+    {
+        var pieces = GrappleRope.Pieces(from, to, eye);
+        for (var i = 0; i < pieces; i++)
+        {
+            var start = Vector3.Lerp(from, to, i / (float)pieces);
+            var end = Vector3.Lerp(from, to, (i + 1) / (float)pieces);
+            var width = GrappleRope.WidthShare(Vector3.Distance((start + end) * 0.5f, eye));
+            Draw(_rope!.Value.Mesh, GrappleRope.Segment(start, end, width), viewProj, light);
+        }
     }
 
     private void Draw(Mesh mesh, in Matrix4x4 model, in Matrix4x4 viewProj, EntityLightSample light)
