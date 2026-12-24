@@ -738,6 +738,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         HighRivers.cs          # the raised river level: a cached node grid of valley-free land, monotone stepped LevelFor
         WaterSeal.cs           # the Compute hook that banks dry columns up to a raised neighbor
         ElevatedWaterSeal.cs   # Stage.WaterSeal: stone (or obsidian) under and beside raised water and the cascades at its steps, across chunk borders
+        ChamberSeaSeal.cs      # FillWater's chamber guard: chamber air stays dry under the sea, the flooded cells beside it turn to rock
       Volcanoes/               # Dynamic cone, owned crater floor, the dungeon shaft and the deep chamber; namespace VoxelEngine.WorldGen.Volcanoes
         VolcanoSite.cs         # immutable accepted site with optional deep integer axis
         VolcanoDeep.cs         # explicit deep-volume data, default none on synthetic surface-only sites
@@ -818,6 +819,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   frozen caves; its band
         CaveMinerals.cs        # saltpeter crust on the dry biomes' cave faces in patches and magnetite pebble piles on the deep
                                #   caves' floors (Dynamic only); its band
+        ChamberClearance.cs    # whether a box meets a chamber's rooms or passages, and the depth retries of the ruins, crypts,
+                               #   dungeons, dens and outpost halls
+        ChamberFloors.cs       # the chamber room floors a cave lava lake searches first, and the passages no lake may cover
         CaveCrates.cs          # the crates on cave floors, right after the dressing: lone crates and stacks against a
                                #   wall where the way round stays open, the mix by depth and cave biome
         ValueLattice.cs        # smooth 3D value noise over a hashed lattice: the caverns' shell warp and the

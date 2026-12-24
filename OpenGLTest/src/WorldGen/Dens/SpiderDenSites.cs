@@ -113,14 +113,24 @@ public static class SpiderDenSites
         var top = RuinPlacement.HeightAt(x, z) - SpiderDenConfig.Cover - (int)MathF.Ceiling(radiusUp);
         var bottom = WorldGenerationConfig.BarrierTopY + SpiderDenConfig.BarrierMargin + below;
         if (top < bottom) return null;
-        var y = bottom + (int)(SplitMix64.Unit(hash, 5) * (top - bottom + 1));
-
         var reachX = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ));
         // Never under a desert pyramid, whose rooms its cave would cut into
         if (PyramidPlacement.Meets(x - reachX, z - reachX, x + reachX, z + reachX)) return null;
-        if (VolcanoSites.IntersectsOwnedBox(x - reachX, y - below, z - reachX, x + reachX,
-                y + (int)MathF.Ceiling(radiusUp), z + reachX))
-            return null;
+
+        // A depth whose cavern would meet a chamber gives way to the next one the hash picks: its floor would hang over the
+        // chamber's air. Its cracks still wander into whatever caves lie round it, a chamber's included
+        var warped = (int)MathF.Ceiling(Math.Max(radiusX, radiusZ) * (1f + SpiderDenConfig.WarpAmplitude)) + 1;
+        var up = (int)MathF.Ceiling(radiusUp * (1f + SpiderDenConfig.WarpAmplitude)) + 1;
+        var y = int.MinValue;
+        for (var attempt = 0; attempt < ChamberClearance.Tries && y == int.MinValue; attempt++)
+        {
+            var tryY = bottom + (int)(ChamberClearance.Depth(hash, attempt, SplitMix64.Unit(hash, 5)) * (top - bottom + 1));
+            if (VolcanoSites.IntersectsOwnedBox(x - reachX, tryY - below, z - reachX, x + reachX,
+                    tryY + (int)MathF.Ceiling(radiusUp), z + reachX))
+                return null;
+            if (!ChamberClearance.Meets(x - warped, tryY - below - 1, z - warped, x + warped, tryY + up, z + warped)) y = tryY;
+        }
+        if (y == int.MinValue) return null;
 
         var floorY = y - below;
         return new DenSite(cellX, cellZ, x, y, z, radiusX, radiusZ, radiusUp, floorY, hash,

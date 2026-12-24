@@ -2067,3 +2067,15 @@ twin stems, lean, broken stump and tooth with rubble; rows/naves, rings, a great
 top-heavy stacks), `BoulderForm` (breakdown heaps of `TiltedSlab`s in two tiers) and `SinkholeDrop` (a shaft or a rift
 of shafts to a lower room). Every form is rooted (it runs on into floor, roof or wall), keeps tips at least a cell
 thick and leaves `MinHeadroom` under anything hanging; `ChamberLandformTests` holds the rules.
+
+### Neighbors (what reads the chamber caves)
+
+Everything that carves, fills, probes or spawns in caves reads the chamber caves on its own side. The sea fill keeps a
+chamber dry and plugs the flooded cells beside it (`Water/ChamberSeaSeal`, see "Water" in `architecture-and-worldgen.md`);
+the cave lava lakes search the rooms' floors first and never cover a passage (`Caves/ChamberFloors`); the sealed
+underground rooms and waystone crypts, the buried dungeons, the spider dens and the outpost halls try other depths of their
+own column until none of their box meets a chamber (`Caves/ChamberClearance`, sections in `layers-and-structures.md`), so a
+site no chamber meets keeps exactly its old depth and a world without chambers keeps every site. Unchanged by design: the
+outposts' bridges, the railways' trestles and the lava lakes plan from finished terrain (`CaveTerrainProbe`), so they see a
+chamber like any cave; the ores, the cave biome map, the eye probe, the echo volumes and the crates read cells or positions
+only. Rule tests: `Tests/WorldGen/Chambers/ChamberNeighborTests`.

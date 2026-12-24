@@ -79,7 +79,9 @@ A **spider den** is a webbed cavern deep underground (`WorldGen/Dens/`, tuning `
 home and the broodmother's lair (`realm-mobs.md` "Spiders"). `SpiderDenSites` decides where, a pure function of (cell,
 seed): a 2^`CellShift`-block cell (256) rolls `Chance` for one den, its center jittered `CellMargin` inside the cell at a
 hashed depth between `BarrierMargin` over the barrier and `Cover` under the ground at its center; a column too shallow, a
-volcano's owned box or a desert pyramid's reach refuses it (about one den per 256x256 blocks). The cavern (`DenSite`) is an oval of hashed radii
+volcano's owned box or a desert pyramid's reach refuses it (about one den per 256x256 blocks). A depth whose warped cavern
+would meet a chamber cave (`Caves/ChamberClearance`) gives way to the next one the hash picks, so the den's floor never hangs
+over a chamber's air; its cracks still wander into a chamber they meet. The cavern (`DenSite`) is an oval of hashed radii
 (`MinRadius..MaxRadius`, a second axis `MinAspect..MaxAspect` of the first, `HeightShare` of it upward) whose shell distance
 (`SpiderDenSites.ShellDistance`) a smooth hashed value-noise lattice pushes in and out by `WarpAmplitude`, cut flat at its
 floor (`FloorShare` of the height under the center). `MinCracks..MaxCracks` **cracks** leave it low on its wall, spread round
@@ -119,7 +121,9 @@ An **abandoned outpost** is a mining camp carved into the caves (`WorldGen/Outpo
 worlds only). Some are reached from the surface down a collapsed mineshaft's rope (see "Buried dungeons": OutpostShafts). `OutpostSites` decides where, a cheap pure function of (cell, seed): a 2^`CellShift`-block cell (256) rolls
 `Chance`, its center jittered `CellMargin` inside the cell, its hall's roof `Cover` under the ground and its depth hashed up
 to `DepthRange` below that (never within `BarrierMargin` of the barrier); a volcano's owned box, a spider den's center
-within `DenClearance` or a desert pyramid within its `Reach` refuses it. The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
+within `DenClearance` or a desert pyramid within its `Reach` refuses it. A depth whose hall would meet a chamber cave
+(`Caves/ChamberClearance`; the station depth first for a railway lead) gives way to the next one the hash picks, so its huts
+never stand over a chamber's air; its galleries still bridge a chamber they cross (the plan reads it like any cave). The **hall** (`OutpostSite`) is the den's shape, a warped oval cut flat at its floor (the
 shared `WorldGen/Caves/WarpedOval` over a `ValueLattice`, which the dens' `ShellDistance` now calls too), roomier and lower.
 A site also rolls `MinHuts..MaxHuts` **huts** (templates of kind `outpost`: `outpost_hut`, `outpost_lean_to`,
 `outpost_store`, `outpost_smithy` (an anvil and a heap of coal ore behind a low cobblestone wall), `outpost_bunks` (two
@@ -332,7 +336,9 @@ A ruin may carry its realm's `ruin_chest_<kind>` or a chest of its own (`ruin_ch
 flavor pool); `StructureTests` holds every ruin to some loot chest. `visual-examples/places-of-interest.json`
 (`VOXEL_TIME=147`, Dynamic) films the nearest of the six, the barrow inside and out.
 **Underground** rooms (`RuinsUnderground`) sit at a hashed depth between the barrier and `RuinUndergroundCover` under the
-ground at their center and are sealed by their own walls; they (and their waystone chambers) are stamped after the geodes, the
+ground at their center and are sealed by their own walls; a depth whose room would meet a chamber cave
+(`Caves/ChamberClearance.Meets`: a room's or a passage's box) gives way to the next one the hash picks, up to
+`ChamberClearance.Tries`, so a room never hangs in a chamber's air nor walls off its way (a waystone crypt alike); they (and their waystone chambers) are stamped after the geodes, the
 cave life, the gravel pockets and the pools, so none of those is left inside a room. Their `ruin_chest_underground` is a
 tiered chest (`chest.tiers` in `CaveBiome` ordinal order: `ruin_underground` for plain, then `_frozen`, `_desert`, `_crystal`,
 `_fungal`, `_magma`, each nesting `ruin_underground` plus a flavor pool and one uncommon..rare charm or ring): the stamp ORs the
@@ -473,7 +479,9 @@ walls and opening onto dry ground, the shortest of the four directions (`Dungeon
 under a slope. Every sampled
 column over the rooms keeps
 `DungeonMinCover` rows of ground over the top ceiling (no room breaks out of a hillside), the bottom stays
-`DungeonBarrierMargin` over the barrier and no owned volcano box meets it. `DungeonGenerator.CellAt` is the one cell rule the
+`DungeonBarrierMargin` over the barrier and no owned volcano box meets it. A cover whose rooms (and the rock up to the
+ground) would meet a chamber cave (`Caves/ChamberClearance`) gives way to the next one the hash picks in the kind's range,
+so a dungeon stays sealed in rock. `DungeonGenerator.CellAt` is the one cell rule the
 stamp and any point query share: the tunnel's cells first (its `width` by `height` passage lined on every side, posts and a
 cross beam every four cells, a half step across each odd cell of a climbing one, the room wall cut across the passage as high as
 the set's doors, the mouth a door on its axis in a lined front), then the rope down the shaft's center from the anchor to the lowest open cell of the room under it, the

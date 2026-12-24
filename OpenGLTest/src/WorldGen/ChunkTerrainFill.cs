@@ -1051,6 +1051,9 @@ internal static class ChunkTerrainFill
     /// </summary>
     private static void FillWater(ushort[] blocks, ColumnData column, int worldX0, int lowerBoundY, int worldZ0)
     {
+        // The chambers stay dry under the sea, sealed off from the flooded caves round them (asked for once, lazily)
+        ChamberSeaSeal? seal = null;
+        var sealAsked = false;
         for (var x = 0; x < Size; x++)
         for (var z = 0; z < Size; z++)
         {
@@ -1076,11 +1079,12 @@ internal static class ChunkTerrainFill
             }
             var fluid = LavaPoolCrust.IsQuenched(column, x, z, worldX0, worldZ0) ? LavaPoolCrust.CrustBlock
                 : TerrainGenerator.SeaBlock;
+            if (!sealAsked) (seal, sealAsked) = (ChamberSeaSeal.For(column, worldX0, lowerBoundY, worldZ0), true);
             for (var y = bottom; y <= top; y++)
             {
                 var i = Idx(x, y, z);
                 if (blocks[i] != BlockType.Air) continue;
-                blocks[i] = fluid;
+                blocks[i] = seal?.Fill(x, y, z, fluid) ?? fluid;
             }
         }
     }

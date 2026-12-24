@@ -398,6 +398,10 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the cave chambers (ChamberRuleTests: every band holds them, links and passage ends,
                                #   nothing near the barrier, standing floors, none in Legacy) and their landform rules (ChamberLandformTests)
                                #   src/WorldGen/Caves)
+    Chambers/                  # what reads the chamber caves (ChamberNeighborTests: carve equals the point query across
+                               #   seams, generation order, links both ways and air reaching the joined room, ground to
+                               #   stand on, the barrier, sealed rooms, the sea) on the ChamberRegion fixture (finished
+                               #   chunks round a chamber with its chamber-air mask)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
                                #   (mirrors src/WorldGen/Coast)
     Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure

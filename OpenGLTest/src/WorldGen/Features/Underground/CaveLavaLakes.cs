@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using VoxelEngine.Chunks;
+using VoxelEngine.WorldGen.Caves;
 
 namespace VoxelEngine.WorldGen.Features.Underground;
 
@@ -55,13 +56,21 @@ internal static class CaveLavaLakes
         var terrain = new CaveTerrainProbe();
         CellPosition[] best = [];
         var trials = 0;
-        // Search seed-varying vertical transects for real cave floors, rather than stamping
-        // a shape or adding support. The ownership cell is a rejection bound, never a dam.
+        // The chamber rooms' floor centers in the cell first, the lowest first, so a lower room or a bowl in a room finds
+        // its lake; then seed-varying vertical transects for real cave floors, rather than stamping a shape or adding
+        // support. The ownership cell is a rejection bound, never a dam, and no lake lies on a chamber's passage
+        var chambers = new ChamberFloors(x0, y0, z0, x0 + Cell - 1, y0 + Cell - 1, z0 + Cell - 1);
+        var columns = new List<(int X, int Z)>();
+        chambers.Centers(x0 + 1, y0, z0 + 1, x0 + Cell - 2, y0 + Cell - 1, z0 + Cell - 2, columns);
         for (var n = 0; n < WorldGenerationConfig.CaveLavaLakeSearchColumns; n++)
         {
             var hash = SplitMix64.Mix(h + (ulong)n + 1);
-            var x = x0 + Cell / 4 + (int)(hash % (Cell / 2));
-            var z = z0 + Cell / 4 + (int)(SplitMix64.Mix(hash) % (Cell / 2));
+            columns.Add((x0 + Cell / 4 + (int)(hash % (Cell / 2)), z0 + Cell / 4 + (int)(SplitMix64.Mix(hash) % (Cell / 2))));
+        }
+        for (var n = 0; n < columns.Count; n++)
+        {
+            var hash = SplitMix64.Mix(h + (ulong)n + 1);
+            var (x, z) = columns[n];
             for (var y = Math.Max(y0 + 1, WorldGenerationConfig.BarrierTopY + 2);
                  y < Math.Min(y0 + Cell - 1, WorldGenerationConfig.LavaMaxY); y++)
             {
@@ -72,7 +81,8 @@ internal static class CaveLavaLakes
                 {
                     var cells = Flood(new CellPosition(x, y, z), level, key.X, key.Y, key.Z,
                         AreaBudget(y, SplitMix64.Unit(hash, 2)), terrain.At);
-                    if (cells.Length > best.Length) best = cells;
+                    if (cells.Length > best.Length && !Array.Exists(cells, c => chambers.OnPassage(c.X, c.Y, c.Z)))
+                        best = cells;
                 }
                 if (++trials >= WorldGenerationConfig.CaveLavaLakeSearchFloors) return best;
             }

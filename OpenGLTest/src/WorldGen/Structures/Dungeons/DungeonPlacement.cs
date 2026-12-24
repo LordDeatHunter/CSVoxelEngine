@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Dungeons;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Features;
+using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Structures.Rooms;
 
 namespace VoxelEngine.WorldGen.Structures.Dungeons;
@@ -125,9 +126,18 @@ public static class DungeonPlacement
             if (TerrainGenerator.IsWaterColumn(entryX, entryZ, ground)) return null;
         }
 
-        var cover = spec.MinCover + (int)(SplitMix64.Unit(hash, 5) * (spec.MaxCover - spec.MinCover + 1));
-        var floorY = ground - cover - (layout.Height - 1);
-        if (floorY < WorldGenerationConfig.BarrierTopY + WorldFeatureConfig.DungeonBarrierMargin) return null;
+        // A cover whose rooms would meet a chamber gives way to the next one the hash picks: a dungeon stays sealed in rock
+        var floorY = int.MinValue;
+        for (var attempt = 0; attempt < ChamberClearance.Tries && floorY == int.MinValue; attempt++)
+        {
+            var share = ChamberClearance.Depth(hash, attempt, SplitMix64.Unit(hash, 5));
+            var tryFloor = ground - (spec.MinCover + (int)(share * (spec.MaxCover - spec.MinCover + 1))) - (layout.Height - 1);
+            if (tryFloor < WorldGenerationConfig.BarrierTopY + WorldFeatureConfig.DungeonBarrierMargin) continue;
+            if (!ChamberClearance.Meets(x + layout.MinX - 1, tryFloor - 1, z + layout.MinZ - 1, x + layout.MaxX + 1, ground,
+                    z + layout.MaxZ + 1))
+                floorY = tryFloor;
+        }
+        if (floorY == int.MinValue) return null;
         if (!Buried(layout, x, z, floorY + layout.Height - 1)) return null;
         if (FeatureExclusion.Intersects(x + layout.MinX, z + layout.MinZ, x + layout.MaxX, z + layout.MaxZ)) return null;
 
