@@ -396,7 +396,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   with the outposts' ore crates (CrateSpotTests, a process of its own), the
                                #   jungle groves (JungleGroveTests) (mirrors
                                #   the cave chambers (ChamberRuleTests: every band holds them, links and passage ends,
-                               #   nothing near the barrier, standing floors, none in Legacy)
+                               #   nothing near the barrier, standing floors, none in Legacy) and their landform rules (ChamberLandformTests)
                                #   src/WorldGen/Caves)
     Coast/                     # shore kinds per climate, low cliffs, offshore feature sites, shapes and stamp
                                #   (mirrors src/WorldGen/Coast)

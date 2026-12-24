@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using VoxelEngine.WorldGen.Caves;
 using VoxelEngine.WorldGen.Chambers.Forms;
 
 namespace VoxelEngine.WorldGen.Chambers;
@@ -8,18 +7,12 @@ namespace VoxelEngine.WorldGen.Chambers;
 /// <summary>
 /// Rolls one chamber from its candidate (salt <see cref="LayoutSalt"/>): the main dome's aspect, heading, lean, floor
 /// tilt and scree, up to <see cref="ChamberConfig.MaxSatellites"/> satellite domes on its rim with floors above or below
-/// its own, and its themes: one, two from <see cref="ChamberConfig.SecondThemeRadius"/>, three from
-/// <see cref="ChamberConfig.ThirdThemeRadius"/>, drawn without repeats from weights the cave biome under it favors
-/// (<see cref="CaveBiomes.SubBandAt"/>: crystal spires, fungal table rocks and terraces, the magma deep arches, broken
-/// pillars and bridges). A room from <see cref="ChamberConfig.AlwaysPillarRadius"/> always holds pillars, and every room
-/// gets scree heaps at the foot of its wall. Each theme places its forms (<see cref="Forms"/>) on the main dome's floor,
-/// more of them the bigger the floor.
+/// its own, and its themes (<see cref="ChamberThemes.Pick"/>), which <see cref="ChamberFurnisher"/> places on the
+/// main dome's floor (<see cref="Forms"/>), and every room gets scree fans at the foot of its wall.
 /// </summary>
 internal static class ChamberLayout
 {
     internal const ulong LayoutSalt = 0x6C03UL;
-
-    private static readonly int ThemeCount = Enum.GetValues<ChamberTheme>().Length;
 
     /// <summary>Builds the site of <paramref name="cell"/>, which joins <paramref name="links"/> neighbors and owns
     /// <paramref name="passages"/>.</summary>
@@ -30,7 +23,7 @@ internal static class ChamberLayout
         var domes = new List<ChamberDome> { main };
         AddSatellites(c, main, rng, domes);
 
-        var themes = PickThemes(c, rng);
+        var themes = ChamberThemes.Pick(cell, c, rng);
         var forms = new List<ChamberForm>();
         var shafts = new List<ChamberShaft>();
         var box = DomeBox(domes);
@@ -98,42 +91,6 @@ internal static class ChamberLayout
                 MathF.Cos(yaw), MathF.Sin(yaw), 0f, 0f, 0f, 0f, rng.NextFloat(0.5f, ChamberConfig.MaxScree)), c.Hash, i + 1));
         }
     }
-
-    private static ChamberTheme[] PickThemes(in ChamberCandidate c, SplitMix64 rng)
-    {
-        var count = c.Radius >= ChamberConfig.ThirdThemeRadius ? 3 : c.Radius >= ChamberConfig.SecondThemeRadius ? 2 : 1;
-        var weights = Weights(CaveBiomes.SubBandAt((int)c.X, (int)c.FloorY + 2, (int)c.Z));
-        var picked = new List<ChamberTheme>(count + 1);
-        for (var i = 0; i < count; i++)
-        {
-            var total = 0f;
-            for (var t = 0; t < ThemeCount; t++)
-                if (!picked.Contains((ChamberTheme)t)) total += weights[t];
-            var roll = rng.NextFloat() * total;
-            for (var t = 0; t < ThemeCount; t++)
-            {
-                if (picked.Contains((ChamberTheme)t)) continue;
-                roll -= weights[t];
-                if (roll > 0f) continue;
-                picked.Add((ChamberTheme)t);
-                break;
-            }
-        }
-        if (c.Radius >= ChamberConfig.AlwaysPillarRadius
-            && !picked.Contains(ChamberTheme.PillarHall) && !picked.Contains(ChamberTheme.BrokenPillars))
-            picked.Add(rng.NextFloat() < 0.6f ? ChamberTheme.PillarHall : ChamberTheme.BrokenPillars);
-        return picked.ToArray();
-    }
-
-    // The theme weights a cave biome favors, in ChamberTheme order
-    private static float[] Weights(CaveBiome biome) => biome switch
-    {
-        //                         Pill Brok Arch Brid Tabl Hill Spir Terr Curt Sink Slab Ledg Stac
-        CaveBiome.Crystal => [2.0f, 1.0f, 0.8f, 0.6f, 0.5f, 0.6f, 4.0f, 0.6f, 2.0f, 0.6f, 0.8f, 0.8f, 0.6f],
-        CaveBiome.Fungal => [1.2f, 0.6f, 0.6f, 0.5f, 4.0f, 2.0f, 0.5f, 3.0f, 0.8f, 0.6f, 1.6f, 1.0f, 1.0f],
-        CaveBiome.MagmaDeep => [1.2f, 3.0f, 3.0f, 3.0f, 0.6f, 0.6f, 1.0f, 0.8f, 0.6f, 2.0f, 0.8f, 1.2f, 1.2f],
-        _ => [2.0f, 1.2f, 1.2f, 1.0f, 1.2f, 1.2f, 1.2f, 1.2f, 1.2f, 1.0f, 1.0f, 1.2f, 1.2f],
-    };
 
     private static ChamberBox DomeBox(List<ChamberDome> domes)
     {

@@ -1,3 +1,6 @@
+using System;
+using VoxelEngine.WorldGen.Caves;
+
 namespace VoxelEngine.WorldGen.Chambers.Forms;
 
 /// <summary>
@@ -17,6 +20,20 @@ internal abstract class ChamberForm(ChamberBox bounds)
     /// its chamber's domes (a ledge grows out of the wall by it).
     /// </summary>
     public abstract bool Contains(int x, int y, int z, float siteDistance);
+
+    /// <summary>
+    /// Low-frequency 3D noise in -1..1 at a cell (<see cref="ValueLattice"/>, its own lattice per form by
+    /// <paramref name="hash"/>): what roughens an outline, so no form is lathe-turned.
+    /// </summary>
+    protected static float Rough(int x, int y, int z, float spacing, ulong hash) =>
+        ValueLattice.Sample(x + 0.5f, y + 0.5f, z + 0.5f, spacing, (int)(hash >> 32)) * 2f - 1f;
+
+    /// <summary>Polynomial smooth minimum of two distances over a blend of <paramref name="k"/>.</summary>
+    protected static float SmoothMin(float a, float b, float k)
+    {
+        var h = MathF.Max(k - MathF.Abs(a - b), 0f) / k;
+        return MathF.Min(a, b) - h * h * k * 0.25f;
+    }
 
     /// <summary>A per-layer jitter in -1..1: rock is bedded, so a form's outline steps every few blocks of height.</summary>
     protected static float Layer(ulong hash, int y, int period) =>

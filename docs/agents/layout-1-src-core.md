@@ -445,7 +445,8 @@ OpenGLTest/
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
       OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
       ChamberConfig.cs         # the cave chambers: site grid, chance by depth, dome sizes, links, passage sizes, field
-                               #   warp/detail/roll, themes per size and the pillar sizes
+                               #   warp/detail/roll
+      ChamberFormConfig.cs     # the chamber landforms: themes per size, forms per area, clear floor, pillar proportions
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet

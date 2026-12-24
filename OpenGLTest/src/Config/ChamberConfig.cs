@@ -128,22 +128,4 @@ public static class ChamberConfig
     /// <summary>The site and its satellites' caches.</summary>
     public const int CacheCapacity = 8192;
     public const int CacheGenerations = 4;
-
-    /// <summary>Landforms: a chamber this wide (radius) or more takes a second theme, this wide a third.</summary>
-    public const float SecondThemeRadius = 16f;
-    public const float ThirdThemeRadius = 26f;
-
-    /// <summary>Forms per theme: one per this much floor area (blocks squared), at least one.</summary>
-    public const float FormArea = 220f;
-    public const int MaxFormsPerTheme = 14;
-
-    /// <summary>Pillar waist radius (the brief's 3 to 12 blocks through) and how much it flares into floor and roof.</summary>
-    public const float PillarMinWaist = 1.5f;
-    public const float PillarMaxWaist = 6f;
-    public const float PillarMinFlare = 0.6f;
-    public const float PillarMaxFlare = 1.4f;
-    public const float PillarMaxLean = 0.18f;
-
-    /// <summary>A great hall or any chamber this wide always takes a row or ring of pillars.</summary>
-    public const float AlwaysPillarRadius = 24f;
 }
