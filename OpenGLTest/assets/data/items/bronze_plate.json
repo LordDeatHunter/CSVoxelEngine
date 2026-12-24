@@ -1,0 +1,6 @@
+{
+  // Bronze Plate: one bronze ingot hammered flat on the anvil (recipes/forge/bronze_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Bronze Plate",
+  "texture": "assets/textures/items/bronze_plate.png"
+}

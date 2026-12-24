@@ -1,0 +1,6 @@
+{
+  // Iron Plate: one iron bloom hammered flat on the anvil (recipes/forge/iron_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Iron Plate",
+  "texture": "assets/textures/items/iron_plate.png"
+}

@@ -6,6 +6,7 @@
     { "item": "block/workbench", "count": 1 },
     { "item": "item/steel_gear", "count": 2 },
     { "item": "item/steel_spring", "count": 2 },
-    { "item": "block/shaft", "count": 1 }
+    { "item": "block/shaft", "count": 1 },
+    { "item": "item/steel_plate", "count": 4 }
   ]
 }

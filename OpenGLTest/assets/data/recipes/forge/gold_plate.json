@@ -1,0 +1,8 @@
+{
+  // One gold ingot hammered flat into one plate, the sheet metal of machines and pipes.
+  "input": "item/gold_ingot",
+  "inputCount": 1,
+  "result": "item/gold_plate",
+  "count": 1,
+  "hits": 8
+}

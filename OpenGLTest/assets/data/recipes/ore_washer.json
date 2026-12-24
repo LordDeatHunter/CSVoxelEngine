@@ -6,6 +6,6 @@
     { "item": "item/bronze_gear", "count": 1 },
     { "item": "block/shaft", "count": 1 },
     { "item": "block/oak_planks", "count": 6 },
-    { "item": "block/cobblestone", "count": 2 }
+    { "item": "item/bronze_plate", "count": 2 }
   ]
 }

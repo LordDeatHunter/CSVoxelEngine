@@ -1,10 +1,10 @@
 {
-  // A forged iron ring binds planks and cobble into two frames: the stamp mill (eight frames) is an iron-tier machine.
+  // Two forged iron plates bind planks and cobble into two frames: the stamp mill (eight frames) is an iron-tier machine.
   "result": "block/stamp_mill_frame",
   "station": "block/workbench",
   "count": 2,
   "ingredients": [
-    { "item": "item/iron_ring", "count": 1 },
+    { "item": "item/iron_plate", "count": 2 },
     { "item": "block/oak_planks", "count": 2 },
     { "item": "block/cobblestone", "count": 2 }
   ]

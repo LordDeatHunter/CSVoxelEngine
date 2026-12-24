@@ -1,0 +1,6 @@
+{
+  // Pewter Plate: one pewter ingot hammered flat on the anvil (recipes/forge/pewter_plate.json), a member of the metal_plates
+  // tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Pewter Plate",
+  "texture": "assets/textures/items/pewter_plate.png"
+}

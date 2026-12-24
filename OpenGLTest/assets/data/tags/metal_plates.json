@@ -1,0 +1,6 @@
+{
+  // Every finished metal plate (recipes/forge/<metal>_plate.json; steel's is quenched). Every machine, pipe and arcana
+  // work is built from at least one (ProgressionReachabilityTests.EveryMachineIsBuiltFromAMetalPlate); the hot steel
+  // plate is not a member, it is quenched first.
+  "items": ["item/copper_plate", "item/tin_plate", "item/lead_plate", "item/silver_plate", "item/gold_plate", "item/bronze_plate", "item/pewter_plate", "item/electrum_plate", "item/sterling_plate", "item/iron_plate", "item/steel_plate", "item/rimesteel_plate", "item/magmasteel_plate", "item/vulcanite_plate"]
+}

@@ -1,0 +1,6 @@
+{
+  // Vulcanite Plate: one refined vulcanite hammered flat on the anvil (recipes/forge/vulcanite_plate.json), a member of
+  // the metal_plates tag. Sprite from tools/generate-metal-plate-sprites.py.
+  "name": "Vulcanite Plate",
+  "texture": "assets/textures/items/vulcanite_plate.png"
+}

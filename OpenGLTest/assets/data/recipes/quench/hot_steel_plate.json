@@ -1,0 +1,6 @@
+{
+  // Quenched in water, the hot plate hardens into one steel plate: a steel bloom a plate.
+  "input": "item/hot_steel_plate",
+  "result": "item/steel_plate",
+  "count": 1
+}

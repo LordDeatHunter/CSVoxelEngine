@@ -1,0 +1,6 @@
+{
+  // A steel plate straight off the anvil, still glowing: right-click water with it to quench it into the finished plate
+  // (recipes/quench/hot_steel_plate.json). No crafting recipe takes it.
+  "name": "Hot Steel Plate",
+  "texture": "assets/textures/items/hot_steel_plate.png"
+}
