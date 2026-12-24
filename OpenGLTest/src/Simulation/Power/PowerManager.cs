@@ -261,13 +261,13 @@ public sealed class PowerManager(Func<(int X, int Y, int Z), bool>? steam = null
         return PowerConfig.WindmillCalmShare + (1f - PowerConfig.WindmillCalmShare) * height;
     }
 
-    // Water (a fluid that does not glow) in the cell below or one beside
+    // Water (BlockType.IsWater: never lava or oil) in the cell below or one beside
     private static bool WaterTouches(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
         foreach (var (dx, dy, dz) in new[] { (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1) })
         {
             if (!chunks.TryGetCell(cell.X + dx, cell.Y + dy, cell.Z + dz, out var id, out _)) continue;
-            if (BlockType.IsFluid(id) && BlockType.Emission[id] == 0) return true;
+            if (BlockType.IsWater(id)) return true;
         }
         return false;
     }

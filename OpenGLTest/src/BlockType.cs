@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using VoxelEngine.Audio;
@@ -159,6 +160,10 @@ public sealed record BlockType
     internal static byte[] FluidTickDivisorById = new byte[256];
     internal static byte[] FluidRangeById = new byte[256];
     internal static bool[] FluidInfiniteById = new bool[256];
+    // What a body in a fluid meets (BlockDefinition.FlowDefinition): how fast it wades and swims (1 in water), and
+    // whether the fluid is water to every rule that asks (it douses, cools, holds fish; lava and oil never wet)
+    internal static float[] SwimSpeedById = new float[256];
+    internal static bool[] WetsById = new bool[256];
 
     // Contact hardening: a fluid cell holding HardensTouchingId next to it becomes HardensToId
     // (lava beside water becomes cobblestone). Zero means the fluid never hardens.
@@ -874,6 +879,16 @@ public sealed record BlockType
     /// <summary>Whether adjacent sources of this fluid birth a new source.</summary>
     public bool FluidInfinite { get; init; } = true;
 
+    /// <summary>How fast a body wades and swims through this fluid, 0..1 of its pace in water (<c>flow.swimSpeed</c>).</summary>
+    public float FluidSwimSpeed { get; init; } = 1f;
+
+    /// <summary>Whether this fluid is water to every rule that asks (<c>flow.wets</c>, see <see cref="IsWater"/>).</summary>
+    public bool Wets { get; init; }
+
+    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>, oil); null for
+    /// water and lava, which keep their own.</summary>
+    public Vector3? EyeFog { get; init; }
+
     /// <summary>Block id this fluid becomes on touching <see cref="HardensTouchingId"/>;
     /// 0 when the fluid never hardens.</summary>
     public ushort HardensToId { get; internal set; }
@@ -1144,6 +1159,18 @@ public sealed record BlockType
     /// <summary>Whether a block id is a flowing fluid; see <see cref="IsFluid"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsFluid(ushort blockId) => FluidById[blockId];
+
+    /// <summary>Whether a block id is a fluid that is water to every rule that asks (its <c>flow.wets</c>): it puts a
+    /// fire or a burning body out, cools a hot one, holds fish and the lure, supplies a boiler, splashes and ripples.
+    /// Lava (a glowing fluid) and oil never do. The fluid simulation, swimming and drowning ask
+    /// <see cref="IsFluid(ushort)"/>, which every fluid answers.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsWater(ushort blockId) => WetsById[blockId];
+
+    /// <summary>How fast a body moves through block <paramref name="blockId"/> when it is a fluid, 0..1 of its pace in
+    /// water (1 for water and for every block that is no fluid).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float SwimSpeedOf(ushort blockId) => SwimSpeedById[blockId];
 
     /// <summary>
     /// Whether the cell of this block is full of fluid: a fluid itself, or a submerged plant

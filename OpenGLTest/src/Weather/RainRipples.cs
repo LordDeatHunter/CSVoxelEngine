@@ -72,7 +72,7 @@ public sealed class RainRipples
         {
             if (!chunks.TryGetCell(x, y, z, out var id, out _)) return false;
             if (!RoofMap.StopsRain(id)) continue;
-            if (!BlockType.IsFluid(id) || BlockType.Emission[id] != 0) return false;
+            if (!BlockType.IsWater(id)) return false;
             waterTop = chunks.GetFluidColumnTopGlobal(x, y, z);
             return float.IsFinite(waterTop);
         }

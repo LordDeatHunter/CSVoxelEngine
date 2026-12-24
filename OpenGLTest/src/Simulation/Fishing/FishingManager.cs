@@ -89,7 +89,7 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
     /// </summary>
     public bool ForceBite(int playerId, IReadOnlyList<Animal> wildlife)
     {
-        if (!_sessions.TryGetValue(playerId, out var session) || session.Lure is not { InWater: true, IsBitten: false } lure
+        if (!_sessions.TryGetValue(playerId, out var session) || session.Lure is not { HoldsFish: true, IsBitten: false } lure
             || session.Game != null)
             return false;
         var range = 2f * FishingConfig.LureRangeBlocks * (RodBait.ProfileOf(lure.BaitId)?.Range ?? 1f);
@@ -152,7 +152,7 @@ public sealed class FishingManager(Action<PlayerContext>? inventoryChanged = nul
     // A settled floating lure draws one fish at a time; the drawn fish follows it and bites once close
     private void Attract(FishingSession session, FishingLure lure, float deltaTime, IReadOnlyList<Animal> wildlife)
     {
-        if (!lure.InWater || lure.FloatSeconds < FishingConfig.LureSettleSeconds)
+        if (!lure.HoldsFish || lure.FloatSeconds < FishingConfig.LureSettleSeconds)
         {
             LetGo(session);
             return;

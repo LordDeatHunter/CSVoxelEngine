@@ -139,7 +139,7 @@ internal sealed class PlayerPhysics
         if (heading != Vector3.Zero && (eyeUnder || heading.Y < 0f))
         {
             var factor = camera.MovementFactor * statusFactor * camera.GearMoveFactor
-                         * (camera.IsInLava ? PlayerConfig.LavaSpeedFactor : 1f);
+                         * camera.FluidSwimFactor;
             var target = SwimStroke.PaddleVelocity(heading, backing, factor).Y;
             // A swimmer that never dived still floats up unless it heads down
             if (!_diving && heading.Y >= 0f)
@@ -345,9 +345,9 @@ internal sealed class PlayerPhysics
         var statusFactor = Math.Min(camera.Effects?.MoveFactor ?? 1f, camera.ClimateMoveFactor)
                            * (camera.Effects?.Ward.SpeedFactor ?? 1f);
         if (!camera.IsFlying) moveSpeed *= camera.MovementFactor * statusFactor * camera.GearMoveFactor;
-        // Lava is denser than water: body contact drags the walk (and the stroke below) to a crawl,
+        // A thick fluid (lava, oil) drags the walk (and the stroke below) by its swim speed on body contact,
         // so a sprint cannot carry through a shallow dip.
-        if (camera.IsInLava && !camera.IsFlying) moveSpeed *= PlayerConfig.LavaSpeedFactor;
+        if (!camera.IsFlying) moveSpeed *= camera.FluidSwimFactor;
         var wish = new Vector2(moveInput.X * moveSpeed, moveInput.Z * moveSpeed);
         float accelRate;
         var shallowRise = false;
@@ -375,7 +375,7 @@ internal sealed class PlayerPhysics
                     keyboard.IsKeyPressed(Key.S), keyboard.IsKeyPressed(Key.A), keyboard.IsKeyPressed(Key.D),
                     keyboard.IsKeyPressed(Key.Space), keyboard.IsKeyPressed(Key.ControlLeft));
                 var swimFactor = camera.MovementFactor * statusFactor * camera.GearMoveFactor
-                                 * (camera.IsInLava ? PlayerConfig.LavaSpeedFactor : 1f);
+                                 * camera.FluidSwimFactor;
                 var paddle = SwimStroke.PaddleVelocity(swimHeading, backing, swimFactor);
                 wish = new Vector2(paddle.X, paddle.Z);
                 if (_swim.Tick(deltaTime, swimHeading, swimBoostHeld, camera.Stamina, staminaFree))
@@ -809,6 +809,7 @@ internal sealed class PlayerPhysics
         // keeps the eye dry but still has to hurt. The one rule lives in PlayerBodyProbe, which
         // the server also reads for every connected player.
         camera.SetInLava(PlayerBodyProbe.InLava(position, chunkManager));
+        camera.SetFluidSwimFactor(PlayerBodyProbe.SwimFactor(position, chunkManager));
     }
 
     /// <summary>

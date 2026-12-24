@@ -45,7 +45,7 @@ internal sealed class ChainForm : ISpellForm
         world.Touch(cast, landed);
         world.Land(cast, end, 1f, struck: false);
         // Water carries it on to whatever stands in reach of where it landed
-        if (world.InFluid(landed + new Vector3(0.5f)))
+        if (world.InWater(landed + new Vector3(0.5f)))
             ChainJumps.Run(cast, end, null, conducts: true, jumps, reach, cast.Damage);
     }
 }

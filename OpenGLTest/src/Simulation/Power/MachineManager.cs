@@ -403,7 +403,7 @@ public sealed class MachineManager(
         return chests.Open(chunks, cell.X + dx, cell.Y + dy, cell.Z + dz);
     }
 
-    /// <summary>Whether water reaches the machine at <paramref name="cell"/>: a water cell (a fluid that does not glow)
+    /// <summary>Whether water reaches the machine at <paramref name="cell"/>: a water cell (<see cref="BlockType.IsWater"/>)
     /// beside, below or above it, or a fluid pipe against it that pulls from water (the world's
     /// <c>FluidPipeManager.SuppliesWater</c>, when it was handed one).</summary>
     public bool Watered((int X, int Y, int Z) cell, ChunkManager chunks)
@@ -411,7 +411,7 @@ public sealed class MachineManager(
         foreach (var (dx, dy, dz) in SideRoles.Faces)
         {
             if (!chunks.TryGetCell(cell.X + dx, cell.Y + dy, cell.Z + dz, out var id, out _)) continue;
-            if (BlockType.IsFluid(id) && BlockType.Emission[id] == 0) return true;
+            if (BlockType.IsWater(id)) return true;
         }
         return pipedWater?.Invoke(cell) ?? false;
     }

@@ -60,10 +60,11 @@ internal static class BodyMotion
         return MathUtils.Damp(velocityY, targetY, FloatDrag, deltaTime);
     }
 
-    /// <summary>Scrubs a floating body's horizontal speed by <see cref="WaterFriction"/>.</summary>
-    internal static void DragInWater(ref Vector3 velocity, float deltaTime)
+    /// <summary>Scrubs a floating body's horizontal speed by <see cref="WaterFriction"/>, harder in a thick fluid:
+    /// divided by its <paramref name="swimSpeed"/> (<see cref="BlockType.SwimSpeedOf"/>, 1 in water).</summary>
+    internal static void DragInWater(ref Vector3 velocity, float deltaTime, float swimSpeed = 1f)
     {
-        var drag = MathF.Exp(-WaterFriction * deltaTime);
+        var drag = MathF.Exp(-WaterFriction / MathF.Max(swimSpeed, 0.05f) * deltaTime);
         velocity.X *= drag;
         velocity.Z *= drag;
     }

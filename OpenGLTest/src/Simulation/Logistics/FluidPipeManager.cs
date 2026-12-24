@@ -95,7 +95,7 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
     }
 
     /// <summary>Whether a fluid pipe against <paramref name="cell"/>, with its arm into it, belongs to a network with a
-    /// pulling end in a water source (a fluid that does not glow): what waters an ore washer or a boiler without using the water up.</summary>
+    /// pulling end in a water source (<see cref="BlockType.IsWater"/>: never lava or oil): what waters an ore washer or a boiler without using the water up.</summary>
     public bool SuppliesWater(ChunkManager chunks, (int X, int Y, int Z) cell)
     {
         for (var face = 0; face < SideRoles.Faces.Length; face++)
@@ -109,8 +109,8 @@ public sealed class FluidPipeManager(KilnManager? kilns = null, CastingManager? 
             {
                 if (!Ports.Pulls(end.Pipe, end.Face)) continue;
                 var (wx, wy, wz) = end.Target;
-                if (chunks.TryGetCell(wx, wy, wz, out var fluid, out var state) && BlockType.IsFluid(fluid)
-                    && BlockType.Emission[fluid] == 0 && FluidState.IsSource(state))
+                if (chunks.TryGetCell(wx, wy, wz, out var fluid, out var state) && BlockType.IsWater(fluid)
+                    && FluidState.IsSource(state))
                     return true;
             }
         }

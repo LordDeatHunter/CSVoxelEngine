@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Loot;
 using VoxelEngine.Content.Shapes;
@@ -7,8 +9,9 @@ using VoxelEngine.Player;
 
 namespace VoxelEngine.Content.Blocks;
 
-/// <summary>The sideways-flow tuning of a fluid block (<c>flow.tickDivisor</c>, <c>flow.range</c>).</summary>
-internal readonly record struct FlowTuning(int TickDivisor, int Range);
+/// <summary>The tuning of a fluid block's <c>flow</c>: its sideways flow (<c>tickDivisor</c>, <c>range</c>) and what a body
+/// in it meets (<c>swimSpeed</c>, <c>wets</c>, <c>eyeFog</c>, linear 0..1 sRGB).</summary>
+internal readonly record struct FlowTuning(int TickDivisor, int Range, float SwimSpeed, bool Wets, Vector3? EyeFog);
 
 /// <summary>A block's stack limits: <c>stackMax</c> (0 = not a stack) and the count at which it turns solid.</summary>
 internal readonly record struct StackLimits(int StackMax, int StackSolidAt);
@@ -275,7 +278,24 @@ internal static class BlockFieldRules
         if (range is < 1 or > 7)
             throw new InvalidOperationException(
                 $"Block '{path}' has flow.range {range}; expected 1..7 (the state byte holds levels 1..7).");
-        return new FlowTuning(tickDivisor, range);
+        var swimSpeed = flow?.SwimSpeed ?? 1f;
+        if (!float.IsFinite(swimSpeed) || swimSpeed <= 0f || swimSpeed > 1f)
+            throw new InvalidOperationException(
+                $"Block '{path}' has flow.swimSpeed {flow?.SwimSpeed}; expected above 0, at most 1.");
+        var glows = (definition.Light?.Emission ?? 0) > 0;
+        if (glows && flow?.Wets == true)
+            throw new InvalidOperationException($"Block '{path}' sets flow.wets on a glowing fluid: lava never wets.");
+        var wets = (definition.Fluid ?? false) && (flow?.Wets ?? !glows);
+        Vector3? eyeFog = null;
+        if (flow?.EyeFog is { } fog)
+        {
+            if (glows)
+                throw new InvalidOperationException($"Block '{path}' sets flow.eyeFog on a glowing fluid, which keeps lava's.");
+            if (fog.Length != 3 || fog.Any(c => !float.IsFinite(c) || c < 0f || c > 255f))
+                throw new InvalidOperationException($"Block '{path}' has flow.eyeFog; expected [r, g, b] in 0..255.");
+            eyeFog = new Vector3(fog[0], fog[1], fog[2]) / 255f;
+        }
+        return new FlowTuning(tickDivisor, range, swimSpeed, wets, eyeFog);
     }
 
     /// <summary>The <c>stackMax</c> / <c>stackSolidAt</c> pair, refusing the fluid and falls combinations a stack cannot honor.</summary>

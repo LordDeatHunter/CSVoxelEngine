@@ -226,6 +226,10 @@ public class Camera : IMobTarget
     /// <see cref="IsEyeInLava"/>, so a new emissive fluid burns unnamed.</summary>
     public bool IsInLava { get; private set; }
 
+    /// <summary>How fast the body wades and swims where it is: the slowest <c>flow.swimSpeed</c> of the fluids its box
+    /// overlaps (<see cref="PlayerBodyProbe.SwimFactor"/>: lava 0.3, oil 0.45), 1 in water or out of any fluid.</summary>
+    public float FluidSwimFactor { get; private set; } = 1f;
+
     // Near plane sets depth precision at distance (error ~ z^2 / (near * 2^24)); it must be
     // large enough that stacked LOD levels ~4 blocks apart don't z-fight at 2048 blocks.
     // Collision keeps geometry at least PlayerRadius (0.3) away, so 0.2 never clips.
@@ -605,6 +609,7 @@ public class Camera : IMobTarget
     }
     internal void SetEyeInWater(bool inWater) => IsEyeInWater = inWater;
     internal void SetInLava(bool inLava) => IsInLava = inLava;
+    internal void SetFluidSwimFactor(float factor) => FluidSwimFactor = factor;
     internal void SetEyeInLava(bool inLava) => IsEyeInLava = inLava;
     internal void SetShoulderBlendT(float t) => _shoulder.ShoulderBlendT = t;
     internal float ShoulderBlendT => _shoulder.ShoulderBlendT;

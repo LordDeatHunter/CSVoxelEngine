@@ -104,6 +104,8 @@ internal static class BlockTables
         BlockType.FluidTickDivisorById = new byte[idCount];
         BlockType.FluidRangeById = new byte[idCount];
         BlockType.FluidInfiniteById = new bool[idCount];
+        BlockType.SwimSpeedById = new float[idCount];
+        BlockType.WetsById = new bool[idCount];
         BlockType.HardensToById = new ushort[idCount];
         BlockType.HardensTouchingById = new ushort[idCount];
         BlockType.BurnById = new BurnProfile?[idCount];
@@ -128,5 +130,6 @@ internal static class BlockTables
         BlockType.FluidTickDivisorById[BlockType.Air] = 1;
         BlockType.FluidRangeById[BlockType.Air] = 7;
         BlockType.FluidInfiniteById[BlockType.Air] = true;
+        BlockType.SwimSpeedById[BlockType.Air] = 1f;
     }
 }

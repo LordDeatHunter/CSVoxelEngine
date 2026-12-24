@@ -545,7 +545,7 @@ public sealed class ServerPlayer : IMobTarget
         var heatBefore = Status.Exposure.NetHeat;
         var coldBefore = Status.Exposure.NetCold;
         var climate = known
-            ? _climateProbe.Sample(dt, chunks, Position, PlayerBodyProbe.InWater(Position, chunks), sky, fires ?? [])
+            ? _climateProbe.Sample(dt, chunks, Position, PlayerBodyProbe.InWetFluid(Position, chunks), sky, fires ?? [])
             : ClimateConditions.Mild;
         Status.UpdateClimate(dt, climate, Creative || Flying);
         if (Status.Exposure.NetHeat != heatBefore || Status.Exposure.NetCold != coldBefore)

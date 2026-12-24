@@ -728,8 +728,9 @@ internal sealed class LocalPlayer
         _health.UpdateRegen(deltaTime, Camera.IsSprinting, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only: a client mirrors its server's mana and a server ticks ServerPlayer.TickStatus
         _health.UpdateMana(deltaTime);
-        // Singleplayer only, like the mana: a client's gauges are the server's mirror
-        var climate = _climateProbe.Sample(deltaTime, chunkManager, Camera.Position, Camera.IsInWater,
+        // Singleplayer only, like the mana: a client's gauges are the server's mirror. Only water cools (never oil)
+        var climate = _climateProbe.Sample(deltaTime, chunkManager, Camera.Position,
+            PlayerBodyProbe.InWetFluid(Camera.Position, chunkManager),
             ClimateSurroundings.SkyOf(_world), ClimateSurroundings.FiresOf(_world));
         _health.UpdateClimate(deltaTime, climate, Camera.IsCreative || Camera.IsFlying);
         // Singleplayer only, like the mana: a client's effects are the server's mirror
