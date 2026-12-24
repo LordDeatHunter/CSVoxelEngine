@@ -1,0 +1,11 @@
+{
+  // Jade, the gem only the fungal caves hold (CaveOres). The gems' common crystal look, see sapphire_crystal.json.
+  "name": "Jade Crystal",
+  "model": { "parent": "block/cube_all", "textures": { "all": "jade_crystal" } },
+  "emissive": 0.8,
+  "material": { "metallic": 0.5, "roughness": 0.25, "normalStrength": 1.0 },
+  "sfx": "hit_glass",
+  "hardness": 16,
+  "requiresTool": true,
+  "tools": { "pickaxe": 2 }
+}

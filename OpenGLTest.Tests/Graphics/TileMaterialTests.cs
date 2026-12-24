@@ -13,7 +13,7 @@ namespace VoxelEngine.Tests.Graphics;
 public sealed class TileMaterialTests
 {
     private const string Coal = "coal_ore";
-    private const string Crystal = "crystal_block";
+    private const string Crystal = "sapphire_crystal";
     private const string Malachite = "malachite_ore";
     private const string Obsidian = "obsidian";
 
@@ -23,9 +23,9 @@ public sealed class TileMaterialTests
         TileMaterials.Of(TextureAtlas.TileOf(name));
 
     [Fact]
-    public void OnlyTheOresAndTheGeodesCrystalAreReflective()
+    public void OnlyTheOresAndTheGemsAreReflective()
     {
-        // The geode's crystal block and obsidian are shiny on purpose (their own `material`);
+        // The gems' crystals and obsidian are shiny on purpose (their own `material`);
         // everything else that reflects is an ore
         var reflective = BlockType.Types.Values
             .Where(t => t.Material is { } m && m.IsReflective)
@@ -33,7 +33,7 @@ public sealed class TileMaterialTests
             .ToArray();
 
         foreach (var name in reflective)
-            Assert.True(name.EndsWith("_ore") || name is Crystal or Obsidian, $"{name} reflects but is no ore");
+            Assert.True(name.EndsWith("_ore") || name.EndsWith("_crystal") || name is Obsidian, $"{name} reflects but is no ore");
         Assert.Subset(reflective.ToHashSet(), new[] { Coal, Crystal, Malachite, Obsidian }.ToHashSet());
     }
 

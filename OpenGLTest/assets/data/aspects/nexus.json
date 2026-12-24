@@ -5,7 +5,7 @@
   "description": "Joining: one spell carried inside another.",
   "color": [0.6, 0.95, 0.9],
   "items": {
-    "block/crystal_block": 2,
+    "block/sapphire_crystal": 2,
     "block/ember_crystal": 1,
     "item/ember_heart": 1,
     "item/refined_vulcanite": 1,

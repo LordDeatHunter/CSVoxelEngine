@@ -2,7 +2,7 @@
   "result": "item/mana_draught",
   "count": 1,
   "ingredients": [
-    { "item": "block/crystal_block", "count": 1 },
+    { "item": "block/sapphire_crystal", "count": 1 },
     { "item": "item/cotton", "count": 1 }
   ]
 }

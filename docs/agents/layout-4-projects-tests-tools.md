@@ -496,9 +496,9 @@ tools/                                # asset generators: models, animation clip
                                       #   of the world shader's forcefield term), integer geometry; listed in USER_TODO.md; --check
   generate-desert-flora-tiles.py      # deterministic placeholder red_sand, barrel_cactus side/top, agave,
                                       #   globemallow, lupine, desert_marigold and dry_grass tiles; listed in USER_TODO.md
-  generate-cave-ore-textures.py       # deterministic placeholder amethyst_ore and jade_ore tiles: palette swaps
-                                      #   of malachite_ore's green shades, stdlib PNG reader and writer; listed in USER_TODO.md;
-                                      #   --check
+  generate-gem-crystals.py            # the gems' common crystal tile and glow mask (sapphire, amethyst, jade), one pattern
+                                      #   colored per gem in Pixel Composer; keeps the graph in pixel-composer/gem-crystals.pxc;
+                                      #   needs the app and the pixel-composer-mcp package
   generate-vulcanite-sprites.py       # deterministic placeholder vulcanite tool heads and sword: palette swaps of the iron
                                       #   sprites' metal onto vulcanite_shard's shades, stdlib PNG reader and writer; never writes
                                       #   the committed vulcanite art; listed in USER_TODO.md; --check

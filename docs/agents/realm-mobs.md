@@ -199,13 +199,13 @@ with its own small-palette painters). The sporeling has a layered cap with mint 
 The shardling has a crystal crown and paired spires. The magmaborn has split basalt over a furnace core.
 All three are humanoid rigs (head and arms
 under the torso) checked at startup (each kind's `ValidateContent` over `EntityContract.RequireHumanoid`).
-- **The shardling** (`shardling.json`, hp 30, loot amethyst ore and sometimes a crystal block; crystal caves) is a caster
+- **The shardling** (`shardling.json`, hp 30, loot amethyst and sometimes a sapphire crystal; crystal caves) is a caster
   copied from the cinderwitch: it keeps `CaveShardlingMinRange..MaxRange` (inside the level range of `CaveShardSpeed`), and
   grounded, off its cooldown (a fresh one waits `CaveShardlingFirstCastDelaySeconds`) with a clear line, also inside the band,
-  plays its `throw` clip; at its `release` event the manager launches a `crystal_block` **shard** on `GoblinAim`'s low arc
+  plays its `throw` clip; at its `release` event the manager launches a `sapphire_crystal` **shard** on `GoblinAim`'s low arc
   through `MobMissiles` (`CaveMobManager.Shards`, merged into `ThrowAction.RefreshProjectiles`), which deals `ShardDamage` and
   applies `frostburn` (`CaveShardChillScale`) to the non-immune target it touches.
-- **The sporeling** (`sporeling.json`, hp 32, loot jade ore, sometimes fungal glow and a bone; fungal caves) walks at its
+- **The sporeling** (`sporeling.json`, hp 32, loot jade, sometimes fungal glow and a bone; fungal caves) walks at its
   target and, within `CaveSporelingTriggerReach` and off its cooldown, plays `melee`; its `impact` is a **spore burst**: every
   non-immune target within `CaveSporeBurstRadius` horizontally and `CaveSporeBurstHeight` of its feet (`Sporeling.InBurst`,
   the shared `MobTargets.InShockwave`) takes `BurstDamage` with a shove and the `spore` status effect.

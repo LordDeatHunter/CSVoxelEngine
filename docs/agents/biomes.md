@@ -1724,7 +1724,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   (`CaveFormationGenerator`): stalactites hanging from ceilings and stalagmites standing on floors,
   both `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Each takes the variant of its host rock (`sandstone_*`, `frost_stone_*`, else the stone pair), with its own texture and loot.
 - **Geodes** (`GeodeGenerator`) and **meteor craters** (`MeteorGenerator`): a hollow, crystal-lined
-  sphere deep in solid stone (its `crystal_block` is the one non-ore block on the reflective
+  sphere deep in solid stone (its `sapphire_crystal` is, like the other gems, on the reflective
   material path), and a blast crater with scattered meteor rock, its bowl lined with obsidian
   (`MeteorCharredChanceFactor` times as common in Charred land). The bowl is cut dry, so in a Dynamic world a crater
   whose disc, grown by one column, holds a sea column (`SeaReach.Meets`, verdict cached per rolled crater) is refused:
@@ -1752,7 +1752,7 @@ its depth under its column's top and the column's stored, dithered surface biome
   `mossy_cobblestone` accents at `CaveJungleAccentRate`); the rock behind them stays stone. No echo volume carries it
   (`CaveEchoVolumes`, whose site cache is keyed by seed and profile).
 - **Sub-biomes**: under the echo, MagmaDeep (scorched_hellrock, magma_block accents) at or below
-  `CaveDeepTopY + CaveDeepDriftBlocks * deepDrift`; above it the selector picks Crystal (stone with crystal_block
+  `CaveDeepTopY + CaveDeepDriftBlocks * deepDrift`; above it the selector picks Crystal (stone with sapphire_crystal
   accents), plain or Fungal (fungal_moss floors, fungal_soil ceilings, fungal_glow accents).
 - Nothing at or below `BarrierTopY`, so the barrier and hell are untouched. Every palette block is reused (no new
   content id) and is solid, opaque and occluding; ice, sand, gravel and basalt are deliberately not used.

@@ -1,4 +1,4 @@
 {
   // Every ore block: what a self cast's echo ping outlines through stone.
-  "items": ["block/amethyst_ore", "block/argentite_ore", "block/cassiterite_ore", "block/cinnabar_ore", "block/coal_ore", "block/frostburn_ore", "block/galena_ore", "block/gold_ore", "block/hematite_ore", "block/jade_ore", "block/malachite_ore", "block/vulcanite_ore"]
+  "items": ["block/amethyst_crystal", "block/argentite_ore", "block/cassiterite_ore", "block/cinnabar_ore", "block/coal_ore", "block/frostburn_ore", "block/galena_ore", "block/gold_ore", "block/hematite_ore", "block/jade_crystal", "block/malachite_ore", "block/vulcanite_ore"]
 }

@@ -36,6 +36,9 @@ public static class SaveNames
     private static readonly Dictionary<string, string> RenamedBlocks = new(StringComparer.Ordinal)
     {
         ["flower"] = "rose",
+        ["crystal_block"] = "sapphire_crystal",
+        ["amethyst_ore"] = "amethyst_crystal",
+        ["jade_ore"] = "jade_crystal",
     };
 
     // Items that were renamed, by the name older saves still hold: a stack saved under one resolves to the item's

@@ -584,7 +584,7 @@ so a partly built island can show a seam at an edited chunk's border (`SkyGround
 its plants, vine rate and tree species with its chance: the **meadow** is grass over dirt over stone with
 tall grass and flowers (`MeadowPlantRate`), sparse vines and the broad `sky_oak` (`sky_oak_log` wearing the
 oak's bark, `sky_oak_leaves`); the **frost highland** is `frost_grass` (frosted turf) over `permafrost`
-over `frost_stone`, one top cell in `FrostCrystalRate` a `crystal_block` outcrop, `frost_fern`s, thicker
+over `frost_stone`, one top cell in `FrostCrystalRate` a `sapphire_crystal` outcrop, `frost_fern`s, thicker
 vines and the `crystal_tree` (`crystal_log` under a cone of `crystal_leaves`, cutout, glowing pale cyan at
 7 in a sixth palette slot). The small flora is part of the island's one column rule (`SkyFlora.BlockAt`,
 read by `SkyIslandGenerator.BlockAt` and the stamp alike, so the point query still equals the stamp): the
@@ -655,12 +655,12 @@ recorded in `USER_TODO.md`. `GrainChainTests`, the loopback
 `GameServerTests.ARemoteRightClickOnWaterWetsHeldFlourIntoDough...`; filmed by `visual-examples/bread.json` (the whole
 chain by real clicks in survival, baked in a kiln).
 
-**Spell staffs** (`staff` in the item schema): the **wooden staff** (branches and a crystal block) and
-the **crystal staff** it is upgraded into (the wooden staff, crystal blocks and a copper ring), a
+**Spell staffs** (`staff` in the item schema): the **wooden staff** (branches and a sapphire crystal) and
+the **crystal staff** it is upgraded into (the wooden staff, sapphire crystals and a copper ring), a
 higher tier with more slots and the `advanced` part tag beside `basic`. Their sprites are placeholders recorded in `USER_TODO.md` (`StaffContentTests`, `StaffBindingTests`).
 
-**Spell table** (`spell_table`, four oak planks and a crystal block) is a plain `cube_bottom_top` block
-wearing the crystal block's tile on top and planks elsewhere, made a station by the `spellBuilder`
+**Spell table** (`spell_table`, four oak planks and a sapphire crystal) is a plain `cube_bottom_top` block
+wearing the sapphire crystal's tile on top and planks elsewhere, made a station by the `spellBuilder`
 flag alone (no block entity). A right-click with a staff in hand opens the circle screen
 (`App/ArcanaInput`, `UI/Circle/`, `CircleScreenRenderer`), client-side only; without a
 staff a toast asks for one. See "The circle screen" in `arcana.md` for the screen

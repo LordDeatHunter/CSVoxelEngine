@@ -1,7 +1,7 @@
 {
   "title": "Potentia",
   "description": "Raw force hides in what breaks or pierces: more power, a burst on hit, a wider reach.",
-  "icon": "block/crystal_block",
+  "icon": "block/sapphire_crystal",
   "pos": [18.5, 8],
   "parents": ["arcana_first_study"],
   "requirements": [

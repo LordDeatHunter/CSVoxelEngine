@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 Y = 100            # platform level
 steps = []
@@ -22,7 +23,7 @@ for x in range(-7, 8):
 for x, b in [(-5, "torch"), (-3, "lamp"), (-1, "blue_lamp"), (1, "lantern"), (3, "torch"), (5, "volcanic_chest")]:
     sb(x, Y + 1, -4, b)
 # row 2 (z -7): glowing plants and crystals
-for x, b in [(-5, "glow_mushroom"), (-3, "glow_fern"), (-1, "ember_bloom"), (1, "ember_crystal"), (3, "crystal_block"), (5, "fungal_glow")]:
+for x, b in [(-5, "glow_mushroom"), (-3, "glow_fern"), (-1, "ember_bloom"), (1, "ember_crystal"), (3, "sapphire_crystal"), (5, "fungal_glow")]:
     sb(x, Y + 1, -7, b)
 # a charred log at the row's end: its ember cracks glow
 sb(-7, Y + 1, -7, "charred_log")
@@ -94,5 +95,5 @@ body = json.dumps({"steps": steps}, indent=None)
 lines = ["{", header, '  "steps": [']
 lines += ["    " + json.dumps(s) + ("," if i < len(steps) - 1 else "") for i, s in enumerate(steps)]
 lines += ["  ]", "}"]
-open(r"C:/Users/DH/Documents/CodeProjects/OpenGL/CSVoxelEngine/OpenGLTest/visual-examples/bloom.json", "w", newline="\r\n").write("\n".join(lines) + "\n")
+open(Path(__file__).resolve().parent.parent / "OpenGLTest/visual-examples/bloom.json", "w", newline="\r\n").write("\n".join(lines) + "\n")
 print(len(steps), "steps")

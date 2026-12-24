@@ -306,7 +306,7 @@ cave mobs) came after it.
   kill gives one) and the King's Jaw (`item/kings_jaw`, its own pool, dropped by nothing else: the workbench upgrade the
   equipment and accessory recipes need, see "Workbench upgrades" in recipes-and-metalworks.md), half the time the bone
   charm or the crystal staff too, then bones, iron blooms, bronze ingots and,
-  half the time, a crystal block or mana draughts;
+  half the time, a sapphire crystal or mana draughts;
   `SkeletonKingLootTests`) is a `SkeletonKing`
   (`Entities/TowerMobs/`), a `RealmMob` with `IsBoss` and `IsUndead` true (the `undeadDamage` stat applies) and no floating
   healthbar. Its model and skin come from `tools/generate-skeleton-king-model.py` (deterministic, `--check`, using the hell mob

@@ -1480,7 +1480,7 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     /// this and <see cref="CaveCrystalMinValue"/> it stays plain stone.</summary>
     public const float CaveFungalMaxValue = -0.12f;
 
-    /// <summary>One crystal cave face cell in this many is a crystal block.</summary>
+    /// <summary>One crystal cave face cell in this many is a sapphire crystal.</summary>
     public const int CaveCrystalAccentRate = 10;
 
     /// <summary>One jungle cave face cell in this many is mossy cobblestone among the overgrown stone.</summary>

@@ -146,7 +146,7 @@
       "water": 8,
       "gravity": 8
     },
-    "crystal_block": {
+    "sapphire_crystal": {
       "light": 16,
       "mirror": 12,
       "earth": 8,
@@ -239,12 +239,12 @@
       "time": 12,
       "blood": 8
     },
-    "amethyst_ore": {
+    "amethyst_crystal": {
       "earth": 8,
       "light": 12,
       "mirror": 8
     },
-    "jade_ore": {
+    "jade_crystal": {
       "earth": 8,
       "growth": 8,
       "soul": 8

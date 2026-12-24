@@ -169,7 +169,6 @@ MASKS = [
     ("blocks", "glow_mushroom", bluish(40, 90)),
     # Grove masks and glow moss are painted alongside the tiles by generate-grove-tiles.py.
     ("blocks", "ember_bloom", warm(110)),
-    ("blocks", "crystal_block", bright(170)),
     ("blocks", "crystal_log_side", bright(150)),
     ("blocks", "crystal_log_top", bright(150)),
     ("blocks", "charred_log_side", vivid(0.6, 40)),

@@ -4,7 +4,7 @@
   "kind": "citadel",
   "weight": 1,
   "groundLayer": 1,
-  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "c": "crystal_block", "L": "blue_lamp", "w": "cobweb", "F": "oak_fence", "C": {"block": "citadel_chest", "facing": "south"}, "R": {"block": "citadel_vault_chest", "facing": "south"}},
+  "palette": {"b": "stone_bricks", "m": "mossy_cobblestone", "k": "cobblestone", "s": "cobblestone_slab", "c": "sapphire_crystal", "L": "blue_lamp", "w": "cobweb", "F": "oak_fence", "C": {"block": "citadel_chest", "facing": "south"}, "R": {"block": "citadel_vault_chest", "facing": "south"}},
   "layers": [
     [
       "kbkbkbkbk",

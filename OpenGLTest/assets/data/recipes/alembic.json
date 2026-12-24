@@ -5,6 +5,6 @@
   "ingredients": [
     { "item": "item/bronze_plate", "count": 6 },
     { "item": "block/glass", "count": 3 },
-    { "item": "block/crystal_block", "count": 1 }
+    { "item": "block/sapphire_crystal", "count": 1 }
   ]
 }

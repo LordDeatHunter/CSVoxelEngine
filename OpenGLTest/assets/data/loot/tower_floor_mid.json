@@ -29,7 +29,7 @@
         { "item": "item/cloud_shard" },
         { "item": "item/acorn" },
         { "item": "item/slimeball" },
-        { "item": "block/crystal_block" },
+        { "item": "block/sapphire_crystal" },
         { "item": "item/mana_draught", "weight": 2 }
       ]
     }

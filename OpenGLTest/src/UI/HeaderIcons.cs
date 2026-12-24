@@ -26,7 +26,7 @@ public static class HeaderIcons
     public static readonly IReadOnlyDictionary<string, string> Sections = new Dictionary<string, string>
     {
         ["Display"] = "glass",
-        ["Quality"] = "crystal_block",
+        ["Quality"] = "sapphire_crystal",
         ["Graphics"] = "blue_lamp",
         ["Gameplay"] = "item/primitive_pickaxe",
         ["Water"] = "item/water_bucket",

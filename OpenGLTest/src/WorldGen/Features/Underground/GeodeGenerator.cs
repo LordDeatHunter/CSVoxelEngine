@@ -20,7 +20,7 @@ public static class GeodeGenerator
 
     static GeodeGenerator()
     {
-        CrystalBlock = ContentRegistry.RequireBlock("crystal_block").Id;
+        CrystalBlock = ContentRegistry.RequireBlock("sapphire_crystal").Id;
         StoneBlock = ContentRegistry.RequireBlock("stone").Id;
     }
 

@@ -183,7 +183,7 @@ public sealed class MiningTests
     public void TheCaveOresGateByTheirDepth()
     {
         // Crystal and fungal sit above the magma-touched deep: copper opens them, the deep's cinnabar waits for iron.
-        foreach (var ore in new[] { "amethyst_ore", "jade_ore" })
+        foreach (var ore in new[] { "amethyst_crystal", "jade_crystal" })
         {
             Assert.False(Mining.CanMine(BlockOf(ore), ItemOf("tin_pickaxe")), ore);
             Assert.True(Mining.CanMine(BlockOf(ore), ItemOf("copper_pickaxe")), ore);

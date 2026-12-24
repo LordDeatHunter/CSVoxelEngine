@@ -77,7 +77,14 @@ public sealed class WorldGenProfileIdentityTests
         writer.Write(column.MaxWaterLevel);
     });
 
-    private static string? FrozenName(string? name) => name == "rose" ? "flower" : name;
+    private static string? FrozenName(string? name) => name switch
+    {
+        "rose" => "flower",
+        "sapphire_crystal" => "crystal_block",
+        "amethyst_crystal" => "amethyst_ore",
+        "jade_crystal" => "jade_ore",
+        _ => name,
+    };
 
     // Names survive a content registry reorder; numeric block ids do not. A block renamed since the freeze is written under
     // the name it had then.

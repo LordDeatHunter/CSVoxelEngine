@@ -148,7 +148,7 @@ public sealed class CaveMobManager : RealmMobManager<CaveMob>
         _magmabornType = magmabornType;
         _spiderType = spiderType;
         _broodmotherType = broodmotherType;
-        _shardItemId = ContentRegistry.RequireBlock("crystal_block").Id;
+        _shardItemId = ContentRegistry.RequireBlock("sapphire_crystal").Id;
         _silkItemId = ContentRegistry.RequireItem("spider_silk").Id;
         _stingerItemId = ContentRegistry.RequireItem("scorpion_stinger").Id;
         _boltItemId = ContentRegistry.RequireItem("ember_shard").Id;

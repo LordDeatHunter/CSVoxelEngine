@@ -24,7 +24,7 @@
       "chance": 0.4,
       "rolls": 1,
       "entries": [
-        { "item": "block/crystal_block" },
+        { "item": "block/sapphire_crystal" },
         { "item": "item/slimeball" },
         { "item": "item/mana_draught", "weight": 2 }
       ]

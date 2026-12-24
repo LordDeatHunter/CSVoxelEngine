@@ -36,8 +36,8 @@ public static class CaveOres
     {
         Reseed();
         RockBlock = ContentRegistry.RequireBlock("stone").Id;
-        Ores[(int)CaveBiome.Crystal] = ContentRegistry.RequireBlock("amethyst_ore").Id;
-        Ores[(int)CaveBiome.Fungal] = ContentRegistry.RequireBlock("jade_ore").Id;
+        Ores[(int)CaveBiome.Crystal] = ContentRegistry.RequireBlock("amethyst_crystal").Id;
+        Ores[(int)CaveBiome.Fungal] = ContentRegistry.RequireBlock("jade_crystal").Id;
         Ores[(int)CaveBiome.MagmaDeep] = ContentRegistry.RequireBlock("cinnabar_ore").Id;
         Thresholds[(int)CaveBiome.Crystal] = WorldGenerationConfig.CaveAmethystThreshold;
         Thresholds[(int)CaveBiome.Fungal] = WorldGenerationConfig.CaveJadeThreshold;

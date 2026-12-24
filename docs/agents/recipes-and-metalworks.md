@@ -345,8 +345,8 @@ armor pieces are gone (`SaveNames.RenamedItems` loads a held `hot_steel_<piece>`
 fewer than the set below it); the chain, `copper_hammer` and `hot_steel_chain` sprites: `hot_steel_chain`,
 `copper_hammer` and `copper_hammer_head` are placeholders from `tools/generate-gear-recipes-sprites.py` (USER_TODO.md).
 
-**The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each: `amethyst_ore` in crystal
-caves and `jade_ore` in fungal caves (copper pickaxe and up), which drop themselves, and `cinnabar_ore` in the
+**The cave ores** (`CaveOres`, CB-2) are three ores found only in one cave sub-biome each: `amethyst_crystal` in crystal
+caves and `jade_crystal` in fungal caves (copper pickaxe and up), which drop themselves, and `cinnabar_ore` in the
 magma-touched deep (iron pickaxe; `MiningTests.TheCaveOresGateByTheirDepth`), which drops the `cinnabar` mineral
 (`loot/cinnabar_ore.json`, one a block, as the metal ores drop their chunks; the magmaborn and the magma ruin's chest give
 the mineral too, never the ore block: `CinnabarTests`). They have no use yet.

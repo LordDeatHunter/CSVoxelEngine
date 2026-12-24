@@ -43,8 +43,8 @@ holds one whole spell recipe: the `StaffComponent` on its `ItemStack` carries th
 binds only a recipe that `SpellRecipe.Compile` finds valid against the staff's tags (so a tier gates its
 parts by tag), plus `Clear`, `Cycle` (wraps both ways) and `Select`; `MG-4` cycles and selects in
 play, and `MG-7` binds at the spell table. Two staffs ship: the wooden staff (tier 1, 2 slots, `basic`; two sticks
-and a crystal block) and the crystal staff (tier 2, 4 slots, `basic` and `advanced`; the wooden staff,
-two crystal blocks and a copper ingot); no `advanced` part ships yet. Bindings are saved as
+and a sapphire crystal) and the crystal staff (tier 2, 4 slots, `basic` and `advanced`; the wooden staff,
+two sapphire crystals and a copper ingot); no `advanced` part ships yet. Bindings are saved as
 `ToolData.Staff` in `player.json` by part key, re-bound on load against this run's parts (what no longer
 binds is dropped with a warning), and ride the inventory snapshot in the same shape (no protocol bump).
 Crafting consumes the least-bound staff first. Known gap: a dropped staff loses its spells, like a
@@ -108,7 +108,7 @@ does nothing); bolts never hit players; a frostburned body standing over lava cr
 `MG-6` shipped: `Magic/CastRisk` holds the pure rules. A cast rolls its recipe's fizzle chance (`SpellCaster.FizzleRoll`, authoritative only) after the mana is billed; a fizzle still counts as a cast but fires no effect and backfires on the caster for `SpellConfig.BackfireShare` of max health scaled by the chance (at least 1, none in creative) as a `DamageSource.Magic` blow ("was killed by their own spell"); a server marks the status dirty. Both rules take a `resistance` (0..1) that gear will feed (`MG-14`); nothing sets it yet. Self-applied fire and frost already hurt the caster through the `self` shape (`MG-4b`). The 0.3 backfire share is a first guess.
 
 `MG-7` shipped: the `spell_table` block is JSON only (the `spellBuilder` flag, no block entity; four oak
-planks and a crystal block). Its right-click is claimed in the right-click chain after the other stations
+planks and a sapphire crystal). Its right-click is claimed in the right-click chain after the other stations
 and before the staff cast (`BlockInteractions.TryOpenSpellTable`, outcome `RightClickOutcome.SpellTable`,
 no side effect, so the server's replay of the `Use` intent changes nothing); a block in hand places
 against it. BIND and CLEAR go through the `BindStaffSlot` / `ClearStaffSlot` inventory actions (protocol
@@ -126,7 +126,7 @@ that no longer resolves is dropped into the codec's one warning. `Player/SavedPl
 and a server's players) imports the inventory and sizes the pool before the saved mana is restored, so a
 grown pool is not clamped down. What teaches is now a study in the codex (`Magic/CodexStudy`), not a scroll.
 
-`MG-9` shipped: an item with `use.action: "restore_mana"` and a `restoresMana` share in (0, 1] (`ItemLoader.ParseRestoresMana`) is a `RestoreManaItem`, the `heal` pattern: a use refills that share of the pool through `PlayerMana.TryRestore` (never past the max), spends one unit (creative none) and is refused, and kept, at a full pool; a server restores the sending player and marks the status dirty. The `mana_draught` (40 percent, a 1 s timed use; one crystal block and one cotton) is the one item; its tooltip says what it restores. There is no `P-47` shared-reagent hook yet, since nothing needs it. The 40 percent is a first guess.
+`MG-9` shipped: an item with `use.action: "restore_mana"` and a `restoresMana` share in (0, 1] (`ItemLoader.ParseRestoresMana`) is a `RestoreManaItem`, the `heal` pattern: a use refills that share of the pool through `PlayerMana.TryRestore` (never past the max), spends one unit (creative none) and is refused, and kept, at a full pool; a server restores the sending player and marks the status dirty. The `mana_draught` (40 percent, a 1 s timed use; one sapphire crystal and one cotton) is the one item; its tooltip says what it restores. There is no `P-47` shared-reagent hook yet, since nothing needs it. The 40 percent is a first guess.
 
 `MG-10` shipped: cast feedback, cosmetic only. The cast gesture is `Player/Posing/CastMotion` (pure shape
 functions of the cast clock: a quick raise of the staff, a snapping thrust forward with a small lean, a

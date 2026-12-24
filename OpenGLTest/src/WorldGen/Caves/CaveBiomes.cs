@@ -92,7 +92,7 @@ public static class CaveBiomes
         Palettes[(int)CaveBiome.DesertEcho] = new CaveBiomePalette(
             Stone: sandstone, Wall: sandstone, Floor: sandstone, Ceiling: sandstone, Accent: sandstone, AccentRate: 0);
         Palettes[(int)CaveBiome.Crystal] = new CaveBiomePalette(
-            Stone: stone, Wall: stone, Floor: stone, Ceiling: stone, Accent: Block("crystal_block"),
+            Stone: stone, Wall: stone, Floor: stone, Ceiling: stone, Accent: Block("sapphire_crystal"),
             AccentRate: WorldGenerationConfig.CaveCrystalAccentRate);
         Palettes[(int)CaveBiome.Fungal] = new CaveBiomePalette(
             Stone: stone, Wall: stone, Floor: Block("fungal_moss"), Ceiling: Block("fungal_soil"),

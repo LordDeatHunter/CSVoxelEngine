@@ -1,0 +1,11 @@
+{
+  // Sapphire, the gem that lines geodes, breaks out of crystal caves and stands on the frost highland. The gems share
+  // one crystal look: the same tile in the gem's own colors (tools/generate-gem-crystals.py), a glimmer brightest at the
+  // lit tips, the shine and the sound. Shiny through the material path, which is keyed by this tile.
+  "name": "Sapphire Crystal",
+  "model": { "parent": "block/cube_all", "textures": { "all": "sapphire_crystal" } },
+  "emissive": 0.8,
+  "material": { "metallic": 0.5, "roughness": 0.25, "normalStrength": 1.0 },
+  "sfx": "hit_glass",
+  "hardness": 4
+}

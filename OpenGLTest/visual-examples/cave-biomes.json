@@ -11,7 +11,7 @@
   // seed (the first open cave whose floor lies in that biome, scanning out from the origin; an echo spot
   // only in a chunk column wholly of its surface biome, so its views stay inside the echo):
   //   Fungal      (3.5, -219.38, 3.5)       fungal moss floors, fungal soil ceilings, teal fungal glow
-  //   Crystal     (-12.5, -263.38, -8.5)    plain stone walls studded with crystal blocks
+  //   Crystal     (-12.5, -263.38, -8.5)    plain stone walls studded with sapphire crystals
   //   MagmaDeep   (-12.5, -264.38, -12.5)   scorched hellrock walls and floors with glowing magma blocks
   //   DesertEcho  (195.5, -59.38, 138.5)    a desert column's cave in sandstone
   //   FrozenEcho  (-572.5, -19.38, -572.5)  a frozen column's cave in frost stone over permafrost floors

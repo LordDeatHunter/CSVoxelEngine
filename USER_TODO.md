@@ -538,15 +538,13 @@ The gate and altar top are made by `tools/generate-tower-lock-textures.py`: re-r
 
 ### Cave biome ores
 
-All three made by `tools/generate-cave-ore-textures.py` as palette swaps of `malachite_ore.png` (its
-brown matrix kept, its six green mineral shades repainted by luminance rank, the way `cassiterite_ore.png`
-recolors it): re-running puts the placeholders back (`--check` compares), so remove or repoint that
-generator with the replacement. Each must stay 32x32, fully opaque and tileable (a `cube_all`
-block), and its own tile: the block's reflective `material` is keyed per tile, so a shared tile
-would share it.
+The gem crystals share one pattern, colored per gem: `tools/generate-gem-crystals.py` draws them in Pixel Composer and
+keeps the graph in `tools/pixel-composer/gem-crystals.pxc`, so a change of form or palette there reaches every gem. Each
+must stay 32x32, fully opaque and tileable (a `cube_all` block), and its own tile: the block's reflective `material` is
+keyed per tile, so a shared tile would share it.
 
-- [ ] **Amethyst ore** — `amethyst_ore.png`, the crystal caves' exclusive ore (violet).
-- [ ] **Jade ore** — `jade_ore.png`, the fungal caves' exclusive ore (pale green).
+- [ ] **Gem crystals** — `sapphire_crystal.png`, `amethyst_crystal.png`, `jade_crystal.png` and their glow masks of the
+  same names under `blocks_emissive/` (a glimmer, brightest at the lit tips).
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
 - [ ] **Cinnabar** — `items/cinnabar.png` (32x32), the mineral the ore drops, from `tools/generate-cinnabar-sprite.py`: a
   cluster of five blocky crystals in the build of the ore chunks (`items/galena_ore.png`), one-texel outline in the
@@ -566,7 +564,7 @@ crystal leaves); how strongly each glows is the block's `emissive` JSON.
 - [ ] **Glow mushroom cap** — `glow_mushroom.png`.
 - [ ] **Glow moss and fungal cap specks** — `glow_moss.png`, `fungal_cap.png`.
 - [ ] **Ember bloom head** — `ember_bloom.png`.
-- [ ] **Crystal shards and streaks** — `crystal_block.png`, `crystal_log_side.png`, `crystal_log_top.png`.
+- [ ] **Crystal streaks** — `crystal_log_side.png`, `crystal_log_top.png`.
 - [ ] **Magma cracks** — `magma_block.png`.
 - [ ] **Charred log embers** — `charred_log_side.png`, `charred_log_top.png` (the red cracks).
 - [ ] **Tower altar gems** — `tower_altar_top.png`.

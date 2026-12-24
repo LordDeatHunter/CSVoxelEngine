@@ -1,7 +1,7 @@
 {
   // The spell table (MG-7): right-clicking it with a staff in hand opens the spell builder,
   // where spell parts are put together and bound to the staff's slots. Crafted from planks
-  // and a crystal block (recipes/spell_table.json). A crystal dial on a wooden pedestal.
+  // and a sapphire crystal (recipes/spell_table.json). A crystal dial on a wooden pedestal.
   // The spellBuilder flag needs no block entity or state.
   "name": "Spell Table",
   "description": "Right-click it with a staff in hand to put spells together and bind them to the staff.",

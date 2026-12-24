@@ -44,7 +44,7 @@ public static class SkyBiomes
             Tree: TreeSpeciesRegistry.Require("sky_oak"), TreeChance: SkyIslandConfig.MeadowTreeChance);
         LegacyPalettes[(int)SkyBiome.FrostHighland] = new SkyIslandPalette(
             Top: Block("frost_grass"), Soil: Block("permafrost"), Core: Block("frost_stone"),
-            SoilDepth: SkyIslandConfig.IslandSoilDepth, Sparkle: Block("crystal_block"), SparkleRate: SkyIslandConfig.FrostCrystalRate,
+            SoilDepth: SkyIslandConfig.IslandSoilDepth, Sparkle: Block("sapphire_crystal"), SparkleRate: SkyIslandConfig.FrostCrystalRate,
             Plants: [Block("frost_fern")], PlantRate: SkyIslandConfig.FrostPlantRate,
             VineRate: SkyIslandConfig.FrostVineRate,
             Tree: TreeSpeciesRegistry.Require("crystal_tree"), TreeChance: SkyIslandConfig.FrostTreeChance);

@@ -9,7 +9,7 @@
         { "item": "item/mana_draught", "weight": 4, "count": { "min": 1, "max": 2 } },
         { "item": "item/cloud_shard", "weight": 2 },
         { "item": "item/acorn", "weight": 2 },
-        { "item": "block/crystal_block", "weight": 2 }
+        { "item": "block/sapphire_crystal", "weight": 2 }
       ]
     },
     {
