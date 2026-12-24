@@ -45,6 +45,10 @@ internal static class ChamberThemes
         // The drop is dug first, so every form after it keeps clear of the hole
         var sink = picked.IndexOf(ChamberTheme.Sinkhole);
         if (sink > 0) (picked[0], picked[sink]) = (picked[sink], picked[0]);
+        // Then the pillars, which need the most floor: the smaller forms fill in round them
+        var pillars = picked.FindIndex(t => t is ChamberTheme.PillarHall or ChamberTheme.BrokenPillars);
+        var first = sink >= 0 ? 1 : 0;
+        if (pillars > first) (picked[first], picked[pillars]) = (picked[pillars], picked[first]);
         return picked.ToArray();
     }
 

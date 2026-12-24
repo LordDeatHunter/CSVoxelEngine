@@ -126,11 +126,13 @@ internal sealed class FormRoom
     /// Whether a floor form of <paramref name="radius"/> may stand at (x, z): inside the main dome
     /// (<paramref name="wall"/> its largest share of the radius), clear of the lanes, the clear patches, the shafts, the
     /// lower floors and every form already standing, with <paramref name="gap"/> to walk between.
+    /// Inside <paramref name="openLanes"/> of the radius the lanes do not count (a form one can walk round).
     /// </summary>
-    public bool FloorFree(float x, float z, float radius, float wall = 0.9f, float gap = 1.5f)
+    public bool FloorFree(float x, float z, float radius, float wall = 0.9f, float gap = 1.5f, float openLanes = 0f)
     {
-        if (ShareAt(x, z) + radius / Main.Rz > wall) return false;
-        if (OnLane(x, z, radius * 0.7f + 0.5f)) return false;
+        var share = ShareAt(x, z);
+        if (share + radius / Main.Rz > wall) return false;
+        if (share >= openLanes && OnLane(x, z, radius * 0.7f + 0.5f)) return false;
         if (Overlaps(_clear, x, z, radius)) return false;
         if (Overlaps(_floorTaken, x, z, radius + gap)) return false;
         return !OverLowerFloor(x, z, radius);

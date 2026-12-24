@@ -12,7 +12,13 @@ public static class ChamberFormConfig
     public const float FourthThemeRadius = 30f;
 
     /// <summary>A great hall or any chamber this wide always takes a pillar theme.</summary>
-    public const float AlwaysPillarRadius = 24f;
+    public const float AlwaysPillarRadius = 16f;
+
+    /// <summary>
+    /// The share of the room's radius inside which a pillar may stand on a passage's line: one can walk round it there,
+    /// so only the lanes' outer ends, at the mouths, stay clear.
+    /// </summary>
+    public const float PillarOpenLaneShare = 0.6f;
 
     /// <summary>Forms per theme: one per this much floor area (blocks squared) at a density of 1, and the most.</summary>
     public const float FormArea = 260f;

@@ -155,8 +155,8 @@ internal sealed class PillarForm : ChamberForm
             }
             default:
             {
-                var count = room.Count(0.35f, 2);
-                for (var i = 0; i < count * 2; i++)
+                var count = room.Count(0.6f, 3);
+                for (var i = 0; i < 40; i++)
                 {
                     var (x, z) = room.Point(0f, 0.8f);
                     if (TryPillar(room, style, x, z, rng.NextFloat(0.6f, 1.2f)) > 0f && --count == 0) break;
@@ -194,7 +194,7 @@ internal sealed class PillarForm : ChamberForm
             style.Twist * rng.NextFloat(0.7f, 1.3f), twin ? rng.NextFloat(0.55f, 0.85f) : 0f, stump, tooth, rng.NextULong());
         var foot = spec.Footprint + spec.TwinSpread * spec.Waist;
         // A crowded spot takes a slimmer pillar before it takes none
-        while (!room.FloorFree(x, z, foot, 0.94f, 2f))
+        while (!room.FloorFree(x, z, foot, 0.94f, 2f, ChamberFormConfig.PillarOpenLaneShare))
         {
             if (spec.Waist * 0.75f < ChamberFormConfig.PillarMinWaist) return 0f;
             spec = spec with { Waist = spec.Waist * 0.75f };

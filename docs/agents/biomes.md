@@ -2043,7 +2043,8 @@ PR13 comment345 verification: `visual-examples/cave-comment345.json` (seed1337, 
 ## Landforms
 
 What stands inside a cave chamber (`WorldGen/Chambers/Forms/`, tuning `ChamberFormConfig`). `ChamberThemes.Pick` gives a
-room one theme, two from radius 12, three from 20, four from 30, and a pillar theme from 24. The **lead** theme is drawn
+room one theme, two from radius 12, three from 20, four from 30, and a pillar theme from 16 (`AlwaysPillarRadius`; pillars are placed
+right after a sinkhole and inside `PillarOpenLaneShare` may stand on a passage's line). The **lead** theme is drawn
 from the candidate's own hash by its cave biome's weights (`ChamberThemes.BiomeOf`: the sub-band biome, else the echo of
 the surface: crystal favors spires and shards, fungal tables and terraces, the magma deep broken pillars, arches,
 bridges and basalt columns, frozen curtains, desert stacks and breakdown) and never repeats a lead any fitting neighbor
