@@ -2485,6 +2485,43 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
+    public void ARemoteSmithsPickOfThePlateOverItsMetalsOtherWorkIsWhatTheServerForges()
+    {
+        using var client = Connect("Smith");
+        var arena = PrepareArena(client.Server!.Value.Spawn);
+        var anvil = ContentRegistry.RequireBlock("anvil");
+        var cell = arena.Front;
+        SetCell(cell, anvil.Id);
+        Assert.True(_world.Interactions.TryTrackWorkStationAt(cell, out _));
+        // A plate whose metal is also worked into something else, so the stack alone does not say what to make
+        var forge = ContentRegistry.WorkRecipes.Where(r => r.Station == anvil.WorkStation!.Recipes).ToList();
+        var recipe = forge.First(r => ContentRegistry.IsInTag("metal_plates", r.ResultId) && r.ExtraId == 0
+                                      && forge.Any(o => o.InputId == r.InputId && o.ResultId != r.ResultId));
+        for (var i = 0; i < recipe.InputCount; i++)
+            Assert.True(_world.Smithing.WorkStations.TryStack(cell, recipe.InputId));
+        var station = _world.Smithing.WorkStations.StateAt((int)cell.X, (int)cell.Y, (int)cell.Z)!;
+
+        var hammer = ContentRegistry.RequireItem("bronze_hammer");
+        GrantAsSurvival(client, hammer.Id, 1);
+        Assert.True(AwaitResult(client, SendWorld(client, WorldIntent.Forge(arena.Eye, arena.AimAtFront, cell, recipe.ResultId))));
+        Assert.Equal(recipe.ResultId, station.SelectedResultId);
+
+        var gap = Mining.HitGapSeconds(hammer);
+        var sw = Stopwatch.StartNew();
+        while (station.InputCount > 0 && sw.Elapsed.TotalSeconds < 60)
+        {
+            AwaitResult(client, SendWorld(client, WorldIntent.Hammer(arena.Eye, arena.AimAtFront, cell)));
+            for (var waited = 0.0; waited < gap + 0.1; waited += 0.25)
+                Tick(0.25);
+        }
+        Assert.Equal(0, station.InputCount);
+        // The plate and nothing else of that metal came off the anvil: lying on it, or already in the smith's pack
+        int Made(ushort id) => _world.Drops.Where(d => d.BlockId == id).Sum(d => d.Count) + PlayerOf(client).Inventory.CountFor(id);
+        Assert.Equal(recipe.ResultCount, Made(recipe.ResultId));
+        Assert.All(forge.Where(o => o.InputId == recipe.InputId && o.ResultId != recipe.ResultId), o => Assert.Equal(0, Made(o.ResultId)));
+    }
+
+    [Fact]
     public void APottersTableIsFilledPickedAndShapedBareHandedOnTheServerAndItsPoolReachesTheClient()
     {
         using var client = Connect("Potter");
