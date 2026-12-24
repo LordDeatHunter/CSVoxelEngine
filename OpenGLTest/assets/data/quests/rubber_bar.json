@@ -1,0 +1,10 @@
+{
+  "title": "Bounce Back",
+  "description": "Pour latex from the bucket or the crucible into a fired ingot mold and let it set: a rubber bar. Rubber makes slingshot bands, goggle rims, gloves' palms, pipe gaskets and the mechanical bellows' diaphragm.",
+  "icon": "item/rubber_bar",
+  "pos": [0, 3.5],
+  "parents": ["tap_rubber"],
+  "requirements": [
+    { "type": "obtain", "item": "rubber_bar" }
+  ]
+}

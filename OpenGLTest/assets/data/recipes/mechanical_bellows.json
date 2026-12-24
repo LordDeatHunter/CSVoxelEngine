@@ -6,6 +6,8 @@
     { "item": "block/bellows", "count": 1 },
     { "item": "item/steel_spring", "count": 1 },
     { "item": "block/shaft", "count": 1 },
-    { "item": "item/steel_plate", "count": 2 }
+    { "item": "item/steel_plate", "count": 2 },
+    // The bag's rubber diaphragm: an old leather bag would not stand the machine's pace
+    { "item": "item/rubber_bar", "count": 1 }
   ]
 }

@@ -1,0 +1,12 @@
+{
+  // Leather gloves palmed with rubber instead of slime (grippy_gloves.json) and stitched with spider silk
+  "result": "item/grippy_gloves",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/leather_gloves", "count": 1 },
+    { "item": "item/rubber_bar", "count": 1 },
+    { "item": "item/spider_silk", "count": 2 }
+  ]
+}

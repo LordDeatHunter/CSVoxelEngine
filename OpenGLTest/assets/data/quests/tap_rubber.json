@@ -1,0 +1,11 @@
+{
+  "title": "Milk of the Jungle",
+  "description": "Rubber trees grow in the jungle: slender, pale and mottled, with their crowns held high. A mature trunk shows dark tap holes. Make a sap extractor from a copper ring and a branch, hold a bucket or a crucible in your offhand and hold right-click on a hole: latex trickles in. A drained hole fills again over about a day.",
+  "icon": "item/sap_extractor",
+  "pos": [-5, 6],
+  "parents": ["copper"],
+  "requirements": [
+    { "type": "craft", "item": "sap_extractor" },
+    { "type": "obtain", "item": "latex_bucket" }
+  ]
+}

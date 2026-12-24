@@ -1,0 +1,10 @@
+{
+  // Copper pipe sealed with rubber gaskets instead of glass (gas_pipe.json), and more of it from the same plates
+  "result": "block/gas_pipe",
+  "station": "block/workbench",
+  "count": 12,
+  "ingredients": [
+    { "item": "item/copper_plate", "count": 3 },
+    { "item": "item/rubber_bar", "count": 1 }
+  ]
+}
