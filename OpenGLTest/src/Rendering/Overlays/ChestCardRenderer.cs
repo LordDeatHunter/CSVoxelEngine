@@ -100,7 +100,7 @@ internal sealed class ChestCardRenderer
     private void DrawRow(UiRect row, int index, ChestSlot slot, UiRect list, float time, float headingDegrees)
     {
         var rarity = Rarities.Of(slot.Id, slot.Instance);
-        _ui.Panel.DrawEntryRow(row, list, index, slot.Id, ChestView.NameOf(slot),
+        _ui.Panel.DrawEntryRow(row, list, index, slot.Id, slot.Name,
             slot.Instance != null ? "" : slot.Count.ToString(), false, false, headingDegrees, time, rarity,
             RarityStyle.Of(rarity).AccentOr(SlotBorderColor));
     }

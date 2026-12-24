@@ -77,6 +77,9 @@ public sealed class ChestServerTests : IDisposable
         /// <summary>The newest station snapshot, whole (it ends with the chests that stand open).</summary>
         public byte[]? Stations;
 
+        /// <summary>The newest matches for its magnifying glass, or null before any.</summary>
+        public HashSet<(int X, int Y, int Z)>? Matches;
+
         public void Drain(NetworkClient client)
         {
             while (client.Inbound.TryDequeue(out var payload))
@@ -125,6 +128,7 @@ public sealed class ChestServerTests : IDisposable
                     reader.ReadInt();
                     Inventory = InventoryNetCodec.Decode(reader.ReadBytes());
                 }
+                if (message == NetMessage.ChestFilterMatches) Matches = ChestNetCodec.ReadMatches(reader);
                 if (message != NetMessage.ChestContents) continue;
                 var read = ChestNetCodec.ReadContents(reader);
                 Contents = read?.Contents;
@@ -464,6 +468,24 @@ public sealed class ChestServerTests : IDisposable
         Assert.Equal(den, _world.GetChunkManager().GetBlockGlobal(placed.X, placed.Y, placed.Item3));
         Open(a, placed);
         Assert.True(_inboxes[a].Contents!.IsEmpty);
+    }
+
+    [Fact]
+    public void AGlassHolderHearsWhichChestsMatchAndWhenThatChanges()
+    {
+        var a = Connect("Alice");
+        var b = Connect("Bob");
+        var cell = PlaceChest(a);
+        Open(b, cell);
+        var glass = ContentRegistry.RequireItem("magnifying_glass").Id;
+        PlayerOf(a).Inventory.Add(glass);
+        Assert.True(PlayerOf(a).Inventory.PickBlock(glass));
+
+        Send(a, NetMessage.ChestFilterTerm, w => w.Write("flint"));
+        TickUntil(() => _inboxes[a].Matches is { Count: 0 }, "the search was never answered");
+        ChestTransfer.Place(_world.Chests.Peek(cell.X, cell.Y, cell.Z)!, Flint, 1);
+        TickUntil(() => _inboxes[a].Matches!.Contains(cell), "the new match never arrived");
+        Assert.Null(_inboxes[b].Matches);
     }
 
     [Fact]

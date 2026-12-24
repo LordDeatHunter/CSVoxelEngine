@@ -300,7 +300,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     WorkStations/              # the work station on the anvil and the fleshing beam: stack, offer, pick or auto-pick, hits,
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
-                               #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests)
+                               #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests),
+                               #   the magnifying glass's dark chests (ChestFilterTests)
     Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
                                #   natural spawns refused inside (PyramidManagerTests)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
@@ -606,6 +607,7 @@ tools/                                # asset generators: models, animation clip
                                       #   tiles, cut from the user's items/apple.png; USER_TODO.md
   generate-papyrus-art.py             # placeholder papyrus plant tiles, papyrus, papyrus paper and waystone scroll icons; USER_TODO.md; --check
   generate-wooden-bucket-art.py       # placeholder wooden bucket icons, empty and full, recolored from the iron ones; USER_TODO.md; --check
+  generate-magnifying-glass-art.py    # placeholder magnifying glass icon; USER_TODO.md; --check
   generate-date-art.py                # placeholder date icon and hanging_dates cross tile (7 browns, 4 oranges); USER_TODO.md; --check
   generate-tamed-map-icon.py          # placeholder tamed animal map icon (ui/map/tamed.png, a paw print); USER_TODO.md; --check
   generate-wildlife-item-sprites.py   # placeholder dragonfly wing sprite; --check

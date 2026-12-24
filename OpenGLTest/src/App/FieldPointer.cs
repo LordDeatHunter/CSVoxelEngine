@@ -4,6 +4,7 @@ using Silk.NET.Input;
 using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI.Chest;
+using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -16,12 +17,12 @@ namespace VoxelEngine.App;
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
 /// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
-/// the waystone screen's rename and search fields and a sign's lines. The click-up focus rules stay where they were.
+/// the waystone screen's rename and search fields, a sign's lines and the magnifying glass's search. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
 internal sealed class FieldPointer(InputManager inputManager, RenderManager renderManager, MainMenuController menu,
     ChatView chatView, InventoryView inventoryView, PauseMenuView pauseMenuView, WaystoneView waystoneView,
-    SignView signView, TextFieldKeys textKeys)
+    SignView signView, ChestFilterView chestFilterView, TextFieldKeys textKeys)
 {
     private TextFieldState? _field;
     private Vector2 _center;
@@ -66,6 +67,12 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
                 signView.Focus(line);
                 var box = SignLayout.Field(line, ui.ScreenSize);
                 Begin(signView.Focused, box.Center, box.Size, position);
+                return;
+            }
+            case AppScreen.Playing when chestFilterView.IsOpen && !pauseMenuView.IsOpen:
+            {
+                var box = ChestFilterLayout.Field(ui.ScreenSize);
+                if (box.Contains(ui.ToCanvas(position))) Begin(chestFilterView.Field, box.Center, box.Size, position);
                 return;
             }
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen && ActiveWorld is { } world:

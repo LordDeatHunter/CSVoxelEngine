@@ -286,7 +286,8 @@ every change; version 51, see "Quests (U-15)"; version 52 ends the station snaps
 `WaystoneRows` (a player's registry rows) and `WaystoneOpened` (what a waystone activation came to; `WaystoneNetCodec`,
 see "Waystones on a server"), and the sign messages `SignWrite` (a client's writing) and `SignTexts` (every written sign;
 `SignNetCodec`, version 180, the alignment 181, see "Signs" in `player-systems.md`), and `ChestStackNearby` (version 182, a
-client's STACK TO NEARBY CHESTS, no payload). The intent protocol came with version 3: a client
+client's STACK TO NEARBY CHESTS, no payload), and the magnifying glass's `ChestFilterTerm` and `ChestFilterMatches` (version
+183, see "Magnifying glass" in `player-systems.md`). The intent protocol came with version 3: a client
 never writes a cell (the old raw `BlockEdit` is retired and refused), every intent carries a
 per-player sequence id, and `InventoryState` carries the id of the newest intent it reflects.
 Version 4 added the status payload of `PlayerStatus`, the

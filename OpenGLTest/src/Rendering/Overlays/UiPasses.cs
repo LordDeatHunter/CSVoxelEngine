@@ -24,6 +24,7 @@ using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
+using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Quests;
@@ -70,13 +71,15 @@ internal sealed class UiPasses
         uint effectMask = 0, CircleScreenView? circle = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
-        FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null)
+        FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null, SignView? sign = null,
+        ChestFilterView? chestFilter = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
         var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
-                      || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true || mapUp;
+                      || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || sign?.IsOpen == true
+                      || chestFilter?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
 
@@ -267,6 +270,16 @@ internal sealed class UiPasses
             {
                 _owner.Ui.SetOverlay(new Vector2(0f, sign.Transition.SlideY), sign.Transition.Alpha);
                 _owner.Ui.Sign.Draw(sign, time);
+                _owner.Ui.ClearOverlay();
+            }
+        }
+        if (chestFilter != null)
+        {
+            chestFilter.Transition.Step(chestFilter.IsOpen, time);
+            if (chestFilter.IsOpen)
+            {
+                _owner.Ui.SetOverlay(new Vector2(0f, chestFilter.Transition.SlideY), chestFilter.Transition.Alpha);
+                _owner.Ui.ChestFilter.Draw(chestFilter, time);
                 _owner.Ui.ClearOverlay();
             }
         }

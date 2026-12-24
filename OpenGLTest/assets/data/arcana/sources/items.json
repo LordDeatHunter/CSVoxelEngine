@@ -346,6 +346,10 @@
       "growth": 4,
       "echo": 8
     },
+    "magnifying_glass": {
+      "light": 8,
+      "metal": 4
+    },
     "waystone_scroll": {
       "echo": 8,
       "air": 8

@@ -596,6 +596,9 @@ internal sealed class ClientSession
             case NetMessage.ChestContents:
                 ApplyChestContents(w, reader);
                 break;
+            case NetMessage.ChestFilterMatches:
+                w.ChestFilter.SetMatches(ChestNetCodec.ReadMatches(reader));
+                break;
             case NetMessage.SignTexts:
                 w.Signs.Replace(SignNetCodec.ReadAll(reader));
                 break;
@@ -810,6 +813,15 @@ internal sealed class ClientSession
         using var writer = new PacketWriter(NetMessage.ChestStackNearby, netClient?.Wire);
         client.Send(writer.ToArray());
         return true;
+    }
+
+    /// <summary>Tells the server what this player's magnifying glass searches for; does nothing when not connected.</summary>
+    internal void SendChestFilterTerm(string term)
+    {
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return;
+        using var writer = new PacketWriter(NetMessage.ChestFilterTerm, client.Wire);
+        writer.Write(term);
+        client.Send(writer.ToArray());
     }
 
     /// <summary>Tells the server this player closed its chest panel; false when not connected.</summary>

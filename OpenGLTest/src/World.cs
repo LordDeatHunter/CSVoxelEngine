@@ -1191,6 +1191,9 @@ public class World
     /// <summary>What is written on the signs (authoritative on a server and in singleplayer, a mirror on a client).</summary>
     public Simulation.Signs.SignManager Signs { get; } = new();
 
+    /// <summary>The local player's magnifying glass: its search term and the chests that hold a match.</summary>
+    internal ChestFilter ChestFilter { get; } = new();
+
     private readonly Simulation.Ingots.GeneratedIngotPiles _generatedIngots = new();
 
     /// <summary>The drop manager, for the interactions that hand an item back as a drop when the pool is full.</summary>
@@ -1498,6 +1501,8 @@ public class World
         Taps.Animate((float)deltaTime, _chunkManager);
         _tapDrips.Update((float)deltaTime, this);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
+        // A client holds no chest contents: its server sends the matches
+        ChestFilter.Update((float)deltaTime, Inventory, chests: null, _chunkManager, Camera.Position);
         // A client owns its own body, so its doors move it; the mobs and drops are the server's to move
         DoorSwings.Update((float)deltaTime);
         DoorPush.PushPlayer(DoorSwings.Active, Camera, _chunkManager);
@@ -1693,6 +1698,7 @@ public class World
         Lanterns.Update((float)deltaTime, _chunkManager, _dropManager);
         Lanterns.UpdateHeld((float)deltaTime, this, _serverMode);
         ChestLids.Update((float)deltaTime, ChestPanel.OpenCell);
+        ChestFilter.Update((float)deltaTime, Inventory, _chests, _chunkManager, Camera.Position);
         // A swinging door moves what stands in its way: the mobs and drops here, and the local body (a server's
         // players move their own, each on its client)
         DoorSwings.Update((float)deltaTime);

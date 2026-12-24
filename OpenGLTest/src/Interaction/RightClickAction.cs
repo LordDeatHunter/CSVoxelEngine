@@ -8,6 +8,7 @@ using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Guard;
+using VoxelEngine.Simulation.Chests;
 using VoxelEngine.Simulation.Tower;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -346,6 +347,12 @@ internal sealed class RightClickAction
         // A chest claims the click like the spell table does: opening it is not a strike and changes nothing here
         if (Interactions.TryOpenChest(maxDistance, player, out var chestCell))
         {
+            // A magnifying glass searches from a chest as from anywhere else, and opens only one its search found
+            if (ChestFilter.IsGlass(player.Inventory.HeldItem) && !(local && _world.ChestFilter.IsMatch(chestCell.BlockCell())))
+            {
+                outcome = RightClickOutcome.ChestFilter;
+                return true;
+            }
             LastContainerCell = chestCell;
             outcome = RightClickOutcome.Container;
             return true;
@@ -407,6 +414,11 @@ internal sealed class RightClickAction
             return true;
         }
         var item = player.Inventory.HeldItem;
+        if (ChestFilter.IsGlass(item))
+        {
+            outcome = RightClickOutcome.ChestFilter;
+            return true;
+        }
         if (item is StaffItem)
         {
             // A staff never places; a server's Use replay (no camera) claims nothing, since casts come as Cast intents

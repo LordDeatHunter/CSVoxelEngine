@@ -1,0 +1,11 @@
+{
+  // A magnifying glass: a pane of glass in a copper rim on a branch
+  "result": "item/magnifying_glass",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/glass_pane", "count": 1 },
+    { "item": "item/copper_ingot", "count": 1 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

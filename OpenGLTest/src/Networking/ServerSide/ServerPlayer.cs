@@ -242,6 +242,12 @@ public sealed class ServerPlayer : IMobTarget
     /// signs' texts only when they moved.</summary>
     public int SignsSent { get; set; } = -1;
 
+    /// <summary>What the player's magnifying glass searches the chests for; empty for nothing.</summary>
+    public string ChestFilterTerm { get; set; } = "";
+
+    /// <summary>The matches the client was last sent for its term, or null when it has none yet.</summary>
+    public HashSet<(int X, int Y, int Z)>? ChestFilterSent { get; set; }
+
     /// <summary>The player's current health, 0..<see cref="PlayerHealth.MaxHealth"/>.</summary>
     public int Health => Status.Health;
 

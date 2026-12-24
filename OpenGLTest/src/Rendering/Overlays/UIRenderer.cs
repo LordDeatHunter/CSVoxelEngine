@@ -174,6 +174,8 @@ public class UIRenderer : IDisposable
     internal SideConfigRenderer SideConfig { get; }
     /// <summary>The sign's edit screen.</summary>
     internal SignRenderer Sign { get; }
+    /// <summary>The magnifying glass's search screen.</summary>
+    internal ChestFilterRenderer ChestFilter { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
     internal HudRenderer Hud { get; }
@@ -327,6 +329,7 @@ public class UIRenderer : IDisposable
         FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
         Sign = new SignRenderer(this);
+        ChestFilter = new ChestFilterRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         Map = new MapRenderer(gl, this);

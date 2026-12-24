@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using VoxelEngine.Simulation.Chests;
 using VoxelEngine.UI.InventoryPanel;
@@ -120,19 +119,11 @@ public sealed class ChestView
 
         _rows.Clear();
         for (var i = 0; i < chest.SlotCount; i++)
-        {
-            var slot = chest[i];
-            if (slot.IsEmpty) continue;
-            if (query.Length > 0 && NameOf(slot).IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
-            _rows.Add(i);
-        }
+            if (chest[i].IsNamed(query))
+                _rows.Add(i);
         _rowsFor = chest;
         _rowsVersion = chest.Version;
         _rowsQuery = query;
         return _rows;
     }
-
-    /// <summary>The display name of a slot's content (a rolled piece of gear by the name it earned).</summary>
-    public static string NameOf(ChestSlot slot) =>
-        slot.Instance?.ResolvedName ?? Inventory.DisplayName(slot.Id);
 }

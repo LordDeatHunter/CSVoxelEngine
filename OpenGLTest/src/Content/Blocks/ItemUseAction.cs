@@ -103,6 +103,12 @@ public enum ItemUseAction
     ConfigureSides,
 
     /// <summary>
+    /// Opens the chest search of a magnifying glass (<see cref="Simulation.Chests.ChestFilter"/>): while the glass is held,
+    /// the nearby chests holding nothing of that name are drawn dark. The click itself changes nothing and spends nothing.
+    /// </summary>
+    FilterChests,
+
+    /// <summary>
     /// Tills the aimed block into its <c>tillsTo</c> block (a hoe turning dirt or grass into farmland,
     /// <see cref="Farming.TillItem"/>), wearing the tool and waiting out its use delay. Refused on a block that does not
     /// till or whose top is covered.

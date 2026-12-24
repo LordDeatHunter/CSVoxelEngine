@@ -84,6 +84,7 @@ public sealed class GameServer : IDisposable
     private readonly FishingSessions _fishing;
     private readonly WaystoneSessions _waystones;
     private readonly SignSessions _signs;
+    private readonly ChestFilterSessions _chestFilters;
     private readonly GroupSessions _groups;
     private double _playerSaveTimer;
     private double _sweepTimer;
@@ -109,6 +110,7 @@ public sealed class GameServer : IDisposable
         _lanterns = new LanternSessions(_state);
         _fishing = new FishingSessions(_state);
         _signs = new SignSessions(_state);
+        _chestFilters = new ChestFilterSessions(_state);
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
@@ -245,6 +247,7 @@ public sealed class GameServer : IDisposable
         _fishing.Tick();
         _waystones.Tick(deltaTime);
         _signs.Tick();
+        _chestFilters.Tick(deltaTime);
         _sessions.TickPlayers(deltaTime);
 
         _playerSaveTimer += deltaTime;
@@ -374,6 +377,10 @@ public sealed class GameServer : IDisposable
 
             case NetMessage.ChestStackNearby:
                 _chests.OnStackNearby(client);
+                break;
+
+            case NetMessage.ChestFilterTerm:
+                _chestFilters.OnTerm(client, reader);
                 break;
 
             case NetMessage.ChestClose:

@@ -63,8 +63,9 @@ internal sealed class ChestPasses : IDisposable
         }
     }
 
-    /// <summary>Draws the chests the camera can see into the entity pass.</summary>
-    internal void RenderChests(Camera camera, IReadOnlyList<Chunk> chestChunks, ChestLids lids)
+    /// <summary>Draws the chests the camera can see into the entity pass, those a magnifying glass's
+    /// <paramref name="filter"/> rules out nearly unlit.</summary>
+    internal void RenderChests(Camera camera, IReadOnlyList<Chunk> chestChunks, ChestLids lids, ChestFilter filter)
     {
         if (camera == null || _base == null || _lid == null) return;
         var viewProj = camera.GetViewProjection();
@@ -82,6 +83,8 @@ internal sealed class ChestPasses : IDisposable
             }
             // One sample per chest, shared by the base and the lid
             var light = _owner.LightAt(lightAt);
+            var share = filter.LightOf(lightAt.BlockCell(), camera.Position);
+            if (share < 1f) light = light with { Sun = light.Sun * share, Block = light.Block * share };
             _owner.SetDrawUniforms(baseMatrix, baseMatrix * viewProj, 1f, light);
             _base.Render();
             _owner.SetDrawUniforms(lidMatrix, lidMatrix * viewProj, 1f, light);

@@ -811,6 +811,17 @@ sign and goes to a client at join and whenever `SignManager.Version` moved (`Sig
 sends `SignWrite(cell, writing)`, which the server puts through the same `TryWrite` and answers with the texts when it refuses.
 Nothing is predicted. Tuning in `SignConfig`; tests `SignTests`, `SignServerTests`.
 
+**Magnifying glass.** The `magnifying_glass` (`use.action: "filter_chests"`, crafted at a workbench) opens a chest search
+wherever it is right-clicked (`RightClickOutcome.ChestFilter`; stations, doors and the like still take the click first, and a
+chest opens only when the current search found it): `ChestFilterInput`, `UI/ChestFilter/`, `ChestFilterRenderer`. CONFIRM or
+Enter searches for the typed name, CLEAR or an empty field ends the search, Escape leaves it as it was. While the glass is in
+either hand, `ChestFilter` (`World.ChestFilter`) darkens every chest within `ChestConfig.FilterBlocks` of the eye that holds
+nothing whose name contains the term (`ChestSlot.IsNamed`, the chest card's own rule; an unopened loot chest counts as no
+match) by drawing it with a share of its light (`ChestPasses.RenderChests`). The matches are searched again every
+`FilterIntervalSeconds`. A client knows no chest's contents, so it sends `ChestFilterTerm` and its server answers with
+`ChestFilterMatches`, again whenever they change (`ChestFilterSessions`, protocol 183). Chest carts are not filtered. Tests:
+`ChestFilterTests`, the glass cases in `SignTests` and `ChestServerTests`.
+
 **Quests (U-15).** Quests are data: `assets/data/quests/<id>.json`, one file per quest (`QuestDefinition`), loaded last
 in `ContentRegistry.Load` by `QuestLoader` into `QuestRegistry.Book` (a `QuestBook` of compiled `QuestType`s). A quest's id
 is its file name (saves and the wire name a quest by it; an `id` key in the file is never read). A quest has a `title`,

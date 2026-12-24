@@ -193,6 +193,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ChestTransfer.cs, ChestMove.cs, ChestAccess.cs  # the conserving moves between an inventory and a chest, the
                                #   move a click or the wire names, and the reach-checked open and apply both sides share
         NearbyChests.cs        # STACK TO NEARBY CHESTS: a quick stack into every used chest around a player, and its toast
+        ChestFilter.cs         # the magnifying glass: its term, the chests that match and how dark the others are drawn
         ChestTarget.cs, ChestTargets.cs  # what a chest screen has open (a chest block's cell or a cart's chest) and
                                #   the reach rule for either that singleplayer and the server share
         ChestLids.cs           # GL-free: which chests stand open (at least one viewer) and what each lid plays (open,
@@ -471,6 +472,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
                                #   included, to whole steps for the hotbar, the staff slot and the Codex Arcana's lists) and SelectionFade
                                #   (a list pick's cross-fade)
+      ChestFilter/             # the magnifying glass's chest search screen, GL-free: ChestFilterView, ChestFilterLayout
       Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line, alignment), SignLayout
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind

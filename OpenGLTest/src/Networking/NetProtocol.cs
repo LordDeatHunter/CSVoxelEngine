@@ -181,6 +181,12 @@ public enum NetMessage : byte
     /// <summary>Client to server, no payload: stack what this player holds into the used chests around it
     /// (<see cref="Simulation.Chests.NearbyChests"/>). Answered by the changed inventory and a toast.</summary>
     ChestStackNearby = 110,
+    /// <summary>Client to server: the search term of this player's magnifying glass, empty for none
+    /// (<see cref="Simulation.Chests.ChestFilter"/>).</summary>
+    ChestFilterTerm = 111,
+    /// <summary>Server to one client: the cells of the chests around it that hold a match for its term
+    /// (<see cref="ChestNetCodec"/>), after a new term and whenever they changed while it holds the glass.</summary>
+    ChestFilterMatches = 112,
 }
 
 /// <summary>
@@ -673,8 +679,10 @@ public static class NetFraming
     /// 180: the signs' <see cref="NetMessage.SignTexts"/> and <see cref="NetMessage.SignWrite"/>; an older peer would
     /// ignore both.
     /// 181: a sign's alignment byte in both; an older peer would misread them.
-    /// 182: <see cref="NetMessage.ChestStackNearby"/>; an older server would ignore it.</summary>
-    public const int ProtocolVersion = 182;
+    /// 182: <see cref="NetMessage.ChestStackNearby"/>; an older server would ignore it.
+    /// 183: the magnifying glass's <see cref="NetMessage.ChestFilterTerm"/> and
+    /// <see cref="NetMessage.ChestFilterMatches"/>; an older peer would ignore both.</summary>
+    public const int ProtocolVersion = 183;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

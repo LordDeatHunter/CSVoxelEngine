@@ -33,6 +33,7 @@ using VoxelEngine.Player.Grapple;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
+using VoxelEngine.UI.ChestFilter;
 using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Map;
 using VoxelEngine.UI.Waystone;
@@ -303,7 +304,7 @@ internal sealed class WorldRenderer
         renderManager.Smithing.RenderSmithing(Camera, _world.Smithing);
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
-        renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids);
+        renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids, _world.ChestFilter);
         renderManager.Rails.Render(Camera, _world.Railway, LeftClick.Rails.Mark, Now);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
@@ -537,20 +538,21 @@ internal sealed class WorldRenderer
     /// counter (the same flag that turns the debug console logging on). <paramref name="circle"/> is the
     /// circle screen, <paramref name="waystone"/> the waystone screen and
     /// <paramref name="forge"/> the anvil's recipe list, <paramref name="sideConfig"/> the wrench's side configuration and
-    /// <paramref name="baitMenu"/> the fishing rod's bait menu and <paramref name="sign"/> the sign's edit screen, each drawn over the HUD while open; the local player's reel
+    /// <paramref name="baitMenu"/> the fishing rod's bait menu, <paramref name="sign"/> the sign's edit screen and
+    /// <paramref name="chestFilter"/> the magnifying glass's search, each drawn over the HUD while open; the local player's reel
     /// minigame bar rides the HUD while a fish is on.
     /// </summary>
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
         int fps, bool showProfiler, bool showCoordinates = true, PauseMenuView? menu = null,
         SettingsMenuView? settings = null, CircleScreenView? circle = null, WaystoneView? waystone = null,
         ForgeView? forge = null, MapScreenView? mapScreen = null, SideConfigView? sideConfig = null,
-        BaitMenuView? baitMenu = null, SignView? sign = null)
+        BaitMenuView? baitMenu = null, SignView? sign = null, ChestFilterView? chestFilter = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
-            showProfiler ? DebugInfo() : null, _health.Exposure, sign);
+            showProfiler ? DebugInfo() : null, _health.Exposure, sign, chestFilter);
     }
 
     // The X overlay's info block: the eye biome (a client's is mirrored from the server's status), the light at the eye

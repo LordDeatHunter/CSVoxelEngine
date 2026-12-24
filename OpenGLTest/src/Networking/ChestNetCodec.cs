@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using VoxelEngine.Config;
@@ -61,6 +62,24 @@ public static class ChestNetCodec
         return new ChestMove(kind, slot, id, System.Math.Clamp(count, 0, ChestConfig.MaxStack));
     }
 
+    /// <summary>Writes a <see cref="NetMessage.ChestFilterMatches"/> body: how many cells, then each.</summary>
+    public static void WriteMatches(PacketWriter writer, IReadOnlyCollection<(int X, int Y, int Z)> cells)
+    {
+        writer.Write(cells.Count);
+        foreach (var (x, y, z) in cells) StationNetCodec.WriteCell(writer, x, y, z);
+    }
+
+    /// <summary>Reads the cells <see cref="WriteMatches"/> wrote; a count outside 0..<see cref="ChestConfig.MaxChests"/> is
+    /// a malformed frame.</summary>
+    public static HashSet<(int X, int Y, int Z)> ReadMatches(PacketReader reader)
+    {
+        var count = reader.ReadInt();
+        if (count is < 0 or > ChestConfig.MaxChests) throw new InvalidDataException($"chest filter with {count} matches");
+        var cells = new HashSet<(int X, int Y, int Z)>(count);
+        for (var i = 0; i < count; i++) cells.Add(StationNetCodec.ReadCell(reader));
+        return cells;
+    }
+
     /// <summary>Writes the answer that says no chest is open for this player (refused, out of reach, or gone).</summary>
     public static void WriteClosed(PacketWriter writer) => writer.Write(false);
 
@@ -83,7 +102,7 @@ public static class ChestNetCodec
         var data = JsonSerializer.Deserialize<StationSaveData.ChestData>(reader.ReadBytes(), Options)
             ?? throw new InvalidDataException("chest contents is empty");
         if (!StationSaveCodec.TryCell(data.Cell, out _)) throw new InvalidDataException("chest contents has no cell");
-        var dropped = new System.Collections.Generic.List<string>();
+        var dropped = new List<string>();
         var contents = ChestSaveCodec.Import(data, dropped) ?? throw new InvalidDataException("chest contents is unreadable");
         return (target, contents);
     }

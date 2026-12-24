@@ -31,6 +31,7 @@ OpenGLTest/
                                #   and the HUD's frame counter (CountFrame, ShownFps)
       SignInput.cs             # the sign's edit screen input (built by GameplayInput): opens on an empty hand's right-click, types,
                                #   DONE or Escape writes the sign (sent as SignWrite when connected)
+      ChestFilterInput.cs      # the magnifying glass's chest search input (built by GameplayInput): CONFIRM, CLEAR, Enter
       SideConfigInput.cs       # the wrench's side configuration input (built by GameplayInput): open on a wrench's right-click,
                                #   role and LINKED/CUT clicks applied (and sent as a SideConfig intent when connected), closes
       FishingInput.cs          # the rod's input (built by GameplayInput): crouch + right-click opens the bait menu, a held

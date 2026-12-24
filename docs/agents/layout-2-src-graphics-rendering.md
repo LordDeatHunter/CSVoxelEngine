@@ -502,6 +502,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LodTransferCredit.cs   # pure per-client queued nonce and active-transfer ownership
         WaystoneSessions.cs    # waystones for each player: discovery on a replayed Use (WaystoneOpened),
                                #   the rows kept current, the rename, the trip judged, held and landed
+        ChestFilterSessions.cs # the magnifying glass for each player: its term kept, the matching chests around it sent
         SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
@@ -965,6 +966,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
         NameTagRenderer.cs     # the other players' names over their heads
         SignRenderer.cs        # the sign's edit screen: a title, the alignment buttons, a field a line, DONE; geometry from SignLayout
+        ChestFilterRenderer.cs # the magnifying glass's chest search screen; geometry from ChestFilterLayout
         SignTextRenderer.cs    # the writing on the signs near the eye, flat on their boards
         WorldTextBatch.cs      # short texts in the world, one draw: facing the camera (damage numbers, name tags) or flat (signs)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors

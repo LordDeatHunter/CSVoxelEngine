@@ -39,6 +39,9 @@ public enum RightClickOutcome
     /// <summary>An empty hand on a sign took it: a local player opens it to write
     /// (<see cref="RightClickAction.LastSignCell"/>).</summary>
     Sign,
+    /// <summary>A magnifying glass took it: a local player opens its chest search
+    /// (<see cref="Simulation.Chests.ChestFilter"/>).</summary>
+    ChestFilter,
     /// <summary>A battle tower's roof altar took it: the authoritative side begins the ritual, a client only judges it;
     /// the verdict is in <see cref="RightClickAction.LastAltarVerdict"/>.</summary>
     Altar,

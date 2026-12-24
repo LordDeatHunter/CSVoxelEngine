@@ -116,6 +116,25 @@ public sealed class SignTests : IDisposable
     }
 
     [Fact]
+    public void AMagnifyingGlassSearchesFromAChestInsteadOfOpeningIt()
+    {
+        _world.Load(4, _world.Top + 1, 4);
+        _world.Set(4, _world.Top + 1, 4, ContentRegistry.RequireBlock("wooden_chest").Id);
+        var middle = new Vector3(4.5f, _world.Top + 1.5f, 4.5f);
+        var eye = middle + Vector3.UnitZ * 3f;
+        Assert.True(Click(eye, middle, sneaking: false, out var outcome));
+        Assert.Equal(RightClickOutcome.Container, outcome);
+
+        var glass = ContentRegistry.RequireItem("magnifying_glass").Id;
+        _world.Player.Inventory.Add(glass);
+        Assert.True(_world.Player.Inventory.PickBlock(glass));
+        Assert.True(Click(eye, middle, sneaking: false, out outcome));
+        Assert.Equal(RightClickOutcome.ChestFilter, outcome);
+        Assert.True(Click(eye, eye + Vector3.UnitY, sneaking: false, out outcome));
+        Assert.Equal(RightClickOutcome.ChestFilter, outcome);
+    }
+
+    [Fact]
     public void ASignTakesWritingFromWithinReachAndLosesItWithItsBlock()
     {
         var (cell, board) = StandingSign();
