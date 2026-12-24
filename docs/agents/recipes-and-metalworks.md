@@ -672,7 +672,7 @@ own snapshot as before (`QuernTests`). `PowerTests`, the crank, quern and clutch
 `visual-examples/power.json` (`VOXEL_TIME=147`, with the gearbox, stall and clutch labels).
 
 **Powered machines** (`Simulation/Power/MachineManager`, `World.Machines`, tuning `MachineConfig`, plans/TODO.md P-21) are
-power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows"`, `MachineKind`) and, for a stamp mill or a
+power blocks of kind `machine` with a `machine` (`"crush" | "saw" | "bellows" | "assemble" | "drive"`, `MachineKind`; a `drive` is the railway's track drive, which `MachineManager` skips: carts read it, see "Drives and buffers" in railway.md) and, for a stamp mill or a
 sawmill, `seconds` a unit at speed 1 (`PowerProfile.Machine`/`Seconds`, `BlockSchemaParser.ParseMachine` refuses either on
 the wrong block). They join their network like a shaft, and also take a shaft's end against any side (`PowerNetworks.Joins`), and their casings stand
 still while their parts work ("Machine motion" in `animation.md`); `PowerManager.Machines()` lists each with its network's speed.

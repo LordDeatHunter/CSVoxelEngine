@@ -388,6 +388,8 @@ OpenGLTest/
       CrateConfig.cs           # the crates worldgen leaves underground: the cave floor chance, the boost near an
                                #   outpost, stacks and askew lids, the depth tiers of the mix, the outposts' ore crates
       JungleGroveConfig.cs     # the jungle groves: cell and chance, cavern size and depth, pond, plants, vines, trees
+      RailConfig.cs            # the railway: gravity along track, friction and drag, top speed, pushes and brakes, drives,
+                               #   end-of-track tipping and buffers, the seat, cart hits and the chest cart's slots
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
@@ -527,6 +529,7 @@ OpenGLTest/
         BbmodelLoader.cs       # Blockbench projects, nested groups, skin and keyframe animations
         BbmodelGeometry.cs     # rotated boxes and triangle/quad meshes, per-corner UVs and rest bounds
         BlockModel.cs, ModelLoader.cs  # Minecraft model format: parent chains, #texture refs
+        RailModels.cs          # the track piece (models/railway/track_piece.bbmodel) and minecart (minecart.bbmodel) rigs and skins
         ChestModel.cs          # the one Blockbench model every chest is drawn with (models/block/chest.bbmodel): its rig,
                                #   the open/close/wobble clips, the contract check, SkinPath, Root (facing) and PartMatrix
         ModelBakeSteps.cs      # BakeModels' steps: facing/multiblock bake checks, BakesGreedy, tint resolution, parent self-check,
