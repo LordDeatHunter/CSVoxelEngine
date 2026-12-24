@@ -75,7 +75,8 @@ internal sealed class FurnaceEffects(FireParticleSystem fire, KilnManager kilns,
         (_lastHeat, _heatScratch) = (_heatScratch, _lastHeat);
     }
 
-    // Each smoldering pile within reach puffs at random cells over its top, a covered one thinly, an open one thickly
+    // Each lit pile within reach puffs at random cells over its top: a covered one thinly, an open one thickly, a burning
+    // one a thick smoke with embers
     private void SeepSmoke(float deltaTime, Vector3 eye, float reach)
     {
         _pileSmokeDebt += CharcoalConfig.SmokePerSecond * deltaTime;
@@ -85,14 +86,16 @@ internal sealed class FurnaceEffects(FireParticleSystem fire, KilnManager kilns,
         foreach (var pile in piles.Piles.Values)
         {
             var tops = pile.Tops;
-            if (pile.Phase != CharcoalPilePhase.Smoldering || tops.Count == 0) continue;
-            var count = pile.Open ? puffs * 3 : puffs;
+            if (tops.Count == 0) continue;
+            var burning = pile.Phase == CharcoalPilePhase.Burning;
+            var count = burning ? puffs * 4 : pile.Open ? puffs * 2 : puffs;
             for (var i = 0; i < count; i++)
             {
                 // Out of the top of the cover cell rather than its middle: it seeps through the earth
                 var at = tops[Random.Shared.Next(tops.Count)] + new Vector3(0.5f, 1.05f, 0.5f);
                 if (Vector3.DistanceSquared(at, eye) > reach) continue;
                 fire.Puff(at, 1, ParticleConfig.FlueSpread * 1.5f);
+                if (burning && i % 3 == 0) fire.Puff(at, 1, ParticleConfig.FlueSpread * 2f, FireParticleKind.Ember);
             }
         }
     }

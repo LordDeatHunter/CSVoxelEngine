@@ -12,7 +12,7 @@ using VoxelEngine.Simulation.RandomTicks;
 namespace VoxelEngine.Simulation.Charcoal;
 
 /// <summary>
-/// The lit log piles that smolder into charcoal (plans/TODO.md P-41's charcoal kiln). A player stacks logs, covers every
+/// The lit log piles that smolder into charcoal, the renewable fuel. A player stacks logs, covers every
 /// face of the stack with earth (<see cref="CharcoalPileShape"/>), and strikes a fire starter on a log through the one
 /// gap left (<see cref="CanIgnite"/>: at most <see cref="CharcoalConfig.MaxOpenFacesToLight"/> open faces and
 /// <see cref="CharcoalConfig.MaxLogs"/> logs, so a bare tree never lights). Covered, it chars for
@@ -139,6 +139,8 @@ public sealed class CharcoalPileManager
             pile.BurnLeft -= step;
             return pile.BurnLeft <= 0f;
         }
+        // Charred through, it falls in to charcoal whatever its cover: digging it open on the moment it finished is no loss
+        if (pile.Progress >= pile.TotalSeconds) return true;
         if (!open)
         {
             pile.OpenSeconds = 0f;
@@ -167,7 +169,7 @@ public sealed class CharcoalPileManager
         for (var i = 0; i < pile.Logs.Count; i++)
         {
             var (x, y, z) = pile.Logs[i];
-            if (!cells.TryGetCell(x, y, z, out var id, out _) || !CharcoalPileShape.IsLog(id)) continue;
+            if (!cells.TryGetCell(x, y, z, out var id, out var state) || !CharcoalPileShape.IsLog(id, state)) continue;
             cells.Replace(x, y, z, i < count ? charred : burnt, 0);
         }
     }

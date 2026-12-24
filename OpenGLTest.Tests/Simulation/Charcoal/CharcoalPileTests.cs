@@ -3,6 +3,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Charcoal;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation.Charcoal;
@@ -34,7 +35,7 @@ public sealed class CharcoalPileTests
     private static ChunkManager Pile(bool cover = true, bool secondGap = false)
     {
         var (manager, chunk) = MeshTestWorld.WalledArea();
-        foreach (var (x, y, z) in Logs) chunk.SetBlockRaw(x, y, z, Log, 0);
+        foreach (var (x, y, z) in Logs) chunk.SetBlockRaw(x, y, z, Log, WoodState.Detached);
         if (!cover) return manager;
         for (var x = 4; x <= 7; x++)
         for (var y = 1; y <= 4; y++)
@@ -70,18 +71,28 @@ public sealed class CharcoalPileTests
     }
 
     [Fact]
+    public void ATreesBranchesAndTwigsAreNoPileLogs()
+    {
+        var manager = Pile();
+        // The same covered stack, its logs a tree's thin wood rather than whole logs
+        foreach (var (x, y, z) in Logs)
+            manager.ChunkAt(x, y, z)!.SetBlockRaw(x, y, z, Log, WoodState.Encode(WoodState.FullCube - 4, 4, false));
+        Assert.False(new CharcoalPileManager().CanIgnite(manager, Lit));
+    }
+
+    [Fact]
     public void AStackPastTheSizeLimitNeverLights()
     {
         var (manager, chunk) = MeshTestWorld.WalledArea();
         var placed = 0;
         for (var x = 1; x <= 14 && placed <= CharcoalConfig.MaxLogs; x++)
         for (var z = 1; z <= 14 && placed <= CharcoalConfig.MaxLogs; z++, placed++)
-            chunk.SetBlockRaw(x, 2, z, Log, 0);
+            chunk.SetBlockRaw(x, 2, z, Log, WoodState.Detached);
         // Sealed all round, so only the size refuses it
         for (var x = 0; x <= 15; x++)
         for (var z = 0; z <= 15; z++)
         for (var y = 1; y <= 3; y++)
-            if (y != 2 || !CharcoalPileShape.IsLog(manager.GetBlockGlobal(x, 2, z)))
+            if (y != 2 || manager.GetBlockGlobal(x, 2, z) != Log)
                 chunk.SetBlockRaw(x, y, z, Dirt, 0);
         Assert.False(new CharcoalPileManager().CanIgnite(manager, (1, 2, 1)));
     }
@@ -132,6 +143,19 @@ public sealed class CharcoalPileTests
         Assert.InRange(charred, 1, Logs.Length - 1);
         // The fire chars outward from where it was lit
         Assert.Equal(Charred, manager.GetBlockGlobal(Lit.X, Lit.Y, Lit.Z));
+    }
+
+    [Fact]
+    public void APileOpenedOnceItCharredThroughFallsInToCharcoal()
+    {
+        var pile = new CharcoalPile { TotalSeconds = 10f };
+        Assert.False(CharcoalPileManager.Advance(pile, open: false, 9.9f));
+        Assert.True(CharcoalPileManager.Advance(pile, open: false, 0.1f));
+        var opened = new CharcoalPile { TotalSeconds = 10f, Progress = 10f };
+        Assert.True(CharcoalPileManager.Advance(opened, open: true, 0.1f));
+        Assert.Equal(CharcoalPilePhase.Smoldering, opened.Phase);
+        opened.Add((0, 0, 0));
+        Assert.Equal(1, CharcoalPileManager.CharcoalCount(opened));
     }
 
     [Fact]

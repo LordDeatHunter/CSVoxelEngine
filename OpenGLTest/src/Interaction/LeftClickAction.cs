@@ -265,7 +265,8 @@ internal sealed class LeftClickAction
         if (type.WorkStation != null) return StationBars.WorkStation(_world.Smithing.WorkStations.StateAt(x, y, z));
         if (type.Tanning != null) return StationBars.Vat(_world.Smithing.Vats.StateAt(x, y, z));
         if (type.Power is { Kind: PowerKind.Machine } power)
-            return StationBars.Machine(_world.Machines.StateAt((x, y, z)), power.Seconds, _world.Power.SpeedAt((x, y, z)),
+            return StationBars.Machine(_world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))), power.Seconds,
+                _world.Power.SpeedAt((x, y, z)),
                 _world.Power.NetworkAt((x, y, z)));
         return StationBars.Mold(blockId, _world.Casting.StateAt(x, y, z));
     }
@@ -275,7 +276,7 @@ internal sealed class LeftClickAction
     {
         var type = BlockType.ById[blockId];
         if (type?.Power is { Kind: PowerKind.Machine })
-            return _world.Machines.StateAt((x, y, z)) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
+            return _world.Machines.StateAt(MachineManager.AnchorOf(_chunkManager, (x, y, z))) is { Count: > 0 } machine ? machine.InputId : (ushort)0;
         if (type?.Renderer == BlockRenderer.Quern) return _world.Querns.StateAt(x, y, z)?.InputId ?? 0;
         return 0;
     }
@@ -293,10 +294,12 @@ internal sealed class LeftClickAction
             return SmithingReadout.Vat(vat);
         if (type?.Power is { Kind: PowerKind.Machine } power)
         {
-            var pick = _world.Machines.PickAt((x, y, z), power.Machine);
-            var state = _world.Machines.StateAt((x, y, z));
+            // A machine structure keeps its state, pick and recipe under its anchor, whichever cell is looked at
+            var cell = MachineManager.AnchorOf(_chunkManager, (x, y, z));
+            var pick = _world.Machines.PickAt(cell, power.Machine);
+            var state = _world.Machines.StateAt(cell);
             // What it holds is worked by: its pick, or on auto the recipe that takes every stack (a mix names its result)
-            var recipe = state is { Held.Count: > 0 } ? _world.Machines.RecipeFor((x, y, z), power.Machine, state) : null;
+            var recipe = state is { Held.Count: > 0 } ? _world.Machines.RecipeFor(cell, power.Machine, state) : null;
             var named = pick != MachineRecipes.Auto ? MachineRecipes.For(power.Machine)[pick] : recipe?.Mix != null ? recipe : null;
             return StationBars.MachineDetail(power.Machine, _world.Power.SpeedAt((x, y, z)), state,
                 _world.Power.NetworkAt((x, y, z)), named == null ? null : Inventory.DisplayName(named.ResultId),

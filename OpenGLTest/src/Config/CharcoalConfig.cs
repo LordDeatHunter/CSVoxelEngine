@@ -26,9 +26,7 @@ public static class CharcoalConfig
     /// <summary>Seconds between two checks of a lit pile's cover (its logs and every face round them).</summary>
     public const float CheckSeconds = 0.5f;
 
-    /// <summary>Smoke puffs a second a covered pile seeps through its top, spread over its top cover cells.</summary>
-    public const float SmokePerSecond = 4f;
-
-    /// <summary>Flame and smoke puffs a second out of a burning pile's open faces.</summary>
-    public const float FlamesPerSecond = 10f;
+    /// <summary>Smoke puffs a second a covered pile seeps through its top, spread over its top cover cells (twice that
+    /// while open, four times while burning).</summary>
+    public const float SmokePerSecond = 12f;
 }

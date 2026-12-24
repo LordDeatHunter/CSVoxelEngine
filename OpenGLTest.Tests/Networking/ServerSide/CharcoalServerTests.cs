@@ -12,6 +12,7 @@ using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Simulation.Charcoal;
 using VoxelEngine.WorldGen;
+using VoxelEngine.WorldGen.Trees;
 using Xunit;
 
 namespace VoxelEngine.Tests.Networking.ServerSide;
@@ -142,7 +143,8 @@ public sealed class CharcoalServerTests : IDisposable
             SetCell(px + dx, py + 1, pz + dz, Block("dirt"));
         for (var dx = -1; dx <= 2; dx++)
         for (var dz = -1; dz <= 2; dz++)
-            SetCell(px + dx, py, pz + dz, logs.Contains((px + dx, py, pz + dz)) ? Block("oak_log") : Block("dirt"));
+            if (logs.Contains((px + dx, py, pz + dz))) SetCell(px + dx, py, pz + dz, Block("oak_log"), WoodState.Detached);
+            else SetCell(px + dx, py, pz + dz, Block("dirt"));
         SetCell(px - 1, py, pz, 0);
         var lit = logs[0];
         Assert.True(_world.CharcoalPiles.Ignite(_world.GetChunkManager(), lit));

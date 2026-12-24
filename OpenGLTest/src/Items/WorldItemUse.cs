@@ -109,6 +109,14 @@ internal sealed class WorldItemUse : IItemUseWorld
     /// <summary>Primes the primable block (TNT) in <paramref name="cell"/> the way a firestarter strike
     /// does, minus its chance roll; used by the scenario <c>prime</c> op and a spell's prime impact.
     /// False when the cell holds nothing primable.</summary>
+    /// <summary>Lights the kiln, bloomery or log pile at <paramref name="cell"/> as a fire starter's strike that landed
+    /// would (the scenario <c>prime</c> step). False when nothing there lights.</summary>
+    internal bool IgniteAt(Vector3 cell)
+    {
+        IItemUseWorld use = this;
+        return use.IgniteKiln(MathUtils.FloorToInt(cell.X), MathUtils.FloorToInt(cell.Y), MathUtils.FloorToInt(cell.Z));
+    }
+
     internal bool PrimeTnt(Vector3 cell)
     {
         var x = MathUtils.FloorToInt(cell.X);

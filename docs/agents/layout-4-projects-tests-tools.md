@@ -195,7 +195,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests;
-                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests);
+                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
+                               #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -231,6 +232,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
                                #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
+    Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
+                               #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
@@ -411,6 +414,7 @@ tools/                                # asset generators: models, animation clip
                                       #   machinery; it never writes the painted skins or sprites; --check
   generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on
                                       #   mob_rig_kit; USER_TODO.md
+  generate-charcoal-heap-tiles.py     # placeholder side and end tiles of the charred log a charcoal pile leaves; USER_TODO.md
   generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
                                       #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,

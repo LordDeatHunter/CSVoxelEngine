@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Chunks;
 using VoxelEngine.Content;
+using VoxelEngine.WorldGen.Trees;
 
 namespace VoxelEngine.Simulation.Charcoal;
 
 /// <summary>
 /// The shape rules of a log pile, GL-free and read from cells alone, so a client's mirror answers the same: which blocks
-/// are its logs (the <c>log</c> tag: every whole log), which seal a face of it (the <c>charcoal_cover</c> tag: dirt, sand,
+/// are its logs (the <c>log</c> tag, whole logs only: <see cref="IsLog"/>), which seal a face of it (the <c>charcoal_cover</c> tag: dirt, sand,
 /// gravel, clay and their kin; under the pile any full solid block, the ground it stands on), the logs joined face to
 /// face from a cell, and how many faces round them stand open. An unloaded cell is never a verdict: every query that meets
 /// one says so.
@@ -25,8 +26,9 @@ public static class CharcoalPileShape
 
     private const int Down = 5;
 
-    /// <summary>Whether <paramref name="id"/> is a log a pile is stacked from.</summary>
-    public static bool IsLog(ushort id) => ContentRegistry.IsInTag(LogTag, id);
+    /// <summary>Whether a cell of <paramref name="id"/> and <paramref name="state"/> is a log a pile is stacked from: a
+    /// whole log (a placed one, or a full-girth trunk cell), never a branch or a twig of a tree.</summary>
+    public static bool IsLog(ushort id, byte state) => ContentRegistry.IsInTag(LogTag, id) && WoodState.IsFullCube(state);
 
     /// <summary>Whether <paramref name="id"/> seals the face <paramref name="face"/> (an index into <see cref="Faces"/>) of
     /// a pile: a cover block, or on the underside any full solid block.</summary>
@@ -42,7 +44,7 @@ public static class CharcoalPileShape
     public static bool TryGather(ChunkManager chunks, (int X, int Y, int Z) start, List<(int X, int Y, int Z)> logs)
     {
         logs.Clear();
-        if (!chunks.TryGetCell(start.X, start.Y, start.Z, out var id, out _) || !IsLog(id)) return false;
+        if (!chunks.TryGetCell(start.X, start.Y, start.Z, out var id, out var state) || !IsLog(id, state)) return false;
         var seen = new HashSet<(int X, int Y, int Z)> { start };
         var queue = new Queue<(int X, int Y, int Z)>();
         queue.Enqueue(start);
@@ -53,8 +55,8 @@ public static class CharcoalPileShape
             {
                 var next = (cell.X + dx, cell.Y + dy, cell.Z + dz);
                 if (seen.Contains(next)) continue;
-                if (!chunks.TryGetCell(next.Item1, next.Item2, next.Item3, out var nextId, out _)) return false;
-                if (!IsLog(nextId)) continue;
+                if (!chunks.TryGetCell(next.Item1, next.Item2, next.Item3, out var nextId, out var nextState)) return false;
+                if (!IsLog(nextId, nextState)) continue;
                 seen.Add(next);
                 queue.Enqueue(next);
             }
@@ -75,15 +77,15 @@ public static class CharcoalPileShape
         var open = 0;
         foreach (var cell in logs)
         {
-            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _)) return null;
-            if (!IsLog(id)) continue;
+            if (!chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state)) return null;
+            if (!IsLog(id, state)) continue;
             remaining++;
             for (var face = 0; face < Faces.Length; face++)
             {
                 var (dx, dy, dz) = Faces[face];
                 var next = (cell.X + dx, cell.Y + dy, cell.Z + dz);
-                if (!chunks.TryGetCell(next.Item1, next.Item2, next.Item3, out var nextId, out _)) return null;
-                if (set.Contains(next) && IsLog(nextId)) continue;
+                if (!chunks.TryGetCell(next.Item1, next.Item2, next.Item3, out var nextId, out var nextState)) return null;
+                if (set.Contains(next) && IsLog(nextId, nextState)) continue;
                 if (!Seals(nextId, face)) open++;
             }
         }
