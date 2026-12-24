@@ -1,0 +1,27 @@
+{
+  // A plank board two pixels thick on a square post, its front on north.
+  "textures": {"particle": "#board", "board": "oak_planks"},
+  "elements": [
+    {
+      "from": [0, 7, 7], "to": [16, 16, 9],
+      "faces": {
+        "north": {"texture": "#board"},
+        "south": {"texture": "#board"},
+        "west": {"texture": "#board"},
+        "east": {"texture": "#board"},
+        "up": {"texture": "#board"},
+        "down": {"texture": "#board"}
+      }
+    },
+    {
+      "from": [7, 0, 7], "to": [9, 7, 9],
+      "faces": {
+        "north": {"texture": "#board"},
+        "south": {"texture": "#board"},
+        "west": {"texture": "#board"},
+        "east": {"texture": "#board"},
+        "down": {"texture": "#board"}
+      }
+    }
+  ]
+}

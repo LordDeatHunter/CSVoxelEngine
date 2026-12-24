@@ -310,8 +310,8 @@ internal sealed class BlockLinkResolver
     /// <summary>
     /// Resolves a block's <c>wallBlock</c>: the variant a placement against a block's side becomes.
     /// It must be another block that faces horizontally and hangs off the wall behind it, and the
-    /// owner itself must stand on the floor (support below, no facing of its own), since a placement
-    /// on top keeps it. A wall block belongs to one owner, which is what it is picked and named as.
+    /// owner itself must stand on the floor (support below, and no facing but one its placer's look gives it), since a
+    /// placement on top keeps it. A wall block belongs to one owner, which is what it is picked and named as.
     /// </summary>
     private static ushort ResolveWallBlock(string name, string path, ushort ownerId)
     {
@@ -322,9 +322,10 @@ internal sealed class BlockLinkResolver
         var wall = BlockType.ById[id]!;
         if (id == ownerId)
             throw new InvalidOperationException($"Block '{path}' names itself in wallBlock.");
-        if (!owner.NeedsSupport || owner.SupportAttached || owner.SupportAbove || owner.HasHorizontalFacing)
+        if (!owner.NeedsSupport || owner.SupportAttached || owner.SupportAbove
+            || (owner.HasHorizontalFacing && !owner.FacingFromLook))
             throw new InvalidOperationException(
-                $"Block '{path}' sets wallBlock but is not a floor block (needsSupport, support below, no facing); a placement on top keeps it.");
+                $"Block '{path}' sets wallBlock but is not a floor block (needsSupport, support below, no facing but facingFromLook); a placement on top keeps it.");
         if (!wall.HasHorizontalFacing || !wall.SupportAttached)
             throw new InvalidOperationException(
                 $"Block '{path}' names '{name}' in wallBlock, which needs facing: \"horizontal\" and support: \"attached\".");

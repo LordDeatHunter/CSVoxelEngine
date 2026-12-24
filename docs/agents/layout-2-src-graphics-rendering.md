@@ -37,6 +37,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       QuenchInteraction.cs     # a right-click on water with a hot forged part quenches it, and wets flour into dough (recipes/quench)
       ArcanaWorksInteraction.cs # the arcana works' right-clicks: feed, take back and stir an alembic; load, set, empty an
                                #   orb table; let a held partial orb's gas out (crouched)
+      SignInteraction.cs       # the empty hand's right-click on a sign, which opens it to write
       SideConfigInteraction.cs # the wrench: opens a pipe's or machine's side configuration, Apply sets a role or cuts a side
       SmelteryInteractions.cs  # the smeltery's clicks (built by BlockInteractions): the empty hand's metal list claim, the
                                #   metal pick, a faucet's pour on and off into the mold under it
@@ -412,6 +413,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       GrappleNetCodec.cs       # a grappling hook's look (state, point, rope) at the end of PlayerState and of each PlayerList entry
       WaystoneNetCodec.cs      # the waystone messages: the rename request, a player's rows (WaystoneNetRow) and the
                                #   activation answer (WaystoneOpened), bounds-checked
+      SignNetCodec.cs          # the sign messages: a client's writing (SignWrite) and every written sign (SignTexts), bounds-checked
       WireIds.cs               # the server's id name tables in its hello and the client's translation of every wire id
       WorldIntent.cs           # one client world intent (break start/complete, place, use, throw, attack, cast, hammer,
                                #   waystone trip)
@@ -500,6 +502,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         LodTransferCredit.cs   # pure per-client queued nonce and active-transfer ownership
         WaystoneSessions.cs    # waystones for each player: discovery on a replayed Use (WaystoneOpened),
                                #   the rows kept current, the rename, the trip judged, held and landed
+        SignSessions.cs        # signs for each player: a writing judged, the texts sent at join and on every change
         WireCellState.cs       # the state a cell travels with: an untouched pebble pile as the explicit pile the server counts
     Particles/                 # every particle system (debris, bubbles, fire, leaves,
                                #   splashes, dust) and its renderer; the ParticleRing buffer
@@ -961,7 +964,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   rows (center + HeartFills) in an SSBO at binding 4, the quads built from the
                                #   vertex id by entity-heartrow-vertex.glsl on a two-slice sprite (shell, full)
         NameTagRenderer.cs     # the other players' names over their heads
-        WorldTextBatch.cs      # short texts in the world facing the camera, one draw: damage numbers and name tags
+        SignRenderer.cs        # the sign's edit screen: a title, a field a line, DONE; geometry from SignLayout
+        SignTextRenderer.cs    # the writing on the signs near the eye, flat on their boards
+        WorldTextBatch.cs      # short texts in the world, one draw: facing the camera (damage numbers, name tags) or flat (signs)
         SideConfigRenderer.cs  # the wrench's side configuration panel: a row per side, LINKED/CUT, the four roles in EnderIO colors
         ForgeRenderer.cs       # a work station's recipe list: the station's name, the stacked input, a grid of recipe cards
                                #   (result icon, rarity name, input cost) with a hover look, CLOSE; geometry from ForgeLayout

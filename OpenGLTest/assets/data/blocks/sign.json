@@ -1,0 +1,21 @@
+{
+  // A standing sign: a board on a post, turned to whoever set it down. Four lines are written on its front (SignManager):
+  // a right-click with an empty hand opens it to write. Set against a block's side it hangs there (wall_sign.json). A
+  // crouched click sets it on or against a block that would take the click itself, such as a chest.
+  "name": "Sign",
+  "description": "Right-click with an empty hand to write on it. Crouch to put it on a chest or a station.",
+  "model": "block/sign",
+  "facing": "horizontal",
+  "facingFromLook": true,
+  "facesViewer": true,
+  "hardness": 3,
+  "sfx": "hit_wood",
+  "solid": false,
+  "castsAO": false,
+  // Pops (dropping itself) when the block it stands on goes
+  "needsSupport": true,
+  "wallBlock": "block/wall_sign",
+  // The middle of the board's front, facing north like the model
+  "signFace": [8, 11.5, 7],
+  "hitbox": { "min": [0, 0, 0.4375], "max": [1, 1, 0.5625] }
+}

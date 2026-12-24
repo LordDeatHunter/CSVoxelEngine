@@ -1,0 +1,8 @@
+{
+  "result": "block/sign",
+  "count": 2,
+  "ingredients": [
+    { "item": "item/plank", "count": 3 },
+    { "item": "item/branch", "count": 1 }
+  ]
+}

@@ -595,6 +595,9 @@ internal sealed class ClientSession
             case NetMessage.ChestContents:
                 ApplyChestContents(w, reader);
                 break;
+            case NetMessage.SignTexts:
+                w.Signs.Replace(SignNetCodec.ReadAll(reader));
+                break;
             case NetMessage.WaystoneRows:
                 WaystoneNetCodec.ReadRows(reader, waystoneRowsScratch);
                 Waystones.Replace(waystoneRowsScratch);
@@ -838,6 +841,17 @@ internal sealed class ClientSession
         if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
         using var writer = new PacketWriter(NetMessage.WaystoneRename, netClient?.Wire);
         WaystoneNetCodec.WriteRename(writer, cell, name);
+        client.Send(writer.ToArray());
+        return true;
+    }
+
+    /// <summary>Asks the server to write <paramref name="lines"/> on the sign at a cell; false when not connected. The
+    /// answer is fresh <see cref="NetMessage.SignTexts"/>.</summary>
+    internal bool SendSignWrite((int X, int Y, int Z) cell, IReadOnlyList<string> lines)
+    {
+        if (netClient is not { Status: NetworkStatus.Handshaken } client) return false;
+        using var writer = new PacketWriter(NetMessage.SignWrite, client.Wire);
+        SignNetCodec.WriteSign(writer, cell, lines);
         client.Send(writer.ToArray());
         return true;
     }

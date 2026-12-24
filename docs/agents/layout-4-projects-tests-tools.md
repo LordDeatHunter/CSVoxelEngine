@@ -155,7 +155,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   button works on with mobs about (MiningHoldTests), combat and the slice combo,
                                #   placement, support, doors and stairs, multiblocks, the selection
                                #   outline, the bow's shot (BowShotTests), the stray on the move (AimSpreadTests), the slingshot's ammo, damage and fork hold (SlingshotTests), the cobweb and its blade and fall flags
-                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), the potter's table
+                               #   (CobwebTests), the rope's climb, chain and flags (RopeTests), signs (SignTests), the potter's table
                                #   (PotteryWorldTests), a structure built around its found part (StationFittingWorldTests), a blade's on-hit
                                #   effects (OnHitEffectsTests), the two-cell sarcophagus (SarcophagusTests: placing, breaking across a chunk border,
                                #   the lock on either half, old worlds' loose halves joined); its own helper
@@ -209,6 +209,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
+                               #   a sign's writing reaching the other clients, one from out of reach refused: SignServerTests;
                                #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and

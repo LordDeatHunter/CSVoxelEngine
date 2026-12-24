@@ -206,6 +206,8 @@ internal sealed class BlockEditor
                 _campfires.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.IngotPile)
                 _world.IngotPiles.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
+            if (!_clientMode && BlockType.ById[brokenId] is { IsSign: true })
+                _world.Signs.NotifyBlockRemoved(blockPos.BlockCell());
             if (BlockType.ById[brokenId]?.Renderer == BlockRenderer.Quern)
                 _querns.NotifyBlockRemoved((int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z, stationDrops);
             // A broken chest spills what it holds (a ruin chest nobody opened rolls its loot first)

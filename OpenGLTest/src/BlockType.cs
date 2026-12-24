@@ -507,6 +507,17 @@ public sealed record BlockType
     public System.Numerics.Vector3? FlamePointAt(byte state) =>
         FlamePoints is { } points ? points[points.Length == 4 ? state & 3 : 0] : null;
 
+    /// <summary>The middle of the front a sign is written on (its JSON <c>signFace</c>), cell-local 0..1, one point per
+    /// horizontal facing; null for every other block. See <see cref="Simulation.Signs.SignManager"/>.</summary>
+    public System.Numerics.Vector3[]? SignFaces { get; init; }
+
+    /// <summary>Whether players write on it.</summary>
+    public bool IsSign => SignFaces != null;
+
+    /// <summary>The cell-local middle of the writing of this sign standing with <paramref name="state"/>, or null for a
+    /// block that is no sign.</summary>
+    public System.Numerics.Vector3? SignFaceAt(byte state) => SignFaces?[state & 3];
+
     /// <summary>Whether voxel light travels through it; defaults to "not a full cube".</summary>
     public bool PassesLight { get; internal set; }
 

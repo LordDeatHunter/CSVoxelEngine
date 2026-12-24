@@ -99,18 +99,31 @@ internal static class BlockSchemaParser
     /// facings exactly like its model (<see cref="HorizontalFacing.RotatePoint"/>); any other block
     /// keeps the one point. Returned in cell-local 0..1, or null when the block declares none.
     /// </summary>
-    internal static Vector3[]? ParseFlame(BlockDefinition definition, BlockRenderer renderer, string path)
+    internal static Vector3[]? ParseFlame(BlockDefinition definition, BlockRenderer renderer, string path) =>
+        ParseModelPoint(definition.Flame, "flame", definition, renderer, path);
+
+    /// <summary>Reads a sign's <c>signFace</c>, a point like <see cref="ParseFlame"/>'s, always one per facing: a sign
+    /// needs <c>facing: "horizontal"</c>, since its writing is on its front. Null when the block is no sign.</summary>
+    internal static Vector3[]? ParseSignFace(BlockDefinition definition, BlockRenderer renderer, string path)
     {
-        if (definition.Flame == null) return null;
+        if (definition.SignFace != null && definition.Facing != "horizontal")
+            throw new InvalidOperationException($"Block '{path}' sets signFace without facing: \"horizontal\".");
+        return ParseModelPoint(definition.SignFace, "signFace", definition, renderer, path);
+    }
+
+    // A point authored on the block's model, turned to each facing of a facing block
+    private static Vector3[]? ParseModelPoint(float[]? values, string field, BlockDefinition definition,
+        BlockRenderer renderer, string path)
+    {
+        if (values == null) return null;
         if (renderer != BlockRenderer.Model)
             throw new InvalidOperationException(
-                $"Block '{path}' sets flame on renderer '{definition.Renderer}'; only a model block has an authored head for the flame.");
-        var flame = definition.Flame;
-        if (flame.Length != 3 || !Array.TrueForAll(flame, v => float.IsFinite(v) && v >= 0f && v <= 16f))
+                $"Block '{path}' sets {field} on renderer '{definition.Renderer}'; only a model block has an authored shape to put it on.");
+        if (values.Length != 3 || !Array.TrueForAll(values, v => float.IsFinite(v) && v >= 0f && v <= 16f))
             throw new InvalidOperationException(
-                $"Block '{path}' has flame [{string.Join(", ", flame)}]; expected three numbers in 0..16 model units.");
+                $"Block '{path}' has {field} [{string.Join(", ", values)}]; expected three numbers in 0..16 model units.");
 
-        var point = new Vector3(flame[0], flame[1], flame[2]) / 16f;
+        var point = new Vector3(values[0], values[1], values[2]) / 16f;
         if (definition.Facing != "horizontal")
             return [point];
         return

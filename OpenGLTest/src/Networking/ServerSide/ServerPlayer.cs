@@ -238,6 +238,10 @@ public sealed class ServerPlayer : IMobTarget
     /// server sends fresh rows only when either moved.</summary>
     public (int Registry, int Discovered) WaystoneRowsSent { get; set; } = (-1, -1);
 
+    /// <summary>The <see cref="Simulation.Signs.SignManager.Version"/> the client was last sent, so the server sends the
+    /// signs' texts only when they moved.</summary>
+    public int SignsSent { get; set; } = -1;
+
     /// <summary>The player's current health, 0..<see cref="PlayerHealth.MaxHealth"/>.</summary>
     public int Health => Status.Health;
 

@@ -172,6 +172,12 @@ public enum NetMessage : byte
     /// (<see cref="PickupNoteCodec"/>), which its HUD shows as the pickup feed's rows, the icons flying to the hotbar and
     /// the first find's toast. Follows the inventory snapshot that holds them.</summary>
     OwnPickups = 107,
+    /// <summary>Server to one client: what is written on every sign (<see cref="SignNetCodec"/>), at join and whenever any
+    /// of it changed.</summary>
+    SignTexts = 108,
+    /// <summary>Client to server: a sign's cell and its new lines (<see cref="SignNetCodec"/>), taken from a player within
+    /// reach of the sign.</summary>
+    SignWrite = 109,
 }
 
 /// <summary>
@@ -660,8 +666,10 @@ public static class NetFraming
     /// (<see cref="NetInventoryAction.Equip"/> of a gear instance); an older server would refuse both.
     /// 178: the old codex is gone: no <c>StudyItem</c> action and no studied items in the inventory snapshot.
     /// 179: a waystone scroll's waystone in the inventory snapshot (<c>ToolData.Scroll</c>); an older client would show
-    /// the scroll empty and predict its use wrong.</summary>
-    public const int ProtocolVersion = 179;
+    /// the scroll empty and predict its use wrong.
+    /// 180: the signs' <see cref="NetMessage.SignTexts"/> and <see cref="NetMessage.SignWrite"/>; an older peer would
+    /// ignore both.</summary>
+    public const int ProtocolVersion = 180;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

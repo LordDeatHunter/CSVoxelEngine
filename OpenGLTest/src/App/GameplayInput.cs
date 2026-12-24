@@ -73,6 +73,7 @@ internal sealed class GameplayInput
         this.diagnostics = diagnostics;
         Forge = new ForgeInput(inputManager, renderManager, session);
         SideConfig = new SideConfigInput(inputManager, renderManager, session);
+        Sign = new SignInput(inputManager, renderManager, session);
         Fishing = new FishingInput(inputManager, renderManager, session);
         Book = new BookInput(inputManager, renderManager, session);
         Group = new GroupInput(renderManager, session);
@@ -90,6 +91,9 @@ internal sealed class GameplayInput
 
     /// <summary>The wrench's side configuration, opened by a wrench's right-click on a pipe, a stamp mill or a sawmill.</summary>
     internal SideConfigInput SideConfig { get; }
+
+    /// <summary>The sign's edit screen, opened by an empty hand's right-click on a sign.</summary>
+    internal SignInput Sign { get; }
 
     /// <summary>The fishing rod in hand: its bait menu, the cast and the reel minigame's buttons.</summary>
     internal FishingInput Fishing { get; }
@@ -109,7 +113,7 @@ internal sealed class GameplayInput
     /// the rod's bait menu, the quest book or the map screen is open.</summary>
     /// <summary>Whether a screen that owns the mouse is up.</summary>
     internal bool PanelOpen => inventoryView.IsOpen || arcanaInput.IsOpen || waystoneInput.IsOpen || Forge.IsOpen
-                              || SideConfig.IsOpen || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
+                              || SideConfig.IsOpen || Sign.IsOpen || Fishing.MenuOpen || Book.MenuOpen || QuestBook.IsOpen || Map.IsOpen;
 
     // Whether Enter or "/" may open the chat: from play, or over the map or the quest book, which only draw under it (not
     // while their group card's code field is typing). Any other panel owns the keyboard.
@@ -158,6 +162,7 @@ internal sealed class GameplayInput
         deathScreenWasUp = chatCursorFree = false;
         placeTimer = MAX_PLACE_TIMER;
         ledgeHands.Reset();
+        Sign.View.Close();
         QuestBook.View.ResetForNewWorld();
         Map.View.ResetForNewWorld();
     }
@@ -183,6 +188,7 @@ internal sealed class GameplayInput
             waystoneInput.Close();
             Forge.Close();
             SideConfig.Close();
+            Sign.Close();
             Fishing.CloseMenu();
             Book.CloseMenu();
             QuestBook.Close();
@@ -296,7 +302,7 @@ internal sealed class GameplayInput
 
         var xPressed = inputManager.Keyboard?.IsKeyPressed(Key.X) == true;
         if (xPressed && !xWasPressed && !chatView.IsOpen && inventoryView.Focus == InventoryFocus.None
-            && !waystoneInput.HasFocusedField && !Book.Renaming)
+            && !waystoneInput.HasFocusedField && !Book.Renaming && !Sign.IsOpen)
         {
             diagnostics.DebugEnabled = !diagnostics.DebugEnabled;
             Log.WriteLine($"Debug {(diagnostics.DebugEnabled ? "ON" : "OFF")}");
@@ -332,6 +338,8 @@ internal sealed class GameplayInput
                 arcanaInput.SetOpen(false);
             else if (waystoneInput.IsOpen)
                 waystoneInput.Back();
+            else if (Sign.IsOpen)
+                Sign.Finish();
             else if (Forge.IsOpen)
                 Forge.Close();
             else if (SideConfig.IsOpen)
@@ -389,7 +397,7 @@ internal sealed class GameplayInput
         var ePressed = inputManager.Keyboard?.IsKeyPressed(Key.E) == true;
         if (ePressed && !eWasPressed && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
             && inventoryView.Focus == InventoryFocus.None && !waystoneInput.HasFocusedField && !Group.View.CodeFocused
-            && !Book.Renaming)
+            && !Book.Renaming && !Sign.IsOpen)
         {
             // E closes an open spell builder, waystone screen or anvil recipe list rather than opening the [E] panel over it
             if (arcanaInput.IsOpen)
@@ -545,6 +553,9 @@ internal sealed class GameplayInput
                 // A wrench on a pipe or a machine opens its side configuration the same way
                 if (outcome == RightClickOutcome.SideConfig && rightPressed)
                     SideConfig.Open(w, w.RightClick.LastSideConfigCell);
+                // An empty hand on a sign opens it to write
+                if (outcome == RightClickOutcome.Sign && rightPressed)
+                    Sign.Open(w, w.RightClick.LastSignCell);
                 // An empty hand on a smeltery opens its metal list the same way
                 if (outcome == RightClickOutcome.MetalList && rightPressed)
                     Forge.OpenMetals(w, w.RightClick.LastMetalListCell);
@@ -601,11 +612,13 @@ internal sealed class GameplayInput
         {
             Forge.Close(recapture: false);
             SideConfig.Close(recapture: false);
+            Sign.Close(recapture: false);
             Fishing.CloseMenu(recapture: false);
             Book.CloseMenu(recapture: false);
         }
         Forge.Update(w);
         SideConfig.Update(w);
+        Sign.Update(w);
         Fishing.Update(w);
         panelInput.Chest.Update(w);
         if (!rightHeld && (PanelOpen || pauseMenuView.IsOpen || chatView.IsOpen || downed))
@@ -627,7 +640,7 @@ internal sealed class GameplayInput
             // on any key while the pause menu is up.
             var board = (inventoryView.IsOpen && inventoryView.Focus != InventoryFocus.None)
                 || waystoneInput.HasFocusedField || chatView.IsOpen || deathUp || pauseMenuView.IsOpen
-                || Group.View.CodeFocused || Book.Renaming
+                || Group.View.CodeFocused || Book.Renaming || Sign.IsOpen
                 ? null
                 : inputManager.Keyboard;
             w.Update((float)deltaTime, board);

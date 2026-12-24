@@ -181,6 +181,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   FireSaves (the stations-file form)
       Ingots/                  # IngotPileManager: the mixed ingots resting in each ingot pile cell (add, spill, stale sweep, save, snapshot),
                                #   GeneratedIngotPiles (fills the piles worldgen placed, near a player)
+      Signs/                   # what is written on signs: SignManager (write, forget, save, the client's mirror), SignText (the
+                               #   cleaning rules)
       Stumps/                  # the log standing on a tree stump: StumpManager (placement, pick-up, wobble, save, snapshot),
                                #   StumpLog (one log's spot, turn and wobble), StumpInteraction (right-click place/lift, left-click blow)
       Chests/                  # chest block entities, namespace VoxelEngine.Simulation.Chests (see "Chests (I-4)")
@@ -468,6 +470,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
                                #   included, to whole steps for the hotbar, the staff slot and the Codex Arcana's lists) and SelectionFade
                                #   (a list pick's cross-fade)
+      Sign/                    # the sign's edit screen, GL-free: SignView (fields, focused line), SignLayout
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
       Fishing/                 # fishing's UI, GL-free (see "Fishing" in player-systems.md; FishingInput drives it)

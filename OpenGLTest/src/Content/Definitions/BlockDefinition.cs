@@ -450,7 +450,8 @@ public sealed class BlockDefinition
     /// The block a placement against a block's side becomes instead of this one (a torch's
     /// <c>"block/wall_torch"</c>), facing away from the wall it was placed on; a placement on top
     /// keeps this block and one under a ceiling is refused. The wall block needs
-    /// <c>facing: "horizontal"</c> and <c>support: "attached"</c>, and is picked as this block.
+    /// <c>facing: "horizontal"</c> and <c>support: "attached"</c>, and is picked as this block. This block may only have a
+    /// facing of its own that comes from the look (<c>facingFromLook</c>, a sign).
     /// </summary>
     public string? WallBlock { get; set; }
 
@@ -529,6 +530,12 @@ public sealed class BlockDefinition
     /// Omitted means no flame.
     /// </summary>
     public float[]? Flame { get; set; }
+
+    /// <summary>
+    /// Makes the block a sign players write on: the middle of its writing as <c>[x, y, z]</c> in 0..16 model units, on the
+    /// front, authored facing north like the model. Only on the <c>model</c> renderer, with <c>facing: "horizontal"</c>.
+    /// </summary>
+    public float[]? SignFace { get; set; }
 
     public WoodDefinition? Wood { get; set; }
 

@@ -172,6 +172,8 @@ public class UIRenderer : IDisposable
     internal FishingBarRenderer FishingBar { get; }
     /// <summary>The wrench's side configuration panel.</summary>
     internal SideConfigRenderer SideConfig { get; }
+    /// <summary>The sign's edit screen.</summary>
+    internal SignRenderer Sign { get; }
     internal QuestBookRenderer Quests { get; }
     internal TopStripRenderer TopStrip { get; }
     internal HudRenderer Hud { get; }
@@ -324,6 +326,7 @@ public class UIRenderer : IDisposable
         BaitMenu = new BaitMenuRenderer(this);
         FishingBar = new FishingBarRenderer(this);
         SideConfig = new SideConfigRenderer(this);
+        Sign = new SignRenderer(this);
         Quests = new QuestBookRenderer(gl, this);
         TopStrip = new TopStripRenderer(gl, this);
         Map = new MapRenderer(gl, this);

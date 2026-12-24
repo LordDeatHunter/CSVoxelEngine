@@ -136,6 +136,9 @@ internal sealed class InputEvents
             case MouseButton.Left when gameplay.SideConfig.IsOpen && inputManager.Mouse != null:
                 gameplay.SideConfig.HandleClick(inputManager.Mouse.Position);
                 break;
+            case MouseButton.Left when gameplay.Sign.IsOpen && inputManager.Mouse != null:
+                gameplay.Sign.HandleClick(inputManager.Mouse.Position);
+                break;
             case MouseButton.Left when gameplay.Fishing.MenuOpen && inputManager.Mouse != null:
                 gameplay.Fishing.HandleClick(inputManager.Mouse.Position);
                 break;
@@ -188,6 +191,7 @@ internal sealed class InputEvents
         if (waystoneInput.IsOpen) return waystoneInput.OverButton(at);
         if (gameplay.Forge.IsOpen) return gameplay.Forge.OverButton(at);
         if (gameplay.SideConfig.IsOpen) return gameplay.SideConfig.OverButton(at);
+        if (gameplay.Sign.IsOpen) return gameplay.Sign.OverButton(at);
         if (gameplay.Fishing.MenuOpen) return gameplay.Fishing.OverButton(at);
         if (gameplay.Book.MenuOpen) return gameplay.Book.OverButton(at);
         if (gameplay.QuestBook.IsOpen || gameplay.Map.IsOpen || arcanaInput.IsOpen) return false;
@@ -270,7 +274,8 @@ internal sealed class InputEvents
         if (inputManager.Mouse != null && waystoneInput.HandleScroll(inputManager.Mouse.Position, wheel.Y)) return;
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it
         // ...and the rod's bait menu or a fish on the line, which must not lose the rod to the wheel
-        if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
+        if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Sign.IsOpen || gameplay.Fishing.MenuOpen
+            || FishingInput.Reeling(w)) return;
         // ...and the open Codex Arcana, whose lists it scrolls
         if (gameplay.Book.MenuOpen)
         {
@@ -356,6 +361,9 @@ internal sealed class InputEvents
             case AppScreen.Playing when waystoneInput.IsOpen && !pauseMenuView.IsOpen:
                 waystoneInput.Type(c);
                 break;
+            case AppScreen.Playing when gameplay.Sign.IsOpen && !pauseMenuView.IsOpen:
+                gameplay.Sign.Type(c);
+                break;
             case AppScreen.Playing when gameplay.Book.Renaming && !pauseMenuView.IsOpen:
                 gameplay.Book.Type(c);
                 break;
@@ -379,6 +387,8 @@ internal sealed class InputEvents
                 waystoneInput.HandleKey(key);
             else if (arcanaInput.IsOpen && !pauseMenuView.IsOpen)
                 arcanaInput.HandleKey(key);
+            else if (gameplay.Sign.IsOpen && !pauseMenuView.IsOpen)
+                gameplay.Sign.HandleKey(key);
             else if (gameplay.Book.Renaming && !pauseMenuView.IsOpen)
                 gameplay.Book.HandleKey(key);
             else if (inventoryView.IsOpen && !pauseMenuView.IsOpen)

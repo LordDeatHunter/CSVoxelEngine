@@ -7,6 +7,7 @@ using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
+using VoxelEngine.UI.Sign;
 using VoxelEngine.UI.Waystone;
 
 namespace VoxelEngine.App;
@@ -14,13 +15,13 @@ namespace VoxelEngine.App;
 /// <summary>
 /// The mouse's side of text fields: a left press on a field focuses it and puts the caret under
 /// the pointer (Shift extends the selection), and holding the button drags the selection; a right press empties the field. Covers
-/// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search
-/// and the waystone screen's rename and search fields. The click-up focus rules stay where they were.
+/// the main-menu fields, the chat line (the cursor is free while the chat is open), the [E] search field, the chest search,
+/// the waystone screen's rename and search fields and a sign's lines. The click-up focus rules stay where they were.
 /// Owned by Program; main thread only.
 /// </summary>
 internal sealed class FieldPointer(InputManager inputManager, RenderManager renderManager, MainMenuController menu,
     ChatView chatView, InventoryView inventoryView, PauseMenuView pauseMenuView, WaystoneView waystoneView,
-    TextFieldKeys textKeys)
+    SignView signView, TextFieldKeys textKeys)
 {
     private TextFieldState? _field;
     private Vector2 _center;
@@ -58,6 +59,15 @@ internal sealed class FieldPointer(InputManager inputManager, RenderManager rend
             case AppScreen.Playing when waystoneView.IsOpen && !pauseMenuView.IsOpen:
                 PressWaystone(ui.ToCanvas(position), ui.ScreenSize, position);
                 return;
+            case AppScreen.Playing when signView.IsOpen && !pauseMenuView.IsOpen:
+            {
+                var line = SignLayout.LineAt(ui.ToCanvas(position), ui.ScreenSize);
+                if (line < 0) return;
+                signView.Focus(line);
+                var box = SignLayout.Field(line, ui.ScreenSize);
+                Begin(signView.Focused, box.Center, box.Size, position);
+                return;
+            }
             case AppScreen.Playing when inventoryView.IsOpen && !pauseMenuView.IsOpen && ActiveWorld is { } world:
             {
                 var screen = ui.ScreenSize;

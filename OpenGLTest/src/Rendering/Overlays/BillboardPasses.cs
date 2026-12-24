@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Goblins;
 using VoxelEngine.Graphics;
@@ -7,13 +8,14 @@ using VoxelEngine.Magic.Beams;
 using VoxelEngine.Particles;
 using VoxelEngine.Particles.Footprints;
 using VoxelEngine.Player;
+using VoxelEngine.Simulation.Signs;
 
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
 /// The billboard draws of the entity pass: the five-heart healthbars over the mobs, the floating
-/// damage numbers, the goblins' notice pips, the falling-leaf, fire and bubble particles and the
-/// blade slice trails. Holds no GL resource and issues no GL call of its own: the seven renderers
+/// damage numbers, the writing on signs, the goblins' notice pips, the falling-leaf, fire and bubble particles and the
+/// blade slice trails. Holds no GL resource and issues no GL call of its own: the renderers
 /// stay owned by
 /// <see cref="RenderManager"/> (their creation is not one contiguous run) and, like the frame's
 /// light and the texture units, are read live through it. Render thread only.
@@ -75,6 +77,17 @@ internal sealed class BillboardPasses
         _owner.NameTags.Render(players, camera.GetViewProjection(), camera.RenderEye, camera.ViewDirection,
             Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
         // The tag renderer binds the font atlas to unit 0.
+        Units.InvalidateTextureUnits();
+    }
+
+    /// <summary>Draws the writing on the signs near the eye (see <see cref="SignTextRenderer"/>).</summary>
+    internal void RenderSignTexts(Camera camera, SignManager signs, ChunkManager chunks)
+    {
+        if (camera == null || signs.Texts.Count == 0 || _owner.SignTexts == null) return;
+
+        _owner.SignTexts.Render(signs, chunks, camera.GetViewProjection(), camera.RenderEye,
+            Lighting.FogColor, Lighting.FogNear, Lighting.FogFar);
+        // The text batch binds the font atlas to unit 0.
         Units.InvalidateTextureUnits();
     }
 

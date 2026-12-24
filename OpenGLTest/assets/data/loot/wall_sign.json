@@ -1,0 +1,11 @@
+{
+  // A wall sign is a sign placed on a side, so breaking one gives the sign back
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "block/sign", "count": 1 }
+      ]
+    }
+  ]
+}

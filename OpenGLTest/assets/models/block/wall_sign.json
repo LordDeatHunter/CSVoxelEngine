@@ -1,0 +1,27 @@
+{
+  // The sign's board flat against the wall to the south. The cleat behind it reaches one pixel into the wall's cell:
+  // buried in a full block, it closes the gap to one set in by a pixel, such as a chest.
+  "textures": {"particle": "#board", "board": "oak_planks"},
+  "elements": [
+    {
+      "from": [0, 4, 14], "to": [16, 13, 16],
+      "faces": {
+        "north": {"texture": "#board"},
+        "south": {"texture": "#board"},
+        "west": {"texture": "#board"},
+        "east": {"texture": "#board"},
+        "up": {"texture": "#board"},
+        "down": {"texture": "#board"}
+      }
+    },
+    {
+      "from": [2, 6, 16], "to": [14, 11, 17],
+      "faces": {
+        "west": {"uv": [0, 5, 1, 10], "texture": "#board"},
+        "east": {"uv": [0, 5, 1, 10], "texture": "#board"},
+        "up": {"uv": [2, 0, 14, 1], "texture": "#board"},
+        "down": {"uv": [2, 0, 14, 1], "texture": "#board"}
+      }
+    }
+  ]
+}

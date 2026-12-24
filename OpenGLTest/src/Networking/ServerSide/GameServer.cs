@@ -83,6 +83,7 @@ public sealed class GameServer : IDisposable
     private readonly LanternSessions _lanterns;
     private readonly FishingSessions _fishing;
     private readonly WaystoneSessions _waystones;
+    private readonly SignSessions _signs;
     private readonly GroupSessions _groups;
     private double _playerSaveTimer;
     private double _sweepTimer;
@@ -107,6 +108,7 @@ public sealed class GameServer : IDisposable
         _rails = new Railway.Net.RailSessions(_state);
         _lanterns = new LanternSessions(_state);
         _fishing = new FishingSessions(_state);
+        _signs = new SignSessions(_state);
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
@@ -242,6 +244,7 @@ public sealed class GameServer : IDisposable
         _rails.Pump();
         _fishing.Tick();
         _waystones.Tick(deltaTime);
+        _signs.Tick();
         _sessions.TickPlayers(deltaTime);
 
         _playerSaveTimer += deltaTime;
@@ -376,6 +379,10 @@ public sealed class GameServer : IDisposable
 
             case NetMessage.WaystoneRename:
                 _waystones.OnRename(client, reader);
+                break;
+
+            case NetMessage.SignWrite:
+                _signs.OnWrite(client, reader);
                 break;
 
             case NetMessage.ArcanaRename:

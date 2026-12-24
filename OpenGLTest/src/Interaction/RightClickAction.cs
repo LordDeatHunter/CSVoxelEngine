@@ -356,6 +356,13 @@ internal sealed class RightClickAction
             outcome = RightClickOutcome.Workbench;
             return true;
         }
+        // An empty hand on a sign writes on it, the local player's own business too
+        if (SignInteraction.TryOpen(_world.GetChunkManager(), maxDistance, player, out var signCell))
+        {
+            LastSignCell = signCell;
+            outcome = RightClickOutcome.Sign;
+            return true;
+        }
         // A spell table claims the click before the staff casts; opening the builder is not a strike
         if (Interactions.TryOpenSpellTable(maxDistance, player))
         {
@@ -470,6 +477,9 @@ internal sealed class RightClickAction
 
     /// <summary>The smeltery cell the newest <see cref="RightClickOutcome.MetalList"/> claim named.</summary>
     internal System.Numerics.Vector3 LastMetalListCell { get; private set; }
+
+    /// <summary>The cell of the sign the newest <see cref="RightClickOutcome.Sign"/> claim named.</summary>
+    internal (int X, int Y, int Z) LastSignCell { get; private set; }
 
     /// <summary>The cell of the altar the newest <see cref="RightClickOutcome.Altar"/> claim named.</summary>
     internal System.Numerics.Vector3 LastAltarCell { get; private set; }

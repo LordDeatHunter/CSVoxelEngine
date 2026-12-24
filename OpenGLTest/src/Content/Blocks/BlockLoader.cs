@@ -116,6 +116,7 @@ internal static class BlockLoader
         var emission = BlockFieldRules.ParseEmission(definition, path);
         var lightColorSlot = ResolveLightColor(definition.Light?.Color, emission, path);
         var flamePoints = BlockSchemaParser.ParseFlame(definition, renderer, path);
+        var signFaces = BlockSchemaParser.ParseSignFace(definition, renderer, path);
         var flowTuning = BlockFieldRules.ParseFlow(definition, path);
 
         // A fluid's behavior follows from being a fluid, so the registry forces it rather
@@ -223,6 +224,7 @@ internal static class BlockLoader
             LightColorSlot = lightColorSlot,
             NaturalLight = definition.Light?.Natural ?? false,
             FlamePoints = flamePoints,
+            SignFaces = signFaces,
             Renderer = renderer,
             Pane = paneProfile,
             Pipe = pipeKind,

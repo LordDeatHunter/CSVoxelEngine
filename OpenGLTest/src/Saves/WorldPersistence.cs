@@ -631,6 +631,7 @@ internal sealed class WorldPersistence
             + _kilns.Restore(saved.Kilns) + _casting.Restore(saved.Casts) + _world.Chests.Restore(saved.Chests)
             + _world.Waystones.Restore(saved.Waystones) + _world.Smithing.Restore(saved)
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
+            + _world.Signs.Restore(saved.Signs)
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
             + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
             + _world.CharcoalPiles.Restore(saved.CharcoalPiles) + _world.Taps.Restore(saved.TapHoles)
@@ -666,6 +667,7 @@ internal sealed class WorldPersistence
             Stumps = _world.Stumps.Capture(),
             TapHoles = _world.Taps.Capture(),
             IngotPiles = _world.IngotPiles.Capture(),
+            Signs = _world.Signs.Capture(),
             StandingCrucibles = _world.StandingCrucibles.Capture(),
             Waystones = _world.Waystones.Capture(),
             Towers = _world.Towers.Capture(),

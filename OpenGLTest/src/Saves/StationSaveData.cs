@@ -74,6 +74,18 @@ public sealed class StationSaveData
         public List<string>? Ingots { get; set; }
     }
 
+    /// <summary>The written signs.</summary>
+    public List<SignData>? Signs { get; set; }
+
+    /// <summary>One written sign, keyed by its cell (see <see cref="Simulation.Signs.SignManager"/>).</summary>
+    public sealed class SignData
+    {
+        public int[]? Cell { get; set; }
+
+        /// <summary>Its lines, top first.</summary>
+        public List<string?>? Lines { get; set; }
+    }
+
     /// <summary>The saplings still growing on their own (<see cref="Simulation.SaplingManager"/>).</summary>
     public List<SaplingData>? Saplings { get; set; }
 

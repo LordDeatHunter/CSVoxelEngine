@@ -8,10 +8,11 @@ using VoxelEngine.UI;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// Short texts standing in the world and always facing the camera, for the damage numbers and the players' name tags.
+/// Short texts standing in the world, always facing the camera (the damage numbers and the players' name tags) or lying
+/// flat on a surface (the writing on a sign).
 /// The glyphs are quads laid out from the HUD's own <see cref="BitmapFont"/> atlas (white texels, coverage in alpha),
 /// so the healthbar billboard shader draws them as is: tinted per vertex, depth-tested against the terrain without
-/// writing depth, and fogged with distance. Each text is a dark drop shadow then its face, all of a frame's in one draw,
+/// writing depth, and fogged with distance. Each facing text is a dark drop shadow then its face, all of a frame's in one draw,
 /// in the order they were added (add far ones first). Fixed buffers, so a frame allocates nothing. Main thread only.
 /// </summary>
 internal sealed class WorldTextBatch : IDisposable
@@ -81,6 +82,28 @@ internal sealed class WorldTextBatch : IDisposable
         _quads = 0;
     }
 
+    /// <summary>Starts a frame of texts lying on surfaces of their own (<see cref="AddFlat"/>).</summary>
+    internal void Begin() => _quads = 0;
+
+    /// <summary>Lays one line flat on an upright surface facing <paramref name="normal"/>, centered on
+    /// <paramref name="anchor"/>, with no shadow: capitals <paramref name="capHeight"/> blocks tall, or smaller when the
+    /// line would be wider than <paramref name="maxWidth"/>.</summary>
+    internal void AddFlat(ReadOnlySpan<char> text, Vector3 anchor, Vector3 normal, float capHeight, float maxWidth, Rgba color,
+        float alpha)
+    {
+        var n = _font.Layout(text, Vector2.Zero, 1f, _glyphs);
+        if (n == 0 || _quads + n > _maxQuads) return;
+
+        var size = _font.MeasureSize(text, 1f);
+        var k = MathF.Min(capHeight / _digitHeightPx, maxWidth / MathF.Max(1f, size.X));
+        _up = Vector3.UnitY;
+        _right = Vector3.Cross(-normal, _up);
+        var face = color.WithAlpha(alpha);
+        for (var i = 0; i < n; i++)
+            WriteGlyph(_quads + i, _glyphs[i], size, anchor, k, face);
+        _quads += n;
+    }
+
     /// <summary>Lays one text out centered on <paramref name="anchor"/>, its digits and capitals
     /// <paramref name="capHeight"/> blocks tall: its shadow quads, then its face quads.</summary>
     internal void Add(ReadOnlySpan<char> text, Vector3 anchor, float capHeight, Rgba color, float alpha)
@@ -102,7 +125,7 @@ internal sealed class WorldTextBatch : IDisposable
         _quads += n * 2;
     }
 
-    /// <summary>Draws every text added since <see cref="Begin"/>. Binds the font atlas to unit 0.</summary>
+    /// <summary>Draws every text added since the frame's Begin. Binds the font atlas to unit 0.</summary>
     internal void Draw(Matrix4x4 viewProj, Vector3 cameraPos, Vector3 fogColor, float fogNear, float fogFar)
     {
         if (_quads == 0) return;
@@ -131,7 +154,7 @@ internal sealed class WorldTextBatch : IDisposable
     }
 
     // One glyph quad: the layout's pixel space (Y down from the run's top-left) centered on the anchor
-    // and mapped onto the camera-facing right/up basis, corners in the shared bottom-left, top-left,
+    // and mapped onto the text's right/up basis, corners in the shared bottom-left, top-left,
     // top-right, bottom-right winding.
     private void WriteGlyph(int quad, GlyphInstance glyph, Vector2 runSize, Vector3 anchor, float k, Rgba color)
     {
