@@ -35,6 +35,15 @@ public sealed class FieldFormsTests
     public FieldFormsTests() => TestContent.EnsureLoaded();
 
     [Fact]
+    public void AMawGrazesLivingPlantsButNeverADungeonsRopeOrACobweb()
+    {
+        Assert.True(MawBody.IsPlant(ContentRegistry.RequireBlock("tall_grass").Id));
+        Assert.True(MawBody.IsPlant(ContentRegistry.RequireBlock("fern").Id));
+        Assert.False(MawBody.IsPlant(ContentRegistry.RequireBlock("rope").Id), "a maw grazes rope");
+        Assert.False(MawBody.IsPlant(ContentRegistry.RequireBlock("cobweb").Id), "a maw grazes cobweb");
+    }
+
+    [Fact]
     public void EveryFieldFormIsCastByAHeartOfTheContentAndHasItsOwnClass()
     {
         var hearts = ArcanaRegistry.Catalog.Base.Select(a => a.Heart.Form).ToHashSet();
