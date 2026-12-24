@@ -176,8 +176,12 @@ public sealed class ManaTests
     {
         var chunks = MobTestWorld.Pool(waterCells: 6);
         var dry = new Vector3(3.5f, 8f + Camera.EyeHeight, 8.5f);
-        var full = new ServerPlayer(1, "Full", dry) { StatusDirty = false };
+        var full = new ServerPlayer(1, "Full", dry);
         var caster = new ServerPlayer(2, "Caster", dry);
+        // The first tick reports where the body stands (its biome), which is not what this case is about
+        full.TickStatus(Dt, chunks);
+        caster.TickStatus(Dt, chunks);
+        full.StatusDirty = false;
         Assert.True(caster.Status.Mana.TrySpend(caster.Status.Mana.Max / 2f, creative: false));
         caster.StatusDirty = false;
         var spent = caster.Status.Mana.NetMana;

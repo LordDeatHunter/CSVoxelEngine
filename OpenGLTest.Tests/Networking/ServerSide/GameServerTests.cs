@@ -3455,7 +3455,9 @@ public sealed class GameServerTests : IDisposable
 
         var inbox = InboxOf(client);
         var sw = Stopwatch.StartNew();
-        bool Marked() => boss.Marks.Count > 0 && inbox.Entities?.Exists(e => e.Kind == NetEntityKind.MagmaMark) == true;
+        // The client's own snapshot is the thing waited for: a mark lives only a moment on the server, so asking the boss for
+        // one in the same instant as the last snapshot would miss it whenever a pump lands between the two
+        bool Marked() => inbox.Entities?.Exists(e => e.Kind == NetEntityKind.MagmaMark) == true;
         while (sw.Elapsed.TotalSeconds < 60 && !Marked())
         {
             _world.Update(0.05, null);

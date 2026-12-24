@@ -1,5 +1,5 @@
 {
-    // The crate with its lid knocked askew: models/block/crate.json with the lid turned 22.5 degrees on the body, so
+    // The crate with its lid knocked askew: models/block/crate.json with a 12 px lid (a pixel narrower than the shut one, so its corners stay in the cell) turned 22.5 degrees on the body, so
     // the dark inside shows at the corners. What a crate's "open" state draws.
     "textures": {
         "particle": "#side"
@@ -18,8 +18,8 @@
             }
         },
         {
-            "from": [1.5, 12, 1.5],
-            "to": [14.5, 16, 14.5],
+            "from": [2, 12, 2],
+            "to": [14, 16, 14],
             "rotation": { "origin": [8, 14, 8], "axis": "y", "angle": 22.5 },
             "faces": {
                 "north": { "texture": "#front" },

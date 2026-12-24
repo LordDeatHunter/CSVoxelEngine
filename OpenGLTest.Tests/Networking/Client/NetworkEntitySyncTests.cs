@@ -132,6 +132,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var brutePos = new Vector3(4f, 60f, 4f);
         var casterPos = new Vector3(-4f, 60f, 4f);
@@ -172,6 +173,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var pos = new Vector3(4f, 60f, 4f);
         var archer = Skeleton.PackLook(SkeletonRole.Archer, SkeletonOutfit.FromCode(0));
@@ -210,6 +212,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var shardPos = new Vector3(4f, 60f, 4f);
         var sporePos = new Vector3(-4f, 60f, 4f);
@@ -254,6 +257,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         // Seen above the echo bottom, where the depth would give tier 0: the tier, and so the pool, is the snapshot's
         var pos = new Vector3(4f, 60f, 4f);
@@ -301,6 +305,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         // The server raised the deepest hall's garrison: the client sees a knight and a caster of that hall's tier,
         // with the pools the server gave them, far from where the caves' depth would grant it
@@ -325,6 +330,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var pos = new Vector3(4f, 60f, 4f);
         var type = EntityRegistry.Require(SkeletonKing.EntityName);
@@ -384,6 +390,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var raptorPos = new Vector3(4f, WorldGenerationConfig.SkyIslandBottomY + 40f, 4f);
         var golemPos = new Vector3(-4f, WorldGenerationConfig.SkyIslandBottomY + 20f, 4f);
@@ -426,6 +433,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
         var head = new Vector3(4f, 40f, 4f);
         var target = new Vector3(20f, 66f, 4f);
         var wounded = EntityRegistry.Require(Sandworm.EntityName).MaxHealth - 10;
@@ -489,6 +497,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         var pos = new Vector3(4f, 60f, 4f);
         _world.ClientMirror.ApplyNetworkEntities([new NetEntity(NetEntityKind.Slime, 7, pos, 1f, 3, 0, 0, Vector3.Zero)]);
@@ -535,6 +544,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
         var pos = new Vector3(4f, 60f, 4f);
         foreach (var (kind, name) in new[] { (NetEntityKind.Goblin, "goblin"),
                      (NetEntityKind.GoblinChieftain, Goblin.ChieftainEntityName), (NetEntityKind.Goblin, "goblin") })
@@ -551,6 +561,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         // The item field carries the torch count and, over it, the dormant bit (Goblin.NetItemField)
         var pos = new Vector3(4f, 60f, 4f);
@@ -570,6 +581,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
 
         // The item field is the animal's posture with the asleep bit over it (Animal.NetPosture): the server's camel
         // resting by day reads exactly like one sleeping at night
@@ -845,6 +857,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
         // A world that is not a client never takes mirrors, which its own Update would tick and
         // detonate
         var local = new World(null!, null!, null!, null!, null!, null!, null, null);
+        local.GetChunkManager().Headless = true;
         _others.Add(local);
         local.ClientMirror.ApplyNetworkEntities([tnt, cube]);
         Assert.Empty(local.PrimedTnt);
@@ -1107,6 +1120,7 @@ public sealed class NetworkEntitySyncTests : IDisposable
     {
         WorldSeed.Apply(WorldSeed.Default);
         _world = new World(null!, null!, null!, null!, null!, null!, null, null);
+        _world.GetChunkManager().Headless = true;
         var pos = new Vector3(4f, 60f, 4f);
         var pharaohType = EntityRegistry.Require(Pharaoh.EntityName);
         var trio = new Pharaoh(pharaohType, pos, players: 3);

@@ -23,6 +23,7 @@ namespace VoxelEngine.Tests.Simulation.Caves;
 /// block and a standing body; and a fight that begins on a broken deck (a save loaded, a chunk back) takes it as it is.
 /// </summary>
 [Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class VolcanoDeckTests
 {
     private const float Step = 0.05f;

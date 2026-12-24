@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Numerics;
+using VoxelEngine.Content.Blocks;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen;
@@ -427,15 +428,13 @@ public class ChunkSaveCodecTests
         Assert.Equal(fromCells, edited);
     }
 
-    // The ids no content assigns, so a storage built from them cannot collide with a real block
-    private const ushort SyntheticIdBase = 40000;
-
     /// <summary>
     /// A snapshot is a copy: a write to the chunk after <see cref="Chunk.TakeSnapshot"/>, whether
     /// it stays in the storage's mode or upgrades it (Uniform to Indexed, Indexed to Direct), never
     /// shows in the snapshot. Negative control: a TakeSnapshot that shared the live storage would
-    /// see the in-mode writes. The Indexed and Direct chunks are restored from synthetic-id
-    /// snapshots so the case does not depend on how many blocks the content defines.
+    /// see the in-mode writes. The Indexed and Direct chunks are restored from snapshots of consecutive
+    /// assigned ids that leave stone out (a chunk holds only assigned ids: the per-id tables a restore
+    /// reads end at the last one), so the write's one new distinct id is known.
     /// </summary>
     [Theory]
     [InlineData(1)]                                // Uniform air, upgraded to Indexed by the write
@@ -448,8 +447,13 @@ public class ChunkSaveCodecTests
         var stone = ContentRegistry.RequireBlock("stone").Id;
         var chunk = new Chunk(null!, MeshTestWorld.HighAbove, generateBlockData: false);
         if (distinct > 1)
-            chunk.RestoreFrom(new ChunkSnapshot(StorageCells.WithDistinctIds(distinct, SyntheticIdBase, seed: 41), null, null),
+        {
+            // Air plus distinct - 1 ids: the run after stone, or the run from 1 when the content ends too soon after it
+            var first = stone + distinct <= BlockTables.IdCount ? (ushort)(stone + 1) : (ushort)1;
+            Assert.True(first > stone || stone >= distinct, "the content has too few ids for the chunk's palette");
+            chunk.RestoreFrom(new ChunkSnapshot(StorageCells.WithDistinctIds(distinct, first, seed: 41), null, null),
                 streamedColumns: true);
+        }
 
         var oracle = chunk.Storage.ToDense();
         var snapshot = chunk.TakeSnapshot(null);

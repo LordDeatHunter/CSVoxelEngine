@@ -20,6 +20,8 @@ namespace VoxelEngine.Tests.Interaction;
 /// status effect or spell impact, flowing water and a felled tree, while an ordinary block beside
 /// it goes the usual way. Only <see cref="Chunk.CollapseWriteAt"/> writes over it.
 /// </summary>
+[Collection("Worldgen seed")]
+[Trait("Isolation", "Seed")]
 public sealed class UnbreakableTests
 {
     public UnbreakableTests() => TestContent.EnsureLoaded();

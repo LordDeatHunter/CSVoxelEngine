@@ -14,6 +14,6 @@
   "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] },
   "open": {
     "model": { "parent": "block/crate_ajar", "textures": {"side": "crate_tool_side", "front": "crate_tool_front", "top": "crate_tool_top", "inside": "crate_inside"} },
-    "hitbox": { "min": [0.0625, 0, 0.0625], "max": [0.9375, 1, 0.9375] }
+    "hitbox": { "min": [0.010039, 0, 0.010039], "max": [0.989961, 1, 0.989961] }
   }
 }

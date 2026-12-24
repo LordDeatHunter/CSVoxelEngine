@@ -125,6 +125,30 @@ public sealed class TreeWoodShapeTests
                         && p.Z >= Cz - Eps && p.Z <= Cz + 1 + Eps)
             .ToList();
 
+    // The drawn quads wholly inside the cell, as the corner pair of their axis-aligned bounds (a quad is four vertices)
+    private static List<(Vector3 Min, Vector3 Max)> FacesInCell(ChunkMeshData mesh)
+    {
+        var faces = new List<(Vector3, Vector3)>();
+        foreach (var list in new[] { mesh.Vertices, mesh.TranslucentVertices })
+        {
+            Assert.Equal(0, list.Count % 4);
+            for (var i = 0; i < list.Count; i += 4)
+            {
+                var quad = Enumerable.Range(i, 4).Select(k => list[k].Position).ToArray();
+                if (quad.Any(p => p.X < Cx - Eps || p.X > Cx + 1 + Eps || p.Y < Cy - Eps || p.Y > Cy + 1 + Eps
+                                  || p.Z < Cz - Eps || p.Z > Cz + 1 + Eps)) continue;
+                faces.Add((quad.Aggregate(Vector3.Min), quad.Aggregate(Vector3.Max)));
+            }
+        }
+        return faces;
+    }
+
+    // Whether a point lies on a drawn face: a merged wall carries the corner where a tube meets its node without a vertex there
+    private static bool OnFace((Vector3 Min, Vector3 Max) face, Vector3 p) =>
+        p.X >= face.Min.X - Eps && p.X <= face.Max.X + Eps
+        && p.Y >= face.Min.Y - Eps && p.Y <= face.Max.Y + Eps
+        && p.Z >= face.Min.Z - Eps && p.Z <= face.Max.Z + Eps;
+
     private static bool Near(Vector3 a, Vector3 b) =>
         MathF.Abs(a.X - b.X) <= Eps && MathF.Abs(a.Y - b.Y) <= Eps && MathF.Abs(a.Z - b.Z) <= Eps;
 
@@ -180,6 +204,7 @@ public sealed class TreeWoodShapeTests
         Assert.NotNull(mesh);
         var vertices = VerticesInCell(mesh);
         Assert.NotEmpty(vertices);
+        var faces = FacesInCell(mesh);
 
         var cell = new Vector3(Cx, Cy, Cz);
         var boxMin = new Vector3(float.MaxValue);
@@ -202,7 +227,7 @@ public sealed class TreeWoodShapeTests
                 (corner & 1) == 0 ? box.Min.X : box.Max.X,
                 (corner & 2) == 0 ? box.Min.Y : box.Max.Y,
                 (corner & 4) == 0 ? box.Min.Z : box.Max.Z);
-            Assert.True(vertices.Any(v => Near(v, p)), $"hitbox corner {p} is not a mesh vertex");
+            Assert.True(faces.Any(f => OnFace(f, p)), $"hitbox corner {p} is not on a drawn face");
         }
 
         // Every vertex lies on the surface of some box: nothing is drawn outside the hitboxes
