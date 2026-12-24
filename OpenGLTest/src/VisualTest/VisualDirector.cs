@@ -13,6 +13,7 @@ using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
+using VoxelEngine.Networking;
 using VoxelEngine.Player;
 using VoxelEngine.Settings;
 using VoxelEngine.Simulation.Tower;
@@ -32,6 +33,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 {
     // The player id a scenario's stand-in passenger sits by (no connected player has it)
     private const int StandInId = 9001;
+    // The action counter of the standin op's player: a new value plays its action again
+    private byte _standInActions;
 
     // Where the "side" view stands: to the caster's right, level with a point this far along the look, a little up
     private const float SideViewBlocks = 9f;
@@ -269,6 +272,8 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
 
             case "player":
                 if (step.Action == "use") world.RightClick.TryUseOrBeginCharge(World.InteractionReach, out _);
+                // The button let go on a held timed use (a bow shoots, anything else is given up)
+                else if (step.Action == "letgo") world.RightClick.ReleaseUseCharge();
                 else world.LocalPlayer.TestPlayerAction(step.Action!);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} player {step.Action}");
                 Advance();
@@ -552,6 +557,31 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 if (step.On) animal.Bond!.Saddles = Math.Max(animal.Bond.Saddles, Math.Min(step.Count, animal.Type.Mount?.SeatCount ?? 1));
                 if (step.Pos is { } at) animal.TeleportTo(at);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tame {step.Entity}{(step.On ? " (saddled)" : "")}");
+                Advance();
+                break;
+            }
+
+            case "standin":
+            {
+                // Another player in singleplayer, standing at pos and facing yaw: holds the block named, wears the
+                // gear in parts and, with an action, does what a client would be told: "use" starts that item's timed
+                // use, "letgo" ends it early and "landed" is the server's word that it took effect
+                var held = step.Block is { } name ? ContentRegistry.Require(name) : (ushort)0;
+                var worn = new ushort[GearConfig.ArmorSlotCount];
+                foreach (var part in step.Parts)
+                    if (ItemRegistry.TryGet(ContentRegistry.Require(part)) is GearItem gear && (int)gear.Info.Slot < worn.Length)
+                        worn[(int)gear.Info.Slot] = gear.Id;
+                var standIn = world.RemotePlayers.FirstOrDefault(r => r.Id == StandInId + 1) ?? world.AddStandIn(StandInId + 1, "Stand-in");
+                standIn.SetTarget(step.Pos!.Value, step.Yaw ?? 0f, step.Pitch ?? 0f,
+                    action: step.Action switch
+                    {
+                        "use" => NetPlayerAction.UseCharge,
+                        "letgo" => NetPlayerAction.BowLowered,
+                        "landed" => NetPlayerAction.Punch,
+                        _ => NetPlayerAction.None,
+                    }, actionSeq: ++_standInActions,
+                    armor: ArmorLook.FromWire(worn), heldId: held);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} standin at {step.Pos} {step.Action}");
                 Advance();
                 break;
             }
