@@ -446,6 +446,7 @@ tools/                                # asset generators: models, animation clip
   generate-centipede-gear-sprites.py  # deterministic placeholder centipede hide, salted hide, leather and armor icons: the
                                       #   leather armor's outlines filled with overlapping lit plates; USER_TODO.md; --check
   generate-metal-chain-sprites.py     # one chain pattern in eight metal palettes including hot steel; --check
+  generate-metal-plate-sprites.py     # the hand-drawn plate repainted in each metal's seven swatches (hot steel too); --check
   generate-progression-loot-sprites.py # deterministic placeholder station parts (alloy crucible, master's tuyere, sealed
                                       #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
   generate-progression-block-tiles.py # full-block frostburn crystals, igloo and pyramid tiles (bricks, carved
