@@ -295,6 +295,15 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ArcShape, LanceShape, ShardShape, StuckShape, ThreadShape, PatchShape, CloudShape,
                                #   IceShape, GustShape, CreepShape, SingularityShape, BubbleShape, SlamShape, PaneShape,
                                #   MawShape, PulseShape, SpiritShape, MoteShape), ShapeMath
+          Self/                # casting on yourself (see "Casting on yourself" in arcana.md): SelfReading (the circle read
+                               #   on yourself), SelfCast (what a heart or trait receives; Apply refreshes an effect),
+                               #   SelfDelivery (heart, traits, wrap), SelfEffects (the shared rules: cool, warm, soak,
+                               #   charge, graze, ping, draw, cleanse, spirit, pane, zone), SelfWards (FormWorld.Wards: still
+                               #   healing, the static discharge, the blows seen), ISelfHeart and SelfHearts (the registry),
+                               #   the bodies DropDrawBody, SelfEchoBody, WardSpiritBody and WardPaneBody, and Hearts/ (one
+                               #   ISelfHeart per form: StoneSkinHeart, HighJumpHeart, DouseHeart, BloodTradeHeart,
+                               #   LightStepHeart, IronSkinHeart, StaticHeart, RadiantHeart, CoolHeart, WarmHeart,
+                               #   VerdantHeart, SpiritHeart, PaneHeart, DrawHeart, QuickenHeart, GrazeHeart, PingHeart)
       Beams/                   # a beam's laser: SpellBeam (one laser: ends, color, glow, strength), SpellBeams (GL-free:
                                #   the flashed lasers, hold then fade), SpellBeamRibbon (GL-free: its camera-facing quad,
                                #   narrowed at the camera), SpellFlare and SpellFlareKind (GL-free: the tip and contact
@@ -305,11 +314,13 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   ChannelStreams (a held stream's puffs from every caster's tip), ChannelJets (a held
                                #   jet's ribbon from every caster's tip)
       Sprites/                 # the spells' animated strips: SpellStrip and SpellStripSet (arcana/fx strips by aspect),
-                               #   SpellSprite (one billboard), SpellImpacts (the impact bursts), SpellSpriteRenderer
+                               #   SpellSprite (one billboard), SpellImpacts (the impact bursts), SelfWraps (a self cast's
+                               #   strip winding up a body), EchoPings (the viewer's ping marks, drawn through stone),
+                               #   SpellSpriteRenderer
       Tip/                     # where magic leaves a staff: StaffTip (GL-free: the drawn tip and the rest-pose twin),
                                #   StaffTips (the local, a remote and a context's tip), SpellAim (the aim rule: crosshair
                                #   target, from the tip unless shut), TipGlows (the ready glow at every staff's tip)
-      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact / Cast / Beam, its color, and
+      SpellFx.cs, SpellFxKind.cs # one thing a spell shows as plain data: Bolt / Line / Ring / Impact / Cast / Beam / Wrap / Ping, its color, and
                                #   the player whose own client already predicted it
       WorldSpellFx.cs          # where a world's spell visuals go: played at once, or queued for a server's broadcast
       SpellCast.cs             # what the effect hook receives: caster, staff, slot, design, stats, eye, aim and staff tip

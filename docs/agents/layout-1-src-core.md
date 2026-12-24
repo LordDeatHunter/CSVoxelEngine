@@ -341,6 +341,8 @@ OpenGLTest/
       SpellChargeConfig.cs     # charging a spell: the tap and full times, what a full charge adds and costs, the orbs
       FieldFormsConfig.cs      # the field forms' numbers: singularity, bubble, slam, pane, maw, pulse, spirit, and their drawing
       FieldTraitsConfig.cs     # the pull, lift, bounce, repeat, devour, phase, seek, glow and blind traits' numbers
+      SelfCastConfig.cs        # casting on yourself: durations, the air lift, blood and leech trades, warming and cooling,
+                               #   storm, hunger, the drop draw, the ping, the spirit, the pane, the zone, the wrap, the glow
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length
@@ -645,6 +647,7 @@ OpenGLTest/
         StatusEffectBlockAction.cs # [Flags] Ignite / Freeze / Thaw, what an effect's tick does to the cells around
         StatusEffectLoader.cs  # data/effects/*.json -> effects (id = file-name order, at most MaxKinds); Compile is pure
         StatusEffectRegistry.cs # every effect by name and id, KnownMask, published once by ContentRegistry.Load
+        StatusEffectWard.cs    # what an effect does to a player's body beyond damage and slowing (a self cast's ward)
       Structures/              # structure templates (see "Structure templates and ruins")
         StructureCell.cs       # the packed template/tower cell: block id bits 0-15, state 16-23, None (-1) writes nothing
         RoomDoor.cs            # one door of a room template: its wall cell and RoomSide

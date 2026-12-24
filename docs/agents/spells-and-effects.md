@@ -260,9 +260,9 @@ item's aspect. `CodexLayoutTests`, `CodexViewTests`, `PointerDragTests`.
 ### Status effect schema (`assets/data/effects/<name>.json`)
 
 One file per effect; the file name is its name (`StatusEffectRegistry.Require(name)`), and an effect's
-byte id is its index in file-name order (`StatusEffect.Bit` = `1 << Id`). At most
-`StatusEffect.MaxKinds` (8) may exist, because every wire form is a one-byte mask; a ninth file is
-refused naming the folder. `StatusEffectLoader` (`Content/StatusEffects/`) runs in
+byte id is its index in file-name order (`StatusEffect.Bit` = `1u << Id`). At most
+`StatusEffect.MaxKinds` (32) may exist, because every wire form is a four-byte mask (`PlayerStatus`, the player
+list, `NetEntity`, mapped by name through `WireIds`; protocol 169); one file more is refused naming the folder. `StatusEffectLoader` (`Content/StatusEffects/`) runs in
 `ContentRegistry.Load` right **before** the spell parts, so an element's `effect` validates against it,
 and every error names its file. Tests compile in-memory effects through the pure
 `StatusEffectLoader.Compile`/`ReadEffects`.
@@ -281,13 +281,17 @@ and every error names its file. Tests compile in-memory effects through the pure
 | `particle` | none | a `FireParticleKind` name (`ember`, `smoke`, `steam`, `miasma`, ...), matched case-insensitively: what an affected mob sheds |
 | `icon` | none | a `.png` path under `assets/`: the player's HUD icon |
 | `deathMessage` | none | the phrase after the player's name in a death line ("burned to death") |
+| `ward` | none | what the effect does to a player's body beyond damage and slowing (`StatusEffectWard`, a self cast's lasting half, see "Casting on yourself" in `arcana.md`): `damageFactor` (0..1, blows from mobs, falls, lava and cactus), `knockbackFactor` (0..1), `jumpFactor` (0..2), `gravityFactor` (0.05..3), `speedFactor` (1..2), `noticeFactor` (0..1, the mobs' notice range), `light` and `shocksAttacker` (true/false), `healStillSeconds` (0..60, 0 for none); a ward with every field neutral is refused. The active wards combine per body (`StatusEffectSet.Ward`: the lowest damage, knockback and notice, the product of jump and gravity, the highest speed, the shortest heal pace) |
+| `marker` | false | the effect does nothing by itself but mark the body for a rule that reads it (`soaked` lets storm reach its wearer and stops a burn; `spirit_bond` and `mirror_ward` keep a self cast's spirit and pane) |
 
-An effect must do something: damage, a factor below 1, a block flag or `fallImmune`. These ship: `venom` (the spiders' bite and
+An effect must do something: damage, a factor below 1, a block flag, `fallImmune`, a ward or `marker`. These ship: `venom` (the spiders' bite and
 the scorpions' sting and spit, see "Spiders"), `slowness` (a spider's web; 3 s, 0.45 speed, no damage, no icon) and `burning` (fire; 6 s,
 5% a second, ignite and thaw, orange, rising flames), `frostburn` (frost; 8 s, 2% every 2 s, half speed, 0.6
 attack, freeze, pale blue, steam) and `spore` (the sporeling's burst, see "Cave mobs"; 6 s, 3% every 1.5 s, 0.75
 speed, 0.85 attack, fungal green, smoke, no icon) and `featherfall` (a collapsing battle tower's boon, see "Battle tower";
-60 s, `fallImmune` only, placeholder icon), first guesses.
+60 s, `fallImmune` only, placeholder icon), first guesses. A self cast's effects ship too (see "Casting on yourself" in
+`arcana.md`; placeholder icons): `stone_skin`, `iron_skin`, `weightless`, `sinking`, `anchored`, `static_charge`,
+`radiant`, `verdant`, `quickened`, `soaked`, `hidden`, `ice_shell`, `spirit_bond` and `mirror_ward`.
 
 **Rules.** A target's effects are one `StatusEffectSet` (`Status/`, GL-free, allocation-free after the
 first apply): re-applying an active effect refreshes its remaining time to the larger of the two and

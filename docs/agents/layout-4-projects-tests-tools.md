@@ -176,7 +176,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
   Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form;
                                #   FormRulesTests, TraitRulesTests: a rule per form and per trait on a CastingServer;
                                #   SpellChargeTests: the charge rule, its wire forms, every shape drawn; FieldFormsTests and FieldTraitsTests: the
-                               #   field forms' and their traits' rules)
+                               #   field forms' and their traits' rules; Self/SelfHeartRulesTests and SelfTraitRulesTests: each
+                               #   heart's and trait's rule on yourself, and every heart with every orb cast on yourself)
                                #   the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
@@ -207,6 +208,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
+                               #   a self cast landing on the server, mirrored by the caster's client and seen by a
+                               #   watcher, and a charge on yourself: SelfCastServerTests;
                                #   a client mirroring a smoldering charcoal pile and its end, and a stamp mill's mix: CharcoalServerTests;
                                #   a thrown, a ground and a held form seen by a second client and a charge the server
                                #   times: FormsALoopbackTests;
@@ -233,7 +236,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (RailSavesTests); the loopback
                                #   RailServerTests (laying, two riders, a shared chest cart) sit in Networking/ServerSide/
   Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
-                               #   circles' learn, bind and discover requirements and the shipped path to a first cast (QuestCircleTests)
+                               #   circles' learn, bind, discover and selfcast requirements and the shipped path to a first cast (QuestCircleTests)
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
