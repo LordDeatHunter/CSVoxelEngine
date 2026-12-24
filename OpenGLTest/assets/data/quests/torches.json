@@ -6,7 +6,6 @@
   "parents": ["coal", "slime"],
   "unlock": "anyParentDone",
   "requirements": [
-    { "type": "craft", "item": "torch", "count": 8 },
-    { "type": "place", "block": "torch", "count": 4 }
+    { "type": "craft", "item": "torch", "count": 8 }
   ]
 }

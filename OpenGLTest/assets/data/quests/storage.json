@@ -1,10 +1,10 @@
 {
   "title": "Pack Rat",
-  "description": "Build a chest at a workbench to keep what your pockets cannot.",
+  "description": "Get a chest to keep what your pockets cannot: build one at a workbench, or carry one off from a ruin.",
   "icon": "wooden_chest",
   "pos": [-11.5, -5],
   "parents": ["workbench"],
   "requirements": [
-    { "type": "craft", "item": "wooden_chest" }
+    { "type": "obtain", "tag": "chests", "label": "Any Chest" }
   ]
 }

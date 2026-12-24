@@ -1,10 +1,10 @@
 {
   "title": "Make Hay",
-  "description": "Cast a copper scythe head and haft it with a branch and vines. Its slow sweep cuts every grass, fern and web around where it lands, and picks ripe crops too.",
+  "description": "Cast a scythe head and haft it with a branch and vines, or find a scythe in an old farmstead. Its slow sweep cuts every grass, fern and web around where it lands, and picks ripe crops too.",
   "icon": "item/copper_scythe",
   "pos": [-5, 2],
   "parents": ["copper_tools"],
   "requirements": [
-    { "type": "craft", "item": "item/copper_scythe" }
+    { "type": "obtain", "tag": "scythes", "label": "Any Scythe" }
   ]
 }

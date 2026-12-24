@@ -1,11 +1,10 @@
 {
   "title": "Into the Vat",
-  "description": "Build a tanning vat and fill it with a bucket of water. A bucket is forged from an iron bloom on the anvil, and old farmsteads sometimes leave one behind.",
+  "description": "Build a tanning vat and fill it with a bucket of water. A wooden bucket will do: join three planks with a couple of vines.",
   "icon": "tanning_vat",
   "pos": [-9, 15.5],
   "parents": ["bark"],
   "requirements": [
-    { "type": "craft", "item": "tanning_vat" },
-    { "type": "obtain", "item": "item/water_bucket" }
+    { "type": "craft", "item": "tanning_vat" }
   ]
 }

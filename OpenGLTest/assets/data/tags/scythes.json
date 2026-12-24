@@ -1,0 +1,7 @@
+{
+  // Every scythe, cast, forged or found: the "Make Hay" quest accepts any one.
+  "items": [
+    "item/bronze_scythe", "item/copper_scythe", "item/gold_scythe", "item/iron_scythe", "item/lead_scythe",
+    "item/magmasteel_scythe", "item/silver_scythe", "item/steel_scythe", "item/tin_scythe", "item/vulcanite_scythe"
+  ]
+}

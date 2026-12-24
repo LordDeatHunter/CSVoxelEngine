@@ -1,0 +1,12 @@
+{
+  // Every chest a player can carry off: the crafted ones, and the ones found in the world, which drop themselves when
+  // broken. The storage quest accepts any one (the volcanic chest drops nothing, so it is not in here).
+  "items": [
+    "block/bronze_chest", "block/catacomb_chest", "block/citadel_chest", "block/citadel_vault_chest", "block/den_chest",
+    "block/forge_hall_chest", "block/forge_vault_chest", "block/hideout_chest", "block/hideout_stash_chest", "block/igloo_chest",
+    "block/igloo_hoard_chest", "block/iron_chest", "block/outpost_chest", "block/pillar_chest", "block/pyramid_chest",
+    "block/reliquary_chest", "block/ruin_chest_barrow", "block/ruin_chest_basalt", "block/ruin_chest_campsite", "block/ruin_chest_farmstead",
+    "block/ruin_chest_fossil", "block/ruin_chest_hell", "block/ruin_chest_sky", "block/ruin_chest_stones", "block/ruin_chest_surface",
+    "block/ruin_chest_underground", "block/ruin_chest_watchtower", "block/tower_chest", "block/wooden_chest"
+  ]
+}
