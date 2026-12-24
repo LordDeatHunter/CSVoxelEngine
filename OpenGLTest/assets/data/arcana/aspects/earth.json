@@ -13,7 +13,7 @@
     "self": "Your skin turns to stone: blows hurt less and push you less, but you move slowly.",
     "held": false,
     "cost": 8,
-    "power": 8,
+    "power": 5,
     "reach": 16,
     "size": 0.8,
     "duration": 0

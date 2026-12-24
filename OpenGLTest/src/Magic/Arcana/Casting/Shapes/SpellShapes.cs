@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VoxelEngine.Magic.Sprites;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
@@ -27,8 +28,9 @@ internal sealed class SpellShapes
     /// a plain sprite does.</summary>
     public static bool Trails(SpellBodyShape shape) => !ByShape.TryGetValue(shape, out var drawer) || drawer.Trails;
 
-    /// <summary>Adds this frame's quads of every shaped body in <paramref name="views"/> at <paramref name="now"/>.</summary>
-    public void AppendTo(IReadOnlyList<SpellBodyView> views, float now, List<SpellSprite> sprites)
+    /// <summary>Adds this frame's quads of every shaped body in <paramref name="views"/> at <paramref name="now"/>, as
+    /// seen from <paramref name="eye"/>.</summary>
+    public void AppendTo(IReadOnlyList<SpellBodyView> views, float now, Vector3 eye, List<SpellSprite> sprites)
     {
         _stillSeen.Clear();
         foreach (var view in views)
@@ -37,7 +39,7 @@ internal sealed class SpellShapes
             var seenAt = _seenAt.GetValueOrDefault(view.Id, now);
             _stillSeen[view.Id] = seenAt;
             if (ByShape.TryGetValue(view.Shape, out var shape))
-                shape.Draw(new ShapeBody(view, now - seenAt, now), sprites);
+                shape.Draw(new ShapeBody(view, now - seenAt, now, eye), sprites);
         }
         (_seenAt, _stillSeen) = (_stillSeen, _seenAt);
     }

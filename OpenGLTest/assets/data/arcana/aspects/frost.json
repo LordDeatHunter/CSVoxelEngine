@@ -9,7 +9,7 @@
   "heart": {
     "form": "spikes",
     "noun": "Spikes",
-    "text": "a run of ice spikes along the ground",
+    "text": "a run of ice spikes that shoots along the ground",
     "self": "Ends your burning, puts out the fire at your feet and cools you.",
     "held": false,
     "cost": 6,

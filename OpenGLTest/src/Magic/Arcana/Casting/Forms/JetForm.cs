@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using VoxelEngine.Magic.Arcana.Casting.Forces;
 using VoxelEngine.Magic.Channels;
 
 namespace VoxelEngine.Magic.Arcana.Casting.Forms;
@@ -9,13 +10,16 @@ namespace VoxelEngine.Magic.Arcana.Casting.Forms;
 /// (<see cref="JetArc"/>). Every tick the one mob it lands on takes the tick's damage and the spell's traits and is
 /// pushed back along the stream, the cell it lands on is touched, and the drops lying near the stream are washed
 /// along it. It is drawn as one unbroken ribbon by <see cref="ChannelJets"/> on every side, which is what sets it
-/// apart from the spray's puffs.
+/// apart from the spray's puffs. A seeking jet leans onto the nearest mob near its aim, and a phasing one goes on
+/// through the block it hit to the first mob behind it within its reach (<see cref="PhaseRay"/>).
 /// </summary>
 internal sealed class JetForm : ISpellForm
 {
     private const float Glow = 0.35f;
 
     public string Id => "jet";
+
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
 
     public ChannelLook Channel(SpellReading reading) =>
         new(ChannelForm.Jet, SpellLook.ColorOf(reading), Glow, reading.Reach)
@@ -28,12 +32,16 @@ internal sealed class JetForm : ISpellForm
     public void Cast(FormCast cast)
     {
         cast = cast.Turned(FormSight.DirectionOf(cast));
+        cast = cast.Turned(SprayForm.Leaned(cast, cast.Reading.Reach));
         var world = cast.World;
         Span<Vector3> points = stackalloc Vector3[JetArc.MaxPoints];
         var count = JetArc.Trace(cast.Origin, cast.Direction, cast.Reading.Reach, JetArc.HalfWidthOf(cast.Reading.Size),
             world.Chunks, world.Mobs, points, out var mob, out var cell);
         var end = points[count - 1];
         var along = count > 1 ? Vector3.Normalize(end - points[count - 2]) : cast.Direction;
+        if (mob == null && cell != null && cast.Traits.Tuning.Phase > 0)
+            mob = PhaseRay.Walk(world, end, along, MathF.Max(0f, cast.Reading.Reach - (count - 1) * FormFlightConfig.JetStepBlocks),
+                out end);
         if (mob != null && world.Hit(cast, mob, cast.Damage, end - along, along))
             FormTargets.Shove(mob, FormTargets.Flat(along, cast.Direction),
                 FormFlightConfig.JetShoveSpeed * cast.Traits.Tuning.Knockback);

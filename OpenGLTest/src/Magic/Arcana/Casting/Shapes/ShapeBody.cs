@@ -6,7 +6,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
 /// <param name="View">What the authoritative side posted of it.</param>
 /// <param name="Age">Seconds since this side first saw it: what a shape grows in by.</param>
 /// <param name="Now">The world's clock, for what flickers or flows.</param>
-internal readonly record struct ShapeBody(SpellBodyView View, float Age, float Now)
+/// <param name="Eye">Where the viewer's eye is: what a shape that would fill a close view thins out by.</param>
+internal readonly record struct ShapeBody(SpellBodyView View, float Age, float Now, Vector3 Eye)
 {
     /// <summary>What the neutral shape art is multiplied by: the spell's color at full brightness.</summary>
     public Vector3 Tint => ShapeStrips.Tint(View.ColorSrgb);

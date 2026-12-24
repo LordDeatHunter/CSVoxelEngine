@@ -23,12 +23,13 @@ internal sealed class VolleyForm : ISpellForm
         cast = cast.Turned(FormSight.DirectionOf(cast));
         var count = ShardsOf(cast.Reading);
         cast.Direction.BillboardBasis(out var right, out var up);
+        var landing = new SharedLanding(cast, count);
         for (var i = 0; i < count; i++)
         {
             var turn = (i - (count - 1) * 0.5f) * FormFlightConfig.VolleyFanStep;
             var lift = i % 2 == 0 ? FormFlightConfig.VolleyLift : -FormFlightConfig.VolleyLift;
             var direction = Vector3.Normalize(cast.Direction + right * MathF.Tan(turn) + up * lift);
-            cast.World.Launch(new ShardBody(cast, direction));
+            cast.World.Launch(new ShardBody(cast, direction, landing));
         }
     }
 }

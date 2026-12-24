@@ -679,13 +679,17 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   with its `.json`, from `tools/generate-spell-shapes.py`: what the bodies of the spikes, vines, chain, lance, volley,
   gust and jet forms, of the leech, linger, cloud and encase traits and of a charge's orbs are drawn with. Keep: grays
   only (the game tints them with the spell's color), equal frames side by side as the `.json` beside each says, hard
-  alpha, and each shape's long axis where the generator puts it.
+  alpha, and each shape's long axis where the generator puts it. `shape_jet` is a flowing loop: its frames slide the
+  broken surface along x and the strip tiles along x; `shape_lance` and `shape_shard` must stay bold enough to read at
+  ten blocks (a full-width head, a thick shaft).
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
   `gas_top.png`, `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py` (noise
   fields from `tools/arcana-fx-src/`). Replace a strip with drawn frames and take it out of the generator's tables.
   Keep: equal square frames side by side, hard alpha, the JSON beside it in step with the PNG, loops that close,
   one-shots that end on an empty frame, the five tiling bodies seamless along x, `gas` seamless in x, y and time
-  and in grays, `gas_top` seamless in x with the gas tile's bottom row, `tip_glow` in grays.
+  and in grays, `gas_top` seamless in x with the gas tile's bottom row, `tip_glow` in grays. `mirror_body` stays a thin
+  rim round mostly open glass (a pane cast close fills the view), and the blood, metal and gravity bodies keep a dark
+  rim so they read against a bright sky (gravity is drawn alpha-blended now, not additive).
 
 Paths are under `OpenGLTest/assets/textures/ui/`. The quest book's are made by `tools/generate-quest-node-textures.py` and the
 map's by their own generators named below: replace the PNGs and remove that generator in the same change, or a re-run puts

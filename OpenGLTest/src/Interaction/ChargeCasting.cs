@@ -55,7 +55,9 @@ internal sealed class ChargeCasting(World world, bool clientMode)
         var slot = player.Charge.Slot;
         var onSelf = player.Charge.OnSelf;
         var level = SpellCharge.LevelOf(player.Charge.Release(world.Now));
-        var cast = world.CastFor(player, slot, world.Caster.LocalPacing, world.Now, 0, level, onSelf) == CastVerdict.Cast;
+        var verdict = world.CastFor(player, slot, world.Caster.LocalPacing, world.Now, 0, level, onSelf);
+        var cast = verdict == CastVerdict.Cast;
+        if (!cast) world.RightClick.Refusals.Refused(verdict, world.Toast);
         if (clientMode)
             world.RaiseIntent(WorldIntent.ChargeRelease(world.Camera.AimEye, world.Camera.LastAimDirection, slot));
         if (cast) world.LocalPlayer.CastSwing(onSelf);

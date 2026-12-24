@@ -110,6 +110,24 @@ public static class FormFlightConfig
     public const float GustFlySpeed = 18f;
     public const int GustCrescents = 3;
 
+    /// <summary>The widest a gust's landing at the end of its middle reaches, in blocks (what a pull or a blind
+    /// there spreads over).</summary>
+    public const float GustLandSize = 3f;
+
+    /// <summary>The torn grass and dust a gust sweeps off the ground where it is drawn (<c>GustSweep</c>): how often
+    /// each crescent throws, at how many spots across its front, how many chips a plant and the bare ground give, how
+    /// deep under the crescent the ground is looked for, and how the chips fly (along the gust, with a little
+    /// lift).</summary>
+    public const float GustSweepSeconds = 0.05f;
+    public const int GustSweepSpots = 5;
+    public const int GustSweepPlantChips = 3;
+    public const int GustSweepGroundChips = 2;
+    public const int GustSweepDepth = 3;
+    public const float GustSweepDrift = 7f;
+    public const float GustSweepLift = 4f;
+    public const float GustSweepSpeed = 1.4f;
+    public const float GustSweepSize = 0.2f;
+
     // --- Chain bolt ---
 
     /// <summary>How many times the bolt jumps on by itself, and what each point of the chain trait adds.</summary>

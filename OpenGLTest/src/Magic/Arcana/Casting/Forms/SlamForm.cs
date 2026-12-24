@@ -9,5 +9,7 @@ internal sealed class SlamForm : ISpellForm
 {
     public string Id => "slam";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public void Cast(FormCast cast) => cast.World.Launch(new SlamBody(cast));
 }

@@ -13,7 +13,7 @@
     "self": "Throws you high into the air, a little along your look, and softens the landing.",
     "held": false,
     "cost": 4,
-    "power": 1,
+    "power": 2.6,
     "reach": 10,
     "size": 2,
     "duration": 0

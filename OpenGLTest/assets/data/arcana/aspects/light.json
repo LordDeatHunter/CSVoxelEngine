@@ -12,7 +12,7 @@
     "text": "a true beam of light",
     "self": "You glow, lighting the dark around you.",
     "held": true,
-    "cost": 5,
+    "cost": 7,
     "power": 3,
     "reach": 24,
     "size": 0.4,

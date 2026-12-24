@@ -203,9 +203,9 @@ public sealed class SpellChargeTests
             new SpellBodyView(2, 3, new Vector3(4f, 5f, 0f), Vector3.UnitX * 30f, 0.2f, color, SpellBodyShape.Sprite),
         };
         // First seen, a spike has not risen yet; a moment later it stands along its axis in the spell's color
-        shapes.AppendTo(views, 10f, sprites);
+        shapes.AppendTo(views, 10f, Vector3.Zero, sprites);
         sprites.Clear();
-        shapes.AppendTo(views, 10.5f, sprites);
+        shapes.AppendTo(views, 10.5f, Vector3.Zero, sprites);
         var spike = Assert.Single(sprites);
         Assert.True(spike.Axis.Y > 0.5f, "a risen spike does not stand up");
         Assert.True(Vector3.Distance(spike.TintSrgb, ShapeStrips.Tint(color)) < 1e-4f);

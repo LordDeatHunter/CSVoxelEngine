@@ -12,7 +12,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Forms;
 /// <see cref="FieldFormsConfig.BubbleEffect"/> (refreshed while it stays) and takes the cast's damage and traits once,
 /// when it first enters; every enemy missile inside keeps only <see cref="FieldFormsConfig.BubbleMissileShare"/> of its
 /// speed and is held up against its fall, and leaves at its old speed once out of the dome or when the dome ends. A
-/// bouncing bubble returns the missiles that reach it instead; a seeking one drifts after the nearest mob. Players are
+/// bouncing bubble returns the missiles that reach it instead; a seeking one drifts after the nearest mob; a phasing one
+/// is set down on the first mob behind the wall the aim meets (<see cref="PhaseRay.TargetOf"/>). Players are
 /// never slowed. It ends after the reading's duration with a landing.
 /// </summary>
 internal sealed class BubbleBody : SpellBody
@@ -22,7 +23,7 @@ internal sealed class BubbleBody : SpellBody
     private readonly Dictionary<ThrownProjectile, Vector3> _slowed = new(ReferenceEqualityComparer.Instance);
 
     public BubbleBody(FormCast cast)
-        : base(cast, cast.World.GroundUnder(cast.Target, FieldFormsConfig.SlamGroundSearchBlocks), Vector3.Zero,
+        : base(cast, cast.World.GroundUnder(PhaseRay.TargetOf(cast), FieldFormsConfig.SlamGroundSearchBlocks), Vector3.Zero,
             MathF.Max(1.5f, cast.Reading.Size * FieldFormsConfig.BubbleRadiusPerSize))
     {
         _life = MathF.Max(1f, cast.Reading.Duration);

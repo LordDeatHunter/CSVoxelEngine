@@ -22,6 +22,14 @@ internal static class SpellForms
     /// <summary>Whether <paramref name="formId"/> has a class of its own.</summary>
     public static bool Has(string formId) => formId != PlainBoltForm.FormId && ById.ContainsKey(formId);
 
+    /// <summary>No trait words of a form's own (<see cref="ISpellForm.Verbs"/>): every trait's verb fits it.</summary>
+    public static readonly IReadOnlyDictionary<string, string> NoVerbs = new Dictionary<string, string>();
+
+    /// <summary>The words of a form that does not travel, for which bounce turns arrows and enemy spells back rather
+    /// than bouncing off walls (<see cref="ISpellForm.Verbs"/>).</summary>
+    public static readonly IReadOnlyDictionary<string, string> TurnsMissilesBack =
+        new Dictionary<string, string>(StringComparer.Ordinal) { ["bounce"] = "turns arrows and spells back" };
+
     /// <summary>The form that casts <paramref name="formId"/>: its own class, else the plain bolt.</summary>
     public static ISpellForm Of(string formId) => ById.GetValueOrDefault(formId) ?? Fallback;
 

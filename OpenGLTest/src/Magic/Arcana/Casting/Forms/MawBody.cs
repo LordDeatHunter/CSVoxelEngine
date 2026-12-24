@@ -41,9 +41,11 @@ internal sealed class MawBody : SpellBody
     /// <summary>Whether it ate nothing and turned back on its caster.</summary>
     public bool Starved => _starved;
 
-    /// <summary>Whether a cell holding <paramref name="id"/> is a plant a maw may graze: one that burns and is not solid
-    /// (grass, flowers, ferns, crops).</summary>
-    public static bool IsPlant(ushort id) => id != 0 && BlockType.ById[id] is { Solid: false, Flammable: true, Fluid: false };
+    /// <summary>Whether a cell holding <paramref name="id"/> is a plant a maw may graze: a living one, which burns, is
+    /// not solid and sways in the wind (grass, flowers, ferns, hanging vines). Rope, cobweb and other burnable things
+    /// that are not alive do not sway and are never eaten.</summary>
+    public static bool IsPlant(ushort id) =>
+        id != 0 && BlockType.ById[id] is { Solid: false, Flammable: true, Fluid: false, Sway: true };
 
     public override bool Update(float deltaTime)
     {
@@ -150,7 +152,7 @@ internal sealed class MawBody : SpellBody
             if (!world.Hit(Cast, mob, Cast.Damage, Position - _heading, _heading)) continue;
             _biteAgainAt[mob] = world.Now + FieldFormsConfig.MawBiteGapSeconds;
             Feed();
-            world.Impact(Cast, mob.Position, Radius * 2f);
+            world.Impact(Cast, mob.Position, MathF.Max(1.2f, Radius * 2f));
         }
     }
 
@@ -182,7 +184,7 @@ internal sealed class MawBody : SpellBody
         if (to.LengthSquared() < 0.8f)
         {
             world.HurtCaster(Cast, Math.Max(1, (int)MathF.Round(Cast.Damage * FieldFormsConfig.MawStarvedBiteShare)), Position);
-            world.Impact(Cast, Position, Radius * 2f);
+            world.Impact(Cast, Position, MathF.Max(1.2f, Radius * 2f));
             return false;
         }
         _heading = Seeking.Turn(_heading, to, FieldFormsConfig.MawTurnRate * 2f * deltaTime);

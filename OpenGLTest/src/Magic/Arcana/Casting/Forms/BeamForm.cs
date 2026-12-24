@@ -16,6 +16,8 @@ internal sealed class BeamForm : ISpellForm
 
     public string Id => "beam";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public ChannelLook Channel(SpellReading reading) =>
         new(ChannelForm.Beam, SpellLook.ColorOf(reading), Glow, reading.Reach);
 

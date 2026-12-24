@@ -10,7 +10,7 @@ import math
 import numpy as np
 
 from arcana_fx_kit import (D, INK, K, L, M, TAU, W, X1, X2, angle_of, blank, clean, dashes, disc, hash01, looped,
-                           path, pnoise, poly, ring, rot, seg, shade, spiral, tiled, wrapped)
+                           outline, path, pnoise, poly, ring, rot, seg, shade, spiral, tiled, wrapped)
 
 SIZE = 32
 TILES_X = ("water", "air", "growth", "storm", "light")
@@ -220,33 +220,30 @@ def light_body(t, X, Y):
 
 
 def blood_body(t, X, Y):
-    """A barbed lance flying right: two pairs of swept barbs, a wet highlight, and threads that trail off its
-    barbs and tail with a bead sliding back along each."""
+    """A barbed lance flying right, drawn thick and rimmed in ink so it reads at a distance: a broad head with two
+    swept barbs, a wet highlight along its top, a thick shaft, and two threads that trail off its tail with a bead
+    sliding back along each."""
     img = blank(SIZE)
-    for k, (x0, y0, reach) in enumerate(((19.0, 9.5, 18.0), (19.0, 21.5, 18.0), (9.0, 15.5, 9.0))):
-        back = x0 - X
-        wave = y0 + np.sin(back * 0.55 - t * TAU + k * 2.1) * (0.6 + back * 0.12) + (y0 - 15.5) * back * 0.05
-        thread = (np.abs(Y - wave) < 0.7) & (back > 0) & (back < reach)
-        img[thread] = D
-        img[thread & (back < reach * 0.45)] = M
-        bead = x0 - ((t + k / 3) % 1.0) * reach
-        by = y0 + math.sin((x0 - bead) * 0.55 - t * TAU + k * 2.1) * (0.6 + (x0 - bead) * 0.12) \
-            + (y0 - 15.5) * (x0 - bead) * 0.05
-        if x0 - bead < reach - 2:
-            img[disc(X, Y, bead, by, 1.4)] = M
-            img[disc(X, Y, bead - 0.3, by - 0.4, 0.6)] = L
-    shaft = (np.abs(Y - 15.5) < 2.1) & (X > 7) & (X < 22)
+    shaft = (np.abs(Y - 15.5) < 2.6) & (X > 4) & (X < 20)
     img[shaft] = M
-    img[shaft & (Y > 16.2)] = K
-    img[shaft & (Y < 14.8)] = L
-    for tip, root, notch in ((31.0, 18.0, 22.0), (17.5, 9.5, 12.5)):
-        spread = 7.0 if tip > 20 else 4.8
+    img[shaft & (Y > 16.4)] = K
+    img[shaft & (Y < 14.4)] = L
+    for tip, root, notch, spread in ((30.5, 16.0, 20.5, 8.5), (16.5, 9.0, 12.0, 5.5)):
         img[poly(X, Y, [(tip, 15.5), (root, 15.5 - spread), (notch, 15.5)])] = L
         img[poly(X, Y, [(tip, 15.5), (root, 15.5 + spread), (notch, 15.5)])] = D
-        img[seg(X, Y, tip, 15.5, root, 15.5 + spread) < 0.7] = K
         img[seg(X, Y, tip, 15.5, notch, 15.5) < 0.6] = M
-    img[seg(X, Y, 28.5, 14.2, 21.5, 11.0) < 0.75] = W
-    img[seg(X, Y, 15.5, 14.2, 12.0, 12.4) < 0.6] = W
+    img[seg(X, Y, 27.5, 14.0, 19.5, 10.0) < 0.8] = W
+    img[seg(X, Y, 18.0, 14.2, 7.0, 14.2) < 0.6] = W
+    outline(img)
+    # The threads come after the rim: a thick wet line each, not an outline of their own
+    for k, y0 in enumerate((13.5, 17.5)):
+        back = 5.0 - X
+        wave = y0 + np.sin(back * 0.6 - t * TAU + k * 2.6) * (0.4 + back * 0.35)
+        thread = (np.abs(Y - wave) < 1.0) & (back > -1) & (back < 6)
+        img[thread & (img == 0)] = D
+        bead = 5.0 - ((t + k / 2) % 1.0) * 6
+        by = y0 + math.sin((5.0 - bead) * 0.6 - t * TAU + k * 2.6) * (0.4 + (5.0 - bead) * 0.35)
+        img[disc(X, Y, bead, by, 1.5)] = M
     return clean(img, 2)
 
 
@@ -267,32 +264,46 @@ def time_body(t, X, Y):
 
 
 def gravity_body(t, X, Y):
+    """Chevrons falling onto a ring that presses flat as each one lands, solid and rimmed in ink (it covers the
+    scene rather than adding light, so it reads on a bright sky)."""
     img = blank(SIZE)
-    for i in range(4):
-        y = -6 + ((i + t) % 4) * 10.0
-        depth = np.clip(y / 30, 0, 1)
-        chevron = (np.abs((Y - y) - (7 - np.abs(X - 16)) * 0.75) < 1.5) & (np.abs(X - 16) < 8.5 - depth * 2)
-        img[chevron] = (L, W, W, M)[min(3, int(depth * 4))] if y < 22 else D
-    img[(Y > 27)] = 0
-    img[ring(X, Y, 16, 28, 11.5 + 2 * math.sin(t * TAU), 3.6, 0.3)] = M
-    img[ring(X, Y, 16, 28, 5.5 + 2 * math.sin(t * TAU), 3.2, 0.3)] = L
-    return img
+    for i in range(3):
+        y = -8 + ((i + t) % 3) * 11.0
+        depth = np.clip(y / 26, 0, 1)
+        arm = 8.5 - depth * 1.5
+        offset = (Y - y) - (7 - np.abs(X - 16)) * 0.8
+        chevron = (np.abs(offset) < 2.0) & (np.abs(X - 16) < arm)
+        img[chevron] = M
+        img[chevron & (offset < -0.6)] = L
+        img[chevron & (offset < -0.6) & (np.abs(X - 16) < 2.5)] = W
+        img[chevron & (offset > 1.0)] = D
+    img[Y > 24.5] = 0
+    squash = 1 + 0.25 * math.sin(t * 3 * TAU)
+    img[ring(X, Y, 16, 28, 11.0 * squash, 3.2, 0.28)] = D
+    img[ring(X, Y, 16, 28, 11.0 * squash, 1.6, 0.28) & (Y < 28)] = L
+    img[ring(X, Y, 16, 28, 5.5 * squash, 2.6, 0.28)] = M
+    return outline(img)
 
 
 def mirror_body(t, X, Y):
+    """A pane of mirror glass: a thin rim (ink outside, a lit and a shaded side) round glass that is mostly open, so a
+    pane cast close to the eye never walls off the view. A sky tint lies in one corner, two fixed streaks cross the
+    glass and a glint sweeps over it."""
     img = blank(SIZE)
-    frame = poly(X, Y, [(9, 1), (23, 1), (27, 5), (27, 27), (23, 31), (9, 31), (5, 27), (5, 5)])
+    outer = poly(X, Y, [(9, 1), (23, 1), (27, 5), (27, 27), (23, 31), (9, 31), (5, 27), (5, 5)])
     glass = poly(X, Y, [(10, 3), (22, 3), (25, 6), (25, 26), (22, 29), (10, 29), (7, 26), (7, 6)])
-    img[frame] = D
-    img[frame & (X + Y > 34)] = K
-    img[glass] = M
-    img[glass & (X + Y < 26)] = L
+    rim = outer & ~glass
+    img[rim] = L
+    img[rim & (X + Y > 32)] = D
+    img[glass & (X + Y > 41)] = X1
+    img[glass & (X + Y > 47)] = M
+    band = X + Y
+    img[glass & (np.abs(band - 18) < 0.8)] = L
+    img[glass & (np.abs(band - 22) < 0.6)] = M
     sweep = -6 + t * 80
-    band = (X + Y) - sweep
-    img[glass & (np.abs(band) < 3)] = W
-    img[glass & (np.abs(band + 7) < 1.2)] = W
-    img[glass & (np.abs(band - 6) < 1.0) & (img == M)] = L
-    return img
+    img[glass & (np.abs(band - sweep) < 1.6)] = W
+    img[glass & (np.abs(band - sweep + 5) < 0.7)] = L
+    return outline(img)
 
 
 def hunger_body(t, X, Y):
@@ -364,20 +375,23 @@ def echo_body(t, X, Y):
 
 
 def metal_body(t, X, Y):
+    """A broad shard spinning end over end: a long kite with a lit and a shaded face that swap as it turns, a dark
+    spine and a glint near the point, rimmed in ink."""
     img = blank(SIZE)
     angle = t * TAU
-    blade = [(-13, 0), (-2, -3.2), (13, 0), (-2, 3.2)]
+    blade = [(-12, 0), (-1, -6.0), (13, 0), (-1, 6.0)]
     img[poly(X, Y, rot(blade, 16, 16, angle))] = M
-    lit = rot([(-13, 0), (-2, -3.2), (13, 0)], 16, 16, angle)
-    dark = rot([(-13, 0), (-2, 3.2), (13, 0)], 16, 16, angle)
+    lit = rot([(-12, 0), (-1, -6.0), (13, 0)], 16, 16, angle)
+    dark = rot([(-12, 0), (-1, 6.0), (13, 0)], 16, 16, angle)
     upper, lower = (lit, dark) if math.sin(angle + 0.9) > 0 else (dark, lit)
     img[poly(X, Y, upper)] = L
     img[poly(X, Y, lower)] = D
-    tip, tail = rot([(13, 0), (-13, 0)], 16, 16, angle)
-    img[seg(X, Y, tip[0], tip[1], tail[0], tail[1]) < 0.6] = K
-    near_tip = rot([(7, -0.9)], 16, 16, angle)[0]
-    img[seg(X, Y, tip[0], tip[1], near_tip[0], near_tip[1]) < 0.7] = W
-    return img
+    tip, tail = rot([(13, 0), (-12, 0)], 16, 16, angle)
+    img[seg(X, Y, tip[0], tip[1], tail[0], tail[1]) < 0.7] = K
+    near_tip = rot([(5, -2.2)], 16, 16, angle)[0]
+    glint = rot([(10, -0.9)], 16, 16, angle)[0]
+    img[seg(X, Y, glint[0], glint[1], near_tip[0], near_tip[1]) < 0.9] = W
+    return outline(img)
 
 
 def soul_body(t, X, Y):

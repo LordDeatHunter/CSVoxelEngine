@@ -510,9 +510,12 @@ internal sealed class GameplayInput
                 // (a chest opens, not a bandage); anything else uses or places on the click
                 var claimed = w.RightClick.TryUseOrBeginCharge(World.InteractionReach, out var outcome);
                 FrameProfiler.End(ProfileSection.UsePlace);
-                // A spell table opens the builder on this side only (the click itself changes nothing)
-                if (outcome == RightClickOutcome.SpellTable)
+                // A spell table opens the builder on this side only (the click itself changes nothing), on a press: a
+                // held staff that swept onto it is told why its cast stopped instead
+                if (outcome == RightClickOutcome.SpellTable && rightPressed)
                     arcanaInput.OpenFromStation(w);
+                else if (outcome == RightClickOutcome.SpellTable && HeldStaff.TryGet(w.Inventory, out _, out _))
+                    w.RightClick.Refusals.Tell(CastRefusalNotice.SpellTableText, w.Toast);
                 // The Codex Arcana opens its screen the same way, once per press
                 if (outcome == RightClickOutcome.Codex && rightPressed)
                     arcanaInput.SetCodexOpen(true);

@@ -12,8 +12,8 @@
     "text": "a bubble where mobs and arrows crawl",
     "self": "Quickens your steps for a breath.",
     "held": false,
-    "cost": 10,
-    "power": 0.5,
+    "cost": 8,
+    "power": 1.7,
     "reach": 12,
     "size": 3,
     "duration": 5

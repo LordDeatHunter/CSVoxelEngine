@@ -9,11 +9,11 @@
   "heart": {
     "form": "volley",
     "noun": "Volley",
-    "text": "a volley of shards",
+    "text": "a volley of shards that fly flat",
     "self": "A short-lived armor of metal that halves blows.",
     "held": false,
     "cost": 7,
-    "power": 6,
+    "power": 2.2,
     "reach": 16,
     "size": 0.3,
     "duration": 0

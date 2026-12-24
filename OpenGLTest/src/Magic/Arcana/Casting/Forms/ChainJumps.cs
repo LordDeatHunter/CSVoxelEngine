@@ -11,7 +11,8 @@ namespace VoxelEngine.Magic.Arcana.Casting.Forms;
 /// <see cref="FormFlightConfig.ChainFalloff"/> of the last. A jump reaches
 /// <see cref="FormFlightConfig.ChainConductFactor"/> times as far out of or into something that conducts: water, a
 /// wet mob (<see cref="WetMobs"/>), a mob with metal stuck in it (<see cref="StuckMetal"/>), and a mob with metal in
-/// it is preferred over a nearer one. Every jump is drawn as an <see cref="ArcBody"/>.
+/// it is preferred over a nearer one. A phasing spell jumps through blocks. Every jump is drawn as an
+/// <see cref="ArcBody"/>.
 /// </summary>
 internal static class ChainJumps
 {
@@ -45,7 +46,7 @@ internal static class ChainJumps
             var made = 0;
             for (; made < jumps; made++)
             {
-                if (Next(world, from, conducts, reach, seen) is not { } next) break;
+                if (Next(world, from, conducts, reach, seen, cast.Traits.Tuning.Phase > 0) is not { } next) break;
                 seen.Add(next);
                 damage *= FormFlightConfig.ChainFalloff;
                 var to = next.SightOrigin;
@@ -65,8 +66,9 @@ internal static class ChainJumps
     /// <summary>How far a jump of <paramref name="reach"/> gets when either end conducts.</summary>
     public static float ReachOf(float reach, bool conducts) => conducts ? reach * FormFlightConfig.ChainConductFactor : reach;
 
-    // The mob the lightning is drawn to next: in reach, in sight, nearest, a metal-stuck one counting as nearer
-    private static Mob? Next(FormWorld world, Vector3 from, bool conducts, float reach, HashSet<Mob> seen)
+    // The mob the lightning is drawn to next: in reach, in sight (or behind blocks for a phasing spell), nearest, a
+    // metal-stuck one counting as nearer
+    private static Mob? Next(FormWorld world, Vector3 from, bool conducts, float reach, HashSet<Mob> seen, bool phases)
     {
         Mob? best = null;
         var bestScore = float.MaxValue;
@@ -77,7 +79,7 @@ internal static class ChainJumps
             var distance = Vector3.Distance(from, mob.SightOrigin);
             if (distance > ReachOf(reach, conducts || Conducts(world, mob))) continue;
             var score = StuckMetal.Has(mob) ? distance / FormFlightConfig.ChainConductFactor : distance;
-            if (score >= bestScore || !world.ClearWay(from, mob.SightOrigin)) continue;
+            if (score >= bestScore || (!phases && !world.ClearWay(from, mob.SightOrigin))) continue;
             best = mob;
             bestScore = score;
         }

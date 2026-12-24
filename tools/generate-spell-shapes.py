@@ -176,49 +176,63 @@ def arc():
 
 
 def lance():
+    """A barbed head that fills most of the frame's width over a thick shaft, every rim hard (a deep right edge, a
+    mid left one) so it reads against sky and grass alike, and a tail that tears into two strands of dashes (two
+    frames, the dashes stepping back)."""
     n = 32
     frames = []
     for v in range(2):
         f = blank(n)
         for y in range(n):
             if y < 9:
-                half = 0.6 + y * 0.32
-            elif y < 20:
-                half = 3.5 - (y - 9) * 0.16
+                half = 0.8 + y * 1.05  # the head widens to the barbs
+            elif y < 11:
+                half = 10.0 - (y - 9) * 2.0  # barbs swept back, then cut in
+            elif y < 13:
+                half = 3.4
+            elif y < 24:
+                half = 3.4 - (y - 13) * 0.08
             else:
-                half = 1.8 - (y - 20) * 0.08
-                # The tail breaks up into dashes
-                if (y + v * 3) % 6 >= 4:
-                    continue
+                half = 0
             for x in range(n):
-                d = abs(x + 0.5 - 16.0)
-                if d > half:
-                    continue
-                if d < 0.6:
-                    value = W
-                elif d < half - 1.0:
-                    value = L
-                else:
-                    value = M if y < 20 else D
-                f[y][x] = value
+                off = x + 0.5 - 16.0
+                d = abs(off)
+                if half > 0 and d <= half:
+                    if d > half - 1.0:
+                        value = K if off > 0 else M
+                    elif off > 0.6:
+                        value = D
+                    elif d < 0.6 or (-1.6 < off < -0.6 and y < 9):
+                        value = W
+                    else:
+                        value = L
+                    f[y][x] = value
+                elif y >= 24:
+                    # Two strands torn off the shaft, dashes of three rows stepping back a row a frame
+                    for strand in (-2, 2):
+                        sx = 16 + strand + (1 if strand > 0 and y > 27 else 0) - (1 if strand < 0 and y > 27 else 0)
+                        if x in (sx - 1, sx) and (y + v * 2 + (3 if strand > 0 else 0)) % 6 < 3:
+                            f[y][x] = D if x == sx else M
         frames.append(clean(f))
     return frames, 0.09
 
 
 def shard():
+    """A broad dart: a long point to a wide shoulder over a short tail, the right half in shade with a deep rim, the
+    left lit with a glint along its edge."""
     n = 32
     f = blank(n)
-    for y in range(2, 31):
-        half = (y - 2) * 0.5 if y <= 12 else max(0.8, 5.0 - (y - 12) * 0.26)
+    for y in range(1, 31):
+        half = (y - 1) * 0.8 if y <= 12 else max(1.5, 8.8 - (y - 12) * 0.42)
         for x in range(n):
             off = x + 0.5 - 16.0
             if abs(off) > half:
                 continue
-            if abs(off) > half - 0.9:
+            if abs(off) > half - 1.1:
                 value = K if off > 0 else M
             elif off > 0:
                 value = D
-            elif -1.6 < off < -0.4 and 5 < y < 20:
+            elif -2.2 < off < -0.6 and 4 < y < 22:
                 value = W
             else:
                 value = L
@@ -353,34 +367,85 @@ def orb():
 
 
 def jet():
+    """A broken, moving stream: a shaded body (lit left, deep right), ripple crests that cross it and bow with the
+    flow, ragged edges that notch in, holes near the rims and drops that break off beside it. Everything is laid out
+    along the flow coordinate, so the strip tiles along y and slides 4 texels a frame (8 frames close the loop)."""
     n = 32
     frames = []
-    for v in range(4):
+    # Edge offsets per 3-row band: a stream that swells and pinches in steps, not a smooth wave
+    def edge(yy, side):
+        band = (yy // 3) % (n // 3 + 1)
+        base = 8.0 if side < 0 else 24.0
+        swell = (hash01(band, 11 + side) - 0.5) * 2.6 + 0.9 * math.sin(TAU * yy / n * 2 + (0.0 if side < 0 else 2.1))
+        return base + swell * (-1 if side < 0 else 1) * 0.8
+    for v in range(8):
         f = blank(n)
-        shift = v * 8
+        shift = v * 4
         for y in range(n):
             yy = (y + shift) % n
-            left = 8.5 + 0.8 * math.sin(TAU * yy / n * 2) + 0.5 * math.sin(TAU * yy / n * 3 + 1.3)
-            right = 23.5 + 0.8 * math.sin(TAU * yy / n * 2 + 2.2) + 0.5 * math.sin(TAU * yy / n * 3 + 0.4)
+            left, right = edge(yy, -1), edge(yy, 1)
             for x in range(n):
                 c = x + 0.5
                 if c < left or c > right:
                     continue
-                if c < left + 1.3 or c > right - 1.3:
-                    value = W  # foam at the edges
-                elif c > right - 4.5:
+                across = (c - left) / max(1.0, right - left)
+                if across > 0.86:
+                    value = K  # the deep rim
+                elif across > 0.62:
                     value = D
+                elif across < 0.14:
+                    value = L  # the lit rim
                 else:
                     value = M
-                # Long bright streaks running with the flow
+                # Ripple crests: four per tile, each at its own height and reach, bowing up toward the middle (the
+                # flow) and torn in places; a trough a step darker under each
+                bow = int(round(2.5 * math.sin(math.pi * min(1.0, max(0.0, across)))))
+                for k in range(4):
+                    at = k * 8 + int(hash01(k, 41) * 4)
+                    reach_from = 0.08 + hash01(k, 43) * 0.25
+                    reach_to = 0.55 + hash01(k, 47) * 0.3
+                    row = (yy + bow - at) % n
+                    if not reach_from < across < reach_to:
+                        continue
+                    torn = hash01(x // 2, k, 49) < 0.22
+                    if row == 0 and not torn:
+                        value = W if across < 0.45 else L
+                    elif row == 1 and not torn:
+                        value = L
+                    elif row == 2 and value in (M, L):
+                        value = D
+                # Foam flecks riding the lit half: 2x1 dashes
                 for k in range(5):
-                    column = 11 + k * 2 + int(hash01(k, 3) * 2)
-                    start = int(hash01(k, 9) * n)
-                    if x == column and (yy - start) % n < 9 + k:
-                        value = L if k % 2 else W
+                    fy = int(hash01(k, 51) * n)
+                    fx = left + 2 + hash01(k, 53) * (right - left) * 0.4
+                    if (yy - fy) % n == 0 and fx <= c < fx + 2:
+                        value = W
                 f[y][x] = value
+            # Holes near the rims: 2x2 gaps where the stream breaks up
+        for k in range(3):
+            hy = int(hash01(k, 21) * n)
+            side = -1 if k % 2 else 1
+            for dy in range(2):
+                yy = (hy + dy) % n
+                y = (yy - shift) % n
+                left, right = edge(yy, -1), edge(yy, 1)
+                hx = int(left + 1.5) if side < 0 else int(right - 3.5)
+                for dx in range(2):
+                    put(f, hx + dx, y, 0)
+        # Drops breaking off beside the stream: 2x2 blobs close to the rims, a lit texel over a mid one
+        for k in range(2):
+            dy0 = int(hash01(k, 31) * n)
+            side = -1 if k % 2 == 0 else 1
+            for dy in range(2):
+                yy = (dy0 + dy) % n
+                y = (yy - shift) % n
+                left, right = edge(yy, -1), edge(yy, 1)
+                gap = 1 + int(hash01(k, 33) * 2)
+                dx0 = int(left) - gap - 2 if side < 0 else int(right) + gap
+                for dx in range(2):
+                    put(f, dx0 + dx, y, L if dy == 0 and dx == 0 else M)
         frames.append(clean(f, wrap=True))
-    return frames, 0.05
+    return frames, 0.04
 
 
 STRIPS = {

@@ -217,7 +217,7 @@
   },
   "linger": {
     "name": "Linger",
-    "verb": "leaves burning ground",
+    "verb": "leaves a patch of its element",
     "mood": "smoldering",
     "description": "Leaves a short-lived patch of the element on the ground: burning ground, ice, vines, magma.",
     "self": "The patch forms around your feet and does not touch you.",

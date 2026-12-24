@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Arcana;
@@ -32,13 +33,36 @@ public static class SpellText
             : $"{lead}{first} {reading.Form.Noun}";
     }
 
-    /// <summary>One sentence: the form and what its traits do, strongest first (<c>A thrown boulder that crushes and burns.</c>).</summary>
+    /// <summary>
+    /// One sentence: the form and what its traits do, strongest first (<c>A thrown boulder that crushes and burns.</c>).
+    /// A trait the heart's text already says (<see cref="HeartForm.Says"/>) is not said again; after a text that has a
+    /// clause of its own the traits follow as <c>; it also ...</c> (<c>A maw that seeks food; it also burns.</c>). Each
+    /// trait in the ring that adds nothing to the form gets a sentence of its own (<c>Phase adds nothing to a pulse.</c>).
+    /// </summary>
     public static string Description(SpellReading reading)
     {
-        var verbs = reading.Traits.Select(t => t.Trait.Verb).ToList();
-        var text = reading.Form.Text;
-        return char.ToUpperInvariant(text[0]) + text[1..] + " that " + Join(verbs) + ".";
+        var form = reading.Form;
+        var cast = Casting.SpellForms.Of(form.Form);
+        var verbs = reading.Traits.Where(t => !form.Says.Contains(t.Trait.Id))
+            .Select(t => cast.Verbs.GetValueOrDefault(t.Trait.Id) ?? t.Trait.Verb).Distinct().ToList();
+        var text = char.ToUpperInvariant(form.Text[0]) + form.Text[1..];
+        var sentence = verbs.Count == 0 ? text + "." : text + (HasClause(form.Text) ? "; it also " : " that ") + Join(verbs) + ".";
+        foreach (var amount in reading.Traits)
+            if (cast.AddsNothing.Contains(amount.Trait.Id) && RingAdds(reading, amount.Trait.Id))
+                sentence += $" {amount.Trait.Name} adds nothing to {Article(form.Noun.ToLowerInvariant())}.";
+        return sentence;
     }
+
+    // Whether a heart's text already has a clause of its own, so the traits cannot follow it as another "that"
+    private static bool HasClause(string text) =>
+        text.Contains(" that ", StringComparison.Ordinal) || text.Contains(" where ", StringComparison.Ordinal)
+                                                          || text.Contains(" which ", StringComparison.Ordinal);
+
+    // Whether an orb in the ring brings the trait, on top of what the heart has of it
+    private static bool RingAdds(SpellReading reading, string traitId) => reading.Active.Any(orb =>
+        orb.Aspect.Ring.Any(t => t.Trait.Id == traitId) || (orb.IsGreater && orb.Aspect.Greater.Adds.Any(t => t.Trait.Id == traitId)));
+
+    private static string Article(string noun) => ("aeiou".Contains(noun[0]) ? "an " : "a ") + noun;
 
     /// <summary>
     /// What the spell does cast on yourself: the heart's own self text, then each active ring trait's, strongest first,
@@ -101,7 +125,6 @@ public static class SpellText
 
     private static string Join(IReadOnlyList<string> words) => words.Count switch
     {
-        0 => "does nothing more",
         1 => words[0],
         _ => string.Join(", ", words.Take(words.Count - 1)) + " and " + words[^1],
     };

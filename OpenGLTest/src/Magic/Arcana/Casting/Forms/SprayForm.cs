@@ -19,6 +19,8 @@ internal sealed class SprayForm : ISpellForm
 
     public string Id => "spray";
 
+    public System.Collections.Generic.IReadOnlyDictionary<string, string> Verbs => SpellForms.TurnsMissilesBack;
+
     public ChannelLook Channel(SpellReading reading) =>
         new(ChannelForm.Stream, SpellLook.ColorOf(reading), Glow, reading.Reach)
         {

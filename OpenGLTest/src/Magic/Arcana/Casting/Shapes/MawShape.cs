@@ -9,6 +9,9 @@ namespace VoxelEngine.Magic.Arcana.Casting.Shapes;
 /// reads as something that hunts rather than a ball that flies.</summary>
 internal sealed class MawShape : ISpellShape
 {
+    // The least a maw is drawn across, so a young one still reads at ten blocks
+    private const float MinSize = 1.1f;
+
     public SpellBodyShape Shape => SpellBodyShape.Maw;
 
     public void Draw(in ShapeBody shaped, List<SpellSprite> into)
@@ -22,8 +25,9 @@ internal sealed class MawShape : ISpellShape
         {
             var share = 1f - k / (FieldFormsConfig.MawTail + 1f);
             var at = body.Position + back * (body.Radius * 1.2f * k) + u * (MathF.Sin(now * 9f + phase + k) * body.Radius * 0.35f);
-            into.Add(new SpellSprite(at, body.Radius * 2f * share, body.Sprite, false, now + k * 0.1f, tint, 0.85f));
+            into.Add(new SpellSprite(at, MathF.Max(MinSize, body.Radius * 2.4f) * share, body.Sprite, false, now + k * 0.1f,
+                tint, 1f));
         }
-        into.Add(new SpellSprite(body.Position, body.Radius * 2.3f, body.Sprite, false, now, tint, 1f));
+        into.Add(new SpellSprite(body.Position, MathF.Max(MinSize, body.Radius * 2.8f), body.Sprite, false, now, tint, 1f));
     }
 }

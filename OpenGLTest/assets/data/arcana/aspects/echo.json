@@ -10,10 +10,11 @@
     "form": "pulse",
     "noun": "Pulse",
     "text": "a ring pulse that passes through walls",
+    "says": ["phase"],
     "self": "A ping that briefly outlines the ores and mobs behind stone.",
     "held": false,
     "cost": 6,
-    "power": 2,
+    "power": 3,
     "reach": 10,
     "size": 4,
     "duration": 0
