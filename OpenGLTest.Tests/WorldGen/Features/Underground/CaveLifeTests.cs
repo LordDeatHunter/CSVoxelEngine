@@ -135,13 +135,22 @@ public sealed class CaveLifeTests
         Assert.True(stalagmites > 0, "no stalagmite in the cave room");
     }
 
+    /// <summary>Every formation part of every rock: the one-cell tips and the longer formations' middles and bases.</summary>
+    public static TheoryData<string> FormationParts()
+    {
+        TestContent.EnsureLoaded();
+        var data = new TheoryData<string>();
+        foreach (var rock in CaveFormationGenerator.Family.Rocks)
+        foreach (var part in Enum.GetValues<FormationPart>())
+        {
+            data.Add(BlockType.ById[CaveFormationGenerator.HangingPart(rock, part)]!.Name);
+            data.Add(BlockType.ById[CaveFormationGenerator.StandingPart(rock, part)]!.Name);
+        }
+        return data;
+    }
+
     [Theory]
-    [InlineData("stalagmite")]
-    [InlineData("stalactite")]
-    [InlineData("sandstone_stalagmite")]
-    [InlineData("sandstone_stalactite")]
-    [InlineData("frost_stone_stalagmite")]
-    [InlineData("frost_stone_stalactite")]
+    [MemberData(nameof(FormationParts))]
     public void AFormationsHitboxesAreItsModelSegments(string name)
     {
         // The outline, the break overlay and the mining pop all draw the hitboxes, so a tapering point with one

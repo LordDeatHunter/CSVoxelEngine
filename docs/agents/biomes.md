@@ -1740,9 +1740,68 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   water edge and pads floating on ponds. Lakes, wetland pools and cenotes use a separate hash draw
   (`LilyPadGenerator.PadFor`, `WorldFeatureConfig.LilyBloomShare`) to select flowering pads without moving
   pad sites. Both variants use the same thin walkable surface and swimmer break rule.
-- **Glow mushrooms** (`GlowMushroomGenerator`) on dry, dark cave floors, and **cave formations**
-  (`CaveFormationGenerator`): stalactites hanging from ceilings and stalagmites standing on floors,
-  both `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Each takes the variant of its host rock (`sandstone_*`, `frost_stone_*`, else the stone pair), with its own texture and loot.
+- **Glow mushrooms** (`GlowMushroomGenerator`) on dry, dark cave floors at least `GlowMushroomMinDepth` under the
+  column's top, air over a solid cell with air above. A Legacy world keeps its frozen rule (one hashed column in
+  `GlowMushroomChance`, the first such floor of the chunk's column). A Dynamic world grows them in **patches**
+  (`GlowMushroomPatches`, tuning `CaveLifeConfig.MushroomPatch*`): one patch center hashed per 3D cell
+  (`MushroomPatchCellBlocks` across, `MushroomPatchCellHeight` high), kept a radius in from the cell's sides so a
+  point query reads one cell; each patch rolls its radius (`MushroomPatchMinRadius..Max`) and peak density
+  (`MushroomPatchMinDensity..Max`). A floor cell's chance is that density times `sqrt(1 - (d/R)^2 - (dy/ReachY)^4)`:
+  dense in the middle, thinning to its rim, flat-topped in height so the patch lies on whatever floor it meets
+  within `MushroomPatchReachY` of its center and never on the floors above or below. The patch exists when its roll
+  falls under the share of the floor cell's cave biome (read from the chunk's `CaveBiomeMap`, so `ChanceAt`/`Has`
+  and the stamp agree across seams): `MushroomPatchFungalShare` in fungal caves, `MushroomPatchDampShare` in plain
+  caves near water (a `CaveFluidSources` pool site within `MushroomPatchDampReach`, in the pools' band) and
+  `MushroomPatchDryShare` elsewhere in them, `MushroomPatchRareShare` in crystal and echo caves, none in the
+  magma-touched deep. Measured over 2,592 chunks round the origin down to the barrier (seed 1337, mushrooms per
+  1,000 dry floor cells, before / after): plain 36.8 / 0.3, frozen echo 37.1 / 1.6, desert echo 39.1 / 0.9, crystal
+  37.8 / 0.4, fungal 38.5 / 20.0, magma deep 37.0 / 0; 7,412 mushrooms became 220. The stamp costs about 6.4 us a
+  chunk (2.5 us before). `GlowMushroomPatchTests`.
+- **Cave formations** (`CaveFormationGenerator`): stalactites hanging from ceilings and stalagmites standing on
+  floors, every part `needsSupport` and `flowResistant` (rock: a flow leaves them standing). Every part of every rock
+  is one block family, `block_families/cave_formations.json` (`BlockFamilyExpander`, see "Block families" in
+  `content-blocks-items.md`): six parts for each of 18 rocks (stone, the five sandstones, frost stone, permafrost,
+  ice, limestone, charred stone, mossy cobblestone, overgrown stone, rock salt, obsidian, basalt, hellrock, scorched
+  hellrock; 108 ids, 18 of them the former files), each wearing its rock's own tile and digging and dropping like it.
+  Skystone has none: formations grow only under a column's carved top and in hell, never under a sky island. A Legacy
+  world gives sandstone and frost stone their own and every other host stone's, as before, and keeps its one-cell points (`StampCells`: a hashed ceiling or floor cell, a stalactite dripping a stalagmite
+  onto its column's floor). A Dynamic world grows **tall formations** (`CaveFormationChains`, tuning
+  `CaveLifeConfig.Formation*`): one to `FormationMaxLength` cells, built of parts (`FormationPart`: a thick `_base`
+  at the rock, tapering `_middle`s, the tip, which keeps the one-cell block's id so older worlds keep theirs; a
+  two-cell one is a middle and a tip). The pass walks each column's rooms (a run of air inside the chunk, at least
+  `CaveFormationMinDepth` under the column's top; a cell outside the chunk counts as closed, so a formation never
+  crosses a chunk border). A ceiling cell roots a stalactite when its hash is under `RootChance`, a `ValueLattice`
+  (`FormationClusterSpacing`) that is `FormationClusterChance` in a cluster and `FormationLoneChance` between, so
+  formations stand in clusters with bare caves between. In a room `FormationColumnMinHeight..MaxHeight` high,
+  `FormationColumnShare` of the stalactites meet the floor as a **column** (hanging half over standing half, joined
+  at their middles, no tips). Otherwise its length is `roll^FormationLengthPower` times the room's free height (the
+  room's height less `FormationHeadroom`), so a low passage gets short points and a tall hall long ones;
+  `FormationDripShare` of them drip a stalagmite under it, and a floor cell may root one of its own, all within the
+  same free height: nothing but a column closes the `FormationHeadroom` cells a player walks through, and a room
+  that low grows none. A point a lava lake will fill (`CaveLavaLakes.Contains`, a pure plan the probe builds
+  without cave life) shortens a stalactite and keeps a stalagmite or column off it, so nothing floats over the
+  lava. Every part is laid in plain stone; once every later stamp has laid its rock (the cave palettes, biome stone,
+  strata, structures, hell), `CaveFormationRocks` gives each chain the formations of its root (the cell over a
+  stalactite's top, under a stalagmite's foot), part for part, so a basalt ceiling hangs basalt points and a column's
+  two halves keep their own roots' rocks. A root in the family's `embedded` list (the `ore` tag, the crystals, magma,
+  fungal glow, saltpeter, sulfur) borrows a family rock beside it; any other root (soil, sand, gravel, wood, a
+  structure's blocks, or air where a later stamp cut the chain off) takes the chain away. Each chain is shaped again
+  for the length it has, ending in a tip or, where it meets the other half of a column, a middle: a Dynamic
+  `StructureStamper.Stamp` clears formation parts from the cells of its box it leaves as they are, so a structure owns
+  its whole box and a chain it cut short tapers again. **Hell's caverns** grow them too (`StampHellFormations`, the
+  same pass under `HellTopY`, after hell's trees and before its ruins), so the hellrock, basalt and scorched hellrock
+  halls hang long points in tall caverns, none in lava and none in a ruin's box; the volcano's and the barrier's
+  insides are stamped after them and keep none. Hell's fill went from 0.24 to 0.26 ms a chunk (the hell pass 12 us,
+  the rock pass 8 us); in the overworld the rock pass costs 7-60 us a chunk, and the formation stage's own figure
+  includes the lava lake plans it is first to ask for (the lake stamp then finds them built: chunk totals with
+  formations on and off agree within noise). `CaveFormationHostTests` fails when a generator starts laying a rock that
+  roofs or floors a cave and has no line in the family. The parts
+  share a `supportKin` (`stalactite`, `stalagmite`), so `BlockSupport.CanHold` lets a part hang from or stand on the
+  next one, and mining the rock or any part pops what it held through the usual support recursion (with loot, on
+  the server for every client). Over the same 2,592 chunks the hanging lengths 1..6 came out 4,149 / 1,620 / 906 /
+  601 / 405 / 265; the stamp costs about 21 us a chunk (9 us before). `CaveFormationChainTests`, `BlockFamilyTests`,
+  `CaveFormationBreakTests`, `GameServerTests.MiningAFormationsRootBringsTheWholeChainDownForEveryClient`;
+  `visual-examples/cave-formations.json`.
 - **Geodes** (`GeodeGenerator`) and **meteor craters** (`MeteorGenerator`): a hollow, crystal-lined
   sphere deep in solid stone (its `sapphire_crystal` is, like the other gems, on the reflective
   material path), and a blast crater with scattered meteor rock, its bowl lined with obsidian

@@ -23,7 +23,7 @@ natural block light in the existing teal `[70,240,190]` color.
 
 Ids are `ushort` and chunk storage is palette-compressed (`Chunks/ChunkBlocks`: one id, a palette of up
 to 256 ids with an index byte per cell, or a `ushort` per cell; the per-block state byte stays a `byte`): id 0 is air (it has no definition file, and a block may not be named `air`), then blocks
-sorted by file name, then items sorted by file name. Blocks and items share one id space of up to
+sorted by file name, then the blocks the block families make (see "Block families"), then items sorted by file name. Blocks and items share one id space of up to
 65,535 ids; the registry throws if they overflow, and `BlockTables.Allocate` sizes every per-id
 table on `BlockType` to exactly the loaded id count. Code that has
 to name a specific block or item asks for it by file name — `ContentRegistry.RequireBlock("stone")`,
@@ -129,6 +129,7 @@ trailing commas.
 | `cutBySwings` | optional bool: a blade's swing breaks the block (`BlockType.CutBySwings`): every slice or sword swing breaks each such block in its arc and reach (`Combat.SwingCells`) that the eye has a clear line to (`BlockRaycaster.ClearLineToCell`: a sight-blocking block on the way stops it, but never the cell it sits in), through `World.BreakBlockFor` (`LeftClickAction.CutSwingBlocks`, the authoritative world only, so loot, hatching, support pops and the network follow the ordinary break). The spider egg sac (which hatches), the cobweb, the wild plants that are two blocks tall (the tall fern, its base and top cells), the flowers, the ember bloom and the reed (a one-block tall grass, fern, glow or frost fern, dead shrub or bush has no `cutBySwings` and a blade's swing walks past it; it still breaks by hand) and the jungle, hell and sky vines (a cut cell drops the vine under it), and the **breakables**: the `clay_pot` and the rarer `clay_urn` (solid by their hitboxes, `blocksSight: false` so a row goes in one sweep, a pinch of loot from `loot/clay_pot.json`, the urn two of those and a chance of more), which stand in hoards on cave floors (see "Cave dressing" in `biomes.md`). Crops, saplings, mushrooms, cacti and submerged plants are left out. `visual-examples/breakables.json` films one dagger slice through pots and plants |
 | `climbable` | false | a player body overlapping the block's strand climbs it instead of falling (`BlockType.IsClimbable`, a rope: see "Climbing" in `player-systems.md`); only on a non-solid, non-fluid block (`BlockFieldRules.ParseClimbable`) |
 | `hangsFromItself` | false | a `support: "above"` block is also held by its own kind above it, so it chains downward (a rope): `BlockSupport.CanHold` admits it, and a placement of the block aimed at one of its kind lands under the chain's lowest cell (`BlockSupport.TryChainEnd`, at most `MaxChainCells` down), on a server exactly as on the client since both run `BlockPlacer.PlaceBlockAtFace`; only with `support: "above"` |
+| `supportKin` | none | a family name: a `needsSupport` block is also held by any block of the same family in its support cell (`BlockSupport.CanHold`), so a chain of different parts stands, a stalactite's tip under its middle under its base (`stalactite`, `stalagmite`); popping follows the support offset as for every fragile block; only with `needsSupport` |
 | `support` | `"below"` | which neighbor holds a `needsSupport` block up: `below`, `above` (the cell over it: a hanging lantern, so it is placed against a block's underside, or wherever a solid block stands over the target cell; `BlockType.SupportAbove`; any non-air holder holds it, so a generated `hell_vine` hangs cell under cell, and emptying any cell pops everything hanging below it, by mining, a blast or leaf decay) or `attached` (the cell behind its front, opposite the `facing` in its state byte: a wall torch). Only with `needsSupport`; `attached` also needs `facing` |
 | `facing` | none | `"horizontal"`: the state byte's low two bits are a facing (north -Z 0, south +Z 1, west -X 2, east +X 3); the model (no full-face quads) and `hitbox` are authored facing north and pre-turned to all four (`BlockType.RotatedModels`/`RotatedHitboxes`, `HorizontalFacing`). Only on the `model` renderer, never with `fluid`, `falls` or `stackMax` |
 | `supportFullFace` | false | a `needsSupport` block that only a full block face holds (`BlockSupport.CanHold`, `BlockType.HoldsFullFace`): a solid block whose model fills its cell (`BlockType.FullCubeById`), or tree wood at full thickness, so a placement against a branch, a waystone, stairs or a slab is refused and spends nothing. Only with `needsSupport`. `torch`, `wall_torch` (`TorchTests.ATorchMountsOnlyOnAFullBlockFace`) |
@@ -184,6 +185,22 @@ crops (`ChunkFaceTables.TiledUv`/`CropUv`). The mining and placement pop needs n
 block or renderer: it is the cell's own chunk geometry (`BlockPopGeometry`, see "Placement pop").
 A side of a model with no full face takes the tile of the largest quad facing it (`ModelBaker`), so
 the cube copies that stand for the block (break debris, drops, icons) show each side's own tile.
+
+### Block families (`assets/data/block_families/<family>.json`)
+
+A set of blocks that differ only by the rock they are made of is one file, not a file per rock and part
+(`BlockFamilyDefinition`, `BlockFamilyExpander`). It holds a `template` (block fields every block shares), `parts`
+(keyed by the part's name; each part's own block fields, its `model` the parent model and its `label` the words after the
+rock's name), `texture` (the model variable the rock's tile fills), `hardnessShare`, `rocks` (one line each: `rock`, and
+optionally `prefix`, the made names' start, default the rock's name and an underscore, and `label`, the display name's
+start) and `embedded` (`tags` and `blocks` that are no rock but sit in one, read by the family's user). For each rock and
+part the expander builds a block named prefix + part key: the template, then the part, then from the rock's own file its
+`textures.all` tile (else its first texture), `sfx`, `requiresTool`, `tools`, `material`, `emissive`, its hardness times
+the share and its `loot`; a rock with no `loot` field gives the table named like it, else a table made at load that drops
+the rock (`family/<rock>`). The made blocks take ids after the block files and load like them (`BlockLoader.LoadBlocks`),
+and saves name them like any block; `ContentRegistry.BlockFamilies` maps each rock to its part ids once loaded. A name that
+clashes with a file, a rock that is no block or one without a texture is a load error naming the family file. The one
+family is `cave_formations` (see "Cave formations" in `biomes.md`); a new rock is one line in its `rocks`.
 
 ### Multiblocks
 

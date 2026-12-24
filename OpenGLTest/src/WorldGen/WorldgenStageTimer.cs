@@ -16,8 +16,8 @@ namespace VoxelEngine.WorldGen;
 /// <see cref="Stage.SkyIslands"/>, <see cref="Stage.SkyTrees"/>, <see cref="Stage.RuinsSky"/>, <see cref="Stage.WaystonesSky"/>,
 /// <see cref="Stage.SolidCount"/> and <see cref="Stage.FluidFrontier"/>, and a chunk wholly in hell marks
 /// only <see cref="Stage.Columns"/>, <see cref="Stage.Hell"/>, <see cref="Stage.Vulcanite"/>, <see cref="Stage.HellTrees"/>,
-/// <see cref="Stage.RuinsHell"/>,
-/// <see cref="Stage.WaystonesHell"/>, <see cref="Stage.RuinsBasalt"/>, <see cref="Stage.SolidCount"/> and
+/// <see cref="Stage.HellFormations"/>, <see cref="Stage.RuinsHell"/>,
+/// <see cref="Stage.WaystonesHell"/>, <see cref="Stage.RuinsBasalt"/>, <see cref="Stage.FormationRocks"/>, <see cref="Stage.SolidCount"/> and
 /// <see cref="Stage.FluidFrontier"/>.
 /// </summary>
 internal sealed class WorldgenStageTimer
@@ -195,12 +195,16 @@ internal sealed class WorldgenStageTimer
         Vulcanite,
         /// <summary>HellTrees.Stamp (the trees grown on a cache miss included).</summary>
         HellTrees,
+        /// <summary>CaveFormationChains.Stamp in hell's caverns (Dynamic).</summary>
+        HellFormations,
         /// <summary>RuinPlacement.StampHell.</summary>
         RuinsHell,
         /// <summary>WaystonePlacement.StampHell.</summary>
         WaystonesHell,
         /// <summary>BasaltRuinPlacement.Stamp.</summary>
         RuinsBasalt,
+        /// <summary>CaveFormationRocks.Apply: every formation chain takes its root's rock (Dynamic).</summary>
+        FormationRocks,
         /// <summary>The palette build (ChunkBlocks.FromDense) and the solid count.</summary>
         SolidCount,
         /// <summary>ScanFluidFrontier.</summary>

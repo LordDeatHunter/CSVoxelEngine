@@ -41,14 +41,18 @@ internal static class BlockLoader
         return BlockLightPalette.Register(new Vector3(color[0], color[1], color[2]) / 255f, path);
     }
 
-    internal static void LoadBlocks(List<(string Name, string Path)> files)
+    internal static void LoadBlocks(List<(string Name, string Path)> files, List<BlockFamilyExpander.Made> made)
     {
         var types = new Dictionary<ushort, BlockType>();
         var links = new BlockLinkResolver();
 
         foreach (var (name, path) in files)
+            Load(name, path, ContentFiles.ReadJson<BlockDefinition>(path));
+        foreach (var block in made)
+            Load(block.Name, $"{block.Path} ({block.Name})", block.Definition);
+
+        void Load(string name, string path, BlockDefinition definition)
         {
-            var definition = ContentFiles.ReadJson<BlockDefinition>(path);
             var id = ContentRegistry.BlockIds[name];
 
             var type = BuildType(definition, name, id, path, out var stackSolidAt);
@@ -268,6 +272,7 @@ internal static class BlockLoader
             SupportAttached = supportAttached,
             SupportAbove = supportAbove,
             HangsFromItself = BlockFieldRules.ParseHangsFromItself(definition, supportAbove, path),
+            SupportKin = BlockFieldRules.ParseSupportKin(definition, support.NeedsSupport, path),
             RandomTick = BlockFieldRules.ParseRandomTick(definition, supportAbove, path),
             StageCount = stageCount,
             Harvest = StageFieldRules.ParseHarvest(definition, stageCount, path),

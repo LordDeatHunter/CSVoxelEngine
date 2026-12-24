@@ -282,6 +282,11 @@ public sealed class BlockDefinition
     /// Only with <c>needsSupport</c> and <c>support: "above"</c>. Omitted is false.</summary>
     public bool? HangsFromItself { get; set; }
 
+    /// <summary>A family name: a <see cref="NeedsSupport"/> block is also held by any block of the same family in the
+    /// cell holding it up, so a chain of different parts stands (a stalactite's tip under its middle under its base).
+    /// Only with <c>needsSupport</c>. Omitted means only a solid block holds it.</summary>
+    public string? SupportKin { get; set; }
+
     /// <summary>
     /// Which neighbor holds a <see cref="NeedsSupport"/> block up: <c>"below"</c> (the default: a
     /// flower, a floor torch), <c>"above"</c> (a hanging lantern: the cell over it, so it is placed

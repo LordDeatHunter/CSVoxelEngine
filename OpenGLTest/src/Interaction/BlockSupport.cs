@@ -65,12 +65,15 @@ public static class BlockSupport
     public const int MaxChainCells = 128;
 
     /// <summary>Whether the block <paramref name="holderId"/> (with state <paramref name="holderState"/>) may hold up a
-    /// newly placed support-fragile <paramref name="blockId"/>: any solid block, or only a full block face for a
+    /// newly placed support-fragile <paramref name="blockId"/>: any solid block, a block of its
+    /// <see cref="BlockType.SupportKin"/> family (a stalactite's middle over its tip), or only a full block face for a
     /// <see cref="BlockType.SupportFullFace"/> block (a torch).</summary>
     public static bool CanHold(ushort blockId, ushort holderId, byte holderState) =>
         BlockType.ById[blockId] is { SupportBlockId: not 0 } named
             ? holderId == named.SupportBlockId
             : holderId == blockId && BlockType.ById[blockId] is { HangsFromItself: true }
+            ? true
+            : BlockType.ById[blockId] is { SupportKin: { } kin } && BlockType.ById[holderId]?.SupportKin == kin
             ? true
             : BlockType.ById[blockId] is { SupportFullFace: true }
             ? BlockType.HoldsFullFace(holderId, holderState)

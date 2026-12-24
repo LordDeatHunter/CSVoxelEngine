@@ -199,36 +199,6 @@
       "growth": 8,
       "blood": 4
     },
-    "stalactite": {
-      "earth": 12,
-      "echo": 8,
-      "water": 4
-    },
-    "stalagmite": {
-      "earth": 12,
-      "echo": 8,
-      "water": 4
-    },
-    "frost_stone_stalactite": {
-      "frost": 8,
-      "earth": 8,
-      "echo": 8
-    },
-    "frost_stone_stalagmite": {
-      "frost": 8,
-      "earth": 8,
-      "echo": 8
-    },
-    "sandstone_stalactite": {
-      "earth": 12,
-      "echo": 8,
-      "air": 4
-    },
-    "sandstone_stalagmite": {
-      "earth": 12,
-      "echo": 8,
-      "air": 4
-    },
     "tower_forcefield": {
       "light": 16,
       "void": 12,

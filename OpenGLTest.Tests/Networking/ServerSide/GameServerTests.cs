@@ -54,6 +54,7 @@ using VoxelEngine.Weather;
 using VoxelEngine.WorldGen.Features;
 using VoxelEngine.WorldGen.Structures;
 using VoxelEngine.WorldGen.Trees;
+using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.Simulation.Logistics;
 using VoxelEngine.Simulation.Power;
 using VoxelEngine.Content.Shapes;
@@ -2914,6 +2915,41 @@ public sealed class GameServerTests : IDisposable
         while (!Heard() && sw.Elapsed.TotalSeconds < 10)
             Tick(0.05);
         Assert.True(Heard(), "the watcher never saw the chain lengthen");
+    }
+
+    [Fact]
+    public void MiningAFormationsRootBringsTheWholeChainDownForEveryClient()
+    {
+        using var miner = Connect("Spelunker");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(miner.Server!.Value.Spawn);
+        // A three-part stalactite hanging from a stone ceiling over the cell ahead, its base the cell aimed at
+        var root = new Vector3(arena.X + 2, arena.Y + 3, arena.Z);
+        SetCell(root + Vector3.UnitY, Stone);
+        SetCell(root, CaveFormationGenerator.HangingPart(Stone, FormationPart.Base));
+        SetCell(root - Vector3.UnitY, CaveFormationGenerator.HangingPart(Stone, FormationPart.Middle));
+        var tip = root - 2 * Vector3.UnitY;
+        SetCell(tip, CaveFormationGenerator.HangingPart(Stone, FormationPart.Tip));
+        var pick = ContentRegistry.RequireItem("iron_pickaxe");
+        GrantAsSurvival(miner, pick.Id, 1);
+
+        var baseId = CellAt(root).Id;
+        var required = BreakProgress.RequiredSeconds(Mining.HardnessOf(baseId, 0), Mining.BlockDamage(pick, baseId),
+            Mining.BlockHitGapSeconds(pick, baseId, 1f));
+        var aim = Vector3.Normalize(root + new Vector3(0.5f) - arena.Eye);
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakStart(arena.Eye, aim, root))));
+        for (var waited = 0.0; waited < required + 0.05; waited += 0.25)
+            Tick(0.25);
+        Assert.True(AwaitResult(miner, SendWorld(miner, WorldIntent.BreakComplete(arena.Eye, aim, root))),
+            "the break of the formation's root was refused");
+
+        // The server pops every part the root held, and the watcher hears the lowest go
+        for (var cell = root; cell.Y >= tip.Y; cell -= Vector3.UnitY)
+            Assert.Equal(BlockType.Air, CellAt(cell).Id);
+        Assert.Equal(Stone, CellAt(root + Vector3.UnitY).Id);
+        var inbox = InboxOf(watcher);
+        TickUntil(() => inbox.Broadcast.Exists(c => (c.X, c.Y, c.Z) == ((int)tip.X, (int)tip.Y, (int)tip.Z) && c.Id == 0),
+            "the watcher never saw the formation's tip fall");
     }
 
     [Fact]

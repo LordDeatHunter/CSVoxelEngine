@@ -1,0 +1,39 @@
+{
+  // Tapering middle of a hanging point: wide where it hangs, the tip's own width at its foot, with a spur. Its block's hitbox lists these elements, one box each.
+  "textures": {"particle": "#stone", "stone": "stone"},
+  "elements": [
+    {
+      "from": [3, 9, 4], "to": [13, 16, 13],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [4, 0, 5], "to": [12, 9, 12],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [12, 3, 9], "to": [14, 9, 11],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    }
+  ]
+}

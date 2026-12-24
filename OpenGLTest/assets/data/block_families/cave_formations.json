@@ -1,0 +1,119 @@
+{
+  // Cave formations (CaveFormationGenerator, CaveFormationChains): for every rock below, a stalactite and a stalagmite
+  // in three parts (the one-cell tip, a tapering middle, a thick base), each wearing the rock's own tile. A part takes
+  // its sound, tool, tier and drop from the rock and its hardness as a share of the rock's. Every part is
+  // needsSupport, held by the rock or the next part of its chain (supportKin), so mining any part or its rock pops what
+  // it held; rock, not vegetation, so a flow leaves it standing. A new rock is one line in "rocks"; the hitboxes list
+  // each part model's elements, one box each (the outline, the crack overlay and the aim follow them).
+  "template": {
+    "solid": false,
+    "occludes": false,
+    "castsAO": false,
+    "light": { "passes": true },
+    "hasItem": false,
+    "needsSupport": true,
+    "flowResistant": true,
+    "blocksSight": false
+  },
+  "texture": "stone",
+  "hardnessShare": 0.8,
+  "parts": {
+    "stalactite": {
+      "label": "Stalactite",
+      "model": "block/stalactite",
+      "support": "above",
+      "supportKin": "stalactite",
+      "hitbox": [
+        { "min": [0.25, 0.8125, 0.3125], "max": [0.75, 1.0, 0.75] },
+        { "min": [0.3125, 0.5625, 0.3125], "max": [0.6875, 0.8125, 0.6875] },
+        { "min": [0.375, 0.3125, 0.375], "max": [0.625, 0.5625, 0.625] },
+        { "min": [0.40625, 0.0, 0.375], "max": [0.5625, 0.3125, 0.53125] },
+        { "min": [0.625, 0.625, 0.5625], "max": [0.75, 0.8125, 0.6875] },
+        { "min": [0.640625, 0.4375, 0.59375], "max": [0.734375, 0.625, 0.6875] }
+      ]
+    },
+    "stalactite_middle": {
+      "label": "Stalactite Middle",
+      "model": "block/stalactite_middle",
+      "support": "above",
+      "supportKin": "stalactite",
+      "hitbox": [
+        { "min": [0.1875, 0.5625, 0.25], "max": [0.8125, 1.0, 0.8125] },
+        { "min": [0.25, 0.0, 0.3125], "max": [0.75, 0.5625, 0.75] },
+        { "min": [0.75, 0.1875, 0.5625], "max": [0.875, 0.5625, 0.6875] }
+      ]
+    },
+    "stalactite_base": {
+      "label": "Stalactite Base",
+      "model": "block/stalactite_base",
+      "support": "above",
+      "supportKin": "stalactite",
+      "hitbox": [
+        { "min": [0.0625, 0.6875, 0.09375], "max": [0.9375, 1.0, 0.96875] },
+        { "min": [0.125, 0.3125, 0.15625], "max": [0.875, 0.6875, 0.90625] },
+        { "min": [0.1875, 0.0, 0.25], "max": [0.8125, 0.3125, 0.8125] },
+        { "min": [0.8125, 0.125, 0.25], "max": [0.9375, 0.3125, 0.4375] }
+      ]
+    },
+    "stalagmite": {
+      "label": "Stalagmite",
+      "model": "block/stalagmite",
+      "supportKin": "stalagmite",
+      "hitbox": [
+        { "min": [0.25, 0.0, 0.3125], "max": [0.75, 0.1875, 0.75] },
+        { "min": [0.3125, 0.1875, 0.3125], "max": [0.6875, 0.4375, 0.6875] },
+        { "min": [0.375, 0.4375, 0.375], "max": [0.625, 0.6875, 0.625] },
+        { "min": [0.40625, 0.6875, 0.375], "max": [0.5625, 1.0, 0.53125] },
+        { "min": [0.625, 0.1875, 0.5625], "max": [0.75, 0.375, 0.6875] },
+        { "min": [0.640625, 0.375, 0.59375], "max": [0.734375, 0.5625, 0.6875] }
+      ]
+    },
+    "stalagmite_middle": {
+      "label": "Stalagmite Middle",
+      "model": "block/stalagmite_middle",
+      "supportKin": "stalagmite",
+      "hitbox": [
+        { "min": [0.1875, 0.0, 0.25], "max": [0.8125, 0.4375, 0.8125] },
+        { "min": [0.25, 0.4375, 0.3125], "max": [0.75, 1.0, 0.75] },
+        { "min": [0.75, 0.4375, 0.5625], "max": [0.875, 0.8125, 0.6875] }
+      ]
+    },
+    "stalagmite_base": {
+      "label": "Stalagmite Base",
+      "model": "block/stalagmite_base",
+      "supportKin": "stalagmite",
+      "hitbox": [
+        { "min": [0.0625, 0.0, 0.09375], "max": [0.9375, 0.3125, 0.96875] },
+        { "min": [0.125, 0.3125, 0.15625], "max": [0.875, 0.6875, 0.90625] },
+        { "min": [0.1875, 0.6875, 0.25], "max": [0.8125, 1.0, 0.8125] },
+        { "min": [0.8125, 0.6875, 0.25], "max": [0.9375, 0.875, 0.4375] }
+      ]
+    }
+  },
+  // No rock themselves but set in one: a formation on one takes the rock round it
+  "embedded": {
+    "tags": [ "ore" ],
+    "blocks": [ "sapphire_crystal", "ember_crystal", "magma_block", "fungal_glow", "saltpeter_crust", "sulfur_block" ]
+  },
+  "rocks": [
+    // Plain stone keeps the old names: stalactite, stalagmite_base, ...
+    { "rock": "stone", "prefix": "", "label": "" },
+    { "rock": "sandstone" },
+    { "rock": "red_sandstone" },
+    { "rock": "orange_sandstone" },
+    { "rock": "cream_sandstone" },
+    { "rock": "dark_red_sandstone" },
+    { "rock": "frost_stone" },
+    { "rock": "permafrost" },
+    { "rock": "ice" },
+    { "rock": "limestone" },
+    { "rock": "charred_stone" },
+    { "rock": "mossy_cobblestone" },
+    { "rock": "overgrown_stone" },
+    { "rock": "rock_salt" },
+    { "rock": "obsidian" },
+    { "rock": "basalt" },
+    { "rock": "hellrock" },
+    { "rock": "scorched_hellrock" }
+  ]
+}

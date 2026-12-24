@@ -3,6 +3,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Structures;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Features.Underground;
 
 namespace VoxelEngine.WorldGen.Structures;
 
@@ -53,15 +54,22 @@ public static class StructureStamper
         var yLo = (int)Math.Max(Math.Max(0L, worldY0 - (long)originY), minY - (long)originY);
         var yHi = (int)Math.Min(Math.Min(template.Height - 1L, worldY0 + Chunk.Size - 1L - originY), maxY - (long)originY);
 
+        // A Dynamic world's structure owns its whole box: a cave formation grown into a cell it leaves as it is goes
+        // (CaveFormationRocks then reshapes or drops what is left of the chain)
+        var sweep = WorldSeed.Profile == WorldGenProfile.Dynamic;
         var wrote = false;
         for (var y = yLo; y <= yHi; y++)
         for (var z = zLo; z <= zHi; z++)
         for (var x = xLo; x <= xHi; x++)
         {
             var cell = template.CellAt(turns, x, y, z);
-            if (cell < 0) continue;
-
             var index = Chunk.Idx(originX + x - worldX0, originY + y - worldY0, originZ + z - worldZ0);
+            if (cell < 0)
+            {
+                if (sweep && CaveFormationRocks.IsPart(blocks[index])) blocks[index] = BlockType.Air;
+                continue;
+            }
+
             var id = StructureCell.BlockOf(cell);
             if (!keepChests && id != BlockType.Air && BlockType.ById[id].Chest != null)
             {

@@ -299,7 +299,9 @@ most `StructureRegistry.MaxSize` (17) wide (a `room` template `MaxRoomSize`, 33)
 mapping (x, z) to (size - 1 - z, x) and turning a `facing` cell low two state bits through `TurnedFacing` (the engine
 north/south/west/east order is not cyclic). Ruin loot chests are ordinary palette entries (`ruin_chest_<kind>`), so there are
 no marker keys and no id cost. `StructureStamper.Stamp` writes a template part inside one chunk, clipped at the border and to a
-world-y window, so every chunk a footprint crosses agrees with no cross-chunk writes.
+world-y window, so every chunk a footprint crosses agrees with no cross-chunk writes. In a Dynamic world it also clears any cave
+formation part from the box cells the template leaves as they are (`StructureCell.None`), so no stalactite hangs into a ruin's
+paths or entrance (see "Cave formations" in `biomes.md`).
 
 For Dynamic surface sites, `SurfaceClearance` admits only a top cell at or below Y 195, leaving two
 air cells before the cloud slab at Y 198. Surface ruin and waystone templates use their actual
