@@ -1,0 +1,10 @@
+{
+  "result": "block/track_drive",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "block/shaft", "count": 1 },
+    { "item": "item/iron_plate", "count": 3 },
+    { "item": "block/oak_planks", "count": 2 }
+  ]
+}

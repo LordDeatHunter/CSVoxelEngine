@@ -15,6 +15,7 @@ using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
+using VoxelEngine.Railway.Saves;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
 using VoxelEngine.Simulation.Tower;
@@ -630,6 +631,7 @@ internal sealed class WorldPersistence
         _world.Dens?.Restore(saved.Dens);
         _world.Igloos?.Restore(saved.Igloos);
         _world.TempWebs.Restore(saved.TempWebs);
+        skipped += RailSaves.Restore(saved.Railway, _world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated);
         if (skipped > 0)
             Log.Warn($"Station save: dropped {skipped} invalid or unresolvable saved station entr{(skipped == 1 ? "y" : "ies")}");
     }
@@ -664,6 +666,7 @@ internal sealed class WorldPersistence
             TempWebs = _world.TempWebs.Capture(),
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
+            Railway = RailSaves.Capture(_world.Railway.Graph, _world.Railway.Carts, _world.Railway.Generated),
         };
         _world.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));

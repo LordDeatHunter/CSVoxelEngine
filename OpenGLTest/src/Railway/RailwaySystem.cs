@@ -28,14 +28,17 @@ internal sealed class RailwaySystem
 
     private readonly World _world;
     private readonly bool _clientMode;
+    private readonly bool _serverMode;
     private readonly RailWorld _rail;
     private readonly TrackWatch? _watch;
     private readonly CartBodies? _bodies;
+    private readonly System.Collections.Generic.List<CartSnapshot> _snapshot = [];
 
     internal RailwaySystem(World world, ChunkManager chunks, PowerManager power, bool clientMode, bool serverMode)
     {
         _world = world;
         _clientMode = clientMode;
+        _serverMode = serverMode;
         Chunks = chunks;
         _rail = new RailWorld(chunks, power);
         Carts = new CartManager(mirror: clientMode);
@@ -66,6 +69,9 @@ internal sealed class RailwaySystem
     /// <summary>The columns worldgen laid its track into (<see cref="TrackGenerator"/>), so a broken old span stays gone.</summary>
     public TrackGeneration Generated { get; }
 
+    /// <summary>The span the local player would lay with its next click (the ghost), or null; set each frame.</summary>
+    public TrackPlan? Ghost { get; private set; }
+
     /// <summary>What the carts ask of the world (drives, buffers, loaded chunks).</summary>
     public ICartWorld CartWorld => _rail;
 
@@ -83,6 +89,7 @@ internal sealed class RailwaySystem
             Generated.Update(Chunks, deltaTime);
         }
         Carts.Update(deltaTime, Graph, _rail, _clientMode ? null : Derail, _clientMode ? null : Tip);
+        Ghost = _serverMode ? null : Clicks.GhostOf(_world.LocalPlayer.LocalContext(), World.InteractionReach);
         _bodies?.Update(deltaTime, Carts.Carts);
         Riding.UpdateServer();
     }
@@ -191,6 +198,18 @@ internal sealed class RailwaySystem
         if (Carts.RiddenBy(riderId) is not { } cart) return;
         cart.Input = input;
         if (look.FlattenY().LengthSquared() > 1e-6f) cart.RiderLook = Vector3.Normalize(look.FlattenY());
+    }
+
+    // --- A client's copy ---
+
+    /// <summary>A client takes track changes from the server (<see cref="Net.RailNetCodec"/>).</summary>
+    public void ApplyTrack(Networking.PacketReader reader) => Net.RailNetCodec.Apply(reader, Graph);
+
+    /// <summary>A client takes the server's carts (<see cref="Net.RailNetCodec.ReadCarts"/>).</summary>
+    public void ApplyCarts(Networking.PacketReader reader)
+    {
+        Net.RailNetCodec.ReadCarts(reader, _snapshot);
+        Carts.ApplySnapshot(_snapshot, Graph);
     }
 
     /// <summary>Where the rider of <paramref name="cart"/> has its eye, at the drawn blend between steps.</summary>

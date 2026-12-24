@@ -1,18 +1,5 @@
 namespace VoxelEngine.Railway;
 
-/// <summary>What a <see cref="TrackChange"/> did.</summary>
-public enum TrackChangeKind : byte
-{
-    /// <summary>A span was laid (its two nodes with it).</summary>
-    Added = 1,
-
-    /// <summary>A span was taken out.</summary>
-    Removed = 2,
-
-    /// <summary>A switch was set.</summary>
-    Switched = 3,
-}
-
 /// <summary>
 /// One change of the authoritative <see cref="TrackGraph"/> its clients have to hear of
 /// (<see cref="TrackGraph.Journal"/>, sent by <c>RailNetCodec</c>): a span laid, a span taken out, or a switch set

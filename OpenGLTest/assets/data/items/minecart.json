@@ -1,0 +1,9 @@
+{
+  // Minecart (Railway/Carts): right-click track with it to set it down, right-click it to get in (W pushes, S brakes,
+  // A and D pick the way at a switch, Ctrl gets out), walk into it or hit it to push it, hit it three times to take it.
+  // Sprite and model from tools/generate-railway-art.py.
+  "name": "Minecart",
+  "description": "Right-click track to set it down, right-click it to ride. W pushes, S brakes, A/D pick the way at a switch, Ctrl gets out.",
+  "texture": "assets/textures/items/minecart.png",
+  "rail": "cart"
+}

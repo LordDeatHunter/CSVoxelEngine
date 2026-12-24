@@ -154,6 +154,12 @@ public enum NetMessage : byte
     /// <summary>Server to client: the spell bodies in flight near that player (<see cref="SpellBodiesCodec"/>: a
     /// boulder, a bolt), the whole list each time, sent while there are any and once more when the last is gone.</summary>
     SpellBodies = 102,
+    /// <summary>Server to client: track changes (<c>Railway.Net.RailNetCodec</c>): the spans of a column the client
+    /// asked for, and every span laid or broken and every switch turned since the last pump.</summary>
+    RailTrack = 103,
+    /// <summary>Server to client: the carts near the player (<c>Railway.Net.RailNetCodec.WriteCarts</c>), at the entity
+    /// pace.</summary>
+    RailCarts = 104,
 }
 
 /// <summary>
@@ -596,8 +602,11 @@ public static class NetFraming
     /// 161: mounts with seats and stamina. A tamed animal's bond (<see cref="NetBond"/>) carries its saddle count, a rider
     /// per seat and its stamina (with <c>TameBond.ExhaustedBit</c> in its flags) in place of the one rider, and
     /// <see cref="NetMessage.PlayerState"/> ends with the stamina of the mount the player steers (a float, NaN for none,
-    /// and an exhausted byte); an older peer would misread both.</summary>
-    public const int ProtocolVersion = 161;
+    /// and an exhausted byte); an older peer would misread both.
+    /// 162: the railway. The <see cref="NetMessage.RailTrack"/> and <see cref="NetMessage.RailCarts"/> messages and the
+    /// <see cref="NetIntentKind.RailStrike"/> and <see cref="NetIntentKind.RailSteer"/> intents; an older peer would drop
+    /// the connection on either message or intent.</summary>
+    public const int ProtocolVersion = 162;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

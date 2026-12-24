@@ -168,6 +168,7 @@ public static class ContentRegistry
         RecipeLoader.LoadWorkRecipes(Path.Combine(assetsRoot, "data", "recipes"));
         EntityLoader.LoadEntities(assetsRoot);
         ChestModel.Load(assetsRoot);
+        RailModels.Load(assetsRoot);
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
@@ -638,6 +639,7 @@ public static class ContentRegistry
         ItemRegistry.Reset();
         EntityRegistry.Reset();
         ChestModel.Reset();
+        RailModels.Reset();
         TreeSpeciesRegistry.Reset();
         SpellPartRegistry.Reset();
         AspectRegistry.Reset();

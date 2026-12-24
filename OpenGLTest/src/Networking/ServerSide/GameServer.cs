@@ -79,6 +79,7 @@ public sealed class GameServer : IDisposable
     private readonly PlayerSessions _sessions;
     private readonly IntentReplay _intents;
     private readonly ChestSessions _chests;
+    private readonly Railway.Net.RailSessions _rails;
     private readonly LanternSessions _lanterns;
     private readonly FishingSessions _fishing;
     private readonly WaystoneSessions _waystones;
@@ -103,6 +104,7 @@ public sealed class GameServer : IDisposable
         _waystones = new WaystoneSessions(_state);
         _intents = new IntentReplay(_state, _waystones);
         _chests = new ChestSessions(_state);
+        _rails = new Railway.Net.RailSessions(_state);
         _lanterns = new LanternSessions(_state);
         _fishing = new FishingSessions(_state);
         _groups = new GroupSessions(_state);
@@ -212,6 +214,7 @@ public sealed class GameServer : IDisposable
         _sessions.SendChangedQuests();
         _sessions.SendChangedStudies();
         _chests.Tick();
+        _rails.Pump();
         _fishing.Tick();
         _waystones.Tick(deltaTime);
         _sessions.TickPlayers(deltaTime);
@@ -250,6 +253,7 @@ public sealed class GameServer : IDisposable
             _entityTimer = 0;
             _broadcasts.BroadcastEntities();
             _broadcasts.BroadcastStations();
+            _rails.BroadcastCarts();
         }
     }
 
@@ -308,7 +312,9 @@ public sealed class GameServer : IDisposable
                 break;
 
             case NetMessage.ColumnRequest:
-                _streaming.OnColumnRequest(client, reader);
+                // The track through a column comes with it
+                if (_streaming.OnColumnRequest(client, reader, out var columnX, out var columnZ))
+                    _rails.SendColumn(client, columnX, columnZ);
                 break;
 
             case NetMessage.LodRegionRequest:

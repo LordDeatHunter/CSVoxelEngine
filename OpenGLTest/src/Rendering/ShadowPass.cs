@@ -237,6 +237,10 @@ internal sealed class ShadowPass
         if (parts is { } scene)
             foreach (var (mesh, model, _) in _owner.Stations.PowerParts.Gather(scene, frustum, lit: false))
                 AddCaster(mesh, _owner.AtlasTexture, model, frustum);
+        // The track and the carts, drawn from their models on their own skins
+        if (_owner.Rails.Scene is { } rail)
+            foreach (var (mesh, skin, model) in _owner.Rails.Casters(rail, frustum, camera.Position))
+                AddCaster(mesh, skin, model, frustum);
         DrawMobCasters();
         mobZone.Dispose();
 

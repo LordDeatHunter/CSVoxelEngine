@@ -200,6 +200,7 @@ internal sealed class WorldRenderer
         // Depth-only sun pass first: every world draw below samples the shadow map it fills. It
         // times itself as the shadowNear and shadowFar rows. Skipped where the camera sees nothing sky-lit (deep in a
         // cave or the hell): the sun's shadows would fall on nothing in view
+        renderManager.Rails.Scene = _world.Railway;
         if (_chunkManager.CaveCull.SeesSky)
             renderManager.Shadows.RenderShadows(Camera, _chunkManager.CullTable, _tntManager.Primed, _falling.Falling, _toppling, Player, Slimes,
                 _lodManager.RegionList, goblins: Goblins, hellMobs: _world.HellMobs,
@@ -281,6 +282,7 @@ internal sealed class WorldRenderer
         renderManager.Stations.RenderCastings(Camera, _casting);
         renderManager.Stations.ArcanaWorks.Render(Camera, _world.Works, (float)Now);
         renderManager.Chests.RenderChests(Camera, _chunkManager.ChestChunks, _world.ChestLids);
+        renderManager.Rails.Render(Camera, _world.Railway, _world.Railway.Ghost, Now);
         renderManager.Doors.RenderDoors(Camera, _world.DoorSwings.Active);
         renderManager.Objects.RenderPrimedTnt(Camera, _tntManager.Primed);
         renderManager.Objects.RenderFallingBlocks(Camera, _falling.Falling);

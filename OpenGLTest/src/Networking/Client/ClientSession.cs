@@ -596,6 +596,12 @@ internal sealed class ClientSession
                 SpellBodiesCodec.Read(reader, spellBodiesScratch);
                 w.Circles.Board.Mirror(spellBodiesScratch);
                 break;
+            case NetMessage.RailTrack:
+                w.Railway.ApplyTrack(reader);
+                break;
+            case NetMessage.RailCarts:
+                w.Railway.ApplyCarts(reader);
+                break;
             case NetMessage.GroupState:
                 Group.Apply(GroupNetCodec.ReadState(reader));
                 break;

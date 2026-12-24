@@ -107,6 +107,12 @@ public sealed class TrackGraph
         return true;
     }
 
+    /// <summary>Drops a node no span uses (a save restoring one whose spans were lost).</summary>
+    public void DropBare(int nodeId)
+    {
+        if (Node(nodeId) is { IsBare: true }) _nodes.Remove(nodeId);
+    }
+
     /// <summary>Forgets everything (a client leaving a server).</summary>
     public void Clear()
     {
