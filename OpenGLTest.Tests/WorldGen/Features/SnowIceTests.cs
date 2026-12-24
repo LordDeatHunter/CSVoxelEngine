@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Content;
 using VoxelEngine.Content.Shapes;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features;
@@ -187,6 +188,7 @@ public sealed class SnowIceTests
         const int soilBand = 2;
         var permafrost = TerrainGenerator.PermafrostBlock;
         var deadShrub = FoliageGenerator.DeadShrubBlock;
+        var frostStone = ContentRegistry.RequireBlock("frost_stone").Id;
         var chunks = new Dictionary<(int, int, int), Chunk>();
 
         ushort BlockAt(int wx, int wy, int wz)
@@ -224,20 +226,27 @@ public sealed class SnowIceTests
                 var surface = BlockAt(wx, height, wz);
                 if (column.DirtDepth[i] == 0)
                     Assert.NotEqual(permafrost, surface);
+                // Under the band permafrost is only a frozen cave's floor (the cell above it is open), never more soil
                 for (var depth = soilBand + 1; depth <= soilBand + 3; depth++)
-                    Assert.NotEqual(permafrost, BlockAt(wx, height - depth, wz));
+                {
+                    if (BlockAt(wx, height - depth, wz) != permafrost) continue;
+                    var above = BlockAt(wx, height - depth + 1, wz);
+                    Assert.False(BlockType.IsSolid(above), $"permafrost {depth} under the surface at {wx},{height},{wz} is buried soil");
+                }
 
                 if (column.DirtDepth[i] == 0) continue;
                 var ly = height & Chunk.SizeMask;
                 if (ly is < 1 or > Chunk.Size - 2) continue;
                 // Undisturbed ground only: the cell above still holds what the surface passes laid
-                var above = BlockAt(wx, height + 1, wz);
-                if (above != Snow && above != deadShrub) continue;
+                var cover = BlockAt(wx, height + 1, wz);
+                if (cover != Snow && cover != deadShrub) continue;
 
                 Assert.NotEqual(TerrainGenerator.SoilBlock, surface);
                 Assert.NotEqual(TerrainGenerator.SurfaceBlock, surface);
                 if (surface == permafrost) permafrostTops++;
-                if (BlockAt(wx, height - soilBand - 1, wz) == TerrainGenerator.RockBlock) stoneUnderSoil++;
+                // The rock under a frozen column's soil is its own frost stone near the top, plain stone below it
+                var rock = BlockAt(wx, height - soilBand - 1, wz);
+                if (rock == TerrainGenerator.RockBlock || rock == frostStone) stoneUnderSoil++;
             }
         }
 
