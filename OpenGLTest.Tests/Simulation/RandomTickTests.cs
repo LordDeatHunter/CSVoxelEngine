@@ -5,6 +5,7 @@ using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.Simulation.LeafDecay;
 using VoxelEngine.Simulation.RandomTicks;
+using VoxelEngine.Simulation.Weathering;
 using Xunit;
 
 namespace VoxelEngine.Tests.Simulation;
@@ -254,7 +255,7 @@ public sealed class RandomTickTests
         plot.Set(GX, GY, GZ, Dirt);
 
         for (var frame = 0; frame < 4000 && plot.At(GX, GY, GZ) == Dirt; frame++)
-            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, [Vector3.Zero]);
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, [Vector3.Zero], WeatheringInputs.Calm);
 
         Assert.Equal(Grass, plot.At(GX, GY, GZ));
     }
@@ -284,7 +285,7 @@ public sealed class RandomTickTests
 
         const int ticks = 5;
         for (var frame = 0; frame < framesPerTick * ticks; frame++)
-            plot.Ticks.Update(SimulationConfig.RandomTickSeconds / framesPerTick, plot.Chunks, [Vector3.Zero]);
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds / framesPerTick, plot.Chunks, [Vector3.Zero], WeatheringInputs.Calm);
 
         Assert.Equal(ticks * SimulationConfig.RandomTickCellsPerChunk, draws.Count);
     }
@@ -300,7 +301,7 @@ public sealed class RandomTickTests
         Vector3[] farAway = [new(SimulationConfig.RandomTickChunkRadius + 1, 0, 0)];
 
         for (var frame = 0; frame < 4000; frame++)
-            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, farAway);
+            plot.Ticks.Update(SimulationConfig.RandomTickSeconds, plot.Chunks, farAway, WeatheringInputs.Calm);
 
         Assert.Equal(Dirt, plot.At(GX, GY, GZ));
     }

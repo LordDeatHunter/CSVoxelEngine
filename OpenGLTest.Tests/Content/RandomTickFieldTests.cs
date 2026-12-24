@@ -8,7 +8,8 @@ namespace VoxelEngine.Tests.Content;
 /// <summary>
 /// The <c>randomTick</c> block field at load: an unknown behavior is refused, a behavior that acts on other
 /// blocks must name both of them and one that does not must name neither, only a hanging block grows
-/// down, farmland keeps its moisture in exactly two stages and only a harvestable block ripens; the shipped
+/// down, farmland keeps its moisture in exactly two stages, only a harvestable block ripens and only a block with
+/// layers to lose or a <c>meltsTo</c> melts; the shipped
 /// random-ticking blocks link to registered blocks the way their behavior reads them.
 /// </summary>
 public sealed class RandomTickFieldTests
@@ -27,6 +28,7 @@ public sealed class RandomTickFieldTests
         { "growDown", null, null, false },
         { "farmland", "water", null, true },
         { "ripen", "dirt", null, true },
+        { "melt", null, "water", false },
     };
 
     [Theory]
@@ -67,6 +69,18 @@ public sealed class RandomTickFieldTests
     }
 
     [Fact]
+    public void OnlyABlockWithLayersToLoseOrAMeltsToMelts()
+    {
+        Assert.Throws<InvalidOperationException>(() => BlockFieldRules.ParseRandomTick(Ticking("melt"), false, "stone.json"));
+        var layered = Ticking("melt");
+        layered.StackMax = 8;
+        Assert.Equal(RandomTickKind.Melt, BlockFieldRules.ParseRandomTick(layered, false, "drift.json"));
+        var melting = Ticking("melt");
+        melting.MeltsTo = "water";
+        Assert.Equal(RandomTickKind.Melt, BlockFieldRules.ParseRandomTick(melting, false, "frost.json"));
+    }
+
+    [Fact]
     public void EveryShippedRandomTickLinksTheBlocksItsBehaviorReads()
     {
         var ticking = 0;
@@ -83,6 +97,10 @@ public sealed class RandomTickFieldTests
                     break;
                 case RandomTickKind.Ripen:
                     Assert.NotNull(type.Harvest);
+                    Assert.Equal(0, type.RandomTickTargetId);
+                    break;
+                case RandomTickKind.Melt:
+                    Assert.True(type.StackMax >= 2 || type.MeltsToId != 0, $"{type.Name} melts with nothing to melt");
                     Assert.Equal(0, type.RandomTickTargetId);
                     break;
                 default:

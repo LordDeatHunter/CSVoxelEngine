@@ -466,6 +466,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 break;
             }
 
+            case "tickspeed":
+                // The random tick and the weather draw this many times faster, for a scenario that films a snowfall
+                world.RandomTicks.Speed = step.Scale;
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tickspeed {step.Scale}");
+                Advance();
+                break;
+
             case "graphics":
                 // A graphics preset (or the hardware's recommended one) for this run only, never saved
                 if (step.Action == "recommended")

@@ -191,14 +191,24 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         TipHydration.cs        # the leaf hydration rule on world cells: best-first tip offsets, live tips, tip support
       RandomTicks/             # Minecraft-style random ticks, namespace VoxelEngine.Simulation.RandomTicks (see "Random ticks")
         RandomTickManager.cs   # the clock, the palette skip, the random draws per loaded chunk, the behavior table by id,
-                               #   ForceTick (the test seam)
-        RandomTickCells.cs     # a behavior's cell access: cached reads, IsTopCovered, Replace (the full edit path)
+                               #   the weather draw after them, Speed (the scenario speed-up), ForceTick/ForceSnowfall (test seams)
+        RandomTickCells.cs     # a behavior's cell access: cached reads, IsTopCovered, the frame's WeatheringInputs and
+                               #   HeatField, Replace (the full edit path)
         IRandomTickBehavior.cs # what one behavior does to one cell
         GrassSpread.cs         # grassSpread: covered grass dies to dirt, else greens one exposed dirt of its 18-neighborhood
         Soak.cs                # soak: dirt under water with enough water around turns to mud
         GrowDown.cs            # growDown: a vine grows into the air below its strand, up to VineMaxHangLength
         FarmlandTick.cs        # farmland: moisture stage, grow the crop on wet farmland, dry bare or covered reverts to dirt
         Ripen.cs               # ripen: a harvestable plant (cotton) grows one stage back toward ripe
+        Melt.cs                # melt: heat in reach takes snow a layer at a time and ice to air; warm snow thaws in the sun
+      Weathering/              # what the weather and heat do to blocks, namespace VoxelEngine.Simulation.Weathering (see "Random ticks")
+        WeatherDraw.cs         # the weather's own random draw of column tops near the players, beside the random tick
+        IWeatherDrawBehavior.cs # what the weather does to a drawn column top (Active, Chance, Visit)
+        Snowfall.cs            # the draw's snowfall: a first layer on a top that carries snow, a snow cell grows, cap and drift
+        ColumnTops.cs          # the exposed top of a column from under the clouds down, air chunks skipped by palette
+        SnowCover.cs           # where snow lies: CarriesSnow/ShedsSnow, SnowfallAt (LocalWeather), CapAt, IsCold
+        HeatField.cs           # the heat reaching a cell from warms blocks and lit fires: falloff, palette skip, wall line test
+        WeatheringInputs.cs    # this frame's weather, daylight and lit fire cells, handed by World to the random tick
       Support/                 # SupportPop: pops what a changed cell no longer holds up (leaf decay, random tick)
       MobDirector.cs           # World component: the per-frame mob job (the targets, the slime and goblin updates and
                                #   their damage, the blast shove, the mob list and its scenario spawn/damage seams,

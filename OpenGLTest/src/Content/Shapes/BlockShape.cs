@@ -56,4 +56,23 @@ public static class BlockShape
         }
         return false;
     }
+
+    /// <summary>
+    /// Whether the block <paramref name="id"/> with <paramref name="state"/> at world cell (x, y, z) offers a whole,
+    /// solid top face at the top of its cell, the mirror of <see cref="CoversCellBelow"/>: solid in that state and one
+    /// of its boxes reaches the cell's top over the whole face. A full cube, a top slab and full-thickness tree wood
+    /// do; a bottom slab, stairs, a fence, a pane, a plant and a fluid do not. Read by the snowfall (where a layer of
+    /// snow can lie).
+    /// </summary>
+    public static bool FillsCellTop(ushort id, byte state, ChunkManager chunks, int x, int y, int z)
+    {
+        if (!BlockType.IsSolidCell(id, state)) return false;
+        if (BlockType.HoldsFullFace(id, state)) return true;
+        foreach (var box in BoxesAt(id, chunks, x, y, z))
+        {
+            if (box.Max.Y >= 1f && box.Min.X <= 0f && box.Min.Z <= 0f && box.Max.X >= 1f && box.Max.Z >= 1f)
+                return true;
+        }
+        return false;
+    }
 }

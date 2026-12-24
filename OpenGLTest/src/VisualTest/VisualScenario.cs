@@ -581,6 +581,12 @@ public sealed class VisualScenario
                 Op = "guiscale",
                 Scale = element.TryGetProperty("scale", out var gui) ? gui.GetSingle() : 0f,
             },
+            // How many times faster the random tick and the weather draw run (0 holds them still), for a snowfall shot
+            "tickspeed" => new VisualStep
+            {
+                Op = "tickspeed",
+                Scale = element.TryGetProperty("scale", out var speed) ? Math.Max(0f, speed.GetSingle()) : 1f,
+            },
             "graphics" => new VisualStep
             {
                 Op = "graphics",
@@ -619,7 +625,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 

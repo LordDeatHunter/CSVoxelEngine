@@ -13,6 +13,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Models;
 using VoxelEngine.Effects.Lighting;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Simulation.Weathering;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Crawlers;
@@ -1739,10 +1740,10 @@ public class World
         _leafDecay.Update((float)deltaTime, _chunkManager, _dropManager, _leaves);
         FrameProfiler.End(ProfileSection.LeafDecay);
 
-        // Grass, mud and vines (RandomTickManager), after every other edit path like the decay; the server
-        // journals what it changes to the clients, which never tick themselves
+        // Grass, mud, vines, melting snow and ice and the snowfall (RandomTickManager), after every other edit path like
+        // the decay; the server journals what it changes to the clients, which never tick themselves
         FrameProfiler.Begin(ProfileSection.RandomTick);
-        _randomTicks.Update((float)deltaTime, _chunkManager, Focus.Chunks);
+        _randomTicks.Update((float)deltaTime, _chunkManager, Focus.Chunks, WeatheringInputs.Of(this));
         FrameProfiler.End(ProfileSection.RandomTick);
 
         // A client never grows anything itself: the server owns the world and broadcasts its cells

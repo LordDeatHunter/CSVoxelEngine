@@ -1059,8 +1059,8 @@ returns a no-room error), `/spawn <entity> [x y z]` (alias `/summon`; without
 coordinates the feet land on the face of the block the source looks at, `SpawnCommand.LookSpawnPoint` over
 `ICommandHost.RaycastBlock` from `ICommandPlayer.Eye`/`Look`, or `CommandConfig.SpawnMissBlocks` along the look when it
 hits nothing within `SpawnReachBlocks`), `/time dawn|sunrise|morning|noon|day|dusk|sunset|night|midnight | set <s> | add <s>` (dawn and dusk name sunrise
-and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|storm [seconds]` (holds that
-weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once), `/mist <0..1> |
+and sunset, morning sits halfway between sunrise and noon), `/weather clear|overcast|rain|snow|storm [seconds]` (`snow` is a word for
+`rain`, which a cold place sees as snow; holds that weather for everyone, then hands back to the seeded cycle; the server broadcasts the clock at once), `/mist <0..1> |
 clear | auto` (holds the mist weather at that strength for everyone until `auto` hands it back to its drift; broadcast
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the

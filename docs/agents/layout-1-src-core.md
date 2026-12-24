@@ -412,6 +412,8 @@ OpenGLTest/
       AtmosphereConfig.cs      # the surface biomes' own air (one SurfaceAtmosphere each) and the shared mist's tuning
       WeatherConfig.cs         # the dynamic weather: spell length and chances, overcast/storm sky, sun and cloud shares,
                                #   heavy-weather fog and mist, lightning, the falling rain/snow/dust and their roof map
+      WeatheringConfig.cs      # snow building up and melting: the weather draw, settle chance, cap and drift step, fire
+                               #   melt reach, the sun's thaw
       StreamingConfig.cs       # view radius, per-frame mesh, dirty and scan budgets, thread counts, LOD build and
                                #   upload budgets, loading budgets and gate
       LilyPadConfig.cs         # lily pads: how far under a pad a body passes through it, the rise that spares it

@@ -393,10 +393,11 @@ internal static class BlockFieldRules
             "growDown" => RandomTickKind.GrowDown,
             "farmland" => RandomTickKind.Farmland,
             "ripen" => RandomTickKind.Ripen,
+            "melt" => RandomTickKind.Melt,
             _ => throw new InvalidOperationException(
-                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland or ripen."),
+                $"Block '{path}' has randomTick.behavior '{tick.Behavior}'; expected grassSpread, soak, growDown, farmland, ripen or melt."),
         };
-        var linked = kind is not (RandomTickKind.GrowDown or RandomTickKind.Ripen);
+        var linked = kind is not (RandomTickKind.GrowDown or RandomTickKind.Ripen or RandomTickKind.Melt);
         if (linked && (tick.Target == null || tick.Becomes == null))
             throw new InvalidOperationException(
                 $"Block '{path}' sets randomTick.behavior {tick.Behavior} without both randomTick.target and randomTick.becomes.");
@@ -411,6 +412,9 @@ internal static class BlockFieldRules
                 $"Block '{path}' is farmland by random tick without exactly two stages; its stage is its moisture (dry, wet).");
         if (kind == RandomTickKind.Ripen && definition.Harvest == null)
             throw new InvalidOperationException($"Block '{path}' ripens by random tick without a harvest to ripen toward.");
+        if (kind == RandomTickKind.Melt && (definition.StackMax ?? 0) < 2 && definition.MeltsTo == null)
+            throw new InvalidOperationException(
+                $"Block '{path}' melts by random tick without stackMax layers to lose or a meltsTo to melt into.");
         return kind;
     }
 
