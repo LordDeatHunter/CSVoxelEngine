@@ -203,6 +203,7 @@ public sealed class WorldIntentRuleTests
             writer.Write(Eye);
             writer.Write(Vector3.UnitX);
             writer.Write((byte)slot);
+            writer.Write(false);
             var reader = new PacketReader(writer.ToArray());
             _ = reader.Message;
             return reader;
