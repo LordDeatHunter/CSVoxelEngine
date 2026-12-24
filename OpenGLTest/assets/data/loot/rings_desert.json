@@ -1,0 +1,15 @@
+{
+  // The desert ring pool of the open desert (mostly Dew, now and then Vitality or Mending), nested at low odds by the
+  // desert's echo-cave mining bases and the fossil ribcage; the pyramid rolls the same rings a rarity up (pyramid_rings).
+  // Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_dew", "weight": 3, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/ring_of_vitality", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } },
+        { "item": "item/ring_of_mending", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // Ring of Springs: a ring found only in chests (crystal caves, standing stones, sky ruins and citadels; loot/rings_arcane).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Springs",
+  "texture": "assets/textures/items/ring_of_springs.png",
+  "rarity": "rare",
+  "description": "A trickle of mana that never runs dry.",
+  "equip": { "slot": "accessory", "modifiers": { "manaRegen": 0.2 }, "visible": false }
+}

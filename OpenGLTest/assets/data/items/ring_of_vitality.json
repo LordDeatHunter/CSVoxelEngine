@@ -1,0 +1,9 @@
+{
+  // Ring of Vitality: a ring found only in chests (crypts, barrows, spider dens, goblin hideouts and the pyramid; loot/rings_crypt).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Vitality",
+  "texture": "assets/textures/items/ring_of_vitality.png",
+  "rarity": "rare",
+  "description": "A steadier heart beats under it.",
+  "equip": { "slot": "accessory", "modifiers": { "maxHealth": 20 }, "visible": false }
+}

@@ -5,6 +5,8 @@
     { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/sealed_retort" } ] },
     { "rolls": 1, "entries": [ { "item": "item/forgefathers_signet", "rarity": { "min": "epic", "max": "legendary" } } ] },
     { "rolls": 2, "entries": [ { "table": "ruin_forge_hall" } ] },
-    { "rolls": 1, "entries": [ { "item": "item/gold_ingot", "count": { "min": 2, "max": 4 } } ] }
+    { "rolls": 1, "entries": [ { "item": "item/gold_ingot", "count": { "min": 2, "max": 4 } } ] },
+    // The vault's better odds of a miner's ring (rings_mines)
+    { "chance": 0.3, "rolls": 1, "entries": [ { "table": "rings_mines" } ] }
   ]
 }

@@ -1,0 +1,56 @@
+{
+  // The chest rings: run with VOXEL_SCRIPT=visual-examples/chest-rings.json VOXEL_TIME=147 from OpenGLTest/. Shots land
+  // in visual/chest-rings/. Gives every found and crafted ring (a give of gear wears it, four at most), shows the gear
+  // list and the tooltips of its first rows (the unique line, the regeneration and healing stats), then opens a pyramid
+  // treasury chest, which always holds a ring from the desert pool.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 62.5], "yaw": -90, "pitch": -12 },
+    { "op": "wait", "seconds": 2 },
+    { "op": "give", "block": "item/ring_of_the_heart", "count": 1 },
+    { "op": "give", "block": "item/ring_of_mending", "count": 1 },
+    { "op": "give", "block": "item/ring_of_vitality", "count": 1 },
+    { "op": "give", "block": "item/ring_of_dew", "count": 1 },
+    { "op": "give", "block": "item/ring_of_springs", "count": 1 },
+    { "op": "give", "block": "item/ring_of_wells", "count": 1 },
+    { "op": "give", "block": "item/ring_of_the_hare", "count": 1 },
+    { "op": "give", "block": "item/ring_of_the_mole", "count": 1 },
+    { "op": "give", "block": "item/ring_of_cinders", "count": 1 },
+    { "op": "give", "block": "item/ring_of_plenty", "count": 1 },
+    { "op": "give", "block": "item/ring_of_the_deep_well", "count": 1 },
+    { "op": "panel", "open": true },
+    { "op": "tab", "tab": "gear" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "rings-inventory" },
+    { "op": "hover", "pos": [200, 223] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row1" },
+    { "op": "hover", "pos": [200, 265] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row2" },
+    { "op": "hover", "pos": [200, 307] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row3" },
+    { "op": "hover", "pos": [200, 349] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row4" },
+    { "op": "hover", "pos": [200, 391] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row5" },
+    { "op": "hover", "pos": [200, 433] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "tooltip-row6" },
+    { "op": "hover", "clear": true },
+    { "op": "panel", "open": false },
+    // A pyramid treasury chest (tier 2 in state bits 2-6, the generation seal 128, facing 2): it always rolls the
+    // desert ring pool
+    { "op": "setblock", "pos": [-42, 10, 59], "block": "pyramid_chest", "state": 138 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "chest", "pos": [-42, 10, 59] },
+    { "op": "wait", "seconds": 1.2 },
+    { "op": "screenshot", "name": "treasury-chest" },
+    { "op": "hover", "pos": [1000, 255] },
+    { "op": "wait", "seconds": 0.3 },
+    { "op": "screenshot", "name": "treasury-chest-hover" }
+  ]
+}

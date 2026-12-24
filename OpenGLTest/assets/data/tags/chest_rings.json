@@ -1,0 +1,6 @@
+{
+  // The rings found only in chests, each at home in its kind of place (loot/rings_*, loot/pyramid_rings): the "A Ring in
+  // the Dust" quest (any one counts) and FoundRingTests read the family from here. Never crafted.
+  "items": ["item/ring_of_cinders", "item/ring_of_dew", "item/ring_of_mending", "item/ring_of_plenty", "item/ring_of_springs",
+    "item/ring_of_the_hare", "item/ring_of_the_mole", "item/ring_of_vitality", "item/ring_of_wells"]
+}

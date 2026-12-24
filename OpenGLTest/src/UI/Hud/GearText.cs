@@ -20,23 +20,31 @@ public static class GearText
         GearStat.MiningSpeed => "Mining speed",
         GearStat.AttackSpeed => "Attack speed",
         GearStat.UndeadDamage => "Damage vs undead",
+        GearStat.HealthRegen => "Health/s",
+        GearStat.Healing => "Healing from bandages and food",
         _ => "Damage",
     };
 
     /// <summary>One stat change as a tooltip line: "+30 Max health", "+10% Move speed", "Armor 4".</summary>
     public static string Line(GearModifier modifier) => Line(modifier.Stat, modifier.Value);
 
-    /// <summary>One stat and its amount as a line; flat stats are whole points, the rest percentages.</summary>
+    /// <summary>One stat and its amount as a line; flat stats are whole points, health regeneration points a second
+    /// ("+0.4 Health/s"), the rest percentages.</summary>
     public static string Line(GearStat stat, float value)
     {
         if (stat == GearStat.Armor)
             return $"Armor {value.ToString("0", CultureInfo.InvariantCulture)}";
         var sign = value >= 0f ? "+" : "-";
-        var amount = GearStats.IsFlat(stat)
+        var amount = stat == GearStat.HealthRegen
+            ? System.Math.Abs(value).ToString("0.0#", CultureInfo.InvariantCulture)
+            : GearStats.IsFlat(stat)
             ? System.Math.Abs(value).ToString("0", CultureInfo.InvariantCulture)
             : $"{System.Math.Abs(value * 100f).ToString("0", CultureInfo.InvariantCulture)}%";
         return $"{sign}{amount} {Label(stat)}";
     }
+
+    /// <summary>The tooltip line of a unique piece with a bonus (<see cref="GearInfo.Unique"/>): how it stacks.</summary>
+    public const string UniqueLine = "Unique: doesn't stack with other trinkets";
 
     /// <summary>A passive as a tooltip line: "On hit: burning (50%)".</summary>
     public static string Passive(GearPassive passive)
@@ -80,6 +88,8 @@ public static class GearText
         if (stats.AttackSpeed != 0f) lines.Add(Line(GearStat.AttackSpeed, stats.AttackSpeed));
         if (stats.AttackDamage != 0f) lines.Add(Line(GearStat.AttackDamage, stats.AttackDamage));
         if (stats.UndeadDamage != 0f) lines.Add(Line(GearStat.UndeadDamage, stats.UndeadDamage));
+        if (stats.HealthRegen != 0f) lines.Add(Line(GearStat.HealthRegen, stats.HealthRegen));
+        if (stats.Healing != 0f) lines.Add(Line(GearStat.Healing, stats.Healing));
         return lines;
     }
 }

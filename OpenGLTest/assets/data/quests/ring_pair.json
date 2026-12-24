@@ -1,0 +1,12 @@
+{
+  "title": "Two Rings in One",
+  "description": "At a workbench holding the King's Jaw, two found rings are set in one band with gold and jade or silver and amethyst: Vitality and Mending make the Ring of the Heart, Wells and Springs the Ring of the Deep Well. One slot, both blessings.",
+  "icon": "item/ring_of_the_heart",
+  "pos": [13, -5.5],
+  "parents": ["found_ring", "kings_jaw"],
+  "anyOf": true,
+  "requirements": [
+    { "type": "craft", "item": "item/ring_of_the_heart" },
+    { "type": "craft", "item": "item/ring_of_the_deep_well" }
+  ]
+}

@@ -18,6 +18,7 @@ namespace VoxelEngine.Items;
 /// <param name="Climate">Its share of protection against the cold, the scorchlands' heat and the deep heat (hell, the
 /// volcano), each 0..1; worn pieces sum (<see cref="GearStatsCalculator.Climate"/>).</param>
 /// <param name="Grapple">What it does as a grappling hook (a <see cref="GearSlot.Grapple"/> piece), else null.</param>
+
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -27,4 +28,13 @@ public sealed record GearInfo(
     IReadOnlyList<GearPassive> Passives,
     GearAbility Abilities = GearAbility.None,
     ClimateProtection Climate = default,
-    GrappleProfile? Grapple = null);
+    GrappleProfile? Grapple = null)
+{
+    /// <summary>Whether its fixed bonuses do not stack with another unique piece's: of each stat and climate share the
+    /// unique pieces worn give, only the strongest counts (<see cref="GearStatsCalculator"/>), so a second copy of a
+    /// ring adds nothing. Every accessory is unique; armor adds up as a set.</summary>
+    public bool Unique => Slot == GearSlot.Accessory;
+
+    /// <summary>Whether it has a fixed bonus at all (a stat or a climate share), which is what being unique limits.</summary>
+    public bool HasBonus => Modifiers.Count > 0 || Climate.Warmth > 0f || Climate.Cooling > 0f || Climate.DeepCooling > 0f;
+}

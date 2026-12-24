@@ -494,7 +494,8 @@ while the pharaoh lives; it drops a plain brick (`loot/pyramid_brick_rubble`), a
 bricks or tiles, so none of them is an item of its own. `PyramidFeatures` finds the sarcophagi (stand cells by
 `PyramidRoomCells.SarcophagusStandA`), the throne's feet and the seal cells. Chests are `pyramid_chest` sealed by
 `LootChestSeal`, tiers `pyramid_tomb`, `pyramid_reward` and `pyramid_treasury` (one guaranteed `sealed_retort` a
-pyramid, in the treasury; the ring pool `loot/pyramid_rings.json` is a placeholder for the `trinkets` rings).
+pyramid, in the treasury; the desert ring pool `loot/pyramid_rings.json`, mostly the Ring of Dew, see "Chest rings" in
+`player-systems.md`, rolls in every treasury and in a fifth of the reward chests).
 `PyramidLayoutTests`: the main path walks through open ways only, every room is reachable, the treasury only through the
 seal, several levels, a layout is a pure function of its site, every room off the open ways (but the treasury) opens
 through a mineable plug or a false wall and holds a chest, the plug one layer deep with no locked block before it, every mummy and the pharaoh stand in open air on floor,

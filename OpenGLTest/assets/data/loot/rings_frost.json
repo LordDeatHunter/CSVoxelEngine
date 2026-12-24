@@ -1,0 +1,12 @@
+{
+  // The frost ring pool (Cinders), nested by igloo chests and frozen-cave mining bases, at better odds by a yeti's hoard.
+  // Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_cinders", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

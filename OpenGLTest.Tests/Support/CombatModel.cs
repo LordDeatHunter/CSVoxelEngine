@@ -10,9 +10,18 @@ namespace VoxelEngine.Tests.Support;
 /// </summary>
 public static class CombatModel
 {
-    /// <summary>The mob's blows that kill a player in <paramref name="kit"/> from full health.</summary>
-    public static int HitsToDie(Kit kit, Foe foe) =>
-        (int)MathF.Ceiling(kit.Health / Math.Max(1, ArmorRules.Reduce(foe.Hit, kit.Armor, DamageSource.Mob)));
+    /// <summary>The mob's blows that kill a player in <paramref name="kit"/> from full health; the kit's health
+    /// regeneration takes back its share of each blow over the mob's pace, and one that outheals the mob never dies
+    /// (<see cref="int.MaxValue"/>).</summary>
+    public static int HitsToDie(Kit kit, Foe foe)
+    {
+        var net = Math.Max(1, ArmorRules.Reduce(foe.Hit, kit.Armor, DamageSource.Mob)) - kit.HealthRegen * foe.Pace;
+        return net <= 0f ? int.MaxValue : (int)MathF.Ceiling(kit.Health / net);
+    }
+
+    /// <summary>The health a second the mob takes off a player in <paramref name="kit"/>, before regeneration.</summary>
+    public static float DamagePerSecond(Kit kit, Foe foe) =>
+        Math.Max(1, ArmorRules.Reduce(foe.Hit, kit.Armor, DamageSource.Mob)) / foe.Pace;
 
     /// <summary>The kit's blows that kill the mob from full health.</summary>
     public static int BlowsToKill(Kit kit, Foe foe) => (int)MathF.Ceiling(foe.Health / kit.AverageHit);

@@ -399,14 +399,14 @@ internal sealed class WorldItemUse : IItemUseWorld
         // on a client (predicted, then the server's status confirms), the sending ServerPlayer's
         // on a server, found through the dispatching context
         if (!_serverMode)
-            return _health.Heal(amount);
+            return _health.HealFromItem(amount);
         var context = _activeContext;
         if (context == null) return false;
         var players = ServerPlayers;
         foreach (var serverPlayer in players)
         {
             if (!ReferenceEquals(serverPlayer.Context, context)) continue;
-            if (!serverPlayer.Status.Heal(amount)) return false;
+            if (!serverPlayer.Status.HealFromItem(amount)) return false;
             serverPlayer.StatusDirty = true;
             return true;
         }

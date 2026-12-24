@@ -1,0 +1,12 @@
+{
+  "result": "item/ring_of_the_deep_well",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/ring_of_wells", "count": 1 },
+    { "item": "item/ring_of_springs", "count": 1 },
+    { "item": "item/silver_ring", "count": 1 },
+    { "item": "block/amethyst_ore", "count": 1 }
+  ]
+}

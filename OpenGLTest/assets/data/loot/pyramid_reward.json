@@ -19,6 +19,6 @@
         { "item": "item/feather_charm", "rarity": { "min": "rare", "max": "epic" } }
       ]
     },
-    { "chance": 0.4, "rolls": 1, "entries": [ { "table": "pyramid_rings" } ] }
+    { "chance": 0.2, "rolls": 1, "entries": [ { "table": "pyramid_rings" } ] }
   ]
 }

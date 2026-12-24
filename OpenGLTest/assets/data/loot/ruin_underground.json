@@ -32,6 +32,8 @@
     { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/saddle" } ] },
     // A volcano map: underground chests are its only source (every cave tier, and the catacombs and forge
     // halls that nest this table)
-    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] }
+    { "chance": 0.15, "rolls": 1, "entries": [ { "item": "item/volcano_map" } ] },
+    // A miner's ring now and then (rings_mines)
+    { "chance": 0.04, "rolls": 1, "entries": [ { "table": "rings_mines" } ] }
   ]
 }

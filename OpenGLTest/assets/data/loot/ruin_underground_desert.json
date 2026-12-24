@@ -16,6 +16,8 @@
       "entries": [
         { "item": "item/fire_charm", "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // A desert ring now and then (rings_desert)
+    { "chance": 0.15, "rolls": 1, "entries": [ { "table": "rings_desert" } ] }
   ]
 }

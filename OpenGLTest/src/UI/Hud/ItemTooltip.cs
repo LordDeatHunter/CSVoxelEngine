@@ -125,6 +125,11 @@ public static class ItemTooltip
         foreach (var ability in GearAbilities.All)
             if ((gear.Info.Abilities & ability) != 0)
                 lines.Add(GearAbilities.Label(ability));
+        if (gear.Info.Unique && gear.Info.HasBonus)
+        {
+            colors[lines.Count] = TextDim;
+            lines.Add(GearText.UniqueLine);
+        }
         if (gear.Info.SetName is { } setName && GearSetRegistry.TryGet(setName, out var set))
             AddSetLines(lines, colors, set, worn);
     }

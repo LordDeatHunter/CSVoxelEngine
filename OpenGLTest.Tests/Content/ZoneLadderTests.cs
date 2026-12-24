@@ -4,6 +4,8 @@ using System.Linq;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.SkyMobs;
+using VoxelEngine.Items;
+using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.WorldGen.Sky;
 using Xunit;
 
@@ -14,7 +16,8 @@ namespace VoxelEngine.Tests.Content;
 /// numbers, through the stand-and-trade <see cref="CombatModel"/>. Each zone names the kit it is made for; against
 /// that kit the zone's common mob takes about ten of its blows to kill the player and a handful of the player's to
 /// die; one kit below loses the trade clearly, two below badly; and every zone is harder than the one before it. Bosses
-/// take a minute or two of hitting with their zone's kit.
+/// take a minute or two of hitting with their zone's kit. The best four trinkets with the best rolls lift a kit less
+/// than a whole zone, and no worn regeneration lets a player stand in a zone's common mob.
 /// </summary>
 public sealed class ZoneLadderTests
 {
@@ -176,6 +179,94 @@ public sealed class ZoneLadderTests
                 Assert.True(CombatModel.Edge(kit, foe) > 1f, Read(kit, foe));
                 Assert.True(CombatModel.BlowsToKill(kit, foe) <= 9, Read(kit, foe));
             }
+        }
+    }
+
+    // What a kit's armor and weapon came from, so the trinket search can wear more on it
+    private static readonly (string Weapon, string[] Wear)[] KitParts =
+    [
+        ("flint_knife", []),
+        ("obsidian_dagger", ["leather_cap", "leather_tunic"]),
+        ("obsidian_dagger", Set("leather")),
+        ("bronze_sword", Set("bronze")),
+        ("silver_sword", Set("silver")),
+        ("iron_sword", ContentRegistry.ItemIds.ContainsKey("centipede_cap") ? Set("centipede") : Set("iron")),
+        ("steel_sword", Set("steel")),
+        ("bleeding_edge", ContentRegistry.ItemIds.ContainsKey("rimesteel_cap") ? Set("rimesteel") : Set("steel")),
+        ("magmasteel_sword", Set("magmasteel")),
+    ];
+
+    // Every accessory that changes the trade (armor, health, regeneration, damage, swing pace) plus one that does not,
+    // each with the best rolls a legendary accessory can carry on those stats (its first roll at the top of health, the
+    // next two at the top of a secondary roll of damage and swing pace)
+    private static List<GearItem> TradeTrinkets()
+    {
+        GearStat[] trade = [GearStat.Armor, GearStat.MaxHealth, GearStat.HealthRegen, GearStat.AttackDamage, GearStat.AttackSpeed];
+        var accessories = ItemRegistry.All.OfType<GearItem>().Where(g => g.Info.Slot == GearSlot.Accessory).ToList();
+        var trading = accessories.Where(g => g.Info.Modifiers.Any(m => trade.Contains(m.Stat) && m.Value > 0f)).ToList();
+        trading.Add(accessories.First(g => !trading.Contains(g)));
+        return trading;
+    }
+
+    private static ItemStack BestRolled(GearItem trinket, int instance)
+    {
+        var stack = new ItemStack(instance, trinket);
+        GearStat[] best = [GearStat.MaxHealth, GearStat.AttackDamage, GearStat.AttackSpeed];
+        stack.Set(new ModifiersComponent(Rarity.Legendary, best.Select((stat, i) => new GearModifier(stat,
+            GearRoller.MaxModifierValue(stat, GearSlot.Accessory) * (i == 0 ? 1f : GearConfig.SecondaryRollShare))).ToArray()));
+        return stack;
+    }
+
+    // Every kit of zone's armor and weapon with four of the trade trinkets worn (repeats allowed: two plain rings)
+    private static IEnumerable<Kit> WithTrinkets(int zone)
+    {
+        var (weapon, wear) = KitParts[zone];
+        var trinkets = TradeTrinkets();
+        var n = trinkets.Count;
+        for (var a = 0; a < n; a++)
+        for (var b = a; b < n; b++)
+        for (var c = b; c < n; c++)
+        for (var d = c; d < n; d++)
+        {
+            var worn = wear.Select((piece, i) => new ItemStack(i + 1, ContentRegistry.RequireItem(piece))).ToList();
+            var next = worn.Count + 1;
+            foreach (var t in new[] { a, b, c, d })
+                worn.Add(BestRolled(trinkets[t], next++));
+            yield return Kit.Of($"zone {zone} kit + {trinkets[a].Name}, {trinkets[b].Name}, {trinkets[c].Name}, {trinkets[d].Name}",
+                weapon, worn);
+        }
+    }
+
+    [Fact]
+    public void TheBestFourTrinketsLiftAKitLessThanAWholeZone()
+    {
+        var kits = Kits();
+        var failures = new List<string>();
+        foreach (var (zone, foes) in Foes())
+        {
+            if (zone < 1) continue;
+            var below = WithTrinkets(zone - 1).ToList();
+            foreach (var foe in foes)
+            {
+                var best = below.MaxBy(kit => CombatModel.Edge(kit, foe))!;
+                if (CombatModel.Edge(best, foe) >= CombatModel.Edge(kits[zone], foe))
+                    failures.Add($"{Read(best, foe)} / {Read(kits[zone], foe)}");
+            }
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    [Fact]
+    public void NoWornRegenerationLetsAPlayerStandInAZonesCommonMob()
+    {
+        foreach (var (zone, foes) in Foes())
+        foreach (var kit in WithTrinkets(zone))
+        foreach (var foe in foes)
+        {
+            // The mob still wins a trade it is left to, and the regeneration claws back a small share of what it deals
+            Assert.True(CombatModel.HitsToDie(kit, foe) < int.MaxValue, Read(kit, foe));
+            Assert.True(kit.HealthRegen <= 0.25f * CombatModel.DamagePerSecond(kit, foe),
+                $"{kit.Name}: {kit.HealthRegen:0.00}/s against {foe.Name}'s {CombatModel.DamagePerSecond(kit, foe):0.00}/s");
         }
     }
 

@@ -1,0 +1,9 @@
+{
+  // Ring of Mending: a ring found only in chests (crypts, barrows, spider dens, goblin hideouts and the pyramid; loot/rings_crypt).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Mending",
+  "texture": "assets/textures/items/ring_of_mending.png",
+  "rarity": "rare",
+  "description": "Knits small wounds closed, even mid-fight.",
+  "equip": { "slot": "accessory", "modifiers": { "healthRegen": 0.3 }, "visible": false }
+}

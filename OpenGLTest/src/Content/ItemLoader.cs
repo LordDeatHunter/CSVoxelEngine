@@ -538,7 +538,7 @@ internal static class ItemLoader
                 if (!GearStats.TryParse(statName, out var stat))
                     throw new InvalidOperationException(
                         $"Item '{path}' has equip.modifiers stat '{statName}'; expected armor, maxHealth, maxMana, "
-                        + "manaRegen, moveSpeed, miningSpeed, attackSpeed, attackDamage or undeadDamage.");
+                        + "manaRegen, moveSpeed, miningSpeed, attackSpeed, attackDamage, undeadDamage, healthRegen or healing.");
                 if (!float.IsFinite(value) || MathF.Abs(value) > 1000f)
                     throw new InvalidOperationException(
                         $"Item '{path}' has equip.modifiers.{statName} {value}; expected a finite number up to 1000.");

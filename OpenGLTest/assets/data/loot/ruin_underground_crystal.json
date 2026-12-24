@@ -16,6 +16,8 @@
       "entries": [
         { "item": "item/focus_ring", "rarity": { "min": "uncommon", "max": "rare" } }
       ]
-    }
+    },
+    // An arcane ring now and then (rings_arcane)
+    { "chance": 0.15, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] }
   ]
 }

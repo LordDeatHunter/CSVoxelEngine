@@ -137,7 +137,8 @@ public interface IItemUseWorld
     void ConsumeSelected();
 
     /// <summary>Restores up to <paramref name="amount"/> HP to the player the use runs for (a
-    /// bandage); false when they are at full health, so the use is never spent for nothing.</summary>
+    /// bandage), raised by their worn gear's healing bonus (<see cref="Player.PlayerHealth.HealFromItem"/>); false
+    /// when they are at full health, so the use is never spent for nothing.</summary>
     bool Heal(int amount);
 
     /// <summary>Restores <paramref name="share"/> (0..1) of the mana pool to the player the use runs for (a

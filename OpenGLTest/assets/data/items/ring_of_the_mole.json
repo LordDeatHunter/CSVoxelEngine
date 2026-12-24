@@ -1,0 +1,9 @@
+{
+  // Ring of the Mole: a ring found only in chests (abandoned mines, outposts and deep forge halls; loot/rings_mines).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of the Mole",
+  "texture": "assets/textures/items/ring_of_the_mole.png",
+  "rarity": "rare",
+  "description": "Stone gives way a little sooner.",
+  "equip": { "slot": "accessory", "modifiers": { "miningSpeed": 0.15 }, "visible": false }
+}

@@ -1,0 +1,11 @@
+{
+  // The jungle ring pool (the Hare), nested by the jungle's tube-cave mining bases. Never crafted.
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "item": "item/ring_of_the_hare", "weight": 1, "rarity": { "min": "uncommon", "max": "rare" } }
+      ]
+    }
+  ]
+}

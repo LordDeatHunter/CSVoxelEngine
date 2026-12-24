@@ -23,6 +23,8 @@
         { "item": "item/yeti_claw_dagger" }
       ]
     },
-    { "chance": 0.45, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] }
+    { "chance": 0.45, "rolls": 1, "entries": [ { "item": "item/hearth_stone" } ] },
+    // The hoard's better odds of a frost ring, over the igloo table's (rings_frost)
+    { "chance": 0.3, "rolls": 1, "entries": [ { "table": "rings_frost" } ] }
   ]
 }

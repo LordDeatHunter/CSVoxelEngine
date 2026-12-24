@@ -3,6 +3,8 @@
   "pools": [
     { "rolls": 1, "entries": [ { "table": "ruin_surface" } ] },
     { "chance": 0.75, "rolls": 1, "entries": [ { "item": "item/mana_draught", "count": { "min": 1, "max": 2 } }, { "item": "item/cloud_shard" }, { "item": "item/feather", "count": { "min": 2, "max": 4 } } ] },
-    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/feather_charm", "rarity": { "min": "common", "max": "rare" } }, { "item": "item/focus_ring", "rarity": { "min": "common", "max": "rare" } } ] }
+    { "chance": 0.2, "rolls": 1, "entries": [ { "item": "item/feather_charm", "rarity": { "min": "common", "max": "rare" } }, { "item": "item/focus_ring", "rarity": { "min": "common", "max": "rare" } } ] },
+    // An arcane ring now and then (rings_arcane)
+    { "chance": 0.18, "rolls": 1, "entries": [ { "table": "rings_arcane" } ] }
   ]
 }

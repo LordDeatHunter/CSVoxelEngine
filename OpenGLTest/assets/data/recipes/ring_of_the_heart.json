@@ -1,0 +1,12 @@
+{
+  "result": "item/ring_of_the_heart",
+  "station": "block/workbench",
+  "upgrade": "jaw",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/ring_of_vitality", "count": 1 },
+    { "item": "item/ring_of_mending", "count": 1 },
+    { "item": "item/gold_ring", "count": 1 },
+    { "item": "block/jade_ore", "count": 1 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  // Ring of the Heart: a ring crafted at a workbench with the King's Jaw from a Ring of Vitality, a Ring of Mending, a gold ring and jade (recipes/ring_of_the_heart.json); about what both give, in one slot.
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of the Heart",
+  "texture": "assets/textures/items/ring_of_the_heart.png",
+  "rarity": "epic",
+  "description": "Vitality and mending in one band.",
+  "equip": { "slot": "accessory", "modifiers": { "maxHealth": 20, "healthRegen": 0.3 }, "visible": false }
+}

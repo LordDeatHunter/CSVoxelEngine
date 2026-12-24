@@ -1,0 +1,9 @@
+{
+  // Ring of Wells: a ring found only in chests (crystal caves, standing stones, sky ruins and citadels; loot/rings_arcane).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Sprite on the base ring (USER_TODO.md).
+  "name": "Ring of Wells",
+  "texture": "assets/textures/items/ring_of_wells.png",
+  "rarity": "rare",
+  "description": "Holds more mana than its wearer could.",
+  "equip": { "slot": "accessory", "modifiers": { "maxMana": 30 }, "visible": false }
+}

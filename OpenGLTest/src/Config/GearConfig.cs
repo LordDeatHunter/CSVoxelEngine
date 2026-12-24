@@ -24,6 +24,10 @@ public static class GearConfig
     /// <summary>The most extra max mana gear may grant.</summary>
     public const int MaxManaBonusCap = 300;
 
+    /// <summary>The most health a second worn gear may heal (<c>healthRegen</c>), in and out of a fight: well under
+    /// what a zone's common mob deals, so it never lets a player stand in one (ZoneLadderTests).</summary>
+    public const float HealthRegenCap = 1f;
+
     /// <summary>The fractional bonuses (speed, regen, mining, attack) are clamped to this much more than normal,
     /// and the speed penalties to this much less.</summary>
     public const float FactorBonusCap = 1f;
@@ -55,6 +59,15 @@ public static class GearConfig
     public const float RolledAttackSpeedCap = 0.12f;
     public const float RolledMoveSpeedCap = 0.15f;
     public const float RolledOtherFactorCap = 0.25f;
+
+    // --- The trinket budget (GearStatsCalculator.TrinketBudget): what every worn accessory together adds to a stat that
+    // decides a fight, its strongest fixed bonus (accessories never stack one) plus the accessories' stacked rolls. The
+    // best four trinkets with the best rolls lift a kit less than a zone of armor does (ZoneLadderTests). ---
+    public const int TrinketArmorBudget = 2;
+    public const int TrinketMaxHealthBudget = 25;
+    public const float TrinketHealthRegenBudget = 0.3f;
+    public const float TrinketAttackDamageBudget = 0.04f;
+    public const float TrinketAttackSpeedBudget = 0.05f;
 
     /// <summary>How far from the wearer an on-damaged or low-health passive reaches, in blocks.</summary>
     public const float PassiveAuraRadiusBlocks = 5f;

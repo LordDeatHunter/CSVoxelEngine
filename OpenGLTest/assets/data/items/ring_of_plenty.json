@@ -1,0 +1,9 @@
+{
+  // Ring of Plenty: a ring found only in chests (farmsteads and campsites; loot/rings_hearth).
+  // Like every accessory it is unique: worn with other trinkets, only the strongest of each bonus counts. Placeholder sprite (tools/generate-ring-of-plenty-sprite.py, USER_TODO.md).
+  "name": "Ring of Plenty",
+  "texture": "assets/textures/items/ring_of_plenty.png",
+  "rarity": "rare",
+  "description": "Bandages and food go further.",
+  "equip": { "slot": "accessory", "modifiers": { "healing": 0.5 }, "visible": false }
+}
