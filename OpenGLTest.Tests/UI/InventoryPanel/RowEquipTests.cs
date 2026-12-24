@@ -130,7 +130,7 @@ public sealed class RowEquipTests
     }
 
     [Fact]
-    public void GearDropsOnlyIntoAFittingEquipmentSlotNeverOntoTheHotbar()
+    public void GearDropsIntoAFittingEquipmentSlotOrOntoTheHotbarWhichTakesItOff()
     {
         var inventory = Inventory.Empty();
         var gear = ItemRegistry.All.OfType<GearItem>().First();
@@ -139,8 +139,6 @@ public sealed class RowEquipTests
         var fits = Enumerable.Range(0, GearConfig.EquipmentSlotCount).First(s => GearSlots.Fits(gear.Info.Slot, s));
         var misfit = Enumerable.Range(0, GearConfig.EquipmentSlotCount).First(s => !GearSlots.Fits(gear.Info.Slot, s));
 
-        Assert.Null(RowEquip.DropOnHotbar(inventory, gear.Id, instance, 0));
-        Assert.Equal(0, inventory.IdAt(0));
         Assert.Null(RowEquip.DropOnEquipment(inventory, gear.Id, instance, misfit));
         Assert.False(inventory.Equipment.IsEquipped(instance));
 
@@ -148,6 +146,10 @@ public sealed class RowEquipTests
         Assert.Equal(NetInventoryAction.EquipGear, wear?.Action);
         Assert.Equal(fits, inventory.Equipment.SlotOf(instance));
         Assert.Null(RowEquip.DropOnEquipment(inventory, gear.Id, instance, fits));
+
+        Assert.Equal(NetInventoryAction.Equip, RowEquip.DropOnHotbar(inventory, gear.Id, instance, 0)?.Action);
+        Assert.Equal(instance, inventory.ToolInstanceAt(0));
+        Assert.False(inventory.Equipment.IsEquipped(instance));
     }
 
     [Fact]

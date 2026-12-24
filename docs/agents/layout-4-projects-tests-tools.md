@@ -222,6 +222,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   maw, a single repeat and a pulse's shattering: FieldFormsServerTests;
                                #   a body in the way of a placed block, a head stuck in a block and sand landing on a
                                #   player and a mob: EntityBlockServerTests;
+                               #   Q over the open panel throwing a listed item: ListedThrowServerTests;
                                #   two players' hits adding up on one block, its damage kept, told and forgotten, and an
                                #   empty server standing still: SharedBreakServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded

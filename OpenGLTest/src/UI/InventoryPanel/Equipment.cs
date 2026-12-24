@@ -47,7 +47,7 @@ public sealed class Equipment
 
     /// <summary>
     /// Wears an owned gear instance in a slot that fits its kind, replacing what was there (which goes back to
-    /// the pool, still owned). A piece already worn elsewhere moves. False, changing nothing, for an unknown
+    /// the pool, still owned). A piece already worn elsewhere moves, and one on the hotbar leaves it. False, changing nothing, for an unknown
     /// slot, a missing instance, a non-gear item or a slot of the wrong kind.
     /// </summary>
     public bool TryEquip(int slot, int instanceId)
@@ -59,6 +59,7 @@ public sealed class Equipment
         var from = SlotOf(instanceId);
         if (from >= 0) _slots[from] = 0;
         _slots[slot] = instanceId;
+        _inventory.ClearSlotsHolding(instanceId);
         Version++;
         return true;
     }

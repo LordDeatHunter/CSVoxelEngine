@@ -74,6 +74,11 @@ internal sealed class IntentReplay
                     accepted = _state.World.ThrowSelected(intent.Action == NetInventoryAction.DropAllSelected,
                         player.Position, player.Forward, player.Inventory);
                     break;
+                case NetInventoryAction.DropItem:
+                    accepted = (intent.IsTool ? intent.Id > 0 : BlockTables.IsAssignedId(intent.Id))
+                               && _state.World.Throws.ThrowItem(intent.IsTool ? (ushort)0 : (ushort)intent.Id,
+                                   intent.IsTool ? intent.Id : 0, intent.Count != 0, player.Position, player.Forward, player.Inventory);
+                    break;
                 case NetInventoryAction.CreativeQuest:
                     accepted = InventoryIntentRules.ApplyQuest(player.Quests, intent, player.Creative);
                     break;

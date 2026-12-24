@@ -76,8 +76,8 @@ public static class ChestTransfer
 
     /// <summary>
     /// Moves a whole chest slot into the inventory (a row dropped on a hotbar slot) and shows what arrived in hotbar slot
-    /// <paramref name="hotbarSlot"/>, replacing what that slot showed, which stays in its pool. Gear is worn rather than
-    /// held, so it only moves; so does everything when the hotbar slot does not exist. Returns how many units moved.
+    /// <paramref name="hotbarSlot"/>, replacing what that slot showed, which stays in its pool. It only moves when the
+    /// hotbar slot does not exist. Returns how many units moved.
     /// </summary>
     public static int WithdrawToHotbar(Inventory inventory, ChestState chest, int slotIndex, int hotbarSlot)
     {

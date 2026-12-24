@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.Audio;
-using VoxelEngine.Items;
 using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Platform;
@@ -200,8 +199,6 @@ internal sealed class InventoryPanelInput
         if (EntryAt(pointer, inventory, creative: false) is not { } entry) return;
         var id = entry.Id;
         var tool = entry.ToolInstance;
-        // Worn gear is not held in hand, so a number key never puts it on the hotbar
-        if (tool != 0 && inventory.GetToolStack(tool)?.Item is GearItem) return;
         // A search can list a catalog item the player does not hold: nothing to put in hand
         if (tool == 0 && inventory.CountFor(id) <= 0) return;
 
@@ -732,8 +729,7 @@ internal sealed class InventoryPanelInput
         var picked = inventoryView.SelectedToolInstance;
         if (picked != 0)
         {
-            // Worn gear is never held, so a picked piece leaves the slot alone
-            if (inventory.GetToolStack(picked)?.Item is null or GearItem) return;
+            if (inventory.GetToolStack(picked) == null) return;
             inventory.EquipTool(hotbar.Value, picked);
             session.SendInventoryIntent(InventoryIntent.EquipTool(hotbar.Value, picked));
         }

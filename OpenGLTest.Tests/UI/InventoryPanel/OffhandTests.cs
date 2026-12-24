@@ -112,7 +112,7 @@ public sealed class OffhandTests
     }
 
     [Fact]
-    public void TheServerAppliesOffhandIntentsLikeHotbarOnesAndRefusesGear()
+    public void TheServerAppliesOffhandIntentsLikeHotbarOnes()
     {
         var inventory = Inventory.Empty();
         Assert.True(inventory.Add(Torch, 2, autoEquip: false));

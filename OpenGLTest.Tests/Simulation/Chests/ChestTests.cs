@@ -168,7 +168,7 @@ public sealed class ChestTests
     }
 
     [Fact]
-    public void AToolDroppedOnAHotbarSlotIsTheOneFromTheChestAndGearIsOnlyTaken()
+    public void AToolOrGearDroppedOnAHotbarSlotIsTheOneFromTheChest()
     {
         // A kind held as separate instances: each lantern carries its own fuel
         var lantern = ContentRegistry.RequireBlock("lantern").Id;
@@ -186,8 +186,7 @@ public sealed class ChestTests
 
         Assert.NotEqual(0, inventory.ToolInstanceAt(5));
         Assert.NotEqual(kept, inventory.ToolInstanceAt(5));
-        Assert.Single(inventory.GearEntries());
-        Assert.Equal(0, inventory.IdAt(6));
+        Assert.Equal(Assert.Single(inventory.GearEntries()).InstanceId, inventory.ToolInstanceAt(6));
     }
 
     [Theory]

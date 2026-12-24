@@ -14,12 +14,12 @@ namespace VoxelEngine.Networking.ServerSide;
 /// What a server accepts of a client's <see cref="InventoryIntent"/>, replayed against that
 /// player's own <see cref="Inventory"/> with the same inventory calls the client ran
 /// optimistically. GL-free; the throws (<see cref="NetInventoryAction.DropSelected"/>,
-/// <see cref="NetInventoryAction.DropAllSelected"/>) need the world and are applied by the server
+/// <see cref="NetInventoryAction.DropAllSelected"/>, <see cref="NetInventoryAction.DropItem"/>) need the world and are applied by the server
 /// itself, so they are refused here.
 /// <list type="bullet">
 /// <item>A slot must lie on the hotbar.</item>
 /// <item>Equip only points a slot at what the player owns: a stackable with a pool count, or a live
-/// tool instance. Equipping what the slot already shows clears it (the panel's toggle), which needs
+/// tool or gear instance (a worn one comes off). Equipping what the slot already shows clears it (the panel's toggle), which needs
 /// no ownership.</item>
 /// <item>Craft runs <see cref="Inventory.TryCraft(CraftingRecipe, int, Func{int, CraftingRecipe.Ingredient, ushort})"/>
 /// with exactly the fed members, so it consumes from this inventory only and nothing when it fails.</item>

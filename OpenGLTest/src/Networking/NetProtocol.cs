@@ -213,6 +213,9 @@ public enum NetInventoryAction : byte
     /// <summary>Binds a spell circle into a slot of the held staff (the circle screen): <c>Slot</c> and <c>Recipe</c>,
     /// the circle's text (<c>SpellCircle.ToText</c>). The server spends the orbs (<c>HeldCircles.TryBind</c>).</summary>
     BindCircle = 18,
+    /// <summary>Throws an item of the inventory onto the ground, in hand or not (the Q key over the open panel):
+    /// <c>IsTool</c>, <c>Id</c> (an instance id, or a stackable's item id) and <c>Count</c>, 1 for the whole stack.</summary>
+    DropItem = 19,
 }
 
 /// <summary>
@@ -654,8 +657,10 @@ public static class NetFraming
     /// 175: the <see cref="NetMessage.OwnPickups"/> message, which tells a player what they themselves picked up; an older
     /// client would refuse it.
     /// 176: the chest move <see cref="Simulation.Chests.ChestMoveKind.WithdrawToHotbar"/>; an older server would refuse it
-    /// as malformed.</summary>
-    public const int ProtocolVersion = 176;
+    /// as malformed.
+    /// 177: the inventory intent <see cref="NetInventoryAction.DropItem"/>, and gear on the hotbar
+    /// (<see cref="NetInventoryAction.Equip"/> of a gear instance); an older server would refuse both.</summary>
+    public const int ProtocolVersion = 177;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -251,11 +251,13 @@ public sealed class InventoryTests
         var inventory = Inventory.Empty();
         var stone = ContentRegistry.RequireBlock("stone").Id;
         Assert.Equal(0, inventory.CountFor(stone));
+        inventory.Select(3);
 
         Assert.False(inventory.PickBlock(stone));
         Assert.True(inventory.PickBlock(stone, creative: true));
 
-        Assert.Equal(stone, inventory.SelectedBlockId);
+        // In the selected slot, and nowhere else
+        Assert.Equal([3], Enumerable.Range(0, Inventory.SlotCount).Where(i => inventory.IdAt(i) == stone));
         Assert.True(inventory.CanPlaceSelected);
     }
 

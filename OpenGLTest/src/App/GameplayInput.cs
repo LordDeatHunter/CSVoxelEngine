@@ -253,6 +253,9 @@ internal sealed class GameplayInput
             ActiveWorld!.Throws.ThrowSelected(wholeStack);
     }
 
+    private bool CtrlHeld => inputManager.Keyboard?.IsKeyPressed(Key.ControlLeft) == true
+                             || inputManager.Keyboard?.IsKeyPressed(Key.ControlRight) == true;
+
     /// <summary>The playing frame's input after the network pump: from the input shell through the pause-gated world update. <paramref name="w"/> is the playing world.</summary>
     internal void Update(World w, double deltaTime)
     {
@@ -433,16 +436,15 @@ internal sealed class GameplayInput
                     RequestSelectHotbar(i);
 
             // One throw per press, so holding Q doesn't empty the slot; Ctrl+Q throws the stack
-            if (qPressed && !qWasPressed)
-            {
-                var wholeStack = inputManager.Keyboard?.IsKeyPressed(Key.ControlLeft) == true
-                    || inputManager.Keyboard?.IsKeyPressed(Key.ControlRight) == true;
-                RequestThrowSelected(wholeStack);
-            }
+            if (qPressed && !qWasPressed) RequestThrowSelected(CtrlHeld);
 
             // F swaps the selected slot with the offhand, once per press
             if (fPressed && !fWasPressed) RequestSwapHands();
         }
+        // With the panel open, Q throws the item under the pointer instead, and Ctrl (crouch) + Q all of it
+        else if (qPressed && !qWasPressed && inventoryView.IsOpen && inventoryView.Focus == InventoryFocus.None
+                 && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed)
+            panelInput.RowDrag.ThrowHovered(CtrlHeld);
         // The latch tracks the key every frame, gated or not: a Q typed into the chat or the search
         // field must not read as a fresh press the moment the field lets the keyboard go.
         qWasPressed = qPressed;

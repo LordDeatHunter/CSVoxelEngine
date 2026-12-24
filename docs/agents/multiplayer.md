@@ -328,7 +328,8 @@ reader refuses an unknown kind or attack, a cast slot at or past `SpellConfig.St
 non-finite or far-out eye, an aim that is not close to a unit vector and a normal component
 outside -1..1 as an `InvalidDataException`, renormalizes the aim and clamps the charge. An
 `InventoryRequest` is the sequence id, then a `NetInventoryAction` byte and only that action's fields
-(`InventoryIntent`): `SelectSlot(slot)`, `DropSelected`/`DropAllSelected`, `Equip(slot, isTool,
+(`InventoryIntent`): `SelectSlot(slot)`, `DropSelected`/`DropAllSelected`, `DropItem(isInstance, id, whole)` (Q over the open
+panel, protocol 177: any item the player holds, through `ThrowAction.ThrowItem`), `Equip(slot, isTool,
 id)` (a stackable's id or a tool's instance id), `Craft(recipe file name, batch, fed member per
 ingredient)`, `CreativeGrant(id, count)`, `CreativeClear(id)`, `PickBlock(id)`, `SelectStaffSlot(slot)` (the held staff's selected spell
 slot, refused without a staff or for a slot it lacks), `BindStaffSlot(slot, part keys)` (binds a
@@ -403,7 +404,7 @@ constructing a server `World` or starting its generation worker. The server repl
 (a slot must be on the hotbar; equip only what the player owns, or toggle off what the slot
 already shows; craft through `Inventory.TryCraft` with exactly the fed members, so a refused craft
 spends nothing; creative grants and clears only while `ServerPlayer.Creative`; pick-block through
-`Inventory.PickBlock`, which never grants; a staff bind only with a staff in hand, keys that resolve,
+`Inventory.PickBlock`, which grants only to a creative player; a staff bind only with a staff in hand, keys that resolve,
 parts the player knows and a recipe valid against the staff's tags, and a clear only on a bound slot,
 both through `HeldStaff`) and a Q-drop through
 `World.ThrowSelected(wholeStack, eye, forward, inventory)` from that player's eye and look and out

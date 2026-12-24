@@ -185,13 +185,24 @@ public sealed class GearTests
     }
 
     [Fact]
-    public void GearNeverGoesOnTheHotbar()
+    public void APieceIsWornOrOnTheHotbarNeverBoth()
     {
         var inventory = Inventory.Empty();
         var cap = Own(inventory, GearFor(GearSlot.Head));
+        Assert.True(inventory.Equipment.TryEquipAuto(cap));
 
-        Assert.False(inventory.EquipTool(0, cap));
+        Assert.True(inventory.EquipTool(0, cap));
+        Assert.Equal(cap, inventory.ToolInstanceAt(0));
+        Assert.False(inventory.Equipment.IsEquipped(cap));
+
+        // A save keeps it where it is
+        var loaded = Inventory.Empty();
+        loaded.Import(inventory.Export());
+        Assert.Equal(inventory.IdAt(0), loaded.IdAt(0));
+
+        Assert.True(inventory.Equipment.TryEquipAuto(cap));
         Assert.Equal(0, inventory.ToolInstanceAt(0));
+        Assert.True(inventory.Equipment.IsEquipped(cap));
     }
 
     [Fact]

@@ -40,9 +40,9 @@ public static class RowEquip
     }
 
     /// <summary>
-    /// Puts the row naming item <paramref name="id"/> into hotbar slot <paramref name="slot"/> (a drop): a tool or an
-    /// owned stackable now shows there. Never a toggle, so a drop onto the slot already showing it changes nothing, and
-    /// gear, which is worn rather than held, never goes on the hotbar. Returns the intent to mirror, or null.
+    /// Puts the row naming item <paramref name="id"/> into hotbar slot <paramref name="slot"/> (a drop): a tool, a piece
+    /// of gear (which comes off when it was worn) or an owned stackable now shows there. Never a toggle, so a drop onto
+    /// the slot already showing it changes nothing. Returns the intent to mirror, or null.
     /// </summary>
     public static InventoryIntent? DropOnHotbar(Inventory inventory, ushort id, int toolInstance, int slot)
     {
@@ -50,7 +50,7 @@ public static class RowEquip
         var instance = toolInstance != 0 ? toolInstance : FirstInstanceOf(inventory, id);
         if (instance != 0)
         {
-            if (inventory.GetToolStack(instance)?.Item is null or GearItem) return null;
+            if (inventory.GetToolStack(instance) == null) return null;
             if (held.IsTool && held.ToolInstance == instance) return null;
             return inventory.EquipTool(slot, instance) ? InventoryIntent.EquipTool(slot, instance) : null;
         }

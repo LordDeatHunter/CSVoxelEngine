@@ -101,6 +101,12 @@ public static class InventoryIntentCodec
                 if (intent.IsTool) writer.Write(intent.Id);
                 else writer.WriteId((ushort)intent.Id);
                 break;
+            case NetInventoryAction.DropItem:
+                writer.Write(intent.IsTool);
+                if (intent.IsTool) writer.Write(intent.Id);
+                else writer.WriteId((ushort)intent.Id);
+                writer.Write(intent.Count != 0);
+                break;
             case NetInventoryAction.PickBlock:
             case NetInventoryAction.StudyItem:
                 writer.WriteId((ushort)intent.Id);
@@ -158,6 +164,12 @@ public static class InventoryIntentCodec
                 if (quest.Length > MaxRecipeNameLength)
                     throw new InvalidDataException($"creative quest intent id of {quest.Length} chars");
                 return InventoryIntent.CreativeQuest(quest, reader.ReadByte() != 0);
+            }
+            case NetInventoryAction.DropItem:
+            {
+                var isInstance = reader.ReadBool();
+                var thrown = isInstance ? reader.ReadInt() : reader.ReadId();
+                return new InventoryIntent(action, IsTool: isInstance, Id: thrown, Count: reader.ReadBool() ? 1 : 0);
             }
             case NetInventoryAction.PickBlock:
                 return InventoryIntent.PickBlock(reader.ReadId());

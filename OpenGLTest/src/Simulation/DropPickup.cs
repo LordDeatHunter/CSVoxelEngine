@@ -102,8 +102,10 @@ internal sealed class DropPickup
     // the transition into the blocked state only
     private bool _pickupBlocked;
 
-    internal static bool Credit(Inventory inventory, ushort id, ItemStack? instance) =>
-        instance != null ? inventory.AddInstance(instance, autoEquip: true) : inventory.Add(id);
+    /// <summary>Credits one collected drop. A creative player's pickup passes <paramref name="autoEquip"/> false, so
+    /// its hotbar stays as it was set up. False, changing nothing, when the pool is full.</summary>
+    internal static bool Credit(Inventory inventory, ushort id, ItemStack? instance, bool autoEquip = true) =>
+        instance != null ? inventory.AddInstance(instance, autoEquip) : inventory.Add(id, autoEquip: autoEquip);
 
     private void ReturnRefused(int index, ushort id, Vector3 position)
     {
@@ -183,7 +185,7 @@ internal sealed class DropPickup
             {
                 var player = ServerPlayers[collectors[i]];
                 var first = !player.Inventory.Knows(collected[i]);
-                if (Credit(player.Inventory, collected[i], _dropManager.CollectedInstances[i]))
+                if (Credit(player.Inventory, collected[i], _dropManager.CollectedInstances[i], autoEquip: !player.Creative))
                 {
                     player.InventoryChanged = true;
                     player.NotePickup(new PickupNote(collected[i], 1, player.Inventory.CountFor(collected[i]), first, collectedAt[i]));
@@ -195,7 +197,7 @@ internal sealed class DropPickup
 
             // Add marks the id obtained, so whether it is a first find is read before
             var known = Inventory.Knows(collected[i]);
-            var added = Credit(Inventory, collected[i], _dropManager.CollectedInstances[i]);
+            var added = Credit(Inventory, collected[i], _dropManager.CollectedInstances[i], autoEquip: !Camera.IsCreative);
             if (!added) ReturnRefused(i, collected[i], collectedAt[i]);
             pickedUp |= added;
             if (added)

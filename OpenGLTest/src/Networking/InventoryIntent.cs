@@ -33,6 +33,8 @@ namespace VoxelEngine.Networking;
 /// (the destination hotbar slot).</item>
 /// <item><see cref="NetInventoryAction.ClearSlot"/>: <see cref="Slot"/>, the hotbar slot to empty.</item>
 /// <item><see cref="NetInventoryAction.StudyItem"/>: <see cref="Id"/>, the item to study in the codex.</item>
+/// <item><see cref="NetInventoryAction.DropItem"/>: <see cref="IsTool"/> and <see cref="Id"/> as for an equip, and
+/// <see cref="Count"/> (1 the whole stack, 0 one unit).</item>
 /// </list>
 /// Record equality compares <see cref="Members"/> and <see cref="Parts"/> by reference, so compare
 /// those fields' contents instead.
@@ -51,6 +53,10 @@ public readonly record struct InventoryIntent(
 
     public static InventoryIntent Drop(bool wholeStack) =>
         new(wholeStack ? NetInventoryAction.DropAllSelected : NetInventoryAction.DropSelected);
+
+    /// <summary>Throws the tool or gear <paramref name="instance"/>, or for 0 one unit (or all) of <paramref name="id"/>.</summary>
+    public static InventoryIntent DropItem(ushort id, int instance, bool wholeStack) =>
+        new(NetInventoryAction.DropItem, IsTool: instance != 0, Id: instance != 0 ? instance : id, Count: wholeStack ? 1 : 0);
 
     public static InventoryIntent EquipStackable(int slot, ushort id) =>
         new(NetInventoryAction.Equip, Slot: slot, IsTool: false, Id: id);

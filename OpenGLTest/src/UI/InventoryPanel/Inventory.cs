@@ -303,7 +303,7 @@ public class Inventory
 
     /// <summary>
     /// Takes in a tool, piece of gear or restored misc instance that lives elsewhere (such as a chest slot), keeping
-    /// every component it carries. Misc instances use the tools pool. Ground pickups pass autoEquip to equip lanterns
+    /// every component it carries. Misc instances use the tools pool. Survival ground pickups pass autoEquip to equip lanterns
     /// into an empty hotbar slot. False, changing nothing, when its pool is full or its category cannot be an instance.
     /// </summary>
     public bool AddInstance(ItemStack template, bool autoEquip = false)
@@ -397,12 +397,18 @@ public class Inventory
         if (index < 0) return false;
         _tools.RemoveAt(index);
         Equipment.Forget(instanceId);
+        ClearSlotsHolding(instanceId);
+        return true;
+    }
+
+    /// <summary>Empties every hotbar slot, and the offhand, that holds the instance; it stays in its pool.</summary>
+    internal void ClearSlotsHolding(int instanceId)
+    {
         for (var i = 0; i < _hotbar.Length; i++)
             if (_hotbar[i] is { IsTool: true } slot && slot.ToolInstance == instanceId)
                 _hotbar[i] = HotbarSlot.Empty;
         if (Offhand is { IsTool: true } offhand && offhand.ToolInstance == instanceId)
             Offhand = HotbarSlot.Empty;
-        return true;
     }
 
     /// <summary>
@@ -467,8 +473,9 @@ public class Inventory
             : new HotbarSlot(false, id, 0));
 
     /// <summary>
-    /// Points a hotbar slot at one tool instance. Clicking the instance the slot already
-    /// holds clears it. Returns false when the instance is gone (the slot is cleared).
+    /// Points a hotbar slot at one tool or gear instance. Clicking the instance the slot already
+    /// holds clears it. A worn piece comes off first: it is worn or on the hotbar, never both.
+    /// Returns false when the instance is gone (the slot is cleared).
     /// </summary>
     public bool EquipTool(int hotbarIndex, int instanceId)
     {
@@ -477,8 +484,8 @@ public class Inventory
             Put(hotbarIndex, HotbarSlot.Empty);
             return true;
         }
-        // Worn gear is not held in hand: only tools and items go on the hotbar
-        var alive = _tools.Any(t => t.InstanceId == instanceId && t.Item is not GearItem);
+        var alive = LiveTool(instanceId) != null;
+        if (alive) Equipment.Forget(instanceId);
         Put(hotbarIndex, alive ? new HotbarSlot(true, 0, instanceId) : HotbarSlot.Empty);
         return alive;
     }
@@ -573,7 +580,7 @@ public class Inventory
     /// <summary>
     /// Selects the hotbar slot already showing <paramref name="id"/>, or equips it into the selected slot. A creative
     /// player needs to own none of it: a block it holds none of is granted one first, so the slot can place it (creative
-    /// placing spends nothing).
+    /// placing spends nothing). The grant shows in the selected slot alone, never in the first empty one too.
     /// </summary>
     public bool PickBlock(ushort id, bool creative = false)
     {
@@ -584,7 +591,7 @@ public class Inventory
             Select(i);
             return true;
         }
-        if (CountFor(id) <= 0 && !(creative && Add(id, 1))) return false;
+        if (CountFor(id) <= 0 && !(creative && Add(id, autoEquip: false))) return false;
         if (CategoryOf(id) is InventoryCategory.Tools or InventoryCategory.Gear)
         {
             var instance = _tools.FirstOrDefault(t => t.DefinitionId == id);

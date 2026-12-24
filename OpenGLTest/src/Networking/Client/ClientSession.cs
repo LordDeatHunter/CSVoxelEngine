@@ -750,7 +750,7 @@ internal sealed class ClientSession
             case NetInventoryAction.Craft:
                 sfx?.PlayUi(SfxLibrary.CraftGroup);
                 break;
-            case NetInventoryAction.DropSelected or NetInventoryAction.DropAllSelected:
+            case NetInventoryAction.DropSelected or NetInventoryAction.DropAllSelected or NetInventoryAction.DropItem:
                 sfx?.PlayUi(SfxLibrary.ThrowGroup);
                 break;
             case NetInventoryAction.MoveSlot or NetInventoryAction.ClearSlot or NetInventoryAction.SwapHands

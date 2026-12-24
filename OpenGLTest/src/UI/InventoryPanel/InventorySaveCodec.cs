@@ -463,7 +463,8 @@ public static class InventorySaveCodec
         if (slot == null) return HotbarSlot.Empty;
         if (slot.IsTool == true)
             return slot.ToolInstance is { } instance
-                   && inventory.Tools.Any(t => t.InstanceId == instance && t.Item is not GearItem)
+                   && inventory.Tools.Any(t => t.InstanceId == instance)
+                   && !inventory.Equipment.IsEquipped(instance)
                 ? new HotbarSlot(true, 0, instance)
                 : HotbarSlot.Empty;
         if (SaveNames.TryResolve(slot.Name, out var lanternId) && LanternState.IsLantern(lanternId)

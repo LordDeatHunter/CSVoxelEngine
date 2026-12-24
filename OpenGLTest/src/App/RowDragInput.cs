@@ -15,8 +15,10 @@ namespace VoxelEngine.App;
 /// <see cref="RowEquip.DropOnEquipment"/>); a creative player owning none of it is granted one first. A listed row
 /// released on the open chest's card deposits it. A hotbar slot's drag moves it to another slot, deposits it in an open chest,
 /// or empties its slot anywhere else on the panel; a chest row's drag takes its whole slot into the inventory when released
-/// on the panel or the hotbar, where the slot under the pointer then shows it; a worn piece on the Gear tab's equipment card comes off when released on the panel or the hotbar. A release elsewhere changes nothing. An unlifted release is left
-/// to the click. Applied here at once and, while
+/// on the panel or the hotbar, where the slot under the pointer then shows it; a worn piece on the Gear tab's equipment card
+/// comes off when released on the panel or the hotbar, where the slot under the pointer then shows it. A release elsewhere
+/// changes nothing. An unlifted release is left to the click. The Q key throws the item under the pointer from the same
+/// rows and slots (<see cref="ThrowHovered"/>). Applied here at once and, while
 /// connected, sent as the intent the server replays. Owned by <see cref="InventoryPanelInput"/>; main thread only.
 /// </summary>
 internal sealed class RowDragInput(
@@ -63,6 +65,38 @@ internal sealed class RowDragInput(
     }
 
     /// <summary>
+    /// The Q key over the open panel: throws one unit of what the pointer is on (a listed row, a hotbar slot or a worn
+    /// piece) onto the ground, or all of it when <paramref name="wholeStack"/>. A creative catalog row the player owns
+    /// none of is granted one first, as a drag of it is. A chest's rows and a lifted drag throw nothing.
+    /// </summary>
+    internal void ThrowHovered(bool wholeStack)
+    {
+        if (inventoryView.Drag is { Lifted: true } || Program.ActiveWorld is not { } world) return;
+        if (panel.PointerWindow() is not { } window || HeldAt(world, window) is not { } item) return;
+        var inventory = world.Inventory;
+        EnsureOwned(world, item.Id, item.ToolInstance);
+        var instance = item.ToolInstance != 0 ? item.ToolInstance : RowEquip.FirstInstanceOf(inventory, item.Id);
+        if (instance == 0 && inventory.CountFor(item.Id) <= 0) return;
+        inventoryView.Drag = null;
+        if (inventoryView.SelectedToolInstance == instance) inventoryView.SelectedToolInstance = 0;
+        if (!session.SendInventoryIntent(InventoryIntent.DropItem(item.Id, instance, wholeStack)))
+            world.Throws.ThrowItem(item.Id, instance, wholeStack);
+    }
+
+    // The player's own item under the pointer: a hotbar slot's, a worn piece or a listed row's; null off them all
+    private InventoryPanelInput.RowEntry? HeldAt(World world, Vector2 window)
+    {
+        var inventory = world.Inventory;
+        if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } slot and >= 0)
+            return inventory.IdAt(slot) is var id and not 0 ? new(id, inventory.ToolInstanceAt(slot)) : null;
+        if (inventoryView.Page == SidePage.Equipment && !panel.Chest.IsOpen
+            && EquipmentCardLayout.SlotAt(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize) is { } gearSlot
+            && inventory.Equipment.StackAt(gearSlot) is { } worn)
+            return new(worn.DefinitionId, worn.InstanceId);
+        return panel.EntryAt(window, inventory, world.Camera.IsCreative);
+    }
+
+    /// <summary>
     /// A left release: a lifted drag drops into the slot under the pointer (anywhere else it falls back into the list)
     /// and spends the release; false when there was no drag or it never lifted, so the release is a click.
     /// </summary>
@@ -78,7 +112,7 @@ internal sealed class RowDragInput(
         }
         if (drag.FromEquipSlot >= 0)
         {
-            DropEquipmentSlot(world, drag.FromEquipSlot, window);
+            DropEquipmentSlot(world, drag, window);
             return true;
         }
         if (drag.FromChestSlot >= 0)
@@ -90,7 +124,7 @@ internal sealed class RowDragInput(
         var inventory = world.Inventory;
         if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } slot and >= 0)
         {
-            EnsureOwned(world, drag);
+            EnsureOwned(world, drag.Id, drag.ToolInstance);
             Send(RowEquip.DropOnHotbar(inventory, drag.Id, drag.ToolInstance, slot));
         }
         else if (panel.Chest.IsOpen && ChestCardLayout.Contains(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize))
@@ -101,7 +135,7 @@ internal sealed class RowDragInput(
         else if (inventoryView.Page == SidePage.Equipment && !panel.Chest.IsOpen
                  && EquipmentCardLayout.SlotAt(renderManager.Ui.ToCanvas(window), renderManager.Ui.ScreenSize) is { } gearSlot)
         {
-            EnsureOwned(world, drag);
+            EnsureOwned(world, drag.Id, drag.ToolInstance);
             Send(RowEquip.DropOnEquipment(inventory, drag.Id, drag.ToolInstance, gearSlot));
         }
         return true;
@@ -136,15 +170,20 @@ internal sealed class RowDragInput(
         Send(InventoryIntent.ClearSlot(from));
     }
 
-    // A worn piece dragged off its slot comes off when released anywhere else on the [E] panel or the hotbar
-    private void DropEquipmentSlot(World world, int slot, Vector2 window)
+    // A worn piece dragged off its slot comes off when released anywhere else on the [E] panel, or onto a hotbar slot,
+    // which then shows it
+    private void DropEquipmentSlot(World world, RowDrag drag, Vector2 window)
     {
         var canvas = renderManager.Ui.ToCanvas(window);
         var screen = renderManager.Ui.ScreenSize;
         if (EquipmentCardLayout.SlotAt(canvas, screen) is not null) return;
-        if (!InventoryPanelLayout.IsOverInventory(canvas, screen) && renderManager.Ui.Hud.HotbarSlotAt(window) is not >= 0) return;
-        if (world.Inventory.Equipment.Unequip(slot))
-            Send(InventoryIntent.UnequipGear(slot));
+        if (renderManager.Ui.Hud.HotbarSlotAt(window) is { } hotbar and >= 0)
+        {
+            Send(RowEquip.DropOnHotbar(world.Inventory, drag.Id, drag.ToolInstance, hotbar));
+            return;
+        }
+        if (InventoryPanelLayout.IsOverInventory(canvas, screen) && world.Inventory.Equipment.Unequip(drag.FromEquipSlot))
+            Send(InventoryIntent.UnequipGear(drag.FromEquipSlot));
     }
 
     // A chest row dropped anywhere on the inventory panel or the hotbar takes its whole slot into the inventory, and on a
@@ -190,10 +229,10 @@ internal sealed class RowDragInput(
     }
 
     // A creative catalog row names a kind the player may own none of: the drop grants one, as a click on the row would
-    private void EnsureOwned(World world, RowDrag drag)
+    private void EnsureOwned(World world, ushort id, int toolInstance)
     {
-        if (world.Camera.IsCreative && drag.ToolInstance == 0 && world.Inventory.CountFor(drag.Id) <= 0)
-            panel.GrantFromCreative(drag.Id, 1);
+        if (world.Camera.IsCreative && toolInstance == 0 && world.Inventory.CountFor(id) <= 0)
+            panel.GrantFromCreative(id, 1);
     }
 
     private void Send(InventoryIntent? intent)

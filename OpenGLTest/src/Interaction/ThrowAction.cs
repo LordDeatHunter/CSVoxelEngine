@@ -196,15 +196,26 @@ internal sealed class ThrowAction
     /// for a client's Q-drop, which must leave from that player and out of that player's own
     /// inventory, not from the server's camera. Returns whether anything was thrown.
     /// </summary>
-    internal bool ThrowSelected(bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory)
+    internal bool ThrowSelected(bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory) =>
+        ThrowItem(inventory.SelectedBlockId, inventory.SelectedToolInstance, wholeStack, eye, forward, inventory);
+
+    /// <summary>Throws an item of the local player's inventory, in hand or not (the Q key over the open [E] panel).</summary>
+    internal void ThrowItem(ushort id, int instance, bool wholeStack) =>
+        ThrowItem(id, instance, wholeStack, Camera.Position, Camera.ViewDirection, Inventory);
+
+    /// <summary>
+    /// Throws the tool or gear <paramref name="instance"/>, or for 0 one unit (all of them when
+    /// <paramref name="wholeStack"/>) of the stackable <paramref name="id"/>, out of <paramref name="inventory"/>. A worn
+    /// piece comes off. Returns whether anything was thrown: false for what the inventory does not hold, so a server
+    /// may pass a client's word straight in.
+    /// </summary>
+    internal bool ThrowItem(ushort id, int instance, bool wholeStack, Vector3 eye, Vector3 forward, Inventory inventory)
     {
         if (!IsPlaying) return false;
 
-        // A held tool is one instance: it leaves the pool and every hotbar slot holding it
-        if (inventory.SelectedToolInstance is var instance and > 0)
+        // A tool is one instance: it leaves the pool and every slot holding it
+        if (instance != 0)
         {
-            var id = inventory.SelectedBlockId;
-            if (id == 0) return false;
             var stack = inventory.GetToolStack(instance);
             if (stack == null) return false;
             _dropManager.SpawnInstance(stack, eye + forward * .6f,
@@ -213,21 +224,12 @@ internal sealed class ThrowAction
             return true;
         }
 
-        var stackId = inventory.SelectedBlockId;
-        if (stackId == 0 || inventory.SelectedCount <= 0) return false;
-
-        var units = wholeStack ? inventory.SelectedCount : 1;
-        var thrown = false;
+        // Spent first, so only what really left the pool drops
+        var units = inventory.Remove(id, wholeStack ? int.MaxValue : 1);
         for (var i = 0; i < units; i++)
-        {
-            // Spend first so a failed spend never duplicates the drop
-            if (!inventory.ConsumeSelected()) break;
-
-            _dropManager.SpawnAt(stackId, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
+            _dropManager.SpawnAt(id, eye + forward * 0.6f, forward * 4f + Vector3.UnitY * 1.5f,
                 PlayerConfig.ThrownPickupDelaySeconds);
-            thrown = true;
-        }
-        return thrown;
+        return units > 0;
     }
 
     /// <summary>Starts charging a throw of the selected throwable. False unless the world is
