@@ -29,8 +29,32 @@ public abstract class FlyingAnimal : Animal
     protected FlyingAnimal(EntityType type, Vector3 position, FlightTuning flight, bool spawnIn)
         : base(type, position, flight.CruiseSpeed, spawnIn, flight)
     {
-        _postureTimer = Roll(WildlifeConfig.FlyerAirMinSeconds, WildlifeConfig.FlyerAirMaxSeconds);
+        _postureTimer = Roll(AirSeconds.Min, AirSeconds.Max);
         ApplyGait();
+    }
+
+    /// <summary>How long it stays up between two rests, shortest and longest:
+    /// <see cref="WildlifeConfig.FlyerAirMinSeconds"/>..<c>Max</c> by default; a soarer stays up far longer.</summary>
+    protected virtual (float Min, float Max) AirSeconds =>
+        (WildlifeConfig.FlyerAirMinSeconds, WildlifeConfig.FlyerAirMaxSeconds);
+
+    /// <summary>Whether its air time is up and it wants down (a soarer then leaves its height for the ground).</summary>
+    protected bool WantsDown => Perches && !_perched && _postureTimer <= 0f;
+
+    /// <summary>Ends its air time within <paramref name="seconds"/> at the latest (carrion to come down to).</summary>
+    protected void CutAirTime(float seconds) => _postureTimer = MathF.Min(_postureTimer, seconds);
+
+    /// <summary>Whether it stays down past its rest's end (a scavenger at its meal). False by default.</summary>
+    protected virtual bool KeepsPerch => false;
+
+    /// <summary>The way it moves while down, given the stroll toward its wander point (<paramref name="wanderMove"/>):
+    /// that stroll by default; a scavenger hops to its meal instead. Only read while <see cref="PerchedSpeed"/> is above 0.</summary>
+    protected virtual Vector3 PerchedMove(Vector3 wanderMove, float deltaTime) => wanderMove;
+
+    /// <summary>Takes off from the ground at once (somebody came too close); nothing in the air or mid-clip.</summary>
+    protected void LeavePerch()
+    {
+        if (_perched && !Animation.IsActionPlaying && !IsDying) TakeOff();
     }
 
     /// <summary>Whether it sits on the ground rather than flies.</summary>
@@ -86,6 +110,13 @@ public abstract class FlyingAnimal : Animal
     /// <inheritdoc />
     public override byte Posture => (byte)((_perched ? PerchedBit : 0) | (_chasing ? ChasingBit : 0));
 
+    // Its ground loops and its sleep show only on one that sits; the fly clip is its chase
+    /// <inheritdoc />
+    public override byte PostureShowing(string clip) =>
+        Perches && (clip == GroundClips.Idle || clip == GroundClips.Move || clip == SleepClip) ? PerchedBit
+        : clip == EntityAnimator.FlyClip ? ChasingBit
+        : (byte)0;
+
     /// <inheritdoc />
     public override void MirrorPosture(byte posture)
     {
@@ -124,7 +155,7 @@ public abstract class FlyingAnimal : Animal
             // Down it is a walker: gravity settles it there and holds it (afloat, when it came down on water), and
             // it stands still unless its species moves about down there
             var speed = PerchedSpeed * MoveFactor;
-            Walk(speed > 0f ? move : Vector3.Zero, null, speed, speed, 0f, deltaTime, chunks);
+            Walk(speed > 0f ? PerchedMove(move, deltaTime) : Vector3.Zero, null, speed, speed, 0f, deltaTime, chunks);
             return;
         }
 
@@ -151,6 +182,7 @@ public abstract class FlyingAnimal : Animal
         if (_perched)
         {
             if (HoldsPerch) return;
+            if (KeepsPerch && target == null && !IsDrowsy) return;
             if (target != null ? !StaysPerchedNear(target) : (_postureTimer <= 0f && !IsDrowsy) || Errand != null)
                 TakeOff();
             return;
@@ -221,7 +253,7 @@ public abstract class FlyingAnimal : Animal
         _perched = false;
         _perchSpot = null;
         _perchSearched = false;
-        _postureTimer = Roll(WildlifeConfig.FlyerAirMinSeconds, WildlifeConfig.FlyerAirMaxSeconds);
+        _postureTimer = Roll(AirSeconds.Min, AirSeconds.Max);
         StartAttack(TakeoffAction);
         SetVelocity(Velocity with { Y = Flight!.Value.VerticalSpeed });
         ApplyGait();

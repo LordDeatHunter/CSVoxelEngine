@@ -53,6 +53,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     // The spawn boosts of the species it runs, per player
     private readonly WildlifeBoosts _boosts;
 
+    /// <summary>The carrion the world's kills leave, and what it tells the vultures.</summary>
+    public Scavenging Scavenging { get; } = new();
+
     /// <summary>Test seam: where a player stands for the spawn boosts; null judges the world round them
     /// (<see cref="SpawnPlaces.Judge"/>).</summary>
     internal Func<IMobTarget, SpawnPlace>? Places
@@ -121,6 +124,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         mob.TickBond(deltaTime);
         mob.TickSleep(_night, targets, deltaTime);
         mob.FeelWind(_wind, _stormy);
+        mob.FeelHour(_night, deltaTime, chunks);
         // A tamed animal is nobody's prey and nobody's threat: it reacts to no player (it follows its owner instead)
         if (mob.IsTamed || mob.IsAsleep || !mob.Heeds(targets)) return -1;
         var picked = mob.PickTarget(targets, deltaTime, chunks);
@@ -230,6 +234,7 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             _types[(int)WildlifeKind.FrostWisp]?.DisplayName);
         RallyFlocks(targets);
         TakeLoot(drops);
+        Scavenging.Update(deltaTime, _bystanders ?? Mobs, Mobs, targets);
         UpdateSpawning(deltaTime, chunks, targets);
         _boosts.Update(deltaTime, chunks, targets);
         _critters.Update(deltaTime, chunks, targets, night);
@@ -477,8 +482,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             if (target.IsImmune || !MobTargets.BodyTouches(target.Eye, ball.Position, ball.BodyHalfExtent)) continue;
             if (!ball.TryClaimRamHit(target)) continue;
             SoundRamBreak(ball);
-            Hit(target, ball.StrikeDamage, HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed, ball.StrikeKnockbackLift,
-                ball.Type.DisplayName);
+            Hit(target, ball.DangerDamage(ball.StrikeDamage), HitKind.Melee, ball.Position, ball.StrikeKnockbackSpeed,
+                ball.StrikeKnockbackLift, ball.LabelName);
         }
 
         var bystanders = _bystanders ?? Mobs;
@@ -520,7 +525,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         if (Random.Shared.NextSingle() < WildlifeConfig.WispSpawnChance && TrySpawnWisp(chunks, target)) return;
         if (MobSpawner.TargetUnderground(chunks, target.Eye))
         {
-            // Underground the turn is the rats', when it is anybody's
+            // Underground the turn is the giant scarabs' in the desert's caves, else the rats', when it is anybody's
+            if (GiantScarabSpawns.TakesCaveTurn(Random.Shared.NextSingle()) && TrySpawnCaveScarab(chunks, target)) return;
             if (Random.Shared.NextSingle() < WildlifeConfig.RatSpawnChance) TrySpawnRats(chunks, target);
             return;
         }
@@ -531,6 +537,10 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
             return;
 
         if (PickLand(chunks, x, groundY, z, kind => !WildlifeSpecies.IsCritter(kind)) is not { } picked) return;
+        // The scarabs that walk the sand at night are few, and hostile: they wait for the hostile cap like the rats
+        if (picked == WildlifeKind.GiantScarab
+            && !(Caps.AllowsNaturalSpawn && GiantScarabSpawns.SurfaceHasRoom(Mobs, new Vector3(x, groundY, z))))
+            return;
         Place(chunks, picked, x, groundY, z);
 
         // A species that keeps company (the parrot's pair) brings the rest of its group down beside it
@@ -565,6 +575,14 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         WildlifeConfig.RatSpawnMinRadiusBlocks, WildlifeConfig.RatSpawnMaxRadiusBlocks, WildlifeConfig.RatSpawnTries,
         WildlifeConfig.RatSpawnSearchHalfHeight, WildlifeConfig.RatSpawnScanDepth, WildlifeConfig.RatSpawnMaxSkyLight,
         MobConfig.MobSpawnBlockLightLimit, CaveSpawnRules.AllBiomes);
+
+    // A turn of the desert's caves: one giant scarab on a dark floor there, while the hostile cap has room
+    private bool TrySpawnCaveScarab(ChunkManager chunks, IMobTarget target)
+    {
+        if (_types[(int)WildlifeKind.GiantScarab] == null || !Caps.AllowsNaturalSpawn) return false;
+        return GiantScarabSpawns.TryFindCaveFloor(chunks, target, out var x, out var groundY, out var z)
+               && Place(chunks, WildlifeKind.GiantScarab, x, groundY, z) != null;
+    }
 
     // A turn of the caves: a pack of rats on a dark floor round a target standing underground, while the hostile cap
     // has room for it (the rats are hostile, whatever budget their manager fills). Deep enough, some packs are led by

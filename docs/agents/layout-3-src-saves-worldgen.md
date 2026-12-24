@@ -227,6 +227,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   on dry surface under the wildlife budget, no idle despawn; its critters come from CritterSpawner
       WildlifeSpawnRules.cs    # GL-free: which species a surface spawn becomes for its biome, by weight; the sea species by water depth
                                #   and biome (the ocean's, fresh water's)
+      Scavenging.cs            # the carrion list (fresh kills, bites left) and each vulture's brief: its carrion, whom it watches, whether it is crowded
+      GiantScarabSpawns.cs     # GL-free: the giant scarab's share of a cave turn, its desert cave floor search, the night surface's room
       SpawnBoosts/             # the spawn boosts (see "Spawn boosts"), namespace VoxelEngine.Simulation.SpawnBoosts
         SpawnPlace.cs          # the places a player can stand in that a boost keys on (flags: shore, ocean, sandy shore, spider den)
         SpawnBoostRule.cs      # GL-free: one boost's row: places, kinds, interval, headroom, ring, tries, group

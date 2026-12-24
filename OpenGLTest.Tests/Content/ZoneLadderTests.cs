@@ -60,7 +60,12 @@ public sealed class ZoneLadderTests
     private static Dictionary<int, Foe[]> Foes() => new()
     {
         [0] = [Foe.Of("goblin", MobConfig.GoblinMeleeDamage, MobConfig.GoblinMeleeCooldownSeconds)],
-        [1] = [Foe.Of("scorpion", ScorpionConfig.PinchDamage, ScorpionConfig.PinchCooldownSeconds)],
+        [1] =
+        [
+            Foe.Of("scorpion", ScorpionConfig.PinchDamage, ScorpionConfig.PinchCooldownSeconds),
+            // The desert caves' giant scarab, by the snap it deals up close (its charge is a dodge, not a trade)
+            Foe.Of("giant_scarab", GiantScarabConfig.SnapDamage, GiantScarabConfig.SnapCooldownSeconds),
+        ],
         [2] = [Foe.Of("skeleton_warrior", MobConfig.SkeletonMeleeDamage, MobConfig.SkeletonMeleeCooldownSeconds)],
         [3] = [Foe.Of("centipede", WildlifeConfig.CentipedeBiteDamage, WildlifeConfig.CentipedeBiteCooldownSeconds)],
         [5] =

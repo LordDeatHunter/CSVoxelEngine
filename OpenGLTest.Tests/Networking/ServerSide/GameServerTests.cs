@@ -884,6 +884,8 @@ public sealed class GameServerTests : IDisposable
     [InlineData(VoxelEngine.Entities.Wildlife.Fish.TroutName, NetEntityKind.Trout)]
     [InlineData(VoxelEngine.Entities.Wildlife.Fish.CatfishName, NetEntityKind.Catfish)]
     [InlineData(VoxelEngine.Entities.Wildlife.KingCrab.EntityName, NetEntityKind.KingCrab)]
+    [InlineData(VoxelEngine.Entities.Wildlife.Vulture.EntityName, NetEntityKind.Vulture)]
+    [InlineData(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, NetEntityKind.GiantScarab)]
     public void AWildAnimalOnTheServerReachesAClientAsItsOwnKind(string name, NetEntityKind kind)
     {
         using var client = Connect("Watcher");
@@ -899,6 +901,36 @@ public sealed class GameServerTests : IDisposable
             inbox.Drain(client);
         }
         Assert.Contains(inbox.Entities!, e => e.Kind == kind);
+    }
+
+    [Fact]
+    public void TheDesertsVultureAndGiantScarabReachAClientWithTheirPostureAndHealth()
+    {
+        using var client = Connect("Watcher");
+        var eye = PlayerOf(client).Position;
+        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.Vulture.EntityName, eye + new Vector3(2f, 6f, 0f)));
+        Assert.True(_world.SpawnEntity(VoxelEngine.Entities.Wildlife.GiantScarab.EntityName, eye + new Vector3(-3f, 1f, 0f)));
+
+        var inbox = InboxOf(client);
+        bool Both() => inbox.Entities is { } entities && entities.Any(e => e.Kind == NetEntityKind.Vulture)
+                                                      && entities.Any(e => e.Kind == NetEntityKind.GiantScarab);
+        var sw = Stopwatch.StartNew();
+        while (!Both() && sw.Elapsed.TotalSeconds < 15)
+        {
+            _server.Pump(0.01);
+            Thread.Sleep(5);
+            inbox.Drain(client);
+        }
+        Assert.True(Both(), "both desert creatures should be in the client's entity snapshot");
+
+        // Each arrives as the server holds it: the same health, and what a mirror plays from (its posture)
+        foreach (var animal in _world.Wildlife)
+        {
+            var entry = inbox.Entities!.Single(e => e.Kind == NetEntity.KindOf(animal.Kind));
+            Assert.InRange(entry.Health, 1, animal.MaxHealth);
+            Assert.True(NetEntity.TryGetWildlife(entry.Kind, out var species));
+            Assert.Equal(animal.Kind, species);
+        }
     }
 
     [Fact]

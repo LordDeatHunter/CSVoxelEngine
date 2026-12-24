@@ -404,6 +404,10 @@ tools/                                # asset generators: models, animation clip
                                       #   ember_shard sprite; its header pins the rig and clip contract, --check
   generate-sky-mob-models.py          # deterministic galeraptor/cloudgolem .bbmodel (rig + clips) and skins, and the
                                       #   cloud_shard sprite, on the hell script's machinery; --check
+  generate-desert-fauna-models.py     # deterministic vulture and giant_scarab .bbmodels (rigs, clips, embedded skins) on
+                                      #   mob_rig_kit; USER_TODO.md
+  generate-mineral-art.py             # the sulfur, saltpeter and magnetite tiles and the sulfur, saltpeter, magnetite pebble,
+                                      #   charcoal and black powder sprites; an argument writes a 1x/8x contact sheet
   generate-skeleton-model.py          # deterministic skeleton (lanky archer with its bow) and skeleton_warrior (shorter,
                                       #   bulkier, empty handed: its dagger is the held item) .bbmodels (rigs from proportions,
                                       #   shared clips) and palette skins on the hell script's machinery;

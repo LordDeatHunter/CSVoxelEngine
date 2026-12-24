@@ -572,8 +572,10 @@ public static class NetFraming
     /// animals; an older peer would not know their kinds.
     /// 157: desert pyramids. Status-effect masks are two bytes (sixteen effects; the pharaoh's curse is the ninth), the
     /// station snapshot carries each pyramid's record (conquered, woken sarcophagi, trap states) and the mummy and the
-    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.</summary>
-    public const int ProtocolVersion = 157;
+    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.
+    /// 158: the vulture and the giant scarab (<see cref="NetEntityKind.Vulture"/>, <see cref="NetEntityKind.GiantScarab"/>)
+    /// join the animals; an older peer would not know their kinds.</summary>
+    public const int ProtocolVersion = 158;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

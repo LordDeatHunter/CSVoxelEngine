@@ -15,11 +15,13 @@ namespace VoxelEngine.Simulation;
 /// mountain goat).
 /// A <see cref="Beach"/> species lives only on a beach column (<see cref="MobSpawner.IsBeach"/>: sand or gravel in the
 /// shoreline band beside water). A species keeps its hours (<see cref="WildlifeSpecies.HoursOf"/>: the critters' day
-/// or night).
+/// or night), and a rule may keep narrower <see cref="Hours"/> of its own for a species that is about at any time
+/// but turns up on the surface only then (a vulture arrives by day and roosts through the night; a giant scarab
+/// comes out of its caves by night).
 /// </summary>
 public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight, Biome[] Biomes,
     bool NearWater = false, Biome[]? AnywhereBiomes = null, bool Highland = false, bool Beach = false,
-    bool HighlandOnly = false)
+    bool HighlandOnly = false, CritterHours Hours = CritterHours.Any)
 {
     /// <summary>Whether the species spawns on a column of <paramref name="biome"/> that has surface water
     /// nearby or not (<paramref name="nearWater"/>), is a mountain column or not (<paramref name="highland"/>) and a
@@ -31,6 +33,7 @@ public readonly record struct WildlifeSpawnRule(WildlifeKind Kind, float Weight,
         && (highland || !HighlandOnly)
         && (beach || !Beach)
         && CritterHoursRule.Admits(WildlifeSpecies.HoursOf(Kind), night)
+        && CritterHoursRule.Admits(Hours, night)
         && (nearWater || !NearWater || (AnywhereBiomes != null && Array.IndexOf(AnywhereBiomes, biome) >= 0));
 }
 
@@ -145,6 +148,9 @@ public static class WildlifeSpawnRules
         new(WildlifeKind.FrostStalker, FrostMobConfig.StalkerTaigaSpawnWeight, [Biome.Taiga], Highland: true),
         new(WildlifeKind.FrostWisp, FrostMobConfig.WispFrozenSpawnWeight, [Biome.Frozen], Highland: true),
         new(WildlifeKind.FrostWisp, FrostMobConfig.WispTaigaSpawnWeight, [Biome.Taiga], Highland: true),
+        // The desert's scavenger arrives by day; the caves' giant scarab walks the sand by night
+        new(WildlifeKind.Vulture, VultureConfig.SpawnWeight, [Biome.Desert], Hours: CritterHours.Day),
+        new(WildlifeKind.GiantScarab, GiantScarabConfig.SurfaceSpawnWeight, [Biome.Desert], Hours: CritterHours.Night),
     ];
 
     /// <summary>Whether a column whose ground is at <paramref name="groundY"/> is a mountain one: at or above the

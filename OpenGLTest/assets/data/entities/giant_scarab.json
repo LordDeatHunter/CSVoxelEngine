@@ -1,0 +1,13 @@
+{
+  "name": "Giant Scarab",
+  "hitSfx": "squish",
+  "deathSfx": "squish",
+  // The armored beetle of the desert's caves, which walks the sand at night: it snaps up close, charges horn first
+  // after a tell and is winded when the charge finds nobody; its shell turns most of a blow from the front
+  // (GiantScarab, GiantScarabConfig). The desert's own danger (zone 1 of the ladder)
+  "homeTier": 1,
+  "blood": { "color": [196, 176, 60] },
+  "hp": 34,
+  "loot": "giant_scarab",
+  "model": "assets/models/entity/giant_scarab.bbmodel"
+}

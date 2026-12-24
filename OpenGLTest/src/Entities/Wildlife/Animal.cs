@@ -311,6 +311,13 @@ public abstract class Animal : RealmMob
     {
     }
 
+    /// <summary>The hour this frame, told to every animal before it moves: <paramref name="night"/> is
+    /// <c>DayCycle.NightFactor</c> (0 full day .. 1 full night). Nothing by default; a creature of the night that
+    /// must be gone by morning (a giant scarab on the surface) keeps it.</summary>
+    public virtual void FeelHour(float night, float deltaTime, ChunkManager chunks)
+    {
+    }
+
     /// <summary>What a client's mirror cannot read from the velocity alone (a flyer sitting on the ground),
     /// packed into the byte a server broadcasts beside the animal; 0 for a species with nothing to tell.</summary>
     public virtual byte Posture => 0;
@@ -319,6 +326,10 @@ public abstract class Animal : RealmMob
     public virtual void MirrorPosture(byte posture)
     {
     }
+
+    /// <summary>The <see cref="Posture"/> a mirror must be told for <paramref name="clip"/> to be the loop it shows
+    /// (a perched flyer's idle, a vulture's dive): what a preview that has no server sets (DevStudio). 0 by default.</summary>
+    public virtual byte PostureShowing(string clip) => 0;
 
     /// <summary>The byte a server broadcasts beside the animal: its <see cref="Posture"/>, and for a species that
     /// sleeps its top bit says whether it is asleep.</summary>

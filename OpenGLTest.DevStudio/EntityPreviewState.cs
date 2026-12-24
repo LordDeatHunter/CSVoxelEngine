@@ -379,7 +379,9 @@ public sealed class EntityPreviewState : IPreviewDriver
             mount.MirrorBond(Mode == SaddledMode ? (byte)(TameBond.TamedBit | TameBond.SaddledBit) : (byte)0,
                 TameBond.SharedOwnerId, 0);
         if (mob is Animal animal)
-            animal.MirrorNetPosture((byte)(IsSleep ? animal.NetPosture | Animal.AsleepBit : animal.NetPosture & ~Animal.AsleepBit));
+            animal.MirrorNetPosture((byte)(IsSleep
+                ? animal.PostureShowing(Mode) | Animal.AsleepBit
+                : animal.PostureShowing(Mode) & ~Animal.AsleepBit));
         else mob.MirrorDormant(IsSleep);
         // The Magma Elemental's stance (down, spent, up) is state a mirror is told, and picks its loop
         var boss = mob as MagmaElemental;

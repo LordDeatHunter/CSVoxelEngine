@@ -66,6 +66,10 @@ public interface IMobTarget
     /// reports its server-owned death here, the local camera its health pool's. Mobs lose interest in a dead player.</summary>
     bool IsDead => false;
 
+    /// <summary>How much of its health pool the player has left, 0..1: a scavenger circles over a weakened one and
+    /// goes for one badly hurt (<see cref="Wildlife.Vulture"/>). 1 for a target that does not report it.</summary>
+    float HealthFraction => 1f;
+
     /// <summary>The target's status effects, null where nothing may apply them (a stand-in target, a
     /// server's camera). <see cref="StatusEffects.Apply(IMobTarget, string, float)"/> applies through it.</summary>
     StatusEffectSet? Effects => null;

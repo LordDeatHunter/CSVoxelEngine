@@ -73,6 +73,8 @@ public enum WildlifeKind : byte
     Yeti = 62,
     FrostStalker = 63,
     FrostWisp = 64,
+    Vulture = 65,
+    GiantScarab = 66,
 }
 
 /// <summary>
@@ -190,6 +192,11 @@ public static class WildlifeSpecies
         new(FrostWisp.EntityName, (t, p, s) => new FrostWisp(t, p, s), FrostWisp.ValidateContent,
             FrostMobConfig.WispHeight, FrostMobConfig.WispHalfExtent, Flies: true,
             GroupMin: FrostMobConfig.WispGroupMin, GroupMax: FrostMobConfig.WispGroupMax),
+        new(Vulture.EntityName, (t, p, s) => new Vulture(t, p, s), Vulture.ValidateContent,
+            VultureConfig.Height, VultureConfig.HalfExtent, Flies: true,
+            GroupMin: VultureConfig.GroupMin, GroupMax: VultureConfig.GroupMax),
+        new(GiantScarab.EntityName, (t, p, s) => new GiantScarab(t, p, s), GiantScarab.ValidateContent,
+            GiantScarabConfig.Height, GiantScarabConfig.HalfExtent),
     ];
 
     private static WildlifeSpeciesInfo BatKin(string name, WildlifeKind kind, CritterHours hours, int groupMin,

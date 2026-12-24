@@ -715,6 +715,7 @@ internal sealed class LocalPlayer
 
         RespawnPrompt.Update(deltaTime, _health.IsDead);
         Camera.IsDead = _health.IsDead;
+        Camera.HealthFraction = _health.Health / (float)_health.Max;
         if (!_health.IsDead)
         {
             _pendingDeathMessage = null;
