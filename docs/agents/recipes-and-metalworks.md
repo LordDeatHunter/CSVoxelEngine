@@ -156,7 +156,7 @@ floor, a 2 px rim) whose model `assets/models/block/casting_basin.json` is the s
 changed: `CastingManager` keys on the mold block id, so `recipes/cast/glass.json` (mold
 `block/casting_basin`, fluid `glass`, 100 ml, result `block/glass`) is all it takes. **Molten
 glass** (`data/molten/glass.json`) is the first non-copper material: `recipes/melt/sand.json` melts
-a sand block into 100 ml (one kiln melt chunk, so an 800 ml crucible makes eight glass) and
+a sand block into 100 ml (one kiln melt chunk, so a 400 ml crucible makes four glass) and
 `recipes/melt/glass.json` melts a glass block back into the same 100 ml.
 
 **Molten metal is content, not a fluid.** It never enters `FluidManager`, never occupies a cell

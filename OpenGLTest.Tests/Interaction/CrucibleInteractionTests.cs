@@ -39,6 +39,9 @@ public sealed class CrucibleInteractionTests : IDisposable
         }
     }
 
+    // What the fired crucible holds, filled to the brim
+    private static int Full => ContentRegistry.RequireItem("crucible").CrucibleCapacityMl;
+
     private static byte Copper => ContentRegistry.MoltenMaterialByName("copper")!.Id;
 
     private ItemStack HoldCrucible(int moltenMl)
@@ -62,7 +65,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         var mold = ContentRegistry.RequireBlock("fired_mold_ingot").Id;
         _world.Load(8, _world.Top, 8);
         _world.Set(8, _world.Top + 1, 8, mold);
-        var stack = HoldCrucible(800);
+        var stack = HoldCrucible(Full);
 
         Assert.True(Click(new Vector3(8.5f, _world.Top + 1.2f, 8.5f), out _));
 
@@ -74,7 +77,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         _world.Player.Context.UseHeld = true;
         _world.World.Casting.Update(1f, _world.Manager, new DropManager(), _world.Player.Context, World.InteractionReach);
         Assert.True(state.FilledMl > 0);
-        Assert.True(stack.Get<CrucibleComponent>().MoltenMl < 800);
+        Assert.True(stack.Get<CrucibleComponent>().MoltenMl < Full);
     }
 
     [Theory]
@@ -86,7 +89,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         var mold = ContentRegistry.RequireBlock("fired_mold_ingot").Id;
         _world.Load(8, _world.Top, 8);
         _world.Set(8, _world.Top + 1, 8, mold);
-        HoldCrucible(800);
+        HoldCrucible(Full);
 
         var eye = _world.Player.Context.Eye;
         _world.Player.Context.Eye = new Vector3(8.5f + dx, eye.Y, 8.5f + dz);
@@ -110,13 +113,13 @@ public sealed class CrucibleInteractionTests : IDisposable
     {
         _world.Load(8, _world.Top, 8);
         var (x, y, z) = Stand;
-        StandCrucibleAt(x, y, z, 800);
+        StandCrucibleAt(x, y, z, Full);
 
         Assert.True(Click(new Vector3(x + 0.5f, y + 0.25f, z + 0.5f), out _));
 
         var inventory = _world.Player.Inventory;
         Assert.IsType<CrucibleItem>(inventory.HeldItem);
-        Assert.Equal(800, inventory.GetToolStack(inventory.SelectedToolInstance)!.Get<CrucibleComponent>().MoltenMl);
+        Assert.Equal(Full, inventory.GetToolStack(inventory.SelectedToolInstance)!.Get<CrucibleComponent>().MoltenMl);
         Assert.Equal(0, _world.IdAt(x, y, z));
     }
 
@@ -153,7 +156,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         var y = _world.Top + 1;
         _world.Load(-5, _world.Top, -5);
         _world.Set(-5, y, -5, mold);
-        var stack = HoldCrucible(800);
+        var stack = HoldCrucible(Full);
         var eye = _world.Player.Context.Eye;
         _world.Player.Context.Eye = new Vector3(-4.5f, eye.Y, -4.5f);
 
@@ -165,7 +168,7 @@ public sealed class CrucibleInteractionTests : IDisposable
         _world.Player.Context.UseHeld = true;
         _world.World.Casting.Update(1f, _world.Manager, new DropManager(), _world.Player.Context, World.InteractionReach);
         Assert.True(state!.FilledMl > 0);
-        Assert.True(stack.Get<CrucibleComponent>().MoltenMl < 800);
+        Assert.True(stack.Get<CrucibleComponent>().MoltenMl < Full);
     }
 
     [Fact]

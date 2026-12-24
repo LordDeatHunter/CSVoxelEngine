@@ -13,5 +13,5 @@
   "model": "block/crucible",
   "modelInHand": true,
   "display": { "rotation": [0, 0, 0], "translation": [0, 0.22, -0.02], "scale": 0.9 },
-  "crucible": { "capacityMl": 800 }
+  "crucible": { "capacityMl": 400 }
 }

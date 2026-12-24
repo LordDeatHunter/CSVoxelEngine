@@ -11,7 +11,7 @@ namespace VoxelEngine.UI.Hud;
 
 /// <summary>
 /// The bars under a tap hole in the crosshair: the latex the hole has left (or that it is dry), and, while a sap
-/// extractor is in hand, the container in the offhand as it fills ("Latex 240/800 ml"). GL-free, so the HUD and the tests
+/// extractor is in hand, the container in the offhand as it fills ("Latex 240/400 ml"). GL-free, so the HUD and the tests
 /// read the same numbers.
 /// </summary>
 public static class TapReadout
