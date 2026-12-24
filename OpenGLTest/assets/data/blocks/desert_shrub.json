@@ -4,7 +4,6 @@
   "sfx": "hit_plant",
   "model": { "parent": "block/rosette", "textures": { "cross": "desert_shrub" } },
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

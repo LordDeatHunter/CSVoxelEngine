@@ -270,7 +270,7 @@ public sealed class BlockDefinition
     }
 
     /// <summary>Whether a blade's swing (a slice or sword attack) breaks this block in its arc, the way a swing cuts a
-    /// cobweb or bursts an egg sac. Omitted is false.</summary>
+    /// cobweb, shatters a pot or bursts an egg sac; never a plant, which stands through a fight. Omitted is false.</summary>
     public bool? CutBySwings { get; set; }
 
     /// <summary>Whether a player body overlapping this block climbs it instead of falling (a rope): Space climbs,

@@ -3,7 +3,6 @@
   "model": { "parent": "block/cross", "textures": { "cross": "tall_fern_bottom_textureless" } },
   "modelTint": "grass",
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

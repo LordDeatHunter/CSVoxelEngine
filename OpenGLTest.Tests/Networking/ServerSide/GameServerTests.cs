@@ -5759,34 +5759,27 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void ARemoteSwordSwingShattersAPotAndCutsATwoTallFernAndEveryClientSeesThemGo()
+    public void ARemoteSwordSwingShattersAPotAndEveryClientSeesItGo()
     {
         using var knight = Connect("Knight");
         using var watcher = Connect("Watcher");
         var arena = PrepareArena(knight.Server!.Value.Spawn);
         var pot = ContentRegistry.RequireBlock("clay_pot").Id;
-        var fernBase = ContentRegistry.RequireBlock("tall_fern").Id;
-        var fernTop = ContentRegistry.RequireBlock("tall_fern_top").Id;
-        // Both on the arena floor ahead, either side of the aim; the fern is two cells tall
+        // On the arena floor ahead, beside the aim
         var potCell = new Vector3(arena.X + 2, arena.Y, arena.Z + 1);
-        var fernCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
         SetCell(potCell, pot);
-        SetCell(fernCell, fernBase);
-        SetCell(fernCell + Vector3.UnitY, fernTop);
         GrantAsSurvival(knight, ContentRegistry.RequireItem("bronze_sword").Id, 1);
 
         Assert.True(AwaitResult(knight, SendWorld(knight, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
         Assert.Equal(BlockType.Air, CellAt(potCell).Id);
-        Assert.Equal(BlockType.Air, CellAt(fernCell).Id);
-        Assert.Equal(BlockType.Air, CellAt(fernCell + Vector3.UnitY).Id);
 
         var inbox = InboxOf(watcher);
         bool Heard(Vector3 cell) => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == ((int)cell.X, (int)cell.Y, (int)cell.Z)
                                                               && c.Id == BlockType.Air);
         var sw = Stopwatch.StartNew();
-        while (!(Heard(potCell) && Heard(fernCell)) && sw.Elapsed.TotalSeconds < 5)
+        while (!Heard(potCell) && sw.Elapsed.TotalSeconds < 5)
             Tick(0.05);
-        Assert.True(Heard(potCell) && Heard(fernCell), "the watcher never heard the pot and the fern go");
+        Assert.True(Heard(potCell), "the watcher never heard the pot go");
         // A client does not predict what its swing cuts, so the swinger is sent the break's sound like everyone near
         var shatter = BlockType.BreakSfxOf(pot);
         Assert.Contains(inbox.Sounds, s => s.Group == shatter);
@@ -5830,22 +5823,25 @@ public sealed class GameServerTests : IDisposable
     }
 
     [Fact]
-    public void ARemoteSwordSwingLeavesOneBlockGrassAndBushesStandingInItsArc()
+    public void ARemoteSwordSwingLeavesPlantsStandingInItsArc()
     {
         using var knight = Connect("Knight");
         var arena = PrepareArena(knight.Server!.Value.Spawn);
         var grass = ContentRegistry.RequireBlock("tall_grass").Id;
-        var bush = ContentRegistry.RequireBlock("bush").Id;
-        // Both on the arena floor ahead, either side of the aim, each one block tall
+        var fernBase = ContentRegistry.RequireBlock("tall_fern").Id;
+        var fernTop = ContentRegistry.RequireBlock("tall_fern_top").Id;
+        // Both on the arena floor ahead, either side of the aim; the fern is two cells tall
         var grassCell = new Vector3(arena.X + 2, arena.Y, arena.Z + 1);
-        var bushCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
+        var fernCell = new Vector3(arena.X + 2, arena.Y, arena.Z - 1);
         SetCell(grassCell, grass);
-        SetCell(bushCell, bush);
+        SetCell(fernCell, fernBase);
+        SetCell(fernCell + Vector3.UnitY, fernTop);
         GrantAsSurvival(knight, ContentRegistry.RequireItem("bronze_sword").Id, 1);
 
         Assert.True(AwaitResult(knight, SendWorld(knight, WorldIntent.AttackWith(arena.Eye, arena.AimAtFront, NetAttackKind.SwordCut))));
         Assert.Equal(grass, CellAt(grassCell).Id);
-        Assert.Equal(bush, CellAt(bushCell).Id);
+        Assert.Equal(fernBase, CellAt(fernCell).Id);
+        Assert.Equal(fernTop, CellAt(fernCell + Vector3.UnitY).Id);
     }
 
     [Fact]

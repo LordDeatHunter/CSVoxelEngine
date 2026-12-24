@@ -4,7 +4,6 @@
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "dry_grass" } },
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

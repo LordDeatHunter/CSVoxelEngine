@@ -20,7 +20,6 @@
     ]
   },
   "hardness": 0,
-  "cutBySwings": true,
   "solid": false,
   "occludes": false,
   "castsAO": false,

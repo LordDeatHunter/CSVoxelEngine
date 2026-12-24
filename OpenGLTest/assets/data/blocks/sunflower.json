@@ -4,7 +4,6 @@
   "name": "Sunflower",
   "model": { "parent": "block/cross", "textures": { "cross": "sunflower_bottom" } },
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

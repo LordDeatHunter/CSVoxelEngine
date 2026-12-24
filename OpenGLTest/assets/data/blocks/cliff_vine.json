@@ -6,7 +6,6 @@
   "model": "block/wall_vine",
   "modelTint": "grass",
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

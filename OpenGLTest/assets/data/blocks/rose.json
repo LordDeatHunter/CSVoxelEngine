@@ -6,7 +6,6 @@
     "textures": { "cross": "rose" }
   },
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,

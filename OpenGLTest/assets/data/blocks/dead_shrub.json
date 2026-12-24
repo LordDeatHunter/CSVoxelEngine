@@ -6,7 +6,6 @@
     "textures": { "cross": "dead_shrub" }
   },
   "hardness": 0,
-  // A blade swing walks past a one-block plant: only the two-block tall fern is cut (cutBySwings)
   "flammable": true,
   "solid": false,
   "occludes": false,

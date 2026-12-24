@@ -6,7 +6,6 @@
   "sfx": "hit_plant",
   "model": { "parent": "block/cross", "textures": { "cross": "hanging_moss" } },
   "hardness": 0,
-  "cutBySwings": true,
   "solid": false,
   "occludes": false,
   "castsAO": false,

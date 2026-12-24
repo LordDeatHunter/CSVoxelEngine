@@ -7,7 +7,6 @@
     "textures": { "cross": "buttercup" }
   },
   "hardness": 0,
-  "cutBySwings": true,
   "flammable": true,
   "solid": false,
   "occludes": false,
