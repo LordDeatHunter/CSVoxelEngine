@@ -798,8 +798,8 @@ internal sealed class PlayerPhysics
         _waterFlow = flowCells > 0 ? flowSum / flowCells : Vector3.Zero;
         camera.SetInWater(inWater);
         var (eyeX, eyeY, eyeZ) = position.BlockCell();
-        camera.SetEyeInWater(PlayerBodyProbe.EyeInFluid(position, chunkManager, out var eyeInLava));
-        camera.SetEyeInLava(eyeInLava);
+        camera.SetEyeInWater(PlayerBodyProbe.EyeInFluid(position, chunkManager, out var eyeFluid));
+        camera.SetEyeFluid(eyeFluid);
 
         camera.UpdateEyeWaterSurface(chunkManager, eyeX, eyeY, eyeZ);
         var share = WaterImmersion.Share(feetY, surfaceTop);

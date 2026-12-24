@@ -8,16 +8,16 @@ public sealed class SurfacingDropletsTests
     private const float Dt = 1f / 60f;
 
     // One frame as the camera runs it: aged first, then told the frame's final eye state
-    private static void Frame(SurfacingDroplets droplets, bool eyeInFluid, bool eyeInLava = false)
+    private static void Frame(SurfacingDroplets droplets, bool eyeInFluid, bool eyeInMurk = false)
     {
         droplets.Update(Dt);
-        droplets.Observe(eyeInFluid, eyeInLava);
+        droplets.Observe(eyeInFluid, eyeInMurk);
     }
 
-    private static void Frames(SurfacingDroplets droplets, int count, bool eyeInFluid, bool eyeInLava = false)
+    private static void Frames(SurfacingDroplets droplets, int count, bool eyeInFluid, bool eyeInMurk = false)
     {
         for (var i = 0; i < count; i++)
-            Frame(droplets, eyeInFluid, eyeInLava);
+            Frame(droplets, eyeInFluid, eyeInMurk);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class SurfacingDropletsTests
     public void SurfacingFromLavaShowsNone()
     {
         var droplets = new SurfacingDroplets();
-        Frames(droplets, 30, eyeInFluid: true, eyeInLava: true);
+        Frames(droplets, 30, eyeInFluid: true, eyeInMurk: true);
         Frame(droplets, eyeInFluid: false);
         Assert.Equal(0f, droplets.Intensity);
     }

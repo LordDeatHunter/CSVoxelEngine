@@ -4,7 +4,7 @@ namespace VoxelEngine.Config;
 
 /// <summary>
 /// Per-tile surface shading tuning: the ore highlight and twinkle, snow sparkle, leaf backlight,
-/// grass shimmer, ice glint, glass sheen, forcefield, wet albedo and lava terms, the biome tint palette, the
+/// grass shimmer, ice glint, glass sheen, forcefield, wet albedo, lava and oil terms, the biome tint palette, the
 /// far LOD's sky exposure and the leaf sway.
 /// </summary>
 public static class SurfaceShadingConfig
@@ -20,6 +20,17 @@ public static class SurfaceShadingConfig
     // Lava glow pulse (test-fragment.glsl, LavaPulse): how far the lava's brightness breathes above
     // and below itself on a slow noise field, as a fraction (0.2 = 80..120 %); 0 switches it off
     public const float LavaPulseStrength = 0.2f;
+
+    // --- Oil (test-fragment.glsl's oil branch, uOil*): an almost opaque, near-black surface. Where it lies thinner than
+    // OilEdgeDepthBlocks over its bed it shows OilEdgeColor (sRGB) instead of its tile; OilSheenStrength is its faint
+    // thin-film tint in the sky's light; OilNormalScale steepens its calm swell (OilWaveHeight) for the sheen and the
+    // highlights, which it catches from the lights near it like the lava crust (OilCatchLight*). ---
+    public static readonly Vector3 OilEdgeColor = new(0.36f, 0.22f, 0.11f);
+    public const float OilEdgeDepthBlocks = 0.7f;
+    public const float OilSheenStrength = 0.07f;
+    public const float OilNormalScale = 10f;
+    public const float OilCatchLightStrength = 0.7f;
+    public const float OilCatchLightPower = 64f;
 
     // --- Lava stirs (LavaStir, LavaStirSystem, LavaStirField; uLavaStir* in test-vertex.glsl and test-fragment.glsl):
     // what moves in the lava (the Magma Elemental) heaves its surface, drags its texture and tears its crust. At most

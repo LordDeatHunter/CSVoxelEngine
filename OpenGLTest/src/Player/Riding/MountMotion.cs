@@ -165,7 +165,8 @@ public sealed class MountMotion
         Sprinting = input.Sprint && input.Forward > 0f && !InWater && _spec.WalkSpeed < _spec.Speed
                     && stamina?.CanSprint != false;
         var pace = Sprinting ? _spec.Speed : _spec.WalkSpeed;
-        var speed = pace * (input.Forward < 0f ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f);
+        // A thick fluid (lava, oil: flow.swimSpeed) drags a mount as it drags a body on foot, wading or swimming
+        var speed = pace * (input.Forward < 0f ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f) * FluidDrag(chunks);
         var target = wish * speed;
         var rate = TamingConfig.GroundAccelRate * deltaTime;
         _velocity.X = MathUtils.Lerp(_velocity.X, target.X, MathF.Min(1f, rate));
@@ -273,6 +274,17 @@ public sealed class MountMotion
         for (var dy = 0; dy <= (int)MathF.Ceiling(_bodyHeight); dy++)
             top = MathF.Max(top, chunks.GetFluidSurfaceGlobal(x, y + dy, z));
         return MathF.Max(0f, top - Feet.Y);
+    }
+
+    // The slowest swim speed of the fluids the mount's middle column stands in (BlockType.SwimSpeedOf), 1 out of any
+    private float FluidDrag(ChunkManager chunks)
+    {
+        var (x, y, z) = Feet.BlockCell();
+        var drag = 1f;
+        for (var dy = 0; dy <= (int)MathF.Ceiling(_bodyHeight); dy++)
+            if (chunks.TryGetCell(x, y + dy, z, out var id, out _))
+                drag = MathF.Min(drag, BlockType.SwimSpeedOf(id));
+        return drag;
     }
 
     /// <summary>How high <paramref name="feet"/> stand over the first solid or fluid cell below them (a flyer's ceiling

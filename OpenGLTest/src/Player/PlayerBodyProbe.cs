@@ -228,17 +228,17 @@ public static class PlayerBodyProbe
 
     /// <summary>
     /// Whether the eye is under a fluid surface (the eye cell's own fluid height, so a one-block
-    /// pool's 8/9 surface leaves a standing eye dry), and whether that fluid burns
-    /// (<paramref name="inLava"/>). The one eye rule <see cref="PlayerPhysics.UpdateWaterState"/>,
-    /// the shoulder camera's eye and the server's drowning all read.
+    /// pool's 8/9 surface leaves a standing eye dry), and which fluid that is (<paramref name="fluid"/>, 0 where the
+    /// eye cell holds none): what burns, drowns and fogs the view is the fluid's own data. The one eye rule
+    /// <see cref="PlayerPhysics.UpdateWaterState"/>, the shoulder camera's eye and the server's drowning all read.
     /// </summary>
-    public static bool EyeInFluid(Vector3 eye, ChunkManager chunks, out bool inLava)
+    public static bool EyeInFluid(Vector3 eye, ChunkManager chunks, out ushort fluid)
     {
-        inLava = false;
+        fluid = 0;
         var (x, y, z) = eye.BlockCell();
         if (eye.Y >= chunks.GetFluidSurfaceGlobal(x, y, z))
             return false;
-        inLava = chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id) && BlockType.Emission[id] > 0;
+        if (chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id)) fluid = id;
         return true;
     }
 

@@ -885,8 +885,8 @@ public sealed record BlockType
     /// <summary>Whether this fluid is water to every rule that asks (<c>flow.wets</c>, see <see cref="IsWater"/>).</summary>
     public bool Wets { get; init; }
 
-    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>, oil); null for
-    /// water and lava, which keep their own.</summary>
+    /// <summary>The sRGB 0..1 fog an eye under this opaque fluid sees (<c>flow.eyeFog</c>: lava, oil); null for
+    /// water, whose underwater look is its own.</summary>
     public Vector3? EyeFog { get; init; }
 
     /// <summary>Block id this fluid becomes on touching <see cref="HardensTouchingId"/>;

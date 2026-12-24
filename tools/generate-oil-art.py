@@ -25,9 +25,10 @@ def tileable_noise(x, y, waves):
 
 
 def oil_still():
-    # Darkest to lightest: deep body, body, brown edge, a muted violet sheen band (never white)
-    ramp = [(14, 10, 8), (24, 17, 12), (44, 30, 19), (62, 50, 60)]
-    waves = [(1, 0, 0.3, 1.0), (0, 1, 1.7, 0.9), (1, 1, 2.9, 0.6), (2, -1, 0.8, 0.35)]
+    # Darkest to lightest: deep body, body, brown edge, a muted violet sheen band (never white). The steps are
+    # close and the swirls small, so under a torch the tile reads as one dark body rather than a blob per block
+    ramp = [(16, 11, 8), (21, 15, 10), (27, 19, 13), (33, 25, 27)]
+    waves = [(2, 1, 0.3, 1.0), (1, 3, 1.7, 0.9), (3, -2, 2.9, 0.6), (4, 1, 0.8, 0.35)]
     img = Image.new("RGBA", (32, 32))
     for y in range(32):
         for x in range(32):

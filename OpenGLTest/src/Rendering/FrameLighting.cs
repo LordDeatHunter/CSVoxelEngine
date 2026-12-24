@@ -22,7 +22,7 @@ namespace VoxelEngine.Rendering;
 
 /// <summary>
 /// The frame's light, sky, fog and eye state: the key light and the sky's sun, the ambient,
-/// fog and sky palette, the shadow strengths, the point lights, the underwater and lava fades,
+/// fog and sky palette, the shadow strengths, the point lights, the underwater and opaque-fluid fades,
 /// the eye's exposure and grade and the clock and wind. Computed once a frame by
 /// <see cref="SetLighting"/> and read live by every pass. Issues no GL call.
 /// </summary>
@@ -32,7 +32,7 @@ internal sealed class FrameLighting
 
     // The sun disc's visibility: SkyPasses.RenderSun fades it out below the horizon and underwater.
     private float _sunVisibility;
-    // The moon disc's (SkyPasses.RenderMoon) visibility, faded with the stars and out in lava, and
+    // The moon disc's (SkyPasses.RenderMoon) visibility, faded with the stars and out in an opaque fluid, and
     // its phase (MoonPhase).
     private float _moonVisibility;
     private float _moonPhase = MoonPhase.FirstNightPhase;
@@ -69,7 +69,7 @@ internal sealed class FrameLighting
     private Vector3 _fogColor = new(0.3f, 0.6f, 0.9f);
     private Vector3 _skyColor = new(0.3f, 0.6f, 0.9f);
     // The sky dome's palette for this frame (SkyPalette), plus what the dome fades toward in
-    // lava (_skyTint by _skyTintAmount; it stays dry in water so the Snell window shows sky),
+    // an opaque fluid (_skyTint by _skyTintAmount; it stays dry in water so the Snell window shows sky),
     // and how far the fog has closed in to the underwater tint.
     private SkyPalette _sky = SkyPalette.Compute(1f, 0f);
     // The dome's night sky this frame (stars and the eye their cloud cover is measured from) and
@@ -96,12 +96,12 @@ internal sealed class FrameLighting
     private Vector3 _skyTint;
     private float _skyTintAmount;
     // The dome below the horizon with the eye in water: the fog color there (rgb) by how far the
-    // eye is under (a); zero dry and in lava (sky-fragment.glsl's uSkyWaterBelow)
+    // eye is under (a); zero dry and in an opaque fluid (sky-fragment.glsl's uSkyWaterBelow)
     private Vector4 _skyWaterBelow;
     private float _fogWet;
     private float _fogNear = LightingConfig.FogNearBlocks;
     private float _fogFar = LightingConfig.FogFarBlocks;
-    // Whether the eye wears clear water sight (the goggles) this frame; never in lava
+    // Whether the eye wears clear water sight (the goggles) this frame; never in an opaque fluid
     private bool _waterSight;
     // The fog range before the water closes it in: what the air above the surface still fogs by
     // when it is seen from below (uDryFog, and the cloud pass under water)
@@ -147,16 +147,18 @@ internal sealed class FrameLighting
     // (0 = above water, 1 = fully submerged) over UnderwaterFadeSeconds
     internal static readonly Vector3 UnderwaterFogColor = new(0.05f, 0.22f, 0.42f);
     private static readonly Vector3 UnderwaterAmbientTint = new(0.55f, 0.75f, 1f);
-    internal static readonly Vector3 LavaFogColor = new(0.55f, 0.12f, 0.02f);
+    // An opaque fluid's fog is its own (flow.eyeFog, Camera.EyeMurk); the ambient under it warms in a glowing one
+    // (lava) and goes dark and brown in a dull one (oil)
     private static readonly Vector3 LavaAmbientTint = new(1.2f, 0.6f, 0.4f);
+    private static readonly Vector3 MurkAmbientTint = new(0.55f, 0.42f, 0.3f);
     // Linear twins for SetLighting, which feeds pre-tonemap shaders. The gamma fog colors above
     // stay for UiPasses.RenderUI's wash rect, which draws after the tonemap onto the gamma
     // framebuffer.
     private static readonly Vector3 UnderwaterFogColorLinear = ColorSpace.SrgbToLinear(UnderwaterFogColor);
     private static readonly Vector3 OceanFogColorLinear = ColorSpace.SrgbToLinear(WaterRenderConfig.OceanFogColor);
     private static readonly Vector3 UnderwaterAmbientTintLinear = ColorSpace.SrgbToLinear(UnderwaterAmbientTint);
-    private static readonly Vector3 LavaFogColorLinear = ColorSpace.SrgbToLinear(LavaFogColor);
     private static readonly Vector3 LavaAmbientTintLinear = ColorSpace.SrgbToLinear(LavaAmbientTint);
+    private static readonly Vector3 MurkAmbientTintLinear = ColorSpace.SrgbToLinear(MurkAmbientTint);
 
     // Point-light hues (sRGB-authored, decoded once); SetLighting scales them as linear intensities
     private static readonly Vector3 TntLightColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.45f, 0.15f));
@@ -164,11 +166,14 @@ internal sealed class FrameLighting
     internal static readonly Vector3 CampfireLightColor = ColorSpace.SrgbToLinear(new Vector3(1f, 0.5f, 0.15f));
     private double _prevTime;
     private float _underwaterT;
-    private bool _eyeInLava;
-    // Eases the lava-only fades (sky clear color, sun disc) exactly as _underwaterT eases the
-    // water ones: _eyeInLava is a hard flag that drops the frame the eye leaves lava while
+    // Whether the eye is in an opaque fluid (lava, oil: Camera.EyeMurk), its fog (sRGB) and whether that fluid glows
+    private bool _eyeInMurk;
+    private Vector3 _murkColor;
+    private bool _murkGlows;
+    // Eases the opaque-fluid-only fades (sky clear color, sun disc) exactly as _underwaterT eases the
+    // water ones: _eyeInMurk is a hard flag that drops the frame the eye leaves the fluid while
     // _underwaterT is still fading out, which would otherwise pop the sky back in one frame.
-    private float _lavaT;
+    private float _murkT;
     // The eased realm-layer amounts at the eye (LayerClimate): hell's red tint and the altitude shift
     // of the sky over the cloud slab
     private float _hellT;
@@ -231,7 +236,7 @@ internal sealed class FrameLighting
     internal float FogFar => _fogFar;
     internal float DryFogNear => _dryFogNear;
     internal float DryFogFar => _dryFogFar;
-    internal float OpenWaterAmount => _eyeInLava ? 0f : _openWater;
+    internal float OpenWaterAmount => _eyeInMurk ? 0f : _openWater;
     internal MistParams Mist => _mist;
     internal MistVeil Veil => _veil;
     internal EyeAtmosphere Air => _air;
@@ -256,7 +261,9 @@ internal sealed class FrameLighting
     internal float UnderwaterT => _underwaterT;
     internal float EyeSkyLight => _eyeSkyLight;
     internal float EyeDepthBelowGround => _eyeDepth;
-    internal bool EyeInLava => _eyeInLava;
+    internal bool EyeInMurk => _eyeInMurk;
+    /// <summary>The fog (sRGB) of the opaque fluid the eye is in, for the UI wash; meaningful while <see cref="EyeInMurk"/>.</summary>
+    internal Vector3 MurkColor => _murkColor;
     // The point lights of the current view (CullPointLights), as uploaded
     internal Vector3[] PointPos => _viewPointPos;
     internal Vector3[] PointColors => _viewPointColors;
@@ -286,15 +293,15 @@ internal sealed class FrameLighting
     /// state into the per-frame fields. Called once per frame before <see cref="RenderManager.BeginFrame"/>,
     /// which uploads the result to the world shader through <see cref="RenderManager.ApplyFrameUniforms"/>.
     /// <paramref name="underwater"/> is whether the camera's eye sits below a fluid surface;
-    /// it fades the underwater tint in and out. <paramref name="eyeInLava"/> picks the lava
-    /// variant of that tint, so a submerged view reads red instead of blue. <paramref name="eyeCaveBiome"/> is
+    /// it fades the underwater tint in and out. <paramref name="eyeFluid"/> is the fluid it is under: one with an
+    /// <c>eyeFog</c> (lava, oil) closes the view in to that color instead of water's blue. <paramref name="eyeCaveBiome"/> is
     /// the cave biome at the eye (<c>World.EyeCaveBiome</c>), whose atmosphere the fog, palette and ambient ease
     /// toward (<see cref="CaveClimate"/>); plain, the default, leaves them as they were. <paramref name="eyeSurfaceBiome"/>
     /// is the surface biome under the eye (<c>World.EyeSurfaceBiome</c>) and <paramref name="weather"/> the world's
     /// weather (<c>World.WeatherNow</c>; clear when null), which the open air around the eye eases toward
     /// (<see cref="EyeAtmosphere"/>).
     /// </summary>
-    internal void SetLighting(double time, Camera? camera, IReadOnlyList<PrimedTnt>? primed, bool underwater, bool eyeInLava,
+    internal void SetLighting(double time, Camera? camera, IReadOnlyList<PrimedTnt>? primed, bool underwater, ushort eyeFluid,
         IReadOnlyList<FireLight>? campfires = null, CaveBiome eyeCaveBiome = CaveBiome.Plain,
         Biome eyeSurfaceBiome = Biome.Forest, WeatherState? weather = null)
     {
@@ -485,9 +492,15 @@ internal sealed class FrameLighting
         // and cools, so a submerged view reads as being inside the water rather than looking
         // at a blue filter. Scaled by dayness so night water stays dark. The clear color and
         // the sun disc stay dry in water: they are what the surface's Snell window shows from
-        // below, so only the fog closes in. Lava is an opaque glow, so it still fades both to
-        // red (eased through _lavaT) and stays bright at night.
-        _eyeInLava = eyeInLava && underwater;
+        // below, so only the fog closes in. An opaque fluid still fades both to its own fog (eased through _murkT):
+        // lava's red stays bright at night, a dull fluid's (oil) darkens like water.
+        var murk = underwater && eyeFluid != 0 ? BlockType.ById[eyeFluid]?.EyeFog : null;
+        _eyeInMurk = murk.HasValue;
+        if (murk is { } murkColor)
+        {
+            _murkColor = murkColor;
+            _murkGlows = BurningFluid.Is(eyeFluid);
+        }
         // Open water eases while the eye swims from a bay into the sea, but a fresh dive starts at
         // the body it dove into: the camera's value is stale while the eye is dry
         var openTarget = camera?.EyeOpenWater ?? 0f;
@@ -497,8 +510,8 @@ internal sealed class FrameLighting
         _underwaterT = MathUtils.Clamp01(
             _underwaterT + (underwater ? dt : -dt) / WaterRenderConfig.UnderwaterFadeSeconds);
         var wet = MathUtils.SmoothStep(_underwaterT);
-        _lavaT = MathUtils.Clamp01(_lavaT + (_eyeInLava ? dt : -dt) / WaterRenderConfig.UnderwaterFadeSeconds);
-        var lavaWet = wet * MathUtils.SmoothStep(_lavaT);
+        _murkT = MathUtils.Clamp01(_murkT + (_eyeInMurk ? dt : -dt) / WaterRenderConfig.UnderwaterFadeSeconds);
+        var murkWet = wet * MathUtils.SmoothStep(_murkT);
 
         // Underwater the sun is a diffuse glow, so the crisp shadow edges go with the tint.
         // This has to run before the early return below, or a submerged view would keep them.
@@ -508,9 +521,9 @@ internal sealed class FrameLighting
         _shadowStrengthDry = _shadowStrength;
         _shadowStrength *= 1f - wet;
         // The disc stays in water: the surface's Snell window shows it refracted from below
-        // (the scene copy captures it). Only lava, an opaque glow, still hides it.
-        _sunVisibility *= 1f - lavaWet;
-        _moonVisibility *= 1f - lavaWet;
+        // (the scene copy captures it). Only an opaque fluid still hides it.
+        _sunVisibility *= 1f - murkWet;
+        _moonVisibility *= 1f - murkWet;
         UpdateShadowCamera(camera, moonLit);
 
         // Inside a drawn cloud the layer fades out and a uniform mist lit like the cloud closes in (CloudInterior, the
@@ -543,7 +556,7 @@ internal sealed class FrameLighting
             ? 0f
             : Godrays.Intensity(Vector3.Dot(camera.ViewDirection, _skySunDir), elevation, _glareCloud, wet) * open * sunShare;
         // The dazzle: the blinding bloom of looking straight at the sun, over the whole frame. It
-        // goes with the disc (below the horizon, in hell, in lava) and, like the glare, under water;
+        // goes with the disc (below the horizon, in hell, in an opaque fluid) and, like the glare, under water;
         // what hides the disc on screen (terrain, clouds) the pass measures itself (SunDazzleRenderer)
         _dazzleStrength = camera == null || !PostProcessConfig.SunDazzleEnabled
             ? 0f
@@ -574,10 +587,10 @@ internal sealed class FrameLighting
             SkyConfig.HellFogNearBlocks, _hellT);
         _dryFogFar = MathUtils.Lerp(CaveClimate.FogFar(_air.FogFar(LightingConfig.FogFarBlocks), cave),
             SkyConfig.HellFogFarBlocks, _hellT);
-        // The sea's fog reaches further than a pond's; lava keeps the close one
+        // The sea's fog reaches further than a pond's; an opaque fluid keeps the close one
         var sea = OpenWaterAmount;
         _fogNear = MathUtils.Lerp(_dryFogNear, WaterRenderConfig.UnderwaterFogNearBlocks, wet);
-        _waterSight = camera is { GearWaterSight: true } && !_eyeInLava;
+        _waterSight = camera is { GearWaterSight: true } && !_eyeInMurk;
         _fogFar = MathUtils.Lerp(_dryFogFar, WaterGoggles.FogFar(MathUtils.Lerp(
             WaterRenderConfig.UnderwaterFogFarBlocks, WaterRenderConfig.OceanFogFarBlocks, sea), _waterSight), wet);
 
@@ -596,15 +609,16 @@ internal sealed class FrameLighting
 
         if (wet <= 0f) return;
 
-        var underwaterColor = _eyeInLava
-            // The dayness dims were tuned as display-space factors; raised to 1.6 (matched against the
-            // old night shots) they dim the linear colors about as much on screen as they used to
-            ? LavaFogColorLinear * MathF.Pow(0.6f + 0.4f * dayness, 1.6f)
-            : Mix(UnderwaterFogColorLinear, OceanFogColorLinear, sea) * MathF.Pow(0.15f + 0.85f * dayness, 1.6f);
+        // The dayness dims were tuned as display-space factors; raised to 1.6 (matched against the
+        // old night shots) they dim the linear colors about as much on screen as they used to
+        var waterDim = MathF.Pow(0.15f + 0.85f * dayness, 1.6f);
+        var underwaterColor = _eyeInMurk
+            ? ColorSpace.SrgbToLinear(_murkColor) * (_murkGlows ? MathF.Pow(0.6f + 0.4f * dayness, 1.6f) : waterDim)
+            : Mix(UnderwaterFogColorLinear, OceanFogColorLinear, sea) * waterDim;
         _skyTint = underwaterColor;
-        _skyTintAmount = lavaWet;
+        _skyTintAmount = murkWet;
         _fogColor = Mix(_fogColor, underwaterColor, wet);
-        if (!_eyeInLava && camera != null)
+        if (!_eyeInMurk && camera != null)
         {
             // What the world fragment fogs a level ray to (WetFogColor): the deep-water dim and the
             // open-water shade at the horizon
@@ -613,8 +627,10 @@ internal sealed class FrameLighting
         }
         // _fogColor was copied from the dry _skyColor earlier, so this leaves the fog tint alone;
         // afterwards _skyColor only feeds the clear color, which the window shows from below.
-        _skyColor = Mix(_skyColor, underwaterColor, lavaWet);
-        _ambient = Mix(_ambient, _ambient * (_eyeInLava ? LavaAmbientTintLinear : UnderwaterAmbientTintLinear), wet);
+        _skyColor = Mix(_skyColor, underwaterColor, murkWet);
+        var ambientTint = !_eyeInMurk ? UnderwaterAmbientTintLinear
+            : _murkGlows ? LavaAmbientTintLinear : MurkAmbientTintLinear;
+        _ambient = Mix(_ambient, _ambient * ambientTint, wet);
         // 0.25 in linear light is the old display-space 0.5 raised to ~2.2 (SH-10): the sun is
         // what lights the sea floor, so a larger factor turned it warm and bright
         _sunIntensity = MathUtils.Lerp(_sunIntensity, _sunIntensity * 0.25f, wet);
@@ -680,8 +696,8 @@ internal sealed class FrameLighting
         // underwater would wash the next world's first frames in the fading tint.
         _underwaterT = 0f;
         _openWater = 0f;
-        _lavaT = 0f;
-        _eyeInLava = false;
+        _murkT = 0f;
+        _eyeInMurk = false;
         _hellT = 0f;
         _altitudeT = 0f;
         _cave = CaveAtmosphere.None;

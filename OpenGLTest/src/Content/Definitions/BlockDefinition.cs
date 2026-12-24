@@ -1249,8 +1249,8 @@ public sealed class BlockDefinition
         public bool? Wets { get; set; }
 
         /// <summary>The fog an eye under this fluid sees, sRGB [r, g, b] in 0..255, for a fluid nothing shows through
-        /// (oil): it closes in to a few blocks like lava's and takes none of water's underwater look (no rays, no open
-        /// water, no bubbles). Omitted: water's fog, or lava's for a glowing fluid. Never on a glowing fluid.</summary>
+        /// (lava, oil): it closes in to a few blocks and takes none of water's underwater look (no rays, no open water,
+        /// no bubbles, no droplets); a glowing fluid's stays bright at night. Omitted: water's own fog.</summary>
         public float[]? EyeFog { get; set; }
     }
 

@@ -296,6 +296,16 @@ uniform float uRippleLevel;
 uniform vec3 uLodLeafColor;
 // Atlas slice of the lava tile: fluid fragments on this layer glow instead of refracting.
 uniform float uLavaLayer;
+// Oil (blocks/oil.json): its tile's layer, and the look of its calm, almost opaque surface (SurfaceShadingConfig.Oil*):
+// the brown its thin edge shows (linear) and how deep that edge reaches, the strength of its faint thin-film sheen,
+// its swell's normal steepness and the highlights it catches from the lights near it
+uniform float uOilLayer;
+uniform vec3 uOilEdgeColor;
+uniform float uOilEdgeDepth;
+uniform float uOilSheen;
+uniform float uOilNormalScale;
+uniform float uOilCatchLight;
+uniform float uOilCatchPower;
 // The lava spritesheet: uLavaFrames animation frames from uLavaLayer, cycled at uLavaFps. One frame is a pattern
 // uLavaSpan blocks wide and high, one layer per block (row by row), so a frame takes uLavaSpan * uLavaSpan
 // consecutive layers (TextureSheet.LayerOf); 0, the DevStudio's default, counts as 1.
@@ -500,6 +510,36 @@ vec2 LavaWaveSlope(vec2 p, float t) {
     g += 0.015 * 0.9 * cos(dot(p, vec2(0.2, -0.98)) * 0.9 + t * 0.7) * vec2(0.2, -0.98);
     g += 0.008 * 1.5 * cos(dot(p, vec2(-0.9, -0.4)) * 1.5 + t * 0.9) * vec2(-0.9, -0.4);
     return g;
+}
+
+// Analytic slope of test-vertex.glsl's OilWaveHeight (same terms, differentiated). Must change in
+// lockstep with it.
+vec2 OilWaveSlope(vec2 p, float t) {
+    vec2 g = vec2(0.0);
+    g += 0.018 * 0.3 * cos(dot(p, vec2(0.7, 0.71)) * 0.3 + t * 0.25) * vec2(0.7, 0.71);
+    g += 0.012 * 0.5 * cos(dot(p, vec2(-0.85, 0.53)) * 0.5 + t * 0.35) * vec2(-0.85, 0.53);
+    return g;
+}
+
+// The highlights a glossy fluid surface of normal n, seen along V, catches from the point lights near it (the fires,
+// kilns, TNT and held lights): a Blinn lobe of the given power per light, with the same fire range window as the
+// diffuse point-light loop. Lava and oil read it; water has its own mirror.
+vec3 CatchLights(vec3 n, vec3 V, vec3 pos, float power) {
+    vec3 spec = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+        if (i >= uNumPointLights) break;
+        vec3 L = uPointPos[i] - pos;
+        float pd = length(L);
+        vec3 Ld = L / max(pd, 1e-4);
+        float att = 1.0 / (1.0 + 0.09 * pd + 0.032 * pd * pd);
+        float w = 1.0;
+        if (i >= uFireLightStart && uFireLightRange > 0.0) {
+            float r = clamp(1.0 - pd * pd / (uFireLightRange * uFireLightRange), 0.0, 1.0);
+            w = r * r * clamp(dot(n, Ld) * 0.5 + 0.5, 0.0, 1.0);
+        }
+        spec += uPointColor[i] * (att * w) * pow(max(dot(n, normalize(Ld + V)), 0.0), power);
+    }
+    return spec;
 }
 
 // The slope scaled up into a normal: the geometry moves a few centimeters but the shading wants
@@ -996,6 +1036,7 @@ void main() {
     bool isLava = isWater && lavaFrame > -0.5 && lavaFrame < max(uLavaFrames, 1.0) * lavaSpan * lavaSpan - 0.5;
     float sampleLayer = float(fLayer);
     if (isLava) sampleLayer = uLavaLayer + mod(floor(uTime * uLavaFps), max(uLavaFrames, 1.0)) * lavaSpan * lavaSpan;
+    bool isOil = isWater && abs(float(fLayer) - uOilLayer) < 0.5;
     vec4 texColor = isLava
         ? LavaLookup(fWorldPos, fTexCoord, sampleLayer, dFdx(fTexCoord), dFdy(fTexCoord))
         : texture(uTextureAtlas, vec3(fTexCoord, sampleLayer));
@@ -1381,23 +1422,47 @@ void main() {
         vec2 lg = LavaWaveSlope(fWorldPos.xz, uTime) + lavaStirSlope * uLavaStirDrag.y;
         vec3 nL = N.y > 0.5 ? normalize(vec3(-lg.x * uLavaNormalScale, 1.0, -lg.y * uLavaNormalScale)) : N;
         vec3 Vl = normalize(uCameraPos - fWorldPos);
-        vec3 spec = vec3(0.0);
-        for (int i = 0; i < 8; i++) {
-            if (i >= uNumPointLights) break;
-            vec3 L = uPointPos[i] - fWorldPos;
-            float pd = length(L);
-            vec3 Ld = L / max(pd, 1e-4);
-            float att = 1.0 / (1.0 + 0.09 * pd + 0.032 * pd * pd);
-            // Same fire range window as the diffuse point-light loop above.
-            float w = 1.0;
-            if (i >= uFireLightStart && uFireLightRange > 0.0) {
-                float r = clamp(1.0 - pd * pd / (uFireLightRange * uFireLightRange), 0.0, 1.0);
-                w = r * r * clamp(dot(nL, Ld) * 0.5 + 0.5, 0.0, 1.0);
-            }
-            spec += uPointColor[i] * (att * w) * pow(max(dot(nL, normalize(Ld + Vl)), 0.0), uLavaCatchPower);
-        }
+        vec3 spec = CatchLights(nL, Vl, fWorldPos, uLavaCatchPower);
         spec += uAmbient * fSun * (0.04 + 0.96 * pow(1.0 - max(dot(nL, Vl), 0.0), 5.0)) * 0.25;
         col += spec * uLavaCatchLight * (1.0 - 0.6 * molten);
+    } else if (isOil) {
+        // Oil: almost opaque and near black, lit like a dark diffuse surface, with a brown edge where it lies thin
+        // over its bed. Its calm surface (a slow swell only: no ripples, foam, flow streaks or glitter) shows a
+        // fresnel sheen of the sky, a faint thin-film tint riding slow swirls, a soft sun highlight and the lights
+        // near it, so it reads as oil at noon, at dusk and by a torch.
+        vec3 geomN = normalize(fNormal);
+        vec3 Vo = normalize(uCameraPos - fWorldPos);
+        bool fromBehind = dot(geomN, Vo) < 0.0;
+        vec2 og = OilWaveSlope(fWorldPos.xz, uTime) * uOilNormalScale;
+        vec3 nO = geomN.y > 0.5 ? normalize(vec3(-og.x, 1.0, -og.y)) : geomN;
+        if (fromBehind) nO = -nO;
+        float cosO = max(dot(Vo, nO), 0.0);
+        float fresO = 0.04 + 0.96 * pow(1.0 - cosO, 5.0);
+        // How much oil the eye looks through, from the scene copy's depth behind the surface (none from inside,
+        // and a deep pool where the copy is stale): only the first part of a block shows the brown edge
+        float edge = 0.0;
+        if (!fromBehind && uWaterSceneStale < 0.5 && geomN.y > 0.5) {
+            vec2 uvO = gl_FragCoord.xy * uInvViewport;
+            float depthO = texture(uSceneDepth, uvO).r;
+            vec4 hpO = uInvViewProj * vec4(uvO * 2.0 - 1.0, depthO * 2.0 - 1.0, 1.0);
+            edge = 1.0 - smoothstep(0.0, uOilEdgeDepth, distance(hpO.xyz / hpO.w, fWorldPos));
+        }
+        float skyO = SkyGate(fSun);
+        col = mix(albedo, uOilEdgeColor, edge) * light;
+        if (!fromBehind) {
+            vec3 R = reflect(-Vo, nO);
+            R.y = max(R.y, 0.02);
+            col = mix(col, mix(SkySample(normalize(R)), uFogColor, uFogWet) * skyO, fresO * 0.85);
+            // The thin film: a muted hue cycle over slow swirls and the view angle, in the sky's light
+            float filmPhase = ValueNoise(fWorldPos.xz * 0.35 + vec2(uTime * 0.02, -uTime * 0.015)) * 1.6 + cosO * 0.9;
+            vec3 film = 0.5 + 0.5 * cos(6.2832 * (filmPhase + vec3(0.0, 0.33, 0.67)));
+            vec3 skyLight = uAmbient * skyO + uSunColor * (uSunIntensity * fSun * shadow * 0.35);
+            col += film * skyLight * (uOilSheen * (0.35 + 0.65 * fresO));
+            // A soft sun highlight, never a glitter: the swell is too calm to break it up
+            float ndhO = max(dot(nO, normalize(Vo + uSunDir)), 0.0);
+            col += uSunColor * (uSunIntensity * shadow * fSun * (pow(ndhO, 160.0) * 0.6 + pow(ndhO, 18.0) * 0.03));
+        }
+        col += CatchLights(nO, Vo, fWorldPos, uOilCatchPower) * uOilCatchLight;
     } else if (isWater) {
         // Far water skips the wave/reflection/refraction model below: past the full-detail
         // ring each pixel covers meters of surface, so a geometric-normal fresnel between

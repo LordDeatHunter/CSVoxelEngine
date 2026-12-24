@@ -61,6 +61,8 @@ uniform vec2 uWindOffset; // Wind.Offset(time, WindGustSpeed): how far the gusts
 uniform vec3 uCameraPos;
 // Atlas slice of the lava tile (RenderManager.InitWorldProgram): picks lava's own swell.
 uniform float uLavaLayer;
+// The oil tile's layer (blocks/oil.json): its fluid quads take the calm OilWaveHeight swell
+uniform float uOilLayer;
 // Linear block-light colors by palette slot (BlockLightPalette.Linear); slot 0 is the default
 // warm torch color.
 uniform vec3 uBlockLightPalette[8];
@@ -110,6 +112,13 @@ float LavaWaveHeight(vec2 p, float t) {
          + 0.025 * sin(dot(p, vec2(-0.6, 0.8)) * 0.55 + t * 0.5)
          + 0.015 * sin(dot(p, vec2(0.2, -0.98)) * 0.9 + t * 0.7)
          + 0.008 * sin(dot(p, vec2(-0.9, -0.4)) * 1.5 + t * 0.9);
+}
+
+// Oil's swell: calm and heavy, two broad, slow, shallow sines that sum to 0.03 (well under WaveHeight's 0.09
+// ceiling), so a pool lies nearly still. Its derivative is duplicated verbatim in test-fragment.glsl's OilWaveSlope.
+float OilWaveHeight(vec2 p, float t) {
+    return 0.018 * sin(dot(p, vec2(0.7, 0.71)) * 0.3 + t * 0.25)
+         + 0.012 * sin(dot(p, vec2(-0.85, 0.53)) * 0.5 + t * 0.35);
 }
 
 // Lava stirs (LavaStirField): what moves in the lava heaves its surface. uLavaStirShape = center x, surface y, center
@@ -183,6 +192,7 @@ void main() {
     // (253 opaque foliage, 252 one-sided ice) are not water.
     bool isWater = !swaying && int(vColor.a * 255.0 + 0.5) == 254;
     bool isLava = isWater && abs(float(vLayer) - uLavaLayer) < 0.5;
+    bool isOil = isWater && abs(float(vLayer) - uOilLayer) < 0.5;
     // Only true surface vertices move: skirt bottoms, the tops of stacked columns and the
     // integer-height tops of falling water all sit at whole numbers, and displacing those
     // would crack the skin against the floor and against the cell above.
@@ -193,7 +203,8 @@ void main() {
         // displacement there would seam against the chunk water and between LOD levels.
         vec3 anchorW = TO_WORLD(vPosition);
         float wFade = 1.0 - smoothstep(64.0, 160.0, distance(anchorW, uCameraPos));
-        displaced.y += (isLava ? LavaWaveHeight(anchorW.xz, uTime) : WaveHeight(anchorW.xz, uTime)) * wFade;
+        displaced.y += (isLava ? LavaWaveHeight(anchorW.xz, uTime)
+                      : isOil ? OilWaveHeight(anchorW.xz, uTime) : WaveHeight(anchorW.xz, uTime)) * wFade;
         // A stir's heave is a function of world XZ too, so the skin holds; a lift stops just short of the cell's top,
         // where footing level with the cell would otherwise show a seam
         if (isLava && uLavaStirCount > 0) {

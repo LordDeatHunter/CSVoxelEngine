@@ -113,7 +113,7 @@ internal sealed class ScreenPasses : IDisposable
         // moment after a hit; the eye under water (not lava, an opaque glow) sways the image
         // (UnderwaterWobble)
         _post.Render(Targets.ViewportSize, new PostEffects(LightingConfig.TonemapExposure * Lighting.EyeExposure, Lighting.Grade,
-            DamageFringe.Strength(damageFlash), Lighting.EyeInLava ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT),
+            DamageFringe.Strength(damageFlash), Lighting.EyeInMurk ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT),
             UnderwaterWobble.WrapTime(Lighting.TimeD), shockwaves), Lighting.SceneViewProj, Lighting.InvViewProj);
         if (bent) Units.BindUnit(1, TextureTarget.Texture2D, 0);
         if (scaled)
@@ -176,7 +176,7 @@ internal sealed class ScreenPasses : IDisposable
     /// WorldRenderer.Render still measures the whole pass and FrameProfiler needs no change.</summary>
     internal void RenderUnderwaterRays(Camera? camera)
     {
-        if (camera == null || _rays == null || Lighting.EyeInLava) return;
+        if (camera == null || _rays == null || Lighting.EyeInMurk) return;
         var wet = MathUtils.SmoothStep(Lighting.UnderwaterT);
         // The shafts are added in display space (rays-upsample-fragment.glsl), so they take the
         // display-space sun color and the pre-SH-10 strength, as they did before the scene went

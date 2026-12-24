@@ -52,8 +52,8 @@ public sealed class SubmergedPlantTests
         // The water cell over the stalk's top is still stacked water
         Assert.Equal(y + 4f, chunks.GetFluidSurfaceGlobal(x, y + 3, z));
         // So an eye inside the kelp is under water
-        Assert.True(PlayerBodyProbe.EyeInFluid(new Vector3(x + 0.5f, y + 2.5f, z + 0.5f), chunks, out var inLava));
-        Assert.False(inLava);
+        Assert.True(PlayerBodyProbe.EyeInFluid(new Vector3(x + 0.5f, y + 2.5f, z + 0.5f), chunks, out var fluid));
+        Assert.False(BurningFluid.Is(fluid));
     }
 
     [Fact]

@@ -639,8 +639,8 @@ internal sealed class AmbientEffects
         if (_serverMode)
             return;
         _bubbles.TrackSwimStrokes(Camera.SwimStrokeCount, Camera.Position,
-            Vector3Utils.FromYawPitch(Camera.PlayerYaw, 0f), Camera.IsEyeInWater && !Camera.IsEyeInLava);
-        _underwater.Update(deltaTime, Camera.RenderEye, Camera.IsEyeInWater && !Camera.IsEyeInLava,
+            Vector3Utils.FromYawPitch(Camera.PlayerYaw, 0f), Camera.IsEyeInWater && !Camera.IsEyeInMurk);
+        _underwater.Update(deltaTime, Camera.RenderEye, Camera.IsEyeInWater && !Camera.IsEyeInMurk,
             Camera.EyeOpenWater, _chunkManager, _bubbles);
         _bubbles.Update(deltaTime, Camera.RenderEye, Camera.ViewDirection, Camera.IsEyeInWater, _chunkManager);
     }

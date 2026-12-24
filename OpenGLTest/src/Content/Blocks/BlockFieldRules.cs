@@ -289,8 +289,6 @@ internal static class BlockFieldRules
         Vector3? eyeFog = null;
         if (flow?.EyeFog is { } fog)
         {
-            if (glows)
-                throw new InvalidOperationException($"Block '{path}' sets flow.eyeFog on a glowing fluid, which keeps lava's.");
             if (fog.Length != 3 || fog.Any(c => !float.IsFinite(c) || c < 0f || c > 255f))
                 throw new InvalidOperationException($"Block '{path}' has flow.eyeFog; expected [r, g, b] in 0..255.");
             eyeFog = new Vector3(fog[0], fog[1], fog[2]) / 255f;
