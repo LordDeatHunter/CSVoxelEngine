@@ -452,14 +452,10 @@ public class Inventory
     public void Select(int index) => SelectedIndex = Wrap(index);
 
     /// <summary>
-    /// Moves the selection by a scroll wheel delta. Scrolling up (positive) walks left along
-    /// the hotbar, matching the usual "previous item" feel, and the selection wraps.
+    /// Moves the selection by whole scroll wheel steps (<see cref="Widgets.WheelSteps"/>). Scrolling up (positive)
+    /// walks left along the hotbar, matching the usual "previous item" feel, and the selection wraps.
     /// </summary>
-    public void Scroll(float delta)
-    {
-        if (delta == 0f) return;
-        Select(SelectedIndex - Math.Sign(delta));
-    }
+    public void Scroll(int steps) => Select(SelectedIndex - steps);
 
     /// <summary>
     /// Points a hotbar slot at a stackable id. Clicking the id the slot already shows
