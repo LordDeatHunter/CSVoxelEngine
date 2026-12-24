@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Magic.Beams;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
@@ -19,6 +20,7 @@ namespace VoxelEngine.Magic.Tip;
 internal sealed class TipGlows(World world)
 {
     private StaffComponent _component;
+    private StaffCirclesComponent _circles;
     private int _instance = -1;
     private Vector3? _color;
 
@@ -53,9 +55,12 @@ internal sealed class TipGlows(World world)
             return null;
         }
         var component = stack.Get<StaffComponent>();
-        if (_instance == inventory.SelectedToolInstance && component.Equals(_component)) return _color;
+        var circles = stack.Get<StaffCirclesComponent>();
+        if (_instance == inventory.SelectedToolInstance && component.Equals(_component) && circles.Equals(_circles))
+            return _color;
         _instance = inventory.SelectedToolInstance;
         _component = component;
+        _circles = circles;
         return _color = StaffLook.ReadyColor(inventory);
     }
 }

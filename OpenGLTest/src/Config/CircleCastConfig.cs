@@ -89,7 +89,7 @@ public static class CircleCastConfig
     // --- How it is drawn ---
 
     /// <summary>Puffs a second a held stream sheds, how long one lives and how big it starts, in blocks.</summary>
-    public const float StreamPuffsPerSecond = 46f;
+    public const float StreamPuffsPerSecond = 34f;
     public const float StreamPuffSeconds = 0.42f;
     public const float StreamPuffStartBlocks = 0.3f;
 
@@ -105,6 +105,13 @@ public static class CircleCastConfig
     // --- Discovery flourish ---
 
     /// <summary>Seconds the "spell discovered" card stays, and how long it takes to come and go.</summary>
+    /// <summary>The circle screen's hint names a spell's cost by its share of a starting mana pool (per cast, or per
+    /// second for a held form): below the first it is a trickle, below the second a small draw, below the third a
+    /// fair one, above it a heavy one.</summary>
+    public const float HintTrickleShare = 0.04f;
+    public const float HintSmallShare = 0.1f;
+    public const float HintFairShare = 0.22f;
+
     public const float DiscoverySeconds = 4.5f;
     public const float DiscoveryFadeSeconds = 0.35f;
 }

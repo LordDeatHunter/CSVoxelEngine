@@ -17,7 +17,8 @@ using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
-using VoxelEngine.UI.SpellBuilder;
+using VoxelEngine.Magic.Arcana.Casting;
+using VoxelEngine.UI.Circle;
 using VoxelEngine.Magic.Book;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Fishing;
@@ -32,7 +33,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <summary>
 /// The UI hand-off: the HUD pass over the finished frame (the underwater wash, the damage
 /// vignette, the crosshair and look-at label, the compass or clock, the minimap, the hotbar, hearts and toasts,
-/// the [E] panel, the spell builder, the waystone screen, the [M] map screen and the pause menu), the chat, tooltip and player-list passes after it, and the
+/// the [E] panel, the circle screen, the waystone screen, the [M] map screen and the pause menu), the chat, tooltip and player-list passes after it, and the
 /// world-less frames: the main menu, the opaque loading screen and the loading fade over the first
 /// playing frames. Every pass draws through the one <see cref="UIRenderer"/> its owner builds,
 /// straight into the default framebuffer in display space. Render thread only.
@@ -65,15 +66,15 @@ internal sealed class UiPasses
         int health = PlayerHealth.MaxHealth, float airShare = 1f, float manaShare = 1f, float damageFlash = 0f, HotbarNameFade? hotbarName = null,
         HotbarPickupPop? hotbarPops = null, double lightingTime = 0.0, HudToast? toast = null, PickupFeed? pickupFeed = null,
         CrosshairState crosshair = default, LookLabelState? lookAt = null, string? staffSlot = null,
-        byte effectMask = 0, SpellBuilderView? builder = null, int maxHealth = PlayerHealth.MaxHealth,
+        byte effectMask = 0, CircleScreenView? circle = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
         MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null)
     {
-        // Any panel (the [E] inventory, the spell builder, the waystone screen, the anvil's recipe list or the map
+        // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
         // screen) hides the crosshair and the status row.
         var mapUp = map?.Screen.IsOpen == true;
-        var panelUp = view.IsOpen || builder?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
+        var panelUp = view.IsOpen || circle?.IsOpen == true || waystone?.IsOpen == true || forge?.IsOpen == true
                       || sideConfig?.IsOpen == true || baitMenu?.IsOpen == true || mapUp;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize, UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
@@ -203,13 +204,13 @@ internal sealed class UiPasses
         _owner.Ui.Panel.DrawDragTrail(view.Trail);
         if (view.Drag is { Lifted: true } drag && liftedPointer is { } pointer)
             _owner.Ui.Panel.DrawDraggedRow(drag.Id, pointer, heading, time);
-        if (builder != null)
+        if (circle != null)
         {
-            builder.Transition.Step(builder.IsOpen, time);
-            if (builder.IsOpen || builder.Transition.Visible)
+            circle.Transition.Step(circle.IsOpen, time);
+            if (circle.IsOpen || circle.Transition.Visible)
             {
-                _owner.Ui.SetOverlay(new Vector2(0f, builder.Transition.SlideY), builder.Transition.Alpha);
-                _owner.Ui.SpellBuilder.DrawSpellBuilder(inventory, builder, time);
+                _owner.Ui.SetOverlay(new Vector2(0f, circle.Transition.SlideY), circle.Transition.Alpha);
+                _owner.Ui.CircleScreen.Draw(circle, inventory, time);
                 _owner.Ui.ClearOverlay();
             }
         }
@@ -283,15 +284,16 @@ internal sealed class UiPasses
 
     /// <summary>
     /// The Arcanum's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
-    /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the prompt under the crosshair
+    /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the "spell discovered" flourish, the prompt under the crosshair
     /// (<paramref name="showPrompt"/>: no screen is up) and the open menu.
     /// </summary>
     internal void RenderBook(IWindow window, BookScans scans, BookMenuView menu, Inventory inventory, bool drawHud,
-        bool showPrompt, double time)
+        bool showPrompt, double time, SpellDiscoveries discoveries)
     {
         var sketches = _owner.Players.BookPages.Sketches;
         var wanted = sketches.TryTakeRequest(out var target);
-        if (!wanted && (!drawHud || (!menu.IsOpen && scans.Learned.Current == null && scans.Hold.Candidate == null))) return;
+        if (!wanted && (!drawHud || (!menu.IsOpen && scans.Learned.Current == null && scans.Hold.Candidate == null
+                                     && discoveries.Current == null))) return;
         var windowSize = new Vector2(window.Size.X, window.Size.Y);
         _owner.Ui.Begin(window.Size, window.FramebufferSize,
             UiCanvas.EffectiveScale(GameSettings.RequestedGuiScale, windowSize, UiCanvas.ReferenceSize));
@@ -305,6 +307,7 @@ internal sealed class UiPasses
             if (showPrompt && !menu.IsOpen) _owner.Ui.BookHud.DrawPrompt(scans.Hold);
             if (menu.IsOpen) _owner.Ui.BookMenu.Draw(menu, inventory, (float)time);
             _owner.Ui.BookHud.DrawLearned(scans.Learned);
+            _owner.Ui.Discovery.Draw(discoveries, inventory.Arcana, (float)time);
         }
         _owner.Ui.End();
         Units.InvalidateTextureUnits();

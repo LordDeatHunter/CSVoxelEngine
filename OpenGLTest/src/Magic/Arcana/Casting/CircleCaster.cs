@@ -102,25 +102,8 @@ internal sealed class CircleCaster
         Board.Post(_bodies);
     }
 
-    /// <summary>
-    /// Scenario and test seam: casts <paramref name="circle"/> along the local player's aim without a staff slot,
-    /// mana or discovery; it leaves the tip of a staff in hand, else the eye. False when the circle has no heart or
-    /// this world runs no forms.
-    /// </summary>
-    internal bool TestCast(SpellCircle circle, float seconds = 0f)
-    {
-        if (_forms == null || !CircleCompiler.TryCompile(circle, out var reading, out _)) return false;
-        var context = _world.LocalPlayer.LocalContext();
-        var cast = new CircleCast(context, null!, 0, reading, context.Eye, context.Forward, false)
-        {
-            Tip = _world.StaffTips.Local(),
-        };
-        SpellForms.Of(reading.Form.Form).Cast(Aimed(cast, _forms, seconds));
-        return true;
-    }
-
     // The cast as its form receives it: aimed from the eye, leaving the tip
-    private FormCast Aimed(in CircleCast cast, FormWorld forms, float? seconds = null)
+    private FormCast Aimed(in CircleCast cast, FormWorld forms)
     {
         var reading = cast.Reading;
         var range = MathF.Max(reading.Reach, CircleCastConfig.MinAimBlocks);
@@ -136,7 +119,7 @@ internal sealed class CircleCaster
             Target = aim.Target,
             FromTip = aim.FromTip,
             Continuing = cast.Continuing,
-            Seconds = seconds ?? (reading.Held ? SpellConfig.ChannelTickSeconds : 0f),
+            Seconds = reading.Held ? SpellConfig.ChannelTickSeconds : 0f,
         };
     }
 

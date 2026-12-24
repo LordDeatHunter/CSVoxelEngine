@@ -533,21 +533,22 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
-            case "spellbuilder":
-                RunUi("spellbuilder", u => u.SetSpellBuilderOpen(step.On));
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spellbuilder {(step.On ? "open" : "closed")}");
+            case "circle":
+                RunUi("circle", u => u.SetCircleOpen(step.On, step.Slot > 0 ? step.Slot - 1 : null));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} circle {(step.On ? "open" : "closed")}");
                 Advance();
                 break;
 
-            case "rune":
-                RunUi("rune", u => u.SocketRune(step.Text!));
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} rune {step.Text}");
+            case "learn":
+                RunUi("learn", u => u.LearnAspect(step.Text!));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} learn {step.Text}");
                 Advance();
                 break;
 
-            case "spellstage":
-                RunUi("spellstage", u => u.SelectSpellStage(step.Slot - 1));
-                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} spellstage {step.Slot}");
+            case "orb":
+                // Slot 0 is the first free place, 1 the heart, 2 to 5 the ring
+                RunUi("orb", u => u.PlaceOrb(step.Text!, step.Slot == 0 ? null : step.Slot - 2));
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} orb {step.Text}");
                 Advance();
                 break;
 

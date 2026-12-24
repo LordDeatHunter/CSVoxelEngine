@@ -35,7 +35,8 @@ void main() {
 
     if (uAdditive == 1) {
         float alpha = fTint.a * (1.0 - f);
-        FragColor = vec4(col * 1.3, alpha);
+        // Many puffs overlap in a stream, so each adds only part of its light
+        FragColor = vec4(col, alpha * 0.6);
         FragGlow = vec4(col * uGlow, alpha);
     } else {
         FragColor = vec4(mix(col, uFogColor, f), fTint.a);

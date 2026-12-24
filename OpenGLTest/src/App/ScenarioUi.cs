@@ -146,32 +146,39 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         map.View.Hover = canvasPoint;
     }
 
-    public void SetSpellBuilderOpen(bool open)
+    public void SetCircleOpen(bool open, int? slot)
     {
-        var world = RequirePlaying("spellbuilder");
+        var world = RequirePlaying("circle");
         if (open && !HeldStaff.TryGet(world.Inventory, out _, out _))
-            throw new InvalidOperationException("opening the spell builder needs a staff in hand (give one first).");
+            throw new InvalidOperationException("opening the circle screen needs a staff in hand (give one first).");
         arcanaInput.SetOpen(open);
+        if (open && slot is { } shown && !arcanaInput.SelectSlot(world, shown))
+            throw new InvalidOperationException($"the held staff has no slot {shown + 1}.");
     }
 
-    public void SocketRune(string key)
+    public void LearnAspect(string aspect)
     {
-        RequirePlaying("rune");
-        if (!arcanaInput.SocketRune(key))
-            throw new InvalidOperationException($"'{key}' is no spell part, or the spell builder is not open.");
+        var world = RequirePlaying("learn");
+        if (ArcanaRegistry.Catalog.TryGet(aspect) is not { } found)
+            throw new InvalidOperationException($"'{aspect}' is no aspect.");
+        var study = world.Inventory.Arcana.Export();
+        study.Learned.Add(ArcanaKeys.AspectKey(found, 1));
+        world.Inventory.Arcana.Import(study);
     }
 
-    public void SelectSpellStage(int stage)
+    public void PlaceOrb(string aspect, int? place)
     {
-        RequirePlaying("spellstage");
-        arcanaInput.SelectStage(stage);
+        var world = RequirePlaying("orb");
+        if (!arcanaInput.PlaceOrb(world, aspect, place))
+            throw new InvalidOperationException(
+                $"the circle screen refused an orb of '{aspect}' (not open, no such aspect, not learned, or a closed or full place).");
     }
 
     public void BindSpell()
     {
         var world = RequirePlaying("bind");
         if (!arcanaInput.Bind(world))
-            throw new InvalidOperationException("the spell builder refused the bind (an invalid spell, an unknown rune or a missing reagent).");
+            throw new InvalidOperationException("the circle screen refused the bind (see the note's missing lines).");
     }
 
     public void SetCodexOpen(bool open)

@@ -4,7 +4,6 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.Groups;
 using VoxelEngine.UI.SideConfig;
-using VoxelEngine.UI.SpellBuilder;
 using VoxelEngine.UI.Waystone;
 using VoxelEngine.UI.Widgets;
 using Xunit;
@@ -35,8 +34,6 @@ public sealed class StationTextFitTests
         yield return ("JOIN", GroupLayout.JoinButton(screen));
         yield return ("LEAVE GROUP", GroupLayout.LeaveButton(screen));
         yield return ("CLOSE", GroupLayout.CloseButton(screen));
-        yield return ("BIND", SpellBuilderLayout.BindRect(screen));
-        yield return ("CLEAR", SpellBuilderLayout.ClearRect(screen));
         yield return ("CLOSE", ForgeLayout.CloseButton(screen));
     }
 

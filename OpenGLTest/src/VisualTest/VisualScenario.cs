@@ -417,21 +417,33 @@ public sealed class VisualScenario
                     : throw new InvalidOperationException($"Step {index} (row) needs 'row', a 1-based row from the top of the list."),
             },
             "hover" => ReadHover(element, index),
-            "spellbuilder" => new VisualStep { Op = "spellbuilder", On = ReadOpen(element) },
-            "codex" => new VisualStep { Op = "codex", On = ReadOpen(element) },
-            "rune" => new VisualStep
+            "circle" => new VisualStep
             {
-                Op = "rune",
-                Text = element.TryGetProperty("part", out var runePart) && !string.IsNullOrWhiteSpace(runePart.GetString())
-                    ? runePart.GetString()!.Trim()
-                    : throw new InvalidOperationException($"Step {index} (rune) needs 'part', a spell part key such as element/fire."),
+                Op = "circle",
+                On = ReadOpen(element),
+                Slot = element.TryGetProperty("slot", out var circleSlot) && circleSlot.TryGetInt32(out var shownSlot) && shownSlot >= 1
+                    ? shownSlot
+                    : 0,
             },
-            "spellstage" => new VisualStep
+            "codex" => new VisualStep { Op = "codex", On = ReadOpen(element) },
+            "learn" => new VisualStep
             {
-                Op = "spellstage",
-                Slot = element.TryGetProperty("stage", out var stageElement) && stageElement.TryGetInt32(out var stageNumber) && stageNumber >= 1
-                    ? stageNumber
-                    : throw new InvalidOperationException($"Step {index} (spellstage) needs 'stage', a 1-based stage of the spell."),
+                Op = "learn",
+                Text = element.TryGetProperty("aspect", out var learnAspect) && !string.IsNullOrWhiteSpace(learnAspect.GetString())
+                    ? learnAspect.GetString()!.Trim()
+                    : throw new InvalidOperationException($"Step {index} (learn) needs 'aspect', an aspect id such as fire."),
+            },
+            "orb" => new VisualStep
+            {
+                Op = "orb",
+                Text = element.TryGetProperty("aspect", out var orbAspect) && !string.IsNullOrWhiteSpace(orbAspect.GetString())
+                    ? orbAspect.GetString()!.Trim()
+                    : throw new InvalidOperationException($"Step {index} (orb) needs 'aspect', an aspect id such as fire."),
+                // 0 the first free place, 1 the heart, 2 to 5 the ring places 1 to 4
+                Slot = !element.TryGetProperty("place", out var orbPlace) ? 0
+                    : orbPlace.ValueKind == JsonValueKind.String && orbPlace.GetString() == "heart" ? 1
+                    : orbPlace.TryGetInt32(out var ringPlace) && ringPlace is >= 1 and <= 4 ? ringPlace + 1
+                    : throw new InvalidOperationException($"Step {index} (orb): 'place' is \"heart\" or a ring place 1 to 4."),
             },
             "bind" => new VisualStep { Op = "bind" },
             "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
@@ -556,6 +568,7 @@ public sealed class VisualScenario
                 Yaw = ReadOptionalFloat(element, "yaw"),
                 Pitch = ReadOptionalFloat(element, "pitch"),
                 Parts = element.TryGetProperty("parts", out _) ? ReadCast(element, index).Parts : [],
+                Text = element.TryGetProperty("circle", out var channelCircle) ? channelCircle.GetString() : null,
                 Shots = Math.Max(0, ReadInt(element, "shots")),
                 ShotAt = ReadOptionalFloat(element, "shotAt") ?? 0f,
                 ShotName = element.TryGetProperty("name", out var channelName) ? channelName.GetString() ?? "shot" : "shot",
@@ -568,7 +581,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, rune, spellstage, bind, view, player, select, panel, tab, search, row, hover, spellbuilder, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark or screenshot."),
         };
     }
 
@@ -830,7 +843,7 @@ public sealed class VisualScenario
     // The sides in SideRoles.Faces order, as a sideconfig step names them
     private static readonly string[] SideNames = ["north", "south", "west", "east", "up", "down"];
 
-    // "open" defaults to true, so a bare panel or spellbuilder step opens it.
+    // "open" defaults to true, so a bare panel or circle step opens it.
     private static bool ReadOpen(JsonElement element) =>
         !element.TryGetProperty("open", out var open) || open.GetBoolean();
 

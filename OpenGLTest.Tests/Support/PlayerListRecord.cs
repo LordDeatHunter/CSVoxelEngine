@@ -1,0 +1,44 @@
+using System.Collections.Generic;
+using VoxelEngine.Magic.Channels;
+using VoxelEngine.Networking;
+
+namespace VoxelEngine.Tests.Support;
+
+/// <summary>One player of a <see cref="NetMessage.PlayerList"/> as a loopback test reads it: the fields the tests ask
+/// about, in the record shape <c>PlayerSessions.BroadcastPlayerList</c> writes.</summary>
+internal readonly record struct PlayerListRecord(string Name, NetPlayerFlags Flags, NetPlayerAction Action, bool Dead,
+    byte Effects, ushort Bait, (int X, int Y, int Z)? Pour, byte Ledge, StaffLook Staff)
+{
+    /// <summary>Reads a whole player list, the reader standing just past the message byte.</summary>
+    public static List<PlayerListRecord> ReadAll(PacketReader reader)
+    {
+        var count = reader.ReadInt();
+        var records = new List<PlayerListRecord>(count);
+        for (var i = 0; i < count; i++)
+        {
+            reader.ReadInt();
+            var name = reader.ReadString();
+            reader.ReadVector3();
+            reader.ReadFloat();
+            reader.ReadFloat();
+            var flags = (NetPlayerFlags)reader.ReadByte();
+            var action = (NetPlayerAction)reader.ReadByte();
+            reader.ReadByte();
+            for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
+                reader.ReadId();
+            reader.ReadId();
+            reader.ReadBool();
+            reader.ReadId();
+            reader.ReadBool();
+            var dead = reader.ReadBool();
+            var effects = reader.ReadByte();
+            var bait = reader.ReadId();
+            reader.ReadMaterial();
+            reader.ReadByte();
+            (int X, int Y, int Z)? pour = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
+            var ledge = reader.ReadByte();
+            records.Add(new PlayerListRecord(name, flags, action, dead, effects, bait, pour, ledge, StaffLookCodec.Read(reader)));
+        }
+        return records;
+    }
+}

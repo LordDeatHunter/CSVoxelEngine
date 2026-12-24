@@ -16,7 +16,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
-using VoxelEngine.UI.SpellBuilder;
+using VoxelEngine.UI.Circle;
 using VoxelEngine.UI.Waystone;
 using VoxelEngine.VisualTest;
 using VoxelEngine.WorldGen;
@@ -72,7 +72,7 @@ public static class Program
     private static HostTarget pendingHost;
     private static HostSession hosting = null!;
     private static readonly InventoryView inventoryView = new();
-    private static readonly SpellBuilderView spellBuilderView = new();
+    private static readonly CircleScreenView circleScreenView = new();
     private static readonly CodexView codexView = new();
     private static readonly WaystoneView waystoneView = new();
     private static readonly ChatView chatView = new();
@@ -165,7 +165,7 @@ public static class Program
         loadingCover = new LoadingCover(loadingView, renderManager);
         session = new ClientSession(windowManager, inputManager, renderManager, sfx, loadingView, chatView, diagnostics);
         panelInput = new InventoryPanelInput(inputManager, renderManager, inventoryView, pauseMenuView, session);
-        arcanaInput = new ArcanaInput(inputManager, renderManager, spellBuilderView, codexView, session);
+        arcanaInput = new ArcanaInput(inputManager, renderManager, circleScreenView, codexView, session);
         waystoneInput = new WaystoneInput(inputManager, renderManager, waystoneView, session);
         chatInput = new ChatInput(chatView, session, inputManager);
         menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
@@ -482,7 +482,7 @@ public static class Program
         pauseMenuView.Page = PauseMenuPage.Closed;
         settingsMenuView.DragRow = null;
         inventoryView.ResetForNewWorld();
-        spellBuilderView.ResetForNewWorld();
+        circleScreenView.Reset();
         codexView.ResetForNewWorld();
         waystoneView.ResetForNewWorld();
         chatView.Reset();
@@ -692,11 +692,11 @@ public static class Program
         if (!hideHud)
             world.Renderer.RenderUI(renderManager, inventoryView,
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
-                showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, builder: spellBuilderView, waystone: waystoneView, forge: gameplay.Forge.View,
+                showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, circle: circleScreenView, waystone: waystoneView, forge: gameplay.Forge.View,
                 mapScreen: gameplay.Map.View, codex: codexView, sideConfig: gameplay.SideConfig.View,
                 baitMenu: gameplay.Fishing.Menu);
         renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
-            !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time);
+            !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time, world.Circles.Flourish);
         // The quest book covers the world and the HUD; its toast card rides the HUD's corner
         if (!hideHud)
             renderManager.UiPasses.RenderQuests(windowManager.Window, gameplay.QuestBook.View, world.LocalPlayer.Quests,

@@ -77,14 +77,16 @@ internal static class HeldStaff
 
     /// <summary>
     /// Unbinds <paramref name="slot"/> of the held staff. False, changing nothing, without a staff, for a
-    /// slot the staff does not have, or for a slot that holds no recipe.
+    /// slot the staff does not have, or for a slot that holds neither a recipe nor a spell circle.
     /// </summary>
     public static bool TryClear(Inventory inventory, int slot)
     {
         if (!TryGet(inventory, out var staff, out var stack) || slot < 0 || slot >= staff.Slots) return false;
         var component = stack.Get<StaffComponent>();
-        if (!component.IsBound(slot)) return false;
-        stack.Set(StaffBinding.Clear(staff, component, slot));
+        var circles = stack.Get<StaffCirclesComponent>();
+        if (!component.IsBound(slot) && circles.CircleAt(slot) == null) return false;
+        if (component.IsBound(slot)) stack.Set(StaffBinding.Clear(staff, component, slot));
+        if (circles.CircleAt(slot) != null) stack.Set(circles.With(slot, null));
         return true;
     }
 

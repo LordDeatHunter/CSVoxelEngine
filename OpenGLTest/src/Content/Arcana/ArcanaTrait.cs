@@ -12,6 +12,7 @@ public sealed class ArcanaTrait
         Id = id;
         Name = name;
         Verb = verb;
+        Mood = name.ToLowerInvariant();
         Description = description;
         Self = self;
         Cost = cost;
@@ -29,6 +30,9 @@ public sealed class ArcanaTrait
 
     /// <summary>The verb a spell's generated description uses (<c>burns</c>, <c>seeks its target</c>).</summary>
     public string Verb { get; }
+
+    /// <summary>How a spell with the trait feels in the circle screen's hint, before it was ever cast (<c>hot</c>).</summary>
+    public string Mood { get; internal set; }
 
     /// <summary>What the trait does to whatever a spell reaches, in any form.</summary>
     public string Description { get; }

@@ -788,8 +788,7 @@ public class Inventory
 
     /// <summary>
     /// Moves whenever the spell parts this inventory knows really change (never for an equal set), so
-    /// an open spell builder rebuilds its columns (<see cref="SpellBuilder.SpellBuilderView.Refresh"/>)
-    /// only then.
+    /// a screen that lists them rebuilds only then.
     /// </summary>
     public int KnownPartsVersion { get; private set; }
 

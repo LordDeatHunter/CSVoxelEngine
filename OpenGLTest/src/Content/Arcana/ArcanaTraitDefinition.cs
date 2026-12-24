@@ -5,6 +5,9 @@ public sealed class ArcanaTraitDefinition
 {
     public string? Name { get; set; }
     public string? Verb { get; set; }
+
+    /// <summary>How a spell with the trait feels before it is known (<c>hot</c>); optional, the name in lower case when absent.</summary>
+    public string? Mood { get; set; }
     public string? Description { get; set; }
     public string? Self { get; set; }
     public float? Cost { get; set; }
