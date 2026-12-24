@@ -1,0 +1,18 @@
+{
+  // The rubber tree's high, airy crown: glossy leaves, foliage tinted, placeholder art (USER_TODO.md). Its own block
+  // so the leaf-decay rule resolves the rubber tree's cluster.
+  "name": "Rubber Tree Leaves",
+  "sfx": "hit_plant",
+  "model": { "parent": "block/cube_all", "textures": { "all": "rubber_tree_leaves" } },
+  "hardness": 1,
+  "flammable": true,
+  "movementSpeed": 0.5,
+  "cutout": true,
+  "sway": true,
+  "fringe": "rubber_tree_leaves_fringe_textureless",
+  "biomeTint": { "palette": "foliage", "faces": { "all": { "tile": "rubber_tree_leaves_textureless" } } },
+  "occludes": false,
+  "castsAO": false,
+  "light": { "passes": true },
+  "loot": "rubber_tree_leaves"
+}

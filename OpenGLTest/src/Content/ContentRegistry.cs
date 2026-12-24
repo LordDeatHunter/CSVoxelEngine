@@ -363,6 +363,7 @@ public static class ContentRegistry
         ModelBakeSteps.ResolveModelTints();
         ModelBakeSteps.ResolveFringes();
         ModelBakeSteps.ResolveSplitFaces();
+        ModelBakeSteps.ResolveTapHoleTiles();
         ModelBakeSteps.ResolveSolidCasterFaces();
         ModelBakeSteps.ChainStackedSway();
 

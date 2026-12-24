@@ -27,13 +27,18 @@ internal static class TreeWoodEmitter
     /// planes, so those walls merge into the node face (<see cref="MergeWalls"/>): a straight limb's side is
     /// one quad, not three. The geometry is exactly <see cref="TreeWoodShape.GetBoxes"/>,
     /// so the hitboxes cover what is drawn. UVs are cropped (<see cref="ChunkFaceTables.CropUv"/>), so bark
-    /// keeps the atlas texel density at every thickness.
+    /// keeps the atlas texel density at every thickness. A tapped wood's hole (<see cref="TapHoles"/>, read from the cell's
+    /// world position <paramref name="world"/>) is its node face on that side drawn with the tapped tile, cropped like the
+    /// bark around it, so the cut sits on the trunk's real surface at every thickness.
     /// </summary>
     internal static void EmitTreeWood(List<Vertex> vertices, List<uint> indices, ref uint indexOffset,
         ushort[] padded, byte[] paddedState, int pIdx, byte[] sunLight, byte[] blockLight,
-        int x, int y, int z, BlockType type, Vector3 basePos)
+        int x, int y, int z, BlockType type, Vector3 basePos, (int X, int Y, int Z) world)
     {
         var state = paddedState[pIdx];
+        var holeFace = type.TapHole == null
+            ? -1
+            : TapHoles.FaceInSnapshot(type.Id, state, world.X, world.Y, world.Z, padded, paddedState, pIdx);
         Span<ushort> nbIds = stackalloc ushort[6];
         Span<byte> nbStates = stackalloc byte[6];
         Span<FaceLight> lights = stackalloc FaceLight[6];
@@ -66,9 +71,10 @@ internal static class TreeWoodEmitter
         {
             // A tube or plug as wide as the node continues its face, so that face is its mouth
             if (tubeHalves[face] >= half) continue;
-            var tile = face == 4 ? type.Top : face == 5 ? type.Bottom : type.Side;
+            var tile = face == holeFace ? type.TapHole!.Tile : face == 4 ? type.Top : face == 5 ? type.Bottom : type.Side;
             var min = nodeMin;
             var max = nodeMax;
+            // The hole's face keeps to the node: the tubes above and below go on in plain bark
             if (tile == type.Side && lights[face].IsLinear())
                 MergeWalls(face, half, tubeHalves, mergedWalls, ref min, ref max);
             ChunkMesher.EmitBoxFace(vertices, indices, ref indexOffset, basePos, min, max, face,

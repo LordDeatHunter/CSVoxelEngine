@@ -1,0 +1,34 @@
+{
+  // The rubber tree's trunk: tree_wood like every log, on placeholder art (USER_TODO.md). A mature trunk shows tap
+  // holes (wood.tapHole): on some trunk cells at least minThickness thick, one side wears the tapped tile, and a sap
+  // extractor drains latex from that side (Simulation/Tapping). The holes are a pure function of the cell and its
+  // wood state, so the block stays one id and fells, chops, decays and drops as plain rubber wood.
+  "name": "Rubber Log",
+  "model": {
+    "parent": "block/cube_column",
+    "textures": { "end": "rubber_log_top", "side": "rubber_log_side" }
+  },
+  "hardness": 22,
+  "renderer": "tree_wood",
+  "axisFromFace": true,
+  "sfx": "hit_wood",
+  "requiresTool": true,
+  "tools": { "axe": 1 },
+  // The cut face its halves show while an axe splits it on a stump: the pale oak inner wood
+  "splitFace": "hollow_oak_log_inner",
+  "wood": {
+    "stump": "block/rubber_stump",
+    "split": "log_split",
+    "tipHardness": 0.25,
+    "handMaxThickness": 4,
+    "loot": [ { "minThickness": 0, "loot": "wood" }, { "minThickness": 7, "loot": "self" } ],
+    "tapHole": {
+      "tile": "rubber_log_tapped",
+      "minThickness": 6,
+      "chance": 0.4,
+      "capacityMl": 200,
+      "refillSeconds": 2400,
+      "liquid": "latex"
+    }
+  }
+}

@@ -28,7 +28,8 @@
     "profiles": ["Dynamic"],
     "biomes": ["jungle"],
     "density": 0.13,
-    "dynamicWeight": 1,
+    // 0.94 with the rubber tree's 0.06: the row's total stays 1.14, so the giant keeps its share
+    "dynamicWeight": 0.94,
     "spacing": 2,
     "maxSlope": 3,
     "minSoil": 2,

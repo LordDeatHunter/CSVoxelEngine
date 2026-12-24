@@ -1,0 +1,7 @@
+{
+  // A rubber tree leaf's drop (assets/data/loot/rubber_tree_leaves.json). Placeholder sprite (USER_TODO.md).
+  "name": "Rubber Tree Seed",
+  "description": "Right-click the ground to plant a rubber tree.",
+  "texture": "assets/textures/items/rubber_tree_seed.png",
+  "use": { "action": "plant_tree", "tree": "rubber_tree" }
+}

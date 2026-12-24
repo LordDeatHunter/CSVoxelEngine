@@ -1,0 +1,10 @@
+{
+  // Latex: the milky sap a sap extractor drains from a rubber tree's tap hole (Simulation/Tapping). A liquid material
+  // like the molten metals (it lives only in a vessel or a filling mold), but not hot: it does not glow, a kiln and a
+  // smeltery never take it, and a vessel that is not heatproof (the bucket) carries it. Poured over a fired ingot mold
+  // it sets into a rubber bar (recipes/cast/rubber_bar.json).
+  "name": "Latex",
+  "texture": "latex_still",
+  "color": [255, 255, 255],
+  "hot": false
+}

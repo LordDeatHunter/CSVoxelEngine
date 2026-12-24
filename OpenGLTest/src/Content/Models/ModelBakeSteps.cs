@@ -95,6 +95,24 @@ internal static class ModelBakeSteps
         }
     }
 
+    /// <summary>Resolves each tapped wood's <c>wood.tapHole.tile</c> (<see cref="TapHoleProfile.Tile"/>).</summary>
+    internal static void ResolveTapHoleTiles()
+    {
+        foreach (var type in BlockType.ById)
+        {
+            if (type?.TapHole is not { } hole) continue;
+            try
+            {
+                hole.Tile = TextureAtlas.TileOf(hole.TileName);
+            }
+            catch (KeyNotFoundException e)
+            {
+                throw new InvalidOperationException(
+                    $"Block '{type.Name}' wood.tapHole names texture '{hole.TileName}', which is not an atlas tile.", e);
+            }
+        }
+    }
+
     /// <summary>
     /// Resolves each splittable log's <c>splitFace</c> tile (<see cref="BlockType.SplitFaceTile"/>), the cut face its
     /// halves show on a stump. A block that splits must name one and a block that does not must not.

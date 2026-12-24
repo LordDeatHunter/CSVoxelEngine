@@ -151,7 +151,7 @@ internal ref struct VoxelEmitter
                 }
 
                 TreeWoodEmitter.EmitTreeWood(Vertices, Indices, ref IndexOffset, padded, paddedState, pIdx, sunLight, blockLight,
-                    x, y, z, type, basePos);
+                    x, y, z, type, basePos, (worldX0 + x, worldY0 + y, worldZ0 + z));
                 return;
             }
 
