@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
 
 namespace VoxelEngine.VisualTest;
 
@@ -59,9 +60,16 @@ internal sealed class ScenarioChannel
         _fromYaw = world.Camera.Yaw;
         _fromPitch = world.Camera.Pitch;
         Log.WriteLine($"[visual] {index + 1}/{scenario.Steps.Count} channel {step.Seconds}s");
+        var slot = HeldStaff.SelectedSlot(world.Inventory);
+        if (step.Text is { } text)
+        {
+            if (!SpellCircle.TryParse(text, out var circle) || slot < 0
+                || HeldCircles.TryBind(world.Inventory, slot, circle, creative: true) != CircleVerdict.Ok)
+                throw new InvalidOperationException($"Step {index + 1} (channel): the circle '{text}' does not bind to the held staff.");
+            return;
+        }
         if (step.Parts.Length == 0) return;
 
-        var slot = HeldStaff.SelectedSlot(world.Inventory);
         if (!SpellDesign.TryParse(step.Parts, out _, out var missing))
             throw new InvalidOperationException($"Step {index + 1} (channel): no spell part '{missing}'.");
         if (slot < 0 || !HeldStaff.TryBind(world.Inventory, slot, step.Parts, creative: true))

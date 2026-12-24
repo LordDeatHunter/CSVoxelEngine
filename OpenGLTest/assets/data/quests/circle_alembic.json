@@ -1,0 +1,10 @@
+{
+  "title": "The Alembic",
+  "description": "Craft an alembic and set it against a lit boiler with water. What you feed it smelts into the gas of its aspects, layered in the glass.",
+  "icon": "block/alembic",
+  "pos": [17, 3.5],
+  "parents": ["circle_learn"],
+  "requirements": [
+    { "type": "craft", "item": "block/alembic" }
+  ]
+}

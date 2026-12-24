@@ -289,8 +289,16 @@ internal sealed class PlayerSessions
     {
         foreach (var player in _state.PlayerList)
         {
-            if ((player.StudyDirty || player.StudySentVersion != player.Inventory.Arcana.Version)
-                && _state.Clients.TryGetValue(player.Id, out var client))
+            if (!_state.Clients.TryGetValue(player.Id, out var client)) continue;
+            // The news of a first cast goes ahead of the study that holds it
+            foreach (var key in player.Discoveries)
+            {
+                using var writer = new PacketWriter(NetMessage.SpellDiscovered);
+                writer.Write(key);
+                client.Send(writer.ToArray());
+            }
+            player.Discoveries.Clear();
+            if (player.StudyDirty || player.StudySentVersion != player.Inventory.Arcana.Version)
                 SendStudy(client, player);
         }
     }

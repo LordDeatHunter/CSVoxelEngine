@@ -83,6 +83,7 @@ internal sealed class IntentReplay
                     if (intent.Action == NetInventoryAction.Craft)
                         CraftingStations.Refresh(player.Inventory.NearStations, _state.World.GetChunkManager(), player.Position);
                     accepted = InventoryIntentRules.Apply(player.Inventory, intent, player.Creative);
+                    if (accepted && intent.Action == NetInventoryAction.BindCircle) player.Quests.OnCircleBound();
                     break;
             }
         }

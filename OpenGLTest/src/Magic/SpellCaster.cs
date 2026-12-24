@@ -2,13 +2,15 @@ using System;
 using System.Numerics;
 using VoxelEngine.Config;
 using VoxelEngine.Content.Spells;
+using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 
 namespace VoxelEngine.Magic;
 
 /// <summary>
-/// The one seam every cast passes, owned by <see cref="World"/>; main thread only. It adds the
+/// The one seam every cast passes, owned by <see cref="World"/>; main thread only. A slot that holds a spell circle
+/// goes on to <see cref="CircleCaster"/>; for an old spell it adds the
 /// playing gate to <see cref="CastRules"/> and fires the <see cref="Effect"/> hook for an accepted
 /// cast (or backfires a fizzle), then the cosmetic <see cref="Feedback"/> hook. A client only predicts:
 /// it checks and paces, never spends mana and never fires the effect, so a client never edits a cell or
@@ -51,6 +53,9 @@ internal sealed class SpellCaster
     internal CastVerdict CastFor(PlayerContext player, int slot, CastPacing pacing, double now, double slackSeconds)
     {
         if (!_world.IsPlaying) return CastVerdict.NotPlaying;
+        // A slot that holds a spell circle is the circle caster's; the pace is shared
+        if (CircleCastRules.HoldsCircle(player.Inventory, slot))
+            return _world.Circles.CastFor(player, slot, pacing, now, slackSeconds);
         var verdict = CastRules.TryCast(player, slot, pacing, now, slackSeconds, spend: !_clientMode, out var cast);
         if (verdict != CastVerdict.Cast)
         {

@@ -21,6 +21,10 @@ namespace VoxelEngine.Magic;
 public readonly record struct SpellFx(SpellFxKind Kind, Vector3 From, Vector3 To, float Size, float Speed,
     Vector3 ColorSrgb, int ExceptPlayerId = 0, int CasterId = 0)
 {
+    /// <summary>The sprite a landing plays over its sparks (<see cref="Arcana.Casting.SpellLook"/>: a circle's impact
+    /// strip, <see cref="Size"/> blocks across); 0 for none, which is every effect of the old spells.</summary>
+    public byte Sprite { get; init; }
+
     public static SpellFx Bolt(Vector3 origin, Vector3 direction, float speed, float range, Vector3 colorSrgb,
         int exceptPlayerId = 0, int casterId = 0) =>
         new(SpellFxKind.Bolt, origin, direction, range, speed, colorSrgb, exceptPlayerId, casterId);

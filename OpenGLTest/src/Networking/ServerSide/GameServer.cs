@@ -108,6 +108,12 @@ public sealed class GameServer : IDisposable
         _groups = new GroupSessions(_state);
         _sessions.PlayerLeft = player => _groups.OnLeft(player.Name);
         _state.World.ServerPlayers = _state.PlayerList;
+        // A first cast is the caster's own news: its client alone hears of it
+        _state.World.Circles.Discovered = (caster, reading) =>
+        {
+            foreach (var player in _state.PlayerList)
+                if (ReferenceEquals(player.Context, caster)) player.Discoveries.Add(reading.Key);
+        };
     }
 
     public int Port { get; }
@@ -197,6 +203,7 @@ public sealed class GameServer : IDisposable
         _broadcasts.BroadcastFells();
         _broadcasts.BroadcastSounds();
         _broadcasts.BroadcastSpellFx();
+        _broadcasts.BroadcastSpellBodies();
         _broadcasts.BroadcastPickups();
         // The groups share their members' quests and towers first, so what they caught up on goes out below
         _groups.Tick();

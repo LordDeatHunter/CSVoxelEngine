@@ -249,34 +249,18 @@ public sealed class GameServerTests : IDisposable
                     }
                     case NetMessage.PlayerList:
                     {
-                        // The record shape PlayerSessions.BroadcastPlayerList writes
-                        var count = reader.ReadInt();
                         ListedStaff.Clear();
                         PlayerLists++;
-                        for (var i = 0; i < count; i++)
+                        foreach (var listed in PlayerListRecord.ReadAll(reader))
                         {
-                            reader.ReadInt();
-                            var name = reader.ReadString();
-                            reader.ReadVector3();
-                            reader.ReadFloat();
-                            reader.ReadFloat();
-                            ListedFlags[name] = (NetPlayerFlags)reader.ReadByte();
-                            ListedActions[name] = (NetPlayerAction)reader.ReadByte();
-                            reader.ReadByte();
-                            for (var slot = 0; slot < GearConfig.ArmorSlotCount; slot++)
-                                reader.ReadId();
-                            reader.ReadId();
-                            reader.ReadBool();
-                            reader.ReadId();
-                            reader.ReadBool();
-                            ListedDead[name] = reader.ReadBool();
-                            ListedEffects[name] = reader.ReadByte();
-                            ListedBait[name] = reader.ReadId();
-                            reader.ReadMaterial();
-                            reader.ReadByte();
-                            ListedPour[name] = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
-                            ListedLedge[name] = reader.ReadByte();
-                            ListedStaff[name] = StaffLookCodec.Read(reader);
+                            ListedFlags[listed.Name] = listed.Flags;
+                            ListedActions[listed.Name] = listed.Action;
+                            ListedDead[listed.Name] = listed.Dead;
+                            ListedEffects[listed.Name] = listed.Effects;
+                            ListedBait[listed.Name] = listed.Bait;
+                            ListedPour[listed.Name] = listed.Pour;
+                            ListedLedge[listed.Name] = listed.Ledge;
+                            ListedStaff[listed.Name] = listed.Staff;
                         }
                         break;
                     }

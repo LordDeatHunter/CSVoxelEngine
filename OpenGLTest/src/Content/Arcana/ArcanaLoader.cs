@@ -76,6 +76,7 @@ internal static class ArcanaLoader
                 throw new InvalidOperationException($"Arcana trait '{id}' in '{path}' has cost {t.Cost}; expected above 0.");
             traits[id] = new ArcanaTrait(id, t.Name!, t.Verb!, t.Description!, t.Self!, cost,
                 Share(t.Power, id, path), Share(t.Reach, id, path), Share(t.Size, id, path), Share(t.Duration, id, path));
+            if (!Blank(t.Mood)) traits[id].Mood = t.Mood!.Trim();
         }
         return traits;
     }

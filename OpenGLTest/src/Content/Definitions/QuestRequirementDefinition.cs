@@ -4,7 +4,8 @@ namespace VoxelEngine.Content.Definitions;
 public sealed class QuestRequirementDefinition
 {
     /// <summary><c>obtain</c>, <c>craft</c> (an item), <c>break</c>, <c>place</c> (a block), <c>kill</c> (an entity),
-    /// <c>study</c> or <c>unlock</c> (an aspect). Required.</summary>
+    /// <c>study</c> or <c>unlock</c> (an aspect), <c>learn</c>, <c>bind</c> or <c>discover</c> (the spell circles:
+    /// nothing named, only a count). Required.</summary>
     public string? Type { get; set; }
 
     /// <summary>The item (or block item) an <c>obtain</c> or <c>craft</c> requirement names.</summary>

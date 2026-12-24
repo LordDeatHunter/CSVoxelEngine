@@ -32,4 +32,7 @@ public enum CastVerdict
 
     /// <summary>The caster's mana cannot cover the cost, or the caster has no mana pool.</summary>
     NoMana,
+
+    /// <summary>A spell paid with health (blood) would take the caster's last health.</summary>
+    NoHealth,
 }

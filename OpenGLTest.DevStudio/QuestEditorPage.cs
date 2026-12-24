@@ -421,6 +421,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             _typeDropdowns[i].OpensUp = y + FieldH * (TypeLabels.Length + 1) > _screen.Y - Pad;
             _fields.Add((Rect(left + typeWidth + Gap, y, width - typeWidth - Gap, FieldH), Field.Target, i,
                 requirement.Type == "kill" ? "entity" : QuestEditorState.TakesAspect(requirement) ? "aspect"
+                    : QuestEditorState.TakesNothing(requirement) ? "no target"
                     : QuestEditorState.TakesItem(requirement) ? "item or #tag" : "block"));
             y += FieldH + Gap;
 
@@ -1174,6 +1175,7 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
     private void PickFor(string id, int index)
     {
         if (State.SelectedQuest is not { } quest || Requirement(quest, index) is not { } requirement) return;
+        if (QuestEditorState.TakesNothing(requirement)) return;
         if (QuestEditorState.TakesAspect(requirement))
         {
             var aspects = AspectRegistry.All;

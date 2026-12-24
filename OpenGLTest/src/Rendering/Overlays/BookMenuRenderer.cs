@@ -53,7 +53,7 @@ internal sealed class BookMenuRenderer : IDisposable
     private IReadOnlyList<ArcanaAspect>? _aspects;
     private List<BookLine> _notes = [];
     private (string? Aspect, int Version) _notesFor = (null, -1);
-    private (string? Key, SpellReading? Reading, string Name, string Description) _spell;
+    private (string? Key, SpellReading? Reading, string Name, string Description, string Numbers) _spell;
     private int _spellVersion = -1;
     private readonly Dictionary<string, string> _spellNames = new(StringComparer.Ordinal);
     private int _spellNamesVersion = -1;
@@ -300,7 +300,8 @@ internal sealed class BookMenuRenderer : IDisposable
         {
             _spellVersion = study.Version;
             var reading = BookMenuLists.Reading(chosen);
-            _spell = (chosen, reading, BookMenuLists.SpellName(study, chosen), reading != null ? SpellText.Description(reading) : "");
+            _spell = (chosen, reading, BookMenuLists.SpellName(study, chosen), reading != null ? SpellText.Description(reading) : "",
+                reading != null ? SpellText.Numbers(reading) : "");
         }
         if (_spell.Reading is { } spell) DrawCircle(spell.Circle, canvas, scale);
         var textTop = BookMenuLayout.Point(canvas, 0f, 84f).Y;
@@ -309,7 +310,12 @@ internal sealed class BookMenuRenderer : IDisposable
             var title = _ui.FitLine(_spell.Name, Px(BodyPx + 2f), right.Size.X);
             _ui.DrawTextCentered(title.Text, right.Center.X, textTop, title.Scale, Ink);
         }
-        Wrapped(_spell.Description, right.Left, textTop + BodyPx + 18f, right.Size.X, SmallPx, Ink);
+        var below = Wrapped(_spell.Description, right.Left, textTop + BodyPx + 18f, right.Size.X, SmallPx, Ink);
+        using (_ui.UseFont(UiFont.Body))
+        {
+            var numbers = _ui.FitLine(_spell.Numbers, Px(SmallPx), right.Size.X);
+            _ui.DrawText(numbers.Text, new Vector2(right.Left, below + 2f), numbers.Scale, Faded);
+        }
 
         if (view.Renaming)
         {

@@ -60,6 +60,10 @@ public static class InventoryIntentCodec
                     writer.Write(part);
                 break;
             }
+            case NetInventoryAction.BindCircle:
+                writer.Write(intent.Slot);
+                writer.Write(intent.Recipe ?? "");
+                break;
             case NetInventoryAction.DropSelected:
             case NetInventoryAction.DropAllSelected:
             case NetInventoryAction.SwapHands:
@@ -191,6 +195,14 @@ public static class InventoryIntentCodec
                         throw new InvalidDataException($"staff bind intent part key of {parts[i].Length} chars");
                 }
                 return InventoryIntent.BindStaffSlot(slot, parts);
+            }
+            case NetInventoryAction.BindCircle:
+            {
+                var slot = reader.ReadInt();
+                var circle = reader.ReadString();
+                if (circle.Length > MaxRecipeNameLength)
+                    throw new InvalidDataException($"circle bind intent of {circle.Length} chars");
+                return InventoryIntent.BindCircle(slot, circle);
             }
             default:
                 throw new InvalidDataException($"unknown inventory action {(byte)action}");

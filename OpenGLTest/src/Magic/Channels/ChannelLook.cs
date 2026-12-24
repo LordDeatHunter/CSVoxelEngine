@@ -13,6 +13,12 @@ namespace VoxelEngine.Magic.Channels;
 /// <param name="Range">How far it reaches, in blocks.</param>
 public readonly record struct ChannelLook(ChannelForm Form, Vector3 ColorSrgb, float Glow, float Range)
 {
+    /// <summary>A stream's cone half angle in radians; 0 for a beam.</summary>
+    public float Spread { get; init; }
+
+    /// <summary>The sprite a stream's puffs are drawn with (<see cref="Arcana.Casting.SpellLook"/>); 0 for a beam.</summary>
+    public byte Sprite { get; init; }
+
     /// <summary>Whether a channel is held at all.</summary>
     public bool IsHeld => Form != ChannelForm.None;
 

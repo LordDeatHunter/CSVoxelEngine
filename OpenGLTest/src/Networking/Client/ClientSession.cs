@@ -8,6 +8,7 @@ using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Juice;
 using VoxelEngine.Magic;
+using VoxelEngine.Magic.Arcana;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Ledge;
@@ -60,6 +61,7 @@ internal sealed class ClientSession
     private readonly List<WaystoneNetRow> waystoneRowsScratch = new();
     private readonly List<SoundEvent> soundsScratch = new();
     private readonly List<SpellFx> spellFxScratch = new();
+    private readonly List<Magic.Arcana.Casting.SpellBodyView> spellBodiesScratch = new();
     private readonly List<PickupFx> pickupFxScratch = new();
     // What this client predicted and the server has not answered yet; one per connection
     private ClientPrediction prediction = new();
@@ -577,6 +579,19 @@ internal sealed class ClientSession
             case NetMessage.ArcanaStudy:
                 w.Inventory.Arcana.Import(ArcanaStudyCodec.Decode(reader.ReadBytes()));
                 break;
+            // This player's first cast of a spell: the flourish, and the mirror knows it until the study follows
+            case NetMessage.SpellDiscovered:
+                if (SpellCircle.TryParse(reader.ReadString(), out var discovered)
+                    && CircleCompiler.TryCompile(discovered, out var discoveredReading, out _))
+                {
+                    w.Inventory.Arcana.Discover(discoveredReading);
+                    w.Circles.Flourish.Show(discoveredReading);
+                }
+                break;
+            case NetMessage.SpellBodies:
+                SpellBodiesCodec.Read(reader, spellBodiesScratch);
+                w.Circles.Board.Mirror(spellBodiesScratch);
+                break;
             case NetMessage.GroupState:
                 Group.Apply(GroupNetCodec.ReadState(reader));
                 break;
@@ -692,7 +707,7 @@ internal sealed class ClientSession
                 sfx?.PlayUi(SfxLibrary.ThrowGroup);
                 break;
             case NetInventoryAction.MoveSlot or NetInventoryAction.ClearSlot or NetInventoryAction.SwapHands
-                or NetInventoryAction.BindStaffSlot or NetInventoryAction.ClearStaffSlot:
+                or NetInventoryAction.BindStaffSlot or NetInventoryAction.ClearStaffSlot or NetInventoryAction.BindCircle:
                 sfx?.PlayUi(SfxLibrary.UiClickGroup);
                 break;
         }

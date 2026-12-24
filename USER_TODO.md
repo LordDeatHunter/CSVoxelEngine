@@ -583,6 +583,15 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   delete the map from the generator. Keep: 32x32, the shared glass shell at the same place (22-texel disc centered
   on the sprite; two texels higher on the greater orbs, in a brass setting that leaves the interior clear), a mask per filled orb that is
   white only on what glows, and the fill frames registered on `orb_empty.png` with the glint left clear.
+- [ ] **Circle screen** - `textures/arcana/circle/table.png` (608x344: the slate table with the orb pack's wells
+  on the left, the brass circle with its heart and four ring seats in the middle, the staff slot tray under it and
+  the paper note on the right), `slot.png` (58x60: one staff slot's frame and well) and `closed.png` (44x44: the brass
+  shutter over a ring place the staff lacks), all written by `tools/generate-circle-screen-art.py` in the spell
+  dial's slate, brass and teal and the Arcanum's paper and ink. Redraw them by hand and delete the generator. Keep:
+  the three canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
+  wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
+  texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
+  seats, wells and note left plain: the orbs, arcs, glows, shutters and text are drawn over them by the game.
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
   `gas_top.png`, `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py` (noise
   fields from `tools/arcana-fx-src/`). Replace a strip with drawn frames and take it out of the generator's tables.

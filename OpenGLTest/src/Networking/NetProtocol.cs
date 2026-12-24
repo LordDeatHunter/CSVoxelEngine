@@ -147,6 +147,13 @@ public enum NetMessage : byte
     /// <summary>Client to server: <c>(string key, string name)</c>, the player's own name for a discovered spell
     /// (<see cref="ArcanaStudyCodec.ReadRename"/>; a blank name clears it). Answered with a fresh <see cref="ArcanaStudy"/>.</summary>
     ArcanaRename = 100,
+    /// <summary>Server to one client: <c>(string key)</c>, the spell that player just cast for the first time
+    /// (<see cref="Magic.Arcana.CircleKey"/>): its client shows the flourish; the study that holds it follows as
+    /// <see cref="ArcanaStudy"/>. Nobody else is told.</summary>
+    SpellDiscovered = 101,
+    /// <summary>Server to client: the spell bodies in flight near that player (<see cref="SpellBodiesCodec"/>: a
+    /// boulder, a bolt), the whole list each time, sent while there are any and once more when the last is gone.</summary>
+    SpellBodies = 102,
 }
 
 /// <summary>
@@ -185,6 +192,9 @@ public enum NetInventoryAction : byte
     CreativeQuest = 16,
     /// <summary>Studies an item in the codex: <c>Id</c> is the item (<c>CodexStudy</c>).</summary>
     StudyItem = 17,
+    /// <summary>Binds a spell circle into a slot of the held staff (the circle screen): <c>Slot</c> and <c>Recipe</c>,
+    /// the circle's text (<c>SpellCircle.ToText</c>). The server spends the orbs (<c>HeldCircles.TryBind</c>).</summary>
+    BindCircle = 18,
 }
 
 /// <summary>
@@ -578,8 +588,12 @@ public static class NetFraming
     /// 159: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
     /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
     /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
-    /// misplay its clips and take the mark for an unknown entity.</summary>
-    public const int ProtocolVersion = 159;
+    /// misplay its clips and take the mark for an unknown entity.
+    /// 160: casting spell circles. The <see cref="NetInventoryAction.BindCircle"/> inventory action, the
+    /// <see cref="NetMessage.SpellDiscovered"/> and <see cref="NetMessage.SpellBodies"/> messages, a spell effect's
+    /// sprite byte (<c>SpellFxCodec</c>) and a held channel's spread and sprite in the player list
+    /// (<c>StaffLookCodec</c>, with the <c>Stream</c> channel form); an older peer would misread all three frames.</summary>
+    public const int ProtocolVersion = 160;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

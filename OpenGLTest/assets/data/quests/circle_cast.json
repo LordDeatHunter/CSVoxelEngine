@@ -1,0 +1,10 @@
+{
+  "title": "Written Down",
+  "description": "Cast the circle you bound. The first cast of a spell tells you what it really is, and the Arcanum writes its page, where you may give it a name of your own.",
+  "icon": "item/orb_magma",
+  "pos": [21.5, 3.5],
+  "parents": ["circle_bind"],
+  "requirements": [
+    { "type": "discover" }
+  ]
+}

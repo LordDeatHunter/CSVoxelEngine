@@ -276,6 +276,10 @@ public class World
     /// <summary>What accepted casts do: the spell bolts in flight and the element impacts; null on a client.</summary>
     internal SpellEffects? Spells { get; }
 
+    /// <summary>The spell circles' runtime: the cast seam of every slot that holds a circle, the forms' bodies in
+    /// flight and the discovery flourish (a client only predicts and mirrors).</summary>
+    internal Magic.Arcana.Casting.CircleCaster Circles { get; }
+
     /// <summary>The cosmetic side of casts (the cast burst and sounds, a client's preview bolts); null on a headless server.</summary>
     internal SpellFeedback? Feedback { get; }
 
@@ -756,6 +760,14 @@ public class World
             if (Spells != null) Caster.Effect = Spells.Cast;
             Feedback = serverMode ? null : new SpellFeedback(this, _chunkManager, _debris, clientMode);
             if (Feedback != null) Caster.Feedback = Feedback.OnCast;
+            Circles = new Magic.Arcana.Casting.CircleCaster(this, _chunkManager, statusBlocks, clientMode);
+            if (Feedback != null) Circles.Feedback = Feedback.OnCircleCast;
+            // Singleplayer shows its own discovery; a server tells the caster's client (GameServer)
+            Circles.Discovered = (caster, reading) =>
+            {
+                if (caster.Camera != null) Circles.Flourish.Show(reading);
+            };
+            Circles.Flourish.Shown = _ => Sounds.Play(SfxLibrary.QuestCompleteGroup);
             // The ambient calls are each side's own; a slime's hop is the simulation's, so a client hears the server's
             _skeletonRattle = serverMode ? null : new SkeletonRattle((group, at) => Sounds.PlayAt(group, at), Random.Shared);
             _wildlifeCalls = serverMode ? null : WildlifeCallSet.Build((group, at) => Sounds.PlayAt(group, at), Random.Shared);
@@ -1455,6 +1467,8 @@ public class World
         Throws.RefreshProjectiles();
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
+        // The server's spell bodies fly on between its snapshots
+        Circles.Board.Advance((float)deltaTime);
         Feedback?.Update((float)deltaTime);
         _skeletonRattle?.Tick((float)deltaTime, Skeletons, Camera.Position);
         if (_wildlifeCalls != null)
@@ -1677,6 +1691,7 @@ public class World
         Throws.RefreshProjectiles();
         Shrapnel.AppendTo(_projectiles);
         Spells?.Update((float)deltaTime);
+        Circles.Update((float)deltaTime);
         Ambient.UpdateSplashes((float)deltaTime);
         Ambient.UpdateProjectileTrails((float)deltaTime);
         Feedback?.Update((float)deltaTime);

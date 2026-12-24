@@ -61,7 +61,7 @@ OpenGLTest/
                                #   press that pans past the drag threshold or selects on release, the wheel zoom
       MapInput.cs              # the [M] map screen's input (built by GameplayInput): the toggle, cursor and look capture, the
                                #   press that pans past the drag threshold or presses CENTER / the minimap shape, the wheel zoom
-      ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the spell builder, pick a tab or row,
+      ScenarioUi.cs            # the app's IScenarioUi: lets a VOXEL_SCRIPT run open the [E] panel and the circle screen, pick a tab or row,
                                #   type a search, hold the pointer and drive the waystone screen, the anvil's recipe list, the chat, the quest book and the map screen
                                #   through the real input components
       WorldAmbience.cs         # the surface ambience and rain bed, driven from the frame's lighting while a world plays, silenced on the menus;
@@ -74,7 +74,7 @@ OpenGLTest/
                                #   (ShownScreen, read by Program's render), plays or holds the loading screen's reveal over it, opens the
                                #   pause menu, and can fill the menu with long sample entries
       ScriptedHost.cs          # the throwaway world a "hosted" scenario hosts
-      ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the spell builder (open from the
+      ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the circle screen (open from the
                                #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
                                #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
                                #   the bind, clear and study requests
@@ -331,6 +331,8 @@ OpenGLTest/
                                #   budget, the tile cap, the relief and depth shading, the minimap's size and scale, the map
                                #   screen's zoom range, the pin sizes
       QuestConfig.cs           # the quest toast's timing and size; the quest book's grid step, node size, zoom range, drag threshold
+      CircleCastConfig.cs      # casting spell circles: the forms' numbers (spray, boulder, beam, plain bolt), the traits'
+                               #   (burn, chill, soak, heavy, push), the stream puffs, the bodies' wire range, the hint's cost words
       ArcanaConfig.cs          # the arcana: the recipe keep (crafting loss), aspects shown per thing, orb capacities, the
                                #   ring size, the greater heart's cost and power factors, health per mana, the stat floor,
                                #   a spell name's length
@@ -604,7 +606,8 @@ OpenGLTest/
         QuestLoader.cs         # data/quests/*.json -> a QuestBook; Compile is pure (tests); refuses cycles and unknown names
         QuestRegistry.cs       # the published QuestBook, set once by ContentRegistry.Load
         QuestType.cs           # one compiled quest: id, text, icon, grid position, shape, parents, children, requirements
-        QuestRequirement.cs, QuestRequirementKind.cs  # obtain/craft/break/place/kill/study with its target and count
+        QuestRequirement.cs, QuestRequirementKind.cs  # obtain/craft/break/place/kill/study with its target and count, and the
+                               #   spell circles' learn/bind/discover, which name nothing
         QuestShape.cs          # Hex / Circle node frame
         QuestLabel.cs          # one compiled quest book label: text, position, size, color
         QuestLabelSize.cs, QuestLabelColor.cs # a label's size (small/medium/large) and color names

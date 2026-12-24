@@ -1,37 +1,41 @@
 {
-  // Spell forms and on-hit runes: run with VOXEL_SCRIPT=visual-examples/spell-forms.json VOXEL_TIME=147
-  // from OpenGLTest/. Shots land in visual/spell-forms/.
-  // Same clearing and camera as spells.json. Each cast is filmed right after it lands: a beam's spark
-  // line, an aura's ring around the camera, a bolt whose burst rings the goblins beside its target, a
-  // fork's lines to the others, and a two-stage payload (a fire bolt that casts a frost aura where it lands).
+  // The three first forms of the spell circles, cast from a crystal staff: run with
+  // VOXEL_SCRIPT=visual-examples/spell-forms.json VOXEL_TIME=147 from OpenGLTest/. Shots land in visual/spell-forms/.
+  // `channel` with "circle" binds that circle (its text form, `_` for an empty place) into the held staff's slot and
+  // holds the cast button: a held form streams, a thrown one is thrown again whenever its pace allows. Each form is
+  // shown from the eye and over the shoulder, at slimes in spells.json's clearing. The player hovers, creative, so
+  // mana never runs out and the slimes cannot reach the camera.
   "steps": [
-    { "op": "teleport", "pos": [-43.5, 13.5, 60.5], "yaw": -90, "pitch": -12 },
+    { "op": "teleport", "pos": [-43.5, 12.5, 60.5], "yaw": -120, "pitch": -10 },
     { "op": "fly" },
     { "op": "wait", "seconds": 5 },
-    { "op": "spawn", "entity": "goblin", "pos": [-45.5, 53.5] },
-    { "op": "spawn", "entity": "goblin", "pos": [-43.5, 52.5] },
-    { "op": "spawn", "entity": "goblin", "pos": [-41.5, 53.5] },
-    { "op": "wait", "seconds": 1 },
-    { "op": "look", "yaw": -90, "pitch": -24 },
-    { "op": "cast", "parts": ["element/frost", "shape/beam"] },
-    { "op": "wait", "seconds": 0.1 },
-    { "op": "screenshot", "name": "beam" },
-    { "op": "wait", "seconds": 1 },
-    { "op": "cast", "parts": ["element/fire", "shape/projectile", "trigger/burst"] },
-    { "op": "wait", "seconds": 0.45 },
-    { "op": "screenshot", "name": "burst" },
-    { "op": "wait", "seconds": 1 },
-    { "op": "cast", "parts": ["element/frost", "shape/projectile", "trigger/fork"] },
-    { "op": "wait", "seconds": 0.45 },
-    { "op": "screenshot", "name": "fork" },
-    { "op": "wait", "seconds": 1 },
-    { "op": "cast", "parts": ["element/fire", "shape/orb", "trigger/conduit", ">", "element/frost", "shape/aura", "modifier/expanse"] },
+    { "op": "creative" },
+    { "op": "wait", "seconds": 1.5 },
+    { "op": "give", "block": "item/crystal_staff", "count": 1 },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "ready" },
+    { "op": "spawn", "entity": "slime", "pos": [-45.5, 57.0] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "channel", "seconds": 2.4, "circle": "fire:_,_,_,_", "shots": 1, "shotAt": 1.2, "name": "spray_first" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "spray_discovered" },
+    { "op": "wait", "seconds": 4.5 },
+    { "op": "spawn", "entity": "slime", "pos": [-48.5, 52.0] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "channel", "seconds": 2.6, "circle": "earth:fire,_,_,_", "shots": 3, "shotAt": 0.2, "name": "boulder_first" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "spawn", "entity": "slime", "pos": [-47.5, 53.5] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "channel", "seconds": 2.4, "circle": "light:_,_,_,_", "shots": 1, "shotAt": 1.2, "name": "beam_first" },
+    { "op": "wait", "seconds": 5 },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "spawn", "entity": "slime", "pos": [-45.5, 57.0] },
     { "op": "wait", "seconds": 0.8 },
-    { "op": "screenshot", "name": "payload_aura" },
-    { "op": "wait", "seconds": 1 },
-    { "op": "look", "yaw": -90, "pitch": -60 },
-    { "op": "cast", "parts": ["element/fire", "shape/aura"] },
-    { "op": "wait", "seconds": 0.1 },
-    { "op": "screenshot", "name": "aura" }
+    { "op": "channel", "seconds": 2.4, "circle": "fire:_,_,_,_", "shots": 1, "shotAt": 1.2, "name": "spray_third" },
+    { "op": "spawn", "entity": "slime", "pos": [-48.5, 52.0] },
+    { "op": "wait", "seconds": 0.6 },
+    { "op": "channel", "seconds": 2.6, "circle": "earth:fire,_,_,_", "shots": 3, "shotAt": 0.2, "name": "boulder_third" },
+    { "op": "channel", "seconds": 2.4, "circle": "light:_,_,_,_", "shots": 1, "shotAt": 1.2, "name": "beam_third" },
+    { "op": "view", "mode": "first" }
   ]
 }

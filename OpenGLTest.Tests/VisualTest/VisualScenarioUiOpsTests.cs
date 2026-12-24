@@ -18,14 +18,14 @@ public sealed class VisualScenarioUiOpsTests
     }
 
     [Fact]
-    public void PanelAndSpellBuilderStepsOpenUnlessToldOtherwise()
+    public void PanelAndCircleStepsOpenUnlessToldOtherwise()
     {
         var scenario = VisualScenario.Parse("""
             { "steps": [
                 { "op": "panel" },
                 { "op": "panel", "open": false },
-                { "op": "spellbuilder", "open": true },
-                { "op": "spellbuilder", "open": false }
+                { "op": "circle", "open": true },
+                { "op": "circle", "open": false }
             ] }
             """, "t");
 
@@ -73,7 +73,7 @@ public sealed class VisualScenarioUiOpsTests
     {
         var error = Assert.Throws<InvalidOperationException>(
             () => VisualScenario.Parse("""{ "steps": [ { "op": "dance" } ] }""", "t"));
-        foreach (var op in new[] { "panel", "tab", "search", "row", "hover", "spellbuilder" })
+        foreach (var op in new[] { "panel", "tab", "search", "row", "hover", "circle" })
             Assert.Contains(op, error.Message);
     }
 

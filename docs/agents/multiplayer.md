@@ -329,8 +329,11 @@ ingredient)`, `CreativeGrant(id, count)`, `CreativeClear(id)`, `PickBlock(id)`, 
 slot, refused without a staff or for a slot it lacks), `BindStaffSlot(slot, part keys)` (binds a
 recipe to the held staff's slot through `HeldStaff.TryBind`: refused without a staff, for keys that do
 not resolve, for a part the player does not know (`KnownSpellParts`; creative knows all) or for a
-recipe `StaffBinding.TryBind` refuses against the staff's tags) and `ClearStaffSlot(slot)` (refused
-without a staff or for an unbound slot). The reader is
+recipe `StaffBinding.TryBind` refuses against the staff's tags), `BindCircle(slot, circle text)` (binds
+a spell circle through `HeldCircles.TryBind`, which spends the orbs and returns the empty ones: refused
+for a text that is no circle and for whatever `CircleBinding.TryBind` refuses; an accepted one counts
+toward the player's `bind` quest requirement) and `ClearStaffSlot(slot)` (refused
+without a staff or for a slot holding neither a spell nor a circle). The reader is
 bounds-checked: an unknown action, an overlong recipe name, more than
 `InventoryIntentCodec.MaxCraftMembers` members, more than `MaxSpellParts` part keys or a key
 longer than `MaxPartKeyLength` is an `InvalidDataException` (the sender is

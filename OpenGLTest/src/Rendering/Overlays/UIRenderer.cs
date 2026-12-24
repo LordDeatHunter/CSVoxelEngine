@@ -39,7 +39,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// their original points) and the shared draw primitives every page and DevStudio use.
 /// The pages are the components it builds and exposes as internal properties -
 /// <see cref="HudRenderer"/>, <see cref="TopStripRenderer"/>, <see cref="InventoryPanelRenderer"/>,
-/// <see cref="CraftCardRenderer"/>, <see cref="SpellBuilderRenderer"/>, <see cref="WaystoneRenderer"/>, <see cref="MenuRenderer"/>,
+/// <see cref="CraftCardRenderer"/>, <see cref="CircleScreenRenderer"/>, <see cref="WaystoneRenderer"/>, <see cref="MenuRenderer"/>,
 /// <see cref="LoadingScreenRenderer"/>, <see cref="ChatRenderer"/> and <see cref="MapRenderer"/> - each drawing through these primitives and reading the per-pass
 /// state live. Render thread only.</para>
 /// </summary>
@@ -162,7 +162,8 @@ public class UIRenderer : IDisposable
     internal InventoryPanelRenderer Panel { get; }
     /// <summary>The [E] panel's side panel: crafting or equipment.</summary>
     internal SidePanelRenderer Side { get; }
-    internal SpellBuilderRenderer SpellBuilder { get; }
+    internal CircleScreenRenderer CircleScreen { get; }
+    internal SpellDiscoveryRenderer Discovery { get; }
     internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
     internal ForgeRenderer Forge { get; }
@@ -313,7 +314,8 @@ public class UIRenderer : IDisposable
         Menu = new MenuRenderer(gl, this);
         Panel = new InventoryPanelRenderer(gl, this);
         Side = new SidePanelRenderer(gl, this);
-        SpellBuilder = new SpellBuilderRenderer(this);
+        CircleScreen = new CircleScreenRenderer(gl, this);
+        Discovery = new SpellDiscoveryRenderer(this);
         Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
         Forge = new ForgeRenderer(this);

@@ -29,7 +29,7 @@ using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.UI.Codex;
-using VoxelEngine.UI.SpellBuilder;
+using VoxelEngine.UI.Circle;
 using VoxelEngine.UI.Fishing;
 using VoxelEngine.UI.Forge;
 using VoxelEngine.UI.SideConfig;
@@ -428,12 +428,16 @@ internal sealed class WorldRenderer
         renderManager.Billboards.RenderFireParticles(Camera, _torchFire);
         SetGlow(renderManager, false);
         renderManager.Billboards.RenderBubbleParticles(Camera, _bubbles.Particles);
+        // The circles' spells: solid strips here (a boulder, smoke), the light ones below with the glow
+        var spellSprites = _world.Feedback?.Sprites();
+        if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: false);
         // Slice trails: additive and depthless like the embers, so they go here after the clouds;
         // never drawn in the mirror or the shadow pass
         SetGlow(renderManager, true);
         renderManager.Billboards.RenderSliceTrails(Camera, _sliceTrails.Active, Now);
         // Spell beams' lasers and the staffs' flares: additive like the trails, each blooming by its element's glow.
         // A held channel's beam is put on its staff's tip as that is posed for this very frame.
+        if (spellSprites != null) renderManager.Billboards.RenderSpellSprites(Camera, spellSprites, additive: true);
         if (_world.Feedback is { } feedback)
             renderManager.Billboards.RenderSpellBeams(Camera, feedback.Beams.Active, feedback.Channels.Anchored(),
                 feedback.Flares(), Now);
@@ -490,21 +494,21 @@ internal sealed class WorldRenderer
 
     /// <summary>
     /// Draws the HUD. <paramref name="showProfiler"/> adds the frame-timing table under the FPS
-    /// counter (the same flag that turns the debug console logging on). <paramref name="builder"/> is the
-    /// spell builder panel, <paramref name="codex"/> the codex screen, <paramref name="waystone"/> the waystone screen and
+    /// counter (the same flag that turns the debug console logging on). <paramref name="circle"/> is the
+    /// circle screen, <paramref name="codex"/> the codex screen, <paramref name="waystone"/> the waystone screen and
     /// <paramref name="forge"/> the anvil's recipe list, <paramref name="sideConfig"/> the wrench's side configuration and
     /// <paramref name="baitMenu"/> the fishing rod's bait menu, each drawn over the HUD while open; the local player's reel
     /// minigame bar rides the HUD while a fish is on.
     /// </summary>
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
         int fps, bool showProfiler, bool showCoordinates = true, PauseMenuView? menu = null,
-        SettingsMenuView? settings = null, SpellBuilderView? builder = null, WaystoneView? waystone = null,
+        SettingsMenuView? settings = null, CircleScreenView? circle = null, WaystoneView? waystone = null,
         ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null, SideConfigView? sideConfig = null,
         BaitMenuView? baitMenu = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
-            _staffSlot.Label(Inventory), _health.Effects.Mask, builder, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
+            _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
             UpdateMap(mapScreen), codex, sideConfig, baitMenu, _world.LocalFishingBar,
             showProfiler ? DebugInfo() : null, _health.Exposure);
     }

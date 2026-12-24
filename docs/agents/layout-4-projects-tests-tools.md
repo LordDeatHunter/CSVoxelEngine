@@ -64,7 +64,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                       #   namespaces mirror the test folders (VoxelEngine.Tests.<folder>)
   VoxelEngine.Tests.csproj            # the test project (references the game, the server and DevStudio)
   GlobalUsings.cs                     # VoxelEngine.Core, VoxelEngine.Chunks, VoxelEngine.Content and VoxelEngine.Tests.Support
-  Support/                     # cross-area fixtures: TestContent (the headless content load, and
+  Support/                     # cross-area fixtures: PlayerListRecord (a NetMessage.PlayerList read as the loopback tests need it),
+                               #   TestContent (the headless content load, and
                                #   SwapIn/RestoreReal for the registry-swap tests), SyntheticContentRoot (a
                                #   temp asset root with N extra stone copies, so ids pass 255), TestInventory (a pre-stocked Inventory),
                                #   TestProcessQos (opts the test process out of Windows' background throttling, which starved chunk generation),
@@ -168,7 +169,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   chunk volume), draw order, buffer pool, an incomplete region waiting for its last column;
                                #   LodMeshDensityProbe, a measurement harness printing real regions' vertex budget;
                                #   Cells/LodScanCostProbe, the scanner's ms per column and a hash of every recorded cell
-  Magic/                       # the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
+  Magic/                       # (Arcana/Casting/SpellFormsTests: the form and trait registries, the bodies' wire form)
+                               #   the cast rules, pacing and held-staff lookup, the spell effects (bolt flight,
                                #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
@@ -195,7 +197,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
                                #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests;
-                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests);
+                               #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
+                               #   a circle bound on the server, a refused bind, a held spray seen by a second client and
+                               #   a first cast told to the caster alone: SpellCircleServerTests);
                                #   LodPagedEditLoopbackTests drives two framed LOD peers without a World or GL, a recorded
                                #   column change invalidating their transfers
   Particles/                   # every particle system and the dust, splash and pop emitters
@@ -210,7 +214,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   eating reach and once-per-bite crumbs (EatingPoseTests)
     Climate/                   # the climate: gauges, threshold, hits, slowdown, zones, the probe (hot water's warmth and its
                                #   afterglow), protection, the frost crystals' easing, melt and flash (FrostVignetteTests)
-  Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue
+  Quests/                      # the quest log's unlock, progress, obtain-on-gain and save rules; the toast queue; the spell
+                               #   circles' learn, bind and discover requirements and the shipped path to a first cast (QuestCircleTests)
   Rendering/                   # render-pass gates: GPU timing, reflection reuse, shadow cascades, the texture-unit cache,
                                #   the Hi-Z occlusion twins (HizOcclusionTests), the Auto render scale (AutoRenderScaleTests)
     Atmosphere/                # cloud copies, cover, interior and shadow
@@ -274,7 +279,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     BookMenuTests.cs           # the Arcanum's menu: every control hit at its middle, scroll clamps, what an aspect's page
                                #   may tell at each stage
     Codex/                     # the codex's study strip rows and layout hit-tests
-    SpellBuilder/              # the workbench's stage and socket rules, live stats, shelves and layout hit-tests
+    Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
+                               #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
     QuestBookLayoutTests.cs    # the quest book's zoom about the pointer, drag-to-pan and visible-only hit test
     QuestTrackerTests.cs       # equipping replaces, locked quests refuse, completion unequips
@@ -395,6 +401,8 @@ tools/                                # asset generators: models, animation clip
                                       #   re-run byte-identical; most pixel art is committed art now, but the generators
                                       #   below still write the entity models/skins and a few placeholder sprites (listed
                                       #   in USER_TODO.md)
+  generate-circle-screen-art.py       # placeholder circle screen art (table, staff slot, closed place) in the spell
+                                      #   dial's and the Arcanum's palettes; USER_TODO.md; --check
   generate-arcanum-art.py             # the held Arcanum's model and skin, its page texture and the menu's book art, in the
                                       #   hand-drawn sprite's palette (never the sprite itself)
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips

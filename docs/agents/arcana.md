@@ -355,6 +355,99 @@ both faces.
 side roles); the station snapshot carries the same through `ArcanaWorks.WriteNet`/`ReadNet` (protocol 152). The
 authoritative side ticks and judges every click (`ArcanaWorksInteraction`); a client claims the click and mirrors.
 
+## The circle screen
+
+A right-click on a spell table with a staff in hand opens it (`App/ArcanaInput.OpenFromStation`; it took the rune
+builder's place). State is `UI/Circle/CircleScreenView` (the draft circle, the chosen slot, the notice, the pending
+question), geometry `CircleScreenLayout` (a 608x344 texel table at the largest whole scale the canvas allows, so it
+fits every window size and UI scale; the text grows with it), the words `CircleNotes`, drawing `CircleScreenRenderer`.
+
+- **The pack** on the left lists every aspect, base then fused: an orb with its count when the player carries it, a
+  faint glyph when it is learned but not carried, a `?` when not learned. A click lays the orb into the first free
+  open place; a drag drops it on a place.
+- **The circle** in the middle is the heart and the four ring places. A click on a place takes its orb back, a drag
+  moves it (two orbs swap). Places the held staff lacks (`StaffArcanaLimits.RingPlaces`) wear a brass shutter and
+  refuse a drop with a notice. It is drawn from the `SpellReading`: light runs down the spoke of every orb that
+  counts, two neighbors that fuse are joined by a glowing arc in the fused aspect's color with its glyph on it,
+  opposites side by side go dull under a broken gray arc with a red cross, doubles pulse together, and ticks round the
+  rim light up when the circle could be bound.
+- **The slots** below are the staff's spell slots with what each holds (`StaffSlotText`: a circle's orb and name, an
+  old spell as `rune`); keys 1 to 4 or a click pick one, and picking a bound slot lays its circle back on the table.
+- **The note** on the right (`CircleNotes.Describe`) is a hint until that circle was cast once: how it would leave the
+  staff, its mood (each trait's `mood` word in `traits.json`), its cost as a rough size (`CircleNotes.Cost`, shares of
+  a starting mana pool in `CircleCastConfig.Hint*Share`), and a warning in words per reaction and double. It never
+  says the spell's name, what a pair fuses into, or a number. Once `ArcanaStudy.KnowsSpell` holds, it shows the name
+  (the player's own, if renamed), the description, each trait with its strength and the numbers. Under either,
+  `CircleNotes.Missing` names everything a bind still lacks (aspect not learned, no orb of it, staff too weak, no
+  such slot); it is empty exactly when `CircleBinding.TryBind` would accept (`CircleNotesTests`).
+- **BIND** (Enter) sends `InventoryIntent.BindCircle`; over a slot that already holds a spell it asks once
+  (`CircleScreenView.PressBind`, the button reads REPLACE) and any change drops the question. **CLEAR** (Delete)
+  unbinds the slot (`ClearStaffSlot`, which now clears a circle too). E, Escape, the pause menu, death and a change of
+  the held staff close the screen.
+
+A slot holds an old rune spell or a circle, never both: `HeldCircles.TryBind` unbinds a rune spell there and
+`HeldStaff.TryBind` a circle. Slots beyond the staff's `arcana.spells` cannot take a circle. The art
+(`assets/textures/arcana/circle/`) is a placeholder written by `tools/generate-circle-screen-art.py`. Filming:
+scenario ops `circle`, `learn`, `orb`, `bind` (see `dev-tools.md`), `visual-examples/spell-circle.json`.
+`CircleScreenViewTests`, `CircleScreenLayoutTests`, `CircleNotesTests`.
+
+## Casting a circle
+
+`SpellCaster.CastFor` hands a slot that holds a circle (`CircleCastRules.HoldsCircle`) to the world's one
+`CircleCaster` (`World.Circles`, `Magic/Arcana/Casting/`), which runs on the authoritative side and, for the cosmetic
+half, where frames are drawn. `CircleCastRules.TryCast` compiles the circle to its `SpellReading` and judges it with
+the old spells' own `CastPacing`, mana (or health, for a spell paid in blood: `CastVerdict.NoHealth`) and cooldown, so
+the slot wheel, the HUD line and the tip's ready glow treat a circle like any spell. There is no fizzle or backfire.
+
+- **A form** (`ISpellForm`) is how the heart sends the spell out. `SpellForms.Of(reading.Form.Form)` finds it by the
+  heart's `form` key; a heart whose form has no class yet casts `PlainBoltForm`, a plain bolt in its color. Shipped:
+  `SprayForm` (held: a cone from the tip that hurts and touches what stands in it every tick), `BoulderForm` (thrown:
+  a `BoulderBody` that arcs, lands and bursts) and `BeamForm` (held: the old beams' channel and laser,
+  `ChannelForm.Beam`).
+- **A trait** (`ISpellTrait`) is what the ring adds. A form never names one: it reports `FormWorld.Hit` (a mob) and
+  `FormWorld.Touch` (a cell) and reads the `FormTuning` the cast's `SpellTraits` shaped, so every trait works on every
+  form. Shipped: `burn` (sets mobs on fire, burns plants, thaws), `chill` (slows, freezes water), `soak` (marks a mob
+  wet in `WetMobs`, puts fire out), `heavy` (more gravity, a harder landing), `push` (knockback). The other traits of
+  `traits.json` count in the reading's numbers and do nothing more yet.
+- **Bodies** (`SpellBody`) are what outlives a cast: the caster steps them (`CircleCaster.Update`), posts their views
+  on `SpellBodyBoard`, and a client mirrors and extrapolates them (`NetMessage.SpellBodies`). They are drawn as
+  animated strips (`Magic/Sprites/`, `assets/textures/arcana/fx/<aspect>_body|impact.png`,
+  `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`.
+- **Everything leaves from the staff's tip** (`StaffTips`, `SpellAim.Resolve`): the caster's own view, third person
+  and the other players draw a stream, a beam and a burst from the drawn tip, aimed at what the eye's ray hits.
+- **Blocks:** a form touches cells only through the status-effect block flags (`flammable`, `freezesTo`, `meltsTo`),
+  which content gives only to what a burn or a frost may safely change; no form breaks a block.
+- **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
+  `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
+  a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,
+  the name (`SpellText.Name`, or the player's own through the page's RENAME), the description and the numbers.
+
+Tuning lives in `CircleCastConfig`. Filming: `channel` with `"circle"` (see `dev-tools.md`),
+`visual-examples/spell-forms.json`. `SpellFormsTests`, `SpellCircleServerTests` (the bind on a server, a refused
+bind, a held spray that hurts a mob and is listed for a second client, the discovery told to the caster alone).
+
+**How to add a form.** One file, no shared edits:
+
+1. Add `Magic/Arcana/Casting/Forms/<Name>Form.cs`: an `internal sealed class` implementing `ISpellForm` with a
+   parameterless constructor and `Id` equal to the heart's `form` key in `assets/data/arcana/aspects/<aspect>.json`.
+   `CastDiscovery` finds it by reflection; there is no list to register it in.
+2. In `Cast(FormCast cast)` use only the cast (`cast.Origin`, `cast.Direction`, `cast.Reading` for power, reach and
+   size, `cast.Seconds` for a held tick) and `cast.World` (`Mobs`, `Chunks`, `Hit`, `Touch`, `Impact`, `Launch`,
+   `ClearWay`). Deal damage through `FormWorld.Hit` and report cells through `FormWorld.Touch`, so the traits apply.
+3. A held form returns its look from `Channel(reading)` (`ChannelForm.Stream` or `Beam`); a thrown one that flies
+   launches a `SpellBody` subclass kept beside the form.
+4. Put its numbers in `CircleCastConfig`, add a row to `SpellFormsTests` if it has a rule of its own, and film it with
+   a `channel` step in `visual-examples/spell-forms.json`.
+
+**How to add a trait.** One file and its data row:
+
+1. The trait already has its row in `assets/data/arcana/traits.json` (id, name, description, `mood`).
+2. Add `Magic/Arcana/Casting/Traits/<Name>Trait.cs`: an `internal sealed class` implementing `ISpellTrait` with `Id`
+   equal to the row's id. Override only what it needs: `Tune` (shape `FormTuning` once per cast), `OnMob` (a mob was
+   hit; the damage is already dealt) or `OnCell` (a cell was touched). The strength is in the hit.
+3. Change blocks only through `FormWorld.React` and the status-effect block flags, never a block id.
+   `SpellFormsTests.EveryTraitClassAnswersToATraitTheContentHas` fails a class with no data row.
+
 ## Multiplayer
 
 The design is server-judges, client-predicts: the server owns `ArcanaStudy`, `CircleBinding` and orb fills; a client
@@ -372,4 +465,9 @@ that is not there changes nothing. The study goes to its owner only, as `NetMess
 whenever its `Version` moved (`PlayerSessions.SendChangedStudies`); `NetMessage.ArcanaRename` carries a spell's new
 name. The others see the gesture through the player list's action (`NetPlayerAction.BookScan` raises the book,
 `BookLower` ends it, `BookPage` turns the page, `BookLearned` turns it with the flourish) and the held item id.
-A bind intent does not exist yet; the session that adds one bumps `NetFraming.ProtocolVersion`.
+**The circles' wire** (protocol 160): `NetInventoryAction.BindCircle` (the slot and the circle's text) is judged by
+`HeldCircles.TryBind` in `InventoryIntentRules`, the rule the client predicts with; a held form's look rides the player
+list's `StaffLook` (`ChannelForm.Stream`, with the cone's `Spread` and the `Sprite`); the bodies in flight go to the
+players near them as `NetMessage.SpellBodies` (`SpellBodiesCodec`); an impact is a `SpellFx` with a sprite byte; and
+`NetMessage.SpellDiscovered` (the spell's key) goes to the caster alone, ahead of the study that holds it. See "The
+circle screen" and "Casting a circle".

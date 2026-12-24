@@ -1,0 +1,84 @@
+{
+  // The circle screen: run with VOXEL_SCRIPT=visual-examples/spell-circle.json VOXEL_TIME=147 from OpenGLTest/.
+  // Shots land in visual/spell-circle/.
+  // `circle` opens the screen (a staff must be in hand; "slot" shows that slot), `learn` writes an aspect into the
+  // study, `orb` lays an orb into a place ("heart", a ring place 1 to 4, or the first free one) the way a drop does
+  // and `bind` presses BIND. The player stays in survival, so what is learned and carried decides what binds.
+  "steps": [
+    { "op": "wait", "seconds": 12 },
+    { "op": "teleport", "pos": [0.5, 5.0, 0.5] },
+    { "op": "creative" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "creative", "on": false },
+    { "op": "learn", "aspect": "fire" },
+    { "op": "learn", "aspect": "earth" },
+    { "op": "learn", "aspect": "frost" },
+    { "op": "learn", "aspect": "water" },
+    { "op": "learn", "aspect": "air" },
+    { "op": "give", "block": "item/orb_fire", "count": 9 },
+    { "op": "give", "block": "item/orb_earth", "count": 3 },
+    { "op": "give", "block": "item/orb_frost", "count": 1 },
+    { "op": "give", "block": "item/orb_water", "count": 2 },
+    // The wooden staff: a heart and one ring place, the other three shuttered
+    { "op": "give", "block": "item/wooden_staff", "count": 1 },
+    { "op": "circle" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "wooden_empty" },
+    { "op": "orb", "aspect": "fire" },
+    { "op": "orb", "aspect": "earth" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "wooden_unknown" },
+    { "op": "circle", "open": false },
+    // The crystal staff: all five places
+    { "op": "give", "block": "item/crystal_staff", "count": 1 },
+    { "op": "circle" },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "empty" },
+    // A fusion: fire and earth side by side in the ring
+    { "op": "orb", "aspect": "earth", "place": "heart" },
+    { "op": "orb", "aspect": "fire", "place": 1 },
+    { "op": "orb", "aspect": "earth", "place": 2 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "fusion" },
+    // A cancel: frost beside the fire; and air, which is learned but not carried
+    { "op": "orb", "aspect": "frost", "place": 4 },
+    { "op": "orb", "aspect": "air", "place": 3 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "cancel_and_missing" },
+    // Doubles: two fires
+    { "op": "circle", "open": false },
+    { "op": "circle" },
+    { "op": "orb", "aspect": "fire", "place": "heart" },
+    { "op": "orb", "aspect": "fire", "place": 1 },
+    { "op": "orb", "aspect": "fire", "place": 3 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "doubles_unknown" },
+    { "op": "bind" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "bound" },
+    // Known: the same circle once the spell was cast (the Arcanum writes it down), laid on a second staff
+    { "op": "circle", "open": false },
+    { "op": "give", "block": "item/arcanum", "count": 1 },
+    { "op": "book", "action": "discover", "text": "fire:fire,_,fire,_" },
+    { "op": "give", "block": "item/crystal_staff", "count": 1 },
+    { "op": "circle" },
+    { "op": "orb", "aspect": "fire", "place": "heart" },
+    { "op": "orb", "aspect": "fire", "place": 1 },
+    { "op": "orb", "aspect": "fire", "place": 3 },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "known" },
+    { "op": "bind" },
+    // Over a used slot the screen asks once
+    { "op": "orb", "aspect": "water", "place": 2 },
+    { "op": "bind" },
+    { "op": "wait", "seconds": 0.4 },
+    { "op": "screenshot", "name": "asks_once" },
+    { "op": "circle", "open": false },
+    // The Arcanum's page of the spell that was cast
+    { "op": "give", "block": "item/arcanum", "count": 1 },
+    { "op": "book", "action": "menu", "page": "spells" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "screenshot", "name": "book_spell_page" },
+    { "op": "book", "action": "close" }
+  ]
+}

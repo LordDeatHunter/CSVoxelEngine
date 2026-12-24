@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content.Arcana;
@@ -40,6 +39,14 @@ public static class SpellText
         var text = reading.Form.Text;
         return char.ToUpperInvariant(text[0]) + text[1..] + " that " + Join(verbs) + ".";
     }
+
+    /// <summary>The spell's numbers on one line: its power, reach and what a cast costs (<c>Power 2.3  Reach 6  Mana 5.5 a second</c>).</summary>
+    public static string Numbers(SpellReading reading) =>
+        "Power " + Number(reading.Power) + "  Reach " + Number(reading.Reach) + "  "
+        + (reading.PaysWithHealth ? "Health " + Number(reading.HealthCost) : "Mana " + Number(reading.ManaCost))
+        + (reading.Held ? " a second" : " a cast");
+
+    private static string Number(float value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
     /// The hint the circle shows until the spell is first cast: the form, how many ring orbs, and whether something in

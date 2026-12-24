@@ -8,9 +8,9 @@ namespace VoxelEngine.Magic.Channels;
 /// <summary>
 /// The wire form of a <see cref="StaffLook"/>, one per entry of the player list: a bool for a spell ready and, when
 /// set, its color as three bytes; then the held channel's <see cref="ChannelForm"/> byte and, for a held one, its color
-/// as three bytes, its glow as a byte and its range as a float. The reader refuses, as
-/// <see cref="InvalidDataException"/>, a form it does not know and a range that is not finite or outside
-/// 0..<see cref="MaxRangeBlocks"/>.
+/// as three bytes, its glow as a byte, its range and its spread as floats and its sprite as a byte. The reader refuses,
+/// as <see cref="InvalidDataException"/>, a form it does not know, a range that is not finite or outside
+/// 0..<see cref="MaxRangeBlocks"/> and a spread that is not an angle.
 /// </summary>
 public static class StaffLookCodec
 {
@@ -26,6 +26,8 @@ public static class StaffLookCodec
         WriteColor(writer, look.Channel.ColorSrgb);
         writer.Write(ToByte(look.Channel.Glow));
         writer.Write(look.Channel.Range);
+        writer.Write(look.Channel.Spread);
+        writer.Write(look.Channel.Sprite);
     }
 
     public static StaffLook Read(PacketReader reader)
@@ -40,7 +42,13 @@ public static class StaffLookCodec
         var range = reader.ReadFloat();
         if (!float.IsFinite(range) || range < 0f || range > MaxRangeBlocks)
             throw new InvalidDataException("held channel with a non-finite or oversized range");
-        return new StaffLook(ready, new ChannelLook((ChannelForm)form, color, glow, range));
+        var spread = reader.ReadFloat();
+        if (!float.IsFinite(spread) || spread < 0f || spread > MathF.PI)
+            throw new InvalidDataException("held channel with a non-finite or oversized spread");
+        return new StaffLook(ready, new ChannelLook((ChannelForm)form, color, glow, range)
+        {
+            Spread = spread, Sprite = reader.ReadByte(),
+        });
     }
 
     private static void WriteColor(PacketWriter writer, Vector3 srgb) =>

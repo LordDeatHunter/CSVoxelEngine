@@ -48,7 +48,7 @@ reagent allowed by it — a part passes when **any** of its tags is in the set. 
 `SpellConfig.FizzleFreeComplexity`, then `FizzleChancePerComplexity` a unit, capped at
 `FizzleMaxChance` — a chance only, the roll belongs to the cast (`SpellCaster`, rules in `Magic/CastRisk`: a fizzle fires no effect and backfires on the caster). `DamageFactor` and
 `RangeFactor` are the products of the parts' factors. Every number is computed even for an invalid
-recipe, so the spell builder shows it live; a cast must check `IsValid` before spending. A new part
+recipe; a cast must check `IsValid` before spending. A new part
 is a JSON file, never a `switch` on its name. Shipped: the elements `fire`, `frost` and `nature`, the
 shapes `projectile`, `orb`, `beam`, `aura` and `self`, the modifiers `power` (raises damage and cost),
 `range` (lengthens flight and raises cost) and `expanse` (widens radii), and the triggers `burst`, `arc`
@@ -202,40 +202,14 @@ ends when the list stops showing it or stops listing the caster. `HeldChannelTes
 `ChannelBeamsTests`, and the loopback cases in `GameServerTests` (start, follow and stop; a mid-channel join and a
 disconnecting caster; a lapse and a slot change).
 
-### The spell workbench
+### The spell table
 
-The screen a spell table opens (state `UI/SpellBuilder/SpellBuilderView`, geometry `SpellBuilderLayout`,
-drawing `SpellBuilderRenderer`, input `App/ArcanaInput`). Nothing on it is consumed except reagents, and
-those only by BIND.
-
-- **Rune shelves** on the left, one per kind (`SpellBuilderCatalog.Shelves`: element, form, on hit,
-  modifier): a tile per rune the player knows (`KnownSpellParts`: what the codex taught, creative always
-  all), tinted by kind (an element by its effect's tint), red when the held staff's tags forbid it, plus a
-  `?` tile for every rune of that kind still undiscovered. A shelf shows `TilesPerShelf` tiles, two a row; one
-  that holds more scrolls a row a wheel notch (`SpellBuilderView.ScrollShelf`, clamped to its tiles, back at the top on
-  `Reset`) and wears a thin scrollbar while it does.
-- **The spell circle** in the middle shows one stage (`SpellBuilderStage`): the element in the center, the
-  form on top of the inner ring, the on-hit rune at its bottom, up to `ModifierSockets` modifiers at its
-  sides, and the staff's reagent sockets on the outer ring. A rune is socketed by dragging it from its
-  shelf onto the circle (`PointerDrag`; any drop within `DropMargin` of the outer ring lands in the socket
-  of its kind, replacing the one there) or by a click on its tile, which toggles it; it leaves by a
-  right-click, a second click on its tile, or by dragging it out of its socket off the circle.
-- **Stages.** Socketing a `payload` rune opens a stage behind it (while the staff's `stages` allows) and
-  stage chips `I II III` appear over the circle; removing the rune drops every stage behind it
-  (`SpellBuilderView.Changed`). Each stage has its own sockets and reagents.
-- **Reagents** under the circle: the reagents the player holds enough of (`SpellBuilderCatalog.HeldReagents`;
-  every one in creative), dragged or clicked into the outer sockets like runes.
-- **The side** has the staff's slot buttons (a bound one gold; picking a bound slot loads its spell back
-  onto the circle), the spell read out as a sentence (`SpellBuilderText.Describe`), the whole spell's mana
-  and fizzle chance with the shown stage's factors, the verdict (`SpellDesign.Compile` against the staff's
-  tags, stage limit and sockets), what a bind will spend (`ReagentCost.Owed`, red when the inventory cannot
-  pay) and CLEAR and BIND. Hovering any rune or reagent explains it out of its data
-  (`SpellBuilderText.Explain`).
-
-BIND and CLEAR go through the `BindStaffSlot` / `ClearStaffSlot` inventory actions, which the client
-predicts (`HeldStaff.TryBind`, the same rule the server runs) and the server's `InventoryState` keeps or
-reverts. E or Escape closes the screen, and so do the pause menu, the death screen and a change of the
-held staff. `SpellBuilderViewTests`, `SpellBuilderLayoutTests`.
+A spell table no longer opens the rune builder: with a staff in hand it opens the circle screen, which binds spell
+circles (see "The circle screen" in `arcana.md`). The rune builder's screen code is gone. What is left of the rune
+system: the parts and their data, `SpellDesign`, the cast pipeline above, the codex and its study, and
+`HeldStaff.TryBind` with the `BindStaffSlot` inventory action, which nothing in the game's UI sends anymore (a
+scenario's `channel` with `parts` still binds through it). A rune spell already bound to a staff stays castable, the
+slot wheel and HUD name it, and the circle screen shows its slot as `rune`; binding a circle there replaces it.
 
 ### Aspects and the Codex Arcana (`assets/data/aspects/<name>.json`)
 
@@ -271,7 +245,7 @@ own inventory and pool. Parts known from an older save (the removed teaching scr
 
 **The codex screen.** A right-click with the codex in hand is `RightClickOutcome.Codex` (local player only;
 a server's Use replay claims nothing) and `GameplayInput` opens the screen through `ArcanaInput.SetCodexOpen`
-(the same component drives the spell builder; only one of the two is open, and both close on E, Escape,
+(the same component drives the circle screen; only one of the two is open, and both close on E, Escape,
 the pause menu and the death screen; the codex also closes when the book leaves the inventory). State is
 `UI/Codex/CodexView`, geometry `CodexLayout`, drawing `CodexRenderer`. The left page lists the aspects: one
 is named and tinted once one of its items was studied (`CodexText.IsMet`), otherwise `???`, with its

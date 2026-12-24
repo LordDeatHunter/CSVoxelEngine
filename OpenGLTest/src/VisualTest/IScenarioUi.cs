@@ -25,16 +25,19 @@ public interface IScenarioUi
     /// to the mouse.</summary>
     void SetPointer(Vector2? canvasPoint);
 
-    /// <summary>Opens or closes the spell builder; opening needs a staff in hand.</summary>
-    void SetSpellBuilderOpen(bool open);
+    /// <summary>Opens or closes the circle screen; opening needs a staff in hand. <paramref name="slot"/> (0-based)
+    /// shows that slot of the staff instead of the selected one.</summary>
+    void SetCircleOpen(bool open, int? slot);
 
-    /// <summary>Sockets a spell part (by key) into the open spell builder's active stage; throws when it cannot.</summary>
-    void SocketRune(string key);
+    /// <summary>Writes an aspect (by id) into the player's study as learned, as enough scans would.</summary>
+    void LearnAspect(string aspect);
 
-    /// <summary>Shows a stage (0-based) on the open spell builder's circle.</summary>
-    void SelectSpellStage(int stage);
+    /// <summary>Lays an orb of an aspect (by id) into a place of the open circle screen (-1 the heart, 0 to 3 the
+    /// ring, null the first free one); throws when the screen refuses it.</summary>
+    void PlaceOrb(string aspect, int? place);
 
-    /// <summary>Presses the open spell builder's BIND button; throws when the bind is refused.</summary>
+    /// <summary>Presses the open circle screen's BIND button; throws when the bind is refused (a press that only
+    /// asks about a used slot is not a refusal).</summary>
     void BindSpell();
 
     /// <summary>Opens or closes the codex screen; opening needs a Codex Arcana in the inventory.</summary>

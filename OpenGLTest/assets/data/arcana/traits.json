@@ -2,6 +2,7 @@
   "burn": {
     "name": "Burn",
     "verb": "burns",
+    "mood": "hot",
     "description": "Sets mobs on fire, burns plants and melts ice and snow it touches.",
     "self": "You catch fire briefly; a held burn dries you and thaws you out.",
     "cost": 1.5,
@@ -13,6 +14,7 @@
   "chill": {
     "name": "Chill",
     "verb": "chills",
+    "mood": "cold",
     "description": "Slows mobs; at strength 2 or more it freezes them in place a moment and freezes still water it touches into short-lived ice.",
     "self": "Puts out fire on you and cools lava you stand in to a crust for a moment.",
     "cost": 1.5,
@@ -24,6 +26,7 @@
   "soak": {
     "name": "Soak",
     "verb": "soaks",
+    "mood": "wet",
     "description": "Wets mobs (storm jumps further through wet ones), puts out fires and pushes a little.",
     "self": "Wets you: puts out fire and lets storm reach you.",
     "cost": 1.0,
@@ -35,6 +38,7 @@
   "heavy": {
     "name": "Heavy",
     "verb": "crushes",
+    "mood": "weighty",
     "description": "More impact: extra damage and knockback, and a falling form drops harder.",
     "self": "You sink: no knockback and faster falls for a while.",
     "cost": 2.0,
@@ -46,6 +50,7 @@
   "push": {
     "name": "Push",
     "verb": "pushes",
+    "mood": "forceful",
     "description": "Knocks mobs, drops and arrows away from the spell's path or point.",
     "self": "A burst of wind throws you backward, away from where you look.",
     "cost": 1.0,
@@ -57,6 +62,7 @@
   "root": {
     "name": "Root",
     "verb": "roots",
+    "mood": "clinging",
     "description": "Holds mobs in place for a moment; grows crops and saplings it touches by a stage.",
     "self": "Plants your feet: no knockback while it lasts.",
     "cost": 1.5,
@@ -68,6 +74,7 @@
   "chain": {
     "name": "Chain",
     "verb": "arcs between targets",
+    "mood": "restless",
     "description": "Jumps to the next mob within reach after a hit, further through water, wet mobs and metal. Cast while standing in water, it shocks the caster too.",
     "self": "A static crackle: the next mob that hits you is shocked.",
     "cost": 2.0,
@@ -79,6 +86,7 @@
   "pull": {
     "name": "Pull",
     "verb": "pulls",
+    "mood": "grasping",
     "description": "Draws mobs, drops and arrows toward the spell's point, then lets go.",
     "self": "Draws nearby drops to you.",
     "cost": 1.5,
@@ -90,6 +98,7 @@
   "glow": {
     "name": "Glow",
     "verb": "glows",
+    "mood": "bright",
     "description": "Leaves glowing motes that light the area, blinds briefly and hurts the undead double.",
     "self": "You shine: a light around you for its duration.",
     "cost": 1.0,
@@ -101,6 +110,7 @@
   "leech": {
     "name": "Leech",
     "verb": "leeches",
+    "mood": "thirsty",
     "description": "Part of the damage dealt heals the caster.",
     "self": "Turns a little mana back into health.",
     "cost": 2.0,
@@ -112,6 +122,7 @@
   "repeat": {
     "name": "Echo",
     "verb": "repeats",
+    "mood": "echoing",
     "description": "The spell repeats by itself from the same spot a moment later, once per point of strength.",
     "self": "The self effect fires again a moment later.",
     "cost": 3.0,
@@ -123,6 +134,7 @@
   "lift": {
     "name": "Lift",
     "verb": "lifts",
+    "mood": "weightless",
     "description": "Mobs float up, then drop; a falling form flips upward before it falls.",
     "self": "You become light: slow falls and higher jumps for a while.",
     "cost": 1.5,
@@ -134,6 +146,7 @@
   "bounce": {
     "name": "Bounce",
     "verb": "bounces off walls",
+    "mood": "springy",
     "description": "Travelling forms bounce off blocks instead of stopping (once per strength); a point form reflects arrows and enemy spells.",
     "self": "A pane in front of you returns arrows and enemy spells.",
     "cost": 1.5,
@@ -145,6 +158,7 @@
   "devour": {
     "name": "Devour",
     "verb": "devours",
+    "mood": "ravenous",
     "description": "Grows stronger with every mob or plant it passes through; if it eats nothing it turns back on the caster.",
     "self": "Eats a plant at your feet to feed you a little.",
     "cost": 1.5,
@@ -156,6 +170,7 @@
   "phase": {
     "name": "Phase",
     "verb": "passes through walls",
+    "mood": "thin as mist",
     "description": "Passes through blocks to reach what is behind them, and shatters glass and ice on the way.",
     "self": "A ping that outlines ores and mobs behind stone for a moment.",
     "cost": 2.0,
@@ -167,6 +182,7 @@
   "stick": {
     "name": "Stick",
     "verb": "sticks",
+    "mood": "barbed",
     "description": "Shards stick in the target: it bleeds a little, and storm and gravity spells are drawn to it.",
     "self": "A short-lived armor of metal on you.",
     "cost": 1.5,
@@ -178,6 +194,7 @@
   "seek": {
     "name": "Seek",
     "verb": "seeks its target",
+    "mood": "willful",
     "description": "The spell has a will of its own: bolts curve to the nearest mob, boulders roll after enemies, walls walk.",
     "self": "A small helper spirit follows you and strikes what hits you.",
     "cost": 2.0,
@@ -189,6 +206,7 @@
   "cloud": {
     "name": "Cloud",
     "verb": "leaves a cloud",
+    "mood": "hazy",
     "description": "Leaves a lingering cloud of the spell's element where it lands (steam scalds, frost chills).",
     "self": "A cloud of the element around you, which keeps mobs back.",
     "cost": 1.5,
@@ -200,6 +218,7 @@
   "linger": {
     "name": "Linger",
     "verb": "leaves burning ground",
+    "mood": "smoldering",
     "description": "Leaves a short-lived patch of the element on the ground: burning ground, ice, vines, magma.",
     "self": "The patch forms around your feet and does not touch you.",
     "cost": 2.0,
@@ -211,6 +230,7 @@
   "split": {
     "name": "Split",
     "verb": "splits",
+    "mood": "brittle",
     "description": "On hit the spell splits into smaller copies that scatter (one more per strength).",
     "self": "Copies of the self effect reach your nearest ally too.",
     "cost": 2.5,
@@ -222,6 +242,7 @@
   "blind": {
     "name": "Blind",
     "verb": "blinds",
+    "mood": "dazzling",
     "description": "Mobs it reaches lose their target for a moment.",
     "self": "Hides you: mobs lose track of you briefly.",
     "cost": 1.5,
@@ -233,6 +254,7 @@
   "wither": {
     "name": "Wither",
     "verb": "withers",
+    "mood": "sickly",
     "description": "Damage over time that also wilts plants (never a player's crops: only wild ones).",
     "self": "Burns away a harmful effect on you at a small cost of health.",
     "cost": 1.5,
@@ -244,6 +266,7 @@
   "encase": {
     "name": "Encase",
     "verb": "encases",
+    "mood": "glassy",
     "description": "Freezes a mob solid in short-lived ice for a moment.",
     "self": "Encases you in ice: no damage, no movement, for a moment.",
     "cost": 3.0,
@@ -255,6 +278,7 @@
   "skyfall": {
     "name": "Skyfall",
     "verb": "calls a bolt from the sky",
+    "mood": "thunderous",
     "description": "Where the spell lands a bolt strikes from the sky (outside only).",
     "self": "A bolt strikes the nearest mob around you.",
     "cost": 3.0,
