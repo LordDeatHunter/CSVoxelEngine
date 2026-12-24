@@ -81,7 +81,8 @@ public sealed class HangingBlockTests : IDisposable
     public void AHangingBlockGoesUnderACeilingAndPopsWithIt()
     {
         _world = new SupportTestWorld();
-        var lantern = Hanging().First(t => t.HasItem).Id;
+        // A lantern-kind block, the hanging blocks that also stand (a chain or a vine only hangs)
+        var lantern = Hanging().First(t => t.HasItem && t.Lantern).Id;
         var ground = _world.Top;
         var (x, z) = (4, 6);
         _world.Load(x, ground + 3, z);
