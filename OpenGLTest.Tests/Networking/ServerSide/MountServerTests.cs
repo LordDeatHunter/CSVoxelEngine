@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using VoxelEngine.Chunks.Sources;
+using VoxelEngine.Entities;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Networking;
@@ -12,6 +13,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Riding;
+using VoxelEngine.Simulation;
 using VoxelEngine.WorldGen;
 using Xunit;
 
@@ -117,16 +119,33 @@ public sealed class MountServerTests : IDisposable
     private static void Intent(NetworkClient client, WorldIntent intent) =>
         Send(client, NetMessage.WorldIntent, w => WorldIntentCodec.Write(w, ++_seq, intent));
 
-    private static void State(NetworkClient client, Vector3 eye) =>
+    private static void State(NetworkClient client, Vector3 eye, NetPlayerFlags flags = NetPlayerFlags.None,
+        float mountStamina = float.NaN, bool exhausted = false) =>
         Send(client, NetMessage.PlayerState, w =>
         {
             w.Write(eye);
             w.Write(-90f);
             w.Write(0f);
-            w.Write((byte)0);
+            w.Write((byte)flags);
             w.Write(0);
             w.Write((byte)0);
+            w.Write(mountStamina);
+            w.Write((byte)(exhausted ? 1 : 0));
         });
+
+    // A tamed, saddled camel of Ana's a few blocks from her, once its chunk is in
+    private Animal CamelOf(ServerPlayer owner, int saddles)
+    {
+        var feetY = MathF.Floor(owner.Position.Y - Camera.EyeHeight);
+        var at = new Vector3(MathF.Floor(owner.Position.X) + 4.5f, feetY, MathF.Floor(owner.Position.Z) + 0.5f);
+        var chunks = _world.GetChunkManager();
+        TickUntil(() => chunks.ChunkAt((int)at.X, (int)at.Y - 1, (int)at.Z) != null, "the camel's chunk never loaded");
+        Assert.True(_world.SpawnEntity(Deer.CamelName, at));
+        var camel = _world.Mobs.OfType<Animal>().Single(m => m.Type.Name == Deer.CamelName);
+        camel.Tame(owner.Name);
+        camel.Bond!.Saddles = saddles;
+        return camel;
+    }
 
     // The player stood a little from the camel, looking at its middle; the click it sends
     private static void ClickAt(NetworkClient client, ServerPlayer player, Animal camel, Vector3 eye)
@@ -149,7 +168,7 @@ public sealed class MountServerTests : IDisposable
         Assert.True(_world.SpawnEntity(Deer.CamelName, at));
         var camel = _world.Mobs.OfType<Animal>().Single(m => m.Type.Name == Deer.CamelName);
         camel.Tame("Ana");
-        camel.Bond!.Saddled = true;
+        camel.Bond!.Saddles = 1;
         var near = camel.Position + new Vector3(-3f, 0.6f, 0f);
         boPlayer.Position = near + new Vector3(0f, 0f, 2f);
 
@@ -197,5 +216,158 @@ public sealed class MountServerTests : IDisposable
         Assert.False(VoxelEngine.Chunks.BoxSweep.IsColliding(center, body, chunks));
         Assert.True(MathF.Abs(anaPlayer.Position.X - camel.Position.X) + MathF.Abs(anaPlayer.Position.Z - camel.Position.Z)
                     > camel.BodyHalfExtent);
+    }
+
+    [Fact]
+    public void TwoRidersShareACamelOnlyTheFrontOneSteersAndEitherGetsOffAlone()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var boPlayer = PlayerOf(bo);
+        var camel = CamelOf(anaPlayer, saddles: 2);
+        var spec = camel.Type.Mount!;
+        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
+
+        // Bo may not sit behind an empty camel; once Ana sits in front, Bo takes the seat behind her
+        ClickAt(bo, boPlayer, camel, side + new Vector3(0f, 0f, 1f));
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.False(camel.IsRidden);
+        ClickAt(ana, anaPlayer, camel, side);
+        TickUntil(() => camel.IsDriven, "Ana's click never seated her");
+        Assert.Equal(0, camel.Bond!.SeatOf(anaPlayer.Id));
+        // Ana's client reports from her seat as a client does, while she sits still
+        var still = MountMotion.SeatEye(camel.Type.Mount!, 0, camel.Feet, camel.Facing);
+        State(ana, still);
+        ClickAt(bo, boPlayer, camel, side + new Vector3(0f, 0f, 1f));
+        TickUntil(() =>
+        {
+            State(ana, still);
+            return camel.Bond.SeatOf(boPlayer.Id) == 1;
+        }, "Bo's click never seated him behind Ana");
+        Assert.True(boPlayer.Riding);
+        TickUntil(() => { State(ana, still); return _entities[ana].Any(e => e.Bond.RiderAt(0) == anaPlayer.Id && e.Bond.RiderAt(1) == boPlayer.Id); },
+            "the clients were never told who sits where");
+
+        // Bo's states move nothing: he is held on his seat; Ana's move the camel, and Bo with it
+        var start = camel.Feet;
+        for (var i = 1; i <= 10; i++)
+        {
+            State(bo, boPlayer.Position + new Vector3(0f, 0f, 0.8f * i));
+            State(ana, still);
+            Tick(0.1);
+        }
+        Assert.True(Vector3.Distance(camel.Feet, start) < 0.05f, $"the rear rider moved the camel to {camel.Feet}");
+        Assert.True(Vector3.Distance(boPlayer.Position, MountMotion.SeatEye(spec, 1, camel.Feet, camel.Facing)) < 0.01f);
+        var seat = MountMotion.SeatEye(spec, 0, camel.Feet, camel.Facing);
+        for (var i = 1; i <= 10; i++)
+        {
+            State(ana, seat + new Vector3(0.8f * i, 0f, 0f));
+            State(bo, boPlayer.Position);
+            Tick(0.1);
+        }
+        Assert.True(camel.Feet.X > start.X + 4f, $"the front rider did not move the camel ({camel.Feet})");
+        State(bo, boPlayer.Position);
+        Tick(0.1);
+        Assert.True(Vector3.Distance(boPlayer.Position, MountMotion.SeatEye(spec, 1, camel.Feet, camel.Facing)) < 0.01f,
+            "the rear rider did not go along");
+
+        // Ana gets off: Bo stays behind, steering nothing, and the camel stands
+        Intent(ana, WorldIntent.Dismount(anaPlayer.Position, Vector3.UnitX));
+        TickUntil(() => !anaPlayer.Riding, "Ana's dismount never took her off");
+        Assert.Equal(1, camel.Bond.SeatOf(boPlayer.Id));
+        Assert.False(camel.IsDriven);
+        // It comes to a stop from the pace it had under her first
+        for (var i = 0; i < 20; i++)
+        {
+            State(bo, boPlayer.Position);
+            Tick(0.1);
+        }
+        var left = camel.Feet;
+        for (var i = 1; i <= 10; i++)
+        {
+            State(bo, boPlayer.Position + new Vector3(0.8f * i, 0f, 0f));
+            Tick(0.1);
+        }
+        Assert.True(Vector3.Distance(camel.Feet with { Y = 0f }, left with { Y = 0f }) < 0.3f,
+            $"the rear rider steered the camel to {camel.Feet}");
+
+        // Bo gets off on his own
+        Intent(bo, WorldIntent.Dismount(boPlayer.Position, Vector3.UnitX));
+        TickUntil(() => !camel.IsRidden, "Bo's dismount never took him off");
+        Assert.False(boPlayer.Riding);
+    }
+
+    [Fact]
+    public void ACrouchedClickTakesTheRearSaddleOffWhateverIsInHandAndNeverWhileRidden()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var boPlayer = PlayerOf(bo);
+        var camel = CamelOf(anaPlayer, saddles: 2);
+        var dirt = ContentRegistry.RequireBlock("dirt").Id;
+        var saddle = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
+        Assert.True(anaPlayer.Inventory.Add(dirt, 5));
+        Assert.Equal(dirt, anaPlayer.Inventory.SelectedBlockId);
+        var side = camel.Position + new Vector3(-3f, 0.6f, 0f);
+
+        // A stranger's crouched click takes nothing
+        State(bo, side + new Vector3(0f, 0f, 1f), NetPlayerFlags.Sneaking);
+        Tick(0.05);
+        ClickAt(bo, boPlayer, camel, side + new Vector3(0f, 0f, 1f));
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.Equal(2, camel.Bond!.Saddles);
+
+        // Ana's, with dirt in hand, takes one saddle (the rear one) into her pack, and places no dirt
+        anaPlayer.Position = side;
+        State(ana, side, NetPlayerFlags.Sneaking);
+        Tick(0.05);
+        ClickAt(ana, anaPlayer, camel, side);
+        TickUntil(() => camel.Bond.Saddles == 1, "the crouched click never took a saddle off");
+        for (var i = 0; i < 10; i++) Tick(0.02);
+        Assert.Equal(1, camel.Bond.Saddles);
+        Assert.Equal(1, anaPlayer.Inventory.CountFor(saddle));
+        Assert.Equal(5, anaPlayer.Inventory.CountFor(dirt));
+
+        // Not while somebody sits on it
+        camel.Bond.Seat(0, boPlayer.Id, owner: false);
+        State(ana, side, NetPlayerFlags.Sneaking);
+        Tick(0.05);
+        ClickAt(ana, anaPlayer, camel, side);
+        for (var i = 0; i < 20; i++) Tick(0.02);
+        Assert.Equal(1, camel.Bond.Saddles);
+    }
+
+    [Fact]
+    public void TheFrontRidersStaminaReachesTheServerAndEveryClient()
+    {
+        using var ana = Connect("Ana");
+        using var bo = Connect("Bo");
+        var anaPlayer = PlayerOf(ana);
+        var camel = CamelOf(anaPlayer, saddles: 1);
+        ClickAt(ana, anaPlayer, camel, camel.Position + new Vector3(-3f, 0.6f, 0f));
+        TickUntil(() => camel.IsDriven, "Ana's click never seated her");
+
+        // The front rider's client simulates the ride: its report is the server's value, and the server's goes to Bo
+        State(ana, anaPlayer.Position, mountStamina: 0.4f, exhausted: true);
+        TickUntil(() => camel.Stamina!.IsExhausted, "the server never took the rider's stamina");
+        Assert.Equal(0.4f, camel.Stamina!.Fraction, 3);
+        TickUntil(() => _entities[bo].Any(e => e.Bond.RiderId == anaPlayer.Id
+                                               && (e.Bond.Flags & TameBond.ExhaustedBit) != 0
+                                               && MathF.Abs(e.Bond.Stamina - camel.Stamina.Fraction) < 1e-3f),
+            "Bo never saw the camel's stamina");
+        var entry = _entities[bo].First(e => e.Bond.RiderId == anaPlayer.Id);
+        var mirror = Assert.IsAssignableFrom<Animal>(
+            new WildlifeManager(WildlifeSpecies.Names.Select(EntityRegistry.Require))
+                .Spawn(Deer.CamelName, camel.Position, spawnIn: false));
+        mirror.MirrorBond(entry.Bond);
+        Assert.Equal(camel.Stamina.Fraction, mirror.Stamina!.Fraction, 3);
+        Assert.True(mirror.Stamina.IsExhausted);
+
+        // A rider who does not steer reports nothing that counts
+        State(bo, PlayerOf(bo).Position, mountStamina: 1f);
+        for (var i = 0; i < 10; i++) Tick(0.02);
+        Assert.Equal(0.4f, camel.Stamina.Fraction, 1);
     }
 }

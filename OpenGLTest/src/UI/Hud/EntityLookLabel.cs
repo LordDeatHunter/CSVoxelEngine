@@ -19,11 +19,12 @@ public static class EntityLookLabel
     /// The mob the crosshair ray from <paramref name="origin"/> along <paramref name="direction"/> rests on: the nearest
     /// one whose hitbox, grown by <see cref="HudConfig.LookLabelMobMargin"/> on every side, the ray enters within
     /// <paramref name="range"/>; a block the ray hits first (<see cref="BlockRaycaster.Raycast"/>) hides it. A mob with
-    /// no hittable part (<see cref="Mob.AimPointFrom"/> null, a buried worm) is never picked. Null when none is hit.
+    /// no hittable part (<see cref="Mob.AimPointFrom"/> null, a buried worm, a ridden mount) is never picked unless
+    /// <paramref name="needsAimPoint"/> is false (a click that seats a rider). Null when none is hit.
     /// <paramref name="margin"/> replaces the label's own growth (the book's longer, more forgiving pick).
     /// </summary>
     public static Mob? Pick(IReadOnlyList<Mob> mobs, Vector3 origin, Vector3 direction, float range, ChunkManager chunks,
-        float margin = HudConfig.LookLabelMobMargin)
+        float margin = HudConfig.LookLabelMobMargin, bool needsAimPoint = true)
     {
         if (mobs.Count == 0) return null;
         var nearest = BlockRaycaster.Raycast(origin, direction, range, 0f, stopAtRange: false, chunks,
@@ -31,7 +32,7 @@ public static class EntityLookLabel
         Mob? best = null;
         foreach (var mob in mobs)
         {
-            if (mob.AimPointFrom(origin) is null) continue;
+            if (needsAimPoint && mob.AimPointFrom(origin) is null) continue;
             var half = new Vector3(mob.BodyHalfExtent, mob.BodyHalfHeight, mob.BodyHalfExtent)
                        + new Vector3(margin);
             if (!BlockRaycaster.RayIntersectsBox(origin, direction, mob.Position - half, mob.Position + half, nearest,

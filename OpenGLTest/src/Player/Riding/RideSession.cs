@@ -8,11 +8,13 @@ using VoxelEngine.Entities.Wildlife;
 namespace VoxelEngine.Player.Riding;
 
 /// <summary>
-/// The local player's ride, in place of <see cref="PlayerPhysics"/> while seated (<see cref="Camera.Update"/>): the keys
-/// steer the mount (<see cref="MountMotion"/>), the eye sits on its seat and the mount takes the motion
-/// (<see cref="Animal.Carry"/>). W/S/A/D steer along the look, Space jumps a walker or lifts a flyer, Left Shift brings
-/// a flyer down, and a press of Left Ctrl (sneak) asks to get off (<see cref="WantsOff"/>, which <see cref="Rides"/>
-/// answers). Main thread only.
+/// The local player's ride, in place of <see cref="PlayerPhysics"/> while seated (<see cref="Camera.Update"/>). In the
+/// front seat the keys steer the mount (<see cref="MountMotion"/>), the eye sits on its seat and the mount takes the
+/// motion (<see cref="Animal.Carry"/>): W/S/A/D steer along the look, Left Shift sprints a walker, Space jumps a walker
+/// or lifts a flyer, Left Shift brings a flyer down, all paid from the mount's stamina. A rider behind
+/// (<see cref="Steers"/> false) only sits: the eye follows its seat on the mount wherever the front rider (or nobody)
+/// takes it, and the look stays free. In either seat a press of Left Ctrl (sneak) asks to get off
+/// (<see cref="WantsOff"/>, which <see cref="Rides"/> answers). Main thread only.
 /// </summary>
 internal sealed class RideSession
 {
@@ -20,19 +22,26 @@ internal sealed class RideSession
     // The sneak held when the ride began (the crouch that clicked) is no request to get off until it is let go
     private bool _sneakWasDown = true;
 
-    public RideSession(Animal mount, MountSpec spec)
+    public RideSession(Animal mount, MountSpec spec, int seat = 0)
     {
         Mount = mount;
         Spec = spec;
+        Seat = seat;
         _motion = new MountMotion(spec, mount.BodyHalfExtent, mount.BodyHeight, mount.Feet, mount.Facing);
-        LastEye = _motion.Eye;
+        LastEye = MountMotion.SeatEye(spec, seat, mount.Feet, mount.Facing);
     }
 
     /// <summary>The animal ridden.</summary>
     public Animal Mount { get; }
 
-    /// <summary>How it carries its rider.</summary>
+    /// <summary>How it carries its riders.</summary>
     public MountSpec Spec { get; }
+
+    /// <summary>The seat the player sits in: 0 is the front.</summary>
+    public int Seat { get; }
+
+    /// <summary>Whether the player sits in front and steers.</summary>
+    public bool Steers => Seat == 0;
 
     /// <summary>Whether the rider pressed sneak to get off since the last frame <see cref="Rides"/> looked.</summary>
     public bool WantsOff { get; set; }
@@ -45,7 +54,7 @@ internal sealed class RideSession
     /// the look only, never the ride.</summary>
     public Vector3 Sway { get; private set; }
 
-    /// <summary>The mount's motion state (its feet, facing and footing).</summary>
+    /// <summary>The mount's motion state (its feet, facing and footing) while the player steers.</summary>
     public MountMotion Motion => _motion;
 
     /// <summary>One frame: the keys, the step, the eye on the seat and the mount under it.</summary>
@@ -62,29 +71,44 @@ internal sealed class RideSession
             if (sneak && !_sneakWasDown) WantsOff = true;
             _sneakWasDown = sneak;
             var space = keyboard.IsKeyPressed(Key.Space);
+            var shift = keyboard.IsKeyPressed(Key.ShiftLeft);
+            // A walker's sprint follows the sprint setting (hold or toggle) like the player's own
+            if (!Spec.Flies) camera.UpdateSprintLatch(shift);
             input = input with
             {
                 Forward = (keyboard.IsKeyPressed(Key.W) ? 1f : 0f) - (keyboard.IsKeyPressed(Key.S) ? 1f : 0f),
                 Strafe = (keyboard.IsKeyPressed(Key.D) ? 1f : 0f) - (keyboard.IsKeyPressed(Key.A) ? 1f : 0f),
                 Up = space && Spec.Flies,
                 Jump = space,
-                Down = Spec.Flies && keyboard.IsKeyPressed(Key.ShiftLeft),
+                Down = Spec.Flies && shift,
+                Sprint = !Spec.Flies && camera.SprintHeld,
             };
         }
 
-        _motion.Step(input, deltaTime, chunks);
-        Place(camera);
+        if (Steers)
+        {
+            _motion.Step(input, deltaTime, chunks, Mount.Stamina);
+            Place(camera);
+        }
+        else
+            Sit(camera);
         // The view rig as on foot: no bob of the rider's own, the F5 camera pulled back from the seat
         camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
-        Sway = MountSway.SeatOffset(Mount, Spec);
+        Sway = MountSway.SeatOffset(Mount, Spec, Seat);
         camera.LiftView(Sway.Y);
         camera.UpdateShoulderOffset(chunks, deltaTime);
         camera.RefreshEyeWaterState(chunks);
     }
 
-    /// <summary>Puts the rider where a server's correction says its eye is: the mount under it, at rest.</summary>
+    /// <summary>Puts the rider where a server's correction says its eye is: the mount under it, at rest (a rider behind
+    /// stays on its seat, wherever the mount is).</summary>
     public void Correct(Camera camera, Vector3 eye)
     {
+        if (!Steers)
+        {
+            Sit(camera);
+            return;
+        }
         _motion.Place(eye - new Vector3(0f, MountMotion.EyeOverFeet(Spec), 0f));
         Place(camera);
     }
@@ -95,5 +119,13 @@ internal sealed class RideSession
         camera.SetPosition(LastEye);
         camera.SetGrounded(true);
         Mount.Carry(_motion.BodyCenter, _motion.Velocity, _motion.Facing, _motion.Grounded);
+    }
+
+    // A rider behind sits on its seat of the mount as this side shows it
+    private void Sit(Camera camera)
+    {
+        LastEye = MountMotion.SeatEye(Spec, Seat, Mount.Feet, Mount.Facing);
+        camera.SetPosition(LastEye);
+        camera.SetGrounded(true);
     }
 }

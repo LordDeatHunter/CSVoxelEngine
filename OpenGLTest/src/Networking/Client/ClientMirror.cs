@@ -268,7 +268,7 @@ internal sealed class ClientMirror
                 if (existing is Animal animal)
                 {
                     if (!animal.IsCarriedHere) animal.MirrorNetPosture((byte)entry.ItemId);
-                    animal.MirrorBond(entry.Bond.Flags, entry.Bond.OwnerId, entry.Bond.RiderId);
+                    animal.MirrorBond(entry.Bond);
                 }
                 if (existing is Goblin goblin) goblin.MirrorDormant((entry.ItemId & Goblin.DormantNetBit) != 0);
                 if (existing is CrawlerMob crawling) crawling.MirrorSurface(CrawlerMob.SurfaceOf(entry.ItemId));
@@ -731,7 +731,7 @@ internal sealed class ClientMirror
         if (mob is Animal spawned)
         {
             spawned.MirrorNetPosture((byte)entry.ItemId);
-            spawned.MirrorBond(entry.Bond.Flags, entry.Bond.OwnerId, entry.Bond.RiderId);
+            spawned.MirrorBond(entry.Bond);
         }
         if (mob is Goblin sleeper)
         {

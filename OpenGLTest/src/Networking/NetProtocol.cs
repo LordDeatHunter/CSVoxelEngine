@@ -572,8 +572,12 @@ public static class NetFraming
     /// animals; an older peer would not know their kinds.
     /// 157: desert pyramids. Status-effect masks are two bytes (sixteen effects; the pharaoh's curse is the ninth), the
     /// station snapshot carries each pyramid's record (conquered, woken sarcophagi, trap states) and the mummy and the
-    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.</summary>
-    public const int ProtocolVersion = 157;
+    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.
+    /// 158: mounts with seats and stamina. A tamed animal's bond (<see cref="NetBond"/>) carries its saddle count, a rider
+    /// per seat and its stamina (with <c>TameBond.ExhaustedBit</c> in its flags) in place of the one rider, and
+    /// <see cref="NetMessage.PlayerState"/> ends with the stamina of the mount the player steers (a float, NaN for none,
+    /// and an exhausted byte); an older peer would misread both.</summary>
+    public const int ProtocolVersion = 158;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

@@ -462,9 +462,11 @@ internal sealed class GameplayInput
         var rightHeld = rightDown && !reeling && !PanelOpen && !pauseMenuView.IsOpen && !chatView.IsOpen && !downed
                         && ledgeHands.MayRightAct(w.Camera.Ledge.IsActive);
         var rightPressed = rightHeld && !rightWasDown;
+        // A crouched click on a saddled mount takes a saddle off before anything in hand acts, a rod or a book included
+        var saddleClick = rightHeld && w.RightClick.Taming.ClaimsSaddleClick(w.LocalPlayer.LocalContext(), World.InteractionReach);
         // A crucible pours into a mold only while the button is held (CastingManager)
         w.RightClick.SetUseHeld(rightHeld);
-        Book.Update(w, rightHeld);
+        Book.Update(w, rightHeld && !saddleClick);
         switch (rightHeld)
         {
             // A raised guard holds for as long as the button does: no repeated use or placement under it
@@ -489,13 +491,13 @@ internal sealed class GameplayInput
             {
                 placeTimer = 0;
                 // A rod in hand claims the click from every block: the bait menu, a reel or the wind-up, once per press
-                if (FishingInput.HoldsRod(w))
+                if (FishingInput.HoldsRod(w) && !saddleClick)
                 {
                     if (rightPressed) Fishing.Press(w);
                     break;
                 }
                 // So does the open book: its hold scans, its click opens its menu (BookInput)
-                if (BookInput.HoldsBook(w)) break;
+                if (BookInput.HoldsBook(w) && !saddleClick) break;
                 FrameProfiler.Begin(ProfileSection.UsePlace);
                 // A timed use (use.seconds) charges instead of firing on the click, and runs only
                 // when the hold completes, but only once no block under the crosshair claimed the click

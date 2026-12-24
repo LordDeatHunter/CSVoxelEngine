@@ -265,7 +265,7 @@ internal sealed class WorldPersistence
             }
             spawned.RestoreState(mob.Health ?? spawned.MaxHealth, mob.Facing ?? 0f, velocity);
             if (mob.Tame is { } tame && spawned is Animal animal)
-                animal.RestoreBond(tame.Owner ?? "", tame.Saddled, tame.Stay);
+                animal.RestoreBond(tame.Owner ?? "", tame.SaddleCount(), tame.Stay);
             _pendingMobs.RemoveAt(i);
         }
 

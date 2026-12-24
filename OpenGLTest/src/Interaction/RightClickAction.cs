@@ -1,6 +1,7 @@
 using System;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Entities.Taming;
 using VoxelEngine.Items;
 using VoxelEngine.Magic;
 using VoxelEngine.Networking;
@@ -105,6 +106,11 @@ internal sealed class RightClickAction
         var claimed = TryUseSelected(maxDistance, local, out outcome, beginTimedUse: beginTimedUse);
         if (igniter && outcome == RightClickOutcome.Station) IsHoldSpent = true;
         if (outcome == RightClickOutcome.ItemUse && local.Inventory.HeldItem is { UseEndsHold: true }) IsHoldSpent = true;
+        // A saddle on or off, or a seat taken, happens once a press: a held button repeating it would put the saddle
+        // that just came off straight back on
+        if (outcome == RightClickOutcome.Station && Taming.LastUse is MobUseKind.Saddle or MobUseKind.Unsaddle
+                or MobUseKind.RefuseRidden or MobUseKind.Mount)
+            IsHoldSpent = true;
         if (outcome == RightClickOutcome.Pour)
             PourHoldCell = Interactions.LastPourCell;
         // A charge that just began is no use yet: its completion runs the click again, and that one raises the intent

@@ -30,7 +30,7 @@ public sealed class MountMirrorTests : IDisposable
 
     private static NetEntity Camel(int id, Vector3 center, byte flags, int rider) =>
         new(NetEntity.KindOf(WildlifeKind.Camel), id, center, 0f, 40, 0, 0, Vector3.Zero,
-            Bond: new NetBond(flags, Other, rider));
+            Bond: new NetBond(flags, Other, 1, [rider, 0], 1f));
 
     private const byte Ridden = TameBond.TamedBit | TameBond.SaddledBit | TameBond.RiddenBit;
 

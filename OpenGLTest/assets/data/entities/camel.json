@@ -10,7 +10,13 @@
   "model": "assets/models/entity/camel.bbmodel",
   // Dates win it over: each one fed has this chance to tame it (Entities/Taming, entities.md "Taming and mounts")
   "tame": { "items": "item/date", "chance": 0.34 },
-  // Saddled, its owner rides it over the ground: faster than a sprint, up whole blocks, a short jump, poor afloat. The seat
-  // is the saddle's top in model units (its "saddle" group, shown only while worn)
-  "mount": { "kind": "ground", "seat": [0, 34.9, 2.4], "speed": 15, "jump": 10, "stepUp": 1.05, "swim": 0.35 }
+  // Saddled, its owner rides it over the ground: it walks faster than a player sprints and runs (Shift) faster still,
+  // up whole blocks, a short jump, poor afloat. Two seats, each a saddle's top in model units: the front one over the hump
+  // (its "saddle" group) steers, the one behind on the haunch ("saddle2") carries a passenger; each group shows only while
+  // its saddle is worn. Its stamina pays for the run and the jumps and comes back fastest while it walks or stands
+  "mount": {
+    "kind": "ground", "seats": [[0, 34.9, 2.4], [0, 29.6, 9.6]], "speed": 15, "walk": 9, "jump": 10, "stepUp": 1.05,
+    "swim": 0.35,
+    "stamina": { "max": 100, "sprint": 9, "jump": 10, "regen": 16, "airRegen": 6 }
+  }
 }

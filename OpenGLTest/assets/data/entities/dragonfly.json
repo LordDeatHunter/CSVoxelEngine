@@ -13,6 +13,10 @@
   // (Dragonfly, Entities/Taming)
   "tame": { "items": "#raw_meat", "chance": 0.25 },
   // Saddled, its owner flies it: where the rider looks, Space up, Shift down, never more than "ceiling" blocks over the
-  // ground under it (so the sky islands stay a climb)
-  "mount": { "kind": "flying", "seat": [0, 15.3, 0], "speed": 11, "climb": 5, "ceiling": 12 }
+  // ground under it (so the sky islands stay a climb). Climbing tires it; out of breath it sinks gently until it lands or
+  // recovers, and it gets its breath back fastest on the ground
+  "mount": {
+    "kind": "flying", "seat": [0, 15.3, 0], "speed": 11, "climb": 5, "ceiling": 12,
+    "stamina": { "max": 100, "climb": 12, "regen": 30, "airRegen": 8 }
+  }
 }

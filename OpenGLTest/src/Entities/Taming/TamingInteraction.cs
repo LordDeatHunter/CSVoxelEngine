@@ -12,7 +12,7 @@ namespace VoxelEngine.Entities.Taming;
 
 /// <summary>
 /// A right-click on an animal (<see cref="Taming.Decide"/>): feeding it its food, putting a saddle on or taking it off,
-/// telling a pet to stay or follow, and getting on a saddled mount. It runs first in the right-click chain, for the
+/// telling a pet to stay or follow, and getting on a saddled mount (any free seat it may take, <see cref="Taming.SeatFor"/>). It runs first in the right-click chain, for the
 /// animal under the crosshair within <see cref="TamingConfig.MountReachBlocks"/>. Singleplayer and the server apply it;
 /// a client only predicts the item it spends and shows its own refusals, and the server's replay of the
 /// <see cref="Networking.NetIntentKind.Use"/> it raises decides (the roll that tames, the bond, the seat). Main thread.
@@ -30,18 +30,32 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     /// <summary>Gets on a mount the player is allowed to ride (set by the riding side; null refuses every mount).</summary>
     public Func<Animal, PlayerContext, bool>? Mount { get; set; }
 
+    /// <summary>What the newest <see cref="TryUse"/> decided (<see cref="MobUseKind.None"/> when it found no animal). A
+    /// held button must not repeat a saddle going on or off, or a ride: the input stops the hold on those.</summary>
+    public MobUseKind LastUse { get; private set; }
+
+    /// <summary>
+    /// Whether a right-click by <paramref name="player"/> now would take a saddle off (or be refused for a rider on it):
+    /// a crouched click on a saddled mount comes before every other use of the button, even a held rod's or book's.
+    /// </summary>
+    public bool ClaimsSaddleClick(PlayerContext player, float maxDistance)
+    {
+        if (!player.IsSneaking) return false;
+        var animal = Aimed(player, MathF.Min(maxDistance, TamingConfig.MountReachBlocks));
+        return animal != null && Decide(animal, player) is MobUseKind.Unsaddle or MobUseKind.RefuseRidden
+            or MobUseKind.RefuseNotYours;
+    }
+
     /// <summary>
     /// Runs the click on the animal <paramref name="player"/> aims at, if any: true when it claimed the click (the rest
     /// of the right-click chain is skipped, even for a refusal, so a date is not eaten while shown to a wild dragonfly).
     /// </summary>
     public bool TryUse(PlayerContext player, float maxDistance)
     {
+        LastUse = MobUseKind.None;
         var animal = Aimed(player, MathF.Min(maxDistance, TamingConfig.MountReachBlocks));
         if (animal == null) return false;
-        var held = player.Inventory.SelectedCount > 0 ? player.Inventory.SelectedBlockId : (ushort)0;
-        // A client judges with the key its mirrors know it by, so it predicts the server's verdict
-        var key = clientMode ? TameBond.MirrorKey(world.ClientMirror.SelfId) : player.Name;
-        var kind = Taming.Decide(animal, held, held != 0 && held == SaddleId, player.IsSneaking, key);
+        var kind = LastUse = Decide(animal, player);
         switch (kind)
         {
             case MobUseKind.None:
@@ -52,6 +66,9 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case MobUseKind.RefuseNotYours:
                 Refuse(player, "That animal answers to someone else");
                 return true;
+            case MobUseKind.RefuseRidden:
+                Refuse(player, "Not while somebody sits on it");
+                return true;
             case MobUseKind.Feed:
                 SpendHeld(player.Inventory, player);
                 if (!clientMode) Feed(animal, player);
@@ -59,14 +76,15 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             case MobUseKind.Saddle:
                 SpendHeld(player.Inventory, player);
                 if (clientMode) return true;
-                animal.Bond!.Saddled = true;
+                animal.Bond!.Saddles++;
                 world.Sounds.PlayAt("equip", animal.Position);
                 return true;
             case MobUseKind.Unsaddle:
-                // The client's copy gains the saddle with the server's inventory snapshot
+                // One saddle a click, the rear one first; the client's copy gains it with the server's inventory snapshot
                 if (clientMode) return true;
-                if (!player.Inventory.Add(SaddleId)) world.DropSpawner.SpawnAt(SaddleId, animal.Position);
-                animal.Bond!.Saddled = false;
+                if (!player.Inventory.Add(SaddleId))
+                    world.DropSpawner.SpawnAt(SaddleId, player.Eye - new Vector3(0f, Camera.EyeHeight, 0f));
+                animal.Bond!.Saddles--;
                 world.Sounds.PlayAt("equip", animal.Position);
                 return true;
             case MobUseKind.ToggleStay:
@@ -83,6 +101,15 @@ internal sealed class TamingInteraction(World world, bool clientMode)
             default:
                 return false;
         }
+    }
+
+    // The rules' verdict for this player's click: a client judges with the key its mirrors know it by, so it predicts
+    // the server's
+    private MobUseKind Decide(Animal animal, PlayerContext player)
+    {
+        var held = player.Inventory.SelectedCount > 0 ? player.Inventory.SelectedBlockId : (ushort)0;
+        var key = clientMode ? TameBond.MirrorKey(world.ClientMirror.SelfId) : player.Name;
+        return Taming.Decide(animal, held, held != 0 && held == SaddleId, player.IsSneaking, key);
     }
 
     // A feeding on the authoritative side: the roll that tames, its feedback for everyone
@@ -125,18 +152,22 @@ internal sealed class TamingInteraction(World world, bool clientMode)
     // The tameable animal the player's crosshair rests on, nearer than any block in the way
     private Animal? Aimed(PlayerContext player, float reach)
     {
-        var picked = EntityLookLabel.Pick(Tameable(world.Mobs), player.Eye, player.ViewDirection, reach,
-            world.GetChunkManager());
+        // A ridden mount has no aim point (no blow lands on it), but a click may still find it: a seat behind is free
+        var picked = EntityLookLabel.Pick(Tameable(world.Mobs, player), player.Eye, player.ViewDirection, reach,
+            world.GetChunkManager(), needsAimPoint: false);
         return picked as Animal;
     }
 
     private readonly List<Mob> _tameable = [];
 
-    private List<Mob> Tameable(IReadOnlyList<Mob> mobs)
+    // Every tameable animal but the one the clicker sits on (a rider's crosshair would rest on its own mount)
+    private List<Mob> Tameable(IReadOnlyList<Mob> mobs, PlayerContext player)
     {
         _tameable.Clear();
+        var self = clientMode ? world.ClientMirror.SelfId : player.Camera != null ? 0 : player.PlayerId;
         for (var i = 0; i < mobs.Count; i++)
-            if (mobs[i] is Animal { IsDying: false } animal && animal.Type.Tame != null && !animal.IsRidden)
+            if (mobs[i] is Animal { IsDying: false } animal && animal.Type.Tame != null
+                && (animal.Bond is not { } bond || bond.SeatOf(self) < 0))
                 _tameable.Add(animal);
         return _tameable;
     }

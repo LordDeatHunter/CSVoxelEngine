@@ -30,7 +30,10 @@ internal static class MobSaveCodec
         Outfit = outfit is > 0 ? outfit : null,
         Danger = mob.DangerTier > 0 || mob.IsChampion ? RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait) : null,
         Tame = mob is Animal { Bond: { } bond }
-            ? new EntitySaveData.TameData { Owner = bond.Owner, Saddled = bond.Saddled, Stay = bond.Staying }
+            ? new EntitySaveData.TameData
+            {
+                Owner = bond.Owner, Saddled = bond.Saddled, Saddles = bond.Saddles, Stay = bond.Staying,
+            }
             : null,
     };
 }

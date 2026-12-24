@@ -61,6 +61,18 @@ public static class TamingConfig
     /// <summary>How far above its seat a rider's body reaches (the hips to the top of the head), in blocks.</summary>
     public const float RiderAboveSeat = 1.05f;
 
+    // --- A mount's stamina (MountStamina; its pool and rates are the entity file's mount.stamina) ---
+    /// <summary>Seconds after a spend (a jump, the end of a sprint or a climb) before a mount's stamina starts refilling.</summary>
+    public const float StaminaRegenPauseSeconds = 0.6f;
+
+    /// <summary>The share of its pool an emptied (exhausted) mount must refill before it sprints, jumps or climbs again,
+    /// a clear part so it never stutters at zero.</summary>
+    public const float StaminaRecoverShare = 0.3f;
+
+    /// <summary>How fast an exhausted flyer sinks while its rider asks for no dive, in blocks a second: gently, so it
+    /// sets its rider down instead of dropping them.</summary>
+    public const float ExhaustedSinkSpeed = 1.2f;
+
     // --- The server's check of a rider's states (MountMoveRules) ---
     /// <summary>The share above its top speed a ridden mount's reported pace may run, for jitter and a downhill.</summary>
     public const float SpeedSlackFactor = 1.25f;

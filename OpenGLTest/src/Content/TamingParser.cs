@@ -10,7 +10,7 @@ namespace VoxelEngine.Content;
 /// <summary>
 /// Parses an entity file's <c>tame</c> and <c>mount</c> blocks (<see cref="TameSpec"/>, <see cref="MountSpec"/>),
 /// refusing the entity, by its path, over a food that is no registered item (items load before entities), a chance
-/// outside 0..1, an unknown mount kind or a seat that is not three numbers. A tag is kept by name and read when
+/// outside 0..1, an unknown mount kind, a seat that is not three numbers or a mount without its stamina. A tag is kept by name and read when
 /// fed, so it may list items the tag files add.
 /// </summary>
 internal static class TamingParser
@@ -53,18 +53,48 @@ internal static class TamingParser
             "flying" => MountKind.Flying,
             _ => throw new InvalidOperationException($"Entity '{path}' has mount.kind '{mount.Kind}'; expected ground or flying."),
         };
-        if (mount.Seat is not { Length: 3 } seat)
-            throw new InvalidOperationException($"Entity '{path}' has a mount without a seat of three numbers.");
+        var seats = Seats(mount, path);
         var speed = mount.Speed ?? 0f;
         if (speed <= 0f)
             throw new InvalidOperationException($"Entity '{path}' has mount.speed {speed}; expected above 0.");
+        var walk = mount.Walk ?? speed;
+        if (walk <= 0f || walk > speed)
+            throw new InvalidOperationException($"Entity '{path}' has mount.walk {walk}; expected above 0 and at most its speed.");
         var flies = kind == MountKind.Flying;
         if (flies && (mount.Climb ?? 0f) <= 0f || flies && (mount.Ceiling ?? 0f) <= 0f)
             throw new InvalidOperationException($"Entity '{path}' flies as a mount without a climb and a ceiling above 0.");
 
-        return new MountSpec(kind, new Vector3(seat[0], seat[1], seat[2]) / ModelUnitsPerBlock, speed,
-            mount.Jump ?? 0f, mount.Climb ?? 0f, mount.StepUp ?? 0f, Math.Clamp(mount.Swim ?? 0.5f, 0f, 1f),
-            mount.Ceiling ?? 0f);
+        return new MountSpec(kind, seats, speed, walk, mount.Jump ?? 0f, mount.Climb ?? 0f, mount.StepUp ?? 0f,
+            Math.Clamp(mount.Swim ?? 0.5f, 0f, 1f), mount.Ceiling ?? 0f, ParseStamina(mount.Stamina, path));
+    }
+
+    // The seats: a list of them, or the single seat of a one-rider mount
+    private static Vector3[] Seats(EntityDefinition.MountDefinition mount, string path)
+    {
+        var authored = mount.Seats ?? (mount.Seat != null ? [mount.Seat] : null);
+        if (authored is not { Length: > 0 and <= MountSpec.MaxSeats })
+            throw new InvalidOperationException(
+                $"Entity '{path}' has a mount without a seat, or more than {MountSpec.MaxSeats} seats.");
+        var seats = new Vector3[authored.Length];
+        for (var i = 0; i < authored.Length; i++)
+        {
+            if (authored[i] is not { Length: 3 } seat)
+                throw new InvalidOperationException($"Entity '{path}' has a mount seat that is not three numbers.");
+            seats[i] = new Vector3(seat[0], seat[1], seat[2]) / ModelUnitsPerBlock;
+        }
+        return seats;
+    }
+
+    // Every mount tires: its pool, the costs of a sprint, a jump and a climb, and its refill on the ground and off it
+    private static MountStaminaSpec ParseStamina(EntityDefinition.StaminaDefinition? stamina, string path)
+    {
+        if (stamina?.Max is not > 0f || stamina.Regen is not > 0f)
+            throw new InvalidOperationException($"Entity '{path}' has a mount without a stamina max and regen above 0.");
+        var costs = new[] { stamina.Sprint ?? 0f, stamina.Jump ?? 0f, stamina.Climb ?? 0f, stamina.AirRegen ?? 0f };
+        if (Array.Exists(costs, c => c < 0f))
+            throw new InvalidOperationException($"Entity '{path}' has a negative mount stamina number.");
+        return new MountStaminaSpec(stamina.Max.Value, stamina.Sprint ?? 0f, stamina.Jump ?? 0f, stamina.Climb ?? 0f,
+            stamina.Regen.Value, stamina.AirRegen ?? stamina.Regen.Value / 3f);
     }
 
     // A tame block's items: one name or a list of names

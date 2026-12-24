@@ -434,6 +434,8 @@ public sealed class GameServerTests : IDisposable
         writer.Write((byte)flags);
         writer.Write(correctionAck);
         writer.Write(ledge);
+        writer.Write(float.NaN);
+        writer.Write((byte)0);
         client.Send(writer.ToArray());
     }
 

@@ -5,6 +5,7 @@ using System.Text.Json;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
+using VoxelEngine.Networking;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
 using Xunit;
@@ -105,11 +106,24 @@ public sealed class TamingTests
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, saddle, true, false, "bo"));
         Assert.Equal(MobUseKind.Saddle, TamingRules.Decide(camel, saddle, true, false, "ana"));
 
-        camel.Bond!.Saddled = true;
-        Assert.Equal(MobUseKind.None, TamingRules.Decide(camel, saddle, true, false, "ana"));
+        camel.Bond!.Saddles = 1;
         Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, 0, false, false, "ana"));
         Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, 0, false, false, "bo"));
+        // A seat without a saddle still takes one; with every seat saddled, a saddle in hand just rides
+        Assert.Equal(MobUseKind.Saddle, TamingRules.Decide(camel, saddle, true, false, "ana"));
+        camel.Bond.Saddles = camel.Type.Mount!.SeatCount;
+        Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, saddle, true, false, "ana"));
+
+        // A crouched click takes a saddle off whatever is in hand, ahead of a saddling or a feeding, for its owner only
+        var (food, other) = FoodsOf(camel);
         Assert.Equal(MobUseKind.Unsaddle, TamingRules.Decide(camel, 0, false, true, "ana"));
+        Assert.Equal(MobUseKind.Unsaddle, TamingRules.Decide(camel, saddle, true, true, "ana"));
+        Assert.Equal(MobUseKind.Unsaddle, TamingRules.Decide(camel, food, false, true, "ana"));
+        Assert.Equal(MobUseKind.Unsaddle, TamingRules.Decide(camel, other, false, true, "ana"));
+        Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, other, false, true, "bo"));
+        // ...and never while somebody sits on it
+        camel.Bond.Seat(1, 5, owner: false);
+        Assert.Equal(MobUseKind.RefuseRidden, TamingRules.Decide(camel, other, false, true, "ana"));
 
         // A mount that is not one (a tamed dragonfly is one; a deer is not tameable at all) never takes a saddle
         var deer = Standing(NewManager(), Deer.EntityName);
@@ -194,17 +208,73 @@ public sealed class TamingTests
     }
 
     [Fact]
+    public void OnlyTheOwnerSteersAndOthersRideBehindOnlyWhileTheOwnerIsInFront()
+    {
+        var camel = Standing(NewManager(), Deer.CamelName);
+        var spec = camel.Type.Mount!;
+        Assert.True(spec.SeatCount >= 2, "the camel should carry two");
+        camel.Tame("ana");
+        var bond = camel.Bond!;
+
+        // One saddle, one seat: its owner's, nobody else's
+        bond.Saddles = 1;
+        Assert.Equal(0, TamingRules.SeatFor(bond, spec, owner: true));
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+
+        // Two saddles: a stranger may sit behind only once the owner sits in front
+        bond.Saddles = 2;
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        Assert.Equal(MobUseKind.RefuseNotYours, TamingRules.Decide(camel, 0, false, false, "bo"));
+        bond.Seat(0, 1, owner: true);
+        Assert.Equal(1, TamingRules.SeatFor(bond, spec, owner: false));
+        Assert.Equal(MobUseKind.Mount, TamingRules.Decide(camel, 0, false, false, "bo"));
+        bond.Seat(1, 2, owner: false);
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        Assert.True(camel.IsDriven);
+
+        // The owner gets off: the one behind keeps its seat but never steers, and cannot move up; the owner can
+        bond.Unseat(0);
+        Assert.False(camel.IsDriven);
+        Assert.True(camel.IsRidden);
+        Assert.Equal(1, bond.SeatOf(2));
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+        Assert.Equal(0, TamingRules.SeatFor(bond, spec, owner: true));
+
+        // The rear saddle is the first to come off: without it, the seat behind is gone
+        bond.UnseatAll();
+        bond.Saddles--;
+        bond.Seat(0, 1, owner: true);
+        Assert.Equal(-1, TamingRules.SeatFor(bond, spec, owner: false));
+    }
+
+    [Fact]
+    public void ADeadMountDropsEverySaddleItWore()
+    {
+        var manager = NewManager();
+        var camel = Standing(manager, Deer.CamelName);
+        camel.Tame("ana");
+        camel.Bond!.Saddles = camel.Type.Mount!.SeatCount;
+        var drops = new DropManager();
+        var chunks = MobTestWorld.WideFloor(ContentRegistry.RequireBlock("stone").Id);
+        camel.TakeDamage(camel.MaxHealth * 10);
+        for (var t = 0f; t < 5f; t += Dt) manager.Update(Dt, chunks, drops, []);
+        var saddle = Item(MountItems.SaddleItem);
+        Assert.Equal(camel.Type.Mount.SeatCount, drops.Drops.Where(d => d.BlockId == saddle).Sum(d => d.Count));
+    }
+
+    [Fact]
     public void ABondSurvivesASave()
     {
         var camel = Standing(NewManager(), Deer.CamelName);
         camel.Tame("ana");
-        camel.Bond!.Saddled = true;
+        camel.Bond!.Saddles = camel.Type.Mount!.SeatCount;
         camel.Bond.Staying = true;
 
         var json = JsonSerializer.Serialize(MobSaveCodec.Capture(camel, null));
         var saved = JsonSerializer.Deserialize<EntitySaveData.MobData>(json)!;
         var restored = Standing(NewManager(), Deer.CamelName);
-        restored.RestoreBond(saved.Tame!.Owner!, saved.Tame.Saddled, saved.Tame.Stay);
+        restored.RestoreBond(saved.Tame!.Owner!, saved.Tame.SaddleCount(), saved.Tame.Stay);
+        Assert.Equal(camel.Bond.Saddles, restored.Bond!.Saddles);
 
         Assert.True(restored.IsTamed);
         Assert.True(restored.Bond!.IsOwnedBy("ana"));
@@ -215,24 +285,35 @@ public sealed class TamingTests
     }
 
     [Fact]
+    public void ASaveFromBeforeTwoSeatsKeepsItsOneSaddle()
+    {
+        // A file of the one-saddle days names only "Saddled"
+        var old = JsonSerializer.Deserialize<EntitySaveData.TameData>("""{ "Owner": "ana", "Saddled": true, "Stay": false }""")!;
+        var restored = Standing(NewManager(), Deer.CamelName);
+        restored.RestoreBond(old.Owner!, old.SaddleCount(), old.Stay);
+        Assert.Equal(1, restored.Bond!.Saddles);
+        Assert.True(restored.IsSaddled);
+    }
+
+    [Fact]
     public void TheBondReachesAMirrorThroughItsNetFlags()
     {
         var camel = Standing(NewManager(), Deer.CamelName);
         camel.Tame("ana");
-        camel.Bond!.Saddled = true;
+        camel.Bond!.Saddles = 1;
         var mirror = Standing(NewManager(), Deer.CamelName);
 
-        mirror.MirrorBond(camel.Bond.NetFlags, 7, 0);
+        mirror.MirrorBond(new NetBond(camel.Bond.NetFlags, 7, (byte)camel.Bond.Saddles, [0, 0], 1f));
         Assert.True(mirror.IsTamed);
         Assert.True(mirror.IsSaddled);
         Assert.True(mirror.Bond!.IsOwnedBy(TameBond.MirrorKey(7)));
         Assert.False(mirror.Bond.IsOwnedBy(TameBond.MirrorKey(8)));
 
         // A pet tamed in a singleplayer world is anybody's on every client
-        mirror.MirrorBond(camel.Bond.NetFlags, TameBond.SharedOwnerId, 0);
+        mirror.MirrorBond(new NetBond(camel.Bond.NetFlags, TameBond.SharedOwnerId, 1, null, 1f));
         Assert.True(mirror.Bond.IsOwnedBy(TameBond.MirrorKey(8)));
 
-        mirror.MirrorBond(0, 0, 0);
+        mirror.MirrorBond(default);
         Assert.False(mirror.IsTamed);
     }
 }

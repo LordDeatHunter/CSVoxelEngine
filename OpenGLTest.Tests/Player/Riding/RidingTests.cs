@@ -87,7 +87,8 @@ public sealed class RidingTests
         var chunks = OpenGround();
         var spec = SpecOf(name);
         var (halfWidth, height) = BodyOf(name);
-        var forward = new RideInput(1f, 0f, Vector3.Normalize(new Vector3(1f, 0f, 0.2f)), false, false, false);
+        // Flat out: a walker sprinting (no stamina handed in, so it never tires)
+        var forward = new RideInput(1f, 0f, Vector3.Normalize(new Vector3(1f, 0f, 0.2f)), false, false, false, Sprint: true);
 
         var honest = new MountMotion(spec, halfWidth, height, new Vector3(-12f, 1f, 8f), 0f);
         var verdicts = RideAndJudge(honest, spec, halfWidth, forward, 3f, chunks);
