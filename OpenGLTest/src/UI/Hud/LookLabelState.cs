@@ -12,7 +12,7 @@ namespace VoxelEngine.UI.Hud;
 /// one is set (what a stamp mill or a quern holds), and the station's progress <see cref="Bars"/>. Built by the world from
 /// the selection raycast; null with no target. A mob under the crosshair (<see cref="EntityLookLabel"/>) fills the same
 /// label with no block: <see cref="EntityDebugLine"/> is set, the cell is its body center, its health is a bar and
-/// <see cref="Effects"/> its status-effect mask. <see cref="Aspects"/> is the Arcanum's line, set only while it is held.
+/// <see cref="Effects"/> its status-effect mask. <see cref="Aspects"/> is the Codex Arcana's line, set only while it is held.
 /// </summary>
 public readonly record struct LookLabelState(
     string Text,

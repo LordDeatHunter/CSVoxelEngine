@@ -22,17 +22,15 @@ internal static class QuestText
     /// <summary>"12 / 30 complete" for the header.</summary>
     public static string Tally(int complete, int total) => $"{complete} / {total} complete";
 
-    /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime", "Study Ignis" (how many different
-    /// things of the aspect is the progress beside it), "Unlock the Ignis aspect", "Bind a spell circle to a staff".</summary>
+    /// <summary>The requirement's line, "Obtain 4 Oak Log", "Kill a Slime", "Bind a spell circle to a
+    /// staff".</summary>
     public static string Line(QuestRequirement requirement)
     {
-        if (requirement.Unlock) return $"Unlock the {requirement.TargetName} aspect";
-        if (requirement.Kind == QuestRequirementKind.Study) return $"Study {requirement.TargetName}";
         var many = requirement.Count > 1;
         switch (requirement.Kind)
         {
             case QuestRequirementKind.Learn:
-                return many ? $"Learn {requirement.Count} aspects with the Arcanum" : "Learn an aspect with the Arcanum";
+                return many ? $"Learn {requirement.Count} aspects with the Codex Arcana" : "Learn an aspect with the Codex Arcana";
             case QuestRequirementKind.Bind:
                 return many ? $"Bind {requirement.Count} spell circles to a staff" : "Bind a spell circle to a staff";
             case QuestRequirementKind.SelfCast:

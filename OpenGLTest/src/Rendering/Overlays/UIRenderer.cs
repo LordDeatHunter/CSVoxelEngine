@@ -164,7 +164,6 @@ public class UIRenderer : IDisposable
     internal SidePanelRenderer Side { get; }
     internal CircleScreenRenderer CircleScreen { get; }
     internal SpellDiscoveryRenderer Discovery { get; }
-    internal CodexRenderer Codex { get; }
     internal WaystoneRenderer Waystone { get; }
     internal ForgeRenderer Forge { get; }
     /// <summary>The fishing rod's bait menu.</summary>
@@ -196,11 +195,11 @@ public class UIRenderer : IDisposable
     internal EntityIconRenderer EntityIcons { get; }
     /// <summary>The arcana aspects' icons.</summary>
     internal AspectIconTextures AspectIcons { get; }
-    /// <summary>The Arcanum's prompt, learned card and look-label line.</summary>
+    /// <summary>The Codex Arcana's prompt, learned card and look-label line.</summary>
     internal BookHudRenderer BookHud { get; }
-    /// <summary>The Arcanum's menu, the open book over the screen.</summary>
+    /// <summary>The Codex Arcana's menu, the open book over the screen.</summary>
     internal BookMenuRenderer BookMenu { get; }
-    /// <summary>A thing's icon read back as texels (the Arcanum's ink sketches).</summary>
+    /// <summary>A thing's icon read back as texels (the Codex Arcana's ink sketches).</summary>
     internal IconCapture Icons { get; }
     /// <summary>The rarity chrome over list rows and the hover tooltip.</summary>
     internal RarityChromeRenderer Chrome { get; }
@@ -320,7 +319,6 @@ public class UIRenderer : IDisposable
         Side = new SidePanelRenderer(gl, this);
         CircleScreen = new CircleScreenRenderer(gl, this);
         Discovery = new SpellDiscoveryRenderer(this);
-        Codex = new CodexRenderer(this);
         Waystone = new WaystoneRenderer(gl, this);
         Forge = new ForgeRenderer(this);
         BaitMenu = new BaitMenuRenderer(this);

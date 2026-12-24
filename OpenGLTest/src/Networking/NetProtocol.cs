@@ -208,8 +208,6 @@ public enum NetInventoryAction : byte
     /// <summary>A creative player's quest edit: <c>Recipe</c> is the quest id, <c>Count</c> 1 earns it (and every
     /// quest it depends on), 0 unearns it (and every quest that depends on it).</summary>
     CreativeQuest = 16,
-    /// <summary>Studies an item in the codex: <c>Id</c> is the item (<c>CodexStudy</c>).</summary>
-    StudyItem = 17,
     /// <summary>Binds a spell circle into a slot of the held staff (the circle screen): <c>Slot</c> and <c>Recipe</c>,
     /// the circle's text (<c>SpellCircle.ToText</c>). The server spends the orbs (<c>HeldCircles.TryBind</c>).</summary>
     BindCircle = 18,
@@ -431,7 +429,7 @@ public static class NetFraming
     /// <see cref="NetEntityKind.FireWisp"/>) in <see cref="NetMessage.EntityList"/>; an older client would not draw them.
     /// 84: the sky jellyfish (<see cref="NetEntityKind.SkyJellyfish"/>) in <see cref="NetMessage.EntityList"/>; an older
     /// client would not draw it, nor stand on it.
-    /// 85: the <see cref="NetInventoryAction.StudyItem"/> inventory action (the codex), the studied items in the
+    /// 85: the <c>StudyItem</c> inventory action (the old codex, removed in 178), the studied items in the
     /// inventory snapshot, and a staff slot's keys now holding stage separators and reagents; an older server
     /// would refuse the action and an older client could not read such a slot.
     /// 86: the <see cref="NetMessage.SpellFx"/> message, the spell visuals the server's simulation made near a
@@ -594,7 +592,7 @@ public static class NetFraming
     /// result it last finished (which a trip hammer repeats), every kiln record with whether its retort is fitted, and
     /// every tanning vat record carries the hide its batch holds (a vat tans one bath kind at a time). An older peer
     /// would misread the station snapshot.
-    /// 155: the Arcanum. The scan intents (<see cref="NetIntentKind.ScanStart"/>, <see cref="NetIntentKind.ScanComplete"/>,
+    /// 155: the Codex Arcana. The scan intents (<see cref="NetIntentKind.ScanStart"/>, <see cref="NetIntentKind.ScanComplete"/>,
     /// <see cref="NetIntentKind.ScanCancel"/>), a player's study as <see cref="NetMessage.ArcanaStudy"/>, a spell's name
     /// as <see cref="NetMessage.ArcanaRename"/>, and the book's gestures among the player actions
     /// (<see cref="NetPlayerAction.BookScan"/> and on); an older server would drop a client that scans.
@@ -659,8 +657,9 @@ public static class NetFraming
     /// 176: the chest move <see cref="Simulation.Chests.ChestMoveKind.WithdrawToHotbar"/>; an older server would refuse it
     /// as malformed.
     /// 177: the inventory intent <see cref="NetInventoryAction.DropItem"/>, and gear on the hotbar
-    /// (<see cref="NetInventoryAction.Equip"/> of a gear instance); an older server would refuse both.</summary>
-    public const int ProtocolVersion = 177;
+    /// (<see cref="NetInventoryAction.Equip"/> of a gear instance); an older server would refuse both.
+    /// 178: the old codex is gone: no <c>StudyItem</c> action and no studied items in the inventory snapshot.</summary>
+    public const int ProtocolVersion = 178;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

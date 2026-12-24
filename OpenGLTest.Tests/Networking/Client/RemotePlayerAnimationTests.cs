@@ -506,7 +506,7 @@ public sealed class RemotePlayerAnimationTests
     public void AnotherPlayersBookIsHeldOpenRaisedForTheirScanAndTurnsItsPageWhenTheyLearn()
     {
         var eye = new Vector3(0f, 1.62f, 0f);
-        var book = ContentRegistry.ItemIds["arcanum"];
+        var book = ContentRegistry.ItemIds["codex_arcana"];
         var remote = NewRemote();
         Assert.False(remote.Model.Book.Holding);
 

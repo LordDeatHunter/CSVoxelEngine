@@ -12,9 +12,9 @@ it, pushed below the compass or clock strip while one is equipped (`TopStripRend
 its `LookLabelTop` over `BlockCubeCache`), the name in red while the held item cannot mine
 it, and "Unknown" with a flat dark silhouette until its item has been obtained; creative mode and a
 block with no item at all always know, and `X` adds id, state, sun/block light and cell debug lines
-(`LookLabel`, `LeftClickAction.LookAt`, `LookLabelTests`, `look-label.json`). With the Arcanum in hand the label of a
+(`LookLabel`, `LeftClickAction.LookAt`, `LookLabelTests`, `look-label.json`). With the Codex Arcana in hand the label of a
 block or mob gains one line (`LookLabelState.Aspects`, `LookAspects.For`): its aspects as icons with amounts once it
-is studied, a faint "Not studied yet" before; see "The Arcanum" in `arcana.md`. A station's status line may lead with an
+is studied, a faint "Not studied yet" before; see "The Codex Arcana" in `arcana.md`. A station's status line may lead with an
 item's icon (`LookLabelState.DetailIcon`, what a stamp mill, sawmill or quern holds; `TopStripRenderer.DrawIconLine`). A **mob** under the crosshair takes the label's place (`LeftClickAction.LookAt` asks `EntityLookLabel.Pick` first: the crosshair ray, from the head along the selection ray's aim within `World.InteractionReach`, against each mob's hitbox grown by `HudConfig.LookLabelMobMargin` on every side, the nearest hit winning and a block the ray hits first hiding it; a mob merely inside the attack's wide punch cone, `Combat.NearestPunchTarget`, shows nothing; dropped items, falling blocks and TNT are not mobs and never show). `EntityLookLabel.For` fills the same `LookLabelState` with no cube (`IsEntity`): the kind's JSON `name` ("Champion" in front for a champion), a line of how it treats a player ("Boss", else its `attitude`, "Hostile" or "Neutral", then a champion's trait), its health as a red `StationBarKind.Health` bar captioned "Health current / max", and its status effects' icons in a centered row (`HudRenderer.DrawEffectRow`, the icons `DrawEffects` uses); `X` swaps the id line for the kind and danger tier. It reads the mob the world holds, which on a client is the server's mirror: health, the effect mask and the champion state already ride every mob's `NetEntity` entry (`EntityLookLabelTests`, `GameServerTests.TheLookAtLabelAClientDrawsForAMobReadsTheServersHealthEffectsAndChampion`; `visual-examples/entity-look-label.json`, `VOXEL_TIME=147`). "Obtained" is the inventory's own
 set (`Inventory.Knows`, marked in `Add` and by `MarkKnown` when the player finishes mining the block, never by TNT or other non-player breaks, saved as names in `player.json` and riding the
 `InventoryNetCodec` snapshot, so a server's player and a client agree), which also drives the
@@ -47,7 +47,7 @@ button sounds as soon as its hit test knows it). A button that went down comes u
 release on a button sounds even when the press began beside it, since buttons act on the release. `ui_release` is
 `ui_press` rendered backwards and the panel's `ui_close` is `ui_open` backwards (sfxer's `master.reverse`, see
 `tools/sfx-patches/README.md`), so neither is authored. `ui_click` is left for an item moving between slots. A screen
-with no hit test of its own yet (the quest book, the map, the circle screen, the codex) is silent. Interface sounds
+with no hit test of its own yet (the quest book, the map, the circle screen) is silent. Interface sounds
 (the buttons, the panel, a craft, a slot move; `SfxManager.PlayUi`) play on the mixer's dry bus, so they stay clear
 while the head is under water and every world sound is muffled (see "World sounds" in `multiplayer.md`).
 
@@ -98,9 +98,10 @@ name of a waystone under the pointer shows, and so do the pointer's block coordi
   mobs in its height band (`MapPins.ShowsMobAt`). On the minimap a far player, place or own tamed animal is held to the rim
   (`MapPin.HoldsToRim`, `MapLayout.ClampToRim`) and any other far mob left out. The map screen holds the same pins to its
   edge while the view does not show them (`MapLayout.HeldOnScreen`: on the line from the screen's center to where they lie,
-  clear of the buttons), and they name themselves under the pointer there too. Another player's name stands under their arrow on both maps (`MapLayout.PinName`: slid
+  clear of the buttons), and they name themselves under the pointer there too. A pin under the pointer also tells how many blocks away it lies over
+  the ground (`MapLayout.HoverText`; a player's pin tells the distance alone, since their name already stands). Another player's name stands under their arrow on both maps (`MapLayout.PinName`: slid
   sideways to stay inside the map, over the arrow at its bottom edge). An icon pin (`MapPin.IsIcon`) is drawn upright with its icon and shows
-  its label under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
+  its label and distance under the [M] map's pointer; a marked place's or dungeon's icon is its kind's (`MapPin.Icon`,
   `assets/textures/ui/map/<icon>.png`, loaded by `MapRenderer` the first time one draws). `MapPinsTests`, `MapLayoutTests`.
 - **Dungeon marks.** A dungeon kind whose file names a `mapIcon` (and `mapLabel`), the places to be conquered (the goblin
   hideout, with its sleepers), is marked on a player's map once they come within `DungeonDiscoverRadiusBlocks`
@@ -324,8 +325,8 @@ the same way. About a thousand thin triangles, one draw, ~0.003 ms of GPU at 108
 `ManaConfig`): it regenerates at `Max / ManaConfig.RegenFullSeconds` per second
 (`PlayerHealth.UpdateMana`), never while dead, and refills on a respawn. `TrySpend(cost, creative)`
 is free in creative and refused, changing nothing, when the pool is short. The max starts at
-`ManaConfig.StartMax` and grows through `MaxFor`/`SetKnownParts` with the player's known spell parts
-(`KnownSpellParts.SizeMana`, called whenever they are learned or restored; MG-8), up to `ManaConfig.MaxCap`. Singleplayer ticks it in
+`ManaConfig.StartMax` and grows through `MaxFor`/`SetLearnedAspects` with the aspects the player has learned with the Codex Arcana
+(`ArcanaStudy.LearnedCount`, set by a scan that teaches one and by a restore), up to `ManaConfig.MaxCap`. Singleplayer ticks it in
 `LocalPlayer.UpdateHealth`, a server in `ServerPlayer.TickStatus`, which marks the status dirty only
 when the whole-unit `NetMana` or the `Max` moves (about one status a second while it refills, none
 when full). It rides the end of `PlayerStatus` as two ints (protocol 11, the max clamped to
@@ -792,10 +793,9 @@ it, `QuestUnlockTests`; `torches` unlocks on either parent), `readable` (default
 nameless: a bare "?" node with no icon and "???" for its title in the details panel and in a child's parent list,
 `QuestLog.IsMystery`, until it unlocks; `bellows`, Hot Air, shows so once either of its parents is done, `reveal:
 anyParentDone`, and unlocks with both, `QuestRevealTests`), `anyOf` (default false; true completes the
-quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|study|unlock|learn|bind|discover|selfcast,
-"item"|"block"|"entity"|"aspect": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
-`mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; a `study` names an aspect of
-`assets/data/aspects` and its count is how many different items of it to study in the codex, no more than the aspect has; an `unlock` names an aspect with no count and is met once the aspect is mastered, `Aspect.IsMastered`, compiled as a study of its last stage's threshold flagged `QuestRequirement.Unlock`, so the book reads "Unlock the Ignis aspect" and names no items: the arcana research quests use it; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Arcanum through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
+quest once any one requirement is met instead of all) and `requirements`, each `{ "type": obtain|craft|break|place|build|kill|learn|bind|discover|selfcast,
+"item"|"block"|"entity": name, "count": n }` (count default 1; a `build` names a multiblock anchor block,
+`mud_brick_kiln`, `alloy_furnace` or `bloomery`, the loader refusing any other block; `learn`, `bind`, `discover` and `selfcast` are the spell circles' and take only a count: a learn reads how many base aspects the player's `ArcanaStudy` knows and a discover how many spells it has first cast, both reread when the study gains one and when the quest unlocks, a bind counts each bind the authoritative side accepted, `QuestLog.OnCircleBound`, and a selfcast each accepted cast on yourself, `QuestLog.OnSelfCast`; the `circle_*` quests lead from the Codex Arcana through an alembic and an orb to a first cast and on to a first cast on yourself (`circle_self`), `QuestCircleTests`). An obtain or craft requirement may name a `tag` (a
 `data/tags` file, optional `label` for its display name) instead of an `item`: any member counts and an obtain sums the held
 counts across them (`copper_tin_casts` for the first-pour quest). The loader refuses, naming the file, a duplicate or blank id, an unknown or repeated parent, a parent cycle, an unknown
 icon, item, block or entity, a count below 1, a bad shape, type or position, and a quest with no requirements
@@ -825,12 +825,8 @@ The rules are `QuestLog`'s (GL-free, one per player; `QuestLogTests`):
 - `obtain` reads the held count **only when an item is gained**: `Inventory.Gained` (raised by `Add` and `AddInstance`,
   never by `Import`) feeds `QuestLog.OnGained` once the log is `Bind`-ed; when a quest unlocks, its obtain requirements check
   what is already held once (this can cascade). Nothing polls the inventory;
-- `study` reads how many of its aspect's items are in `Inventory.StudiedItems` the same way: when an item is studied
-  (`Inventory.Studied`, raised by `MarkStudied`, never by a restore, feeds `QuestLog.OnStudied`) and once when the quest
-  unlocks. The compiled requirement holds the aspect's items as its `Members`, like a tag. The **Arcana** branch
-  (`arcana_*`, label `labels/arcana.json`) is built on it: craft the codex, a first study of any aspect (`anyOf`), one
-  quest per aspect at the study count of its last stage, the staff, the spell table, the crystal staff and the nexus
-  (`QuestStudyTests`, which also proves the whole branch is earned by study and craft alone);
+- the **Arcana** branch (label `labels/arcana.json`) starts at crafting the Codex Arcana (`codex_arcana`): the `circle_*`
+  quests above it, and the wooden staff, the spell table and the crystal staff (`arcana_*`) below;
 - `craft` counts results through `Inventory.Crafted` (the crafting list's `TryCraft`), and directly through
   `QuestLog.OnCrafted` the last hit of any work station (`BlockInteractions.WorkStationHit`'s `quests`, passed by
   `LeftClickAction` and the server's `IntentReplay.HammerFor`: a forged head, a scraped hide, a cut leather piece) and a

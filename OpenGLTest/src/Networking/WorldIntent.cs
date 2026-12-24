@@ -133,7 +133,7 @@ public enum NetIntentKind : byte
     /// the mount (<see cref="Player.Riding.Rides.Dismount"/>). Carries nothing beyond the eye and aim; edits no cell.</summary>
     Dismount = 28,
 
-    /// <summary>The player began holding the Arcanum on a thing (protocol 153, like the two after it):
+    /// <summary>The player began holding the Codex Arcana on a thing (protocol 153, like the two after it):
     /// <see cref="WorldIntent.Slot"/> is its <see cref="Magic.Book.ScanTargetKind"/>, a block's cell is named, a moment
     /// is <see cref="WorldIntent.Recipe"/> (its place in <see cref="Magic.Book.Moments.Order"/>) and a mob is whatever
     /// the server's own ray finds. The server judges the book in hand, reach and sight (or the moment) and starts its own

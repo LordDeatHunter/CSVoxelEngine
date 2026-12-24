@@ -35,6 +35,13 @@ public sealed class SaveNamesTests
     }
 
     [Fact]
+    public void ABookSavedUnderItsFormerNameLoadsAsTheCodexArcana()
+    {
+        Assert.True(SaveNames.TryResolve("item/arcanum", out var book));
+        Assert.Equal(ContentRegistry.RequireItem("codex_arcana").Id, book);
+    }
+
+    [Fact]
     public void BlockAndItemNamespacesNeverCollide()
     {
         // Blocks and items may share a file name; the prefix keeps every name apart, so no

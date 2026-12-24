@@ -5,7 +5,7 @@ using VoxelEngine.Magic.Arcana;
 namespace VoxelEngine.UI.Book;
 
 /// <summary>
-/// What the Arcanum's aspect page writes about one aspect, GL-free, and never more than the study has earned: an
+/// What the Codex Arcana's aspect page writes about one aspect, GL-free, and never more than the study has earned: an
 /// unknown aspect is a hint, one in progress its name and count, a learned one its text, its opposite and the fusions
 /// it enters once the other side is learned too, and its greater form.
 /// </summary>

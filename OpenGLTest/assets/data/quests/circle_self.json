@@ -1,6 +1,6 @@
 {
   "title": "Turned Inward",
-  "description": "Sneak and right-click with a bound staff to cast its spell on yourself. Earth hardens your skin, air throws you up, storm crackles around you; the Arcanum's page for a spell says what it does on you.",
+  "description": "Sneak and right-click with a bound staff to cast its spell on yourself. Earth hardens your skin, air throws you up, storm crackles around you; the Codex Arcana's page for a spell says what it does on you.",
   "icon": "item/orb_earth",
   "pos": [23, 3.5],
   "parents": ["circle_cast"],

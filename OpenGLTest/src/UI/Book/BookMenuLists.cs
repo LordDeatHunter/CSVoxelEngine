@@ -7,7 +7,7 @@ using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.UI.Book;
 
-/// <summary>What the Arcanum menu lists, GL-free: every aspect in page order, the inventory's distinct items for the
+/// <summary>What the Codex Arcana menu lists, GL-free: every aspect in page order, the inventory's distinct items for the
 /// study page and the discovered spells by their shown names.</summary>
 internal static class BookMenuLists
 {

@@ -1,5 +1,5 @@
 {
-  // The Arcanum: run with VOXEL_SCRIPT=visual-examples/arcana-book.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
+  // The Codex Arcana: run with VOXEL_SCRIPT=visual-examples/arcana-book.json VOXEL_TIME=147 from OpenGLTest/. Shots land in
   // visual/arcana-book/. "first": the open book in the hand and the sprite in the hotbar; "behind": the same from the
   // shoulder; "aim": the offer over an unstudied block and its faint look-at line; "scan_1".."scan_6": the hold, ink
   // drawing the block onto the left page and then its aspects rising; "learned", "turn": the fourth study of Growth learns it (the burst on the page, the card, then the page turning);
@@ -18,7 +18,7 @@
     { "op": "give", "block": "item/feather", "count": 2 },
     { "op": "give", "block": "item/apple", "count": 3 },
     { "op": "select", "slot": 5 },
-    { "op": "give", "block": "item/arcanum", "count": 1 },
+    { "op": "give", "block": "item/codex_arcana", "count": 1 },
     { "op": "look", "yaw": -45, "pitch": -5 },
     { "op": "wait", "seconds": 1 },
     { "op": "screenshot", "name": "first" },

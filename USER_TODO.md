@@ -648,10 +648,10 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
 
 ## UI
 
-- [ ] **Arcanum in the hand and its menu** - `models/item/arcanum.bbmodel` with its skin `models/item/arcanum.png`
+- [ ] **Codex Arcana in the hand and its menu** - `models/item/codex_arcana.bbmodel` with its skin `models/item/codex_arcana.png`
   (the open 3D book: plain leather covers in the Codex Arcana sprite's four browns, the sprite's emblem straightened on
   the front cover, checkered page edges), `textures/arcana/book/page.png` (the two open pages with dashes for writing)
-  and `textures/arcana/book/menu.png` (the menu's open book), all written by `tools/generate-arcanum-art.py` in the
+  and `textures/arcana/book/menu.png` (the menu's open book), all written by `tools/generate-codex-arcana-art.py` in the
   sprite's palette. The inventory sprite is the hand-drawn `items/codex_arcana.png` and is final. Redraw the skin, the
   page or the menu sheet by hand and take it out of the generator.
 - [ ] **Aspect glyphs** — `arcana/aspects/<name>.png` (27 files, 16x16, hard alpha), drawn as pixel maps inside
@@ -668,7 +668,7 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   on the left, the brass circle with its heart and four ring seats in the middle, the staff slot tray under it and
   the paper note on the right), `slot.png` (58x60: one staff slot's frame and well) and `closed.png` (44x44: the brass
   shutter over a ring place the staff lacks), all written by `tools/generate-circle-screen-art.py` in the spell
-  dial's slate, brass and teal and the Arcanum's paper and ink. Redraw them by hand and delete the generator. Keep:
+  dial's slate, brass and teal and the Codex Arcana's paper and ink. Redraw them by hand and delete the generator. Keep:
   the three canvas sizes and every position `UI/Circle/CircleScreenLayout` reads (the 4x9 grid of 32-texel pack
   wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
   texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
@@ -733,7 +733,7 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Magma Elemental** - its fight borrows `explosion` (roar, smash), `hit_rock` (slam, crush, a
   boulder landing), `swoosh` (sweep), `quench` (eruption, bomb, the lava closing over it) and `splash` (surfacing, each melt of its death). Wanted: a roar, a heavy
   molten fist impact, a lava surge rush, an eruption burst, a bomb splat, a melt/surface gurgle and, for its melting death, a long thick hiss and glug (about 4 s) in place of the borrowed splashes.
-- [ ] **Arcanum** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
+- [ ] **Codex Arcana** - the book borrows `ui_open`/`ui_close` for its menu, the pickup sound for a newly studied thing and
   the quest-complete sound for a learned aspect. Wanted: a quill scratch loop while the ink draws, a paper page turn, a
   soft chime for a learned aspect and a leathery thump for opening and closing the book.
 - [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, `poof` when a partial orb's gas is let

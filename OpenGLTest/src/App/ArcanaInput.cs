@@ -1,6 +1,5 @@
 using System.Numerics;
 using Silk.NET.Input;
-using VoxelEngine.Content.Aspects;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Arcana;
 using VoxelEngine.Items;
@@ -12,52 +11,47 @@ using VoxelEngine.Platform;
 using VoxelEngine.Rendering;
 using VoxelEngine.UI.Book;
 using VoxelEngine.UI.Circle;
-using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.InventoryPanel;
 
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The input of the two arcana screens, the circle screen (opened from a spell table with a staff in hand, else a
-/// hint toast) and the codex (opened by the Codex Arcana): closing them (E, Escape, the pause menu, the death screen,
-/// or the held staff or the codex going away), the cursor and look capture while one is open, their presses, drags,
-/// releases and keys, and the bind, clear and study requests, which are predicted locally and sent as inventory
-/// intents. Only one of the two is ever open. Owned by Program; main thread only.
+/// The input of the circle screen (opened from a spell table with a staff in hand, else a hint toast): closing it
+/// (E, Escape, the pause menu, the death screen, or the held staff going away), the cursor and look capture while it is
+/// open, its presses, drags, releases and keys, and the bind and clear requests, which are predicted locally and sent
+/// as inventory intents. Owned by Program; main thread only.
 /// </summary>
 internal sealed class ArcanaInput
 {
     private readonly InputManager inputManager;
     private readonly RenderManager renderManager;
     private readonly CircleScreenView view;
-    private readonly CodexView codex;
     private readonly ClientSession session;
 
     // The staff the circle screen was opened for: a different tool in hand (dropped, swapped, or replaced by
     // a server snapshot) closes it, so a bind never lands on a staff the screen was not showing.
     private int _openedToolInstance;
 
-    internal ArcanaInput(InputManager inputManager, RenderManager renderManager, CircleScreenView view, CodexView codex,
+    internal ArcanaInput(InputManager inputManager, RenderManager renderManager, CircleScreenView view,
         ClientSession session)
     {
         this.inputManager = inputManager;
         this.renderManager = renderManager;
         this.view = view;
-        this.codex = codex;
         this.session = session;
     }
 
-    /// <summary>Whether either screen is up (it owns the mouse while it is).</summary>
-    internal bool IsOpen => view.IsOpen || codex.IsOpen;
+    /// <summary>Whether the screen is up (it owns the mouse while it is).</summary>
+    internal bool IsOpen => view.IsOpen;
 
     /// <summary>
-    /// Opens the circle screen, or closes whichever screen is open: the mouse is freed for clicking (and the look
-    /// frozen) while one is open, then captured again. Opening shows the held staff's selected slot.
+    /// Opens or closes the circle screen: the mouse is freed for clicking (and the look frozen) while it is open, then
+    /// captured again. Opening shows the held staff's selected slot.
     /// </summary>
     internal void SetOpen(bool open)
     {
         // Only a playing world has the screen; while loading, SuppressLook belongs to the World
         if (Program.ActiveWorld is not { IsPlaying: true } w) return;
-        codex.Reset();
         if (open && HeldStaff.TryGet(w.Inventory, out _, out var stack))
         {
             view.Creative = w.Camera.IsCreative;
@@ -70,21 +64,6 @@ internal sealed class ArcanaInput
         Capture(w, open);
     }
 
-    /// <summary>Opens or closes the codex screen; opening closes the circle screen and lists what can be studied.</summary>
-    internal void SetCodexOpen(bool open)
-    {
-        if (Program.ActiveWorld is not { IsPlaying: true } w) return;
-        if (!open)
-        {
-            SetOpen(false);
-            return;
-        }
-        if (view.IsOpen) SetOpen(false);
-        codex.IsOpen = true;
-        codex.Refresh(w.Inventory, w.Camera.IsCreative);
-        Capture(w, true);
-    }
-
     /// <summary>A spell table claimed the right-click: opens the circle screen with a staff in hand, else shows the hint.</summary>
     internal void OpenFromStation(World w)
     {
@@ -95,22 +74,11 @@ internal sealed class ArcanaInput
     }
 
     /// <summary>
-    /// Every playing frame: closes an open circle screen whose staff left the hand and an open codex whose book left
-    /// the inventory; otherwise keeps the open screen's drag under the pointer (and the codex's study strip fresh).
+    /// Every playing frame: closes an open circle screen whose staff left the hand, otherwise keeps its drag under the
+    /// pointer.
     /// </summary>
     internal void Update(World w)
     {
-        if (codex.IsOpen)
-        {
-            if (!CodexStudy.HasCodex(w.Inventory))
-            {
-                SetOpen(false);
-                return;
-            }
-            codex.Refresh(w.Inventory, w.Camera.IsCreative);
-            if (renderManager.Ui.Pointer is { } pointer) codex.Drag.Move(pointer);
-            return;
-        }
         if (!view.IsOpen) return;
         if (!HeldStaff.TryGet(w.Inventory, out _, out _) || w.Inventory.SelectedToolInstance != _openedToolInstance)
         {
@@ -122,18 +90,12 @@ internal sealed class ArcanaInput
     }
 
     /// <summary>
-    /// A left press on the open screen: on the codex, a held item in the study strip is picked up; on the circle
-    /// screen, an orb off the pack (of an aspect the player has learned) or the orb in the pressed place.
+    /// A left press on the open screen picks up an orb off the pack (of an aspect the player has learned) or the orb in
+    /// the pressed place.
     /// </summary>
     internal void HandlePress(Vector2 windowPos)
     {
         var p = renderManager.Ui.ToCanvas(windowPos);
-        if (codex.IsOpen)
-        {
-            var hit = CodexLayout.HitAt(p, renderManager.Ui.ScreenSize, AspectRegistry.All.Count, codex.Rows.Count);
-            if (hit.Kind == CodexHitKind.Item) codex.Drag.Press(codex.Rows[hit.Index].Id, p);
-            return;
-        }
         if (Program.ActiveWorld is not { IsPlaying: true } w || !HeldStaff.TryGet(w.Inventory, out var staff, out _)) return;
         var on = HitAt(p, staff);
         if (on.Kind == CircleScreenHitKind.Orb)
@@ -208,20 +170,13 @@ internal sealed class ArcanaInput
     internal bool Bind(World w) => RequestBind(w) != CircleBindStep.Refused;
 
     /// <summary>
-    /// A left release on the open screen. On the codex: an item picked up from the strip is studied when it was
-    /// dropped anywhere on the book or clicked in place, and a click on an aspect shows it. On the circle screen: an
-    /// orb clicked in the pack goes into the first free place, one dragged onto a place goes there; an orb clicked on
-    /// the circle is taken back, one dragged to another place moves (the two swap), one dragged off the circle is
-    /// taken back; a slot is shown, and BIND, CLEAR and CLOSE do what they say.
+    /// A left release on the open screen: an orb clicked in the pack goes into the first free place, one dragged onto
+    /// a place goes there; an orb clicked on the circle is taken back, one dragged to another place moves (the two
+    /// swap), one dragged off the circle is taken back; a slot is shown, and BIND, CLEAR and CLOSE do what they say.
     /// </summary>
     internal void HandleRelease(Vector2 windowPos)
     {
         if (Program.ActiveWorld is not { IsPlaying: true } w) return;
-        if (codex.IsOpen)
-        {
-            ReleaseOnCodex(w, renderManager.Ui.ToCanvas(windowPos));
-            return;
-        }
         if (!HeldStaff.TryGet(w.Inventory, out var staff, out var stack)) return;
         var hit = HitAt(renderManager.Ui.ToCanvas(windowPos), staff);
         if (view.Drag.Release(out var item, out var lifted))
@@ -272,53 +227,6 @@ internal sealed class ArcanaInput
 
     private CircleScreenHit HitAt(Vector2 canvasPoint, StaffItem staff) => CircleScreenLayout.HitAt(canvasPoint,
         renderManager.Ui.ScreenSize, view.Pack.Count, ArcanaRegistry.Catalog.Base.Count, staff.Slots);
-
-    /// <summary>
-    /// Studies <paramref name="item"/> in the local player's codex and says what came of it. Predicted locally;
-    /// while connected the intent goes out and the server's InventoryState keeps or reverts it. False when the
-    /// study is refused (a toast says why when only the count is short).
-    /// </summary>
-    internal bool RequestStudy(World w, ushort item)
-    {
-        var known = w.Inventory.KnownPartCount;
-        if (CodexStudy.Judge(w.Inventory, item, w.Camera.IsCreative) == CodexVerdict.NotEnough)
-            w.Toast.Show(CodexText.NeedMore(new CodexRow(item, w.Inventory.CountFor(item), CodexStudy.CountNeeded(item))));
-        if (!w.ItemUse.StudyItem(item)) return false;
-        session.SendInventoryIntent(InventoryIntent.StudyItem(item));
-        w.Toast.Show(CodexText.Studied(item, w.Inventory.KnownPartCount - known));
-        ShowAspectOf(item);
-        // At once, not on the next input update: a scenario studies without one
-        codex.Refresh(w.Inventory, w.Camera.IsCreative);
-        return true;
-    }
-
-    // Turns the right page to the first aspect the studied item carries, so the study is seen to land
-    private void ShowAspectOf(ushort item)
-    {
-        var carried = AspectRegistry.ForItem(item);
-        if (carried.Count == 0) return;
-        var all = AspectRegistry.All;
-        for (var i = 0; i < all.Count; i++)
-        {
-            if (!ReferenceEquals(all[i], carried[0])) continue;
-            codex.SelectAspect(i);
-            return;
-        }
-    }
-
-    private void ReleaseOnCodex(World w, Vector2 p)
-    {
-        var hit = CodexLayout.HitAt(p, renderManager.Ui.ScreenSize, AspectRegistry.All.Count, codex.Rows.Count);
-        if (!codex.Drag.Release(out var item, out var lifted))
-        {
-            if (hit.Kind == CodexHitKind.Aspect) codex.SelectAspect(hit.Index);
-            return;
-        }
-        // A click studies the tile it was pressed on; a drag studies wherever on the book it is let go
-        var inPlace = hit.Kind == CodexHitKind.Item && codex.Rows[hit.Index].Id == item;
-        if (lifted ? hit.Kind != CodexHitKind.None : inPlace)
-            RequestStudy(w, item);
-    }
 
     private void Capture(World w, bool open)
     {

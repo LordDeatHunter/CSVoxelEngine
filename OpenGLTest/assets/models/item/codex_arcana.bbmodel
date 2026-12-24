@@ -4,7 +4,7 @@
         "model_format": "free",
         "box_uv": false
     },
-    "name": "arcanum",
+    "name": "codex_arcana",
     "resolution": {
         "width": 256,
         "height": 256
@@ -12,8 +12,8 @@
     "textures": [
         {
             "id": "0",
-            "name": "arcanum.png",
-            "source": "arcanum.png",
+            "name": "codex_arcana.png",
+            "source": "codex_arcana.png",
             "width": 256,
             "height": 256,
             "uv_width": 256,

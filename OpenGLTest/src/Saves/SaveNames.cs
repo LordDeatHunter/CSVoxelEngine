@@ -46,6 +46,8 @@ public static class SaveNames
     private static readonly Dictionary<string, string> RenamedItems = new(StringComparer.Ordinal)
     {
         ["crow_feather"] = "feather",
+        // The book was called the Arcanum while the old codex still existed
+        ["arcanum"] = "codex_arcana",
         // The steel armor is hammered cold from quenched chain now: a hot piece still held loads as the finished one
         ["hot_steel_cap"] = "steel_cap",
         ["hot_steel_tunic"] = "steel_tunic",
@@ -53,6 +55,16 @@ public static class SaveNames
         ["hot_steel_boots"] = "steel_boots",
         ["hot_steel_gloves"] = "steel_gloves",
     };
+
+    // Quests that were renamed, by the id older saves still hold: crafting either book counts as crafting today's
+    private static readonly Dictionary<string, string> RenamedQuests = new(StringComparer.Ordinal)
+    {
+        ["arcanum"] = "codex_arcana",
+        ["arcana_codex"] = "codex_arcana",
+    };
+
+    /// <summary>The id of today for a quest an older save holds under a former one, or null for an id never renamed.</summary>
+    public static string? RenamedQuest(string id) => RenamedQuests.GetValueOrDefault(id);
 
     /// <summary>
     /// The save name of a block or item id, or null for air and for an id nothing is registered

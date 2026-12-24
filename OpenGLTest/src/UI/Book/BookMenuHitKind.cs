@@ -1,6 +1,6 @@
 namespace VoxelEngine.UI.Book;
 
-/// <summary>What a point on the Arcanum menu lands on.</summary>
+/// <summary>What a point on the Codex Arcana menu lands on.</summary>
 public enum BookMenuHitKind
 {
     None,

@@ -418,13 +418,6 @@ internal sealed class RightClickAction
             outcome = RightClickOutcome.Cast;
             return true;
         }
-        // A codex opens the local player's codex screen; the click changes nothing, so a server's Use replay claims nothing
-        if (item?.UseAction == ItemUseAction.OpenCodex)
-        {
-            if (!local) return false;
-            outcome = RightClickOutcome.Codex;
-            return true;
-        }
         // A timed use charges only once nothing above claimed the click
         if (beginTimedUse && TryBeginUseCharge(player))
         {

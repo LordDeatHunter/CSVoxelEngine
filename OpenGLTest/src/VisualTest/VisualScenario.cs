@@ -455,7 +455,6 @@ public sealed class VisualScenario
                     ? shownSlot
                     : 0,
             },
-            "codex" => new VisualStep { Op = "codex", On = ReadOpen(element) },
             "learn" => new VisualStep
             {
                 Op = "learn",
@@ -476,7 +475,6 @@ public sealed class VisualScenario
                     : throw new InvalidOperationException($"Step {index} (orb): 'place' is \"heart\" or a ring place 1 to 4."),
             },
             "bind" => new VisualStep { Op = "bind" },
-            "study" => new VisualStep { Op = "study", Block = ReadGiveBlock(element, index) },
             "track" => new VisualStep
             {
                 Op = "track",
@@ -674,7 +672,7 @@ public sealed class VisualScenario
                 HideHud = element.TryGetProperty("hideHud", out var hide) && hide.GetBoolean(),
             },
             _ => throw new InvalidOperationException(
-                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, codex, study, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
+                $"Step {index} has unknown op '{op}'; expected teleport, look, wait, walk, mine, place, prime, fly, creative, give, drop, launch, spawn, grow, damage, effect, cast, channel, circle, learn, orb, bind, view, player, select, panel, tab, search, row, hover, setblock, kiln, bloomery, anvil, hammer, vat, forge, chest, chestrow, chestwobble, waystone, chat, quests, map, towerclear, altar, towerdefeat, goblincamp, mark, tickspeed or screenshot."),
         };
     }
 
@@ -826,7 +824,7 @@ public sealed class VisualScenario
         return new Vector2((float)value[0].GetDouble(), (float)value[1].GetDouble());
     }
 
-    // book drives the Arcanum in hand: "action" hold (the scan button held from now on), release (let go), menu (with
+    // book drives the Codex Arcana in hand: "action" hold (the scan button held from now on), release (let go), menu (with
     // "page" aspects, study or spells: the book's menu opened on it), close, aspect (with "item", an aspect's id: chosen
     // on the aspects page), study (with "item", an item or block name: studied on the study page), rename (with "row",
     // 1-based, and "text": that spell of the spells page given the name) or discover (with "text", a spell circle's

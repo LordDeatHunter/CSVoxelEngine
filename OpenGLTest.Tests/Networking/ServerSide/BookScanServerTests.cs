@@ -18,9 +18,10 @@ using Xunit;
 namespace VoxelEngine.Tests.Networking.ServerSide;
 
 /// <summary>
-/// The Arcanum over a loopback server with two clients: each gets its own study when it joins, the server judges
+/// The Codex Arcana over a loopback server with two clients: each gets its own study when it joins, the server judges
 /// every scan (a block held long enough counts once; one out of reach, out of sight, let go too soon, without the
-/// book in hand or of a moment that is not there is refused), an item's study keeps the item, only the scanner gets
+/// book in hand or of a moment that is not there is refused), an item's study keeps the item, a learned aspect grows
+/// the scanner's mana pool, only the scanner gets
 /// the changed study, and the others are shown the gesture.
 /// </summary>
 [Collection("Worldgen seed")]
@@ -31,6 +32,8 @@ public sealed class BookScanServerTests : IDisposable
     private readonly GameServer _server;
     private readonly int _floorY;
     private readonly Dictionary<NetworkClient, List<ArcanaSaveData>> _studies = new(ReferenceEqualityComparer.Instance);
+    // The mana max each client was last told
+    private readonly Dictionary<NetworkClient, int> _maxMana = new(ReferenceEqualityComparer.Instance);
     private int _seq;
 
     public BookScanServerTests()
@@ -87,6 +90,7 @@ public sealed class BookScanServerTests : IDisposable
             {
                 using var reader = new PacketReader(payload);
                 if (reader.Message == NetMessage.ArcanaStudy) studies.Add(ArcanaStudyCodec.Decode(reader.ReadBytes()));
+                else if (reader.Message == NetMessage.PlayerStatus) _maxMana[client] = PlayerStatusCodec.Read(reader).MaxMana;
             }
     }
 
@@ -258,5 +262,32 @@ public sealed class BookScanServerTests : IDisposable
         Assert.Contains(item.Thing, study.Scanned);
         Assert.Equal(carried, player.Inventory.CountFor(Dirt));
         Assert.Contains(item.Thing, _studies[reader][^1].Scanned!);
+    }
+
+    [Fact]
+    public void ALearnedAspectGrowsTheManaPoolOnTheServerAndItsClientIsTold()
+    {
+        var (reader, player) = Reader("Reader");
+        using var _ = reader;
+        var study = player.Inventory.Arcana;
+        var before = player.Status.Mana.Max;
+        var aspect = ArcanaRegistry.Catalog.Base.MinBy(a => a.Studies)!;
+        var carriers = ContentRegistry.ItemIds.Values
+            .Where(id => Inventory.CategoryOf(id) == InventoryCategory.Misc && ScanTarget.Item(id) is { } target
+                && ArcanaSources.ForThing(target.Thing).Any(a => a.Aspect == aspect))
+            .Take(aspect.Studies).ToList();
+        Assert.Equal(aspect.Studies, carriers.Count);
+
+        foreach (var id in carriers)
+        {
+            Assert.False(study.Knows(aspect, 1));
+            Assert.True(player.Inventory.Add(id, 1));
+            Scan(reader, player, ScanTarget.Item(id)!.Value, Vector3.UnitX, 0.0);
+        }
+
+        Assert.True(study.Knows(aspect, 1));
+        Assert.True(player.Status.Mana.Max > before);
+        Assert.Equal(PlayerMana.MaxFor(study.LearnedCount), player.Status.Mana.Max);
+        TickUntil(() => _maxMana.GetValueOrDefault(reader) == player.Status.Mana.Max, "the client was told of the larger pool");
     }
 }

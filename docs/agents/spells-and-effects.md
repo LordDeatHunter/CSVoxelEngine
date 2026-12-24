@@ -206,56 +206,16 @@ disconnecting caster; a lapse and a slot change).
 
 A spell table no longer opens the rune builder: with a staff in hand it opens the circle screen, which binds spell
 circles (see "The circle screen" in `arcana.md`). The rune builder's screen code is gone. What is left of the rune
-system: the parts and their data, `SpellDesign`, the cast pipeline above, the codex and its study, and
+system: the parts and their data, `SpellDesign`, the cast pipeline above, and
 `HeldStaff.TryBind` with the `BindStaffSlot` inventory action, which nothing in the game's UI sends anymore (a
 scenario's `channel` with `parts` still binds through it). A rune spell already bound to a staff stays castable, the
 slot wheel and HUD name it, and the circle screen shows its slot as `rune`; binding a circle there replaces it.
 
-### Aspects and the Codex Arcana (`assets/data/aspects/<name>.json`)
+### Learning the old parts
 
-Spell parts are **discovered by study**, never found: the Codex Arcana (`codex_arcana`, crafted;
-`use.action: "open_codex"`) is fed items, and enough different items of one aspect teach that aspect's
-runes. An aspect file (`AspectDefinition`, compiled by `Content/Aspects/AspectLoader` right after the spell
-parts into `AspectRegistry`: `All`, `TryGet`, `ForItem`) holds:
-
-| field | default | meaning |
-|---|---|---|
-| `name` | file name | display name |
-| `description` | none | one line the codex shows |
-| `color` | a pale violet | sRGB, three components in 0..1 |
-| `items` | required | `{ "<item>": count }`: the stackable items or blocks that carry the aspect and how many one study spends (1 or more); `item/` and `block/` prefixes as everywhere, a tool or gear instance is refused (`ContentFiles.ResolveStackable`) |
-| `stages` | required | `[{ "studies": n, "teaches": ["<kind>/<name>", ..] }]`: the parts taught once `n` different items of the aspect were studied. `studies` rises strictly and never exceeds the item count; a stage teaches at least one known, non-reagent part. Any number of stages: nothing is fixed at three |
-
-The loader refuses, naming the file, anything outside that (`AspectLoaderTests`, which also proves every
-shipped non-reagent part is taught by some aspect). Shipped: `ignis` (fire), `gelum` (frost), `herba`
-(nature), `motus` (projectile, range, orb, beam), `tutela` (self, aura), `potentia` (power, burst,
-expanse), `vinculum` (arc, fork) and `nexus` (conduit).
-
-A player's whole codex state is `Inventory.StudiedItems`, the set of items studied (saved as `Studied` in
-`player.json` by save name, carried by the inventory snapshot, restored through `ReplaceStudied`, which
-raises no event); an aspect's progress is derived, `Aspect.Studies` = how many of its items are in the
-set, and `IsMastered` once that reaches its last stage. The one rule is `Magic/CodexStudy` (GL-free;
-`CodexStudyTests`): `Judge` gives `NoCodex` (no item whose use is `open_codex` in the inventory),
-`NoAspect`, `AlreadyStudied`, `NotEnough` or `Study`; `TryStudy` spends `CountNeeded` of the item (the
-most any of its aspects asks; nothing in creative), records it (`Inventory.MarkStudied`, which raises
-`Inventory.Studied`) and, for **every** aspect the item carries, teaches each stage reached through
-`KnownSpellParts.Learn`, so the mana pool follows. A client predicts it with no mana and sends the
-`StudyItem` inventory action; the server applies `InventoryIntentRules.ApplyStudy` against the player's
-own inventory and pool. Parts known from an older save (the removed teaching scrolls) stay known.
-
-**The codex screen.** A right-click with the codex in hand is `RightClickOutcome.Codex` (local player only;
-a server's Use replay claims nothing) and `GameplayInput` opens the screen through `ArcanaInput.SetCodexOpen`
-(the same component drives the circle screen; only one of the two is open, and both close on E, Escape,
-the pause menu and the death screen; the codex also closes when the book leaves the inventory). State is
-`UI/Codex/CodexView`, geometry `CodexLayout`, drawing `CodexRenderer`. The left page lists the aspects: one
-is named and tinted once one of its items was studied (`CodexText.IsMet`), otherwise `???`, with its
-`studied/items` count. The right page shows the chosen aspect's stage track (a reached stage names what it
-taught) and one tile per item, a studied one showing its icon. Under both runs the study strip
-(`CodexView.Rows`): the held, unstudied items that carry any aspect, the ones with enough for a study first
-(a creative player sees every unstudied one, since it studies for free). An item is studied by a click on
-its tile or by dragging it anywhere onto the book (`PointerDrag`); `ArcanaInput.RequestStudy` predicts it
-through `WorldItemUse.StudyItem`, sends the intent, toasts what was revealed and turns the page to the
-item's aspect. `CodexLayoutTests`, `CodexViewTests`, `PointerDragTests`.
+Nothing teaches a spell part anymore: the old codex, its aspects (`assets/data/aspects`) and its study are gone, and the
+Codex Arcana is the book of the new magic (see "The Codex Arcana" in `arcana.md`). The parts an older save knows stay
+known (`Inventory.KnownParts`, `KnownSpellParts.Knows`), and what it had studied (`Studied`) is ignored.
 
 ### Status effect schema (`assets/data/effects/<name>.json`)
 

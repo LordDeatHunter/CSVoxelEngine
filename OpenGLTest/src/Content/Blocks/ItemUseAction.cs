@@ -62,17 +62,11 @@ public enum ItemUseAction
     PlantTree,
 
     /// <summary>
-    /// Opens the codex on the local player's screen (the Codex Arcana), where items are studied for their
-    /// aspects (<see cref="VoxelEngine.Magic.CodexStudy"/>). The click itself changes nothing and spends nothing.
-    /// </summary>
-    OpenCodex,
-
-    /// <summary>
-    /// The Arcanum, the open book of the new magic: held, its right-click scans what the holder looks at or opens the
+    /// The Codex Arcana, the open book of the new magic: held, its right-click scans what the holder looks at or opens the
     /// book's menu (<see cref="VoxelEngine.Magic.Book.HeldBook"/>). The local player's input owns the button; the click
     /// itself changes nothing, so a server's Use replay claims nothing.
     /// </summary>
-    Arcanum,
+    Codex,
 
     /// <summary>
     /// Restores the item's <c>restoresMana</c> share of the mana pool to the player the use runs for (a

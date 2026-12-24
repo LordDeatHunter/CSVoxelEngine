@@ -1,8 +1,8 @@
 {
   "title": "A Deeper Channel",
-  "description": "Craft a crystal staff: more slots, more reagent sockets, and spells nested three deep.",
+  "description": "Craft a crystal staff: four spell slots, every place of the circle open, and the strength for greater orbs.",
   "icon": "item/crystal_staff",
-  "pos": [20.5, 6.5],
+  "pos": [18.5, 6.5],
   "parents": ["arcana_table"],
   "requirements": [
     { "type": "craft", "item": "item/crystal_staff" }

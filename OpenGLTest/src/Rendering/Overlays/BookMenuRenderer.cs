@@ -16,7 +16,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The Arcanum's menu: the held book's open spread over the screen (<c>arcana/book/menu.png</c>, at whole canvas
+/// The Codex Arcana's menu: the held book's open spread over the screen (<c>arcana/book/menu.png</c>, at whole canvas
 /// units per texel, <see cref="BookMenuLayout"/>), written in ink without the HUD's text shadow. Three pages behind
 /// the tabs on its top edge: the aspects (the grid on the left, the chosen one's notes on the right,
 /// <see cref="BookAspectNotes"/>), the study page (what the player carries on the left, the thing studied last on the
@@ -31,7 +31,7 @@ internal sealed class BookMenuRenderer : IDisposable
     private const float SmallPx = 13f;
     private const int RingDots = 40;
 
-    // The held book's colors, which are the sprite's (tools/generate-arcanum-art.py)
+    // The held book's colors, which are the sprite's (tools/generate-codex-arcana-art.py)
     private static readonly Rgba Ink = new(0x44, 0x29, 0x23);
     private static readonly Rgba Faded = new(0x8A, 0x4E, 0x3A);
     private static readonly Rgba Mark = new(0x90, 0x39, 0xB2);
@@ -137,7 +137,7 @@ internal sealed class BookMenuRenderer : IDisposable
         var right = BookMenuLayout.RightPage(canvas);
         if (chosen == null)
         {
-            Heading("The Arcanum", right);
+            Heading("The Codex Arcana", right);
             Wrapped("Everything carries aspects. Hold right-click on a thing in the world to study it, or lay what you carry on the study page.",
                 right.Left, right.Top + HeadPx + 18f, right.Size.X, BodyPx, Ink);
             return;

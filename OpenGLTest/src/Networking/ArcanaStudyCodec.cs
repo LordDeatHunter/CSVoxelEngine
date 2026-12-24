@@ -5,7 +5,7 @@ using VoxelEngine.Saves;
 namespace VoxelEngine.Networking;
 
 /// <summary>
-/// The wire forms of the Arcanum's two messages, GL-free. <see cref="NetMessage.ArcanaStudy"/> is the same JSON shape
+/// The wire forms of the Codex Arcana's two messages, GL-free. <see cref="NetMessage.ArcanaStudy"/> is the same JSON shape
 /// <see cref="ArcanaSaveData"/> has in <c>player.json</c> (things, aspects and spells by name and key, never by index),
 /// which the client imports into its mirror study. <see cref="NetMessage.ArcanaRename"/> is a spell's canonical key and
 /// the name asked for; an overlong key or name is a malformed frame, and a name the study refuses is simply refused.

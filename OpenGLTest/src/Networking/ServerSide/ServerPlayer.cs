@@ -79,7 +79,7 @@ public sealed class ServerPlayer : IMobTarget
     /// <summary>This player's mining progress (see <see cref="BreakProgress"/>).</summary>
     public BreakProgress Breaking { get; } = new();
 
-    /// <summary>The player's hold of the Arcanum on a thing, timed on the server's clock (<see cref="BookScanReplay"/>).</summary>
+    /// <summary>The player's hold of the Codex Arcana on a thing, timed on the server's clock (<see cref="BookScanReplay"/>).</summary>
     public Magic.Book.ScanProgress Scanning { get; } = new();
 
     /// <summary>Set when the player's study must go back to it whatever it holds (a scan or a rename it asked for, so

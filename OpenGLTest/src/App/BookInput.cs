@@ -13,7 +13,7 @@ using VoxelEngine.UI.Book;
 namespace VoxelEngine.App;
 
 /// <summary>
-/// The Arcanum in hand. With the book in the main hand the right button is the book's alone, like a rod's: held on a
+/// The Codex Arcana in hand. With the book in the main hand the right button is the book's alone, like a rod's: held on a
 /// thing it scans it (<see cref="BookHold"/>, which also predicts and sends the scan when connected), and a press on
 /// nothing or a short click opens the book's menu (<see cref="Menu"/>): its tabs, the aspect chosen, an inventory
 /// item studied by a click or a drag onto the right page (<see cref="BookScans.StudyItem"/>, the item kept), and a

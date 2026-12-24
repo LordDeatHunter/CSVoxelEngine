@@ -262,7 +262,7 @@ public class World
     /// <see cref="Update"/>; the teardown waits for them before the seed may change.</summary>
     internal StructureSearches Searches { get; } = new();
 
-    /// <summary>The book scans: a held Arcanum studying what its holder looks at (see <see cref="Magic.Book.BookScans"/>).</summary>
+    /// <summary>The book scans: a held Codex Arcana studying what its holder looks at (see <see cref="Magic.Book.BookScans"/>).</summary>
     internal Magic.Book.BookScans Scans { get; }
 
     /// <summary>The right-click action: the station, item-use and placement chain and the timed use charge.</summary>

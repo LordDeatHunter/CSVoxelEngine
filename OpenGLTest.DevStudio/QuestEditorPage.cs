@@ -4,7 +4,6 @@ using System.Linq;
 using System.Numerics;
 using Silk.NET.Input;
 using VoxelEngine.App;
-using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Quests;
 using VoxelEngine.Data;
@@ -420,16 +419,15 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
             // A row near the bottom opens its list upward, so it stays on screen
             _typeDropdowns[i].OpensUp = y + FieldH * (TypeLabels.Length + 1) > _screen.Y - Pad;
             _fields.Add((Rect(left + typeWidth + Gap, y, width - typeWidth - Gap, FieldH), Field.Target, i,
-                requirement.Type == "kill" ? "entity" : QuestEditorState.TakesAspect(requirement) ? "aspect"
+                requirement.Type == "kill" ? "entity"
                     : QuestEditorState.TakesNothing(requirement) ? "no target"
                     : QuestEditorState.TakesItem(requirement) ? "item or #tag" : "block"));
             y += FieldH + Gap;
 
             var count = requirement.Count ?? 1;
-            var counted = QuestEditorState.TakesCount(requirement);
-            AddButton(Rect(left, y, 30f, ButtonH), Action.CountDown, "-", counted && count > 1, false, i);
-            AddButton(Rect(left + 30f + 60f, y, 30f, ButtonH), Action.CountUp, "+", counted, false, i);
-            var pickLabel = requirement.Type == "kill" ? "NEXT MOB" : QuestEditorState.TakesAspect(requirement) ? "NEXT" : "PICK";
+            AddButton(Rect(left, y, 30f, ButtonH), Action.CountDown, "-", count > 1, false, i);
+            AddButton(Rect(left + 30f + 60f, y, 30f, ButtonH), Action.CountUp, "+", true, false, i);
+            var pickLabel = requirement.Type == "kill" ? "NEXT MOB" : "PICK";
             AddButton(Rect(left + 130f, y, 110f, ButtonH), Action.Pick, pickLabel, true, State.PickRequirement == i, i);
             AddButton(Rect(PanelRight - 60f, y, 60f, ButtonH), Action.Remove, "X", requirements.Count > 1, false, i);
             y += ButtonH + Gap;
@@ -1170,21 +1168,11 @@ internal sealed class QuestEditorPage(QuestEditorState state, TextFieldKeys keys
         }
     }
 
-    // A kill requirement steps to the next registered entity and a study or unlock requirement to the next aspect; any
-    // other arms the grid for its target
+    // A kill requirement steps to the next registered entity; any other arms the grid for its target
     private void PickFor(string id, int index)
     {
         if (State.SelectedQuest is not { } quest || Requirement(quest, index) is not { } requirement) return;
         if (QuestEditorState.TakesNothing(requirement)) return;
-        if (QuestEditorState.TakesAspect(requirement))
-        {
-            var aspects = AspectRegistry.All;
-            if (aspects.Count == 0) return;
-            var at = 0;
-            while (at < aspects.Count && aspects[at].Name != requirement.Aspect) at++;
-            State.SetRequirementTarget(id, index, aspects[(at + 1) % aspects.Count].Name);
-            return;
-        }
         if (requirement.Type != "kill")
         {
             State.PickRequirement = State.PickRequirement == index ? -1 : index;

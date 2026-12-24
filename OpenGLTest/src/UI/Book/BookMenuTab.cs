@@ -1,6 +1,6 @@
 namespace VoxelEngine.UI.Book;
 
-/// <summary>The Arcanum menu's pages.</summary>
+/// <summary>The Codex Arcana menu's pages.</summary>
 public enum BookMenuTab
 {
     /// <summary>Every aspect: learned, in progress or still unknown.</summary>

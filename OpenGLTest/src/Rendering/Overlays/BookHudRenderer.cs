@@ -12,7 +12,7 @@ using static VoxelEngine.UI.UiTheme;
 namespace VoxelEngine.Rendering.Overlays;
 
 /// <summary>
-/// The Arcanum's share of the HUD: the prompt for the thing the book is pointed at
+/// The Codex Arcana's share of the HUD: the prompt for the thing the book is pointed at
 /// (<see cref="BookPrompt"/>, over the crosshair, clear of the raised book) with the hold's fill under it, the "aspect learned" card in the aspect's own color
 /// (<see cref="LearnedToasts"/>), and the aspects line of the look-at label (<see cref="LookAspects"/>).
 /// </summary>

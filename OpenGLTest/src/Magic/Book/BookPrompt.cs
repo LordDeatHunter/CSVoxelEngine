@@ -2,7 +2,7 @@ using VoxelEngine.Magic.Arcana;
 
 namespace VoxelEngine.Magic.Book;
 
-/// <summary>The line under the crosshair while the Arcanum is held, GL-free: what the book would do with the thing it
+/// <summary>The line under the crosshair while the Codex Arcana is held, GL-free: what the book would do with the thing it
 /// is pointed at. A thing already studied, or carrying nothing, says so at once; a new one asks for the hold, and a
 /// moment says that it is one.</summary>
 public static class BookPrompt

@@ -42,7 +42,7 @@ public static class CircleNotes
         foreach (var missing in Missing(circle, study, limits, slot, orbs, creative))
             lines.Add(new CircleNoteLine(missing, CircleNoteStyle.Missing));
         if (untried)
-            lines.Add(new CircleNoteLine("Cast it once and the Arcanum writes down what it is.", CircleNoteStyle.Faint));
+            lines.Add(new CircleNoteLine("Cast it once and the Codex Arcana writes down what it is.", CircleNoteStyle.Faint));
         return lines;
     }
 
@@ -86,7 +86,7 @@ public static class CircleNotes
         return missing;
     }
 
-    // The spell as the Arcanum has it: its name, what it does, each trait and the numbers
+    // The spell as the Codex Arcana has it: its name, what it does, each trait and the numbers
     private static void Known(List<CircleNoteLine> lines, SpellReading reading, ArcanaStudy study)
     {
         lines.Add(new CircleNoteLine(study.NameOf(reading.Key) is { Length: > 0 } own ? own : SpellText.Name(reading),

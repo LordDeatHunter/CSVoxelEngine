@@ -5,7 +5,7 @@ using VoxelEngine.UI.Widgets;
 namespace VoxelEngine.UI.Book;
 
 /// <summary>
-/// The Arcanum menu's geometry, GL-free and shared by its renderer and its hit test. The open book is its
+/// The Codex Arcana menu's geometry, GL-free and shared by its renderer and its hit test. The open book is its
 /// background art (<see cref="ArtWidth"/> by <see cref="ArtHeight"/> texels) drawn at a whole number of canvas units
 /// per texel (<see cref="Scale"/>), and everything on it is placed in those texels: the two pages, the tabs standing
 /// over its top edge, the aspect grid, the study grid and its plate, the spell rows, the circle and the rename

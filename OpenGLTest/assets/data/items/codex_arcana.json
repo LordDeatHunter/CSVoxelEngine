@@ -1,11 +1,15 @@
 {
-  // The Codex Arcana: right-click to open it and feed it items. Studying enough different items
-  // of one aspect (assets/data/aspects) teaches that aspect's spell runes. Nothing is spent by
-  // opening it and the book itself is never used up.
+  // The Codex Arcana, the book of the new magic (docs/agents/arcana.md, "The Codex Arcana"): held open in the hand, holding
+  // right-click scans the block, plant or mob looked at (or the moment the holder stands in) and a short right-click
+  // opens its menu, where inventory items are studied without being used up. Nothing is ever spent by it.
   //
-  // TODO: placeholder art.
+  // Flat (inventory, hotbar, dropped) it is the hand-drawn Codex Arcana sprite, final art. In the hand it is the same
+  // book open in 3D (heldModel, painted in the sprite's colors by tools/generate-codex-arcana-art.py; Magic/Book/BookPose
+  // poses it, not `display`).
   "name": "Codex Arcana",
-  "description": "Right-click to open it, then study items to learn their aspects and the spell runes they teach.",
+  "description": "Hold right-click on a block, a plant or a creature to study its aspects. A short right-click opens the book.",
   "texture": "assets/textures/items/codex_arcana.png",
-  "use": { "action": "open_codex" }
+  "heldModel": "assets/models/item/codex_arcana.bbmodel",
+  "display": { "scale": 0.25 },
+  "use": { "action": "codex" }
 }

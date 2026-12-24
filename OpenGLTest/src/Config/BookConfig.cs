@@ -1,7 +1,7 @@
 namespace VoxelEngine.Config;
 
 /// <summary>
-/// Tuning for the Arcanum, the held book of the new magic (<c>Magic/Book</c>): how long a scan is held and how far it
+/// Tuning for the Codex Arcana, the held book of the new magic (<c>Magic/Book</c>): how long a scan is held and how far it
 /// reaches, what the server allows a client's clock, when a moment counts as present, and the timings of the book's
 /// page (the ink, the rising aspects, the page turn). The values are first guesses.
 /// </summary>

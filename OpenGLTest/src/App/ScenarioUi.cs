@@ -172,6 +172,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         var study = world.Inventory.Arcana.Export();
         study.Learned.Add(ArcanaKeys.AspectKey(found, 1));
         world.Inventory.Arcana.Import(study);
+        world.Scans.SizeMana(world.LocalPlayer.LocalContext());
     }
 
     public void PlaceOrb(string aspect, int? place)
@@ -187,22 +188,6 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
         var world = RequirePlaying("bind");
         if (!arcanaInput.Bind(world))
             throw new InvalidOperationException("the circle screen refused the bind (see the note's missing lines).");
-    }
-
-    public void SetCodexOpen(bool open)
-    {
-        var world = RequirePlaying("codex");
-        if (open && !CodexStudy.HasCodex(world.Inventory))
-            throw new InvalidOperationException("opening the codex needs a Codex Arcana in the inventory (give one first).");
-        arcanaInput.SetCodexOpen(open);
-    }
-
-    public void StudyItem(ushort item)
-    {
-        var world = RequirePlaying("study");
-        if (!arcanaInput.RequestStudy(world, item))
-            throw new InvalidOperationException(
-                $"the codex refused the study ({CodexStudy.Judge(world.Inventory, item, world.Camera.IsCreative)}).");
     }
 
     public void OpenChest(int x, int y, int z)
@@ -385,7 +370,7 @@ internal sealed class ScenarioUi(InventoryPanelInput panelInput, ArcanaInput arc
     {
         var world = RequirePlaying("book");
         if (!BookInput.HoldsBook(world))
-            throw new InvalidOperationException("the Arcanum must be in hand (give and select item/arcanum first).");
+            throw new InvalidOperationException("the Codex Arcana must be in hand (give and select item/codex_arcana first).");
         switch (action)
         {
             case "hold" or "release":

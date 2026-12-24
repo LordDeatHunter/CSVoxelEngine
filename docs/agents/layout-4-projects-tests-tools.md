@@ -184,11 +184,11 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   the cast rules, pacing and held-staff lookup, a refused cast told once a hold
                                #   (CastRefusalNoticeTests), a self cast's wrap in first person (Sprites/SelfWrapsTests),
                                #   the spell effects (bolt flight,
-                               #   (Book/: the Arcanum's scan rules, hold clock, page and sketch, look label, prompt,
+                               #   (Book/: the Codex Arcana's scan rules, hold clock, page and sketch, look label, prompt,
                                #   cards and codecs, BookScanRulesTests)
                                #   impact rules, the element impacts on a server world), the stages (beam, aura,
                                #   burst, chain, payload, the hit budget, what a server announces), channeled spells, reagent costs,
-                               #   the codex study rule, the sparks, the cast
+                               #   the sparks, the cast
                                #   feedback and a client's preview bolt; Beams/ (flash, ribbon, flare), Tip/ (the staff
                                #   tip and its twin, the aim rule), Channels/ (the held channel, the staff look's wire
                                #   form, the followed beam of a client); its own helper StaffFixture
@@ -209,7 +209,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   movement and intent rules, operators, the loopback GameServer and the server-mode World
                                #   (a client's volcano map read, marked and spent on the server: MapServerTests;
                                #   a remote player feeding and stirring an alembic, mirrored with the orb table: ArcanaWorksServerTests;
-                               #   the Arcanum's scans judged for two clients, the study sent to its owner: BookScanServerTests;
+                               #   the Codex Arcana's scans judged for two clients, the study sent to its owner: BookScanServerTests;
                                #   a remote player warming in a hot spring, its client streaming the same hot water: HotSpringServerTests;
                                #   a circle bound on the server, a refused bind, a held spray seen by a second client and
                                #   a first cast told to the caster alone: SpellCircleServerTests;
@@ -321,9 +321,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   and its scope, the tab counts, the right-click equip
     Menus/                     # main and pause menus, the loading screen and its mosaic reveal (LoadingMosaicTests), text fields (digits-only), the HOST page's
                                #   port check, refusals and new-world-then-host
-    BookMenuTests.cs           # the Arcanum's menu: every control hit at its middle, scroll clamps, what an aspect's page
+    BookMenuTests.cs           # the Codex Arcana's menu: every control hit at its middle, scroll clamps, what an aspect's page
                                #   may tell at each stage
-    Codex/                     # the codex's study strip rows and layout hit-tests
     Circle/                    # the circle screen: the draft's rules and the bind question, layout hit-tests on every
                                #   canvas, the note (missing iff a bind is refused, a hint that gives nothing away)
     Waystone/                  # the waystone screen's page rules, rows and layout hit-tests
@@ -464,8 +463,8 @@ tools/                                # asset generators: models, animation clip
                                       #   below still write the entity models/skins and a few placeholder sprites (listed
                                       #   in USER_TODO.md)
   generate-circle-screen-art.py       # placeholder circle screen art (table, staff slot, closed place) in the spell
-                                      #   dial's and the Arcanum's palettes; USER_TODO.md; --check
-  generate-arcanum-art.py             # the held Arcanum's model and skin, its page texture and the menu's book art, in the
+                                      #   dial's and the Codex Arcana's palettes; USER_TODO.md; --check
+  generate-codex-arcana-art.py        # the held Codex Arcana's model and skin, its page texture and the menu's book art, in the
                                       #   hand-drawn sprite's palette (never the sprite itself)
   generate-goblin-clips.py            # generates both goblin rigs, pixel skins and animation clips
   generate-app-icon.py                # the application icon assets/icon/app.ico (16-256 px, nearest-neighbor from the
@@ -613,7 +612,6 @@ tools/                                # asset generators: models, animation clip
   generate-emissive-masks.py          # the placeholder emissive masks (blocks_emissive/, items_emissive/), each picked from
                                       #   its texture's own texels by a rule (warm, bright, vivid, bluish); USER_TODO.md; --check
   generate-volcano-waystone-textures.py # stone, carved glyphs and crystal tiles for all five realms; --check
-  generate-codex-sprite.py            # deterministic placeholder sprite of the Codex Arcana
   generate-fire-wisp-sprites.py       # deterministic placeholder sprites of the firebolt and the wisp ember; --check
   generate-hammer-sprites.py          # placeholder sprites of the iron, steel, vulcanite and magmasteel hammers and heads (bronze's, recolored); USER_TODO.md; --check
   generate-handsaw-sprites.py         # placeholder sprites of the bronze handsaw, its cast blade and the blade's mold silhouette

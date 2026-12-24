@@ -82,11 +82,6 @@ internal sealed class IntentReplay
                 case NetInventoryAction.CreativeQuest:
                     accepted = InventoryIntentRules.ApplyQuest(player.Quests, intent, player.Creative);
                     break;
-                case NetInventoryAction.StudyItem:
-                    accepted = InventoryIntentRules.ApplyStudy(player.Inventory, intent, player.Creative, player.Status.Mana);
-                    // The pool's max follows what the study taught
-                    if (accepted) player.StatusDirty = true;
-                    break;
                 default:
                     // A station-made craft is judged by the stations round the player in the server's own world
                     if (intent.Action == NetInventoryAction.Craft)

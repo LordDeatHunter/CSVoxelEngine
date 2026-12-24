@@ -6,7 +6,7 @@ using VoxelEngine.Magic.Book;
 namespace VoxelEngine.Player.Posing;
 
 /// <summary>
-/// The Arcanum held open, as the body shows it, GL-free: the book floats in front of the chest, its pages turned up
+/// The Codex Arcana held open, as the body shows it, GL-free: the book floats in front of the chest, its pages turned up
 /// to the reader's eyes and following the look, both hands under its covers (<see cref="HandPoint"/>, a two-bone solve
 /// per arm); a scan raises it a little toward the thing studied. It also keeps the book's own small motions: the
 /// page that turns when something new was written (<see cref="TurnPage"/>), the burst when an aspect was learned

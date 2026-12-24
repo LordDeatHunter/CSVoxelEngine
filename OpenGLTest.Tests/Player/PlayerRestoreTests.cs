@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using VoxelEngine.Content.Spells;
+using VoxelEngine.Content.Arcana;
 using VoxelEngine.Player;
 using VoxelEngine.Saves;
 using VoxelEngine.UI;
@@ -23,13 +23,16 @@ public sealed class PlayerRestoreTests
     }
 
     [Fact]
-    public void SavedManaAboveTheStartingMaxSurvivesBecauseKnownPartsApplyFirst()
+    public void SavedManaAboveTheStartingMaxSurvivesBecauseLearnedAspectsApplyFirst()
     {
         var source = Inventory.Empty();
-        source.LearnParts(SpellPartRegistry.All.Select(p => p.Key));
-        var full = PlayerMana.MaxFor(source.KnownPartCount);
+        source.Arcana.Import(new ArcanaSaveData
+        {
+            Learned = ArcanaRegistry.Catalog.Base.Select(a => ArcanaKeys.AspectKey(a, 1)).ToList(),
+        });
+        var full = PlayerMana.MaxFor(source.Arcana.LearnedCount);
         Assert.True(full > new PlayerMana().Max);
-        var saved = new PlayerSaveData { Inventory = source.Export(), Mana = full };
+        var saved = new PlayerSaveData { Inventory = source.Export(), Arcana = source.Arcana.Export(), Mana = full };
 
         var inventory = Inventory.Empty();
         var health = new PlayerHealth();

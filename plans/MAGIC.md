@@ -11,6 +11,10 @@ measurement. The first slice, the builder with a few parts rather than a lone fi
 plus the `MG-4b` status effects), has shipped, and so has the workbench rework (below). Work the later
 items in ID order.
 
+Superseded in part (2026-12-24): the old codex, its aspects (`assets/data/aspects`) and the `study` quests are gone. The
+Codex Arcana is the new magic's book (`docs/agents/arcana.md`) and its learned aspects grow the mana pool. What is left of
+the rune parts still has to go.
+
 The workbench rework shipped (2026-11-22; the reference is `docs/agents/spells-and-effects.md`): a staff
 slot holds a `SpellDesign` of stages linked by payload runes (`MG-12`), the forms `beam`, `aura` and `orb`
 and the on-hit runes `burst`, `arc`, `fork` and `conduit` joined the bolt and self (part of `MG-13`),
@@ -24,10 +28,10 @@ list and study counts are first guesses. The beam is channeled (held, delivered 
 
 `MG-1` shipped: the mana pool (`Player/PlayerMana.cs`, owned by `PlayerHealth`; tuning in
 `Config/ManaConfig.cs`) regenerates slowly, refills on respawn, is spent through `TrySpend` (free in
-creative, refused when short), grows through `SetKnownParts` (called by `KnownSpellParts.SizeMana`
-whenever the known spell parts change or are restored, `MG-8`), is saved as
+creative, refused when short), grows through `SetLearnedAspects` (called when a
+scan teaches an aspect and on a restore), is saved as
 `Mana` in `player.json` (the max is not saved), rides the end of `PlayerStatus` (protocol 11) and draws
-as a bar under the hotbar (`HudRenderer.DrawMana`). The 100 start, +10 per known part, 300 cap and
+as a bar under the hotbar (`HudRenderer.DrawMana`). The 100 start, +10 per learned aspect, 300 cap and
 150 s refill are first guesses.
 
 `MG-2` shipped: the spell part data (`Content/Spells/`, `assets/data/spell/<kind>/<name>.json`, loaded by
@@ -118,13 +122,11 @@ starts its charge instead of opening the table, and station gating is `P-2`.
 
 `MG-8` shipped: an `Inventory` holds the set of known spell part keys (`<kind>/<name>`; a fresh one knows
 none), changed only through `LearnParts` and the codec's `ReplaceKnownParts` (an equal set is a no-op), and
-`KnownPartsVersion` moves on a real change. `Magic/KnownSpellParts.Learn` teaches and resizes the owner's
-pool through `SizeMana` (`PlayerMana.SetKnownParts` of the owned count, never creative's; a client passes
-no pool, since its max is mirrored from `PlayerStatus`). The set is saved by key as `KnownParts` in
+`KnownPartsVersion` moves on a real change. The set is saved by key as `KnownParts` in
 `player.json`'s inventory and rides the `InventoryState` snapshot in the same shape (protocol 15); a key
 that no longer resolves is dropped into the codec's one warning. `Player/SavedPlayerPools.Apply` (singleplayer
 and a server's players) imports the inventory and sizes the pool before the saved mana is restored, so a
-grown pool is not clamped down. What teaches is now a study in the codex (`Magic/CodexStudy`), not a scroll.
+grown pool is not clamped down. Nothing teaches a part anymore.
 
 `MG-9` shipped: an item with `use.action: "restore_mana"` and a `restoresMana` share in (0, 1] (`ItemLoader.ParseRestoresMana`) is a `RestoreManaItem`, the `heal` pattern: a use refills that share of the pool through `PlayerMana.TryRestore` (never past the max), spends one unit (creative none) and is refused, and kept, at a full pool; a server restores the sending player and marks the status dirty. The `mana_draught` (40 percent, a 1 s timed use; one sapphire crystal and one cotton) is the one item; its tooltip says what it restores. There is no `P-47` shared-reagent hook yet, since nothing needs it. The 40 percent is a first guess.
 

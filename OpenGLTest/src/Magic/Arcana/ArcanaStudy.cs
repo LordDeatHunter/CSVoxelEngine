@@ -62,6 +62,9 @@ public sealed class ArcanaStudy
     /// <summary>The keys of the things studied.</summary>
     public IReadOnlySet<string> Scanned => _scanned;
 
+    /// <summary>How many base aspects are learned, a greater tier counting again (what sizes the mana pool).</summary>
+    public int LearnedCount => _learned.Count;
+
     /// <summary>The discovered spells' keys.</summary>
     public IReadOnlyCollection<string> Spells => _spells.Keys;
 

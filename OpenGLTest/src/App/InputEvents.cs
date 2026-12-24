@@ -271,7 +271,7 @@ internal sealed class InputEvents
         // ...and the anvil's recipe list, so the wheel never steps the hammer out of the hand behind it
         // ...and the rod's bait menu or a fish on the line, which must not lose the rod to the wheel
         if (gameplay.Forge.IsOpen || gameplay.SideConfig.IsOpen || gameplay.Fishing.MenuOpen || FishingInput.Reeling(w)) return;
-        // ...and the open Arcanum, whose lists it scrolls
+        // ...and the open Codex Arcana, whose lists it scrolls
         if (gameplay.Book.MenuOpen)
         {
             gameplay.Book.HandleScroll(_wheelSteps.Add(wheel.Y));

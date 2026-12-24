@@ -275,7 +275,7 @@ public sealed class NetworkProtocolTests
         Assert.Equal(VoxelEngine.Player.Breath.NetSteps, RoundTrip(hurt with { Air = 250 }).Air);
 
         // The mana and its max ride along; the max is clamped to 1..WireMaxCap and the mana into it
-        var casting = hurt with { Mana = 12, MaxMana = ManaConfig.StartMax + ManaConfig.MaxPerKnownPart };
+        var casting = hurt with { Mana = 12, MaxMana = ManaConfig.StartMax + ManaConfig.MaxPerLearnedAspect };
         Assert.Equal(casting, RoundTrip(casting));
         var overflowing = RoundTrip(hurt with { Mana = 5000, MaxMana = 50 });
         Assert.Equal(50, overflowing.Mana);

@@ -43,8 +43,7 @@ internal static class ItemLoader
                 "heal" => ItemUseAction.Heal,
                 "grow" => ItemUseAction.Grow,
                 "plant_tree" => ItemUseAction.PlantTree,
-                "open_codex" => ItemUseAction.OpenCodex,
-                "arcanum" => ItemUseAction.Arcanum,
+                "codex" => ItemUseAction.Codex,
                 "restore_mana" => ItemUseAction.RestoreMana,
                 "summon" => ItemUseAction.Summon,
                 "mark_place" => ItemUseAction.MarkPlace,
@@ -53,7 +52,7 @@ internal static class ItemLoader
                 "plant_crop" => ItemUseAction.PlantCrop,
                 "tap_sap" => ItemUseAction.TapSap,
                 _ => throw new InvalidOperationException(
-                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, open_codex, restore_mana, summon, mark_place, configure_sides, till, plant_crop or tap_sap."),
+                    $"Item '{path}' has unknown use.action '{use.Action}'; expected pickup_fluid, place_fluid, place_stack, place_ingot, ignite_campfire, heal, grow, plant_tree, codex, restore_mana, summon, mark_place, configure_sides, till, plant_crop or tap_sap."),
             };
             var restoresMana = ParseRestoresMana(definition, action, path);
             var heals = ParseHeals(definition, action, path);
@@ -821,11 +820,8 @@ internal static class ItemLoader
                 case ItemUseAction.PlantTree:
                     ValidatePlantTree(item, path);
                     break;
-                case ItemUseAction.OpenCodex:
-                    ValidateHeal(item, path, "open_codex");
-                    break;
-                case ItemUseAction.Arcanum:
-                    ValidateHeal(item, path, "arcanum");
+                case ItemUseAction.Codex:
+                    ValidateHeal(item, path, "codex");
                     break;
                 case ItemUseAction.ConfigureSides:
                     ValidateHeal(item, path, "configure_sides");
@@ -905,7 +901,7 @@ internal static class ItemLoader
                 $"Item '{path}' has use.action 'ignite_campfire' with neither durability nor a use.chance of 1: an ignite item wears out over its uses, or is spent on a spark that always catches.");
     }
 
-    // A use that needs no target (heal, restore_mana, open_codex) never morphs and names no fluid or block
+    // A use that needs no target (heal, restore_mana, codex) never morphs and names no fluid or block
     private static void ValidateHeal(Item item, string path, string action)
     {
         if (item.UseResultId != 0)

@@ -9,7 +9,7 @@ Writes, under OpenGLTest/assets/textures/arcana/circle:
   closed.png   44x44    the brass shutter over a ring well the held staff cannot open
 
 The slate, brass and teal are the spell table's own colors (textures/blocks/spell_dial.png), the page and its ink
-the Arcanum's (textures/items/codex_arcana.png), so the screen is that table and that book. No randomness and no image
+the Codex Arcana's (textures/items/codex_arcana.png), so the screen is that table and that book. No randomness and no image
 library: re-running reproduces every file byte for byte. Run from the repo root:
     python -I tools/generate-circle-screen-art.py           (writes the files)
     python -I tools/generate-circle-screen-art.py --check   (exit 1 if any file differs)
@@ -264,7 +264,7 @@ def rail(c):
 
 
 def note(c):
-    """The note page: a sheet of the Arcanum's paper pinned to the table, its lower right corner turned up."""
+    """The note page: a sheet of the Codex Arcana's paper pinned to the table, its lower right corner turned up."""
     x, y, w, h = NOTE
     # Its shadow on the slate, down and to the right
     c.rect(x + 3, y + 3, w, h, SLATE[1])

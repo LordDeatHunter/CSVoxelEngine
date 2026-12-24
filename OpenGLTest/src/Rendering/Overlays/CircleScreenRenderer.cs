@@ -37,7 +37,7 @@ internal sealed class CircleScreenRenderer : IDisposable
     // How much of an arc's either end lies under a ring well
     private const float ArcInset = 0.2f;
 
-    // The spell table's slate and brass and the Arcanum's paper and ink (tools/generate-circle-screen-art.py)
+    // The spell table's slate and brass and the Codex Arcana's paper and ink (tools/generate-circle-screen-art.py)
     private static readonly Rgba SlateDark = new(34, 36, 49);
     private static readonly Rgba SlateLight = new(115, 122, 146);
     private static readonly Rgba Brass = new(158, 120, 82);

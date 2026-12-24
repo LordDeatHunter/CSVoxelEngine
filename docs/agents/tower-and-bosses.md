@@ -256,7 +256,7 @@ cave mobs) came after it.
   `tower_treasure`, all nesting `tower_supplies`, richer going up (a gear rarity band whose floor never drops and whose average rises each table, the roof's
   treasure epic or now and then legendary rather than all legendary, more gear, and always an `alloy_crucible`, the
   part the alloy furnace is built around, so bronze waits for the tower (one a chest, not one a player),
-  the ingot ladder tin..bronze, then iron blooms, aspect items for the codex and mana draughts). Like any ruin chest it holds no state until first opened
+  the ingot ladder tin..bronze, then iron blooms, aspect items and mana draughts). Like any ruin chest it holds no state until first opened
   or broken. Hooks: `TowerGenerator.ChestCells(s, k)`/`AltarChestCells(s)`. Tests: `TowerChestTests` and the chest cases
   of `TowerPlacementTests`. Known gap: towers in chunks saved before BT-5 have no chests. The collapse (BT-8) keeps floor 0's
   chests and spills every higher one's contents (an unopened chest rolls its loot first), so nothing is lost.

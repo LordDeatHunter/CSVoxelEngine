@@ -7,7 +7,7 @@ using VoxelEngine.UI.Menus;
 namespace VoxelEngine.UI.Book;
 
 /// <summary>
-/// The Arcanum menu's state, GL-free: whether the open book is up, its page, what is chosen on each page (an aspect,
+/// The Codex Arcana menu's state, GL-free: whether the open book is up, its page, what is chosen on each page (an aspect,
 /// a spell and its rename field), the inventory items the study page lists with the last one studied, and the item
 /// being dragged. <c>BookInput</c> writes it and <c>BookMenuRenderer</c> draws it.
 /// </summary>

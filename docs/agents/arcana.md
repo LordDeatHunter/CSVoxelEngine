@@ -2,7 +2,7 @@
 
 The arcana is the base of the new magic: aspects as data, what every thing carries, a player's study, the spell circle
 and its compile, staff limits and orbs. It is pure and GL-free, and it is additive: the old spell system (spell parts,
-`Content/Aspects`, `Content/Spells`, the codex, `StaffComponent`) keeps working untouched beside it. Content and its
+`Content/Spells`, `StaffComponent`) keeps working beside it. Content and its
 loaders live in `src/Content/Arcana/`, the rules in `src/Magic/Arcana/`, tuning in `Config/ArcanaConfig.cs`, data in
 `assets/data/arcana/`. Nothing here is on the wire yet (see "Multiplayer").
 
@@ -250,14 +250,20 @@ A refused bind changes nothing. `IOrbLedger` is what holds the orbs; `InventoryO
 orb items to ids through `ContentRegistry` (an orb with no item is simply missing). The bind takes before it gives,
 so a full misc pool still binds: the empties land in the room the filled orbs free.
 
-## The Arcanum
+## The Codex Arcana
 
-The book of the new magic (`items/arcanum.json`, `use.action: "arcanum"`, crafted by hand from 2 leather, 4 bark and a
-feather; quest `quests/arcanum.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
-final art, shared with the old codex); in the hand it is the same book open in 3D (`heldModel`, painted in the
-sprite's colors by `tools/generate-arcanum-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
+The book of the new magic (`items/codex_arcana.json`, `use.action: "codex"`, crafted by hand from 2 leather, 4 bark and a
+feather; quest `quests/codex_arcana.json`). Flat it is the hand-drawn Codex Arcana sprite (`textures/items/codex_arcana.png`,
+final art); in the hand it is the same book open in 3D (`heldModel`, painted in the
+sprite's colors by `tools/generate-codex-arcana-art.py`). Everything about it lives in `Magic/Book/` (GL-free rules),
 `UI/Book/` (the menu's state and layout), `Player/Posing/BookPose` and the renderers named below; tuning is `BookConfig`.
-The old `codex_arcana`, `CodexStudy` and `UI/Codex` are untouched and share nothing but the sprite and `SpriteQuadBatch`.
+It replaced the older codex, which ate items to teach spell runes, and took its id and name: an item or a quest saved under
+a former id (`arcanum`, `arcana_codex`) loads as this one (`SaveNames.RenamedItems`, `RenamedQuest`).
+
+**Mana.** Every learned aspect grows the reader's mana pool, its greater tier counting again
+(`ArcanaStudy.LearnedCount`, `PlayerMana.SetLearnedAspects`, `ManaConfig.MaxPerLearnedAspect` up to `MaxCap`):
+`BookScans.SizeMana` after a scan that taught something, on the authoritative side only (a client's pool comes with its
+`PlayerStatus`), and `SavedPlayerPools` on a restore. `BookScanServerTests`.
 
 **In the hand** (`HeldBook.IsHeld`, `PlayerModel.Book`, a `BookPose`): both hands hold it in front of the chest
 (`BookPose.Frame` is the book's frame from the eye, yaw and pitch; `HandPoint` the two grips `BodyPartMatrices.BookArm`
@@ -508,7 +514,7 @@ the client's own prediction of the server's rule, so a client tells the same.
   `wildOnly`, so a plant a player set down is left alone.
 - **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
   `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
-  a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,
+  a server queues `NetMessage.SpellDiscovered` for that player only. The Codex Arcana's spells page then shows the circle,
   the name (`SpellText.Name`, or the player's own through the page's RENAME), the description and the numbers.
 
 Tuning lives in `CircleCastConfig`, `FormFlightConfig` and `FieldFormsConfig` (the forms), `TraitEffectConfig` and
@@ -637,7 +643,7 @@ body lights the cells around it (`StatusEffectSet.LightLinear`, `AmbientEffects.
 
 **Words.** Each heart has a `self` sentence in its aspect file; `SpellText.SelfDescription` builds the spell's "On
 yourself:" line from it and the ring traits' `self` texts, shown on the circle screen (`CircleNotes`) and the spell's
-page of the Arcanum.
+page of the Codex Arcana.
 
 **Tests:** `SelfHeartRulesTests` (each heart's rule; price, pace and discovery; refresh and charge; no effect on a body
 no hit reaches; every heart has a self effect and a wrap), `SelfTraitRulesTests` (the traits with rules of their own,
@@ -659,7 +665,7 @@ calls `Judge`, `Check` or `TryBind` against its mirror only to predict. The stud
 wire form is unchanged while they are absent (they are omitted when null). The arcana works ride the station snapshot
 (see "The arcana works").
 
-**The Arcanum's wire** (protocol 155): a client sends `WorldIntent.Scan(eye, direction, target, complete)`
+**The Codex Arcana's wire** (protocol 155): a client sends `WorldIntent.Scan(eye, direction, target, complete)`
 (`NetIntentKind.ScanStart`, `ScanComplete`) and `ScanCancel`; `BookScanReplay` judges them with `BookScanRules` on the
 player's own eye and aim (a mob pick grown by `BookConfig.ServerMobSlack`, the hold forgiven
 `ServerSlackSeconds`), so a scan out of reach, out of sight, let go too soon, without the book in hand or of a moment

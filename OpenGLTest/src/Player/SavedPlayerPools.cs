@@ -1,4 +1,3 @@
-using VoxelEngine.Magic;
 using VoxelEngine.Saves;
 using VoxelEngine.UI.InventoryPanel;
 
@@ -13,8 +12,8 @@ namespace VoxelEngine.Player;
 internal static class SavedPlayerPools
 {
     /// <summary>
-    /// Imports the inventory and the arcana study, sizes the mana pool for its known spell parts, then restores health and
-    /// mana. The known count must size the pool before the saved mana is clamped into it, or a pool that
+    /// Imports the inventory and the arcana study, sizes the mana pool for its learned aspects, then restores health and
+    /// mana. The learned count must size the pool before the saved mana is clamped into it, or a pool that
     /// had grown past the starting max would come back clamped down.
     /// </summary>
     public static void Apply(PlayerSaveData saved, Inventory inventory, PlayerHealth health)
@@ -22,7 +21,7 @@ internal static class SavedPlayerPools
         if (saved.Inventory is { } data)
             inventory.Import(data);
         inventory.Arcana.Import(saved.Arcana);
-        KnownSpellParts.SizeMana(inventory, health.Mana);
+        health.Mana.SetLearnedAspects(inventory.Arcana.LearnedCount);
         // Worn gear sizes the pools too, before the saved health and mana are clamped into them
         health.ApplyGear(inventory.Equipment, simulatesMana: true);
         if (saved.Health is { } hp)

@@ -19,8 +19,6 @@ public enum RightClickOutcome
     CastCharge,
     /// <summary>A spell table took it: a local player opens the spell builder (client-side only).</summary>
     SpellTable,
-    /// <summary>The held codex took it: a local player opens the codex screen (client-side only).</summary>
-    Codex,
 
     /// <summary>A chest took it: a local player opens the chest panel on it (<see cref="RightClickAction.LastContainerCell"/>).</summary>
     Container,

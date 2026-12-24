@@ -6,7 +6,7 @@ namespace VoxelEngine.UI.Widgets;
 /// One press-drag-release of the pointer carrying a payload, GL-free: a press picks the payload up, a move of
 /// more than <see cref="LiftDistance"/> canvas units lifts it (it then rides the pointer), and the release hands
 /// it back with whether it was lifted, so a release in place is a click and a release elsewhere is a drop.
-/// The codex and the spell workbench share it.
+/// The circle screen drags its orbs with it.
 /// </summary>
 public sealed class PointerDrag<T>
 {

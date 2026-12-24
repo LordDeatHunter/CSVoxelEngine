@@ -464,7 +464,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   (see "List-based UIs" in rendering.md); ScrollbarLayout (a list's thumb and which edges have more
                                #   past them), HoverTweens (a button's eased hover, keyed by its rect), SmoothScroll (a list's eased
                                #   scroll: a target and the shown offset), WheelSteps (wheel deltas, a touchpad's fractions
-                               #   included, to whole steps for the hotbar, the staff slot and the Arcanum's lists) and SelectionFade
+                               #   included, to whole steps for the hotbar, the staff slot and the Codex Arcana's lists) and SelectionFade
                                #   (a list pick's cross-fade)
       SideConfig/              # the wrench's side configuration panel, GL-free: SideConfigView, SideConfigLayout (rows, toggles,
                                #   role buttons, CLOSE, HitAt), SideConfigHitKind
@@ -481,7 +481,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         ForgeLayout.cs         # canvas geometry of the panel, the card grid and CLOSE, and HitAt; ForgeHitKind.cs
       Hud/                     # HUD widgets: chat, clock, compass, crosshair state,
                                #   toasts, hotbar feedback, look label, tooltips, screenshots
-        LookAspects.cs         # the look label's aspect line for the Arcanum's holder: amounts when studied, else unstudied
+        LookAspects.cs         # the look label's aspect line for the Codex Arcana's holder: amounts when studied, else unstudied
         BossBarState.cs        # what one frame's boss bar draws: the boss's name and health share (BossSelection)
         Chat.cs                # ChatKind/ChatMessage (with its optional ChatLink), ChatView (log/input/history, Suggest, the
                                #   Completion) and ChatLayout (with the completion popup's geometry)
@@ -586,7 +586,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   and selection
         TextFieldEditing.cs    # the editing keys every field shares (arrows, Home/End, Ctrl words, Shift select, Delete, Ctrl+A/C/X/V; Up/Down jump only where the owner asks), over an IClipboard
         WordBoundary.cs        # the word rule of Ctrl+arrows and Ctrl+Backspace/Delete
-      Book/                    # the Arcanum's menu, GL-free (BookMenuRenderer draws it, BookInput drives it)
+      Book/                    # the Codex Arcana's menu, GL-free (BookMenuRenderer draws it, BookInput drives it)
         AspectStage.cs         # Unknown, InProgress, Learned
         BookAspectNotes.cs     # an aspect's stage and the lines its page may show at that stage
         BookLine.cs            # one line of a page: text and style
@@ -597,14 +597,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         BookMenuLists.cs       # the lists the pages show: aspects, carried items, discovered spells
         BookMenuTab.cs         # Aspects, Study, Spells
         BookMenuView.cs        # open flag, tab, chosen aspect and spell, scroll rows, the dragged item, the rename field
-      Codex/                   # the codex screen, GL-free (CodexRenderer draws it, ArcanaInput drives it)
-        CodexView.cs           # open flag, transition, the chosen aspect, the study strip's rows (held, unstudied aspect
-                               #   items, ready ones first, rebuilt in place) and the dragged item
-        CodexRow.cs            # one study strip row: item, held count, count a study spends
-        CodexLayout.cs         # canvas geometry shared by the draw and HitAt: aspect rows, the page's stage track and
-                               #   item tiles, the study strip
-        CodexHit.cs, CodexHitKind.cs # one hit-test result: None / Book / Aspect / Item
-        CodexText.cs           # the title, the unknown-aspect words, the study toasts
       Circle/                  # the circle screen, GL-free (CircleScreenRenderer draws it, ArcanaInput drives it)
         CircleScreenView.cs    # open flag, transition, chosen slot, the draft circle, the notice, the bind question (asked once)
         CircleScreenLayout.cs  # the 608x344 texel table at a whole scale: pack cells, heart and ring places, slots, note, buttons, HitAt
@@ -635,7 +627,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
     VisualTest/                # the VOXEL_SCRIPT scenario runner: parsed scenario, director, scripted keyboard, PNG capture
       ScriptedKeyboard.cs      # an IKeyboard whose pressed keys are set by code instead of the OS
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
-      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, codex, waystone, forge, chat, menu)
+      IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, circle screen, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
       ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
       ScenarioRails.cs         # the track, cart, ride and cartspeed ops: spans laid by the player's rules (an embankment
@@ -1352,8 +1344,6 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
   assets/data/recipes/forge/<out>.json # an anvil recipe: input + inputCount stacked on the anvil -> result + count
   assets/data/recipes/scrape/<out>.json # a fleshing beam recipe (the same schema): a raw hide -> a salted hide, collectWith salt
   assets/data/recipes/cut/<out>.json   # a leather table recipe (the same schema): leather -> a piece of the leather set
-  assets/data/aspects/<name>.json      # the aspects the codex studies: the items that carry one and the spell
-                                      #   parts each stage of study teaches
   assets/data/spell/<kind>/<name>.json # spell parts by kind (element, shape, modifier, trigger, reagent): cost share,
                                       #   complexity, tags, modifier factors, an element's status `effect`
   assets/data/effects/<name>.json     # status effects (burning, frostburn): duration, damage over time, speed

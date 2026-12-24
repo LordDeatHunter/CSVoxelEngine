@@ -21,13 +21,7 @@ public enum QuestRequirementKind
     /// <summary>Land the killing blow on an entity.</summary>
     Kill,
 
-    /// <summary>
-    /// Study different items of an aspect in the codex: read from what the player has studied whenever an
-    /// item is studied (and once when the quest unlocks), like an obtain.
-    /// </summary>
-    Study,
-
-    /// <summary>Learn aspects of the new magic with the Arcanum: read from the player's study as how many base aspects
+    /// <summary>Learn aspects of the new magic with the Codex Arcana: read from the player's study as how many base aspects
     /// they know, whenever one is learned (and once when the quest unlocks).</summary>
     Learn,
 

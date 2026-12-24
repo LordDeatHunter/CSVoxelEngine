@@ -12,7 +12,7 @@ namespace VoxelEngine.Rendering.Overlays;
 /// <summary>
 /// The flourish of a spell cast for the first time (<see cref="SpellDiscoveries"/>): a card over the HUD with the
 /// heart's orb inside a ring of light that opens out from it, the spell's name, what it does and the line that the
-/// Arcanum now holds it. It slides in, stays and fades; the texts are built once per spell.
+/// Codex Arcana now holds it. It slides in, stays and fades; the texts are built once per spell.
 /// </summary>
 internal sealed class SpellDiscoveryRenderer(UIRenderer ui)
 {
@@ -23,7 +23,7 @@ internal sealed class SpellDiscoveryRenderer(UIRenderer ui)
     private const float TextLeft = 108f;
     private const int RingDots = 16;
     private const string Title = "SPELL DISCOVERED";
-    private const string Footer = "The Arcanum has written it down.";
+    private const string Footer = "The Codex Arcana has written it down.";
 
     private static readonly Rgba Dimmed = new(0xC2, 0xBC, 0xAB);
 

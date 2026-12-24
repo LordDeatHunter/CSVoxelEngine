@@ -56,9 +56,9 @@
     { "op": "bind" },
     { "op": "wait", "seconds": 0.4 },
     { "op": "screenshot", "name": "bound" },
-    // Known: the same circle once the spell was cast (the Arcanum writes it down), laid on a second staff
+    // Known: the same circle once the spell was cast (the Codex Arcana writes it down), laid on a second staff
     { "op": "circle", "open": false },
-    { "op": "give", "block": "item/arcanum", "count": 1 },
+    { "op": "give", "block": "item/codex_arcana", "count": 1 },
     { "op": "book", "action": "discover", "text": "fire:fire,_,fire,_" },
     { "op": "give", "block": "item/crystal_staff", "count": 1 },
     { "op": "circle" },
@@ -74,8 +74,8 @@
     { "op": "wait", "seconds": 0.4 },
     { "op": "screenshot", "name": "asks_once" },
     { "op": "circle", "open": false },
-    // The Arcanum's page of the spell that was cast
-    { "op": "give", "block": "item/arcanum", "count": 1 },
+    // The Codex Arcana's page of the spell that was cast
+    { "op": "give", "block": "item/codex_arcana", "count": 1 },
     { "op": "book", "action": "menu", "page": "spells" },
     { "op": "wait", "seconds": 0.8 },
     { "op": "screenshot", "name": "book_spell_page" },

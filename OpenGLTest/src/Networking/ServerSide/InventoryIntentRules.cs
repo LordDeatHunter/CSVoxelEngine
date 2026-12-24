@@ -35,8 +35,6 @@ namespace VoxelEngine.Networking.ServerSide;
 /// <item>A staff clear needs a staff in hand and a bound slot (<see cref="HeldStaff.TryClear"/>).</item>
 /// <item>A circle bind needs a staff that holds circles, a circle within its limits, every aspect learned and one
 /// filled orb per placed orb, which it spends for empty ones (<see cref="HeldCircles.TryBind"/>; creative binds free).</item>
-/// <item>A codex study needs a codex, an unstudied item that carries an aspect and enough of it
-/// (<see cref="ApplyStudy"/>, which the server calls in place of <see cref="Apply"/>, since it resizes the mana pool).</item>
 /// <item>Wearing gear needs an owned gear instance and an equipment slot of its kind
 /// (<see cref="Equipment.TryEquip"/>); taking it off needs a worn slot.</item>
 /// <item>A hotbar move needs two slots and a source that shows something (<see cref="Inventory.MoveSlot"/>); a
@@ -46,24 +44,12 @@ namespace VoxelEngine.Networking.ServerSide;
 public static class InventoryIntentRules
 {
     /// <summary>
-    /// Applies a <see cref="NetInventoryAction.StudyItem"/> intent: the item is studied in the player's codex
-    /// (<see cref="CodexStudy.TryStudy"/>) and <paramref name="mana"/> resized for what it taught. False,
-    /// changing nothing, for any other action or a refused study.
-    /// </summary>
-    public static bool ApplyStudy(Inventory inventory, in InventoryIntent intent, bool creative, PlayerMana mana) =>
-        intent.Action == NetInventoryAction.StudyItem && IsId(intent.Id)
-        && CodexStudy.TryStudy(inventory, (ushort)intent.Id, creative, mana);
-
-    /// <summary>
     /// Applies <paramref name="intent"/> to <paramref name="inventory"/>; <paramref name="creative"/>
     /// is the player's server-owned creative flag. Returns whether the intent was accepted (a
     /// refusal changes nothing).
     /// </summary>
     public static bool Apply(Inventory inventory, in InventoryIntent intent, bool creative)
     {
-        // A study also resizes the player's mana pool, so the server routes it to ApplyStudy
-        if (intent.Action == NetInventoryAction.StudyItem) return false;
-
         // A creative quest edit is the quest log's, not the inventory's (ApplyQuest)
         switch (intent.Action)
         {

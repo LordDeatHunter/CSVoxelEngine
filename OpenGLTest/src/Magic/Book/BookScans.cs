@@ -86,6 +86,15 @@ internal sealed class BookScans(World world)
         if (verdict != BookScanVerdict.Scanned) return verdict;
         if (!held) return BookScanVerdict.TooFast;
         outcome = player.Inventory.Arcana.Scan(target.Thing);
+        if (outcome.Learned.Count > 0) SizeMana(player);
         return BookScanVerdict.Scanned;
+    }
+
+    /// <summary>Sizes <paramref name="player"/>'s mana pool for the aspects they have learned. A client does nothing: its
+    /// pool is mirrored from the server's status.</summary>
+    internal void SizeMana(PlayerContext player)
+    {
+        if (world.IsClientMode) return;
+        player.Health?.Mana.SetLearnedAspects(player.Inventory.Arcana.LearnedCount);
     }
 }

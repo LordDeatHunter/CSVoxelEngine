@@ -43,12 +43,6 @@ public interface IScenarioUi
     /// asks about a used slot is not a refusal).</summary>
     void BindSpell();
 
-    /// <summary>Opens or closes the codex screen; opening needs a Codex Arcana in the inventory.</summary>
-    void SetCodexOpen(bool open);
-
-    /// <summary>Studies an item in the codex, as a click on its study tile does; throws when the study is refused.</summary>
-    void StudyItem(ushort item);
-
     /// <summary>Opens the chest at a cell (the [E] list opens beside it); throws when the cell is not a chest in reach.</summary>
     void OpenChest(int x, int y, int z);
 
@@ -87,7 +81,7 @@ public interface IScenarioUi
     void Fish(string action, string? item);
 
     /// <summary>
-    /// Drives the Arcanum in hand: <c>hold</c> and <c>release</c> are its scan button, <c>menu</c> opens its menu on
+    /// Drives the Codex Arcana in hand: <c>hold</c> and <c>release</c> are its scan button, <c>menu</c> opens its menu on
     /// the page named <paramref name="text"/> and <c>close</c> closes it, <c>aspect</c> chooses the aspect with that id,
     /// <c>study</c> studies the inventory item of that name, <c>rename</c> names the spell at <paramref name="row"/>
     /// (1-based) and <c>discover</c> writes the spell circle with that text form into the study.

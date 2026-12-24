@@ -64,7 +64,7 @@ public sealed class ManaTests
     }
 
     [Fact]
-    public void TheMaxGrowsWithKnownPartsUpToTheCap()
+    public void TheMaxGrowsWithLearnedAspectsUpToTheCap()
     {
         Assert.Equal(PlayerMana.MaxFor(0), new PlayerMana().Max);
         var previous = PlayerMana.MaxFor(0);
@@ -81,14 +81,14 @@ public sealed class ManaTests
         // A larger pool never refills the mana already there
         var mana = new PlayerMana();
         var before = mana.Current;
-        mana.SetKnownParts(1000);
+        mana.SetLearnedAspects(1000);
         Assert.Equal(PlayerMana.MaxFor(1000), mana.Max);
         Assert.Equal(before, mana.Current);
 
         // Once the mana grew past the small pool, shrinking the pool clamps it down
         mana.Refill();
         Assert.True(mana.Current > PlayerMana.MaxFor(0));
-        mana.SetKnownParts(0);
+        mana.SetLearnedAspects(0);
         Assert.Equal(mana.Max, mana.Current);
     }
 
@@ -112,7 +112,7 @@ public sealed class ManaTests
     public void TheWireValuesRoundTripIntoAMirrorAndClamp()
     {
         var source = new PlayerMana();
-        source.SetKnownParts(3);
+        source.SetLearnedAspects(3);
         source.TrySpend(source.Max / 3f + 0.5f, creative: false);
         var mirror = new PlayerMana();
         mirror.SetNet(source.NetMana, source.Max);

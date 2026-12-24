@@ -17,7 +17,6 @@ using VoxelEngine.UI.Riding;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Codex;
 using VoxelEngine.Magic.Arcana.Casting;
 using VoxelEngine.UI.Circle;
 using VoxelEngine.Magic.Book;
@@ -69,7 +68,7 @@ internal sealed class UiPasses
         CrosshairState crosshair = default, LookLabelState? lookAt = null, string? staffSlot = null,
         uint effectMask = 0, CircleScreenView? circle = null, int maxHealth = PlayerHealth.MaxHealth,
         ChestView? chest = null, WaystoneView? waystone = null, BossBarState? boss = null, ForgeView? forge = null,
-        MapFrame? map = null, CodexView? codex = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
+        MapFrame? map = null, SideConfigView? sideConfig = null, BaitMenuView? baitMenu = null,
         FishingBarState? fishingBar = null, string[]? debugInfo = null, ClimateExposure? climate = null)
     {
         // Any panel (the [E] inventory, the circle screen, the waystone screen, the anvil's recipe list or the map
@@ -220,16 +219,6 @@ internal sealed class UiPasses
                 _owner.Ui.ClearOverlay();
             }
         }
-        if (codex != null)
-        {
-            codex.Transition.Step(codex.IsOpen, time);
-            if (codex.IsOpen || codex.Transition.Visible)
-            {
-                _owner.Ui.SetOverlay(new Vector2(0f, codex.Transition.SlideY), codex.Transition.Alpha);
-                _owner.Ui.Codex.DrawCodex(inventory, codex, time);
-                _owner.Ui.ClearOverlay();
-            }
-        }
         if (waystone != null)
         {
             waystone.Transition.Step(waystone.IsOpen, time);
@@ -289,7 +278,7 @@ internal sealed class UiPasses
     }
 
     /// <summary>
-    /// The Arcanum's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
+    /// The Codex Arcana's pass over the HUD: it makes the ink sketch the held book asked for (<see cref="IconCapture"/>),
     /// and with <paramref name="drawHud"/> draws the "aspect learned" card, the "spell discovered" flourish, the prompt under the crosshair
     /// (<paramref name="showPrompt"/>: no screen is up) and the open menu.
     /// </summary>

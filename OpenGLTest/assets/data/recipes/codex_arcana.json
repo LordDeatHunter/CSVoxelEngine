@@ -1,10 +1,10 @@
 {
-  // The Codex Arcana: leather covers, cotton pages, a crow's quill.
+  // The Codex Arcana: leather covers, bark leaves, a feather for a quill. Made by hand, before any metal.
   "result": "item/codex_arcana",
   "count": 1,
   "ingredients": [
     { "item": "item/leather", "count": 2 },
-    { "item": "item/cotton", "count": 4 },
+    { "item": "item/bark", "count": 4 },
     { "item": "item/feather", "count": 1 }
   ]
 }

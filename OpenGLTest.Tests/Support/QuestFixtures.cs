@@ -36,14 +36,8 @@ internal static class QuestFixtures
     internal static QuestRequirementDefinition Kill(string entity, int count = 1) =>
         new() { Type = "kill", Entity = entity, Count = count };
 
-    internal static QuestRequirementDefinition Study(string aspect, int count = 1) =>
-        new() { Type = "study", Aspect = aspect, Count = count };
-
     /// <summary>A spell-circle requirement (<c>learn</c>, <c>bind</c> or <c>discover</c>): a type and a count.</summary>
     internal static QuestRequirementDefinition Circle(string type, int count = 1) => new() { Type = type, Count = count };
-
-    internal static QuestRequirementDefinition UnlockAspect(string aspect, int? count = null) =>
-        new() { Type = "unlock", Aspect = aspect, Count = count };
 
     /// <summary><paramref name="quests"/>, each as its own <c>&lt;id&gt;.json</c>, compiled.</summary>
     internal static QuestBook Book(params QuestDefinition[] quests)

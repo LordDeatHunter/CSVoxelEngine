@@ -37,7 +37,7 @@ OpenGLTest/
       ForgeInput.cs            # a work station's recipe list input, and a smeltery's metal list (OpenMetals, PickMetal), (built by GameplayInput): open on its tool's right-click on a
                                #   stacked station (anvil, leather table), cursor and look capture, card clicks pick, the close
                                #   rules; connected, predicts and sends the Forge intent
-      BookInput.cs             # the Arcanum's menu input: opens it when the hold asks, tabs, aspect and spell picks, the
+      BookInput.cs             # the Codex Arcana's menu input: opens it when the hold asks, tabs, aspect and spell picks, the
                                #   study page's click and drag, the rename field, scrolling, and the scan sounds
       GameplayInput.cs         # a playing world's per-frame polled input: key edges, hotbar, right-click chain, pause-gated world update, mining, middle pick;
                                #   frees the cursor while the chat is open (SyncChatCursor); saves a due F2 or scripted screenshot
@@ -74,10 +74,9 @@ OpenGLTest/
                                #   (ShownScreen, read by Program's render), plays or holds the loading screen's reveal over it, opens the
                                #   pause menu, and can fill the menu with long sample entries
       ScriptedHost.cs          # the throwaway world a "hosted" scenario hosts
-      ArcanaInput.cs           # the input of the two arcana screens, only one ever open: the circle screen (open from the
-                               #   table, or the hold-a-staff toast) and the codex (open from the Codex Arcana); close on E/Escape,
-                               #   a changed held staff or a lost codex; cursor and look capture; press, drag and release;
-                               #   the bind, clear and study requests
+      ArcanaInput.cs           # the circle screen's input: open from the table, or the hold-a-staff toast; close on E/Escape or
+                               #   a changed held staff; cursor and look capture; press, drag and release; the bind and
+                               #   clear requests
       WaystoneInput.cs         # the waystone screen's input: discover on a right-click, the popup, rename dialog and teleport list,
                                #   cursor and look capture, clicks, keys, wheel, the close rules, the trip request; connected,
                                #   opens on the server's answer and sends the rename and the trip intent
@@ -411,7 +410,7 @@ OpenGLTest/
       PowerConfig.cs           # the power networks: turns a second, a crank's spin, the sweep pace, the longest network
       PourConfig.cs            # a crucible's pour on the body: lowering and tip timing and angle, the hold point, the bow, the stream's look
       PipeConfig.cs            # the pipes: the item and fluid transfer paces, items per transfer, the longest network
-      BookConfig.cs            # the Arcanum: scan and short-click seconds, the undo pace, mob reach and server slack, the
+      BookConfig.cs            # the Codex Arcana: scan and short-click seconds, the undo pace, mob reach and server slack, the
                                #   moments' thresholds, the page's ink share, turn, burst and corner timings
       ArcanaWorksConfig.cs     # the arcana works: glass capacity, smelt time, input cap, gas transfer pace and units, the
                                #   orb table's caps, the stir's swirl, the drawn gas's ease
@@ -539,7 +538,6 @@ OpenGLTest/
         MoltenMaterialDefinition.cs # a molten metal: id, tile, tint
         RecipeDefinition.cs    # JSON shape of assets/data/recipes/<name>.json
         SpellPartDefinition.cs # JSON shape of assets/data/spell/<kind>/<name>.json
-        AspectDefinition.cs, AspectStageDefinition.cs # JSON shape of assets/data/aspects/<name>.json and one of its stages
         StatusEffectDefinition.cs # JSON shape of assets/data/effects/<name>.json
         DungeonDefinition.cs   # JSON shape of assets/data/dungeons/<name>.json, one buried dungeon kind
         AditDefinition.cs      # JSON shape of a dungeon's "adit" object: tunnel length, lining, beam, step, door, width, height
@@ -618,10 +616,6 @@ OpenGLTest/
         TapHoles.cs            # the pure tap-hole rule: which mature trunk cell carries a hole and on which side (a position hash,
                                #   no branch on that face), Classify (hole, not a hole, too young), the hole point and the hole tile
         TapSpot.cs             # what a tap aimed at a cell finds: not a hole, too young, the hole
-      Aspects/                 # the aspects the codex studies: the compiled aspect, loader and registry
-        Aspect.cs, AspectItem.cs, AspectStage.cs # one aspect: its items (count per study), stages, Studies/IsMastered
-        AspectLoader.cs        # data/aspects/*.json -> aspects; ReadAspects and Compile are pure (tests)
-        AspectRegistry.cs      # every aspect by name and the aspects an item carries, published once
       Arcana/                  # the arcana's content (see arcana.md): aspects, traits, moments and what carries them
         ArcanaAspect.cs        # one compiled aspect: name, color, group, opposite, studies, heart form, ring effect,
                                #   greater profile, fusion parents

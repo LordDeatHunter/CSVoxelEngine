@@ -6,7 +6,7 @@ using VoxelEngine.UI.InventoryPanel;
 namespace VoxelEngine.UI.Hud;
 
 /// <summary>
-/// The aspects line of the look-at label, GL-free: with the Arcanum in hand, a studied thing shows what it carries
+/// The aspects line of the look-at label, GL-free: with the Codex Arcana in hand, a studied thing shows what it carries
 /// (<see cref="Amounts"/>) and one not studied yet says so (<see cref="Studied"/> false). Without the book, or for a
 /// thing that carries nothing, there is no line (<see cref="For"/> returns null).
 /// </summary>

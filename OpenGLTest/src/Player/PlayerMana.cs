@@ -6,7 +6,7 @@ namespace VoxelEngine.Player;
 /// <summary>
 /// The player's mana, GL-free: it refills slowly and steadily (<see cref="ManaConfig.RegenFullSeconds"/>
 /// from empty), a cast spends from it (<see cref="TrySpend"/>, free in creative, refused when short) and its
-/// max grows with the spell parts the player knows (<see cref="SetKnownParts"/>). Owned by
+/// max grows with the aspects the player has learned (<see cref="SetLearnedAspects"/>). Owned by
 /// <see cref="PlayerHealth"/>, which regenerates it (<see cref="PlayerHealth.UpdateMana"/>). Server-owned:
 /// singleplayer and a server simulate it, a client only mirrors the server's status (<see cref="SetNet"/>).
 /// </summary>
@@ -29,19 +29,19 @@ public sealed class PlayerMana
     /// <summary>The mana as a share of the pool, 0..1.</summary>
     public float Fraction => Current / _max;
 
-    /// <summary>The pool of a player who knows <paramref name="knownParts"/> spell parts: it grows by
-    /// <see cref="ManaConfig.MaxPerKnownPart"/> each, up to <see cref="ManaConfig.MaxCap"/>.</summary>
-    public static int MaxFor(int knownParts) =>
-        Math.Min(ManaConfig.MaxCap, ManaConfig.StartMax + Math.Max(0, knownParts) * ManaConfig.MaxPerKnownPart);
+    /// <summary>The pool of a player who has learned <paramref name="learned"/> aspects: it grows by
+    /// <see cref="ManaConfig.MaxPerLearnedAspect"/> each, up to <see cref="ManaConfig.MaxCap"/>.</summary>
+    public static int MaxFor(int learned) =>
+        Math.Min(ManaConfig.MaxCap, ManaConfig.StartMax + Math.Max(0, learned) * ManaConfig.MaxPerLearnedAspect);
 
     /// <summary>
-    /// The progression hook: sizes the pool for <paramref name="knownParts"/> known spell parts (fed by
-    /// <see cref="Magic.KnownSpellParts.SizeMana"/>). A smaller pool clamps the mana down to it; a larger one
+    /// The progression hook: sizes the pool for <paramref name="learned"/> learned aspects (fed
+    /// <see cref="Magic.Arcana.ArcanaStudy.LearnedCount"/> by a scan and by a restore). A smaller pool clamps the mana down to it; a larger one
     /// never refills it.
     /// </summary>
-    public void SetKnownParts(int knownParts)
+    public void SetLearnedAspects(int learned)
     {
-        _baseMax = MaxFor(knownParts);
+        _baseMax = MaxFor(learned);
         Resize();
     }
 

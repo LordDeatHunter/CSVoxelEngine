@@ -1,16 +1,16 @@
-"""Deterministic generator of the Arcanum's 3D art: the open book held in the hand, the loose page its page turn flips
+"""Deterministic generator of the Codex Arcana's 3D art: the open book held in the hand, the loose page its page turn flips
 and the menu's spread. The book's flat picture is the hand-drawn sprite textures/items/codex_arcana.png, which this
 script never writes; everything here is painted in that sprite's own colors so the open book is the same book.
 
 Writes, under OpenGLTest/assets:
-  models/item/arcanum.bbmodel + arcanum.png   the open book in the hand, thrown and dropped (Item.HeldModel)
+  models/item/codex_arcana.bbmodel + codex_arcana.png   the open book in the hand, thrown and dropped (Item.HeldModel)
   textures/arcana/book/page.png               one written page (36x48 in a 64x64 sheet), the turning page's two sides
   textures/arcana/book/menu.png               the menu's open book (240x156 in a 256x256 sheet), drawn behind its pages
 
 The UV, PNG and JSON machinery is the hell mobs' generator's (tools/generate-hell-mob-models.py), loaded from that
 file: no randomness and no image library, so re-running reproduces every file byte for byte. Run from the repo root:
-    python -I tools/generate-arcanum-art.py           (writes the files)
-    python -I tools/generate-arcanum-art.py --check   (exit 1 if any file differs)
+    python -I tools/generate-codex-arcana-art.py           (writes the files)
+    python -I tools/generate-codex-arcana-art.py --check   (exit 1 if any file differs)
 
 The book lies open in the model's XY plane, its pages facing +Z, the spine along Y, at twice the texel density of the
 other held models (one model unit is one texel, 128 to the block in the hand: Magic/Book/BookPose.cs holds the same
@@ -236,7 +236,7 @@ def spine(face, x, y, w, h, ax, ay):
 
 
 BOOK = {
-    "name": "arcanum",
+    "name": "codex_arcana",
     "uuid": 0xB0,
     "skin": 256,
     "group": "Book",
@@ -350,8 +350,8 @@ def menu_sheet(x, y):
 def outputs():
     text = hell.inline_number_arrays(json.dumps(project(BOOK), indent=4)) + "\n"
     return [
-        (os.path.join(ASSETS, "models", "item", "arcanum.bbmodel"), text.encode("utf-8"), True),
-        (os.path.join(ASSETS, "models", "item", "arcanum.png"), hell.skin(cubes_rig(BOOK)), False),
+        (os.path.join(ASSETS, "models", "item", "codex_arcana.bbmodel"), text.encode("utf-8"), True),
+        (os.path.join(ASSETS, "models", "item", "codex_arcana.png"), hell.skin(cubes_rig(BOOK)), False),
         (os.path.join(ASSETS, "textures", "arcana", "book", "page.png"), hell.png_bytes(64, page_sheet), False),
         (os.path.join(ASSETS, "textures", "arcana", "book", "menu.png"), hell.png_bytes(256, menu_sheet), False),
     ]

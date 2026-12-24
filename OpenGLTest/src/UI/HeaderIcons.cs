@@ -19,7 +19,6 @@ public static class HeaderIcons
     public const string Settings = "item/wrench";
     public const string Paused = "item/clock";
     public const string Inventory = "bronze_chest";
-    public const string Codex = "item/codex_arcana";
     public const string SpellWorkbench = "item/crystal_staff";
 
     /// <summary>Each settings section's icon, by its name in <c>SettingsRows.Sections</c>.</summary>

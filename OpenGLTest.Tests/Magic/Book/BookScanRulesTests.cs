@@ -12,7 +12,7 @@ using Xunit;
 namespace VoxelEngine.Tests.Magic.Book;
 
 /// <summary>
-/// The Arcanum's scan rules (<see cref="BookScanRules"/>, <see cref="ScanProgress"/>): the book must be in the hand,
+/// The Codex Arcana's scan rules (<see cref="BookScanRules"/>, <see cref="ScanProgress"/>): the book must be in the hand,
 /// a block must be the one the holder's own ray rests on within reach, an item must be carried, a moment must be
 /// there, and a hold counts only for the thing it began on once it lasted. Also what the page, the sketch and the
 /// look-at label show of a scan.
@@ -23,7 +23,7 @@ public sealed class BookScanRulesTests
 
     private static ushort Stone => ContentRegistry.RequireBlock("stone").Id;
     private static ushort Dirt => ContentRegistry.RequireBlock("dirt").Id;
-    private static ushort Book => ContentRegistry.ItemIds["arcanum"];
+    private static ushort Book => ContentRegistry.ItemIds["codex_arcana"];
 
     private static readonly (int X, int Y, int Z) Cell = (9, 0, 8);
 

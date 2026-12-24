@@ -8,7 +8,7 @@ using Xunit;
 namespace VoxelEngine.Tests.UI;
 
 /// <summary>
-/// The Arcanum's menu: every tab, aspect cell, item cell and spell row is hit at its own middle
+/// The Codex Arcana's menu: every tab, aspect cell, item cell and spell row is hit at its own middle
 /// (<see cref="BookMenuLayout"/>), and an aspect's page never tells more than the study has earned
 /// (<see cref="BookAspectNotes"/>).
 /// </summary>

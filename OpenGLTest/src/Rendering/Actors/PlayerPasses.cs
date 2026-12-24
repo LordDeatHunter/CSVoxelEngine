@@ -81,7 +81,7 @@ internal sealed class PlayerPasses : IDisposable
 
     private TextureUnits Units => _owner.Units;
 
-    /// <summary>What happens on the pages of every held Arcanum.</summary>
+    /// <summary>What happens on the pages of every held Codex Arcana.</summary>
     internal BookPagePass BookPages { get; }
 
     /// <summary>Every grappling hook that is out, with its rope.</summary>

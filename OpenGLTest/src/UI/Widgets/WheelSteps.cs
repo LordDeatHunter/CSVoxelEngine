@@ -4,7 +4,7 @@ namespace VoxelEngine.UI.Widgets;
 
 /// <summary>
 /// Turns wheel deltas into whole steps, for what moves one item per notch (the hotbar, a staff's spell slot, the
-/// Arcanum's lists). A mouse notch is a delta of 1, but a touchpad, a high-resolution wheel or a smooth-scrolling
+/// Codex Arcana's lists). A mouse notch is a delta of 1, but a touchpad, a high-resolution wheel or a smooth-scrolling
 /// driver sends one movement as many small fractions: they add up here until they make a notch. One delta is never more
 /// than one step, because some Linux compositors report a plain mouse notch as 1.5.
 /// </summary>

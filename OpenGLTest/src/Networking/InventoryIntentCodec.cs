@@ -108,7 +108,6 @@ public static class InventoryIntentCodec
                 writer.Write(intent.Count != 0);
                 break;
             case NetInventoryAction.PickBlock:
-            case NetInventoryAction.StudyItem:
                 writer.WriteId((ushort)intent.Id);
                 break;
             default:
@@ -173,8 +172,6 @@ public static class InventoryIntentCodec
             }
             case NetInventoryAction.PickBlock:
                 return InventoryIntent.PickBlock(reader.ReadId());
-            case NetInventoryAction.StudyItem:
-                return InventoryIntent.StudyItem(reader.ReadId());
             case NetInventoryAction.SelectStaffSlot:
                 return InventoryIntent.SelectStaffSlot(reader.ReadInt());
             case NetInventoryAction.ClearStaffSlot:

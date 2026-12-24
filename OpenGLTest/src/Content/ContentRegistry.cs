@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using VoxelEngine.Audio;
 using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Content.Dungeons;
@@ -183,7 +182,6 @@ public static class ContentRegistry
         TreeSpeciesLoader.LoadTreeSpecies(Path.Combine(assetsRoot, "data", "trees"));
         StatusEffectLoader.LoadEffects(Path.Combine(assetsRoot, "data", "effects"));
         SpellPartLoader.LoadSpellParts(Path.Combine(assetsRoot, "data", "spell"));
-        AspectLoader.LoadAspects(Path.Combine(assetsRoot, "data", "aspects"));
         ArcanaLoader.Load(Path.Combine(assetsRoot, "data", "arcana"));
         ArcanaSourceLoader.Load(Path.Combine(assetsRoot, "data", "arcana"), ArcanaRegistry.Catalog);
         ItemLoader.ValidateItemUses(itemFiles);
@@ -665,7 +663,6 @@ public static class ContentRegistry
         RailModels.Reset();
         TreeSpeciesRegistry.Reset();
         SpellPartRegistry.Reset();
-        AspectRegistry.Reset();
         ArcanaRegistry.Reset();
         ArcanaSources.Reset();
         StatusEffectRegistry.Reset();

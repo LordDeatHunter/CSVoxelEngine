@@ -32,7 +32,6 @@ namespace VoxelEngine.Networking;
 /// <item><see cref="NetInventoryAction.MoveSlot"/>: <see cref="Slot"/> (the source hotbar slot) and <see cref="Id"/>
 /// (the destination hotbar slot).</item>
 /// <item><see cref="NetInventoryAction.ClearSlot"/>: <see cref="Slot"/>, the hotbar slot to empty.</item>
-/// <item><see cref="NetInventoryAction.StudyItem"/>: <see cref="Id"/>, the item to study in the codex.</item>
 /// <item><see cref="NetInventoryAction.DropItem"/>: <see cref="IsTool"/> and <see cref="Id"/> as for an equip, and
 /// <see cref="Count"/> (1 the whole stack, 0 one unit).</item>
 /// </list>
@@ -81,8 +80,6 @@ public readonly record struct InventoryIntent(
         new(NetInventoryAction.CreativeClear, IsTool: true, Id: instanceId);
 
     public static InventoryIntent PickBlock(ushort id) => new(NetInventoryAction.PickBlock, Id: id);
-
-    public static InventoryIntent StudyItem(ushort id) => new(NetInventoryAction.StudyItem, Id: id);
 
     public static InventoryIntent SelectStaffSlot(int slot) => new(NetInventoryAction.SelectStaffSlot, Slot: slot);
 

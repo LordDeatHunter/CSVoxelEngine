@@ -77,7 +77,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and the timed use charge
       ChargeCasting.cs         # the local player's spell charge: begun by a held right-click on a staff, released as a
                                #   cast, dropped by a slot change, a screen or a blow; predicts what the server times
-      RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, the codex, a waystone, a tower altar, the item's use, a placement or a cast
+      RightClickOutcome.cs     # what claimed a right-click: a station, a chest, the spell table, a waystone, a tower altar, the item's use, a placement or a cast
       SelectionOutlineMesh.cs  # GL-free selection outline: thin beams (no glLineWidth), one per segment
       HitboxUnionEdges.cs      # GL-free: the edge segments of the union of a block's hitboxes (no lines on seams)
       SelectionPulse.cs        # GL-free twin of the outline's breathing opacity (steady while mining)
@@ -209,7 +209,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   level-0 surface skirts on the chunk grid; null until every column is recorded
       LodWorkerPool.cs         # the LodGen threads: Start (refused while a straggler lives), the worker loop, the joining Stop
     Magic/                     # the cast pipeline: the one SpellCaster seam and its GL-free rules (see the Cast intent)
-      Book/                    # the Arcanum, GL-free (see "The Arcanum" in arcana.md), namespace VoxelEngine.Magic.Book
+      Book/                    # the Codex Arcana, GL-free (see "The Codex Arcana" in arcana.md), namespace VoxelEngine.Magic.Book
         BookHold.cs            # the local player's per-frame hold: candidate, fill and undo, short click to the menu,
                                #   the scan intents a client sends, what the page shows
         BookPage.cs            # what a book's left page shows (thing, note, fill) and the ink and rise shares of a fill
@@ -238,14 +238,10 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       CastRules.cs             # the pure cast judgement: held staff, selected bound slot, valid recipe, pacing,
                                #   then mana spent (or, for a client's prediction, only checked)
       CastVerdict.cs           # why a cast was refused, or Cast
-      CodexStudy.cs            # GL-free: the one study rule (a codex, an unstudied aspect item, enough of it):
-                               #   spends it, records it, teaches every stage its aspects reach
-      CodexVerdict.cs          # why a study was refused, or Study
       HeldStaff.cs             # the held staff's stack, its selected slot, and the select/cycle/bind/clear that write it
                                #   (the spell table's prediction and the server's inventory rules share TryBind/TryClear)
       KnownSpellParts.cs       # the one known-part rule (creative, or Inventory.KnowsPart) the spell builder, the client
-                               #   prediction and the server share; Learn (a codex study) and SizeMana (the pool max follows
-                               #   the owned known count)
+                               #   prediction and the server share
       ReagentCost.cs           # GL-free: the reagent items a bind owes (only those new to the slot), CanPay and Pay
       SpellBoltPreview.cs      # GL-free: cosmetic bolts, a casting client's own prediction or the ones a server
                                #   announced (SpellProjectile's flight and stop test, sparks only; never strikes, applies
@@ -620,8 +616,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       PlayerContext.cs         # who an interaction runs for: eye, aim, inventory, creative (local camera or a
                                #   server's connected player), threaded through every World interaction path
       PlayerHealth.cs          # the player's survival pool, 0-100 HP drawn as 10 hearts (1 heart = 10 HP)
-      PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from known
-                               #   parts (SetKnownParts), wire values (see "Mana")
+      PlayerMana.cs            # GL-free mana pool: slow regen, spend (creative free, short refused), max from learned
+                               #   aspects (SetLearnedAspects), wire values (see "Mana")
       PlayerStamina.cs         # the player's stamina: activity-rated refill, sprint drain, whole-or-refused spends, over a StaminaPool
       StaminaPool.cs           # GL-free stamina pool the player and mounts share: regen pause after a spend, exhaustion until a recover share
       StaminaActivity.cs       # what the body does this frame (idle, walking, airborne, sprinting, boost-swimming, clinging), which sets the refill
@@ -665,7 +661,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         ArmOverlays.cs         # lays the pose-specific arm frames (jump, swim stroke and float, the guard, punch chamber, cocked throw) over the base frames
         ArmSolver.cs           # the two-bone arm math: hand offset for a shoulder pitch and elbow, the joints that reach an offset,
                                #   and the arm frames that put the fist on a point with the elbow toward a pole (Reach)
-        BookPose.cs            # the held Arcanum: its frame in front of the chest, the hand grips, held/raise/turn/burst
+        BookPose.cs            # the held Codex Arcana: its frame in front of the chest, the hand grips, held/raise/turn/burst
                                #   and its page
         BowPose.cs             # a bow's two-handed draw: side-on body, both fists solved onto the arrow's line (bow hand out, string
                                #   hand back to the jaw), the release's snap, follow-through and kick (UsePose.Bow)
@@ -838,7 +834,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       WorldRenderer.cs         # World component: the world's frame (Render, every pass in order) and its UI (RenderUI)
       Actors/                  # the entity and station draws: mobs, loose objects, the player, the stations
         BookHolder.cs          # one drawn book: its pose, mesh matrix and light
-        BookPagePass.cs        # the ink over a held Arcanum: the sketch, rising aspect icons, the turning page, the
+        BookPagePass.cs        # the ink over a held Codex Arcana: the sketch, rising aspect icons, the turning page, the
                                #   idle corner and the learned burst
         GrapplePass.cs         # every player's grappling hook: the textured rope segments and the hook model
         SpriteQuadBatch.cs     # a batch of textured world-space quads (shared with ArcanaWorksPass)
@@ -942,9 +938,9 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       Overlays/                # drawn over the scene: the UI pass (UiPasses, UIRenderer and its page renderers, the text cache), the damage vignette, the
                                #   selection outline and mining pop, and the world-space healthbars, damage numbers, notice pips and particles
         AspectIconTextures.cs  # the aspect icons as UI textures, by aspect id
-        BookHudRenderer.cs     # the Arcanum's HUD: prompt and fill bar, moment hint, learned card, the look label's
+        BookHudRenderer.cs     # the Codex Arcana's HUD: prompt and fill bar, moment hint, learned card, the look label's
                                #   aspects line
-        BookMenuRenderer.cs    # draws the Arcanum's menu (BookMenuView at BookMenuLayout): aspects, study, spells
+        BookMenuRenderer.cs    # draws the Codex Arcana's menu (BookMenuView at BookMenuLayout): aspects, study, spells
         IconCapture.cs         # renders one item, block or mob icon into 32x32 pixels inside a UI pass
         BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
                                #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
@@ -1016,8 +1012,6 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
         CircleScreenRenderer.cs # the circle screen (CircleScreenView at CircleScreenLayout): the orb pack, the living circle
                                #   (spokes, fusion arcs, broken arcs, pulses, shutters), the staff's slots, the note, BIND and CLEAR
         SpellDiscoveryRenderer.cs # the "spell discovered" card of a first cast (SpellDiscoveries)
-        CodexRenderer.cs       # the codex screen: the aspect list, the chosen aspect's stage track and studied items,
-                                #   the study strip and the item dragged onto the book; strings cached on the studied version
         EntityIconRenderer.cs  # an entity drawn as a UI icon (a quest's entity icon, DevStudio's icon grid): its rig meshes in
                                #   the rest pose through the UI shader, built per kind on first use (UIRenderer.EntityIcons)
         GroupRenderer.cs       # the GROUP button and the group card over the quest book and the map screen

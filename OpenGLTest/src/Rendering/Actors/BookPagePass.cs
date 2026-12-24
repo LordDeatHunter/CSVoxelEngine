@@ -15,7 +15,7 @@ using VoxelEngine.Rendering.Overlays;
 namespace VoxelEngine.Rendering.Actors;
 
 /// <summary>
-/// What happens on the pages of every held Arcanum, drawn in the entity pass over the book's own mesh, in the book's
+/// What happens on the pages of every held Codex Arcana, drawn in the entity pass over the book's own mesh, in the book's
 /// space (<see cref="BookPose"/>: texels, the spine at the origin): the ink sketch of the thing under study on the
 /// left page, laid down texel by texel as the hold fills (<see cref="InkSketch"/>), its aspects rising from the page
 /// as their icons, the page that turns from right to left once something new was written, the burst in the learned

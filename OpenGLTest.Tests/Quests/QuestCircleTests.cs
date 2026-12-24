@@ -15,7 +15,7 @@ namespace VoxelEngine.Tests.Quests;
 /// <summary>
 /// The spell circles' quest requirements: <c>learn</c> and <c>discover</c> read the player's own study (when an aspect
 /// is learned or a spell first cast, and once when the quest unlocks), <c>bind</c> and <c>selfcast</c> count each
-/// accepted bind and self cast, none of them names a target, and the shipped book leads from the Arcanum to a first
+/// accepted bind and self cast, none of them names a target, and the shipped book leads from the Codex Arcana to a first
 /// cast and on to a first cast on yourself.
 /// </summary>
 public class QuestCircleTests
@@ -52,7 +52,7 @@ public class QuestCircleTests
     }
 
     [Fact]
-    public void LearningAspectsWithTheArcanumAdvancesALearnRequirementToItsCount()
+    public void LearningAspectsWithTheCodexAdvancesALearnRequirementToItsCount()
     {
         var book = Book(Quest("two", null, Circle("learn", 2)));
         var log = new QuestLog(book);
@@ -153,7 +153,7 @@ public class QuestCircleTests
     }
 
     [Fact]
-    public void TheShippedBookLeadsFromTheArcanumThroughAnOrbAndABindToAFirstCast()
+    public void TheShippedBookLeadsFromTheCodexThroughAnOrbAndABindToAFirstCast()
     {
         var book = QuestRegistry.Book;
         QuestType With(Func<QuestRequirement, bool> requirement) =>
@@ -161,7 +161,7 @@ public class QuestCircleTests
         bool Under(QuestType quest, QuestType ancestor) =>
             quest.Parents.Any(p => book.Quests[p] == ancestor || Under(book.Quests[p], ancestor));
 
-        var arcanum = With(r => r.Kind == QuestRequirementKind.Craft && r.Id == ContentRegistry.RequireItem("arcanum").Id);
+        var codex = With(r => r.Kind == QuestRequirementKind.Craft && r.Id == ContentRegistry.RequireItem("codex_arcana").Id);
         var learn = With(r => r.Kind == QuestRequirementKind.Learn);
         var alembic = With(r => r.Kind == QuestRequirementKind.Craft && r.Id == ContentRegistry.RequireBlock("alembic").Id);
         var filled = Catalog.All.SelectMany(a => new[] { new ArcanaOrb(a), new ArcanaOrb(a, 2) })
@@ -171,11 +171,23 @@ public class QuestCircleTests
         var cast = With(r => r.Kind == QuestRequirementKind.Discover);
         var self = With(r => r.Kind == QuestRequirementKind.SelfCast);
 
-        var path = new[] { arcanum, learn, alembic, orb, bind, cast, self };
+        var path = new[] { codex, learn, alembic, orb, bind, cast, self };
         for (var i = 1; i < path.Length; i++)
             Assert.True(Under(path[i], path[i - 1]), $"'{path[i].Id}' does not come after '{path[i - 1].Id}'");
-        // The path never needs the old codex
-        var codex = With(r => r.Kind == QuestRequirementKind.Craft && r.Id == ContentRegistry.RequireItem("codex_arcana").Id);
-        Assert.False(Under(cast, codex));
+    }
+
+    [Theory]
+    [InlineData("arcanum")]
+    [InlineData("arcana_codex")]
+    public void ASavedQuestOfEitherFormerBookCountsAsTheCodexArcanas(string former)
+    {
+        var book = QuestRegistry.Book;
+        Assert.False(book.TryGet(former, out _));
+        var log = new QuestLog(book);
+
+        log.Import(new QuestSaveData { Completed = [former] });
+
+        Assert.True(book.TryGet("codex_arcana", out var codex));
+        Assert.True(log.IsComplete(codex));
     }
 }

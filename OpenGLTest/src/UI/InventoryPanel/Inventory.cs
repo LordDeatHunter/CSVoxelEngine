@@ -53,7 +53,6 @@ public class Inventory
     // The spell part keys (<kind>/<name>) this player knows; saved by key in player.json and synced in
     // the inventory snapshot
     private readonly HashSet<string> _knownParts = new(StringComparer.Ordinal);
-    private readonly HashSet<ushort> _studied = [];
     private readonly Dictionary<ushort, int> _misc = new();
 
     // One entry per tool; InstanceId is handed out increasing and never reused, so a
@@ -808,17 +807,13 @@ public class Inventory
     /// </summary>
     public bool KnowsPart(string key) => _knownParts.Contains(key);
 
-    /// <summary>How many spell parts this player has learned (what sizes the mana pool).</summary>
-    public int KnownPartCount => _knownParts.Count;
-
     /// <summary>The spell part keys this player has learned.</summary>
     public IReadOnlyCollection<string> KnownParts => _knownParts;
 
     /// <summary>
     /// Learns every key in <paramref name="keys"/> and returns whether any was new;
-    /// <see cref="KnownPartsVersion"/> moves once when one was. The keys are trusted: content load
-    /// validates the ones an item teaches. Go through <see cref="Magic.KnownSpellParts.Learn"/> so the
-    /// mana pool follows.
+    /// <see cref="KnownPartsVersion"/> moves once when one was. Nothing in the game teaches
+    /// a part anymore; a player knows the ones an older save holds.
     /// </summary>
     public bool LearnParts(IEnumerable<string> keys)
     {
@@ -835,40 +830,6 @@ public class Inventory
     /// a server sends is unchanged by it.
     /// </summary>
     public ArcanaStudy Arcana { get; } = new();
-
-    /// <summary>Moves whenever the studied items really change, so an open codex rebuilds its pages only then.</summary>
-    public int StudiedVersion { get; private set; }
-
-    /// <summary>
-    /// The items this player has studied in the codex; an aspect's progress is how many of its items are
-    /// here (<see cref="Content.Aspects.Aspect.Studies"/>).
-    /// </summary>
-    public IReadOnlySet<ushort> StudiedItems => _studied;
-
-    /// <summary>Raised when an item is newly studied (<see cref="MarkStudied"/>), never by a restore.</summary>
-    public event Action<ushort>? Studied;
-
-    /// <summary>
-    /// Records <paramref name="id"/> as studied; false when it already was. Go through
-    /// <see cref="Magic.CodexStudy.TryStudy"/>, which checks the codex, spends the item and teaches the stages.
-    /// </summary>
-    public bool MarkStudied(ushort id)
-    {
-        if (!_studied.Add(id)) return false;
-        StudiedVersion++;
-        Studied?.Invoke(id);
-        return true;
-    }
-
-    /// <summary>Replaces the studied items with <paramref name="ids"/> (a save or a server snapshot); an equal set changes nothing.</summary>
-    internal void ReplaceStudied(IEnumerable<ushort> ids)
-    {
-        var next = new HashSet<ushort>(ids);
-        if (next.SetEquals(_studied)) return;
-        _studied.Clear();
-        _studied.UnionWith(next);
-        StudiedVersion++;
-    }
 
     /// <summary>
     /// Replaces the known spell parts with <paramref name="keys"/> (a save or a server snapshot). An

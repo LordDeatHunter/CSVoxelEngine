@@ -221,12 +221,11 @@ public sealed class QuestEditorStateTests : IDisposable
         {
             editor.SetRequirementType("root", 0, type);
             Assert.Equal(type, requirement.Type);
-            var set = new object?[] { requirement.Item, requirement.Tag, requirement.Block, requirement.Entity, requirement.Aspect }
+            var set = new object?[] { requirement.Item, requirement.Tag, requirement.Block, requirement.Entity }
                 .Count(f => f != null);
             // The spell circles' types name nothing at all
             Assert.Equal(QuestEditorState.TakesNothing(requirement) ? 0 : 1, set);
             Assert.Equal(requirement.Type == "kill", requirement.Entity != null);
-            Assert.Equal(requirement.Type is "study" or "unlock", requirement.Aspect != null);
             Assert.Equal(requirement.Type is "break" or "place" or "build", requirement.Block != null);
         }
 

@@ -229,7 +229,7 @@ public class PlayerModel
     /// <summary>The right arm holding a sap extractor against a tap hole.</summary>
     internal ReachPose TapArm { get; } = new();
 
-    /// <summary>The Arcanum held open in both hands.</summary>
+    /// <summary>The Codex Arcana held open in both hands.</summary>
     internal BookPose Book { get; } = new();
 
     /// <summary>A rider's seat on a mount.</summary>

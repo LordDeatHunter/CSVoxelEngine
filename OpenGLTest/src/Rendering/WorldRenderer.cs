@@ -28,7 +28,6 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.Circle;
 using VoxelEngine.Player.Grapple;
 using VoxelEngine.UI.Fishing;
@@ -104,7 +103,7 @@ internal sealed class WorldRenderer
     private IReadOnlyList<Goblin> Goblins => _world.Goblins;
     private PowerPartScene PartScene => new(_chunkManager.PartChunks, _world.Power, _world.Machines.Motion);
 
-    // Everyone holding the open Arcanum in view: the local player, then the remote ones
+    // Everyone holding the open Codex Arcana in view: the local player, then the remote ones
     private List<BookHolder> BookHolders()
     {
         _bookHolders.Clear();
@@ -534,7 +533,7 @@ internal sealed class WorldRenderer
     /// <summary>
     /// Draws the HUD. <paramref name="showProfiler"/> adds the frame-timing table under the FPS
     /// counter (the same flag that turns the debug console logging on). <paramref name="circle"/> is the
-    /// circle screen, <paramref name="codex"/> the codex screen, <paramref name="waystone"/> the waystone screen and
+    /// circle screen, <paramref name="waystone"/> the waystone screen and
     /// <paramref name="forge"/> the anvil's recipe list, <paramref name="sideConfig"/> the wrench's side configuration and
     /// <paramref name="baitMenu"/> the fishing rod's bait menu, each drawn over the HUD while open; the local player's reel
     /// minigame bar rides the HUD while a fish is on.
@@ -542,13 +541,13 @@ internal sealed class WorldRenderer
     internal void RenderUI(RenderManager renderManager, InventoryView view, float time,
         int fps, bool showProfiler, bool showCoordinates = true, PauseMenuView? menu = null,
         SettingsMenuView? settings = null, CircleScreenView? circle = null, WaystoneView? waystone = null,
-        ForgeView? forge = null, MapScreenView? mapScreen = null, CodexView? codex = null, SideConfigView? sideConfig = null,
+        ForgeView? forge = null, MapScreenView? mapScreen = null, SideConfigView? sideConfig = null,
         BaitMenuView? baitMenu = null)
     {
         renderManager.UiPasses.RenderUI(_window!, Inventory, view, time, fps, showProfiler, Camera, showCoordinates, menu, settings,
             _health.Health, _health.Breath.Fraction, _health.Mana.Fraction, _health.DamageFlash, _hotbarName, _hotbarPops, LightingTime, Toast, _world.PickupFeed, LeftClick.Crosshair, LeftClick.LookAt,
             _staffSlot.Label(Inventory), _health.Effects.Mask, circle, _health.Max, _world.ChestPanel, waystone, BossSelection.Nearest(Mobs, Camera.Position), forge,
-            UpdateMap(mapScreen), codex, sideConfig, baitMenu, _world.LocalFishingBar,
+            UpdateMap(mapScreen), sideConfig, baitMenu, _world.LocalFishingBar,
             showProfiler ? DebugInfo() : null, _health.Exposure);
     }
 

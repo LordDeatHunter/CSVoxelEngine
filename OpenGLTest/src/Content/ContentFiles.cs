@@ -30,7 +30,7 @@ internal static class ContentFiles
     }
 
     /// <summary>
-    /// <see cref="TryResolve"/> for an item a rule spends by count (a reagent, a codex study): null for an unknown
+    /// <see cref="TryResolve"/> for an item a rule spends by count (a reagent): null for an unknown
     /// name, air, or a tool or gear instance, which no stackable pool holds.
     /// </summary>
     internal static ushort? ResolveStackable(string name)

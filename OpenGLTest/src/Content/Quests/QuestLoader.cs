@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Arcana;
-using VoxelEngine.Content.Aspects;
 using VoxelEngine.Content.Blocks;
 using VoxelEngine.Content.Definitions;
 using VoxelEngine.Entities;
@@ -186,11 +185,7 @@ internal static class QuestLoader
         if (count < 1)
             throw new InvalidOperationException($"Quest '{quest}' in '{path}' has a requirement count {count}; expected at least 1.");
 
-        var typeName = definition.Type?.ToLowerInvariant();
-        if (typeName == "unlock")
-            return CompileUnlockRequirement(definition, quest, path);
-
-        var kind = typeName switch
+        var kind = definition.Type?.ToLowerInvariant() switch
         {
             "obtain" => QuestRequirementKind.Obtain,
             "craft" => QuestRequirementKind.Craft,
@@ -198,13 +193,12 @@ internal static class QuestLoader
             "place" => QuestRequirementKind.Place,
             "build" => QuestRequirementKind.Build,
             "kill" => QuestRequirementKind.Kill,
-            "study" => QuestRequirementKind.Study,
             "learn" => QuestRequirementKind.Learn,
             "bind" => QuestRequirementKind.Bind,
             "discover" => QuestRequirementKind.Discover,
             "selfcast" => QuestRequirementKind.SelfCast,
             _ => throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, study, unlock, learn, bind, discover or selfcast.")
+                $"Quest '{quest}' in '{path}' has requirement type '{definition.Type}'; expected obtain, craft, break, place, build, kill, learn, bind, discover or selfcast.")
         };
 
         switch (kind)
@@ -216,13 +210,6 @@ internal static class QuestLoader
                 if (definition.Entity == null || EntityRegistry.TryGet(definition.Entity) is not { } entity)
                     throw new InvalidOperationException($"Quest '{quest}' in '{path}' names entity '{definition.Entity}', which is not a registered entity.");
                 return new QuestRequirement(kind, 0, entity.Name, count, entity.DisplayName);
-            case QuestRequirementKind.Study:
-                var aspect = RequireAspect(definition, quest, path);
-                if (count > aspect.Items.Count)
-                    throw new InvalidOperationException(
-                        $"Quest '{quest}' in '{path}' asks for {count} studies of '{aspect.Name}', which has only {aspect.Items.Count} items.");
-                return new QuestRequirement(kind, aspect.Items[0].Id, null, count, aspect.DisplayName,
-                    aspect.Items.Select(item => item.Id).ToHashSet());
             case QuestRequirementKind.Break or QuestRequirementKind.Place:
                 if (definition.Tag != null)
                     return CompileTagRequirement(definition, kind, count, quest, path);
@@ -247,8 +234,7 @@ internal static class QuestLoader
     private static QuestRequirement CompileCircleRequirement(QuestRequirementDefinition definition,
         QuestRequirementKind kind, int count, string quest, string path)
     {
-        if (definition.Item != null || definition.Block != null || definition.Tag != null || definition.Entity != null
-            || definition.Aspect != null)
+        if (definition.Item != null || definition.Block != null || definition.Tag != null || definition.Entity != null)
             throw new InvalidOperationException(
                 $"Quest '{quest}' in '{path}' gives a '{definition.Type}' requirement a target; it takes only a count.");
         if (kind == QuestRequirementKind.Learn && count > ArcanaRegistry.Catalog.Base.Count)
@@ -256,29 +242,13 @@ internal static class QuestLoader
                 $"Quest '{quest}' in '{path}' asks for {count} learned aspects; there are only {ArcanaRegistry.Catalog.Base.Count}.");
         var icon = kind switch
         {
-            QuestRequirementKind.Learn => "item/arcanum",
+            QuestRequirementKind.Learn => "item/codex_arcana",
             QuestRequirementKind.Bind => "block/spell_table",
             _ => "item/wooden_staff",
         };
         ContentFiles.TryResolve(icon, out var id);
         return new QuestRequirement(kind, id, null, count, "");
     }
-
-    // An unlock is a study of the aspect's mastery threshold (Aspect.IsMastered), so it tracks progress like one
-    private static QuestRequirement CompileUnlockRequirement(QuestRequirementDefinition definition, string quest, string path)
-    {
-        if (definition.Count != null)
-            throw new InvalidOperationException(
-                $"Quest '{quest}' in '{path}' gives an unlock requirement a count; an unlock is met once the aspect is mastered.");
-        var aspect = RequireAspect(definition, quest, path);
-        return new QuestRequirement(QuestRequirementKind.Study, aspect.Items[0].Id, null, aspect.Stages[^1].Studies,
-            aspect.DisplayName, aspect.Items.Select(item => item.Id).ToHashSet(), Unlock: true);
-    }
-
-    private static Aspect RequireAspect(QuestRequirementDefinition definition, string quest, string path) =>
-        definition.Aspect != null && AspectRegistry.TryGet(definition.Aspect) is { } aspect
-            ? aspect
-            : throw new InvalidOperationException($"Quest '{quest}' in '{path}' names aspect '{definition.Aspect}', which is not a registered aspect.");
 
     private static QuestRequirement CompileTagRequirement(QuestRequirementDefinition definition,
         QuestRequirementKind kind, int count, string quest, string path)

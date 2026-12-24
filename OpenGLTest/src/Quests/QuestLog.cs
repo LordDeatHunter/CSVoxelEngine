@@ -36,7 +36,6 @@ public sealed class QuestLog
     // Whether each quest shows (1), does not (-1) or is not worked out yet (0); dropped whenever a completion changes
     private sbyte[]? _shown;
     private Func<ushort, int>? _held;
-    private IReadOnlySet<ushort>? _studied;
     private ArcanaStudy? _arcana;
     // The logs of the other group members online, which every counted event here advances too
     private IReadOnlyList<QuestLog> _partners = [];
@@ -106,16 +105,14 @@ public sealed class QuestLog
         _complete[quest.Index] ? quest.Requirements[requirement].Count : _progress[quest.Index][requirement];
 
     /// <summary>
-    /// Makes <paramref name="inventory"/> this log's source of held counts and studied items and listens to
-    /// its gains, crafts and studies.
+    /// Makes <paramref name="inventory"/> this log's source of held counts and of the arcana study, and listens
+    /// to its gains, crafts, learned aspects and discovered spells.
     /// </summary>
     public void Bind(Inventory inventory)
     {
         _held = inventory.CountFor;
-        _studied = inventory.StudiedItems;
         inventory.Gained += OnGained;
         inventory.Crafted += OnCrafted;
-        inventory.Studied += OnStudied;
         _arcana = inventory.Arcana;
         _arcana.Learned += _ => Advance(r => r.Kind == QuestRequirementKind.Learn, (_, _) => LearnedAspects());
         _arcana.SpellDiscovered += _ => Advance(r => r.Kind == QuestRequirementKind.Discover, (_, _) => _arcana.Spells.Count);
@@ -126,13 +123,6 @@ public sealed class QuestLog
 
     /// <summary>A spell circle was bound to a staff (the authoritative side calls it for an accepted bind).</summary>
     public void OnCircleBound() => Advance(r => r.Kind == QuestRequirementKind.Bind, (_, have) => have + 1);
-
-    /// <summary>An item was studied in the codex: every open <c>study</c> requirement on an aspect it carries rereads its progress.</summary>
-    public void OnStudied(ushort item)
-    {
-        if (_studied == null) return;
-        Advance(r => r.Counts(QuestRequirementKind.Study, item), (r, _) => StudiedOf(r));
-    }
 
     /// <summary>An item entered the bound inventory: every open <c>obtain</c> requirement on it rereads the held count.</summary>
     public void OnGained(ushort id)
@@ -180,7 +170,7 @@ public sealed class QuestLog
         var changed = false;
         foreach (var (id, counts) in data.Progress ?? [])
         {
-            if (!Book.TryGet(id, out var quest) || _complete[quest.Index] || counts == null) continue;
+            if (!TryFind(id, out var quest) || _complete[quest.Index] || counts == null) continue;
             var progress = _progress[quest.Index];
             for (var r = 0; r < Math.Min(progress.Length, counts.Length); r++)
             {
@@ -194,7 +184,7 @@ public sealed class QuestLog
         var completed = new List<QuestType>();
         foreach (var id in data.Completed ?? [])
         {
-            if (!Book.TryGet(id, out var quest) || _complete[quest.Index]) continue;
+            if (!TryFind(id, out var quest) || _complete[quest.Index]) continue;
             _complete[quest.Index] = true;
             for (var r = 0; r < quest.Requirements.Count; r++)
                 _progress[quest.Index][r] = quest.Requirements[r].Count;
@@ -261,7 +251,7 @@ public sealed class QuestLog
     }
 
     // A quest that just unlocked counts what the player already holds toward its obtain requirements and what
-    // they have already studied toward its study requirements
+    // they have already learned and discovered toward its spell circle ones
     private void CheckHeld(QuestType quest)
     {
         if (_held == null) return;
@@ -272,7 +262,6 @@ public sealed class QuestLog
             var have = requirement.Kind switch
             {
                 QuestRequirementKind.Obtain => HeldOf(requirement),
-                QuestRequirementKind.Study => StudiedOf(requirement),
                 QuestRequirementKind.Learn => LearnedAspects(),
                 QuestRequirementKind.Discover => _arcana?.Spells.Count ?? 0,
                 _ => 0,
@@ -282,18 +271,13 @@ public sealed class QuestLog
         TryComplete(quest);
     }
 
+    // The quest a saved id names, today's or a former one
+    private bool TryFind(string id, out QuestType quest) =>
+        Book.TryGet(id, out quest) || (SaveNames.RenamedQuest(id) is { } renamed && Book.TryGet(renamed, out quest));
+
     // How many base aspects of the new magic the player has learned
     private int LearnedAspects() =>
         _arcana is { } study ? ArcanaRegistry.Catalog.Base.Count(aspect => study.Knows(aspect, 1)) : 0;
-
-    // How many of a study requirement's aspect items the player has studied
-    private int StudiedOf(QuestRequirement requirement)
-    {
-        var studied = 0;
-        foreach (var member in requirement.Members!)
-            if (_studied!.Contains(member)) studied++;
-        return studied;
-    }
 
     // What the player holds toward an obtain requirement: the one item, or the sum across a tag's members
     private int HeldOf(QuestRequirement requirement)
@@ -393,12 +377,12 @@ public sealed class QuestLog
 
         foreach (var id in data.Completed ?? [])
         {
-            if (Book.TryGet(id, out var quest)) _complete[quest.Index] = true;
+            if (TryFind(id, out var quest)) _complete[quest.Index] = true;
             else Log.Warn($"[Quests] Dropped unknown completed quest '{id}'.");
         }
         foreach (var (id, counts) in data.Progress ?? [])
         {
-            if (!Book.TryGet(id, out var quest))
+            if (!TryFind(id, out var quest))
             {
                 Log.Warn($"[Quests] Dropped progress of unknown quest '{id}'.");
                 continue;
@@ -416,7 +400,7 @@ public sealed class QuestLog
     {
         var fresh = new List<QuestType>();
         foreach (var id in data.Completed ?? [])
-            if (Book.TryGet(id, out var quest) && !_complete[quest.Index])
+            if (TryFind(id, out var quest) && !_complete[quest.Index])
                 fresh.Add(quest);
         return fresh;
     }

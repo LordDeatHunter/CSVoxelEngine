@@ -94,7 +94,7 @@ internal sealed class GameplayInput
     /// <summary>The fishing rod in hand: its bait menu, the cast and the reel minigame's buttons.</summary>
     internal FishingInput Fishing { get; }
 
-    /// <summary>The Arcanum in hand: its scans and its menu.</summary>
+    /// <summary>The Codex Arcana in hand: its scans and its menu.</summary>
     internal BookInput Book { get; }
 
     /// <summary>The [P] quest book.</summary>
@@ -525,9 +525,6 @@ internal sealed class GameplayInput
                     arcanaInput.OpenFromStation(w);
                 else if (outcome == RightClickOutcome.SpellTable && HeldStaff.TryGet(w.Inventory, out _, out _))
                     w.RightClick.Refusals.Tell(CastRefusalNotice.SpellTableText, w.Toast);
-                // The Codex Arcana opens its screen the same way, once per press
-                if (outcome == RightClickOutcome.Codex && rightPressed)
-                    arcanaInput.SetCodexOpen(true);
                 // A chest opens its panel beside the [E] list (the click itself changes nothing here)
                 if (outcome == RightClickOutcome.Lantern)
                     panelInput.Chest.OpenLantern(w, w.RightClick.Lantern.Instance, w.RightClick.Lantern.Cell);

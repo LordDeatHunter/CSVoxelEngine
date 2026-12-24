@@ -15,7 +15,6 @@ using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
-using VoxelEngine.UI.Codex;
 using VoxelEngine.UI.Circle;
 using VoxelEngine.UI.Waystone;
 using VoxelEngine.VisualTest;
@@ -73,7 +72,6 @@ public static class Program
     private static HostSession hosting = null!;
     private static readonly InventoryView inventoryView = new();
     private static readonly CircleScreenView circleScreenView = new();
-    private static readonly CodexView codexView = new();
     private static readonly WaystoneView waystoneView = new();
     private static readonly ChatView chatView = new();
     private static readonly PauseMenuView pauseMenuView = new();
@@ -165,7 +163,7 @@ public static class Program
         loadingCover = new LoadingCover(loadingView, renderManager);
         session = new ClientSession(windowManager, inputManager, renderManager, sfx, loadingView, chatView, diagnostics);
         panelInput = new InventoryPanelInput(inputManager, renderManager, inventoryView, pauseMenuView, session);
-        arcanaInput = new ArcanaInput(inputManager, renderManager, circleScreenView, codexView, session);
+        arcanaInput = new ArcanaInput(inputManager, renderManager, circleScreenView, session);
         waystoneInput = new WaystoneInput(inputManager, renderManager, waystoneView, session);
         chatInput = new ChatInput(chatView, session, inputManager);
         menuInput = new MenuInput(windowManager, inputManager, renderManager, menu, pauseMenuView, settingsMenuView, panelInput, inventoryView, arcanaInput, waystoneInput);
@@ -483,7 +481,6 @@ public static class Program
         settingsMenuView.DragRow = null;
         inventoryView.ResetForNewWorld();
         circleScreenView.Reset();
-        codexView.ResetForNewWorld();
         waystoneView.ResetForNewWorld();
         chatView.Reset();
         gameplay.ResetEdges();
@@ -693,7 +690,7 @@ public static class Program
             world.Renderer.RenderUI(renderManager, inventoryView,
                 (float)windowManager.Window.Time, diagnostics.ShownFps, diagnostics.DebugEnabled,
                 showCoordinates: true, menu: pauseMenuView, settings: settingsMenuView, circle: circleScreenView, waystone: waystoneView, forge: gameplay.Forge.View,
-                mapScreen: gameplay.Map.View, codex: codexView, sideConfig: gameplay.SideConfig.View,
+                mapScreen: gameplay.Map.View, sideConfig: gameplay.SideConfig.View,
                 baitMenu: gameplay.Fishing.Menu);
         renderManager.UiPasses.RenderBook(windowManager.Window, world.Scans, gameplay.Book.Menu, world.Inventory, !hideHud,
             !gameplay.PanelOpen && !pauseMenuView.IsOpen, windowManager.Window.Time, world.Circles.Flourish);
