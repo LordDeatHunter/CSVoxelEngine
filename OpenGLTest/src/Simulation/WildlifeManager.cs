@@ -138,7 +138,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override bool TickCarried(Animal mob, float deltaTime)
     {
-        if (!mob.IsRidden) return false;
+        // Only a front rider carries it; with somebody behind alone it stands under its own body (WanderGoalOf)
+        if (!mob.IsDriven) return false;
         mob.TickRidden(deltaTime);
         return true;
     }
@@ -156,6 +157,8 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
         ChunkManager chunks)
     {
         if (mob.Bond is not { } bond) return base.WanderGoalOf(mob, targets, deltaTime, chunks);
+        // A rider sits on it with nobody steering: it waits where it was left
+        if (bond.Ridden) return null;
         var owner = PetFollow.OwnerOf(bond, mob.Position, targets);
         // Left far behind, it turns up beside its owner on free ground rather than walk the whole way
         if (owner != null && PetFollow.TooFar(mob, owner)
@@ -178,9 +181,9 @@ public sealed class WildlifeManager : RealmMobManager<Animal>
     /// <inheritdoc />
     protected override void DropWorn(Animal mob, DropManager drops)
     {
-        if (!mob.IsSaddled) return;
+        if (mob.Bond is not { Saddles: > 0 and var saddles }) return;
         if (_saddleItem == 0) _saddleItem = ContentRegistry.RequireItem(MountItems.SaddleItem).Id;
-        drops.SpawnAt(_saddleItem, mob.Position);
+        for (var i = 0; i < saddles; i++) drops.SpawnAt(_saddleItem, mob.Position);
     }
 
     /// <inheritdoc />

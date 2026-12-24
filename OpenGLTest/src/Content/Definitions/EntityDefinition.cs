@@ -140,15 +140,34 @@ public sealed class EntityDefinition
         /// <summary><c>ground</c> or <c>flying</c>.</summary>
         public string? Kind { get; set; }
 
-        /// <summary>The top of the saddle in the unanimated model, in model units (16 a block).</summary>
+        /// <summary>The top of the saddle in the unanimated model, in model units (16 a block): a mount of one seat.</summary>
         public float[]? Seat { get; set; }
 
+        /// <summary>Each seat's saddle top, front (the steering seat) first, in place of <see cref="Seat"/>.</summary>
+        public float[][]? Seats { get; set; }
+
         public float? Speed { get; set; }
+
+        /// <summary>A walker's pace without a sprint; absent, it walks at <see cref="Speed"/> and never sprints.</summary>
+        public float? Walk { get; set; }
+
+        public StaminaDefinition? Stamina { get; set; }
         public float? Jump { get; set; }
         public float? Climb { get; set; }
         public float? StepUp { get; set; }
         public float? Swim { get; set; }
         public float? Ceiling { get; set; }
+    }
+
+    /// <summary>A mount's <c>stamina</c> object (<see cref="Entities.Taming.MountStaminaSpec"/>).</summary>
+    public sealed class StaminaDefinition
+    {
+        public float? Max { get; set; }
+        public float? Sprint { get; set; }
+        public float? Jump { get; set; }
+        public float? Climb { get; set; }
+        public float? Regen { get; set; }
+        public float? AirRegen { get; set; }
     }
 
     /// <summary>The <c>held</c> object: the item, the rig group whose hand holds it and how it sits there.</summary>

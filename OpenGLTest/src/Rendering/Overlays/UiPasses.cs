@@ -13,6 +13,7 @@ using VoxelEngine.Saves;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.UI;
 using VoxelEngine.UI.Hud;
+using VoxelEngine.UI.Riding;
 using VoxelEngine.UI.Chest;
 using VoxelEngine.UI.InventoryPanel;
 using VoxelEngine.UI.Menus;
@@ -169,6 +170,11 @@ internal sealed class UiPasses
         _owner.Ui.Hud.DrawMana(manaShare, health, camera?.IsCreative == true);
         if (camera?.Stamina is { } stamina)
             _owner.Ui.Hud.DrawStamina(stamina.Fraction, stamina.IsExhausted, health, camera.IsCreative);
+        // The mount's own card while riding, in the hotbar's band left of the offhand (the passenger sees it too)
+        if (health > 0 && MountVitals.Of(camera?.Ride?.Mount) is { } mount)
+            _owner.Ui.MountCard.Draw(mount, time);
+        else
+            _owner.Ui.MountCard.Reset();
         _owner.Ui.Hud.DrawEffects(effectMask, health);
         if (climate != null && camera?.IsCreative != true)
             _owner.Ui.ClimateGauge.Draw(climate, health, time);

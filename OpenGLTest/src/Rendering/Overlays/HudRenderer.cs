@@ -52,9 +52,9 @@ internal sealed class HudRenderer : IDisposable
     // stamina bar runs red and throbs.
     private static readonly Rgba VitalBarTrack = Rgba.Gray(0.04f, 0.6f);
     private static readonly LiquidBarStyle ManaLiquid = new(new Rgba(22, 44, 176), new Rgba(96, 178, 255), 0.14f, 2.8f);
-    private static readonly LiquidBarStyle StaminaLiquid =
+    internal static readonly LiquidBarStyle StaminaLiquid =
         new(new Rgba(178, 104, 14), new Rgba(255, 226, 96), 0.1f, 2.2f);
-    private static readonly LiquidBarStyle StaminaExhaustedLiquid =
+    internal static readonly LiquidBarStyle StaminaExhaustedLiquid =
         new(new Rgba(112, 22, 16), new Rgba(238, 92, 54), 0.45f, 0.6f);
     // The selected item's name (DrawHotbarName) sits this far above the hearts row, leaving room
     // for descenders.

@@ -66,7 +66,8 @@ internal sealed class ServerBroadcasts
     /// each under a stable id by object identity. The TNT and falling cubes are drawn by clients as
     /// display-only mirrors; only this world ticks, detonates and lands them.
     /// </summary>
-    // A tamed animal's bond for the wire: its flags, and its owner and rider as connected player ids (0 offline or none)
+    // A tamed animal's bond for the wire: its flags, its owner and each seat's rider as connected player ids (0 offline or
+    // none), its saddles and a mount's stamina
     private NetBond BondOf(Mob mob)
     {
         if (mob is not Entities.Wildlife.Animal { Bond: { } bond }) return default;
@@ -78,7 +79,13 @@ internal sealed class ServerBroadcasts
                     ownerId = player.Id;
                     break;
                 }
-        return new NetBond(bond.NetFlags, ownerId, bond.Ridden ? bond.RiderId : 0);
+        var animal = (Entities.Wildlife.Animal)mob;
+        var seats = animal.Type.Mount?.SeatCount ?? 0;
+        var riders = new int[seats];
+        for (var i = 0; i < seats; i++) riders[i] = bond.RiderAt(i);
+        var stamina = animal.Stamina;
+        var flags = (byte)(bond.NetFlags | (stamina?.IsExhausted == true ? Entities.Taming.TameBond.ExhaustedBit : 0));
+        return new NetBond(flags, ownerId, (byte)bond.Saddles, riders, stamina?.Fraction ?? 1f);
     }
 
     internal void BroadcastEntities()

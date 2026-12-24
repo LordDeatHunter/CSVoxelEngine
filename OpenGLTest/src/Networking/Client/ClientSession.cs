@@ -288,6 +288,10 @@ internal sealed class ClientSession
             // The ledge hold and how far up it the body is, which the server judges the move by and the others pose it by
             netLedgeSent = camera.Ledge.IsActive;
             writer.Write(LedgeClimb.ToWire(camera.Ledge.IsActive, camera.Ledge.Progress, camera.Ledge.Grip.WallYaw));
+            // The stamina of the mount this client steers, which its ride simulates (NaN: it steers none)
+            var steered = camera.Ride is { Steers: true } ride ? ride.Mount.Stamina : null;
+            writer.Write(steered?.Fraction ?? float.NaN);
+            writer.Write((byte)(steered?.IsExhausted == true ? 1 : 0));
             client.Send(writer.ToArray());
         }
 

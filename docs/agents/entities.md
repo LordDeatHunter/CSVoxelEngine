@@ -923,21 +923,49 @@ bolting; the climb is unfilmed).
 **Taming is data** (`Entities/Taming/`, `TamingConfig`). An entity file's `tame` object names the food and the odds,
 `{ "items": "item/date" | "#raw_meat" | [...], "chance": 0..1 }` (`TamingParser.ParseTame` into `EntityType.Tame`, a
 `TameSpec`; a `#name` entry is an item tag), and its `mount` object makes it a mount, `{ "kind": "ground" | "flying",
-"seat": [x, y, z] (model units, the seat top, unanimated), "speed", "jump", "stepUp", "swim" (0..1), and for a flyer
-"climb" and "ceiling" }` (`ParseMount` into `EntityType.Mount`, a `MountSpec`). The camel takes dates (`item/date`) and
-the dragonfly any land animal's raw meat (`tags/raw_meat.json`, no fish). Nothing in the code names a species.
+"seat": [x, y, z] (model units, the seat top, unanimated) or "seats": [[x, y, z], ...] (front first, up to
+`MountSpec.MaxSeats`, one saddle each), "speed" (a ground mount's run), "walk" (its pace without Shift, default `speed`),
+"jump", "stepUp", "swim" (0..1), for a flyer "climb" and "ceiling", and "stamina": { "max", "sprint" (per second of a
+run), "jump" (per jump), "climb" (per second of a flyer's climb), "regen" (per second standing or walking), "airRegen"
+(per second moving otherwise, default regen / 3) } }` (`ParseMount` into `EntityType.Mount`, a `MountSpec` with a
+`MountStaminaSpec`). The camel has two seats, the dragonfly one. The camel takes dates (`item/date`) and the dragonfly
+any land animal's raw meat (`tags/raw_meat.json`, no fish). Nothing in the code names a species.
 
 **A right-click on an animal** runs first in the right-click chain (`TamingInteraction.TryUse`, the animal under the
 crosshair within `TamingConfig.MountReachBlocks`, `EntityLookLabel.Pick`), and `Taming.Decide` says what it does:
 its food feeds a wild animal (one item spent; each feeding tames it with the spec's `chance`, `Taming.Feed`, a pink
 ring of `SpellFx` on success and a small gray puff otherwise, the `eat` sound either way) or mends a hurt tamed one;
-a saddle goes on a tamed mount of the clicker's (refused with a toast on a wild one or somebody else's); with an empty
-hand the owner tells an unsaddled pet to stay or follow, sneaks to take a saddle off, or gets on a saddled mount. A
-client predicts only the spend and its own refusals and toasts, judging ownership with its mirror key
-(`TameBond.MirrorKey`); the server's replay of the `Use` intent rolls, tames and saddles.
+a saddle goes on a tamed mount of the clicker's while one of its seats has none (refused with a toast on a wild one or
+somebody else's); a plain click with an empty hand (or with a saddle once every seat has one) gets on a saddled mount
+(`Taming.SeatFor`), and the owner's empty-hand click on an unsaddled pet tells it to stay or follow. **A crouched click
+on a saddled mount takes a saddle off whatever is in hand**, ahead of every other use of that click (a rod, a book, a
+placement, a feeding; `TamingInteraction.ClaimsSaddleClick`, which `GameplayInput` asks before the rod and the book):
+the owner's only (a toast for anybody else), never while somebody sits on it (`RefuseRidden`), the rear saddle first;
+it goes into the pack or drops at the player's feet when the pack is full. The held button spends the click
+(`RightClickAction.IsHoldSpent`), so the repeat never puts the saddle straight back on. A client predicts only the
+spend and its own refusals and toasts, judging ownership with its mirror key (`TameBond.MirrorKey`); the server's
+replay of the `Use` intent rolls, tames, saddles and unsaddles. A ridden mount has no aim point (no blow lands on it),
+but the taming pick still finds it, so a seat behind can be taken.
+
+**Seats.** One rider per saddled seat (`TameBond.Seat`, `SeatOf`, `RiderAt`); only seat 0, the front, steers
+(`Animal.IsDriven`). The owner takes the front when it is free, otherwise the first free saddled seat behind; anybody
+else may take a free saddled seat behind only while the owner sits in front (`TameBond.OwnerInFront`), so a stranger can
+never ride off with somebody's mount. A rider behind sits at `MountMotion.SeatEye` (the front eye plus its seat's
+offset, turned with the mount), looks around freely, can use items and fight as a rider can, and gets off alone. When
+the front rider gets off, the rear one stays put without control and the mount stands still (`WildlifeManager`
+gives a ridden mount no wander goal); it moves up by getting off and on again.
+
+**Stamina** (`MountStamina` over the shared `Player/StaminaPool`, `Animal.Stamina`): running drains `sprint` per second,
+a jump costs `jump`, a flyer's climb `climb` per second; it comes back at `regen` standing or walking and `airRegen`
+otherwise, after `TamingConfig.StaminaRegenPauseSeconds`. Empty, the mount is exhausted until it has
+`StaminaRecoverShare` back: a walker drops to its walk and cannot run or jump, a flyer cannot rise and sinks at
+`ExhaustedSinkSpeed` until it lands, never dropping its rider (`MountMotion.Step`). Whoever simulates the ride decides
+it, like the player's own stamina: singleplayer, or the front rider's client, which reports it at the end of its
+`PlayerState` (`Rides.ReportStamina`, ignored from anybody but the front rider); the server sends it in the bond and
+every other client mirrors it. Unridden, the authoritative side rests it (`Animal.TickBond`).
 
 **The bond** (`TameBond`, `Animal.Bond`): its owner's key (a connected player's name; empty in singleplayer, which any
-player may treat as theirs), saddled, staying and the rider. A tamed animal heeds no player (`Heeds` false, never a
+player may treat as theirs), the saddles worn, staying and the rider of each seat. A tamed animal heeds no player (`Heeds` false, never a
 target, never flees), shrugs off every player's blow with a flinch (`MobStrikes.StrikeMob`: a misclick from the saddle
 or a stranger's spite never hurts it, and it never strikes back), follows its owner (`PetFollow`: off past
 `FollowStartBlocks`, stops within `FollowStopBlocks`, turns up beside them on free ground, `StandingSpot`, past
@@ -945,9 +973,11 @@ or a stranger's spite never hurts it, and it never strikes back), follows its ow
 (`Mob.IsKept`): never faded or despawned, and left out of the natural caps (`IMobPopulation.LivingKept`, still counted
 by the hard cap). Out of every player's play, or over a chunk that unloaded, it is set aside whole
 (`WildlifeManager.ParkTamed` -> `WorldPersistence.Park`, a pending save entry that is never discarded) and comes back
-once its chunk is loaded and a player is within `ParkedReturnBlocks`. A saddle drops when its wearer dies
-(`RealmMobManager.DropWorn`). The saddle is the model's `saddle` group under the torso, shrunk to nothing by
-`Animal.PosePartsAt` unless worn, so it hides in the world, the shadow pass and DevStudio alike.
+once its chunk is loaded and a player is within `ParkedReturnBlocks`. Every saddle drops when its wearer dies
+(`WildlifeManager.DropWorn`). Seat n's saddle is the model's `saddle` (n = 0), `saddle2`, ... group under the torso
+(`Animal.SaddlePartOf`), shrunk to nothing by `Animal.PosePartsAt` unless that many saddles are worn, so it hides in the
+world, the shadow pass and DevStudio alike. A save keeps the count (`TameData.Saddles`; an older file's `Saddled`
+reads as one, `TameData.SaddleCount`).
 
 **The dragonfly's lure.** A wild dragonfly whose target holds out one of its foods, or that was fed within
 `FedCalmSeconds`, hovers `LureHoldBlocks` in front of the holder's eye and never bites (`Dragonfly.IsLuredBy`), so it can

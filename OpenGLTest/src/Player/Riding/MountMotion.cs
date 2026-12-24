@@ -6,8 +6,9 @@ using VoxelEngine.Entities.Taming;
 namespace VoxelEngine.Player.Riding;
 
 /// <summary>What a rider asks of its mount this frame: the steer along and across its look (each -1..1), the look
-/// itself (unit; a flyer follows its pitch), and the up, down and jump keys.</summary>
-public readonly record struct RideInput(float Forward, float Strafe, Vector3 Look, bool Up, bool Down, bool Jump);
+/// itself (unit; a flyer follows its pitch), the up, down and jump keys, and a walker's sprint.</summary>
+public readonly record struct RideInput(float Forward, float Strafe, Vector3 Look, bool Up, bool Down, bool Jump,
+    bool Sprint = false);
 
 /// <summary>
 /// A ridden mount's motion, GL-free, the one rule the rider's own side runs (singleplayer, a client's prediction): the
@@ -15,7 +16,10 @@ public readonly record struct RideInput(float Forward, float Strafe, Vector3 Loo
 /// feet to the top of the rider's head, swept through the cells. A walker (<see cref="MountKind.Ground"/>) is steered
 /// along the look, falls, jumps, steps up to <see cref="MountSpec.StepUp"/> and floats slowly with its back under the
 /// surface; a flyer follows the look's pitch, climbs and dives on the keys, hovers when let go and sinks back under its
-/// ceiling (<see cref="MountSpec.CeilingBlocks"/> over the ground below it). The rider's eye is the seat's height over
+/// ceiling (<see cref="MountSpec.CeilingBlocks"/> over the ground below it). Its stamina (<see cref="MountStamina"/>)
+/// pays for a walker's sprint (up to <see cref="MountSpec.Speed"/> from its <see cref="MountSpec.WalkSpeed"/>) and jumps
+/// and a flyer's climb; an exhausted walker walks and never jumps, an exhausted flyer cannot rise and sinks gently
+/// (<see cref="TamingConfig.ExhaustedSinkSpeed"/>) until it lands or recovers, its rider still in the saddle. The rider's eye is the seat's height over
 /// the feet plus a seated player's eye over the hips (<see cref="EyeOverFeet"/>), so the server derives the mount from
 /// the rider's reported eye (<see cref="MountMoveRules"/>). Main thread only.
 /// </summary>
@@ -68,6 +72,9 @@ public sealed class MountMotion
     /// <summary>Whether a walker swims.</summary>
     public bool InWater { get; private set; }
 
+    /// <summary>Whether a walker sprinted this frame (its stamina paying for it).</summary>
+    public bool Sprinting { get; private set; }
+
     /// <summary>The center of the mount's own body, where the mob stands.</summary>
     public Vector3 BodyCenter => Feet + new Vector3(0f, _bodyHeight * 0.5f, 0f);
 
@@ -77,6 +84,21 @@ public sealed class MountMotion
     /// <summary>How high a rider's eye sits over the feet of a mount of <paramref name="spec"/>: the seat, then a
     /// player's eye over its hips.</summary>
     public static float EyeOverFeet(MountSpec spec) => spec.Seat.Y + Camera.EyeHeight - PlayerRig.HipY;
+
+    /// <summary>
+    /// The eye of the rider of <paramref name="seat"/> on a mount of <paramref name="spec"/> standing at
+    /// <paramref name="feet"/> and facing <paramref name="facing"/>: the front rider's eye is straight over the feet
+    /// (<see cref="EyeOverFeet"/>, which the ride and the server's judge share), and each seat behind sits where its saddle
+    /// is from the front one, turned with the mount.
+    /// </summary>
+    public static Vector3 SeatEye(MountSpec spec, int seat, Vector3 feet, float facing)
+    {
+        var eye = feet + new Vector3(0f, EyeOverFeet(spec), 0f);
+        if (seat <= 0 || seat >= spec.SeatCount) return eye;
+        var offset = spec.Seats[seat] - spec.Seat;
+        return eye + new Vector3(0f, offset.Y, 0f)
+               + Vector3.Transform(offset with { Y = 0f }, Matrix4x4.CreateRotationY(facing));
+    }
 
     /// <summary>The swept box's half extents, for a mount of <paramref name="halfWidth"/> and <paramref name="spec"/>.</summary>
     public static Vector3 HalfExtentsOf(MountSpec spec, float halfWidth)
@@ -113,13 +135,13 @@ public sealed class MountMotion
         return feet;
     }
 
-    /// <summary>One frame of the ride.</summary>
-    public void Step(in RideInput input, float deltaTime, ChunkManager chunks)
+    /// <summary>One frame of the ride, paid from <paramref name="stamina"/> (null: a mount that never tires).</summary>
+    public void Step(in RideInput input, float deltaTime, ChunkManager chunks, MountStamina? stamina = null)
     {
         if (deltaTime <= 0f) return;
         Feet = Unwedged(_spec, HalfExtentsOf(_spec, _halfWidth), Feet, chunks);
-        if (_spec.Flies) StepFlight(input, deltaTime, chunks);
-        else StepGround(input, deltaTime, chunks);
+        var effort = _spec.Flies ? StepFlight(input, deltaTime, chunks, stamina) : StepGround(input, deltaTime, chunks, stamina);
+        stamina?.Tick(deltaTime, effort);
         Facing = FacingAfter(Facing, new Vector2(_velocity.X, _velocity.Z), input.Forward < 0f);
     }
 
@@ -134,12 +156,16 @@ public sealed class MountMotion
         return MathF.Atan2(-heading.X, -heading.Y);
     }
 
-    private void StepGround(in RideInput input, float deltaTime, ChunkManager chunks)
+    private MountEffort StepGround(in RideInput input, float deltaTime, ChunkManager chunks, MountStamina? stamina)
     {
         var half = HalfExtentsOf(_spec, _halfWidth);
         InWater = Submersion(chunks) > TamingConfig.FloatDepthShare * _bodyHeight * 0.5f;
         var wish = Steer(input, flat: true);
-        var speed = _spec.Speed * (input.Forward < 0f ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f);
+        // A sprint runs forward on dry ground, on a mount that has a pace above its walk and the breath for it
+        Sprinting = input.Sprint && input.Forward > 0f && !InWater && _spec.WalkSpeed < _spec.Speed
+                    && stamina?.CanSprint != false;
+        var pace = Sprinting ? _spec.Speed : _spec.WalkSpeed;
+        var speed = pace * (input.Forward < 0f ? BackShare : 1f) * (InWater ? _spec.SwimFactor : 1f);
         var target = wish * speed;
         var rate = TamingConfig.GroundAccelRate * deltaTime;
         _velocity.X = MathUtils.Lerp(_velocity.X, target.X, MathF.Min(1f, rate));
@@ -154,7 +180,7 @@ public sealed class MountMotion
             if (input.Jump) want = MathF.Max(want, TamingConfig.SwimDriftSpeed * 0.5f);
             _velocity.Y = MathUtils.Damp(_velocity.Y, want, 4f, deltaTime);
         }
-        else if (Grounded && input.Jump && _spec.JumpSpeed > 0f)
+        else if (Grounded && input.Jump && _spec.JumpSpeed > 0f && stamina?.TryJump() != false)
             _velocity.Y = _spec.JumpSpeed;
         else
             _velocity.Y = MathF.Max(-FallCap, _velocity.Y - TamingConfig.Gravity * deltaTime);
@@ -181,28 +207,37 @@ public sealed class MountMotion
         Grounded = hitY && movement.Y <= 0f;
         if (hitY) _velocity.Y = 0f;
         Feet = end - new Vector3(0f, half.Y, 0f);
+        if (Sprinting) return MountEffort.Sprinting;
+        return Grounded && !InWater ? MountEffort.Resting : MountEffort.Moving;
     }
 
-    private void StepFlight(in RideInput input, float deltaTime, ChunkManager chunks)
+    private MountEffort StepFlight(in RideInput input, float deltaTime, ChunkManager chunks, MountStamina? stamina)
     {
+        Sprinting = false;
         var half = HalfExtentsOf(_spec, _halfWidth);
         var wish = Steer(input, flat: false) * _spec.Speed;
         if (input.Up) wish.Y += _spec.ClimbSpeed;
         if (input.Down) wish.Y -= _spec.ClimbSpeed;
         wish.Y = Math.Clamp(wish.Y, -_spec.ClimbSpeed, _spec.ClimbSpeed);
-        // Settled on the ground it stays there until it is asked up or along
-        if (Grounded && !input.Up && wish.LengthSquared() < 1e-4f)
+        var winded = stamina?.CanSprint == false;
+        // Settled on the ground it stays there until it is asked along, or up while it has the breath to rise
+        if (Grounded && (!input.Up || winded) && (wish with { Y = MathF.Max(0f, wish.Y) }).LengthSquared() < 1e-4f)
         {
             _velocity = Vector3.Zero;
-            return;
+            return MountEffort.Resting;
         }
 
+        // Out of breath it cannot rise and sinks gently, faster only when its rider dives
+        if (winded) wish.Y = MathF.Min(wish.Y, -TamingConfig.ExhaustedSinkSpeed);
+        var climbing = wish.Y > 1e-3f;
         // Over its ceiling it may not climb, and it sinks back down
         var height = HeightOverGround(chunks);
         if (height > _spec.CeilingBlocks)
             wish.Y = MathF.Min(wish.Y, -TamingConfig.CeilingSinkSpeed);
         var rate = MathF.Min(1f, (wish.LengthSquared() > 1e-4f ? TamingConfig.FlightAccelRate : HoverDampRate) * deltaTime);
         _velocity = Vector3.Lerp(_velocity, wish, rate);
+        // Out of breath its climb stalls at once: it never coasts upward
+        if (winded) _velocity.Y = MathF.Min(_velocity.Y, 0f);
 
         var start = BoxCenterOf(_spec, Feet);
         var end = BoxSweep.MoveBody(start, _velocity * deltaTime, half, chunks, out var hitX, out var hitZ, out var hitY);
@@ -211,7 +246,9 @@ public sealed class MountMotion
         var landed = hitY && _velocity.Y <= 0f;
         if (hitY) _velocity.Y = 0f;
         Feet = end - new Vector3(0f, half.Y, 0f);
-        Grounded = landed || (input.Down && HeightOverGround(chunks) <= LandingBlocks);
+        Grounded = landed || ((input.Down || winded) && HeightOverGround(chunks) <= LandingBlocks);
+        if (Grounded) return MountEffort.Resting;
+        return climbing && wish.Y > 1e-3f ? MountEffort.Climbing : MountEffort.Moving;
     }
 
     // The steer in the world: along the look (flattened for a walker) and across it

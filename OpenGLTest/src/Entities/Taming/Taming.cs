@@ -1,3 +1,4 @@
+using System;
 using VoxelEngine.Entities.Wildlife;
 
 namespace VoxelEngine.Entities.Taming;
@@ -20,13 +21,17 @@ public enum MobUseKind : byte
     /// <summary>Somebody else's tamed animal: refused, with a toast.</summary>
     RefuseNotYours,
 
-    /// <summary>A sneaking owner with an empty hand takes the saddle off.</summary>
+    /// <summary>A sneaking owner takes a saddle off (the rear one first), whatever is in hand.</summary>
     Unsaddle,
+
+    /// <summary>A sneaking owner's click on a mount somebody sits on: refused, with a toast (no saddle comes off a ridden
+    /// mount).</summary>
+    RefuseRidden,
 
     /// <summary>An owner with an empty hand tells an unsaddled animal to stay or to follow.</summary>
     ToggleStay,
 
-    /// <summary>The owner gets on a saddled mount.</summary>
+    /// <summary>The player gets on a saddled mount (<see cref="Taming.SeatFor"/> names the seat).</summary>
     Mount,
 }
 
@@ -55,31 +60,56 @@ public static class Taming
     /// <summary>
     /// What a right-click on <paramref name="animal"/> does for a player keyed <paramref name="key"/>
     /// (<see cref="TameBond.IsOwnedBy"/>) holding <paramref name="held"/> (0 empty-handed; <paramref name="heldIsSaddle"/>
-    /// when it is a saddle), <paramref name="sneaking"/> or not. Its food feeds it while it is wild or hurt; a saddle
-    /// goes only on a tamed mount of the player's; with an empty hand a sneaking owner unsaddles it, and otherwise an
-    /// owner rides a saddled mount (whatever else is in hand) or tells an unsaddled animal to stay or follow.
+    /// when it is a saddle), <paramref name="sneaking"/> or not. A sneaking owner's click on a saddled mount takes a saddle
+    /// off before anything else, whatever is in hand (refused while anybody sits on it). Otherwise its food feeds it while
+    /// it is wild or hurt; a saddle goes only on a tamed mount of the player's that has a seat without one; an owner gets
+    /// on a saddled mount with a free seat (whatever else is in hand) or tells an unsaddled animal to stay or follow; and
+    /// anybody else may take a free seat behind the owner while the owner sits in front.
     /// </summary>
     public static MobUseKind Decide(Animal animal, ushort held, bool heldIsSaddle, bool sneaking, string key)
     {
         if (animal.IsDying || animal.IsDead) return MobUseKind.None;
         var bond = animal.Bond;
         var type = animal.Type;
+        if (sneaking && bond is { Saddled: true } && type.Mount != null)
+        {
+            if (!bond.IsOwnedBy(key)) return MobUseKind.RefuseNotYours;
+            return bond.Ridden ? MobUseKind.RefuseRidden : MobUseKind.Unsaddle;
+        }
         if (type.Tame is { } tame && tame.Accepts(held))
             return bond == null || animal.Health < animal.MaxHealth ? MobUseKind.Feed : MobUseKind.None;
 
-        if (heldIsSaddle)
+        if (heldIsSaddle && type.Mount is { } saddled)
         {
-            if (type.Mount == null) return MobUseKind.None;
             if (bond == null) return MobUseKind.RefuseUntamed;
             if (!bond.IsOwnedBy(key)) return MobUseKind.RefuseNotYours;
-            return bond.Saddled ? MobUseKind.None : MobUseKind.Saddle;
+            if (bond.Saddles < saddled.SeatCount) return MobUseKind.Saddle;
         }
 
         if (bond == null) return MobUseKind.None;
-        if (!bond.IsOwnedBy(key)) return held == 0 || bond.Saddled ? MobUseKind.RefuseNotYours : MobUseKind.None;
-        if (sneaking) return held == 0 && bond.Saddled ? MobUseKind.Unsaddle : MobUseKind.None;
-        if (bond.Saddled && type.Mount != null) return bond.Ridden ? MobUseKind.None : MobUseKind.Mount;
+        var owner = bond.IsOwnedBy(key);
+        if (type.Mount is { } spec && !sneaking && SeatFor(bond, spec, owner) >= 0) return MobUseKind.Mount;
+        if (!owner) return held == 0 || bond.Saddled ? MobUseKind.RefuseNotYours : MobUseKind.None;
+        if (sneaking || bond.Saddled && type.Mount != null) return MobUseKind.None;
         return held == 0 ? MobUseKind.ToggleStay : MobUseKind.None;
+    }
+
+    /// <summary>
+    /// The seat a player gets on <paramref name="bond"/>'s mount of <paramref name="spec"/> by, or -1 for none: only a
+    /// seat with a saddle, one rider each. The <paramref name="owner"/> takes the front (the steering seat) when it is
+    /// free and the first free seat behind otherwise; anybody else only a free seat behind, and only while the owner sits
+    /// in front, so nobody but the owner ever steers it (no theft by a passenger left behind).
+    /// </summary>
+    public static int SeatFor(TameBond bond, MountSpec spec, bool owner)
+    {
+        var seats = Math.Min(bond.Saddles, spec.SeatCount);
+        if (seats == 0) return -1;
+        if (owner && !bond.IsTaken(0)) return 0;
+        if (!owner && !bond.OwnerInFront) return -1;
+        for (var seat = 1; seat < seats; seat++)
+            if (!bond.IsTaken(seat))
+                return seat;
+        return -1;
     }
 
     /// <summary>

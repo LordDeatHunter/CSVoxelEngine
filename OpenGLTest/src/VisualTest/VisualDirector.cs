@@ -30,6 +30,9 @@ namespace VoxelEngine.VisualTest;
 /// </summary>
 public sealed class VisualDirector(VisualScenario scenario, World world, IScenarioUi? ui = null)
 {
+    // The player id a scenario's stand-in passenger sits by (no connected player has it)
+    private const int StandInId = 9001;
+
     private readonly ScriptedKeyboard _keys = new();
     private readonly ScenarioChannel _channel = new();
     private int _step;
@@ -452,6 +455,17 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "guiscale":
+            {
+                // In memory only: the UI pass picks it up on its next frame
+                var gui = Array.IndexOf(GameSettings.GuiScales, step.Scale);
+                GameSettings.GuiScaleIndex = step.Scale <= 0f ? 0 : gui >= 0 ? gui + 1
+                    : throw new InvalidOperationException($"Step {_step + 1} (guiscale): {step.Scale} is not a GUI scale.");
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} guiscale {step.Scale}");
+                Advance();
+                break;
+            }
+
             case "graphics":
                 // A graphics preset (or the hardware's recommended one) for this run only, never saved
                 if (step.Action == "recommended")
@@ -488,9 +502,27 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                                  .MinBy(a => Vector3.DistanceSquared(a.Position, eye))
                              ?? throw new InvalidOperationException($"Step {_step + 1} tames a {step.Entity}, but none is near.");
                 if (!animal.IsTamed) animal.Tame("");
-                if (step.On) animal.Bond!.Saddled = true;
+                if (step.On) animal.Bond!.Saddles = Math.Max(animal.Bond.Saddles, Math.Min(step.Count, animal.Type.Mount?.SeatCount ?? 1));
                 if (step.Pos is { } at) animal.TeleportTo(at);
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} tame {step.Entity}{(step.On ? " (saddled)" : "")}");
+                Advance();
+                break;
+            }
+
+            case "passenger":
+            {
+                // Another rider in singleplayer: a stand-in drawn like a remote player, in a free saddled seat behind
+                var eye = world.Camera.Position;
+                var mount = world.Mobs.OfType<Animal>()
+                                .Where(a => a.Type.Name == step.Entity && a.Bond is { Ridden: true })
+                                .MinBy(a => Vector3.DistanceSquared(a.Position, eye))
+                            ?? throw new InvalidOperationException($"Step {_step + 1} seats a passenger, but no {step.Entity} is ridden.");
+                var bond = mount.Bond!;
+                var seat = Entities.Taming.Taming.SeatFor(bond, mount.Type.Mount!, owner: false);
+                if (seat < 0) throw new InvalidOperationException($"Step {_step + 1}: the {step.Entity} has no free saddled seat behind.");
+                bond.Seat(seat, StandInId, owner: false);
+                world.AddStandIn(StandInId, "Passenger");
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} passenger on the {step.Entity} (seat {seat})");
                 Advance();
                 break;
             }

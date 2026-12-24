@@ -110,9 +110,17 @@ public sealed class EntitySaveData
         /// <summary>The owner's player name; empty for a pet tamed in a singleplayer world.</summary>
         public string? Owner { get; set; }
 
+        /// <summary>Whether it wears a saddle: what a save from before two-seat mounts records (one saddle).</summary>
         public bool Saddled { get; set; }
 
+        /// <summary>How many saddles it wears (one per seat); absent in a save from before two-seat mounts, which
+        /// <see cref="Saddled"/> stands for.</summary>
+        public int? Saddles { get; set; }
+
         public bool Stay { get; set; }
+
+        /// <summary>The saddles it wears, from a save of either age.</summary>
+        public int SaddleCount() => Saddles ?? (Saddled ? 1 : 0);
     }
 
     /// <summary>One item drop lying (or falling) in the world.</summary>

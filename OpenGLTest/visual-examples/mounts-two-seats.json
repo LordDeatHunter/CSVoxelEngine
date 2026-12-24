@@ -1,0 +1,55 @@
+// Two riders, stamina and the mount's HUD card: run with VOXEL_SCRIPT=visual-examples/mounts-two-seats.json VOXEL_TIME=147
+// from OpenGLTest/. Shots land in visual/mounts-two-seats/. In the open desert at (384, 0) (see mounts.json) a camel with
+// both saddles on is ridden from the front seat and a stand-in passenger sits behind (the `passenger` op): the HUD while
+// riding ("hud-riding"), the pair from the side ("two-riders-side") and the front ("two-riders-front") in the shoulder
+// view, the camel run flat out until it is spent ("stamina-empty", the card's bar empty and dimmed), then the HUD at
+// smaller GUI scales ("hud-gui-0.75", "hud-gui-0.5", the `guiscale` op). The stand-in passenger is
+// only drawn: the scenario rides from the front seat.
+{
+  "steps": [
+    { "op": "teleport", "pos": [386.5, 13.5, 1.5], "yaw": -90, "pitch": -12 },
+    { "op": "fly" },
+    { "op": "wait", "seconds": 8 },
+    { "op": "chat", "action": "type", "text": "/weather clear 3000" },
+    { "op": "chat", "action": "send" },
+    { "op": "spawn", "entity": "camel", "pos": [386.5, -2.0] },
+    { "op": "wait", "seconds": 1 },
+    { "op": "select", "slot": 9 },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 2 },
+    // Survival, so the player's own hearts and stamina stand on the HUD beside the camel's card
+    { "op": "creative", "on": false },
+    { "op": "teleport", "pos": [386.5, 11.7, 4.5], "yaw": -90, "pitch": -12 },
+    { "op": "tame", "entity": "camel", "saddles": 2, "pos": [386.5, 11.1, 1.5] },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "screenshot", "name": "two-saddles", "hideHud": true },
+    { "op": "place" },
+    { "op": "wait", "seconds": 0.8 },
+    { "op": "passenger", "entity": "camel" },
+    { "op": "wait", "seconds": 0.5 },
+    { "op": "walk", "keys": ["W"], "seconds": 1.0 },
+    { "op": "screenshot", "name": "hud-riding" },
+    { "op": "view", "mode": "shoulder" },
+    { "op": "look", "yaw": 0, "pitch": -8 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "two-riders-side", "hideHud": true },
+    { "op": "look", "yaw": 90, "pitch": -8 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "two-riders-front", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": -8 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "two-riders-back", "hideHud": true },
+    { "op": "view", "mode": "first" },
+    { "op": "look", "yaw": -90, "pitch": -12 },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 3.0 },
+    { "op": "screenshot", "name": "stamina-running" },
+    { "op": "walk", "keys": ["W", "ShiftLeft"], "seconds": 10.0 },
+    { "op": "screenshot", "name": "stamina-empty" },
+    { "op": "guiscale", "scale": 0.75 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "hud-gui-0.75" },
+    { "op": "guiscale", "scale": 0.5 },
+    { "op": "wait", "seconds": 1.0 },
+    { "op": "screenshot", "name": "hud-gui-0.5" }
+  ]
+}

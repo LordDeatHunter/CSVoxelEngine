@@ -592,8 +592,12 @@ public static class NetFraming
     /// 160: casting spell circles. The <see cref="NetInventoryAction.BindCircle"/> inventory action, the
     /// <see cref="NetMessage.SpellDiscovered"/> and <see cref="NetMessage.SpellBodies"/> messages, a spell effect's
     /// sprite byte (<c>SpellFxCodec</c>) and a held channel's spread and sprite in the player list
-    /// (<c>StaffLookCodec</c>, with the <c>Stream</c> channel form); an older peer would misread all three frames.</summary>
-    public const int ProtocolVersion = 160;
+    /// (<c>StaffLookCodec</c>, with the <c>Stream</c> channel form); an older peer would misread all three frames.
+    /// 161: mounts with seats and stamina. A tamed animal's bond (<see cref="NetBond"/>) carries its saddle count, a rider
+    /// per seat and its stamina (with <c>TameBond.ExhaustedBit</c> in its flags) in place of the one rider, and
+    /// <see cref="NetMessage.PlayerState"/> ends with the stamina of the mount the player steers (a float, NaN for none,
+    /// and an exhausted byte); an older peer would misread both.</summary>
+    public const int ProtocolVersion = 161;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

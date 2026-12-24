@@ -4,6 +4,7 @@ using System.Numerics;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities.Posing;
 using VoxelEngine.Entities.Taming;
+using VoxelEngine.Networking;
 
 namespace VoxelEngine.Entities.Wildlife;
 
@@ -83,8 +84,13 @@ public abstract class Animal : RealmMob
         _fedCalmSeconds = 0f;
     }
 
-    /// <summary>The rig part a mount's saddle is modeled as (under its torso): drawn only while it wears one.</summary>
+    /// <summary>The rig part a mount's front saddle is modeled as (under its torso): drawn only while it wears one. The
+    /// saddle of each further seat is its own part, <see cref="SaddlePartOf"/>.</summary>
     public const string SaddlePart = "saddle";
+
+    /// <summary>The rig part of the saddle of seat <paramref name="seat"/>: <see cref="SaddlePart"/> for the front, then
+    /// <c>saddle2</c>, <c>saddle3</c> and on.</summary>
+    public static string SaddlePartOf(int seat) => seat == 0 ? SaddlePart : SaddlePart + (seat + 1);
 
     private float _fedCalmSeconds;
     private float _souredSeconds;
@@ -98,8 +104,17 @@ public abstract class Animal : RealmMob
     /// <summary>Whether it wears a saddle.</summary>
     public bool IsSaddled => Bond is { Saddled: true };
 
-    /// <summary>Whether somebody rides it: its rider moves it (<see cref="Carry"/>) and its own AI rests.</summary>
+    /// <summary>Whether somebody rides it: it is nobody's target, never shoved, never parked, and its own AI rests.</summary>
     public bool IsRidden => Bond is { Ridden: true };
+
+    /// <summary>Whether somebody sits in its front seat and steers it: that rider moves it (<see cref="Carry"/>). A mount
+    /// with only a rider behind stands where it was left.</summary>
+    public bool IsDriven => Bond is { Driven: true };
+
+    /// <summary>A mount's stamina (<see cref="MountStamina"/>), null for a kind that carries nobody.</summary>
+    public MountStamina? Stamina => _stamina ??= Type.Mount is { } mount ? new MountStamina(mount.Stamina) : null;
+
+    private MountStamina? _stamina;
 
     /// <inheritdoc />
     public override bool IsKept => Bond != null;
@@ -118,6 +133,8 @@ public abstract class Animal : RealmMob
     {
         _fedCalmSeconds = MathF.Max(0f, _fedCalmSeconds - deltaTime);
         _souredSeconds = MathF.Max(0f, _souredSeconds - deltaTime);
+        // Nobody steering it, it gets its breath back as if standing (a driven mount's is its rider's side's to tick)
+        if (!IsDriven) Stamina?.Tick(deltaTime, MountEffort.Resting);
     }
 
     /// <summary>Tames it to the player keyed <paramref name="owner"/> (<see cref="TameBond.Owner"/>): from now on it heeds
@@ -135,19 +152,20 @@ public abstract class Animal : RealmMob
     }
 
     /// <summary>Puts back the bond a save recorded.</summary>
-    internal void RestoreBond(string owner, bool saddled, bool staying) =>
-        Bond = new TameBond(owner) { Saddled = saddled, Staying = staying };
+    internal void RestoreBond(string owner, int saddles, bool staying) =>
+        Bond = new TameBond(owner) { Saddles = Math.Min(saddles, Type.Mount?.SeatCount ?? 0), Staying = staying };
 
-    /// <summary>A client's mirror takes the server's bond: its <see cref="TameBond.NetFlags"/> (0 wild) and the
-    /// connected player ids of its owner and rider.</summary>
-    public void MirrorBond(byte flags, int ownerId, int riderId)
+    /// <summary>A client's mirror takes the server's bond (<see cref="NetBond"/>: flags 0 while wild): its owner,
+    /// saddles and riders, and the stamina of a mount this client does not ride in front (that one it ticks itself).</summary>
+    public void MirrorBond(in NetBond net)
     {
-        if ((flags & TameBond.TamedBit) == 0)
+        if ((net.Flags & TameBond.TamedBit) == 0)
         {
             Bond = null;
             return;
         }
-        (Bond ??= new TameBond("")).Mirror(flags, ownerId, riderId);
+        (Bond ??= new TameBond("")).Mirror(net);
+        if (!IsCarriedHere) Stamina?.Mirror(net.Stamina, (net.Flags & TameBond.ExhaustedBit) != 0);
     }
 
     /// <summary>Puts it at <paramref name="center"/> at once, at rest (a tamed animal turning up beside its owner).</summary>
@@ -204,9 +222,12 @@ public abstract class Animal : RealmMob
     public override void PosePartsAt(RigSkeleton skeleton, in Matrix4x4 root, Span<Matrix4x4> parts)
     {
         base.PosePartsAt(skeleton, root, parts);
-        // The saddle is part of the model: shrunk to a point unless it is worn, in every pass that poses the rig
-        if (!IsSaddled && skeleton.IndexOf(SaddlePart) is >= 0 and var saddle)
-            parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
+        // Each saddle is part of the model: shrunk to a point unless it is worn, in every pass that poses the rig
+        var seats = Type.Mount?.SeatCount ?? 0;
+        var worn = Bond?.Saddles ?? 0;
+        for (var seat = worn; seat < seats; seat++)
+            if (skeleton.IndexOf(SaddlePartOf(seat)) is >= 0 and var saddle)
+                parts[saddle] = Matrix4x4.CreateScale(HiddenPartScale) * parts[saddle];
     }
 
     // A part hidden by shrinking it about its pivot: far under a pixel, never degenerate

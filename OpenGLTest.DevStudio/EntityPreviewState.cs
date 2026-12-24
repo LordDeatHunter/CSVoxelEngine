@@ -14,6 +14,7 @@ using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
+using VoxelEngine.Networking;
 using VoxelEngine.Entities.Crawlers;
 using VoxelEngine.Entities.TowerMobs;
 using VoxelEngine.Player;
@@ -376,8 +377,11 @@ public sealed class EntityPreviewState : IPreviewDriver
         var along = crawler != null ? -Animator.WalkReferenceSpeed : Animator.WalkReferenceSpeed;
         mob.NetworkSetState(center, 0f, mob.Health, walking ? new Vector3(0f, 0f, along) : Vector3.Zero);
         if (mob is Animal { Type.Mount: not null } mount)
-            mount.MirrorBond(Mode == SaddledMode ? (byte)(TameBond.TamedBit | TameBond.SaddledBit) : (byte)0,
-                TameBond.SharedOwnerId, 0);
+            // Every seat's saddle on, so a two-seat mount shows both
+            mount.MirrorBond(Mode == SaddledMode
+                ? new NetBond((byte)(TameBond.TamedBit | TameBond.SaddledBit), TameBond.SharedOwnerId,
+                    (byte)mount.Type.Mount.SeatCount, null, 1f)
+                : default);
         if (mob is Animal animal)
             animal.MirrorNetPosture((byte)(IsSleep
                 ? animal.PostureShowing(Mode) | Animal.AsleepBit

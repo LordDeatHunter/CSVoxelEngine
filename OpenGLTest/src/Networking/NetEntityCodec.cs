@@ -33,7 +33,11 @@ public static class NetEntityCodec
         writer.Write(entity.Bond.Flags);
         if (entity.Bond.Flags == 0) return;
         writer.Write(entity.Bond.OwnerId);
-        writer.Write(entity.Bond.RiderId);
+        writer.Write(entity.Bond.Saddles);
+        var seats = entity.Bond.Riders?.Length ?? 0;
+        writer.Write((byte)seats);
+        for (var i = 0; i < seats; i++) writer.Write(entity.Bond.Riders![i]);
+        writer.Write(entity.Bond.Stamina);
     }
 
     /// <summary>Reads one entry written by <see cref="Write"/>.</summary>
@@ -54,8 +58,21 @@ public static class NetEntityCodec
             ? System.Text.Json.JsonSerializer.Deserialize<Saves.PlayerSaveData.ToolData>(reader.ReadBytes()) : null;
         var bond = default(NetBond);
         if (NetEntity.TryGetWildlife(kind, out _) && reader.ReadByte() is var flags and not 0)
-            bond = new NetBond(flags, reader.ReadInt(), reader.ReadInt());
+            bond = ReadBond(reader, flags);
         return new NetEntity(kind, id, position, yaw, health, ammo, itemId, velocity, effects, instance, danger, guard, bond);
+    }
+
+    // A tamed animal's bond after its flags: owner, saddles, a rider per seat (at most MountSpec.MaxSeats), stamina
+    private static NetBond ReadBond(PacketReader reader, byte flags)
+    {
+        var owner = reader.ReadInt();
+        var saddles = reader.ReadByte();
+        var seats = reader.ReadByte();
+        if (seats > Entities.Taming.MountSpec.MaxSeats)
+            throw new System.IO.InvalidDataException($"a tame bond with {seats} seats");
+        var riders = new int[seats];
+        for (var i = 0; i < seats; i++) riders[i] = reader.ReadInt();
+        return new NetBond(flags, owner, saddles, riders, reader.ReadFloat());
     }
 
     /// <summary>Whether a kind's <see cref="NetEntity.ItemId"/> is a block or item id rather than mob data.</summary>

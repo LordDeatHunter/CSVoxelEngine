@@ -6,6 +6,7 @@ using VoxelEngine.Entities;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Map;
+using VoxelEngine.Networking;
 using VoxelEngine.Networking.Client;
 using VoxelEngine.Simulation.Dungeons;
 using VoxelEngine.Simulation.Maps;
@@ -108,7 +109,7 @@ public sealed class MapPinsTests
         Assert.False(wild.IsIcon);
         Assert.False(wild.HoldsToRim);
 
-        camel.MirrorBond(TameBond.TamedBit, ownerId: 1, riderId: 0);
+        camel.MirrorBond(new NetBond(TameBond.TamedBit, 1, 0, null, 1f));
         var own = Assert.Single(MobPins(TameBond.MirrorKey(1)));
         Assert.Equal(MapPinKind.Tamed, own.Kind);
         Assert.True(own.IsIcon);
@@ -120,7 +121,7 @@ public sealed class MapPinsTests
         Assert.False(other.HoldsToRim);
 
         // Ridden, its rider's arrow stands for it
-        camel.MirrorBond(TameBond.TamedBit | TameBond.SaddledBit | TameBond.RiddenBit, ownerId: 1, riderId: 1);
+        camel.MirrorBond(new NetBond(TameBond.TamedBit | TameBond.SaddledBit | TameBond.RiddenBit, 1, 1, [1], 1f));
         Assert.Empty(MobPins(TameBond.MirrorKey(1)));
     }
 

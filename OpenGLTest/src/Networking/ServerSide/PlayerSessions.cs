@@ -90,8 +90,12 @@ internal sealed class PlayerSessions
         var correctionAck = reader.ReadInt();
         // The ledge hold the client reports (LedgeClimb.ToWire): judged against the player's gear and the cells
         var ledge = reader.ReadByte();
+        // The stamina of the mount it steers, which its client simulates (NaN on foot or behind another rider)
+        var mountStamina = reader.ReadFloat();
+        var mountExhausted = reader.ReadByte() != 0;
         if (_state.Players.TryGetValue(client.Id, out var current))
         {
+            if (current.Riding) _state.World.Rides.ReportStamina(current.Id, mountStamina, mountExhausted);
             // The client's creative bit (its C toggle) is only a request: this server
             // grants it to everyone while it allows creative, otherwise to its operators
             // only, and flight only with it. Granted first, so this very state's move is
