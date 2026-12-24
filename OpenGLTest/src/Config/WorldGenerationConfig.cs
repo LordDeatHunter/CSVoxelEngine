@@ -1124,6 +1124,11 @@ public const int LakeSpawnClearRadius = 72; // no lake this close to the origin 
     public const float CavernDepthStart = 40f;
     public const float CavernDepthEnd = 60f;
 
+    /// <summary>A Dynamic world's noise caves taper out between these heights over the barrier (NoiseCaves.BarrierFade):
+    /// fully open above the top, closed at the bottom, which lies in the barrier's upper ramp.</summary>
+    public const int CaveBarrierFadeTopY = BarrierTopY + 36;
+    public const int CaveBarrierFadeBottomY = BarrierTopY - 20;
+
     // --- Worm carvers (WormCarver) ---
     public static readonly bool WormCavesEnabled = WorldgenSwitches.IsOn("WormCaves");
     // The world is split into square XZ cells; each cell deterministically spawns its worms

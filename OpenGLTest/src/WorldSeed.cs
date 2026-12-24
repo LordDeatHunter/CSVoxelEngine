@@ -4,6 +4,7 @@ using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Chambers;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Features;
@@ -172,6 +173,7 @@ public static class WorldSeed
         WormCarver.ResetCellCache();
         SpiderDenSites.ResetCache();
         JungleGroves.ResetCache();
+        ChamberSites.ResetCache();
         OutpostSites.ResetCache();
         OutpostPlans.ResetCache();
         RailNodes.ResetCache();

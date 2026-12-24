@@ -3,13 +3,15 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Chambers;
 
 namespace VoxelEngine.WorldGen;
 
 /// <summary>
 /// 3D-noise caves: "cheese" rooms where a low-frequency field is high, "spaghetti" tunnels along
 /// the curves where two fields are both near zero (a wide and a narrow variant), and rare flat
-/// caverns deep down. Every field is sampled on a coarse lattice per chunk and trilinearly
+/// caverns deep down (Legacy only: a Dynamic world's large caves are the <see cref="ChamberCaves"/>, and there every
+/// noise cave tapers out over the barrier, <see cref="BarrierFade"/>, instead of running onto its flat top). Every field is sampled on a coarse lattice per chunk and trilinearly
 /// interpolated per block before thresholding, so the cost is a few hundred noise evaluations
 /// per chunk instead of tens of thousands. Twelve channels: eleven cave fields and a shape scale
 /// (seed offset 182, CB-2), sampled only in a chunk holding a cave sub-biome,
@@ -94,8 +96,10 @@ public static class NoiseCaves
     /// block array (Chunk.Idx layout) and (worldX0, worldY0, worldZ0) its lowest corner.
     /// <paramref name="caves"/> is the chunk's cave biome map, null when every cell is plain.
     /// </summary>
+    /// <paramref name="keep"/> is the chamber caves' keep mask (<see cref="ChamberCaves.Carve"/>): a cell it marks is
+    /// never cleared. Null keeps nothing.
     public static void Carve(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0,
-        CaveBiomeMap? caves = null)
+        CaveBiomeMap? caves = null, ulong[]? keep = null)
     {
         var samples = ArrayPool<float>.Shared.Rent(Channels * GridCount);
         try
@@ -103,7 +107,7 @@ public static class NoiseCaves
             var withShape = caves is not null && caves.AnySubBiome;
             var withDesert = caves is not null && caves.Has(CaveBiome.DesertEcho);
             SampleLattice(samples, worldX0, worldY0, worldZ0, withShape, withDesert);
-            CarveBlocks(blocks, column, worldX0, worldY0, worldZ0, samples, caves, withShape, withDesert);
+            CarveBlocks(blocks, column, worldX0, worldY0, worldZ0, samples, caves, withShape, withDesert, keep);
         }
         finally
         {
@@ -174,9 +178,11 @@ public static class NoiseCaves
     // is bit-identical to blending each cell from its 8 lattice corners. A slice with no
     // gated solid cell never blends at all
     private static void CarveBlocks(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, float[] samples,
-        CaveBiomeMap? caves, bool withShape, bool withDesert)
+        CaveBiomeMap? caves, bool withShape, bool withDesert, ulong[]? keep)
     {
         Span<float> slice = stackalloc float[Channels * SliceChannel];
+        Span<float> fade = stackalloc float[Chunk.Size];
+        for (var y = 0; y < Chunk.Size; y++) fade[y] = BarrierFade(worldY0 + y);
         for (var z = 0; z < Chunk.Size; z++)
         {
             var gz = z / Stride;
@@ -199,11 +205,11 @@ public static class NoiseCaves
                     if (depth < 0) break; // above the surface: already air
 
                     var idx = Chunk.Idx(x, y, z);
-                    if (blocks[idx] == BlockType.Air) continue;
+                    if (blocks[idx] == BlockType.Air || ChamberCaves.IsKept(keep, idx)) continue;
 
                     // Surface gate: caves close up near the surface unless this is an entrance zone
                     var ramp = Math.Min(depth, MaxRampDepth);
-                    var gate = MathF.Max(SurfaceFadeByDepth[ramp], entrance);
+                    var gate = MathF.Max(SurfaceFadeByDepth[ramp], entrance) * fade[y];
                     if (gate <= 0f) continue;
 
                     if (!blended)
@@ -237,7 +243,7 @@ public static class NoiseCaves
         var depth = height - y;
         if (depth < 0) return false;
         var ramp = Math.Min(depth, MaxRampDepth);
-        var gate = MathF.Max(SurfaceFadeByDepth[ramp], column.EntranceWeight[li]);
+        var gate = MathF.Max(SurfaceFadeByDepth[ramp], column.EntranceWeight[li]) * BarrierFade(y);
         if (gate <= 0f) return false;
 
         var biome = WorldGenerationConfig.CaveBiomesEnabled
@@ -397,9 +403,10 @@ public static class NoiseCaves
                 return true;
         }
 
-        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow
+        // Deep caverns: the depth ramp scales the field down so they cannot exist shallow. A Dynamic world has none: they
+        // ran into one endless bowl in the magma-touched deep, and its large caves are the chambers
         var cavernScale = CavernScaleByDepth[ramp];
-        if (cavernScale > 0f)
+        if (cavernScale > 0f && WorldSeed.Profile != WorldGenProfile.Dynamic)
         {
             var cavern = BlendX(slice, ChCavern, cell, fx);
             if (cavern * cavernScale > WorldGenerationConfig.CavernThreshold - intensity - cavernBoost)
@@ -430,6 +437,15 @@ public static class NoiseCaves
         radius = gate * (WorldGenerationConfig.JungleBranchRadius + intensity * 0.25f);
         return a * a + b * b < radius * radius;
     }
+
+    /// <summary>
+    /// What the surface gate is multiplied by at world y: 1 in a Legacy world (exact, so it carves as before); in a Dynamic
+    /// world it falls from 1 at <see cref="WorldGenerationConfig.CaveBarrierFadeTopY"/> to 0 at
+    /// <see cref="WorldGenerationConfig.CaveBarrierFadeBottomY"/>, over the barrier, so the
+    /// caves close up at heights the noise picks rather than on the barrier's plane.
+    /// </summary>
+    internal static float BarrierFade(int y) => WorldSeed.Profile != WorldGenProfile.Dynamic ? 1f
+        : MathUtils.SmoothStep(WorldGenerationConfig.CaveBarrierFadeBottomY, WorldGenerationConfig.CaveBarrierFadeTopY, y);
 
     /// <summary>Intermediate rooms become more prevalent with cover, while remaining bounded noise pockets.</summary>
     internal static float PocketThreshold(float depth) => MathUtils.Lerp(

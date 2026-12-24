@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using VoxelEngine.Chunks;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Chambers;
 
 namespace VoxelEngine.WorldGen;
 
@@ -56,9 +57,10 @@ public static class WormCarver
 
     /// <summary>
     /// Carves every worm from the cells within reach through this chunk. Only <paramref name="blocks"/>
-    /// is written; neighboring chunks carve their own share of the same worms.
+    /// is written; neighboring chunks carve their own share of the same worms. A cell the chamber caves' keep mask
+    /// (<see cref="ChamberCaves.Carve"/>) marks is never cleared.
     /// </summary>
-    public static void Carve(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0)
+    public static void Carve(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, ulong[]? keep = null)
     {
         var chunkMin = new Vector3(worldX0, worldY0, worldZ0);
         var chunkMax = chunkMin + new Vector3(Chunk.Size);
@@ -74,7 +76,7 @@ public static class WormCarver
                 if (!worm.Intersects(chunkMin, chunkMax)) continue;
 
                 foreach (var node in worm.Nodes)
-                    CarveNode(blocks, column, worldX0, worldY0, worldZ0, node);
+                    CarveNode(blocks, column, worldX0, worldY0, worldZ0, node, keep);
             }
         }
     }
@@ -141,8 +143,9 @@ public static class WormCarver
 
     /// <summary>Clears the blocks inside one node's (slightly flattened) sphere that lie in this chunk, keeping the worm
     /// margin under the ground outside entrance zones. Shared with the spider dens' cracks
-    /// (<see cref="Dens.SpiderDenStamp"/>).</summary>
-    internal static void CarveNode(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, CaveNode node)
+    /// (<see cref="Dens.SpiderDenStamp"/>). A cell <paramref name="keep"/> marks stays.</summary>
+    internal static void CarveNode(ushort[] blocks, ColumnData column, int worldX0, int worldY0, int worldZ0, CaveNode node,
+        ulong[]? keep = null)
     {
         var c = node.Center;
         var b = NodeBounds.Of(node);
@@ -176,7 +179,8 @@ public static class WormCarver
                     var depth = height - (worldY0 + y);
                     if (depth < margin) continue; // stays under the surface outside entrance zones
 
-                    blocks[Chunk.Idx(x, y, z)] = BlockType.Air;
+                    var idx = Chunk.Idx(x, y, z);
+                    if (!ChamberCaves.IsKept(keep, idx)) blocks[idx] = BlockType.Air;
                 }
             }
         }

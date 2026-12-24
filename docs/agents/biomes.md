@@ -1867,6 +1867,30 @@ tunnels and magma-touched cells both cheese and caverns (`CaveShape`, scaled per
 worm node's radius is multiplied by its center's biome factor (`WormCarver.RadiusFactorAt`, exactly 1 above the sub band, so
 worms, which rarely reach it, mostly keep their size); plain and frozen echo use regular carving; desert has separate elongated tunnels and pocket rooms; the jungle echo carves tubes only (`NoiseCaves.IsJungleTube`: the wide spaghetti pair at `JungleTunnelRadius`, the narrow pair unmasked at `JungleBranchRadius`, no cheese, pockets or caverns).
 
+**Cave chambers** (`WorldGen/Chambers/`, tuning `ChamberConfig`, switch `ChamberCaves`, Dynamic only, its own
+`Stage.Chambers` right before the noise caves) are the larger caves, built from signed distances instead of thresholded
+noise. Sites sit on a jittered 3D grid (`ChamberSites`, `CellBlocks` across, `CellHeight` tall, salt 0x6C01 for the
+candidate, 0x6C02 for the pair roll), more of them deeper (`ChanceShallow` to `ChanceDeep`); a candidate needs
+`MinCover` of rock over it, stays `BarrierMargin` over the barrier, out of the volcano's owned boxes and the jungle groves,
+and a site is built only when it joins at least one neighbor (`MayJoin`: within `LinkMaxReach` cells and `LinkMaxRise`
+blocks, rock over the middle; joined by the pair roll under `LinkChance` or as either end's nearest, so the answer is
+the same from both ends; the lower key owns the passage). A room (`ChamberLayout`, salt 0x6C03) is a main dome
+(`ChamberDome`: a half-ellipsoid with its own aspect, heading and lean over a tilted floor with scree at the wall foot,
+its outline swollen into two to four lobes) plus up to `MaxSatellites` smaller domes on its rim with floors above or
+below; great halls (`GreatHall*`) are rare and only deep. Passages (`ChamberPassages`, `ChamberPassage`) are an arch, a
+slope, a squeeze or a drop (a level run from the higher room ending in a lip over the lower one, the roof staying high),
+sometimes a second storey over the first that opens into both rooms as a balcony; every bore flares into a wide mouth at
+each end, swells and pinches along its run (`PassageSwell`), bends in a bow and an S, and a long run opens into a small
+node room on its way (`Node*`), so a hall leads through smaller rooms. Landforms (`ChamberTheme`, `ChamberFurnisher`,
+`Forms/`) stand in the rooms and are kept: their cells go in a keep mask that `NoiseCaves` and `WormCarver` leave
+alone. The field (`ChamberField`) smooth-mins the domes, shafts and passages (`Blend`), warps the point (`Warp*`, salts
+0x6C10-0x6C12), adds wall and roof noise faded out over the floor (`Detail*`, 0x6C13) and a floor roll (`Roll*`,
+0x6C14), all five channels on a stride-4 lattice; `ChamberCaves.Carve` evaluates the field exactly only in lattice cells
+its surface can cross (`ChamberField.SureMargin`), and `CellAt` is its point twin by the same rule. In Dynamic worlds the
+noise caves' caverns are off (they merged into one flat bowl on the barrier) and every noise cave fades out over
+`CaveBarrierFadeTopY`..`CaveBarrierFadeBottomY` (`NoiseCaves.BarrierFade`, exactly 1 in Legacy). `ChamberRuleTests`;
+`visual-examples/cave-shapes.json`.
+
 **Jungle shafts** (`WorldGen/Caves/JungleShafts.cs`, Dynamic only, its own `Stage.JungleShafts` right after the worm caves
 with a `StampGateTests` row): at most one per `JungleShaftCellBlocks` cell, a hashed site kept with `JungleShaftChance` where
 its column is dry jungle at least `JungleShaftMinGround` high and clear of `FeatureExclusion`. A round hole (radius

@@ -5,6 +5,7 @@ using VoxelEngine.Simulation.Fluids;
 using VoxelEngine.WorldGen.Anomalies;
 using VoxelEngine.WorldGen.Arches;
 using VoxelEngine.WorldGen.Caves;
+using VoxelEngine.WorldGen.Chambers;
 using VoxelEngine.WorldGen.Coast;
 using VoxelEngine.WorldGen.Dens;
 using VoxelEngine.WorldGen.Desert;
@@ -36,6 +37,10 @@ internal static class ChunkTerrainFill
 {
     /// <summary>Each generation worker's cave biome map, reused chunk after chunk (CaveBiomes.Fill writes every cell).</summary>
     [ThreadStatic] private static CaveBiomeMap? t_caveMap;
+
+    // The chamber caves' keep mask: one bit a cell
+    private const int KeepWords = BlockCount / 64;
+    [ThreadStatic] private static ulong[]? t_keep;
 
     // The dense work array of a lake planner's query, which runs inside another chunk's fill and never inside its own kind
     [ThreadStatic] private static ushort[]? t_probeBlocks;
@@ -182,12 +187,23 @@ internal static class ChunkTerrainFill
         // over its own sea floor.
         var carvable = column.MaxHeight >= lowerBoundY;
 
+        // The chamber caves first (Dynamic only): they open their rooms and mark the landform cells they keep, which the
+        // noise caves and the worms then leave standing
+        ulong[]? keep = null;
+        if (carvable && ChamberCaves.Active)
+        {
+            keep = generateLakes ? t_keep ??= new ulong[KeepWords] : new ulong[KeepWords];
+            Array.Clear(keep);
+            if (!ChamberCaves.Carve(blocks, column, worldX0, lowerBoundY, worldZ0, keep)) keep = null;
+        }
+        timer?.Mark(Stage.Chambers);
+
         if (carvable && WorldGenerationConfig.NoiseCavesEnabled)
-            NoiseCaves.Carve(blocks, column, worldX0, lowerBoundY, worldZ0, caves);
+            NoiseCaves.Carve(blocks, column, worldX0, lowerBoundY, worldZ0, caves, keep);
         timer?.Mark(Stage.NoiseCaves);
 
         if (carvable && WorldGenerationConfig.WormCavesEnabled)
-            WormCarver.Carve(blocks, column, worldX0, lowerBoundY, worldZ0);
+            WormCarver.Carve(blocks, column, worldX0, lowerBoundY, worldZ0, keep);
         timer?.Mark(Stage.WormCaves);
 
         // The jungle's leaf-covered shafts, with the carvers, so the ores rim their walls and the cave palette
