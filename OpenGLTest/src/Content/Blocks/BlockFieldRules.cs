@@ -163,7 +163,7 @@ internal static class BlockFieldRules
     /// path the unbreakable guards do not cover: the fluid tick (fluid), toppling (falls), support
     /// and flow pops (needsSupport), placement takeover (replaceableByPlacement), burning and
     /// thawing (flammable, meltsTo), felling, decay and growth (tree wood), multiblock convert and
-    /// revert (multiblock renderers), tall-block removal (upperHalf) and priming (prime_tnt).
+    /// revert (multiblock renderers), two-cell removal (upperHalf, sideHalf) and priming (prime_tnt).
     /// </summary>
     internal static void ValidateUnbreakable(BlockDefinition definition, BlockRenderer renderer, string path)
     {

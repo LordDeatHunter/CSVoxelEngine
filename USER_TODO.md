@@ -320,8 +320,11 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   (the stalker's coat is noisy where the jungle's leaf dapple was), and better a shape of their own.
 - [ ] **Pyramid tiles** — `blocks/pyramid_bricks.png`, `pyramid_bricks_carved_1.png`..`_3.png`, `pyramid_tiles.png`,
   `pyramid_pillar.png`, `pyramid_pillar_top.png`, `dart_trap.png`, `spike_trap.png`, `spike_trap_spikes.png` (a cutout
-  on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `_side.png`,
-  `_front.png`, `_bottom.png` (same generator). Opaque and seamless but for the spikes; keep the sandstone tile's
+  on a clear ground, for a cross or plane model) and the sarcophagus faces `sarcophagus_top.png`, `sarcophagus_foot_top.png`, `_side.png`,
+  `_front.png`, `_bottom.png` (same generator). The two top tiles are one 32 x 64 lid painting over the coffin's two
+  cells (a figure from headcloth to feet), each written with its rows back to front because a model's top face
+  mirrors v; the raised mask's top crops painting texels 9..22 by 5..18 and the feet's 11..20 by 52..59, the side tile
+  repeats along both cells and the front tile caps both ends, so keep their bands at the same rows. Opaque and seamless but for the spikes; keep the sandstone tile's
   shades so the pyramid sits in the desert, the signs invented (no real hieroglyphs), and the carved, trap and plain
   bricks sharing their edge bevel so they mix in one wall.
 - [ ] **Pyramid trap and door tiles** — `blocks/pyramid_pressure_tile.png`, `pyramid_cracked_tiles.png`,

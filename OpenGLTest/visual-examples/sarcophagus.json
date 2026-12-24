@@ -1,0 +1,60 @@
+{
+  // A sarcophagus set down by hand on a test floor: one coffin two cells long, its head toward the player who placed
+  // it. Run with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sarcophagus.json (working directory OpenGLTest/).
+  // Films the place pop from the side (both halves swell as one), the coffin from its side, its head end, its foot end
+  // and above, the item in hand and in the inventory, then in survival the outline, the cracks and the pop of a hit on
+  // the head half and on the foot half (each covers the whole coffin) and the one drop it leaves.
+  "testWorld": {"floor": {}},
+  "steps": [
+    {"op": "creative"},
+    {"op": "fly"},
+    {"op": "hidebody", "on": true},
+    {"op": "teleport", "pos": [0.5, 3.0, 0.5], "yaw": -90, "pitch": -40},
+    {"op": "wait", "seconds": 12},
+    {"op": "give", "block": "sarcophagus", "count": 2},
+    {"op": "teleport", "pos": [0.5, 3.0, 0.5], "yaw": -90, "pitch": -40},
+    {"op": "wait", "seconds": 0.5},
+    {"op": "place"},
+    {"op": "select", "slot": 9},
+    {"op": "teleport", "pos": [3.6, 2.6, -2.0], "yaw": 180, "pitch": -20},
+    {"op": "wait", "seconds": 0.04},
+    {"op": "screenshot", "name": "place-pop", "hideHud": true},
+    {"op": "wait", "seconds": 1},
+    {"op": "screenshot", "name": "side", "hideHud": true},
+    {"op": "teleport", "pos": [0.5, 2.4, 1.4], "yaw": -90, "pitch": -22},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "head-end", "hideHud": true},
+    {"op": "teleport", "pos": [-2.2, 3.2, -5.6], "yaw": 49, "pitch": -25},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "foot-end", "hideHud": true},
+    {"op": "teleport", "pos": [3.2, 5.2, -2.0], "yaw": 180, "pitch": -62},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "above", "hideHud": true},
+    {"op": "select", "slot": 1},
+    {"op": "teleport", "pos": [2.6, 2.62, 1.2], "yaw": -125, "pitch": -14},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "in-hand"},
+    {"op": "panel"},
+    {"op": "search", "text": "sarco"},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "inventory"},
+    {"op": "panel", "open": false},
+    {"op": "wait", "seconds": 0.4},
+
+    {"op": "creative", "on": false},
+    {"op": "give", "block": "bronze_pickaxe", "count": 1},
+    {"op": "teleport", "pos": [0.5, 2.62, 0.3], "yaw": -90, "pitch": -30},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "screenshot", "name": "aimed-head", "hideHud": true},
+    {"op": "mine", "seconds": 0.22},
+    {"op": "screenshot", "name": "hit-head", "hideHud": true},
+    {"op": "wait", "seconds": 2},
+    {"op": "teleport", "pos": [2.3, 2.62, -2.5], "yaw": 180, "pitch": -32},
+    {"op": "wait", "seconds": 0.6},
+    {"op": "mine", "seconds": 0.22},
+    {"op": "screenshot", "name": "hit-foot", "hideHud": true},
+    {"op": "mine", "seconds": 2},
+    {"op": "wait", "seconds": 0.8},
+    {"op": "screenshot", "name": "broken", "hideHud": true}
+  ]
+}

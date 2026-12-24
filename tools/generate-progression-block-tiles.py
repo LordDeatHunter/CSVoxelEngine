@@ -378,12 +378,14 @@ def lid_figure(x, y):
     return PAINT_RED if row == 1 else GOLD[4]
 
 
+# A model's top face samples its tile with v mirrored (ModelBaker.FlipV), so each half's rows are written back to front:
+# the painting's row 0, the crown of the head, lands on the head half's outer end and its two halves meet in the middle.
 def sarcophagus_top():
-    return tile(lid_figure)
+    return tile(lambda x, y: lid_figure(x, SIZE - 1 - y))
 
 
 def sarcophagus_foot_top():
-    return tile(lambda x, y: lid_figure(x, y + SIZE))
+    return tile(lambda x, y: lid_figure(x, 2 * SIZE - 1 - y))
 
 
 def sarcophagus_bottom():
