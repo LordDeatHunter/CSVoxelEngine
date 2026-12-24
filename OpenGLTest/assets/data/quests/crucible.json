@@ -1,6 +1,6 @@
 {
   "title": "Hot Pot",
-  "description": "Shape a raw crucible out of four mudballs on the potter's table and fire it on a lit campfire: it carries molten metal from the kiln to the mold.",
+  "description": "Shape a raw crucible out of four mudballs on the potter's table and fire it on a lit campfire or in a kiln: it carries molten metal from the kiln to the mold.",
   "icon": "item/crucible",
   "pos": [-8.5, 2],
   "parents": ["potters_table"],

@@ -185,6 +185,14 @@ public sealed class KilnBakeTests
     }
 
     [Fact]
+    public void WhateverIsShapedFromMudAndFiredOnACampfireFiresTheSameInAKiln()
+    {
+        var shaped = ContentRegistry.CookRecipes.Where(r => ContentRegistry.WorkRecipeForResult(r.InputId) != null).ToList();
+        Assert.NotEmpty(shaped);
+        Assert.All(shaped, r => Assert.Equal(r.ResultId, ContentRegistry.BakeRecipeForInput(r.InputId)?.ResultId));
+    }
+
+    [Fact]
     public void TheFurnaceAndBloomeryShellsAreMadeOfABakedMaterial()
     {
         var baked = ContentRegistry.BakeRecipes.Select(r => r.ResultId).ToHashSet();

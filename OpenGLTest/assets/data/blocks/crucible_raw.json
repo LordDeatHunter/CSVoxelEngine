@@ -1,6 +1,6 @@
 {
   "name": "Raw Crucible",
-  "description": "Fire on a lit campfire before melting metal.",
+  "description": "Fire it on a lit campfire or in a lit kiln before melting metal.",
   "model": { "parent": "block/crucible", "textures": { "clay": "basin_greenware", "brick": "basin_greenware" } },
   "hardness": 1,
   "sfx": "hit_grass",

@@ -1,0 +1,7 @@
+{
+  // A raw crucible fired hard in a lit kiln's bake chamber, several to a load, as on a campfire (recipes/cook/crucible_raw.json).
+  "input": "block/crucible_raw",
+  "result": "item/crucible",
+  "count": 1,
+  "cookSeconds": 10
+}

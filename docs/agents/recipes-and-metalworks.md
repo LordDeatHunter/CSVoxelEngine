@@ -509,7 +509,8 @@ refused. Right-click: an empty hand collects the waiting results before it lifts
 into a crucible standing in the hearth first (so sand still melts into molten glass for the casting basin wherever a
 crucible stands), and otherwise a bake input loads the chamber, but one that also burns (coal) only while sneaking, so a
 plain click still feeds the hearth. Besides the fire brick and coke, `sand` bakes straight into a `glass` block and a
-`mudball` into a `mud_brick` (plans/TODO.md P-3), and `dough` into `bread`, quicker than a campfire does. A broken kiln
+`mudball` into a `mud_brick` (plans/TODO.md P-3), every raw mold, the raw crucible and the raw casting basin into their
+fired forms as a campfire does, and `dough` into `bread`, quicker than a campfire does. A broken kiln
 drops what the chamber held, unbaked and baked. It saves with the kiln (`KilnData.Bake*`), rides the end of each kiln
 record on the wire (protocol 76) and shows in the kiln's bars (`StationBars.Kiln`). Its charges are drawn on the
 hearth floor beside the bowl (`StationPasses.DrawBakeStack` at `KilnLayout.BakeLocal`): the waiting input stacked on

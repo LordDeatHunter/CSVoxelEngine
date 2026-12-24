@@ -1,0 +1,7 @@
+{
+  // A raw casting basin fired hard in a lit kiln's bake chamber, several to a load, as on a campfire (recipes/cook/casting_basin_raw.json).
+  "input": "block/casting_basin_raw",
+  "result": "block/casting_basin",
+  "count": 1,
+  "cookSeconds": 10
+}

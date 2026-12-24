@@ -1,6 +1,6 @@
 {
   "title": "Into the Mold",
-  "description": "Shape an ingot mold out of three mudballs on the potter's table, then harden it on a lit campfire.",
+  "description": "Shape an ingot mold out of three mudballs on the potter's table, then harden it on a lit campfire or in a kiln.",
   "icon": "mold_ingot",
   "pos": [-8.5, 3.5],
   "parents": ["potters_table"],

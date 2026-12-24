@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Silk.NET.OpenGL;
 using VoxelEngine.Chunks;
@@ -548,7 +549,10 @@ internal sealed class StationPasses : IDisposable
         if (id == 0 || count <= 0 || BindStationMesh(id, ref atlasBound) is not { } mesh) return;
         const float size = KilnRenderer.BakeSize;
         var flat = ItemRegistry.IsItem(id);
-        var step = flat ? SpritePose.HalfThickness(size, SpritePose.ItemSpriteFrame) * 2f + SpritePose.RestingClearance : size;
+        // Blocks stack at their own height, so quarter-high molds lie on one another
+        var step = flat
+            ? SpritePose.HalfThickness(size, SpritePose.ItemSpriteFrame) * 2f + SpritePose.RestingClearance
+            : size * BlockType.ById[id]!.Hitboxes.Max(box => box.Max.Y);
         var lift = flat ? SpritePose.RestingLift(size) : size * 0.5f;
         var orient = flat ? SpritePose.LyingFaceUp(yaw) : Matrix4x4.CreateRotationY(yaw);
         for (var i = 0; i < Math.Min(count, KilnRenderer.MaxBakeShown); i++)
