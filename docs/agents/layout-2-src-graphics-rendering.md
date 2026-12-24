@@ -300,7 +300,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   (the gray shape_* strips and their tint), and one class per shape (SpikeShape, VineShape,
                                #   ArcShape, LanceShape, ShardShape, StuckShape, ThreadShape, PatchShape, CloudShape,
                                #   IceShape, GustShape, CreepShape, SingularityShape, BubbleShape, SlamShape, PaneShape,
-                               #   MawShape, PulseShape, SpiritShape, MoteShape), ShapeMath
+                               #   MawShape, PulseShape, SpiritShape, MoteShape), ShapeMath; GustSweep (the torn grass and
+                               #   dust a gust crescent throws off the ground, cosmetic)
           Self/                # casting on yourself (see "Casting on yourself" in arcana.md): SelfReading (the circle read
                                #   on yourself), SelfCast (what a heart or trait receives; Apply refreshes an effect),
                                #   SelfDelivery (heart, traits, wrap), SelfEffects (the shared rules: cool, warm, soak,

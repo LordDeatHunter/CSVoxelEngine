@@ -43,6 +43,7 @@ FX_RAMPS = {
     "fire": ("8A1E08", "D2410E", "FF7A1F", "FFC23A", "FFF6C2"),
     "light": ("9A6A20", "D9A93E", "FFD86A", "FFF3B8", "FFFFFF"),
     "air": ("4E7F78", "86BCA6", "BFE3CF", "E4F6EA", "FFFFFF"),
+    "blood": ("4A0A16", "8C1428", "C8283C", "EE5A64", "FFC4C0"),
 }
 # Two more swatches a strip may use beside its ramp and ink (X1, X2).
 FX_EXTRAS = {
@@ -55,7 +56,7 @@ FX_EXTRAS = {
     "metal": ("FFD36A", "E8862A"),     # sparks
 }
 # Light that adds to the scene; the rest are solid things and cover it. Ink and smoke never show in these.
-ADDITIVE_BODIES = {"fire", "storm", "light", "echo", "time", "gravity"}
+ADDITIVE_BODIES = {"fire", "storm", "light", "echo", "time"}
 ADDITIVE_IMPACTS = {"storm", "light", "echo", "time"}
 
 GRAYS = [(0, 0, 0, 0), (96, 96, 96, 255), (150, 150, 150, 255), (205, 205, 205, 255), (255, 255, 255, 255)]

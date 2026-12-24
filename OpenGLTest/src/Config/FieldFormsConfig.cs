@@ -208,6 +208,13 @@ public static class FieldFormsConfig
 
     /// <summary>A pane's pieces across and up.</summary>
     public const int PanePiecesAcross = 3;
+
+    /// <summary>How opaque a pane's pieces are drawn far off and right at the viewer's eye, and the distances between
+    /// which it fades from one to the other (a pane cast close fills the first-person view otherwise).</summary>
+    public const float PaneFarAlpha = 0.9f;
+    public const float PaneNearAlpha = 0.4f;
+    public const float PaneNearBlocks = 1.2f;
+    public const float PaneFarBlocks = 4f;
     public const int PanePiecesUp = 3;
 
     /// <summary>How many segments trail a maw.</summary>

@@ -53,7 +53,7 @@ internal sealed class LanceBody(FormCast cast)
                 if (_bounces <= 0 || normal == Vector3.Zero || _flown >= Cast.Reading.Reach) return End();
                 _bounces--;
                 _heading = BoltBody.Reflect(_heading, normal);
-                world.Impact(Cast, Position, 0.6f);
+                world.Impact(Cast, Position, 1.1f);
             }
             if (_flown >= Cast.Reading.Reach) return End();
         }
@@ -69,7 +69,7 @@ internal sealed class LanceBody(FormCast cast)
         {
             _pierced.Add(mob);
             world.Hit(Cast, mob, Cast.Damage, Position - _heading, _heading);
-            world.Impact(Cast, Position, 0.8f);
+            world.Impact(Cast, Position, 1.4f);
         }
     }
 

@@ -146,6 +146,15 @@ public static class SelfCastConfig
     /// <summary>How far from the body's axis a wrap's strip winds, in blocks.</summary>
     public const float WrapRadius = 0.6f;
 
+    /// <summary>In the viewer's own first-person view a wrap keeps its low turns, and above the chest only the pieces
+    /// that pass beside the view (between <see cref="WrapAimClearCos"/> and <see cref="WrapSideCos"/> of the facing,
+    /// the screen's lower corners) up to <see cref="WrapFirstPersonTop"/> blocks over the feet, a little under the
+    /// eye, so it crosses the corners and never the aim.</summary>
+    public const float WrapFirstPersonChest = 1.0f;
+    public const float WrapFirstPersonTop = 1.42f;
+    public const float WrapAimClearCos = 0.82f;
+    public const float WrapSideCos = 0.17f;
+
     /// <summary>How many sprites a wrap's strip is made of at strength 1, and how many more each strength adds.</summary>
     public const int WrapSprites = 10;
     public const int WrapSpritesPerStrength = 3;

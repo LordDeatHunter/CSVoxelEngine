@@ -60,7 +60,7 @@ internal sealed class ShardBody(FormCast cast, Vector3 direction, SharedLanding 
                 {
                     _bounces--;
                     Velocity = BoltBody.Reflect(heading, normal) * (Velocity.Length() * FieldTraitsConfig.BounceKeep);
-                    world.Impact(Cast, Position, 0.5f);
+                    world.Impact(Cast, Position, 0.9f);
                     continue;
                 }
                 Velocity = heading * FormFlightConfig.HeadingScale;
@@ -70,7 +70,7 @@ internal sealed class ShardBody(FormCast cast, Vector3 direction, SharedLanding 
             if (FormTargets.FirstIn(world.Mobs, Position, FormFlightConfig.ShardHalfExtent) is { } mob)
             {
                 world.Hit(Cast, mob, Cast.Damage * FormFlightConfig.ShardDamageShare, Position - heading, heading);
-                world.Impact(Cast, Position, 0.7f);
+                world.Impact(Cast, Position, 1.1f);
                 landing.Ended(Position, true);
                 return false;
             }

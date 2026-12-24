@@ -10,7 +10,7 @@ import math
 import numpy as np
 
 from arcana_fx_kit import (D, INK, K, L, M, TAU, W, X1, X2, angle_of, blank, clean, dashes, disc, ease_out, fade,
-                           field, hash01, path, poly, ring, rot, seg, shade, spiral)
+                           field, hash01, outline, path, poly, ring, rot, seg, shade, spiral)
 from arcana_fx_bodies import bolt_points
 
 SIZE = 64
@@ -193,12 +193,14 @@ def air_impact(t, X, Y):
         return img
     puff = frame_of("vapor", t, 14)
     age = ease_out(t / 0.9, 1.6)
+    # The arms start out on a ring, not at the middle, and thin from the first frame: the burst opens as three
+    # curls, never as a blot
     for arm in range(3):
-        points = spiral(C, C, 2 + 9 * age, 7 + 23 * age, arm * TAU / 3 + t * 5.0, 0.7, 16)
+        points = spiral(C, C, 6 + 7 * age, 12 + 19 * age, arm * TAU / 3 + t * 5.0, 0.6, 16)
         near = path(X, Y, points)
-        along = np.clip((np.hypot(X - C, Y - C) - (2 + 9 * age)) / (5 + 14 * age), 0, 1)
-        half = (3.4 * (1 - t) + 0.9) * (0.45 + 0.55 * along)
-        band = (near < half) & ((t < 0.5) | (puff > (t - 0.5) * 1.5))
+        along = np.clip((np.hypot(X - C, Y - C) - (6 + 7 * age)) / (5 + 14 * age), 0, 1)
+        half = (2.2 * (1 - t) + 0.9) * (0.45 + 0.55 * along)
+        band = (near < half) & ((t < 0.5) | (puff > (t - 0.5) * 1.5)) & (np.hypot(X - C, Y - C) > 3.5 + 6 * age)
         img[band] = fade(t, (L, L, M, M, D))
         img[band & (near < half * 0.45)] = fade(t, (W, W, L, M, D))
         img[band & (near > half - 0.9) & (along < 0.6)] = fade(t, (M, D, D, D, K))
@@ -662,54 +664,48 @@ def metal_impact(t, X, Y):
 
 
 def soul_impact(t, X, Y):
-    """The spirit comes apart: its face lifts and thins inside a ring of its own light that opens to the frame's
-    edge, and five wisps wind up and away from it on their own curling tails until each is a sparkle that opens into
-    a ring. Drawn big and outlined dark, so it still reads at a distance."""
+    """The spirit comes apart: a four-pointed flash where it struck, a ring of its own light that opens to the
+    frame's edge, and five wisps that fly out all round on their own curling tails until each is a plus that opens
+    into a ring. Every piece is rimmed in ink, so it reads at a distance."""
     img = blank(SIZE)
     if t >= 0.999:
         return img
+    if t < 0.3:
+        age = t / 0.3
+        reach = 6 + 16 * ease_out(age)
+        thick = 3.2 * (1 - age) + 1.0
+        star = ((np.abs(X - C) < thick) & (np.abs(Y - C) < reach)) | ((np.abs(Y - C) < thick) & (np.abs(X - C) < reach))
+        star &= np.hypot(X - C, Y - C) > 9 * age
+        img[star] = W if age < 0.4 else L
     if 0.06 < t < 0.62:
         age = (t - 0.06) / 0.56
         r = 8 + 21 * ease_out(age, 1.6)
-        img[ring(X, Y, C, C, r + 1.6, 1.2)] = D
-        img[ring(X, Y, C, C, r, 2.6 * (1 - age) + 0.9)] = M if age > 0.5 else L
-    if t < 0.42:
-        age = t / 0.42
-        y = C - age * 9
-        size = 15 * (1 - age * 0.55)
-        img[disc(X, Y, C, y, size + 1.4, 1 + age * 0.5)] = D
-        img[disc(X, Y, C, y, size, 1 + age * 0.5)] = M
-        img[disc(X, Y, C, y, size - 1.6, 1 + age * 0.5)] = L if age < 0.6 else M
-        img[disc(X, Y, C - 2, y - 2, size * 0.45)] = W if age < 0.4 else L
-        for ex in (-3.4, 3.2):
-            img[(np.abs(X - C - ex) < 1.5) & (np.abs(Y - y - 0.5) < 2.2 + age * 2)] = INK
+        img[ring(X, Y, C, C, r, 2.8 * (1 - age) + 1.0)] = L if age < 0.5 else M
     for i in range(5):
-        start = 0.08 + 0.05 * i
+        start = 0.04 + 0.03 * i
         if t < start:
             continue
         age = (t - start) / (1 - start)
-        way = -TAU / 4 + (i - 2) * 0.62
+        way = -TAU / 4 + i * TAU / 5
         trail = []
         for j in range(9):
             u = max(0.0, age - j * 0.035)
-            far = 30 * ease_out(u, 1.7)
+            far = 28 * ease_out(u, 1.7)
             sway = math.sin(u * 7 + i * 1.9) * 5 * u
             trail.append((C + math.cos(way) * far - math.sin(way) * sway, C + math.sin(way) * far + math.cos(way) * sway - 4 * u))
         if age > 0.9:
-            img[ring(X, Y, trail[0][0], trail[0][1], 2.5 + 3 * (age - 0.9) / 0.1, 0.9)] = L
+            img[ring(X, Y, trail[0][0], trail[0][1], 2.5 + 3 * (age - 0.9) / 0.1, 1.2)] = L
             continue
         if age > 0.78:
             plus(img, X, Y, trail[0][0], trail[0][1], 3.0, L)
             continue
         tail = path(X, Y, trail)
-        img[tail < 2.6 * (1 - age) + 1.0] = D
-        img[tail < 2.0 * (1 - age) + 0.7] = M
+        img[tail < 2.0 * (1 - age) + 1.0] = M
         img[path(X, Y, trail[:4]) < 1.3 * (1 - age) + 0.6] = L
-        head = 4.8 * (1 - age) + 1.8
-        img[disc(X, Y, *trail[0], head + 1.1)] = D
+        head = 3.8 * (1 - age) + 1.8
         img[disc(X, Y, *trail[0], head)] = L
         img[disc(X, Y, trail[0][0] - 0.5, trail[0][1] - 0.5, head * 0.55)] = W
-    return clean(img, 2)
+    return outline(clean(img, 2))
 
 
 IMPACTS = {"fire": fire_impact, "frost": frost_impact, "water": water_impact, "earth": earth_impact,

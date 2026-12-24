@@ -376,14 +376,16 @@ builds `fields.pxc` and exports, `pack-fields.py` packs the strips), so a re-run
 byte-identical. A strip is equal square frames side by side, frame 0 on the left, hard alpha (0 or 255), at most
 eight colors. The JSON is `{"frameSize", "frames", "secondsPerFrame", "loop", "blend"}`: `loop` true wraps (frame
 `frames` would equal frame 0), false plays once and its last frame is empty; `blend` is `additive` (light: the
-fire, storm, light, echo, time and gravity bodies, the storm, light, echo and time impacts, the tip glow) or
+fire, storm, light, echo and time bodies, the storm, light, echo and time impacts, the tip glow) or
 `alpha` (solid things, and every hit that has smoke, dust or a dark dent in it). The files:
 
 - `<aspect>_body` for the 17 aspects, 32x32 frames, a loop: the flying or held body of the aspect's form (flame
   tongues that break off, ice spikes with a passing glint, a jet segment with foam, a rolling boulder, gust bands
   that curl over, a vine, a forked bolt segment, a singularity, a beam with a core, streaks and an edge, a barbed
   lance trailing threads, a dial bubble, falling chevrons over a ring, a pane, a ragged maw from the front that
-  gapes and snaps, rings, a spinning shard, a wisp). `water_body`, `light_body`, `air_body`, `growth_body` and
+  gapes and snaps, rings, a spinning shard, a wisp). The blood lance, the metal shard and the gravity chevrons are
+  rimmed in ink (`outline` in `arcana_fx_kit.py`) so they hold their shape against a bright sky, and the mirror's
+  pane is a thin rim round mostly open glass, so a pane cast close never walls off the view. `water_body`, `light_body`, `air_body`, `growth_body` and
   `storm_body` run left to right and tile along x, so a jet, beam or chain is the frame repeated along its length;
   the generator refuses to write one that does not (it draws each frame again half a frame over and compares).
 - `<aspect>_impact` for the 17, 64x64 frames, 12 to 16 frames, a one-shot, each its own event: flame balls that

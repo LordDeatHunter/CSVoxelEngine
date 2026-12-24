@@ -136,6 +136,19 @@ def shade(img, mask, value, levels):
         img[mask & (value > level)] = color
 
 
+def outline(img, color=INK):
+    """Rims every drawn shape with a one-texel edge of color (the ink) on the empty texels beside it (4-connected),
+    so it keeps its silhouette against sky and grass alike."""
+    solid = img > 0
+    near = np.zeros_like(solid)
+    near[1:, :] |= solid[:-1, :]
+    near[:-1, :] |= solid[1:, :]
+    near[:, 1:] |= solid[:, :-1]
+    near[:, :-1] |= solid[:, 1:]
+    img[near & ~solid] = color
+    return img
+
+
 # ---- cleanup ----------------------------------------------------------------------------------------------------
 
 def _neighbors(solid, wrap):

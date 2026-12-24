@@ -68,6 +68,7 @@ internal sealed class SpellFeedback
     internal ChannelJets Jets { get; }
 
     private readonly SpellShapes _shapes = new();
+    private readonly GustSweep _gustSweep;
     private readonly ChargeOrbs _chargeOrbs;
     private readonly List<SpellSprite> _sprites = [];
     private float _bodyTrail;
@@ -76,6 +77,7 @@ internal sealed class SpellFeedback
     {
         _world = world;
         _chunks = chunks;
+        _gustSweep = new GustSweep(chunks, debris);
         _debris = debris;
         _clientMode = clientMode;
         _tipGlows = new TipGlows(world);
@@ -88,13 +90,14 @@ internal sealed class SpellFeedback
 
     // Where a player's feet are drawn here: the viewer's own (first person unless the shoulder view is mostly in), or
     // a remote player's
-    private (Vector3 Feet, bool FirstPerson)? Locate(int playerId)
+    private (Vector3 Feet, Vector3? Facing)? Locate(int playerId)
     {
         if (playerId == _world.LocalAnglerId)
-            return (_world.Camera.Position - Vector3.UnitY * Camera.EyeHeight, _world.Camera.ShoulderBlend < 0.5f);
+            return (_world.Camera.Position - Vector3.UnitY * Camera.EyeHeight,
+                _world.Camera.ShoulderBlend < 0.5f ? _world.Camera.Forward : null);
         foreach (var remote in _world.RemotePlayers)
             if (remote.Id == playerId)
-                return (remote.Eye - Vector3.UnitY * Camera.EyeHeight, false);
+                return (remote.Eye - Vector3.UnitY * Camera.EyeHeight, null);
         return null;
     }
 
@@ -116,7 +119,7 @@ internal sealed class SpellFeedback
             if (body.Shape == SpellBodyShape.Sprite)
                 _sprites.Add(new SpellSprite(body.Position, body.Radius * 2f, body.Sprite, false, (float)_world.Now,
                     SpellLook.TintOf(body.Sprite, body.ColorSrgb), 1f));
-        _shapes.AppendTo(bodies, (float)_world.Now, _sprites);
+        _shapes.AppendTo(bodies, (float)_world.Now, _world.Camera.Position, _sprites);
         Streams.AppendTo(_sprites);
         Jets.AppendTo(_sprites);
         _chargeOrbs.AppendTo(_sprites);
@@ -300,6 +303,7 @@ internal sealed class SpellFeedback
         _world.Circles.Flourish.Update(deltaTime);
         if (!_world.IsPlaying) return;
         TrailBodies(deltaTime);
+        _gustSweep.Update(deltaTime, _world.Circles.Board.Views);
 
         _landings.Clear();
         _preview.Update(deltaTime, _chunks, _world.Mobs, _debris, _landings);

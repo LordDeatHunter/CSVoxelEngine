@@ -152,7 +152,7 @@ internal sealed class MawBody : SpellBody
             if (!world.Hit(Cast, mob, Cast.Damage, Position - _heading, _heading)) continue;
             _biteAgainAt[mob] = world.Now + FieldFormsConfig.MawBiteGapSeconds;
             Feed();
-            world.Impact(Cast, mob.Position, Radius * 2f);
+            world.Impact(Cast, mob.Position, MathF.Max(1.2f, Radius * 2f));
         }
     }
 
@@ -184,7 +184,7 @@ internal sealed class MawBody : SpellBody
         if (to.LengthSquared() < 0.8f)
         {
             world.HurtCaster(Cast, Math.Max(1, (int)MathF.Round(Cast.Damage * FieldFormsConfig.MawStarvedBiteShare)), Position);
-            world.Impact(Cast, Position, Radius * 2f);
+            world.Impact(Cast, Position, MathF.Max(1.2f, Radius * 2f));
             return false;
         }
         _heading = Seeking.Turn(_heading, to, FieldFormsConfig.MawTurnRate * 2f * deltaTime);

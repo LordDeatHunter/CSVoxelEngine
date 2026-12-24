@@ -417,20 +417,27 @@ the client's own prediction of the server's rule, so a client tells the same.
   walks a `GroundRun` from the caster's feet toward the aim, a step up or down at a time, stopping at a wall or a wide
   gap, and raises a `SpikeBody` per step that pierces what stands on it, stands a moment and shatters), `JetForm`
   (water, held, `ChannelForm.Jet`: a narrow stream along `JetArc.Trace` that hurts, shoves mobs back and washes drops
-  along; drawn by `ChannelJets` as one ribbon, not the spray's puffs), `GustForm` (air: one wide short blast that
-  shoves mobs, drops and arrows, with a `GustBody` crescent sweeping out), `VinesForm` (growth: a `VineRunBody` creeps
+  along; drawn by `ChannelJets` as one ribbon of the flowing, broken `shape_jet` strip, not the spray's puffs, with
+  drops falling off the arc and a crown of the splash strip and spray where it lands, all computed from the clock),
+  `GustForm` (air: one wide short blast that
+  shoves mobs, drops and arrows, with a `GustBody` crescent sweeping out that tears chips off the plants and the
+  ground under its front where frames are drawn, `Shapes/GustSweep`; the sway takes no local push, so torn grass and
+  dust show the gust instead), `VinesForm` (growth: a `VineRunBody` creeps
   along the ground, branches, holds the mobs it reaches and leaves `VineBody` runners that wither), `ChainForm`
   (storm: instant, an `ArcBody` to what the aim meets and on through `ChainJumps`, farther through water, wet mobs and
   mobs with metal in them; cast while wading it shocks the caster), `LanceForm` (blood: a fast, long, thin
   `LanceBody` that pierces every mob on its line and feeds the caster along a `ThreadBody`) and `VolleyForm` (metal:
   `VolleyForm.ShardsOf` shards in a tight fan, each a `ShardBody` that stays stuck in the wall or mob it hit for a
   moment). The flying ones aim with `FormSight` (through plants, which `SpellAim` stops at); the ground ones start at
-  the caster's feet with a burst at the tip.
+  the caster's feet with a burst at the tip. So they read at ten blocks, the lance and a flying shard each draw a
+  short hard thread behind them (`LanceShape`, `ShardShape`) at a floor width, the maw never draws smaller than
+  `MawShape.MinSize`, and their hits are drawn larger than their bodies.
   The field forms (`FieldFormsConfig`): `SingularityForm` (void: a slow dark point that draws mobs, drops
   and enemy missiles in and collapses with a hit; heavy in the ring, `FormTuning.Gravity > 1`, makes it a black hole
   that draws the caster too), `BubbleForm` (time: a dome on the ground at the aim; mobs inside take
   `time_slowed`, arrows and enemy spells crawl; players are never slowed), `SlamForm` (gravity: a ring at the caster's
-  feet or the aim whose mobs rise, hang and are thrown down), `PaneForm` (mirror: a pane before the caster facing the
+  feet or the aim whose mobs rise, hang and are thrown down), `PaneForm` (mirror: a pane, drawn clearer the closer
+  the viewer's eye is to it (`PaneNearAlpha`, the eye in `ShapeBody`), before the caster facing the
   aim that sends arrows and enemy spells back to where they came from, cracks with each and breaks), `MawForm`
   (hunger: hunts mobs and wild plants, grows with each meal, and with none turns back and bites its caster; a plant is
   `MawBody.IsPlant`: no solid, flammable, not a fluid and swaying, so a dungeon's rope and a cobweb are left alone),
@@ -617,7 +624,10 @@ a blood trade cost health.
 `onSelf`; the DevStudio's SELF mode): the staff raised higher, then folded toward the chest with its tip turned back at the body. The wrap
 (`SpellFxKind.Wrap`, emitted by `SelfDelivery` on the authoritative side for everyone, the caster's client included):
 `SelfWraps` winds the heart's sprite strip up around the body from the feet over `WrapSeconds`, following it, its
-pieces above the chest left out for the viewer's own body in first person. The ping (`SpellFxKind.Ping`): a spark ring
+and for the viewer's own body in first person only its low turns and, above the chest, the pieces that pass beside the
+view under the eye (`SelfWraps.Piece` with the facing `SpellFeedback.Locate` gives; `SelfCastConfig.WrapAimClearCos`,
+`WrapSideCos`, `WrapFirstPersonTop`), so a few cross the screen's lower corners and none covers the aim
+(`SelfWrapsTests`). The ping (`SpellFxKind.Ping`): a spark ring
 for everyone, and for its target alone `EchoPings` marks the ores and mobs within its reach (capped at
 `PingScanCap`) for `PingSeconds`, drawn through stone by the depthless sprite pass (`SpellSpriteRenderer.Render(...,
 throughWalls)`). Lasting effects show as the other effects do: the HUD icon row, the status particles and the body tint

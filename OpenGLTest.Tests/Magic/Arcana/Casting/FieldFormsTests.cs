@@ -66,7 +66,7 @@ public sealed class FieldFormsTests
             Assert.True(SpellShapes.Known.Contains(shape), $"shape {shape} has no class");
             var sprites = new List<SpellSprite>();
             new SpellShapes().AppendTo(
-                [new SpellBodyView(1, 1, new Vector3(3f, 40f, -2f), new Vector3(0f, 0f, 4f), 1.2f, Vector3.One, shape)], 2.5f, sprites);
+                [new SpellBodyView(1, 1, new Vector3(3f, 40f, -2f), new Vector3(0f, 0f, 4f), 1.2f, Vector3.One, shape)], 2.5f, Vector3.Zero, sprites);
             Assert.NotEmpty(sprites);
             Assert.All(sprites, s => Assert.True(float.IsFinite(s.Position.X + s.Position.Y + s.Position.Z) && s.Size > 0f));
         }
@@ -79,11 +79,25 @@ public sealed class FieldFormsTests
         {
             var sprites = new List<SpellSprite>();
             new SpellShapes().AppendTo([new SpellBodyView(1, 1, Vector3.Zero, Vector3.UnitX * (1f + cracks), 1.2f, Vector3.One,
-                SpellBodyShape.Pane)], 0f, sprites);
+                SpellBodyShape.Pane)], 0f, Vector3.UnitX * 8f, sprites);
             return sprites.Count;
         }
         for (var cracks = 1; cracks < FieldFormsConfig.PaneCracks; cracks++)
             Assert.Equal(Pieces(cracks - 1) - 1, Pieces(cracks));
+    }
+
+    [Fact]
+    public void APaneIsClearerToAnEyeRightBeforeItThanFromAfar()
+    {
+        float Opacity(float eyeAt)
+        {
+            var sprites = new List<SpellSprite>();
+            new SpellShapes().AppendTo([new SpellBodyView(1, 1, Vector3.Zero, Vector3.UnitX, 1.2f, Vector3.One,
+                SpellBodyShape.Pane)], 0f, Vector3.UnitX * eyeAt, sprites);
+            return sprites.Max(s => s.Alpha);
+        }
+        Assert.True(Opacity(0.6f) < Opacity(8f), "a pane at the eye is drawn as opaque as one far off");
+        Assert.True(Opacity(0.6f) > 0f, "a pane at the eye vanishes");
     }
 
     [Fact]
