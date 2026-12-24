@@ -27,6 +27,7 @@ public sealed class GameSettingsTests
             GameSettings.GuiScaleIndex = 3;
             GameSettings.ShadowQuality = ShadowQualities.Medium;
             GameSettings.RenderScale = RenderScales.Auto;
+            GameSettings.HideBodyInFirstPerson = true;
             GameSettings.Save(path);
 
             GameSettings.ResetToDefaults();
@@ -42,6 +43,7 @@ public sealed class GameSettingsTests
             Assert.Equal(3, GameSettings.GuiScaleIndex);
             Assert.Equal(ShadowQualities.Medium, GameSettings.ShadowQuality);
             Assert.Equal(RenderScales.Auto, GameSettings.RenderScale);
+            Assert.True(GameSettings.HideBodyInFirstPerson);
         }
         finally
         {

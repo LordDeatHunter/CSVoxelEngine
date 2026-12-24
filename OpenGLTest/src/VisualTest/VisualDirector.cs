@@ -396,6 +396,13 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 Advance();
                 break;
 
+            case "hidebody":
+                // The Hide Body in First Person setting for this run only (never saved)
+                GameSettings.HideBodyInFirstPerson = step.On;
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} hidebody {step.On}");
+                Advance();
+                break;
+
             case "bloom":
                 // The Bloom setting for this run only (never saved), for before/after shots
                 GameSettings.Bloom = Math.Max(0f, step.Scale);

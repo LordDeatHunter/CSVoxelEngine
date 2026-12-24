@@ -345,6 +345,16 @@ public sealed class PlayerModelTests
     }
 
     [Fact]
+    public void AHiddenBodyLeavesOnlyTheArmsInFirstPerson()
+    {
+        Assert.Same(PlayerModel.FirstPersonParts, PlayerModel.FirstPersonPartsShown(hideBody: false));
+
+        // Every arm part of the full body stays, so a held item never floats, and nothing else does
+        var arms = PlayerModel.BodyParts.Where(p => p.Contains("Arm") || p.Contains("arm")).ToArray();
+        Assert.Equal(arms, PlayerModel.FirstPersonPartsShown(hideBody: true));
+    }
+
+    [Fact]
     public void BackOffsetSlidesTheBodyAwayFromFacing()
     {
         var player = new PlayerModel();

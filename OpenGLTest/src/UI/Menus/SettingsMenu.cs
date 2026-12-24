@@ -166,6 +166,8 @@ public static class SettingsRows
 
         new ToggleRow("Gameplay", "Pause in Inventory, Quests, Map",
             () => GameSettings.PauseInPanels, v => GameSettings.PauseInPanels = v),
+        new ToggleRow("Gameplay", "Hide Body in First Person",
+            () => GameSettings.HideBodyInFirstPerson, v => GameSettings.HideBodyInFirstPerson = v),
     ];
 
     /// <summary>Indexes into <see cref="All"/> of the rows in one section, in draw order.</summary>

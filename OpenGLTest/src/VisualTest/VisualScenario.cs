@@ -324,6 +324,11 @@ public sealed class VisualScenario
                 Op = "creative",
                 On = !element.TryGetProperty("on", out var creativeOn) || creativeOn.GetBoolean(),
             },
+            "hidebody" => new VisualStep
+            {
+                Op = "hidebody",
+                On = !element.TryGetProperty("on", out var hideBodyOn) || hideBodyOn.GetBoolean(),
+            },
             "give" => new VisualStep
             {
                 Op = "give",

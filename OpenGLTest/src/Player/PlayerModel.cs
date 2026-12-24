@@ -1019,4 +1019,10 @@ public class PlayerModel
 
     public static readonly string[] FirstPersonParts =
         ["Torso", "UpperArmL", "UpperArmR", "ForearmL", "ForearmR", "ThighL", "ThighR", "ShinL", "ShinR"];
+
+    /// <summary>What first person draws with <see cref="UI.GameSettings.HideBodyInFirstPerson"/> on: the arms alone.</summary>
+    public static readonly string[] FirstPersonArms = ["UpperArmL", "UpperArmR", "ForearmL", "ForearmR"];
+
+    /// <summary>The body parts the player's own first-person view draws.</summary>
+    public static string[] FirstPersonPartsShown(bool hideBody) => hideBody ? FirstPersonArms : FirstPersonParts;
 }

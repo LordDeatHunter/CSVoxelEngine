@@ -36,6 +36,10 @@ of section cards (`SettingsLayout`, whose `HitAt` only hits the open tab's rows)
 a track with a knob, an options row steps back on its left arrow and forward on its right arrow, its value or its label
 (`SettingsLayout.OptionStep`), and a button row has one button (`ButtonRow`, saved after the press).
 
+**Hide Body in First Person** (Gameplay card, `GameSettings.HideBodyInFirstPerson`, off by default): the player's own
+first-person view draws only the arms and their armor (`PlayerModel.FirstPersonPartsShown`, read by
+`PlayerPasses.DrawPlayer`). The shadow, the water's reflection, the F5 view and other players keep the whole body.
+
 **Graphics presets.** The Graphics tab's Quality card holds the preset selector (Low, Medium, High, Ultra: the
 `GraphicsPresets` table in `Settings/`, one full `GraphicsOptions` per preset, High being the factory look) and Reset to
 Recommended. Picking a preset sets every Graphics-tab option; the selector shows the preset picked last

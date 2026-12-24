@@ -80,6 +80,10 @@ public static class GameSettings
     /// (singleplayer only).</summary>
     public static bool PauseInPanels { get; set; }
 
+    /// <summary>Whether first person shows only the player's arms, not the torso and legs. Shadows, reflections, the F5
+    /// view and other players keep the whole body.</summary>
+    public static bool HideBodyInFirstPerson { get; set; }
+
     // Map
     /// <summary>Whether the top-right minimap is round instead of square (the [M] map screen's toggle).</summary>
     public static bool MinimapRound { get; set; }
@@ -192,6 +196,7 @@ public static class GameSettings
         FieldOfView = 70f;
         SprintToggle = false;
         PauseInPanels = false;
+        HideBodyInFirstPerson = false;
         MinimapRound = false;
         ShowFps = true;
     }
@@ -250,6 +255,7 @@ public static class GameSettings
         if (dto.FieldOfView is { } fov) FieldOfView = Math.Clamp(fov, SettingsRows.FovMin, SettingsRows.FovMax);
         if (dto.SprintToggle is { } sprintToggle) SprintToggle = sprintToggle;
         if (dto.PauseInPanels is { } pauseInPanels) PauseInPanels = pauseInPanels;
+        if (dto.HideBodyInFirstPerson is { } hideBody) HideBodyInFirstPerson = hideBody;
         if (dto.MinimapRound is { } minimapRound) MinimapRound = minimapRound;
         if (dto.ShowFps is { } showFps) ShowFps = showFps;
         if (dto.HostPort is { } hostPort) HostPort = Math.Clamp(hostPort, ServerAddress.MinPort, ServerAddress.MaxPort);
@@ -308,6 +314,7 @@ public static class GameSettings
             FieldOfView = FieldOfView,
             SprintToggle = SprintToggle,
             PauseInPanels = PauseInPanels,
+            HideBodyInFirstPerson = HideBodyInFirstPerson,
             MinimapRound = MinimapRound,
             ShowFps = ShowFps,
             HostPort = HostPort,
@@ -365,6 +372,7 @@ public static class GameSettings
         public float? FieldOfView { get; set; }
         public bool? SprintToggle { get; set; }
         public bool? PauseInPanels { get; set; }
+        public bool? HideBodyInFirstPerson { get; set; }
         public bool? MinimapRound { get; set; }
         public bool? ShowFps { get; set; }
         public int? HostPort { get; set; }

@@ -208,8 +208,8 @@ internal sealed class PlayerPasses : IDisposable
 
     /// <summary>
     /// Draws the player body at the camera's feet, facing with the camera yaw. First person
-    /// draws everything but the head, shifted slightly back so the eye sits forward of the
-    /// chest; shoulder-surf draws the full body (head included) unshifted at the true feet.
+    /// draws everything but the head (or only the arms, <see cref="GameSettings.HideBodyInFirstPerson"/>), shifted
+    /// slightly back so the eye sits forward of the chest; shoulder-surf draws the full body (head included) unshifted at the true feet.
     /// The F5 glide uses one opaque shell sliding between those offsets while the head fades
     /// in on top, so no two shells ever coexist to z-fight. The shadow pass always draws the
     /// same body unshifted, head included.
@@ -240,7 +240,7 @@ internal sealed class PlayerPasses : IDisposable
         var light = _owner.LightAt(camera.Position);
         if (blend <= 0f)
         {
-            foreach (var part in PlayerModel.FirstPersonParts)
+            foreach (var part in PlayerModel.FirstPersonPartsShown(GameSettings.HideBodyInFirstPerson))
             {
                 var model = player.GetPartMatrix(part, camera.Position, bodyYaw, camera.Pitch,
                     player.FirstPersonBack);
