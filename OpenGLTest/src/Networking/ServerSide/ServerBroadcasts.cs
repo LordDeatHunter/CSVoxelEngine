@@ -96,6 +96,7 @@ internal sealed class ServerBroadcasts
         for (var i = 0; i < mobs.Count; i++)
         {
             if (mobs[i] is MagmaElemental marked) wormExtras += marked.Marks.Count;
+            if (mobs[i] is Galeraptor { Mark: not null }) wormExtras++;
             if (mobs[i] is not Sandworm worm) continue;
             wormExtras += worm.Chain.Count - 1;
             if (worm.SendsSurfacePoint) wormExtras++;
@@ -140,9 +141,8 @@ internal sealed class ServerBroadcasts
                 _ => 0,
             };
             // The item field is a goblin's torch count (and its dormant bit), a skeleton's role and outfit, a cave mob's tier (a crawler's
-            // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase or the id of the
-            // player a galeraptor carries (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects),
-            // a mob's own
+            // with the face it clings to above it), a wild animal's posture, the Skeleton King's phase or a galeraptor's
+            // phase (0 for the rest); every entry ends with a status-effect mask (NetEntity.Effects), a mob's own
             ushort itemField = mob switch
             {
                 Goblin goblin => goblin.NetItemField,
@@ -154,7 +154,7 @@ internal sealed class ServerBroadcasts
                 Pharaoh pharaoh => pharaoh.PackNet(),
                 CaveMob cave => (byte)cave.Tier,
                 Animal animal => animal.NetPosture,
-                Galeraptor { Carried: ServerPlayer held } => (ushort)held.Id,
+                Galeraptor raptor => raptor.PackNet(),
                 _ => 0,
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
@@ -163,6 +163,8 @@ internal sealed class ServerBroadcasts
             if (mob is MagmaElemental boss)
                 foreach (var mark in boss.Marks)
                     NetEntityCodec.Write(writer, NetMagmaMark.Pack(IdFor(mob), mark));
+            if (mob is Galeraptor { Mark: { } swept })
+                NetEntityCodec.Write(writer, NetRaptorMark.Pack(IdFor(mob), swept));
             if (mob is not Sandworm sandworm) continue;
             for (var s = 1; s < sandworm.Chain.Count; s++)
                 NetEntityCodec.Write(writer, new NetEntity(NetEntityKind.SandwormSegment, IdFor(mob), sandworm.Chain[s], 0f,

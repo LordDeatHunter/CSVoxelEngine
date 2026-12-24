@@ -4,6 +4,8 @@ using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using VoxelEngine.Effects.Sky;
+using VoxelEngine.Entities;
+using VoxelEngine.Entities.SkyMobs;
 using Silk.NET.Input;
 using VoxelEngine.Items;
 using VoxelEngine.UI.InventoryPanel;
@@ -570,6 +572,40 @@ public sealed class VisualScenarioTests
             """, "tour");
         Assert.Equal("cast", scenario.Steps[0].Op);
         Assert.Equal(["element/fire", "shape/projectile", "modifier/not_registered"], scenario.Steps[0].Parts);
+    }
+
+    [Fact]
+    public void AnAimStepLooksAtTheNearestLiveMobOfItsKind()
+    {
+        var scenario = VisualScenario.Parse(
+            """{ "steps": [{ "op": "aim" }, { "op": "aim", "entity": "galeraptor" }, { "op": "raptor", "attack": "gust" }] }""", "duel");
+        Assert.Null(scenario.Steps[0].Entity);
+        Assert.Equal("galeraptor", scenario.Steps[1].Entity);
+        // A swing is a timed tap that may walk meanwhile
+        var swing = VisualScenario.Parse("""{ "steps": [{ "op": "swing", "seconds": 0.4 }, { "op": "swing", "seconds": 0.3, "keys": ["A"] }] }""", "tap");
+        Assert.Empty(swing.Steps[0].Keys);
+        Assert.Equal([Key.A], swing.Steps[1].Keys);
+        Assert.Throws<InvalidOperationException>(() => VisualScenario.Parse("""{ "steps": [{ "op": "swing" }] }""", "bad"));
+        // A forced raptor attack names one of its four
+        Assert.True(Enum.TryParse<RaptorAttack>(scenario.Steps[2].Text, ignoreCase: true, out var forced) && forced == RaptorAttack.Gust);
+        Assert.Throws<InvalidOperationException>(() =>
+            VisualScenario.Parse("""{ "steps": [{ "op": "raptor", "attack": "carry" }] }""", "bad"));
+
+        TestContent.EnsureLoaded();
+        var eye = new Vector3(2f, 10f, -3f);
+        var near = new Cloudgolem(EntityRegistry.Require(Cloudgolem.EntityName), eye + new Vector3(2f, -1f, 1f), spawnIn: false);
+        var far = new Galeraptor(EntityRegistry.Require(Galeraptor.EntityName), eye + new Vector3(-6f, 4f, 5f), spawnIn: false);
+        Mob[] mobs = [far, near];
+
+        Assert.True(ScenarioAim.TryLookAt(eye, mobs, null, out var yaw, out var pitch));
+        Assert.True(Vector3.Distance(Vector3Utils.FromYawPitch(yaw, pitch), Vector3.Normalize(near.Position - eye)) < 1e-3f);
+        Assert.True(ScenarioAim.TryLookAt(eye, mobs, Galeraptor.EntityName, out yaw, out pitch));
+        Assert.True(Vector3.Distance(Vector3Utils.FromYawPitch(yaw, pitch), Vector3.Normalize(far.Position - eye)) < 1e-3f);
+
+        // The dead and the absent are not aimed at
+        far.TakeDamage(far.Health);
+        Assert.False(ScenarioAim.TryLookAt(eye, mobs, Galeraptor.EntityName, out _, out _));
+        Assert.False(ScenarioAim.TryLookAt(eye, [], null, out _, out _));
     }
 
     [Fact]

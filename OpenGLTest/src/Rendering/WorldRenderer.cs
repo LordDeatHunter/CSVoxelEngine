@@ -6,6 +6,7 @@ using VoxelEngine.Content.Shapes;
 using VoxelEngine.Entities;
 using VoxelEngine.Entities.CaveMobs;
 using VoxelEngine.Entities.Goblins;
+using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Slimes;
 using VoxelEngine.Entities.Taming;
 using VoxelEngine.Entities.Wildlife;
@@ -385,6 +386,8 @@ internal sealed class WorldRenderer
             if (mob is MagmaElemental elemental) MagmaGroundMarks.Collect(elemental, _groundMarks);
         foreach (var animal in _world.Wildlife)
             if (animal is Yeti yeti) YetiGroundMarks.Collect(yeti, _groundMarks);
+        foreach (var mob in _world.SkyMobs)
+            if (mob is Galeraptor raptor) RaptorGroundMarks.Collect(raptor, _groundMarks);
         if (_groundMarks.Count > 0)
             renderManager.GroundMarks?.Render(_groundMarks, Camera.GetViewProjection(), Camera.RenderEye, (float)Now);
 

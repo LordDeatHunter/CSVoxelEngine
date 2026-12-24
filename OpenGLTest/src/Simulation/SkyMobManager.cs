@@ -11,8 +11,9 @@ namespace VoxelEngine.Simulation;
 
 /// <summary>
 /// Owns the sky islands' mobs (<see cref="Galeraptor"/>s and <see cref="Cloudgolem"/>s): on the shared realm
-/// frame (<see cref="RealmMobManager{TMob}"/>) it bills a galeraptor's strike at its dive impact to every target
-/// still in reach and a golem's shockwave at its slam impact to every target inside it, and spawns new mobs
+/// frame (<see cref="RealmMobManager{TMob}"/>) it lands the galeraptors' attacks (<see cref="RaptorAttacks"/>: the
+/// turn one raptor per target holds, the rake, the feathers, the gust and the boulder) and bills a golem's shockwave
+/// at its slam impact to every target inside it, and spawns new mobs
 /// only on island tops (<see cref="MobSpawner.TryFindSkySpawn"/>) around a target standing in the sky band,
 /// scaled by the tier of the island zone they land in (<see cref="SkyDifficulty"/>: health, damage, pack size,
 /// and the golem only in the big zones); a galeraptor appears in the air over the island top. Every spawn is
@@ -22,6 +23,8 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
 {
     private readonly EntityType? _flyerType;
     private readonly EntityType? _bruteType;
+    private readonly RaptorAttacks? _raptors;
+    private ChunkManager? _chunks;
 
     /// <summary>
     /// Validates both kinds' content first, so a model missing a part, clip or event fails at startup
@@ -34,12 +37,25 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         if (bruteType != null) Cloudgolem.ValidateContent(bruteType);
         _flyerType = flyerType;
         _bruteType = bruteType;
+        // No raptor blow carries a lift: the galeraptor never raises a player
+        if (flyerType != null)
+            _raptors = new RaptorAttacks(
+                (raptor, target, damage, kind, knockback) => Strike(raptor, target, damage, kind, knockback, 0f),
+                (target, damage, kind, from, knockback, attacker) => Hit(target, damage, kind, from, knockback, 0f, attacker));
     }
+
+    private static readonly IReadOnlyList<ThrownProjectile> NoProjectiles = [];
+
+    /// <summary>The galeraptors' feathers in flight; drawn and mirrored like the player's own throws.</summary>
+    public IReadOnlyList<ThrownProjectile> Feathers => _raptors?.Feathers ?? NoProjectiles;
+
+    /// <summary>The galeraptors' boulders, in the talons and falling; drawn and mirrored like the player's own throws.</summary>
+    public IReadOnlyList<ThrownProjectile> Boulders => _raptors?.Boulders ?? NoProjectiles;
 
     /// <summary>The body height of the named kind (where a scenario or a ring spawn puts its center above
     /// the feet), or 0 for an unknown kind.</summary>
     public static float HeightOf(string kind) =>
-        string.Equals(kind, Galeraptor.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.GaleraptorHeight
+        string.Equals(kind, Galeraptor.EntityName, StringComparison.OrdinalIgnoreCase) ? GaleraptorConfig.Height
         : string.Equals(kind, Cloudgolem.EntityName, StringComparison.OrdinalIgnoreCase) ? MobConfig.CloudgolemHeight
         : 0f;
 
@@ -60,35 +76,44 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
     {
         if (chunks == null || targets == null) return;
 
+        _chunks = chunks;
+        _raptors?.BeginFrame(Mobs, deltaTime);
         UpdateMobs(deltaTime, chunks, drops, targets, debris, MobConfig.SkyDespawnRadiusBlocks);
+        _raptors?.UpdateFlying(deltaTime, chunks, targets);
         UpdateSpawning(deltaTime, chunks, targets);
     }
 
-    // A galeraptor's strike lands on every non-immune target whose chest is in reach at the dive's impact; a
-    // golem's shockwave on every non-immune target inside it at the slam's
+    /// <summary>The nearest galeraptor to <paramref name="victim"/> that is in no attack starts
+    /// <paramref name="attack"/> on it now, whatever its cooldowns say (a scenario or a viewer forcing one); false with
+    /// none free, or none that can.</summary>
+    public bool BeginRaptorAttack(RaptorAttack attack, IMobTarget victim, ChunkManager chunks)
+    {
+        Galeraptor? nearest = null;
+        foreach (var mob in Mobs)
+            if (mob is Galeraptor { IsEngaged: false, IsDying: false } raptor
+                && (nearest == null || Vector3.DistanceSquared(raptor.Position, victim.Eye)
+                    < Vector3.DistanceSquared(nearest.Position, victim.Eye)))
+                nearest = raptor;
+        return nearest != null && nearest.Begin(attack, victim, chunks);
+    }
+
+    // A galeraptor may start an attack on the target it picked only while no other raptor is attacking that target
+    /// <inheritdoc />
+    protected override int PickTarget(SkyMob mob, IReadOnlyList<IMobTarget> targets, float deltaTime, ChunkManager chunks)
+    {
+        var picked = base.PickTarget(mob, targets, deltaTime, chunks);
+        if (mob is Galeraptor raptor) _raptors?.GiveTurn(raptor, picked >= 0 ? targets[picked] : null);
+        return picked;
+    }
+
+    // A galeraptor's attacks land through RaptorAttacks; a golem's shockwave on every non-immune target inside it at
+    // the slam's impact
     /// <inheritdoc />
     protected override void Attack(SkyMob mob, IReadOnlyList<IMobTarget> targets)
     {
         if (mob is Galeraptor raptor)
         {
-            if (raptor.Carried is { } held)
-            {
-                // Hoist the held target skyward each frame; once high enough (or too long) the talons open
-                if (raptor.CarryDone(FrameDelta)) raptor.Release();
-                else held.TakeHit(0, HitKind.Area, Vector3.Zero, 0f, MobConfig.GaleraptorCarryLiftSpeed, raptor.Type.DisplayName);
-                return;
-            }
-
-            if (!raptor.TryTakeDiveImpact()) return;
-            for (var t = 0; t < targets.Count; t++)
-            {
-                var target = targets[t];
-                if (target.IsImmune || !Galeraptor.InDiveReach(raptor.Position, target.Eye)) continue;
-                Strike(raptor, target, raptor.DiveDamage, HitKind.Melee, MobConfig.GaleraptorKnockbackSpeed,
-                    MobConfig.GaleraptorKnockbackLift);
-                raptor.Grab(target);
-                break;
-            }
+            if (_chunks != null) _raptors?.Land(raptor, targets, _chunks);
             return;
         }
 
@@ -104,7 +129,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
 
     /// <inheritdoc />
     protected override float ShoveSpeedOf(SkyMob mob) =>
-        mob is Cloudgolem ? MobConfig.CloudgolemShoveSpeed : MobConfig.GaleraptorShoveSpeed;
+        mob is Cloudgolem ? MobConfig.CloudgolemShoveSpeed : GaleraptorConfig.ShoveSpeed;
 
     // Each turn of the shared timer tries the ring round the next target in turn, and only a target standing
     // in the sky band is searched around.
@@ -151,7 +176,7 @@ public sealed class SkyMobManager : RealmMobManager<SkyMob>
         if (_flyerType == null) return;
         var lift = MathUtils.Lerp(MobConfig.SkyFlyerSpawnLiftMin, MobConfig.SkyFlyerSpawnLiftMax, Random.Shared.NextSingle());
         var center = new Vector3(x + 0.5f, y + 1 + lift, z + 0.5f);
-        if (OpenAirAbove(chunks, x, y, z, center.Y + MobConfig.GaleraptorHeight * 0.5f))
+        if (OpenAirAbove(chunks, x, y, z, center.Y + GaleraptorConfig.Height * 0.5f))
             Spawn(kind, center)?.RollChampion(Random.Shared);
     }
 

@@ -236,7 +236,9 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         SpawnPlaces.cs         # judges a player's places from a few worldgen columns and cells round them
         SpawnBoostClock.cs     # GL-free: per player, the place rejudged each second and a timer per row; the turns due under headroom
         WildlifeBoosts.cs      # the wild animals' boost turns: schools in the ring's water, groups on ground their land rules give
-      SkyMobManager.cs         # the sky mobs: the galeraptor's strike at its dive impact, the golem's shockwave at its
+      RaptorAttacks.cs         # what the galeraptors' attacks do: turns, the rake, feather fan, gust (no stacking), the
+                               #   rock in the talons and its fall
+      SkyMobManager.cs         # the sky mobs: the galeraptors' attacks (RaptorAttacks), the golem's shockwave at its
                                #   slam impact, the sky-band ring spawn on island tops (tier-scaled packs, big-zone golems)
       SandwormGround.cs        # what the worm reads of the ground: the surface height, sand or not, desert or not
       SandwormManager.cs       # the sandworm boss: one at a time, summoned (by a dragonfly wing), hunts, bites, loot, retreat; client mirrors
@@ -568,6 +570,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
       VisualCapture.cs         # reads the finished frame back from the GPU and writes it as a PNG
       IScenarioUi.cs           # what a scenario may do to the live UI (panel, tab, search, row, hover, spell builder, codex, waystone, forge, chat, menu)
       VisualDirector.cs        # runs a VisualScenario inside the live game
+      ScenarioAim.cs           # GL-free: the look that faces the nearest live mob (the aim op)
       ScenarioChannel.cs       # a scenario's channel op: the right button held while the look sweeps, frames saved in a row
       VisualScenario.cs        # a scripted in-game run:
                                #   teleport/look/wait/walk/mine/place/fly/give/spawn/grow/damage/effect/screenshot

@@ -1,0 +1,11 @@
+{
+  // The rock a galeraptor fetches from an island and drops on a marked spot (RaptorAttacks): never held or dropped,
+  // only carried in its talons and flown as a mob missile; the marked disc does the damage where it comes down. It is
+  // drawn as a big cobblestone cube (throwSize). The sprite only shows in the creative catalog: it reuses the stone
+  // pebble's placeholder (USER_TODO.md).
+  "name": "Sky Boulder",
+  "texture": "assets/textures/items/stone_pebble.png",
+  "throwBlock": "block/cobblestone",
+  "throwSize": 1.0,
+  "throwDamage": 0
+}

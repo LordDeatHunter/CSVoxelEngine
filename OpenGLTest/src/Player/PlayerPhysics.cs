@@ -32,6 +32,15 @@ internal sealed class PlayerPhysics
     public const float PlayerRadius = 0.30f;
     // How fast a mob knockback shove decays; larger stops the slide sooner.
     private const float KnockbackDamping = 6f;
+
+    /// <summary>The knockback speed whose decaying shove slides a standing player <paramref name="blocks"/> along the
+    /// ground before it dies out (a wall or the player's own steps aside): a mob that must not push a player past an
+    /// edge asks for the speed of the distance it may (<c>GustPush</c>).</summary>
+    public static float KnockbackSpeedFor(float blocks) => MathF.Max(0f, blocks) * KnockbackDamping;
+
+    /// <summary>How far a horizontal knockback of <paramref name="speed"/> slides a body before it has died away: the
+    /// inverse of <see cref="KnockbackSpeedFor"/>.</summary>
+    public static float KnockbackBlocksFor(float speed) => MathF.Max(0f, speed) / KnockbackDamping;
     private const float GroundMinResponse = 0.02f;
     private const float GroundSlideScale = 10f;
     private const float AirAccelRate = 6f;

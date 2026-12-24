@@ -9,6 +9,7 @@ using VoxelEngine.Content;
 using VoxelEngine.Content.Spells;
 using VoxelEngine.Content.StatusEffects;
 using VoxelEngine.Entities;
+using VoxelEngine.Entities.SkyMobs;
 using VoxelEngine.Entities.Wildlife;
 using VoxelEngine.Interaction;
 using VoxelEngine.Items;
@@ -95,6 +96,16 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 world.LeftClick.UpdateBlockBreaking(deltaTime, isHolding: true);
                 FrameProfiler.End(ProfileSection.Breaking);
                 TickTimed(deltaTime, step, "mine");
+                break;
+
+            case "swing":
+                // One tap: the button is down for the step's first frame only, so a blade swings (a hold would raise
+                // it for its heavy blow) and the swing lands while the step runs on
+                _keys.ReleaseAll();
+                _keys.Press(step.Keys);
+                world.Update(deltaTime, _keys);
+                world.LeftClick.UpdateBlockBreaking(deltaTime, isHolding: _timeLeft <= 0f);
+                TickTimed(deltaTime, step, "swing");
                 break;
 
             case "place":
@@ -272,6 +283,21 @@ public sealed class VisualDirector(VisualScenario scenario, World world, IScenar
                 if (!world.MakeChampionNear(step.Pos!.Value, trait))
                     throw new InvalidOperationException($"Step {_step + 1} (champion) found no live mob.");
                 Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} champion {trait} near {step.Pos}");
+                Advance();
+                break;
+
+            case "aim":
+                // The view turns onto the nearest live mob (of the named kind); with none in the world it stays
+                if (ScenarioAim.TryLookAt(world.Camera.Position, world.Mobs, step.Entity, out var aimYaw, out var aimPitch))
+                    world.Camera.TestTeleport(world.Camera.Position, aimYaw, aimPitch);
+                Advance();
+                break;
+
+            case "raptor":
+                // The nearest galeraptor that is free starts the named attack on the player now
+                var attack = Enum.Parse<RaptorAttack>(step.Text!, ignoreCase: true);
+                var started = world.BeginRaptorAttack(attack);
+                Log.WriteLine($"[visual] {_step + 1}/{scenario.Steps.Count} raptor {attack}: {(started ? "started" : "no free galeraptor")}");
                 Advance();
                 break;
 

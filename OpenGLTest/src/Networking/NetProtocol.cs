@@ -574,8 +574,12 @@ public static class NetFraming
     /// station snapshot carries each pyramid's record (conquered, woken sarcophagi, trap states) and the mummy and the
     /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.
     /// 158: the vulture and the giant scarab (<see cref="NetEntityKind.Vulture"/>, <see cref="NetEntityKind.GiantScarab"/>)
-    /// join the animals; an older peer would not know their kinds.</summary>
-    public const int ProtocolVersion = 158;
+    /// join the animals; an older peer would not know their kinds.
+    /// 159: the galeraptor's duel. A <see cref="NetEntityKind.Galeraptor"/> entry's item field is its phase
+    /// (<c>RaptorPhase</c>) instead of the id of a carried player (it carries nobody now), and its live ground mark
+    /// follows it as a <see cref="NetEntityKind.RaptorMark"/> entry (<see cref="NetRaptorMark"/>); an older peer would
+    /// misplay its clips and take the mark for an unknown entity.</summary>
+    public const int ProtocolVersion = 159;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

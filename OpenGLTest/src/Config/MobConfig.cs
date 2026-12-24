@@ -402,7 +402,7 @@ public static class MobConfig
     // Embers a bolt in flight sheds per second (cosmetic, never on a server)
     public const float HellBoltEmbersPerSecond = 30f;
 
-    // --- Sky mobs (SkyMobManager, Galeraptor, Cloudgolem) ---
+    // --- Sky mobs (SkyMobManager, Cloudgolem; the galeraptor's own tuning is GaleraptorConfig) ---
     // Both live only on the sky islands (MobSpawner.TryFindSkySpawn): a ring around a player standing in
     // the sky band, each try scanning a column down from near the player's feet for an island top (solid
     // ground in the band under two clear dry cells, inside an island zone, no torch light). The zone's
@@ -424,46 +424,6 @@ public static class MobConfig
     public const float SkyFlyerSpawnLiftMin = 6f;
     public const float SkyFlyerSpawnLiftMax = 14f;
     public const float SkyDespawnRadiusBlocks = 100f;
-
-    // The galeraptor: a diving flyer (FlightTuning below). It hovers GaleraptorHoverMin..MaxBlocks above
-    // its target's eye and, off its cooldown with a clear line within GaleraptorDiveRangeBlocks
-    // horizontally, plays its dive clip, stooping at the chest at GaleraptorDiveSpeedFactor of its flight;
-    // the strike lands at the clip's "impact" event only on a target whose chest is then within
-    // GaleraptorDiveReach of its body, then it climbs back to its hover. A fresh one waits
-    // GaleraptorFirstDiveDelaySeconds before its first dive. It notices a target only within
-    // GaleraptorNoticeRadiusBlocks (shorter than the shared notice range: in the open sky nothing blocks its view).
-    public const float GaleraptorNoticeRadiusBlocks = 12f;
-    public const float GaleraptorHeight = 0.9f;
-    public const float GaleraptorHalfExtent = 0.45f;
-    public const float GaleraptorCruiseSpeed = 6f;
-    public const float GaleraptorVerticalSpeed = 5f;
-    public const float GaleraptorAcceleration = 5f;
-    public const float GaleraptorHoverMinBlocks = 3f;
-    public const float GaleraptorHoverMaxBlocks = 5f;
-    public const float GaleraptorMinClearanceBlocks = 0.5f;
-    public const float GaleraptorBobBlocks = 0.25f;
-    public const float GaleraptorBobHz = 0.6f;
-    public const float GaleraptorDiveRangeBlocks = 3f;
-    public const float GaleraptorDiveSpeedFactor = 2.2f;
-    public const float GaleraptorDiveReach = 1.8f;
-    public const float GaleraptorFirstDiveDelaySeconds = 3f;
-    public const float GaleraptorDiveCooldownSeconds = 4.5f;
-    public const int GaleraptorDiveDamage = 76;
-    public const float GaleraptorKnockbackSpeed = 5f;
-    public const float GaleraptorKnockbackLift = 2f;
-
-    /// <summary>How high above where it was grabbed a carried target is lifted before the raptor drops it.</summary>
-    public const float GaleraptorCarryHeightBlocks = 24f;
-    /// <summary>The upward speed the talons give a carried target each frame.</summary>
-    public const float GaleraptorCarryLiftSpeed = 9f;
-    /// <summary>The longest a raptor holds on before letting go regardless of height.</summary>
-    public const float GaleraptorCarryMaxSeconds = 6f;
-    /// <summary>How far above a carried target's eye the raptor's feet (its model's base) ride: the carry clip reaches
-    /// the talons about a tenth of a block lower, onto the crown of the head, so the bird sits on the head with the
-    /// player hanging beneath it and its body stays clear of a first-person camera looking up.</summary>
-    public const float GaleraptorCarryFeetAboveEyeBlocks = 0.28f;
-    // How hard a player shoves a galeraptor touching the ground (a dive that bottoms out); in the air never
-    public const float GaleraptorShoveSpeed = 3.5f;
 
     // The cloud golem: a slow, very tough bruiser, harder than a first-layer hellbrute. In
     // CloudgolemSlamTriggerReach and off its cooldown it plays its slam clip; at the clip's "impact" event

@@ -1,0 +1,8 @@
+{
+  // One of the long flight feathers a galeraptor's volley throws (RaptorAttacks): never held or dropped, only flown as
+  // a mob missile that hurts whoever it touches, point first. It takes the feather's own sprite, unchanged.
+  "name": "Galeraptor Quill",
+  "texture": "assets/textures/items/feather.png",
+  "throwAligned": true,
+  "throwDamage": 0
+}

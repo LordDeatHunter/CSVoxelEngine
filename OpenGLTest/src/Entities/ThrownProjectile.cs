@@ -227,7 +227,8 @@ public sealed class ThrownProjectile
     }
 
     /// <summary>A client's mirror of a server projectile takes the newest snapshot's position and velocity and flies on
-    /// from there until the next one; its flight clock restarts, since only the server's ends it.</summary>
+    /// from there until the next one; its flight clock restarts, since only the server's ends it. A load a mob hauls
+    /// (a galeraptor's boulder) is held to its carrier the same way.</summary>
     internal void MirrorSetState(Vector3 position, Vector3 velocity)
     {
         Position = position;
