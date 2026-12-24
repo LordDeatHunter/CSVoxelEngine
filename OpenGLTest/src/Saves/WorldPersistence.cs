@@ -627,7 +627,9 @@ internal sealed class WorldPersistence
             + _world.Towers.Restore(saved.Towers) + _world.Stumps.Restore(saved.Stumps) + _world.IngotPiles.Restore(saved.IngotPiles)
             + _world.StandingCrucibles.Restore(saved.StandingCrucibles) + _world.Saplings.Restore(saved.Saplings)
             + _world.Works.Restore(saved.ArcanaWorks) + _world.Pyramids.Restore(saved.Pyramids)
-            + _world.CharcoalPiles.Restore(saved.CharcoalPiles);
+            + _world.CharcoalPiles.Restore(saved.CharcoalPiles)
+            + Simulation.Fire.FireSaves.Restore(_world.Fires, saved.BlockFires);
+        _world.Fires.SpreadEnabled = !saved.FireSpreadOff;
         _world.Dens?.Restore(saved.Dens);
         _world.Igloos?.Restore(saved.Igloos);
         _world.TempWebs.Restore(saved.TempWebs);
@@ -666,6 +668,8 @@ internal sealed class WorldPersistence
             ArcanaWorks = _world.Works.Capture(),
             Pyramids = _world.Pyramids.Capture(),
             CharcoalPiles = _world.CharcoalPiles.Capture(),
+            BlockFires = Simulation.Fire.FireSaves.Capture(_world.Fires),
+            FireSpreadOff = !_world.Fires.SpreadEnabled,
         };
         _world.Smithing.Capture(data);
         _saveStore.EnqueueFile(StationSaveCodec.FileName, StationSaveCodec.ToBytes(data));

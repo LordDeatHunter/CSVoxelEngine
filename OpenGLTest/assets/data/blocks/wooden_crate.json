@@ -1,4 +1,6 @@
 {
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
   // A supply crate left in the caves (WorldGen/Caves/CaveCrates, the outposts and the mineshafts). Mined like planks,
   // never shattered: a punch or a swing only chips it, an axe is quick. Breaking it spills loot/wooden_crate.json
   // (food, rope, torches, bandages and a plank or two), never the crate. The state byte holds the facing and the

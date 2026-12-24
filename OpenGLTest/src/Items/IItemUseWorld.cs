@@ -86,6 +86,17 @@ public interface IItemUseWorld
     /// <summary>Lights the campfire entity; false when there is none to light.</summary>
     bool IgniteCampfire(int x, int y, int z);
 
+    /// <summary>Whether a block of this id catches fire and burns away (its <c>flammable</c> data).</summary>
+    bool BurnsBlock(ushort id);
+
+    /// <summary>Whether a strike at the block in the cell could light it: it is not burning already and nothing with
+    /// fire rules of its own owns it (a lit charcoal pile's log). Reads only, so a client finds the same target.</summary>
+    bool CanStrikeFire(int x, int y, int z);
+
+    /// <summary>A caught strike at the block in the cell on the face with outward <paramref name="normal"/>: it catches
+    /// fire if it burns, else a small flame sits on that face for a few seconds. False when nothing was lit.</summary>
+    bool StrikeFire(int x, int y, int z, Vector3 normal);
+
     /// <summary>Whether this cell belongs to a kiln structure that is unlit and holds fuel, or to a bloomery that is
     /// unlit and holds ore and fuel, so a strike would light it. Any cell of the structure answers for the whole.</summary>
     bool CanIgniteKiln(int x, int y, int z);

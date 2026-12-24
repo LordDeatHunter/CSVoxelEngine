@@ -111,6 +111,24 @@ public sealed class StationSaveData
     /// <summary>The lit log piles smoldering into charcoal (<see cref="Simulation.Charcoal.CharcoalPileManager"/>).</summary>
     public List<CharcoalPileData>? CharcoalPiles { get; set; }
 
+    /// <summary>The blocks on fire (<see cref="Simulation.Fire.BlockFireManager"/>).</summary>
+    public List<BlockFireData>? BlockFires { get; set; }
+
+    /// <summary>Whether <c>/firespread off</c> was set for this world (fire spreads by default).</summary>
+    public bool FireSpreadOff { get; set; }
+
+    /// <summary>One burning cell: its clocks, how far its fire may still spread, whether a spell lit it, and the
+    /// struck face of a strike's small flame on a block that does not burn (null for a burning block).</summary>
+    public sealed class BlockFireData
+    {
+        public int[]? Cell { get; set; }
+        public float Elapsed { get; set; }
+        public float Duration { get; set; }
+        public int Vigor { get; set; }
+        public bool Tame { get; set; }
+        public int? Face { get; set; }
+    }
+
     /// <summary>One lit log pile, keyed by the cell it was lit at: its log cells as flat x, y, z triples (the lit cell
     /// first), whether it burns, and its clocks.</summary>
     public sealed class CharcoalPileData

@@ -1,4 +1,6 @@
 {
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
   // An open crate of raw silver ore, what the miners of an abandoned outpost dug and never hauled out (OutpostCrates; a
   // mineshaft holds a few too). Mined like planks; breaking it spills the ore and a plank (loot/ore_crate_silver.json),
   // never the crate. The state byte is its stage: 0 heaped (models/block/ore_crate.json), 1 filled to the rim

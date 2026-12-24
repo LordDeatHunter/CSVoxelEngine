@@ -78,6 +78,14 @@ internal sealed class FormWorld
     public int React(Vector3 cell, StatusEffectBlockAction actions) =>
         _blocks.ApplyAt(cell, SpellConfig.ImpactReachBlocks, actions);
 
+    /// <summary>Puts out the block fires around <paramref name="cell"/> (water and frost do); returns how many.</summary>
+    public int Douse(Vector3 cell)
+    {
+        const int reach = SpellConfig.ImpactReachBlocks;
+        int x = MathUtils.FloorToInt(cell.X), y = MathUtils.FloorToInt(cell.Y), z = MathUtils.FloorToInt(cell.Z);
+        return _world.Fires.Extinguish(x - reach, y - reach, z - reach, x + reach, y + reach, z + reach);
+    }
+
     /// <summary>A landing at <paramref name="at"/>: the impact sound (at most one per gap) and the cast's impact
     /// sprite and sparks, <paramref name="size"/> blocks across.</summary>
     public void Impact(FormCast cast, Vector3 at, float size = 1f)

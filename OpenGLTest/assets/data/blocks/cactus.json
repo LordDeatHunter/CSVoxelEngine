@@ -1,4 +1,5 @@
 {
+  "flammable": false,
   "name": "Cactus",
   "model": {
     "parent": "block/cube_column",

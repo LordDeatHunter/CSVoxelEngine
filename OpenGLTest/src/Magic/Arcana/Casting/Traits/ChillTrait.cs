@@ -4,7 +4,8 @@ using VoxelEngine.Status;
 namespace VoxelEngine.Magic.Arcana.Casting.Traits;
 
 /// <summary>Chill: slows a mob with frostburn for longer the stronger it is; from
-/// <see cref="CircleCastConfig.ChillFreezeStrength"/> it also freezes the still water it touches.</summary>
+/// <see cref="CircleCastConfig.ChillFreezeStrength"/> it also freezes the still water it touches. Whatever its
+/// strength it puts out the block fires where it lands.</summary>
 internal sealed class ChillTrait : ISpellTrait
 {
     /// <summary>The status effect a chill leaves.</summary>
@@ -17,6 +18,7 @@ internal sealed class ChillTrait : ISpellTrait
 
     public void OnCell(in TraitTouch touch)
     {
+        touch.Cast.World.Douse(touch.Cell);
         if (touch.Strength >= CircleCastConfig.ChillFreezeStrength)
             touch.Cast.World.React(touch.Cell, StatusEffectBlockAction.Freeze);
     }

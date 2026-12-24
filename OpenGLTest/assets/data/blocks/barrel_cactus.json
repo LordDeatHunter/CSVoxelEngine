@@ -1,4 +1,5 @@
 {
+  "flammable": false,
   // A squat ribbed barrel cactus with a crown of yellow flowers, in the lively desert (DesertFloraGenerator). The hitbox
   // is the model's one body box (models/block/barrel_cactus.json) over 16.
   "name": "Barrel Cactus",

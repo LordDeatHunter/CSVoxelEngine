@@ -165,10 +165,11 @@ public sealed record BlockType
     internal static ushort[] HardensToById = new ushort[256];
     internal static ushort[] HardensTouchingById = new ushort[256];
 
-    // Status-effect block interaction (StatusEffectBlockRule): whether an igniting effect burns
-    // the block away, the solid a freezing effect turns a fluid source into, and the fluid a
+    // Fire and the status-effect block interaction (StatusEffectBlockRule): whether a block burns and how
+    // (BlockFireManager), the solid a freezing effect turns a fluid source into, and the fluid a
     // thawing effect melts a block back into. Zero means the block never freezes or melts.
     internal static bool[] FlammableById = new bool[256];
+    internal static BurnProfile?[] BurnById = new BurnProfile?[256];
     internal static ushort[] FreezesToById = new ushort[256];
     internal static ushort[] MeltsToById = new ushort[256];
     // How many cells over a block water stays hot (HotWater); zero for every block that heats nothing
@@ -857,8 +858,11 @@ public sealed record BlockType
     /// <summary>Fluid block id whose contact hardens this one; 0 when it never hardens.</summary>
     public ushort HardensTouchingId { get; internal set; }
 
-    /// <summary>Whether an igniting status effect burns this block away to air, dropping nothing.</summary>
-    public bool Flammable { get; init; }
+    /// <summary>How this block burns, or null when it never does (<see cref="BurnRules"/>).</summary>
+    public BurnProfile? Burn { get; init; }
+
+    /// <summary>Whether this block catches fire and burns away.</summary>
+    public bool Flammable => Burn != null;
 
     /// <summary>The entity that sleeps on this block, a dungeon's bedroll (<c>DungeonSleepers</c>), or null.</summary>
     public string? SleeperEntity { get; init; }

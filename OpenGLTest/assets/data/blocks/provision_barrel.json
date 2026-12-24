@@ -1,4 +1,6 @@
 {
+  // Burns as wood; what it holds drops first
+  "flammable": { "spills": true },
   // A barrel of provisions (loot/provision_barrel.json: bread, fruit, cooked meat, salt and flour). Mined like the
   // crates and placed by the same worldgen; round in plan (models/block/barrel.json), so it needs no facing.
   "name": "Provision Barrel",

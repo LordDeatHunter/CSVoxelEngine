@@ -6,7 +6,7 @@
   "facing": "horizontal",
   "hardness": 2,
   "sfx": "hit_wood",
-  "flammable": true,
+  "flammable": { "kindling": true },
   "castsAO": false,
   "occludes": false,
   "collidesByHitbox": true,
