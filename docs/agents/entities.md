@@ -7,7 +7,7 @@ The mob base, shared mob rules, the slime and the goblin.
 Entities (mobs) are data-driven like blocks: `assets/data/entities/<name>.json` gives a display
 `name`, an `hp` pool (optional: an entity with none has no health pool, `EntityType.MaxHealth` 0,
 and the `Mob` constructor refuses it), an optional `loot` table rolled on death, an optional `lavaProof`
-(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
+(`EntityType.LavaProof`: lava never burns it, read by `Mob.UpdateHazards`; the scorchback, the fire salamander, the fire wisp), an optional `weakTo` list of status effects that bite it `MobConfig.WeaknessDamageFactor` times as hard (`EntityType.WeakTo`, read by `Mob`'s effect tick; names checked against the loaded effects like `immune`; the mummy's and the pharaoh's `burning`), an optional `ambient` (`EntityType.Ambient`, `Mob.IsAmbient`: pure ambience, see "Critters"; refused with a `loot` table), an optional `miniboss` (`EntityType.IsMiniboss`, see "Minibosses" below), an optional `platform`
 (`EntityType.IsPlatform`, `Mob.IsPlatform` while it lives: a player stands on top of its body box and lands there softly, see "Sky jellyfish"), an optional `emissive`
 strength (`EntityType.Emissive`: the skin glows where its required mask `assets/textures/entities_emissive/<model file
 name>.png`, the skin's size, says - molten veins, eyes, crystals; `EntityLoader.ParseEmissive`, refused on `variants`;

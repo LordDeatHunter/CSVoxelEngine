@@ -244,6 +244,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
                                #   (spore), the magmaborn's burning blow, the spiders' venom bite, the scorpion's pinch
                                #   and sting, loot, despawn, the ring spawn by cave biome, roll and tier, the rare night
                                #   spider on the surface and the desert's scorpions; the volcano dungeon's kinds and bolts
+        CaveSurfaceSpawns.cs   # the cave mobs that come up to the surface, each on its own timer under the natural cap:
+                               #   the night spider, the desert's scorpions and the desert's night mummies
         VolcanoShaftSpawns.cs  # who spawns in a volcano's dungeon: InComplex, a hall's guards by post and tier, the hall a
                                #   target rouses
         VolcanoGarrisons.cs    # which halls have been roused and how long each stays quiet
@@ -252,6 +254,14 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoRockfall.cs     # the boss's boulders and bombs in flight: launched on a solved arc, gone when their mark lands
       TntManager.cs            # owns the live primed TNT: spawns cubes where firestarter
                                #   strikes and blasts light TNT, ticks their fuses
+      Pyramids/                # the desert pyramids' living side, namespace VoxelEngine.Simulation.Pyramids (see "Desert
+                               #   pyramids" in layers-and-structures.md)
+        PyramidManager.cs      # a record per visited pyramid; raises the pharaoh, wakes sarcophagi, runs the traps,
+                               #   conquers on the pharaoh's death; the site lock (IsLocked); saves and the client's boxes
+        PyramidRecord.cs       # what a world remembers of a pyramid: conquered, risen sarcophagi, sprung traps
+        PyramidTraps.cs        # one pyramid's traps on the authoritative side: dart, spike, crumble, sand, boulder, each
+                               #   with a tell, set off by a player's step, hurting mobs too; the darts in flight
+        PyramidMobRules.cs     # GL-free: when the desert's surface mummies spawn (night) and sink (day, outside a pyramid)
       Tower/                   # the battle tower's simulation, namespace VoxelEngine.Simulation.Tower
         SkeletonManager.cs     # the skeletons: forced spawn only (Spawn(position), under the hard cap), the rake at
                                #   its impact, the arrows (MobMissiles), loot, despawn, client mirrors; no ring spawn; reports a
@@ -642,6 +652,27 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Saves, Simulation, Status, UI, Vis
         VolcanoArenaZone.cs    # what a column of the arena is: lava, core, span, ring, wing, shore, ramp, gallery
         VolcanoCell.cs         # what an owned cell is stamped as: rock kinds, lava, air, chest, slab, wall, lights, chain
         VolcanoStamp.cs        # normal/probe post-strata owned volume writes and state reset
+      Pyramids/                # the desert pyramids (see "Desert pyramids" in layers-and-structures.md); namespace
+                               #   VoxelEngine.WorldGen.Pyramids
+        PyramidPlacement.cs    # one hashed candidate per cell, the cached site verdict, SitesNear, the exclusion box
+        PyramidSite.cs         # an accepted site: center, base, half-width, steps, entrance face, sunk side, the local
+                               #   frame (ToLocal/ToWorld), its layout and features
+        PyramidShape.cs        # the stepped mass, the dune bank and the portico, and the column heights the far LOD reads
+        PyramidCells.cs        # the one cell function the chunk stamp and every point query share; links, stairs, seals,
+                               #   plugs, the crypt shell; the stamp narrowed to the rooms and links that reach a chunk
+        PyramidLayout.cs       # the dungeon: rooms, links, the main path
+        PyramidLayoutBuilder.cs # the dungeon from the site's hash: a spanning tree over the levels, loops, the crypt,
+                               #   room kinds dealt main path first, the plugged side tombs and the hidden niche
+        PyramidRoom.cs         # one room: kind, level, grid cell, interior box, floor, the room frame (ToRoom)
+        PyramidRoomKind.cs     # the room kinds
+        PyramidRoomCells.cs    # what each room kind holds, in the room's own frame (pillars, sarcophagi, sand, the pit,
+                               #   the throne, the traps' blocks, chests)
+        PyramidLink.cs         # one join of two rooms
+        PyramidLinkKind.cs     # door, stair, hidden (false wall), sealed (the treasury), plugged (cracked bricks)
+        PyramidStair.cs        # the spiral stair round a pillar between two levels
+        PyramidFeatures.cs     # the places the living side needs: sarcophagi, the throne, the seal cells, a room by cell
+        PyramidSarcophagus.cs  # a sarcophagus with a mummy: room, stand cell, yaw, in the burial chamber
+        PyramidPalette.cs      # the blocks a pyramid is built of, resolved once after content loads
       Ocean/                   # generated Dynamic ocean rock and water-closed habitat floors; namespace VoxelEngine.WorldGen.Ocean
         ArchipelagoShelf.cs    # the Dynamic shallow floor under archipelago ellipses (Lift, Weight, TopAt, PastRim)
         OceanHabitatField.cs   # four-corner generated warmth interpolation, fill admission and explicit-input labels

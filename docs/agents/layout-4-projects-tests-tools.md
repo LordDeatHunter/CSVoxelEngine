@@ -130,6 +130,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   footholds, the wire stance, the cave spawn share, the venom bite, the slowing web;
                                #   the scorpion's sting, pinch, venom spit and desert-only spawns; a stuck crawler's
                                #   leap and path, every path step a crawler move, the leap's arc (CrawlerNavigationTests)
+    PyramidMobs/               # the mummy's rise, lunge, fire weakness and dawn sinking; the pharaoh's seat, rise, combo,
+                               #   summons, curse, stagger, mask phase, scaling and boss bar
     TowerMobs/                 # the skeleton's contract, bow band and line of sight, melee, undead, the ambient rattle's timer and range gate; the
                                #   Skeleton King's contract, leash, shockwave and volley fan, its brain's phases and choices
     Sandworms/                 # the sandworm's chain, brain and pose, its melee through the real punch path
@@ -230,6 +232,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   a result waiting for its collect item, sweep, save, wire; the pool station (PoolStationTests)
     Chests/                    # chests, tower chests, the underground ruin chests' cave biome tables (CaveChestTests) and
                                #   the lid: open while viewed, the wobble, the model's facing, no chunk quads (ChestLidTests)
+    Pyramids/                  # the pyramid manager: lock and conquest, saves, traps hurting mobs, sarcophagi waking,
+                               #   natural spawns refused inside (PyramidManagerTests)
     Tower/                     # the skeleton manager: forced spawn and the hard cap, no natural spawn, rake, arrows,
                                #   despawn reports; the floor locks (TowerRulesTests, SkeletonPileManagerTests,
                                #   TowerBlockWriterTests, TowerManagerTests, TowerManagerSaveTests: stations.json); the
@@ -353,6 +357,9 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   shaft roped to its floor and never walling its hall, stamp equals point query), the sky
                                #   citadels (Citadels/SkyCitadelTests: keep and towers in reach, the slope, a walkable deck
                                #   with head room, the vault, stamp equals point query) (mirrors src/WorldGen/Structures)
+    Pyramids/                  # PyramidLayoutTests: the main path open, every room reachable, the treasury behind the seal,
+                               #   sealed rooms behind one layer of mineable plug, purity, mobs on floor, one retort, the
+                               #   chunk stamp equal to the point query across every seam
     Trees/                     # the tree growth engine, flat over src's Trees/Shape, Logics and Features
     Volcanoes/                 # pure Charred classifier, cone/caldera/deep-shaft/chamber geometry and content/profile controls;
                                #   real cave-lake fluid rejection/cache lifecycle
@@ -429,6 +436,12 @@ tools/                                # asset generators: models, animation clip
                                       #   retort), yeti fur and claw, mummy wrap, pharaoh's khopesh and mask; USER_TODO.md; --check
   generate-progression-block-tiles.py # deterministic placeholder frostburn_ore, igloo and pyramid tiles (bricks, carved
                                       #   signs, floor, pillar, sarcophagus faces, traps); USER_TODO.md; --check
+  generate-pyramid-trap-tiles.py      # the pyramid's trap and door tiles (pressure plate, cracked tiles, false wall, sand
+                                      #   hatch, seal, armed spikes) from its brick and tile art; USER_TODO.md
+  generate-pyramid-cracked-bricks.py  # pyramid_bricks_cracked, the mineable plug: the bricks with two hairline cracks;
+                                      #   USER_TODO.md
+  generate-pyramid-map-icon.py        # the pyramid's map mark icon (ui/map/pyramid.png); USER_TODO.md
+  generate-pharaohs-khopesh.py        # the Pharaoh's Khopesh item sprite after the model's blade; USER_TODO.md
   generate-cave-mob-models.py         # deterministic shardling, sporeling and magmaborn .bbmodels (humanoid rigs, clips) and
                                       #   palette skins, on the hell script's machinery; listed in USER_TODO.md; --check
   generate-magma-elemental-clips.py   # writes the Magma Elemental's fight clips into its .bbmodel (re-runnable)
