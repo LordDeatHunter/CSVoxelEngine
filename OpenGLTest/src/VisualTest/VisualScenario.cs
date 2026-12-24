@@ -35,7 +35,8 @@ public sealed class VisualStep
 
     public bool On { get; init; } = true;
 
-    /// <summary>The entity name a <c>spawn</c> step creates (resolved at run time).</summary>
+    /// <summary>The entity name a <c>spawn</c> step creates (resolved at run time), or the kind an <c>aim</c> step looks
+    /// for (null: any mob).</summary>
     public string? Entity { get; init; }
 
     /// <summary>The size a <c>spawn</c> step gives a slime (1 when the step names none; other
@@ -291,6 +292,13 @@ public sealed class VisualScenario
                 Keys = ReadKeys(element, index),
             },
             "mine" => new VisualStep { Op = "mine", Seconds = ReadSeconds(element, index) },
+            // A tap of the attack button, then the step's seconds for the swing to play out; "keys" may walk meanwhile
+            "swing" => new VisualStep
+            {
+                Op = "swing",
+                Seconds = ReadSeconds(element, index),
+                Keys = element.TryGetProperty("keys", out _) ? ReadKeys(element, index) : [],
+            },
             // On is the click's crouch here ("sneak", off by default)
             "place" => new VisualStep
             {
@@ -394,6 +402,16 @@ public sealed class VisualScenario
                 Text = element.TryGetProperty("trait", out var championTrait) ? championTrait.GetString() : null,
             },
             "guard" => new VisualStep { Op = "guard", On = !element.TryGetProperty("on", out var guardOn) || guardOn.GetBoolean() },
+            "aim" => new VisualStep
+            {
+                Op = "aim",
+                Entity = element.TryGetProperty("entity", out var aimEntity) ? aimEntity.GetString() : null,
+            },
+            "raptor" => new VisualStep
+            {
+                Op = "raptor",
+                Text = ReadChoice(element, index, "raptor", "attack", ["swoop", "volley", "gust", "boulder"]),
+            },
             "throw" => new VisualStep { Op = "throw" },
             "panel" => new VisualStep { Op = "panel", On = ReadOpen(element) },
             "tab" => new VisualStep
