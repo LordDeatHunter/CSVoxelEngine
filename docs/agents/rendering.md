@@ -859,6 +859,19 @@ value-noise clumps that ride the drag, plates of crust (`LavaStirCrustColor`/`La
 `JuiceConfig.MagmaStir*` (see "Volcano dungeon mobs" in `realm-mobs.md`). `LavaStirTests` covers the weight, the store,
 the packing and the array size both stages declare; `visual-examples/volcano-boss-lava.json` (`VOXEL_TIME=294`) films it.
 
+**Oil surface.** Oil is the fluid path's `isOil` (a water-flagged quad on the oil tile, `uOilLayer`, in both stages).
+The vertex stage gives it only a slow, low swell (`OilWaveHeight`, well under the water wave's lift, so
+`ReflectionCull.VertexLiftBlocks` holds); the fragment stage skips the water model (no refraction, ripples, foam, flow
+streaks or glitter) and draws an almost opaque, near-black diffuse surface: the tile (`oil_still.png`, close dark
+shades) lit like an albedo, turned toward `uOilEdgeColor` where the scene copy's depth says the oil is thinner than
+`uOilEdgeDepth` over its bed (the brown edge), a fresnel `SkySample` sheen off the swell's slope (`OilWaveSlope` times
+`uOilNormalScale`), a faint thin-film hue cycle in the sky's light (`uOilSheen`), a soft sun highlight, and the lights
+near it (`CatchLights`, shared with the lava, at `uOilCatchLight`/`uOilCatchPower`), so it reads at noon, at dusk and
+by a torch. Constants `SurfaceShadingConfig.Oil*`. An eye inside oil sees its murk (see "Oil and the eye's murk" in
+`player-systems.md`; `FrameLighting.EyeInMurk`/`MurkColor` replace the old lava-only fog). `visual-examples/oil.json`
+(`VOXEL_TIME=270`, seed 1337) films a pool from afar at noon, close at dusk, by a held torch at night and from inside,
+a poured bucket beside water, and the plastic recipe.
+
 **Glass sheen.** Glass blocks and panes share the glass tile (`uGlassLayer`) and draw blended in the
 translucent pass; at a graze they mirror the sky. The weight is `GlassSheenStrength` times the
 Schlick fresnel of `|V.N|` (a face seen from inside the cube reads the same), the sky is `SkySample`

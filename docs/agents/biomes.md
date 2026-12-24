@@ -115,8 +115,8 @@ dithered Charred column is covered too), so its peaks stay bare and the snow lin
 stopping in a wall. All of it is Dynamic only: a Legacy world has no province. Obsidian is commoner too: a meteor crater centered in Charred land rolls
 `MeteorCharredChanceFactor` times the chance (every other crater is unchanged), and a third of its
 pebble stones are obsidian (`PebbleObsidianCharredChance`). `CharredLavaLakeTests`, `CharredRiverTests`;
-framed in `visual-examples/charred-rivers.json`. Generated lava is always walled in: `ChunkTerrainFill.FillLava` fills a
-lava column from its bed up and writes lava only into a cell `LavaPoolCrust.HoldsLava` says is held (the cell under the
+framed in `visual-examples/charred-rivers.json`. Generated lava is always walled in: `ChunkTerrainFill.FillPool` fills a
+lava column from its bed up and writes lava only into a cell `LavaPoolCrust.Holds` says is held (the cell under the
 bed cell is solid, and each side is another lava-to-be cell or, inside the chunk, a non-air block after the carvers ran,
 or across a chunk border a column whose ground reaches the cell); any other cell (a cave opened under the bed or beside
 the shore) becomes obsidian, so no generated lava ever wakes and flows. The interior of the province is wrecked further, see "Shattered
@@ -1660,7 +1660,7 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   broken stone columns on the surface, and the desert's ring-and-roof well dug into sand over
   sandstone.
 - **Sea stacks** (`SeaStackGenerator`): stone stacks rising out of the sea near a shore.
-- **Hot springs** (`HotSpringGenerator`, `HotSpringSite`, tuning `WorldFeatureConfig.Spring*`): steaming pools on cold
+- **Hot springs** (`HotSpringGenerator`, its bowl a `Shapes/BowlPool` of `HotSpringGenerator.Shape`, tuning `WorldFeatureConfig.Spring*`): steaming pools on cold
   dry land, at most one per 2^`SpringCellShift`-block cell (chance `SpringChance`, salt 0x5F1D, cold weight at least
   `SpringMinCold`, never on Charred, desert or ocean columns), cached per cell and reset in `WorldSeed.Apply`. A site is
   a bowl, or two overlapping ones (`SpringTwinChance`), each a `LobedOutline` of a radius rolled from `SpringMinRadius`
@@ -1679,7 +1679,27 @@ the gated `StampGround`) is never gated, since its leaves may come from neighbor
   in `architecture-and-worldgen.md`). Every reader asks the same site: `IsSite` (the footprint: no freezing, no snow on
   the bank, no canyon water), `IsPond` (the water), and `Meets` (one box test for any feature that must keep off a
   spring: anomalies, desert rocks, frost cracks, igloos). The far LOD shows the real blocks. `HotSpringTests` locks the
-  shore, sizes, sulfur floor, determinism and `Meets`.
+  shore, sizes, sulfur floor, determinism and `Meets`. The bowl itself (`BowlPool.TryBuild`: the lobed outline, the
+  twin, the level at the lowest rim, the bank, the shrink-until-it-fits retry, `ShapeColumn`) is shared with the oil
+  pools below; a `BowlPoolShape` carries the tuning and the refusal is the caller's.
+- **Oil pools** (`Desert/OilPools`, `Desert/OilPoolDressing`, tuning `OilPoolConfig`, switch `OilPools`): small pools
+  of `oil` in the deep desert (desert weight at least `MinDesertWeight`), Dynamic only, at most one per
+  2^`CellShift`-block cell (chance `Chance`, salt 0x011B), cached per cell and reset in `WorldSeed.Apply`. A site is a
+  `BowlPool` (radius `MinRadius`..`MaxRadius`, a twin at `TwinChance`, `MaxDepth` deep), so the oil is held on every
+  side, level and flush with its lowest rim, and lands in a dip between dunes or on a flat. A footprint is refused
+  within `SpawnClearance` of the origin, on a `FeatureExclusion` footprint (pyramids, ruins' sites, towers...), a
+  volcano, an oasis (`OasisGenerator.IntersectsCandidateDisc`), a hot spring (`Meets`), a desert well, a surface ruin
+  or a desert skeleton (each within its reach plus `FeatureClearance`), and on any lake, river, swamp, tarn, ravine or
+  sea guard column (`BowlPool.IsDryLand`). `TerrainGenerator.Compute` shapes the footprint and marks the oil columns
+  (`ColumnData.OilPool`); `ChunkTerrainFill.FillPool` floods them with oil over a `tar_sand` plug wherever a cave or a
+  shore opens beside the oil (`LavaPoolCrust.Holds`, as for lava), so no generated oil ever flows. `OilPoolDressing.Stamp`
+  stains the bed (two cells deep under two or more of oil) and a ragged rim `RimStainWidth` wide to `tar_sand`, and puts a
+  `bone_pile` or a `dead_shrub` (`DressedShare`, `BoneShare`) on the first stained rim column along a hashed heading.
+  Reeds, lily pads, trees, snow, waterfalls, boulders, the elevated-water seal and the near-water mob spawns skip oil
+  columns. `/locate oil` (`StructureLocator.TryFindOilPool`, within `LocateRings` cells) lands on the first dry
+  column east of the nearest pool. Over seeds Default, 4242, 90210 and 777 the nearest pool from a desert's middle was
+  a median 400 blocks away (at most 923), against 174 (436) for an oasis. `OilPoolTests` locks the hold, the level,
+  the flush rim, the clearances and that every column of a pool finds the same pool.
 - **Oases** (`OasisGenerator`, `OasisFlora`, tuning `WorldFeatureConfig.Oasis*`): a mini-biome in the deep desert,
   at most one per 128-block cell (chance `OasisChance`, salt 0x0A51) and never within two footprints of an earlier
   site, clear of the `FeatureExclusion` footprints and the volcanoes, and (Dynamic) never on a coast: a site whose

@@ -839,6 +839,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       Desert/                  # the Dynamic desert's life zones, namespace VoxelEngine.WorldGen.Desert
         DesertZones.cs         # the life field (dead, plain, lively shares), red ground, the dune profile and the dead-sand ridges
         DesertSkeletons.cs     # hashed large skeletons on dead sand: spine, rib arcs, skull, stamped into air
+        OilPools.cs            # the deep desert's oil pools: the cached BowlPool site per cell, the clearances, Meets, /locate's search
+        OilPoolDressing.cs     # an oil pool's tar_sand bed and ragged rim, and the bone pile or dead shrub on a few rims
       Hell/                    # the realm under the barrier band, namespace VoxelEngine.WorldGen.Hell
         HellGenerator.cs       # hell's endless layers: cavern pockets over hellrock slabs on a 3D lattice noise (seed
                                #   offset 163), pools ponding the floors' dips, the biome skins (Classify over the
@@ -1045,6 +1047,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         FloatingRock.cs        # a flat-domed, keeled, lobed rock mass hanging in the air
         HollowDome.cs          # a lobed dome shell round a hall, with an oculus, a doorway and a leveling skirt
         LobedOutline.cs        # a hashed lobed outline (three cosine lobes) and the per-column rim jitter
+        BowlPool.cs            # a small pool's lobed bowl (or two): level at the lowest rim, bank, shrink-to-fit, ShapeColumn (hot springs, oil)
+        BowlPoolShape.cs       # a BowlPool's tuning: radius range and skew, lobing, depth, twin, bank, shrink step, rim salt
         LayeredRock.cs         # a stepped, squarish rock of beds: per-bed set-back and lobes, rounded cap (buttes)
         ArchRib.cs             # a roughened rib swept over half an ellipse from foot to foot (the desert arches)
         RockBore.cs            # a hollow: flat floor, rounded roof, flared mouths, rough walls (tunnels, alcoves)
@@ -1092,7 +1096,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost, railway station or grove from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost, railway station, grove or oil pool from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,
@@ -1173,7 +1177,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         JungleMud.cs           # the jungle floor's mud: noise patches (seed offset 188) read by the column fill for jungle columns only
         IceSpikeGenerator.cs   # rare ice spike clusters (leaning tapering SweptForm cones) on the frozen plains
         LilyPadGenerator.cs    # pond pads and shared flower selection for ponds, cenotes and wetlands
-        LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava)
+        LavaPoolCrust.cs       # the obsidian bed and shore of a Charred lava lake or river (ColumnData.LavaPool), IsShore for snow, IsQuenched (the obsidian plug where water meets lava), Holds (a generated lava or oil cell is walled in)
         MeteorGenerator.cs     # a blast crater with scattered meteor rock
         CenoteGenerator.cs     # a jungle or savanna sinkhole: an overhanging lip, a sealed pool, vines, lily pads; IsNear
         OasisGenerator.cs      # a desert oasis site: a lobed pond, its bank, green and fade rings, the column shape, IsOasis (the camel tag)
@@ -1215,8 +1219,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                 #   (LavaProximity lowers the OreNoiseLattice threshold; seed offset 186)
         HematiteGenerator.cs # hematite (iron) ore veins: deep stone only, at or below HematiteMaxY (the lava
                                #   band), rarer than malachite, on the OreNoiseLattice field of its own noise
-          HotSpringGenerator.cs # hot springs on cold dry land: the cached site per cell, Meets/IsSite/IsPond, the sulfur floor
-          HotSpringSite.cs     # one spring: its lobed bowl (or two), level, bank, footprint and ShapeColumn
+          HotSpringGenerator.cs # hot springs on cold dry land: the cached BowlPool site per cell, Meets/IsSite/IsPond, the sulfur floor
           IOreLatticeRule.cs   # an OreNoiseLattice stamp's host test and replacement block (a struct generic argument)
           LavaGenerator.cs     # deep lava pockets: cave floors at/below LavaMaxY pond over inside patch mask + pool roll
           MalachiteGenerator.cs # malachite ore veins: sparse large blobs where the OreNoiseLattice field of a

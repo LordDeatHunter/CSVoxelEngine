@@ -161,7 +161,16 @@ a mold exactly as from a crucible: `recipes/cast/rubber_bar.json` sets 100 ml of
 `rubber_bar` in a few seconds. The kiln and the crucible stand refuse a vessel that is not heatproof
 (`LiquidVessels.MayStandAsCrucible`), so latex never stands in a fire. The rubber bar goes into alternative
 recipes for early gear (slingshot, goggles, grippy gloves, clutch, fluid and gas pipes, each with more output or a
-cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm).
+cheaper second ingredient than the original) and is a required part of the mechanical bellows (its diaphragm). A
+minecart can trade one of its iron plates for a rubber bar (`minecart_from_rubber`, its tires).
+
+**Plastic (temporary).** Until oil is refined (plans/TODO.md), `recipes/plastic_bar_from_oil.json` turns an
+`oil_bucket` (scooped from a desert oil pool, see "Oil pools" in `biomes.md`) and any coal into four `plastic_bar`s at
+the workbench and gives the bucket back (the craft remainder, see "Item schema" in `content-blocks-items.md`). Plastic
+only ever opens alternatives, never a requirement, so no step of the ladder waits on a desert pool
+(`ProgressionReachabilityTests`): `item_pipe_from_plastic` (a plastic bar for the glass, twelve pipes instead of
+eight), `lantern_from_plastic` (one bar for the four glass panes), `compass_from_plastic` (a bar for the glass pane)
+and `fishing_rod_from_plastic` (a bar for the spider silk line).
 
 Two recipe kinds hang off that. `recipes/melt/<input>.json` is
 `{ "input", "fluid", "amountMl" }` — what a block or item melts into and how much, one recipe per
