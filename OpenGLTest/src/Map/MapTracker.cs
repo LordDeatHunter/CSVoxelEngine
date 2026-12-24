@@ -57,27 +57,24 @@ public sealed class MapTracker(IMapCells cells)
 
     /// <summary>Every surface and sky tile, for the save (which may encode them off the main thread). They are the
     /// tracker's own, not copies: a tile handed out is never written again (<see cref="MapTile.IsExported"/>).</summary>
-    public List<(MapLayerKind Kind, MapTile Tile)> ExportExplored()
+    public List<(MapLayer Layer, MapTile Tile)> ExportExplored()
     {
-        var tiles = new List<(MapLayerKind, MapTile)>();
+        var tiles = new List<(MapLayer, MapTile)>();
         foreach (var ((layer, _, _), tile) in _tiles)
         {
             if (!IsExplored(layer)) continue;
             tile.IsExported = true;
-            tiles.Add((layer.Kind, tile));
+            tiles.Add((layer, tile));
         }
         return tiles;
     }
 
     /// <summary>Adds saved surface and sky tiles (a world opening), over whatever was scanned there; the first update
     /// still rescans the ones whose chunks are loaded.</summary>
-    public void Import(IEnumerable<(MapLayerKind Kind, MapTile Tile)> tiles)
+    public void Import(IEnumerable<(MapLayer Layer, MapTile Tile)> tiles)
     {
-        foreach (var (kind, tile) in tiles)
-        {
-            var layer = kind == MapLayerKind.Sky ? MapLayer.Sky : MapLayer.Surface;
+        foreach (var (layer, tile) in tiles)
             _tiles[(layer, tile.ChunkX, tile.ChunkZ)] = tile;
-        }
         ExploredVersion++;
     }
 

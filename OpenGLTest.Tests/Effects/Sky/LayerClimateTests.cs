@@ -78,7 +78,7 @@ public sealed class LayerClimateTests
     }
 
     [Fact]
-    public void ThePaletteIsUntouchedAtZeroRedInHellAndDeeperBlueAloft()
+    public void ThePaletteIsUntouchedAtZeroRedInHellAndHazyBlueAloft()
     {
         var day = SkyPalette.Compute(1f, 0f);
         var night = SkyPalette.Compute(0f, 0f);
@@ -93,14 +93,51 @@ public sealed class LayerClimateTests
         Assert.Equal(Vector3.Zero, hell.Glow);
         Assert.True(hell.Zenith.X > hell.Zenith.Y && hell.Zenith.X > hell.Zenith.Z, "the hell fog is not red");
 
-        // Aloft the day blue deepens (more blue against red) and the night stays as dark
+        // Aloft the sky pales into a haze, the horizon more than the zenith, which stays blue; the haze is no light of
+        // its own, so no channel passes the brightest one and the night stays as dark
         var aloft = LayerClimate.Apply(day, 1f, 0f);
-        Assert.True(aloft.Zenith.Z / aloft.Zenith.X > day.Zenith.Z / day.Zenith.X);
+        Assert.True(Spread(aloft.Horizon) < Spread(day.Horizon), "the horizon is no paler aloft");
+        Assert.True(Spread(aloft.Horizon) / MathF.Max(aloft.Horizon.Z, 1e-4f) < Spread(aloft.Zenith) / aloft.Zenith.Z,
+            "the horizon is no hazier than the zenith");
+        Assert.True(aloft.Zenith.Z > aloft.Zenith.X && aloft.Zenith.Z > aloft.Zenith.Y, "the zenith is no longer blue");
+        foreach (var palette in new[] { day, night, dusk })
+        {
+            var hazed = LayerClimate.Apply(palette, 1f, 0f);
+            Assert.True(Max(hazed.Zenith) <= MathF.Min(Max(palette.Zenith) * Max(SkyConfig.SkyAltitudeTint), 1f) + 1e-5f);
+            Assert.True(Max(hazed.Horizon) <= MathF.Min(Max(palette.Horizon) * Max(SkyConfig.SkyAltitudeTint), 1f) + 1e-5f);
+        }
         var aloftNight = LayerClimate.Apply(night, 1f, 0f);
-        Assert.True(Luma(aloftNight.Zenith) <= Luma(night.Zenith) * 1.1f);
-        // Modest: no channel moves by more than a fifth
-        for (var c = 0; c < 3; c++)
-            Assert.True(MathF.Abs(aloft.Zenith[c] - day.Zenith[c]) <= 0.2f * day.Zenith[c] + 1e-4f);
+        Assert.True(Luma(aloftNight.Zenith) < Luma(aloft.Zenith) * 0.1f, "the hazed night no longer reads as night");
+        Assert.True(Luma(aloftNight.Horizon) < Luma(aloft.Horizon) * 0.1f, "the hazed night no longer reads as night");
+    }
+
+    private static float Max(Vector3 color) => MathF.Max(color.X, MathF.Max(color.Y, color.Z));
+
+    private static float Spread(Vector3 color) => Max(color) - MathF.Min(color.X, MathF.Min(color.Y, color.Z));
+
+    [Fact]
+    public void TheFogClosesInAloftOnlyByTheAltitudeAndNeverOpensACloserFog()
+    {
+        foreach (var (near, far) in new[] { (LightingConfig.FogNearBlocks, LightingConfig.FogFarBlocks), (6f, 90f) })
+        {
+            Assert.Equal(near, LayerClimate.HazeFogNear(near, 0f));
+            Assert.Equal(far, LayerClimate.HazeFogFar(far, 0f));
+            var lastNear = near;
+            var lastFar = far;
+            for (var altitude = 0.1f; altitude <= 1f; altitude += 0.1f)
+            {
+                var hazeNear = LayerClimate.HazeFogNear(near, altitude);
+                var hazeFar = LayerClimate.HazeFogFar(far, altitude);
+                Assert.True(hazeNear <= lastNear && hazeFar <= lastFar, $"the fog opens at altitude {altitude}");
+                Assert.True(hazeNear < hazeFar);
+                lastNear = hazeNear;
+                lastFar = hazeFar;
+            }
+        }
+
+        // Among the islands the open air's fog is closer than on the ground; a fog already closer keeps its distance
+        Assert.True(LayerClimate.HazeFogFar(LightingConfig.FogFarBlocks, 1f) < LightingConfig.FogFarBlocks);
+        Assert.Equal(90f, LayerClimate.HazeFogFar(90f, 1f));
     }
 
     [Fact]

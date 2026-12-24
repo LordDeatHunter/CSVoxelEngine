@@ -167,7 +167,7 @@ internal sealed class ServerBroadcasts
                 _ => 0,
             };
             NetEntityCodec.Write(writer, new NetEntity(kind, IdFor(mob), mob.Position, mob.Facing, mob.Health, ammo,
-                itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.DangerTier, mob.IsChampion, mob.Trait),
+                itemField, mob.Velocity, mob.Effects.Mask, Danger: RegionDanger.Pack(mob.CarriedTier, mob.IsChampion, mob.Trait),
                 Guard: mob.Guard?.NetFlags ?? 0, Bond: BondOf(mob)));
             if (mob is MagmaElemental boss)
                 foreach (var mark in boss.Marks)

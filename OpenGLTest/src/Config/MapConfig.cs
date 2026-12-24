@@ -19,6 +19,10 @@ public static class MapConfig
     public const int CaveScanDepth = 32;
     // The sky layer takes over once the eye is this far below the lowest sky island cell
     public const int SkyLayerMargin = 24;
+    // The sky map's tiers: each tier's top lies this far over the one below (MapLayer.SkyTier), and an eye takes the
+    // lowest tier whose top is at least SkyTierHeadroom over it, so the island underfoot and its trees show
+    public const int SkyTierStep = 120;
+    public const int SkyTierHeadroom = 40;
     // How long a different layer must hold before the map switches to it, so a cave mouth or a doorway never flickers
     public const float LayerSwitchSeconds = 0.6f;
 

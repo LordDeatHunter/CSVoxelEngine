@@ -279,10 +279,13 @@ band, in hell, `FrameLighting.SetLighting` eases `_hellT` (`LayerClimate.HellTar
 above hell's top, ramped to 1 over `SkyConfig.HellFogRampBlocks` below it; `LayerClimate.Ease` at
 `LayerFogEaseRate`) and above the solid cloud slab `_altitudeT` (`AltitudeTarget`, full at the sky
 islands). `LayerClimate.Apply` shifts the sRGB `SkyPalette` before it is decoded: the altitude multiplies
-it by `SkyAltitudeTint` (a slightly deeper, brighter day blue; night stays dark), hell mixes zenith and
-horizon toward `HellFogColor` and drops the glow. Every `SkySample` copy reads the shifted palette
+it by `SkyAltitudeTint` (a slightly deeper, brighter day blue) and then pales each color toward its own
+brightest channel (`SkyAltitudeHorizonHaze` at the horizon, less, `SkyAltitudeZenithHaze`, overhead: a haze with no
+light of its own, so night stays dark), hell mixes zenith and horizon toward `HellFogColor` and drops the glow. Every `SkySample` copy reads the shifted palette
 through its usual uniforms, so the dome, the dry world fog, the cloud fog and the clear color all turn
-red with no shader change. Hell also lerps the dry fog toward `HellFogNearBlocks..FarBlocks` and fades
+red with no shader change. Among the islands the altitude closes the dry fog in toward
+`SkyHazeNearBlocks..FarBlocks` (`LayerClimate.HazeFogNear/Far`, never opening a fog already closer), so far islands of
+every storey and the far view fade into that pale haze instead of standing crisp to the horizon. Hell also lerps the dry fog toward `HellFogNearBlocks..FarBlocks` and fades
 the sun, moon, stars, aurora, glare and godrays out (`1 - _hellT`); water and lava still override it.
 `LayerClimate.HellLayerIndex` counts the hell layers down from the barrier. **Hell's glow**: ambient is skylight bounce and
 hell has no sky, so `LayerClimate.HellGlow(_hellT)` (`SkyConfig.HellGlowColor`, a dim ember, decoded to linear) is uploaded

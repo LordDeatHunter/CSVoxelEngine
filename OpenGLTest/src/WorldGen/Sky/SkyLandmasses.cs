@@ -19,10 +19,20 @@ namespace VoxelEngine.WorldGen.Sky;
 /// seed, like the islands: the point query equals the stamp bit for bit across seams. An ordinary island over
 /// a landmass's plates hangs clear over or under them (<see cref="TryFindPlates"/>); in the bays, the holes and
 /// the open sky of the bounding disc it drifts at any height.
+///
+/// The landmasses come in two sets (<see cref="SkyStoreys"/>): the first band's, one per cell, and the high ones over
+/// it, rolled by a share of the same cells with a salt of their own, their base anywhere in the upper storeys but
+/// skewed low, so the big land grows rarer the higher one climbs. The two never meet (the first band's stay under its
+/// top, the high ones over it); the islands of a storey keep clear of and gather round the set of their storey only.
 /// </summary>
 internal static class SkyLandmasses
 {
     private const int LandmassSalt = 0x534B594C; // "SKYL"
+    private const int HighLandmassSalt = 0x534B5948; // "SKYH"
+
+    /// <summary>How far a high landmass's hill and keel noises are sampled from the first band's, so one hanging over
+    /// another does not repeat its hills.</summary>
+    private const float HighNoiseOffset = 7919f;
 
     /// <summary>The warp noise channels, hills and keel; built by <see cref="Reseed"/>.</summary>
     private static FastNoiseLite _warpX, _warpZ, _hillNoise, _keelNoise;
@@ -39,20 +49,24 @@ internal static class SkyLandmasses
         SkyPlates.Reseed();
     }
 
-    /// <summary>The landmass of cell (<paramref name="gx"/>, <paramref name="gz"/>): false when the cell rolls
-    /// none or gives way to a crowding neighbor. The base height is rolled so its whole body stays in the band.</summary>
-    internal static bool TryGetLandmass(int gx, int gz, out SkyIsland landmass)
+    /// <summary>The landmass of cell (<paramref name="gx"/>, <paramref name="gz"/>) in <paramref name="set"/>
+    /// (<see cref="SkyStoreys.FirstLandmasses"/> or <see cref="SkyStoreys.HighLandmasses"/>): false when the cell rolls
+    /// none or gives way to a crowding neighbor of its set. The base height is rolled so its whole body stays in the set's
+    /// band; a high landmass's <see cref="SkyIsland.Storey"/> is the upper storey its base lies in.</summary>
+    internal static bool TryGetLandmass(int gx, int gz, out SkyIsland landmass, int set = SkyStoreys.FirstLandmasses)
     {
         landmass = default;
-        if (!TerrainSites.TryRoll(gx, gz, SkyIslandConfig.LandmassCellBlocks, LandmassSalt, SkyIslandConfig.LandmassChance,
+        var high = set == SkyStoreys.HighLandmasses;
+        var salt = high ? HighLandmassSalt : LandmassSalt;
+        var chance = high ? SkyIslandConfig.HighLandmassChance : SkyIslandConfig.LandmassChance;
+        if (!TerrainSites.TryRoll(gx, gz, SkyIslandConfig.LandmassCellBlocks, salt, chance,
                 SkyIslandConfig.LandmassSizeSkew, out var hash, out var centerX, out var centerZ, out var size))
             return false;
 
         var radius = MathUtils.Lerp(SkyIslandConfig.LandmassMinRadius, SkyIslandConfig.LandmassMaxRadius, size);
         if (TerrainSites.YieldsToSizedNeighbor(gx, gz, hash, centerX, centerZ, radius,
                 SkyIslandConfig.LandmassMinRadius, SkyIslandConfig.LandmassMaxRadius, SkyIslandConfig.LandmassGapBlocks,
-                SkyIslandConfig.LandmassCellBlocks, LandmassSalt, SkyIslandConfig.LandmassChance,
-                SkyIslandConfig.LandmassSizeSkew))
+                SkyIslandConfig.LandmassCellBlocks, salt, chance, SkyIslandConfig.LandmassSizeSkew))
             return false;
 
         var aspect = MathUtils.Lerp(SkyIslandConfig.LandmassMinAspect, 1f, SplitMix64.Unit(hash, 4));
@@ -62,17 +76,35 @@ internal static class SkyLandmasses
 
         var plateBlocks = MathUtils.Lerp(SkyIslandConfig.PlateMinBlocks, SkyIslandConfig.PlateMaxBlocks, SplitMix64.Unit(hash, 9));
 
-        // Where even its deepest and its tallest plate fit unmoved, so every plate has a height inside the band
-        var baseMin = WorldGenerationConfig.SkyIslandBottomY + SkyPlates.MaxDown(depth);
-        var baseMax = WorldGenerationConfig.SkyIslandTopY - SkyIslandConfig.IslandFloraHeadroom - SkyPlates.MaxRise(hills);
-        var baseY = baseMin + (int)(SplitMix64.Unit(hash, 8) * (baseMax - baseMin + 1));
-        landmass = new SkyIsland(centerX, centerZ, radius, baseY, hills, depth, aspect, angle, plateBlocks);
+        // Where even its deepest and its tallest plate fit unmoved, so every plate has a height inside the band; a high
+        // landmass's roll skewed toward the band's bottom
+        var baseMin = SkyStoreys.LandmassBottom(set) + SkyPlates.MaxDown(depth);
+        var baseMax = SkyStoreys.LandmassTop(set) - SkyIslandConfig.IslandFloraHeadroom - SkyPlates.MaxRise(hills);
+        var heightRoll = SplitMix64.Unit(hash, 8);
+        if (high) heightRoll = MathF.Pow(heightRoll, SkyIslandConfig.HighLandmassHeightSkew);
+        var baseY = baseMin + (int)(heightRoll * (baseMax - baseMin + 1));
+        landmass = new SkyIsland(centerX, centerZ, radius, baseY, hills, depth, aspect, angle, plateBlocks,
+            Storey: high ? Math.Max(1, SkyStoreys.OfHeight(baseY)) : 0);
         return true;
     }
 
-    /// <summary>Writes into <paramref name="into"/> from <paramref name="start"/> on every landmass whose bounding
-    /// disc can reach the box (inclusive world columns) and returns the new count.</summary>
-    internal static int Collect(int minX, int minZ, int maxX, int maxZ, Span<SkyIsland> into, int start)
+    /// <summary>The landmass set <paramref name="landmass"/> belongs to.</summary>
+    internal static int SetOf(in SkyIsland landmass) =>
+        landmass.Storey == 0 ? SkyStoreys.FirstLandmasses : SkyStoreys.HighLandmasses;
+
+    /// <summary>The lowest and the highest cell any of <paramref name="landmass"/>'s plates, vines and flora can reach:
+    /// every plate's base lies within <see cref="SkyIslandConfig.PlateHeightSpread"/> of the landmass's.</summary>
+    internal static void Reach(in SkyIsland landmass, out int low, out int high)
+    {
+        var spread = (int)MathF.Ceiling(SkyIslandConfig.PlateHeightSpread) + 1;
+        low = landmass.BaseY - spread - SkyPlates.MaxDown(landmass.Depth);
+        high = landmass.BaseY + spread + SkyPlates.MaxRise(landmass.Dome) + SkyIslandConfig.IslandFloraHeadroom;
+    }
+
+    /// <summary>Writes into <paramref name="into"/> from <paramref name="start"/> on every landmass of
+    /// <paramref name="set"/> whose bounding disc can reach the box (inclusive world columns) and returns the new count.</summary>
+    internal static int Collect(int minX, int minZ, int maxX, int maxZ, Span<SkyIsland> into, int start,
+        int set = SkyStoreys.FirstLandmasses)
     {
         var reach = SkyIslandConfig.LandmassMaxRadius;
         TerrainSites.CellRange(minX, SkyIslandConfig.LandmassCellBlocks, reach, out var cellMinX, out _);
@@ -84,7 +116,7 @@ internal static class SkyLandmasses
         for (var gx = cellMinX; gx <= cellMaxX; gx++)
         for (var gz = cellMinZ; gz <= cellMaxZ; gz++)
         {
-            if (!TryGetLandmass(gx, gz, out var landmass)) continue;
+            if (!TryGetLandmass(gx, gz, out var landmass, set)) continue;
             if (landmass.CenterX + landmass.Radius < minX || landmass.CenterX - landmass.Radius > maxX + 1
                 || landmass.CenterZ + landmass.Radius < minZ || landmass.CenterZ - landmass.Radius > maxZ + 1)
                 continue;
@@ -102,18 +134,31 @@ internal static class SkyLandmasses
         MathF.Min(landmass.Radius * SkyIslandConfig.LandmassFringeShare, SkyIslandConfig.LandmassFringeMaxBlocks);
 
     /// <summary>
-    /// The landmass whose bounding disc or fringe holds (x, z), with its 0..1 weight there: 1 inside the
+    /// The first band's landmass whose bounding disc or fringe holds (x, z), with its 0..1 weight there: 1 inside the
     /// bounding disc, easing to 0 across the fringe. False in open sky clear of every landmass.
     /// </summary>
-    internal static bool TryFindInfluence(float x, float z, out SkyIsland landmass, out float weight)
+    internal static bool TryFindInfluence(float x, float z, out SkyIsland landmass, out float weight) =>
+        TryFindInfluence(x, z, 0, out landmass, out weight);
+
+    /// <summary>
+    /// <see cref="TryFindInfluence(float, float, out SkyIsland, out float)"/> for the islands of <paramref name="storey"/>:
+    /// the first band's landmasses for the first band, for an upper storey the high landmasses whose base lies in its band
+    /// or within <see cref="SkyIslandConfig.HighLandmassStoreySlack"/> of it, so a storey's crumbs and denser islands
+    /// gather round the land at its own heights.
+    /// </summary>
+    internal static bool TryFindInfluence(float x, float z, int storey, out SkyIsland landmass, out float weight)
     {
+        var set = SkyStoreys.LandmassSetOf(storey);
         var reach = SkyIslandConfig.LandmassMaxRadius + SkyIslandConfig.LandmassFringeMaxBlocks;
         TerrainSites.CellRange(x, SkyIslandConfig.LandmassCellBlocks, reach, out var minX, out var maxX);
         TerrainSites.CellRange(z, SkyIslandConfig.LandmassCellBlocks, reach, out var minZ, out var maxZ);
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TryGetLandmass(gx, gz, out landmass)) continue;
+            if (!TryGetLandmass(gx, gz, out landmass, set)) continue;
+            if (storey > 0 && (landmass.BaseY < SkyStoreys.Bottom(storey) - SkyIslandConfig.HighLandmassStoreySlack
+                               || landmass.BaseY > SkyStoreys.Top(storey) + SkyIslandConfig.HighLandmassStoreySlack))
+                continue;
             var dx = x - landmass.CenterX;
             var dz = z - landmass.CenterZ;
             var d = MathF.Sqrt(dx * dx + dz * dz);
@@ -129,15 +174,17 @@ internal static class SkyLandmasses
     }
 
     /// <summary>
-    /// The plates of any landmass under a disc of <paramref name="radius"/> at (x, z), as the lowest cell any of
+    /// The plates of any landmass of the set of <paramref name="storey"/>'s islands (<see cref="SkyStoreys.LandmassSetOf"/>)
+    /// under a disc of <paramref name="radius"/> at (x, z), as the lowest cell any of
     /// them can reach and the highest (<see cref="SkyPlate.Floor"/>, <see cref="SkyPlate.Ceiling"/>): false over
     /// open sky, a bay or a missing plate, where an ordinary island may drift at any height. A conservative
     /// closed-form reject (<see cref="MayReach"/>) first, then the disc sampled on a grid of
     /// <see cref="SkyIslandConfig.LandmassClearanceSampleBlocks"/>. A plate counts wherever it lies inside the
     /// coast, rift or not, so an island in a rift hangs clear over or under both its sides.
     /// </summary>
-    internal static bool TryFindPlates(float x, float z, float radius, out int floor, out int ceiling)
+    internal static bool TryFindPlates(float x, float z, float radius, out int floor, out int ceiling, int storey = 0)
     {
+        var set = SkyStoreys.LandmassSetOf(storey);
         floor = int.MaxValue;
         ceiling = int.MinValue;
         var reach = SkyIslandConfig.LandmassMaxRadius + radius;
@@ -146,7 +193,7 @@ internal static class SkyLandmasses
         for (var gx = minX; gx <= maxX; gx++)
         for (var gz = minZ; gz <= maxZ; gz++)
         {
-            if (!TryGetLandmass(gx, gz, out var landmass)) continue;
+            if (!TryGetLandmass(gx, gz, out var landmass, set)) continue;
             // Every land column lies inside the bounding disc (TryGetCoastEdge culls at it)
             var dx = x - landmass.CenterX;
             var dz = z - landmass.CenterZ;
@@ -260,7 +307,9 @@ internal static class SkyLandmasses
         if (edge <= rim) return false;
 
         var er = MathUtils.SmoothStep(0f, 1f, MathUtils.Clamp01(edge / SkyIslandConfig.LandmassTopRamp));
-        var hills = 0.5f + 0.5f * _hillNoise.GetNoise(x, z);
+        // A high landmass reads its hills and keel elsewhere in the noises (the first band's read them unmoved)
+        var nx = landmass.Storey == 0 ? x : x + HighNoiseOffset;
+        var hills = 0.5f + 0.5f * _hillNoise.GetNoise(nx, z);
         var detail = 0.5f * (SkyIslands.TopNoise.GetNoise(x, z) + 1f);
         var height = plate.Hills * (0.2f + 0.8f * hills);
         if (plate.Plateau)
@@ -280,7 +329,7 @@ internal static class SkyLandmasses
         var keelRamp = MathF.Min(MathF.Min(semi * landmass.Aspect * 0.9f, SkyIslandConfig.LandmassKeelRamp),
             landmass.PlateBlocks * SkyIslandConfig.PlateKeelRampShare);
         var eu = MathUtils.SmoothStep(0f, 1f, MathUtils.Clamp01(edge / keelRamp));
-        var keel = 0.7f + 0.3f * (0.5f + 0.5f * _keelNoise.GetNoise(x, z));
+        var keel = 0.7f + 0.3f * (0.5f + 0.5f * _keelNoise.GetNoise(nx, z));
         var stalactite = SkyIslands.StalactiteNoise.GetNoise(x, z);
         var drip = stalactite > SkyIslandConfig.IslandStalactiteThreshold
             ? (stalactite - SkyIslandConfig.IslandStalactiteThreshold) / (1f - SkyIslandConfig.IslandStalactiteThreshold)

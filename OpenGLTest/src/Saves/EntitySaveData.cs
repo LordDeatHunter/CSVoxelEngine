@@ -82,8 +82,9 @@ public sealed class EntitySaveData
         /// the ladder never touched.</summary>
         public int? Danger { get; set; }
 
-        /// <summary>The depth tier of a cave mob, fixed where it spawned. Absent restores tier 0. Saved explicitly
-        /// because, unlike a hell mob's layer, it cannot be read back from the position.</summary>
+        /// <summary>The depth tier of a cave mob or the zone tier of a sky mob, fixed where it spawned. Absent restores a
+        /// cave mob's tier 0 and reads a sky mob's where it stands. Saved explicitly because, unlike a hell mob's layer, it
+        /// cannot be read back from the position.</summary>
         public int? Tier { get; set; }
 
         /// <summary>The placement cell (cellX, cellZ) of the tower whose floor lock this skeleton counts toward

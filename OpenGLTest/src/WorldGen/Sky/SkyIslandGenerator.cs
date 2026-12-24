@@ -73,11 +73,12 @@ public static class SkyIslandGenerator
 
     /// <summary>Writes into <paramref name="into"/> the cells of every island holding column (x, z), its lake's water
     /// over the top included, in the collected order, and returns how many: 0 in open sky, more than one where islands
-    /// stack. <paramref name="into"/> must be <see cref="SkyIslands.MaxIslandsPerBox"/> long.</summary>
-    public static int CollectSpans(int x, int z, Span<(int Bottom, int Top)> into)
+    /// stack. <paramref name="into"/> must be <see cref="SkyIslands.MaxIslandsPerBox"/> long. Only the islands of the
+    /// storeys whose band meets <paramref name="minY"/>..<paramref name="maxY"/> are asked.</summary>
+    public static int CollectSpans(int x, int z, Span<(int Bottom, int Top)> into, int minY = int.MinValue, int maxY = int.MaxValue)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
-        var count = SkyIslands.CollectIslands(x, z, x, z, islands);
+        var count = SkyIslands.CollectIslands(x, z, x, z, islands, minY, maxY);
         var spans = 0;
         for (var k = 0; k < count; k++)
             if (TryGetColumn(islands[k], x, z, out var bottom, out _, out var water))
@@ -90,7 +91,7 @@ public static class SkyIslandGenerator
     public static ushort BlockAt(int x, int y, int z)
     {
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
-        var count = SkyIslands.CollectIslands(x, z, x, z, islands);
+        var count = SkyIslands.CollectIslands(x, z, x, z, islands, y, y);
         for (var k = 0; k < count; k++)
         {
             if (!TryGetColumn(islands[k], x, z, out var bottom, out var top, out var water)) continue;
@@ -110,16 +111,22 @@ public static class SkyIslandGenerator
         if (yMin > yMax) return;
 
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
-        var count = SkyIslands.CollectIslands(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1, islands);
+        var count = SkyIslands.CollectIslands(worldX0, worldZ0, worldX0 + Chunk.Size - 1, worldZ0 + Chunk.Size - 1, islands,
+            worldY0 + yMin, worldY0 + yMax);
         if (count == 0) return;
         var shapes = SkyColumnShapes.For(worldX0, worldZ0, islands[..count]);
         for (var k = 0; k < count; k++)
-        for (var x = 0; x < Chunk.Size; x++)
-        for (var z = 0; z < Chunk.Size; z++)
-            StampColumn(blocks, shapes, islands[k], k, x, z, worldX0, worldY0, worldZ0, yMin, yMax);
+        {
+            // An island whose reach misses the chunk's rows writes nothing here: its columns are not even asked
+            SkyIslands.Reach(islands[k], out var low, out var high);
+            if (high < worldY0 + yMin || low > worldY0 + yMax) continue;
+            for (var x = 0; x < Chunk.Size; x++)
+            for (var z = 0; z < Chunk.Size; z++)
+                StampColumn(blocks, shapes, islands[k], k, x, z, worldX0, worldY0, worldZ0, yMin, yMax);
+        }
     }
 
-    /// <summary>Every world y <see cref="Stamp"/> can write: the island band.</summary>
+    /// <summary>Every world y <see cref="Stamp"/> can write: the island band, every storey's.</summary>
     internal static StampBand WriteBand() =>
         new(WorldGenerationConfig.SkyIslandBottomY, WorldGenerationConfig.SkyIslandTopY);
 

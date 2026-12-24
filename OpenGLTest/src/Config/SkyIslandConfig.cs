@@ -3,8 +3,8 @@ namespace VoxelEngine.Config;
 /// <summary>
 /// The sky layer's worldgen knobs (<c>L-12</c>): the island zones, the floating
 /// islands inside them and the thick cloud sea under them. The island band itself is
-/// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..<see cref="WorldGenerationConfig.SkyIslandTopY"/>
-/// and the cloud sea's height and thickness are <see cref="SkyConfig.SkyCloudSeaHeight"/> and
+/// <see cref="WorldGenerationConfig.SkyIslandBottomY"/>..<see cref="WorldGenerationConfig.SkyIslandTopY"/>, in storeys
+/// (the first band up to <see cref="FirstStoreyTopY"/>, then the upper storeys over it) and the cloud sea's height and thickness are <see cref="SkyConfig.SkyCloudSeaHeight"/> and
 /// <see cref="SkyConfig.SkyCloudSeaThickness"/>.
 /// </summary>
 public static class SkyIslandConfig
@@ -207,6 +207,47 @@ public static class SkyIslandConfig
     /// <summary>Least and most depth of a shard's root, per block of radius.</summary>
     public const float ShardMinDepthPerRadius = 1.5f;
     public const float ShardMaxDepthPerRadius = 2.2f;
+
+    // --- Storeys: the first band and the storeys stacked over it (SkyStoreys) ---
+
+    /// <summary>Highest cell of the sky's first band (storey 0, from <see cref="WorldGenerationConfig.SkyIslandBottomY"/>),
+    /// the whole sky before it grew storeys: its islands, landmasses, flora, trees and ruins keep exactly their old
+    /// place and shape, and nothing of the storeys above is ever written at or under it.</summary>
+    public const int FirstStoreyTopY = 520;
+
+    /// <summary>Lowest cell of the first storey over the first band.</summary>
+    public const int UpperStoreyBottomY = FirstStoreyTopY + 1;
+
+    /// <summary>How many storeys stand over the first band, each with its own hash salts.</summary>
+    public const int UpperStoreys = 4;
+
+    /// <summary>The height of every upper storey's band: each island rolls its base so its whole reach stays inside it.</summary>
+    public const int UpperStoreyHeight = 240;
+
+    /// <summary>How far each upper storey's band starts over the one below: half its height, so every height but the
+    /// lowest and the highest step lies in two storeys and no empty layer shows between them.</summary>
+    public const int UpperStoreyStep = 120;
+
+    /// <summary>The ordinary island layers of the first upper storey: more than the others, because the heights just
+    /// over the first band lie in that storey alone.</summary>
+    public const int LowUpperIslandLayers = 3;
+
+    /// <summary>The ordinary island layers of every other upper storey.</summary>
+    public const int UpperIslandLayers = 2;
+
+    /// <summary>The crumb layers (rolled only round a landmass of the storey's heights) of every upper storey.</summary>
+    public const int UpperCrumbLayers = 2;
+
+    /// <summary>The share of landmass cells that roll a high landmass over the first band (salt "SKYH"); its base height
+    /// is skewed low (<see cref="HighLandmassHeightSkew"/>), so the big land grows rarer the higher one climbs.</summary>
+    public const float HighLandmassChance = 0.45f;
+
+    /// <summary>The exponent on the 0..1 roll of a high landmass's base over its band: over 1 keeps most low.</summary>
+    public const float HighLandmassHeightSkew = 1.6f;
+
+    /// <summary>How far a high landmass's base may lie outside an upper storey's band and still gather that storey's
+    /// crumbs and denser islands round it.</summary>
+    public const int HighLandmassStoreySlack = 40;
 
     // --- Landmasses: great floating continents, one hashed candidate per big cell (SkyLandmasses) ---
 

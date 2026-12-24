@@ -13,11 +13,12 @@ namespace VoxelEngine.Entities.SkyMobs;
 /// </summary>
 public static class SkyDifficulty
 {
-    /// <summary>The tier of the island zone over column (<paramref name="x"/>, <paramref name="z"/>), 0 outside
-    /// every zone (a mob spawned by hand away from the islands counts as the smallest).</summary>
-    public static int TierAt(float x, float z)
+    /// <summary>The tier of the island zone at (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>): the
+    /// zones of the sky storey at that height (<see cref="SkyIslands.ZoneAt(float, float, float)"/>), 0 outside every
+    /// zone (a mob spawned by hand away from the islands counts as the smallest).</summary>
+    public static int TierAt(float x, float y, float z)
     {
-        var zone = SkyIslands.ZoneAt(x, z);
+        var zone = SkyIslands.ZoneAt(x, y, z);
         return zone.InZone ? Clamp(zone.Tier) : 0;
     }
 

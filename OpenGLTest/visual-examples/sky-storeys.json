@@ -1,0 +1,87 @@
+{
+  // The sky's storeys: islands above, level with and below an island of the first band, from ordinary spots.
+  // Run from OpenGLTest/ with VOXEL_TIME=147 VOXEL_SCRIPT=visual-examples/sky-storeys.json; shots land in
+  // visual/sky-storeys/. Default seed. Three ordinary first-band islands (a lobed one at (-19, 385) top 405, the
+  // mesa at the archipelago zone's core (136, -443) top 447, a dome by the origin (-9, 15) top 399) and the coast of
+  // the landmass centered at (-599, 970): from each, a level look, a look straight up and one down. Then a hover in
+  // the middle of the sky (y 700) and near the top (y 1000), level and down, and the [M] map on a low island and
+  // high in the sky. Each spot waits 40 s for the load sphere's shell, where most islands in view lie. Last, a
+  // survival fall from the top: wherever it lands (an island, or the cloud sea's soft landing), with the HUD's health.
+  "steps": [
+    { "op": "fly", "on": true },
+    { "op": "wait", "seconds": 15 },
+
+    { "op": "teleport", "pos": [-19.5, 408, 385.5], "yaw": -60, "pitch": 8 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "lobed_level", "hideHud": true },
+    { "op": "look", "yaw": -60, "pitch": 89 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lobed_up", "hideHud": true },
+    { "op": "look", "yaw": 120, "pitch": 40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "lobed_up_slant", "hideHud": true },
+
+    { "op": "teleport", "pos": [136.5, 450, -443.5], "yaw": -80, "pitch": 8 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "mesa_level", "hideHud": true },
+    { "op": "look", "yaw": -80, "pitch": 89 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mesa_up", "hideHud": true },
+    { "op": "look", "yaw": 100, "pitch": 40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mesa_up_slant", "hideHud": true },
+
+    { "op": "teleport", "pos": [-9.5, 402, 15.5], "yaw": 30, "pitch": 8 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "dome_level", "hideHud": true },
+    { "op": "look", "yaw": 30, "pitch": 89 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "dome_up", "hideHud": true },
+    { "op": "look", "yaw": -150, "pitch": 40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "dome_up_slant", "hideHud": true },
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "dome_map" },
+    { "op": "map", "action": "close" },
+
+    { "op": "teleport", "pos": [-599.5, 450, 970.5], "yaw": 0, "pitch": 8 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "landmass_level", "hideHud": true },
+    { "op": "look", "yaw": 0, "pitch": 89 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "landmass_up", "hideHud": true },
+    { "op": "look", "yaw": 180, "pitch": 40 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "landmass_up_slant", "hideHud": true },
+
+    { "op": "teleport", "pos": [-200.5, 700, 200.5], "yaw": -45, "pitch": 0 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "mid_level", "hideHud": true },
+    { "op": "look", "yaw": 135, "pitch": -30 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mid_down", "hideHud": true },
+    { "op": "look", "yaw": 45, "pitch": 35 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "mid_up", "hideHud": true },
+
+    { "op": "teleport", "pos": [-200.5, 1000, 200.5], "yaw": -45, "pitch": -10 },
+    { "op": "wait", "seconds": 40 },
+    { "op": "screenshot", "name": "high_level", "hideHud": true },
+    { "op": "look", "yaw": 135, "pitch": -45 },
+    { "op": "wait", "seconds": 1 },
+    { "op": "screenshot", "name": "high_down", "hideHud": true },
+    { "op": "map", "action": "open" },
+    { "op": "wait", "seconds": 2 },
+    { "op": "screenshot", "name": "high_map" },
+    { "op": "map", "action": "close" },
+
+    { "op": "teleport", "pos": [-200.5, 1110, 200.5], "yaw": -45, "pitch": -60 },
+    { "op": "wait", "seconds": 3 },
+    { "op": "fly", "on": false },
+    { "op": "wait", "seconds": 4 },
+    { "op": "screenshot", "name": "fall_midway" },
+    { "op": "wait", "seconds": 30 },
+    { "op": "screenshot", "name": "fall_landed" }
+  ]
+}

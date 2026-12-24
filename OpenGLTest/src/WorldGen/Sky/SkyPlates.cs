@@ -8,7 +8,8 @@ namespace VoxelEngine.WorldGen.Sky;
 /// wander instead of running straight. Each plate rolls its own shape from its site's hash alone (missing or
 /// not, its height over or under the landmass's base, rolling hills, a terraced plateau or a peak, the scale of
 /// its hills and keel, the rift along its border), so a plate's vertical extent is known in closed form
-/// (<see cref="SkyPlate.Floor"/>, <see cref="SkyPlate.Ceiling"/>) and always lies inside the island band. A
+/// (<see cref="SkyPlate.Floor"/>, <see cref="SkyPlate.Ceiling"/>) and always lies inside its landmass set's band
+/// (<see cref="SkyStoreys.LandmassBottom"/>); a high landmass reads its sites with a salt of its own. A
 /// pure function of position and the seed, safe on any worker thread.
 /// </summary>
 internal static class SkyPlates
@@ -60,7 +61,7 @@ internal static class SkyPlates
         Span<float> distance2 = stackalloc float[9];
         var nearest = 0;
         ulong nearestHash = 0;
-        var seed = WorldGenerationConfig.Seed ^ PlateSalt;
+        var seed = WorldGenerationConfig.Seed ^ (PlateSalt + SkyLandmasses.SetOf(landmass));
         var span = 1f - 2f * SkyIslandConfig.PlateSiteMargin;
         for (var k = 0; k < 9; k++)
         {
@@ -111,10 +112,11 @@ internal static class SkyPlates
         var rift = MathUtils.Lerp(SkyIslandConfig.PlateMinRift, SkyIslandConfig.PlateMaxRift, riftRoll * MathF.Sqrt(riftRoll));
 
         // The offset the plate rolls, kept to what leaves its whole body, vines and flora inside the band
+        var set = SkyLandmasses.SetOf(landmass);
         var low = MathF.Max(-SkyIslandConfig.PlateHeightSpread,
-            WorldGenerationConfig.SkyIslandBottomY + Down(depth) - landmass.BaseY);
+            SkyStoreys.LandmassBottom(set) + Down(depth) - landmass.BaseY);
         var high = MathF.Min(SkyIslandConfig.PlateHeightSpread,
-            WorldGenerationConfig.SkyIslandTopY - SkyIslandConfig.IslandFloraHeadroom - Rise(hills, peak) - landmass.BaseY);
+            SkyStoreys.LandmassTop(set) - SkyIslandConfig.IslandFloraHeadroom - Rise(hills, peak) - landmass.BaseY);
         var baseY = landmass.BaseY + (int)MathF.Round(MathUtils.Lerp(low, high, SplitMix64.Unit(hash, 4)));
         return new SkyPlate(false, border, siteDistance, baseY, hills, depth, rift, peak, plateau);
     }

@@ -17,8 +17,9 @@ in quotes. The ideas left for later are `P-64` in `plans/TODO.md`.
   (`ReliefCeilingHeight` 148), the Dynamic terrain ceiling (186) and the drawn cloud layer (160),
   the solid cloud slab `CloudSlabBottomY..CloudSlabTopY` (198..203); the cloud sea
   (`SkyConfig.SkyCloudSeaHeight`, `SkyCloudSeaThickness`: 290..301); the sky islands
-  `SkyIslandBottomY..SkyIslandTopY` (320..520), tuned in `SkyIslandConfig`: islands of several shapes that
-  stack over one another, and continents shattered into plates at different heights.
+  `SkyIslandBottomY..SkyIslandTopY` (320..1120: the first band to 520, then in a Dynamic world four overlapping
+  storeys up to 1120, see "Sky storeys"), tuned in `SkyIslandConfig`: islands of several shapes that stack over one
+  another, and continents shattered into plates at different heights, rarer the higher up.
 - **Getting there**: dig down or build up. The barrier and hell's slabs (`basalt`, `hellrock`) need the
   `iron_pickaxe` (power 3, forged from blooms smelted in the bloomery, see "The bloomery and the anvil"), see "The barrier". The sky has no gate: the
   solid clouds and the cloud sea catch a fall (`softLanding`, and `sink` holds the player half a block deep,

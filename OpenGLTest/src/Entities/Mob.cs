@@ -123,6 +123,13 @@ public abstract class Mob
     /// subclass keeps its feet where they were. Nothing by default.</summary>
     protected virtual void OnBodyScaleChanged(float previousScale) { }
 
+    /// <summary>The tier the danger byte carries on the wire (<see cref="RegionDanger.Pack"/>): the danger tier; a kind
+    /// with a tier of its own fixed where it spawned and a danger tier that stays 0 (a sky mob) carries its own.</summary>
+    internal virtual int CarriedTier => DangerTier;
+
+    /// <summary>A client's mirror of the danger byte: the <see cref="CarriedTier"/>, the champion state and the trait.</summary>
+    internal virtual void MirrorDanger(int tier, bool champion, ChampionTrait trait) => SetDanger(tier, champion, trait);
+
     /// <summary>Sets the tier and the champion state (a restore, a client's mirror) without touching the health; an
     /// ordinary mob never keeps a trait.</summary>
     internal void SetDanger(int tier, bool champion, ChampionTrait trait)

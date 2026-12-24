@@ -825,6 +825,6 @@ internal sealed class ClientMirror
     private static void MirrorDanger(Mob mob, byte packed)
     {
         var (tier, champion, trait) = RegionDanger.Unpack(packed);
-        mob.SetDanger(tier, champion, trait);
+        mob.MirrorDanger(tier, champion, trait);
     }
 }

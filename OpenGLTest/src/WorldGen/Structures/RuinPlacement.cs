@@ -266,7 +266,7 @@ public static class RuinPlacement
     {
         if (StructureRegistry.Of(StructureKind.Sky).Count == 0) return;
         Span<SkyIsland> islands = stackalloc SkyIsland[SkyIslands.MaxIslandsPerBox];
-        var count = CollectIslandsReaching(worldX0, worldZ0, islands);
+        var count = CollectIslandsReaching(worldX0, worldY0, worldZ0, islands);
         for (var k = 0; k < count; k++)
         {
             if (!TryFindSkySite(islands[k], out var template, out var turns, out var x, out var z, out var top)) continue;
@@ -276,11 +276,12 @@ public static class RuinPlacement
         }
     }
 
-    /// <summary>The islands whose disc can reach the chunk's columns widened by <see cref="Reach"/>: every island a sky ruin, or
-    /// its waystone (which stays inside its island's disc), can write into the chunk from.</summary>
-    internal static int CollectIslandsReaching(int worldX0, int worldZ0, Span<SkyIsland> into) =>
+    /// <summary>The islands whose disc can reach the chunk's columns widened by <see cref="Reach"/>, of the storeys whose
+    /// band comes within a structure's size under its rows (a ruin stands on its island's top and rises from it): every
+    /// island a sky ruin, or its waystone (which stays inside its island's disc), can write into the chunk from.</summary>
+    internal static int CollectIslandsReaching(int worldX0, int worldY0, int worldZ0, Span<SkyIsland> into) =>
         SkyIslands.CollectIslands(worldX0 - Reach, worldZ0 - Reach, worldX0 + Chunk.Size - 1 + Reach,
-            worldZ0 + Chunk.Size - 1 + Reach, into);
+            worldZ0 + Chunk.Size - 1 + Reach, into, worldY0 - StructureRegistry.MaxSize, worldY0 + Chunk.Size - 1);
 
     // Most sky ruins stand without their chest: a hashed roll per island, one salt away from the ruin's own rolls
     private static bool SkyRuinKeepsChest(in SkyIsland island) =>

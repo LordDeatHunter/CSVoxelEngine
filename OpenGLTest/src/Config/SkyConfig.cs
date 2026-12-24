@@ -245,6 +245,20 @@ public const float DayLengthSeconds = 2400f;
     /// night sky dark.</summary>
     public static readonly System.Numerics.Vector3 SkyAltitudeTint = new(0.82f, 0.93f, 1.1f);
 
+    /// <summary>How far (0..1) the horizon color is paled toward its own brightness at full altitude: the haze the
+    /// far islands fade into, pale by day and dark by night with no color of its own.</summary>
+    public const float SkyAltitudeHorizonHaze = 0.6f;
+
+    /// <summary>The same paling overhead, less, so the zenith stays blue but islands high above fade into a softer one.</summary>
+    public const float SkyAltitudeZenithHaze = 0.3f;
+
+    /// <summary>The world fog's near distance at full altitude, in blocks: among the islands the air is hazy, so the
+    /// islands of the far storeys and the far view fade instead of standing crisp to the horizon.</summary>
+    public const float SkyHazeNearBlocks = 32f;
+
+    /// <summary>The world fog's far distance at full altitude, in blocks.</summary>
+    public const float SkyHazeFarBlocks = 560f;
+
     // --- Cave biome atmosphere (CaveClimate, FrameLighting.SetLighting) ---
     /// <summary>How fast (MathUtils.Damp rate, per second) the eased cave atmosphere follows the eye's cave
     /// biome: slower than the layer fog, so stepping across a biome or cover line fades.</summary>

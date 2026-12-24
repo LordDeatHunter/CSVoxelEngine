@@ -5,11 +5,12 @@ namespace VoxelEngine.WorldGen.Sky;
 /// outline only ever wobbles inward of it), the base height its top rises from and its underside hangs
 /// down from, the most its top rises over the base and its underside hangs under it (top detail and
 /// stalactites aside), its <see cref="Shape"/> and a 0..1 <see cref="Variant"/> the shape reads (a lobed
-/// island's turn, a crater's kind and width).
+/// island's turn, a crater's kind and width), and the <see cref="Storey"/> it belongs to (<see cref="SkyStoreys"/>; 0 the
+/// first band).
 /// </summary>
 public readonly record struct SkyIsland(float CenterX, float CenterZ, float Radius, int BaseY, float Dome, float Depth,
     float Aspect = 0f, float Angle = 0f, float PlateBlocks = 0f, SkyIslandShape Shape = SkyIslandShape.Dome,
-    float Variant = 0f)
+    float Variant = 0f, int Storey = 0)
 {
     /// <summary>The lowest cell an ordinary island can reach: its underside, a stalactite and the longest vine.</summary>
     public int Floor => BaseY - 1 - (int)System.MathF.Ceiling(Depth + SkyIslandConfig.IslandStalactiteMax)

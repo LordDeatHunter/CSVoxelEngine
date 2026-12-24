@@ -909,6 +909,8 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   in the band in IslandLayers layers per cell (large in the open sky, crumbs round a landmass), denser inside zones, stacked clear over one another and
                                #   over or under landmass plates (TryGetIsland, CollectIslands, MaxIslandsPerBox); the
                                #   outline/top/stalactite noises
+        SkyStoreys.cs          # the sky's storeys: the first band and the overlapping upper bands over it, their layers,
+                               #   the landmass sets, the storey of a height (OfHeight); Live is 1 in a Legacy world
         SkyZone.cs             # the zone at a point: weight, tier (bigger is rarer; L-15 spawns by it), radius, center
       WorldgenStats.cs         # lock-free worldgen timing from the generation workers,
                                #   drained once a second by FrameProfiler
