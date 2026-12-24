@@ -147,6 +147,10 @@ public enum NetMessage : byte
     /// <summary>Client to server: <c>(string key, string name)</c>, the player's own name for a discovered spell
     /// (<see cref="ArcanaStudyCodec.ReadRename"/>; a blank name clears it). Answered with a fresh <see cref="ArcanaStudy"/>.</summary>
     ArcanaRename = 100,
+    /// <summary>Server to one client: no payload. The server refused the grappling hook its last
+    /// <see cref="PlayerState"/> reported (no hook worn, a throw inside the cooldown, an anchor out of reach or in no
+    /// solid block, <c>GrappleRules.HoldAllowed</c>): the client puts its hook away.</summary>
+    GrappleRefused = 101,
 }
 
 /// <summary>
@@ -572,8 +576,11 @@ public static class NetFraming
     /// animals; an older peer would not know their kinds.
     /// 157: desert pyramids. Status-effect masks are two bytes (sixteen effects; the pharaoh's curse is the ninth), the
     /// station snapshot carries each pyramid's record (conquered, woken sarcophagi, trap states) and the mummy and the
-    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.</summary>
-    public const int ProtocolVersion = 157;
+    /// pharaoh are entity kinds; an older peer would misread every effect mask and the station snapshot.
+    /// 158: the grappling hook. <see cref="NetMessage.PlayerState"/> and each <see cref="NetMessage.PlayerList"/> entry end
+    /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
+    /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.</summary>
+    public const int ProtocolVersion = 158;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

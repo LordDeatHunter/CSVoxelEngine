@@ -90,6 +90,8 @@ internal sealed class PlayerSessions
         var correctionAck = reader.ReadInt();
         // The ledge hold the client reports (LedgeClimb.ToWire): judged against the player's gear and the cells
         var ledge = reader.ReadByte();
+        // The grappling hook the client reports (GrappleClaim): judged before the move it was made with
+        var grapple = GrappleNetCodec.Read(reader);
         if (_state.Players.TryGetValue(client.Id, out var current))
         {
             // The client's creative bit (its C toggle) is only a request: this server
@@ -103,6 +105,15 @@ internal sealed class PlayerSessions
             current.Pitch = pitch;
             current.Flags = flags;
             current.LedgeReport = ledge;
+            var hook = current.WornGrapple;
+            if (!current.Grapple.Judge(grapple, _state.Elapsed, current.Position, hook, _state.World.GetChunkManager(),
+                    out var letGo))
+            {
+                using var refused = new PacketWriter(NetMessage.GrappleRefused);
+                client.Send(refused.ToArray());
+            }
+            // A body let go of a rope may fling up as high as the rope could have swung it
+            if (letGo) current.Movement.GrantLift(GrappleClaim.ReleaseLift(hook));
 
             // A dead player stays where it died until it respawns, whatever its client
             // simulated meanwhile, and a corrected one where it was snapped to until its
@@ -127,7 +138,7 @@ internal sealed class PlayerSessions
                     : MovementRules.Judge(current.Position, position, gap, current.Flying, chunks,
                         current.Movement, out accepted, airJumps: current.AirJumps, platforms,
                         slowFactor: Math.Min(current.Effects.MoveFactor, current.Status.Exposure.MoveFactor), gearFactor: current.Inventory.Equipment.Stats.MoveFactor,
-                        ledge: current.LedgeClaimed);
+                        ledge: current.LedgeClaimed, grapple: current.Grapple.Anchor, grappleReach: hook?.Reach ?? 0f);
                 current.Position = accepted;
                 // The client holds its body again: the server's own gravity lets go
                 current.StaleFallSpeed = 0f;
@@ -478,6 +489,8 @@ internal sealed class PlayerSessions
             // release) ends here.
             player.Context.Channel.Tick(player.Inventory, player.IsDead, _state.Elapsed);
             StaffLookCodec.Write(writer, StaffLook.Of(player.Inventory, player.Context.Channel));
+            // Its grappling hook, which the others draw with its rope and the arm along it
+            GrappleNetCodec.Write(writer, player.Grapple.Look);
         }
         _state.Broadcast(writer.ToArray());
     }

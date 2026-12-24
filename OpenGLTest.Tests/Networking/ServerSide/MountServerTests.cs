@@ -126,6 +126,7 @@ public sealed class MountServerTests : IDisposable
             w.Write((byte)0);
             w.Write(0);
             w.Write((byte)0);
+            w.Write((byte)0);
         });
 
     // The player stood a little from the camel, looking at its middle; the click it sends

@@ -162,6 +162,9 @@ public class Camera : IMobTarget
     /// <summary>Whether worn gear lets the body catch and climb ledges (<see cref="GearAbility.LedgeClimb"/>, the grippy
     /// gloves); set once a frame by the local player.</summary>
     public bool GearLedgeClimb { get; internal set; }
+    /// <summary>The grappling hook worn in the grapple slot (<see cref="GearSlot.Grapple"/>), null for none or a dead body;
+    /// set once a frame by the local player, read by the hook (<see cref="Grapple"/>).</summary>
+    public GrappleProfile? GearGrapple { get; internal set; }
     /// <summary>Whether worn gear clears the view under water (<see cref="GearAbility.ClearWaterSight"/>, the
     /// goggles); set once a frame by the local player, read by the frame's fog.</summary>
     public bool GearWaterSight { get; internal set; }
@@ -382,9 +385,13 @@ public class Camera : IMobTarget
     /// </summary>
     public void TestTeleport(Vector3 position, float yaw, float pitch)
     {
-        // A move lets go of any ledge, or the hold would carry the body straight back to it; a turn on the spot (a
-        // scenario's look step) keeps it
-        if (position != Position) Ledge.Release();
+        // A move lets go of any ledge (or the hold would carry the body straight back to it) and of the hook; a turn on
+        // the spot (a scenario's look step) keeps them
+        if (position != Position)
+        {
+            Ledge.Release();
+            Grapple.Drop();
+        }
         Position = position;
         Yaw = yaw;
         Pitch = MathUtils.ClampPitch(pitch);
@@ -544,8 +551,12 @@ public class Camera : IMobTarget
     public void Update(float deltaTime, IKeyboard? keyboard, ChunkManager chunkManager,
         IReadOnlyList<Mob>? platforms = null)
     {
-        // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride)
-        if (Ride is { } ride) ride.Update(this, deltaTime, keyboard, chunkManager);
+        // A seated rider's mount moves it instead (Riding.Rides starts and ends the ride), and lets go of the hook
+        if (Ride is { } ride)
+        {
+            Grapple.Drop();
+            ride.Update(this, deltaTime, keyboard, chunkManager);
+        }
         else _physics.Update(this, deltaTime, keyboard, chunkManager, platforms);
     }
 
@@ -652,6 +663,10 @@ public class Camera : IMobTarget
     /// <summary>The local player's hold on a ledge, which the physics catches and moves the body by; while it is active both
     /// hands are on the ledge, so nothing is clicked (<see cref="Ledge.LedgeClimb"/>).</summary>
     public Ledge.LedgeClimb Ledge { get; } = new();
+
+    /// <summary>The local player's grappling hook, which the physics throws, holds and swings the body on
+    /// (<see cref="Player.Grapple.GrappleHook"/>).</summary>
+    public Grapple.GrappleHook Grapple { get; } = new();
 
     /// <summary>
     /// A mob hit on the local player: only the knockback is applied here, and the damage direction

@@ -484,7 +484,7 @@ public sealed class ServerPlayer : IMobTarget
             NetValidation.AllowedDistance(stateGapSeconds, NetworkConfig.NetMaxMoveBlocksPerSecond),
             cushioned: onPlatform || PlayerBodyProbe.LandingCushioned(Position, chunks),
             fallImmune: Status.Effects.FallImmune,
-            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks) || Riding);
+            caught: PlayerBodyProbe.HoldsFall(Position, chunks) || HangsOnLedge(chunks) || Riding || Grapple.Anchor != null);
         // Worn no_fall_damage gear (the feather charm) negates the blow; read from the inventory itself, so it holds
         // even before the first status tick applied the gear, and a negated fall never dirties the status
         if (fall > 0 && !Inventory.Equipment.Has(GearAbility.NoFallDamage))
@@ -633,6 +633,7 @@ public sealed class ServerPlayer : IMobTarget
         Aim(eye, Forward);
         _fall.Reset(eye.Y - Camera.EyeHeight, grounded: false);
         Movement.Reset();
+        Grapple.Clear();
     }
 
     /// <summary>
@@ -640,6 +641,14 @@ public sealed class ServerPlayer : IMobTarget
     /// memory is kept on purpose: a correction never refills the airtime rise budget, so being
     /// corrected again and again cannot climb.
     /// </summary>
+    /// <summary>The player's grappling hook as the server accepted it (<see cref="GrappleClaim"/>): its hold keeps the
+    /// movement rules and the fall off a hanging body, and the others are shown it.</summary>
+    public GrappleClaim Grapple { get; } = new();
+
+    /// <summary>The hook this player may throw: the one worn in its grapple slot, while it is alive, on foot and not
+    /// flying; null otherwise.</summary>
+    public GrappleProfile? WornGrapple => IsDead || Riding || Flying ? null : Inventory.Equipment.Grapple;
+
     /// <summary>Whether the player sits on a mount (<see cref="Player.Riding.Rides"/>): it neither falls nor lands.</summary>
     public bool Riding { get; set; }
 

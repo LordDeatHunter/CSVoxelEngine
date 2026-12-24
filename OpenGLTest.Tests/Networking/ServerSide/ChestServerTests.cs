@@ -101,6 +101,7 @@ public sealed class ChestServerTests : IDisposable
                         if (reader.ReadBool()) StationNetCodec.ReadCell(reader); // the mold being poured into
                         reader.ReadByte(); // the ledge hold
                         VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader); // what its staff shows
+                        GrappleNetCodec.Read(reader); // its grappling hook
                     }
                 }
                 if (message == NetMessage.SoundEvents)

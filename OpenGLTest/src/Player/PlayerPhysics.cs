@@ -5,6 +5,7 @@ using Silk.NET.Input;
 using VoxelEngine.Chunks;
 using VoxelEngine.Entities;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Player.Swimming;
 
@@ -288,6 +289,7 @@ internal sealed class PlayerPhysics
         // Ctrl on foot crouches: slower, never sprinting. While flying Ctrl is "down" instead.
         var sneaking = keyboard.IsKeyPressed(Key.ControlLeft) && !camera.IsFlying && !swimming;
         camera.SetSneaking(sneaking);
+        UpdateGrapple(camera, deltaTime, keyboard, chunkManager, ref spaceEdge);
         // A fresh Space press with back held alone, or with sprint held and a side key (with or without back), is a
         // dodge, not a jump: a slide along the ground that way, through which no blow lands (PlayerDodge)
         if (spaceEdge && camera.IsGrounded && !camera.IsFlying && !camera.IsInWater && !camera.IsOrbit && !sneaking
@@ -307,6 +309,8 @@ internal sealed class PlayerPhysics
                 swimBoosting: swimBoostHeld && moving, clinging: camera.Ledge.IsActive), staminaFree);
         // Worn ledge_climb gear: a ledge caught at head height holds the body, and the frame is the hold's alone
         if (StepLedge(camera, deltaTime, keyboard, chunkManager, spaceDown, swimming || wading, dodging, staminaFree))
+            return;
+        if (StepGrapple(camera, deltaTime, chunkManager, moveInput, swimming || wading, dodging))
             return;
         if (swimming) moveSpeed *= SwimSpeedFactor;
         if (wading) moveSpeed *= PlayerConfig.WadeSpeedFactor;
@@ -381,8 +385,14 @@ internal sealed class PlayerPhysics
             _horizontalVelocity = _dodgeHeading * (DodgeRules.SpeedAt(camera.Dodge.Progress)
                 * camera.MovementFactor * statusFactor * camera.GearMoveFactor);
         }
+        else if (_coasting && !camera.IsGrounded && !swimming && !camera.IsFlying)
+        {
+            // Let go of a rope, the body coasts on the swing's momentum until it lands (GrappleSwing.Coast)
+            _horizontalVelocity = GrappleSwing.Coast(_horizontalVelocity, wish, accelRate, deltaTime);
+        }
         else
         {
+            _coasting = false;
             _horizontalVelocity.X = MathUtils.Damp(_horizontalVelocity.X, wish.X, accelRate, deltaTime);
             _horizontalVelocity.Y = MathUtils.Damp(_horizontalVelocity.Y, wish.Y, accelRate, deltaTime);
         }
@@ -572,6 +582,7 @@ internal sealed class PlayerPhysics
             HoldInSinkLayer(camera, chunkManager, feetBefore, deltaTime);
 
         RidePlatform(camera, platforms, chunkManager, feetBefore, deltaTime);
+        TetherToRope(camera, chunkManager);
 
         camera.UpdateShoulderOffset(chunkManager, deltaTime);
         camera.RefreshEyeWaterState(chunkManager);
@@ -607,6 +618,73 @@ internal sealed class PlayerPhysics
         camera.UpdateShoulderOffset(chunks, deltaTime);
         camera.RefreshEyeWaterState(chunks);
         return true;
+    }
+
+    /// <summary>
+    /// The grappling hook's frame of input (<see cref="GrappleHook"/>): [R] throws, holds, reels and lets go, crouch + [R]
+    /// lets rope out; flight lets go of it. A fresh jump while it holds lets go too: the body keeps all of its swing and
+    /// adds a small hop, and the press is no ground or air jump (<paramref name="spaceEdge"/> is spent).
+    /// </summary>
+    private void UpdateGrapple(Camera camera, float deltaTime, IKeyboard keyboard, ChunkManager chunks, ref bool spaceEdge)
+    {
+        var hook = camera.Grapple;
+        var held = hook.IsAttached;
+        hook.Update(deltaTime, keyboard.IsKeyPressed(Key.R), keyboard.IsKeyPressed(Key.ControlLeft), camera.Position,
+            camera.ViewDirection, camera.IsFlying ? null : camera.GearGrapple, chunks);
+        // A body let go of the rope in the air coasts on (see the walk's damping)
+        _coasting |= held && !hook.IsAttached && !camera.IsGrounded;
+        if (!hook.IsAttached || !spaceEdge) return;
+        _coasting = !camera.IsGrounded;
+        hook.LetGo();
+        _verticalVelocity += GrappleConfig.ReleaseHopSpeed;
+        spaceEdge = false;
+        _jumpAwaitsRelease = true;
+        camera.SetGrounded(false);
+    }
+
+    /// <summary>
+    /// The swing's frame (<see cref="GrappleSwing"/>): a body the held hook hangs in the air, or that its reel pulls,
+    /// swings on the rope instead of walking and falling, WASD pushing it gently. Water, a climbing rope, a dodge and a
+    /// body standing on the ground with nothing reeling move by their own rules (and <see cref="TetherToRope"/>).
+    /// Returns whether the swing took the frame.
+    /// </summary>
+    private bool StepGrapple(Camera camera, float deltaTime, ChunkManager chunks, Vector3 moveInput, bool inWater,
+        bool dodging)
+    {
+        var hook = camera.Grapple;
+        if (!hook.IsAttached || inWater || dodging || camera.IsFlying) return false;
+        if (camera.IsGrounded && hook.PullSpeed <= 0f || PlayerBodyProbe.OnClimbable(camera.Position, chunks))
+            return false;
+        var eye = camera.Position;
+        var velocity = new Vector3(_horizontalVelocity.X, _verticalVelocity, _horizontalVelocity.Y);
+        var grounded = GrappleSwing.Step(ref eye, ref velocity, hook.Tip, hook.RopeLength, hook.PullSpeed,
+            hook.IsReeling, moveInput * GrappleConfig.SwingPushAcceleration, deltaTime, chunks);
+        _horizontalVelocity = new Vector2(velocity.X, velocity.Z);
+        _verticalVelocity = velocity.Y;
+        IsClimbing = false;
+        _platform = null;
+        camera.SetSprinting(false);
+        camera.SetPosition(eye);
+        camera.SetGrounded(grounded);
+        camera.UpdateHeadMotion(deltaTime, 0f, false, false, sprintHeld: false, strafe: 0f);
+        Shake.Update(deltaTime);
+        camera.UpdateShoulderOffset(chunks, deltaTime);
+        camera.RefreshEyeWaterState(chunks);
+        return true;
+    }
+
+    // Whether the body flies on from a rope it let go of, until it lands, swims or flies
+    private bool _coasting;
+
+    // A body that walked or swam this frame with the hook holding stays within the rope's reach
+    private void TetherToRope(Camera camera, ChunkManager chunks)
+    {
+        var hook = camera.Grapple;
+        if (!hook.IsAttached) return;
+        var velocity = new Vector3(_horizontalVelocity.X, _verticalVelocity, _horizontalVelocity.Y);
+        camera.SetPosition(GrappleSwing.Tether(camera.Position, ref velocity, hook.Tip, hook.RopeLength, chunks));
+        _horizontalVelocity = new Vector2(velocity.X, velocity.Z);
+        _verticalVelocity = velocity.Y;
     }
 
     // The platform mob the body stood on at the end of the last update, or null

@@ -34,6 +34,7 @@ using VoxelEngine.Networking.Client;
 using VoxelEngine.Networking.ServerSide;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Saves;
 using VoxelEngine.Simulation;
@@ -159,6 +160,13 @@ public sealed class GameServerTests : IDisposable
         /// <see cref="NetMessage.PlayerList"/>, by name; only the players that list names.</summary>
         public readonly Dictionary<string, StaffLook> ListedStaff = new();
 
+        /// <summary>Each listed player's grappling hook (<see cref="GrappleLook"/>) in the newest
+        /// <see cref="NetMessage.PlayerList"/>, by name.</summary>
+        public readonly Dictionary<string, GrappleLook> ListedGrapple = new();
+
+        /// <summary>How many <see cref="NetMessage.GrappleRefused"/> messages arrived.</summary>
+        public int GrappleRefusals;
+
         /// <summary>How many player lists arrived.</summary>
         public int PlayerLists;
 
@@ -277,11 +285,15 @@ public sealed class GameServerTests : IDisposable
                             ListedPour[name] = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                             ListedLedge[name] = reader.ReadByte();
                             ListedStaff[name] = StaffLookCodec.Read(reader);
+                            ListedGrapple[name] = GrappleNetCodec.Read(reader);
                         }
                         break;
                     }
                     case NetMessage.StationState:
                         Stations = payload;
+                        break;
+                    case NetMessage.GrappleRefused:
+                        GrappleRefusals++;
                         break;
                     case NetMessage.FishingState:
                         Bar = FishingBarState.ReadNet(reader);
@@ -425,7 +437,7 @@ public sealed class GameServerTests : IDisposable
 
     // A PlayerState at eye with the given mode request, acking the newest correction applied
     private static void SendState(NetworkClient client, Vector3 eye, NetPlayerFlags flags, int correctionAck = 0,
-        byte ledge = 0, float yaw = 0f)
+        byte ledge = 0, float yaw = 0f, GrappleLook grapple = default)
     {
         using var writer = new PacketWriter(NetMessage.PlayerState);
         writer.Write(eye);
@@ -434,6 +446,7 @@ public sealed class GameServerTests : IDisposable
         writer.Write((byte)flags);
         writer.Write(correctionAck);
         writer.Write(ledge);
+        GrappleNetCodec.Write(writer, grapple);
         client.Send(writer.ToArray());
     }
 
@@ -2099,6 +2112,135 @@ public sealed class GameServerTests : IDisposable
         Assert.False(player.LedgeClaimed);
         var below = Vector3.Normalize(wallTop + new Vector3(0.5f) - grip.StandEye);
         Assert.True(AwaitResult(climber, SendWorld(climber, WorldIntent.BreakStart(grip.StandEye, below, wallTop))));
+    }
+
+    // A shaft over the arena, clear to the anchor block high over the feet; returns the anchor's bite point
+    private Vector3 GrappleShaft(Arena arena, int height)
+    {
+        var chunks = _world.GetChunkManager();
+        TickUntil(() =>
+        {
+            for (var y = arena.Y; y <= arena.Y + height; y++)
+                if (!chunks.TryGetCell(arena.X, y, arena.Z, out _, out _)) return false;
+            return true;
+        }, "the shaft's chunks to load", 60);
+        for (var x = arena.X - 1; x <= arena.X + 1; x++)
+        for (var z = arena.Z - 1; z <= arena.Z + 1; z++)
+        for (var y = arena.Y; y < arena.Y + height; y++)
+            SetCell(new Vector3(x, y, z), BlockType.Air);
+        SetCell(new Vector3(arena.X, arena.Y + height, arena.Z), Stone);
+        return new Vector3(arena.X + 0.5f, arena.Y + height + GrappleConfig.BiteDepthBlocks, arena.Z + 0.5f);
+    }
+
+    private static void WearHook(ServerPlayer player)
+    {
+        var hook = ContentRegistry.RequireItem("grappling_hook").Id;
+        Assert.True(player.Inventory.Add(hook));
+        Assert.True(player.Inventory.Equipment.TryEquipAuto(
+            player.Inventory.GearEntries().Last(e => e.ItemId == hook).InstanceId));
+        Assert.NotNull(player.Inventory.Equipment.Grapple);
+    }
+
+    [Fact]
+    public void AHookedPlayerReelsUpAndHangsUncorrectedAndTheWatcherSeesTheHook()
+    {
+        using var climber = Connect("Climber");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(climber.Server!.Value.Spawn);
+        var anchor = GrappleShaft(arena, 12);
+        var player = PlayerOf(climber);
+        var inbox = InboxOf(climber);
+        var watching = InboxOf(watcher);
+        WearHook(player);
+        var dt = (float)NetworkConfig.NetPlayerStateSeconds;
+        var start = new Vector3(arena.X + 0.5f, arena.Y + 0.01f + Camera.EyeHeight, arena.Z + 0.5f);
+        void Send(Vector3 eye, GrappleLook hook)
+        {
+            SendState(climber, eye, NetPlayerFlags.Airborne, grapple: hook);
+            Tick(dt);
+        }
+        TickUntil(() =>
+        {
+            SendState(climber, start, NetPlayerFlags.None);
+            Tick(dt);
+            return player.Position == start;
+        }, "the climber to stand at the shaft's foot");
+
+        // The throw flies up, bites, and the reel pulls the body far higher than any jump, faster than any climb
+        var rope = Vector3.Distance(GrappleRules.Hand(start), anchor);
+        Send(start, new GrappleLook(GrappleState.Flying, GrappleRules.Hand(start) + Vector3.UnitY * 4f, 0f));
+        var eye = start;
+        var top = GrappleRules.EyePivot(anchor) - new Vector3(0f, GrappleConfig.MinRopeBlocks, 0f);
+        var sawHook = false;
+        while (eye.Y < top.Y)
+        {
+            eye = eye with { Y = MathF.Min(top.Y, eye.Y + 18f * dt) };
+            rope = MathF.Max(GrappleConfig.MinRopeBlocks, Vector3.Distance(GrappleRules.Hand(eye), anchor));
+            Send(eye, new GrappleLook(GrappleState.Attached, anchor, rope));
+            sawHook |= watching.ListedGrapple.TryGetValue("Climber", out var seen) && seen.State == GrappleState.Attached
+                       && Vector3.Distance(seen.Point, anchor) < 1e-3f;
+        }
+        // Then it hangs there far past the hover grace
+        for (var t = 0f; t < 3f * NetworkConfig.NetHoverGraceSeconds; t += dt)
+            Send(top, new GrappleLook(GrappleState.Attached, anchor, rope));
+        Assert.Empty(inbox.PlayerCorrections);
+        Assert.Equal(0, inbox.GrappleRefusals);
+        Assert.Equal(top, player.Position);
+        Assert.True(sawHook, "the watcher never saw the hook hold");
+
+        // Let go, it falls back down the shaft, and the watcher sees the hook go
+        for (var t = 0f; t < 0.5f; t += dt)
+            Send(top with { Y = top.Y - 0.5f * PlayerPhysics.Gravity * t * t }, new GrappleLook(GrappleState.Returning, anchor, 0f));
+        Assert.Empty(inbox.PlayerCorrections);
+        TickUntil(() => watching.ListedGrapple.TryGetValue("Climber", out var after) && after.State != GrappleState.Attached,
+            "the watcher to see the hook let go");
+    }
+
+    [Fact]
+    public void AHookIsRefusedWithoutOneWornOutOfReachOrInAir()
+    {
+        using var climber = Connect("Climber");
+        var arena = PrepareArena(climber.Server!.Value.Spawn);
+        var anchor = GrappleShaft(arena, 12);
+        var player = PlayerOf(climber);
+        var inbox = InboxOf(climber);
+        var eye = new Vector3(arena.X + 0.5f, arena.Y + 0.01f + Camera.EyeHeight, arena.Z + 0.5f);
+        var dt = (float)NetworkConfig.NetPlayerStateSeconds;
+        void Report(GrappleLook hook)
+        {
+            var before = inbox.GrappleRefusals;
+            SendState(climber, eye, NetPlayerFlags.None, grapple: hook);
+            TickUntil(() => inbox.GrappleRefusals > before || player.Grapple.Look == hook, "the hook's verdict");
+            Tick(dt);
+        }
+        TickUntil(() =>
+        {
+            SendState(climber, eye, NetPlayerFlags.None);
+            Tick(dt);
+            return player.Position == eye;
+        }, "the climber to stand");
+        var rope = Vector3.Distance(GrappleRules.Hand(eye), anchor);
+
+        // Bare-handed nothing holds
+        Report(new GrappleLook(GrappleState.Attached, anchor, rope));
+        Assert.Equal(1, inbox.GrappleRefusals);
+        Assert.Null(player.Grapple.Anchor);
+
+        WearHook(player);
+        // A hook in thin air, and one past the reach, are refused too
+        Report(new GrappleLook(GrappleState.Attached, anchor - new Vector3(0f, 2f, 0f), rope - 2f));
+        Assert.Equal(2, inbox.GrappleRefusals);
+        var far = new Vector3(arena.X + 40.5f, arena.Y + 3f, arena.Z + 0.5f);
+        Report(new GrappleLook(GrappleState.Attached, far, 24f));
+        Assert.Equal(3, inbox.GrappleRefusals);
+        Assert.Null(player.Grapple.Anchor);
+
+        // A real hold within reach stands
+        Report(GrappleLook.None);
+        Tick(GrappleConfig.CooldownSeconds);
+        Report(new GrappleLook(GrappleState.Attached, anchor, rope));
+        Assert.Equal(3, inbox.GrappleRefusals);
+        Assert.Equal(anchor, player.Grapple.Anchor);
     }
 
     [Fact]

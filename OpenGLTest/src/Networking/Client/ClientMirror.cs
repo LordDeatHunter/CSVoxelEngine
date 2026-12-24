@@ -20,6 +20,7 @@ using VoxelEngine.Interaction;
 using VoxelEngine.Particles;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Climate;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Simulation.Fishing;
 using VoxelEngine.Simulation;
 using VoxelEngine.Simulation.Caves;
@@ -799,6 +800,12 @@ internal sealed class ClientMirror
                 entry.Armor, entry.HeldId, entry.HeldLit, entry.OffhandId, entry.OffhandLit, entry.Dead, entry.Effects,
                 entry.HeldBait, entry.HeldMolten, entry.HeldFill, entry.PourCell, _world.Casting, entry.Ledge);
             remote.SetStaff(entry.Staff);
+            // A hook thrown whooshes from the thrower, and one biting thunks into its block
+            var hookBefore = remote.SetGrapple(entry.Grapple);
+            if (hookBefore == GrappleState.Idle && entry.Grapple.State == GrappleState.Flying)
+                _world.Sounds.PlayAt(SfxLibrary.ThrowGroup, entry.Eye);
+            else if (hookBefore != GrappleState.Attached && entry.Grapple.State == GrappleState.Attached)
+                _world.Sounds.PlayAt(GrappleRules.BiteSfx(entry.Grapple.Point, _chunkManager), entry.Grapple.Point);
             if (RemotePlayer.SoundOf(started) is { } sound)
                 _world.Sounds.PlayAt(sound, entry.Eye);
             if (remote.TakeLedgeCatch())

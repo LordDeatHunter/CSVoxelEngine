@@ -31,6 +31,8 @@ public static class StaleStateGravity
         if (PlayerBodyProbe.Grounded(eye, chunks) || PlayerBodyProbe.InWater(eye, chunks)) return false;
         // A body its client left hanging from a ledge stays held there, as one left standing stays on its ground
         if (player.HoldsLedge(chunks)) return false;
+        // So does one its client left hanging on a hook's rope
+        if (player.Grapple.Anchor != null) return false;
         return platforms == null || !MobPlatforms.Supports(platforms, eye);
     }
 

@@ -7,6 +7,7 @@ using VoxelEngine.Items;
 using VoxelEngine.Magic.Channels;
 using VoxelEngine.Player;
 using VoxelEngine.Player.Dodge;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.UI.Menus;
 using VoxelEngine.Status;
@@ -19,12 +20,14 @@ namespace VoxelEngine.Networking.Client;
 /// bait on a held fishing rod's hook (<paramref name="HeldBait"/>, 0 for none), the molten metal in a held crucible
 /// and how full it is (<paramref name="HeldMolten"/>, <paramref name="HeldFill"/> 0..1) and the mold it is pouring into
 /// (<paramref name="PourCell"/>, null when it pours into none) and its ledge hold (<paramref name="Ledge"/>,
-/// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress).</summary>
+/// <c>LedgeClimb.ToWire</c>: 0 for none, else the wall's axis and the climb's progress) and its grappling hook
+/// (<paramref name="Grapple"/>).</summary>
 public readonly record struct RemotePlayerSnapshot(int Id, string Name, Vector3 Eye, float Yaw, float Pitch,
     NetPlayerFlags Flags = NetPlayerFlags.None, NetPlayerAction Action = NetPlayerAction.None, byte ActionSeq = 0,
     ArmorLook? Armor = null, ushort HeldId = 0, bool HeldLit = false, ushort OffhandId = 0, bool OffhandLit = false,
     bool Dead = false, ushort Effects = 0, ushort HeldBait = 0, byte HeldMolten = 0, float HeldFill = 0f,
-    (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default);
+    (int X, int Y, int Z)? PourCell = null, byte Ledge = 0, StaffLook Staff = default,
+    GrappleLook Grapple = default);
 
 /// <summary>
 /// A player connected to the same server, as the client sees them: a target pose from the last
@@ -93,6 +96,35 @@ public sealed class RemotePlayer
     {
         Staff = staff;
         Model.Channeling = staff.Channel.IsHeld;
+    }
+
+    /// <summary>Their grappling hook as the server last listed it, a flying one flown on between broadcasts.</summary>
+    public GrappleLook Grapple { get; private set; }
+
+    /// <summary>Takes the listed hook, returning the state it had before (a throw or a bite since is heard).</summary>
+    public GrappleState SetGrapple(GrappleLook look)
+    {
+        var before = Grapple.State;
+        // A hook still flying keeps the place it was flown on to, so a late report never pulls it back
+        Grapple = look.State == GrappleState.Flying && before == GrappleState.Flying
+                  && Vector3.DistanceSquared(look.Point, Eye) < Vector3.DistanceSquared(Grapple.Point, Eye)
+            ? Grapple
+            : look;
+        return before;
+    }
+
+    // Flies a listed hook on between broadcasts: out along its line, or back to the hand
+    private void AdvanceGrapple(float dt)
+    {
+        var hand = GrappleRules.Hand(Eye);
+        var look = Grapple;
+        var fromHand = look.Point - hand;
+        var distance = fromHand.Length();
+        if (look.State == GrappleState.Flying && distance > 1e-3f && distance < GrappleConfig.MaxDrawnFlightBlocks)
+            Grapple = look with { Point = look.Point + fromHand / distance * (GrappleConfig.FlightSpeed * dt) };
+        else if (look.State == GrappleState.Returning && distance > 0.3f)
+            Grapple = look with { Point = look.Point - fromHand / distance * MathF.Min(distance, GrappleConfig.ReturnSpeed * dt) };
+        Model.SetGrapple(Grapple.IsOut, Grapple.Point);
     }
 
     /// <summary>The bait on the hook of the fishing rod they hold, 0 for none (or no rod).</summary>
@@ -353,6 +385,7 @@ public sealed class RemotePlayer
         }
         Yaw = MathUtils.DampAngle(Yaw, _targetYaw, LookRate, dt);
         Pitch = MathUtils.Damp(Pitch, _targetPitch, LookRate, dt);
+        AdvanceGrapple(dt);
 
         var flying = _flags.HasFlag(NetPlayerFlags.Flying);
         // A swimmer counts its climb or dive too (swimming follows the look), so one heading straight down still

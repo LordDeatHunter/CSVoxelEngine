@@ -10,6 +10,7 @@ using VoxelEngine.Juice;
 using VoxelEngine.Magic;
 using VoxelEngine.Platform;
 using VoxelEngine.Player;
+using VoxelEngine.Player.Grapple;
 using VoxelEngine.Player.Ledge;
 using VoxelEngine.Rendering;
 using VoxelEngine.Saves;
@@ -76,6 +77,8 @@ internal sealed class ClientSession
     private int netDodgesSent;
     // The ledge hold as the last PlayerState told it (Camera.Ledge): a change is told at once
     private bool netLedgeSent;
+    // The hook's state as the last PlayerState told it (Camera.Grapple)
+    private GrappleState netGrappleSent;
     // The local camera's air jump count the server has been told up to (PlayerPhysics.AirJumpCount)
     private int netAirJumpsSent;
     // The client's death screen: it asks the server to respawn only once the player chooses to
@@ -259,6 +262,9 @@ internal sealed class ClientSession
         // only the clicks made while the hands were on the ledge (IntentReplay)
         if (w.Camera.Ledge.IsActive != netLedgeSent)
             netStateTimer = NetworkConfig.NetPlayerStateSeconds;
+        // So is a hook thrown, biting or let go, so the others see it start where it did
+        if (w.Camera.Grapple.State != netGrappleSent)
+            netStateTimer = NetworkConfig.NetPlayerStateSeconds;
         if (netStateTimer >= NetworkConfig.NetPlayerStateSeconds)
         {
             netStateTimer = 0;
@@ -286,6 +292,9 @@ internal sealed class ClientSession
             // The ledge hold and how far up it the body is, which the server judges the move by and the others pose it by
             netLedgeSent = camera.Ledge.IsActive;
             writer.Write(LedgeClimb.ToWire(camera.Ledge.IsActive, camera.Ledge.Progress, camera.Ledge.Grip.WallYaw));
+            // The hook, which the server checks (GrappleRules.HoldAllowed) and the others draw
+            netGrappleSent = camera.Grapple.State;
+            GrappleNetCodec.Write(writer, GrappleLook.Of(camera.Grapple));
             client.Send(writer.ToArray());
         }
 
@@ -375,9 +384,10 @@ internal sealed class ClientSession
                     (int X, int Y, int Z)? pourCell = reader.ReadBool() ? StationNetCodec.ReadCell(reader) : null;
                     var ledge = reader.ReadByte();
                     var staff = VoxelEngine.Magic.Channels.StaffLookCodec.Read(reader);
+                    var grapple = GrappleNetCodec.Read(reader);
                     remoteScratch.Add(new RemotePlayerSnapshot(id, name, eye, yaw, pitch, flags, action, actionSeq,
                         VoxelEngine.Player.ArmorLook.FromWire(worn), heldId, heldLit, offhandId, offhandLit, dead, effects,
-                        heldBait, heldMolten, heldFill, pourCell, ledge, staff));
+                        heldBait, heldMolten, heldFill, pourCell, ledge, staff, grapple));
                 }
                 w.ClientMirror.SyncRemotePlayers(remoteScratch, netPlayerId);
                 break;
@@ -534,6 +544,10 @@ internal sealed class ClientSession
                 break;
             case NetMessage.Toast:
                 w.Toast.Show(reader.ReadString());
+                break;
+            case NetMessage.GrappleRefused:
+                // The server refused the hook this client reported: it winds back, and the body falls by its own physics
+                w.Camera.Grapple.LetGo();
                 break;
             case NetMessage.PickupFx:
                 // The drops collected near this player, its own included, each sparkling and heard where it was
