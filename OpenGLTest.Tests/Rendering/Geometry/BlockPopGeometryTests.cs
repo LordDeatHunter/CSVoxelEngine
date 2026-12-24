@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VoxelEngine.Content.Blocks;
+using VoxelEngine.Content.Shapes;
 using VoxelEngine.Data;
 using VoxelEngine.Interaction;
 using VoxelEngine.Rendering.Geometry;
@@ -107,6 +108,75 @@ public sealed class BlockPopGeometryTests
         var meshed = ByNearestCell(cells, mesh.Vertices);
         Assert.True(pop.TryBuild(manager, post, beam, 0f));
         Assert.Null(Mismatch(meshed[post], [.. pop.Vertices]));
+    }
+
+    /// <summary>
+    /// A block of two cells (a door, a workbench, a sarcophagus) is hit, outlined and popped as the one object it is:
+    /// whichever half is aimed at, the pop is both cells' chunk geometry, the boxes that draw the outline and the cracks
+    /// span both cells, and the two halves give the same whole. A half whose other half is gone stands alone again.
+    /// </summary>
+    [Fact]
+    public void ATwoCellBlockPopsAndIsOutlinedAsOneFromEitherHalf()
+    {
+        var checkedPairs = 0;
+        foreach (var type in BlockType.ById)
+        {
+            if (type == null || !BlockPopGeometry.CanPop(type, placing: false)) continue;
+            if (type.BakedModel is { Parts.Length: > 0 }) continue;
+            for (byte facing = 0; facing < 4; facing++)
+            {
+                var first = new Vector3(6, 6, 6);
+                if (!TallBlock.TryGetPartner(type.Id, facing, first, out var second, out var secondId)) continue;
+                if (BlockType.ById[secondId] is not { } other || !BlockPopGeometry.CanPop(other, placing: false)) continue;
+                var (manager, center) = MeshTestWorld.WalledArea();
+                center.SetBlockRaw(6, 6, 6, type.Id, facing);
+                center.SetBlockRaw((int)second.X, (int)second.Y, (int)second.Z, secondId, facing);
+                var mesh = center.GenerateMeshData(manager, greedy: false)!;
+                var drawn = mesh.Vertices.Concat(mesh.TranslucentVertices).ToList();
+                if (drawn.Count == 0) continue;
+
+                var pop = new BlockPopGeometry();
+                Assert.True(pop.TryBuild(manager, first, type.Id, 0f), type.Name);
+                var fromFirst = pop.Vertices.Select(v => v.Position).ToList();
+                Assert.True(pop.TryBuild(manager, second, secondId, 0f), other.Name);
+                var fromSecond = pop.Vertices.Select(v => v.Position).ToList();
+
+                Assert.Equal(drawn.Count, fromFirst.Count);
+                Assert.Equal(drawn.Count, fromSecond.Count);
+                foreach (var vertex in drawn)
+                {
+                    Assert.Contains(fromFirst, p => Vector3.DistanceSquared(p, vertex.Position) < 1e-6f);
+                    Assert.Contains(fromSecond, p => Vector3.DistanceSquared(p, vertex.Position) < 1e-6f);
+                }
+
+                var boxesFromFirst = WholeBlock.BoxesAt(manager, type.Id, 6, 6, 6);
+                var boxesFromSecond = WholeBlock.BoxesAt(manager, secondId, (int)second.X, (int)second.Y, (int)second.Z);
+                Assert.Equal(boxesFromFirst.Length, boxesFromSecond.Length);
+                Assert.Equal(Bounds(boxesFromFirst, first), Bounds(boxesFromSecond, second));
+                Assert.Contains(boxesFromFirst, box => Vector3Utils.Floor(box.Center) == second - first);
+
+                // Without its other half a half is outlined and popped alone
+                center.SetBlockRaw((int)second.X, (int)second.Y, (int)second.Z, BlockType.Air, 0);
+                Assert.True(boxesFromFirst.Length > WholeBlock.BoxesAt(manager, type.Id, 6, 6, 6).Length, type.Name);
+                Assert.True(pop.TryBuild(manager, first, type.Id, 0f));
+                Assert.True(pop.Vertices.Count < drawn.Count, type.Name);
+                checkedPairs++;
+            }
+        }
+
+        Assert.True(checkedPairs > 0, "no two-cell block was checked");
+    }
+
+    private static (Vector3 Min, Vector3 Max) Bounds(BlockHitbox[] boxes, Vector3 cell)
+    {
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        foreach (var box in boxes)
+        {
+            min = Vector3.Min(min, box.Min + cell);
+            max = Vector3.Max(max, box.Max + cell);
+        }
+        return (min, max);
     }
 
     /// <summary>The pop draws nothing for a cell that holds another block now, or one nothing draws as a block.</summary>

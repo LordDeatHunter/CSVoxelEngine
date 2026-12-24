@@ -649,5 +649,5 @@ internal sealed class WorldRenderer
     /// from the live world exactly as the raycast aims at it (see <see cref="BlockShape"/>).
     /// </summary>
     private BlockHitbox[] HitboxesAt(Vector3 blockPos, ushort blockId) =>
-        BlockShape.BoxesAt(blockId, _chunkManager, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
+        WholeBlock.BoxesAt(_chunkManager, blockId, (int)blockPos.X, (int)blockPos.Y, (int)blockPos.Z);
 }
