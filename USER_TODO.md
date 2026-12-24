@@ -358,10 +358,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 ### Rubber
 
 - [ ] **Latex bucket, sap extractor, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
-  its water recolored to milky latex), `items/sap_extractor.png` (a copper spile with a spout and a wooden handle),
-  `items/rubber_bar.png` (a dark, matte bar) and `items/rubber_tree_seed.png`, all 32x32 from
-  `tools/generate-rubber-art.py`. Redraw, then stop re-running the script for the ones you drew (it also writes the
-  rubber tree's block tiles below).
+  its water recolored to milky latex), `items/sap_extractor.png` (a copper spile: a tube with a hollow slanted tip and
+  a bucket hook on a curved branch handle, in the copper ring's and the branch's own colors), `items/rubber_bar.png`
+  (a dark, matte bar in the ingots' loaf shape and view, soft sheen instead of a metal ridge) and
+  `items/rubber_tree_seed.png` (a glossy marbled seed), all 32x32. The last three are hand-placed pixel maps, not
+  yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline and the
+  extractor's handle at the bottom left (it is held like the other tools).
 
 ## Blocks
 
@@ -389,12 +391,16 @@ fully opaque and tileable on both axes.
 
 ### Rubber tree
 
-- [ ] **Rubber log, tapped bark, leaves and latex** - `blocks/rubber_log_side.png` (pale gray-green mottled bark),
-  `rubber_log_top.png`, `rubber_log_tapped.png` (the bark with a dark diagonal cut, a milky rim and dried latex
-  running down under it), `rubber_tree_leaves.png` and its gray twin `rubber_tree_leaves_textureless.png` (glossy dark
-  leaves), and `latex_still.png` (the milky liquid the pool, the pour stream and the cast show), from
-  `tools/generate-rubber-art.py`; `rubber_tree_leaves_fringe_textureless.png` comes from
-  `tools/generate-leaf-fringe-textures.py` and follows the leaf tile, so re-run that one after redrawing the leaves.
+- [ ] **Rubber log, tapped bark, leaves and latex** - `blocks/rubber_log_side.png` (smooth pale gray-green bark: soft
+  light bands, a few long creases, sparse lenticel scars; five shades), `rubber_log_top.png` (your oak rings in pale
+  wood inside that bark's rim), `rubber_log_tapped.png` (the same bark, pixel for pixel, plus two healed cuts, the
+  fresh diagonal cut, latex along its lower lip and a run down to a bead, all inside the center 12 texels so the
+  thinnest tapped trunk shows it whole), `rubber_tree_leaves.png` and its gray twin
+  `rubber_tree_leaves_textureless.png` (broad glossy drooping leaves, four shades, the same holes in both, the gray
+  one's mean at the tint gray), and `latex_still.png` (your water tile's layout in three creams). Hand-placed pixel
+  maps, not yours and with no generator behind them: redraw or keep. `rubber_tree_leaves_fringe_textureless.png`
+  comes from `tools/generate-leaf-fringe-textures.py` and follows the leaf tile, so re-run that one after redrawing
+  the leaves.
 
 ### Sky ground
 

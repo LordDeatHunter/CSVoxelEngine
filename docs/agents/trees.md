@@ -391,7 +391,7 @@ total and the jungle giant's share stay as they were: `DynamicJungleGiantSoloTes
 nearest rubber tree stood 0.6 to 2.3 thousand blocks from spawn, about as far as the nearest jungle, at 12 to 16
 trees per ten thousand jungle columns. It is a sapling-grown species like the rest (`rubber_tree_seed`, staged growth,
 felling, leaf decay, `rubber_stump`, planks on the saw, burning, far LOD, minimap and creative all come from the
-species and block data). Its art is placeholder (`tools/generate-rubber-art.py`, USER_TODO.md).
+species and block data). Its art is hand-placed stand-in pixel art with no generator (USER_TODO.md).
 
 **Tap holes.** `blocks/rubber_log.json` carries a `wood.tapHole` object (`TapHoleParser` -> `TapHoleProfile`: `tile`, `liquid`
 (a molten material, `latex`), `minThickness`, `chance`, `capacityMl`, `refillSeconds`). `TapHoles` owns the one rule:
