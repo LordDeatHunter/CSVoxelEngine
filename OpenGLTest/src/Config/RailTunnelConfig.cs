@@ -62,7 +62,7 @@ public static class RailTunnelConfig
     /// <summary>A timber frame stands every this many blocks along a line, a lantern hangs at every
     /// <see cref="LanternEveryFrames"/>th (none on a dead line).</summary>
     public const float FrameStep = 6f;
-    public const int LanternEveryFrames = 4;
+    public const int LanternEveryFrames = 2;
 
     /// <summary>The deepest gap a trestle's legs still reach the ground over, blocks.</summary>
     public const int MaxPropDrop = 24;

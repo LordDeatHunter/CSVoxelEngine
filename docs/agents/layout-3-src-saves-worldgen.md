@@ -27,7 +27,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
       TrackChange.cs, TrackChangeKind.cs  # a journal entry the server streams to its clients
       TrackWatch.cs            # cell writes under or through track (CellWriteHook.Track): spans to judge, broken when unheld
       TrackGenerator.cs        # worldgen's entry point: a pure per-chunk-column Layout of GeneratedSpan (empty until set)
-      GeneratedSpan.cs, TrackGeneration.cs  # one generated span; laying them once per column as chunks load
+      GeneratedSpan.cs, TrackGeneration.cs  # one generated span (and its cart); laying them once per column as chunks load
       Carts/                   # the carts: Cart (span, distance, speed, rider, load), CartMotion (the fixed step: slope,
                                #   friction, drives, switches, the end of track), CartClock (60 Hz), CartManager (the set,
                                #   its mirror easing on a client), CartSnapshot, CartInput, CartDrive, CartKind, ICartWorld
@@ -900,16 +900,32 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
                                #   (CarveNode, shared with the dens' cracks; CarvesAt, the exact point twin);
                                #   a node's radius times its center's cave biome factor (RadiusFactorAt)
       Outposts/                # the abandoned cave outposts (see "Abandoned outposts"; Dynamic only)
-        OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts, galleries and cracks; Holds
+        OutpostSite.cs         # one outpost: its cell, center, hall radii, flat floor, hash, huts, galleries, cracks and lead; Holds
+        OutpostLead.cs         # what an outpost leads to: nothing, a railway station or a waystone
         OutpostHut.cs          # one hut: an outpost template, its turns and origin
         OutpostGallery.cs      # one gallery: heading, first and last step, rope side, chest; the lane-to-column rule
         OutpostBridge.cs       # what the terrain asks of one gallery: open floor per step, prop drops, rope lengths
         OutpostSites.cs        # where the outposts are (cheap, cached per cell), nearest search, Reaches, Prepare
         OutpostPlans.cs        # the bridge plan of a site, read through CaveTerrainProbe and cached per cell
         OutpostStamp.cs        # a chunk's share: the propped hall, the galleries with frames, decks, rails, props
-                               #   and ropes, the hut stamps; its band
+                               #   and ropes, the hut stamps, the waystone shrine (ShrineOf); its band
         OutpostCrates.cs       # the raw ore crates: the ores of a depth, a site's own ore, the crate of a cell, where
                                #   they stand in the hall and the galleries, a hut template's crates turned to the site's
+      RailTunnels/             # the old underground railways (see "Underground railways"; Dynamic only)
+        RailLevel.cs           # the railway level: the bed height a lone station takes, a gentle lattice
+        RailNode.cs            # one station spot: cell, bed, axis, which side its platform lies, its outpost and gallery
+        RailNodes.cs           # where the stations are and which neighbors link (symmetric, cached), outpost leads,
+                               #   the stations near a chunk
+        RailPath.cs            # a link's course: a Hermite curve between two ports with a slow wander, its eased grade
+        RailLinks.cs           # a link's key, the feasibility judge (cover, grade, volcano, den, grove, halls), the links near a chunk
+        RailLink.cs            # one built link: its spans, collapses, gaps, carts, the samples along the real curves, its box
+        RailSample.cs          # a point on a line: position, sideways normal, distance, span; the ground cell under it
+        RailPlan.cs, RailPlans.cs  # what the terrain asks of a link: open floor per sample, trestle legs per frame (probe read, cached)
+        RailTarget.cs          # a chunk writer that keeps the cart's lane clear of dressing
+        RailTunnelStamp.cs     # a chunk's share: the shell, bore, floor, rails, frames, lanterns, legs, rubble, webs; its band
+        StationLayout.cs       # a station's shape: footprint, terminus, ports, the main line, siding and dead end spans, carts
+        StationStamp.cs        # a station's hall: carve, platform, posts, lanterns, goods, buffers and a terminus vein
+        RailTrackLayout.cs     # TrackGenerator.Layout: the link and station spans that start in a chunk column
       Uplands/                 # temperate hill country, Dynamic only (see Biomes, "Double hills", "Earth pillars", "Hill outcrops" and "Lifted land")
         DoubleHills.cs         # stacked hills (base swell, back hill, hump) on temperate land: a LandHeight term
         DoubleHillClimate.cs   # the land weights the stacked hills fade out by (sea, desert, arid, jungle, highland, wetland)
@@ -1063,7 +1079,7 @@ File tree of `OpenGLTest/src/` (part 3 of 4): Railway, Saves, Simulation, Status
         RuinPlacement.cs       # the ruins of the four realms on hashed cells, and the realm site rules satellites share
         StructureLocation.cs   # where StructureLocator found a structure: its center and ground floor, the landing beside it,
                                #   the distance
-        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost or grove from worldgen,
+        StructureLocator.cs    # /locate: the nearest tower (TowerLocateRings), volcano (VolcanoLocateRings), den, outpost, railway station or grove from worldgen,
                                #   exact by roll distance, and the landing beside it; pure, never on a client
         StructureSearches.cs   # runs structure searches on the thread pool, completed on the main thread (World.Searches)
         StructureStamper.cs    # writes a template part inside one chunk, clipped at its border and to a y window; WriteCell,

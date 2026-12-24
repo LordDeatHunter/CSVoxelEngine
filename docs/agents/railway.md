@@ -109,14 +109,16 @@ it steps a shadow cart from each snapshot and eases the drawn cart onto it, so w
 holds a rider on its seat (`CartRiding.UpdateServer`, `HoldsRider` accepted by `PlayerSessions`) and clients pin remote
 riders to their carts (`PinRemoteRiders`). Protocol 165.
 
-## Worldgen's entry point (next session)
+## Worldgen's entry point
 
 `TrackGenerator.Layout` is the hook for generated railways: a pure, deterministic, thread-safe function of a chunk column
 (it reads the seed itself) returning the `GeneratedSpan`s that start there (start and end points, yaws, grades, look;
-`TrackLook.Old` for rusty lines, a missing span is one it leaves out). `TrackGeneration` asks it once per column as the
-authoritative world loads chunks and lays the spans into the same graph, joining ends that meet within a hundredth of a
-block; the asked columns are saved, so broken old track stays broken. The layout carves its own room (player rules are
-not checked) and keeps each span under the limits. Null lays nothing (the current state).
+`TrackLook.Old` for rusty lines, a missing span is one it leaves out, and an optional `Cart` kind to stand on the span's
+middle). `TrackGeneration` (built with the graph and the `CartManager`) asks it once per column as the authoritative
+world loads chunks and lays the spans into the same graph, joining ends that meet within a hundredth of a block, and
+adds their carts; the asked columns are saved, so broken old track stays broken and a cart taken away stays gone. The
+layout carves its own room (player rules are not checked) and keeps each span under the limits. `WorldSeed.Apply` sets
+it to the underground railways' `RailTrackLayout.SpansAt` (see "Underground railways" in `layers-and-structures.md`).
 
 ## Scenario ops
 
