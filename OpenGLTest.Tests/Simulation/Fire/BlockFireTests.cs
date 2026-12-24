@@ -194,6 +194,42 @@ public sealed class BlockFireTests
     }
 
     [Fact]
+    public void ABurningTrunkStandsUntilTheWoodOverItHasBurntAndComesDownFromTheTop()
+    {
+        for (var seed = 0; seed < 10; seed++)
+        {
+            var random = new Random(seed);
+            _host.Burnt.Clear();
+            // Lit from the foot up, each a little later, as a fire climbs
+            for (var y = 1; y <= 5; y++)
+            {
+                Put(8, y, 8, "oak_log");
+                Assert.True(_fires.Ignite(_chunks, _host, 8, y, 8, tame: false, random, vigor: 0));
+                Tick(_fires, random);
+            }
+
+            BurnOut(random);
+
+            Assert.Equal([5, 4, 3, 2, 1], _host.Burnt.Select(cell => cell.Y));
+        }
+    }
+
+    [Fact]
+    public void ALogWithNoFireOverItBurnsThroughInItsOwnTime()
+    {
+        // The wood above never caught: the foot does not wait for it (the world fells what it carried)
+        Put(8, 1, 8, "oak_log");
+        Put(8, 2, 8, "oak_log");
+        _fires.SpreadEnabled = false;
+        Assert.True(_fires.Strike(_chunks, _host, 8, 1, 8, Top, new Random(1)));
+
+        var seconds = BurnOut(new Random(1));
+
+        Assert.Equal([(8, 1, 8)], _host.Burnt);
+        Assert.True(seconds <= FireRules.RollDuration(BlockType.BurnById[Id("oak_log")]!, 1f) + 2 * FireConfig.TickSeconds);
+    }
+
+    [Fact]
     public void WaterBesideABlockKeepsItFromCatchingAndPutsOutOneThatBurns()
     {
         Put(5, 1, 5, "oak_log");

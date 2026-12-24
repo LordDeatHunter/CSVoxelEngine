@@ -214,7 +214,7 @@ public sealed class BlockFireManager : IBurningCells
         }
 
         cell.Elapsed += step;
-        if (cell.Elapsed >= cell.Duration)
+        if (cell.Elapsed >= cell.Duration && !(BlockType.IsTreeWood(id) && HoldsBurningWood(chunks, x, y, z)))
         {
             // Out of the set first: the break path reads "is it burning" for nothing, but its hooks may light anew
             Remove(key, cell.IsSpark ? FireEnd.Gone : FireEnd.Burnt);
@@ -224,6 +224,24 @@ public sealed class BlockFireManager : IBurningCells
         if (cell.IsSpark || !SpreadEnabled) return;
         if (random.NextSingle() >= FireRules.SpreadChance(cell.Vigor, rain, storm)) return;
         TrySpread(cell, x, y, z, chunks, host, random);
+    }
+
+    // Whether the burnt-through tree wood in (x, y, z) still carries wood that burns: the cell over it while that
+    // burns at all, a cell beside it while that has not burnt through itself. Such a cell smolders on, so a burning
+    // tree stands as a charred frame and comes down from the top instead of being felled under its own fire. The
+    // wait runs upward only (a cell beside counts only before its own end), so it always ends
+    private bool HoldsBurningWood(ChunkManager chunks, int x, int y, int z)
+    {
+        for (var face = 0; face < 6; face++)
+        {
+            var n = Chunk.CubeFaces[face].normal;
+            if (n.Y < -0.5f) continue;
+            int nx = x + (int)n.X, ny = y + (int)n.Y, nz = z + (int)n.Z;
+            if (!_cells.TryGetValue(CellKey.Pack(nx, ny, nz), out var other) || other.IsSpark) continue;
+            if (n.Y < 0.5f && other.Elapsed >= other.Duration) continue;
+            if (chunks.TryGetCell(nx, ny, nz, out var id, out _) && BlockType.IsTreeWood(id)) return true;
+        }
+        return false;
     }
 
     // Whether this tick's rain puts the cell out, and the rain and storm over it either way (nothing under a roof)
@@ -241,24 +259,31 @@ public sealed class BlockFireManager : IBurningCells
         return random.NextSingle() < FireRules.DouseChance(rain, storm);
     }
 
-    // One spread attempt: the cell the draw lands on catches by its own profile, a fuse there is lit
+    // One spread attempt: the flame licks at a few cells in its reach (FireConfig.SpreadTries draws) and takes the
+    // first that holds something to burn, which catches by its own profile; a fuse there is lit. So a fire climbs a
+    // bare trunk, where one cell in its reach is wood, as surely as it runs through a crown
     private void TrySpread(BurningCell from, int x, int y, int z, ChunkManager chunks, IFireHost host, Random random)
     {
-        var (dx, dy, dz) = FireRules.PickReach(random.NextSingle());
-        int tx = x + dx, ty = y + dy, tz = z + dz;
-        if (!chunks.TryGetCell(tx, ty, tz, out var target, out _) || target == 0) return;
-        // Over a gap only: a full block between the two stops the flame
-        if (Math.Max(Math.Abs(dx), Math.Max(Math.Abs(dy), Math.Abs(dz))) > 1
-            && !HeatField.LineClear(chunks, x, y, z, tx, ty, tz))
-            return;
-        if (!from.Tame && BlockType.ById[target] is { OnBreak: BlockBreakAction.PrimeTnt })
+        for (var attempt = 0; attempt < FireConfig.SpreadTries; attempt++)
         {
-            if (!FireRules.Wet(chunks, tx, ty, tz)) host.Prime(tx, ty, tz, target);
+            var (dx, dy, dz) = FireRules.PickReach(random.NextSingle());
+            int tx = x + dx, ty = y + dy, tz = z + dz;
+            if (!chunks.TryGetCell(tx, ty, tz, out var target, out _) || target == 0) continue;
+            var fuse = !from.Tame && BlockType.ById[target] is { OnBreak: BlockBreakAction.PrimeTnt };
+            if (!fuse && (!FireRules.Takes(BlockType.BurnById[target], from.Tame) || IsBurning(tx, ty, tz))) continue;
+            // Over a gap only: a full block between the two stops the flame
+            if (Math.Max(Math.Abs(dx), Math.Max(Math.Abs(dy), Math.Abs(dz))) > 1
+                && !HeatField.LineClear(chunks, x, y, z, tx, ty, tz))
+                continue;
+            if (fuse)
+            {
+                if (!FireRules.Wet(chunks, tx, ty, tz)) host.Prime(tx, ty, tz, target);
+                return;
+            }
+            if (random.NextSingle() < BlockType.BurnById[target]!.Catch)
+                Ignite(chunks, host, tx, ty, tz, from.Tame, random, from.Vigor - 1);
             return;
         }
-        var profile = BlockType.BurnById[target];
-        if (profile == null || random.NextSingle() >= profile.Catch) return;
-        Ignite(chunks, host, tx, ty, tz, from.Tame, random, from.Vigor - 1);
     }
 
     /// <summary>A client's frame: the mirrored cells age for the look (the server ends them).</summary>

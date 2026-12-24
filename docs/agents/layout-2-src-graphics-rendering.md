@@ -357,6 +357,7 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   and which queued effects one player is sent (near, not its own prediction)
       PickupFxCodec.cs         # the PickupFx frame (item, rarity, position per pickup), bounds-checked, and which
                                #   queued pickups one player is sent (near)
+      BlockFireCodec.cs        # the BlockFire frame (burning cells set with their clocks, or ended with the reason), bounds-checked
       ChopDamageCodec.cs       # the ChopDamage frame (chopped trunk cells: damage and bite face), bounds-checked
       TreeFellCodec.cs         # the TreeFelled frame (pivot, direction, pivot-relative felled blocks), bounds-checked
       StationNetCodec.cs       # the StationState snapshot: campfires, querns, kilns, cast molds
@@ -482,6 +483,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
       DebrisLook.cs            # what a BlockDebris chip looks like, i.e. which cached cube BlockCubeCache draws it with
       FireParticle.cs          # one fire particle: an ember, a smoke puff, a steam puff, a floor-conquered pulse mote or an air jump cloud puff, or a pickup glint (tinted, delayed, dot -> plus -> hollow plus)
       FloorConqueredEffects.cs # World component: the clear jingle and the shockwave shells pulsing out of a conquered battle-tower floor
+      BlockFireEffects.cs      # what burning blocks throw: budgeted embers and smoke, the collapse or steam where a fire
+                               #   ends, and the clustered point lights of the fires nearest the eye
       FireParticleKinds.cs     # the JSON names of the FireParticleKinds (a status effect's particle, an item's flightTrail)
       FireParticleRenderer.cs  # batches flame anchors and free particle billboards
       FireParticleSystem.cs    # animated flame anchors and the ring of drifting particles
@@ -882,6 +885,8 @@ File tree of `OpenGLTest/src/` (part 2 of 4): Graphics, Interaction, Items, Juic
                                #   aspects line
         BookMenuRenderer.cs    # draws the Arcanum's menu (BookMenuView at BookMenuLayout): aspects, study, spells
         IconCapture.cs         # renders one item, block or mob icon into 32x32 pixels inside a UI pass
+        BlockFireRenderer.cs   # draws every burning block as one batch (char on its faces, flame sheets off them) from each
+                               #   cell's own mesh, re-meshed a few cells a frame; two draws however many burn
         BillboardPasses.cs     # the world-space billboard draws: healthbars, damage numbers, notice pips and the
                                #   leaf, fire and bubble particles and the slice trails (RenderSliceTrails)
         ChatRenderer.cs        # the chat HUD: draws the log from ChatLogLayout (link runs colored and underlined) and the

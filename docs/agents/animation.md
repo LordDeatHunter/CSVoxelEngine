@@ -513,7 +513,8 @@ the gesture itself (`NetPlayerAction.Cast`) is silent. `SpellEffects` plays `spe
   `WorldItemUse.PrimeTnt`), a firestarter strike on the TNT block in that cell that never misses, since
   `give` cannot equip a tool instance and the strike's chance roll would make the scenario flaky. Where no TNT
   stands it lights the kiln, bloomery or charcoal pile there instead (`WorldItemUse.IgniteAt`;
-  `visual-examples/charcoal-pile.json`).
+  `visual-examples/charcoal-pile.json`), and any other block is struck itself on its top (`BlockFireManager.Strike`:
+  wood and leaves catch fire, anything else gets the small flame; `visual-examples/block-fire.json`).
 - **Remote players** (protocol 7): the `PlayerState` flags carry cosmetic `Sneaking`, `Swimming`,
   `Sprinting` and `Airborne` bits (rebroadcast untrusted, never acted on) and every `PlayerList`
   entry ends with the player's last `NetPlayerAction` and a counter that moves per swing, so

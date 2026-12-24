@@ -415,8 +415,10 @@ the slot wheel, the HUD line and the tip's ready glow treat a circle like any sp
   `spell-sprite-fragment.glsl`); a held stream's puffs are `ChannelStreams`.
 - **Everything leaves from the staff's tip** (`StaffTips`, `SpellAim.Resolve`): the caster's own view, third person
   and the other players draw a stream, a beam and a burst from the drawn tip, aimed at what the eye's ray hits.
-- **Blocks:** a form touches cells only through the status-effect block flags (`flammable`, `freezesTo`, `meltsTo`),
-  which content gives only to what a burn or a frost may safely change; no form breaks a block.
+- **Blocks:** a form touches cells only through the status-effect block flags (`flammable` kindling, `freezesTo`,
+  `meltsTo`), which content gives only to what a burn or a frost may safely change; no form breaks a block. A burn
+  lights kindling through the block fires, and a chill or a soak puts out the fires on the cell it lands on
+  (`FormWorld.Douse`).
 - **Discovery:** the first accepted cast of a spell calls `ArcanaStudy.Discover` and raises
   `CircleCaster.Discovered`: singleplayer shows the flourish card (`SpellDiscoveries`, `SpellDiscoveryRenderer`) and
   a server queues `NetMessage.SpellDiscovered` for that player only. The Arcanum's spells page then shows the circle,

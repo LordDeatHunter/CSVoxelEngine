@@ -2,7 +2,7 @@
   // Flint and Steel: the firestarter's upgrade. An iron striker forged from a bloom (items/iron_striker.json), struck
   // on a flint, throws far hotter sparks than a bow drill, so a strike lights a branch pile most of the time and it lasts much longer.
   "name": "Flint and Steel",
-  "description": "Hold right-click on a branch pile or a fueled kiln to light it. Strikes far more reliably than a firestarter.",
+  "description": "Hold right-click on a branch pile or a fueled kiln to light it, or on wood or leaves to set them on fire. Strikes far more reliably than a firestarter.",
   "texture": "assets/textures/items/flint_and_steel.png",
   "durability": 64, "useDelay": 0.75,
   "use": { "action": "ignite_campfire", "block": "block/branch_pile", "chance": 0.7, "seconds": 0.45 }

@@ -32,6 +32,9 @@ public static class FireConfig
     /// <summary>The chance one fire tick of a cell tries to spread (to one cell in reach), under a clear sky.</summary>
     public const float SpreadChance = 0.3f;
 
+    /// <summary>How many cells in its reach one spread attempt looks at for something that burns.</summary>
+    public const int SpreadTries = 4;
+
     /// <summary>How many times a fire may hand itself on, counted from the strike: each cell it lights carries one
     /// less, and a cell with none left burns out without spreading. What keeps a careless strike to a few trees.</summary>
     public const int StartVigor = 9;

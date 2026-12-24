@@ -118,6 +118,8 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   OpenSimplex2BatchTests: the AVX2 noise twin equals the scalar noise bit for bit;
                                #   pending saved-entity admission and teardown (WorldLifecycleTests.NullEntityAdmission)
   Effects/                     # mirrors src/Effects: one folder per sub-domain of shader twins
+    Fire/                      # BlockFireGeometryTests: char on every face, flames on sides and top only, sized by the face,
+                               #   the spark on its face, the box for an undrawn block, the ember budget
     Climate/                   # the biome tint field and its chunk, LOD, pop and texture consumers
     Lighting/                  # the campfire flicker and the block-light tint code
     Post/                      # bloom, biome grade, contact AO, eye adaptation, godrays, sun dazzle, lens flare, underwater wobble
@@ -239,6 +241,13 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   only on wet farmland, dry or covered farmland reverts, picked cotton regrows)
     Charcoal/                  # the charcoal pile (CharcoalPileTests: lit only covered but for one gap, whole logs only, the
                                #   size limit, smoldered through to charred logs, opened to burn and ash, the save, frozen unloaded)
+    Fire/                      # block fires: FireRulesTests (reach, spread and douse chances, tame fires), BlockFireTests (the
+                               #   burning set on a bare chunk: strike, spark, spread, vigor, caps, water, TNT, a standing trunk,
+                               #   mirror, snapshot, save), BlockFireWorldTests (ash, a chest's content, a felled trunk, rain);
+                               #   beside them Content/BurnRulesTests (no wooden block forgotten, the `flammable` forms),
+                               #   Networking/BlockFireCodecTests and ServerSide/BlockFireServerTests (the loopback: a client
+                               #   sees a fire start, spread and end, a joiner is sent it, a burnt chest, a burning player),
+                               #   with Support/StubFireHost recording what a fire asks of the world
     Camps/                     # goblin camps: the fire first, torch-bearing goblins round it, one a dark night
     Dungeons/                  # a dungeon's sleepers (DungeonSleepersTests: laid down near a player only, woken by a
                                #   player close but not sneaking, the ambush and pack alarm, the chest alarm, a killed
