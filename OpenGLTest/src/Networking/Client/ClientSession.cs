@@ -370,7 +370,7 @@ internal sealed class ClientSession
                     var offhandId = BlockTables.RequireAssigned(reader.ReadId());
                     var offhandLit = reader.ReadBool();
                     var dead = reader.ReadBool();
-                    var effects = reader.ReadByte();
+                    var effects = reader.ReadEffectMask();
                     var heldBait = BlockTables.RequireAssigned(reader.ReadId());
                     var heldMolten = reader.ReadMaterial();
                     var heldFill = reader.ReadByte() / (float)byte.MaxValue;

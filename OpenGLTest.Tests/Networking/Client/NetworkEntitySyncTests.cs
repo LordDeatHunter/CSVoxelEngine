@@ -177,12 +177,12 @@ public sealed class NetworkEntitySyncTests : IDisposable
         var archer = Skeleton.PackLook(SkeletonRole.Archer, SkeletonOutfit.FromCode(0));
         var warrior = Skeleton.PackLook(SkeletonRole.Warrior, SkeletonOutfit.FromCode(0));
         _world.ClientMirror.ApplyNetworkEntities([
-            new NetEntity(NetEntityKind.Skeleton, 7, pos, 1f, 25, 0, archer, Vector3.Zero),
+            new NetEntity(NetEntityKind.Skeleton, 7, pos, 1f, 22, 0, archer, Vector3.Zero),
         ]);
         var skeleton = Assert.IsType<Skeleton>(Assert.Single(_world.Skeletons));
         // Nothing about where it stands names its role: the look is the snapshot's, and so is its health
         Assert.Equal(SkeletonRole.Archer, skeleton.Role);
-        Assert.Equal(25, skeleton.Health);
+        Assert.Equal(22, skeleton.Health);
 
         // The same look updates in place, and its attack count plays the clip the count names
         _world.ClientMirror.ApplyNetworkEntities([

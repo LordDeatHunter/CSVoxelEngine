@@ -143,7 +143,7 @@ public sealed class GameServerTests : IDisposable
         public readonly Dictionary<string, bool> ListedDead = new();
 
         /// <summary>Each listed player's status-effect mask from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
-        public readonly Dictionary<string, byte> ListedEffects = new();
+        public readonly Dictionary<string, ushort> ListedEffects = new();
 
         /// <summary>The bait on each listed player's held rod from the newest <see cref="NetMessage.PlayerList"/>, by name.</summary>
         public readonly Dictionary<string, ushort> ListedBait = new();
