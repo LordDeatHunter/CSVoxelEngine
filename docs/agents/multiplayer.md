@@ -267,7 +267,7 @@ granted, health, a dead flag, the knockback impulse and lift of the mob hits sin
 one, the air, the mana, the effect mask and the cave biome at the eye; sent at join, whenever it changed,
 and once when a mode request was refused),
 `PlayerCorrection` (a numbered eye the client must snap to: an illegal move undone, or a
-respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte and then, since protocol 151, what its staff shows, a `StaffLook`: the ready spell's color and the held channel, `StaffLookCodec`, see "A held channel and its beam" in `spells-and-effects.md`), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
+respawn), `PlayerList` (id, name, eye, yaw, pitch, flags, ...; each entry ends with the ledge byte and then, since protocol 151, what its staff shows, a `StaffLook`: the ready spell's color, the held channel and, since protocol 163, the charge it holds (`ChargeLook`), `StaffLookCodec`, see "A held channel and its beam" in `spells-and-effects.md`), `WorldIntent` (a client's world action, `WorldIntentCodec`), `IntentResult` (sequence id,
 accepted), `BlockCorrection` (sequence id, then the authoritative cells around the intent's target),
 `ChunkRequest`/`ChunkData` and `ColumnRequest`/`ColumnTerrain` (the streamed world,
 `ChunkNetCodec`; a column answer is the whole `ColumnTerrain`, `EncodeColumn`), `LodRegionRequest`/`LodRegionBegin`/`LodRegionPage`/`LodRegionComplete`/`LodRegionAck` (one bounded streamed far region, `LodNetCodec` and `LodTransfer`),

@@ -618,6 +618,11 @@ skin PNG beside it; the `tools/` generator writes both, so replace them by editi
   wells with the fused rows under the divider, the circle centered at texel (304, 128) with the ring seats 78
   texels from it, the slot tray row, the note page and the two buttons' strip at its foot), hard alpha, and the
   seats, wells and note left plain: the orbs, arcs, glows, shutters and text are drawn over them by the game.
+- [ ] **Spell shape strips** — `arcana/fx/shape_spike|vine|arc|lance|shard|thread|patch|ice|gust|jet|orb.png`, each
+  with its `.json`, from `tools/generate-spell-shapes.py`: what the bodies of the spikes, vines, chain, lance, volley,
+  gust and jet forms, of the leech, linger, cloud and encase traits and of a charge's orbs are drawn with. Keep: grays
+  only (the game tints them with the spell's color), equal frames side by side as the `.json` beside each says, hard
+  alpha, and each shape's long axis where the generator puts it.
 - [ ] **Spell effect strips** — `arcana/fx/<aspect>_body.png` and `<aspect>_impact.png` (17 each), `gas.png`,
   `gas_top.png`, `scan.png`, `tip_glow.png`, each with its `.json`, all from `tools/generate-arcana-fx.py` (noise
   fields from `tools/arcana-fx-src/`). Replace a strip with drawn frames and take it out of the generator's tables.
