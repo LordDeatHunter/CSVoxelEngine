@@ -101,7 +101,7 @@ internal sealed class UiPasses
         // ...and so does the climate's heat haze, growing with its gauge (none while dead)
         var heat = health > 0 ? ClimateTint.Heat(climate?.Heat ?? 0f) : 0f;
         if (damageFlash > 0.001f || lowHealth > 0.001f || hitArc > 0.001f || droplets > 0.001f || heat > 0.001f)
-            _owner.Vignette?.Render(window.Size, damageFlash, lowHealth, time, hitArc,
+            _owner.Vignette?.Render(window.FramebufferSize, damageFlash, lowHealth, time, hitArc,
                 camera?.DamageArcScreenDirection ?? Vector2.Zero,
                 droplets, camera?.Droplets.Seconds ?? 0f, camera?.Droplets.Seed ?? 0, heat);
 
