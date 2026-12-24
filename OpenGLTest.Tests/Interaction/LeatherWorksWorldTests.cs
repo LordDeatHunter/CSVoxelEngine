@@ -125,8 +125,10 @@ public sealed class LeatherWorksWorldTests : IDisposable
         Assert.True(sawBlade, "no blade among the knives");
     }
 
-    [Fact]
-    public void AVatFilledFromABucketTansItsHidesAndAnEmptyHandCollectsTheLeather()
+    [Theory]
+    [InlineData("water_bucket")]
+    [InlineData("wooden_water_bucket")]
+    public void AVatFilledFromABucketTansItsHidesAndAnEmptyHandCollectsTheLeather(string bucketName)
     {
         _world = new SupportTestWorld();
         var vat = ContentRegistry.RequireBlock("tanning_vat");
@@ -138,8 +140,7 @@ public sealed class LeatherWorksWorldTests : IDisposable
 
         var player = _world.Player;
         var inventory = player.Inventory;
-        var bucket = ContentRegistry.RequireItem("water_bucket");
-        Assert.Equal(profile.WaterId, bucket.Id);
+        var bucket = ContentRegistry.RequireItem(bucketName);
         Assert.True(inventory.Add(bucket.Id));
         Assert.True(inventory.Add(profile.TanninId, 2));
         Assert.True(inventory.Add(profile.First.InputId, 2));

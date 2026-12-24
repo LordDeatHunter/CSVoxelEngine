@@ -101,7 +101,7 @@ public sealed class TanningVatManager
         use = default;
         if (!_vats.TryGetValue(KeyOf(cell), out var state) || state.Profile is not { } profile) return false;
 
-        if (heldId != 0 && heldId == profile.WaterId)
+        if (profile.Fills(heldId))
         {
             if (state.Water) return false;
             state.Water = true;

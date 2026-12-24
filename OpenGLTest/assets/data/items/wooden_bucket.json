@@ -1,0 +1,7 @@
+{
+  "name": "Wooden Bucket",
+  "description": "Right-click a water source to scoop it up. It carries nothing but water.",
+  "texture": "assets/textures/items/wooden_bucket.png",
+  // The bucket before iron: water only, and no liquid by the ml (no liquidForms)
+  "use": { "action": "pickup_fluid", "fluid": "block/water", "result": "item/wooden_water_bucket", "onlyFluid": true }
+}

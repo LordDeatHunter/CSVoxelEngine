@@ -297,7 +297,8 @@ internal static class ItemLoader
                 MineDelayMs: mineDelay,
                 Description: definition.Description,
                 Place: ParsePlace(use, action, path),
-                BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path)));
+                BindsToId: ResolveUseTarget(definition.BindsTo, "bindsTo", path),
+                OnlyItsFluid: ParseOnlyFluid(use, action, path)));
         }
 
         ItemRegistry.Publish(types, new Dictionary<string, ushort>(ContentRegistry.ItemIds, StringComparer.Ordinal));
@@ -1003,6 +1004,14 @@ internal static class ItemLoader
         if (item.UseFluidId != 0 || item.UseBlockId != 0)
             throw new InvalidOperationException(
                 $"Item '{path}' has use.action 'plant_tree' with a use.fluid or use.block: the ground is read from the aimed cell.");
+    }
+
+    private static bool ParseOnlyFluid(ItemDefinition.UseDefinition? use, ItemUseAction action, string path)
+    {
+        if (use is not { OnlyFluid: true }) return false;
+        if (action != ItemUseAction.PickupFluid)
+            throw new InvalidOperationException($"Item '{path}' sets use.onlyFluid, which belongs to pickup_fluid.");
+        return true;
     }
 
     // The bucket actions: pour or scoop a fluid block, morphing into the use.result item.

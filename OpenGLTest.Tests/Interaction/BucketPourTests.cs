@@ -41,6 +41,7 @@ public sealed class BucketPourTests : IDisposable
     [InlineData("lava_bucket", true)]
     [InlineData("oil_bucket", false)]
     [InlineData("oil_bucket", true)]
+    [InlineData("wooden_water_bucket", false)]
     public void ABucketPoursAndEmptiesExceptInCreative(string bucketName, bool creative)
     {
         var bucket = ContentRegistry.RequireItem(bucketName);
@@ -57,6 +58,28 @@ public sealed class BucketPourTests : IDisposable
         Assert.Equal(bucket.UseFluidId, _world.IdAt(6, _world.Top + 1, 8));
         var held = player.Inventory.SelectedBlockId;
         Assert.Equal(creative ? bucket.Id : bucket.UseResultId, held);
+    }
+
+    [Theory]
+    [InlineData("water", true)]
+    [InlineData("lava", false)]
+    [InlineData("oil", false)]
+    public void AWoodenBucketScoopsWaterAlone(string fluidName, bool scoops)
+    {
+        var bucket = ContentRegistry.RequireItem("wooden_bucket");
+        var fluid = ContentRegistry.RequireBlock(fluidName).Id;
+        _world.Load(6, _world.Top, 8);
+        _world.Set(6, _world.Top + 1, 8, fluid);
+        var player = _world.Player;
+        Assert.True(player.Inventory.Add(bucket.Id));
+        Assert.True(player.Inventory.PickBlock(bucket.Id));
+        var surface = new Vector3(6.5f, _world.Top + 1.5f, 8.5f);
+        player.Aim(player.Context.Eye, Vector3.Normalize(surface - player.Context.Eye));
+
+        _world.World.TryUseSelected(World.InteractionReach, player.Context, out _);
+
+        Assert.Equal(scoops ? bucket.UseResultId : bucket.Id, player.Inventory.SelectedBlockId);
+        Assert.Equal(scoops, _world.IdAt(6, _world.Top + 1, 8) != fluid);
     }
 
     [Fact]

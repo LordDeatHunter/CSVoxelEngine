@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using VoxelEngine.Content.Blocks;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.Content.Stations;
 
@@ -18,6 +20,13 @@ public sealed record TanningProfile(IReadOnlyList<TanningBath> Baths, ushort Tan
 {
     /// <summary>The vat's own bath, which an empty vat names.</summary>
     public TanningBath First => Baths[0];
+
+    /// <summary>Whether <paramref name="itemId"/> fills the vat: its water item, or any other bucket that pours the same
+    /// fluid (the wooden one).</summary>
+    public bool Fills(ushort itemId) =>
+        itemId != 0 && (itemId == WaterId
+                        || (ItemRegistry.TryGet(itemId) is { UseAction: ItemUseAction.PlaceFluid } bucket
+                            && bucket.UseFluidId == ItemRegistry.TryGet(WaterId)?.UseFluidId));
 
     /// <summary>The bath that tans <paramref name="inputId"/>, or null when the vat takes no such input.</summary>
     public TanningBath? BathFor(ushort inputId) => Baths.FirstOrDefault(b => b.InputId == inputId);

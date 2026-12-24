@@ -68,6 +68,9 @@ public abstract class Item
     /// <summary>Fluid block id the use picks up or places; 0 when the item declares no use.</summary>
     public ushort UseFluidId { get; internal init; }
 
+    /// <summary>JSON <c>use.onlyFluid</c>: it scoops <see cref="UseFluidId"/> and no other fluid (a wooden bucket).</summary>
+    public bool OnlyItsFluid { get; internal init; }
+
     /// <summary>What a unit of this item leaves in the crafter's inventory when a craft spends it: a full fluid bucket
     /// (<see cref="ItemUseAction.PlaceFluid"/>) leaves the empty one its pour turns it into (<see cref="UseResultId"/>),
     /// since only the fluid goes into the craft; 0 for everything else (<see cref="InventoryCrafting"/>).</summary>
@@ -467,6 +470,7 @@ public abstract class Item
         ModelInHand = spec.ModelInHand;
         Single = spec.Single;
         BindsToId = spec.BindsToId;
+        OnlyItsFluid = spec.OnlyItsFluid;
         Rail = spec.Rail;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;

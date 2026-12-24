@@ -1,0 +1,6 @@
+{
+  "name": "Wooden Water Bucket",
+  "description": "Right-click to pour the water out.",
+  "texture": "assets/textures/items/wooden_water_bucket.png",
+  "use": { "action": "place_fluid", "fluid": "block/water", "result": "item/wooden_bucket" }
+}

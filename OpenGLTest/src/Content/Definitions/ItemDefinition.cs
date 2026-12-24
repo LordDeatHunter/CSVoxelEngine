@@ -633,6 +633,10 @@ public sealed class ItemDefinition
         /// <summary>Fluid block the action picks up or places, e.g. <c>block/water</c>.</summary>
         public string? Fluid { get; set; }
 
+        /// <summary>For <c>pickup_fluid</c>: whether it scoops its <see cref="Fluid"/> alone (a wooden bucket), instead of
+        /// any fluid that has a full bucket of its own (<see cref="Items.Item.OnlyItsFluid"/>).</summary>
+        public bool OnlyFluid { get; set; }
+
         /// <summary>
         /// Stackable block a <c>place_stack</c> action builds up, e.g. <c>block/pebble</c>
         /// for flint. Right-clicking the block adds one unit, right-clicking anything else

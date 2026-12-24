@@ -275,6 +275,13 @@
     "rail": {
       "metal": 1
     },
+    "wooden_bucket": {
+      "growth": 8
+    },
+    "wooden_water_bucket": {
+      "water": 20,
+      "growth": 8
+    },
     "water_bucket": {
       "water": 20,
       "metal": 8

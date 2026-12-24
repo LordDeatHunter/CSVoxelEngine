@@ -999,7 +999,7 @@ with no long timers: **skin -> scrape and salt -> tan -> cut**.
   each `{"input", "result", "count", "tannin", "seconds"}` (`TanningBath`, a tannin share 1-4 a hide; the salted centipede
   hide's is two bark and twice the time into `centipede_leather`). A batch is one bath kind (`VatState.InputId`, saved as
   `VatData.Input`, an older save's batch the first bath, and sent after the bark, protocol 154). Right-click (`BlockInteractions.TryVatInteract` ->
-  `TanningVatManager.TryUse`): a water bucket fills a dry vat and turns back into a bucket, **bark** adds a tannin unit up
+  `TanningVatManager.TryUse`): a water bucket, iron or wooden (`TanningProfile.Fills`), fills a dry vat and turns back into its bucket, **bark** adds a tannin unit up
   to the capacity (a full batch of the thirstiest bath's share, `BarkCap`), salted hides of the batch's kind join it while
   nothing tans or waits, and anything else collects the leather or
   takes back a batch that has not started. The batch tans (`TanningRules`) only with water and its bath's bark share per

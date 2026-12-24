@@ -7,7 +7,8 @@ namespace VoxelEngine.Items;
 /// <summary>
 /// Scoops a targeted fluid source into the item (empty bucket). An empty bucket scoops whatever
 /// fluid it hit and becomes the full bucket whose pour targets that fluid; a fluid with no full
-/// bucket cannot be taken. Always a tool instance: every scoop morphs it in place.
+/// bucket cannot be taken, nor any but its own by one that carries a single fluid
+/// (<see cref="Item.OnlyItsFluid"/>, the wooden bucket). Always a tool instance: every scoop morphs it in place.
 /// </summary>
 public class BucketPickupItem : Item
 {
@@ -30,6 +31,7 @@ public class BucketPickupItem : Item
         var morphTo = UseResultId;
         if (id != UseFluidId)
         {
+            if (OnlyItsFluid) return ItemUseResult.Ignored;
             morphTo = 0;
             foreach (var candidate in ItemRegistry.All)
             {

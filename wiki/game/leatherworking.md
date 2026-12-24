@@ -32,7 +32,7 @@ where no soil grows: the deep sea floor, bare-rock crests and ravine walls. Earl
 *Quests: Tannin, Into the Vat, Tanned*
 
 - Build a [tanning vat](/game/blocks/tanning_vat) (five oak planks) and fill it with a
-  [water bucket](/game/items/water_bucket).
+  [water bucket](/game/items/water_bucket); a [wooden one](/game/items/wooden_water_bucket) does as well as iron.
 - Split logs on a stump with an axe: the [bark](/game/items/bark) comes off with the planks. The vat takes one piece of
   bark per hide.
 - Right-click bark and up to four salted hides into the filled vat. The batch tans for a little over a minute, pausing

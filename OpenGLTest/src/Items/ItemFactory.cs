@@ -99,7 +99,8 @@ public static class ItemFactory
         float? MineDelayMs = null,
         string? Description = null,
         MapPlace? Place = null,
-        ushort BindsToId = 0);
+        ushort BindsToId = 0,
+        bool OnlyItsFluid = false);
 
     /// <summary>
     /// Per-item code classes by file name. The factory consults these before the action mapping,
