@@ -10,7 +10,8 @@ namespace VoxelEngine.Audio;
 /// game plays on every OS it runs on; a machine with no device makes <see cref="Acquire"/> throw. The context asks
 /// OpenAL Soft for HRTF or forbids it (<see cref="SetHrtf"/>): binaural rendering that places a positional sound
 /// (<see cref="SpatialVoices"/>) in front, behind, above or below over headphones, where plain panning only says
-/// left or right.
+/// left or right. OpenAL Soft stays on the output it opened, so <see cref="FollowDefaultOutput"/> moves it along when
+/// the player switches to another one.
 /// </summary>
 internal static unsafe class AudioDevice
 {
@@ -18,14 +19,22 @@ internal static unsafe class AudioDevice
     private const int AlcHrtfSoft = 0x1992;
     private const int AlcHrtfStatusSoft = 0x1993;
     private const string HrtfExtension = "ALC_SOFT_HRTF";
+    // ALC_ENUMERATE_ALL_EXT: asked of no device, it lists the outputs afresh with the system's default first
+    private const int AlcAllDevicesSpecifier = 0x1013;
+    // ALC_EXT_disconnect: 0 once the output is gone (unplugged, switched off)
+    private const int AlcConnected = 0x313;
 
     private static readonly object Gate = new();
-    private static bool _hrtf = true;
+    private static volatile bool _hrtf = true;
     private static ALContext? _alc;
     private static AL? _al;
     private static Device* _device;
     private static Context* _context;
     private static int _users;
+    // The system's default output when the device was last opened on it
+    private static string _defaultOutput = "";
+    // Set while the default output refuses to open: when to try it again
+    private static long? _retryAt;
 
     /// <summary>The AL API with the shared context current, opening the device on first use.</summary>
     public static AL Acquire()
@@ -52,6 +61,7 @@ internal static unsafe class AudioDevice
     {
         _alc = ALContext.GetApi(soft: true);
         _al = AL.GetApi(soft: true);
+        _defaultOutput = DefaultOutputName();
         // An empty name opens the system's default output.
         _device = _alc.OpenDevice("");
         if (_device == null)
@@ -76,9 +86,10 @@ internal static unsafe class AudioDevice
     /// </summary>
     public static void SetHrtf(bool enabled)
     {
+        // Asked every frame, so an unchanged setting must not wait for a switch of the output in progress
+        if (_hrtf == enabled) return;
         lock (Gate)
         {
-            if (_hrtf == enabled) return;
             _hrtf = enabled;
             if (_device == null || _alc == null || !_alc.IsExtensionPresent(_device, HrtfExtension)) return;
             var reset = (delegate* unmanaged[Cdecl]<Device*, int*, byte>)_alc.GetProcAddress(_device, "alcResetDeviceSOFT");
@@ -89,6 +100,50 @@ internal static unsafe class AudioDevice
             LogHrtf();
         }
     }
+
+    /// <summary>
+    /// Moves the open device to the system's default output when that changed or the current output is gone
+    /// (<c>alcReopenDeviceSOFT</c>), with every stream and voice playing on. An output that does not open, such as a
+    /// headset still connecting, is tried again after <see cref="AudioConfig.OutputRetryMilliseconds"/> (every try
+    /// interrupts the sound). Listing the outputs may take milliseconds, so this belongs on the audio thread.
+    /// </summary>
+    public static void FollowDefaultOutput()
+    {
+        // On Linux the sound server moves the stream by itself
+        if (OperatingSystem.IsLinux()) return;
+        lock (Gate)
+        {
+            if (_device == null || _alc == null || Environment.TickCount64 < _retryAt) return;
+            var output = DefaultOutputName();
+            if (output.Length == 0) return;
+            if (output == _defaultOutput && IsConnected()) return;
+
+            var reopen = (delegate* unmanaged[Cdecl]<Device*, byte*, int*, byte>)_alc.GetProcAddress(_device, "alcReopenDeviceSOFT");
+            if (reopen == null) return;
+            var attributes = stackalloc int[] { AlcHrtfSoft, _hrtf ? 1 : 0, 0 };
+            // It also reports success for an output that opened but would not start, which then counts as disconnected
+            if (reopen(_device, null, attributes) == 0 || !IsConnected())
+            {
+                if (_retryAt == null) Log.Warn($"Audio: could not switch to the output '{output}', trying again");
+                _retryAt = Environment.TickCount64 + AudioConfig.OutputRetryMilliseconds;
+                return;
+            }
+            _retryAt = null;
+            _defaultOutput = output;
+            Log.WriteLine($"Audio: now playing on '{output}'");
+            LogHrtf();
+        }
+    }
+
+    private static bool IsConnected()
+    {
+        var connected = 1;
+        _alc!.GetContextProperty(_device, (GetContextInteger)AlcConnected, 1, &connected);
+        return connected != 0;
+    }
+
+    private static string DefaultOutputName() =>
+        _alc!.GetContextProperty(null, (GetContextString)AlcAllDevicesSpecifier) ?? "";
 
     // What the device made of the request: OpenAL Soft may deny HRTF (an output format it cannot render on)
     private static void LogHrtf()

@@ -438,7 +438,10 @@ or below over headphones; off, OpenAL only pans it between the speakers. The lou
 `SfxRangeBlocks`, times the SFX volume), so the context has no distance model; there is no occlusion or doppler. The
 ambience and the centered sfx mix stream through head-locked sources (`AudioOutput`), which never move with the
 listener; one thread (`AudioPump`) refills every such source each `AudioConfig.OutputPollMilliseconds`, and an
-output's `Dispose` takes it off that thread before freeing its source (and, for the last one, the device). The
+output's `Dispose` takes it off that thread before freeing its source (and, for the last one, the device). The same
+thread asks every `AudioConfig.DefaultOutputPollMilliseconds` whether the system's default output changed or the open
+one is gone, and moves the device there with everything playing on (`AudioDevice.FollowDefaultOutput`,
+`alcReopenDeviceSOFT`; not on Linux, where the sound server moves the stream itself). The
 ambience's .mp3 pool is decoded on the thread pool only once the first world shown has its `WorldLoadGate` sphere
 meshed (`WorldAmbience`, or the gate's timeout), so the decode stays off the mesh pool's first seconds; each clip
 joins its pool as it is decoded (day and night in turn), so the first is playable about half a second after the start. The dedicated server builds none of this. **Under water** every world sound is muffled, per listener and so on each client by itself: `Program.OnUpdate`

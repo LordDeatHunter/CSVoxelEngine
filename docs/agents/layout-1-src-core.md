@@ -86,9 +86,11 @@ OpenGLTest/
       AmbienceScheduler.cs     # when the next ambience clip starts and from which pool (device-free, tested)
       RainAmbience.cs          # the rain loop: as loud as the eye's rain, faded by depth and through the clouds, muffled by sky light
       AudioDevice.cs           # the shared OpenAL Soft device and context (refcounted; natives for Windows, Linux, macOS);
-                               #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status
+                               #   asks for or forbids HRTF (SetHrtf, live through alcResetDeviceSOFT) and logs its status;
+                               #   moves to the system's new default output (FollowDefaultOutput)
       AudioOutput.cs           # streams a 16-bit PCM IWaveProvider to a head-locked OpenAL source, refilled by AudioPump
-      AudioPump.cs             # the one refill thread for every AudioOutput (starts with the first, ends with the last)
+      AudioPump.cs             # the one refill thread for every AudioOutput (starts with the first, ends with the last);
+                               #   polls FollowDefaultOutput
       SfxLibrary.cs            # maps the loose .wav files under a folder onto sound groups (and names the
                                #   code-played ones: item_pickup, spell_cast, spell_impact, spell_fizzle, skeleton_rattle, skeleton_hit, skeleton_death, crow_hit, crow_death, crow_caw, duck_ambient, ui_press, ui_release, ignite_fail, boar_hit, boar_death, boar_ambient, dire_boar_hit, dire_boar_death, dire_boar_ambient, goblin_hit, goblin_death, slime_hit, slime_death, slime_jump, slime_land)
       AmbientCallTimer.cs      # a randomized repeat timer for ambient calls (skeleton rattle, crow caw); Tick fires once per interval
