@@ -357,14 +357,12 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
 
 ### Rubber
 
-- [ ] **Latex bucket, sap extractor, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
-  its water recolored to milky latex), `items/sap_extractor.png` (a tap, not a blade: a short fat copper tube on a
-  crosswise branch handle, a cut-off open mouth with latex at its lip and a drip, a bucket hook under it, in the
-  copper ring's and the branch's own colors), `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
+- [ ] **Latex bucket, rubber bar, rubber tree seed** - `items/latex_bucket.png` (your water bucket with
+  its water recolored to milky latex), `items/rubber_bar.png` (a cool charcoal, matte bar in the ingots' loaf
   shape and view, soft sheen instead of a metal ridge) and `items/rubber_tree_seed.png` (a glossy marbled seed about
-  as large as the acorn's body), all 32x32. The last three are hand-placed pixel maps, not
-  yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline and the
-  extractor's handle on the left (it is held by it, the mouth pointing at the tree).
+  as large as the acorn's body), all 32x32. The last two are hand-placed pixel maps, not
+  yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline.
+  The sap extractor (`items/sap_extractor.png`) is chosen and final.
 
 ### Oil and plastic
 

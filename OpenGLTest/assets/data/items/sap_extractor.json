@@ -1,9 +1,10 @@
 {
-  // A small metal spile with a spout and a handle. Hold right-click with it on a mature rubber tree's tap hole and
-  // latex trickles from that log into the fluid container in the offhand (Simulation/Tapping). Placeholder sprite
-  // (USER_TODO.md).
+  // A bare copper spile: a tapered end that goes into the tree, a flange, an open spout and a bucket hook; no wood and
+  // no sap on the sprite, which stays true for any sap. Held by the spout, the tapered end ahead. Hold right-click with it on a mature rubber tree's tap hole and
+  // latex trickles from that log into the fluid container in the offhand (Simulation/Tapping).
   "name": "Sap Extractor",
   "description": "Hold right-click on a rubber tree's tap hole to drain latex into the container in your offhand.",
   "texture": "assets/textures/items/sap_extractor.png",
+  "display": { "rotation": [0, -90, 0], "translation": [0, 0.04, -0.16], "scale": 1 },
   "use": { "action": "tap_sap" }
 }
