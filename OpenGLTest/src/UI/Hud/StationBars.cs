@@ -200,7 +200,7 @@ public static class StationBars
     public static string MachineDetail(MachineKind kind, float speed, MachineManager.MachineState? state,
         PowerNetwork? network = null, string? makes = null)
     {
-        if (kind == MachineKind.Bellows) return Turning(speed, network);
+        if (kind is MachineKind.Bellows or MachineKind.Drive) return Turning(speed, network);
         if (kind == MachineKind.Assemble)
             return $"{(makes == null ? "No recipe picked" : $"Makes {makes}")}, {Turning(speed, network).ToLowerInvariant()}";
         var into = makes == null ? "" : $" into {makes}";

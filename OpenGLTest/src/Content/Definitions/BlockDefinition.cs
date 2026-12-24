@@ -748,6 +748,10 @@ public sealed class BlockDefinition
     /// <c>StandingCrucibleManager</c>, so it is never an item of its own (needs <c>hasItem</c> false).</summary>
     public bool CrucibleStand { get; set; }
 
+    /// <summary>A buffer stop: a cart that reaches the end of track where it stands is thrown back instead of rolling off
+    /// (<c>Railway.RailWorld.IsBufferAt</c>).</summary>
+    public bool RailBuffer { get; set; }
+
     /// <summary>The <c>chest</c> object.</summary>
     public sealed class ChestDefinition
     {

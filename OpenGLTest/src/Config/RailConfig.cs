@@ -111,6 +111,9 @@ public static class RailConfig
     /// <summary>How near to a span a cart is set down, in blocks from the aim.</summary>
     public const float PlaceReachBlocks = 0.8f;
 
+    /// <summary>The slots a chest cart carries.</summary>
+    public const int ChestCartSlots = 27;
+
     /// <summary>The most carts one world keeps.</summary>
     public const int MaxCarts = 256;
 

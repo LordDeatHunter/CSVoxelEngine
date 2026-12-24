@@ -479,6 +479,10 @@ public sealed class ItemDefinition
     /// <summary>Carried one to a slot, apart from its kind, instead of stacking (<see cref="Items.Item.Single"/>).</summary>
     public bool Single { get; set; }
 
+    /// <summary>What the item does with the railway: <c>track</c> lays it, <c>cart</c> and <c>chest_cart</c> set a cart
+    /// down on it (<see cref="Items.Item.Rail"/>).</summary>
+    public string? Rail { get; set; }
+
     /// <summary>
     /// Optional Blockbench project (a path like <see cref="Texture"/>, e.g.
     /// <c>assets/models/item/javelin.bbmodel</c>) the item is drawn as in the world: in a hand, thrown and

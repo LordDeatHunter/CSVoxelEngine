@@ -267,6 +267,9 @@ public class World
     /// <summary>Who rides what (<see cref="Player.Riding.Rides"/>).</summary>
     internal Player.Riding.Rides Rides { get; }
 
+    /// <summary>The track and its carts (<see cref="Railway.RailwaySystem"/>).</summary>
+    internal Railway.RailwaySystem Railway { get; }
+
     /// <summary>The cast seam: every staff cast, local or replayed for a server's player, passes it.</summary>
     internal SpellCaster Caster { get; }
 
@@ -734,6 +737,7 @@ public class World
             Scans = new Magic.Book.BookScans(this);
             RightClick = new RightClickAction(this, clientMode);
             Rides = new Player.Riding.Rides(this, clientMode, serverMode);
+            Railway = new Railway.RailwaySystem(this, _chunkManager, Power, clientMode, serverMode);
             RightClick.Taming.Mount = Rides.TryMount;
             Caster = new SpellCaster(this, clientMode);
             StaffTips = new Magic.Tip.StaffTips(this);
@@ -1407,6 +1411,7 @@ public class World
         // A client's networks turn at the server's speeds (the station snapshot), from its own mirrored cells
         Power.Update((float)deltaTime, _chunkManager, authoritative: false);
         Machines.UpdateMirror((float)deltaTime, _chunkManager, Power);
+        Railway.Update((float)deltaTime);
         LocalPlayer.UpdatePlayerModel(deltaTime, _chunkManager);
 
         // Each other rider sits on its mount as this client shows it
@@ -1606,6 +1611,7 @@ public class World
         _campfires.Update((float)deltaTime, _chunkManager, _dropManager);
         Power.Update((float)deltaTime, _chunkManager, authoritative: true);
         MachineStructureSweep.Update((float)deltaTime, _chunkManager);
+        Railway.Update((float)deltaTime);
         _querns.Update((float)deltaTime, _chunkManager, _dropManager, Power);
         Machines.Update((float)deltaTime, _chunkManager, Power, _dropManager, _chests, Pipes, PumpBellowsAt);
         Pipes.Update((float)deltaTime, _chunkManager, _chests, Machines, _dropManager);

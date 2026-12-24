@@ -14,6 +14,7 @@ public enum TrackVerdict : byte
     NoGround,
     NotLoaded,
     NoRails,
+    OutOfReach,
 }
 
 /// <summary>
@@ -49,6 +50,7 @@ public sealed record TrackPlan(
         TrackVerdict.NoGround => "No ground under it",
         TrackVerdict.NotLoaded => "Not loaded",
         TrackVerdict.NoRails => $"Needs {rails} rails",
+        TrackVerdict.OutOfReach => "Out of reach",
         _ => "",
     };
 }

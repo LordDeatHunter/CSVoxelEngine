@@ -78,6 +78,7 @@ public static class ItemFactory
         bool SpriteInHand = false,
         bool ModelInHand = false,
         bool Single = false,
+        RailRole Rail = RailRole.None,
         float ThrowChargeNeeded = 0f,
         bool ThrowSticks = false,
         bool ShotOnly = false,

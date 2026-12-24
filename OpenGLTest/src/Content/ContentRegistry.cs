@@ -183,6 +183,7 @@ public static class ContentRegistry
         DungeonLoader.LoadDungeons(Path.Combine(assetsRoot, "data", "dungeons"));
         QuestLoader.LoadQuests(Path.Combine(assetsRoot, "data", "quests"));
         ChampionLootTiers.Load(Path.Combine(assetsRoot, "data", "loot", "champion", "tiers.json"));
+        Railway.TrackLimitsLoader.Load(Path.Combine(assetsRoot, "data", "railway", "track.json"));
     }
 
     /// <summary>

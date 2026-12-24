@@ -122,6 +122,9 @@ public abstract class Item
     /// stacking with its kind.</summary>
     public bool Single { get; internal init; }
 
+    /// <summary>JSON <c>rail</c>: what the item does with the railway (lays track, sets a cart down), or nothing.</summary>
+    public RailRole Rail { get; internal init; }
+
     /// <summary>Whether the item declares a <c>tool</c> block and therefore mines as a tool
     /// rather than at the bare-hand baseline. Membership in tool tags comes from the tag
     /// files, not from this flag.</summary>
@@ -440,6 +443,7 @@ public abstract class Item
         SpriteInHand = spec.SpriteInHand;
         ModelInHand = spec.ModelInHand;
         Single = spec.Single;
+        Rail = spec.Rail;
         ThrowChargeNeeded = spec.ThrowChargeNeeded;
         ThrowSpeedScale = spec.ThrowSpeedScale;
         Emissive = spec.Emissive;

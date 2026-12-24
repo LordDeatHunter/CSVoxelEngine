@@ -268,6 +268,7 @@ internal static class ItemLoader
                 SpriteInHand: definition.SpriteInHand,
                 ModelInHand: definition.ModelInHand,
                 Single: definition.Single,
+                Rail: ParseRail(definition.Rail, path),
                 ThrowChargeNeeded: throwChargeNeeded,
                 ThrowSticks: definition.ThrowSticks,
                 ShotOnly: definition.ShotOnly,
@@ -298,6 +299,16 @@ internal static class ItemLoader
     /// </summary>
     /// <summary>Whether an item's <c>hands</c> makes it two-handed: omitted or 1 is one-handed, 2 two-handed, and
     /// anything else is refused.</summary>
+    // The railway role an item names (lays track, sets a cart down), or none
+    internal static RailRole ParseRail(string? rail, string path) => rail switch
+    {
+        null => RailRole.None,
+        "track" => RailRole.Track,
+        "cart" => RailRole.Cart,
+        "chest_cart" => RailRole.ChestCart,
+        _ => throw new InvalidOperationException($"Item '{path}' has rail '{rail}'; expected track, cart or chest_cart."),
+    };
+
     internal static bool ParseHands(int? hands, string path) => hands switch
     {
         null or 1 => false,

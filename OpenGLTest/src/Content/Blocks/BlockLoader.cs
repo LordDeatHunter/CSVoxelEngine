@@ -245,6 +245,7 @@ internal static class BlockLoader
             Chest = BlockSchemaParser.ParseChest(definition.Chest, renderer, path),
             Lantern = definition.Lantern,
             CrucibleStand = definition.CrucibleStand,
+            RailBuffer = definition.RailBuffer,
             StackMax = (byte)stack.StackMax,
             TipHardness = tipHardness,
             HandMaxThickness = handMaxThickness,

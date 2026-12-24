@@ -26,6 +26,10 @@ public enum MachineKind : byte
     /// <summary>Crafts its picked workbench recipe out of the chests on its pulling sides, one craft every
     /// <see cref="PowerProfile.Seconds"/> at speed 1, and pushes the result out like a stamp mill.</summary>
     Assemble,
+
+    /// <summary>Drives the carts on the track beside it (<c>Railway.RailWorld</c>): while its network turns it pushes them
+    /// along, standing still it brakes them.</summary>
+    Drive,
 }
 
 /// <summary>The rules every machine kind shares.</summary>
