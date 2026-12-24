@@ -605,6 +605,7 @@ public class World
             _chunkManager.Headless = serverMode;
             _chunkManager.BuildsLightOnly = serverMode;
             // The burning stations keep mob spawns off the ground they light (MobSpawner.IsLitByManMadeLight)
+            _chunkManager.Burning = Fires;
             _chunkManager.ManMadePointLights = new StationPointLights(_chunkManager, Lanterns, _campfires, _kilns,
                 _smithing.Bloomeries);
             if (serverMode)

@@ -158,6 +158,9 @@ public enum NetMessage : byte
     /// <see cref="PlayerState"/> reported (no hook worn, a throw inside the cooldown, an anchor out of reach or in no
     /// solid block, <c>GrappleRules.HoldAllowed</c>): the client puts its hook away.</summary>
     GrappleRefused = 103,
+    /// <summary>Server to a client: the blocks on fire (<see cref="BlockFireCodec"/>), every one on join and each
+    /// change after (a cell caught, burnt through, was doused or went out), which the client's mirror draws.</summary>
+    BlockFire = 104,
 }
 
 /// <summary>
@@ -605,8 +608,9 @@ public static class NetFraming
     /// with the hook's look (<see cref="GrappleNetCodec"/>: its state, then its point and rope length while it is out), and
     /// <see cref="NetMessage.GrappleRefused"/> puts a refused hook away; an older peer would misread both frames.
     /// 163: the station snapshot ends with the lit charcoal piles (<c>CharcoalPileManager.WriteNet</c>), and a machine
-    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.</summary>
-    public const int ProtocolVersion = 163;
+    /// entry carries a stack count and one id and count a stack (a stamp mill's mix); an older peer would misread both.
+    /// 164: <see cref="NetMessage.BlockFire"/>, the blocks on fire; an older client would not know the message.</summary>
+    public const int ProtocolVersion = 164;
 
     /// <summary>Largest accepted payload, so a bad length can never allocate unbounded memory.</summary>
     public const int MaxPayload = 1 << 20;

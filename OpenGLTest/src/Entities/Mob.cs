@@ -411,11 +411,27 @@ public abstract class Mob
     /// <paramref name="direction"/> to <paramref name="distance"/> blocks from the body center would step
     /// off a drop of more than <see cref="MobConfig.MobLedgeMaxDropBlocks"/>, with
     /// <paramref name="targetEye"/> (the chased target's eye, or null) not standing below it. Never for a
-    /// flyer, which has no ledge to fall off.
+    /// flyer, which has no ledge to fall off. A burning block there is refused the same way
+    /// (<see cref="IsFireAhead"/>), so a mob stops short of a fire instead of walking into it.
     /// </summary>
     public bool IsLedgeAhead(Vector3 direction, float distance, ChunkManager chunks, Vector3? targetEye) =>
-        !Flies
-        && LedgeProbe.IsLedgeAhead(chunks, Position, Position.Y - BodyHalfHeight, direction, distance, targetEye);
+        IsFireAhead(direction, distance, chunks)
+        || (!Flies
+            && LedgeProbe.IsLedgeAhead(chunks, Position, Position.Y - BodyHalfHeight, direction, distance, targetEye));
+
+    /// <summary>
+    /// Whether the step along <paramref name="direction"/> to <paramref name="distance"/> blocks from the body center
+    /// would put the body in or on a burning block (<see cref="IBurningCells.Touches"/>) it is not standing in already:
+    /// a mob already in the fire may leave it any way it likes.
+    /// </summary>
+    public bool IsFireAhead(Vector3 direction, float distance, ChunkManager chunks)
+    {
+        if (chunks.Burning is not { } burning) return false;
+        var feet = Position.Y - BodyHalfHeight;
+        var ahead = Position + direction * distance;
+        return burning.Touches(ahead.X, feet, ahead.Z, BodyHalfExtent, BodyHalfHeight * 2f)
+               && !burning.Touches(Position.X, feet, Position.Z, BodyHalfExtent, BodyHalfHeight * 2f);
+    }
 
     private float _lavaTimer;
 

@@ -60,7 +60,7 @@ public static class FireConfig
     /// <summary>Seconds the small flame a strike leaves on a block that does not burn lasts.</summary>
     public const float SparkSeconds = 3.5f;
 
-    /// <summary>How far from a burning cell its heat melts snow and ice, as a lit campfire's does.</summary>
+    /// <summary>How far under a body's feet a burning block still burns it (standing on a burning slab or stair).</summary>
     public const float BodyReach = 0.35f;
 
     /// <summary>The most burning cells the heat field and the climate count each frame (the nearest are not sought:

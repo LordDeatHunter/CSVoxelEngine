@@ -296,11 +296,12 @@ internal sealed class MobDirector
         ApplyStatusBlockActions();
     }
 
-    // Every living mob whose feet stand in a lit campfire catches the burning effect, as the player does
-    // (PlayerHealth.UpdateCampfire); a mob immune to burning refuses it in its effect set. Authoritative worlds only.
+    // Every living mob whose feet stand in a lit campfire, or that stands in or on a burning block, catches the burning
+    // effect, as the player does (PlayerHealth.UpdateCampfire); a mob immune to burning refuses it in its effect set.
+    // Authoritative worlds only.
     private void IgniteMobsInCampfires()
     {
-        if (_clientMode || _campfires.LitCount == 0)
+        if (_clientMode || (_campfires.LitCount == 0 && _world.Fires.Count == 0))
             return;
         IgniteInCampfires(_slimes?.Slimes);
         IgniteInCampfires(_goblins?.Goblins);
@@ -323,7 +324,8 @@ internal sealed class MobDirector
             if (mob.IsDying || mob.IsDead)
                 continue;
             var p = mob.Position;
-            if (_campfires.IsBodyInLit(p.X, p.Y - mob.BodyHalfHeight, p.Z, mob.BodyHalfExtent))
+            if (_campfires.IsBodyInLit(p.X, p.Y - mob.BodyHalfHeight, p.Z, mob.BodyHalfExtent)
+                || _world.Fires.Touches(p.X, p.Y - mob.BodyHalfHeight, p.Z, mob.BodyHalfExtent, mob.BodyHalfHeight * 2f))
                 StatusEffects.Apply(mob, "burning");
         }
     }

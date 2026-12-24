@@ -254,7 +254,8 @@ public sealed class PlayerHealth
         }
     }
 
-    /// <summary>Catches the <c>burning</c> status effect while the body stands in a lit campfire, unless
+    /// <summary>Catches the <c>burning</c> status effect while the body stands in a lit campfire or in or on a
+    /// burning block, unless
     /// <paramref name="immune"/> (creative and flight). Unlike lava it deals no damage of its own: the effect's damage
     /// over time does.</summary>
     public void UpdateCampfire(bool onFire, bool immune)

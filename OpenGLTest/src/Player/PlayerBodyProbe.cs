@@ -249,4 +249,9 @@ public static class PlayerBodyProbe
     /// </summary>
     public static bool OnLitCampfire(Vector3 eye, CampfireManager campfires) =>
         campfires.IsBodyInLit(eye.X, eye.Y - Camera.EyeHeight, eye.Z, PlayerPhysics.PlayerRadius);
+
+    /// <summary>Whether a body with its eye at <paramref name="eye"/> stands in or on a burning block
+    /// (<see cref="Simulation.Fire.BlockFireManager.Touches"/>).</summary>
+    public static bool InBlockFire(Vector3 eye, Simulation.Fire.BlockFireManager fires) =>
+        fires.Touches(eye.X, eye.Y - Camera.EyeHeight, eye.Z, PlayerPhysics.PlayerRadius, PlayerPhysics.PlayerHeight);
 }

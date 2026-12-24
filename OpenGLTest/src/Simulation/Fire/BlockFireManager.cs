@@ -28,7 +28,7 @@ namespace VoxelEngine.Simulation.Fire;
 ///
 /// Main thread only.
 /// </summary>
-public sealed class BlockFireManager
+public sealed class BlockFireManager : IBurningCells
 {
     // The most ended fires kept for the effects of a side that never draws them (a headless server)
     private const int MaxKeptEnds = 512;
@@ -65,6 +65,27 @@ public sealed class BlockFireManager
     /// <summary>The fire in the cell, a spark included, or null.</summary>
     public BurningCell? At(int x, int y, int z) =>
         _cells.Count > 0 && _cells.TryGetValue(CellKey.Pack(x, y, z), out var cell) ? cell : null;
+
+    /// <summary>
+    /// Whether a body with its feet at (<paramref name="x"/>, <paramref name="feetY"/>, <paramref name="z"/>),
+    /// <paramref name="radius"/> wide and <paramref name="height"/> tall stands in or on a burning block: one in its
+    /// footprint, from the cell under its feet to the one at its head. Such a body catches the <c>burning</c> effect.
+    /// </summary>
+    public bool Touches(float x, float feetY, float z, float radius, float height)
+    {
+        if (_cells.Count == 0) return false;
+        var minX = (int)MathF.Floor(x - radius);
+        var maxX = (int)MathF.Floor(x + radius);
+        var minZ = (int)MathF.Floor(z - radius);
+        var maxZ = (int)MathF.Floor(z + radius);
+        var minY = (int)MathF.Floor(feetY - FireConfig.BodyReach);
+        var maxY = (int)MathF.Floor(feetY + height);
+        for (var cy = minY; cy <= maxY; cy++)
+        for (var cx = minX; cx <= maxX; cx++)
+        for (var cz = minZ; cz <= maxZ; cz++)
+            if (IsBurning(cx, cy, cz)) return true;
+        return false;
+    }
 
     /// <summary>
     /// The burning blocks as heat sources and warm places, each cell's lower corner like every lit station cell

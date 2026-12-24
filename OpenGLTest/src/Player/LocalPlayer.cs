@@ -701,7 +701,8 @@ internal sealed class LocalPlayer
         }
 
         _health.UpdateLava(deltaTime, Camera.IsInLava, Camera.IsCreative || Camera.IsFlying);
-        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires),
+        _health.UpdateCampfire(PlayerBodyProbe.OnLitCampfire(Camera.Position, _world.Campfires)
+                               || PlayerBodyProbe.InBlockFire(Camera.Position, _world.Fires),
             Camera.IsCreative || Camera.IsFlying);
         _health.UpdateBreath(deltaTime, Camera.IsEyeInWater && !Camera.IsEyeInLava,
             Camera.IsCreative || Camera.IsFlying || Camera.Ride != null);
