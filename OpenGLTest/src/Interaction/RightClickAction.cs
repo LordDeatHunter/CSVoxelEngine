@@ -160,6 +160,9 @@ internal sealed class RightClickAction
     /// </summary>
     internal bool IsHoldSpent { get; private set; }
 
+    /// <summary>Tells the local player, once a hold, why a cast it asked for did not start.</summary>
+    internal CastRefusalNotice Refusals { get; } = new();
+
     /// <summary>
     /// The input's report of the use (right) button each frame: the local player's
     /// <see cref="PlayerContext.UseHeld"/>, which a crucible pours on. Letting it go ends the pour hold and, on a
@@ -170,6 +173,7 @@ internal sealed class RightClickAction
         var local = LocalPlayer.LocalContext();
         if (!held) IsHoldSpent = false;
         if (!held) Charge.ButtonUp();
+        if (!held) Refusals.ButtonUp();
         if (local.UseHeld && !held)
         {
             PourHoldCell = null;
@@ -371,8 +375,12 @@ internal sealed class RightClickAction
                 outcome = RightClickOutcome.CastCharge;
                 return true;
             }
-            if (Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0, onSelf: onSelf) != CastVerdict.Cast)
+            var verdict = Caster.CastFor(player, slot, Caster.LocalPacing, _world.Now, 0, onSelf: onSelf);
+            if (verdict != CastVerdict.Cast)
+            {
+                Refusals.Refused(verdict, _world.Toast);
                 return false;
+            }
             _castSlot = slot;
             // A held channel gestures once, when it starts
             if (onSelf || !Caster.LocalPacing.Continued) LocalPlayer.CastSwing(onSelf);
