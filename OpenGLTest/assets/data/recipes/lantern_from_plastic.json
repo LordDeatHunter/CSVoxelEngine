@@ -1,0 +1,9 @@
+{
+  // A lantern glazed with clear plastic instead of four glass panes (lantern.json)
+  "result": "block/lantern",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/pewter_ring", "count": 6 },
+    { "item": "item/plastic_bar", "count": 1 }
+  ]
+}

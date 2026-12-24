@@ -539,13 +539,13 @@ public sealed class ServerPlayer : IMobTarget
         Status.UpdateCampfire(campfires != null && PlayerBodyProbe.OnLitCampfire(Position, campfires)
                               || blockFires != null && PlayerBodyProbe.InBlockFire(Position, blockFires), Creative || Flying);
         // Drowning: an unloaded body is not judged, so it never drains (it refills)
-        var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeInLava) && !eyeInLava;
+        var underWater = known && PlayerBodyProbe.EyeInFluid(Position, chunks, out var eyeFluid) && !BurningFluid.Is(eyeFluid);
         Status.UpdateBreath(dt, underWater, Creative || Flying || Riding);
         // An unloaded body is mild; a hit changes the health, which marks the status itself
         var heatBefore = Status.Exposure.NetHeat;
         var coldBefore = Status.Exposure.NetCold;
         var climate = known
-            ? _climateProbe.Sample(dt, chunks, Position, PlayerBodyProbe.InWater(Position, chunks), sky, fires ?? [])
+            ? _climateProbe.Sample(dt, chunks, Position, PlayerBodyProbe.InWetFluid(Position, chunks), sky, fires ?? [])
             : ClimateConditions.Mild;
         Status.UpdateClimate(dt, climate, Creative || Flying);
         if (Status.Exposure.NetHeat != heatBefore || Status.Exposure.NetCold != coldBefore)

@@ -322,12 +322,12 @@ public static class TreeGenerator
         // Nothing grows in water; a trunk in a lake or river would still poke its crown out of
         // the surface. A dry basin below the waterline is land, so the test is the wet one. A wading
         // species (a mangrove) is the exception: in water at most its wade depth deep, its base stands
-        // one above the surface and its roots reach down through the water to the floor. Nothing wades in lava.
+        // one above the surface and its roots reach down through the water to the floor. Nothing wades in lava or oil.
         var baseGround = height;
         if (TerrainGenerator.IsWaterColumn(x, z, height))
         {
             var level = column.WaterLevel[li];
-            if (rules.WadeDepth <= 0 || level - height > rules.WadeDepth || column.LavaPool[li])
+            if (rules.WadeDepth <= 0 || level - height > rules.WadeDepth || column.LavaPool[li] || column.OilPool[li])
                 return false;
             baseGround = level;
         }

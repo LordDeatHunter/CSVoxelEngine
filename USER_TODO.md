@@ -366,6 +366,15 @@ All 32x32, crisp alpha, generated stand-ins. Redraw, then delete the generator n
   yours and with no generator behind them: redraw or keep. Keep the 32x32 canvas, a one-texel outline and the
   extractor's handle on the left (it is held by it, the mouth pointing at the tree).
 
+### Oil and plastic
+
+- [ ] **Oil, tar sand, oil bucket, plastic bar** - `blocks/oil_still.png` (the oil fluid's tile: close near-black
+  swirl shades with a brown step and a muted violet sheen crest; the shader adds the edge, sheen and film),
+  `blocks/tar_sand.png` (your `sand.png` grain darkened, with ragged tar blots), `items/oil_bucket.png` (your water
+  bucket with its water recolored to oil) and `items/plastic_bar.png` (the rubber bar's silhouette in a pale,
+  slightly glossy ramp), all 32x32 from `tools/generate-oil-art.py`. Redraw, then stop re-running the script for the
+  ones you drew.
+
 ## Blocks
 
 Paths are under `OpenGLTest/assets/textures/blocks/`. All tiles are 32x32; no `tools/` generator
@@ -724,6 +733,9 @@ Keep the format (16-bit PCM, stereo, 44100 Hz, starting on the transient) and th
 - [ ] **Arcana works** - the alembic borrows the item insert sounds, `swoosh` for a stir, `poof` when a partial orb's gas is let
   out and `ui_click` for the orb table's aspect. Wanted: a bubbling simmer loop while an alembic smelts, a glassy swirl
   for the stir, a soft hiss as a gas pipe moves gas and a rising glass ring when an orb fills.
+- [ ] **Oil** - the oil bucket borrows every bucket's fill and pour sounds, and a body going into oil is silent
+  (splashes are water's alone). Wanted: a thick glug for the scoop and pour, a heavy, muffled plunge in and out of
+  oil, and a slow sticky bubble pop for surfacing out of it.
 - [ ] **Guard blocks** - `OpenGLTest/assets/sfx/shield_block_1..3.wav` (a wooden shield's dull knock, ~140 ms),
   `shield_block_metal_1..3.wav` (a metal shield's short clang, ~550 ms) and `blade_parry_1..3.wav` (a sword's ringing
   scrape, ~650 ms), named by the items' `guard.sound`. Never listened to: judged only by sfxer's `judge`.

@@ -102,7 +102,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   controlled registered glow-moss block-light propagation through a sealed water channel
     Sources/                   # the generated and imported world sources
     Streaming/                 # the generation workers, the scan frontier, the streaming foci
-  Content/                     # the registry and its baked tables: blocks, models, shapes (panes,
+  Content/                     # the registry and its baked tables (a spent fluid bucket's empty bucket: CraftRemainderTests): blocks, models, shapes (panes,
                                #   tree wood, multiblocks), loot, recipes, kiln and molds, spell parts and
                                #   recipes, status effects and the status block flags, the tower lock blocks, the
                                #   pacing relations (PacingTests: digging per kit, chain steps, boss margins; ZoneLadderTests: each
@@ -254,7 +254,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
                                #   software and unknown hardware, the GPU kind from real strings) and the presets
                                #   (apply every option, Custom after an edit, first start vs a saved file, Reset), the
                                #   VOXEL_GRAPHICS override's token order and rejects (GraphicsOverrideTests)
-  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests), falling blocks, leaf decay, tree growth
+  Simulation/                  # the main-thread simulations: fluids (hot water: HotWaterTests; oil beside water and lava: OilFluidTests), falling blocks, leaf decay, tree growth
                                #   and felling, saplings, the stations, drops, the mob managers and spawning; the random
                                #   tick (RandomTickTests: grass spread and die-back, vine growth and its cap, the clock;
                                #   MudTests: dirt soaking to mud on its tick; FarmlandTickTests: moisture reach, crops grow
@@ -398,7 +398,7 @@ OpenGLTest.Tests/                     # xUnit tests, headless (no window); a tes
     Coast/                     # the sea cliffs: the Legacy and spawn identity, a sheer face on the ocean line, pure
                                #   sites, every kind's opening and still water against the point twin, the grotto glow,
                                #   the clearing and the tree footing (SeaCliffTests; mirrors src/WorldGen/Coast)
-    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons (mirrors src/WorldGen/Desert)
+    Desert/                    # DesertZonesTests: zones pure and seeded, dead sand bare, lively cover, red ground, ridges, skeletons; OilPoolTests: held, level, flush, clear, one pool per column, findable (mirrors src/WorldGen/Desert)
     Hell/                      # the hell caverns, biomes, palette and flora (mirrors src/WorldGen/Hell)
     Water/                     # big water (mirrors src/WorldGen/Water): BigWaterShapeTests (grade 0 is the ordinary
                                #   river, big rivers wider and deeper, Legacy unchanged, pond islands dry in water),

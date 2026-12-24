@@ -1,0 +1,9 @@
+{
+  // A bucket of desert oil (blocks/oil.json): scooped and poured like water. Spent in a craft it gives the empty bucket
+  // back (Item.CraftRemainderId). Its sprite is the user's water bucket recolored to oil (tools/generate-oil-art.py,
+  // USER_TODO.md).
+  "name": "Oil Bucket",
+  "description": "Thick, black oil from a desert pool. Right-click to pour it out.",
+  "texture": "assets/textures/items/oil_bucket.png",
+  "use": { "action": "place_fluid", "fluid": "block/oil", "result": "item/bucket" }
+}

@@ -627,6 +627,22 @@ public sealed class MeshingTests
     }
 
     [Fact]
+    public void OnlyWaterAsksForTheMirrorWhileEveryFluidAsksForTheSceneCopy()
+    {
+        foreach (var name in new[] { "water", "oil", "lava" })
+        {
+            var (manager, chunk) = MeshTestWorld.WalledArea();
+            var id = ContentRegistry.RequireBlock(name).Id;
+            chunk.SetBlockRaw(8, 8, 8, id, FluidState.Source);
+            var mesh = chunk.GenerateMeshData(manager);
+            Assert.NotNull(mesh);
+            Assert.True(mesh.HasWater, name);
+            // The planar reflection is for the surfaces that sample it; oil and lava draw their own
+            Assert.Equal(BlockType.IsWater(id), mesh.HasMirror);
+        }
+    }
+
+    [Fact]
     public void DryBuildPreservesPooledTranslucentBuffersForNextWetBuild()
     {
         var (manager, center) = MeshTestWorld.WalledArea(MeshTestWorld.HighAbove);

@@ -51,6 +51,8 @@ public abstract class RiggedMob : Mob
 
     private Vector3 _velocity;
     private bool _inWater;
+    // How fast the fluid at the feet lets the body move (BlockType.SwimSpeedOf: 1 dry or in water, under 1 in lava or oil)
+    private float _fluidSwim = 1f;
     private float _lean;
     private float _bank;
     private bool _facingKnown;
@@ -477,7 +479,8 @@ public abstract class RiggedMob : Mob
 
         if (IsGrounded || _inWater)
         {
-            var speed = IsGrounded ? groundSpeed : swimSpeed;
+            // A thick fluid at the feet (lava, oil) drags a wade and a swim alike
+            var speed = (IsGrounded ? groundSpeed : swimSpeed) * _fluidSwim;
             var moving = move != Vector3.Zero;
             var rate = moving ? MoveAccel : IsGrounded ? BodyMotion.GroundFriction : 0f;
             if (rate > 0f)
@@ -716,13 +719,16 @@ public abstract class RiggedMob : Mob
         var surfaceY = chunks.GetFluidSurfaceGlobal(feetCell.X, feetCell.Y, feetCell.Z);
         var floating = feetY < surfaceY;
         _inWater = floating;
+        _fluidSwim = chunks.TryGetCell(feetCell.X, feetCell.Y, feetCell.Z, out var feetId, out _)
+            ? BlockType.SwimSpeedOf(feetId)
+            : 1f;
 
         // Buoyancy, the slime's and the item drops' numbers: a floating body eases toward a rise
         // proportional to how far under the surface its feet are, so it climbs and bobs at the top.
         if (floating)
         {
             _velocity.Y = BodyMotion.FloatTowardSurface(_velocity.Y, surfaceY, feetY, deltaTime);
-            BodyMotion.DragInWater(ref _velocity, deltaTime);
+            BodyMotion.DragInWater(ref _velocity, deltaTime, _fluidSwim);
         }
         else
         {

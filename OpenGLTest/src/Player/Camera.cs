@@ -206,10 +206,21 @@ public class Camera : IMobTarget
     /// underwater tint, which must not fade in while only the legs are wet.</summary>
     public bool IsEyeInWater { get; private set; }
 
-    /// <summary>Whether the eye sits inside a glowing fluid (lava): the underwater tint
-    /// turns red instead of blue. A fluid's glow is what tells them apart, so a new
-    /// emissive fluid gets the lava treatment without naming it here.</summary>
-    public bool IsEyeInLava { get; private set; }
+    /// <summary>The fluid the eye sits under (<see cref="IsEyeInWater"/>), 0 when it is dry or the eye cell holds no
+    /// fluid. What it does to the eye is its data: a glow burns (<see cref="IsEyeInLava"/>), an <c>eyeFog</c> closes the
+    /// view in (<see cref="EyeMurk"/>).</summary>
+    public ushort EyeFluid { get; private set; }
+
+    /// <summary>Whether the eye sits inside a glowing fluid (lava): it burns and holds no breath to lose. A fluid's
+    /// glow is what tells it apart, so a new emissive fluid gets the lava treatment without naming it here.</summary>
+    public bool IsEyeInLava => IsEyeInWater && BurningFluid.Is(EyeFluid);
+
+    /// <summary>The fog of the opaque fluid the eye sits in (its <c>flow.eyeFog</c>, sRGB 0..1: lava's red, oil's
+    /// brown), null in water or dry: the view closes in to it and takes none of water's underwater look.</summary>
+    public Vector3? EyeMurk => IsEyeInWater && EyeFluid != 0 ? BlockType.ById[EyeFluid]?.EyeFog : null;
+
+    /// <summary>Whether the eye sits in an opaque fluid (<see cref="EyeMurk"/>).</summary>
+    public bool IsEyeInMurk => EyeMurk.HasValue;
 
     /// <summary>World Y of the water surface over the eye's column
     /// (<see cref="ChunkManager.GetFluidColumnTopGlobal"/>), which the underwater rays march
@@ -225,6 +236,10 @@ public class Camera : IMobTarget
     /// damage volume for lava burns. Glow tells lava apart from water, exactly like
     /// <see cref="IsEyeInLava"/>, so a new emissive fluid burns unnamed.</summary>
     public bool IsInLava { get; private set; }
+
+    /// <summary>How fast the body wades and swims where it is: the slowest <c>flow.swimSpeed</c> of the fluids its box
+    /// overlaps (<see cref="PlayerBodyProbe.SwimFactor"/>: lava 0.3, oil 0.45), 1 in water or out of any fluid.</summary>
+    public float FluidSwimFactor { get; private set; } = 1f;
 
     // Near plane sets depth precision at distance (error ~ z^2 / (near * 2^24)); it must be
     // large enough that stacked LOD levels ~4 blocks apart don't z-fight at 2048 blocks.
@@ -512,11 +527,11 @@ public class Camera : IMobTarget
     internal void UpdateShoulderOffset(ChunkManager chunkManager, float deltaTime) =>
         _shoulder.UpdateShoulderOffset(chunkManager, deltaTime);
 
-    // Refreshes EyeWaterSurfaceY while the eye is in water (not lava, which draws no rays);
+    // Refreshes EyeWaterSurfaceY while the eye is in water (not an opaque fluid, which draws no rays);
     // a non-finite result (the eye cell stopped being loaded fluid) keeps the last value
     internal void UpdateEyeWaterSurface(ChunkManager chunkManager, int eyeX, int eyeY, int eyeZ)
     {
-        if (!IsEyeInWater || IsEyeInLava)
+        if (!IsEyeInWater || IsEyeInMurk)
             return;
 
         var surface = chunkManager.GetFluidColumnTopGlobal(eyeX, eyeY, eyeZ);
@@ -532,15 +547,15 @@ public class Camera : IMobTarget
         if (IsShoulderSurf)
             RefreshShoulderEyeWaterState(chunkManager);
         // The frame's final eye state, the one the underwater tint reads, decides the droplets
-        _head.Droplets.Observe(IsEyeInWater, IsEyeInLava);
+        _head.Droplets.Observe(IsEyeInWater, IsEyeInMurk);
     }
 
     private void RefreshShoulderEyeWaterState(ChunkManager chunkManager)
     {
         var eye = Position + _shoulder.ShoulderOffset;
         var (eyeX, eyeY, eyeZ) = eye.BlockCell();
-        IsEyeInWater = PlayerBodyProbe.EyeInFluid(eye, chunkManager, out var inLava);
-        IsEyeInLava = inLava;
+        IsEyeInWater = PlayerBodyProbe.EyeInFluid(eye, chunkManager, out var fluid);
+        EyeFluid = fluid;
 
         UpdateEyeWaterSurface(chunkManager, eyeX, eyeY, eyeZ);
     }
@@ -605,7 +620,8 @@ public class Camera : IMobTarget
     }
     internal void SetEyeInWater(bool inWater) => IsEyeInWater = inWater;
     internal void SetInLava(bool inLava) => IsInLava = inLava;
-    internal void SetEyeInLava(bool inLava) => IsEyeInLava = inLava;
+    internal void SetFluidSwimFactor(float factor) => FluidSwimFactor = factor;
+    internal void SetEyeFluid(ushort fluid) => EyeFluid = fluid;
     internal void SetShoulderBlendT(float t) => _shoulder.ShoulderBlendT = t;
     internal float ShoulderBlendT => _shoulder.ShoulderBlendT;
 

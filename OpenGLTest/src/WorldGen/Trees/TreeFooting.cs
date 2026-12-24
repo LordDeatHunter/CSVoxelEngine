@@ -63,8 +63,8 @@ internal static class TreeFooting
                 // A dry trunk stands on its ground: a wide trunk's shell over a lower column would float (the base
                 // column itself is never lower, so a one-block trunk never fails here)
                 if (species.Worldgen is not { WadeDepth: > 0 }) return false;
-                // Roots never reach down through a lava pool or river
-                if (column.LavaPool[li]) return false;
+                // Roots never reach down through a lava or oil pool
+                if (column.LavaPool[li] || column.OilPool[li]) return false;
                 groundY = column.Heights[li];
             }
             if (WorldGenerationConfig.NoiseCavesEnabled && NoiseCaves.CarvesAt(cx, groundY, cz, column, li)) return false;

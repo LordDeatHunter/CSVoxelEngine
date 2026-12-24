@@ -61,6 +61,11 @@ public sealed class ColumnData
     /// floods it with lava and the mud stamp leaves the dirt beside it alone. All false for a supplied column.</summary>
     public readonly bool[] LavaPool;
 
+    /// <summary>Per-column oil mark: the column's surface fluid up to <see cref="WaterLevel"/> is oil, not water, because it
+    /// lies in a desert oil pool (<see cref="Desert.OilPools"/>). The chunk fill floods it with oil, and every feature that
+    /// wants water (reeds, wading trees, aquatic spawns) reads it as dry. All false for a supplied column.</summary>
+    public readonly bool[] OilPool;
+
     /// <summary>
     /// The highest level in <see cref="WaterLevel"/>, or <see cref="TerrainGenerator.NoWater"/> when
     /// this chunk column holds no water at all. A chunk whose floor is above it has no water to
@@ -158,7 +163,8 @@ public sealed class ColumnData
         Biome[]? biomes = null, int[]? bed = null, int[]? waterLevel = null,
         float cornerWarmth = 0.5f, float cornerWetness = 0.5f, bool[]? oasis = null, bool[]? lavaPool = null,
         float[]? land = null, FunkyColumns? funky = null, ShoreColumn[]? shore = null,
-        SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null, float cornerSkyFrost = 0f)
+        SeaCliffColumns? seaCliffs = null, ScorchSurface[]? scorch = null, float cornerSkyFrost = 0f,
+        bool[]? oilPool = null)
     {
         Heights = heights;
         DirtDepth = dirtDepth;
@@ -169,6 +175,7 @@ public sealed class ColumnData
         WaterLevel = waterLevel ?? NoWaterLevels(heights.Length);
         Oasis = oasis ?? new bool[heights.Length];
         LavaPool = lavaPool ?? new bool[heights.Length];
+        OilPool = oilPool ?? new bool[heights.Length];
         Land = land;
         Funky = funky;
         Shore = shore;

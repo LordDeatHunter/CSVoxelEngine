@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using VoxelEngine.Content;
 using VoxelEngine.Content.Recipes;
+using VoxelEngine.Items;
 
 namespace VoxelEngine.UI.InventoryPanel;
 
 /// <summary>
 /// The crafting rules of an <see cref="Inventory"/>: whether a recipe or a batch of it is
-/// affordable with room for the result, and spending the ingredients for it. Static over the
+/// affordable with room for the result (and for what the spent ingredients leave behind,
+/// <see cref="Item.CraftRemainderId"/>: a full bucket's empty one), and spending the ingredients for it. Static over the
 /// inventory it is handed, whose pools it reads and changes in place; <see cref="Inventory"/>
 /// forwards its public crafting methods here.
 /// </summary>
@@ -42,22 +44,55 @@ internal static class InventoryCrafting
         }
 
         var category = Inventory.CategoryOf(recipe.ResultId);
-        if (!category.HasValue) return false;
-        return inventory.UsedOf(category.Value) - FreedBy(recipe, category.Value) * batch
-            + recipe.ResultCount * batch <= Inventory.CapacityOf(category.Value);
+        if (!category.HasValue || !Fits(inventory, recipe, batch, category.Value, pickMember)) return false;
+        // What the spent ingredients leave behind must fit its own pool too
+        for (var i = 0; i < recipe.Ingredients.Length; i++)
+        {
+            var remainder = RemainderOf(recipe.Ingredients[i], i, pickMember);
+            if (remainder == 0 || Inventory.CategoryOf(remainder) is not { } left || left == category.Value) continue;
+            if (!Fits(inventory, recipe, batch, left, pickMember)) return false;
+        }
+        return true;
     }
+
+    // Whether the pool of the category holds what the craft adds to it (the result and the remainders that go there)
+    // once the ingredients it spends from it are gone
+    private static bool Fits(Inventory inventory, CraftingRecipe recipe, int batch, InventoryCategory category,
+        Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
+    {
+        var added = Inventory.CategoryOf(recipe.ResultId) == category ? recipe.ResultCount : 0;
+        for (var i = 0; i < recipe.Ingredients.Length; i++)
+        {
+            var remainder = RemainderOf(recipe.Ingredients[i], i, pickMember);
+            if (remainder != 0 && Inventory.CategoryOf(remainder) == category) added += recipe.Ingredients[i].Count;
+        }
+        return inventory.UsedOf(category) - FreedBy(recipe, category) * batch + added * batch
+               <= Inventory.CapacityOf(category);
+    }
+
+    // What one unit of the ingredient leaves behind when spent (Item.CraftRemainderId): the picked member's, a plain
+    // ingredient's own, and nothing for an unpicked tag
+    private static ushort RemainderOf(CraftingRecipe.Ingredient ingredient, int index,
+        Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
+    {
+        var id = pickMember != null ? pickMember(index, ingredient) : ingredient.IsTag ? (ushort)0 : ingredient.Id;
+        return id == 0 ? (ushort)0 : RemainderOf(id);
+    }
+
+    private static ushort RemainderOf(ushort id) => ItemRegistry.TryGet(id)?.CraftRemainderId ?? 0;
 
     /// <inheritdoc cref="Inventory.TryCraft(CraftingRecipe, int, Func{int, CraftingRecipe.Ingredient, ushort})"/>
     internal static bool TryCraft(Inventory inventory, CraftingRecipe recipe, int batch,
         Func<int, CraftingRecipe.Ingredient, ushort>? pickMember)
     {
         if (!CanCraftBatch(inventory, recipe, batch, pickMember)) return false;
+        List<(ushort Id, int Count)>? remainders = null;
         for (var i = 0; i < recipe.Ingredients.Length; i++)
         {
             var ingredient = recipe.Ingredients[i];
             var need = ingredient.Count * batch;
             if (pickMember != null)
-                RemoveUnits(inventory, pickMember(i, ingredient), need);
+                Spend(inventory, pickMember(i, ingredient), need, ref remainders);
             else if (ingredient.IsTag)
             {
                 foreach (var member in ingredient.AcceptedIds)
@@ -66,14 +101,26 @@ internal static class InventoryCrafting
                     var take = Math.Min(need, inventory.CountFor(member));
                     if (take > 0)
                     {
-                        RemoveUnits(inventory, member, take);
+                        Spend(inventory, member, take, ref remainders);
                         need -= take;
                     }
                 }
             }
-            else RemoveUnits(inventory, ingredient.Id, need);
+            else Spend(inventory, ingredient.Id, need, ref remainders);
         }
-        return inventory.Add(recipe.ResultId, recipe.ResultCount * batch);
+        if (!inventory.Add(recipe.ResultId, recipe.ResultCount * batch)) return false;
+        if (remainders != null)
+            foreach (var (id, count) in remainders)
+                inventory.Add(id, count, autoEquip: false);
+        return true;
+    }
+
+    // Takes count units of id out and notes what they leave behind
+    private static void Spend(Inventory inventory, ushort id, int count, ref List<(ushort, int)>? remainders)
+    {
+        RemoveUnits(inventory, id, count);
+        var remainder = RemainderOf(id);
+        if (remainder != 0) (remainders ??= []).Add((remainder, count));
     }
 
     private static int AvailableFor(Inventory inventory, CraftingRecipe.Ingredient ingredient)

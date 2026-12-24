@@ -196,7 +196,8 @@ internal sealed class ReflectionPass
         // Named so the SSR mode below can tell the reasons apart; the return condition is the
         // same short-circuit OR it always was.
         var reflectionsOff = !WorldGenerationConfig.WaterEnabled || !GameSettings.WaterReflections;
-        var nothingToReflect = camera == null || !Terrain.WaterVisible || !Terrain.NearWaterVisible;
+        // Oil and lava draw their own surfaces, so only near water that mirrors asks for the mirror.
+        var nothingToReflect = camera == null || !Terrain.WaterVisible || !Terrain.NearMirrorVisible;
         var mirrorInvalid = !reflectionsOff && !nothingToReflect
             && !ReflectionReuse.MirrorApplies(camera!.RenderEye.Y, RenderManager.WaterPlaneY, camera.IsEyeInWater);
         // Near water in the frustum that no pixel of has shown lately (behind a hill, under a canopy):

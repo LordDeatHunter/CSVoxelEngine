@@ -116,7 +116,7 @@ public static class FireRules
         return true;
     }
 
-    /// <summary>Whether a cold fluid (water, never lava) lies on or beside the cell, which puts a fire out at once.</summary>
+    /// <summary>Whether water (never lava or oil) lies on or beside the cell, which puts a fire out at once.</summary>
     public static bool Wet(ChunkManager chunks, int x, int y, int z)
     {
         for (var face = 0; face < 6; face++)
@@ -139,6 +139,6 @@ public static class FireRules
         return best;
     }
 
-    /// <summary>Whether the block is a fluid that puts fire out: any that gives no warmth.</summary>
-    public static bool Douses(ushort id) => BlockType.IsFluid(id) && BlockType.ById[id] is { WarmRadius: 0 };
+    /// <summary>Whether the block is a fluid that puts fire out: water (<see cref="BlockType.IsWater"/>), never lava or oil.</summary>
+    public static bool Douses(ushort id) => BlockType.IsWater(id);
 }

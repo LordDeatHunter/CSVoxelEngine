@@ -42,7 +42,7 @@ public static class SteamSupply
             foreach (var (dx, dy, dz) in Logistics.SideRoles.Faces)
             {
                 if (!chunks.TryGetCell(cell.Item1 + dx, cell.Item2 + dy, cell.Item3 + dz, out var id, out _)) continue;
-                if (BlockType.IsFluid(id) && BlockType.Emission[id] == 0) return true;
+                if (BlockType.IsWater(id)) return true;
             }
         }
         return false;

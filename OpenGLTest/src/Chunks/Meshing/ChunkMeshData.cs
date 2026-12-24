@@ -20,6 +20,10 @@ public record ChunkMeshData(List<Vertex> Vertices, List<uint> Indices,
     /// </summary>
     public byte[]? Light { get; init; }
 
+    /// <summary>Whether any of the fluid quads mirror the world (water): only those need the planar reflection,
+    /// while every fluid still wants the scene copies (oil's edge reads the depth behind it).</summary>
+    public bool HasMirror { get; init; }
+
     /// <summary>
     /// Local <see cref="Chunk.Idx"/> indices of the chunk's exposed hot-fluid cells
     /// (<see cref="Chunk.IsHotFluidVent"/>), or null when there are none.

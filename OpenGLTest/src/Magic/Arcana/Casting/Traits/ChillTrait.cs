@@ -21,7 +21,7 @@ internal sealed class ChillTrait : ISpellTrait
     {
         cast.Remove(SelfEffects.Burning);
         cast.World.Douse(cast.Feet);
-        if (cast.World.InFluid(cast.Feet + Vector3.UnitY * 0.2f))
+        if (cast.World.InFreezingFluid(cast.Feet + Vector3.UnitY * 0.2f))
             cast.World.React(cast.Feet + Vector3.UnitY * 0.2f, StatusEffectBlockAction.Freeze);
     }
 

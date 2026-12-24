@@ -262,7 +262,7 @@ OpenGLTest/
       Definitions/             # one class per command with its Register: HelpCommand, TeleportCommand (LineTo, the /tp a link
                                #   suggests), GiveCommand, SpawnCommand (LookSpawnPoint), TimeCommand, WeatherCommand, MistCommand, GameModeCommand, FlyCommand, KillCommand,
                                #   KillMobsCommand (/killmobs, alias /butcher),
-                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
+                               #   LocateCommand (Tower, Volcano, Den, Grove, Outpost, Railway, BasaltRuin, OilPool: the linked /locate answers), SeedCommand (/seed: the world's seed, run where the world lives), OperatorCommands (/op and /deop,
                                #   multiplayer-only)
     Config/                    # every tuning constant, one static class per domain (all const or static
                                #   readonly, read concurrently by every thread; namespace VoxelEngine.Config)
@@ -441,8 +441,9 @@ OpenGLTest/
       SwimConfig.cs            # swimming: stroke time, paddle and boost speeds, the speed cap, glide drag and paddle pickup,
                                #   backing share, the surface dive pitch and the dive heading share
       SurfaceShadingConfig.cs  # per-tile shader terms (ore, snow, leaf backlight, grass shimmer, sand ripples, ice,
-                               #   glass, wet albedo, lava), biome tint palette, LOD sky exposure, leaf sway
+                               #   glass, wet albedo, lava, oil), biome tint palette, LOD sky exposure, leaf sway
       DesertConfig.cs          # the desert life zones (life field, dead/lively ramps), dune ridges, red ground, lively cover and skeletons
+      OilPoolConfig.cs         # the desert oil pools: cell, chance, clearances, the bowl's shape, the tar stain and rim dressing
       WetlandConfig.cs         # the swamps and mangroves: province, coast and lowland ramps, hummock profile, mud, flora
       WaterRenderConfig.cs     # reflection and its reuse, waves, refraction, absorption, caustics, underwater rays
                                #   and fog, flow, foam, glitter, SSR, deep-water fog, LOD water sheet

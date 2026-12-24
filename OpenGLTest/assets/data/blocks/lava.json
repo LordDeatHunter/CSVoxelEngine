@@ -20,6 +20,10 @@
     "range": 3,
     "infinite": false,
     "hardensTo": "cobblestone",
-    "hardensTouching": "block/water"
+    "hardensTouching": "block/water",
+    // Denser than water: a body wades and swims through it at a crawl, so a sprint cannot carry through a shallow dip
+    "swimSpeed": 0.3,
+    // An eye under it sees a close, glowing red (it stays bright at night: lava glows)
+    "eyeFog": [140, 31, 5]
   }
 }

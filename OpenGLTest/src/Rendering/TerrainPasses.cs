@@ -37,6 +37,7 @@ internal sealed class TerrainPasses : IDisposable
     internal List<(LodRegion region, float distSq)> VisibleRegions => _visibleRegions;
     internal bool WaterVisible => _waterVisible;
     internal bool NearWaterVisible => _nearWaterVisible;
+    internal bool NearMirrorVisible => _nearMirrorVisible;
 
     /// <summary>Whether a water pixel showed lately, answered by the query around <see cref="RenderWorldTranslucent"/>.</summary>
     internal WaterSight WaterSight { get; } = new();
@@ -191,6 +192,8 @@ internal sealed class TerrainPasses : IDisposable
     // WaterFancyFarBlocks). Far-only water draws through the cheap shader path, which
     // samples neither the reflection nor the scene copies, so both passes are skipped.
     private bool _nearWaterVisible;
+    // Whether any of that near water mirrors the world (water, not oil or lava): only then does the reflection run.
+    private bool _nearMirrorVisible;
 
     /// <summary>Frustum-culls the translucent draws once per frame and records whether any water
     /// (chunk or LOD sheet) is on screen. Reflection and the scene copies only run when it is,
@@ -205,6 +208,7 @@ internal sealed class TerrainPasses : IDisposable
         _translucentRegions.Clear();
         _waterVisible = false;
         _nearWaterVisible = false;
+        _nearMirrorVisible = false;
         DrainSightQueries();
         if (camera == null)
         {
@@ -234,7 +238,10 @@ internal sealed class TerrainPasses : IDisposable
                 _waterVisible = true;
                 var center = chunk.WorldMin + new Vector3(Chunk.Size / 2f);
                 if (Vector3.DistanceSquared(center, camPos) <= fancyFarSq)
+                {
                     _nearWaterVisible = true;
+                    _nearMirrorVisible |= chunk.HasMirrorMesh;
+                }
             }
         }
 
@@ -260,7 +267,7 @@ internal sealed class TerrainPasses : IDisposable
             // A LOD region's translucent mesh is only ever the water sheet
             _waterVisible = true;
             if (regionDistSq <= fancyFarSq)
-                _nearWaterVisible = true;
+                _nearWaterVisible = _nearMirrorVisible = true;
         }
 
         // Back to front (LodRegion.CompareWaterDraw); this is also the glMultiDrawElementsIndirect submission order

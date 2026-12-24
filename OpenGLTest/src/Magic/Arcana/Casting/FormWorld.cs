@@ -322,14 +322,23 @@ internal sealed class FormWorld
         MarkStatus(caster);
     }
 
-    /// <summary>Whether the body whose eye is at <paramref name="eye"/> stands or swims in a fluid.</summary>
-    public bool Wades(Vector3 eye) => PlayerBodyProbe.InWater(eye, Chunks);
+    /// <summary>Whether the body whose eye is at <paramref name="eye"/> stands or swims in water (never lava or oil, which
+    /// conduct nothing).</summary>
+    public bool Wades(Vector3 eye) => PlayerBodyProbe.InWetFluid(eye, Chunks);
 
-    /// <summary>Whether the cell <paramref name="point"/> lies in holds a fluid.</summary>
-    public bool InFluid(Vector3 point)
+    /// <summary>Whether the cell <paramref name="point"/> lies in holds water (<see cref="BlockType.IsWater"/>).</summary>
+    public bool InWater(Vector3 point)
     {
         var (x, y, z) = point.BlockCell();
-        return Chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id);
+        return Chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsWater(id);
+    }
+
+    /// <summary>Whether the cell <paramref name="point"/> lies in holds a fluid that cold turns solid
+    /// (<see cref="BlockType.FreezesToId"/>: water and lava, never oil).</summary>
+    public bool InFreezingFluid(Vector3 point)
+    {
+        var (x, y, z) = point.BlockCell();
+        return Chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.FreezesToById[id] != 0;
     }
 
     /// <summary>

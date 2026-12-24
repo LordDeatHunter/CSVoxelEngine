@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using VoxelEngine.Chunks;
 using VoxelEngine.Chunks.Sources;
 using VoxelEngine.WorldGen.Hell.BasaltRuins;
 using VoxelEngine.WorldGen.Volcanoes;
@@ -127,6 +128,26 @@ public static class StructureLocator
         var dz = (double)site.CenterZ - z;
         location = new StructureLocation(site.CenterX, site.Ground + 1, site.CenterZ, doorX, doorY, doorZ,
             Math.Sqrt(dx * dx + dz * dz));
+        return true;
+    }
+
+    /// <summary>
+    /// The desert oil pool nearest column (<paramref name="x"/>, <paramref name="z"/>) among the pool cells within
+    /// <paramref name="maxRings"/> rings of its own (<see cref="Desert.OilPools.TryFindNearest"/>), or false when none of
+    /// them holds one (every world but a Dynamic one): its center on the oil's surface, and a landing on the first dry
+    /// column of its shore walking out along +X.
+    /// </summary>
+    public static bool TryFindOilPool(int x, int z, int maxRings, out StructureLocation location)
+    {
+        location = default;
+        if (!Desert.OilPools.TryFindNearest(x, z, maxRings, out var site)) return false;
+        var landX = site.X;
+        while (site.IsFluid(landX, site.Z)) landX++;
+        var column = ColumnCache.Get(landX >> Chunk.SizeShift, site.Z >> Chunk.SizeShift);
+        var ground = column.Heights[((landX & Chunk.SizeMask) << Chunk.SizeShift) | (site.Z & Chunk.SizeMask)];
+        var dx = (double)site.X - x;
+        var dz = (double)site.Z - z;
+        location = new StructureLocation(site.X, site.Level, site.Z, landX, ground + 1, site.Z, Math.Sqrt(dx * dx + dz * dz));
         return true;
     }
 

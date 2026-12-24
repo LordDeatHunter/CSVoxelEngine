@@ -67,14 +67,14 @@ public static class WaterSplash
     }
 
     // The top of the water the body crossed: its own cell going in, the cell under it coming out.
-    // A glowing fluid (lava) throws no water droplets.
+    // Only water throws water droplets (BlockType.IsWater): lava and oil throw none.
     private static bool TryWaterTop(ChunkManager chunks, int x, int y, int z, out float top)
     {
         for (var cy = y; cy >= y - 1; cy--)
         {
             if (!chunks.TryGetCell(x, cy, z, out var id, out _) || !BlockType.IsFluid(id)) continue;
             top = chunks.GetFluidColumnTopGlobal(x, cy, z);
-            return BlockType.Emission[id] == 0 && float.IsFinite(top);
+            return BlockType.IsWater(id) && float.IsFinite(top);
         }
 
         top = 0f;

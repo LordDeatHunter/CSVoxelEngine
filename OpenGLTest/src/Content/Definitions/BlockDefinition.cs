@@ -1238,6 +1238,20 @@ public sealed class BlockDefinition
 
         /// <summary>Fluid whose contact hardens this one, e.g. lava's <c>"block/water"</c>.</summary>
         public string? HardensTouching { get; set; }
+
+        /// <summary>How fast a body wades and swims through this fluid, 0..1 of its speed in water (lava's 0.3, oil's
+        /// thick 0.45). Default 1.</summary>
+        public float? SwimSpeed { get; set; }
+
+        /// <summary>Whether this fluid is water to everything that asks: it puts fires out, cools a hot body, holds fish,
+        /// feeds a boiler or a water wheel's supply, splashes and ripples like water. Default: true for a fluid that
+        /// emits no light (lava never wets); oil sets false.</summary>
+        public bool? Wets { get; set; }
+
+        /// <summary>The fog an eye under this fluid sees, sRGB [r, g, b] in 0..255, for a fluid nothing shows through
+        /// (lava, oil): it closes in to a few blocks and takes none of water's underwater look (no rays, no open water,
+        /// no bubbles, no droplets); a glowing fluid's stays bright at night. Omitted: water's own fog.</summary>
+        public float[]? EyeFog { get; set; }
     }
 
     /// <summary>A block's random-tick behavior (<see cref="RandomTick"/>); see <c>RandomTickKind</c> for

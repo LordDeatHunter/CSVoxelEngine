@@ -122,7 +122,7 @@ public sealed class MomentProbe(MomentScene scene, Vector3 eye, Vector3 forward)
                 if (!Chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out var state)) return false;
                 if (id == 0) continue;
                 // Anything else in the way hides what is behind it
-                if (!IsWater(id)) return false;
+                if (!BlockType.IsWater(id)) return false;
                 if (FluidState.IsFalling(state) && FallHeight(cell) >= BookConfig.WaterfallHeight) return true;
             }
             return false;
@@ -197,10 +197,7 @@ public sealed class MomentProbe(MomentScene scene, Vector3 eye, Vector3 forward)
     }
 
     private bool InWater((int X, int Y, int Z) cell) =>
-        Chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && IsWater(id);
-
-    // Water, not lava: a fluid that gives off no light
-    private static bool IsWater(ushort id) => BlockType.IsFluid(id) && BlockType.Emission[id] == 0;
+        Chunks.TryGetCell(cell.X, cell.Y, cell.Z, out var id, out _) && BlockType.IsWater(id);
 
     // How many falling water cells stand in one column through `cell`
     private int FallHeight((int X, int Y, int Z) cell)
@@ -212,5 +209,5 @@ public sealed class MomentProbe(MomentScene scene, Vector3 eye, Vector3 forward)
     }
 
     private bool Falls(int x, int y, int z) =>
-        Chunks.TryGetCell(x, y, z, out var id, out var state) && IsWater(id) && FluidState.IsFalling(state);
+        Chunks.TryGetCell(x, y, z, out var id, out var state) && BlockType.IsWater(id) && FluidState.IsFalling(state);
 }

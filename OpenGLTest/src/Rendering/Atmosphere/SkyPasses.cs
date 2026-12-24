@@ -160,13 +160,13 @@ internal sealed class SkyPasses
     /// (<paramref name="beforeWater"/> is the call ahead of the water pass): the clouds lie beyond
     /// the surface, so they have to be in the scene copy its underside shows, and they fog by the
     /// dry range, since the water between the eye and the surface is charged by the surface itself.
-    /// Never drawn from inside lava, an opaque glow. Only the cull state has to be restored
+    /// Never drawn from inside an opaque fluid (lava, oil). Only the cull state has to be restored
     /// afterwards: blending is the state the later passes expect anyway.
     /// </summary>
     internal void RenderClouds(Camera? camera, bool beforeWater)
     {
         if (camera == null || _owner.Clouds == null) return;
-        if (camera.IsEyeInLava || beforeWater != camera.IsEyeInWater) return;
+        if (camera.IsEyeInMurk || beforeWater != camera.IsEyeInWater) return;
         var wet = beforeWater ? 0f : Lighting.FogWet;
         var fogNear = beforeWater ? Lighting.DryFogNear : Lighting.FogNear;
         var fogFar = beforeWater ? Lighting.DryFogFar : Lighting.FogFar;

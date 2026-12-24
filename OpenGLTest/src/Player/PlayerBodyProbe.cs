@@ -197,7 +197,18 @@ public static class PlayerBodyProbe
     /// <see cref="PlayerPhysics.SwimDepth"/> of them. The same test as the swim half of
     /// <see cref="PlayerPhysics.UpdateWaterState"/>; keep the two together.
     /// </summary>
-    public static bool InWater(Vector3 eye, ChunkManager chunks)
+    public static bool InWater(Vector3 eye, ChunkManager chunks) => InFluid(eye, chunks, wetOnly: false);
+
+    /// <summary>
+    /// Whether the body stands or swims in water (<see cref="BlockType.IsWater"/>): <see cref="InWater"/> over the
+    /// fluids that wet only, so a wade through oil or lava cools nobody and conducts no spell.
+    /// </summary>
+    public static bool InWetFluid(Vector3 eye, ChunkManager chunks) => InFluid(eye, chunks, wetOnly: true);
+
+    // A fluid cell that is water, or a plant standing in water (kelp)
+    private static bool IsWetCell(ushort id) => BlockType.IsWater(BlockType.IsFluid(id) ? id : BlockType.SubmergedInById[id]);
+
+    private static bool InFluid(Vector3 eye, ChunkManager chunks, bool wetOnly)
     {
         var feetY = eye.Y - Camera.EyeHeight;
         var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feetY, eye.Z - PlayerPhysics.PlayerRadius);
@@ -208,7 +219,8 @@ public static class PlayerBodyProbe
         for (var y = minY; y <= maxY; y++)
         for (var z = minZ; z <= maxZ; z++)
         {
-            if (chunks.GetFluidSurfaceGlobal(x, y, z) > feetY)
+            if (chunks.GetFluidSurfaceGlobal(x, y, z) > feetY
+                && (!wetOnly || IsWetCell(chunks.GetBlockGlobal(x, y, z))))
                 return true;
         }
         return false;
@@ -216,17 +228,17 @@ public static class PlayerBodyProbe
 
     /// <summary>
     /// Whether the eye is under a fluid surface (the eye cell's own fluid height, so a one-block
-    /// pool's 8/9 surface leaves a standing eye dry), and whether that fluid burns
-    /// (<paramref name="inLava"/>). The one eye rule <see cref="PlayerPhysics.UpdateWaterState"/>,
-    /// the shoulder camera's eye and the server's drowning all read.
+    /// pool's 8/9 surface leaves a standing eye dry), and which fluid that is (<paramref name="fluid"/>, 0 where the
+    /// eye cell holds none): what burns, drowns and fogs the view is the fluid's own data. The one eye rule
+    /// <see cref="PlayerPhysics.UpdateWaterState"/>, the shoulder camera's eye and the server's drowning all read.
     /// </summary>
-    public static bool EyeInFluid(Vector3 eye, ChunkManager chunks, out bool inLava)
+    public static bool EyeInFluid(Vector3 eye, ChunkManager chunks, out ushort fluid)
     {
-        inLava = false;
+        fluid = 0;
         var (x, y, z) = eye.BlockCell();
         if (eye.Y >= chunks.GetFluidSurfaceGlobal(x, y, z))
             return false;
-        inLava = chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id) && BlockType.Emission[id] > 0;
+        if (chunks.TryGetCell(x, y, z, out var id, out _) && BlockType.IsFluid(id)) fluid = id;
         return true;
     }
 
@@ -242,6 +254,29 @@ public static class PlayerBodyProbe
         var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feetY + PlayerPhysics.PlayerHeight,
             eye.Z + PlayerPhysics.PlayerRadius);
         return BurningFluid.AnyInBox(min, max, chunks);
+    }
+
+    /// <summary>
+    /// How fast the body wades and swims: the slowest <see cref="BlockType.SwimSpeedOf"/> among the cells its box
+    /// overlaps (a thick fluid drags on any contact, so a wade through a shallow dip is slow too), 1 when it touches only
+    /// water or no fluid. An unloaded cell drags nothing.
+    /// </summary>
+    public static float SwimFactor(Vector3 eye, ChunkManager chunks)
+    {
+        var feetY = eye.Y - Camera.EyeHeight;
+        var min = new Vector3(eye.X - PlayerPhysics.PlayerRadius, feetY, eye.Z - PlayerPhysics.PlayerRadius);
+        var max = new Vector3(eye.X + PlayerPhysics.PlayerRadius, feetY + PlayerPhysics.PlayerHeight,
+            eye.Z + PlayerPhysics.PlayerRadius);
+        VoxelCoords.CellRange(min, max, out var minX, out var minY, out var minZ, out var maxX, out var maxY, out var maxZ);
+        var factor = 1f;
+        for (var x = minX; x <= maxX; x++)
+        for (var y = minY; y <= maxY; y++)
+        for (var z = minZ; z <= maxZ; z++)
+        {
+            if (chunks.TryGetCell(x, y, z, out var id, out _))
+                factor = MathF.Min(factor, BlockType.SwimSpeedOf(id));
+        }
+        return factor;
     }
 
     /// <summary>

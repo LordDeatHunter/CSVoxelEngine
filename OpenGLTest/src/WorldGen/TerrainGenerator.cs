@@ -591,6 +591,7 @@ public static class TerrainGenerator
         var waterLevel = new int[count];
         var oasis = new bool[count];
         var lavaPool = new bool[count];
+        var oilPool = new bool[count];
         var land = new float[count];
         float[]? funkWeight = null;
         ShoreColumn[]? shore = null;
@@ -611,6 +612,7 @@ public static class TerrainGenerator
         var cliffFalls = waterfalls && WaterfallSites.Meets(minX, minZ, maxX, maxZ);
         var oases = OasisGenerator.Meets(minX, minZ, maxX, maxZ);
         var springs = WorldFeatureConfig.HotSpringsEnabled && HotSpringGenerator.Meets(minX, minZ, maxX, maxZ);
+        var oilPools = OilPools.Meets(minX, minZ, maxX, maxZ);
         var earthPillars = EarthPillars.MayReachChunk(chunkX, chunkZ);
         var pyramids = PyramidPlacement.MayReachChunk(chunkX, chunkZ);
         var ergCore = TerrainErg.IsCore(chunkX, chunkZ);
@@ -700,16 +702,28 @@ public static class TerrainGenerator
                 }
 
                 // A hot spring: a cold, hashed site carves its bowl (and the bank round it) and floods the bowl to its
-                // own level, which SnowGenerator never freezes; ravines, canyons and cave mouths keep off the footprint
-                var springGuard = false;
+                // own level, which SnowGenerator never freezes; ravines, canyons and cave mouths keep off the footprint.
+                // A desert oil pool is the same bowl holding oil (OilPools), kept off by the same guard
+                var poolGuard = false;
                 if (springs && HotSpringGenerator.TryGetSite((int)worldX, (int)worldZ, out var spring))
                 {
-                    springGuard = true;
+                    poolGuard = true;
                     heightF = spring.ShapeColumn((int)worldX, (int)worldZ, heightF, out var springWater);
                     if (springWater)
                     {
                         waterLevel[i] = spring.Level;
                         lavaPool[i] = false;
+                    }
+                }
+                else if (oilPools && OilPools.TryGetSite((int)worldX, (int)worldZ, out var oilSite))
+                {
+                    poolGuard = true;
+                    heightF = oilSite.ShapeColumn((int)worldX, (int)worldZ, heightF, out var oil);
+                    if (oil)
+                    {
+                        waterLevel[i] = oilSite.Level;
+                        lavaPool[i] = false;
+                        oilPool[i] = true;
                     }
                 }
 
@@ -782,7 +796,7 @@ public static class TerrainGenerator
                 var surfaceWater = MathF.Max(lakeWeight, riverWeight) * gate;
                 var guarded = ravineGuard * WorldGenerationConfig.WaterBodyThreshold;
                 if (guarded > surfaceWater) surfaceWater = guarded;
-                if (calderaGuard || tarnGuard || springGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
+                if (calderaGuard || tarnGuard || poolGuard) surfaceWater = WorldGenerationConfig.WaterBodyThreshold;
                 // A ravine or canyon never cuts a wetland's marsh (it would drain its pools into a gorge)
                 if (wetland > 0f) surfaceWater = MathF.Max(surfaceWater, WorldGenerationConfig.WaterBodyThreshold);
 
@@ -912,8 +926,8 @@ public static class TerrainGenerator
                 // Nor under an oasis's lush ground, where it would drain the pond or pit the green ring
                 entrance[i] *= 1f - oasisLush;
                 if (onPyramid) entrance[i] = 0f;
-                // Nor in a hot spring's footprint, where it would drain the bowl or breach its bank
-                if (springGuard) entrance[i] = 0f;
+                // Nor in a hot spring's or an oil pool's footprint, where it would drain the bowl or breach its bank
+                if (poolGuard) entrance[i] = 0f;
 
                 intensity[i] = TerrainNoise.IntensityNoise.GetNoise(worldX, worldZ) * WorldGenerationConfig.CaveIntensityRange;
                 biomes[i] = BiomeClassifier.DitherBiome(worldX, worldZ, biome, oceanWeight, desertWeight);
@@ -956,7 +970,8 @@ public static class TerrainGenerator
             ? SeaCliffColumns.Build(chunkX, chunkZ, cliffStrength, cliffOcean) : null;
 
         return new ColumnData(heights, dirtDepth, entrance, intensity, biomes, bed, waterLevel,
-            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost);
+            cornerWarmth, cornerWetness, oasis, lavaPool, land, funky, shore, seaCliffs, scorchCover, cornerSkyFrost,
+            oilPool);
     }
 
     /// <summary>

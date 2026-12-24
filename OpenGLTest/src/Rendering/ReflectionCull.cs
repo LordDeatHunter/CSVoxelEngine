@@ -34,8 +34,8 @@ internal static class ReflectionCull
     /// <c>test-vertex.glsl</c> (keep in step with it, see the shader-sync skill):
     /// the leaf-sway Y term is <c>(w1 + w2) * 0.018</c> (at most 0.036) times the sway weight (at
     /// most 1), times <c>uSwayStrength</c> (at most <c>SettingsRows.LeafSwayMax</c>, 2), times the
-    /// gust (at most 1), so at most 0.072; <c>WaveHeight</c> peaks at 0.085 and
-    /// <c>LavaWaveHeight</c> at 0.088, and both apply only to water-flagged vertices, which never
+    /// gust (at most 1), so at most 0.072; <c>WaveHeight</c> peaks at 0.085, <c>LavaWaveHeight</c> at 0.088 and
+    /// <c>OilWaveHeight</c> at 0.03, and all apply only to water-flagged vertices, which never
     /// sway; the <c>uWind</c> lean moves only X and Z.
     /// </summary>
     internal const float VertexLiftBlocks = 0.1f;

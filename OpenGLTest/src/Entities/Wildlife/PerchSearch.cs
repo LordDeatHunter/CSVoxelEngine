@@ -21,8 +21,8 @@ public static class PerchSearch
     public static Vector3? Water(ChunkManager chunks, Vector3 position) =>
         Find(chunks, position, static id => BlockType.IsSolid(id) || BlockType.IsFluid(id), IsCalmWater);
 
-    /// <summary>Whether <paramref name="id"/> is water a bird can float on: a fluid that does not burn.</summary>
-    public static bool IsCalmWater(ushort id) => BlockType.IsFluid(id) && !BurningFluid.Is(id);
+    /// <summary>Whether <paramref name="id"/> is water a bird can float on: water, never lava or oil.</summary>
+    public static bool IsCalmWater(ushort id) => BlockType.IsWater(id);
 
     private static bool IsTreeTop(ushort id) => BlockType.IsTreeWood(id) || BlockType.ById[id] is { Cutout: true };
 

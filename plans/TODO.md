@@ -106,7 +106,12 @@ the other while still being faster together.
 - [ ] **`P-32` · Chemistry & materials** — P3, L.
   Acids, plastics, composites; byproduct chains (`P-21`) that feed tools, armor and machines.
 - [ ] **`P-33` · Oil & refining** — P3, L.
-  Pumped/refined fuel as the bridge from steam to electric; lights, plastics, lubricant.
+  Pumped/refined fuel as the bridge from steam to electric; lights, plastics, lubricant. Oil pools already lie in
+  the desert and an `oil_bucket` scoops them; `recipes/plastic_bar_from_oil.json` (oil bucket + coal -> 4 plastic bars
+  at the workbench, the bucket back) is **temporary**: replace it with the refinery's plastic and delete it. Burning
+  oil would need a `flammable`/burning-fluid rule in `FireRules` and `BlockFires` (a fire that spreads along a fluid
+  surface and consumes it), a sim-side way to light a fluid cell, smoke and glow for burning oil, and the wire's
+  fire mirror to carry it.
 - [ ] **`P-34` · Electronics & circuits** — P3, L.
   Circuit-board tier sitting above `P-22`; gates electric machines and control systems.
 - [ ] **`P-35` · Robotics & drones** — P3, XL.

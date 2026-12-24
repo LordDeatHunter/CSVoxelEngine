@@ -1,0 +1,11 @@
+{
+  // TEMPORARY (plans/TODO.md, "Oil processing"): stands in for oil refining until it exists. A bucket of oil cooked
+  // down with a coal at the workbench sets into plastic bars; the bucket comes back empty (Item.CraftRemainderId).
+  "result": "item/plastic_bar",
+  "station": "block/workbench",
+  "count": 4,
+  "ingredients": [
+    { "item": "item/oil_bucket", "count": 1 },
+    { "tag": "coals", "count": 1 }
+  ]
+}

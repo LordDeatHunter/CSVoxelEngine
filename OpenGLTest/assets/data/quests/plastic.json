@@ -1,0 +1,10 @@
+{
+  "title": "Plastic Age",
+  "description": "Cook a bucket of oil down with a coal at the workbench: it sets into plastic bars and you keep the bucket. Plastic stands in for glass in pipes, lanterns and compasses, and for silk on a fishing rod.",
+  "icon": "item/plastic_bar",
+  "pos": [14.5, -3.5],
+  "parents": ["find_oil"],
+  "requirements": [
+    { "type": "craft", "item": "plastic_bar" }
+  ]
+}

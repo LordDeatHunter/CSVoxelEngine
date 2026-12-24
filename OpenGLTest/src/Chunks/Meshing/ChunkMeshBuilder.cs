@@ -336,6 +336,7 @@ internal static class ChunkMeshBuilder
         return new ChunkMeshData(vertices, indices, emitter.TVertices ?? new List<Vertex>(),
             emitter.TIndices ?? new List<uint>(), emitter.HasWater)
         {
+            HasMirror = emitter.HasMirror,
             CasterIndexStart = casterIndexStart, CasterIndexCount = casterIndexCount,
             FinIndexStart = finIndexStart, FinIndexCount = finIndexCount,
             SolidFaceEnds = solidFaceEnds,

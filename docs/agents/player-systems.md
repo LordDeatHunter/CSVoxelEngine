@@ -28,7 +28,7 @@ and the hearts row like the [E] panel does; `HotbarNameFade` shows the selected 
 server session only). F2
 saves the finished frame through `VisualCapture`; F1 toggles `GameplayInput`'s `hudVisible`, the gate the scenario
 screenshot's `hideHud` drives. The chat commands are `/help`, `/tp x y z`, `/give <item> [count]`
-(the last two needing rights), `/time day|night|<seconds>`, `/weather clear|overcast|rain|snow|storm [seconds]`, `/mist <0..1>|clear|auto`, `/firespread [on|off]` and `/locate tower|volcano|den|basalt_ruin`, which any player may use: it finds the
+(the last two needing rights), `/time day|night|<seconds>`, `/weather clear|overcast|rain|snow|storm [seconds]`, `/mist <0..1>|clear|auto`, `/firespread [on|off]` and `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin`, which any player may use: it finds the
 nearest battle tower from worldgen (`StructureLocator.TryFindTower`, within `TowerLocateRings` tower cells; a tower the `TowerManager` records as defeated is skipped)
 or the nearest volcano (`StructureLocator.TryFindVolcano` over `VolcanoSites.TryFindNearest`, within `VolcanoLocateRings`
 volcano cells; Dynamic worlds only, landing on the cone's rim past the caldera wall), the nearest spider den, or the
@@ -219,9 +219,17 @@ shown only below a full lung. `BreathTests`, `visual-examples/drowning.json` (`V
 `LavaTickSeconds` (0.5 s), i.e. 20 HP/s, and catches the `burning` status effect while it is in the
 pool, so the fire rides out with it for the effect's own duration; creative and flight are immune.
 Singleplayer ticks it in `LocalPlayer.UpdateHealth`, a server in `ServerPlayer.TickStatus` (an unloaded
-body is not judged); `HealthTests`. Lava also drags movement: `PlayerConfig.LavaSpeedFactor` scales the
-walk and the swim stroke while any part of the body is in it (flight ignores it), so a sprint cannot
-carry through a shallow dip (`LavaMovementTests`).
+body is not judged); `HealthTests`. Lava also drags movement, like every thick fluid: the slowest `flow.swimSpeed` of the fluids the body
+overlaps (`PlayerBodyProbe.SwimFactor`, `Camera.FluidSwimFactor`; lava 0.3, oil 0.45, water 1) scales the walk and
+the swim stroke while any part of the body is in it (flight ignores it), so a sprint cannot carry through a shallow
+dip (`ThickFluidMovementTests`).
+**Oil and the eye's murk.** Oil burns no one and puts no fire out; it only drags (above) and drowns like water: the
+air runs out while the eye is in any fluid that does not burn (`ServerPlayer`, `!BurningFluid.Is(eyeFluid)`). The eye's
+fluid is `Camera.EyeFluid` (`PlayerBodyProbe.EyeInFluid`); a fluid with a `flow.eyeFog` color (lava, oil) is a murk
+(`Camera.EyeMurk`, `IsEyeInMurk`): `FrameLighting` fogs the view to that color instead of the water's, dims the
+ambient toward `MurkAmbientTint` unless the fluid glows, and the sky, screen and UI passes treat a murk as they treated
+lava, with no underwater bubbles, rays or wobble. Water has no eye fog and keeps its own underwater look. A mount
+wades as slowly as the slowest fluid its middle column stands in (`MountMotion`).
 **Campfire.** A body whose feet are in a lit campfire (`PlayerBodyProbe.OnLitCampfire`: the lit pile in the cell the feet are in, under its footprint; a pile beside the body or a block below it does not count) catches the `burning` status effect (`PlayerHealth.UpdateCampfire`), with no damage of its own, in singleplayer and on the server (`ServerPlayer.TickStatus`); creative and flight are immune (`CampfireContactTests`). Every living mob catches it the same way by its own footprint (`CampfireManager.IsBodyInLit`, applied by `MobDirector.IgniteMobsInCampfires` in the authoritative world), unless its `immune` list names `burning`.
 
 **Regeneration.** Out of combat the player heals (`PlayerHealth.UpdateRegen`): once

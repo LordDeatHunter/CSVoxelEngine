@@ -85,8 +85,8 @@ internal sealed class UiPasses
         if (Lighting.UnderwaterT > 0.001f)
         {
             var wet = MathUtils.SmoothStep(Lighting.UnderwaterT);
-            var tint = Lighting.EyeInLava ? FrameLighting.LavaFogColor : FrameLighting.UnderwaterFogColor;
-            var alpha = (Lighting.EyeInLava ? 0.35f : 0.18f) * wet;
+            var tint = Lighting.EyeInMurk ? Lighting.MurkColor : FrameLighting.UnderwaterFogColor;
+            var alpha = (Lighting.EyeInMurk ? 0.35f : 0.18f) * wet;
             _owner.Ui.DrawRect(_owner.Ui.ScreenCenter, _owner.Ui.ScreenSize,
                 Rgba.FromFloat(tint.X, tint.Y, tint.Z, alpha));
         }

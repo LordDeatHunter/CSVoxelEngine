@@ -68,15 +68,16 @@ public static class LavaPoolCrust
     }
 
     /// <summary>
-    /// Whether chunk-local cell (<paramref name="x"/>, <paramref name="ly"/>, <paramref name="z"/>) of a lava column can
-    /// hold its lava without spilling, read after the carvers: the cell under it is solid when it is the bed (a cave
+    /// Whether chunk-local cell (<paramref name="x"/>, <paramref name="ly"/>, <paramref name="z"/>) of a lava or oil column
+    /// can hold its fluid without spilling, read after the carvers: the cell under it is solid when it is the bed (a cave
     /// may have opened it; a bed in the chunk below cannot be read and is taken as solid), and each of its four sides
-    /// is fluid-to-be (a lava or water column whose fluid reaches this y over its own bed: lava, or obsidian where it
+    /// is fluid-to-be (a lava, oil or water column whose fluid reaches this y over its own bed, or the plug where it
     /// cannot hold or is quenched) or, inside this chunk, any filled cell. Across a chunk border, where the neighbor's
-    /// carved cells cannot be read, a side holds when its column's ground reaches this y. The fill writes
-    /// <see cref="CrustBlock"/> in a cell that cannot hold: a pure function of this chunk's cells and the column data.
+    /// carved cells cannot be read, a side holds when its column's ground reaches this y. The fill writes the pool's plug
+    /// (<see cref="CrustBlock"/> for lava) in a cell that cannot hold: a pure function of this chunk's cells and the column
+    /// data.
     /// </summary>
-    public static bool HoldsLava(ushort[] blocks, ColumnData column, int x, int ly, int z, int worldX0, int worldY0,
+    public static bool Holds(ushort[] blocks, ColumnData column, int x, int ly, int z, int worldX0, int worldY0,
         int worldZ0)
     {
         var y = worldY0 + ly;
@@ -86,7 +87,7 @@ public static class LavaPoolCrust
             && Side(blocks, column, x, ly, z - 1, worldX0, worldZ0, y) && Side(blocks, column, x, ly, z + 1, worldX0, worldZ0, y);
     }
 
-    // Whether the side cell (x, ly, z), possibly in a neighbor chunk, walls a lava cell at world y
+    // Whether the side cell (x, ly, z), possibly in a neighbor chunk, walls a pool's cell at world y
     private static bool Side(ushort[] blocks, ColumnData column, int x, int ly, int z, int worldX0, int worldZ0, int y)
     {
         var inside = (uint)x < Chunk.Size && (uint)z < Chunk.Size;

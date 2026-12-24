@@ -30,8 +30,12 @@ public sealed class FishingLure(int ownerId, Vector3 position, Vector3 velocity,
     /// <summary>The bait on its hook, 0 for a bare hook.</summary>
     public ushort BaitId { get; private set; } = baitId;
 
-    /// <summary>Whether it floats on water (fish heed only a floating lure).</summary>
+    /// <summary>Whether it floats on a fluid (fish heed only a floating lure).</summary>
     public bool InWater { get; private set; }
+
+    /// <summary>Whether the fluid it floats on is water (<see cref="BlockType.IsWater"/>), the only one fish live in: on
+    /// oil it bobs and nothing bites. Decided where the lure is simulated (singleplayer, the server).</summary>
+    public bool HoldsFish { get; private set; }
 
     /// <summary>Seconds it has floated since it last landed on water; fish come once it settled.</summary>
     public float FloatSeconds { get; private set; }
@@ -54,7 +58,7 @@ public sealed class FishingLure(int ownerId, Vector3 position, Vector3 velocity,
     /// </summary>
     public bool TryBite(Fish fish)
     {
-        if (IsBitten || !InWater) return false;
+        if (IsBitten || !HoldsFish) return false;
         Biter = fish;
         IsBitten = true;
         return true;
@@ -93,8 +97,13 @@ public sealed class FishingLure(int ownerId, Vector3 position, Vector3 velocity,
         // under a full cell keeps rising to the column's top; with that point already in the air, the middle's water does
         var depth = IsBitten ? FishingConfig.LureBiteDipBlocks : FishingConfig.LureFloatDepthBlocks;
         var waterline = Position.Y + depth;
-        var surfaceY = chunks.GetFluidSurfaceGlobal(x, MathUtils.FloorToInt(waterline), z);
-        if (float.IsNegativeInfinity(surfaceY)) surfaceY = chunks.GetFluidSurfaceGlobal(x, y, z);
+        var surfaceCellY = MathUtils.FloorToInt(waterline);
+        var surfaceY = chunks.GetFluidSurfaceGlobal(x, surfaceCellY, z);
+        if (float.IsNegativeInfinity(surfaceY))
+        {
+            surfaceCellY = y;
+            surfaceY = chunks.GetFluidSurfaceGlobal(x, y, z);
+        }
         var floating = !float.IsNegativeInfinity(surfaceY);
         var velocity = Velocity;
         if (floating)
@@ -128,6 +137,8 @@ public sealed class FishingLure(int ownerId, Vector3 position, Vector3 velocity,
         Velocity = velocity;
         if (floating && !InWater) FloatSeconds = 0f;
         InWater = floating;
+        // It floats on any fluid, but only water holds fish: on oil it bobs and nothing ever bites
+        HoldsFish = floating && BlockType.IsWater(chunks.GetBlockGlobal(x, surfaceCellY, z));
         if (floating) FloatSeconds += deltaTime;
     }
 

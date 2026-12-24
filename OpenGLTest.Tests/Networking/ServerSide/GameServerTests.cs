@@ -1780,6 +1780,29 @@ public sealed class GameServerTests : IDisposable
         Assert.True(Poured(), "the watcher never saw the water poured out under the outlet");
     }
 
+    [Fact]
+    public void ARemotePlayersOilBucketPoursOilOnTheServerThatTheOtherClientSees()
+    {
+        using var pourer = Connect("Driller");
+        using var watcher = Connect("Watcher");
+        var arena = PrepareArena(pourer.Server!.Value.Spawn);
+        var oilBucket = ContentRegistry.RequireItem("oil_bucket");
+        GrantAsSurvival(pourer, oilBucket.Id, 1);
+
+        Assert.True(AwaitResult(pourer, SendWorld(pourer,
+            WorldIntent.Use(arena.Eye, arena.AimAtFloorAhead, arena.FloorAhead))), "the pour was refused");
+        var poured = arena.FloorAhead + Vector3.UnitY;
+        Assert.Equal(oilBucket.UseFluidId, CellAt(poured).Id);
+        Assert.Equal(oilBucket.UseResultId, PlayerOf(pourer).Inventory.SelectedBlockId);
+
+        var inbox = InboxOf(watcher);
+        var key = ((int)poured.X, (int)poured.Y, (int)poured.Z);
+        bool Seen() => inbox.Broadcast.Any(c => (c.X, c.Y, c.Z) == key && c.Id == oilBucket.UseFluidId);
+        var sw = Stopwatch.StartNew();
+        while (!Seen() && sw.Elapsed.TotalSeconds < 10) Tick(0.1);
+        Assert.True(Seen(), "the watcher never saw the poured oil");
+    }
+
     // Ticks until the network keyed at the cell turns, or a few seconds have passed
     private bool TickUntilTurning((int X, int Y, int Z) cell)
     {

@@ -821,6 +821,13 @@ public class RenderManager : IDisposable
         program.SetUniform("uLavaCatchPower", SurfaceShadingConfig.LavaCatchLightPower);
         program.SetUniform("uLavaPulse", SurfaceShadingConfig.LavaPulseStrength);
         program.SetUniform("uLavaBloom", PostProcessConfig.LavaBloomShare);
+        program.SetUniform("uOilLayer", (float)ContentRegistry.RequireBlock("oil").Top);
+        program.SetUniform("uOilEdgeColor", ColorSpace.SrgbToLinear(SurfaceShadingConfig.OilEdgeColor));
+        program.SetUniform("uOilEdgeDepth", SurfaceShadingConfig.OilEdgeDepthBlocks);
+        program.SetUniform("uOilSheen", SurfaceShadingConfig.OilSheenStrength);
+        program.SetUniform("uOilNormalScale", SurfaceShadingConfig.OilNormalScale);
+        program.SetUniform("uOilCatchLight", SurfaceShadingConfig.OilCatchLightStrength);
+        program.SetUniform("uOilCatchPower", SurfaceShadingConfig.OilCatchLightPower);
         program.SetUniform("uLodLeafColor", _lodLeafColor);
         // The plain path's per-draw biome tint (break debris) must read as white for every
         // other draw, GLSL's zero default would draw a flagged vertex black; the chunk program
@@ -969,7 +976,7 @@ public class RenderManager : IDisposable
 
         worldShader.Use();
         worldShader.SetUniform(_locAlphaCutoff, LightingConfig.AlphaCutoff);
-        _eyeWaterDepth = camera is { IsEyeInWater: true, IsEyeInLava: false }
+        _eyeWaterDepth = camera is { IsEyeInWater: true, IsEyeInMurk: false }
             ? camera.EyeWaterSurfaceY - camera.RenderEye.Y
             : 0f;
         _eyeSurfaceY = camera?.EyeWaterSurfaceY ?? 0f;
@@ -1134,11 +1141,11 @@ public class RenderManager : IDisposable
         program.SetUniform("uInvViewProj", Lighting.InvViewProj);
         program.SetUniform("uSceneViewProj", Lighting.SceneViewProj);
         program.SetUniform("uShadowStrengthDry", Lighting.ShadowStrengthDry);
-        program.SetUniform("uUnderwater", Lighting.EyeInLava ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT));
+        program.SetUniform("uUnderwater", Lighting.EyeInMurk ? 0f : MathUtils.SmoothStep(Lighting.UnderwaterT));
         // The wet fog darkens and loses red with the eye's depth (DeepWaterFog), eased in with the
         // underwater tint; nothing in lava, whose fog is its own red glow
         program.SetUniform("uDeepWaterDim",
-            Lighting.EyeInLava ? Vector3.Zero : Lighting.DeepWaterDim(_eyeWaterDepth) * MathUtils.SmoothStep(Lighting.UnderwaterT));
+            Lighting.EyeInMurk ? Vector3.Zero : Lighting.DeepWaterDim(_eyeWaterDepth) * MathUtils.SmoothStep(Lighting.UnderwaterT));
         // What the path-aware underwater fog needs (UnderwaterPath): the eye's own water surface, the
         // fog range of the air above it, and the open-water weight that shades the ocean fog
         program.SetUniform("uEyeSurfaceY", _eyeSurfaceY);

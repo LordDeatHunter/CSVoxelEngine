@@ -653,7 +653,7 @@ public static class Program
         renderManager.GpuTimer.BeginGpuPass(ProfileSection.Lighting);
         using (TraceRecorder.Zone("light.set"))
             renderManager.Lighting.SetLighting(world.LightingTime, world.Camera, world.PrimedTnt,
-                world.Camera.IsEyeInWater, world.Camera.IsEyeInLava, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
+                world.Camera.IsEyeInWater, world.Camera.EyeFluid, world.FireCells, eyeCaveBiome: world.EyeCaveBiome,
                 eyeSurfaceBiome: world.EyeSurfaceBiome, weather: world.WeatherNow);
         using (TraceRecorder.Zone("light.audio"))
         {

@@ -1073,7 +1073,7 @@ clear | auto` (holds the mist weather at that strength for everyone until `auto`
 the same way),
 `/gamemode survival|creative [target]`, `/fly [on|off [target]]`, `/firespread [on|off]` (whether block fires spread, for the world and saved; without a word it answers which), `/kill [target]`, `/killmobs all | <radius> | <entity> [radius]` (alias `/butcher`; kills the
 living mobs `MobSelector` picks, around the source's feet, through `ICommandHost.KillMobs` -> `MobDirector.KillMobs`,
-which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|basalt_ruin` and `/op <name>`
+which `Mob.Slay`s each so its manager drops the loot and syncs the death as for any kill), `/locate tower|volcano|den|igloo|grove|outpost|railway|oil|basalt_ruin` and `/op <name>`
 / `/deop <name>` (any name, online or not, `Arg.PlayerName`), all but `/help` and `/locate` operator-only. A root marked
 `.MultiplayerOnly()` (`/op`, `/deop`) exists only where the host has an operator list (`ICommandHost.Operators`,
 null on `LocalCommandHost`): singleplayer answers it with `CommandDispatcher.MultiplayerOnlyReply` and never offers or

@@ -27,10 +27,11 @@ public sealed class SurfacingDroplets
     public int Seed { get; private set; }
 
     /// <summary>
-    /// Reports where the eye is this frame. The frame it leaves water (not lava) for the air the
-    /// droplets start at full strength; the frame it is back under any fluid they are gone.
+    /// Reports where the eye is this frame. The frame it leaves water (not an opaque fluid such as lava or oil,
+    /// <paramref name="eyeInMurk"/>) for the air the droplets start at full strength; the frame it is back under any
+    /// fluid they are gone.
     /// </summary>
-    public void Observe(bool eyeInFluid, bool eyeInLava)
+    public void Observe(bool eyeInFluid, bool eyeInMurk)
     {
         if (eyeInFluid)
             _age = float.PositiveInfinity;
@@ -39,7 +40,7 @@ public sealed class SurfacingDroplets
             _age = 0f;
             Seed = (Seed + 1) % 4096;
         }
-        _wasUnderWater = eyeInFluid && !eyeInLava;
+        _wasUnderWater = eyeInFluid && !eyeInMurk;
     }
 
     /// <summary>Ages the droplets by <paramref name="deltaTime"/> seconds.</summary>

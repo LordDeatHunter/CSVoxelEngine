@@ -283,6 +283,9 @@ internal static class BlockLoader
             FluidTickDivisor = (byte)flowTuning.TickDivisor,
             FluidRange = (byte)flowTuning.Range,
             FluidInfinite = definition.Flow?.Infinite ?? true,
+            FluidSwimSpeed = flowTuning.SwimSpeed,
+            Wets = flowTuning.Wets,
+            EyeFog = flowTuning.EyeFog,
             OnBreak = onBreak,
             LootTable = fluid ? LootTable.None : ResolveLoot(name, definition.Loot, path),
             Hitboxes = hitboxes ?? [BlockHitbox.FullCube],
@@ -352,6 +355,8 @@ internal static class BlockLoader
         BlockType.FluidTickDivisorById[id] = type.FluidTickDivisor;
         BlockType.FluidRangeById[id] = type.FluidRange;
         BlockType.FluidInfiniteById[id] = type.FluidInfinite;
+        BlockType.SwimSpeedById[id] = type.FluidSwimSpeed;
+        BlockType.WetsById[id] = type.Wets;
         BlockType.HardensToById[id] = type.HardensToId;
         BlockType.HardensTouchingById[id] = type.HardensTouchingId;
         BlockType.BurnById[id] = type.Burn;

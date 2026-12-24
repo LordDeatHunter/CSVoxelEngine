@@ -23,7 +23,7 @@ internal static class ChainJumps
 
     /// <summary>Whether <paramref name="mob"/> carries lightning further: it is wet, stands in water or has metal in it.</summary>
     public static bool Conducts(FormWorld world, Mob mob) =>
-        world.Wet.IsWet(mob, world.Now) || StuckMetal.Has(mob) || world.InFluid(mob.Position);
+        world.Wet.IsWet(mob, world.Now) || StuckMetal.Has(mob) || world.InWater(mob.Position);
 
     /// <summary>
     /// Runs <paramref name="strike"/> (the first hit of a chain) with the chain marked as jumping, then jumps on from

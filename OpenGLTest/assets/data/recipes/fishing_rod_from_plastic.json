@@ -1,0 +1,11 @@
+{
+  // A fishing rod strung with a plastic line instead of spider silk (fishing_rod.json)
+  "result": "item/fishing_rod",
+  "station": "block/workbench",
+  "count": 1,
+  "ingredients": [
+    { "item": "item/branch", "count": 2 },
+    { "item": "item/plastic_bar", "count": 1 },
+    { "item": "item/bone", "count": 1 }
+  ]
+}

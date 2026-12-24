@@ -6,11 +6,12 @@ using VoxelEngine.WorldGen;
 using VoxelEngine.WorldGen.Features.Underground;
 using Xunit;
 using Xunit.Abstractions;
+using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.Tests.WorldGen.Features.Underground;
 
 /// <summary>
-/// The hot springs (<see cref="HotSpringGenerator"/>, <see cref="HotSpringSite"/>) as the world lays them, over many
+/// The hot springs (<see cref="HotSpringGenerator"/>, <see cref="BowlPool"/>) as the world lays them, over many
 /// sites and seeds: the water never stands over the ground beside it, its shore is a step at most and meets the water
 /// somewhere, sizes run from small pools to a few wide ones, the floor is sulfur, the generation is deterministic, and
 /// <see cref="HotSpringGenerator.Meets"/> never misses a footprint column. In the "Worldgen seed" collection because it
@@ -23,9 +24,9 @@ public sealed class HotSpringTests(ITestOutputHelper output)
     private static readonly int[] Seeds = [WorldSeed.Default, 4242, 90210];
 
     // The springs of the cells within the given ring of the origin under the applied seed
-    private static List<HotSpringSite> Sites(int ring)
+    private static List<BowlPool> Sites(int ring)
     {
-        var sites = new List<HotSpringSite>();
+        var sites = new List<BowlPool>();
         for (var cellX = -ring; cellX <= ring; cellX++)
         for (var cellZ = -ring; cellZ <= ring; cellZ++)
             if (HotSpringGenerator.SiteInCell(cellX, cellZ) is { } site)
@@ -70,13 +71,13 @@ public sealed class HotSpringTests(ITestOutputHelper output)
                 for (var x = site.X - site.Reach; x <= site.X + site.Reach; x++)
                 for (var z = site.Z - site.Reach; z <= site.Z + site.Reach; z++)
                 {
-                    if (!site.IsWater(x, z)) continue;
+                    if (!site.IsFluid(x, z)) continue;
                     var (height, water) = Column(x, z);
                     Assert.True(water == site.Level && height < water,
                         $"seed {seed} spring ({site.X},{site.Z}) column ({x},{z}) holds h {height} w {water}, level {site.Level}");
                     foreach (var (nx, nz) in new[] { (x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1) })
                     {
-                        if (site.IsWater(nx, nz)) continue;
+                        if (site.IsFluid(nx, nz)) continue;
                         var (shore, shoreWater) = Column(nx, nz);
                         // The shore holds the water in (never under its surface) and is a step at most over it
                         Assert.True(shore >= site.Level && shoreWater < shore,
@@ -119,7 +120,7 @@ public sealed class HotSpringTests(ITestOutputHelper output)
                 for (var x = site.X - site.Reach; x <= site.X + site.Reach; x++)
                 for (var z = site.Z - site.Reach; z <= site.Z + site.Reach; z++)
                 {
-                    if (!site.IsWater(x, z)) continue;
+                    if (!site.IsFluid(x, z)) continue;
                     var (height, _) = Column(x, z);
                     var key = HashCode.Combine(x >> Chunk.SizeShift, height >> Chunk.SizeShift, z >> Chunk.SizeShift);
                     if (!chunks.TryGetValue(key, out var cells))
@@ -158,7 +159,7 @@ public sealed class HotSpringTests(ITestOutputHelper output)
             WorldSeed.Apply(WorldSeed.Default);
         }
 
-        static string Describe(HotSpringSite site) => $"{site.X},{site.Z},{site.Radius},{site.Level},{site.Twin}";
+        static string Describe(BowlPool site) => $"{site.X},{site.Z},{site.Radius},{site.Level},{site.Twin}";
     }
 
     [Fact]
