@@ -7,6 +7,7 @@ using VoxelEngine.WorldGen.Features.Underground;
 using VoxelEngine.WorldGen;
 using Xunit;
 using Xunit.Abstractions;
+using VoxelEngine.WorldGen.Shapes;
 
 namespace VoxelEngine.Tests.WorldGen;
 
@@ -141,7 +142,7 @@ public sealed class S2aTerrainTests(ITestOutputHelper output)
     }
 
     // The first hot spring of the cells round the origin, nearest rings first
-    private static HotSpringSite FirstSpring()
+    private static BowlPool FirstSpring()
     {
         for (var r = 0; r <= 40; r++)
         for (var cellX = -r; cellX <= r; cellX++)
