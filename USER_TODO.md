@@ -484,6 +484,10 @@ would share it.
 - [ ] **Amethyst ore** — `amethyst_ore.png`, the crystal caves' exclusive ore (violet).
 - [ ] **Jade ore** — `jade_ore.png`, the fungal caves' exclusive ore (pale green).
 - [ ] **Cinnabar ore** — `cinnabar_ore.png`, the magma-touched deep's exclusive ore (red).
+- [ ] **Cinnabar** — `items/cinnabar.png` (32x32), the mineral the ore drops, from `tools/generate-cinnabar-sprite.py`: a
+  cluster of five blocky crystals in the build of the ore chunks (`items/galena_ore.png`), one-texel outline in the
+  darkest shade, light from the top left, drawn only in `blocks/cinnabar_ore.png`'s eight shades. Keep it reading as
+  the same red as the ore tile; delete the generator in the same change.
 
 ### Emissive masks
 

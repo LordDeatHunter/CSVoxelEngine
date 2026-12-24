@@ -1,9 +1,12 @@
 {
+  // Cinnabar ore: the magma-touched deep's exclusive ore (CaveOres). Drops the cinnabar mineral, as the metal ores
+  // drop their chunks.
   "name": "Cinnabar Ore",
   "model": { "parent": "block/cube_all", "textures": { "all": "cinnabar_ore" } },
   "material": { "metallic": 0.45, "roughness": 0.3, "normalStrength": 1.0 },
   "sfx": "hit_rock",
   "hardness": 44,
   "requiresTool": true,
-  "tools": { "pickaxe": 3 }
+  "tools": { "pickaxe": 3 },
+  "loot": "cinnabar_ore"
 }

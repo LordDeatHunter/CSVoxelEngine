@@ -1,0 +1,7 @@
+{
+  // The red mineral of the magma-touched deep, broken out of cinnabar ore (blocks/cinnabar_ore.json) and carried by
+  // the magmaborn. Placeholder sprite (tools/generate-cinnabar-sprite.py, USER_TODO.md).
+  "name": "Cinnabar",
+  "description": "A blood-red mineral from the magma-touched deep.",
+  "texture": "assets/textures/items/cinnabar.png"
+}

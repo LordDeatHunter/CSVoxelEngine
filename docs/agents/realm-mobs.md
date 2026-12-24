@@ -209,7 +209,7 @@ under the torso) checked at startup (each kind's `ValidateContent` over `EntityC
   target and, within `CaveSporelingTriggerReach` and off its cooldown, plays `melee`; its `impact` is a **spore burst**: every
   non-immune target within `CaveSporeBurstRadius` horizontally and `CaveSporeBurstHeight` of its feet (`Sporeling.InBurst`,
   the shared `MobTargets.InShockwave`) takes `BurstDamage` with a shove and the `spore` status effect.
-- **The magmaborn** (`magmaborn.json`, hp 130, loot cinnabar ore, ember shards and sometimes coal; the magma deep) is a slow
+- **The magmaborn** (`magmaborn.json`, hp 130, loot cinnabar, ember shards and sometimes coal; the magma deep) is a slow
   brute: in `CaveMagmabornMeleeReach` and off its cooldown it plays `melee`, and at its `impact` every non-immune target still
   in reach takes `MeleeDamage`, a heavy knockback and `burning` (`CaveMagmabornBurnScale`). A player barely shoves it.
 - **The depth tier** (`CaveDifficulty`, GL-free): 0 at or above `WorldGenerationConfig.CaveEchoBottomY`, one more per
