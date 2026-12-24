@@ -12,8 +12,11 @@ public static class GearConfig
     /// <summary>Accessory slots; rings, charms, amulets and belts all share them.</summary>
     public const int AccessorySlotCount = 4;
 
-    /// <summary>Every equipment slot: the armor slots, then the accessory slots.</summary>
-    public const int EquipmentSlotCount = ArmorSlotCount + AccessorySlotCount;
+    /// <summary>The grappling hook's slot, after the accessory slots (so older saves keep their slot order).</summary>
+    public const int GrappleSlotIndex = ArmorSlotCount + AccessorySlotCount;
+
+    /// <summary>Every equipment slot: the armor slots, the accessory slots, then the grappling hook's.</summary>
+    public const int EquipmentSlotCount = GrappleSlotIndex + 1;
 
     /// <summary>The most extra max health gear may grant, so a status packet can bound it.</summary>
     public const int MaxHealthBonusCap = 300;

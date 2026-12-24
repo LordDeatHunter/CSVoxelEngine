@@ -1,0 +1,11 @@
+{
+  // The grappling hook's head: four lengths of iron chain stacked on the anvil with an iron bloom beside them ("extra"),
+  // hammered into a three-pronged hook with a ring for the rope.
+  "input": "item/iron_chain",
+  "inputCount": 4,
+  "extra": { "item": "item/bloom", "count": 1 },
+  "result": "item/iron_hook",
+  "count": 1,
+  "hits": 6,
+  "byproduct": { "item": "item/slag", "count": 1 }
+}

@@ -1,0 +1,117 @@
+{
+    "meta": {
+        "format_version": "4.0",
+        "model_format": "free",
+        "box_uv": false
+    },
+    "name": "grapple_rope",
+    "resolution": {
+        "width": 16,
+        "height": 16
+    },
+    "textures": [
+        {
+            "id": "0",
+            "name": "grapple_rope.png",
+            "source": "grapple_rope.png",
+            "width": 16,
+            "height": 16,
+            "uv_width": 16,
+            "uv_height": 16,
+            "particle": false,
+            "use_as_default": false,
+            "render_mode": "default"
+        }
+    ],
+    "elements": [
+        {
+            "name": "rope",
+            "box_uv": false,
+            "rescale": false,
+            "locked": false,
+            "from": [
+                -1,
+                0,
+                -1
+            ],
+            "to": [
+                1,
+                16,
+                1
+            ],
+            "autouv": 0,
+            "color": 0,
+            "origin": [
+                0,
+                0,
+                0
+            ],
+            "rotation": [
+                0,
+                0,
+                0
+            ],
+            "type": "cube",
+            "uuid": "6a7e0000-0000-4000-8000-000000000014",
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        2,
+                        16
+                    ],
+                    "texture": 0
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        0,
+                        2,
+                        16
+                    ],
+                    "texture": 0
+                },
+                "south": {
+                    "uv": [
+                        2,
+                        0,
+                        4,
+                        16
+                    ],
+                    "texture": 0
+                },
+                "east": {
+                    "uv": [
+                        2,
+                        0,
+                        4,
+                        16
+                    ],
+                    "texture": 0
+                },
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        2,
+                        2
+                    ],
+                    "texture": 0
+                },
+                "down": {
+                    "uv": [
+                        2,
+                        0,
+                        4,
+                        2
+                    ],
+                    "texture": 0
+                }
+            }
+        }
+    ],
+    "outliner": [
+        "6a7e0000-0000-4000-8000-000000000014"
+    ]
+}

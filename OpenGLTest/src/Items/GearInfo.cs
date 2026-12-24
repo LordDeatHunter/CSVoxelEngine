@@ -17,6 +17,7 @@ namespace VoxelEngine.Items;
 /// <param name="Abilities">The abilities it grants its wearer.</param>
 /// <param name="Climate">Its share of protection against the cold, the scorchlands' heat and the deep heat (hell, the
 /// volcano), each 0..1; worn pieces sum (<see cref="GearStatsCalculator.Climate"/>).</param>
+/// <param name="Grapple">What it does as a grappling hook (a <see cref="GearSlot.Grapple"/> piece), else null.</param>
 public sealed record GearInfo(
     GearSlot Slot,
     IReadOnlyList<GearModifier> Modifiers,
@@ -25,4 +26,5 @@ public sealed record GearInfo(
     IReadOnlySet<string> Immune,
     IReadOnlyList<GearPassive> Passives,
     GearAbility Abilities = GearAbility.None,
-    ClimateProtection Climate = default);
+    ClimateProtection Climate = default,
+    GrappleProfile? Grapple = null);

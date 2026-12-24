@@ -126,6 +126,9 @@ public sealed class Equipment
         }
     }
 
+    /// <summary>The grappling hook worn in the grapple slot, or null when none is.</summary>
+    public GrappleProfile? Grapple => (StackAt(GearConfig.GrappleSlotIndex)?.Item as GearItem)?.Info.Grapple;
+
     /// <summary>Whether anything is worn in <paramref name="slot"/>.</summary>
     public bool Wears(GearSlot slot) => InstanceAt((int)slot) != 0;
 

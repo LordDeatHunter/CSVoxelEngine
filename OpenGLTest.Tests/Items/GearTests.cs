@@ -116,10 +116,44 @@ public sealed class GearTests
         var ring = Own(inventory, GearFor(GearSlot.Accessory));
         var cap = Own(inventory, GearFor(GearSlot.Head));
 
-        for (var slot = GearConfig.ArmorSlotCount; slot < GearConfig.EquipmentSlotCount; slot++)
+        for (var slot = GearConfig.ArmorSlotCount; slot < GearConfig.GrappleSlotIndex; slot++)
             Assert.True(inventory.Equipment.TryEquip(slot, ring));
-        Assert.Equal(GearConfig.EquipmentSlotCount - 1, inventory.Equipment.SlotOf(ring));
+        Assert.Equal(GearConfig.GrappleSlotIndex - 1, inventory.Equipment.SlotOf(ring));
         Assert.False(inventory.Equipment.TryEquip(GearConfig.ArmorSlotCount, cap));
+    }
+
+    [Fact]
+    public void TheGrappleSlotTakesAHookAndNothingElseAndAHookFitsNowhereElse()
+    {
+        var inventory = Inventory.Empty();
+        var hook = Own(inventory, GearFor(GearSlot.Grapple));
+        var ring = Own(inventory, GearFor(GearSlot.Accessory));
+
+        for (var slot = 0; slot < GearConfig.EquipmentSlotCount; slot++)
+            Assert.Equal(slot == GearConfig.GrappleSlotIndex, inventory.Equipment.TryEquip(slot, hook));
+        Assert.False(inventory.Equipment.TryEquip(GearConfig.GrappleSlotIndex, ring));
+        Assert.NotNull(inventory.Equipment.Grapple);
+        Assert.True(inventory.Equipment.TryEquipAuto(ring));
+        Assert.NotEqual(GearConfig.GrappleSlotIndex, inventory.Equipment.SlotOf(ring));
+    }
+
+    [Fact]
+    public void ASaveWrittenBeforeTheGrappleSlotRestoresEverySlotInItsPlace()
+    {
+        var inventory = Inventory.Empty();
+        var head = Own(inventory, GearFor(GearSlot.Head));
+        var ring = Own(inventory, GearFor(GearSlot.Accessory));
+        // The slot list of an older save: armor then accessories, with no entry for the grapple slot
+        var saved = new int[GearConfig.GrappleSlotIndex];
+        saved[(int)GearSlot.Head] = head;
+        saved[GearConfig.GrappleSlotIndex - 1] = ring;
+
+        inventory.Equipment.Restore(saved);
+
+        Assert.Equal(head, inventory.Equipment.InstanceAt((int)GearSlot.Head));
+        Assert.Equal(ring, inventory.Equipment.InstanceAt(GearConfig.GrappleSlotIndex - 1));
+        Assert.Equal(0, inventory.Equipment.InstanceAt(GearConfig.GrappleSlotIndex));
+        Assert.Null(inventory.Equipment.Grapple);
     }
 
     [Fact]
